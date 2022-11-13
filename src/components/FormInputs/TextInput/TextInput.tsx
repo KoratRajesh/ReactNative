@@ -91,6 +91,7 @@ const TextInput = forwardRef<RNTextInput, Props>(
             style={[styles.input, textInputStyle]}
             onBlur={blurInput}
             onFocus={focusInput}
+            onPressOut={focusInput}
             {...props}
           />
         </Stack>

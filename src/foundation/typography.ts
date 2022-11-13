@@ -1,8 +1,8 @@
 enum GTMaruFont {
-  Regular = 'GTMaru-Regular',
-  Medium = 'GTMaru-Medium',
-  Bold = 'GTMaru-Bold',
-  Black = 'GTMaru-Black',
+  Regular = 'GT-Maru-Regular',
+  Medium = 'GT-Maru-Medium',
+  Bold = 'GT-Maru-Bold',
+  Black = 'GT-Maru-Black',
 }
 
 interface Typeface {

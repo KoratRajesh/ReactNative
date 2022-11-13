@@ -16,10 +16,10 @@ import { Args } from './types';
 const useInit = ({ callback }: Args) => {
   const setToken = useAuth((auth) => auth.setToken);
   const [isFontLoaded] = useFonts({
-    'GTMaru-Regular': require('../../assets/fonts/GTMaru-Regular.otf'),
-    'GTMaru-Medium': require('../../assets/fonts/GTMaru-Medium.otf'),
-    'GTMaru-Bold': require('../../assets/fonts/GTMaru-Bold.otf'),
-    'GTMaru-Black': require('../../assets/fonts/GTMaru-Black.otf'),
+    'GT-Maru-Regular': require('../../assets/fonts/GTMaru-Regular.otf'),
+    'GT-Maru-Medium': require('../../assets/fonts/GTMaru-Medium.otf'),
+    'GT-Maru-Bold': require('../../assets/fonts/GTMaru-Bold.otf'),
+    'GT-Maru-Black': require('../../assets/fonts/GTMaru-Black.otf'),
   });
 
   /**
