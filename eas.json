@@ -1,0 +1,42 @@
+{
+  "cli": {
+    "version": ">= 2.6.0"
+  },
+  "build": {
+    "staging": {
+      "distribution": "internal",
+      "env": {
+        "APP_VARIANT": "staging"
+      },
+      "android": {
+        "withoutCredentials": true
+      }
+    },
+    "staging:dev": {
+      "extends": "staging",
+      "developmentClient": true,
+      "ios": {
+        "simulator": true
+      }
+    },
+    "production": {
+      "env": {
+        "APP_VARIANT": "production"
+      }
+    },
+    "production:dev": {
+      "extends": "production",
+      "distribution": "internal",
+      "developmentClient": true,
+      "android": {
+        "withoutCredentials": true
+      },
+      "ios": {
+        "simulator": true
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

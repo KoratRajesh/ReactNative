@@ -1,4 +1,4 @@
-import { BaseButton } from '@components/Button';
+import { BaseButton } from '@components/Button/BaseButton';
 
 import { variants } from './variants';
 

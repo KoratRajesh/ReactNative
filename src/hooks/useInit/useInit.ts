@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useFonts } from 'expo-font';
 
 import { useAuth } from '../useAuth';
 
@@ -14,26 +15,41 @@ import { Args } from './types';
  */
 const useInit = ({ callback }: Args) => {
   const setToken = useAuth((auth) => auth.setToken);
+  const [isFontLoaded] = useFonts({
+    'GTMaru-Regular': require('../../assets/fonts/GTMaru-Regular.otf'),
+    'GTMaru-Medium': require('../../assets/fonts/GTMaru-Medium.otf'),
+    'GTMaru-Bold': require('../../assets/fonts/GTMaru-Bold.otf'),
+    'GTMaru-Black': require('../../assets/fonts/GTMaru-Black.otf'),
+  });
 
   /**
    * Performs all the necessary operations needed before the user starts interacting with
    * the app.
    */
   useEffect(() => {
+    let isTokenLoaded = false;
+
     // Read the saved value of "Auth Token" from storage and load it in memory/store.
-    const scanLastSavedToken = async () => {
-      const lastSavedToken = primitiveStorage.getString(StorageKeys.AuthToken);
-      if (lastSavedToken) {
-        setToken(lastSavedToken);
+    const loadCriticalContent = async () => {
+      if (!isTokenLoaded) {
+        const lastSavedToken = primitiveStorage.getString(
+          StorageKeys.AuthToken
+        );
+
+        if (lastSavedToken) {
+          setToken(lastSavedToken);
+        }
+
+        isTokenLoaded = true;
       }
 
-      if (callback) {
+      if (callback && isFontLoaded && isTokenLoaded) {
         callback();
       }
     };
 
-    scanLastSavedToken();
-  }, [setToken, callback]);
+    loadCriticalContent();
+  }, [setToken, callback, isFontLoaded]);
 
   /**
    * Following effects perform all the remaining operations that can happen after the user

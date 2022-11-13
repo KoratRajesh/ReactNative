@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { registerRootComponent } from 'expo';
 import * as SplashScreen from 'expo-splash-screen';
 
 import { ScreenFrame } from '@components';
@@ -29,4 +30,4 @@ const App = () => {
   );
 };
 
-export default App;
+export default registerRootComponent(App);

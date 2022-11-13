@@ -24,6 +24,9 @@ export default {
   version: '1.0.0',
   orientation: 'portrait',
   userInterfaceStyle: 'light',
+  entryPoint: './src/App.tsx',
+  jsEngine: 'hermes',
+  androidStatusBar: { hidden: true },
   splash: {
     image: './assets/splash.png',
     resizeMode: 'contain',
@@ -36,6 +39,7 @@ export default {
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/GoogleService-Info.plist`,
     icon: ICON_PATH,
     supportsTablet: true,
+    usesAppleSignIn: true,
   },
   android: {
     adaptiveIcon: {
@@ -59,5 +63,34 @@ export default {
         ios: { useFrameworks: 'static' },
       },
     ],
+    [
+      'expo-navigation-bar',
+      {
+        position: 'absolute',
+        visibility: 'hidden',
+        behavior: 'inset-swipe',
+        backgroundColor: '#00000080',
+      },
+    ],
+    [
+      'expo-build-properties',
+      {
+        android: {
+          enableProguardInReleaseBuilds: true,
+          extraProguardRules: `
+            -keep public class com.horcrux.svg.** {*;}
+            
+            -keep class com.swmansion.reanimated.** { *; }
+            -keep class com.facebook.react.turbomodule.** { *; }
+
+            -keep class expo.modules.** { *; }
+          `,
+        },
+      },
+    ],
   ],
+  extra: {
+    eas: { projectId: '06d4d554-1fe8-4c25-85fd-59d09938130c' },
+    termsAndConditionsUrl: 'https://lumosincai.wixsite.com/termsand-conditions',
+  },
 };
