@@ -1,0 +1,32 @@
+import { StyleSheet } from 'react-native';
+
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  dimensions,
+  textVariants,
+} from '@foundation';
+
+const styles = StyleSheet.create({
+  input: {
+    ...textVariants.b1,
+    alignItems: 'center',
+    backgroundColor: colors.transparent,
+    flex: 1,
+    justifyContent: 'center',
+    lineHeight: textVariants.b1.fontSize + dimensions[0.5],
+    padding: 0,
+    textAlignVertical: 'center',
+  },
+  wrapper: {
+    alignItems: 'center',
+    borderRadius: borderRadii['xs'],
+    borderWidth: borderWidths.thick,
+    height: dimensions[11],
+    justifyContent: 'center',
+    paddingHorizontal: dimensions[4],
+  },
+});
+
+export default styles;

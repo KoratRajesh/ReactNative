@@ -1,0 +1,70 @@
+import { Platform } from 'react-native';
+import create from 'zustand';
+import * as Application from 'expo-application';
+
+import { keychainStorage, StorageKeys } from '@storage';
+import { signIn } from '@api';
+
+import { Auth } from './types';
+
+const DEVICE_KEY_ATTEMPTS = 5;
+
+const useAuth = create<Auth>((set) => ({
+  token: null,
+  setToken: (token) => set({ token }),
+  signIn: async (userDetails) => {
+    let deviceKey = await keychainStorage.getItemAsync(StorageKeys.DeviceKey);
+
+    /**
+     * Try to obtain device key from respective platform. Retry is needed for iOS because
+     * `getIosIdForVendorAsync` method may sometimes return nil, in which case wait and
+     * call the method again later. This might happen when the device has been restarted
+     * before the user has unlocked the device.
+     */
+    for (
+      let attempt = 0;
+      attempt < DEVICE_KEY_ATTEMPTS && !deviceKey;
+      attempt++
+    ) {
+      if (!deviceKey) {
+        if (Platform.OS === 'ios') {
+          try {
+            deviceKey = await Application.getIosIdForVendorAsync();
+          } catch (error) {
+            console.error('iOS Vendor key', error);
+          }
+        } else {
+          deviceKey = Application.androidId;
+        }
+      }
+    }
+
+    // Throw error if the device key couldn't be obtained after multiple attempts.
+    if (!deviceKey) {
+      throw new Error('Sign In: Failed to obtain device key');
+    }
+
+    // Save the device key for future use.
+    await keychainStorage.setItemAsync(StorageKeys.DeviceKey, deviceKey);
+
+    // Obtain user's ID token.
+    const idToken = await userDetails.getIdToken();
+
+    const { authToken } = await signIn({
+      deviceKey,
+      idToken,
+      platform: Platform.OS,
+      firebaseId: userDetails.uid,
+      phoneNumber: userDetails.phoneNumber,
+    });
+
+    set({ token: authToken });
+  },
+  signOut: async () => {
+    // TODO: Sign out from backend.
+
+    set({ token: null });
+  },
+}));
+
+export { useAuth };

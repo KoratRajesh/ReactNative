@@ -1,0 +1,71 @@
+const colors = {
+  transparent: 'transparent',
+  black: '#000000',
+
+  // Background colors
+  white: '#ffffff',
+  pompeiiGrey: '#f6f6f6',
+  tidalGreen: '#ebffaf',
+  cyan: '#9be7ff',
+  jordyBlue: '#8ebbff',
+
+  // Primary colors
+  comicYellow: '#fff3a3',
+  comicYellowLight: '#fff8c2',
+  comicYellowExtraLight: '#FEFCEB',
+  aquamarineGreen: '#62d9b2',
+  aquamarineGreenLight: '#8de3c5',
+  aquamarineGreenExtraLight: '#ccf3e5',
+  lilacPurple: '#947bd3',
+  lilacPurpleLight: '#a894db',
+  lilacPurpleExtraLight: '#d8d1ef',
+
+  // Secondary colors
+  flashWhite: '#f1f1f1',
+  flashWhiteLight: '#ffffff',
+  flashWhiteExtraLight: '#e0e0e0',
+
+  // Typography colors
+  vampireBlack: '#050505',
+  onyx: '#62666a',
+  philippineGray: '#8b8b8b',
+  dGray: '#969696',
+  trexPurple: '#7657C6',
+
+  // UI semantic colors
+  red: '#fc8272',
+  redAccent: '#f4dbd6',
+  greenAccent: '#d6f5eb',
+  peachOrange: '#f9ac52',
+  orangeAccent: '#fddeba',
+
+  // Text semantic colors
+  cinnabarRed: '#ec4732',
+  emeraldGreen: '#25936f',
+
+  // Other colors
+  sunYellow: '#ffe169',
+  brightYellow: '#ffd52e',
+  fluorescentYellow: '#fffc00',
+  bluePurple: '#a99cff',
+  melrosePurple: '#c6bdff',
+  periwinklePurple: '#d1c9ff',
+  chalkPurple: '#e5e0ff',
+  titanPurple: '#f0eeff',
+  titanWhite: '#f6f5ff',
+  rosePink: '#ff96d3',
+  classicPink: '#ffcfeb',
+  lavenderPurple: '#d797ff',
+  perfumePurple: '#e6c1fd',
+  coolMint1: '#baeafd',
+  coolMint2: '#cbf0fd',
+  coolMint3: '#dcf5fe',
+  coolMint4: '#edf9fd',
+  chillGrey1: '#f5f5f5',
+  chillGrey2: '#eaeaea',
+  chillGrey3: '#dfe0e2',
+  chillGrey4: '#d6d7d9',
+  chillGrey5: '#cacbce',
+};
+
+export { colors };

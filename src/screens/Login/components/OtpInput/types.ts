@@ -1,0 +1,30 @@
+import { TextInputProps } from 'react-native';
+
+type ModifiedTextInput = Omit<
+  TextInputProps,
+  | 'caretHidden'
+  | 'disableFullscreenUI'
+  | 'autoCapitalize'
+  | 'autoCorrect'
+  | 'blurOnSubmit'
+  | 'clearButtonMode'
+  | 'keyboardType'
+  | 'maxLength'
+  | 'placeholder'
+  | 'spellCheck'
+  | 'style'
+  | 'underlineColorAndroid'
+>;
+
+export interface Props extends ModifiedTextInput {
+  isInvalid?: boolean;
+  length?: number;
+  value: string;
+  onChangeText: (value: string) => void;
+}
+
+export interface DigitBoxProps {
+  isInvalid: boolean;
+  placeholder?: string;
+  value?: string | null;
+}

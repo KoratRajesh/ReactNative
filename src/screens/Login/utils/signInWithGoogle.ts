@@ -1,0 +1,23 @@
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import auth from '@react-native-firebase/auth';
+import { GSIGN_IN_WEB_CLIENT_ID } from '@env';
+
+GoogleSignin.configure({ webClientId: GSIGN_IN_WEB_CLIENT_ID });
+
+const signInWithGoogle = async () => {
+  // Check if your device supports Google Play.
+  await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+
+  // Get the users ID token.
+  const { idToken } = await GoogleSignin.signIn();
+
+  // Create a Google credential with the token.
+  const googleCredential = auth.GoogleAuthProvider.credential(idToken);
+
+  // Sign-in the user with the credential.
+  const userCredential = await auth().signInWithCredential(googleCredential);
+
+  return userCredential.user;
+};
+
+export { signInWithGoogle };
