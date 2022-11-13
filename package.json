@@ -36,6 +36,7 @@
     "@schmoozedating/eslint-config": "^1.0.0",
     "@schmoozedating/lint-staged-config": "^1.0.0",
     "@schmoozedating/prettier-config": "^1.0.0",
+    "babel-plugin-module-resolver": "^4.1.0",
     "eslint": "^8.27.0",
     "husky": "^8.0.0",
     "lint-staged": "^13.0.3",
