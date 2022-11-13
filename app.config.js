@@ -14,6 +14,10 @@ const ICON_PATH = IS_STAGING
   ? './assets/icon/staging.png'
   : './assets/icon/production.png';
 
+const ADAPTIVE_ICON_PATH = IS_STAGING
+  ? './assets/adaptive-icon/staging.png'
+  : './assets/adaptive-icon/production.png';
+
 export default {
   name: APP_NAME,
   slug: 'schmooze',
@@ -35,8 +39,8 @@ export default {
   },
   android: {
     adaptiveIcon: {
-      foregroundImage: './assets/adaptive-icon.png',
-      backgroundColor: '#FFFFFF',
+      foregroundImage: ADAPTIVE_ICON_PATH,
+      backgroundColor: '#00000000',
     },
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/google-services.json`,
     icon: ICON_PATH,
