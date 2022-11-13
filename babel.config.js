@@ -1,9 +1,10 @@
 module.exports = function (api) {
   api.cache(true);
   return {
-    presets: [
+    presets: ['babel-preset-expo'],
+    plugins: [
       [
-        'module-resolver',
+        require.resolve('babel-plugin-module-resolver'),
         {
           extensions: ['.js', '.jsx', '.ts', '.tsx'],
           alias: {
@@ -19,7 +20,6 @@ module.exports = function (api) {
         },
       ],
       'module:react-native-dotenv',
-      'babel-preset-expo',
 
       /**
        * @note Reanimated plugin has to be the last item in the array.
