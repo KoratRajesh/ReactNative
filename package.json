@@ -40,7 +40,8 @@
     "eslint": "^8.27.0",
     "husky": "^8.0.0",
     "lint-staged": "^13.0.3",
-    "prettier": "^2.7.1"
+    "prettier": "^2.7.1",
+    "react-native-dotenv": "^3.4.2"
   },
   "private": true,
   "prettier": "@schmoozedating/prettier-config",
