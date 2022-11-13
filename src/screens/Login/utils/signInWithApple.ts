@@ -1,20 +1,21 @@
 import firebaseAuth from '@react-native-firebase/auth';
-import { appleAuth } from '@invertase/react-native-apple-authentication';
+import * as AppleAuthentication from 'expo-apple-authentication';
 
 const signInWithApple = async () => {
   // Start the sign-in request.
-  const appleAuthRequestResponse = await appleAuth.performRequest({
-    requestedOperation: appleAuth.Operation.LOGIN,
-    requestedScopes: [appleAuth.Scope.EMAIL, appleAuth.Scope.FULL_NAME],
+  const { identityToken, state } = await AppleAuthentication.signInAsync({
+    requestedScopes: [
+      AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+      AppleAuthentication.AppleAuthenticationScope.EMAIL,
+    ],
   });
 
-  // Ensure Apple returned a user identityToken.
-  if (!appleAuthRequestResponse.identityToken) {
-    throw new Error('Apple Sign-In: No identity token returned.');
+  let nonce;
+  if (state) {
+    nonce = state;
   }
 
   // Create a Firebase credential from the response.
-  const { identityToken, nonce } = appleAuthRequestResponse;
   const appleCredential = firebaseAuth.AppleAuthProvider.credential(
     identityToken,
     nonce

@@ -20,6 +20,12 @@ module.exports = function (api) {
       ],
       'module:react-native-dotenv',
       'babel-preset-expo',
+
+      /**
+       * @note Reanimated plugin has to be the last item in the array.
+       * @refer https://docs.swmansion.com/react-native-reanimated/docs/next/fundamentals/installation#babel-plugin
+       */
+      'react-native-reanimated/plugin',
     ],
   };
 };

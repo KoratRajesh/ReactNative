@@ -25,9 +25,7 @@ export default {
     resizeMode: 'contain',
     backgroundColor: '#ffffff',
   },
-  updates: {
-    fallbackToCacheTimeout: 0,
-  },
+  updates: { fallbackToCacheTimeout: 0 },
   assetBundlePatterns: ['**/*'],
   ios: {
     bundleIdentifier: BUNDLE_IDENTIFIER,
@@ -47,4 +45,15 @@ export default {
   web: {
     favicon: './assets/favicon.png',
   },
+  plugins: [
+    '@react-native-firebase/app',
+    '@react-native-firebase/auth',
+    '@react-native-google-signin/google-signin',
+    [
+      'expo-build-properties',
+      {
+        ios: { useFrameworks: 'static' },
+      },
+    ],
+  ],
 };
