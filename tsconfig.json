@@ -1,0 +1,25 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "skipLibCheck": true,
+    "baseUrl": "./src/",
+    "paths": {
+      "@api": ["./api"],
+      "@api/*": ["./api/*"],
+      "@components": ["./components/index"],
+      "@components/*": ["./components/*"],
+      "@foundation": ["./foundation/index"],
+      "@foundation/*": ["./foundation/*"],
+      "@hooks": ["./hooks/index"],
+      "@hooks/*": ["./hooks/*"],
+      "@images": ["./assets/images/index"],
+      "@images/*": ["./assets/images/*"],
+      "@navigation": ["./navigation/index"],
+      "@navigation/*": ["./navigation/*"],
+      "@screens": ["./screens/index"],
+      "@screens/*": ["./screens/*"],
+      "@storage": ["./storage/index"],
+      "@storage/*": ["./storage/*"]
+    }
+  }
+}

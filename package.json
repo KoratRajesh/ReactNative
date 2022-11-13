@@ -3,19 +3,49 @@
   "version": "1.0.0",
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web"
+    "start": "yarn start:stag",
+    "start:stag": "APP_VARIANT=staging expo start",
+    "start:prod": "APP_VARIANT=production expo start",
+    "android": "yarn android:stag",
+    "android:stag": "yarn start:stag --android",
+    "android:prod": "yarn start:prod --android",
+    "ios": "yarn ios:stag",
+    "ios:stag": "yarn start:stag --ios",
+    "ios:prod": "yarn start:prod --ios",
+    "web": "yarn web:stag",
+    "web:stag": "yarn start:stag --web",
+    "web:prod": "yarn start:prod --web",
+    "format": "yarn run format:check --write",
+    "format:check": "yarn prettier 'src/**/*.(tsx|ts|js|jsx)'",
+    "format:check:files": "yarn run format:check --list-different",
+    "lint": "yarn lint:check --fix",
+    "lint:check": "yarn eslint 'src/' --ext '.ts,.tsx,.js,.jsx'",
+    "prepare": "husky install"
   },
   "dependencies": {
+    "@types/react": "~18.0.24",
+    "@types/react-native": "~0.70.6",
     "expo": "~47.0.3",
     "expo-status-bar": "~1.4.2",
     "react": "18.1.0",
-    "react-native": "0.70.5"
+    "react-native": "0.70.5",
+    "typescript": "^4.6.3"
   },
   "devDependencies": {
-    "@babel/core": "^7.12.9"
+    "@babel/core": "^7.12.9",
+    "@schmoozedating/eslint-config": "^1.0.0",
+    "@schmoozedating/lint-staged-config": "^1.0.0",
+    "@schmoozedating/prettier-config": "^1.0.0",
+    "eslint": "^8.27.0",
+    "husky": "^8.0.0",
+    "lint-staged": "^13.0.3",
+    "prettier": "^2.7.1"
   },
-  "private": true
+  "private": true,
+  "prettier": "@schmoozedating/prettier-config",
+  "eslintConfig": {
+    "extends": [
+      "@schmoozedating/eslint-config"
+    ]
+  }
 }
