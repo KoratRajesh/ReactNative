@@ -31,20 +31,29 @@ const OtpFormButtons = ({
 
 const ResendOtpButton = ({ onPress }: ResendOtpButtonProps) => {
   const [countdown, setCountdown] = useState(0);
+  const [isButtonLoading, setIsButtonLoading] = useState(false);
 
-  const pressHandler = () => {
-    onPress();
+  const pressHandler = async () => {
+    try {
+      setIsButtonLoading(true);
+      await onPress();
+      setIsButtonLoading(false);
 
-    setCountdown(30);
-    const interval = setInterval(() => {
-      setCountdown((currentCount) => {
-        const updatedCount = currentCount - 1;
-        if (updatedCount === 0) {
-          clearInterval(interval);
-        }
-        return updatedCount;
-      });
-    }, 1000);
+      setCountdown(30);
+      const interval = setInterval(() => {
+        setCountdown((currentCount) => {
+          const updatedCount = currentCount - 1;
+          if (updatedCount === 0) {
+            clearInterval(interval);
+          }
+          return updatedCount;
+        });
+      }, 1000);
+    } catch (error) {
+      throw new Error(error);
+    } finally {
+      setIsButtonLoading(false);
+    }
   };
 
   const buttonLabel =
@@ -54,6 +63,7 @@ const ResendOtpButton = ({ onPress }: ResendOtpButtonProps) => {
     <Button
       colorScheme="yellow"
       isDisabled={countdown !== 0}
+      isLoading={isButtonLoading}
       label={buttonLabel}
       variant="primary"
       onPress={pressHandler}

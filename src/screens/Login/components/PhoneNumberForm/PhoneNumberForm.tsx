@@ -22,6 +22,7 @@ const NUMBER_LENGTH = NUMBER_PLACEHOLDER.length;
 const PhoneNumberForm = ({ countryCode, onSubmit }: Props) => {
   const [number, setNumber] = useState('');
   const [isInvalid, setIsInvalid] = useState(false);
+  const [isButtonLoading, setIsButtonLoading] = useState(false);
 
   const resetInvalidState = () => setIsInvalid(false);
 
@@ -37,14 +38,21 @@ const PhoneNumberForm = ({ countryCode, onSubmit }: Props) => {
     setNumber(formattedNumber);
   };
 
-  const saveNumber = () => {
-    if (number.length !== NUMBER_LENGTH) {
-      setIsInvalid(true);
-      return;
-    }
+  const saveNumber = async () => {
+    try {
+      if (number.length !== NUMBER_LENGTH) {
+        setIsInvalid(true);
+        return;
+      }
 
-    if (onSubmit) {
-      onSubmit(number);
+      if (onSubmit) {
+        setIsButtonLoading(true);
+        await onSubmit(number);
+      }
+    } catch (error) {
+      throw new Error(error);
+    } finally {
+      setIsButtonLoading(false);
     }
   };
 
@@ -73,6 +81,7 @@ const PhoneNumberForm = ({ countryCode, onSubmit }: Props) => {
         <Button
           colorScheme="purple"
           isDisabled={number.length !== NUMBER_LENGTH}
+          isLoading={isButtonLoading}
           label="Next"
           variant="primary"
           onPress={saveNumber}

@@ -13,19 +13,27 @@ const OTP_LENGTH = 6;
 const OtpForm = ({ onSubmit }: Props) => {
   const [otp, setOtp] = useState('');
   const [isInvalid, setIsInvalid] = useState(false);
+  const [isButtonLoading, setIsButtonLoading] = useState(false);
 
   const updateOtp = (inputOtp: string) => {
     setIsInvalid(false);
     setOtp(inputOtp);
   };
 
-  const saveOtp = () => {
-    if (otp.length < OTP_LENGTH) {
-      setIsInvalid(true);
-    }
+  const saveOtp = async () => {
+    try {
+      if (otp.length < OTP_LENGTH) {
+        setIsInvalid(true);
+      }
 
-    if (onSubmit) {
-      onSubmit(otp);
+      if (onSubmit) {
+        setIsButtonLoading(true);
+        await onSubmit(otp);
+      }
+    } catch (error) {
+      throw new Error(error);
+    } finally {
+      setIsButtonLoading(false);
     }
   };
 
@@ -45,6 +53,7 @@ const OtpForm = ({ onSubmit }: Props) => {
         <Button
           colorScheme="purple"
           isDisabled={otp.length !== OTP_LENGTH}
+          isLoading={isButtonLoading}
           label="Next"
           variant="primary"
           onPress={saveOtp}

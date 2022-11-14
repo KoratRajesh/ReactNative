@@ -1,4 +1,4 @@
-import { Pressable } from 'react-native';
+import { ActivityIndicator, Pressable } from 'react-native';
 
 import { Stack } from '@components/Stack';
 import { AnimatedStyledText } from '@components/StyledText';
@@ -77,7 +77,7 @@ const BaseButton = ({
         {/* TODO: Add spinner */}
         <Animated.View style={contentWrapperStyle}>
           <Stack direction="row" gap={dimensions[2]} style={styles.stack}>
-            {icon}
+            {isLoading ? <ActivityIndicator color={contentColor} /> : icon}
             <AnimatedStyledText style={animatedTextStyle} variant="h4">
               {label}
             </AnimatedStyledText>
