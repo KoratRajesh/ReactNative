@@ -4,5 +4,6 @@ export interface CountryCodeChipProps {
 }
 
 export interface Props {
+  countryCode: string;
   onSubmit?: (number: string) => void;
 }

@@ -4,7 +4,7 @@
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
     "start": "yarn start:stag",
-    "start:stag": "APP_VARIANT=staging expo start --dev-client",
+    "start:stag": "APP_VARIANT=staging NODE_ENV=development expo start --dev-client",
     "start:prod": "APP_VARIANT=production expo start --dev-client",
     "android": "yarn android:stag",
     "android:stag": "yarn start:stag --android",

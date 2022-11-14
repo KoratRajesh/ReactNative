@@ -9,7 +9,7 @@ import {
   TextField,
 } from '@components';
 
-import { getFormattedNumberString, getPlainNumberString } from '../../utils';
+import { getFormattedNumberString } from '../../utils';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -19,7 +19,7 @@ import { CountryCodeChipProps, Props } from './types';
 const NUMBER_PLACEHOLDER = '000-000-0000';
 const NUMBER_LENGTH = NUMBER_PLACEHOLDER.length;
 
-const PhoneNumberForm = ({ onSubmit }: Props) => {
+const PhoneNumberForm = ({ countryCode, onSubmit }: Props) => {
   const [number, setNumber] = useState('');
   const [isInvalid, setIsInvalid] = useState(false);
 
@@ -44,8 +44,7 @@ const PhoneNumberForm = ({ onSubmit }: Props) => {
     }
 
     if (onSubmit) {
-      const plainNumber = getPlainNumberString(number);
-      onSubmit(plainNumber);
+      onSubmit(number);
     }
   };
 
@@ -58,7 +57,7 @@ const PhoneNumberForm = ({ onSubmit }: Props) => {
       <Stack gap={dimensions[7]}>
         <TextField
           dataDetectorTypes="phoneNumber"
-          icon={<CountryCodeChip isInvalid={isInvalid} value="US+1" />}
+          icon={<CountryCodeChip isInvalid={isInvalid} value={countryCode} />}
           invalidFeedbackText="You’ve entered wrong phone no."
           isInvalid={isInvalid}
           keyboardType="phone-pad"

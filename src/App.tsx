@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, useEffect } from 'react';
 import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { registerRootComponent } from 'expo';
@@ -15,8 +15,18 @@ import { colors } from '@foundation';
 SplashScreen.preventAutoHideAsync();
 
 const App = () => {
+  const isInitComplete = useInit();
+
   // Hide the splash screen after the initialization completes.
-  useInit({ callback: SplashScreen.hideAsync });
+  useEffect(() => {
+    if (isInitComplete) {
+      SplashScreen.hideAsync();
+    }
+  }, [isInitComplete]);
+
+  if (!isInitComplete) {
+    return null;
+  }
 
   return (
     <StrictMode>

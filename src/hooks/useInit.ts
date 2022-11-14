@@ -1,55 +1,45 @@
-import { useEffect } from 'react';
-import { useFonts } from 'expo-font';
+import { useEffect, useReducer } from 'react';
+import { loadAsync as loadFontsAsync } from 'expo-font';
 
-import { useAuth } from '../useAuth';
+import { useAuth } from './useAuth';
 
 import { primitiveStorage, StorageKeys } from '@storage';
 
-import { Args } from './types';
+/** Sets up initial resources such as loading auth tokens, etc. */
+const useInit = () => {
+  const [isCriticalInitCompleted, completeCriticalInit] = useReducer(
+    () => true,
+    false
+  );
 
-/**
- * Sets up initial resources such as loading auth tokens, etc.
- *
- * @param {Function} [args.callback] -
- * Function to be called after the initialization is completed.
- */
-const useInit = ({ callback }: Args) => {
   const setToken = useAuth((auth) => auth.setToken);
-  const [isFontLoaded] = useFonts({
-    'GT-Maru-Regular': require('../../assets/fonts/GTMaru-Regular.otf'),
-    'GT-Maru-Medium': require('../../assets/fonts/GTMaru-Medium.otf'),
-    'GT-Maru-Bold': require('../../assets/fonts/GTMaru-Bold.otf'),
-    'GT-Maru-Black': require('../../assets/fonts/GTMaru-Black.otf'),
-  });
 
   /**
    * Performs all the necessary operations needed before the user starts interacting with
    * the app.
    */
   useEffect(() => {
-    let isTokenLoaded = false;
-
     // Read the saved value of "Auth Token" from storage and load it in memory/store.
     const loadCriticalContent = async () => {
-      if (!isTokenLoaded) {
-        const lastSavedToken = primitiveStorage.getString(
-          StorageKeys.AuthToken
-        );
+      const fontLoadingPromise = loadFontsAsync({
+        'GT-Maru-Regular': require('../assets/fonts/GTMaru-Regular.otf'),
+        'GT-Maru-Medium': require('../assets/fonts/GTMaru-Medium.otf'),
+        'GT-Maru-Bold': require('../assets/fonts/GTMaru-Bold.otf'),
+        'GT-Maru-Black': require('../assets/fonts/GTMaru-Black.otf'),
+      });
 
-        if (lastSavedToken) {
-          setToken(lastSavedToken);
-        }
-
-        isTokenLoaded = true;
+      const lastSavedToken = primitiveStorage.getString(StorageKeys.AuthToken);
+      if (lastSavedToken) {
+        setToken(lastSavedToken);
       }
 
-      if (callback && isFontLoaded && isTokenLoaded) {
-        callback();
-      }
+      await fontLoadingPromise;
+
+      completeCriticalInit();
     };
 
     loadCriticalContent();
-  }, [setToken, callback, isFontLoaded]);
+  }, [setToken]);
 
   /**
    * Following effects perform all the remaining operations that can happen after the user
@@ -76,6 +66,8 @@ const useInit = ({ callback }: Args) => {
 
     return unsubscribe;
   }, []);
+
+  return isCriticalInitCompleted;
 };
 
 export { useInit };

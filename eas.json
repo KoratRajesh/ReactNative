@@ -6,7 +6,8 @@
     "staging": {
       "distribution": "internal",
       "env": {
-        "APP_VARIANT": "staging"
+        "APP_VARIANT": "staging",
+        "NODE_ENV": "development"
       },
       "android": {
         "withoutCredentials": true
@@ -14,7 +15,10 @@
     },
     "staging:dev": {
       "extends": "staging",
-      "developmentClient": true,
+      "developmentClient": true
+    },
+    "staging:dev:simulator": {
+      "extends": "staging:dev",
       "ios": {
         "simulator": true
       }
@@ -30,11 +34,14 @@
       "developmentClient": true,
       "android": {
         "withoutCredentials": true
-      },
+      }
+    },
+    "production:dev:simulator": {
+      "extends": "staging:dev",
       "ios": {
         "simulator": true
       }
-    }
+    },
   },
   "submit": {
     "production": {}
