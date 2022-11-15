@@ -32,6 +32,7 @@ const App = () => {
     <StrictMode>
       <StatusBar translucent backgroundColor={colors.transparent} />
       <SafeAreaProvider>
+        {/* TODO: Change background doodle image. */}
         <ScreenFrame bgSource={require('@images/common/background.webp')}>
           <Navigator />
         </ScreenFrame>

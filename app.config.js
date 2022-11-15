@@ -93,5 +93,7 @@ export default {
   extra: {
     eas: { projectId: '06d4d554-1fe8-4c25-85fd-59d09938130c' },
     termsAndConditionsUrl: 'https://lumosincai.wixsite.com/termsand-conditions',
+    countryCode: IS_STAGING ? '+91' : '+1',
+    countryName: IS_STAGING ? 'IN' : 'US',
   },
 };
