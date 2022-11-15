@@ -11,6 +11,7 @@ import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import { DigitBoxProps, Props } from './types';
+import { useState } from 'react';
 
 const DIGIT_PLACEHOLDER = '0';
 
@@ -26,6 +27,10 @@ const OtpInput = ({
   length = 6,
   ...props
 }: Props) => {
+  const [isFocused, setIsFocused] = useState(false);
+  const focusField = () => setIsFocused(true);
+  const blurField = () => setIsFocused(false);
+
   const renderedDigitBoxes: JSX.Element[] = [];
   for (let index = 0; index < length; index++) {
     const digit = value.charAt(index);
@@ -34,6 +39,7 @@ const OtpInput = ({
     renderedDigitBoxes.push(
       <DigitBox
         key={index}
+        isFocused={isFocused}
         isInvalid={isInvalid}
         placeholder={DIGIT_PLACEHOLDER}
         value={!isDigitEmpty ? digit : null}
@@ -61,7 +67,11 @@ const OtpInput = ({
         spellCheck={false}
         style={styles.textInput}
         underlineColorAndroid="transparent"
+        onBlur={blurField}
         onChangeText={onChangeText}
+        onFocus={focusField}
+        onPressOut={focusField}
+        onSubmitEditing={blurField}
         {...props}
       />
     </View>
@@ -69,13 +79,18 @@ const OtpInput = ({
 };
 
 const DigitBox = ({
+  isFocused,
   isInvalid,
   value,
   placeholder = DIGIT_PLACEHOLDER,
 }: DigitBoxProps) => {
   const boxStyle = useAnimatedStyle(() => {
-    const backgroundColor = isInvalid ? colors.redAccent : colors.white;
-    const borderColor = isInvalid ? colors.cinnabarRed : colors.black;
+    let backgroundColor = isFocused ? colors.titanWhite : colors.white;
+    let borderColor = isFocused ? colors.lilacPurple : colors.black;
+    if (isInvalid) {
+      backgroundColor = colors.redAccent;
+      borderColor = colors.cinnabarRed;
+    }
 
     return {
       backgroundColor: withTiming(backgroundColor, TIMING_CONFIG),

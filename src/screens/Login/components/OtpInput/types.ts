@@ -24,6 +24,7 @@ export interface Props extends ModifiedTextInput {
 }
 
 export interface DigitBoxProps {
+  isFocused: boolean;
   isInvalid: boolean;
   placeholder?: string;
   value?: string | null;
