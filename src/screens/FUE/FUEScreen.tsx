@@ -5,7 +5,7 @@ import { useSharedValue } from 'react-native-reanimated';
 import { PageCarousel } from '@components';
 import { CarouselPage, Footer } from './components';
 
-import { ScreenRoutes } from '@navigation';
+import { ScreenRoutes } from '@routes';
 
 import styles from './styles';
 

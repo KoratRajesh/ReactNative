@@ -7,7 +7,7 @@ import { Props } from './types';
 type BaseButtonType = typeof BaseButton;
 
 export default {
-  title: 'components/Button/BaseButton',
+  title: 'components/Button/Base Button',
   component: BaseButton,
 } as ComponentMeta<BaseButtonType>;
 

@@ -74,6 +74,14 @@ export default {
       },
     ],
     [
+      'expo-image-picker',
+      {
+        // TODO: Decide permissions text.
+        photosPermission:
+          'Allow Schmooze to access your photos to let you select your pictures.',
+      },
+    ],
+    [
       'expo-build-properties',
       {
         android: {
@@ -92,8 +100,9 @@ export default {
   ],
   extra: {
     eas: { projectId: '06d4d554-1fe8-4c25-85fd-59d09938130c' },
-    termsAndConditionsUrl: 'https://lumosincai.wixsite.com/termsand-conditions',
     countryCode: IS_STAGING ? '+91' : '+1',
     countryName: IS_STAGING ? 'IN' : 'US',
+    requestRetryCount: 3,
+    termsAndConditionsUrl: 'https://lumosincai.wixsite.com/termsand-conditions',
   },
 };

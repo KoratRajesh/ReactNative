@@ -1,10 +1,14 @@
 import { ImageSourcePropType } from 'react-native';
-import { ParamListBase } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-export interface Props {
-  navigation?: NativeStackNavigationProp<ParamListBase>;
-}
+import { RootStackParamList } from '@navigation';
+
+import { ScreenRoutes } from '@routes';
+
+export type Props = NativeStackScreenProps<
+  RootStackParamList,
+  ScreenRoutes.FUE
+>;
 
 export interface CarouselPageData {
   image: ImageSourcePropType;

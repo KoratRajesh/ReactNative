@@ -19,7 +19,7 @@ const ShadowView = ({
       {...props}
     >
       {/* Dark overlay */}
-      <View style={styles.darkOverlay} />
+      <View style={[styles.darkOverlay, borderRadiusStyles]} />
 
       {/* Bright overlay */}
       <View

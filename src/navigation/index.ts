@@ -1,2 +1,5 @@
 export { Navigator } from './Navigator';
-export * from './routes';
+export type {
+  RootStackParamList,
+  OnboardingScreenStackParamList,
+} from './types';

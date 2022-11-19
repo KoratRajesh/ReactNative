@@ -16,10 +16,17 @@
       "@images/*": ["./assets/images/*"],
       "@navigation": ["./navigation/index"],
       "@navigation/*": ["./navigation/*"],
+      "@providers": ["./providers/index"],
+      "@providers/*": ["./providers/*"],
+      "@routes": ["./Routes"],
       "@screens": ["./screens/index"],
       "@screens/*": ["./screens/*"],
       "@storage": ["./storage/index"],
-      "@storage/*": ["./storage/*"]
+      "@storage/*": ["./storage/*"],
+      "@types": ["./types/index"],
+      "@types/*": ["./types/*"],
+      "@utils": ["./utils/index"],
+      "@utils/*": ["./utils/*"]
     }
   }
 }

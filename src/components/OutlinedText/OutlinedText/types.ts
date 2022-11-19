@@ -1,5 +1,5 @@
 import { ColorValue, ViewStyle } from 'react-native';
-import { StyledTextProps } from '../StyledText';
+import { StyledTextProps } from '@components/StyledText';
 
 export type Props = StyledTextProps & {
   outlineColor?: ColorValue;

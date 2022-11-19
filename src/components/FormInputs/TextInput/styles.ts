@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 import {
   borderRadii,
@@ -18,9 +18,10 @@ const styles = StyleSheet.create({
     lineHeight: textVariants.b1.fontSize + dimensions[0.5],
     padding: 0,
     textAlignVertical: 'center',
+    ...(Platform.OS === 'web' && { outlineWidth: 0 }),
   },
   wrapper: {
-    alignItems: 'center',
+    alignItems: 'stretch',
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths.thick,
     height: dimensions[11],

@@ -1,14 +1,16 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { FUEScreen, LoginScreen } from '@screens';
+import { FUEScreen, LoginScreen, OnboardingScreen } from '@screens';
 
 import { useSignInStatus } from './hooks';
 
-import { ScreenRoutes } from './routes';
+import { ScreenRoutes } from '@routes';
 import { rootNavigatorOptions } from './config';
 
-const RootStack = createNativeStackNavigator();
+import { RootStackParamList } from './types';
+
+const RootStack = createNativeStackNavigator<RootStackParamList>();
 
 const Navigator = () => {
   const { isSignedIn } = useSignInStatus();
@@ -22,7 +24,7 @@ const Navigator = () => {
          */}
         {isSignedIn ? (
           <RootStack.Screen
-            component={FUEScreen}
+            component={OnboardingScreen}
             name={ScreenRoutes.Onboarding}
           />
         ) : (

@@ -1,7 +1,12 @@
 import { ReactNode } from 'react';
 import { TextInputProps, ViewStyle } from 'react-native';
 
-export interface Props extends TextInputProps {
+type ModifiedTextInputProps = Omit<
+  TextInputProps,
+  'editable' | 'placeholderTextColor'
+>;
+
+export interface Props extends ModifiedTextInputProps {
   icon?: ReactNode;
   iconPosition?: 'left' | 'right';
   isDisabled?: boolean;

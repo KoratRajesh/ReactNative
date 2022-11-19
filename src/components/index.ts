@@ -6,6 +6,7 @@ export * from './Icon';
 export * from './LinkText';
 export * from './OutlinedText';
 export * from './ParticleBackground';
+export * from './ProgressBar';
 export * from './ScreenFrame';
 export * from './ShadowView';
 export * from './Stack';

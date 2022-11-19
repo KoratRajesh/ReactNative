@@ -1,5 +1,8 @@
 import { useEffect, useReducer } from 'react';
+import { AppState, Platform } from 'react-native';
 import { loadAsync as loadFontsAsync } from 'expo-font';
+import NetInfo from '@react-native-community/netinfo';
+import { onlineManager, focusManager } from '@tanstack/react-query';
 
 import { useAuth } from './useAuth';
 
@@ -48,21 +51,51 @@ const useInit = () => {
    */
   useEffect(() => {
     /**
+     * @desciption Listens to changes in Network state and updates React Query.
+     * @refer https://tanstack.com/query/v4/docs/react-native#online-status-management
+     */
+    onlineManager.setEventListener((setOnline) => {
+      return NetInfo.addEventListener((state) => {
+        setOnline(!!state.isConnected);
+      });
+    });
+
+    /**
      * Listens to changes to "Auth Token" and saves the latest value in storage. If the
      * latest value of the token is `null`, the last saved value of token in storage is
      * deleted.
      */
-    const unsubscribe = useAuth.subscribe(({ token }, { token: oldToken }) => {
-      if (token === oldToken) {
-        return;
-      }
+    const unsubscribeTokenChange = useAuth.subscribe(
+      ({ token }, { token: oldToken }) => {
+        if (token === oldToken) {
+          return;
+        }
 
-      if (token) {
-        primitiveStorage.set(StorageKeys.AuthToken, token);
-      } else {
-        primitiveStorage.delete(StorageKeys.AuthToken);
+        if (token) {
+          primitiveStorage.set(StorageKeys.AuthToken, token);
+        } else {
+          primitiveStorage.delete(StorageKeys.AuthToken);
+        }
       }
-    });
+    );
+
+    /**
+     * @desciption Updates React Query's focus manager when app's focus state changes.
+     * @refer https://tanstack.com/query/v4/docs/react-native#refetch-on-app-focus
+     */
+    const appStateSubscription = AppState.addEventListener(
+      'change',
+      (status) => {
+        if (Platform.OS !== 'web') {
+          focusManager.setFocused(status === 'active');
+        }
+      }
+    );
+
+    const unsubscribe = () => {
+      unsubscribeTokenChange();
+      appStateSubscription.remove();
+    };
 
     return unsubscribe;
   }, []);

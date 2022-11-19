@@ -3,9 +3,11 @@ import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { registerRootComponent } from 'expo';
 import * as SplashScreen from 'expo-splash-screen';
+import { PortalProvider } from '@gorhom/portal';
 
 import { ScreenFrame } from '@components';
 import { Navigator } from '@navigation';
+import { QueryProvider } from '@providers';
 
 import { useInit } from '@hooks';
 
@@ -31,14 +33,24 @@ const App = () => {
   return (
     <StrictMode>
       <StatusBar translucent backgroundColor={colors.transparent} />
-      <SafeAreaProvider>
-        {/* TODO: Change background doodle image. */}
-        <ScreenFrame bgSource={require('@images/common/background.webp')}>
-          <Navigator />
-        </ScreenFrame>
-      </SafeAreaProvider>
+      {/* TODO: Change background doodle image. */}
+      <ScreenFrame bgSource={require('@images/common/background.webp')}>
+        <Navigator />
+      </ScreenFrame>
     </StrictMode>
   );
 };
 
-export default registerRootComponent(App);
+const AppWithProviders = () => {
+  return (
+    <QueryProvider>
+      <SafeAreaProvider>
+        <PortalProvider>
+          <App />
+        </PortalProvider>
+      </SafeAreaProvider>
+    </QueryProvider>
+  );
+};
+
+export default registerRootComponent(AppWithProviders);
