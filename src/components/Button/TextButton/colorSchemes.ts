@@ -1,7 +1,6 @@
 import { colors } from '@foundation';
 
-// TODO: Add `satisfies ColorSchemes` to `colorSchemes` after Prettier upgrade.
-// import { ColorSchemes } from './types';
+import { ColorSchemes } from './types';
 
 const colorSchemes = {
   purple: {
@@ -20,6 +19,6 @@ const colorSchemes = {
     pressedBackgroundColor: colors.flashWhite,
     pressedContentColor: colors.vampireBlack,
   },
-};
+} satisfies ColorSchemes;
 
 export { colorSchemes };
