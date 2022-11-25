@@ -9,6 +9,7 @@ module.exports = function (api) {
           extensions: ['.js', '.jsx', '.ts', '.tsx'],
           alias: {
             '@api': './src/api',
+            '@assets': './src/assets',
             '@components': './src/components',
             '@foundation': './src/foundation',
             '@hooks': './src/hooks',

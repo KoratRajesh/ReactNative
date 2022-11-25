@@ -18,6 +18,8 @@ const ADAPTIVE_ICON_PATH = IS_STAGING
   ? './assets/adaptive-icon/staging.png'
   : './assets/adaptive-icon/production.png';
 
+const CLOUDINARY_CLOUD_NAME = 'schmooze';
+
 export default {
   name: APP_NAME,
   slug: 'schmooze',
@@ -62,6 +64,15 @@ export default {
       'expo-build-properties',
       {
         ios: { useFrameworks: 'static' },
+        android: {
+          kotlinVersion: '1.6.10',
+          enableProguardInReleaseBuilds: true,
+          extraProguardRules:
+            '-keep public class com.horcrux.svg.** {*;} ' +
+            '-keep class com.swmansion.reanimated.** { *; } ' +
+            '-keep class com.facebook.react.turbomodule.** { *; } ' +
+            '-keep class expo.modules.** { *; }',
+        },
       },
     ],
     [
@@ -74,35 +85,36 @@ export default {
       },
     ],
     [
-      'expo-image-picker',
+      'with-rn-image-crop-picker',
       {
         // TODO: Decide permissions text.
-        photosPermission:
-          'Allow Schmooze to access your photos to let you select your pictures.',
-      },
-    ],
-    [
-      'expo-build-properties',
-      {
-        android: {
-          enableProguardInReleaseBuilds: true,
-          extraProguardRules: `
-            -keep public class com.horcrux.svg.** {*;}
-            
-            -keep class com.swmansion.reanimated.** { *; }
-            -keep class com.facebook.react.turbomodule.** { *; }
-
-            -keep class expo.modules.** { *; }
-          `,
-        },
+        PhotoLibraryUsageDescription: 'Allow Schmooze to access your photos',
+        CameraUsageDescription: 'Allow Schmooze to access your camera',
+        MicrophoneUsageDescription: 'Allow Schmooze to access your microphone',
       },
     ],
   ],
   extra: {
     eas: { projectId: '06d4d554-1fe8-4c25-85fd-59d09938130c' },
+    cloudinaryCloudName: CLOUDINARY_CLOUD_NAME,
+    cloudinaryDomain: `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}`,
+    cloudinaryPresets: {
+      chat: IS_STAGING
+        ? 'nuzbipda-staging-chat-images'
+        : 'zjvwl1jn-chat-images',
+      userPics: IS_STAGING
+        ? 'nnrw2tr0-staging-user-profile-pics'
+        : 'rwzwfavz-user-profile-pics',
+      userMemes: IS_STAGING
+        ? 'lcfnksw5-staging-user-memes'
+        : 'jgppk1fx-user-memes',
+    },
     countryCode: IS_STAGING ? '+91' : '+1',
     countryName: IS_STAGING ? 'IN' : 'US',
     requestRetryCount: 3,
     termsAndConditionsUrl: 'https://lumosincai.wixsite.com/termsand-conditions',
+    userGalleryMaxCount: 4,
+    userMinAge: 18,
+    userMaxAge: 45,
   },
 };

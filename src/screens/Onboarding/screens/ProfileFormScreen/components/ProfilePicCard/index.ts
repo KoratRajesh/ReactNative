@@ -1,1 +1,0 @@
-export { ProfilePicCard } from './ProfilePicCard';

@@ -6,6 +6,7 @@
     "paths": {
       "@api": ["./api"],
       "@api/*": ["./api/*"],
+      "@assets/*": ["./assets/*"],
       "@components": ["./components/index"],
       "@components/*": ["./components/*"],
       "@foundation": ["./foundation/index"],
