@@ -1,30 +1,32 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ProgressBar, ShadowOutlinedText, Stack } from '@components';
-import { BottomSheetHost, ProfilePicCard } from './components';
+import { ShadowOutlinedText, Stack } from '@components';
+import { BottomSheetHost, ProfileCard, ProfileProgressBar } from './components';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
 
 const ProfileFormScreen = () => {
-  const { top } = useSafeAreaInsets();
-  const contentWrapperStyle = {
-    paddingTop: Math.max(dimensions[14], top),
+  const { top, bottom } = useSafeAreaInsets();
+  const contentWrapperStyle = { paddingTop: Math.max(dimensions[14], top) };
+  const innerWrapperStyle = {
+    ...styles.innerWrapper,
+    paddingBottom: Math.max(dimensions[10], bottom),
   };
 
   return (
     <View style={styles.wrapper}>
       <Stack
-        gap={dimensions[8]}
+        gap={dimensions[5]}
         style={{ ...contentWrapperStyle, ...styles.contentWrapper }}
       >
         <View>
           <ShadowOutlinedText variant="h2-pro">MY PROFILE</ShadowOutlinedText>
         </View>
-        <Stack gap={dimensions[5]} style={styles.innerWrapper}>
-          <ProgressBar progress={10} />
-          <ProfilePicCard />
+        <Stack gap={dimensions[4]} style={innerWrapperStyle}>
+          <ProfileProgressBar />
+          <ProfileCard />
         </Stack>
       </Stack>
       <BottomSheetHost />
