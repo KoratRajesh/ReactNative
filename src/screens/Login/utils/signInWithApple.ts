@@ -1,4 +1,5 @@
 import firebaseAuth from '@react-native-firebase/auth';
+// TODO: Exclude this dependency from Android builds.
 import * as AppleAuthentication from 'expo-apple-authentication';
 
 const signInWithApple = async () => {

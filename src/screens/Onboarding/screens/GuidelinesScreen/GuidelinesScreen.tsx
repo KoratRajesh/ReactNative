@@ -48,7 +48,6 @@ const GuidelinesScreen = ({ route }: Props) => {
       {/* TODO: Replace with back icon button */}
       <View style={{ height: dimensions[10] }} />
 
-      {/* TODO: Fix leaking shadows outside of card component. */}
       <ScrollView style={styles.list}>
         <Stack gap={dimensions[5]}>
           {/* Try Another Picture Card */}

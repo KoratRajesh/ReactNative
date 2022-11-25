@@ -1,9 +1,10 @@
-import { ReactNode } from 'react';
+import { Key, ReactNode } from 'react';
 import { SharedValue } from 'react-native-reanimated';
 
 export interface Props {
   children?: ReactNode;
   gap?: number;
-  scrollOffset: SharedValue<number>;
+  keyExtractor?: (index: number) => Key;
+  scrollOffset?: SharedValue<number>;
   width: number;
 }

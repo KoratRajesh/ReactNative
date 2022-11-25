@@ -1,0 +1,25 @@
+import { ColorValue } from 'react-native';
+
+import { colors } from '@foundation';
+
+const colorSchemes = {
+  transparent: {
+    backgroundColor: colors.dGray,
+    textColor: colors.white,
+  },
+  purple: {
+    backgroundColor: colors.lilacPurple,
+    textColor: colors.white,
+  },
+  yellow: {
+    backgroundColor: colors.comicYellow,
+    textColor: colors.vampireBlack,
+  },
+} satisfies {
+  [scheme: string]: {
+    backgroundColor: ColorValue;
+    textColor: ColorValue;
+  };
+};
+
+export { colorSchemes };

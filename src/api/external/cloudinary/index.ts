@@ -1,0 +1,1 @@
+export { uploadImageToCloudinary } from './cloudinary';

@@ -25,10 +25,10 @@ const useInit = () => {
     // Read the saved value of "Auth Token" from storage and load it in memory/store.
     const loadCriticalContent = async () => {
       const fontLoadingPromise = loadFontsAsync({
-        'GT-Maru-Regular': require('../assets/fonts/GTMaru-Regular.otf'),
-        'GT-Maru-Medium': require('../assets/fonts/GTMaru-Medium.otf'),
-        'GT-Maru-Bold': require('../assets/fonts/GTMaru-Bold.otf'),
-        'GT-Maru-Black': require('../assets/fonts/GTMaru-Black.otf'),
+        'GT-Maru-Regular': require('@assets/fonts/GTMaru-Regular.otf'),
+        'GT-Maru-Medium': require('@assets/fonts/GTMaru-Medium.otf'),
+        'GT-Maru-Bold': require('@assets/fonts/GTMaru-Bold.otf'),
+        'GT-Maru-Black': require('@assets/fonts/GTMaru-Black.otf'),
       });
 
       const lastSavedToken = primitiveStorage.getString(StorageKeys.AuthToken);

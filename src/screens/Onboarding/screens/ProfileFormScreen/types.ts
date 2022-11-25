@@ -7,3 +7,15 @@ export type ProfileFormScreenNavigationProp = NativeStackNavigationProp<
   OnboardingScreenStackParamList,
   OnboardingScreenRoutes.ProfileForm
 >;
+
+export type UserDetailsFormFieldName =
+  | 'NAME'
+  | 'AGE'
+  | 'GENDER'
+  | 'PRONOUNS'
+  | 'GALLERY';
+
+export type UserDetailsFormFieldAttributes = {
+  name: UserDetailsFormFieldName;
+  isMandatory: boolean;
+};

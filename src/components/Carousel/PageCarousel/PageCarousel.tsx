@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import Animated, {
   useAnimatedScrollHandler,
   useDerivedValue,
+  useSharedValue,
 } from 'react-native-reanimated';
 
 import { Bullets } from '../Bullets';
@@ -14,14 +15,22 @@ import { Props } from './types';
 
 const DURATION_PER_FRAME = 16;
 
+// TODO: Add story for this component.
 const PageCarousel = ({
+  gap = dimensions[5],
+  keyExtractor = (index) => index,
   children,
   scrollOffset,
   width,
-  gap = dimensions[5],
 }: Props) => {
+  /**
+   * TODO: Investigate whether `scrollOffset` can be provided to parent with
+   * `useImperativeHandle` hook from inside instead of creating a duplicate shared value
+   * i.e. `internalScrollOffset`. Same to be done in `Carousel` component.
+   */
+  const internalScrollOffset = useSharedValue(0);
   const activeBulletIndex = useDerivedValue(() => {
-    return Math.round(scrollOffset.value / width);
+    return Math.round(internalScrollOffset.value / width);
   });
 
   let bulletCount = 0;
@@ -35,7 +44,7 @@ const PageCarousel = ({
        */
       return (
         <View
-          key={index}
+          key={keyExtractor(index)}
           style={{
             paddingHorizontal: gap / 2,
             width,
@@ -51,9 +60,19 @@ const PageCarousel = ({
 
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: ({ contentOffset }) => {
-      scrollOffset.value = contentOffset.x;
+      internalScrollOffset.value = contentOffset.x;
+      if (scrollOffset) {
+        scrollOffset.value = contentOffset.x;
+      }
     },
   });
+
+  const renderedBullets =
+    bulletCount > 1 ? (
+      <View style={styles.bulletsWrapper}>
+        <Bullets activeIndex={activeBulletIndex} count={bulletCount} />
+      </View>
+    ) : null;
 
   return (
     <View style={[styles.wrapper, { width }]}>
@@ -67,11 +86,7 @@ const PageCarousel = ({
       >
         {renderedItems}
       </Animated.ScrollView>
-      {bulletCount > 1 ? (
-        <View style={styles.bulletsWrapper}>
-          <Bullets activeIndex={activeBulletIndex} count={bulletCount} />
-        </View>
-      ) : null}
+      {renderedBullets}
     </View>
   );
 };

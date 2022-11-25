@@ -1,0 +1,1 @@
+export { mapImageTypeToPreset } from './mapImageTypeToPreset';

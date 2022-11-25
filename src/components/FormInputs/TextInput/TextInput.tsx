@@ -1,5 +1,10 @@
 import { forwardRef, useRef, useState } from 'react';
-import { Pressable, TextInput as RNTextInput } from 'react-native';
+import {
+  NativeSyntheticEvent,
+  Pressable,
+  TextInput as RNTextInput,
+  TextInputFocusEventData,
+} from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -8,7 +13,7 @@ import Animated, {
 
 import { Stack } from '@components/Stack';
 
-import { states } from './states';
+import { states } from '../states';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -23,6 +28,7 @@ const TIMING_CONFIG = {
   easing: Easing.inOut(Easing.ease),
 };
 
+// TODO: Use RawInput inside to remove duplicate code.
 const TextInput = forwardRef<RNTextInput, Props>(
   (
     {
@@ -31,6 +37,8 @@ const TextInput = forwardRef<RNTextInput, Props>(
       iconPosition = 'left',
       isDisabled = false,
       isInvalid = false,
+      onFocus,
+      onBlur,
       ...props
     },
     ref
@@ -48,7 +56,19 @@ const TextInput = forwardRef<RNTextInput, Props>(
 
       setIsFocused(true);
     };
-    const blurInput = () => setIsFocused(false);
+    const blurInput = (e: NativeSyntheticEvent<TextInputFocusEventData>) => {
+      setIsFocused(false);
+      if (onBlur) {
+        onBlur(e);
+      }
+    };
+
+    const focusHandler = (e: NativeSyntheticEvent<TextInputFocusEventData>) => {
+      focusInput();
+      if (onFocus) {
+        onFocus(e);
+      }
+    };
 
     let inputState: keyof typeof states = 'default';
     if (isDisabled) {
@@ -90,7 +110,7 @@ const TextInput = forwardRef<RNTextInput, Props>(
             placeholderTextColor={placeholderColor}
             style={[styles.input, textInputStyle]}
             onBlur={blurInput}
-            onFocus={focusInput}
+            onFocus={focusHandler}
             onPressOut={focusInput}
             {...props}
           />

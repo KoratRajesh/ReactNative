@@ -1,0 +1,128 @@
+import { Children, isValidElement } from 'react';
+import { Dimensions, Platform, View } from 'react-native';
+import Animated, {
+  useAnimatedScrollHandler,
+  useDerivedValue,
+  useSharedValue,
+} from 'react-native-reanimated';
+
+import { Bullets } from '../Bullets';
+
+import { styles } from './styles';
+import { dimensions, gridSystem } from '@foundation';
+
+import { Props } from './types';
+
+const SCREEN_WIDTH = Dimensions.get('screen').width;
+const DURATION_PER_FRAME = 16;
+
+// TODO: Add story for this component.
+const Carousel = ({
+  alignment = 'start',
+  aspectRatio = 1,
+  columnsPerTile = 3,
+  hasBullets = false,
+  isNested = false,
+  widthDeviation = 0,
+  keyExtractor = (index) => index,
+  children,
+  scrollOffset,
+}: Props) => {
+  /**
+   * TODO: Investigate whether `scrollOffset` can be provided to parent with
+   * `useImperativeHandle` hook from inside instead of creating a duplicate shared value
+   * i.e. `internalScrollOffset`. Same to be done in `PageCarousel` component.
+   */
+  const internalScrollOffset = useSharedValue(0);
+
+  const gridLayoutWidth =
+    SCREEN_WIDTH - widthDeviation - (isNested ? 2 * dimensions[5] : 0);
+  const gridLayout = gridSystem.getGridLayout({
+    horizontalPadding: dimensions[5],
+    width: gridLayoutWidth,
+    gutterGap: Platform.select({
+      ios: isNested
+        ? dimensions[2.5] + dimensions['px']
+        : dimensions[3] + dimensions['px'],
+      android: isNested ? dimensions[3.5] : dimensions[4],
+    }),
+  });
+
+  const tileWidth = gridLayout.getWidthByColumns(columnsPerTile);
+  const tileStyle = { aspectRatio, width: tileWidth };
+
+  const tileGap = gridLayout.gutterGap;
+  const tileGapStyle = { marginRight: tileGap };
+
+  const tileAlignment = alignment === 'center' ? 'start' : alignment;
+  const contentContainerStyle = {
+    paddingHorizontal:
+      alignment === 'center'
+        ? (gridLayout.getWidthByColumns(6) - tileWidth) / 2
+        : 0,
+  };
+
+  const tileCount = Children.count(children);
+  const renderedChildren = [];
+  Children.forEach(children, (child, index) => {
+    if (isValidElement(child)) {
+      const isLast = index === tileCount - 1;
+      renderedChildren.push(
+        <View
+          key={keyExtractor(index)}
+          style={[styles.tile, tileStyle, isLast ? null : tileGapStyle]}
+        >
+          {child}
+        </View>
+      );
+    }
+  });
+
+  const scrollHandler = useAnimatedScrollHandler({
+    onScroll: ({ contentOffset }) => {
+      internalScrollOffset.value = contentOffset.x;
+      if (scrollOffset) {
+        scrollOffset.value = contentOffset.x;
+      }
+    },
+  });
+
+  const activeBulletIndex = useDerivedValue(() => {
+    if (hasBullets) {
+      return Math.round(internalScrollOffset.value / tileWidth);
+    }
+
+    return 0;
+  });
+
+  const renderedBullets =
+    hasBullets && tileCount > 1 ? (
+      <View style={styles.bulletsWrapper}>
+        <Bullets activeIndex={activeBulletIndex} count={tileCount} />
+      </View>
+    ) : null;
+
+  return (
+    <View>
+      <Animated.ScrollView
+        disableIntervalMomentum
+        disableScrollViewPanResponder
+        horizontal
+        pagingEnabled
+        contentContainerStyle={contentContainerStyle}
+        decelerationRate={0}
+        scrollEventThrottle={DURATION_PER_FRAME}
+        showsHorizontalScrollIndicator={false}
+        snapToAlignment={tileAlignment}
+        snapToInterval={tileWidth + tileGap}
+        style={styles.wrapper}
+        onScroll={scrollHandler}
+      >
+        {renderedChildren}
+      </Animated.ScrollView>
+      {renderedBullets}
+    </View>
+  );
+};
+
+export { Carousel };

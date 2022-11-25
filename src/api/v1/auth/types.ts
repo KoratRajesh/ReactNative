@@ -30,10 +30,12 @@ export interface SignInRawPayload {
 }
 
 export interface SignInResponse {
-  auth_token: string;
-  is_complete: boolean;
-  user_id: number;
+  data: {
+    auth_token: string;
+    is_complete: boolean;
+    user_id: number;
 
-  // TODO: Add appropriate type for this field.
-  profile: null;
+    // TODO: Add appropriate type for this field.
+    profile: null;
+  };
 }
