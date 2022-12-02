@@ -1,11 +1,11 @@
+import { StyleSheet } from 'react-native';
+
 import { gridSystem } from '@foundation';
-import { Dimensions, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   contentWrapper: {
     alignItems: 'center',
-    height: Dimensions.get('screen').height,
-    width: Dimensions.get('screen').width,
+    flex: 1,
   },
   innerWrapper: {
     flex: 1,
@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   wrapper: {
-    height: Dimensions.get('screen').height,
+    flex: 1,
     position: 'relative',
   },
 });

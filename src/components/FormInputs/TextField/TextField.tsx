@@ -36,6 +36,7 @@ const TextField = forwardRef<RNTextInput, Props>(
       return label ? { color: withTiming(color, TIMING_CONFIG) } : {};
     });
 
+    const isFeedbackVisible = isInvalid && !!invalidFeedbackText;
     const feedbackStyle = useAnimatedStyle(() => {
       return { opacity: withTiming(isInvalid ? 1 : 0) };
     });
@@ -53,7 +54,7 @@ const TextField = forwardRef<RNTextInput, Props>(
           isInvalid={isInvalid}
           {...props}
         />
-        {isInvalid && invalidFeedbackText ? (
+        {isFeedbackVisible ? (
           <Animated.View style={feedbackStyle}>
             <Stack>
               {/* TODO: Add info icon */}

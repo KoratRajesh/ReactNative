@@ -1,5 +1,9 @@
-import { View } from 'react-native';
 import { Portal } from '@gorhom/portal';
+import Animated, {
+  Easing,
+  SlideInDown,
+  SlideOutDown,
+} from 'react-native-reanimated';
 
 import { WavyTopContainer } from '@components';
 
@@ -8,19 +12,27 @@ import { colors } from '@foundation';
 
 import { Props } from './types';
 
-const BottomSheet = ({ children }: Props) => {
-  return (
+const BottomSheet = ({ isVisible = false, children, style }: Props) => {
+  return isVisible ? (
     <Portal hostName="BottomSheetPortalHost">
-      <View style={styles.wrapper}>
+      <Animated.View
+        style={styles.wrapper}
+        entering={SlideInDown.easing(Easing.bezierFn(0.16, 1, 0.3, 1)).duration(
+          500
+        )}
+        exiting={SlideOutDown.easing(Easing.bezierFn(0.5, 0, 0.75, 0))
+          .duration(400)
+          .delay(50)}
+      >
         <WavyTopContainer
           backgroundColor={colors.white}
-          style={styles.bottomSheet}
+          style={{ ...styles.bottomSheet, ...style }}
         >
           {children}
         </WavyTopContainer>
-      </View>
+      </Animated.View>
     </Portal>
-  );
+  ) : null;
 };
 
 export { BottomSheet };

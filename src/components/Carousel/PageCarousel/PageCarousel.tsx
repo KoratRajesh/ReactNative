@@ -7,6 +7,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Bullets } from '../Bullets';
+import { Condition } from '@components/Condition';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -58,6 +59,7 @@ const PageCarousel = ({
     return child;
   });
 
+  const isBulletsBarVisible = bulletCount > 1;
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: ({ contentOffset }) => {
       internalScrollOffset.value = contentOffset.x;
@@ -66,13 +68,6 @@ const PageCarousel = ({
       }
     },
   });
-
-  const renderedBullets =
-    bulletCount > 1 ? (
-      <View style={styles.bulletsWrapper}>
-        <Bullets activeIndex={activeBulletIndex} count={bulletCount} />
-      </View>
-    ) : null;
 
   return (
     <View style={[styles.wrapper, { width }]}>
@@ -86,7 +81,11 @@ const PageCarousel = ({
       >
         {renderedItems}
       </Animated.ScrollView>
-      {renderedBullets}
+      <Condition isTrue={isBulletsBarVisible}>
+        <View style={styles.bulletsWrapper}>
+          <Bullets activeIndex={activeBulletIndex} count={bulletCount} />
+        </View>
+      </Condition>
     </View>
   );
 };

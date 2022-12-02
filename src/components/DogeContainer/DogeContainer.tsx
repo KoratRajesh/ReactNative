@@ -1,6 +1,7 @@
 import { Image, View } from 'react-native';
 
 import { Tooltip } from './components';
+import { Condition } from '@components/Condition';
 import { ShadowView } from '@components/ShadowView';
 import { Stack } from '@components/Stack';
 
@@ -26,7 +27,9 @@ const DogeContainer = ({
     <View style={wrapperStyle}>
       <Stack gap={dimensions[3.5]} style={styles.dogeTooltipWrapper}>
         <View style={styles.tooltipWrapper}>
-          {message ? <Tooltip message={message} width={TOOLTIP_WIDTH} /> : null}
+          <Condition isTrue={!!message}>
+            <Tooltip message={message} width={TOOLTIP_WIDTH} />
+          </Condition>
         </View>
         <Image
           source={require('@images/common/doge.webp')}

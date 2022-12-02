@@ -4,7 +4,14 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image as CropPickerImage } from 'react-native-image-crop-picker';
 
-import { Button, ButtonProps, Carousel, Stack, StyledText } from '@components';
+import {
+  Button,
+  ButtonProps,
+  Carousel,
+  Divider,
+  Stack,
+  StyledText,
+} from '@components';
 import { BottomSheet } from '../../BottomSheet';
 import { AddImageTile } from '../../AddImageTile';
 
@@ -12,6 +19,7 @@ import { useSelectedGalleryPhotos } from '../../../hooks';
 
 import { uploadImageToCloudinary } from '@api';
 import { pickProfilePic } from '../../../utils';
+import { Logger } from '@utils';
 
 import { styles } from './styles';
 import { borderWidths, dimensions } from '@foundation';
@@ -23,6 +31,7 @@ const GalleryField = forwardRef<FormFieldRef<Input>, Props>(
   (
     {
       defaultValue = [],
+      isFirstField = false,
       isInitiallyFocused = false,
       bottomSheetContent,
       bottomSheetHeader,
@@ -131,39 +140,37 @@ const GalleryField = forwardRef<FormFieldRef<Input>, Props>(
     const renderedErrorText = isInvalid ? <ErrorText /> : null;
     const isBottomSheetVisible =
       isFocused && (hasReachedImageLimit || !!bottomSheetContent);
-    const renderedBottomSheetContent = isBottomSheetVisible ? (
-      <>
-        <BottomSheetMenu
-          hasZeroImages={selectedPhotos.size === 0}
-          onImageSelect={saveImageAndUpload}
-          onSubmit={submitImagesHandler}
-        />
-        {bottomSheetContent}
-      </>
-    ) : null;
 
     return (
       <>
         <Stack gap={dimensions[3]}>
-          <StyledText variant="b2-m">My Photo Gallery</StyledText>
-          {/**
-           * widthDeviation used here is based on the assumption that the field will be
-           * used inside the profile card and the card has a `normal` border width
-           */}
-          <Carousel
-            isNested
-            columnsPerTile={4}
-            widthDeviation={2 * borderWidths.normal}
-          >
-            {renderedTiles}
-            {renderedAddImageTile}
-          </Carousel>
-          {renderedErrorText}
+          {!isFirstField && isFocused ? <Divider /> : null}
+          <Stack gap={dimensions[2]}>
+            <StyledText variant="b2-m">My Photo Gallery</StyledText>
+            {/**
+             * widthDeviation used here is based on the assumption that the field will be
+             * used inside the profile card and the card has a `normal` border width
+             */}
+            <Carousel
+              isNested
+              columnsPerTile={4}
+              widthDeviation={2 * borderWidths.normal}
+            >
+              {renderedTiles}
+              {renderedAddImageTile}
+            </Carousel>
+            {renderedErrorText}
+          </Stack>
         </Stack>
         <BottomSheet isVisible={isBottomSheetVisible} style={bottomSheetStyle}>
           {bottomSheetHeader}
           <Stack gap={dimensions[4]} style={styles.bottomSheetContent}>
-            {renderedBottomSheetContent}
+            <BottomSheetMenu
+              hasZeroImages={selectedPhotos.size === 0}
+              onImageSelect={saveImageAndUpload}
+              onSubmit={submitImagesHandler}
+            />
+            {bottomSheetContent}
           </Stack>
         </BottomSheet>
       </>
@@ -205,9 +212,9 @@ const BottomSheetMenu = ({
         await onImageSelect(profilePic);
       }
     } catch (error) {
-      // TODO: Integrate with error logging service.
-      // TODO: Remove console statements.
-      console.error('Failed to obtain gallery pic', error);
+      Logger.error({
+        error: new Error('Failed to obtain profile pic', { cause: error }),
+      });
     }
   };
 

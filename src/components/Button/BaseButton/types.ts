@@ -1,14 +1,14 @@
 import { ReactElement } from 'react';
 import { AccessibilityProps, ColorValue } from 'react-native';
-
-import { IconComponentProps } from '@components/Icon';
 import { AnimateProps } from 'react-native-reanimated';
+
+import { IconProps } from '@components/Icon';
 
 type ButtonSize = 'sm' | 'lg';
 
 interface BaseProps extends AccessibilityProps {
   contentColor?: ColorValue;
-  icon?: ReactElement<AnimateProps<IconComponentProps>>;
+  icon?: ReactElement<AnimateProps<IconProps>>;
   isDisabled?: boolean;
   isLoading?: boolean;
   label: string;

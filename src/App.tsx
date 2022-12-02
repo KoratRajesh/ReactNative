@@ -4,6 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { registerRootComponent } from 'expo';
 import * as SplashScreen from 'expo-splash-screen';
 import { PortalProvider } from '@gorhom/portal';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { ScreenFrame } from '@components';
 import { Navigator } from '@navigation';
@@ -32,7 +33,7 @@ const App = () => {
 
   return (
     <StrictMode>
-      <StatusBar translucent backgroundColor={colors.transparent} />
+      <StatusBar backgroundColor={colors.transparent} />
       {/* TODO: Change background doodle image. */}
       <ScreenFrame bgSource={require('@images/common/background.webp')}>
         <Navigator />
@@ -46,7 +47,9 @@ const AppWithProviders = () => {
     <QueryProvider>
       <SafeAreaProvider>
         <PortalProvider>
-          <App />
+          <KeyboardProvider statusBarTranslucent>
+            <App />
+          </KeyboardProvider>
         </PortalProvider>
       </SafeAreaProvider>
     </QueryProvider>

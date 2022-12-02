@@ -1,7 +1,7 @@
 import { Image, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ShadowOutlinedText, Stack, StyledText } from '@components';
+import { Condition, ShadowOutlinedText, Stack, StyledText } from '@components';
 import { Card, SmallCardContent } from './components';
 
 import styles from './styles';
@@ -31,13 +31,6 @@ const GuidelinesScreen = ({ route }: Props) => {
   const title = hasInvalidProfilePic
     ? 'Your entry is on hold'
     : 'Community Guidelines';
-  const renderedTitleIcon = hasInvalidProfilePic ? (
-    <Image
-      resizeMode="contain"
-      source={{ uri: ANOTHER_PICTURE_ICON }}
-      style={styles.anotherPictureIcon}
-    />
-  ) : null;
 
   const titleCardStyle = {
     paddingTop: hasInvalidProfilePic ? dimensions[10] : dimensions[7.5],
@@ -57,7 +50,13 @@ const GuidelinesScreen = ({ route }: Props) => {
             hasButton={hasInvalidProfilePic}
           >
             <View style={styles.mainCardContentWrapper}>
-              {renderedTitleIcon}
+              <Condition isTrue={hasInvalidProfilePic}>
+                <Image
+                  resizeMode="contain"
+                  source={{ uri: ANOTHER_PICTURE_ICON }}
+                  style={styles.anotherPictureIcon}
+                />
+              </Condition>
               <Stack
                 gap={dimensions[3]}
                 style={{ ...styles.mainCardContent, ...titleCardStyle }}

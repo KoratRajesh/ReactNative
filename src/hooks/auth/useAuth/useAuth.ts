@@ -13,6 +13,10 @@ const useAuth = create<Auth>((set) => ({
   token: null,
   setToken: (token) => set({ token }),
   signIn: async (userDetails) => {
+    if (!userDetails) {
+      throw new Error('The argument `userDetails` is null or undefined');
+    }
+
     let deviceKey = await keychainStorage.getItemAsync(StorageKeys.DeviceKey);
 
     /**
@@ -31,7 +35,9 @@ const useAuth = create<Auth>((set) => ({
           try {
             deviceKey = await Application.getIosIdForVendorAsync();
           } catch (error) {
-            console.error('iOS Vendor key', error);
+            throw new Error('Failed to obtain iOS Vendor key', {
+              cause: error,
+            });
           }
         } else {
           deviceKey = Application.androidId;
@@ -41,7 +47,7 @@ const useAuth = create<Auth>((set) => ({
 
     // Throw error if the device key couldn't be obtained after multiple attempts.
     if (!deviceKey) {
-      throw new Error('Sign In: Failed to obtain device key');
+      throw new Error('Failed to obtain Android ID');
     }
 
     // Save the device key for future use.

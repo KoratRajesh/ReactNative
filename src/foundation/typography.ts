@@ -108,4 +108,4 @@ const textVariants = {
 };
 
 export { textVariants };
-export type { GTMaruFont, Typeface };
+export { GTMaruFont, Typeface };

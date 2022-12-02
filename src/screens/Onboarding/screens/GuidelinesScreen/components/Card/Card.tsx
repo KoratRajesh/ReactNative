@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 
-import { ShadowView, StyledText } from '@components';
+import { Condition, ShadowView, StyledText } from '@components';
 
 import { colors } from '@foundation';
 import styles from './styles';
@@ -20,20 +20,6 @@ const Card = ({
     wrapperStyle['backgroundColor'] = buttonColor ?? colors.coolMint1;
   }
 
-  const renderedButton = hasButton ? (
-    <Pressable
-      accessible
-      accessibilityRole="button"
-      style={styles.button}
-      onPress={onPress}
-      {...props}
-    >
-      <StyledText style={styles.label} variant="h4">
-        {buttonLabel}
-      </StyledText>
-    </Pressable>
-  ) : null;
-
   return (
     <ShadowView style={wrapperStyle}>
       <View
@@ -44,7 +30,19 @@ const Card = ({
       >
         {children}
       </View>
-      {renderedButton}
+      <Condition isTrue={hasButton}>
+        <Pressable
+          accessible
+          accessibilityRole="button"
+          style={styles.button}
+          onPress={onPress}
+          {...props}
+        >
+          <StyledText style={styles.label} variant="h4">
+            {buttonLabel}
+          </StyledText>
+        </Pressable>
+      </Condition>
     </ShadowView>
   );
 };

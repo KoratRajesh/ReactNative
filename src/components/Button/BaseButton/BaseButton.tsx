@@ -1,4 +1,5 @@
 import { ActivityIndicator, Pressable } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { Stack } from '@components/Stack';
 import { AnimatedStyledText } from '@components/StyledText';
@@ -10,7 +11,6 @@ import styles from './styles';
 import { borderRadii, colors, dimensions } from '@foundation';
 
 import { Props } from './types';
-import Animated from 'react-native-reanimated';
 
 const DEFAULT_BACKGROUND_COLOR = colors.flashWhite;
 const DEFAULT_DISABLED_BACKGROUND_COLOR = colors.flashWhiteExtraLight;

@@ -1,8 +1,9 @@
-import { Dimensions, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
+  innerWrapper: { flex: 1 },
   logoImage: {
     aspectRatio: 172 / 48,
     height: dimensions[12],
@@ -12,9 +13,8 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   wrapper: {
-    height: Dimensions.get('screen').height,
+    flex: 1,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
-    width: Dimensions.get('screen').width,
   },
 });
 

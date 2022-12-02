@@ -9,6 +9,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   wrapper: {
+    alignItems: 'center',
     paddingHorizontal: gridSystem.gridTile.padding,
     paddingTop: dimensions[6],
   },

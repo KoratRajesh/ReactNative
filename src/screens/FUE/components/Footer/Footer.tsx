@@ -1,8 +1,8 @@
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import { Button, LinkText, StyledText, WavyTopContainer } from '@components';
+import { Button, StyledText, TextButton, WavyTopContainer } from '@components';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -13,8 +13,14 @@ import { Props } from './types';
 
 const Footer = ({ onButtonPress }: Props) => {
   const { bottom } = useSafeAreaInsets();
-  const paddingBottom = Math.max(bottom, dimensions[10]);
-  const style = { paddingBottom };
+  const style = { paddingBottom: Math.max(bottom, dimensions[6]) };
+
+  const openTermsAndConditions = async () => {
+    const canOpenLink = await Linking.canOpenURL(TNC_URL);
+    if (canOpenLink) {
+      Linking.openURL(TNC_URL);
+    }
+  };
 
   return (
     <WavyTopContainer>
@@ -26,11 +32,15 @@ const Footer = ({ onButtonPress }: Props) => {
           onPress={onButtonPress}
         />
         <StyledText style={styles.text} variant="b2">
-          By clicking you accept our{'\n'}
-          <LinkText style={styles.text} url={TNC_URL} variant="b2">
-            Terms and Privacy Policy
-          </LinkText>
+          By clicking you accept our
         </StyledText>
+        <View>
+          <TextButton
+            colorScheme="black"
+            label="Terms & Privacy Policy"
+            onPress={openTermsAndConditions}
+          />
+        </View>
       </View>
     </WavyTopContainer>
   );

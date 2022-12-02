@@ -3,7 +3,10 @@ interface Args {
 }
 
 const getHeaders = ({ authToken }: Args) => {
-  return { Authorization: authToken };
+  return {
+    Authorization: authToken,
+    'Content-Type': 'application/json',
+  };
 };
 
 export { getHeaders };

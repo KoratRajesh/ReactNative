@@ -30,6 +30,6 @@ export const signIn = async (payload: SignInPayload) => {
   return {
     authToken: data.auth_token,
     userId: data.user_id,
-    isOnboarded: data.is_complete,
+    isOnboardingComplete: data.is_complete,
   };
 };

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 import Animated, {
   Easing,
@@ -11,7 +12,6 @@ import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import { DigitBoxProps, Props } from './types';
-import { useState } from 'react';
 
 const DIGIT_PLACEHOLDER = '0';
 
@@ -57,6 +57,7 @@ const OtpInput = ({
         caretHidden
         disableFullscreenUI
         autoCapitalize="characters"
+        autoComplete="sms-otp"
         autoCorrect={false}
         blurOnSubmit={false}
         clearButtonMode="never"
@@ -66,6 +67,7 @@ const OtpInput = ({
         maxLength={length}
         spellCheck={false}
         style={styles.textInput}
+        textContentType="oneTimeCode"
         underlineColorAndroid="transparent"
         onBlur={blurField}
         onChangeText={onChangeText}

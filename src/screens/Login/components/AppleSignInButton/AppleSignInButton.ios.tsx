@@ -5,9 +5,10 @@ import { BaseButton } from '@components';
 
 import { useAuth } from '@hooks';
 
-import { signInWithApple } from '../../../utils';
+import { signInWithApple } from '../../utils';
+import { Logger } from '@utils';
 
-import styles from '../styles';
+import styles from './styles';
 import { colors } from '@foundation';
 
 const AppleSignInButton = () => {
@@ -20,8 +21,9 @@ const AppleSignInButton = () => {
       const userData = await signInWithApple();
       await signInUser(userData);
     } catch (error) {
-      // TODO: Integrate error logging service.
-      console.error('Failed to sign in with Apple', error);
+      Logger.error({
+        error: new Error('Failed to sign in with Apple', { cause: error }),
+      });
     } finally {
       setIsLoading(false);
     }

@@ -1,8 +1,4 @@
-export interface CountryCodeChipProps {
-  isDisabled?: boolean;
-  isInvalid?: boolean;
-}
-
 export interface Props {
+  isSigningInFromBackground?: boolean;
   onSubmit?: (number: string) => void;
 }

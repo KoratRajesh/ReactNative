@@ -9,7 +9,7 @@ const StyledText = ({ children, style, variant = 'b1-m', ...props }: Props) => {
   const fontStyle = textVariants[variant];
 
   return (
-    <Text style={[styles.text, style, fontStyle]} {...props}>
+    <Text style={[styles.text, fontStyle, style]} {...props}>
       {children}
     </Text>
   );

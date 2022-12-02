@@ -9,6 +9,7 @@ import {
   TextField,
 } from '@components';
 
+import { Logger } from '@utils';
 import { getFormattedNumberString } from '../../utils';
 
 import styles from './styles';
@@ -50,7 +51,7 @@ const PhoneNumberForm = ({ countryCode, onSubmit }: Props) => {
         await onSubmit(number);
       }
     } catch (error) {
-      throw new Error(error);
+      Logger.error({ error });
     } finally {
       setIsButtonLoading(false);
     }

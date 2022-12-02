@@ -20,6 +20,10 @@ const ADAPTIVE_ICON_PATH = IS_STAGING
 
 const CLOUDINARY_CLOUD_NAME = 'schmooze';
 
+const FIREBASE_RECAPTCHA_URL_SCHEME = IS_STAGING
+  ? 'com.googleusercontent.apps.875669912739-jta25r8un75fls5umgqdcphi8gjv8umk'
+  : 'com.googleusercontent.apps.748286713278-brvlbhrj5dqdemjl0oiao7q6c6bbuokc';
+
 export default {
   name: APP_NAME,
   slug: 'schmooze',
@@ -42,6 +46,9 @@ export default {
     icon: ICON_PATH,
     supportsTablet: true,
     usesAppleSignIn: true,
+    infoPlist: {
+      UIBackgroundModes: ['fetch', 'remote-notification'],
+    },
   },
   android: {
     adaptiveIcon: {
@@ -65,7 +72,7 @@ export default {
       {
         ios: { useFrameworks: 'static' },
         android: {
-          kotlinVersion: '1.6.10',
+          kotlinVersion: '1.6.21',
           enableProguardInReleaseBuilds: true,
           extraProguardRules:
             '-keep public class com.horcrux.svg.** {*;} ' +
@@ -75,15 +82,8 @@ export default {
         },
       },
     ],
-    [
-      'expo-navigation-bar',
-      {
-        position: 'absolute',
-        visibility: 'hidden',
-        behavior: 'inset-swipe',
-        backgroundColor: '#00000080',
-      },
-    ],
+    // TODO: Remove this if not used anywhere.
+    ['expo-navigation-bar', { position: 'relative' }],
     [
       'with-rn-image-crop-picker',
       {
@@ -96,6 +96,15 @@ export default {
   ],
   extra: {
     eas: { projectId: '06d4d554-1fe8-4c25-85fd-59d09938130c' },
+    gSignInWebClientId: IS_STAGING
+      ? '875669912739-0lcv3j6sv1ajmbvqhq79c4oc1e0sihvv.apps.googleusercontent.com'
+      : '748286713278-8eudsui7fjihndprg1tf7d0p3bga4rm8.apps.googleusercontent.com',
+    storageEncryptionKey: IS_STAGING ? '8212F8EC59373' : 'FF5FD4295938E',
+
+    // Data variables
+    apiOrigin: IS_STAGING
+      ? 'https://viserion.schmooze.tech'
+      : 'https://drogon.schmooze.tech',
     cloudinaryCloudName: CLOUDINARY_CLOUD_NAME,
     cloudinaryDomain: `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}`,
     cloudinaryPresets: {
@@ -111,10 +120,23 @@ export default {
     },
     countryCode: IS_STAGING ? '+91' : '+1',
     countryName: IS_STAGING ? 'IN' : 'US',
+    otpLength: 6,
     requestRetryCount: 3,
     termsAndConditionsUrl: 'https://lumosincai.wixsite.com/termsand-conditions',
     userGalleryMaxCount: 4,
+    userGenders: ['Male', 'Female', 'Non-binary'],
     userMinAge: 18,
     userMaxAge: 45,
+    userPronouns: [
+      'He/Him',
+      'She/Her',
+      'They/Them',
+      'Ey/Em',
+      'Xe/Xm',
+      'Ze/Zem',
+      'Hir/Hirs',
+      'Zir/Zirs',
+      'Per/Pers',
+    ],
   },
 };

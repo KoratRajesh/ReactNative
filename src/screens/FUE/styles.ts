@@ -8,7 +8,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingBottom: dimensions[8],
   },
-  logoImage: { width: gridSystem.screenGrid.getWidthByColumns(4) },
+  logoImage: {
+    aspectRatio: 339 / 134,
+    height: (gridSystem.screenGrid.getWidthByColumns(4) * 134) / 339,
+    resizeMode: 'contain',
+  },
   logoWrapper: {
     alignItems: 'center',
     justifyContent: 'center',

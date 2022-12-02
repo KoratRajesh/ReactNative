@@ -1,6 +1,7 @@
 import { Pressable } from 'react-native';
 
 import { pickProfilePic } from '../../utils';
+import { Logger } from '@utils';
 
 import { styles } from './styles';
 
@@ -15,9 +16,9 @@ const AddImageTile = ({ onImageSelect }: Props) => {
         await onImageSelect(profilePic);
       }
     } catch (error) {
-      // TODO: Integrate with error logging service.
-      // TODO: Remove console statements.
-      console.error('Failed to obtain profile pic', error);
+      Logger.error({
+        error: new Error('Failed to obtain profile pic', { cause: error }),
+      });
     }
   };
 

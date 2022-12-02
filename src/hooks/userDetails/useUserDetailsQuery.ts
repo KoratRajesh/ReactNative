@@ -1,11 +1,16 @@
 import { useQuery, UseQueryOptions } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 
-import { useAuth } from '@hooks/useAuth';
+import { useAuth, useSignInStatus } from '../auth';
 
 import { getUserProfile } from '@api';
 
-import { getDobString, mapValueToReviewState, QueryKeyGenerator } from '@utils';
+import {
+  getDobString,
+  Logger,
+  mapValueToReviewState,
+  QueryKeyGenerator,
+} from '@utils';
 import { primitiveStorage, UserInfoStorageKeys } from '@storage';
 
 import { UserProfile } from '@types';
@@ -19,21 +24,22 @@ type Options = Omit<
 
 const useUserDetailsQuery = (options: Options) => {
   const authToken = useAuth((auth) => auth.token);
-  const isQueryEnabled = authToken !== null;
+  const { isSignedIn } = useSignInStatus();
 
   const userDetailsQuery = useQuery({
     queryKey: QueryKeyGenerator.SelfUser(),
     queryFn: () => getUserProfile({ authToken }),
     cacheTime: Infinity,
-    enabled: isQueryEnabled,
+    enabled: isSignedIn,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
     retry: REQUEST_RETRY_COUNT,
     onSuccess: saveUserDataToStorage,
     placeholderData: getUserDataFromStorage,
-
-    // TODO: Integrate with error logging service.
-    onError: (err) => console.error('Failed to fetch self user data.', err),
+    onError: (error) =>
+      Logger.error({
+        error: new Error('Failed to fetch self user data', { cause: error }),
+      }),
     ...options,
   });
 

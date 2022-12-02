@@ -16,7 +16,11 @@ const ProgressBar = ({ progress, color = colors.lilacPurple }: Props) => {
 
   const progressBarStyle = useAnimatedStyle(() => {
     const width = `${progressAnimation.value}%`;
-    return { width, backgroundColor: color };
+    return {
+      width,
+      backgroundColor: color,
+      opacity: progressAnimation.value === 0 ? 0 : 1,
+    };
   });
 
   useEffect(() => {

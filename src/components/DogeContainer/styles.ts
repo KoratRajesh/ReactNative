@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { dimensions, gridSystem } from '@foundation';
+import { borderWidths, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   doge: {
@@ -15,6 +15,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   shadowBox: {
+    borderWidth: borderWidths.normal,
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
     paddingVertical: dimensions[8],
   },

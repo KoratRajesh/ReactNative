@@ -1,19 +1,13 @@
-import { Dimensions, StyleSheet } from 'react-native';
-
-const { height, width } = Dimensions.get('screen');
+import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   background: {
-    height,
-    position: 'absolute',
-    width,
+    ...StyleSheet.absoluteFillObject,
+    height: '100%',
+    width: '100%',
     zIndex: 0,
   },
-  container: { flex: 1 },
-  wrapper: {
-    flex: 1,
-    overflow: 'hidden',
-  },
+  wrapper: { flex: 1 },
 });
 
 export default styles;

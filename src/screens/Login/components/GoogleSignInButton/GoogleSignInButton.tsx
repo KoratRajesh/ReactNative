@@ -6,6 +6,7 @@ import { BaseButton } from '@components';
 import { useAuth } from '@hooks';
 
 import { signInWithGoogle } from '../../utils';
+import { Logger } from '@utils';
 
 import styles from './styles';
 import { colors } from '@foundation';
@@ -20,8 +21,9 @@ const GoogleSignInButton = () => {
       const userData = await signInWithGoogle();
       await signInUser(userData);
     } catch (error) {
-      // TODO: Integrate error logging service.
-      console.error('Failed to sign in with Google', error);
+      Logger.error({
+        error: new Error('Failed to sign in with Google', { cause: error }),
+      });
     } finally {
       setIsLoading(false);
     }

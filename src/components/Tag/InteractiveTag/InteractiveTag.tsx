@@ -1,7 +1,7 @@
 import { Pressable } from 'react-native';
 
-import { StyledText } from '@components/StyledText';
 import { Stack } from '@components/Stack';
+import { StyledText } from '@components/StyledText';
 
 import { styles } from './styles';
 import { colorSchemes } from './colorSchemes';

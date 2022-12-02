@@ -1,4 +1,4 @@
-import { Dimensions, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { gridSystem } from '@foundation';
 
@@ -8,7 +8,8 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     position: 'absolute',
-    width: Dimensions.get('screen').width,
+    right: 0,
+    width: '100%',
   },
 });
 

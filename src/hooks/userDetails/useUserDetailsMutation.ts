@@ -1,7 +1,7 @@
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 
-import { useAuth } from './useAuth';
 import { useQueryClient } from '@providers';
+import { useAuth } from '../auth';
 
 import { saveUserProfile } from '@api';
 
@@ -14,31 +14,32 @@ type ApiParams = Parameters<SaveUserProfileAPI>[0];
 type UserData = ApiParams['userData'];
 type ApiReturnType = ReturnType<SaveUserProfileAPI>;
 
-interface Args {
-  userData: UserData;
-  options: Omit<
-    UseMutationOptions<Awaited<ApiReturnType>, unknown, void, unknown>,
-    'mutationFn'
-  >;
-}
+type Options = Omit<
+  UseMutationOptions<Awaited<ApiReturnType>, unknown, UserData, unknown>,
+  'mutationFn'
+>;
 
 const useUserDetailsMutation = ({
-  userData,
-  options: { onMutate, onSuccess, ...otherOptions },
-}: Args) => {
+  onMutate,
+  onSuccess,
+  ...options
+}: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
 
   const userDetailsMutation = useMutation({
-    mutationFn: () =>
+    mutationFn: (userData) =>
       saveUserProfile({
         authToken,
         userData,
       }),
-    onMutate: (...args) => {
+    onMutate: (userData) => {
       queryClient.setQueryData(
         QueryKeyGenerator.SelfUser(),
-        (prevData: UserProfile) => {
+        (data: UserProfile) => {
+          // TODO: Remove this after initializing useUserProfile call.
+          const prevData: Record<string, any> = data ?? {};
+
           return {
             ...prevData,
             bio: userData.bio ?? prevData.bio,
@@ -62,10 +63,10 @@ const useUserDetailsMutation = ({
       );
 
       if (onMutate) {
-        onMutate(...args);
+        onMutate(userData);
       }
     },
-    onSuccess: (data, ...args) => {
+    onSuccess: (data, userData, context) => {
       queryClient.setQueryData(
         QueryKeyGenerator.SelfUser(),
         (prevData: UserProfile) => {
@@ -78,10 +79,10 @@ const useUserDetailsMutation = ({
       );
 
       if (onSuccess) {
-        onSuccess(data, ...args);
+        onSuccess(data, userData, context);
       }
     },
-    ...otherOptions,
+    ...options,
   });
 
   return userDetailsMutation;

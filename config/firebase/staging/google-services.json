@@ -111,6 +111,14 @@
           }
         },
         {
+          "client_id": "875669912739-embck1h2ppm5009gikr9dmnmh0eb254b.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.schmoozeapps.schmooze.staging",
+            "certificate_hash": "2ec8bd11e8da8b30e6c2d9539531866d2f3d32e8"
+          }
+        },
+        {
           "client_id": "875669912739-0lcv3j6sv1ajmbvqhq79c4oc1e0sihvv.apps.googleusercontent.com",
           "client_type": 3
         }

@@ -24,7 +24,6 @@ module.exports = function (api) {
           },
         },
       ],
-      'module:react-native-dotenv',
 
       /**
        * @note Reanimated plugin has to be the last item in the array.

@@ -7,6 +7,7 @@ import { Button, StyledText } from '@components';
 import { BottomSheet } from '../../BottomSheet';
 
 import { pickProfilePic } from '../../../utils';
+import { Logger } from '@utils';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -15,21 +16,22 @@ import { Props } from './types';
 
 const Menu = ({ picState, onImageUpload, onProcessComplete }: Props) => {
   const { bottom } = useSafeAreaInsets();
-  const bottomSheetStyle = { paddingBottom: Math.max(dimensions[10], bottom) };
+  const bottomSheetStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
-  let message = '';
-  let buttonLabel = 'Upload a photo';
   let buttonHandler: () => void = async () => {
     try {
       const profilePic = await pickProfilePic();
       await onImageUpload(profilePic);
     } catch (error) {
-      // TODO: Integrate with error logging service.
-      // TODO: Remove console statements.
-      console.error('Failed to obtain profile pic', error);
+      Logger.error({
+        error: new Error('Failed to obtain profile pic', { cause: error }),
+      });
     }
   };
 
+  let message = '';
+  let buttonLabel = 'Upload a photo';
+  let isDisabled = false;
   switch (picState) {
     case 'approved':
       message = 'We are good to go';
@@ -41,6 +43,7 @@ const Menu = ({ picState, onImageUpload, onProcessComplete }: Props) => {
       break;
     case 'uploading':
       message = 'Please wait a while...';
+      isDisabled = true;
       break;
   }
 
@@ -65,6 +68,7 @@ const Menu = ({ picState, onImageUpload, onProcessComplete }: Props) => {
         {/* TODO: Add button icon */}
         <Button
           colorScheme="purple"
+          isDisabled={isDisabled}
           label={buttonLabel}
           variant="primary"
           onPress={buttonHandler}

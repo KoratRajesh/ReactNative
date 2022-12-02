@@ -7,6 +7,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Bullets } from '../Bullets';
+import { Condition } from '@components/Condition';
 
 import { styles } from './styles';
 import { dimensions, gridSystem } from '@foundation';
@@ -87,6 +88,7 @@ const Carousel = ({
     },
   });
 
+  const isBulletsBarVisible = hasBullets && tileCount > 1;
   const activeBulletIndex = useDerivedValue(() => {
     if (hasBullets) {
       return Math.round(internalScrollOffset.value / tileWidth);
@@ -94,13 +96,6 @@ const Carousel = ({
 
     return 0;
   });
-
-  const renderedBullets =
-    hasBullets && tileCount > 1 ? (
-      <View style={styles.bulletsWrapper}>
-        <Bullets activeIndex={activeBulletIndex} count={tileCount} />
-      </View>
-    ) : null;
 
   return (
     <View>
@@ -120,7 +115,11 @@ const Carousel = ({
       >
         {renderedChildren}
       </Animated.ScrollView>
-      {renderedBullets}
+      <Condition isTrue={isBulletsBarVisible}>
+        <View style={styles.bulletsWrapper}>
+          <Bullets activeIndex={activeBulletIndex} count={tileCount} />
+        </View>
+      </Condition>
     </View>
   );
 };

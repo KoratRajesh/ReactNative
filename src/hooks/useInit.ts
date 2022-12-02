@@ -4,7 +4,7 @@ import { loadAsync as loadFontsAsync } from 'expo-font';
 import NetInfo from '@react-native-community/netinfo';
 import { onlineManager, focusManager } from '@tanstack/react-query';
 
-import { useAuth } from './useAuth';
+import { useAuth } from './auth';
 
 import { primitiveStorage, StorageKeys } from '@storage';
 

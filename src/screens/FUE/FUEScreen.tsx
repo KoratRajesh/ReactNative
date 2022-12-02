@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { Dimensions, Image, View } from 'react-native';
+import { Image, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
+import { useSafeAreaFrame } from 'react-native-safe-area-context';
 
 import { PageCarousel } from '@components';
 import { CarouselPage, Footer } from './components';
@@ -11,14 +12,13 @@ import styles from './styles';
 
 import { CarouselPageData, Props } from './types';
 
-const TILE_WIDTH = Dimensions.get('screen').width;
-
 const FUEScreen = ({ navigation }: Props) => {
   const navigateToLoginScreen = () => {
     navigation?.navigate(ScreenRoutes.Login);
   };
 
-  const scrollOffset = useSharedValue(-TILE_WIDTH);
+  const { width } = useSafeAreaFrame();
+  const scrollOffset = useSharedValue(-width);
   useEffect(() => {
     scrollOffset.value = 0;
   }, [scrollOffset]);
@@ -30,7 +30,7 @@ const FUEScreen = ({ navigation }: Props) => {
       positionIndex={index}
       scrollOffset={scrollOffset}
       title={title}
-      width={TILE_WIDTH}
+      width={width}
     />
   ));
 
@@ -39,6 +39,7 @@ const FUEScreen = ({ navigation }: Props) => {
       {/* Logo and Tagline */}
       <View style={styles.logoWrapper}>
         <Image
+          resizeMethod="resize"
           resizeMode="contain"
           source={require('@images/fue-screen/logo-full.webp')}
           style={styles.logoImage}
@@ -47,7 +48,7 @@ const FUEScreen = ({ navigation }: Props) => {
 
       {/* Carousel */}
       <View style={styles.carouselWrapper}>
-        <PageCarousel scrollOffset={scrollOffset} width={TILE_WIDTH}>
+        <PageCarousel scrollOffset={scrollOffset} width={width}>
           {renderedCarouselItems}
         </PageCarousel>
       </View>

@@ -1,7 +1,7 @@
 import { View, ViewStyle } from 'react-native';
 
 import styles from './styles';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 import { Props } from './types';
 
@@ -11,20 +11,26 @@ const ShadowView = ({
   shadowOffset = dimensions[2],
   ...props
 }: Props) => {
-  const { backgroundColor, ...borderRadiusStyles } = getStyleValues(style);
+  const { backgroundColor, outerWrapperRadiusStyles, innerRadiusStyles } =
+    getStyleValues(style);
 
   return (
     <View
-      style={[styles.wrapper, style, borderRadiusStyles, { backgroundColor }]}
+      style={[
+        styles.wrapper,
+        style,
+        outerWrapperRadiusStyles,
+        { backgroundColor },
+      ]}
       {...props}
     >
       {/* Dark overlay */}
-      <View style={[styles.darkOverlay, borderRadiusStyles]} />
+      <View style={[styles.darkOverlay, innerRadiusStyles]} />
 
       {/* Bright overlay */}
       <View
         style={[
-          borderRadiusStyles,
+          innerRadiusStyles,
           styles.brightOverlay,
           {
             backgroundColor,
@@ -58,17 +64,35 @@ const getStyleValues = (style?: ViewStyle) => {
   const borderTopRightRadius = style?.borderTopRightRadius ?? borderRadius;
   const borderTopStartRadius = style?.borderTopStartRadius ?? borderRadius;
 
+  // Border Width
+  const defaultBorderWidth = borderWidths.thicker;
+  const borderWidth = style?.borderWidth ?? defaultBorderWidth;
+
   return {
     backgroundColor,
-    borderRadius,
-    borderBottomEndRadius,
-    borderBottomLeftRadius,
-    borderBottomRightRadius,
-    borderBottomStartRadius,
-    borderTopEndRadius,
-    borderTopLeftRadius,
-    borderTopRightRadius,
-    borderTopStartRadius,
+    outerWrapperRadiusStyles: {
+      borderRadius,
+      borderBottomEndRadius,
+      borderBottomLeftRadius,
+      borderBottomRightRadius,
+      borderBottomStartRadius,
+      borderTopEndRadius,
+      borderTopLeftRadius,
+      borderTopRightRadius,
+      borderTopStartRadius,
+      borderWidth,
+    },
+    innerRadiusStyles: {
+      borderRadius: borderRadius - borderWidth,
+      borderBottomEndRadius: borderBottomEndRadius - borderWidth,
+      borderBottomLeftRadius: borderBottomLeftRadius - borderWidth,
+      borderBottomRightRadius: borderBottomRightRadius - borderWidth,
+      borderBottomStartRadius: borderBottomStartRadius - borderWidth,
+      borderTopEndRadius: borderTopEndRadius - borderWidth,
+      borderTopLeftRadius: borderTopLeftRadius - borderWidth,
+      borderTopRightRadius: borderTopRightRadius - borderWidth,
+      borderTopStartRadius: borderTopStartRadius - borderWidth,
+    },
   };
 };
 

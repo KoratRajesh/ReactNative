@@ -106,6 +106,7 @@ const TextInput = forwardRef<RNTextInput, Props>(
           {icon}
           <AnimatedTextInput
             ref={ref ?? inputRef}
+            cursorColor={borderColor}
             editable={!isDisabled}
             placeholderTextColor={placeholderColor}
             style={[styles.input, textInputStyle]}

@@ -4,12 +4,14 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { Condition } from '@components/Condition';
+import { AnimatedStyledText } from '@components/StyledText';
+
 import { states } from '../states';
 
 import styles from './styles';
 
 import { Props } from './types';
-import { AnimatedStyledText } from '@components/StyledText';
 
 const TIMING_CONFIG = {
   duration: 150,
@@ -44,20 +46,16 @@ const RawInput = ({
   });
 
   const placeholderStyle = useAnimatedStyle(() => {
-    return {
-      color: withTiming(placeholderColor, TIMING_CONFIG),
-    };
+    return { color: withTiming(placeholderColor, TIMING_CONFIG) };
   });
-
-  const renderedContent = children ?? (
-    <AnimatedStyledText style={placeholderStyle} variant="b1">
-      {placeholder}
-    </AnimatedStyledText>
-  );
 
   return (
     <Animated.View style={[styles.wrapper, wrapperStyle, style]} {...props}>
-      {renderedContent}
+      <Condition fallback={children} isTrue={!children}>
+        <AnimatedStyledText style={placeholderStyle} variant="b1">
+          {placeholder}
+        </AnimatedStyledText>
+      </Condition>
     </Animated.View>
   );
 };

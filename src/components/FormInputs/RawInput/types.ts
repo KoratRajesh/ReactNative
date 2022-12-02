@@ -1,8 +1,8 @@
-import { ReactNode } from 'react';
+import { ReactElement } from 'react';
 import { AccessibilityProps, ViewStyle } from 'react-native';
 
 export interface Props extends AccessibilityProps {
-  children?: ReactNode;
+  children?: ReactElement;
   isDisabled?: boolean;
   isFocused?: boolean;
   isInvalid?: boolean;

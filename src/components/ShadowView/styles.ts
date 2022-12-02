@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, borderWidths, colors } from '@foundation';
+import { borderRadii, colors } from '@foundation';
 
 const styles = StyleSheet.create({
   brightOverlay: {
@@ -16,7 +16,6 @@ const styles = StyleSheet.create({
   wrapper: {
     borderColor: colors.black,
     borderRadius: borderRadii.lg,
-    borderWidth: borderWidths.thicker,
     overflow: 'hidden',
   },
 });

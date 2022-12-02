@@ -1,8 +1,9 @@
 import { forwardRef, Fragment, useImperativeHandle, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Constants from 'expo-constants';
 
-import { RawField, StyledText } from '@components';
+import { Condition, Divider, RawField, Stack, StyledText } from '@components';
 import { BottomSheet } from '../../BottomSheet';
 import { RadioTile } from '../../RadioTile';
 import { InputValue } from '../../InputValue';
@@ -14,13 +15,13 @@ import { FormFieldRef, Props } from '../types';
 
 type Value = string;
 
-// TODO: Move this to expo-constants.
-const GENDERS = ['Male', 'Female', 'Non-binary'];
+const genders = Constants.expoConfig.extra.userGenders;
 
 const GenderField = forwardRef<FormFieldRef<Value>, Props<Value>>(
   (
     {
       defaultValue = '',
+      isFirstField = false,
       isInitiallyFocused = false,
       bottomSheetContent,
       bottomSheetHeader,
@@ -56,7 +57,7 @@ const GenderField = forwardRef<FormFieldRef<Value>, Props<Value>>(
       }
     };
 
-    const renderedTiles = GENDERS.map((gender, index) => {
+    const renderedTiles = genders.map((gender, index) => {
       const isSelected = selectedGender === gender;
       const selectGender = () => {
         setSelectedGender(gender);
@@ -67,7 +68,7 @@ const GenderField = forwardRef<FormFieldRef<Value>, Props<Value>>(
         }
       };
 
-      const isNotLast = index !== GENDERS.length - 1;
+      const isNotLast = index !== genders.length - 1;
 
       return (
         <Fragment key={gender}>
@@ -77,28 +78,37 @@ const GenderField = forwardRef<FormFieldRef<Value>, Props<Value>>(
             onPress={selectGender}
           />
 
-          {isNotLast ? <View style={styles.divider} /> : null}
+          <Condition isTrue={isNotLast}>
+            <View style={styles.divider} />
+          </Condition>
         </Fragment>
       );
     });
 
-    const renderedField = isFocused ? (
-      <RawField
-        isFocused
-        invalidFeedbackText="Gender cannot be empty"
-        isInvalid={isInvalid}
-        label="My gender is"
-        placeholder="Select gender"
-      >
+    const renderedFieldContent =
+      selectedGender.length > 0 ? (
         <StyledText variant="b1">{selectedGender}</StyledText>
-      </RawField>
-    ) : (
-      <InputValue value={selectedGender} onPress={editHandler} />
-    );
+      ) : null;
 
     return (
       <>
-        {renderedField}
+        <Condition
+          fallback={<InputValue value={selectedGender} onPress={editHandler} />}
+          isTrue={isFocused}
+        >
+          <Stack gap={dimensions[3]}>
+            {!isFirstField ? <Divider /> : null}
+            <RawField
+              isFocused
+              invalidFeedbackText="Gender cannot be empty"
+              isInvalid={isInvalid}
+              label="My gender is"
+              placeholder="Select gender"
+            >
+              {renderedFieldContent}
+            </RawField>
+          </Stack>
+        </Condition>
         <BottomSheet isVisible={isFocused} style={bottomSheetStyle}>
           {bottomSheetHeader}
           {renderedTiles}

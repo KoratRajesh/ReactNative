@@ -12,7 +12,13 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useNavigation } from '@react-navigation/native';
 
-import { ShadowView, Stack, StyledText, TextButton } from '@components';
+import {
+  Condition,
+  ShadowView,
+  Stack,
+  StyledText,
+  TextButton,
+} from '@components';
 
 import { states } from '../states';
 
@@ -61,14 +67,16 @@ const StatusTile = ({ picState = 'noImage', style }: Props) => {
           identifier={picState}
           title={stateData.title}
         >
-          {'button' in stateData ? (
+          <Condition isTrue={'button' in stateData}>
             <TextButton
-              colorScheme={stateData.button.colorScheme}
-              label={stateData.button.title}
+              label={'button' in stateData ? stateData.button.title : null}
               size="sm"
+              colorScheme={
+                'button' in stateData ? stateData.button.colorScheme : null
+              }
               onPress={buttonPressHandler}
             />
-          ) : null}
+          </Condition>
         </AnimatedDetails>
       </Stack>
     </ShadowView>

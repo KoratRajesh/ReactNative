@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
     height: dimensions[5],
     position: 'absolute',
     right: -dimensions[1],
-    top: -dimensions[1],
+    top: dimensions[0],
   },
   errorText: { color: colors.cinnabarRed },
   tile: {

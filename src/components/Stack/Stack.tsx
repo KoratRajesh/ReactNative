@@ -10,6 +10,7 @@ const Stack = ({
   style,
   direction = 'column',
   gap = dimensions[0],
+  ...props
 }: Props) => {
   const renderedChildren: JSX.Element[] = [];
   const gapStyle = {
@@ -33,7 +34,7 @@ const Stack = ({
   });
 
   return (
-    <View style={[style, { flexDirection: direction }]}>
+    <View style={[style, { flexDirection: direction }]} {...props}>
       {renderedChildren}
     </View>
   );
