@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -7,8 +8,6 @@ import Animated, {
 
 import { StyledText } from '@components/StyledText';
 import { Stack } from '@components/Stack';
-
-import { useChip } from './hooks';
 
 import { styles } from './styles';
 import { borderWidths, colors, dimensions, outerShadows } from '@foundation';
@@ -24,10 +23,14 @@ const Chip = ({
   label,
   onChange,
 }: Props) => {
-  const { isChipSelected, isPressed, onPressIn, onPressOut } =
-    useChip(isSelected);
-  const pressInHandler = () => onPressIn();
-  const pressOutHandler = () => onPressOut(onChange);
+  const [isPressed, setIsPressed] = useState(false);
+  const pressInHandler = () => setIsPressed(true);
+  const pressOutHandler = () => {
+    setIsPressed(false);
+    if (onChange) {
+      onChange(!isSelected);
+    }
+  };
 
   const contentWrapperStyle = useAnimatedStyle(() => {
     const { x, y } = outerShadows.sm;
@@ -43,7 +46,7 @@ const Chip = ({
       yOffset = 0;
     }
 
-    if (isChipSelected) {
+    if (isSelected) {
       xOffset = 0;
       yOffset = 0;
       borderWidth = borderWidths.thicker;
@@ -59,7 +62,7 @@ const Chip = ({
       borderColor = colors.chillGrey5;
     }
 
-    const isAnimationBouncy = isChipSelected || isPressed;
+    const isAnimationBouncy = isSelected || isPressed;
     const config = {
       mass: isAnimationBouncy ? 0.05 : 0.5,
       stiffness: isAnimationBouncy ? 350 : 150,
@@ -78,7 +81,7 @@ const Chip = ({
   });
 
   let contentColor = colors.vampireBlack;
-  if (isChipSelected) {
+  if (isSelected) {
     contentColor = colorSchemes[colorScheme].contentColor;
   }
   if (isDisabled) {

@@ -1,2 +1,2 @@
-export * from './OutlinedText';
-export * from './ShadowOutlinedText';
+export { OutlinedText } from './OutlinedText';
+export type { Props as OutlinedTextProps } from './types';

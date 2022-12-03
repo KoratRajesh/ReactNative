@@ -19,7 +19,7 @@
       "@navigation/*": ["./navigation/*"],
       "@providers": ["./providers/index"],
       "@providers/*": ["./providers/*"],
-      "@routes": ["./Routes"],
+      "@routes": ["./screens/routes"],
       "@screens": ["./screens/index"],
       "@screens/*": ["./screens/*"],
       "@storage": ["./storage/index"],

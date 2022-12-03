@@ -24,4 +24,8 @@ Box.args = {
     height: 100,
     padding: 20,
   },
+  shadowOffset: {
+    x: 0,
+    y: 8,
+  },
 };

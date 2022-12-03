@@ -1,0 +1,54 @@
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { BottomSheetHost, OutlinedText, Stack } from '@components';
+import { KeyboardAccessoryViewHost, ProfileCard } from './components';
+import { ProfileProgressBar } from '../../components';
+
+import { OnboardingScreenRoutes } from '../../routes';
+
+import styles from './styles';
+import { dimensions } from '@foundation';
+
+import { Props } from './types';
+
+const ProfileFormScreen = ({ navigation, route }: Props) => {
+  const { top, bottom } = useSafeAreaInsets();
+  const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
+  const innerWrapperStyle = {
+    ...styles.innerWrapper,
+    paddingBottom: Math.max(dimensions[10], bottom),
+  };
+
+  const goToMatchPreferencesScreen = () =>
+    navigation.navigate(OnboardingScreenRoutes.MatchPreferences);
+
+  return (
+    <View style={styles.wrapper}>
+      <Stack
+        gap={dimensions[5]}
+        style={{
+          ...contentWrapperStyle,
+          ...styles.contentWrapper,
+        }}
+      >
+        <View>
+          <OutlinedText shadowVariant="lg" variant="h2-pro">
+            MY PROFILE
+          </OutlinedText>
+        </View>
+        <Stack gap={dimensions[4]} style={innerWrapperStyle}>
+          <ProfileProgressBar />
+          <ProfileCard
+            formFields={route.params.formFields}
+            onFormComplete={goToMatchPreferencesScreen}
+          />
+        </Stack>
+      </Stack>
+      <BottomSheetHost />
+      <KeyboardAccessoryViewHost />
+    </View>
+  );
+};
+
+export { ProfileFormScreen };

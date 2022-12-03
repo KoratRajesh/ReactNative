@@ -8,7 +8,10 @@ import { Props } from './types';
 const ShadowView = ({
   children,
   style,
-  shadowOffset = dimensions[2],
+  shadowOffset = {
+    x: 0,
+    y: dimensions[2],
+  },
   ...props
 }: Props) => {
   const { backgroundColor, outerWrapperRadiusStyles, innerRadiusStyles } =
@@ -34,7 +37,8 @@ const ShadowView = ({
           styles.brightOverlay,
           {
             backgroundColor,
-            bottom: shadowOffset,
+            bottom: shadowOffset.y,
+            right: shadowOffset.x,
           },
         ]}
       />
@@ -65,7 +69,7 @@ const getStyleValues = (style?: ViewStyle) => {
   const borderTopStartRadius = style?.borderTopStartRadius ?? borderRadius;
 
   // Border Width
-  const defaultBorderWidth = borderWidths.thicker;
+  const defaultBorderWidth = borderWidths.normal;
   const borderWidth = style?.borderWidth ?? defaultBorderWidth;
 
   return {

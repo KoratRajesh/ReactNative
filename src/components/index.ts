@@ -1,4 +1,5 @@
 export * from './BidirectionalGapContainer';
+export * from './BottomSheet';
 export * from './Button';
 export * from './Carousel';
 export * from './Chip';
@@ -14,6 +15,7 @@ export * from './ProgressBar';
 export * from './Radio';
 export * from './ScreenFrame';
 export * from './ShadowView';
+export * from './Slider';
 export * from './Stack';
 export * from './StyledText';
 export * from './Tag';

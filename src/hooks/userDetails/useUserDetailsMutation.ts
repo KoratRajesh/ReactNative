@@ -82,6 +82,8 @@ const useUserDetailsMutation = ({
         onSuccess(data, userData, context);
       }
     },
+    retry: 3,
+    retryDelay: (attempt) => attempt * 1000,
     ...options,
   });
 
@@ -89,3 +91,4 @@ const useUserDetailsMutation = ({
 };
 
 export { useUserDetailsMutation };
+export type { UserData as UserDetailsMutationDataParam };

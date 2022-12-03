@@ -1,1 +1,0 @@
-export { ShadowOutlinedText } from './ShadowOutlinedText';

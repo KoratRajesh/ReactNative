@@ -1,0 +1,21 @@
+import { StyleSheet } from 'react-native';
+
+import { borderRadii, colors, dimensions } from '@foundation';
+
+const styles = StyleSheet.create({
+  ageRangeHeaderWrapper: {
+    alignItems: 'flex-start',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  ageRangeWrapper: {
+    backgroundColor: colors.flashWhite,
+    borderRadius: borderRadii['2xs'],
+    flexDirection: 'row',
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1],
+  },
+  rangeText: { color: colors.lilacPurple },
+});
+
+export default styles;

@@ -5,6 +5,7 @@ import { registerRootComponent } from 'expo';
 import * as SplashScreen from 'expo-splash-screen';
 import { PortalProvider } from '@gorhom/portal';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ScreenFrame } from '@components';
 import { Navigator } from '@navigation';
@@ -36,7 +37,9 @@ const App = () => {
       <StatusBar backgroundColor={colors.transparent} />
       {/* TODO: Change background doodle image. */}
       <ScreenFrame bgSource={require('@images/common/background.webp')}>
-        <Navigator />
+        <GestureHandlerRootView style={{ flex: 1 }}>
+          <Navigator />
+        </GestureHandlerRootView>
       </ScreenFrame>
     </StrictMode>
   );

@@ -1,2 +1,2 @@
-export * from './GuidelinesScreen';
-export * from './ProfileFormScreen';
+export * from './MatchPreferences';
+export * from './ProfileForm';

@@ -1,0 +1,20 @@
+import { SharedValue } from 'react-native-reanimated';
+
+export interface Props {
+  initialStart?: number;
+  min: number;
+  max: number;
+  initialEnd?: number;
+  onChange?: (start: number, end: number) => void;
+}
+
+export interface ThumbProps {
+  labelMax: number;
+  labelMin: number;
+  maxTranslateX: number | SharedValue<number>;
+  minTranslateX: number | SharedValue<number>;
+  trackWidth: number;
+  translateX: SharedValue<number>;
+  translateXOffset?: number;
+  onDragEnd?: (translateX: number) => void;
+}

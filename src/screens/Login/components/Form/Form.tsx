@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import Constants from 'expo-constants';
 import auth from '@react-native-firebase/auth';
@@ -16,7 +17,6 @@ import { Logger } from '@utils';
 import styles from './styles';
 
 import { OtpFormWithAuthProps } from './types';
-import { useEffect, useState } from 'react';
 
 const COUNTRY_CODE = Constants.expoConfig.extra.countryCode;
 const COUNTRY_NAME = Constants.expoConfig.extra.countryName;
@@ -55,23 +55,30 @@ const Form = () => {
 const OtpFormWithAuth = ({ onOtpVerification }: OtpFormWithAuthProps) => {
   const [isSigningInFromBackground, setIsSigningInFromBackground] =
     useState<boolean>(false);
+  const isSigningInManually = useRef(false);
 
   const signInUser = useAuth((auth) => auth.signIn);
   const signInUserWithOtp = async (otp: string) => {
     try {
+      isSigningInManually.current = true;
       const user = await onOtpVerification(otp);
       await signInUser(user);
     } catch (error) {
       Logger.error({
         error: new Error('Failed to sign in with number', { cause: error }),
       });
+    } finally {
+      isSigningInManually.current = false;
     }
   };
 
   useEffect(() => {
     const unsubscribe = auth().onAuthStateChanged((user) => {
       if (user) {
-        setIsSigningInFromBackground(true);
+        if (!isSigningInManually.current) {
+          setIsSigningInFromBackground(true);
+        }
+
         signInUser(user)
           .catch((error) => Logger.log({ error }))
           .finally(() => setIsSigningInFromBackground(false));

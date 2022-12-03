@@ -1,1 +1,0 @@
-export { SmallCardContent } from './SmallCardContent';

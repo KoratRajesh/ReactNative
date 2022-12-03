@@ -1,1 +1,0 @@
-export { GuidelinesScreen } from './GuidelinesScreen';

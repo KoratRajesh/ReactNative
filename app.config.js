@@ -125,8 +125,9 @@ export default {
     termsAndConditionsUrl: 'https://lumosincai.wixsite.com/termsand-conditions',
     userGalleryMaxCount: 4,
     userGenders: ['Male', 'Female', 'Non-binary'],
-    userMinAge: 18,
+    userMatchGenders: ['Men', 'Women', 'Non-binary'],
     userMaxAge: 45,
+    userMinAge: 18,
     userPronouns: [
       'He/Him',
       'She/Her',

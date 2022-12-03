@@ -16,7 +16,7 @@ module.exports = function (api) {
             '@images': './src/assets/images',
             '@navigation': './src/navigation',
             '@providers': './src/providers',
-            '@routes': './src/Routes',
+            '@routes': './src/screens/routes',
             '@screens': './src/screens',
             '@storage': './src/storage',
             '@types': './src/types',

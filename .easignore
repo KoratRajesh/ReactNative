@@ -11,7 +11,6 @@ npm-debug.*
 web-build/
 
 .DS_Store
-.env.template
 lint-staged.config.mjs
 .husky/
 .storybook/
