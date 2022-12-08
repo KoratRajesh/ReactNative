@@ -1,5 +1,5 @@
 import { StrictMode, useEffect } from 'react';
-import { LogBox, StatusBar } from 'react-native';
+import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { registerRootComponent } from 'expo';
 import * as SplashScreen from 'expo-splash-screen';
@@ -14,9 +14,6 @@ import { QueryProvider } from '@providers';
 import { useInit } from '@hooks';
 
 import { colors } from '@foundation';
-
-// TODO: Remove this.
-LogBox.ignoreAllLogs();
 
 // Keep the splash screen visible till we hide it.
 SplashScreen.preventAutoHideAsync();
