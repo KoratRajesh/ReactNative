@@ -1,0 +1,139 @@
+import { useState } from 'react';
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Constants from 'expo-constants';
+
+import {
+  BottomSheet,
+  Button,
+  Condition,
+  OutlinedText,
+  Stack,
+  StyledText,
+} from '@components';
+import { SectionWithDivider } from '../SectionWithDivider';
+
+import {
+  MemeSeedsCollectionItem,
+  useMemeSeedsQuery,
+  useUserDetailsMutation,
+} from '@hooks';
+
+import { dimensions } from '@foundation';
+import styles from './styles';
+
+import { MemeSeed } from '@types';
+import { Props } from './types';
+
+const MAX_MEME_VIBE_SELECTIONS =
+  Constants.expoConfig.extra.userMemeVibeMaxCount;
+
+type Seed = MemeSeedsCollectionItem['seedList'][0];
+
+const Form = ({ onSubmit }: Props) => {
+  const { bottom } = useSafeAreaInsets();
+  const bottomSheetStyle = {
+    paddingBottom: Math.max(bottom, dimensions[6]),
+    paddingTop: dimensions[7],
+  };
+
+  const [selectedSeedsData, setSelectedSeedsData] = useState(() => ({
+    seeds: new Map<number, Seed>(),
+  }));
+  const { seeds: selectedSeeds } = selectedSeedsData;
+
+  const {
+    data: memeSeedCollections,
+    isLoading,
+    isFetching,
+  } = useMemeSeedsQuery();
+  const renderedSections = memeSeedCollections?.map(({ seedList, title }) => {
+    const toggleSeed = (seed: Seed) => {
+      setSelectedSeedsData(({ seeds }) => {
+        if (seeds.has(seed.id)) {
+          seeds.delete(seed.id);
+        } else if (selectedSeeds.size < MAX_MEME_VIBE_SELECTIONS) {
+          seeds.set(seed.id, seed);
+        }
+
+        return { seeds };
+      });
+    };
+
+    return (
+      <SectionWithDivider
+        key={title}
+        seedList={seedList}
+        selectedSeedList={selectedSeeds}
+        title={title}
+        onToggle={toggleSeed}
+      />
+    );
+  });
+
+  const userDetailsMutation = useUserDetailsMutation();
+  const submitHandler = () => {
+    const parsedSelectedSeeds: Array<MemeSeed> = [];
+    selectedSeeds.forEach((seed) => {
+      parsedSelectedSeeds.push({
+        id: seed.id,
+        name: seed.name,
+      });
+    });
+
+    userDetailsMutation.mutate(
+      { memeSeedItems: parsedSelectedSeeds },
+      { onSuccess: onSubmit }
+    );
+  };
+
+  const isBottomSheetVisible = !(isLoading || isFetching);
+  const selectedSeedsCount = selectedSeeds.size;
+  const hasSelectedNoSeeds = selectedSeedsCount === 0;
+
+  return (
+    <>
+      <Stack gap={dimensions[5]}>
+        <OutlinedText
+          shadowVariant="lg"
+          style={styles.cardTitle}
+          variant="h2-pro"
+        >
+          #MyMemevibe
+        </OutlinedText>
+        <View style={styles.selectionTextSection}>
+          <StyledText style={styles.selectionTextTitle} variant="b1-m">
+            Selected {selectedSeedsCount} of {MAX_MEME_VIBE_SELECTIONS}
+          </StyledText>
+          <StyledText style={styles.selectionTextDescription} variant="b2-m">
+            Select topics to see memes tailored to your interests
+          </StyledText>
+        </View>
+
+        <Stack gap={dimensions[4]}>{renderedSections}</Stack>
+      </Stack>
+      <BottomSheet isVisible={isBottomSheetVisible} style={bottomSheetStyle}>
+        <Condition
+          isTrue={hasSelectedNoSeeds}
+          fallback={
+            <Button
+              colorScheme="purple"
+              label="Let's go"
+              variant="primary"
+              onPress={submitHandler}
+            />
+          }
+        >
+          <Button
+            colorScheme="white"
+            label="Skip for now"
+            variant="secondary"
+            onPress={submitHandler}
+          />
+        </Condition>
+      </BottomSheet>
+    </>
+  );
+};
+
+export { Form };

@@ -5,8 +5,6 @@ import { BottomSheetHost, OutlinedText, Stack } from '@components';
 import { KeyboardAccessoryViewHost, ProfileCard } from './components';
 import { ProfileProgressBar } from '../../components';
 
-import { OnboardingScreenRoutes } from '../../routes';
-
 import styles from './styles';
 import { dimensions } from '@foundation';
 
@@ -21,7 +19,7 @@ const ProfileFormScreen = ({ navigation, route }: Props) => {
   };
 
   const goToMatchPreferencesScreen = () =>
-    navigation.navigate(OnboardingScreenRoutes.MatchPreferences);
+    navigation.navigate('MatchPreferences');
 
   return (
     <View style={styles.wrapper}>

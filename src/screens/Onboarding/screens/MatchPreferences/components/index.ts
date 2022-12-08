@@ -1,2 +1,1 @@
-export * from './AgeRange';
-export * from './GenderList';
+export * from './Form';

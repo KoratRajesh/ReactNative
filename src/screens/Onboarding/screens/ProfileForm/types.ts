@@ -4,16 +4,15 @@ import {
 } from '@react-navigation/native-stack';
 
 import { OnboardingScreenStackParamList } from '../../types';
-import { OnboardingScreenRoutes } from '../../routes';
 
 export type ProfileFormScreenNavigationProp = NativeStackNavigationProp<
   OnboardingScreenStackParamList,
-  OnboardingScreenRoutes.ProfileForm
+  'ProfileForm'
 >;
 
 export type Props = NativeStackScreenProps<
   OnboardingScreenStackParamList,
-  OnboardingScreenRoutes.ProfileForm
+  'ProfileForm'
 >;
 
 export type UserDetailsFormFieldType = {

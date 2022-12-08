@@ -6,10 +6,11 @@ import {
 
 import {
   MatchPreferencesScreen,
+  MemeVibeScreen,
+  PermissionsScreen,
   ProfileFormScreen,
   UserDetailsFormFieldAttributes,
 } from './screens';
-import { OnboardingScreenRoutes } from './routes';
 
 import { useProfileProgress } from './hooks';
 
@@ -65,17 +66,25 @@ const OnboardingScreen = () => {
 
   return (
     <OnboardingScreenStack.Navigator
-      initialRouteName={OnboardingScreenRoutes.ProfileForm}
+      initialRouteName="ProfileForm"
       screenOptions={navigatorOptions}
     >
       <OnboardingScreenStack.Screen
         component={ProfileFormScreen}
         initialParams={{ formFields }}
-        name={OnboardingScreenRoutes.ProfileForm}
+        name="ProfileForm"
       />
       <OnboardingScreenStack.Screen
         component={MatchPreferencesScreen}
-        name={OnboardingScreenRoutes.MatchPreferences}
+        name="MatchPreferences"
+      />
+      <OnboardingScreenStack.Screen
+        component={MemeVibeScreen}
+        name="MemeVibe"
+      />
+      <OnboardingScreenStack.Screen
+        component={PermissionsScreen}
+        name="Permissions"
       />
     </OnboardingScreenStack.Navigator>
   );

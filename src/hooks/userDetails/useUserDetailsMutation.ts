@@ -1,4 +1,5 @@
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
+import Constants from 'expo-constants';
 
 import { useQueryClient } from '@providers';
 import { useAuth } from '../auth';
@@ -8,6 +9,8 @@ import { saveUserProfile } from '@api';
 import { QueryKeyGenerator } from '@utils';
 
 import { UserProfile } from '@types';
+
+const REQUEST_RETRY_COUNT = Constants.expoConfig.extra.requestRetryCount;
 
 type SaveUserProfileAPI = typeof saveUserProfile;
 type ApiParams = Parameters<SaveUserProfileAPI>[0];
@@ -82,7 +85,7 @@ const useUserDetailsMutation = ({
         onSuccess(data, userData, context);
       }
     },
-    retry: 3,
+    retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
     ...options,
   });

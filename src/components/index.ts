@@ -18,5 +18,6 @@ export * from './ShadowView';
 export * from './Slider';
 export * from './Stack';
 export * from './StyledText';
+export * from './Switch';
 export * from './Tag';
 export * from './WavyTopContainer';

@@ -5,7 +5,6 @@ import { FUEScreen, LoginScreen, OnboardingScreen } from '@screens';
 
 import { useSignInStatus } from './hooks';
 
-import { ScreenRoutes } from '@routes';
 import { rootNavigatorOptions } from './config';
 
 import { RootStackParamList } from './types';
@@ -23,17 +22,11 @@ const Navigator = () => {
          * shown initially.
          */}
         {isSignedIn ? (
-          <RootStack.Screen
-            component={OnboardingScreen}
-            name={ScreenRoutes.Onboarding}
-          />
+          <RootStack.Screen component={OnboardingScreen} name="Onboarding" />
         ) : (
           <>
-            <RootStack.Screen component={FUEScreen} name={ScreenRoutes.FUE} />
-            <RootStack.Screen
-              component={LoginScreen}
-              name={ScreenRoutes.Login}
-            />
+            <RootStack.Screen component={FUEScreen} name="FUE" />
+            <RootStack.Screen component={LoginScreen} name="Login" />
           </>
         )}
       </RootStack.Navigator>

@@ -1,0 +1,1 @@
+export { getMemeSeedCollection } from './tags';

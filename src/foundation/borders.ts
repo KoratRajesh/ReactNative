@@ -5,7 +5,9 @@ const borderRadii = {
   sm: 12,
   md: 16,
   lg: 20,
-  xl: 40,
+  xl: 24,
+  '2xl': 32,
+  '3xl': 40,
   full: 9999,
 };
 

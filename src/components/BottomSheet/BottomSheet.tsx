@@ -1,3 +1,5 @@
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { Portal } from '@gorhom/portal';
 import Animated, {
   Easing,
@@ -13,7 +15,16 @@ import { colors } from '@foundation';
 import { Props } from './types';
 
 const BottomSheet = ({ isVisible = false, children, style }: Props) => {
-  return isVisible ? (
+  const [isScreenFocused, setIsScreenFocused] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      setIsScreenFocused(true);
+
+      return () => setIsScreenFocused(false);
+    }, [])
+  );
+
+  return isScreenFocused && isVisible ? (
     <Portal hostName="BottomSheetPortalHost">
       <Animated.View
         style={styles.wrapper}

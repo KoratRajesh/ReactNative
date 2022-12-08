@@ -80,7 +80,7 @@ const OtpFormWithAuth = ({ onOtpVerification }: OtpFormWithAuthProps) => {
         }
 
         signInUser(user)
-          .catch((error) => Logger.log({ error }))
+          .catch((error) => Logger.error({ error }))
           .finally(() => setIsSigningInFromBackground(false));
       }
     });

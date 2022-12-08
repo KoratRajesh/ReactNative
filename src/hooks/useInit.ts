@@ -51,16 +51,6 @@ const useInit = () => {
    */
   useEffect(() => {
     /**
-     * @desciption Listens to changes in Network state and updates React Query.
-     * @refer https://tanstack.com/query/v4/docs/react-native#online-status-management
-     */
-    onlineManager.setEventListener((setOnline) => {
-      return NetInfo.addEventListener((state) => {
-        setOnline(!!state.isConnected);
-      });
-    });
-
-    /**
      * Listens to changes to "Auth Token" and saves the latest value in storage. If the
      * latest value of the token is `null`, the last saved value of token in storage is
      * deleted.
@@ -78,6 +68,16 @@ const useInit = () => {
         }
       }
     );
+
+    /**
+     * @desciption Listens to changes in Network state and updates React Query.
+     * @refer https://tanstack.com/query/v4/docs/react-native#online-status-management
+     */
+    onlineManager.setEventListener((setOnline) => {
+      return NetInfo.addEventListener((state) => {
+        setOnline(!!state.isConnected);
+      });
+    });
 
     /**
      * @desciption Updates React Query's focus manager when app's focus state changes.

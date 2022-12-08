@@ -1,7 +1,5 @@
 import { Image } from 'react-native';
 
-import { OnboardingScreenRoutes } from '../../../../routes';
-
 import { colors } from '@foundation';
 
 import { ButtonStates } from './types';
@@ -32,7 +30,7 @@ const states = {
     button: {
       title: 'Community Guidelines',
       colorScheme: 'black',
-      route: OnboardingScreenRoutes.ProfileForm,
+      route: 'ProfileForm',
     },
   },
   uploading: {
@@ -61,7 +59,7 @@ const states = {
     button: {
       title: 'What just happened',
       colorScheme: 'purple',
-      route: OnboardingScreenRoutes.ProfileForm,
+      route: 'ProfileForm',
     },
   },
 } satisfies ButtonStates;

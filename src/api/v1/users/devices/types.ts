@@ -1,0 +1,18 @@
+import { PlatformOSType } from 'react-native';
+
+export interface NotificationPreferencePayload {
+  authToken: string;
+  data: {
+    fcmToken: string;
+    isNotificationEnabled: boolean;
+    platform: PlatformOSType;
+    version: string;
+  };
+}
+
+export interface NotificationPreferenceRawPayload {
+  fcm_token: string;
+  is_notification_on: boolean;
+  platform: string;
+  version: string;
+}

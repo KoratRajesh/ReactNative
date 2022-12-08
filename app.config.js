@@ -1,4 +1,5 @@
 const IS_STAGING = process.env.APP_VARIANT === 'staging';
+const APP_VERSION = '1.0.0';
 
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
 
@@ -27,7 +28,7 @@ const FIREBASE_RECAPTCHA_URL_SCHEME = IS_STAGING
 export default {
   name: APP_NAME,
   slug: 'schmooze',
-  version: '1.0.0',
+  version: APP_VERSION,
   orientation: 'portrait',
   userInterfaceStyle: 'light',
   entryPoint: './src/App.tsx',
@@ -42,6 +43,7 @@ export default {
   assetBundlePatterns: ['**/*'],
   ios: {
     bundleIdentifier: BUNDLE_IDENTIFIER,
+    buildNumber: APP_VERSION,
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/GoogleService-Info.plist`,
     icon: ICON_PATH,
     supportsTablet: true,
@@ -88,9 +90,9 @@ export default {
       'with-rn-image-crop-picker',
       {
         // TODO: Decide permissions text.
-        PhotoLibraryUsageDescription: 'Allow Schmooze to access your photos',
-        CameraUsageDescription: 'Allow Schmooze to access your camera',
-        MicrophoneUsageDescription: 'Allow Schmooze to access your microphone',
+        PhotoLibraryUsageDescription: `Allow ${APP_NAME} to access your photos`,
+        CameraUsageDescription: `Allow ${APP_NAME} to access your camera`,
+        MicrophoneUsageDescription: `Allow ${APP_NAME} to access your microphone`,
       },
     ],
   ],
@@ -127,6 +129,7 @@ export default {
     userGenders: ['Male', 'Female', 'Non-binary'],
     userMatchGenders: ['Men', 'Women', 'Non-binary'],
     userMaxAge: 45,
+    userMemeVibeMaxCount: 10,
     userMinAge: 18,
     userPronouns: [
       'He/Him',

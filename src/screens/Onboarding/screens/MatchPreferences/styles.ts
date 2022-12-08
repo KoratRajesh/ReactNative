@@ -8,7 +8,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
     paddingTop: dimensions[6],
   },
-  cardTitle: { alignSelf: 'center' },
   contentWrapper: {
     alignItems: 'center',
     flex: 1,

@@ -6,15 +6,13 @@ import { useSafeAreaFrame } from 'react-native-safe-area-context';
 import { PageCarousel } from '@components';
 import { CarouselPage, Footer } from './components';
 
-import { ScreenRoutes } from '@routes';
-
 import styles from './styles';
 
 import { CarouselPageData, Props } from './types';
 
 const FUEScreen = ({ navigation }: Props) => {
   const navigateToLoginScreen = () => {
-    navigation?.navigate(ScreenRoutes.Login);
+    navigation?.navigate('Login');
   };
 
   const { width } = useSafeAreaFrame();

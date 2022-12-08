@@ -1,5 +1,5 @@
 import { StrictMode, useEffect } from 'react';
-import { StatusBar } from 'react-native';
+import { LogBox, StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { registerRootComponent } from 'expo';
 import * as SplashScreen from 'expo-splash-screen';
@@ -14,6 +14,9 @@ import { QueryProvider } from '@providers';
 import { useInit } from '@hooks';
 
 import { colors } from '@foundation';
+
+// TODO: Remove this.
+LogBox.ignoreAllLogs();
 
 // Keep the splash screen visible till we hide it.
 SplashScreen.preventAutoHideAsync();
@@ -37,9 +40,7 @@ const App = () => {
       <StatusBar backgroundColor={colors.transparent} />
       {/* TODO: Change background doodle image. */}
       <ScreenFrame bgSource={require('@images/common/background.webp')}>
-        <GestureHandlerRootView style={{ flex: 1 }}>
-          <Navigator />
-        </GestureHandlerRootView>
+        <Navigator />
       </ScreenFrame>
     </StrictMode>
   );
@@ -49,11 +50,13 @@ const AppWithProviders = () => {
   return (
     <QueryProvider>
       <SafeAreaProvider>
-        <PortalProvider>
-          <KeyboardProvider statusBarTranslucent>
-            <App />
-          </KeyboardProvider>
-        </PortalProvider>
+        <KeyboardProvider statusBarTranslucent>
+          <GestureHandlerRootView style={{ flex: 1 }}>
+            <PortalProvider>
+              <App />
+            </PortalProvider>
+          </GestureHandlerRootView>
+        </KeyboardProvider>
       </SafeAreaProvider>
     </QueryProvider>
   );

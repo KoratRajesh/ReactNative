@@ -3,12 +3,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { RootStackParamList } from '@navigation';
 
-import { ScreenRoutes } from '@routes';
-
-export type Props = NativeStackScreenProps<
-  RootStackParamList,
-  ScreenRoutes.FUE
->;
+export type Props = NativeStackScreenProps<RootStackParamList, 'FUE'>;
 
 export interface CarouselPageData {
   image: ImageSourcePropType;

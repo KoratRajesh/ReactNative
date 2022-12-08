@@ -1,0 +1,68 @@
+import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
+
+import { Tile } from './Tile';
+
+import { useUserDetailsMutation } from '@hooks';
+
+import { LocationManager, Logger } from '@utils';
+
+const LocationTile = () => {
+  const [isEnabled, setIsEnabled] = useState(false);
+
+  const userDetailsMutation = useUserDetailsMutation();
+  const enableLocation = async (isEnabled: boolean) => {
+    setIsEnabled(isEnabled);
+
+    try {
+      // Only perform the work (requesting permissions) if the switch is enabled.
+      if (isEnabled) {
+        const status = await LocationManager.requestPermission();
+        if (status !== 'GRANTED') {
+          return;
+        }
+
+        const { latitude, longitude } = await LocationManager.getCoordinates();
+        await userDetailsMutation.mutateAsync({
+          locationLat: latitude,
+          locationLon: longitude,
+        });
+      }
+    } catch (error) {
+      // Revert back to previous state if the operation fails.
+      setIsEnabled((isNotificationEnabled) => !isNotificationEnabled);
+      Logger.error({ error });
+    }
+  };
+
+  /**
+   * This gets us the initial state of permissions as well as the state after the user
+   * returns back from "Settings" app.
+   */
+  useEffect(() => {
+    const updateLocationPreference = async () => {
+      const status = await LocationManager.getPermissionStatus();
+      setIsEnabled(status === 'GRANTED');
+    };
+
+    updateLocationPreference();
+    const subscription = AppState.addEventListener('change', (status) => {
+      if (status === 'active') {
+        updateLocationPreference();
+      }
+    });
+
+    return subscription.remove;
+  }, []);
+
+  return (
+    <Tile
+      description="So you can find people based on your location."
+      isEnabled={isEnabled}
+      title="Location"
+      onChange={enableLocation}
+    />
+  );
+};
+
+export { LocationTile };

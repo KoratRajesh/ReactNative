@@ -154,6 +154,7 @@ const convertProfileDataToPayload = (
     gender: userData.gender,
     location_lat: userData.locationLat,
     location_lon: userData.locationLon,
+    match_with_gender: userData.matchWithGender,
     match_with_max_age: userData.matchWithMaxAge,
     match_with_min_age: userData.matchWithMinAge,
     memes: userData.memes,
