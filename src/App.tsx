@@ -1,5 +1,5 @@
 import { StrictMode, useEffect } from 'react';
-import { StatusBar } from 'react-native';
+import { LogBox, StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { registerRootComponent } from 'expo';
 import * as SplashScreen from 'expo-splash-screen';
@@ -14,6 +14,9 @@ import { QueryProvider } from '@providers';
 import { useInit } from '@hooks';
 
 import { colors } from '@foundation';
+
+// TODO: Remove this.
+LogBox.ignoreAllLogs();
 
 // Keep the splash screen visible till we hide it.
 SplashScreen.preventAutoHideAsync();
@@ -35,7 +38,15 @@ const App = () => {
   return (
     <StrictMode>
       <StatusBar backgroundColor={colors.transparent} />
-      {/* TODO: Change background doodle image. */}
+      {/**
+       * TODO: Change background doodle image.
+       *
+       * {@link https://www.figma.com/file/YjrGkfSrjzMmevzSlIDp7D/%F0%9F%8F%9D%EF%B8%8F-Oasis-Design-system?node-id=855%3A4012&t=gVupCYkKnt23Y0hb-0}
+       *
+       * The above background image is not repeating the pattern. To use this, either the
+       * full resolution image needs to be used (which will increase the app size) or ask
+       * the design team to make it repeatable (so that the smallest portion can be saved)
+       */}
       <ScreenFrame bgSource={require('@images/common/background.webp')}>
         <Navigator />
       </ScreenFrame>

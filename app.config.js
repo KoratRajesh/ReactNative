@@ -84,8 +84,6 @@ export default {
         },
       },
     ],
-    // TODO: Remove this if not used anywhere.
-    ['expo-navigation-bar', { position: 'relative' }],
     [
       'with-rn-image-crop-picker',
       {

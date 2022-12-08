@@ -172,9 +172,6 @@ export type SaveUserProfileAPIInputData = Partial<{
     externalSource: string;
   };
   work: string;
-
-  // TODO: Investigate if this field is needed.
-  // is_gte_match_distance_allowed: boolean;
 }>;
 
 interface SaveUserProfileAPIPayload extends BasePayload {

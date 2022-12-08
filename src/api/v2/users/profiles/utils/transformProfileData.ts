@@ -165,10 +165,6 @@ const convertProfileDataToPayload = (
     school: userData.school,
     tv_shows: tvShows,
     work: userData.work,
-
-    // TODO: Learn about these fields and incorporate.
-    // - is_gte_match_distance_allowed
-    // - max_match_distance
   };
 
   const filteredPayload = {};
