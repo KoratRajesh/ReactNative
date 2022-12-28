@@ -1,9 +1,9 @@
 import { ImageSourcePropType } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-import { RootStackParamList } from '@navigation';
+import { LoginFlowStackParamList } from '../../types';
 
-export type Props = NativeStackScreenProps<RootStackParamList, 'FUE'>;
+export type Props = NativeStackScreenProps<LoginFlowStackParamList, 'FUE'>;
 
 export interface CarouselPageData {
   image: ImageSourcePropType;

@@ -1,8 +1,8 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-import { OnboardingScreenStackParamList } from '../../types';
+import { OnboardingFlowStackParamList } from '../../types';
 
 export type Props = NativeStackScreenProps<
-  OnboardingScreenStackParamList,
+  OnboardingFlowStackParamList,
   'MemeVibe'
 >;

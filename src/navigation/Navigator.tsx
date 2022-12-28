@@ -1,35 +1,29 @@
 import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { FUEScreen, LoginScreen, OnboardingScreen } from '@screens';
+import {
+  BlockersFlow,
+  LoginFlow,
+  OnboardingFlow,
+  PostOnboardingFlow,
+} from './flows';
 
-import { useSignInStatus } from './hooks';
+import { Condition } from '@components';
 
-import { rootNavigatorOptions } from './config';
-
-import { RootStackParamList } from './types';
-
-const RootStack = createNativeStackNavigator<RootStackParamList>();
+import { useSignInStatus } from '@hooks';
 
 const Navigator = () => {
   const { isSignedIn } = useSignInStatus();
+  const isOnboardingComplete = true;
 
   return (
     <NavigationContainer>
-      <RootStack.Navigator screenOptions={rootNavigatorOptions}>
-        {/**
-         * Order of screens matter as the screen component specified at the top will be
-         * shown initially.
-         */}
-        {isSignedIn ? (
-          <RootStack.Screen component={OnboardingScreen} name="Onboarding" />
-        ) : (
-          <>
-            <RootStack.Screen component={FUEScreen} name="FUE" />
-            <RootStack.Screen component={LoginScreen} name="Login" />
-          </>
-        )}
-      </RootStack.Navigator>
+      <Condition fallback={<LoginFlow />} isTrue={isSignedIn}>
+        <Condition fallback={<OnboardingFlow />} isTrue={isOnboardingComplete}>
+          <BlockersFlow>
+            <PostOnboardingFlow />
+          </BlockersFlow>
+        </Condition>
+      </Condition>
     </NavigationContainer>
   );
 };

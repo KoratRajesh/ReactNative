@@ -19,8 +19,6 @@
       "@navigation/*": ["./navigation/*"],
       "@providers": ["./providers/index"],
       "@providers/*": ["./providers/*"],
-      "@screens": ["./screens/index"],
-      "@screens/*": ["./screens/*"],
       "@storage": ["./storage/index"],
       "@storage/*": ["./storage/*"],
       "@types": ["./types/index"],

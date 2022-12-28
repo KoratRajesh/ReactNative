@@ -3,15 +3,15 @@ import {
   NativeStackScreenProps,
 } from '@react-navigation/native-stack';
 
-import { OnboardingScreenStackParamList } from '../../types';
+import { OnboardingFlowStackParamList } from '../../types';
 
 export type ProfileFormScreenNavigationProp = NativeStackNavigationProp<
-  OnboardingScreenStackParamList,
+  OnboardingFlowStackParamList,
   'ProfileForm'
 >;
 
 export type Props = NativeStackScreenProps<
-  OnboardingScreenStackParamList,
+  OnboardingFlowStackParamList,
   'ProfileForm'
 >;
 

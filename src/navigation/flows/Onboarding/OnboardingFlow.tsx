@@ -1,8 +1,5 @@
 import { useEffect } from 'react';
-import {
-  createNativeStackNavigator,
-  NativeStackNavigationOptions,
-} from '@react-navigation/native-stack';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
   MatchPreferencesScreen,
@@ -14,19 +11,12 @@ import {
 
 import { useProfileProgress } from './hooks';
 
-import { OnboardingScreenStackParamList } from './types';
+import { navigatorOptions } from '../navigatorOptions';
 
-const OnboardingScreenStack =
-  createNativeStackNavigator<OnboardingScreenStackParamList>();
+import { OnboardingFlowStackParamList } from './types';
 
-export const navigatorOptions: NativeStackNavigationOptions = {
-  headerShown: false,
-  animation: 'fade',
-  contentStyle: {
-    backgroundColor: 'transparent',
-  },
-  orientation: 'portrait',
-};
+const OnboardingFlowStack =
+  createNativeStackNavigator<OnboardingFlowStackParamList>();
 
 const formFields = [
   {
@@ -51,7 +41,7 @@ const formFields = [
   },
 ] satisfies UserDetailsFormFieldAttributes[];
 
-const OnboardingScreen = () => {
+const OnboardingFlow = () => {
   const initializeProgress = useProfileProgress((state) => state.initialize);
   useEffect(() => {
     /**
@@ -65,29 +55,26 @@ const OnboardingScreen = () => {
   }, [initializeProgress]);
 
   return (
-    <OnboardingScreenStack.Navigator
+    <OnboardingFlowStack.Navigator
       initialRouteName="ProfileForm"
       screenOptions={navigatorOptions}
     >
-      <OnboardingScreenStack.Screen
+      <OnboardingFlowStack.Screen
         component={ProfileFormScreen}
         initialParams={{ formFields }}
         name="ProfileForm"
       />
-      <OnboardingScreenStack.Screen
+      <OnboardingFlowStack.Screen
         component={MatchPreferencesScreen}
         name="MatchPreferences"
       />
-      <OnboardingScreenStack.Screen
-        component={MemeVibeScreen}
-        name="MemeVibe"
-      />
-      <OnboardingScreenStack.Screen
+      <OnboardingFlowStack.Screen component={MemeVibeScreen} name="MemeVibe" />
+      <OnboardingFlowStack.Screen
         component={PermissionsScreen}
         name="Permissions"
       />
-    </OnboardingScreenStack.Navigator>
+    </OnboardingFlowStack.Navigator>
   );
 };
 
-export { OnboardingScreen };
+export { OnboardingFlow };

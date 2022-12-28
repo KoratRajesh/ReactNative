@@ -3,7 +3,7 @@ import { RouteProp } from '@react-navigation/native';
 
 import { TextButtonProps } from '@components';
 
-import { OnboardingScreenStackParamList } from '../../../../types';
+import { OnboardingFlowStackParamList } from '../../../../types';
 
 export interface ButtonStates {
   [state: string]: {
@@ -16,8 +16,8 @@ export interface ButtonStates {
     button?: {
       title: string;
       colorScheme: TextButtonProps['colorScheme'];
-      route: keyof OnboardingScreenStackParamList;
-      params?: RouteProp<OnboardingScreenStackParamList>['params'];
+      route: keyof OnboardingFlowStackParamList;
+      params?: RouteProp<OnboardingFlowStackParamList>['params'];
     };
   };
 }
