@@ -7,10 +7,10 @@ import {
   BidirectionalGapContainer,
   BottomSheet,
   Chip,
-  Condition,
   Divider,
   InteractiveTag,
   RawField,
+  Show,
   Stack,
 } from '@components';
 
@@ -134,8 +134,8 @@ const PronounsField = forwardRef<FormFieldRef<'PRONOUNS'>, Props<'PRONOUNS'>>(
 
     return (
       <>
-        <Condition
-          isTrue={isFocused}
+        <Show
+          when={isFocused}
           fallback={
             <BidirectionalGapContainer gap={tagGap}>
               {renderedPronouns}
@@ -156,7 +156,7 @@ const PronounsField = forwardRef<FormFieldRef<'PRONOUNS'>, Props<'PRONOUNS'>>(
               {renderedFieldContent}
             </RawField>
           </Stack>
-        </Condition>
+        </Show>
 
         {/**
          * TODO: Optimize render by scoping out bottom sheet since the chip component

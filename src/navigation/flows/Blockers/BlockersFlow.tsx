@@ -1,6 +1,6 @@
 import { LocationPermissionScreen } from './screens';
 
-import { Condition } from '@components';
+import { Show } from '@components';
 
 import { useLocationEnabledStatus } from './hooks';
 
@@ -19,14 +19,14 @@ const BlockersFlow = ({ children }: Props) => {
   };
 
   return (
-    <Condition
-      isTrue={isLocationEnabled}
+    <Show
+      when={isLocationEnabled}
       fallback={
         <LocationPermissionScreen onLocationEnable={locationEnableHandler} />
       }
     >
       {children}
-    </Condition>
+    </Show>
   );
 };
 

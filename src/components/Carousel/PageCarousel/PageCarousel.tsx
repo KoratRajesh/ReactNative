@@ -7,7 +7,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Bullets } from '../Bullets';
-import { Condition } from '@components/Condition';
+import { Show } from '@components/Show';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -81,11 +81,11 @@ const PageCarousel = ({
       >
         {renderedItems}
       </Animated.ScrollView>
-      <Condition isTrue={isBulletsBarVisible}>
+      <Show when={isBulletsBarVisible}>
         <View style={styles.bulletsWrapper}>
           <Bullets activeIndex={activeBulletIndex} count={bulletCount} />
         </View>
-      </Condition>
+      </Show>
     </View>
   );
 };

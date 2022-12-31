@@ -7,7 +7,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Bullets } from '../Bullets';
-import { Condition } from '@components/Condition';
+import { Condition as Show } from '@components/Show';
 
 import { styles } from './styles';
 import { dimensions, gridSystem } from '@foundation';
@@ -115,11 +115,11 @@ const Carousel = ({
       >
         {renderedChildren}
       </Animated.ScrollView>
-      <Condition isTrue={isBulletsBarVisible}>
+      <Show isTrue={isBulletsBarVisible}>
         <View style={styles.bulletsWrapper}>
           <Bullets activeIndex={activeBulletIndex} count={tileCount} />
         </View>
-      </Condition>
+      </Show>
     </View>
   );
 };

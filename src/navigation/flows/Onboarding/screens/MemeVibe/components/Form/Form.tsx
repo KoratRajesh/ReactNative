@@ -6,8 +6,8 @@ import Constants from 'expo-constants';
 import {
   BottomSheet,
   Button,
-  Condition,
   OutlinedText,
+  Show,
   Stack,
   StyledText,
 } from '@components';
@@ -113,8 +113,8 @@ const Form = ({ onSubmit }: Props) => {
         <Stack gap={dimensions[4]}>{renderedSections}</Stack>
       </Stack>
       <BottomSheet isVisible={isBottomSheetVisible} style={bottomSheetStyle}>
-        <Condition
-          isTrue={hasSelectedNoSeeds}
+        <Show
+          when={hasSelectedNoSeeds}
           fallback={
             <Button
               colorScheme="purple"
@@ -130,7 +130,7 @@ const Form = ({ onSubmit }: Props) => {
             variant="secondary"
             onPress={submitHandler}
           />
-        </Condition>
+        </Show>
       </BottomSheet>
     </>
   );

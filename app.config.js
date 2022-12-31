@@ -29,18 +29,26 @@ export default {
   name: APP_NAME,
   slug: 'schmooze',
   version: APP_VERSION,
+
+  // OTA Update
+  updates: { fallbackToCacheTimeout: 0 },
+
+  // Device Properties
   orientation: 'portrait',
   userInterfaceStyle: 'light',
-  entryPoint: './src/App.tsx',
-  jsEngine: 'hermes',
   androidStatusBar: { hidden: true },
+
+  // Icons, Assets, and Bundling
+  assetBundlePatterns: ['**/*'],
+  entryPoint: './src/App.tsx',
   splash: {
     image: './assets/splash.png',
     resizeMode: 'contain',
     backgroundColor: '#ffffff',
   },
-  updates: { fallbackToCacheTimeout: 0 },
-  assetBundlePatterns: ['**/*'],
+  web: { favicon: './assets/favicon.png' },
+
+  // iOS Config
   ios: {
     bundleIdentifier: BUNDLE_IDENTIFIER,
     buildNumber: APP_VERSION,
@@ -52,6 +60,8 @@ export default {
       UIBackgroundModes: ['fetch', 'remote-notification'],
     },
   },
+
+  // Android Config
   android: {
     adaptiveIcon: {
       foregroundImage: ADAPTIVE_ICON_PATH,
@@ -61,9 +71,9 @@ export default {
     icon: ICON_PATH,
     package: BUNDLE_IDENTIFIER,
   },
-  web: {
-    favicon: './assets/favicon.png',
-  },
+
+  // Runtime Config and Config Plugins (Build Plugins for Packages)
+  jsEngine: 'hermes',
   plugins: [
     '@react-native-firebase/app',
     '@react-native-firebase/auth',
@@ -94,6 +104,8 @@ export default {
       },
     ],
   ],
+
+  // Data and Keys
   extra: {
     eas: { projectId: '06d4d554-1fe8-4c25-85fd-59d09938130c' },
     gSignInWebClientId: IS_STAGING

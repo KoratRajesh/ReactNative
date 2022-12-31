@@ -1,8 +1,13 @@
 const QueryKeyGenerator = {
+  // User data
   AllUsers: () => ['users'],
+  MatchUser: (userId: number) => ['users', userId],
   SelfUser: () => ['users', 'me'],
   SelfUserMemeSeeds: () => ['users', 'me', 'seeds'],
-  MatchUser: (userId: number) => ['users', userId],
+
+  // Meme data
+  AllMemes: () => ['memes'],
+  SwipeableMemes: () => ['memes', 'swipeable'],
 } as const;
 
 export { QueryKeyGenerator };

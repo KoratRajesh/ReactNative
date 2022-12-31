@@ -5,9 +5,9 @@ import DatePicker from 'react-native-date-picker';
 
 import {
   BottomSheet,
-  Condition,
   Divider,
   RawField,
+  Show,
   Stack,
   StyledText,
 } from '@components';
@@ -88,9 +88,9 @@ const AgeField = forwardRef<FormFieldRef<'AGE'>, AgeFieldProps>(
 
     return (
       <>
-        <Condition
+        <Show
           fallback={<InputValue value={age} onPress={editHandler} />}
-          isTrue={isFocused}
+          when={isFocused}
         >
           <Stack gap={dimensions[3]}>
             {!isFirstField ? <Divider /> : null}
@@ -104,7 +104,7 @@ const AgeField = forwardRef<FormFieldRef<'AGE'>, AgeFieldProps>(
               <StyledText variant="b1">{age}</StyledText>
             </RawField>
           </Stack>
-        </Condition>
+        </Show>
         <BottomSheet isVisible={isFocused} style={bottomSheetStyle}>
           <Stack
             gap={Platform.select({

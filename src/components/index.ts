@@ -3,7 +3,7 @@ export * from './BottomSheet';
 export * from './Button';
 export * from './Carousel';
 export * from './Chip';
-export * from './Condition';
+export * from './Show';
 export * from './Divider';
 export * from './DogeContainer';
 export * from './FormInputs';

@@ -4,7 +4,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Condition } from '@components/Condition';
+import { Show } from '@components/Show';
 import { AnimatedStyledText } from '@components/StyledText';
 
 import { states } from '../states';
@@ -51,11 +51,11 @@ const RawInput = ({
 
   return (
     <Animated.View style={[styles.wrapper, wrapperStyle, style]} {...props}>
-      <Condition fallback={children} isTrue={!children}>
+      <Show fallback={children} when={!children}>
         <AnimatedStyledText style={placeholderStyle} variant="b1">
           {placeholder}
         </AnimatedStyledText>
-      </Condition>
+      </Show>
     </Animated.View>
   );
 };

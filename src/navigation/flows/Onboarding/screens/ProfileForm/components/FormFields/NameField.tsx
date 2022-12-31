@@ -1,12 +1,6 @@
 import { forwardRef, useImperativeHandle, useState } from 'react';
 
-import {
-  Condition,
-  Divider,
-  Stack,
-  TextField,
-  WavyTopContainer,
-} from '@components';
+import { Divider, Show, Stack, TextField, WavyTopContainer } from '@components';
 import { KeyboardAccessoryView } from '../KeyboardAccessoryView';
 import { InputValue } from '../InputValue';
 
@@ -67,9 +61,9 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
     };
 
     return (
-      <Condition
+      <Show
         fallback={<InputValue value={name} onPress={editHandler} />}
-        isTrue={isFocused}
+        when={isFocused}
       >
         <>
           <Stack gap={dimensions[3]}>
@@ -94,7 +88,7 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
             </WavyTopContainer>
           </KeyboardAccessoryView>
         </>
-      </Condition>
+      </Show>
     );
   }
 );

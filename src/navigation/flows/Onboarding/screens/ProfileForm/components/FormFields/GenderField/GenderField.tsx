@@ -5,9 +5,9 @@ import Constants from 'expo-constants';
 
 import {
   BottomSheet,
-  Condition,
   Divider,
   RawField,
+  Show,
   Stack,
   StyledText,
 } from '@components';
@@ -82,9 +82,9 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props<'GENDER'>>(
             onPress={selectGender}
           />
 
-          <Condition isTrue={isNotLast}>
+          <Show when={isNotLast}>
             <View style={styles.divider} />
-          </Condition>
+          </Show>
         </Fragment>
       );
     });
@@ -96,9 +96,9 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props<'GENDER'>>(
 
     return (
       <>
-        <Condition
+        <Show
           fallback={<InputValue value={selectedGender} onPress={editHandler} />}
-          isTrue={isFocused}
+          when={isFocused}
         >
           <Stack gap={dimensions[3]}>
             {!isFirstField ? <Divider /> : null}
@@ -112,7 +112,7 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props<'GENDER'>>(
               {renderedFieldContent}
             </RawField>
           </Stack>
-        </Condition>
+        </Show>
         <BottomSheet isVisible={isFocused} style={bottomSheetStyle}>
           {bottomSheetHeader}
           {renderedTiles}

@@ -7,7 +7,7 @@ import {
   PostOnboardingFlow,
 } from './flows';
 
-import { Condition } from '@components';
+import { Show } from '@components';
 
 import { useSignInStatus } from '@hooks';
 
@@ -17,13 +17,13 @@ const Navigator = () => {
 
   return (
     <NavigationContainer>
-      <Condition fallback={<LoginFlow />} isTrue={isSignedIn}>
-        <Condition fallback={<OnboardingFlow />} isTrue={isOnboardingComplete}>
+      <Show fallback={<LoginFlow />} when={isSignedIn}>
+        <Show fallback={<OnboardingFlow />} when={isOnboardingComplete}>
           <BlockersFlow>
             <PostOnboardingFlow />
           </BlockersFlow>
-        </Condition>
-      </Condition>
+        </Show>
+      </Show>
     </NavigationContainer>
   );
 };

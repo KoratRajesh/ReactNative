@@ -8,7 +8,7 @@ import {
   ProfilePicStatusTile,
 } from '../ProfilePic';
 import { Form, FormProps } from '../Form';
-import { Condition } from '@components';
+import { Show } from '@components';
 
 import { useUserDetailsMutation } from '@hooks';
 import { useProfileProgress } from '../../../../hooks';
@@ -52,8 +52,8 @@ const ProfileCard = ({ formFields, onFormComplete }: Props) => {
     <View
       style={[styles.wrapper, isOnFormStep ? styles.fullHeightWrapper : null]}
     >
-      <Condition
-        isTrue={isOnFormStep}
+      <Show
+        when={isOnFormStep}
         fallback={
           <ProfilePicCard
             sourceUri={profilePicUri}
@@ -68,7 +68,7 @@ const ProfileCard = ({ formFields, onFormComplete }: Props) => {
           onComplete={onFormComplete}
           onProgressUpdate={increaseProgress}
         />
-      </Condition>
+      </Show>
     </View>
   );
 };

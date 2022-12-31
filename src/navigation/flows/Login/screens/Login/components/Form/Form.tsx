@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import Constants from 'expo-constants';
 import auth from '@react-native-firebase/auth';
 
-import { Condition } from '@components';
+import { Show } from '@components';
 import { OtpForm } from '../OtpForm';
 import { OtpFormButtons } from '../OtpFormButtons';
 import { PhoneNumberForm } from '../PhoneNumberForm';
@@ -31,23 +31,23 @@ const Form = () => {
   return (
     <View style={styles.wrapper}>
       <View style={styles.wrapper}>
-        <Condition
+        <Show
           fallback={<OtpFormWithAuth onOtpVerification={verifyOtp} />}
-          isTrue={!isNumberEntered}
+          when={!isNumberEntered}
         >
           <PhoneNumberForm
             countryCode={`${COUNTRY_NAME}${COUNTRY_CODE}`}
             onSubmit={sendOtp}
           />
-        </Condition>
+        </Show>
       </View>
 
-      <Condition fallback={<SocialLoginButtons />} isTrue={isNumberEntered}>
+      <Show fallback={<SocialLoginButtons />} when={isNumberEntered}>
         <OtpFormButtons
           onAnotherMethodButtonPress={resetProcess}
           onResendOtpButtonPress={resendOtp}
         />
-      </Condition>
+      </Show>
     </View>
   );
 };
