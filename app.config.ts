@@ -1,3 +1,5 @@
+import { ExpoConfig } from '@expo/config-types';
+
 const IS_STAGING = process.env.APP_VARIANT === 'staging';
 const APP_VERSION = '1.0.0';
 
@@ -21,13 +23,10 @@ const ADAPTIVE_ICON_PATH = IS_STAGING
 
 const CLOUDINARY_CLOUD_NAME = 'schmooze';
 
-const FIREBASE_RECAPTCHA_URL_SCHEME = IS_STAGING
-  ? 'com.googleusercontent.apps.875669912739-jta25r8un75fls5umgqdcphi8gjv8umk'
-  : 'com.googleusercontent.apps.748286713278-brvlbhrj5dqdemjl0oiao7q6c6bbuokc';
-
-export default {
+const config = {
   name: APP_NAME,
   slug: 'schmooze',
+  scheme: 'schmooze',
   version: APP_VERSION,
 
   // OTA Update
@@ -117,6 +116,7 @@ export default {
     apiOrigin: IS_STAGING
       ? 'https://viserion.schmooze.tech'
       : 'https://drogon.schmooze.tech',
+    appDomain: 'https://schmooze.app/',
     cloudinaryCloudName: CLOUDINARY_CLOUD_NAME,
     cloudinaryDomain: `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}`,
     cloudinaryPresets: {
@@ -153,4 +153,6 @@ export default {
       'Per/Pers',
     ],
   },
-};
+} satisfies ExpoConfig;
+
+export default config;
