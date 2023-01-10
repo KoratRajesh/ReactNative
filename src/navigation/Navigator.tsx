@@ -1,5 +1,3 @@
-import { NavigationContainer } from '@react-navigation/native';
-
 import {
   BlockersFlow,
   LoginFlow,
@@ -8,6 +6,7 @@ import {
 } from './flows';
 
 import { Show } from '@components';
+import { DeepLinking } from './DeepLinking';
 
 import { useSignInStatus } from '@hooks';
 
@@ -16,7 +15,7 @@ const Navigator = () => {
   const isOnboardingComplete = true;
 
   return (
-    <NavigationContainer>
+    <DeepLinking>
       <Show fallback={<LoginFlow />} when={isSignedIn}>
         <Show fallback={<OnboardingFlow />} when={isOnboardingComplete}>
           <BlockersFlow>
@@ -24,7 +23,7 @@ const Navigator = () => {
           </BlockersFlow>
         </Show>
       </Show>
-    </NavigationContainer>
+    </DeepLinking>
   );
 };
 
