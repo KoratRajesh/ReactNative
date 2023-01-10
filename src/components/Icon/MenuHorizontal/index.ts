@@ -1,0 +1,1 @@
+export { MenuHorizontalIcon } from './MenuHorizontalIcon';

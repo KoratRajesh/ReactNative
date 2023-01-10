@@ -12,7 +12,14 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useNavigation } from '@react-navigation/native';
 
-import { ShadowView, Show, Stack, StyledText, TextButton } from '@components';
+import {
+  ForwardIcon,
+  ShadowView,
+  Show,
+  Stack,
+  StyledText,
+  TextButton,
+} from '@components';
 
 import { states } from '../states';
 
@@ -67,6 +74,7 @@ const StatusTile = ({ picState = 'noImage', style }: Props) => {
         >
           <Show when={'button' in stateData}>
             <TextButton
+              icon={<ForwardIcon size={dimensions[2]} />}
               label={'button' in stateData ? stateData.button.title : null}
               size="sm"
               colorScheme={

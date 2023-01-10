@@ -104,6 +104,7 @@ const PronounsField = forwardRef<FormFieldRef<'PRONOUNS'>, Props<'PRONOUNS'>>(
           key={pronoun}
           colorScheme="purple"
           label={pronoun}
+          variant="edit"
           onPress={removePronoun}
         />
       );

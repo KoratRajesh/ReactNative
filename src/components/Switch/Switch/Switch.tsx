@@ -1,7 +1,7 @@
 import { useSharedValue } from 'react-native-reanimated';
 
 import { BaseSwitch } from '../BaseSwitch';
-import { ShadowView } from '@components/ShadowView';
+import { ShadowView } from '../../ShadowView';
 
 import { styles } from './styles';
 import { innerShadows } from '@foundation';

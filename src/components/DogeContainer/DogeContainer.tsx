@@ -1,9 +1,9 @@
 import { Image, View } from 'react-native';
 
 import { Tooltip } from './components';
-import { ShadowView } from '@components/ShadowView';
-import { Show } from '@components/Show';
-import { Stack } from '@components/Stack';
+import { ShadowView } from '../ShadowView';
+import { Show } from '../Show';
+import { Stack } from '../Stack';
 
 import styles from './styles';
 import { dimensions, gridSystem } from '@foundation';

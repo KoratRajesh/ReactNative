@@ -1,21 +1,16 @@
-import { useEffect } from 'react';
 import { ColorValue } from 'react-native';
 import {
-  interpolate,
   interpolateColor,
   SharedValue,
-  useAnimatedProps,
   useAnimatedStyle,
   useDerivedValue,
-  useSharedValue,
-  withSpring,
-  withTiming,
 } from 'react-native-reanimated';
+
+import { useDisabledAnimation } from '../shared/hooks';
 
 import { colors, innerShadows } from '@foundation';
 
-import { IconProps } from '@components/Icon';
-import { AnimatedShadowViewProps } from '../components';
+import { AnimatedShadowViewProps } from '../shared/components';
 
 interface Params {
   backgroundColor: ColorValue;
@@ -39,7 +34,7 @@ const useButtonStyleProps = ({
   const disabledAnimation = useDisabledAnimation(isDisabled);
 
   // Shadow View / Button Container
-  const animatedBackgroundColor = useAnimatedStyle(() => {
+  const animatedBackgroundStyle = useAnimatedStyle(() => {
     let animatedBackgroundColor;
     if (isDisabled) {
       animatedBackgroundColor = interpolateColor(
@@ -79,7 +74,7 @@ const useButtonStyleProps = ({
   });
 
   const shadowViewProps: Omit<AnimatedShadowViewProps, 'borderRadius'> = {
-    animatedBackgroundStyle: animatedBackgroundColor,
+    animatedBackgroundStyle,
     otherAnimatedStyles: animatedBorder,
     shadowOffset: shadowBounceAnimation,
   };
@@ -95,48 +90,25 @@ const useButtonStyleProps = ({
     };
   });
 
-  // Button Text
-  const animatedTextStyle = useAnimatedStyle(() => {
-    return {
-      color: interpolateColor(
-        disabledAnimation.value,
-        [0, 1],
-        [contentColor as string, colors.dGray]
-      ),
-    };
+  const animatedContentColor = useDerivedValue(() => {
+    return interpolateColor(
+      disabledAnimation.value,
+      [0, 1],
+      [contentColor as string, colors.dGray]
+    );
   });
 
-  const iconProps = useAnimatedProps<IconProps>(() => {
-    return {
-      color: interpolateColor(
-        disabledAnimation.value,
-        [0, 1],
-        [contentColor as string, colors.dGray]
-      ),
-      size: interpolate(disabledAnimation.value, [0, 1], [10, 30]),
-    };
+  // Button Text
+  const animatedTextStyle = useAnimatedStyle(() => {
+    return { color: animatedContentColor.value };
   });
 
   return {
+    animatedContentColor,
     animatedTextStyle,
     contentWrapperStyle,
-    iconProps,
     shadowViewProps,
   };
-};
-
-const useDisabledAnimation = (isDisabled: boolean) => {
-  const disabledAnimation = useSharedValue(0);
-
-  useEffect(() => {
-    if (isDisabled) {
-      disabledAnimation.value = withTiming(1, { duration: 100 });
-    } else {
-      disabledAnimation.value = withSpring(0, { velocity: 8 });
-    }
-  }, [disabledAnimation, isDisabled]);
-
-  return disabledAnimation;
 };
 
 export { useButtonStyleProps };

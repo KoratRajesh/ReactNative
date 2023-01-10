@@ -2,7 +2,7 @@ import { cloneElement, ReactNode, useRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import Constants from 'expo-constants';
 
-import { Stack, TextButton } from '@components';
+import { BackIcon, ForwardIcon, IconButton, Stack } from '@components';
 import { ProfilePicImageTile } from '../ProfilePic';
 import {
   AgeField,
@@ -203,10 +203,9 @@ const Form = ({
         isFirstField: index === 0,
         onEdit: markActiveAfterValidate,
         bottomSheetHeader: (
-          // TODO: Replace with icon buttons.
           <View style={styles.navigationButtonsWrapper}>
-            <TextButton label="PREV" onPress={validateAndFocusPrev} />
-            <TextButton label="NEXT" onPress={validateAndProceed} />
+            <IconButton icon={<BackIcon />} onPress={validateAndFocusPrev} />
+            <IconButton icon={<ForwardIcon />} onPress={validateAndProceed} />
           </View>
         ),
       })

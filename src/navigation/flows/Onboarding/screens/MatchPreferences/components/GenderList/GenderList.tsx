@@ -1,3 +1,4 @@
+import { ReactNode } from 'react';
 import Constants from 'expo-constants';
 
 import { Chip, Stack } from '@components';
@@ -6,21 +7,24 @@ import { dimensions } from '@foundation';
 
 import { Props } from './types';
 
-const genders = Constants.expoConfig.extra.userMatchGenders;
+const genders: Record<string, string> =
+  Constants.expoConfig.extra.userMatchGenders;
 
 const GenderList = ({ value, onToggle }: Props) => {
-  const renderedGenders = genders.map((gender) => {
-    const toggleGender = () => onToggle(gender);
+  const renderedGenders: ReactNode[] = [];
+  for (const genderLabel in genders) {
+    const genderValue = genders[genderLabel];
+    const toggleGender = () => onToggle(genderValue);
 
-    return (
+    renderedGenders.push(
       <Chip
-        key={gender}
-        isSelected={value.has(gender)}
-        label={gender}
+        key={genderLabel}
+        isSelected={value.has(genderValue)}
+        label={genderLabel}
         onChange={toggleGender}
       />
     );
-  });
+  }
 
   return (
     <Stack direction="row" gap={dimensions[4]}>

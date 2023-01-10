@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { StyledText } from '@components/StyledText';
+import { StyledText } from '../../StyledText';
 
 import { styles } from './styles';
 import { colorSchemes } from './colorSchemes';

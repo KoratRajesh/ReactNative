@@ -6,8 +6,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { StyledText } from '@components/StyledText';
-import { Stack } from '@components/Stack';
+import { StyledText } from '../StyledText';
+import { Stack } from '../Stack';
 
 import { styles } from './styles';
 import { borderWidths, colors, dimensions, outerShadows } from '@foundation';

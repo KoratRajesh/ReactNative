@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { ArgTypes, ComponentMeta, ComponentStory } from '@storybook/react';
 
 import { RawInput } from './RawInput';
-import { StyledText } from '@components/StyledText';
+import { StyledText } from '../../StyledText';
 
 import { Props } from './types';
 

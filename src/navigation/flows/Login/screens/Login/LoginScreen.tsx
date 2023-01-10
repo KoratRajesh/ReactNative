@@ -1,29 +1,46 @@
 import { Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Stack } from '@components';
+import { BackWithShaftIcon, IconButton, Stack } from '@components';
 import { Form } from './components';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
 
-const LoginScreen = () => {
+import { Props } from './types';
+
+const LoginScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(bottom, dimensions[6]),
     paddingTop: Math.max(top, dimensions[12]),
   };
 
+  const navigateToPreviousScreen = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
+
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
       <Stack gap={dimensions[7]} style={styles.innerWrapper}>
         {/* Logo */}
-        <View style={styles.logoWrapper}>
-          <Image
-            resizeMode="contain"
-            source={require('@images/common/logo.webp')}
-            style={styles.logoImage}
+        <View style={styles.header}>
+          <IconButton
+            icon={<BackWithShaftIcon size={dimensions[5]} />}
+            onPress={navigateToPreviousScreen}
           />
+
+          <View style={styles.logoWrapper}>
+            <Image
+              resizeMode="contain"
+              source={require('@images/common/logo.webp')}
+              style={styles.logoImage}
+            />
+          </View>
+
+          <View style={styles.headerRightFiller} />
         </View>
 
         {/* Login Form */}

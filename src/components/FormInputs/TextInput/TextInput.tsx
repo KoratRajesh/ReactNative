@@ -11,7 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Stack } from '@components/Stack';
+import { Stack } from '../../Stack';
 
 import { states } from '../states';
 

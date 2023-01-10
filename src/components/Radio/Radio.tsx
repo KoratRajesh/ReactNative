@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import Animated, { ZoomIn, ZoomOut } from 'react-native-reanimated';
 
-import { Show } from '@components/Show';
+import { Show } from '../Show';
 
 import { styles } from './styles';
 

@@ -1,11 +1,14 @@
 import { ActivityIndicator, Pressable } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { Stack } from '@components/Stack';
-import { AnimatedStyledText } from '@components/StyledText';
-import { AnimatedShadowView } from './components';
+import { Stack } from '../../Stack';
+import { AnimatedStyledText } from '../../StyledText';
+import { AnimatedShadowView } from '../shared/components';
 
-import { useBouncyButtonAnimation, useButtonStyleProps } from './hooks';
+import { AnimatedIconColorProvider } from '@providers';
+
+import { useBouncyButtonAnimation } from '../shared/hooks';
+import { useButtonStyleProps } from './useButtonStyleProps';
 
 import styles from './styles';
 import { borderRadii, colors, dimensions } from '@foundation';
@@ -16,7 +19,6 @@ const DEFAULT_BACKGROUND_COLOR = colors.flashWhite;
 const DEFAULT_DISABLED_BACKGROUND_COLOR = colors.flashWhiteExtraLight;
 const DEFAULT_PRESSED_BACKGROUND_COLOR = colors.white;
 
-// TODO: Add support for icon fonts.
 const BaseButton = ({
   backgroundColor,
   disabledBackgroundColor,
@@ -47,16 +49,27 @@ const BaseButton = ({
     pressedBackgroundColor ?? DEFAULT_PRESSED_BACKGROUND_COLOR;
 
   const borderRadius = size === 'sm' ? borderRadii.sm : borderRadii.md;
-  const { animatedTextStyle, contentWrapperStyle, shadowViewProps } =
-    useButtonStyleProps({
-      bounceAnimation,
-      contentColor,
-      isDisabled,
-      size,
-      backgroundColor: appliedBackgroundColor,
-      disabledBackgroundColor: appliedDisabledBackgroundColor,
-      pressedBackgroundColor: appliedPressedBackgroundColor,
-    });
+  const {
+    animatedContentColor,
+    animatedTextStyle,
+    contentWrapperStyle,
+    shadowViewProps,
+  } = useButtonStyleProps({
+    bounceAnimation,
+    contentColor,
+    isDisabled,
+    size,
+    backgroundColor: appliedBackgroundColor,
+    disabledBackgroundColor: appliedDisabledBackgroundColor,
+    pressedBackgroundColor: appliedPressedBackgroundColor,
+  });
+
+  // TODO: Add design-accurate spinner
+  const renderedIcon = isLoading ? (
+    <ActivityIndicator color={contentColor} />
+  ) : (
+    icon
+  );
 
   return (
     <Pressable
@@ -74,14 +87,15 @@ const BaseButton = ({
         {...shadowViewProps}
       >
         {/* Button contents */}
-        {/* TODO: Add spinner */}
         <Animated.View style={contentWrapperStyle}>
-          <Stack direction="row" gap={dimensions[2]} style={styles.stack}>
-            {isLoading ? <ActivityIndicator color={contentColor} /> : icon}
-            <AnimatedStyledText style={animatedTextStyle} variant="h4">
-              {label}
-            </AnimatedStyledText>
-          </Stack>
+          <AnimatedIconColorProvider colorValue={animatedContentColor}>
+            <Stack direction="row" gap={dimensions[2]} style={styles.stack}>
+              {renderedIcon}
+              <AnimatedStyledText style={animatedTextStyle} variant="h4">
+                {label}
+              </AnimatedStyledText>
+            </Stack>
+          </AnimatedIconColorProvider>
         </Animated.View>
       </AnimatedShadowView>
     </Pressable>

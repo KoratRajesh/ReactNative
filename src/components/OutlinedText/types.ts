@@ -1,6 +1,6 @@
 import { ColorValue, ViewStyle } from 'react-native';
 
-import { StyledTextProps } from '@components/StyledText';
+import { StyledTextProps } from '../StyledText';
 import { typographyShadows } from '@foundation';
 
 export interface Props extends StyledTextProps {

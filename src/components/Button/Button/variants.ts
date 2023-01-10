@@ -29,6 +29,6 @@ const variants = {
       pressedBackgroundColor: colors.flashWhiteLight,
     },
   },
-};
+} as const;
 
 export { variants };

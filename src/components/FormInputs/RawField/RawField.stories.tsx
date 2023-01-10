@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { ComponentMeta, ComponentStory } from '@storybook/react';
 
 import { RawField } from './RawField';
-import { StyledText } from '@components/StyledText';
+import { StyledText } from '../../StyledText';
 
 type RawFieldType = typeof RawField;
 

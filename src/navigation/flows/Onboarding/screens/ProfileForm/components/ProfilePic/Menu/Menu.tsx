@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import Animated, { Easing, FadeIn, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BottomSheet, Button, StyledText } from '@components';
+import { BottomSheet, Button, StyledText, UploadIcon } from '@components';
 
 import { pickProfilePic } from '../../../utils';
 import { Logger } from '@utils';
@@ -67,6 +67,7 @@ const Menu = ({ picState, onImageUpload, onProcessComplete }: Props) => {
         {/* TODO: Add button icon */}
         <Button
           colorScheme="purple"
+          icon={<UploadIcon />}
           isDisabled={isDisabled}
           label={buttonLabel}
           variant="primary"

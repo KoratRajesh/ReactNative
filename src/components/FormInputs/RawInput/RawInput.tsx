@@ -4,8 +4,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Show } from '@components/Show';
-import { AnimatedStyledText } from '@components/StyledText';
+import { Show } from '../../Show';
+import { AnimatedStyledText } from '../../StyledText';
 
 import { states } from '../states';
 

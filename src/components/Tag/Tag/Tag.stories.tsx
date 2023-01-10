@@ -1,7 +1,7 @@
 import { ComponentMeta, ComponentStory } from '@storybook/react';
 
 import { Tag } from './Tag';
-import { BidirectionalGapContainer } from '@components/BidirectionalGapContainer';
+import { BidirectionalGapContainer } from '../../BidirectionalGapContainer';
 
 type TagType = typeof Tag;
 

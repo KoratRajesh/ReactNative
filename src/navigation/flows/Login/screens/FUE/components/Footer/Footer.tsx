@@ -2,7 +2,13 @@ import { Linking, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import { Button, StyledText, TextButton, WavyTopContainer } from '@components';
+import {
+  Button,
+  ForwardIcon,
+  StyledText,
+  TextButton,
+  WavyTopContainer,
+} from '@components';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -37,6 +43,7 @@ const Footer = ({ onButtonPress }: Props) => {
         <View>
           <TextButton
             colorScheme="black"
+            icon={<ForwardIcon size={dimensions[3]} />}
             label="Terms & Privacy Policy"
             onPress={openTermsAndConditions}
           />

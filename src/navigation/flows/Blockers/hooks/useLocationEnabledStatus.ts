@@ -4,7 +4,7 @@ import { AppState } from 'react-native';
 import { LocationManager } from '@utils';
 
 const useLocationEnabledStatus = () => {
-  const [isEnabled, setIsEnabled] = useState(false);
+  const [isEnabled, setIsEnabled] = useState(true);
 
   useEffect(() => {
     const updateLocationPreference = async () => {

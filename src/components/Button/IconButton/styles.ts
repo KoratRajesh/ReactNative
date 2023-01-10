@@ -1,0 +1,22 @@
+import { StyleSheet } from 'react-native';
+
+import { dimensions } from '@foundation';
+
+const styles = StyleSheet.create({
+  lgWrapper: { height: dimensions[10] },
+  shadowView: {
+    alignItems: 'center',
+    height: '100%',
+    justifyContent: 'center',
+    width: '100%',
+  },
+  smWrapper: { height: dimensions[8] },
+  wrapper: {
+    alignItems: 'center',
+    aspectRatio: 1 / 1,
+    height: dimensions[10],
+    justifyContent: 'center',
+  },
+});
+
+export default styles;

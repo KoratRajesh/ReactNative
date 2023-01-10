@@ -10,7 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
-import { ShadowView } from '@components/ShadowView';
+import { ShadowView } from '../../ShadowView';
 
 import { styles } from './styles';
 import {

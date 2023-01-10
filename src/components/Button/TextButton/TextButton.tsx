@@ -1,12 +1,17 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { Pressable } from 'react-native';
 import Animated, {
+  interpolateColor,
   useAnimatedStyle,
+  useDerivedValue,
+  useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
 
-import { Stack } from '@components/Stack';
-import { AnimatedStyledText } from '@components/StyledText';
+import { Stack } from '../../Stack';
+import { AnimatedStyledText } from '../../StyledText';
+
+import { AnimatedIconColorProvider } from '@providers';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -16,7 +21,6 @@ import { Props } from './types';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-// TODO: Add icon support
 const TextButton = ({
   colorScheme = 'purple',
   isDisabled = false,
@@ -27,47 +31,60 @@ const TextButton = ({
   onPress,
   ...props
 }: Props) => {
-  const [isPressed, setIsPressed] = useState(false);
+  /**
+   * This can have three different values: -1, 0, 1.
+   * -1 = Disabled
+   * 0 = Default/Normal
+   * 1 = Pressed
+   */
+  const buttonAnimation = useSharedValue(isDisabled ? -1 : 0);
+  useEffect(() => {
+    buttonAnimation.value = withTiming(isDisabled ? -1 : 0);
+  }, [isDisabled, buttonAnimation]);
 
   const textVariant = size === 'lg' ? 'b1-m' : 'b2-m';
   const colorData = colorSchemes[colorScheme];
 
   const wrapperStyle = useAnimatedStyle(() => {
-    let backgroundColor = isPressed
-      ? colorData.pressedBackgroundColor
-      : colorData.defaultBackgroundColor;
-    if (isDisabled) {
-      backgroundColor = colorData.disabledBackgroundColor;
-    }
-
     return {
-      backgroundColor: withTiming(backgroundColor),
+      backgroundColor: interpolateColor(
+        buttonAnimation.value,
+        [-1, 0, 1],
+        [
+          colorData.disabledBackgroundColor,
+          colorData.defaultBackgroundColor,
+          colorData.pressedBackgroundColor,
+        ]
+      ),
     };
   });
 
+  const contentColor = useDerivedValue(() => {
+    return interpolateColor(
+      buttonAnimation.value,
+      [-1, 0, 1],
+      [
+        colorData.disabledContentColor,
+        colorData.defaultContentColor,
+        colorData.pressedContentColor,
+      ]
+    );
+  });
   const textStyle = useAnimatedStyle(() => {
-    let color = isPressed
-      ? colorData.pressedContentColor
-      : colorData.defaultContentColor;
-    if (isDisabled) {
-      color = colorData.disabledContentColor;
-    }
-
-    return { color: withTiming(color) };
+    return { color: contentColor.value };
   });
 
-  // TODO: Remove console logs after icon support is added.
-  if (icon || iconPosition) {
-    console.debug('Missing icon support in text button');
-  }
-
-  const pressInHandler = () => setIsPressed(true);
+  const pressInHandler = () => {
+    buttonAnimation.value = withTiming(1);
+  };
   const pressOutHandler = () => {
-    setIsPressed(false);
+    buttonAnimation.value = withTiming(0);
     if (onPress) {
       onPress();
     }
   };
+
+  const buttonOrder = iconPosition === 'left' ? 'row-reverse' : 'row';
 
   return (
     <AnimatedPressable
@@ -79,13 +96,19 @@ const TextButton = ({
       onPressOut={pressOutHandler}
       {...props}
     >
-      <Stack direction="row" gap={dimensions[1]}>
-        <AnimatedStyledText style={textStyle} variant={textVariant}>
-          {label}
-        </AnimatedStyledText>
+      <AnimatedIconColorProvider colorValue={contentColor}>
+        <Stack
+          direction={buttonOrder}
+          gap={dimensions[1]}
+          style={styles.container}
+        >
+          <AnimatedStyledText style={textStyle} variant={textVariant}>
+            {label}
+          </AnimatedStyledText>
 
-        {/* TODO: Add icon */}
-      </Stack>
+          {icon}
+        </Stack>
+      </AnimatedIconColorProvider>
     </AnimatedPressable>
   );
 };

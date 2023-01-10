@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { StyledText } from '@components/StyledText';
+import { StyledText } from '../../../StyledText';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';

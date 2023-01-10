@@ -5,12 +5,14 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   bottomSheetContent: { paddingTop: dimensions[7] },
   crossIconWrapper: {
+    alignItems: 'center',
     aspectRatio: 1 / 1,
     backgroundColor: colors.black,
     borderColor: colors.white,
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.normal,
     height: dimensions[5],
+    justifyContent: 'center',
     position: 'absolute',
     right: -dimensions[1],
     top: dimensions[0],

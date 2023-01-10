@@ -9,6 +9,7 @@ import {
   Button,
   ButtonProps,
   Carousel,
+  CrossIcon,
   Divider,
   Stack,
   StyledText,
@@ -22,7 +23,7 @@ import { pickProfilePic } from '../../../utils';
 import { Logger } from '@utils';
 
 import { styles } from './styles';
-import { borderWidths, dimensions } from '@foundation';
+import { borderWidths, colors, dimensions } from '@foundation';
 
 import { BottomSheetMenuProps, Props } from './types';
 import { FormFieldRef } from '../types';
@@ -124,7 +125,7 @@ const GalleryField = forwardRef<FormFieldRef<'GALLERY'>, Props>(
         <View key={uri} style={styles.tile}>
           <Image source={{ uri }} style={styles.tileImage} />
           <Pressable style={styles.crossIconWrapper} onPress={deleteImage}>
-            {/* TODO: Add cross icon */}
+            <CrossIcon color={colors.white} size={dimensions[3]} />
           </Pressable>
         </View>
       );

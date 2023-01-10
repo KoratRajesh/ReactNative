@@ -7,7 +7,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Bullets } from '../Bullets';
-import { Show } from '@components/Show';
+import { Show } from '../../Show';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -28,6 +28,9 @@ const PageCarousel = ({
    * TODO: Investigate whether `scrollOffset` can be provided to parent with
    * `useImperativeHandle` hook from inside instead of creating a duplicate shared value
    * i.e. `internalScrollOffset`. Same to be done in `Carousel` component.
+   *
+   * TODO: Replace with `useScrollViewOffset`
+   * @refer {@link https://docs.swmansion.com/react-native-reanimated/docs/next/api/hooks/useScrollViewOffset}
    */
   const internalScrollOffset = useSharedValue(0);
   const activeBulletIndex = useDerivedValue(() => {

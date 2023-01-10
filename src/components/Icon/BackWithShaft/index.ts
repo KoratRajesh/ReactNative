@@ -1,0 +1,1 @@
+export { BackWithShaftIcon } from './BackWithShaftIcon';

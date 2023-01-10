@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { ViewStyle } from 'react-native';
 
-import { ShadowViewProps } from '@components/ShadowView';
+import { ShadowViewProps } from '../ShadowView';
 
 export interface Props extends ShadowViewProps {
   children: ReactNode;

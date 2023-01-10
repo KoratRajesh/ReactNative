@@ -8,7 +8,7 @@ const colorSchemes = {
     defaultContentColor: colors.trexPurple,
     disabledBackgroundColor: colors.transparent,
     disabledContentColor: colors.dGray,
-    pressedBackgroundColor: colors.flashWhite,
+    pressedBackgroundColor: colors.flashWhite + '8f', // 56% opacity
     pressedContentColor: colors.trexPurple,
   },
   black: {
@@ -16,7 +16,7 @@ const colorSchemes = {
     defaultContentColor: colors.vampireBlack,
     disabledBackgroundColor: colors.transparent,
     disabledContentColor: colors.dGray,
-    pressedBackgroundColor: colors.flashWhite,
+    pressedBackgroundColor: colors.flashWhite + '8f', // 56% opacity
     pressedContentColor: colors.vampireBlack,
   },
 } satisfies ColorSchemes;

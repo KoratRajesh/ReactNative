@@ -4,8 +4,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Stack } from '@components/Stack';
-import { AnimatedStyledText, StyledText } from '@components/StyledText';
+import { Stack } from '../../Stack';
+import { AnimatedStyledText, StyledText } from '../../StyledText';
 import { RawInput } from '../RawInput';
 
 import { colors, dimensions } from '@foundation';
