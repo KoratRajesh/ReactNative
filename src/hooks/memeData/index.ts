@@ -1,1 +1,2 @@
-export { useSwipeableMemeList } from './useSwipeableMemeList';
+export { useSwipeableContentQueue } from './useSwipeableContentQueue';
+export { useSwipeContentMutation } from './useSwipeContentMutation';

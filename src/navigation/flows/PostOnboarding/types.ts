@@ -1,3 +1,12 @@
+export const PostOnboardingFlowRoutes = [
+  'Chat',
+  'ChatList',
+  'MemeSwipe',
+] as const;
+export type PostOnboardingFlowRoute = typeof PostOnboardingFlowRoutes[number];
+
 export type PostOnboardingFlowStackParamList = {
-  Home: undefined;
+  Chat: { userId: number };
+  ChatList: undefined;
+  MemeSwipe: undefined;
 };

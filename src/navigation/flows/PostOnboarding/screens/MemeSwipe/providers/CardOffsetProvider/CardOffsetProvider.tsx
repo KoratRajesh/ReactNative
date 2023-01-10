@@ -1,0 +1,17 @@
+import { createContext, useMemo } from 'react';
+
+import { ContextData, Props } from './types';
+
+const OffsetContext = createContext<ContextData | null>(null);
+
+const CardOffsetProvider = ({ children, offsetX, offsetY }: Props) => {
+  const data: ContextData = useMemo(() => {
+    return { offsetX, offsetY };
+  }, [offsetX, offsetY]);
+
+  return (
+    <OffsetContext.Provider value={data}>{children}</OffsetContext.Provider>
+  );
+};
+
+export { CardOffsetProvider, OffsetContext };

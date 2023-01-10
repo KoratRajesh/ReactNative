@@ -23,7 +23,7 @@ const ADAPTIVE_ICON_PATH = IS_STAGING
 
 const CLOUDINARY_CLOUD_NAME = 'schmooze';
 
-const config = {
+const config: ExpoConfig = {
   name: APP_NAME,
   slug: 'schmooze',
   scheme: 'schmooze',
@@ -133,11 +133,16 @@ const config = {
     countryCode: IS_STAGING ? '+91' : '+1',
     countryName: IS_STAGING ? 'IN' : 'US',
     otpLength: 6,
+    renderedSwipeableMemesCount: 5,
     requestRetryCount: 3,
     termsAndConditionsUrl: 'https://lumosincai.wixsite.com/termsand-conditions',
     userGalleryMaxCount: 4,
     userGenders: ['Male', 'Female', 'Non-binary'],
-    userMatchGenders: ['Men', 'Women', 'Non-binary'],
+    userMatchGenders: {
+      Men: 'Male',
+      Women: 'Female',
+      'Non-Binary': 'Non-Binary',
+    },
     userMaxAge: 45,
     userMemeVibeMaxCount: 10,
     userMinAge: 18,
@@ -153,6 +158,6 @@ const config = {
       'Per/Pers',
     ],
   },
-} satisfies ExpoConfig;
+};
 
 export default config;

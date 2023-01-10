@@ -22,7 +22,7 @@ type Options = Omit<
   'queryKey' | 'queryFn' | 'cacheTime'
 >;
 
-const useUserDetailsQuery = (options: Options) => {
+const useUserDetailsQuery = (options?: Options) => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
 
@@ -75,26 +75,51 @@ const saveUserDataToStorage = (data: UserProfile) => {
  * server.
  */
 const getUserDataFromStorage = () => {
-  const reviewState = mapValueToReviewState(
-    primitiveStorage.getString(UserInfoStorageKeys.ReviewState)
-  );
+  const userData: Partial<UserProfile> = {};
 
-  const userData: Partial<UserProfile> = {
-    reviewState,
-    dob: new Date(primitiveStorage.getString(UserInfoStorageKeys.Dob)),
-    firstName: primitiveStorage.getString(UserInfoStorageKeys.FirstName),
-    gender: primitiveStorage.getString(UserInfoStorageKeys.Gender),
-    isProfileComplete: primitiveStorage.getBoolean(
+  if (primitiveStorage.contains(UserInfoStorageKeys.Dob)) {
+    userData.dob = new Date(
+      primitiveStorage.getString(UserInfoStorageKeys.Dob)
+    );
+  }
+
+  if (primitiveStorage.contains(UserInfoStorageKeys.FirstName)) {
+    userData.firstName = primitiveStorage.getString(
+      UserInfoStorageKeys.FirstName
+    );
+  }
+
+  if (primitiveStorage.contains(UserInfoStorageKeys.Gender)) {
+    userData.gender = primitiveStorage.getString(UserInfoStorageKeys.Gender);
+  }
+
+  if (primitiveStorage.contains(UserInfoStorageKeys.IsProfileComplete)) {
+    userData.isProfileComplete = primitiveStorage.getBoolean(
       UserInfoStorageKeys.IsProfileComplete
-    ),
-    profilePhotoUrl: primitiveStorage.getString(
+    );
+  }
+
+  if (primitiveStorage.contains(UserInfoStorageKeys.ProfilePhoto)) {
+    userData.profilePhotoUrl = primitiveStorage.getString(
       UserInfoStorageKeys.ProfilePhoto
-    ),
-    pronouns: JSON.parse(
+    );
+  }
+
+  if (primitiveStorage.contains(UserInfoStorageKeys.Pronouns)) {
+    userData.pronouns = JSON.parse(
       primitiveStorage.getString(UserInfoStorageKeys.Pronouns)
-    ),
-    userId: primitiveStorage.getNumber(UserInfoStorageKeys.UserId),
-  };
+    );
+  }
+
+  if (primitiveStorage.contains(UserInfoStorageKeys.ReviewState)) {
+    userData.reviewState = mapValueToReviewState(
+      primitiveStorage.getString(UserInfoStorageKeys.ReviewState)
+    );
+  }
+
+  if (primitiveStorage.contains(UserInfoStorageKeys.UserId)) {
+    userData.userId = primitiveStorage.getNumber(UserInfoStorageKeys.UserId);
+  }
 
   return userData;
 };

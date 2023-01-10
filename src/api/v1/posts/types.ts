@@ -1,14 +1,15 @@
-type SwipeableMemesAPIItemBase = {
+type SwipeableContentAPIItemBase = {
   bucket: string;
   blur_hash: string;
   content_url: string;
   id: number;
   is_last_post: false;
+  meta: string;
   share_url: string;
   type: 'image' | 'video';
 };
 
-type PromoRawItem = SwipeableMemesAPIItemBase & {
+type PromoRawItem = SwipeableContentAPIItemBase & {
   is_promo: boolean;
   promo_meta: {
     cta_text: string;
@@ -17,17 +18,35 @@ type PromoRawItem = SwipeableMemesAPIItemBase & {
   };
 };
 
-type MemeRawItem = SwipeableMemesAPIItemBase & {
+type MemeRawItem = SwipeableContentAPIItemBase & {
   has_audio: boolean | null;
+  share_with?: Array<{
+    first_name: string;
+    profile_photo: string;
+    user_id: number;
+    chatroom_id: string;
+    show_tooltip: boolean;
+  }> | null;
 };
 
-export type SwipeableMemesAPIPayload = {
+export type SwipeableContentAPIPayload = {
   authToken: string;
-  hasVideoMemes?: boolean;
+  hasVideo?: boolean;
 };
 
-export type SwipeableMemesAPIRawResponseItem = PromoRawItem | MemeRawItem;
-export type SwipeableMemesAPIRawResponse = {
+export type SwipeableContentAPIRawResponseItem = PromoRawItem | MemeRawItem;
+export type SwipeableContentAPIRawResponse = {
   success: boolean;
-  data: SwipeableMemesAPIRawResponseItem[];
+  data: SwipeableContentAPIRawResponseItem[];
 };
+
+export type SaveMemeStatusAPIPayload = {
+  action: 'right' | 'left';
+  authToken: string;
+  bucket: string;
+  memeId: number;
+  meta: string;
+  shownAt: Date;
+};
+
+export type SaveMemeStatusAPIRawResponse = { success: boolean };

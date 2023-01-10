@@ -9,6 +9,7 @@ export * from './DogeContainer';
 export * from './FormInputs';
 export * from './Icon';
 export * from './LinkText';
+export * from './NeumorphicButton';
 export * from './OutlinedText';
 export * from './ParticleBackground';
 export * from './ProgressBar';

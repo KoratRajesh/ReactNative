@@ -43,6 +43,15 @@ const colors = {
   cinnabarRed: '#ec4732',
   emeraldGreen: '#25936f',
 
+  // Neumorphic colors
+  neumGrey1: '#EDEDED',
+  neumGrey2: '#E4E5E7',
+  neumGrey3: '#DBDBDB',
+  neumGreen: '#83E2C1',
+  neumRed: '#F0CEC7',
+  neumLimeGreen: '#F1FFC7',
+  neumBlue: '#B9EEFF',
+
   // Other colors
   sunYellow: '#ffe169',
   brightYellow: '#ffd52e',

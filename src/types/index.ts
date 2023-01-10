@@ -3,5 +3,5 @@
  * So, those types can be used directly without having to import them in a file.
  */
 
-export * from './Meme';
+export * from './Content';
 export * from './Profile';

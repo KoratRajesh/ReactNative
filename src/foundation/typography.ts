@@ -63,6 +63,13 @@ const textVariants = {
     lineHeight: 21,
     paragraphSpacing: 14,
   },
+  'b-ultra': {
+    fontSize: 17,
+    fontFamily: GTMaruFont.Medium,
+    letterSpacing: 0,
+    lineHeight: 22,
+    paragraphSpacing: 14,
+  },
   'b1-m': {
     fontSize: 14,
     fontFamily: GTMaruFont.Medium,

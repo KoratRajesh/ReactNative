@@ -2,7 +2,7 @@ import { Linking, Platform } from 'react-native';
 import messaging from '@react-native-firebase/messaging';
 import * as Application from 'expo-application';
 
-import { saveNotificationPreferences } from '@api/v1';
+import { saveNotificationPreferences } from '@api';
 
 import { PermissionManager } from './types';
 
