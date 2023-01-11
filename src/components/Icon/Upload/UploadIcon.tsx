@@ -6,6 +6,8 @@ import { Show } from '../../Show';
 
 import { useAnimatedIconColor } from '@providers';
 
+import { animatedPropAdapter } from '../animatedPropAdapter';
+
 import { colors, dimensions } from '@foundation';
 
 import { Props } from '../types';
@@ -115,9 +117,11 @@ const IconG = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
 
 const AnimatedIconG = () => {
   const animatedColor = useAnimatedIconColor();
-  const animatedProps = useAnimatedProps(() => {
-    return { stroke: animatedColor.value };
-  });
+  const animatedProps = useAnimatedProps(
+    () => ({ stroke: animatedColor.value }),
+    [],
+    animatedPropAdapter
+  );
 
   return (
     <AnimatedG

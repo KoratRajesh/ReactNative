@@ -2,7 +2,6 @@ export * from './Back';
 export * from './BackWithShaft';
 export * from './Bookmark';
 export * from './Cross';
-export * from './Download';
 export * from './Edit';
 export * from './Forward';
 export * from './MenuHorizontal';

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { LocationManager } from '@utils';
+import { LocationManager } from '@managers';
 
 const useLocationEnabledStatus = () => {
   const [isEnabled, setIsEnabled] = useState(true);

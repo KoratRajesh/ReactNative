@@ -6,6 +6,8 @@ import { Show } from '../../Show';
 
 import { useAnimatedIconColor } from '@providers';
 
+import { animatedPropAdapter } from '../animatedPropAdapter';
+
 import { colors, dimensions } from '@foundation';
 
 import { Props } from '../types';
@@ -106,9 +108,11 @@ const Circles = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
 
 const AnimatedCircles = () => {
   const animatedColor = useAnimatedIconColor();
-  const animatedProps = useAnimatedProps(() => {
-    return { fill: animatedColor.value };
-  });
+  const animatedProps = useAnimatedProps(
+    () => ({ fill: animatedColor.value }),
+    [],
+    animatedPropAdapter
+  );
 
   return (
     <>

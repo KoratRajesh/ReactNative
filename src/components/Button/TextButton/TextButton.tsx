@@ -70,6 +70,7 @@ const TextButton = ({
       ]
     );
   });
+
   const textStyle = useAnimatedStyle(() => {
     return { color: contentColor.value };
   });

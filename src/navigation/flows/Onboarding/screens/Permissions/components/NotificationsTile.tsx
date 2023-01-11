@@ -5,7 +5,8 @@ import { Tile } from './Tile';
 
 import { useAuth } from '@hooks';
 
-import { Logger, NotificationManager } from '@utils';
+import { NotificationManager } from '@managers';
+import { Logger } from '@utils';
 
 const NotificationsTile = () => {
   const authToken = useAuth((auth) => auth.token);

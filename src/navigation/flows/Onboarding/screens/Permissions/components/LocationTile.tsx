@@ -5,7 +5,8 @@ import { Tile } from './Tile';
 
 import { useUserDetailsMutation } from '@hooks';
 
-import { LocationManager, Logger } from '@utils';
+import { LocationManager } from '@managers';
+import { Logger } from '@utils';
 
 const LocationTile = () => {
   const [isEnabled, setIsEnabled] = useState(false);

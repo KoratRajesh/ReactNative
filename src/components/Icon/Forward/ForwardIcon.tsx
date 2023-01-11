@@ -1,10 +1,12 @@
 import { ColorValue, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Path, PathProps } from 'react-native-svg';
 import Animated, { useAnimatedProps } from 'react-native-reanimated';
 
 import { Show } from '../../Show';
 
 import { useAnimatedIconColor } from '@providers';
+
+import { animatedPropAdapter } from '../animatedPropAdapter';
 
 import { colors, dimensions } from '@foundation';
 
@@ -107,9 +109,13 @@ const IconPath = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
 
 const AnimatedIconPath = () => {
   const animatedColor = useAnimatedIconColor();
-  const animatedProps = useAnimatedProps(() => {
-    return { stroke: animatedColor.value };
-  });
+  const animatedProps = useAnimatedProps<PathProps>(
+    () => {
+      return { stroke: animatedColor.value };
+    },
+    [],
+    animatedPropAdapter
+  );
 
   return (
     <AnimatedPath
