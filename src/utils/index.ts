@@ -1,3 +1,4 @@
+export * from './animatedIconPropAdapter';
 export * from './getAge';
 export * from './getDobString';
 export * from './getImageFromGallery';

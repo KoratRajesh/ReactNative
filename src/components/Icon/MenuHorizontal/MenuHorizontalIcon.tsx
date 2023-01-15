@@ -6,7 +6,7 @@ import { Show } from '../../Show';
 
 import { useAnimatedIconColor } from '@providers';
 
-import { animatedPropAdapter } from '../animatedPropAdapter';
+import { animatedIconPropAdapter } from '@utils';
 
 import { colors, dimensions } from '@foundation';
 
@@ -111,7 +111,7 @@ const AnimatedCircles = () => {
   const animatedProps = useAnimatedProps(
     () => ({ fill: animatedColor.value }),
     [],
-    animatedPropAdapter
+    animatedIconPropAdapter
   );
 
   return (

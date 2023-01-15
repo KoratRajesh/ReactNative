@@ -3,7 +3,7 @@ import {
   processColor,
 } from 'react-native-reanimated';
 
-const animatedPropAdapter = createAnimatedPropAdapter(
+const animatedIconPropAdapter = createAnimatedPropAdapter(
   (props: Record<'fill' | 'stroke', string | number | any>) => {
     if (Object.keys(props).includes('fill')) {
       props.fill = { type: 0, payload: processColor(props.fill) };
@@ -15,4 +15,4 @@ const animatedPropAdapter = createAnimatedPropAdapter(
   ['fill', 'stroke']
 );
 
-export { animatedPropAdapter };
+export { animatedIconPropAdapter };

@@ -6,7 +6,7 @@ import { Show } from '../../Show';
 
 import { useAnimatedIconColor } from '@providers';
 
-import { animatedPropAdapter } from '../animatedPropAdapter';
+import { animatedIconPropAdapter } from '@utils';
 
 import { colors, dimensions } from '@foundation';
 
@@ -120,7 +120,7 @@ const AnimatedIconG = () => {
   const animatedProps = useAnimatedProps(
     () => ({ stroke: animatedColor.value }),
     [],
-    animatedPropAdapter
+    animatedIconPropAdapter
   );
 
   return (
