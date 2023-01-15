@@ -9,12 +9,12 @@ const borderRadii = {
   '2xl': 32,
   '3xl': 40,
   full: 9999,
-};
+} as const;
 
 const borderStyles = {
   solid: 'solid',
   dashed: 'dashed',
-};
+} as const;
 
 const borderWidths = {
   zero: 0,
@@ -22,6 +22,6 @@ const borderWidths = {
   normal: 1.2,
   thick: 1.6,
   thicker: 2,
-};
+} as const;
 
 export { borderRadii, borderStyles, borderWidths };

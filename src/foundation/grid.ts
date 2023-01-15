@@ -60,6 +60,6 @@ const gridSystem = {
 
   gridTile: { padding: dimensions[4] },
   threeItemGridTile: { padding: dimensions[3] },
-};
+} as const;
 
 export { gridSystem };

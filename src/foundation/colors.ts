@@ -15,7 +15,7 @@ const colors = {
   comicYellowExtraLight: '#FEFCEB',
   aquamarineGreen: '#62d9b2',
   aquamarineGreenLight: '#8de3c5',
-  aquamarineGreenExtraLight: '#ccf3e5',
+  aquamarineGreenExtraLight: '#DEF7EE',
   lilacPurple: '#947bd3',
   lilacPurpleLight: '#a894db',
   lilacPurpleExtraLight: '#d8d1ef',
@@ -75,6 +75,9 @@ const colors = {
   chillGrey3: '#dfe0e2',
   chillGrey4: '#d6d7d9',
   chillGrey5: '#cacbce',
-};
+
+  // Bottom tab bar colors - Home/Meme Swipe Screen (not in DS)
+  oliveGreen: '#B7C788',
+} as const;
 
 export { colors };

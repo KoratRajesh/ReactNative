@@ -1,13 +1,15 @@
-enum GTMaruFont {
-  Regular = 'GT-Maru-Regular',
-  Medium = 'GT-Maru-Medium',
-  Bold = 'GT-Maru-Bold',
-  Black = 'GT-Maru-Black',
-}
+const GTMaruFont = {
+  Regular: 'GT-Maru-Regular',
+  Medium: 'GT-Maru-Medium',
+  Bold: 'GT-Maru-Bold',
+  Black: 'GT-Maru-Black',
+} as const;
+
+type GTMaruFontWeight = keyof typeof GTMaruFont;
 
 interface Typeface {
   fontSize: number;
-  fontFamily: GTMaruFont;
+  fontFamily: typeof GTMaruFont;
   letterSpacing: number;
   lineHeight: number;
   paragraphSpacing: number;
@@ -112,7 +114,6 @@ const textVariants = {
     lineHeight: 14,
     paragraphSpacing: 10,
   },
-};
+} as const;
 
-export { textVariants };
-export { GTMaruFont, Typeface };
+export { textVariants, GTMaruFont, GTMaruFontWeight, Typeface };

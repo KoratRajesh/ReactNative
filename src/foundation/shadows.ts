@@ -21,7 +21,7 @@ const innerShadows = {
     y: 10,
     color: colors.vampireBlack,
   },
-};
+} as const;
 
 const neumorphicShadows = {
   inner: {
@@ -45,7 +45,7 @@ const neumorphicShadows = {
     opacity: 0.85,
     radius: 8,
   },
-};
+} as const;
 
 const outerShadows = {
   sm: {
@@ -63,7 +63,7 @@ const outerShadows = {
     y: 4,
     color: colors.vampireBlack,
   },
-};
+} as const;
 
 const typographyShadows = {
   sm: {
@@ -76,6 +76,6 @@ const typographyShadows = {
     y: 2,
     color: colors.vampireBlack,
   },
-};
+} as const;
 
 export { innerShadows, neumorphicShadows, outerShadows, typographyShadows };
