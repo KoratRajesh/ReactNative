@@ -5,7 +5,7 @@ import Constants from 'expo-constants';
 import { IconButton, Show, Stack } from '@components';
 import { CardStack, HeaderProfileButton } from './components';
 
-import { useSwipeableContentQueue, useSwipeContentMutation } from '@hooks';
+import { useSwipeableContentList, useSwipeContentMutation } from '@hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -52,7 +52,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 };
 
 const CardStackContainer = () => {
-  const { data, isFetching, refetch } = useSwipeableContentQueue();
+  const { data, isFetching, refetch } = useSwipeableContentList();
 
   // TODO: Fix re-renders due to mutation updates
   const { mutate } = useSwipeContentMutation({
@@ -74,7 +74,7 @@ const CardStackContainer = () => {
       return;
     }
 
-    const swipedMeme = data.first;
+    const swipedMeme = data[0];
     switch (args.action) {
       // TODO: Handle bookmark and share cases.
       case 'SCHMOOZE':

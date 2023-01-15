@@ -1,2 +1,2 @@
-export { useSwipeableContentQueue } from './useSwipeableContentQueue';
+export { useSwipeableContentList } from './useSwipeableContentList';
 export { useSwipeContentMutation } from './useSwipeContentMutation';

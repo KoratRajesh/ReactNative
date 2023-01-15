@@ -1,14 +1,14 @@
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 
 import { useQueryClient } from '@providers';
 import { useAuth } from '../auth';
+import { useFireAndForgetMutation } from '../useFireAndForgetMutation';
 
 import { saveMemeStatus } from '@api';
 
-import { Logger, QueryKeyGenerator, Queue } from '@utils';
+import { Logger, QueryKeyGenerator } from '@utils';
 
-import { SwipeableContentQueue } from './useSwipeableContentQueue';
+import { SwipeableContentList } from './useSwipeableContentList';
 
 const REQUEST_RETRY_COUNT = Constants.expoConfig.extra.requestRetryCount;
 
@@ -16,38 +16,38 @@ type SaveMemeStatusAPI = typeof saveMemeStatus;
 type ApiParams = Parameters<SaveMemeStatusAPI>[0];
 type ApiReturnType = ReturnType<SaveMemeStatusAPI>;
 
+type MutationData = Awaited<ApiReturnType>;
+
+type PromoMutationArg = { isPromoItem: true; memeId: number };
 type MemeMutationArg = Omit<ApiParams, 'authToken'> & {
   isPromoItem: false;
   memeId: number;
 };
-type PromoMutationArg = { isPromoItem: true; memeId: number };
 type MutationArg = MemeMutationArg | PromoMutationArg;
+
 type MutationContext = {
-  swipedMeme?: SwipeableContentQueue extends Queue<infer T> ? T : never;
+  swipedMeme?: SwipeableContentList extends Array<infer T> ? T : never;
 };
 
-interface Options
-  extends Omit<
-    UseMutationOptions<
-      Awaited<ApiReturnType>,
-      unknown,
-      MutationArg,
-      MutationContext
-    >,
-    'mutationFn' | 'onMutate'
-  > {
-  onMutate?: (args: MutationArg) => void;
+interface Args {
+  onError?: (
+    error: unknown,
+    variables: MutationArg,
+    context: MutationContext
+  ) => void;
+  onMutate?: (variables: MutationArg) => void;
 }
 
-const useSwipeContentMutation = ({
-  onError,
-  onMutate,
-  ...options
-}: Options = {}) => {
+const useSwipeContentMutation = ({ onError, onMutate }: Args = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
 
-  const userDetailsMutation = useMutation({
+  const userDetailsMutation = useFireAndForgetMutation<
+    MutationData,
+    unknown,
+    MutationArg,
+    MutationContext
+  >({
     mutationFn: ({ isPromoItem, ...params }) => {
       if (!isPromoItem && 'action' in params) {
         return saveMemeStatus({
@@ -61,33 +61,35 @@ const useSwipeContentMutation = ({
         onMutate(variables);
       }
 
-      const contentQueue: SwipeableContentQueue = queryClient.getQueryData(
+      const contentList: SwipeableContentList = queryClient.getQueryData(
         QueryKeyGenerator.SwipeableMemes()
       );
 
+      const swipedMeme = contentList[0];
+      if (swipedMeme) {
+        queryClient.setQueryData(
+          QueryKeyGenerator.SwipeableMemes(),
+          contentList.slice(1)
+        );
+      }
+
       if (!variables.isPromoItem) {
         // Save the meme for later to restore if the API request fails.
-        const swipedMeme = contentQueue.removeFirst();
-        if (swipedMeme) {
-          queryClient.setQueryData(
-            QueryKeyGenerator.SwipeableMemes(),
-            contentQueue
-          );
-        }
-
         return { swipedMeme };
-      } else {
-        contentQueue.removeFirst();
       }
 
       return {};
     },
     onError: (error, variables, context) => {
       if (context.swipedMeme) {
-        const contentQueue: SwipeableContentQueue = queryClient.getQueryData(
+        const contentList: SwipeableContentList = queryClient.getQueryData(
           QueryKeyGenerator.SwipeableMemes()
         );
-        contentQueue.addFirst(context.swipedMeme);
+
+        queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), [
+          context.swipedMeme,
+          ...contentList,
+        ]);
       }
 
       Logger.error({
@@ -101,9 +103,8 @@ const useSwipeContentMutation = ({
         onError(error, variables, context);
       }
     },
-    retry: REQUEST_RETRY_COUNT,
+    retries: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
-    ...options,
   });
 
   return userDetailsMutation;

@@ -5,25 +5,25 @@ import { useAuth, useSignInStatus } from '../auth';
 import { useQueryClient } from '@providers';
 
 import { getSwipeableContent } from '@api';
-import { Logger, QueryKeyGenerator, Queue } from '@utils';
+import { Logger, QueryKeyGenerator } from '@utils';
 
 import { MemeSwipeableItem, PromoSwipeableItem } from '@types';
 
 const REQUEST_RETRY_COUNT = Constants.expoConfig.extra.requestRetryCount;
 
 type SwipeableItem = MemeSwipeableItem | PromoSwipeableItem;
-type SwipeableContentQueue = Queue<SwipeableItem>;
+type SwipeableContentList = SwipeableItem[];
 type Options = Omit<
   UseQueryOptions<
-    SwipeableContentQueue,
+    SwipeableContentList,
     unknown,
-    SwipeableContentQueue,
+    SwipeableContentList,
     string[]
   >,
   'queryKey' | 'queryFn' | 'cacheTime'
 >;
 
-const useSwipeableContentQueue = (options?: Options) => {
+const useSwipeableContentList = (options?: Options) => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
   const queryClient = useQueryClient();
@@ -32,16 +32,14 @@ const useSwipeableContentQueue = (options?: Options) => {
     queryKey: QueryKeyGenerator.SwipeableMemes(),
     queryFn: async ({ queryKey }) => {
       const dataList = await getSwipeableContent({ authToken });
-      const previousDataQueue: SwipeableContentQueue =
+      const previousData: SwipeableContentList =
         queryClient.getQueryData(queryKey);
 
       // TODO: Handle de-duplication.
-      if (previousDataQueue) {
-        previousDataQueue.addItems(dataList);
-        return previousDataQueue;
+      if (previousData) {
+        return [...previousData, ...dataList];
       } else {
-        const dataQueue = new Queue(dataList);
-        return dataQueue;
+        return dataList;
       }
     },
     enabled: isSignedIn,
@@ -58,5 +56,5 @@ const useSwipeableContentQueue = (options?: Options) => {
   return memeSeedsQuery;
 };
 
-export { useSwipeableContentQueue };
-export type { SwipeableContentQueue };
+export { useSwipeableContentList };
+export type { SwipeableContentList };

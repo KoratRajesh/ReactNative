@@ -1,10 +1,8 @@
-import { Queue } from '@utils';
-
 import { MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import { MemeSwipeAction } from '../../types';
 
 export interface Props {
-  itemsData: Queue<MemeSwipeableItem | PromoSwipeableItem>;
+  itemsData: Array<MemeSwipeableItem | PromoSwipeableItem>;
   onSwipe: (args: SwipeHandlerArgs) => void;
 }
 

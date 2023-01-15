@@ -6,8 +6,8 @@ import { Swipeable } from '../Swipeable';
 
 import { styles } from './styles';
 
-import { MemeSwipeableItem } from '@types';
 import { Props } from './types';
+import { MemeSwipeableItem } from '@types';
 import { MemeSwipeAction } from '../../types';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
@@ -22,14 +22,9 @@ const CardStack = ({ itemsData, onSwipe }: Props) => {
   const renderedCards: JSX.Element[] = [];
   const maxRenderedCardsCount = Math.min(itemsData.length, MAX_RENDERED_MEMES);
 
-  let currentDataNode = itemsData.firstNode;
-  for (
-    let index = 0;
-    index < maxRenderedCardsCount && currentDataNode;
-    index++
-  ) {
+  for (let index = 0; index < maxRenderedCardsCount; index++) {
     const isFirstCard = index === 0;
-    const itemData = currentDataNode.value;
+    const itemData = itemsData[index];
 
     const renderedCardLayer = itemData.isPromo ? (
       <PromoCard data={itemData} isFirst={isFirstCard} />
@@ -63,8 +58,6 @@ const CardStack = ({ itemsData, onSwipe }: Props) => {
         {renderedCardLayer}
       </Swipeable>
     );
-
-    currentDataNode = currentDataNode.next;
   }
 
   return <View style={styles.wrapper}>{renderedCards}</View>;
