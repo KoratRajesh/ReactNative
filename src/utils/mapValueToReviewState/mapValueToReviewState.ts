@@ -1,6 +1,8 @@
 import { ReviewState } from '@types';
 
-const mapValueToReviewState = (value: string) => {
+const mapValueToReviewState = (
+  value: 'APPROVED' | 'REJECTED' | 'UNDER_REVIEW' | 'CHALLENGED' | string
+) => {
   let reviewState = ReviewState.NA;
 
   switch (value) {
