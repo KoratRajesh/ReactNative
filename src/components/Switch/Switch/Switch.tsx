@@ -14,6 +14,7 @@ const shadowOffset = {
   y: shadow.y,
 };
 
+// TODO: Add story for this component.
 const Switch = (props: Props) => {
   const translateX = useSharedValue(0);
 

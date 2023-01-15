@@ -16,11 +16,13 @@ import { AnimatedIconColorProvider } from '@providers';
 import styles from './styles';
 import { dimensions } from '@foundation';
 import { colorSchemes } from './colorSchemes';
+import { sizes } from './sizes';
 
 import { Props } from './types';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
+// TODO: Add story for this component.
 const TextButton = ({
   colorScheme = 'purple',
   isDisabled = false,
@@ -42,7 +44,8 @@ const TextButton = ({
     buttonAnimation.value = withTiming(isDisabled ? -1 : 0);
   }, [isDisabled, buttonAnimation]);
 
-  const textVariant = size === 'lg' ? 'b1-m' : 'b2-m';
+  const { buttonHeight, fontVariant } = sizes[size];
+
   const colorData = colorSchemes[colorScheme];
 
   const wrapperStyle = useAnimatedStyle(() => {
@@ -56,6 +59,7 @@ const TextButton = ({
           colorData.pressedBackgroundColor,
         ]
       ),
+      height: buttonHeight,
     };
   });
 
@@ -103,7 +107,7 @@ const TextButton = ({
           gap={dimensions[1]}
           style={styles.container}
         >
-          <AnimatedStyledText style={textStyle} variant={textVariant}>
+          <AnimatedStyledText style={textStyle} variant={fontVariant}>
             {label}
           </AnimatedStyledText>
 

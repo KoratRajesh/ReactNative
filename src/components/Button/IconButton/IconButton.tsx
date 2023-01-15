@@ -14,6 +14,7 @@ import { colorSchemes } from './colorSchemes';
 
 import { Props } from './types';
 
+// TODO: Add story for this component.
 const IconButton = ({
   icon,
   onPress,
@@ -46,6 +47,7 @@ const IconButton = ({
       pressedBackgroundColor: colors.pressedBackgroundColor,
     });
 
+  // TODO: Add design-accurate spinner
   const renderedIcon = isLoading ? (
     <ActivityIndicator color={colors.contentColor} />
   ) : (
@@ -70,7 +72,6 @@ const IconButton = ({
         {/* Button contents */}
         <Animated.View style={contentWrapperStyle}>
           <AnimatedIconColorProvider colorValue={animatedContentColor}>
-            {/* TODO: Add design-accurate spinner */}
             {renderedIcon}
           </AnimatedIconColorProvider>
         </Animated.View>

@@ -18,6 +18,13 @@ const THUMB_WIDTH = dimensions[5];
 const TRACK_WIDTH = SWITCH_WIDTH - 2 * dimensions[1.5];
 const MAX_THUMB_TRANSLATION = TRACK_WIDTH - THUMB_WIDTH;
 
+/**
+ * @description
+ * Meant for creating other switch components by composing this component. Not meant to
+ * external usage.
+ *
+ * @internal
+ */
 const BaseSwitch = ({ isSelected, thumb, translateX, onChange }: Props) => {
   useEffect(() => {
     translateX.value = withSpring(isSelected ? MAX_THUMB_TRANSLATION : 0, {

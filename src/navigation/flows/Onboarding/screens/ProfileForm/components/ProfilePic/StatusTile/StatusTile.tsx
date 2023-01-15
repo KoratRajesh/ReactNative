@@ -76,7 +76,7 @@ const StatusTile = ({ picState = 'noImage', style }: Props) => {
             <TextButton
               icon={<ForwardIcon size={dimensions[2]} />}
               label={'button' in stateData ? stateData.button.title : null}
-              size="sm"
+              size="md"
               colorScheme={
                 'button' in stateData ? stateData.button.colorScheme : null
               }

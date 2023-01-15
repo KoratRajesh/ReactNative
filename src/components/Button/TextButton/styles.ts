@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, dimensions } from '@foundation';
+import { borderRadii } from '@foundation';
 
 const styles = StyleSheet.create({
   container: { alignItems: 'center' },
@@ -8,7 +8,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     borderRadius: borderRadii['2xs'],
-    height: dimensions[7],
     justifyContent: 'center',
   },
 });

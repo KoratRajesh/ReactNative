@@ -32,6 +32,7 @@ const thumbShadowOffset = {
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
+// TODO: Add story for this component.
 const RangeSlider = ({
   initialStart,
   initialEnd,

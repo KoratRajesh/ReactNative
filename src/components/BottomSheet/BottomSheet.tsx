@@ -14,6 +14,7 @@ import { colors } from '@foundation';
 
 import { Props } from './types';
 
+// TODO: Add story for this component.
 const BottomSheet = ({ isVisible = false, children, style }: Props) => {
   const [isScreenFocused, setIsScreenFocused] = useState(false);
   useFocusEffect(
