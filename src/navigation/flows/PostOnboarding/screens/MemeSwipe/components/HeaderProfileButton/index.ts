@@ -1,1 +1,0 @@
-export { HeaderProfileButton } from './HeaderProfileButton';

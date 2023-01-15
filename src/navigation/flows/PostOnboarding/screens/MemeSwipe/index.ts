@@ -1,1 +1,0 @@
-export { MemeSwipeScreen } from './MemeSwipeScreen';

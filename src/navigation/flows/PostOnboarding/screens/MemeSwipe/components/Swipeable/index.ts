@@ -1,1 +1,0 @@
-export { Swipeable } from './Swipeable';
