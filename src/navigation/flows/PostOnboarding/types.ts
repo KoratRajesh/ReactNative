@@ -1,12 +1,11 @@
-export const PostOnboardingFlowRoutes = [
-  'Chat',
-  'ChatList',
-  'MemeSwipe',
-] as const;
+import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+
+import { HomeScreenTabParamList } from './screens';
+
+export const PostOnboardingFlowRoutes = ['Home', 'UserProfile'] as const;
 export type PostOnboardingFlowRoute = typeof PostOnboardingFlowRoutes[number];
 
 export type PostOnboardingFlowStackParamList = {
-  Chat: { userId: number };
-  ChatList: undefined;
-  MemeSwipe: undefined;
+  Home: BottomTabScreenProps<HomeScreenTabParamList>;
+  UserProfile: undefined;
 };

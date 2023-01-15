@@ -1,6 +1,6 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { MemeSwipeScreen } from './screens';
+import { HomeScreen, UserProfileScreen } from './screens';
 
 import { navigatorOptions } from '../navigatorOptions';
 
@@ -12,12 +12,13 @@ const PostOnboardingFlowStack =
 const PostOnboardingFlow = () => {
   return (
     <PostOnboardingFlowStack.Navigator
-      initialRouteName="MemeSwipe"
+      initialRouteName="Home"
       screenOptions={navigatorOptions}
     >
+      <PostOnboardingFlowStack.Screen component={HomeScreen} name="Home" />
       <PostOnboardingFlowStack.Screen
-        component={MemeSwipeScreen}
-        name="MemeSwipe"
+        component={UserProfileScreen}
+        name="UserProfile"
       />
     </PostOnboardingFlowStack.Navigator>
   );

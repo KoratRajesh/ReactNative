@@ -1,1 +1,2 @@
-export * from './MemeSwipe';
+export * from './Home';
+export * from './UserProfile';

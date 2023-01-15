@@ -1,0 +1,86 @@
+import { FC } from 'react';
+import { Platform, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { WavyTopContainer } from '@components';
+import { ChatIcon } from '../ChatIcon';
+import { FaceIcon } from '../FaceIcon';
+import { NotificationIcon } from '../NotificationIcon';
+
+import { styles } from './styles';
+import { dimensions } from '@foundation';
+
+import { Props } from './types';
+import { TabBarIconProps } from '../types';
+import { HomeScreenRoute } from '../../types';
+
+const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
+  MemeSwipe: FaceIcon,
+  ChatList: ChatIcon,
+  Notifications: NotificationIcon,
+} as const;
+
+const TabBar = ({ navigation, state }: Props) => {
+  const { bottom } = useSafeAreaInsets();
+  const footerStyle = {
+    ...styles.tabBar,
+    paddingBottom: Math.max(
+      bottom,
+      Platform.select({
+        android: dimensions[6],
+        ios: dimensions[8],
+      })
+    ),
+  };
+
+  const renderedTabIcons = state.routes.map((route, index) => {
+    const isActive = state.index === index;
+
+    const openTab = () => {
+      const event = navigation.emit({
+        type: 'tabPress',
+        target: route.key,
+        canPreventDefault: true,
+      });
+
+      if (!isActive && !event.defaultPrevented) {
+        /**
+         * The `merge: true` option makes sure that the params inside the tab screen are
+         * preserved.
+         */
+        navigation.navigate({
+          name: route.name,
+          merge: true,
+          params: undefined,
+        });
+      }
+    };
+
+    const longPressHandler = () => {
+      navigation.emit({
+        type: 'tabLongPress',
+        target: route.key,
+      });
+    };
+
+    const IconComponent = pathIconMap[route.name];
+
+    return (
+      <Pressable
+        key={route.name}
+        onLongPress={longPressHandler}
+        onPress={openTab}
+      >
+        <IconComponent isActive={isActive} />
+      </Pressable>
+    );
+  });
+
+  return (
+    <WavyTopContainer style={footerStyle}>
+      <View style={styles.iconsWrapper}>{renderedTabIcons}</View>
+    </WavyTopContainer>
+  );
+};
+
+export { TabBar };

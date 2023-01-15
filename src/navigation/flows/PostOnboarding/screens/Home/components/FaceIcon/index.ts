@@ -1,0 +1,1 @@
+export { FaceIcon } from './FaceIcon';

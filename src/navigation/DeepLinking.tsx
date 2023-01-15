@@ -12,17 +12,15 @@ interface Props {
 const appDomain = Constants.expoConfig.extra.appDomain;
 const prefix = Linking.createURL('/');
 
+// TODO: Configure deep linking routes.
 const screens: Record<PostOnboardingFlowRoute, any> = {
-  MemeSwipe: '*',
-  Chat: 'chat/:userId',
-  ChatList: 'chats',
+  Home: '*',
+  UserProfile: 'profiles/me',
 };
 
 const linking = {
+  config: { screens },
   prefixes: [prefix, appDomain],
-  config: {
-    screens,
-  },
 };
 
 const DeepLinking = ({ children }: Props) => {
