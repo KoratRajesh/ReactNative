@@ -8,6 +8,13 @@
       "env": { "APP_VARIANT": "staging" },
       "ios": { "resourceClass": "m1-medium" }
     },
+    "staging:simulator": {
+      "extends": "staging",
+      "ios": { 
+        "simulator": true,
+        "resourceClass": "m1-medium"
+      }
+    },
     "staging:dev": {
       "extends": "staging",
       "developmentClient": true
@@ -22,6 +29,13 @@
     "production": {
       "env": { "APP_VARIANT": "production" },
       "ios": { "resourceClass": "m1-medium" }
+    },
+    "production:simulator": {
+      "extends": "production",
+      "ios": { 
+        "simulator": true,
+        "resourceClass": "m1-medium"
+      }
     },
     "production:dev": {
       "extends": "production",
