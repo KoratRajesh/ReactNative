@@ -6,9 +6,9 @@ import { useFireAndForgetMutation } from '../useFireAndForgetMutation';
 
 import { saveMemeStatus } from '@api';
 
-import { Logger, QueryKeyGenerator } from '@utils';
+import { Logger, QueryKeyGenerator, Queue } from '@utils';
 
-import { SwipeableContentList } from './useSwipeableContentList';
+import { SwipeableContent } from './useSwipeableContent';
 
 const REQUEST_RETRY_COUNT = Constants.expoConfig.extra.requestRetryCount;
 
@@ -25,8 +25,11 @@ type MemeMutationArg = Omit<ApiParams, 'authToken'> & {
 };
 type MutationArg = MemeMutationArg | PromoMutationArg;
 
+type SwipeableMeme = SwipeableContent extends Map<unknown, Queue<infer T>>
+  ? T
+  : never;
 type MutationContext = {
-  swipedMeme?: SwipeableContentList extends Array<infer T> ? T : never;
+  swipedMeme?: SwipeableMeme;
 };
 
 interface Args {
@@ -38,6 +41,11 @@ interface Args {
   onMutate?: (variables: MutationArg) => void;
 }
 
+/**
+ * TODO: Evaluate whether a simpler data structure can be used to store the data instead
+ * of a map of queue of objects (as creating, updating, and deleting might be too much
+ * work on lower-end devices)
+ */
 const useSwipeContentMutation = ({ onError, onMutate }: Args = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
@@ -61,20 +69,19 @@ const useSwipeContentMutation = ({ onError, onMutate }: Args = {}) => {
         onMutate(variables);
       }
 
-      const contentList: SwipeableContentList = queryClient.getQueryData(
-        QueryKeyGenerator.SwipeableMemes()
+      let swipedMeme: SwipeableMeme | null = null;
+      queryClient.setQueryData<SwipeableContent>(
+        QueryKeyGenerator.SwipeableMemes(),
+        (oldData) => {
+          const contentQueue = oldData.get('queue');
+          swipedMeme = contentQueue.removeFirst();
+          if (swipedMeme) {
+            return new Map().set('queue', contentQueue);
+          }
+        }
       );
 
-      const swipedMeme = contentList[0];
       if (swipedMeme) {
-        queryClient.setQueryData(
-          QueryKeyGenerator.SwipeableMemes(),
-          contentList.slice(1)
-        );
-      }
-
-      if (!variables.isPromoItem) {
-        // Save the meme for later to restore if the API request fails.
         return { swipedMeme };
       }
 
@@ -82,14 +89,14 @@ const useSwipeContentMutation = ({ onError, onMutate }: Args = {}) => {
     },
     onError: (error, variables, context) => {
       if (context.swipedMeme) {
-        const contentList: SwipeableContentList = queryClient.getQueryData(
-          QueryKeyGenerator.SwipeableMemes()
+        queryClient.setQueryData<SwipeableContent>(
+          QueryKeyGenerator.SwipeableMemes(),
+          (oldData) => {
+            const contentQueue = oldData.get('queue');
+            contentQueue.addFirst(context.swipedMeme);
+            return new Map().set('queue', contentQueue);
+          }
         );
-
-        queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), [
-          context.swipedMeme,
-          ...contentList,
-        ]);
       }
 
       Logger.error({

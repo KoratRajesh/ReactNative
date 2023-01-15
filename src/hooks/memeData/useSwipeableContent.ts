@@ -5,25 +5,25 @@ import { useAuth, useSignInStatus } from '../auth';
 import { useQueryClient } from '@providers';
 
 import { getSwipeableContent } from '@api';
-import { Logger, QueryKeyGenerator } from '@utils';
+import { Logger, QueryKeyGenerator, Queue } from '@utils';
 
 import { MemeSwipeableItem, PromoSwipeableItem } from '@types';
 
 const REQUEST_RETRY_COUNT = Constants.expoConfig.extra.requestRetryCount;
 
 type SwipeableItem = MemeSwipeableItem | PromoSwipeableItem;
-type SwipeableContentList = SwipeableItem[];
+type SwipeableContent = Map<'queue', Queue<SwipeableItem>>;
 type Options = Omit<
-  UseQueryOptions<
-    SwipeableContentList,
-    unknown,
-    SwipeableContentList,
-    string[]
-  >,
+  UseQueryOptions<SwipeableContent, unknown, SwipeableContent, string[]>,
   'queryKey' | 'queryFn' | 'cacheTime'
 >;
 
-const useSwipeableContentList = (options?: Options) => {
+/**
+ * TODO: Evaluate whether a simpler data structure can be used to store the data instead
+ * of a map of queue of objects (as creating, updating, and deleting might be too much
+ * work on lower-end devices)
+ */
+const useSwipeableContent = (options?: Options) => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
   const queryClient = useQueryClient();
@@ -32,14 +32,17 @@ const useSwipeableContentList = (options?: Options) => {
     queryKey: QueryKeyGenerator.SwipeableMemes(),
     queryFn: async ({ queryKey }) => {
       const dataList = await getSwipeableContent({ authToken });
-      const previousData: SwipeableContentList =
-        queryClient.getQueryData(queryKey);
+      const previousData = queryClient.getQueryData<SwipeableContent>(queryKey);
 
       // TODO: Handle de-duplication.
       if (previousData) {
-        return [...previousData, ...dataList];
+        const queue = previousData.get('queue');
+        queue.addItems(dataList);
+
+        return new Map().set('queue', queue);
       } else {
-        return dataList;
+        const dataQueue = new Queue(dataList);
+        return new Map().set('queue', dataQueue);
       }
     },
     enabled: isSignedIn,
@@ -56,5 +59,5 @@ const useSwipeableContentList = (options?: Options) => {
   return memeSeedsQuery;
 };
 
-export { useSwipeableContentList };
-export type { SwipeableContentList };
+export { useSwipeableContent };
+export type { SwipeableContent };

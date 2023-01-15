@@ -3,9 +3,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
 import { IconButton, Show, Stack } from '@components';
-import { CardStack, HeaderProfileButton } from './components';
+import {
+  CardStack,
+  HeaderProfileButton,
+  MemeLoadingFallback,
+} from './components';
 
-import { useSwipeableContentList, useSwipeContentMutation } from '@hooks';
+import { useSwipeableContent, useSwipeContentMutation } from '@hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -52,29 +56,29 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 };
 
 const CardStackContainer = () => {
-  const { data, isFetching, refetch } = useSwipeableContentList();
+  const { data, isFetching, refetch } = useSwipeableContent();
+  const dataQueue = data ? data.get('queue') : null;
 
-  // TODO: Fix re-renders due to mutation updates
   const { mutate } = useSwipeContentMutation({
     onMutate: () => {
-      if (data.length <= MIN_MEMES_COUNT && !isFetching) {
+      if (dataQueue?.length <= MIN_MEMES_COUNT && !isFetching) {
         refetch();
       }
     },
   });
 
-  const isEmptyAndLoading = !data?.length && isFetching;
+  const isEmptyAndLoading = !dataQueue?.length && isFetching;
 
   const swipeHandler = (args: {
     action: MemeSwipeAction;
     memeId: number;
     shownAt: Date;
   }) => {
-    if (!data) {
+    if (!dataQueue) {
       return;
     }
 
-    const swipedMeme = data[0];
+    const swipedMeme = dataQueue.first;
     switch (args.action) {
       // TODO: Handle bookmark and share cases.
       case 'SCHMOOZE':
@@ -91,10 +95,9 @@ const CardStackContainer = () => {
     }
   };
 
-  // TODO: Add loading fallback
   return (
-    <Show when={!isEmptyAndLoading}>
-      <CardStack itemsData={data} onSwipe={swipeHandler} />
+    <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
+      <CardStack itemsData={dataQueue} onSwipe={swipeHandler} />
     </Show>
   );
 };
