@@ -17,6 +17,7 @@ import { Props } from './types';
 // TODO: Add story for this component.
 const IconButton = ({
   icon,
+  testID,
   onPress,
   colorScheme = 'white',
   isDisabled = false,
@@ -28,13 +29,6 @@ const IconButton = ({
 
   const { bounceAnimation, extrudeButton, flattenButton } =
     useBouncyButtonAnimation({ isDisabled });
-
-  const releaseButton = () => {
-    extrudeButton();
-    if (onPress) {
-      onPress();
-    }
-  };
 
   const { animatedContentColor, contentWrapperStyle, shadowViewProps } =
     useButtonStyleProps({
@@ -60,8 +54,10 @@ const IconButton = ({
       accessibilityRole="button"
       disabled={isDisabled || isLoading}
       style={[styles.wrapper, styles[`${size}Wrapper`]]}
+      testID={testID}
+      onPress={onPress}
       onPressIn={flattenButton}
-      onPressOut={releaseButton}
+      onPressOut={extrudeButton}
       {...props}
     >
       <AnimatedShadowView

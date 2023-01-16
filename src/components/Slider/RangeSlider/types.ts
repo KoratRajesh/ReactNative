@@ -8,6 +8,7 @@ export interface Props {
   onChange?: (start: number, end: number) => void;
 }
 
+// TODO: Add accessibility support and testID
 export interface ThumbProps {
   labelMax: number;
   labelMin: number;

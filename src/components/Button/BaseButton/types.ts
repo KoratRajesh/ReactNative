@@ -10,6 +10,7 @@ interface BaseProps extends AccessibilityProps {
   isLoading?: boolean;
   label: string;
   size?: ButtonSize;
+  testID?: string;
   onPress?: () => void;
 }
 
@@ -25,6 +26,4 @@ interface CustomColorButtonProps extends BaseProps {
   pressedBackgroundColor: ColorValue;
 }
 
-type Props = NoCustomColorButtonProps | CustomColorButtonProps;
-
-export type { Props };
+export type Props = NoCustomColorButtonProps | CustomColorButtonProps;

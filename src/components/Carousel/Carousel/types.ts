@@ -1,7 +1,8 @@
 import { Key, ReactNode } from 'react';
+import { AccessibilityProps } from 'react-native';
 import { SharedValue } from 'react-native-reanimated';
 
-export interface Props {
+export interface Props extends AccessibilityProps {
   alignment?: 'center' | 'start' | 'end';
   aspectRatio?: number;
   children: ReactNode;
@@ -10,5 +11,6 @@ export interface Props {
   hasBullets?: boolean;
   keyExtractor?: (index: number) => Key;
   scrollOffset?: SharedValue<number>;
+  testID?: string;
   widthDeviation?: number;
 }

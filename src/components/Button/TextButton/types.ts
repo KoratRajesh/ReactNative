@@ -9,8 +9,9 @@ export interface Props extends AccessibilityProps {
   icon?: ReactNode;
   iconPosition?: 'left' | 'right';
   isDisabled?: boolean;
-  size?: keyof typeof sizes;
   label: string;
+  size?: keyof typeof sizes;
+  testID?: string;
   onPress?: () => void;
 }
 

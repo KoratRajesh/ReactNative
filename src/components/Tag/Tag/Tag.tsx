@@ -13,8 +13,8 @@ const Tag = ({ colorScheme = 'purple', size = 'lg', label }: Props) => {
   const textStyle = { color: textColor };
   const textVariant = size === 'sm' ? 'c1-m' : 'b2-m';
 
-  let borderRadius = borderRadii.lg;
-  let borderWidth = borderWidths.zero;
+  let borderRadius: number = borderRadii.lg;
+  let borderWidth: number = borderWidths.zero;
   let height = dimensions[6];
   let paddingHorizontal = dimensions[3];
   switch (size) {

@@ -19,6 +19,9 @@ const DURATION_PER_FRAME = 16;
 
 // TODO: Add story for this component.
 const Carousel = ({
+  children,
+  scrollOffset,
+  testID,
   alignment = 'start',
   aspectRatio = 1,
   columnsPerTile = 3,
@@ -26,8 +29,7 @@ const Carousel = ({
   isNested = false,
   widthDeviation = 0,
   keyExtractor = (index) => index,
-  children,
-  scrollOffset,
+  ...props
 }: Props) => {
   /**
    * TODO: Investigate whether `scrollOffset` can be provided to parent with
@@ -114,7 +116,9 @@ const Carousel = ({
         snapToAlignment={tileAlignment}
         snapToInterval={tileWidth + tileGap}
         style={styles.wrapper}
+        testID={testID}
         onScroll={scrollHandler}
+        {...props}
       >
         {renderedChildren}
       </Animated.ScrollView>

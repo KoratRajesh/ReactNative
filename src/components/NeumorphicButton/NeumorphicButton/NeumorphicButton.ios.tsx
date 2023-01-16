@@ -13,7 +13,7 @@ import { Props } from './types';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-const NeumorphicButton = ({ children, onPress }: Props) => {
+const NeumorphicButton = ({ children, testID, onPress, ...props }: Props) => {
   const pressedAnimation = useSharedValue(0);
   const darkShadowStyle = useAnimatedStyle(() => {
     const offsetX = neumorphicShadows.outerDark.x;
@@ -66,16 +66,16 @@ const NeumorphicButton = ({ children, onPress }: Props) => {
 
   const pressOutHandler = () => {
     pressedAnimation.value = withTiming(0);
-    if (onPress) {
-      onPress();
-    }
   };
 
   return (
     <AnimatedPressable
       style={[styles.wrapper, darkShadowStyle]}
+      testID={testID}
+      onPress={onPress}
       onPressIn={pressInHandler}
       onPressOut={pressOutHandler}
+      {...props}
     >
       <View style={styles.outerShadowLight}>
         <View style={styles.innerContentWrapper}>

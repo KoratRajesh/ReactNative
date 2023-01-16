@@ -24,13 +24,14 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 // TODO: Add story for this component.
 const TextButton = ({
-  colorScheme = 'purple',
-  isDisabled = false,
-  size = 'lg',
   icon,
   iconPosition,
   label,
+  testID,
   onPress,
+  colorScheme = 'purple',
+  isDisabled = false,
+  size = 'lg',
   ...props
 }: Props) => {
   /**
@@ -84,9 +85,6 @@ const TextButton = ({
   };
   const pressOutHandler = () => {
     buttonAnimation.value = withTiming(0);
-    if (onPress) {
-      onPress();
-    }
   };
 
   const buttonOrder = iconPosition === 'left' ? 'row-reverse' : 'row';
@@ -97,6 +95,8 @@ const TextButton = ({
       accessibilityRole="button"
       disabled={isDisabled}
       style={[wrapperStyle, styles.wrapper]}
+      testID={testID}
+      onPress={onPress}
       onPressIn={pressInHandler}
       onPressOut={pressOutHandler}
       {...props}

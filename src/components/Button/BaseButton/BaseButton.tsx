@@ -25,22 +25,16 @@ const BaseButton = ({
   icon,
   label,
   pressedBackgroundColor,
+  testID,
+  onPress,
   contentColor = colors.vampireBlack,
   isDisabled = false,
   isLoading = false,
   size = 'lg',
-  onPress,
   ...props
 }: Props) => {
   const { bounceAnimation, extrudeButton, flattenButton } =
     useBouncyButtonAnimation({ isDisabled });
-
-  const releaseButton = () => {
-    extrudeButton();
-    if (onPress) {
-      onPress();
-    }
-  };
 
   const appliedBackgroundColor = backgroundColor ?? DEFAULT_BACKGROUND_COLOR;
   const appliedDisabledBackgroundColor =
@@ -77,8 +71,10 @@ const BaseButton = ({
       accessibilityRole="button"
       disabled={isDisabled || isLoading}
       style={styles[`${size}Wrapper`]}
+      testID={testID}
+      onPress={onPress}
       onPressIn={flattenButton}
-      onPressOut={releaseButton}
+      onPressOut={extrudeButton}
       {...props}
     >
       <AnimatedShadowView

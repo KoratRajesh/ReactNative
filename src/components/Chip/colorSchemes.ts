@@ -1,6 +1,6 @@
-import { ColorValue } from 'react-native';
-
 import { colors } from '@foundation';
+
+import { ColorValues } from './types';
 
 const colorSchemes = {
   purple: {
@@ -13,12 +13,6 @@ const colorSchemes = {
     borderColor: colors.brightYellow,
     contentColor: colors.black,
   },
-} satisfies {
-  [scheme: string]: {
-    backgroundColor: ColorValue;
-    borderColor: ColorValue;
-    contentColor: ColorValue;
-  };
-};
+} as const satisfies Record<string, ColorValues>;
 
 export { colorSchemes };

@@ -12,8 +12,9 @@ import { Props } from './types';
 
 const InteractiveTag = ({
   colorScheme,
-  variant,
   label,
+  variant,
+  testID,
   onPress,
   ...props
 }: Props) => {
@@ -42,6 +43,7 @@ const InteractiveTag = ({
   return (
     <Pressable
       style={[styles.wrapper, containerStyle]}
+      testID={testID}
       onPress={onPress}
       {...props}
     >

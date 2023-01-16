@@ -1,5 +1,7 @@
 import { colors } from '@foundation';
 
+import { VariantColors } from './types';
+
 const variants = {
   primary: {
     yellow: {
@@ -29,6 +31,9 @@ const variants = {
       pressedBackgroundColor: colors.flashWhiteLight,
     },
   },
-} as const;
+} as const satisfies Record<
+  'primary' | 'secondary',
+  Record<string, VariantColors>
+>;
 
 export { variants };

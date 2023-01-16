@@ -4,6 +4,7 @@ import { colorSchemes } from './colorSchemes';
 
 interface BaseProps extends AccessibilityProps {
   colorScheme?: keyof typeof colorSchemes;
+  testID?: string;
   onPress?: () => void;
 }
 

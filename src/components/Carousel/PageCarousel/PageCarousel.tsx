@@ -18,11 +18,13 @@ const DURATION_PER_FRAME = 16;
 
 // TODO: Add story for this component.
 const PageCarousel = ({
-  gap = dimensions[5],
-  keyExtractor = (index) => index,
   children,
   scrollOffset,
+  testID,
   width,
+  gap = dimensions[5],
+  keyExtractor = (index) => index,
+  ...props
 }: Props) => {
   /**
    * TODO: Investigate whether `scrollOffset` can be provided to parent with
@@ -80,7 +82,9 @@ const PageCarousel = ({
         pagingEnabled
         scrollEventThrottle={DURATION_PER_FRAME}
         showsHorizontalScrollIndicator={false}
+        testID={testID}
         onScroll={scrollHandler}
+        {...props}
       >
         {renderedItems}
       </Animated.ScrollView>

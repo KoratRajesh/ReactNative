@@ -27,24 +27,28 @@ const darkShadow = {
   shadowRadius: neumorphicShadows.outerDark.radius,
 };
 
-const NeumorphicColoredButton = ({ children, color, onPress }: Props) => {
+const NeumorphicColoredButton = ({
+  children,
+  color,
+  testID,
+  onPress,
+  ...props
+}: Props) => {
   const [isPressed, setIsPressed] = useState(false);
 
   const pressInHandler = () => setIsPressed(true);
-  const pressOutHandler = () => {
-    setIsPressed(false);
-    if (onPress) {
-      onPress();
-    }
-  };
+  const pressOutHandler = () => setIsPressed(false);
 
   const contentStyle = { backgroundColor: color };
 
   return (
     <Pressable
       style={styles.wrapper}
+      testID={testID}
+      onPress={onPress}
       onPressIn={pressInHandler}
       onPressOut={pressOutHandler}
+      {...props}
     >
       <NeumorphicView
         isButtonPressed={isPressed}

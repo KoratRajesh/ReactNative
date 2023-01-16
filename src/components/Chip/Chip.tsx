@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { cloneElement, isValidElement, useState } from 'react';
+import { ColorValue, Pressable, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   withSpring,
@@ -16,17 +16,20 @@ import { colorSchemes } from './colorSchemes';
 import { Props } from './types';
 
 const Chip = ({
+  icon,
+  iconPosition,
+  isSelected,
+  label,
+  testID,
   colorScheme = 'purple',
   isDisabled = false,
-  isSelected,
-  icon,
-  label,
   onChange,
+  ...props
 }: Props) => {
   const [isPressed, setIsPressed] = useState(false);
   const pressInHandler = () => setIsPressed(true);
-  const pressOutHandler = () => {
-    setIsPressed(false);
+  const pressOutHandler = () => setIsPressed(false);
+  const pressHandler = () => {
     if (onChange) {
       onChange(!isSelected);
     }
@@ -36,10 +39,10 @@ const Chip = ({
     const { x, y } = outerShadows.sm;
     let xOffset = -x;
     let yOffset = -y;
-    let borderWidth = borderWidths.thick;
+    let borderWidth: number = borderWidths.thick;
 
-    let backgroundColor = colors.white;
-    let borderColor = colors.black;
+    let backgroundColor: ColorValue = colors.white;
+    let borderColor: ColorValue = colors.black;
 
     if (isPressed) {
       xOffset = 0;
@@ -80,7 +83,7 @@ const Chip = ({
     };
   });
 
-  let contentColor = colors.vampireBlack;
+  let contentColor: ColorValue = colors.vampireBlack;
   if (isSelected) {
     contentColor = colorSchemes[colorScheme].contentColor;
   }
@@ -89,18 +92,25 @@ const Chip = ({
   }
   const textStyle = { color: contentColor };
 
+  const stackDirection = iconPosition === 'left' ? 'row' : 'row-reverse';
+  const renderedIcon = isValidElement(icon)
+    ? cloneElement(icon, { color: contentColor })
+    : null;
+
   return (
     <Pressable
       style={styles.button}
+      testID={testID}
+      onPress={pressHandler}
       onPressIn={pressInHandler}
       onPressOut={pressOutHandler}
+      {...props}
     >
       <View style={styles.shadow} />
 
       <Animated.View style={[styles.contentWrapper, contentWrapperStyle]}>
-        {/* TODO: Add icon support */}
-        <Stack gap={dimensions[1]}>
-          {icon}
+        <Stack direction={stackDirection} gap={dimensions[1]}>
+          {renderedIcon}
           <StyledText style={textStyle} variant="b2-m">
             {label}
           </StyledText>

@@ -2,13 +2,14 @@ import { BaseButton } from '../BaseButton';
 
 import { variants } from './variants';
 
-import { Props } from './types';
+import { Props, VariantColors } from './types';
 
 const DEFAULT_VARIANT = 'primary';
 const DEFAULT_COLOR_SCHEME = 'green';
 
 const Button = ({ colorScheme, variant, ...props }: Props) => {
-  let variantColors = variants[DEFAULT_VARIANT][DEFAULT_COLOR_SCHEME];
+  let variantColors: VariantColors =
+    variants[DEFAULT_VARIANT][DEFAULT_COLOR_SCHEME];
   if (variant) {
     if (variant === 'primary') {
       variantColors = variants[variant][colorScheme];

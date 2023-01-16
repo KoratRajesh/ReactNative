@@ -4,7 +4,7 @@ import { StyledText } from '../StyledText';
 
 import { Props } from './types';
 
-const LinkText = ({ style, url, variant = 'b2', ...props }: Props) => {
+const LinkText = ({ url, variant = 'b2', ...props }: Props) => {
   const openLink = async () => {
     const canOpenLink = await Linking.canOpenURL(url);
     if (canOpenLink) {
@@ -15,7 +15,6 @@ const LinkText = ({ style, url, variant = 'b2', ...props }: Props) => {
   return (
     <StyledText
       accessibilityRole="link"
-      style={style}
       variant={variant}
       onPress={openLink}
       {...props}

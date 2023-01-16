@@ -1,3 +1,3 @@
-import { Props as StyledTextProps } from '../StyledText/types';
+import { StyledTextProps } from '../StyledText';
 
 export type Props = StyledTextProps & { url: string };

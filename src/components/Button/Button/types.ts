@@ -21,9 +21,14 @@ interface NoVariantButtonProps extends BaseProps {
   colorScheme?: null;
 }
 
-type Props =
+export type Props =
   | VariantButtonProps<'primary'>
   | VariantButtonProps<'secondary'>
   | NoVariantButtonProps;
 
-export type { Props };
+export type VariantColors = {
+  backgroundColor: string;
+  contentColor: string;
+  disabledBackgroundColor: string;
+  pressedBackgroundColor: string;
+};
