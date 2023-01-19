@@ -5,10 +5,12 @@ import Animated, {
   useAnimatedStyle,
 } from 'react-native-reanimated';
 
-import { AnimatedStyledText, Tag } from '@components';
+import { AnimatedStyledText, Show, Tag } from '@components';
 import { ProgressRing } from '../ProgressRing';
 
 import { useUserDetailsQuery } from '@hooks';
+
+import { getAge } from '@utils';
 
 import { styles } from './styles';
 import { dimensions, gridSystem, textVariants } from '@foundation';
@@ -28,6 +30,7 @@ const LARGE_LEFT_OFFSET = (DEFAULT_BAR_WIDTH - LARGE_AVATAR_SIZE) / 2;
 
 const Avatar = ({ collapseProgress, selfRectRef }: Props) => {
   const { data, isFetching } = useUserDetailsQuery();
+  const age = isFetching ? null : getAge(data.dob);
 
   // TODO: Add percent complete.
   const percentComplete = 81;
@@ -89,25 +92,27 @@ const Avatar = ({ collapseProgress, selfRectRef }: Props) => {
               completePercent={percentComplete}
               style={styles.percentRing}
             />
-            {isFetching ? null : (
+            <Show when={!isFetching}>
               <Image
                 source={{ uri: data.profilePhotoUrl }}
                 style={styles.image}
               />
-            )}
+            </Show>
           </Animated.View>
           <Animated.View style={[styles.tagWrapper, tagWrapperStyle]}>
             <Tag colorScheme="purple" label={percentCompleteLabel} size="md" />
           </Animated.View>
         </View>
       </Animated.View>
-      <NameAgeLabel
-        additionalCollapsedLeftOffset={collapsedNameLeftOffset}
-        age={24}
-        collapseProgress={collapseProgress}
-        name="Divyanshu"
-        parentFrameRef={selfRectRef}
-      />
+      <Show when={!isFetching}>
+        <NameAgeLabel
+          additionalCollapsedLeftOffset={collapsedNameLeftOffset}
+          age={age}
+          collapseProgress={collapseProgress}
+          name={data.firstName}
+          parentFrameRef={selfRectRef}
+        />
+      </Show>
     </>
   );
 };
