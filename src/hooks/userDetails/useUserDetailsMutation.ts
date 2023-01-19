@@ -76,7 +76,7 @@ const useUserDetailsMutation = ({
           return {
             ...prevData,
             reviewState: data.reviewState,
-            isProfileComplete: data.isOnboardingComplete,
+            isOnboardingComplete: data.isOnboardingComplete,
           };
         }
       );

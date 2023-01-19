@@ -62,7 +62,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     gallery: data.gallery,
     gender: data.gender,
     isDeleted: data.is_deleted,
-    isProfileComplete: data.is_profile_complete,
+    isOnboardingComplete: data.is_profile_complete,
     matchWithGender: data.match_with_gender.split(',') as (
       | 'Male'
       | 'Non-Binary'

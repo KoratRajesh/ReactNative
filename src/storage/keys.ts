@@ -7,7 +7,7 @@ export enum UserInfoStorageKeys {
   Dob = 'user.dob',
   FirstName = 'user.firstName',
   Gender = 'user.gender',
-  IsProfileComplete = 'user.isProfileComplete',
+  IsOnboardingComplete = 'user.isOnboardingComplete',
   ProfilePhoto = 'user.profilePhoto',
   Pronouns = 'user.pronouns',
   ReviewState = 'user.reviewState',

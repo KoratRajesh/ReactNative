@@ -13,7 +13,7 @@ export type UserProfile = {
   gallery: string[];
   gender: string;
   isDeleted: boolean;
-  isProfileComplete: boolean;
+  isOnboardingComplete: boolean;
   matchWithGender: ('Male' | 'Non-Binary' | 'Female')[];
   matchWithMaxAge: number;
   matchWithMinAge: number;

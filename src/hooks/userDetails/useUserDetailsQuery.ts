@@ -57,8 +57,8 @@ const saveUserDataToStorage = (data: UserProfile) => {
   primitiveStorage.set(UserInfoStorageKeys.FirstName, data.firstName);
   primitiveStorage.set(UserInfoStorageKeys.Gender, data.gender);
   primitiveStorage.set(
-    UserInfoStorageKeys.IsProfileComplete,
-    data.isProfileComplete
+    UserInfoStorageKeys.IsOnboardingComplete,
+    data.isOnboardingComplete
   );
   primitiveStorage.set(UserInfoStorageKeys.ProfilePhoto, data.profilePhotoUrl);
   primitiveStorage.set(
@@ -93,9 +93,9 @@ const getUserDataFromStorage = () => {
     userData.gender = primitiveStorage.getString(UserInfoStorageKeys.Gender);
   }
 
-  if (primitiveStorage.contains(UserInfoStorageKeys.IsProfileComplete)) {
-    userData.isProfileComplete = primitiveStorage.getBoolean(
-      UserInfoStorageKeys.IsProfileComplete
+  if (primitiveStorage.contains(UserInfoStorageKeys.IsOnboardingComplete)) {
+    userData.isOnboardingComplete = primitiveStorage.getBoolean(
+      UserInfoStorageKeys.IsOnboardingComplete
     );
   }
 
