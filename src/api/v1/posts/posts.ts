@@ -25,12 +25,16 @@ const PATH_PREFIX = '/v1/posts';
  * Whether the content should also have videos apart from photos.
  */
 export const getSwipeableContent = async ({
+  abortSignal,
   authToken,
   hasVideo = true,
 }: SwipeableContentAPIPayload) => {
   const { data } = await fetcher<SwipeableContentAPIRawResponse>(
     `${PATH_PREFIX}/fetch?v=${hasVideo}`,
-    { headers: getHeaders({ authToken }) }
+    {
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+    }
   );
 
   const parsedData = data.map((item) => {
@@ -103,6 +107,7 @@ export const getSwipeableContent = async ({
  * @param {number} data.shownAt - Time at which the meme was displayed to the user.
  */
 export const saveMemeStatus = async ({
+  abortSignal,
   action,
   authToken,
   bucket,
@@ -123,6 +128,7 @@ export const saveMemeStatus = async ({
         screenTime,
         post_bucket: bucket,
       }),
+      signal: abortSignal,
     }
   );
 

@@ -10,12 +10,12 @@ const PATH_PREFIX = '/v1/tags';
  * @endpoint `/v1/tags/seeds`
  */
 export const getMemeSeedCollection = async ({
+  abortSignal,
   authToken,
-  signal,
 }: SeedsAPIPayload) => {
   const { data } = await fetcher<SeedsAPIRawResponse>(`${PATH_PREFIX}/seeds`, {
-    signal,
     headers: getHeaders({ authToken }),
+    signal: abortSignal,
   });
 
   const parsedData = data.map((seedCollection) => {

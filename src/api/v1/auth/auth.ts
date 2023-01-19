@@ -9,7 +9,7 @@ const PATH_PREFIX = '/v1/auth';
  *
  * @endpoint `/v1/auth/login/v2`
  */
-export const signIn = async (payload: SignInPayload) => {
+export const signIn = async ({ abortSignal, ...payload }: SignInPayload) => {
   // Transform the source data into back-end compliant format.
   const rawPayload: SignInRawPayload = {
     device_key: payload.deviceKey,
@@ -25,6 +25,7 @@ export const signIn = async (payload: SignInPayload) => {
   const { data } = await fetcher<SignInResponse>(`${PATH_PREFIX}/login/v2`, {
     body: JSON.stringify(rawPayload),
     method: 'POST',
+    signal: abortSignal,
   });
 
   return {

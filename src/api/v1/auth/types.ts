@@ -19,6 +19,8 @@ export interface SignInPayload {
 
   /** OS of the device on which the app is running. */
   platform: PlatformOSType;
+
+  abortSignal?: AbortSignal;
 }
 
 export interface SignInRawPayload {

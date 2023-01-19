@@ -1,6 +1,6 @@
 export type SeedsAPIPayload = {
+  abortSignal?: AbortSignal;
   authToken: string;
-  signal?: AbortSignal;
 };
 
 export type SeedsAPIRawResponseItem = {

@@ -30,6 +30,7 @@ type MemeRawItem = SwipeableContentAPIItemBase & {
 };
 
 export type SwipeableContentAPIPayload = {
+  abortSignal?: AbortSignal;
   authToken: string;
   hasVideo?: boolean;
 };
@@ -41,6 +42,7 @@ export type SwipeableContentAPIRawResponse = {
 };
 
 export type SaveMemeStatusAPIPayload = {
+  abortSignal?: AbortSignal;
   action: 'right' | 'left';
   authToken: string;
   bucket: string;

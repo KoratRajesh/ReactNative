@@ -11,22 +11,33 @@ import {
 
 const PATH_PREFIX = '/v2/users/profiles';
 
-const getUserProfile: GetUserProfileAPI = async ({ authToken }) => {
+const getUserProfile: GetUserProfileAPI = async ({
+  abortSignal,
+  authToken,
+}) => {
   const { data } = await fetcher<{ data: UserProfileRawData }>(
     `${PATH_PREFIX}/me`,
-    { headers: getHeaders({ authToken }) }
+    {
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+    }
   );
 
   return convertResToProfileData(data);
 };
 
-const saveUserProfile: SaveUserProfileAPI = async ({ authToken, userData }) => {
+const saveUserProfile: SaveUserProfileAPI = async ({
+  abortSignal,
+  authToken,
+  userData,
+}) => {
   const payload = convertProfileDataToPayload(userData);
 
   const data = await fetcher<SaveUserProfileAPIResponse>(`${PATH_PREFIX}/me`, {
     method: 'POST',
     headers: getHeaders({ authToken }),
     body: JSON.stringify(payload),
+    signal: abortSignal,
   });
 
   return {

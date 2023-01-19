@@ -2,6 +2,7 @@ import { MemeSeed, ReviewState, UserProfile } from '@types';
 
 interface BasePayload {
   authToken: string;
+  abortSignal?: AbortSignal;
 }
 
 export interface ArtistRawData {

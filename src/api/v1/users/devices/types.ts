@@ -1,6 +1,7 @@
 import { PlatformOSType } from 'react-native';
 
 export interface NotificationPreferencePayload {
+  abortSignal?: AbortSignal;
   authToken: string;
   data: {
     fcmToken: string;

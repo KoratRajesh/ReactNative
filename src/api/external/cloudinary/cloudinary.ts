@@ -2,15 +2,13 @@ import Constants from 'expo-constants';
 
 import { mapImageTypeToPreset } from './utils';
 
+import { UploadImageAPIOptions } from './tyoes';
+
 const CLOUDINARY_CLOUD_NAME = Constants.expoConfig.extra.cloudinaryCloudName;
 const CLOUDINARY_DOMAIN = Constants.expoConfig.extra.cloudinaryDomain;
 
-interface UploadImageAPIOptions {
-  type: 'USER_PIC' | 'CHAT_IMAGE' | 'USER_MEME';
-  base64: string;
-}
-
 const uploadImageToCloudinary = async ({
+  abortSignal,
   type,
   base64,
 }: UploadImageAPIOptions): Promise<string> => {
@@ -23,7 +21,14 @@ const uploadImageToCloudinary = async ({
   const response = await fetch(`${CLOUDINARY_DOMAIN}/upload`, {
     method: 'POST',
     body: formData,
+    signal: abortSignal,
   });
+
+  if (!response.ok) {
+    throw new Error('Failed to upload image to Cloudinary', {
+      cause: response.body,
+    });
+  }
 
   const data = await response.json();
   return data.secure_url ?? data.url;

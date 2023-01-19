@@ -14,6 +14,7 @@ const PATH_PREFIX = '/v1/users/devices';
  * @endpoint `/v1/notification/devices/register/onesignal`
  */
 const saveNotificationPreferences = async ({
+  abortSignal,
   authToken,
   data,
 }: NotificationPreferencePayload) => {
@@ -30,6 +31,7 @@ const saveNotificationPreferences = async ({
       body: JSON.stringify(rawPayload),
       headers: getHeaders({ authToken }),
       method: 'POST',
+      signal: abortSignal,
     }
   );
 
