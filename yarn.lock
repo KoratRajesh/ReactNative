@@ -1168,7 +1168,7 @@
     "@babel/parser" "^7.20.7"
     "@babel/types" "^7.20.7"
 
-"@babel/traverse@^7.1.0":
+"@babel/traverse@^7.1.0", "@babel/traverse@^7.7.4":
   version "7.20.12"
   resolved "https://registry.yarnpkg.com/@babel/traverse/-/traverse-7.20.12.tgz#7f0f787b3a67ca4475adef1f56cb94f6abd4a4b5"
   integrity sha512-MsIbFN0u+raeja38qboyF8TIT7K0BFzz/Yd/77ta4MsUsmP2RAnidIlwq7d5HFQrH/OZJecGV6B71C4zAgpoSQ==
@@ -1184,7 +1184,7 @@
     debug "^4.1.0"
     globals "^11.1.0"
 
-"@babel/traverse@^7.1.6", "@babel/traverse@^7.12.11", "@babel/traverse@^7.12.9", "@babel/traverse@^7.13.0", "@babel/traverse@^7.14.0", "@babel/traverse@^7.19.0", "@babel/traverse@^7.19.1", "@babel/traverse@^7.20.1", "@babel/traverse@^7.7.4":
+"@babel/traverse@^7.1.6", "@babel/traverse@^7.12.11", "@babel/traverse@^7.12.9", "@babel/traverse@^7.13.0", "@babel/traverse@^7.14.0", "@babel/traverse@^7.19.0", "@babel/traverse@^7.19.1", "@babel/traverse@^7.20.1":
   version "7.20.1"
   resolved "https://registry.yarnpkg.com/@babel/traverse/-/traverse-7.20.1.tgz#9b15ccbf882f6d107eeeecf263fbcdd208777ec8"
   integrity sha512-d3tN8fkVJwFLkHkBN479SOsw4DMZnz8cdbL/gvuDuzy3TS6Nfw80HuQqhw1pITbIruHyh7d1fMA47kWzmcUEGA==
@@ -2434,9 +2434,9 @@
   dependencies:
     nanoid "^3.1.23"
 
-"@schmoozedating/eslint-config@1.1.0":
+"@schmoozedating/eslint-config@^1.1.0":
   version "1.1.0"
-  resolved "https://registry.yarnpkg.com/@schmoozedating/eslint-config/-/eslint-config-1.1.0.tgz#5ebd44c75b85c375391d3533a6c46c124cd49184"
+  resolved "https://us-central1-npm.pkg.dev/kings-landing-367111/schmooze-npm/@schmoozedating/eslint-config/-/@schmoozedating/eslint-config-1.1.0.tgz#5ebd44c75b85c375391d3533a6c46c124cd49184"
   integrity sha512-mtfxOM/LXU11iHbXzOSTmeEJyMk+DO3Q0tUL0NsdB6y4DWM/oZ4Y24Yf43X1WzUv2yrHWo354s4GgNwKYeEShA==
   dependencies:
     "@typescript-eslint/eslint-plugin" "5.43.0"
@@ -2448,18 +2448,18 @@
 
 "@schmoozedating/lint-staged-config@^1.0.0":
   version "1.0.0"
-  resolved "https://registry.yarnpkg.com/@schmoozedating/lint-staged-config/-/lint-staged-config-1.0.0.tgz#4f8c8bda5d4d190af8b0646186e74a9c14772da2"
-  integrity sha512-W2P7mvmNqtuvBVof9+2jIoxbHbrY/age44h7006463xhncwTHAVUU/JGRzwNzeuXzPKBDsTb9itDqFwHbeSWow==
+  resolved "https://us-central1-npm.pkg.dev/kings-landing-367111/schmooze-npm/@schmoozedating/lint-staged-config/-/@schmoozedating/lint-staged-config-1.0.0.tgz#1f68ef29a01ec144572dc6236a92ea91172f5989"
+  integrity sha512-LfoRHvcV/G1RI5lm77P23QxuHhN7uAGGJqERKsqf1TEMCet76jVv1JY+gay6UWRiDPHbcDkBQCce6t84m6BvCg==
 
 "@schmoozedating/neumorphic-view@^0.1.1":
   version "0.1.1"
-  resolved "https://registry.yarnpkg.com/@schmoozedating/neumorphic-view/-/neumorphic-view-0.1.1.tgz#709f1cd7eb4e9d2b72f6fb65c148e88d8362bc70"
-  integrity sha512-OS0OuYB7YhfuyPIDQBldN2qHdzmgGtsYmd4ooiefepl4ZlkpDt3I11Oai9dISs8ufXXaYsQPnfdYpTrkVTZwEA==
+  resolved "https://us-central1-npm.pkg.dev/kings-landing-367111/schmooze-npm/@schmoozedating/neumorphic-view/-/@schmoozedating/neumorphic-view-0.1.1.tgz#169360b80642a7d7ee6402f1fa28856913e6a0bd"
+  integrity sha512-VSEAkZFkZt161zBcjJKfil6N1aWaopk44H9GvAnYrhVnSEbyEDKsBvsHho99NfYrA/DWz27YYKkRpeeWckeQXg==
 
 "@schmoozedating/prettier-config@^1.0.0":
   version "1.0.0"
-  resolved "https://registry.yarnpkg.com/@schmoozedating/prettier-config/-/prettier-config-1.0.0.tgz#36aadad4d6d0268a59603c92abbc66c167cd7853"
-  integrity sha512-X2nJE+bALLXjZujxy0diuI28kIEvJyAYVF7ccYpCEdJ6qIBCZpfb5h0GKP4nPjHvXB07/98v30rfaoF5kSpxwA==
+  resolved "https://us-central1-npm.pkg.dev/kings-landing-367111/schmooze-npm/@schmoozedating/prettier-config/-/@schmoozedating/prettier-config-1.0.0.tgz#0f55b244ac5054f2cf0e94bdaea926e74bbc03da"
+  integrity sha512-/0RLfM8yEjkp7LqgdYQwq6HyZEmn+2P9XCve2DkBStTWISAkFRH/Hs6VateBCYShrl037UYqHVKSCxBFHpDAbg==
 
 "@segment/loosely-validate-event@^2.0.0":
   version "2.0.0"
@@ -7039,12 +7039,7 @@ escodegen@^2.0.0:
   optionalDependencies:
     source-map "~0.6.1"
 
-eslint-config-prettier@^8.5.0:
-  version "8.5.0"
-  resolved "https://registry.yarnpkg.com/eslint-config-prettier/-/eslint-config-prettier-8.5.0.tgz#5a81680ec934beca02c7b1a61cf8ca34b66feab1"
-  integrity sha512-obmWKLUNCnhtQRKc+tmnYuQl0pFU1ibYJQ5BGhTVB08bHe9wC8qUeG7c08dj9XX+AuPj1YSGSQIHl1pnDHZR0Q==
-
-eslint-config-prettier@^8.6.0:
+eslint-config-prettier@^8.5.0, eslint-config-prettier@^8.6.0:
   version "8.6.0"
   resolved "https://registry.yarnpkg.com/eslint-config-prettier/-/eslint-config-prettier-8.6.0.tgz#dec1d29ab728f4fa63061774e1672ac4e363d207"
   integrity sha512-bAF0eLpLVqP5oEVUFKpMA+NnRFICwn9X8B5jrR9FcqnYBuPbqWEjTEspPWMj5ye6czoSLDweCzSo3Ko7gGrZaA==
@@ -7374,6 +7369,19 @@ expo-asset@~8.6.2:
   version "8.6.2"
   resolved "https://registry.yarnpkg.com/expo-asset/-/expo-asset-8.6.2.tgz#607dbbed988f7fc54a6f37cd33f86a2388264b4b"
   integrity sha512-XqlXjkuUCEiojbHwbHPjQs1oboRz6w3eV96+9NBD+wb3EUqgAAYY2Do+IWyVCAl8UIFbFi3xzMiqk0Xm9+H8uQ==
+  dependencies:
+    blueimp-md5 "^2.10.0"
+    expo-constants "~14.0.0"
+    expo-file-system "~15.1.0"
+    invariant "^2.2.4"
+    md5-file "^3.2.3"
+    path-browserify "^1.0.0"
+    url-parse "^1.5.9"
+
+expo-asset@~8.7.0:
+  version "8.7.0"
+  resolved "https://registry.yarnpkg.com/expo-asset/-/expo-asset-8.7.0.tgz#325804e0bb21dac1e83b1e8d937d9a9257dae4a0"
+  integrity sha512-lkoNsHK6vf+outISB6/37SonXcAL6Buw0ycjiwQVFfpOBKpkQa+zw5wm1m3KwjH2txmR3xdIzcpWsJkgovYCvQ==
   dependencies:
     blueimp-md5 "^2.10.0"
     expo-constants "~14.0.0"
@@ -13597,6 +13605,11 @@ ripemd160@^2.0.0, ripemd160@^2.0.1:
   dependencies:
     hash-base "^3.0.0"
     inherits "^2.0.1"
+
+rive-react-native@^3.0.41:
+  version "3.0.41"
+  resolved "https://registry.yarnpkg.com/rive-react-native/-/rive-react-native-3.0.41.tgz#6822ccad21fc4585ba859fe20a301b18e93824e5"
+  integrity sha512-N4BQuQwsPK98n8AITrMh/iG/AjCikKm6f1Wt+EMJa6hl987h68mM2z/4vul+CuigkMreiiIH6kUSOAMKMK98KA==
 
 roarr@^2.15.3:
   version "2.15.4"

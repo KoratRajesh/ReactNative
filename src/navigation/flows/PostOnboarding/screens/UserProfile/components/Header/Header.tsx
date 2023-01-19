@@ -6,13 +6,16 @@ import Animated, {
   useAnimatedStyle,
   useDerivedValue,
 } from 'react-native-reanimated';
+import Rive, { Alignment, Fit } from 'rive-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAssets } from 'expo-asset';
 
 import {
   BackWithShaftIcon,
   BookmarkIcon,
   IconButton,
   PreferenceIcon,
+  Show,
   Stack,
 } from '@components';
 import { Avatar } from '../Avatar';
@@ -26,7 +29,7 @@ const EXPANDED_PADDING = dimensions[44];
 const COLLAPSED_PADDING = dimensions[5];
 const COLLAPSE_OFFSET = EXPANDED_PADDING - COLLAPSED_PADDING;
 
-const Header = ({ scrollOffset }: Props) => {
+const Header = ({ scrollOffset, onBackButtonPress }: Props) => {
   /**
    * Varies from 0 to 1. Full collapse is represented by 1 whereas fully expanded is
    * represented y 0.
@@ -67,8 +70,13 @@ const Header = ({ scrollOffset }: Props) => {
 
   return (
     <Animated.View style={[styles.wrapper, wrapperStyle]}>
+      <Background />
+
       <View style={styles.row} onLayout={barLayoutHandler}>
-        <IconButton icon={<BackWithShaftIcon size={dimensions[5]} />} />
+        <IconButton
+          icon={<BackWithShaftIcon size={dimensions[5]} />}
+          onPress={onBackButtonPress}
+        />
 
         <Avatar
           collapseProgress={collapseProgress}
@@ -84,6 +92,25 @@ const Header = ({ scrollOffset }: Props) => {
         </Stack>
       </View>
     </Animated.View>
+  );
+};
+
+const Background = () => {
+  const [assets] = useAssets([
+    require('@rive/user-profile-screen/header-background.riv'),
+  ]);
+  const animationUrl = assets?.[0].localUri;
+
+  return (
+    <Show when={!!animationUrl}>
+      <Rive
+        autoplay
+        alignment={Alignment.Center}
+        fit={Fit.Cover}
+        style={styles.background}
+        url={animationUrl}
+      />
+    </Show>
   );
 };
 

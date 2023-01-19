@@ -81,7 +81,10 @@ const config: ExpoConfig = {
     [
       'expo-build-properties',
       {
-        ios: { useFrameworks: 'static' },
+        ios: {
+          useFrameworks: 'static',
+          deploymentTarget: '14.0',
+        },
         android: {
           kotlinVersion: '1.6.21',
           enableProguardInReleaseBuilds: true,
