@@ -1,0 +1,5 @@
+@schmoozedating:registry=https://us-central1-npm.pkg.dev/kings-landing-367111/schmooze-npm/
+//us-central1-npm.pkg.dev/kings-landing-367111/schmooze-npm/:always-auth=true
+
+# Copy and rename this file to ".npmrc". Then run the command `yarn registry:login` to
+# generate a new auth token for publishing to the registry.
