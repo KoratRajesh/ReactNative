@@ -30,8 +30,11 @@ const useSwipeableContent = (options?: Options) => {
 
   const memeSeedsQuery = useQuery({
     queryKey: QueryKeyGenerator.SwipeableMemes(),
-    queryFn: async ({ queryKey }) => {
-      const dataList = await getSwipeableContent({ authToken });
+    queryFn: async ({ queryKey, signal }) => {
+      const dataList = await getSwipeableContent({
+        authToken,
+        abortSignal: signal,
+      });
       const previousData = queryClient.getQueryData<SwipeableContent>(queryKey);
 
       // TODO: Handle de-duplication.
@@ -49,10 +52,11 @@ const useSwipeableContent = (options?: Options) => {
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
     retry: REQUEST_RETRY_COUNT,
-    onError: (error) =>
+    onError: (error) => {
       Logger.error({
         error: new Error('Failed to fetch swipeable memes', { cause: error }),
-      }),
+      });
+    },
     ...options,
   });
 

@@ -23,7 +23,8 @@ const useMemeSeedsQuery = (options?: Options) => {
 
   const memeSeedsQuery = useQuery({
     queryKey: QueryKeyGenerator.SelfUserMemeSeeds(),
-    queryFn: () => getMemeSeedCollection({ authToken }),
+    queryFn: ({ signal }) =>
+      getMemeSeedCollection({ authToken, abortSignal: signal }),
     enabled: isSignedIn,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,

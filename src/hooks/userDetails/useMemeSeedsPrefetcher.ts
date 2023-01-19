@@ -16,7 +16,8 @@ const useMemeSeedsPrefetcher = () => {
   useEffect(() => {
     queryClient.prefetchQuery({
       queryKey: QueryKeyGenerator.SelfUserMemeSeeds(),
-      queryFn: ({ signal }) => getMemeSeedCollection({ authToken, signal }),
+      queryFn: ({ signal }) =>
+        getMemeSeedCollection({ authToken, abortSignal: signal }),
       cacheTime: 5 * 60 * 1000,
       retry: REQUEST_RETRY_COUNT,
       staleTime: 5 * 60 * 1000,

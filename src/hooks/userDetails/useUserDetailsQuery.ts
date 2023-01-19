@@ -19,16 +19,16 @@ const REQUEST_RETRY_COUNT = Constants.expoConfig.extra.requestRetryCount;
 
 type Options = Omit<
   UseQueryOptions<UserProfile, unknown, UserProfile, string[]>,
-  'queryKey' | 'queryFn' | 'cacheTime'
+  'queryKey' | 'queryFn' | 'cacheTime' | 'select'
 >;
 
-const useUserDetailsQuery = (options?: Options) => {
+const useUserDetailsQuery = ({ onError, ...options }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
 
   const userDetailsQuery = useQuery({
     queryKey: QueryKeyGenerator.SelfUser(),
-    queryFn: () => getUserProfile({ authToken }),
+    queryFn: ({ signal }) => getUserProfile({ authToken, abortSignal: signal }),
     cacheTime: Infinity,
     enabled: isSignedIn,
     refetchOnReconnect: true,
@@ -36,10 +36,15 @@ const useUserDetailsQuery = (options?: Options) => {
     retry: REQUEST_RETRY_COUNT,
     onSuccess: saveUserDataToStorage,
     placeholderData: getUserDataFromStorage,
-    onError: (error) =>
+    onError: (error) => {
+      if (onError) {
+        onError(error);
+      }
+
       Logger.error({
         error: new Error('Failed to fetch self user data', { cause: error }),
-      }),
+      });
+    },
     ...options,
   });
 
