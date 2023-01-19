@@ -84,7 +84,7 @@ const AgeField = forwardRef<FormFieldRef<'AGE'>, AgeFieldProps>(
       }
     };
 
-    const invalidAgeMessage = `Age must be at least ${minAge} years old and not more than ${maxAge} years old.`;
+    const invalidAgeMessage = `Age must be within ${minAge} and ${maxAge} years`;
 
     return (
       <>

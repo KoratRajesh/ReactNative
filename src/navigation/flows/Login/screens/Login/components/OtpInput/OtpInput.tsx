@@ -87,8 +87,8 @@ const DigitBox = ({
   placeholder = DIGIT_PLACEHOLDER,
 }: DigitBoxProps) => {
   const boxStyle = useAnimatedStyle(() => {
-    let backgroundColor = isFocused ? colors.titanWhite : colors.white;
-    let borderColor = isFocused ? colors.lilacPurple : colors.black;
+    let backgroundColor: string = isFocused ? colors.titanWhite : colors.white;
+    let borderColor: string = isFocused ? colors.lilacPurple : colors.black;
     if (isInvalid) {
       backgroundColor = colors.redAccent;
       borderColor = colors.cinnabarRed;

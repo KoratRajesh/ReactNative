@@ -1,6 +1,8 @@
+import { Suspense } from 'react';
 import { ActivityIndicator, Image } from 'react-native';
 
 import { IconButton, Show } from '@components';
+
 import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
@@ -8,15 +10,21 @@ import styles from './styles';
 import { Props } from './types';
 
 const HeaderProfileButton = ({ onPress }: Props) => {
-  return <IconButton icon={<Icon />} onPress={onPress} />;
+  const renderedIcon = (
+    <Suspense fallback={<ActivityIndicator />}>
+      <Icon />
+    </Suspense>
+  );
+
+  return <IconButton icon={renderedIcon} onPress={onPress} />;
 };
 
 const Icon = () => {
-  const { data, isFetching, isError } = useUserDetailsQuery();
-  const imageUrl = isFetching ? '' : data.profilePhotoUrl;
+  const { data, isError } = useUserDetailsQuery({ suspense: true });
+  const imageUrl = data.profilePhotoUrl;
 
   return (
-    <Show fallback={<ActivityIndicator />} when={!isFetching && !isError}>
+    <Show when={!isError}>
       <Image source={{ uri: imageUrl }} style={styles.image} />
     </Show>
   );
