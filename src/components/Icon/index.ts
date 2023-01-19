@@ -5,6 +5,7 @@ export * from './Bookmark';
 export * from './Cross';
 export * from './Edit';
 export * from './Forward';
+export * from './InfoIcon';
 export * from './MenuHorizontal';
 export * from './Plus';
 export * from './Preference';

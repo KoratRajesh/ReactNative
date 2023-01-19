@@ -9,6 +9,7 @@ import Animated, {
 import { Stack } from '../../Stack';
 import { AnimatedStyledText, StyledText } from '../../StyledText';
 import { TextInput } from '../TextInput';
+import { ErrorInfoIcon } from '../shared';
 
 import { colors, dimensions } from '@foundation';
 import styles from './styles';
@@ -56,8 +57,12 @@ const TextField = forwardRef<RNTextInput, Props>(
         />
         {isFeedbackVisible ? (
           <Animated.View style={feedbackStyle}>
-            <Stack>
-              {/* TODO: Add info icon */}
+            <Stack
+              direction="row"
+              gap={dimensions[1]}
+              style={styles.errorStack}
+            >
+              <ErrorInfoIcon />
               <StyledText style={styles.feedbackText} variant="b2-m">
                 {invalidFeedbackText}
               </StyledText>
