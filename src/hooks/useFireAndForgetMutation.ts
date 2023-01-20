@@ -3,7 +3,7 @@ interface Args<TData, TError, TVariables, TContext> {
   retries?: number;
   retryDelay?: number | ((attempt: number) => number);
   onMutate?: (variables: TVariables) => TContext | Promise<TContext>;
-  onError?: (error: TError, variables: TVariables, context: TContext) => void;
+  onError?: (error: TError, variables: TVariables, context?: TContext) => void;
 }
 
 /**
@@ -12,7 +12,7 @@ interface Args<TData, TError, TVariables, TContext> {
  * provide mutation status info. The wrapper will also enable retries if the mutation
  * operation fails.
  */
-const useFireAndForgetMutation = <TData, TError, TVariables, TContext>({
+const useFireAndForgetMutation = <TData, TError, TVariables, TContext = null>({
   mutationFn,
   onError,
   onMutate,
@@ -26,7 +26,7 @@ const useFireAndForgetMutation = <TData, TError, TVariables, TContext>({
   const mutateTillEnd = async (
     attempt: number,
     variables: TVariables,
-    context: TContext
+    context?: TContext
   ): Promise<TData> => {
     try {
       // Delays the mutation according to the delay value if the attempt is subscequent.
@@ -57,7 +57,9 @@ const useFireAndForgetMutation = <TData, TError, TVariables, TContext>({
         return mutationRetryResult;
       } else {
         // User provided error callback.
-        onError(error, variables, context);
+        if (onError) {
+          onError(error, variables, context);
+        }
         throw error;
       }
     }
@@ -65,7 +67,11 @@ const useFireAndForgetMutation = <TData, TError, TVariables, TContext>({
 
   return {
     mutate: async (variables: TVariables) => {
-      const context = await onMutate(variables);
+      let context: TContext | undefined = undefined;
+      if (onMutate) {
+        context = await onMutate(variables);
+      }
+
       await mutateTillEnd(0, variables, context);
     },
   };

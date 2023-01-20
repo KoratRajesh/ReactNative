@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 
 const cloudinaryPresets: Record<string, string> =
-  Constants.expoConfig.extra.cloudinaryPresets;
+  Constants.expoConfig?.extra?.cloudinaryPresets;
 
 const mapImageTypeToPreset = (
   type: 'USER_PIC' | 'CHAT_IMAGE' | 'USER_MEME'

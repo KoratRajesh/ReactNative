@@ -6,7 +6,8 @@ import { useAuth, useSignInStatus } from '../auth';
 import { getMemeSeedCollection } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
 
-const REQUEST_RETRY_COUNT = Constants.expoConfig.extra.requestRetryCount;
+const REQUEST_RETRY_COUNT: number =
+  Constants.expoConfig?.extra?.requestRetryCount;
 
 type GetMemeSeedCollectionAPI = typeof getMemeSeedCollection;
 type ApiReturnType = ReturnType<GetMemeSeedCollectionAPI>;
@@ -23,8 +24,13 @@ const useMemeSeedsQuery = (options?: Options) => {
 
   const memeSeedsQuery = useQuery({
     queryKey: QueryKeyGenerator.SelfUserMemeSeeds(),
-    queryFn: ({ signal }) =>
-      getMemeSeedCollection({ authToken, abortSignal: signal }),
+    queryFn: ({ signal }) => {
+      if (!authToken) {
+        throw new Error('User not authenticated!');
+      }
+
+      return getMemeSeedCollection({ authToken, abortSignal: signal });
+    },
     enabled: isSignedIn,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,

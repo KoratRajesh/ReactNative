@@ -1,3 +1,4 @@
+import { ReactNode } from 'react';
 import { Pressable } from 'react-native';
 
 import { CrossIcon, PlusIcon } from '../../Icon';
@@ -32,7 +33,7 @@ const InteractiveTag = ({
       </StyledText>
     );
 
-  let renderedIcon = null;
+  let renderedIcon: ReactNode | null = null;
   if (variant === 'edit') {
     renderedIcon = <CrossIcon color={colors.onyx} size={dimensions[3]} />;
   }

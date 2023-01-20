@@ -4,8 +4,9 @@ import { mapImageTypeToPreset } from './utils';
 
 import { UploadImageAPIOptions } from './tyoes';
 
-const CLOUDINARY_CLOUD_NAME = Constants.expoConfig.extra.cloudinaryCloudName;
-const CLOUDINARY_DOMAIN = Constants.expoConfig.extra.cloudinaryDomain;
+const CLOUDINARY_CLOUD_NAME: string =
+  Constants.expoConfig?.extra?.cloudinaryCloudName;
+const CLOUDINARY_DOMAIN: string = Constants.expoConfig?.extra?.cloudinaryDomain;
 
 const uploadImageToCloudinary = async ({
   abortSignal,

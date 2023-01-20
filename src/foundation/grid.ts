@@ -45,6 +45,7 @@ const gridSystem = {
     gutterGap: Platform.select({
       ios: dimensions[3] + dimensions['px'],
       android: dimensions[4],
+      default: dimensions[4],
     }),
   }),
 
@@ -55,6 +56,7 @@ const gridSystem = {
     gutterGap: Platform.select({
       ios: dimensions[2.5] + dimensions['px'],
       android: dimensions[3.5],
+      default: dimensions[3.5],
     }),
   }),
 

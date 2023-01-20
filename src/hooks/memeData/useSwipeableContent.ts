@@ -9,7 +9,8 @@ import { Logger, QueryKeyGenerator, Queue } from '@utils';
 
 import { MemeSwipeableItem, PromoSwipeableItem } from '@types';
 
-const REQUEST_RETRY_COUNT = Constants.expoConfig.extra.requestRetryCount;
+const REQUEST_RETRY_COUNT: number =
+  Constants.expoConfig?.extra?.requestRetryCount;
 
 type SwipeableItem = MemeSwipeableItem | PromoSwipeableItem;
 type SwipeableContent = Map<'queue', Queue<SwipeableItem>>;
@@ -31,6 +32,10 @@ const useSwipeableContent = (options?: Options) => {
   const memeSeedsQuery = useQuery({
     queryKey: QueryKeyGenerator.SwipeableMemes(),
     queryFn: async ({ queryKey, signal }) => {
+      if (!authToken) {
+        throw new Error('User not authenticated!');
+      }
+
       const dataList = await getSwipeableContent({
         authToken,
         abortSignal: signal,
@@ -40,8 +45,13 @@ const useSwipeableContent = (options?: Options) => {
       // TODO: Handle de-duplication.
       if (previousData) {
         const queue = previousData.get('queue');
-        queue.addItems(dataList);
+        if (!queue) {
+          throw new Error(
+            'Content/meme queue inside previously saved data was not found!'
+          );
+        }
 
+        queue.addItems(dataList);
         return new Map().set('queue', queue);
       } else {
         const dataQueue = new Queue(dataList);

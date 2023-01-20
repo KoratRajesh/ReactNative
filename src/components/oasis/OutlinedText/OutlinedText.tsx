@@ -21,7 +21,10 @@ const OutlinedText = ({
   ...props
 }: Props) => {
   const outlines: ReactNode[] = [];
-  let shadowStyles = null;
+  let shadowStyles: Pick<
+    TextStyle,
+    'textShadowColor' | 'textShadowOffset' | 'textShadowRadius'
+  > | null = null;
   if (shadowVariant) {
     const shadowAttributes = typographyShadows[shadowVariant];
     shadowStyles = {

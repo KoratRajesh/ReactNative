@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 
-const API_ORIGIN = Constants.expoConfig.extra.apiOrigin;
+const API_ORIGIN: string = Constants.expoConfig?.extra?.apiOrigin;
 
 const fetcher = async <TResponse>(path: RequestInfo, config?: RequestInit) => {
   const response = await fetch(`${API_ORIGIN}${path}`, config);

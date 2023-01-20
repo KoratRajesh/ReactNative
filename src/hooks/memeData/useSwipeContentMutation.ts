@@ -9,8 +9,10 @@ import { saveMemeStatus } from '@api';
 import { Logger, QueryKeyGenerator, Queue } from '@utils';
 
 import { SwipeableContent } from './useSwipeableContent';
+import { MemeSwipeableItem } from '@types';
 
-const REQUEST_RETRY_COUNT = Constants.expoConfig.extra.requestRetryCount;
+const REQUEST_RETRY_COUNT: number =
+  Constants.expoConfig?.extra?.requestRetryCount;
 
 type SaveMemeStatusAPI = typeof saveMemeStatus;
 type ApiParams = Parameters<SaveMemeStatusAPI>[0];
@@ -25,18 +27,18 @@ type MemeMutationArg = Omit<ApiParams, 'authToken'> & {
 };
 type MutationArg = MemeMutationArg | PromoMutationArg;
 
-type SwipeableMeme = SwipeableContent extends Map<unknown, Queue<infer T>>
+type SwipeableItem = SwipeableContent extends Map<unknown, Queue<infer T>>
   ? T
   : never;
 type MutationContext = {
-  swipedMeme?: SwipeableMeme;
+  swipedMeme?: MemeSwipeableItem;
 };
 
 interface Args {
   onError?: (
     error: unknown,
     variables: MutationArg,
-    context: MutationContext
+    context?: MutationContext
   ) => void;
   onMutate?: (variables: MutationArg) => void;
 }
@@ -57,6 +59,10 @@ const useSwipeContentMutation = ({ onError, onMutate }: Args = {}) => {
     MutationContext
   >({
     mutationFn: ({ isPromoItem, ...params }) => {
+      if (!authToken) {
+        throw new Error('User not authenticated!');
+      }
+
       if (!isPromoItem && 'action' in params) {
         return saveMemeStatus({
           authToken,
@@ -69,35 +75,37 @@ const useSwipeContentMutation = ({ onError, onMutate }: Args = {}) => {
         onMutate(variables);
       }
 
-      let swipedMeme: SwipeableMeme | null = null;
+      let swipedContent: SwipeableItem | null = null;
       queryClient.setQueryData<SwipeableContent>(
         QueryKeyGenerator.SwipeableMemes(),
         (oldData) => {
-          const contentQueue = oldData.get('queue');
-          swipedMeme = contentQueue.removeFirst();
-          if (swipedMeme) {
+          const contentQueue = oldData?.get('queue');
+          swipedContent = contentQueue?.removeFirst() ?? null;
+          if (swipedContent) {
             return new Map().set('queue', contentQueue);
           }
         }
       );
 
-      if (swipedMeme) {
-        return { swipedMeme };
+      if (!variables.isPromoItem && swipedContent) {
+        return { swipedMeme: swipedContent };
       }
 
       return {};
     },
     onError: (error, variables, context) => {
-      if (context.swipedMeme) {
-        queryClient.setQueryData<SwipeableContent>(
-          QueryKeyGenerator.SwipeableMemes(),
-          (oldData) => {
-            const contentQueue = oldData.get('queue');
-            contentQueue.addFirst(context.swipedMeme);
+      queryClient.setQueryData<SwipeableContent>(
+        QueryKeyGenerator.SwipeableMemes(),
+        (oldData) => {
+          if (context?.swipedMeme) {
+            const contentQueue = oldData?.get('queue');
+            contentQueue?.addFirst(context.swipedMeme);
             return new Map().set('queue', contentQueue);
           }
-        );
-      }
+
+          return oldData;
+        }
+      );
 
       Logger.error({
         error: new Error(

@@ -15,7 +15,8 @@ import { primitiveStorage, UserInfoStorageKeys } from '@storage';
 
 import { UserProfile } from '@types';
 
-const REQUEST_RETRY_COUNT = Constants.expoConfig.extra.requestRetryCount;
+const REQUEST_RETRY_COUNT: number =
+  Constants.expoConfig?.extra?.requestRetryCount;
 
 type Options = Omit<
   UseQueryOptions<UserProfile, unknown, UserProfile, string[]>,
@@ -28,7 +29,13 @@ const useUserDetailsQuery = ({ onError, ...options }: Options = {}) => {
 
   const userDetailsQuery = useQuery({
     queryKey: QueryKeyGenerator.SelfUser(),
-    queryFn: ({ signal }) => getUserProfile({ authToken, abortSignal: signal }),
+    queryFn: ({ signal }) => {
+      if (!authToken) {
+        throw new Error('User not authenticated!');
+      }
+
+      return getUserProfile({ authToken, abortSignal: signal });
+    },
     cacheTime: Infinity,
     enabled: isSignedIn,
     refetchOnReconnect: true,
@@ -84,7 +91,7 @@ const getUserDataFromStorage = () => {
 
   if (primitiveStorage.contains(UserInfoStorageKeys.Dob)) {
     userData.dob = new Date(
-      primitiveStorage.getString(UserInfoStorageKeys.Dob)
+      primitiveStorage.getString(UserInfoStorageKeys.Dob) ?? ''
     );
   }
 
@@ -112,13 +119,13 @@ const getUserDataFromStorage = () => {
 
   if (primitiveStorage.contains(UserInfoStorageKeys.Pronouns)) {
     userData.pronouns = JSON.parse(
-      primitiveStorage.getString(UserInfoStorageKeys.Pronouns)
+      primitiveStorage.getString(UserInfoStorageKeys.Pronouns) ?? '[]'
     );
   }
 
   if (primitiveStorage.contains(UserInfoStorageKeys.ReviewState)) {
     userData.reviewState = mapValueToReviewState(
-      primitiveStorage.getString(UserInfoStorageKeys.ReviewState)
+      primitiveStorage.getString(UserInfoStorageKeys.ReviewState) ?? ''
     );
   }
 

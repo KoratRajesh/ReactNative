@@ -8,7 +8,7 @@ import { styles } from './styles';
 import { Props } from './types';
 
 // TODO: Add story for this component.
-const Radio = ({ isSelected }: Props) => {
+const Radio = ({ isSelected = false }: Props) => {
   return (
     <View style={styles.wrapper}>
       <Show when={isSelected}>

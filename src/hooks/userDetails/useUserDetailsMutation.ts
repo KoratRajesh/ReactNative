@@ -10,7 +10,8 @@ import { QueryKeyGenerator } from '@utils';
 
 import { UserProfile } from '@types';
 
-const REQUEST_RETRY_COUNT = Constants.expoConfig.extra.requestRetryCount;
+const REQUEST_RETRY_COUNT: number =
+  Constants.expoConfig?.extra?.requestRetryCount;
 
 type SaveUserProfileAPI = typeof saveUserProfile;
 type ApiParams = Parameters<SaveUserProfileAPI>[0];
@@ -31,11 +32,16 @@ const useUserDetailsMutation = ({
   const queryClient = useQueryClient();
 
   const userDetailsMutation = useMutation({
-    mutationFn: (userData) =>
-      saveUserProfile({
+    mutationFn: (userData) => {
+      if (!authToken) {
+        throw new Error('User not authenticated!');
+      }
+
+      return saveUserProfile({
         authToken,
         userData,
-      }),
+      });
+    },
     onMutate: (userData) => {
       queryClient.setQueryData(
         QueryKeyGenerator.SelfUser(),

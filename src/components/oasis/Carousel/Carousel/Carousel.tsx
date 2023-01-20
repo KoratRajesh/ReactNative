@@ -1,4 +1,4 @@
-import { Children, isValidElement } from 'react';
+import { Children, isValidElement, ReactNode } from 'react';
 import { Dimensions, Platform, View } from 'react-native';
 import Animated, {
   useAnimatedScrollHandler,
@@ -51,6 +51,7 @@ const Carousel = ({
         ? dimensions[2.5] + dimensions['px']
         : dimensions[3] + dimensions['px'],
       android: isNested ? dimensions[3.5] : dimensions[4],
+      default: isNested ? dimensions[3.5] : dimensions[4],
     }),
   });
 
@@ -69,7 +70,7 @@ const Carousel = ({
   };
 
   const tileCount = Children.count(children);
-  const renderedChildren = [];
+  const renderedChildren: ReactNode[] = [];
   Children.forEach(children, (child, index) => {
     if (isValidElement(child)) {
       const isLast = index === tileCount - 1;
