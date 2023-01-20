@@ -11,21 +11,19 @@ export default {
   component: ProgressBar,
 } as ComponentMeta<ProgressBarType>;
 
-// Specific component/sub-stories displayed under the story.
-export const Story: ComponentStory<ProgressBarType> = (args) => (
-  <View style={{ width: '60%' }}>
+export const Default: ComponentStory<ProgressBarType> = (args) => (
+  <View style={{ width: 300 }}>
     <ProgressBar {...args} />
   </View>
 );
 
-Story.storyName = 'Default';
-
-Story.args = {
+Default.storyName = 'Progress Bar';
+Default.args = {
   color: '#947bd3',
   progress: 30,
 };
 
-Story.argTypes = {
+Default.argTypes = {
   color: {
     name: 'Progress Bar Color',
     control: 'color',

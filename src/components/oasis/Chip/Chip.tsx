@@ -109,7 +109,11 @@ const Chip = ({
       <View style={styles.shadow} />
 
       <Animated.View style={[styles.contentWrapper, contentWrapperStyle]}>
-        <Stack direction={stackDirection} gap={dimensions[1]}>
+        <Stack
+          direction={stackDirection}
+          gap={dimensions[1]}
+          style={styles.stack}
+        >
           {renderedIcon}
           <StyledText style={textStyle} variant="b2-m">
             {label}

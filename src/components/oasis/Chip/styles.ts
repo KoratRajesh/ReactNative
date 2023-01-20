@@ -16,6 +16,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.black,
     borderRadius: borderRadii.sm,
   },
+  stack: { alignItems: 'center' },
 });
 
 export { styles };

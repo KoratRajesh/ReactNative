@@ -3,7 +3,6 @@ import { ComponentMeta, ComponentStory } from '@storybook/react';
 
 import { Chip } from './Chip';
 import { BidirectionalGapContainer } from '../BidirectionalGapContainer';
-import { ForwardIcon } from '../Icon';
 
 type ChipType = typeof Chip;
 
@@ -19,23 +18,22 @@ const Template: ComponentStory<ChipType> = ({ isSelected, ...args }) => {
   return (
     <BidirectionalGapContainer gap={20}>
       <Chip
+        {...args}
         isSelected={isChipOneSelected}
         onChange={setIsChipOneSelected}
-        {...args}
       />
 
-      {/* TODO: Add icon to below Chip */}
       <Chip
-        icon={<ForwardIcon />}
+        {...args}
+        icon={<span style={{ fontSize: 14 }}>😂</span>}
         isSelected={isChipTwoSelected}
         onChange={setIsChipTwoSelected}
-        {...args}
       />
     </BidirectionalGapContainer>
   );
 };
 
-const args = { label: 'Humor', colorScheme: 'purple' };
+const args = { label: 'Humor', colorScheme: 'purple', iconPosition: 'left' };
 const argTypes = {
   icon: { control: false },
   label: { name: 'Chip Label' },
