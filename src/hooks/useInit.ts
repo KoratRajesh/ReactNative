@@ -8,7 +8,7 @@ import { useAuth } from './auth';
 
 import { primitiveStorage, StorageKeys } from '@storage';
 
-/** Sets up initial resources such as loading auth tokens, etc. */
+/** Sets up initial resources such as fonts, previously-saved auth token, etc. */
 const useInit = () => {
   const [isCriticalInitCompleted, completeCriticalInit] = useReducer(
     () => true,
@@ -17,12 +17,8 @@ const useInit = () => {
 
   const setToken = useAuth((auth) => auth.setToken);
 
-  /**
-   * Performs all the necessary operations needed before the user starts interacting with
-   * the app.
-   */
+  // Performs all the critical operations before the user starts interacting with the app.
   useEffect(() => {
-    // Read the saved value of "Auth Token" from storage and load it in memory/store.
     const loadCriticalContent = async () => {
       const fontLoadingPromise = loadFontsAsync({
         'GT-Maru-Regular': require('@assets/fonts/GTMaru-Regular.otf'),
@@ -31,6 +27,7 @@ const useInit = () => {
         'GT-Maru-Black': require('@assets/fonts/GTMaru-Black.otf'),
       });
 
+      // Read the saved value of "Auth Token" from storage and load it in memory/store.
       const lastSavedToken = primitiveStorage.getString(StorageKeys.AuthToken);
       if (lastSavedToken) {
         setToken(lastSavedToken);
@@ -71,7 +68,7 @@ const useInit = () => {
 
     /**
      * @desciption Listens to changes in Network state and updates React Query.
-     * @refer https://tanstack.com/query/v4/docs/react-native#online-status-management
+     * @refer {@link https://tanstack.com/query/v4/docs/react-native#online-status-management}
      */
     onlineManager.setEventListener((setOnline) => {
       return NetInfo.addEventListener((state) => {
@@ -81,7 +78,7 @@ const useInit = () => {
 
     /**
      * @desciption Updates React Query's focus manager when app's focus state changes.
-     * @refer https://tanstack.com/query/v4/docs/react-native#refetch-on-app-focus
+     * @refer {@link https://tanstack.com/query/v4/docs/react-native#refetch-on-app-focus}
      */
     const appStateSubscription = AppState.addEventListener(
       'change',
@@ -92,12 +89,12 @@ const useInit = () => {
       }
     );
 
-    const unsubscribe = () => {
+    const unsubscribeEverything = () => {
       unsubscribeTokenChange();
       appStateSubscription.remove();
     };
 
-    return unsubscribe;
+    return unsubscribeEverything;
   }, []);
 
   return isCriticalInitCompleted;
