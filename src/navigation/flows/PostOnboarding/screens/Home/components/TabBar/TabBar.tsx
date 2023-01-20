@@ -29,6 +29,7 @@ const TabBar = ({ navigation, state }: Props) => {
       Platform.select({
         android: dimensions[6],
         ios: dimensions[8],
+        default: dimensions[6],
       })
     ),
   };

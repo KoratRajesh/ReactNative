@@ -83,7 +83,7 @@ const FaceIcon = ({ isActive }: TabBarIconProps) => {
       <AnimatedPath
         animatedProps={smileProps}
         stroke="#000"
-        strokeLinecap={isActive ? null : 'round'}
+        strokeLinecap={isActive ? undefined : 'round'}
         strokeWidth={1.2}
         d={
           isActive

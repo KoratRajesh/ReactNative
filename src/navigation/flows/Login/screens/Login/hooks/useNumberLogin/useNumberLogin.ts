@@ -24,6 +24,10 @@ const useNumberLogin = ({ countryCode }: Args) => {
     }
 
     const credential = await data.confirmation.confirm(otp);
+    if (!credential) {
+      throw new Error('Could not obtain credential for the user.');
+    }
+
     return credential.user;
   };
 

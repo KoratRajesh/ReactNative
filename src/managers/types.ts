@@ -1,4 +1,8 @@
-export type PermissionStatus = 'GRANTED' | 'DENIED' | 'NOT_PROMPTED';
+export type PermissionStatus =
+  | 'GRANTED'
+  | 'DENIED'
+  | 'PROMPTED'
+  | 'NOT_PROMPTED';
 
 export interface PermissionManager {
   readonly getPermissionStatus: () => Promise<PermissionStatus>;

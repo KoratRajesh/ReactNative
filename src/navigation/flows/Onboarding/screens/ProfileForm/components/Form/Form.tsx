@@ -22,9 +22,10 @@ import { dimensions } from '@foundation';
 
 import { ComponentMap, Props } from './types';
 
-const MIN_AGE = Constants.expoConfig.extra.userMinAge;
-const MAX_AGE = Constants.expoConfig.extra.userMaxAge;
-const MAX_IMAGES_COUNT = Constants.expoConfig.extra.userGalleryMaxCount;
+const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
+const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
+const MAX_IMAGES_COUNT: number =
+  Constants.expoConfig?.extra?.userGalleryMaxCount;
 
 // TODO: Provide initial data as prop.
 const Form = ({

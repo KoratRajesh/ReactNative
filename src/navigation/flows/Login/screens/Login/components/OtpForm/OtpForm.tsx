@@ -11,7 +11,7 @@ import styles from './styles';
 
 import { Props } from './types';
 
-const OTP_LENGTH = Constants.expoConfig.extra.otpLength;
+const OTP_LENGTH: number = Constants.expoConfig?.extra?.otpLength;
 
 const OtpForm = ({ isSigningInFromBackground = false, onSubmit }: Props) => {
   const [otp, setOtp] = useState('');

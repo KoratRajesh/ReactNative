@@ -56,7 +56,7 @@ const NotificationManager: NotificationPermissionManager = {
         isNotificationEnabled,
         fcmToken: token,
         platform: Platform.OS,
-        version: Application.nativeApplicationVersion,
+        version: Application.nativeApplicationVersion ?? 'VERSION_UNAVAILABLE',
       },
     });
 

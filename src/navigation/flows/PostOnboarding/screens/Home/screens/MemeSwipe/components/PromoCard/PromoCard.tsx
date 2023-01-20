@@ -22,7 +22,7 @@ const PromoCard = ({ data, isFirst }: Props) => {
         shouldPlayVideo={isFirst}
       />
       <View style={styles.actionBar}>
-        {/* TODO: Add click listener */}
+        {/* TODO: Add press listener */}
         <NeumorphicColoredButton color={colors.bluePurple}>
           <View style={styles.buttonContent}>
             <StyledText style={styles.buttonText} variant="b2-m">

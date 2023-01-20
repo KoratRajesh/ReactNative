@@ -2,7 +2,8 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import auth from '@react-native-firebase/auth';
 import Constants from 'expo-constants';
 
-const GSIGN_IN_WEB_CLIENT_ID = Constants.expoConfig.extra.gSignInWebClientId;
+const GSIGN_IN_WEB_CLIENT_ID: string =
+  Constants.expoConfig?.extra?.gSignInWebClientId;
 
 GoogleSignin.configure({ webClientId: GSIGN_IN_WEB_CLIENT_ID });
 

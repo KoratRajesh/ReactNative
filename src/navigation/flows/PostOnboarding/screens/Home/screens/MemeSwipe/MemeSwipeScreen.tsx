@@ -16,8 +16,8 @@ import { dimensions } from '@foundation';
 
 import { MemeSwipeAction, Props } from './types';
 
-const MIN_MEMES_COUNT = Constants.expoConfig.extra
-  .renderedSwipeableMemesCount as number;
+const MIN_MEMES_COUNT: number =
+  Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
 
 const MemeSwipeScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -61,7 +61,7 @@ const CardStackContainer = () => {
 
   const { mutate } = useSwipeContentMutation({
     onMutate: () => {
-      if (dataQueue?.length <= MIN_MEMES_COUNT && !isFetching) {
+      if ((dataQueue?.length ?? 0) <= MIN_MEMES_COUNT && !isFetching) {
         refetch();
       }
     },
@@ -74,11 +74,11 @@ const CardStackContainer = () => {
     memeId: number;
     shownAt: Date;
   }) => {
-    if (!dataQueue) {
+    const swipedMeme = dataQueue?.first;
+    if (!swipedMeme) {
       return;
     }
 
-    const swipedMeme = dataQueue.first;
     switch (args.action) {
       // TODO: Handle bookmark and share cases.
       case 'SCHMOOZE':
@@ -97,7 +97,7 @@ const CardStackContainer = () => {
 
   return (
     <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
-      <CardStack itemsData={dataQueue} onSwipe={swipeHandler} />
+      <CardStack itemsData={dataQueue!} onSwipe={swipeHandler} />
     </Show>
   );
 };

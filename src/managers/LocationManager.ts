@@ -37,7 +37,7 @@ const LocationManager: LocationPermissionManager = {
      */
     if (status !== Location.PermissionStatus.GRANTED && !canAskAgain) {
       await Linking.openSettings();
-      return;
+      return 'PROMPTED';
     }
 
     const { status: currentStatus, canAskAgain: canAskAgainAfterPrompting } =

@@ -24,15 +24,16 @@ import { Props } from './types';
  * component which uses `CardOffsetProvider` provided by the `Swipeable` component.
  */
 const MemeCard = ({ data, isFirst, swipeCutoffX, swipeCutoffY }: Props) => {
-  const isUserShareableMeme = 'shareWith' in data;
+  const isUserShareableMeme = 'shareWith' in data && !!data.shareWith;
   const isVideo = data.type === 'video';
 
+  // TODO: Attach press handler
   const renderedFirstButton = isUserShareableMeme ? (
     <NeumorphicColoredButton color={colors.bluePurple}>
       <View style={styles.buttonContent}>
         {/* TODO: Add photo and icon */}
         <StyledText variant="b2-m">
-          Share with {data.shareWith.firstName}
+          Share with {data.shareWith!.firstName}
         </StyledText>
       </View>
     </NeumorphicColoredButton>
@@ -45,6 +46,7 @@ const MemeCard = ({ data, isFirst, swipeCutoffX, swipeCutoffY }: Props) => {
     </NeumorphicButton>
   );
 
+  // TODO: Attach press handler
   const renderedSecondButton = isUserShareableMeme ? (
     <View style={styles.iconButtonWrapper}>
       <NeumorphicColoredButton color={colors.bluePurple}>

@@ -12,13 +12,19 @@ const NotificationsTile = () => {
   const authToken = useAuth((auth) => auth.token);
   const [isEnabled, setIsEnabled] = useState(false);
 
-  const enableNotification = async (isEnabled: boolean) => {
+  const changeNotificationPreference = async (isEnabled: boolean) => {
     setIsEnabled(isEnabled);
 
     try {
       // Only perform the work (requesting permissions) if the switch is enabled.
       if (isEnabled) {
         await NotificationManager.requestPermission();
+      }
+
+      if (!authToken) {
+        throw new Error(
+          'Changing Notification Preference: User not authenticated!'
+        );
       }
 
       await NotificationManager.updatePreferencesOnServer({
@@ -45,6 +51,12 @@ const NotificationsTile = () => {
 
         setIsEnabled(isPermissionGranted);
 
+        if (!authToken) {
+          throw new Error(
+            'Updating Notification Preference: User not authenticated!'
+          );
+        }
+
         await NotificationManager.updatePreferencesOnServer({
           authToken,
           isNotificationEnabled: isPermissionGranted,
@@ -69,7 +81,7 @@ const NotificationsTile = () => {
       description="So you know when you get a new match or chat."
       isEnabled={isEnabled}
       title="Notifications"
-      onChange={enableNotification}
+      onChange={changeNotificationPreference}
     />
   );
 };

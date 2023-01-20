@@ -18,8 +18,8 @@ import styles from './styles';
 
 import { OtpFormWithAuthProps } from './types';
 
-const COUNTRY_CODE = Constants.expoConfig.extra.countryCode;
-const COUNTRY_NAME = Constants.expoConfig.extra.countryName;
+const COUNTRY_CODE: string = Constants.expoConfig?.extra?.countryCode;
+const COUNTRY_NAME: string = Constants.expoConfig?.extra?.countryName;
 
 const Form = () => {
   const { data, sendOtp, resetProcess, resendOtp, verifyOtp } = useNumberLogin({

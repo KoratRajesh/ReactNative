@@ -8,7 +8,7 @@ import { dimensions } from '@foundation';
 import { Props } from './types';
 
 const genders: Record<string, string> =
-  Constants.expoConfig.extra.userMatchGenders;
+  Constants.expoConfig?.extra?.userMatchGenders;
 
 const GenderList = ({ value, onToggle }: Props) => {
   const renderedGenders: ReactNode[] = [];

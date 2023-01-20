@@ -28,7 +28,7 @@ const useCardStyle = ({ position, totalCards }: Args) => {
       transform: [
         {
           scale: withTiming(isTopCard ? 1 : 0.9, timingConfig, (isFinished) => {
-            isRenderedOnce.current = isFinished;
+            isRenderedOnce.current = isFinished ?? false;
           }),
         },
         {

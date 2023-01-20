@@ -6,7 +6,7 @@ export interface Props {
 }
 
 export interface ProfilePicCardProps {
-  sourceUri?: string | null;
+  sourceUri?: string;
   onComplete: () => void;
   onPicSelect: (imageUri: string) => void;
 }

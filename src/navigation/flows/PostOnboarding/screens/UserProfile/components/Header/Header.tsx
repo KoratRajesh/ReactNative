@@ -99,7 +99,7 @@ const Background = () => {
   const [assets] = useAssets([
     require('@rive/user-profile-screen/header-background.riv'),
   ]);
-  const animationUrl = assets?.[0].localUri;
+  const animationUrl = assets?.[0].localUri ?? '';
 
   return (
     <Show when={!!animationUrl}>

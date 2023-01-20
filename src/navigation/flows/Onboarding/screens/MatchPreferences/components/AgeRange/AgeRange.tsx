@@ -8,8 +8,8 @@ import { dimensions } from '@foundation';
 
 import { Props } from './types';
 
-const MIN_AGE = Constants.expoConfig.extra.userMinAge;
-const MAX_AGE = Constants.expoConfig.extra.userMaxAge;
+const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
+const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
 
 const AgeRange = ({ value, onChange }: Props) => {
   return (

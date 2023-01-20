@@ -37,7 +37,7 @@ import { UserDetailsFormFieldType } from '../../types';
  *    for this component so that it does not re-render on every update.
  */
 const ProfileCard = ({ formFields, onFormComplete }: Props) => {
-  const [profilePicUri, setProfilePicUri] = useState<string | null>(null);
+  const [profilePicUri, setProfilePicUri] = useState<string>('');
 
   const [isOnFormStep, goToFormStep] = useReducer(() => true, false);
   const increaseProgress = useProfileProgress(

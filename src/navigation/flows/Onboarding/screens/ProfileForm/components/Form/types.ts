@@ -1,4 +1,4 @@
-import { MutableRefObject, ReactElement } from 'react';
+import { ReactElement, RefObject } from 'react';
 
 import { FormFieldRef, FormFieldProps } from '../FormFields';
 import {
@@ -20,6 +20,6 @@ export type ComponentMap<
 > = {
   [key in T]: {
     component: ReactElement<FormFieldProps<T>>;
-    ref: MutableRefObject<FormFieldRef<T>>;
+    ref: RefObject<FormFieldRef<T>>;
   };
 };

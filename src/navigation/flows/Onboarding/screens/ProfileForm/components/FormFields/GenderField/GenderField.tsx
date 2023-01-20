@@ -19,7 +19,7 @@ import { dimensions } from '@foundation';
 
 import { FormFieldRef, Props } from '../types';
 
-const genders = Constants.expoConfig.extra.userGenders;
+const genders: string[] = Constants.expoConfig?.extra?.userGenders;
 
 const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props<'GENDER'>>(
   (

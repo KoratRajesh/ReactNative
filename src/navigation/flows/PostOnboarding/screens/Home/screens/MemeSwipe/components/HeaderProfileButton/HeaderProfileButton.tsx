@@ -20,11 +20,11 @@ const HeaderProfileButton = ({ onPress }: Props) => {
 };
 
 const Icon = () => {
-  const { data, isError } = useUserDetailsQuery({ suspense: true });
-  const imageUrl = data.profilePhotoUrl;
+  const { data } = useUserDetailsQuery({ suspense: true });
+  const imageUrl = data?.profilePhotoUrl;
 
   return (
-    <Show when={!isError}>
+    <Show when={!!imageUrl}>
       <Image source={{ uri: imageUrl }} style={styles.image} />
     </Show>
   );

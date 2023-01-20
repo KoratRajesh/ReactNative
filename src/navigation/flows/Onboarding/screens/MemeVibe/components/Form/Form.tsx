@@ -25,8 +25,8 @@ import styles from './styles';
 import { MemeSeed } from '@types';
 import { Props } from './types';
 
-const MAX_MEME_VIBE_SELECTIONS =
-  Constants.expoConfig.extra.userMemeVibeMaxCount;
+const MAX_MEME_VIBE_SELECTIONS: number =
+  Constants.expoConfig?.extra?.userMemeVibeMaxCount;
 
 type Seed = MemeSeedsCollectionItem['seedList'][0];
 

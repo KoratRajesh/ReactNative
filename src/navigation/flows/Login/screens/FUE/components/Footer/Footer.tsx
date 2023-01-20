@@ -15,7 +15,7 @@ import { dimensions } from '@foundation';
 
 import { Props } from './types';
 
-const TNC_URL = Constants.expoConfig.extra.termsAndConditionsUrl;
+const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
 
 const Footer = ({ onButtonPress }: Props) => {
   const { bottom } = useSafeAreaInsets();

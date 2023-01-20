@@ -80,7 +80,7 @@ const useCardSwipeGesture = ({
          * For vertical actions ("SHARE" and "BOOKMARK"), invoke the callbacks as soon as
          * possible if card crosses the cutoff.
          */
-        if (isBeyondYCutoff) {
+        if (isBeyondYCutoff && onSwipe) {
           runOnJS(onSwipe)(yDirection > 0 ? 'SHARE' : 'BOOKMARK');
         }
 

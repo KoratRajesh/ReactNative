@@ -9,14 +9,14 @@ interface Props {
   children: ReactNode;
 }
 
-const appDomain = Constants.expoConfig.extra.appDomain;
+const appDomain: string = Constants.expoConfig?.extra?.appDomain;
 const prefix = Linking.createURL('/');
 
 // TODO: Configure deep linking routes.
-const screens: Record<PostOnboardingFlowRoute, any> = {
+const screens = {
   Home: '*',
   UserProfile: 'profiles/me',
-};
+} satisfies Record<PostOnboardingFlowRoute, unknown>;
 
 const linking = {
   config: { screens },

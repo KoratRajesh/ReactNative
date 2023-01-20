@@ -1,5 +1,11 @@
-import { forwardRef, useImperativeHandle, useReducer, useState } from 'react';
-import { View } from 'react-native';
+import {
+  forwardRef,
+  ReactNode,
+  useImperativeHandle,
+  useReducer,
+  useState,
+} from 'react';
+import { View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
@@ -19,7 +25,7 @@ import { dimensions, gridSystem } from '@foundation';
 import { FormFieldRef, Props } from './types';
 import { UserDetailsFormFieldType } from '../../types';
 
-const pronouns = Constants.expoConfig.extra.userPronouns;
+const pronouns: string[] = Constants.expoConfig?.extra?.userPronouns;
 
 type Input = UserDetailsFormFieldType['PRONOUNS'];
 
@@ -78,7 +84,7 @@ const PronounsField = forwardRef<FormFieldRef<'PRONOUNS'>, Props<'PRONOUNS'>>(
       }
     };
 
-    let renderedChips = null;
+    let renderedChips: ReactNode[] | null = null;
     if (isFocused) {
       renderedChips = pronouns.map((pronoun) => {
         const isSelected = selectedPronouns.has(pronoun);
@@ -95,7 +101,7 @@ const PronounsField = forwardRef<FormFieldRef<'PRONOUNS'>, Props<'PRONOUNS'>>(
       });
     }
 
-    const renderedPronouns = [];
+    const renderedPronouns: ReactNode[] = [];
     selectedPronouns.forEach((pronoun) => {
       const removePronoun = () => togglePronoun(pronoun);
 
@@ -118,12 +124,10 @@ const PronounsField = forwardRef<FormFieldRef<'PRONOUNS'>, Props<'PRONOUNS'>>(
      * is deleted.
      */
     const tagGap = dimensions[2];
-    let fieldStyle = null;
+    const fieldStyle: Pick<ViewStyle, 'paddingBottom' | 'paddingRight'> = {};
     if (renderedPronouns.length > 0) {
-      fieldStyle = {
-        paddingBottom: dimensions[3] - tagGap,
-        paddingRight: dimensions[4] - tagGap,
-      };
+      fieldStyle.paddingBottom = dimensions[3] - tagGap;
+      fieldStyle.paddingRight = dimensions[4] - tagGap;
     }
 
     const renderedFieldContent =

@@ -43,8 +43,13 @@ const StatusTile = ({ picState = 'noImage', style }: Props) => {
 
   const buttonPressHandler = () => {
     if ('button' in stateData) {
-      // TODO: Add params (if needed) on setting up proper routes in states.
-      navigation.navigate(stateData.button.route);
+      // TODO: Add screen and navigation for guidelines page.
+      // navigation.navigate(stateData.button.route);
+      /**
+       * TODO: Remove (redundant) console statement added to avoid ESLint unused variables
+       * error.
+       */
+      console.log(navigation.canGoBack());
     }
   };
 
@@ -75,10 +80,10 @@ const StatusTile = ({ picState = 'noImage', style }: Props) => {
           <Show when={'button' in stateData}>
             <TextButton
               icon={<ForwardIcon size={dimensions[2]} />}
-              label={'button' in stateData ? stateData.button.title : null}
+              label={'button' in stateData ? stateData.button.title : ''}
               size="md"
               colorScheme={
-                'button' in stateData ? stateData.button.colorScheme : null
+                'button' in stateData ? stateData.button.colorScheme : 'black'
               }
               onPress={buttonPressHandler}
             />
