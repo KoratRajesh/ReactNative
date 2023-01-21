@@ -2,14 +2,16 @@ import { Component } from 'react';
 import Animated from 'react-native-reanimated';
 
 import { StyledText } from './StyledText';
-import { Props } from './types';
+import { AnimatedStyledTextProps } from './types';
 
-class StyledTextWrapper extends Component<Props> {
-  constructor(props: Props) {
+class StyledTextWrapper extends Component<AnimatedStyledTextProps> {
+  constructor(props: AnimatedStyledTextProps) {
     super(props);
   }
   render() {
-    return <StyledText {...this.props} />;
+    const { textRef, ...props } = this.props;
+
+    return <StyledText ref={textRef} {...props} />;
   }
 }
 

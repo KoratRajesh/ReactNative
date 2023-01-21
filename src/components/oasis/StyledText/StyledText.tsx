@@ -1,3 +1,4 @@
+import { forwardRef } from 'react';
 import { Text } from 'react-native';
 
 import styles from './styles';
@@ -5,14 +6,16 @@ import { textVariants } from '@foundation';
 
 import { Props } from './types';
 
-const StyledText = ({ children, style, variant = 'b1-m', ...props }: Props) => {
-  const fontStyle = textVariants[variant];
+const StyledText = forwardRef<Text, Props>(
+  ({ children, style, variant = 'b1-m', ...props }, ref) => {
+    const fontStyle = textVariants[variant];
 
-  return (
-    <Text style={[styles.text, fontStyle, style]} {...props}>
-      {children}
-    </Text>
-  );
-};
+    return (
+      <Text ref={ref} style={[styles.text, fontStyle, style]} {...props}>
+        {children}
+      </Text>
+    );
+  }
+);
 
 export { StyledText };
