@@ -30,7 +30,7 @@ const LARGE_LEFT_OFFSET = (DEFAULT_BAR_WIDTH - LARGE_AVATAR_SIZE) / 2;
 
 const Avatar = ({ collapseProgress, selfRectRef }: Props) => {
   const { data, isFetching } = useUserDetailsQuery();
-  const age = isFetching ? null : getAge(data.dob);
+  const age = data ? getAge(data.dob) : 0;
 
   // TODO: Add percent complete.
   const percentComplete = 81;
@@ -94,7 +94,7 @@ const Avatar = ({ collapseProgress, selfRectRef }: Props) => {
             />
             <Show when={!isFetching}>
               <Image
-                source={{ uri: data.profilePhotoUrl }}
+                source={{ uri: data?.profilePhotoUrl }}
                 style={styles.image}
               />
             </Show>
@@ -104,12 +104,12 @@ const Avatar = ({ collapseProgress, selfRectRef }: Props) => {
           </Animated.View>
         </View>
       </Animated.View>
-      <Show when={!isFetching}>
+      <Show when={!!data}>
         <NameAgeLabel
           additionalCollapsedLeftOffset={collapsedNameLeftOffset}
           age={age}
           collapseProgress={collapseProgress}
-          name={data.firstName}
+          name={data?.firstName ?? ''}
           parentFrameRef={selfRectRef}
         />
       </Show>
