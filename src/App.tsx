@@ -15,8 +15,12 @@ import { useInit } from '@hooks';
 
 import { colors } from '@foundation';
 
-// TODO: Remove this.
-LogBox.ignoreAllLogs();
+// TODO: Remove this in production.
+LogBox.ignoreLogs([
+  'findNodeHandle is deprecated in StrictMode',
+  'Using UNSAFE_componentWillReceiveProps in strict mode is not recommended and may indicate bugs in your code',
+  'Using UNSAFE_componentWillMount in strict mode is not recommended and may indicate bugs in your code',
+]);
 
 // Keep the splash screen visible till we hide it.
 SplashScreen.preventAutoHideAsync();
