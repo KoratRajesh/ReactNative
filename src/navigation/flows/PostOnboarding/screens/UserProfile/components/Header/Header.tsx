@@ -1,5 +1,10 @@
 import { useRef } from 'react';
-import { LayoutChangeEvent, LayoutRectangle, View } from 'react-native';
+import {
+  LayoutChangeEvent,
+  LayoutRectangle,
+  Platform,
+  View,
+} from 'react-native';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -28,6 +33,9 @@ import { Props } from './types';
 const EXPANDED_PADDING = dimensions[44];
 const COLLAPSED_PADDING = dimensions[5];
 const COLLAPSE_OFFSET = EXPANDED_PADDING - COLLAPSED_PADDING;
+
+const RIVE_FILE_REMOTE_URL =
+  'https://res.cloudinary.com/schmooze/raw/authenticated/s--th2b3k1o--/v1674312856/react-native-app/Profile%20Overview%20Screen/header-background.riv';
 
 const Header = ({ scrollOffset, onBackButtonPress }: Props) => {
   /**
@@ -99,7 +107,11 @@ const Background = () => {
   const [assets] = useAssets([
     require('@rive/user-profile-screen/header-background.riv'),
   ]);
-  const animationUrl = assets?.[0].localUri ?? '';
+  const animationUrl = Platform.select({
+    android: RIVE_FILE_REMOTE_URL,
+    ios: assets?.[0].localUri ?? '',
+    default: assets?.[0].localUri ?? '',
+  });
 
   return (
     <Show when={!!animationUrl}>
