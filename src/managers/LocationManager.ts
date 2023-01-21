@@ -66,4 +66,4 @@ const LocationManager: LocationPermissionManager = {
   },
 };
 
-export { LocationManager };
+export default LocationManager;

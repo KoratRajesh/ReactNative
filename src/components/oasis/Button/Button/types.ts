@@ -1,6 +1,6 @@
 import { BaseButtonProps } from '../BaseButton';
 
-import { variants } from './variants';
+import variants from './variants';
 
 type Variants = keyof typeof variants;
 type BaseProps = Omit<

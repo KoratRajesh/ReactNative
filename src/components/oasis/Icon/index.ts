@@ -1,14 +1,14 @@
 // TODO: Add single story for all icons.
-export * from './Back';
-export * from './BackWithShaft';
-export * from './Bookmark';
-export * from './Cross';
-export * from './Edit';
-export * from './Forward';
-export * from './InfoIcon';
-export * from './MenuHorizontal';
-export * from './Plus';
-export * from './Preference';
-export * from './Share';
-export * from './Upload';
+export { default as BackIcon } from './Back';
+export { default as BackWithShaftIcon } from './BackWithShaft';
+export { default as BookmarkIcon } from './Bookmark';
+export { default as CrossIcon } from './Cross';
+export { default as EditIcon } from './Edit';
+export { default as ForwardIcon } from './Forward';
+export { default as InfoIcon } from './Info';
+export { default as MenuHorizontalIcon } from './MenuHorizontal';
+export { default as PlusIcon } from './Plus';
+export { default as PreferenceIcon } from './Preference';
+export { default as ShareIcon } from './Share';
+export { default as UploadIcon } from './Upload';
 export type { Props as IconProps } from './types';

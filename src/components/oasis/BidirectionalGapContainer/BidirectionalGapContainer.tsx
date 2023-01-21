@@ -1,7 +1,7 @@
 import { Children } from 'react';
 import { View } from 'react-native';
 
-import { styles } from './styles';
+import styles from './styles';
 import { dimensions } from '@foundation';
 
 import { Props } from './types';
@@ -21,4 +21,4 @@ const BidirectionalGapContainer = ({
   return <View style={[styles.wrapper, style]}>{renderedChildren}</View>;
 };
 
-export { BidirectionalGapContainer };
+export default BidirectionalGapContainer;

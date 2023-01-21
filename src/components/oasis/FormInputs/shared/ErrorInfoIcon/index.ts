@@ -1,1 +1,1 @@
-export { ErrorInfoIcon } from './ErrorInfoIcon';
+export { default } from './ErrorInfoIcon';

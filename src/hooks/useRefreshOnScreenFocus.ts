@@ -17,4 +17,4 @@ const useRefreshOnScreenFocus = <T>(refreshProcess: () => Promise<T>) => {
   useFocusEffect(runProcessOnRefocus);
 };
 
-export { useRefreshOnScreenFocus };
+export default useRefreshOnScreenFocus;

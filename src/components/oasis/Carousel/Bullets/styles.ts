@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native';
+
 import { borderRadii, dimensions, stroke } from '@foundation';
 
 const styles = StyleSheet.create({

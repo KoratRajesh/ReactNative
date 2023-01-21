@@ -1,2 +1,3 @@
-export { BottomSheet } from './BottomSheet';
-export { BottomSheetHost } from './BottomSheetHost';
+export { default } from './BottomSheet';
+export { default as BottomSheetHost } from './BottomSheetHost';
+export { Props as BottomSheetProps } from './types';

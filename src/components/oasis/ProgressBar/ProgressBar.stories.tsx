@@ -1,7 +1,7 @@
 import { ComponentMeta, ComponentStory } from '@storybook/react';
 import { View } from 'react-native';
 
-import { ProgressBar } from './ProgressBar';
+import ProgressBar from './ProgressBar';
 
 type ProgressBarType = typeof ProgressBar;
 

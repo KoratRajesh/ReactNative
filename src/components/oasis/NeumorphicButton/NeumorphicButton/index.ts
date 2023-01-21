@@ -1,1 +1,1 @@
-export { NeumorphicButton } from './NeumorphicButton';
+export { default } from './NeumorphicButton';

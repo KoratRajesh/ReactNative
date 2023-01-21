@@ -1,1 +1,1 @@
-export { mapImageTypeToPreset } from './mapImageTypeToPreset';
+export { default as mapImageTypeToPreset } from './mapImageTypeToPreset';

@@ -1,6 +1,6 @@
 import { Dimensions, Platform } from 'react-native';
 
-import { dimensions } from './dimensions';
+import dimensions from './dimensions';
 
 const TOTAL_COLUMNS = 6;
 const SCREEN_WIDTH = Dimensions.get('screen').width;

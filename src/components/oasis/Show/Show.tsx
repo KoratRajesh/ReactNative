@@ -4,4 +4,4 @@ const Show = ({ children, when, fallback = null }: Props) => {
   return when ? children : fallback;
 };
 
-export { Show };
+export default Show;

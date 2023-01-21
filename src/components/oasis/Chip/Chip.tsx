@@ -6,12 +6,12 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { StyledText } from '../StyledText';
-import { Stack } from '../Stack';
+import StyledText from '../StyledText';
+import Stack from '../Stack';
 
-import { styles } from './styles';
+import styles from './styles';
+import colorSchemes from './colorSchemes';
 import { borderWidths, colors, dimensions, outerShadows } from '@foundation';
-import { colorSchemes } from './colorSchemes';
 
 import { Props } from './types';
 
@@ -124,4 +124,4 @@ const Chip = ({
   );
 };
 
-export { Chip };
+export default Chip;

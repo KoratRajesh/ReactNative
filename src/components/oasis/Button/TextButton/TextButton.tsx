@@ -8,15 +8,15 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Stack } from '../../Stack';
+import Stack from '../../Stack';
 import { AnimatedStyledText } from '../../StyledText';
 
 import { AnimatedIconColorProvider } from '@providers';
 
 import styles from './styles';
+import colorSchemes from './colorSchemes';
+import sizes from './sizes';
 import { dimensions } from '@foundation';
-import { colorSchemes } from './colorSchemes';
-import { sizes } from './sizes';
 
 import { Props } from './types';
 
@@ -118,4 +118,4 @@ const TextButton = ({
   );
 };
 
-export { TextButton };
+export default TextButton;

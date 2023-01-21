@@ -27,4 +27,4 @@ const colorSchemes = {
   },
 } as const;
 
-export { colorSchemes };
+export default colorSchemes;

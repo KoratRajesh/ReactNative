@@ -1,4 +1,4 @@
 export {
   convertProfileDataToPayload,
   convertResToProfileData,
-} from './transformProfileData';
+} from './profileDataTransformers';

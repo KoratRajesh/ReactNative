@@ -1,6 +1,6 @@
 import { ComponentMeta, ComponentStory } from '@storybook/react';
 
-import { LinkText } from './LinkText';
+import LinkText from './LinkText';
 
 type LinkTextType = typeof LinkText;
 

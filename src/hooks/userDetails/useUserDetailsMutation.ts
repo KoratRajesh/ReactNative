@@ -99,5 +99,5 @@ const useUserDetailsMutation = ({
   return userDetailsMutation;
 };
 
-export { useUserDetailsMutation };
+export default useUserDetailsMutation;
 export type { UserData as UserDetailsMutationDataParam };

@@ -2,7 +2,7 @@ import { ColorValue, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import Animated, { useAnimatedProps } from 'react-native-reanimated';
 
-import { Show } from '../../Show';
+import Show from '../../Show';
 
 import { useAnimatedIconColor } from '@providers';
 
@@ -126,4 +126,4 @@ const AnimatedIconPath = () => {
   );
 };
 
-export { BackWithShaftIcon };
+export default BackWithShaftIcon;

@@ -19,4 +19,4 @@ const useDisabledAnimation = (isDisabled: boolean) => {
   return disabledAnimation;
 };
 
-export { useDisabledAnimation };
+export default useDisabledAnimation;

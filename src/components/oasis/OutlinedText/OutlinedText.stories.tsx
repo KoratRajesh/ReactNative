@@ -1,6 +1,6 @@
 import { ComponentMeta, ComponentStory } from '@storybook/react';
 
-import { OutlinedText } from './OutlinedText';
+import OutlinedText from './OutlinedText';
 
 type OutlinedTextType = typeof OutlinedText;
 

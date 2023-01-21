@@ -4,7 +4,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Stack } from '../../Stack';
+import Stack from '../../Stack';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
@@ -38,4 +38,4 @@ const Bullet = ({ activeIndex, index }: BulletProps) => {
   return <Animated.View style={[styles.bullet, style]} />;
 };
 
-export { Bullets };
+export default Bullets;

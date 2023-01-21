@@ -1,4 +1,6 @@
-export type MemeSeed = {
+type MemeSeed = {
   id: number;
   name: string;
 };
+
+export default MemeSeed;

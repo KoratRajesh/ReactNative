@@ -1,7 +1,7 @@
 import { ComponentMeta, ComponentStory } from '@storybook/react';
 import { Text, View } from 'react-native';
 
-import { ScreenFrame } from './ScreenFrame';
+import ScreenFrame from './ScreenFrame';
 
 const DEFAULT_BACKGROUND =
   'https://res.cloudinary.com/schmooze/image/upload/c_scale,q_100,w_200/v1643375695/app-collection/background.webp';

@@ -1,16 +1,16 @@
 import { ActivityIndicator, Pressable } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { AnimatedShadowView } from '../shared/components';
+import { AnimatedShadowView } from '../shared';
 
 import { AnimatedIconColorProvider } from '@providers';
 
 import { useBouncyButtonAnimation } from '../shared/hooks';
-import { useButtonStyleProps } from './useButtonStyleProps';
+import useButtonStyleProps from './useButtonStyleProps';
 
 import styles from './styles';
+import colorSchemes from './colorSchemes';
 import { borderRadii } from '@foundation';
-import { colorSchemes } from './colorSchemes';
 
 import { Props } from './types';
 
@@ -76,4 +76,4 @@ const IconButton = ({
   );
 };
 
-export { IconButton };
+export default IconButton;

@@ -34,4 +34,4 @@ const useBouncyButtonAnimation = ({ isDisabled }: { isDisabled: boolean }) => {
   return { bounceAnimation, extrudeButton, flattenButton };
 };
 
-export { useBouncyButtonAnimation };
+export default useBouncyButtonAnimation;

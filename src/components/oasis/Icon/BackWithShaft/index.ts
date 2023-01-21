@@ -1,1 +1,1 @@
-export { BackWithShaftIcon } from './BackWithShaftIcon';
+export { default } from './BackWithShaftIcon';

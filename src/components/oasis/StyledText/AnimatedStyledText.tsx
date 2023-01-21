@@ -1,7 +1,8 @@
 import { Component } from 'react';
 import Animated from 'react-native-reanimated';
 
-import { StyledText } from './StyledText';
+import StyledText from './StyledText';
+
 import { AnimatedStyledTextProps } from './types';
 
 class StyledTextWrapper extends Component<AnimatedStyledTextProps> {

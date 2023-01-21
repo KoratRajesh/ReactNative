@@ -27,4 +27,4 @@ const states = {
   },
 };
 
-export { states };
+export default states;

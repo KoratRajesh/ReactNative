@@ -1,8 +1,8 @@
 import { ReactElement } from 'react';
 import { AccessibilityProps, ColorValue } from 'react-native';
 
+import colorSchemes from './colorSchemes';
 import { IconProps } from '../Icon';
-import { colorSchemes } from './colorSchemes';
 
 export interface Props extends AccessibilityProps {
   colorScheme?: keyof typeof colorSchemes;

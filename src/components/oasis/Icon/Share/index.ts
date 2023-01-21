@@ -1,1 +1,1 @@
-export { ShareIcon } from './ShareIcon';
+export { default } from './ShareIcon';

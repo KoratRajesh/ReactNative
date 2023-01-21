@@ -38,4 +38,4 @@ const ErrorInfoIcon = ({ size = dimensions[4] }: Props) => {
   );
 };
 
-export { ErrorInfoIcon };
+export default ErrorInfoIcon;

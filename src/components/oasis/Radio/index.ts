@@ -1,1 +1,2 @@
-export { Radio } from './Radio';
+export { default } from './Radio';
+export { Props as RadioProps } from './types';

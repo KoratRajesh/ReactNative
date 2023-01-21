@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { ComponentMeta, ComponentStory } from '@storybook/react';
 
-import { TextInput } from './TextInput';
+import TextInput from './TextInput';
 
 type TextInputType = typeof TextInput;
 

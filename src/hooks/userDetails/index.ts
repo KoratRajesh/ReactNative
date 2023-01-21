@@ -1,10 +1,10 @@
-export { useMemeSeedsPrefetcher } from './useMemeSeedsPrefetcher';
+export { default as useMemeSeedsPrefetcher } from './useMemeSeedsPrefetcher';
 export {
-  useMemeSeedsQuery,
+  default as useMemeSeedsQuery,
   MemeSeedsCollectionItem,
 } from './useMemeSeedsQuery';
 export {
-  useUserDetailsMutation,
+  default as useUserDetailsMutation,
   UserDetailsMutationDataParam,
 } from './useUserDetailsMutation';
-export { useUserDetailsQuery } from './useUserDetailsQuery';
+export { default as useUserDetailsQuery } from './useUserDetailsQuery';

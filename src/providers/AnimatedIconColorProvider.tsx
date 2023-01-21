@@ -28,4 +28,5 @@ const useAnimatedIconColor = () => {
   return colorValue;
 };
 
-export { AnimatedIconColorProvider, useAnimatedIconColor };
+export default AnimatedIconColorProvider;
+export { useAnimatedIconColor };

@@ -1,9 +1,9 @@
 import { useSharedValue } from 'react-native-reanimated';
 
-import { BaseSwitch } from '../BaseSwitch';
-import { ShadowView } from '../../ShadowView';
+import BaseSwitch from '../BaseSwitch';
+import ShadowView from '../../ShadowView';
 
-import { styles } from './styles';
+import styles from './styles';
 import { innerShadows } from '@foundation';
 
 import { Props } from './types';
@@ -27,4 +27,4 @@ const Switch = (props: Props) => {
   );
 };
 
-export { Switch };
+export default Switch;

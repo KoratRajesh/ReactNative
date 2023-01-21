@@ -10,4 +10,4 @@ const getDobString = (dob: Date) => {
   return dobString;
 };
 
-export { getDobString };
+export default getDobString;

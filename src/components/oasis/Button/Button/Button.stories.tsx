@@ -1,7 +1,7 @@
 import { ArgTypes, ComponentMeta, ComponentStory } from '@storybook/react';
 
-import { Button } from './Button';
-import { Stack } from '../../Stack';
+import Button from './Button';
+import Stack from '../../Stack';
 
 import { Props } from './types';
 

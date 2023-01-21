@@ -1,2 +1,2 @@
-export { BidirectionalGapContainer } from './BidirectionalGapContainer';
+export { default } from './BidirectionalGapContainer';
 export { Props as BidirectionalGapContainerProps } from './types';

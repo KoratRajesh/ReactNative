@@ -1,3 +1,3 @@
 export * from './keys';
-export * from './keychainStorage';
-export * from './primitiveStorage';
+export { default as keychainStorage } from './keychainStorage';
+export { default as primitiveStorage } from './primitiveStorage';

@@ -16,4 +16,4 @@ const mapImageTypeToPreset = (
   }
 };
 
-export { mapImageTypeToPreset };
+export default mapImageTypeToPreset;

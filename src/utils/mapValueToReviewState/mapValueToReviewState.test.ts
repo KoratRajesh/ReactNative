@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { mapValueToReviewState } from './mapValueToReviewState';
+import mapValueToReviewState from './mapValueToReviewState';
+
 import { ReviewState } from '@types';
 
 describe('UTILS: mapValueToReviewState()', () => {

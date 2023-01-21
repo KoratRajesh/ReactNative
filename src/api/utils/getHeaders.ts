@@ -9,4 +9,4 @@ const getHeaders = ({ authToken }: Args) => {
   };
 };
 
-export { getHeaders };
+export default getHeaders;

@@ -1,9 +1,9 @@
 import { View } from 'react-native';
 import Animated, { ZoomIn, ZoomOut } from 'react-native-reanimated';
 
-import { Show } from '../Show';
+import Show from '../Show';
 
-import { styles } from './styles';
+import styles from './styles';
 
 import { Props } from './types';
 
@@ -22,4 +22,4 @@ const Radio = ({ isSelected = false }: Props) => {
   );
 };
 
-export { Radio };
+export default Radio;

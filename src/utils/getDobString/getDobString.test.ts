@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { getDobString } from './getDobString';
+import getDobString from './getDobString';
 
 describe('UTILS: getDobString()', () => {
   it('returns 1998-10-29 for DOB of 29 October, 1998', () => {

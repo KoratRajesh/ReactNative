@@ -10,4 +10,4 @@ const QueryKeyGenerator = {
   SwipeableMemes: () => ['memes', 'swipeable'],
 } as const;
 
-export { QueryKeyGenerator };
+export default QueryKeyGenerator;

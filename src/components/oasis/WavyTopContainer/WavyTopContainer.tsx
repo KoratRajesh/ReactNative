@@ -24,4 +24,4 @@ const WavyTopContainer = ({
   );
 };
 
-export { WavyTopContainer };
+export default WavyTopContainer;

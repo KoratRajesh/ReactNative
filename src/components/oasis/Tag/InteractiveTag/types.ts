@@ -1,6 +1,6 @@
 import { AccessibilityProps } from 'react-native';
 
-import { colorSchemes } from './colorSchemes';
+import colorSchemes from './colorSchemes';
 
 interface BaseProps extends AccessibilityProps {
   colorScheme?: keyof typeof colorSchemes;

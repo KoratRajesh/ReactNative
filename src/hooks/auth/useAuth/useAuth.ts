@@ -73,4 +73,4 @@ const useAuth = create<Auth>((set) => ({
   },
 }));
 
-export { useAuth };
+export default useAuth;

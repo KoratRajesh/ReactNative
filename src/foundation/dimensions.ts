@@ -51,4 +51,4 @@ const dimensions = {
   72: 288,
 };
 
-export { dimensions };
+export default dimensions;

@@ -1,1 +1,1 @@
-export { EditIcon } from './EditIcon';
+export { default } from './EditIcon';

@@ -1,9 +1,9 @@
 import { View } from 'react-native';
 
-import { StyledText } from '../../StyledText';
+import StyledText from '../../StyledText';
 
-import { styles } from './styles';
-import { colorSchemes } from './colorSchemes';
+import styles from './styles';
+import colorSchemes from './colorSchemes';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 import { Props } from './types';
@@ -50,4 +50,4 @@ const Tag = ({ colorScheme = 'purple', size = 'lg', label }: Props) => {
   );
 };
 
-export { Tag };
+export default Tag;

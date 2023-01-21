@@ -1,7 +1,7 @@
 import { ComponentMeta, ComponentStory } from '@storybook/react';
 import { Text } from 'react-native';
 
-import { ParticleBackground } from './ParticleBackground';
+import ParticleBackground from './ParticleBackground';
 
 type ParticleBackgroundType = typeof ParticleBackground;
 

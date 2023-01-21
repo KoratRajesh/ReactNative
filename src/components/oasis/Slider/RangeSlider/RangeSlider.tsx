@@ -10,9 +10,9 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
-import { ShadowView } from '../../ShadowView';
+import ShadowView from '../../ShadowView';
 
-import { styles } from './styles';
+import styles from './styles';
 import {
   borderWidths,
   dimensions,
@@ -197,4 +197,4 @@ const Thumb = ({
   );
 };
 
-export { RangeSlider };
+export default RangeSlider;

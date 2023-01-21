@@ -47,7 +47,7 @@ class Logger {
     Logger.getInstance().error(args);
   }
 
-  public log(data: any) {
+  public log(data: unknown) {
     fetch('https://ngrok.schmooze.tech/log', {
       method: 'POST',
       body: JSON.stringify(data),
@@ -55,9 +55,9 @@ class Logger {
     });
   }
 
-  public static log(data: any) {
+  public static log(data: unknown) {
     Logger.getInstance().log(data);
   }
 }
 
-export { Logger };
+export default Logger;

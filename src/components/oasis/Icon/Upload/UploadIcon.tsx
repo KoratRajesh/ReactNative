@@ -2,7 +2,7 @@ import { ColorValue, View } from 'react-native';
 import Svg, { ClipPath, Defs, G, Path } from 'react-native-svg';
 import Animated, { useAnimatedProps } from 'react-native-reanimated';
 
-import { Show } from '../../Show';
+import Show from '../../Show';
 
 import { useAnimatedIconColor } from '@providers';
 
@@ -136,4 +136,4 @@ const AnimatedIconG = () => {
   );
 };
 
-export { UploadIcon };
+export default UploadIcon;

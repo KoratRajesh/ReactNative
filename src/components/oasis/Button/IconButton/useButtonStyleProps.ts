@@ -6,7 +6,7 @@ import {
   useDerivedValue,
 } from 'react-native-reanimated';
 
-import { useDisabledAnimation } from '../shared/hooks';
+import { useDisabledAnimation } from '../shared';
 
 import { colors, innerShadows } from '@foundation';
 
@@ -112,4 +112,4 @@ const useButtonStyleProps = ({
   };
 };
 
-export { useButtonStyleProps };
+export default useButtonStyleProps;

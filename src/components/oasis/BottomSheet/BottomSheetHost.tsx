@@ -4,4 +4,4 @@ const BottomSheetHost = () => {
   return <PortalHost name="BottomSheetPortalHost" />;
 };
 
-export { BottomSheetHost };
+export default BottomSheetHost;

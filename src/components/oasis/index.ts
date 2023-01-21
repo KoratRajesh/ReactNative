@@ -1,9 +1,27 @@
+// Default exports
+export { default as BidirectionalGapContainer } from './BidirectionalGapContainer';
+export { default as BottomSheet } from './BottomSheet';
+export { default as Chip } from './Chip';
+export { default as Divider } from './Divider';
+export { default as DogeContainer } from './DogeContainer';
+export { default as LinkText } from './LinkText';
+export { default as OutlinedText } from './OutlinedText';
+export { default as ParticleBackground } from './ParticleBackground';
+export { default as ProgressBar } from './ProgressBar';
+export { default as Radio } from './Radio';
+export { default as ScreenFrame } from './ScreenFrame';
+export { default as ShadowView } from './ShadowView';
+export { default as Show } from './Show';
+export { default as Stack } from './Stack';
+export { default as StyledText } from './StyledText';
+export { default as WavyTopContainer } from './WavyTopContainer';
+
+// Named exports
 export * from './BidirectionalGapContainer';
 export * from './BottomSheet';
 export * from './Button';
 export * from './Carousel';
 export * from './Chip';
-export * from './Show';
 export * from './Divider';
 export * from './DogeContainer';
 export * from './FormInputs';
@@ -16,6 +34,7 @@ export * from './ProgressBar';
 export * from './Radio';
 export * from './ScreenFrame';
 export * from './ShadowView';
+export * from './Show';
 export * from './Slider';
 export * from './Stack';
 export * from './StyledText';

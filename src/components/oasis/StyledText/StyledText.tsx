@@ -18,4 +18,4 @@ const StyledText = forwardRef<Text, Props>(
   }
 );
 
-export { StyledText };
+export default StyledText;

@@ -1,2 +1,2 @@
-export { useBouncyButtonAnimation } from './useBouncyButtonAnimation';
-export { useDisabledAnimation } from './useDisabledAnimation';
+export { default as useBouncyButtonAnimation } from './useBouncyButtonAnimation';
+export { default as useDisabledAnimation } from './useDisabledAnimation';

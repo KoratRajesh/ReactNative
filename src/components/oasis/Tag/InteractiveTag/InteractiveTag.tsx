@@ -1,12 +1,12 @@
 import { ReactNode } from 'react';
 import { Pressable } from 'react-native';
 
+import Stack from '../../Stack';
 import { CrossIcon, PlusIcon } from '../../Icon';
-import { Stack } from '../../Stack';
-import { StyledText } from '../../StyledText';
+import StyledText from '../../StyledText';
 
-import { styles } from './styles';
-import { colorSchemes } from './colorSchemes';
+import styles from './styles';
+import colorSchemes from './colorSchemes';
 import { colors, dimensions } from '@foundation';
 
 import { Props } from './types';
@@ -56,4 +56,4 @@ const InteractiveTag = ({
   );
 };
 
-export { InteractiveTag };
+export default InteractiveTag;

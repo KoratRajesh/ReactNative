@@ -6,9 +6,9 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Stack } from '../../Stack';
-import { AnimatedStyledText, StyledText } from '../../StyledText';
-import { TextInput } from '../TextInput';
+import Stack from '../../Stack';
+import StyledText, { AnimatedStyledText } from '../../StyledText';
+import TextInput from '../TextInput';
 import { ErrorInfoIcon } from '../shared';
 
 import { colors, dimensions } from '@foundation';
@@ -74,4 +74,4 @@ const TextField = forwardRef<RNTextInput, Props>(
   }
 );
 
-export { TextField };
+export default TextField;

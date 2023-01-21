@@ -8,4 +8,4 @@ const getAge = (birthDate: Date) => {
   return age;
 };
 
-export { getAge };
+export default getAge;

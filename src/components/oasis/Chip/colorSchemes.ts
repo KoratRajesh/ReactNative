@@ -15,4 +15,4 @@ const colorSchemes = {
   },
 } as const satisfies Record<string, ColorValues>;
 
-export { colorSchemes };
+export default colorSchemes;

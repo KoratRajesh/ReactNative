@@ -1,6 +1,6 @@
-import { BaseButton } from '../BaseButton';
+import BaseButton from '../BaseButton';
 
-import { variants } from './variants';
+import variants from './variants';
 
 import { Props, VariantColors } from './types';
 
@@ -36,4 +36,4 @@ const Button = ({ colorScheme, variant, ...props }: Props) => {
   );
 };
 
-export { Button };
+export default Button;

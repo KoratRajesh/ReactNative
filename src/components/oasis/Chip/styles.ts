@@ -19,4 +19,4 @@ const styles = StyleSheet.create({
   stack: { alignItems: 'center' },
 });
 
-export { styles };
+export default styles;

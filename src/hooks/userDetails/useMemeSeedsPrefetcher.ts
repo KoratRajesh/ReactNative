@@ -38,4 +38,4 @@ const useMemeSeedsPrefetcher = () => {
   }, [authToken, queryClient]);
 };
 
-export { useMemeSeedsPrefetcher };
+export default useMemeSeedsPrefetcher;

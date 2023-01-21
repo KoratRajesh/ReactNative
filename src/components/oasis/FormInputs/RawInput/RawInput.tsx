@@ -4,10 +4,10 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Show } from '../../Show';
+import Show from '../../Show';
 import { AnimatedStyledText } from '../../StyledText';
 
-import { states } from '../states';
+import states from '../states';
 
 import styles from './styles';
 
@@ -60,4 +60,4 @@ const RawInput = ({
   );
 };
 
-export { RawInput };
+export default RawInput;

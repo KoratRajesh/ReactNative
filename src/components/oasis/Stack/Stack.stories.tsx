@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { ComponentMeta, ComponentStory } from '@storybook/react';
 
-import { Stack } from './Stack';
+import Stack from './Stack';
 
 type StackType = typeof Stack;
 

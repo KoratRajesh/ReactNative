@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { getAge } from './getAge';
+import getAge from './getAge';
 
 describe('UTILS: getAge()', () => {
   it('returns age 0 for today as birth date', () => {

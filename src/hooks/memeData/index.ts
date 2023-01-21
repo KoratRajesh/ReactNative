@@ -1,2 +1,2 @@
-export { useSwipeableContent } from './useSwipeableContent';
-export { useSwipeContentMutation } from './useSwipeContentMutation';
+export { default as useSwipeableContent } from './useSwipeableContent';
+export { default as useSwipeContentMutation } from './useSwipeContentMutation';

@@ -1,7 +1,7 @@
 import { ComponentMeta, ComponentStory } from '@storybook/react';
 import { Text } from 'react-native';
 
-import { ShadowView } from './ShadowView';
+import ShadowView from './ShadowView';
 
 type ShadowViewType = typeof ShadowView;
 

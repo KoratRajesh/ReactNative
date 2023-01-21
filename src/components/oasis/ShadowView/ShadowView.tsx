@@ -100,4 +100,4 @@ const getStyleValues = (style?: ViewStyle) => {
   };
 };
 
-export { ShadowView };
+export default ShadowView;

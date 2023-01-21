@@ -12,4 +12,4 @@ const styles = StyleSheet.create({
   wrapper: { overflow: 'visible' },
 });
 
-export { styles };
+export default styles;

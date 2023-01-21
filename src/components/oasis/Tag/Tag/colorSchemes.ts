@@ -22,4 +22,4 @@ const colorSchemes = {
   };
 };
 
-export { colorSchemes };
+export default colorSchemes;

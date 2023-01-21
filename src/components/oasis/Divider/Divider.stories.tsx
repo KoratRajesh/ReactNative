@@ -1,6 +1,6 @@
 import { ComponentMeta, ComponentStory } from '@storybook/react';
 
-import { Divider } from './Divider';
+import Divider from './Divider';
 
 type DividerType = typeof Divider;
 

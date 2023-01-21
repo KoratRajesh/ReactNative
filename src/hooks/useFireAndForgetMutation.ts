@@ -77,4 +77,4 @@ const useFireAndForgetMutation = <TData, TError, TVariables, TContext = null>({
   };
 };
 
-export { useFireAndForgetMutation };
+export default useFireAndForgetMutation;

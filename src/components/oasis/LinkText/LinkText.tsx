@@ -1,6 +1,6 @@
 import { Linking } from 'react-native';
 
-import { StyledText } from '../StyledText';
+import StyledText from '../StyledText';
 
 import { Props } from './types';
 
@@ -22,4 +22,4 @@ const LinkText = ({ url, variant = 'b2', ...props }: Props) => {
   );
 };
 
-export { LinkText };
+export default LinkText;

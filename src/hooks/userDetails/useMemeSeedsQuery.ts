@@ -45,5 +45,5 @@ const useMemeSeedsQuery = (options?: Options) => {
   return memeSeedsQuery;
 };
 
-export { useMemeSeedsQuery };
+export default useMemeSeedsQuery;
 export type { MemeSeedsCollectionItem };

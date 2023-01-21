@@ -1,1 +1,1 @@
-export { Bullets } from './Bullets';
+export { default } from './Bullets';

@@ -47,4 +47,4 @@ const BottomSheet = ({ isVisible = false, children, style }: Props) => {
   ) : null;
 };
 
-export { BottomSheet };
+export default BottomSheet;

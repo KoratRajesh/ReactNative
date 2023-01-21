@@ -6,8 +6,8 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 
-import { Bullets } from '../Bullets';
-import { Show } from '../../Show';
+import Bullets from '../Bullets';
+import Show from '../../Show';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -97,4 +97,4 @@ const PageCarousel = ({
   );
 };
 
-export { PageCarousel };
+export default PageCarousel;

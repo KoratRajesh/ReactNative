@@ -1,1 +1,1 @@
-export { ForwardIcon } from './ForwardIcon';
+export { default } from './ForwardIcon';

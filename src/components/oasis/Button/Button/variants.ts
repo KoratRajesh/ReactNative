@@ -36,4 +36,4 @@ const variants = {
   Record<string, VariantColors>
 >;
 
-export { variants };
+export default variants;

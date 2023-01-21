@@ -29,4 +29,4 @@ const getImageFromGallery = async ({
   return croppedImage;
 };
 
-export { getImageFromGallery };
+export default getImageFromGallery;

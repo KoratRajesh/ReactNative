@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { Path, Svg } from 'react-native-svg';
 
-import { styles } from './styles';
+import styles from './styles';
 import { colors } from '@foundation';
 
 // TODO: Add story for this component.
@@ -22,4 +22,4 @@ const Divider = () => {
   );
 };
 
-export { Divider };
+export default Divider;

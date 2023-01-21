@@ -37,4 +37,4 @@ const ProgressBar = ({ progress, color = colors.lilacPurple }: Props) => {
   );
 };
 
-export { ProgressBar };
+export default ProgressBar;

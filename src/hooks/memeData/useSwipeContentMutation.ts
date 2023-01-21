@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 
 import { useQueryClient } from '@providers';
 import { useAuth } from '../auth';
-import { useFireAndForgetMutation } from '../useFireAndForgetMutation';
+import useFireAndForgetMutation from '../useFireAndForgetMutation';
 
 import { saveMemeStatus } from '@api';
 
@@ -125,4 +125,4 @@ const useSwipeContentMutation = ({ onError, onMutate }: Args = {}) => {
   return userDetailsMutation;
 };
 
-export { useSwipeContentMutation };
+export default useSwipeContentMutation;

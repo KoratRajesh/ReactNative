@@ -15,4 +15,4 @@ const animatedIconPropAdapter = createAnimatedPropAdapter(
   ['fill', 'stroke']
 );
 
-export { animatedIconPropAdapter };
+export default animatedIconPropAdapter;

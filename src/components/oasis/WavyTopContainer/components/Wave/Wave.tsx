@@ -41,4 +41,4 @@ const Wave = ({ color = colors.tidalGreen, width = WINDOW_WIDTH }: Props) => {
   );
 };
 
-export { Wave };
+export default Wave;

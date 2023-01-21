@@ -4,4 +4,4 @@ const stroke = {
   lg: 2,
 } as const;
 
-export { stroke };
+export default stroke;

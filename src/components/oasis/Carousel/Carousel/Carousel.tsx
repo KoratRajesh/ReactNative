@@ -6,10 +6,10 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 
-import { Bullets } from '../Bullets';
-import { Show } from '../../Show';
+import Bullets from '../Bullets';
+import Show from '../../Show';
 
-import { styles } from './styles';
+import styles from './styles';
 import { dimensions, gridSystem } from '@foundation';
 
 import { Props } from './types';
@@ -132,4 +132,4 @@ const Carousel = ({
   );
 };
 
-export { Carousel };
+export default Carousel;

@@ -1,7 +1,7 @@
 import { ComponentMeta, ComponentStory } from '@storybook/react';
 
-import { InteractiveTag } from './InteractiveTag';
-import { BidirectionalGapContainer } from '../../BidirectionalGapContainer';
+import InteractiveTag from './InteractiveTag';
+import BidirectionalGapContainer from '../../BidirectionalGapContainer';
 
 type InteractiveTagType = typeof InteractiveTag;
 

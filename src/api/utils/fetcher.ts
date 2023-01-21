@@ -13,4 +13,4 @@ const fetcher = async <TResponse>(path: RequestInfo, config?: RequestInit) => {
   return parsedResponse as TResponse;
 };
 
-export { fetcher };
+export default fetcher;

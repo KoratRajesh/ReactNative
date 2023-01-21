@@ -1,1 +1,1 @@
-export { UploadIcon } from './UploadIcon';
+export { default } from './UploadIcon';

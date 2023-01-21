@@ -6,7 +6,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { styles } from './styles';
+import styles from './styles';
 import { neumorphicShadows } from '@foundation';
 
 import { Props } from './types';
@@ -62,4 +62,4 @@ const NeumorphicColoredButton = ({
   );
 };
 
-export { NeumorphicColoredButton };
+export default NeumorphicColoredButton;

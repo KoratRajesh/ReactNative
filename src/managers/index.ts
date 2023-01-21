@@ -1,2 +1,2 @@
-export * from './LocationManager';
-export * from './NotificationManager';
+export { default as LocationManager } from './LocationManager';
+export { default as NotificationManager } from './NotificationManager';

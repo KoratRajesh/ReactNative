@@ -1,9 +1,9 @@
 import { Image, View } from 'react-native';
 
 import { Tooltip } from './components';
-import { ShadowView } from '../ShadowView';
-import { Show } from '../Show';
-import { Stack } from '../Stack';
+import ShadowView from '../ShadowView';
+import Show from '../Show';
+import Stack from '../Stack';
 
 import styles from './styles';
 import { dimensions, gridSystem } from '@foundation';
@@ -43,4 +43,4 @@ const DogeContainer = ({
   );
 };
 
-export { DogeContainer };
+export default DogeContainer;

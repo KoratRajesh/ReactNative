@@ -1,1 +1,1 @@
-export { getDobString } from './getDobString';
+export { default } from './getDobString';

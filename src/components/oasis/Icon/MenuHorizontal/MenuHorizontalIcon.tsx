@@ -2,7 +2,7 @@ import { ColorValue, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import Animated, { useAnimatedProps } from 'react-native-reanimated';
 
-import { Show } from '../../Show';
+import Show from '../../Show';
 
 import { useAnimatedIconColor } from '@providers';
 
@@ -135,4 +135,4 @@ const AnimatedCircles = () => {
   );
 };
 
-export { MenuHorizontalIcon };
+export default MenuHorizontalIcon;

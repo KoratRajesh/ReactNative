@@ -4,4 +4,4 @@ import { Props } from './types';
 
 declare const NeumorphicButton: ComponentType<Props>;
 
-export { NeumorphicButton };
+export default NeumorphicButton;

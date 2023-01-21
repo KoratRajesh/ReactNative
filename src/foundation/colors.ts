@@ -80,4 +80,4 @@ const colors = {
   oliveGreen: '#B7C788',
 } as const;
 
-export { colors };
+export default colors;

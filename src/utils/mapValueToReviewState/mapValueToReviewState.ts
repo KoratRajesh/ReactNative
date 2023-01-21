@@ -23,4 +23,4 @@ const mapValueToReviewState = (
   return reviewState;
 };
 
-export { mapValueToReviewState };
+export default mapValueToReviewState;

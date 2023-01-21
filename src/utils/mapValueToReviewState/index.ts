@@ -1,1 +1,1 @@
-export { mapValueToReviewState } from './mapValueToReviewState';
+export { default } from './mapValueToReviewState';

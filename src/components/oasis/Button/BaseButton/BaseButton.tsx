@@ -1,14 +1,14 @@
 import { ActivityIndicator, Pressable } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { Stack } from '../../Stack';
+import Stack from '../../Stack';
 import { AnimatedStyledText } from '../../StyledText';
-import { AnimatedShadowView } from '../shared/components';
+import { AnimatedShadowView } from '../shared';
 
 import { AnimatedIconColorProvider } from '@providers';
 
 import { useBouncyButtonAnimation } from '../shared/hooks';
-import { useButtonStyleProps } from './useButtonStyleProps';
+import useButtonStyleProps from './useButtonStyleProps';
 
 import styles from './styles';
 import { borderRadii, colors, dimensions } from '@foundation';
@@ -98,4 +98,4 @@ const BaseButton = ({
   );
 };
 
-export { BaseButton };
+export default BaseButton;

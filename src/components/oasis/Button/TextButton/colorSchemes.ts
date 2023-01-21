@@ -21,4 +21,4 @@ const colorSchemes = {
   },
 } satisfies ColorSchemes;
 
-export { colorSchemes };
+export default colorSchemes;

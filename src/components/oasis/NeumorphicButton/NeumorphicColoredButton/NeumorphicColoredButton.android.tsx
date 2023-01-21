@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { NeumorphicView } from '@schmoozedating/neumorphic-view';
 
-import { styles } from './styles';
+import styles from './styles';
 import { neumorphicShadows } from '@foundation';
 
 import { Props } from './types';
@@ -62,4 +62,4 @@ const NeumorphicColoredButton = ({
   );
 };
 
-export { NeumorphicColoredButton };
+export default NeumorphicColoredButton;

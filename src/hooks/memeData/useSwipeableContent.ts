@@ -73,5 +73,5 @@ const useSwipeableContent = (options?: Options) => {
   return memeSeedsQuery;
 };
 
-export { useSwipeableContent };
+export default useSwipeableContent;
 export type { SwipeableContent };

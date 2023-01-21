@@ -1,1 +1,1 @@
-export { PlusIcon } from './PlusIcon';
+export { default } from './PlusIcon';

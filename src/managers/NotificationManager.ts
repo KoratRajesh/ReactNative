@@ -64,4 +64,4 @@ const NotificationManager: NotificationPermissionManager = {
   },
 };
 
-export { NotificationManager };
+export default NotificationManager;

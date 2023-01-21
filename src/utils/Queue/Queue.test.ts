@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { Queue } from './Queue';
+import Queue from './Queue';
 
 describe('UTILS: Queue data structure', () => {
   it('can be created from input array with same length', () => {

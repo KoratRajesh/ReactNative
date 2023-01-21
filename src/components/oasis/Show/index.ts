@@ -1,1 +1,2 @@
-export { Show } from './Show';
+export { default } from './Show';
+export { Props as ShowProps } from './types';

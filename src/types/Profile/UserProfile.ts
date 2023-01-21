@@ -1,7 +1,7 @@
 import { Artist, Movie, TvShow, Watchlist } from './interests';
-import { ReviewState } from './ReviewState';
+import ReviewState from './ReviewState';
 
-export type UserProfile = {
+type UserProfile = {
   activeChatroomCount: number;
   activeMatchesCount: number;
   artists: Artist[];
@@ -32,3 +32,5 @@ export type UserProfile = {
   watchlist: Watchlist[];
   work: string;
 };
+
+export default UserProfile;

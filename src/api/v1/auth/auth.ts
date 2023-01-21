@@ -1,4 +1,5 @@
 import { fetcher } from '../../utils';
+
 import { SignInPayload, SignInRawPayload, SignInResponse } from './types';
 
 const PATH_PREFIX = '/v1/auth';

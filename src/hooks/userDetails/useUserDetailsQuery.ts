@@ -136,4 +136,4 @@ const getUserDataFromStorage = () => {
   return userData;
 };
 
-export { useUserDetailsQuery };
+export default useUserDetailsQuery;

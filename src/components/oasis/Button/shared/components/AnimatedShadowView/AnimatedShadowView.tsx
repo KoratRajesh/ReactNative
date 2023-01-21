@@ -88,4 +88,4 @@ const AnimatedShadowView = ({
   );
 };
 
-export { AnimatedShadowView };
+export default AnimatedShadowView;

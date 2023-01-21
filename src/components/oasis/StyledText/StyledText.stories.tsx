@@ -1,7 +1,7 @@
 import { ComponentMeta, ComponentStory } from '@storybook/react';
 
-import { StyledText } from './StyledText';
-import { Stack } from '../Stack';
+import StyledText from './StyledText';
+import Stack from '../Stack';
 
 type StyledTextType = typeof StyledText;
 

@@ -11,9 +11,9 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Stack } from '../../Stack';
+import Stack from '../../Stack';
 
-import { states } from '../states';
+import states from '../states';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -121,4 +121,4 @@ const TextInput = forwardRef<RNTextInput, Props>(
   }
 );
 
-export { TextInput };
+export default TextInput;

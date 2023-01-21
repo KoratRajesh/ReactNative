@@ -30,4 +30,4 @@ const ScreenFrame = ({
   );
 };
 
-export { ScreenFrame };
+export default ScreenFrame;

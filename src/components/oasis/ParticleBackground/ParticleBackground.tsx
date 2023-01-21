@@ -8,9 +8,9 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { AnimatedParticleProps, Props } from './types';
-
 import styles from './styles';
+
+import { AnimatedParticleProps, Props } from './types';
 
 const MIN_ANIMATION_DURATION = 5000;
 const MAX_ANIMATION_DURATION = 11000;
@@ -117,4 +117,4 @@ const AnimatedParticle = ({
   );
 };
 
-export { ParticleBackground };
+export default ParticleBackground;

@@ -4,9 +4,9 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Stack } from '../../Stack';
-import { AnimatedStyledText, StyledText } from '../../StyledText';
-import { RawInput } from '../RawInput';
+import Stack from '../../Stack';
+import StyledText, { AnimatedStyledText } from '../../StyledText';
+import RawInput from '../RawInput';
 import { ErrorInfoIcon } from '../shared';
 
 import { colors, dimensions } from '@foundation';
@@ -57,4 +57,4 @@ const RawField = ({
   );
 };
 
-export { RawField };
+export default RawField;

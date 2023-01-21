@@ -1,1 +1,1 @@
-export { CrossIcon } from './CrossIcon';
+export { default } from './CrossIcon';

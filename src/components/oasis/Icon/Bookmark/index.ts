@@ -1,1 +1,1 @@
-export { BookmarkIcon } from './BookmarkIcon';
+export { default } from './BookmarkIcon';

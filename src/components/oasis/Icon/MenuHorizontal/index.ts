@@ -1,1 +1,1 @@
-export { MenuHorizontalIcon } from './MenuHorizontalIcon';
+export { default } from './MenuHorizontalIcon';

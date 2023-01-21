@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { ComponentMeta, ComponentStory } from '@storybook/react';
 
-import { Chip } from './Chip';
-import { BidirectionalGapContainer } from '../BidirectionalGapContainer';
+import Chip from './Chip';
+import BidirectionalGapContainer from '../BidirectionalGapContainer';
 
 type ChipType = typeof Chip;
 

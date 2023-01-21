@@ -100,4 +100,4 @@ const useInit = () => {
   return isCriticalInitCompleted;
 };
 
-export { useInit };
+export default useInit;

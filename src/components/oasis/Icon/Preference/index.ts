@@ -1,1 +1,1 @@
-export { PreferenceIcon } from './PreferenceIcon';
+export { default } from './PreferenceIcon';

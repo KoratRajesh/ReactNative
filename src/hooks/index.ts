@@ -4,6 +4,6 @@ export * from './memeData';
 export * from './userDetails';
 
 // Individual hooks
-export * from './useFireAndForgetMutation';
-export * from './useInit';
-export * from './useRefreshOnScreenFocus';
+export { default as useFireAndForgetMutation } from './useFireAndForgetMutation';
+export { default as useInit } from './useInit';
+export { default as useRefreshOnScreenFocus } from './useRefreshOnScreenFocus';

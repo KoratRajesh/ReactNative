@@ -8,7 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector, State } from 'react-native-gesture-handler';
 
-import { styles } from './styles';
+import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import { Props } from './types';
@@ -107,4 +107,4 @@ const BaseSwitch = ({ isSelected, thumb, translateX, onChange }: Props) => {
   );
 };
 
-export { BaseSwitch };
+export default BaseSwitch;
