@@ -3,7 +3,7 @@ import { Image, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaFrame } from 'react-native-safe-area-context';
 
-import { PageCarousel } from '@components';
+import { PageCarousel, ScreenFrame } from '@components';
 import { CarouselPage, Footer } from './components';
 
 import styles from './styles';
@@ -33,27 +33,29 @@ const FUEScreen = ({ navigation }: Props) => {
   ));
 
   return (
-    <View style={styles.wrapper}>
-      {/* Logo and Tagline */}
-      <View style={styles.logoWrapper}>
-        <Image
-          resizeMethod="resize"
-          resizeMode="contain"
-          source={require('@images/fue-screen/logo-full.webp')}
-          style={styles.logoImage}
-        />
-      </View>
+    <ScreenFrame>
+      <View style={styles.wrapper}>
+        {/* Logo and Tagline */}
+        <View style={styles.logoWrapper}>
+          <Image
+            resizeMethod="resize"
+            resizeMode="contain"
+            source={require('@images/fue-screen/logo-full.webp')}
+            style={styles.logoImage}
+          />
+        </View>
 
-      {/* Carousel */}
-      <View style={styles.carouselWrapper}>
-        <PageCarousel scrollOffset={scrollOffset} width={width}>
-          {renderedCarouselItems}
-        </PageCarousel>
-      </View>
+        {/* Carousel */}
+        <View style={styles.carouselWrapper}>
+          <PageCarousel scrollOffset={scrollOffset} width={width}>
+            {renderedCarouselItems}
+          </PageCarousel>
+        </View>
 
-      {/* Wavy Bottom */}
-      <Footer onButtonPress={navigateToLoginScreen} />
-    </View>
+        {/* Wavy Bottom */}
+        <Footer onButtonPress={navigateToLoginScreen} />
+      </View>
+    </ScreenFrame>
   );
 };
 

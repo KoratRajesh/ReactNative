@@ -6,6 +6,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Header } from './components';
+import { ScreenFrame } from '@components';
 
 import { styles } from './styles';
 import { dimensions } from '@foundation';
@@ -29,20 +30,22 @@ const UserProfileScreen = ({ navigation }: Props) => {
   };
 
   return (
-    <View style={styles.wrapper}>
-      <View style={styles.headerWrapper}>
-        <Header
-          scrollOffset={scrollOffset}
-          onBackButtonPress={navigateToPreviousScreen}
+    <ScreenFrame>
+      <View style={styles.wrapper}>
+        <View style={styles.headerWrapper}>
+          <Header
+            scrollOffset={scrollOffset}
+            onBackButtonPress={navigateToPreviousScreen}
+          />
+        </View>
+        <Animated.ScrollView
+          ref={scrollViewRef}
+          contentContainerStyle={[wrapperStyle, styles.listWrapper]}
+          decelerationRate="fast"
+          scrollEventThrottle={SINGLE_FRAME_DURATION_IN_MS}
         />
       </View>
-      <Animated.ScrollView
-        ref={scrollViewRef}
-        contentContainerStyle={[wrapperStyle, styles.listWrapper]}
-        decelerationRate="fast"
-        scrollEventThrottle={SINGLE_FRAME_DURATION_IN_MS}
-      />
-    </View>
+    </ScreenFrame>
   );
 };
 

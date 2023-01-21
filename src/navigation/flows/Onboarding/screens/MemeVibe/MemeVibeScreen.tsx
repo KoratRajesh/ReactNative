@@ -1,7 +1,13 @@
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BottomSheetHost, OutlinedText, ShadowView, Stack } from '@components';
+import {
+  BottomSheetHost,
+  OutlinedText,
+  ScreenFrame,
+  ShadowView,
+  Stack,
+} from '@components';
 import { ProfileProgressBar } from '../../components';
 import { Form } from './components';
 
@@ -26,28 +32,30 @@ const MemeVibeScreen = ({ navigation }: Props) => {
   };
 
   return (
-    <View style={[styles.wrapper, wrapperStyle]}>
-      <Stack
-        gap={dimensions[5]}
-        style={{
-          ...contentWrapperStyle,
-          ...styles.contentWrapper,
-        }}
-      >
-        <OutlinedText shadowVariant="lg" variant="h2-pro">
-          MY PROFILE
-        </OutlinedText>
-        <Stack gap={dimensions[4]} style={styles.innerWrapper}>
-          <ProfileProgressBar />
-          <ShadowView style={styles.card}>
-            <ScrollView contentContainerStyle={styles.cardList}>
-              <Form onSubmit={submitHandler} />
-            </ScrollView>
-          </ShadowView>
+    <ScreenFrame>
+      <View style={[styles.wrapper, wrapperStyle]}>
+        <Stack
+          gap={dimensions[5]}
+          style={{
+            ...contentWrapperStyle,
+            ...styles.contentWrapper,
+          }}
+        >
+          <OutlinedText shadowVariant="lg" variant="h2-pro">
+            MY PROFILE
+          </OutlinedText>
+          <Stack gap={dimensions[4]} style={styles.innerWrapper}>
+            <ProfileProgressBar />
+            <ShadowView style={styles.card}>
+              <ScrollView contentContainerStyle={styles.cardList}>
+                <Form onSubmit={submitHandler} />
+              </ScrollView>
+            </ShadowView>
+          </Stack>
         </Stack>
-      </Stack>
-      <BottomSheetHost />
-    </View>
+        <BottomSheetHost />
+      </View>
+    </ScreenFrame>
   );
 };
 

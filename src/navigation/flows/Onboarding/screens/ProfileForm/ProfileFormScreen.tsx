@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BottomSheetHost, OutlinedText, Stack } from '@components';
+import { BottomSheetHost, OutlinedText, ScreenFrame, Stack } from '@components';
 import { KeyboardAccessoryViewHost, ProfileCard } from './components';
 import { ProfileProgressBar } from '../../components';
 
@@ -22,30 +22,32 @@ const ProfileFormScreen = ({ navigation, route }: Props) => {
     navigation.navigate('MatchPreferences');
 
   return (
-    <View style={styles.wrapper}>
-      <Stack
-        gap={dimensions[5]}
-        style={{
-          ...contentWrapperStyle,
-          ...styles.contentWrapper,
-        }}
-      >
-        <View>
-          <OutlinedText shadowVariant="lg" variant="h2-pro">
-            MY PROFILE
-          </OutlinedText>
-        </View>
-        <Stack gap={dimensions[4]} style={innerWrapperStyle}>
-          <ProfileProgressBar />
-          <ProfileCard
-            formFields={route.params.formFields}
-            onFormComplete={goToMatchPreferencesScreen}
-          />
+    <ScreenFrame>
+      <View style={styles.wrapper}>
+        <Stack
+          gap={dimensions[5]}
+          style={{
+            ...contentWrapperStyle,
+            ...styles.contentWrapper,
+          }}
+        >
+          <View>
+            <OutlinedText shadowVariant="lg" variant="h2-pro">
+              MY PROFILE
+            </OutlinedText>
+          </View>
+          <Stack gap={dimensions[4]} style={innerWrapperStyle}>
+            <ProfileProgressBar />
+            <ProfileCard
+              formFields={route.params.formFields}
+              onFormComplete={goToMatchPreferencesScreen}
+            />
+          </Stack>
         </Stack>
-      </Stack>
-      <BottomSheetHost />
-      <KeyboardAccessoryViewHost />
-    </View>
+        <BottomSheetHost />
+        <KeyboardAccessoryViewHost />
+      </View>
+    </ScreenFrame>
   );
 };
 
