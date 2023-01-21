@@ -7,5 +7,5 @@ export type PostOnboardingFlowRoute = typeof PostOnboardingFlowRoutes[number];
 
 export type PostOnboardingFlowStackParamList = {
   Home: BottomTabScreenProps<HomeScreenTabParamList>;
-  UserProfile: undefined;
+  UserProfileOverview: undefined;
 };

@@ -16,7 +16,7 @@ import { Props } from './types';
 // Duration of each frame if the app is run in 60 FPS.
 const SINGLE_FRAME_DURATION_IN_MS = 16;
 
-const UserProfileScreen = ({ navigation }: Props) => {
+const UserProfileOverviewScreen = ({ navigation }: Props) => {
   const { bottom } = useSafeAreaInsets();
   const wrapperStyle = { paddingBottom: Math.max(dimensions[10], bottom) };
 
@@ -49,4 +49,4 @@ const UserProfileScreen = ({ navigation }: Props) => {
   );
 };
 
-export { UserProfileScreen };
+export { UserProfileOverviewScreen };
