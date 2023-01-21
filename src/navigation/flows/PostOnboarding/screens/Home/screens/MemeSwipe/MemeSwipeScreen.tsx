@@ -23,7 +23,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
 
-  const goToProfileScreen = () => navigation.navigate('UserProfile');
+  const goToProfileScreen = () => navigation.navigate('UserProfileOverview');
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
