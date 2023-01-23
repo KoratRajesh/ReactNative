@@ -1,3 +1,2 @@
-export { default } from './BottomSheet';
-export { default as BottomSheetHost } from './BottomSheetHost';
-export { Props as BottomSheetProps } from './types';
+export { default as WavyBottomSheet } from './WavyBottomSheet';
+export * from './WavyBottomSheet';

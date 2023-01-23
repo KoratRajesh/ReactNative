@@ -4,12 +4,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
 import {
-  BottomSheet,
   Button,
   OutlinedText,
   Show,
   Stack,
   StyledText,
+  WavyBottomSheet,
 } from '@components';
 import SectionWithDivider from '../SectionWithDivider';
 
@@ -112,7 +112,10 @@ const Form = ({ onSubmit }: Props) => {
 
         <Stack gap={dimensions[4]}>{renderedSections}</Stack>
       </Stack>
-      <BottomSheet isVisible={isBottomSheetVisible} style={bottomSheetStyle}>
+      <WavyBottomSheet
+        isVisible={isBottomSheetVisible}
+        style={bottomSheetStyle}
+      >
         <Show
           when={hasSelectedNoSeeds}
           fallback={
@@ -131,7 +134,7 @@ const Form = ({ onSubmit }: Props) => {
             onPress={submitHandler}
           />
         </Show>
-      </BottomSheet>
+      </WavyBottomSheet>
     </>
   );
 };

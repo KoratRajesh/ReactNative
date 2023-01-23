@@ -1,6 +1,5 @@
 // Default exports
 export { default as BidirectionalGapContainer } from './BidirectionalGapContainer';
-export { default as BottomSheet } from './BottomSheet';
 export { default as Chip } from './Chip';
 export { default as Divider } from './Divider';
 export { default as DogeContainer } from './DogeContainer';

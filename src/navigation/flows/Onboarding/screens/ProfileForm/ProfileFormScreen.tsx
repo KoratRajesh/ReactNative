@@ -1,7 +1,12 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BottomSheetHost, OutlinedText, ScreenFrame, Stack } from '@components';
+import {
+  OutlinedText,
+  ScreenFrame,
+  Stack,
+  WavyBottomSheetHost,
+} from '@components';
 import { KeyboardAccessoryViewHost, ProfileCard } from './components';
 import { ProfileProgressBar } from '../../components';
 
@@ -44,7 +49,7 @@ const ProfileFormScreen = ({ navigation, route }: Props) => {
             />
           </Stack>
         </Stack>
-        <BottomSheetHost />
+        <WavyBottomSheetHost />
         <KeyboardAccessoryViewHost />
       </View>
     </ScreenFrame>

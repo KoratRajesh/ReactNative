@@ -7,7 +7,7 @@ import Animated, {
   SlideOutDown,
 } from 'react-native-reanimated';
 
-import WavyTopContainer from '../WavyTopContainer';
+import WavyTopContainer from '../../WavyTopContainer';
 
 import styles from './styles';
 import { colors } from '@foundation';
@@ -15,7 +15,7 @@ import { colors } from '@foundation';
 import { Props } from './types';
 
 // TODO: Add story for this component.
-const BottomSheet = ({ isVisible = false, children, style }: Props) => {
+const WavyBottomSheet = ({ isVisible = false, children, style }: Props) => {
   const [isScreenFocused, setIsScreenFocused] = useState(false);
   useFocusEffect(
     useCallback(() => {
@@ -26,7 +26,7 @@ const BottomSheet = ({ isVisible = false, children, style }: Props) => {
   );
 
   return isScreenFocused && isVisible ? (
-    <Portal hostName="BottomSheetPortalHost">
+    <Portal hostName="WavyBottomSheetPortalHost">
       <Animated.View
         style={styles.wrapper}
         entering={SlideInDown.easing(Easing.bezierFn(0.16, 1, 0.3, 1)).duration(
@@ -47,4 +47,4 @@ const BottomSheet = ({ isVisible = false, children, style }: Props) => {
   ) : null;
 };
 
-export default BottomSheet;
+export default WavyBottomSheet;

@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image as CropPickerImage } from 'react-native-image-crop-picker';
 
 import {
-  BottomSheet,
   Button,
   ButtonProps,
   Carousel,
@@ -13,6 +12,7 @@ import {
   Divider,
   Stack,
   StyledText,
+  WavyBottomSheet,
 } from '@components';
 import AddImageTile from '../../AddImageTile';
 
@@ -163,7 +163,10 @@ const GalleryField = forwardRef<FormFieldRef<'GALLERY'>, Props>(
             {renderedErrorText}
           </Stack>
         </Stack>
-        <BottomSheet isVisible={isBottomSheetVisible} style={bottomSheetStyle}>
+        <WavyBottomSheet
+          isVisible={isBottomSheetVisible}
+          style={bottomSheetStyle}
+        >
           {bottomSheetHeader}
           <Stack gap={dimensions[4]} style={styles.bottomSheetContent}>
             <BottomSheetMenu
@@ -173,7 +176,7 @@ const GalleryField = forwardRef<FormFieldRef<'GALLERY'>, Props>(
             />
             {bottomSheetContent}
           </Stack>
-        </BottomSheet>
+        </WavyBottomSheet>
       </>
     );
   }

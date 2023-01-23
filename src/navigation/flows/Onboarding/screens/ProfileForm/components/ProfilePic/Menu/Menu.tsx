@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import Animated, { Easing, FadeIn, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BottomSheet, Button, StyledText, UploadIcon } from '@components';
+import { Button, StyledText, UploadIcon, WavyBottomSheet } from '@components';
 
 import { pickProfilePic } from '../../../utils';
 import { Logger } from '@utils';
@@ -53,7 +53,7 @@ const Menu = ({ picState, onImageUpload, onProcessComplete }: Props) => {
   const enteringAnimationDelay = isFirstRender.current ? 0 : 250;
 
   return (
-    <BottomSheet isVisible>
+    <WavyBottomSheet isVisible>
       <View style={[bottomSheetStyle, styles.bottomSheetContentWrapper]}>
         <Animated.View
           key={picState}
@@ -74,7 +74,7 @@ const Menu = ({ picState, onImageUpload, onProcessComplete }: Props) => {
           onPress={buttonHandler}
         />
       </View>
-    </BottomSheet>
+    </WavyBottomSheet>
   );
 };
 

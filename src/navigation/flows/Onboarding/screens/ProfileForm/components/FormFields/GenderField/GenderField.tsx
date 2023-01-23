@@ -4,12 +4,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
 import {
-  BottomSheet,
   Divider,
   RawField,
   Show,
   Stack,
   StyledText,
+  WavyBottomSheet,
 } from '@components';
 import RadioTile from '../../RadioTile';
 import InputValue from '../../InputValue';
@@ -113,11 +113,11 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props<'GENDER'>>(
             </RawField>
           </Stack>
         </Show>
-        <BottomSheet isVisible={isFocused} style={bottomSheetStyle}>
+        <WavyBottomSheet isVisible={isFocused} style={bottomSheetStyle}>
           {bottomSheetHeader}
           {renderedTiles}
           {bottomSheetContent}
-        </BottomSheet>
+        </WavyBottomSheet>
       </>
     );
   }

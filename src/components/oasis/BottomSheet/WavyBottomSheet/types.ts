@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { WavyTopContainerProps } from '../WavyTopContainer';
+import { WavyTopContainerProps } from '../../WavyTopContainer';
 
 export interface Props {
   children: ReactNode;

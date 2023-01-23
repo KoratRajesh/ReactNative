@@ -2,11 +2,11 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-  BottomSheetHost,
   OutlinedText,
   ScreenFrame,
   ShadowView,
   Stack,
+  WavyBottomSheetHost,
 } from '@components';
 import { ProfileProgressBar } from '../../components';
 import { Form } from './components';
@@ -59,7 +59,7 @@ const MatchPreferencesScreen = ({ navigation }: Props) => {
             </ShadowView>
           </Stack>
         </Stack>
-        <BottomSheetHost />
+        <WavyBottomSheetHost />
       </View>
     </ScreenFrame>
   );

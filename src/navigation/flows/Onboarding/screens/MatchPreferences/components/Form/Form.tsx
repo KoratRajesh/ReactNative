@@ -2,7 +2,13 @@ import { useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import { BottomSheet, Button, Divider, OutlinedText, Stack } from '@components';
+import {
+  Button,
+  Divider,
+  OutlinedText,
+  Stack,
+  WavyBottomSheet,
+} from '@components';
 import AgeRange from '../AgeRange';
 import GenderList from '../GenderList';
 
@@ -78,7 +84,7 @@ const Form = ({
         <AgeRange value={ageRange} onChange={updateAgeRange} />
       </Stack>
 
-      <BottomSheet isVisible style={bottomSheetStyle}>
+      <WavyBottomSheet isVisible style={bottomSheetStyle}>
         <Button
           colorScheme="purple"
           isDisabled={isButtonDisabled}
@@ -87,7 +93,7 @@ const Form = ({
           variant="primary"
           onPress={submitHandler}
         />
-      </BottomSheet>
+      </WavyBottomSheet>
     </>
   );
 };

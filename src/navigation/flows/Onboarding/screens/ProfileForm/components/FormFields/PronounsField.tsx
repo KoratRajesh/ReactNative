@@ -11,13 +11,13 @@ import Constants from 'expo-constants';
 
 import {
   BidirectionalGapContainer,
-  BottomSheet,
   Chip,
   Divider,
   InteractiveTag,
   RawField,
   Show,
   Stack,
+  WavyBottomSheet,
 } from '@components';
 
 import { dimensions, gridSystem } from '@foundation';
@@ -168,7 +168,7 @@ const PronounsField = forwardRef<FormFieldRef<'PRONOUNS'>, Props<'PRONOUNS'>>(
          * maintains its own state.
          */}
         {/* TODO: Remove style prop when flex gap support is available. */}
-        <BottomSheet isVisible={isFocused} style={bottomSheetStyle}>
+        <WavyBottomSheet isVisible={isFocused} style={bottomSheetStyle}>
           <View style={bottomSheetChildrenStyle}>{bottomSheetHeader}</View>
           <BidirectionalGapContainer gap={chipGap} style={chipWrapperStyle}>
             {renderedChips}
@@ -182,7 +182,7 @@ const PronounsField = forwardRef<FormFieldRef<'PRONOUNS'>, Props<'PRONOUNS'>>(
             <Chip key="Not listed" isSelected={false} label="Not listed" />
           </BidirectionalGapContainer>
           <View style={bottomSheetChildrenStyle}>{bottomSheetContent}</View>
-        </BottomSheet>
+        </WavyBottomSheet>
       </>
     );
   }

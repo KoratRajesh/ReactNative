@@ -4,12 +4,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import DatePicker from 'react-native-date-picker';
 
 import {
-  BottomSheet,
   Divider,
   RawField,
   Show,
   Stack,
   StyledText,
+  WavyBottomSheet,
 } from '@components';
 import InputValue from '../InputValue';
 
@@ -105,7 +105,7 @@ const AgeField = forwardRef<FormFieldRef<'AGE'>, AgeFieldProps>(
             </RawField>
           </Stack>
         </Show>
-        <BottomSheet isVisible={isFocused} style={bottomSheetStyle}>
+        <WavyBottomSheet isVisible={isFocused} style={bottomSheetStyle}>
           <Stack
             gap={Platform.select({
               ios: dimensions[0],
@@ -125,7 +125,7 @@ const AgeField = forwardRef<FormFieldRef<'AGE'>, AgeFieldProps>(
               {bottomSheetContent}
             </View>
           </Stack>
-        </BottomSheet>
+        </WavyBottomSheet>
       </>
     );
   }
