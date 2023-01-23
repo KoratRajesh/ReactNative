@@ -7,7 +7,7 @@ import Animated, {
   SlideOutDown,
 } from 'react-native-reanimated';
 
-import { WavyTopContainer } from '../WavyTopContainer';
+import WavyTopContainer from '../WavyTopContainer';
 
 import styles from './styles';
 import { colors } from '@foundation';
