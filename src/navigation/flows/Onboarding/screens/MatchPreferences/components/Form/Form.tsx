@@ -3,13 +3,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
 import { BottomSheet, Button, Divider, OutlinedText, Stack } from '@components';
-import { AgeRange } from '../AgeRange';
-import { GenderList } from '../GenderList';
+import AgeRange from '../AgeRange';
+import GenderList from '../GenderList';
 
 import { useUserDetailsMutation } from '@hooks';
 import { useSelectedGenders } from '../../hooks';
 
-import { styles } from './styles';
+import styles from './styles';
 import { dimensions } from '@foundation';
 
 import { Props } from './types';
@@ -92,4 +92,4 @@ const Form = ({
   );
 };
 
-export { Form };
+export default Form;

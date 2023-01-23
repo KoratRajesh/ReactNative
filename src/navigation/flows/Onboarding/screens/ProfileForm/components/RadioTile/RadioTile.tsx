@@ -3,7 +3,7 @@ import { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 
 import { AnimatedStyledText, Radio } from '@components';
 
-import { styles } from './styles';
+import styles from './styles';
 import { colors } from '@foundation';
 
 import { Props } from './types';
@@ -28,4 +28,4 @@ const RadioTile = ({ isSelected = false, label, onPress }: Props) => {
   );
 };
 
-export { RadioTile };
+export default RadioTile;

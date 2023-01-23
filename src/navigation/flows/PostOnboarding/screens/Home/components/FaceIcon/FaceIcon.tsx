@@ -95,4 +95,4 @@ const FaceIcon = ({ isActive }: TabBarIconProps) => {
   );
 };
 
-export { FaceIcon };
+export default FaceIcon;

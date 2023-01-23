@@ -28,4 +28,4 @@ const useCardSwipeStyle = ({
   return cardStyle;
 };
 
-export { useCardSwipeStyle };
+export default useCardSwipeStyle;

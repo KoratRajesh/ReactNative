@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { Tile } from './Tile';
+import Tile from './Tile';
 
 import { useAuth } from '@hooks';
 
@@ -86,4 +86,4 @@ const NotificationsTile = () => {
   );
 };
 
-export { NotificationsTile };
+export default NotificationsTile;

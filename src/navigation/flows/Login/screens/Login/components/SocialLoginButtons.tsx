@@ -1,6 +1,6 @@
 import { Stack } from '@components';
-import { AppleSignInButton } from './AppleSignInButton';
-import { GoogleSignInButton } from './GoogleSignInButton';
+import AppleSignInButton from './AppleSignInButton';
+import GoogleSignInButton from './GoogleSignInButton';
 
 import { dimensions } from '@foundation';
 
@@ -16,4 +16,4 @@ const SocialLoginButtons = () => {
   );
 };
 
-export { SocialLoginButtons };
+export default SocialLoginButtons;

@@ -53,4 +53,4 @@ const Footer = ({ onButtonPress }: Props) => {
   );
 };
 
-export { Footer };
+export default Footer;

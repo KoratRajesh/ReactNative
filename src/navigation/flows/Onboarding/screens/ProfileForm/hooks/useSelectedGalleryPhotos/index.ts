@@ -1,1 +1,1 @@
-export { useSelectedGalleryPhotos } from './useSelectedGalleryPhotos';
+export { default } from './useSelectedGalleryPhotos';

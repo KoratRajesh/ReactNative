@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { ImageSourcePropType } from 'react-native';
 
-import { states } from '../states';
+import states from '../states';
 
 import { ShadowViewProps } from '@components';
 

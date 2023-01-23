@@ -1,1 +1,1 @@
-export { OtpForm } from './OtpForm';
+export { default } from './OtpForm';

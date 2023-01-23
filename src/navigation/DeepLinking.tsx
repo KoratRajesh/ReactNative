@@ -29,4 +29,4 @@ const DeepLinking = ({ children }: Props) => {
   );
 };
 
-export { DeepLinking };
+export default DeepLinking;

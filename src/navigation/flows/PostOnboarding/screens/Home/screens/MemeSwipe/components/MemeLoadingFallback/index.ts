@@ -1,1 +1,1 @@
-export { MemeLoadingFallback } from './MemeLoadingFallback';
+export { default } from './MemeLoadingFallback';

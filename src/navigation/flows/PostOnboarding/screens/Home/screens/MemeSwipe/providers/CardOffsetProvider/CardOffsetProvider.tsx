@@ -14,4 +14,5 @@ const CardOffsetProvider = ({ children, offsetX, offsetY }: Props) => {
   );
 };
 
-export { CardOffsetProvider, OffsetContext };
+export default CardOffsetProvider;
+export { OffsetContext };

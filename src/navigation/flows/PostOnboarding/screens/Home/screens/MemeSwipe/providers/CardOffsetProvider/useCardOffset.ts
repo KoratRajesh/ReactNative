@@ -13,4 +13,4 @@ const useCardOffset = () => {
   return data;
 };
 
-export { useCardOffset };
+export default useCardOffset;

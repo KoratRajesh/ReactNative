@@ -47,4 +47,4 @@ const SectionWithDivider = ({
   );
 };
 
-export { SectionWithDivider };
+export default SectionWithDivider;

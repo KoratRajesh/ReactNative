@@ -15,4 +15,4 @@ const pickProfilePic = async () => {
   return image;
 };
 
-export { pickProfilePic };
+export default pickProfilePic;

@@ -97,4 +97,4 @@ const useCardSwipeGesture = ({
   };
 };
 
-export { useCardSwipeGesture };
+export default useCardSwipeGesture;

@@ -101,4 +101,4 @@ const FadeOutDownShort = (values: {
   };
 };
 
-export { Menu };
+export default Menu;

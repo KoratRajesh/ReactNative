@@ -42,4 +42,4 @@ const useCardStyle = ({ position, totalCards }: Args) => {
   return cardStyle;
 };
 
-export { useCardStyle };
+export default useCardStyle;

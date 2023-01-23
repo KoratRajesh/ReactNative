@@ -1,10 +1,10 @@
 import { View } from 'react-native';
 
 import { NeumorphicColoredButton, StyledText } from '@components';
-import { CardFrame } from '../CardFrame';
-import { CardContent } from '../CardContent';
+import CardFrame from '../CardFrame';
+import CardContent from '../CardContent';
 
-import { styles } from './styles';
+import styles from './styles';
 import { colors } from '@foundation';
 
 import { Props } from './types';
@@ -35,4 +35,4 @@ const PromoCard = ({ data, isFirst }: Props) => {
   );
 };
 
-export { PromoCard };
+export default PromoCard;

@@ -1,1 +1,1 @@
-export { SectionWithDivider } from './SectionWithDivider';
+export { default } from './SectionWithDivider';

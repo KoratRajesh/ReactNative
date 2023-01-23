@@ -9,7 +9,7 @@ import Animated, {
 
 import { OutlinedText, Stack } from '@components';
 
-import { styles } from './styles';
+import styles from './styles';
 import { dimensions } from '@foundation';
 
 const MemeLoadingFallback = () => {
@@ -43,4 +43,4 @@ const MemeLoadingFallback = () => {
   );
 };
 
-export { MemeLoadingFallback };
+export default MemeLoadingFallback;

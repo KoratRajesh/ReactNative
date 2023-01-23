@@ -62,4 +62,4 @@ const NotificationIcon = ({ isActive }: TabBarIconProps) => {
   );
 };
 
-export { NotificationIcon };
+export default NotificationIcon;

@@ -65,4 +65,4 @@ const MatchPreferencesScreen = ({ navigation }: Props) => {
   );
 };
 
-export { MatchPreferencesScreen };
+export default MatchPreferencesScreen;

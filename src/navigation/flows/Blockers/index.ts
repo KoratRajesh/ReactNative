@@ -1,1 +1,1 @@
-export { BlockersFlow } from './BlockersFlow';
+export { default } from './BlockersFlow';

@@ -24,4 +24,4 @@ const KeyboardAccessoryViewHost = () => {
   );
 };
 
-export { KeyboardAccessoryViewHost };
+export default KeyboardAccessoryViewHost;

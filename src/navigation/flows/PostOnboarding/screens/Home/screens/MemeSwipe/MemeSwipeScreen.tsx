@@ -102,4 +102,4 @@ const CardStackContainer = () => {
   );
 };
 
-export { MemeSwipeScreen };
+export default MemeSwipeScreen;

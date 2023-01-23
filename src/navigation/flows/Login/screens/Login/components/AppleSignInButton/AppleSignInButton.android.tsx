@@ -2,4 +2,4 @@ const AppleSignInButton = () => {
   return null;
 };
 
-export { AppleSignInButton };
+export default AppleSignInButton;

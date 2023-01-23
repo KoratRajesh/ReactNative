@@ -52,4 +52,4 @@ const LoginScreen = ({ navigation }: Props) => {
   );
 };
 
-export { LoginScreen };
+export default LoginScreen;

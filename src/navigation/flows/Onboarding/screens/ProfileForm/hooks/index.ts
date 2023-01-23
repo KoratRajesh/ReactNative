@@ -1,2 +1,2 @@
-export * from './useSelectedGalleryPhotos';
-export * from './useUserDetailsFormNavigation';
+export { default as useSelectedGalleryPhotos } from './useSelectedGalleryPhotos';
+export { default as useUserDetailsFormNavigation } from './useUserDetailsFormNavigation';

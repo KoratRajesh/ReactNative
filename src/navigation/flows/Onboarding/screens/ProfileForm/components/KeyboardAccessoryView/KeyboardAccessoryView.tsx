@@ -12,4 +12,4 @@ const KeyboardAccessoryView = ({ isVisible = false, children }: Props) => {
   );
 };
 
-export { KeyboardAccessoryView };
+export default KeyboardAccessoryView;

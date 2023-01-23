@@ -1,1 +1,1 @@
-export { MatchPreferencesScreen } from './MatchPreferencesScreen';
+export { default } from './MatchPreferencesScreen';

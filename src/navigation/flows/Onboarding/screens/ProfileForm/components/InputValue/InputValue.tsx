@@ -2,7 +2,7 @@ import { Pressable } from 'react-native';
 
 import { EditIcon, Stack, StyledText } from '@components';
 
-import { styles } from './styles';
+import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import { Props } from './types';
@@ -18,4 +18,4 @@ const InputValue = ({ value = '', onPress }: Props) => {
   );
 };
 
-export { InputValue };
+export default InputValue;

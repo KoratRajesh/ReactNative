@@ -1,1 +1,1 @@
-export * from './ProfileProgressBar';
+export { default as ProfileProgressBar } from './ProfileProgressBar';

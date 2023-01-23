@@ -6,13 +6,13 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { AnimatedStyledText, Show, Tag } from '@components';
-import { ProgressRing } from '../ProgressRing';
+import ProgressRing from '../ProgressRing';
 
 import { useUserDetailsQuery } from '@hooks';
 
 import { getAge } from '@utils';
 
-import { styles } from './styles';
+import styles from './styles';
 import { dimensions, gridSystem, textVariants } from '@foundation';
 
 import { NameAgeLabelProps, Props } from './types';
@@ -212,4 +212,4 @@ const NameAgeLabel = ({
   );
 };
 
-export { Avatar };
+export default Avatar;

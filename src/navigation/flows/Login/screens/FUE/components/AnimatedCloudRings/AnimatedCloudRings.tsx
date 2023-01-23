@@ -4,7 +4,7 @@ import Animated, {
   useAnimatedStyle,
 } from 'react-native-reanimated';
 
-import { Rings } from '../Rings';
+import Rings from '../Rings';
 
 import styles from './styles';
 
@@ -42,4 +42,4 @@ const AnimatedCloudRings = ({ progress }: Props) => {
   );
 };
 
-export { AnimatedCloudRings };
+export default AnimatedCloudRings;

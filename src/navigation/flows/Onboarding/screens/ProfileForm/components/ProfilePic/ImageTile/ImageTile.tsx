@@ -30,4 +30,4 @@ const ImageTile = ({ sourceUri }: Props) => {
   );
 };
 
-export { ImageTile };
+export default ImageTile;

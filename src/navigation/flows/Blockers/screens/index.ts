@@ -1,1 +1,1 @@
-export * from './LocationPermission';
+export { default as LocationPermissionScreen } from './LocationPermission';

@@ -1,1 +1,1 @@
-export { OtpFormButtons } from './OtpFormButtons';
+export { default } from './OtpFormButtons';

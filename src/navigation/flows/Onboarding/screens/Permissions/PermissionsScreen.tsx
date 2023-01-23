@@ -47,4 +47,4 @@ const PermissionsScreen = () => {
   );
 };
 
-export { PermissionsScreen };
+export default PermissionsScreen;

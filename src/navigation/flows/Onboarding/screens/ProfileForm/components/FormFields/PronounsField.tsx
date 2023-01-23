@@ -205,4 +205,4 @@ const reducer = (
   return { ...state };
 };
 
-export { PronounsField };
+export default PronounsField;

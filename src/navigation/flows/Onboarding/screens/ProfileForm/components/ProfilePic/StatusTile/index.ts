@@ -1,1 +1,1 @@
-export { StatusTile } from './StatusTile';
+export { default } from './StatusTile';

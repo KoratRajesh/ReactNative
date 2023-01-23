@@ -115,4 +115,4 @@ const DigitBox = ({
   );
 };
 
-export { OtpInput };
+export default OtpInput;

@@ -21,7 +21,7 @@ import {
   TextButton,
 } from '@components';
 
-import { states } from '../states';
+import states from '../states';
 
 import styles from './styles';
 import { dimensions, innerShadows } from '@foundation';
@@ -182,4 +182,4 @@ const FadeOutUpShort = (values: {
   };
 };
 
-export { StatusTile };
+export default StatusTile;

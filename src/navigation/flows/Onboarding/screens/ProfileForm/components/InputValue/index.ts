@@ -1,1 +1,1 @@
-export { InputValue } from './InputValue';
+export { default } from './InputValue';

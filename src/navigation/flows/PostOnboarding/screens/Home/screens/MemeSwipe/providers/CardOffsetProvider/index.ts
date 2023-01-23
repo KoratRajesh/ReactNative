@@ -1,2 +1,2 @@
-export { CardOffsetProvider } from './CardOffsetProvider';
-export { useCardOffset } from './useCardOffset';
+export { default as CardOffsetProvider } from './CardOffsetProvider';
+export { default as useCardOffset } from './useCardOffset';

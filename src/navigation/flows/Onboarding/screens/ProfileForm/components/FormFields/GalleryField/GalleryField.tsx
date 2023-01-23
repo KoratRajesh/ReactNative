@@ -14,7 +14,7 @@ import {
   Stack,
   StyledText,
 } from '@components';
-import { AddImageTile } from '../../AddImageTile';
+import AddImageTile from '../../AddImageTile';
 
 import { useSelectedGalleryPhotos } from '../../../hooks';
 
@@ -22,7 +22,7 @@ import { uploadImageToCloudinary } from '@api';
 import { pickProfilePic } from '../../../utils';
 import { Logger } from '@utils';
 
-import { styles } from './styles';
+import styles from './styles';
 import { borderWidths, colors, dimensions } from '@foundation';
 
 import { BottomSheetMenuProps, Props } from './types';
@@ -248,4 +248,4 @@ const ErrorText = () => {
   );
 };
 
-export { GalleryField };
+export default GalleryField;

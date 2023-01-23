@@ -11,10 +11,10 @@ import {
   Stack,
   StyledText,
 } from '@components';
-import { RadioTile } from '../../RadioTile';
-import { InputValue } from '../../InputValue';
+import RadioTile from '../../RadioTile';
+import InputValue from '../../InputValue';
 
-import { styles } from './styles';
+import styles from './styles';
 import { dimensions } from '@foundation';
 
 import { FormFieldRef, Props } from '../types';
@@ -123,4 +123,4 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props<'GENDER'>>(
   }
 );
 
-export { GenderField };
+export default GenderField;

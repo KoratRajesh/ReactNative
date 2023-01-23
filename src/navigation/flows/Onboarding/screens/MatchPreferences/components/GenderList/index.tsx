@@ -1,1 +1,1 @@
-export { GenderList } from './GenderList';
+export { default } from './GenderList';

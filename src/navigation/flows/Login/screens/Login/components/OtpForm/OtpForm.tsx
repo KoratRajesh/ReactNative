@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Constants from 'expo-constants';
 
 import { Button, DogeContainer, Stack } from '@components';
-import { OtpInput } from '../OtpInput';
+import OtpInput from '../OtpInput';
 
 import { Logger } from '@utils';
 
@@ -72,4 +72,4 @@ const OtpForm = ({ isSigningInFromBackground = false, onSubmit }: Props) => {
   );
 };
 
-export { OtpForm };
+export default OtpForm;

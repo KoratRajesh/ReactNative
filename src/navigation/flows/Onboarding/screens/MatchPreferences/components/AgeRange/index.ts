@@ -1,1 +1,1 @@
-export { AgeRange } from './AgeRange';
+export { default } from './AgeRange';

@@ -1,1 +1,1 @@
-export { RadioTile } from './RadioTile';
+export { default } from './RadioTile';

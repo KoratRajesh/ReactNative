@@ -11,7 +11,7 @@ import {
   Stack,
   StyledText,
 } from '@components';
-import { SectionWithDivider } from '../SectionWithDivider';
+import SectionWithDivider from '../SectionWithDivider';
 
 import {
   MemeSeedsCollectionItem,
@@ -136,4 +136,4 @@ const Form = ({ onSubmit }: Props) => {
   );
 };
 
-export { Form };
+export default Form;

@@ -1,1 +1,1 @@
-export { CardFrame } from './CardFrame';
+export { default } from './CardFrame';

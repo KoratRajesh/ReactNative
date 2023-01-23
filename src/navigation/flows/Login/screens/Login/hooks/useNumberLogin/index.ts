@@ -1,1 +1,1 @@
-export { useNumberLogin } from './useNumberLogin';
+export { default } from './useNumberLogin';

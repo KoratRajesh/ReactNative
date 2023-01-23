@@ -3,11 +3,11 @@ import { Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { WavyTopContainer } from '@components';
-import { ChatIcon } from '../ChatIcon';
-import { FaceIcon } from '../FaceIcon';
-import { NotificationIcon } from '../NotificationIcon';
+import ChatIcon from '../ChatIcon';
+import FaceIcon from '../FaceIcon';
+import NotificationIcon from '../NotificationIcon';
 
-import { styles } from './styles';
+import styles from './styles';
 import { dimensions } from '@foundation';
 
 import { Props } from './types';
@@ -84,4 +84,4 @@ const TabBar = ({ navigation, state }: Props) => {
   );
 };
 
-export { TabBar };
+export default TabBar;

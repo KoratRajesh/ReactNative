@@ -23,4 +23,4 @@ const useSelectedGenders = (initialSelectedGenders: string[]) => {
   };
 };
 
-export { useSelectedGenders };
+export default useSelectedGenders;

@@ -23,4 +23,4 @@ const Tile = ({ description, isEnabled, title, onChange }: Props) => {
   );
 };
 
-export { Tile };
+export default Tile;

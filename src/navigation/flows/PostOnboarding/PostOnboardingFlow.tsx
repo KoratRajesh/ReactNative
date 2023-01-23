@@ -2,7 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { HomeScreen, UserProfileOverviewScreen } from './screens';
 
-import { navigatorOptions } from '../navigatorOptions';
+import navigatorOptions from '../navigatorOptions';
 
 import { PostOnboardingFlowStackParamList } from './types';
 
@@ -24,4 +24,4 @@ const PostOnboardingFlow = () => {
   );
 };
 
-export { PostOnboardingFlow };
+export default PostOnboardingFlow;

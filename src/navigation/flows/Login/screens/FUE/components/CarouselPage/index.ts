@@ -1,1 +1,1 @@
-export { CarouselPage } from './CarouselPage';
+export { default } from './CarouselPage';

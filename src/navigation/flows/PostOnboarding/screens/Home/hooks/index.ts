@@ -1,1 +1,1 @@
-export * from './useTabBarIconAnimation';
+export { default as useTabBarIconAnimation } from './useTabBarIconAnimation';

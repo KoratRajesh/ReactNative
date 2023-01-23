@@ -1,1 +1,2 @@
-export { OnboardingFlow } from './OnboardingFlow';
+export { default } from './OnboardingFlow';
+export { OnboardingFlowRoute, OnboardingFlowRoutes } from './types';

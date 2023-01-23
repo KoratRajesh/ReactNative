@@ -8,7 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Circle, Svg } from 'react-native-svg';
 
-import { styles } from './styles';
+import styles from './styles';
 import { colors } from '@foundation';
 
 import { Props } from './types';
@@ -59,4 +59,4 @@ const ProgressRing = ({
   );
 };
 
-export { ProgressRing };
+export default ProgressRing;

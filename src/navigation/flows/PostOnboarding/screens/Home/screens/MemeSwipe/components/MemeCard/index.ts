@@ -1,1 +1,1 @@
-export { MemeCard } from './MemeCard';
+export { default } from './MemeCard';

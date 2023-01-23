@@ -1,1 +1,1 @@
-export { LocationPermissionScreen } from './LocationPermissionScreen';
+export { default } from './LocationPermissionScreen';

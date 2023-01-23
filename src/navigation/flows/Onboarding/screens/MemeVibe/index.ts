@@ -1,1 +1,1 @@
-export { MemeVibeScreen } from './MemeVibeScreen';
+export { default } from './MemeVibeScreen';

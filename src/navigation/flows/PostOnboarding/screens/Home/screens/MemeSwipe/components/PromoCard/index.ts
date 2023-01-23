@@ -1,1 +1,1 @@
-export { PromoCard } from './PromoCard';
+export { default } from './PromoCard';

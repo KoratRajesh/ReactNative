@@ -1,3 +1,3 @@
-export { ImageTile as ProfilePicImageTile } from './ImageTile';
-export { Menu as ProfilePicMenu } from './Menu';
-export { StatusTile as ProfilePicStatusTile } from './StatusTile';
+export { default as ProfilePicImageTile } from './ImageTile';
+export { default as ProfilePicMenu } from './Menu';
+export { default as ProfilePicStatusTile } from './StatusTile';

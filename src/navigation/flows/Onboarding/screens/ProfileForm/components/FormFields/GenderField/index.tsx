@@ -1,1 +1,1 @@
-export { GenderField } from './GenderField';
+export { default } from './GenderField';

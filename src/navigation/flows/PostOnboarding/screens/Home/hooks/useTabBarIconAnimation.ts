@@ -18,4 +18,4 @@ const useTabBarIconAnimation = ({ isActive }: Args) => {
   return activeAnimation;
 };
 
-export { useTabBarIconAnimation };
+export default useTabBarIconAnimation;

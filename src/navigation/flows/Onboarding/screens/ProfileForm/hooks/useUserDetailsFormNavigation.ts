@@ -1,4 +1,5 @@
 import { useReducer } from 'react';
+
 import {
   UserDetailsFormFieldAttributes,
   UserDetailsFormFieldName,
@@ -41,4 +42,4 @@ const useUserDetailsFormNavigation = (args: {
   return { latestFieldIndex, totalFields, increaseLatestFieldIndex };
 };
 
-export { useUserDetailsFormNavigation };
+export default useUserDetailsFormNavigation;

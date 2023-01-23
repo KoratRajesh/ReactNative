@@ -1,1 +1,1 @@
-export { HeaderProfileButton } from './HeaderProfileButton';
+export { default } from './HeaderProfileButton';

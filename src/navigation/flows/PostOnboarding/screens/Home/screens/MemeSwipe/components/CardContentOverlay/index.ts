@@ -1,1 +1,1 @@
-export { CardContentOverlay } from './CardContentOverlay';
+export { default } from './CardContentOverlay';

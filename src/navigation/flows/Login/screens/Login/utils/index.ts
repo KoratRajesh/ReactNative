@@ -1,3 +1,3 @@
 export * from './numberFormatter';
-export * from './signInWithApple';
-export * from './signInWithGoogle';
+export { default as signInWithApple } from './signInWithApple';
+export { default as signInWithGoogle } from './signInWithGoogle';

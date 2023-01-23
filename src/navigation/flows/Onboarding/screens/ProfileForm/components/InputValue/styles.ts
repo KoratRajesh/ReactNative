@@ -4,4 +4,4 @@ const styles = StyleSheet.create({
   wrapper: { alignItems: 'center' },
 });
 
-export { styles };
+export default styles;

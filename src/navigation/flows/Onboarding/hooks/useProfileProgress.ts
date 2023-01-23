@@ -21,4 +21,4 @@ const useProfileProgress = create<ProfileProgressStore>((set, get) => ({
   },
 }));
 
-export { useProfileProgress };
+export default useProfileProgress;

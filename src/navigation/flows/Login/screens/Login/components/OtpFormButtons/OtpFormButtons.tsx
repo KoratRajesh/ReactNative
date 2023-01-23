@@ -71,4 +71,4 @@ const ResendOtpButton = ({ onPress }: ResendOtpButtonProps) => {
   );
 };
 
-export { OtpFormButtons };
+export default OtpFormButtons;

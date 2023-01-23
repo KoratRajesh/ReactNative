@@ -1,1 +1,1 @@
-export { CardStack } from './CardStack';
+export { default } from './CardStack';

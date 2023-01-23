@@ -1,1 +1,2 @@
-export { LoginFlow } from './LoginFlow';
+export { default } from './LoginFlow';
+export { LoginFlowRoute, LoginFlowRoutes } from './types';

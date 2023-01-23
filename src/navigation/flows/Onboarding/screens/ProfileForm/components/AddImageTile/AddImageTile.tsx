@@ -4,7 +4,7 @@ import { Path, Svg } from 'react-native-svg';
 import { pickProfilePic } from '../../utils';
 import { Logger } from '@utils';
 
-import { styles } from './styles';
+import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import { Props } from './types';
@@ -45,4 +45,4 @@ const PlusLargeIcon = () => {
   );
 };
 
-export { AddImageTile };
+export default AddImageTile;

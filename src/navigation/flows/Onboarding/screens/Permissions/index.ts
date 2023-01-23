@@ -1,1 +1,1 @@
-export { PermissionsScreen } from './PermissionsScreen';
+export { default } from './PermissionsScreen';

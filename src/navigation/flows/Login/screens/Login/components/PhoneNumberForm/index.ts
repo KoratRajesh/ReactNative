@@ -1,1 +1,1 @@
-export { PhoneNumberForm } from './PhoneNumberForm';
+export { default } from './PhoneNumberForm';

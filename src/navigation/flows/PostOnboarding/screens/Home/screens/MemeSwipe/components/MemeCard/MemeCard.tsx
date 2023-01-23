@@ -9,11 +9,11 @@ import {
   Stack,
   StyledText,
 } from '@components';
-import { CardFrame } from '../CardFrame';
-import { CardContent } from '../CardContent';
-import { CardContentOverlay } from '../CardContentOverlay';
+import CardFrame from '../CardFrame';
+import CardContent from '../CardContent';
+import CardContentOverlay from '../CardContentOverlay';
 
-import { styles } from './styles';
+import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import { Props } from './types';
@@ -86,4 +86,4 @@ const MemeCard = ({ data, isFirst, swipeCutoffX, swipeCutoffY }: Props) => {
   );
 };
 
-export { MemeCard };
+export default MemeCard;

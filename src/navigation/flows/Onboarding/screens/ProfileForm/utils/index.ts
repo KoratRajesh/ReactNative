@@ -1,3 +1,3 @@
-export { mapReviewStateToPicState } from './mapReviewStateToPicState';
-export { pickProfilePic } from './pickProfilePic';
-export { transformFieldData } from './transformFieldData';
+export { default as mapReviewStateToPicState } from './mapReviewStateToPicState';
+export { default as pickProfilePic } from './pickProfilePic';
+export { default as transformFieldData } from './transformFieldData';

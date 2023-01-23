@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Header } from './components';
 import { ScreenFrame } from '@components';
 
-import { styles } from './styles';
+import styles from './styles';
 import { dimensions } from '@foundation';
 
 import { Props } from './types';
@@ -49,4 +49,4 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
   );
 };
 
-export { UserProfileOverviewScreen };
+export default UserProfileOverviewScreen;

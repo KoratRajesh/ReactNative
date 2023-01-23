@@ -59,4 +59,4 @@ const MemeVibeScreen = ({ navigation }: Props) => {
   );
 };
 
-export { MemeVibeScreen };
+export default MemeVibeScreen;

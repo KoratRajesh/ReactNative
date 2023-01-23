@@ -16,4 +16,4 @@ const styles = StyleSheet.create({
   buttonText: { color: colors.white },
 });
 
-export { styles };
+export default styles;

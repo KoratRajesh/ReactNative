@@ -1,1 +1,1 @@
-export { AnimatedCloudRings } from './AnimatedCloudRings';
+export { default } from './AnimatedCloudRings';

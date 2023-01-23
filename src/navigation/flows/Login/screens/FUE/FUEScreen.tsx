@@ -78,4 +78,4 @@ const carouselData: CarouselPageData[] = [
   },
 ];
 
-export { FUEScreen };
+export default FUEScreen;

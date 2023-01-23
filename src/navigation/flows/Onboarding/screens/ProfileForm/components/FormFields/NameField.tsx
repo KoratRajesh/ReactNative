@@ -1,8 +1,8 @@
 import { forwardRef, useImperativeHandle, useState } from 'react';
 
 import { Divider, Show, Stack, TextField, WavyTopContainer } from '@components';
-import { KeyboardAccessoryView } from '../KeyboardAccessoryView';
-import { InputValue } from '../InputValue';
+import KeyboardAccessoryView from '../KeyboardAccessoryView';
+import InputValue from '../InputValue';
 
 import { colors, dimensions, gridSystem } from '@foundation';
 
@@ -93,4 +93,4 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
   }
 );
 
-export { NameField };
+export default NameField;

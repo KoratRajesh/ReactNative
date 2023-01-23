@@ -1,2 +1,2 @@
-export { KeyboardAccessoryView } from './KeyboardAccessoryView';
-export { KeyboardAccessoryViewHost } from './KeyboardAccessoryViewHost';
+export { default } from './KeyboardAccessoryView';
+export { default as KeyboardAccessoryViewHost } from './KeyboardAccessoryViewHost';

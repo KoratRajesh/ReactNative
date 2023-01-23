@@ -30,4 +30,4 @@ const Icon = () => {
   );
 };
 
-export { HeaderProfileButton };
+export default HeaderProfileButton;

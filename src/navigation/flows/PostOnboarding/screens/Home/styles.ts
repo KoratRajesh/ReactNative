@@ -6,4 +6,4 @@ const styles = StyleSheet.create({
   wrapper: { backgroundColor: colors.transparent },
 });
 
-export { styles };
+export default styles;

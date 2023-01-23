@@ -33,4 +33,4 @@ const GenderList = ({ value, onToggle }: Props) => {
   );
 };
 
-export { GenderList };
+export default GenderList;

@@ -1,4 +1,4 @@
-export { ProfileFormScreen } from './ProfileFormScreen';
+export { default } from './ProfileFormScreen';
 export type {
   UserDetailsFormFieldAttributes,
   UserDetailsFormFieldName,

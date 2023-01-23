@@ -10,4 +10,4 @@ const ProfileProgressBar = () => {
   return <ProgressBar progress={progress} />;
 };
 
-export { ProfileProgressBar };
+export default ProfileProgressBar;

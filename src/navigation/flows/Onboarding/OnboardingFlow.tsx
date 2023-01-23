@@ -11,7 +11,7 @@ import {
 
 import { useProfileProgress } from './hooks';
 
-import { navigatorOptions } from '../navigatorOptions';
+import navigatorOptions from '../navigatorOptions';
 
 import { OnboardingFlowStackParamList } from './types';
 
@@ -77,4 +77,4 @@ const OnboardingFlow = () => {
   );
 };
 
-export { OnboardingFlow };
+export default OnboardingFlow;

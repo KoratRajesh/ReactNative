@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { Tile } from './Tile';
+import Tile from './Tile';
 
 import { useUserDetailsMutation } from '@hooks';
 
@@ -66,4 +66,4 @@ const LocationTile = () => {
   );
 };
 
-export { LocationTile };
+export default LocationTile;

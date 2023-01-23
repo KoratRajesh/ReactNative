@@ -1,1 +1,1 @@
-export { UserProfileOverviewScreen } from './UserProfileOverviewScreen';
+export { default } from './UserProfileOverviewScreen';

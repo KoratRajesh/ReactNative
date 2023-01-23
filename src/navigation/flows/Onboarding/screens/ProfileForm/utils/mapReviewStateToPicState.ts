@@ -16,4 +16,4 @@ const mapReviewStateToPicState = (reviewStateRaw?: string) => {
   }
 };
 
-export { mapReviewStateToPicState };
+export default mapReviewStateToPicState;

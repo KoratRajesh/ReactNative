@@ -34,4 +34,4 @@ const AgeRange = ({ value, onChange }: Props) => {
   );
 };
 
-export { AgeRange };
+export default AgeRange;

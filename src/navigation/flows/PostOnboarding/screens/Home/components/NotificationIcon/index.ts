@@ -1,1 +1,1 @@
-export { NotificationIcon } from './NotificationIcon';
+export { default } from './NotificationIcon';

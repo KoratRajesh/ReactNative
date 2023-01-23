@@ -47,4 +47,4 @@ const useLocationEnabledStatus = () => {
   return { isEnabled, enableLocation };
 };
 
-export { useLocationEnabledStatus };
+export default useLocationEnabledStatus;

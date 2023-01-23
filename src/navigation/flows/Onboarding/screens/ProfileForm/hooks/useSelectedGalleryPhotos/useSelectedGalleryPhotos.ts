@@ -76,4 +76,4 @@ const reducer = (
   }
 };
 
-export { useSelectedGalleryPhotos };
+export default useSelectedGalleryPhotos;

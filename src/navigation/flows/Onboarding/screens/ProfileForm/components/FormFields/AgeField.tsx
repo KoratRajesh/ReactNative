@@ -11,7 +11,7 @@ import {
   Stack,
   StyledText,
 } from '@components';
-import { InputValue } from '../InputValue';
+import InputValue from '../InputValue';
 
 import { getAge } from '@utils';
 
@@ -131,4 +131,4 @@ const AgeField = forwardRef<FormFieldRef<'AGE'>, AgeFieldProps>(
   }
 );
 
-export { AgeField };
+export default AgeField;

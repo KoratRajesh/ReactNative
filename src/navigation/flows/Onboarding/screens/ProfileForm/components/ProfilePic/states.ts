@@ -64,4 +64,4 @@ const states = {
   },
 } satisfies ButtonStates;
 
-export { states };
+export default states;

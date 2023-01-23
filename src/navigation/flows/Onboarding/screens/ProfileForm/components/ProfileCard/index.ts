@@ -1,1 +1,1 @@
-export { ProfileCard } from './ProfileCard';
+export { default } from './ProfileCard';

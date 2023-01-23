@@ -1,1 +1,1 @@
-export { GalleryField } from './GalleryField';
+export { default } from './GalleryField';

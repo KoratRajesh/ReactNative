@@ -56,4 +56,4 @@ const reducer: Reducer = (state, { type, ...data }) => {
   }
 };
 
-export { useNumberLogin };
+export default useNumberLogin;

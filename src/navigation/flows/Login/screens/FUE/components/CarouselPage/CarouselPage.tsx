@@ -8,7 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { StyledText } from '@components';
-import { AnimatedCloudRings } from '../AnimatedCloudRings';
+import AnimatedCloudRings from '../AnimatedCloudRings';
 
 import styles from './styles';
 
@@ -62,4 +62,4 @@ const CarouselPage = ({
   );
 };
 
-export { CarouselPage };
+export default CarouselPage;

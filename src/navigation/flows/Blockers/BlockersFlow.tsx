@@ -30,4 +30,4 @@ const BlockersFlow = ({ children }: Props) => {
   );
 };
 
-export { BlockersFlow };
+export default BlockersFlow;

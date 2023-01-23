@@ -2,4 +2,4 @@ import { ComponentType } from 'react';
 
 declare const AppleSignInButton: ComponentType;
 
-export { AppleSignInButton };
+export default AppleSignInButton;

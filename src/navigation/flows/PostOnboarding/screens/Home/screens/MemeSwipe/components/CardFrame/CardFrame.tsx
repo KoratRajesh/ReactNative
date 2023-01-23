@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { Stack } from '@components';
 
-import { styles } from './styles';
+import styles from './styles';
 import { dimensions } from '@foundation';
 
 import { Props } from './types';
@@ -17,4 +17,4 @@ const CardFrame = ({ children }: Props) => {
   );
 };
 
-export { CardFrame };
+export default CardFrame;

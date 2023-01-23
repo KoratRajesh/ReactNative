@@ -30,4 +30,4 @@ const signInWithApple = async () => {
   return userCredential.user;
 };
 
-export { signInWithApple };
+export default signInWithApple;

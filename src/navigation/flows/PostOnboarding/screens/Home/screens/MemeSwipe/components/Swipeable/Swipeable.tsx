@@ -10,7 +10,7 @@ import {
   useCardSwipeStyle,
 } from '../../hooks';
 
-import { styles } from './styles';
+import styles from './styles';
 
 import { Props } from './types';
 
@@ -50,4 +50,4 @@ const Swipeable = ({
   );
 };
 
-export { Swipeable };
+export default Swipeable;

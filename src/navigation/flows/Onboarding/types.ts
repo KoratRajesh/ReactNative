@@ -1,5 +1,13 @@
 import { UserDetailsFormFieldAttributes } from './screens';
 
+export const OnboardingFlowRoutes = [
+  'MatchPreferences',
+  'MemeVibe',
+  'Permissions',
+  'ProfileForm',
+] as const;
+export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
+
 export type OnboardingFlowStackParamList = {
   MatchPreferences: undefined;
   MemeVibe: undefined;

@@ -129,4 +129,4 @@ const Rings = ({
   );
 };
 
-export { Rings };
+export default Rings;

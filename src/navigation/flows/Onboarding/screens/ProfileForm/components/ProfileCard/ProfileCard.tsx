@@ -7,7 +7,7 @@ import {
   ProfilePicMenu,
   ProfilePicStatusTile,
 } from '../ProfilePic';
-import { Form, FormProps } from '../Form';
+import Form, { FormProps } from '../Form';
 import { Show } from '@components';
 
 import { useUserDetailsMutation } from '@hooks';
@@ -141,4 +141,4 @@ const ProfileForm = (props: Omit<FormProps, 'onFieldSubmit'>) => {
   return <Form {...props} onFieldSubmit={saveFieldData} />;
 };
 
-export { ProfileCard };
+export default ProfileCard;

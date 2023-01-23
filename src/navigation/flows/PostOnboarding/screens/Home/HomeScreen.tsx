@@ -5,7 +5,7 @@ import { MemeSwipeScreen } from './screens';
 import { TabBar, TabBarProps } from './components';
 import { ScreenFrame } from '@components';
 
-import { styles } from './styles';
+import styles from './styles';
 
 import { HomeScreenTabParamList } from './types';
 
@@ -29,4 +29,4 @@ const HomeScreen = () => {
   );
 };
 
-export { HomeScreen };
+export default HomeScreen;

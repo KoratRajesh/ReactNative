@@ -6,7 +6,7 @@ import {
 } from './flows';
 
 import { Show } from '@components';
-import { DeepLinking } from './DeepLinking';
+import DeepLinking from './DeepLinking';
 
 import { useSignInStatus } from '@hooks';
 
@@ -27,4 +27,4 @@ const Navigator = () => {
   );
 };
 
-export { Navigator };
+export default Navigator;

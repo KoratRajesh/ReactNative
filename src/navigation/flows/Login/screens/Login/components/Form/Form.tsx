@@ -4,10 +4,10 @@ import Constants from 'expo-constants';
 import auth from '@react-native-firebase/auth';
 
 import { Show } from '@components';
-import { OtpForm } from '../OtpForm';
-import { OtpFormButtons } from '../OtpFormButtons';
-import { PhoneNumberForm } from '../PhoneNumberForm';
-import { SocialLoginButtons } from '../SocialLoginButtons';
+import OtpForm from '../OtpForm';
+import OtpFormButtons from '../OtpFormButtons';
+import PhoneNumberForm from '../PhoneNumberForm';
+import SocialLoginButtons from '../SocialLoginButtons';
 
 import { useAuth } from '@hooks';
 import { useNumberLogin } from '../../hooks';
@@ -96,4 +96,4 @@ const OtpFormWithAuth = ({ onOtpVerification }: OtpFormWithAuthProps) => {
   );
 };
 
-export { Form };
+export default Form;

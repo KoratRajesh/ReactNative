@@ -1,1 +1,1 @@
-export { ImageTile } from './ImageTile';
+export { default } from './ImageTile';

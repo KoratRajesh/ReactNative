@@ -31,4 +31,4 @@ const transformFieldData = (inputData: UserDetailsFormFieldType) => {
   return data;
 };
 
-export { transformFieldData };
+export default transformFieldData;

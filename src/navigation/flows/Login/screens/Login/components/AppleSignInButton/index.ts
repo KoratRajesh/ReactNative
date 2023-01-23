@@ -1,1 +1,1 @@
-export * from './AppleSignInButton';
+export { default } from './AppleSignInButton';

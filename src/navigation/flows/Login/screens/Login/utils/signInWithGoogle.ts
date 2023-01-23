@@ -23,4 +23,4 @@ const signInWithGoogle = async () => {
   return userCredential.user;
 };
 
-export { signInWithGoogle };
+export default signInWithGoogle;

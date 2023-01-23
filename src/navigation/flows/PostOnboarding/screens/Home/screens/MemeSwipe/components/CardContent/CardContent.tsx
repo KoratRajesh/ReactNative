@@ -2,7 +2,7 @@ import { Image, StyleSheet, View } from 'react-native';
 import { Blurhash } from 'react-native-blurhash';
 import { ResizeMode, Video } from 'expo-av';
 
-import { styles } from './styles';
+import styles from './styles';
 
 import { Props } from './types';
 
@@ -37,4 +37,4 @@ const CardContent = ({
   );
 };
 
-export { CardContent };
+export default CardContent;

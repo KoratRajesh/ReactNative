@@ -47,4 +47,4 @@ const GoogleSignInButton = () => {
   );
 };
 
-export { GoogleSignInButton };
+export default GoogleSignInButton;

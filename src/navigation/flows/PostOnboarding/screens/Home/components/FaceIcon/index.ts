@@ -1,1 +1,1 @@
-export { FaceIcon } from './FaceIcon';
+export { default } from './FaceIcon';

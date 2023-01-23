@@ -1,1 +1,1 @@
-export * from './useLocationEnabledStatus';
+export { default as useLocationEnabledStatus } from './useLocationEnabledStatus';

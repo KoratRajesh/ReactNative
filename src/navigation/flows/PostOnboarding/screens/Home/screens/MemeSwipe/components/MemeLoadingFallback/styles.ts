@@ -9,4 +9,4 @@ const styles = StyleSheet.create({
   wrapper: { flex: 1 },
 });
 
-export { styles };
+export default styles;

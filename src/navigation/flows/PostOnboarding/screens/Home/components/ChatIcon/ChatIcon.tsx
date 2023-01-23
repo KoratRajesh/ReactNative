@@ -111,4 +111,4 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
   );
 };
 
-export { ChatIcon };
+export default ChatIcon;

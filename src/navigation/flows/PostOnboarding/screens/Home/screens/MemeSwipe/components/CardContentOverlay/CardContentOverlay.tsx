@@ -9,7 +9,7 @@ import { Stack, StyledText } from '@components';
 
 import { useCardOffset } from '../../providers';
 
-import { styles } from './styles';
+import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import { GradientOverlayProps, Props } from './types';
@@ -156,4 +156,4 @@ const GradientOverlay = ({
   );
 };
 
-export { CardContentOverlay };
+export default CardContentOverlay;

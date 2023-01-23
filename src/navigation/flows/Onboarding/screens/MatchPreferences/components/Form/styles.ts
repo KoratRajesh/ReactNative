@@ -4,4 +4,4 @@ const styles = StyleSheet.create({
   title: { alignSelf: 'center' },
 });
 
-export { styles };
+export default styles;

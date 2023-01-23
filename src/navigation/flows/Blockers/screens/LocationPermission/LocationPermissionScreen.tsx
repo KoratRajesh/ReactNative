@@ -12,7 +12,7 @@ import {
 
 import { Logger } from '@utils';
 
-import { styles } from './styles';
+import styles from './styles';
 import { dimensions } from '@foundation';
 
 import { LocationPermissionButtonProps, Props } from './types';
@@ -97,4 +97,4 @@ const LocationPermissionButton = ({
   );
 };
 
-export { LocationPermissionScreen };
+export default LocationPermissionScreen;

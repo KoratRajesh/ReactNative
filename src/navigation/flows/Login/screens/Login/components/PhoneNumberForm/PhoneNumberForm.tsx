@@ -100,4 +100,4 @@ const CountryCodeChip = ({ value }: CountryCodeChipProps) => {
   );
 };
 
-export { PhoneNumberForm };
+export default PhoneNumberForm;

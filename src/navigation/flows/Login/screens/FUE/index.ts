@@ -1,1 +1,1 @@
-export { FUEScreen } from './FUEScreen';
+export { default } from './FUEScreen';

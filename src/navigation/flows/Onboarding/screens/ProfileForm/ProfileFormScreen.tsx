@@ -51,4 +51,4 @@ const ProfileFormScreen = ({ navigation, route }: Props) => {
   );
 };
 
-export { ProfileFormScreen };
+export default ProfileFormScreen;

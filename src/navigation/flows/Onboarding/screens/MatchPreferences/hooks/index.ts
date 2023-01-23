@@ -1,1 +1,1 @@
-export { useSelectedGenders } from './useSelectedGenders';
+export { default as useSelectedGenders } from './useSelectedGenders';

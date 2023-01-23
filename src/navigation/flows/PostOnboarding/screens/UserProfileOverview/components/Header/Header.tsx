@@ -23,10 +23,10 @@ import {
   Show,
   Stack,
 } from '@components';
-import { Avatar } from '../Avatar';
+import Avatar from '../Avatar';
 
 import { dimensions } from '@foundation';
-import { styles } from './styles';
+import styles from './styles';
 
 import { Props } from './types';
 
@@ -126,4 +126,4 @@ const Background = () => {
   );
 };
 
-export { Header };
+export default Header;

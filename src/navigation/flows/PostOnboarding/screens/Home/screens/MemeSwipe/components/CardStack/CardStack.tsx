@@ -1,10 +1,10 @@
 import { Dimensions, View } from 'react-native';
 
-import { MemeCard } from '../MemeCard';
-import { PromoCard } from '../PromoCard';
-import { Swipeable } from '../Swipeable';
+import MemeCard from '../MemeCard';
+import PromoCard from '../PromoCard';
+import Swipeable from '../Swipeable';
 
-import { styles } from './styles';
+import styles from './styles';
 
 import { Props } from './types';
 import { MemeSwipeableItem } from '@types';
@@ -70,4 +70,4 @@ const CardStack = ({ itemsData, onSwipe }: Props) => {
   return <View style={styles.wrapper}>{renderedCards}</View>;
 };
 
-export { CardStack };
+export default CardStack;

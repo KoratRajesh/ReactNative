@@ -2,7 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { FUEScreen, LoginScreen } from './screens';
 
-import { navigatorOptions } from '../navigatorOptions';
+import navigatorOptions from '../navigatorOptions';
 
 import { LoginFlowStackParamList } from './types';
 
@@ -20,4 +20,4 @@ const LoginFlow = () => {
   );
 };
 
-export { LoginFlow };
+export default LoginFlow;
