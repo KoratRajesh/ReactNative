@@ -114,6 +114,13 @@ const textVariants = {
     lineHeight: 14,
     paragraphSpacing: 10,
   },
+  'c2-m': {
+    fontSize: 8,
+    fontFamily: GTMaruFont.Medium,
+    letterSpacing: 0,
+    lineHeight: 12,
+    paragraphSpacing: 8,
+  },
 } as const;
 
 export { textVariants, GTMaruFont, GTMaruFontWeight, Typeface };

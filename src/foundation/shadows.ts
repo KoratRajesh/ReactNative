@@ -52,16 +52,29 @@ const outerShadows = {
     x: 1.2,
     y: 1.2,
     color: colors.vampireBlack,
+    opacity: 1,
+    blur: 0,
   },
   lg: {
     x: 2,
     y: 2,
     color: colors.vampireBlack,
+    opacity: 1,
+    blur: 0,
   },
   popUpCards: {
     x: 4,
     y: 4,
     color: colors.vampireBlack,
+    opacity: 0.2,
+    blur: 0,
+  },
+  cardInsideContainer: {
+    x: 0,
+    y: 0,
+    color: colors.black,
+    opacity: 0.36,
+    blur: 2,
   },
 } as const;
 
