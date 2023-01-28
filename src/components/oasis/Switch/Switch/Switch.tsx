@@ -1,7 +1,7 @@
 import { useSharedValue } from 'react-native-reanimated';
 
 import BaseSwitch from '../BaseSwitch';
-import ShadowView from '../../ShadowView';
+import { InnerShadowView } from '../../ShadowView';
 
 import styles from './styles';
 import { innerShadows } from '@foundation';
@@ -20,8 +20,10 @@ const Switch = (props: Props) => {
 
   return (
     <BaseSwitch
-      thumb={<ShadowView shadowOffset={shadowOffset} style={styles.thumb} />}
       translateX={translateX}
+      thumb={
+        <InnerShadowView shadowOffset={shadowOffset} style={styles.thumb} />
+      }
       {...props}
     />
   );

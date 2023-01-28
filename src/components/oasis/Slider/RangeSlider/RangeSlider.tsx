@@ -10,7 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
-import ShadowView from '../../ShadowView';
+import { InnerShadowView } from '../../ShadowView';
 
 import styles from './styles';
 import {
@@ -191,7 +191,10 @@ const Thumb = ({
             style={styles.thumbLabel}
           />
         </View>
-        <ShadowView shadowOffset={thumbShadowOffset} style={styles.thumb} />
+        <InnerShadowView
+          shadowOffset={thumbShadowOffset}
+          style={styles.thumb}
+        />
       </Animated.View>
     </GestureDetector>
   );

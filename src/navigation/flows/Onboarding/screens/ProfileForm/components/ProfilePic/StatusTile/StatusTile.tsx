@@ -14,7 +14,7 @@ import { useNavigation } from '@react-navigation/native';
 
 import {
   ForwardIcon,
-  ShadowView,
+  InnerShadowView,
   Show,
   Stack,
   StyledText,
@@ -59,7 +59,7 @@ const StatusTile = ({ picState = 'noImage', style }: Props) => {
   };
 
   return (
-    <ShadowView
+    <InnerShadowView
       shadowOffset={shadowOffset}
       style={{ ...styles.wrapper, ...tileStyle, ...style }}
     >
@@ -90,7 +90,7 @@ const StatusTile = ({ picState = 'noImage', style }: Props) => {
           </Show>
         </AnimatedDetails>
       </Stack>
-    </ShadowView>
+    </InnerShadowView>
   );
 };
 

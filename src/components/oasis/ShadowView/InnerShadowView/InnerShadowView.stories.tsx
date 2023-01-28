@@ -1,22 +1,25 @@
 import { ComponentMeta, ComponentStory } from '@storybook/react';
 import { Text } from 'react-native';
 
-import ShadowView from './ShadowView';
+import InnerShadowView from './InnerShadowView';
 
-type ShadowViewType = typeof ShadowView;
+type InnerShadowViewType = typeof InnerShadowView;
 
 export default {
   title: 'components/Containers',
-  component: ShadowView,
-} as ComponentMeta<ShadowViewType>;
+  component: InnerShadowView,
+} as ComponentMeta<InnerShadowViewType>;
 
-export const Box: ComponentStory<ShadowViewType> = ({ children, ...args }) => (
-  <ShadowView {...args}>
+export const Box: ComponentStory<InnerShadowViewType> = ({
+  children,
+  ...args
+}) => (
+  <InnerShadowView {...args}>
     <Text style={{ zIndex: 1 }}>{children}</Text>
-  </ShadowView>
+  </InnerShadowView>
 );
 
-Box.storyName = 'Shadow Box';
+Box.storyName = 'Inner Shadow Box';
 
 Box.args = {
   children: 'Place anything inside this',

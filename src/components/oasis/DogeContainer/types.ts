@@ -1,9 +1,9 @@
 import { ReactNode } from 'react';
 import { ViewStyle } from 'react-native';
 
-import { ShadowViewProps } from '../ShadowView';
+import { InnerShadowViewProps } from '../ShadowView';
 
-export interface Props extends ShadowViewProps {
+export interface Props extends InnerShadowViewProps {
   children: ReactNode;
   message?: string;
   wrapperStyle?: ViewStyle;

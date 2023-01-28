@@ -3,9 +3,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   Button,
+  InnerShadowView,
   OutlinedText,
   ScreenFrame,
-  ShadowView,
   StyledText,
 } from '@components';
 import { LocationTile, NotificationsTile } from './components';
@@ -30,11 +30,11 @@ const PermissionsScreen = () => {
 
         {/* Wrapper to occupy the remaining screen space */}
         <View style={styles.innerWrapper}>
-          <ShadowView style={styles.card}>
+          <InnerShadowView style={styles.card}>
             <NotificationsTile />
             <View style={styles.divider} />
             <LocationTile />
-          </ShadowView>
+          </InnerShadowView>
 
           <Button
             colorScheme="green"

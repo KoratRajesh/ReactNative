@@ -1,7 +1,7 @@
 import { Image, View } from 'react-native';
 
 import { Tooltip } from './components';
-import ShadowView from '../ShadowView';
+import { InnerShadowView } from '../ShadowView';
 import Show from '../Show';
 import Stack from '../Stack';
 
@@ -36,9 +36,9 @@ const DogeContainer = ({
           style={styles.doge}
         />
       </Stack>
-      <ShadowView style={{ ...styles.shadowBox, ...style }} {...props}>
+      <InnerShadowView style={{ ...styles.shadowBox, ...style }} {...props}>
         {children}
-      </ShadowView>
+      </InnerShadowView>
     </View>
   );
 };

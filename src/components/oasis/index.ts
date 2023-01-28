@@ -10,7 +10,6 @@ export { default as ProgressBar } from './ProgressBar';
 export { default as Radio } from './Radio';
 export { default as ScreenFrame } from './ScreenFrame';
 export { default as SearchBar } from './SearchBar';
-export { default as ShadowView } from './ShadowView';
 export { default as Show } from './Show';
 export { default as Stack } from './Stack';
 export { default as StyledText } from './StyledText';

@@ -2,9 +2,9 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
+  InnerShadowView,
   OutlinedText,
   ScreenFrame,
-  ShadowView,
   Stack,
   WavyBottomSheetHost,
 } from '@components';
@@ -53,10 +53,10 @@ const MatchPreferencesScreen = ({ navigation }: Props) => {
           </OutlinedText>
           <Stack gap={dimensions[4]} style={styles.innerWrapper}>
             <ProfileProgressBar />
-            <ShadowView shadowOffset={shadowOffset} style={styles.card}>
+            <InnerShadowView shadowOffset={shadowOffset} style={styles.card}>
               {/* TODO: Provide initial data after loading it. */}
               <Form onSubmit={submitHandler} />
-            </ShadowView>
+            </InnerShadowView>
           </Stack>
         </Stack>
         <WavyBottomSheetHost />

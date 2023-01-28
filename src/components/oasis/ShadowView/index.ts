@@ -1,2 +1,3 @@
-export { default } from './ShadowView';
-export type { Props as ShadowViewProps } from './types';
+export { default as InnerShadowView } from './InnerShadowView';
+
+export * from './InnerShadowView';

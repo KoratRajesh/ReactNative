@@ -3,11 +3,11 @@ import { ImageSourcePropType } from 'react-native';
 
 import states from '../states';
 
-import { ShadowViewProps } from '@components';
+import { InnerShadowViewProps } from '@components';
 
 export interface Props {
   picState?: keyof typeof states;
-  style?: ShadowViewProps['style'];
+  style?: InnerShadowViewProps['style'];
 }
 
 export interface AnimatedIconProps {

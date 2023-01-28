@@ -5,7 +5,7 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 import { Props } from './types';
 
-const ShadowView = ({
+const InnerShadowView = ({
   children,
   style,
   shadowOffset = {
@@ -100,4 +100,4 @@ const getStyleValues = (style?: ViewStyle) => {
   };
 };
 
-export default ShadowView;
+export default InnerShadowView;
