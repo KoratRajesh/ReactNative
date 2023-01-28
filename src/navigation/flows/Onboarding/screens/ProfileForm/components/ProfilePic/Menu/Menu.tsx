@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, StyledText, UploadIcon, WavyBottomSheet } from '@components';
 
-import { pickProfilePic } from '../../../utils';
+import { getProfilePicFromGallery } from '@utils';
 import { Logger } from '@utils';
 
 import styles from './styles';
@@ -19,7 +19,7 @@ const Menu = ({ picState, onImageUpload, onProcessComplete }: Props) => {
 
   let buttonHandler: () => void = async () => {
     try {
-      const profilePic = await pickProfilePic();
+      const profilePic = await getProfilePicFromGallery();
       await onImageUpload(profilePic);
     } catch (error) {
       Logger.error({

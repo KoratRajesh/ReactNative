@@ -1,6 +1,6 @@
-import { getImageFromGallery } from '@utils';
+import getImageFromGallery from './getImageFromGallery';
 
-const pickProfilePic = async () => {
+const getProfilePicFromGallery = async () => {
   const image = await getImageFromGallery({
     pickerOptions: { includeBase64: true },
     cropperOptions: {
@@ -15,4 +15,4 @@ const pickProfilePic = async () => {
   return image;
 };
 
-export default pickProfilePic;
+export default getProfilePicFromGallery;

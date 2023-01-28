@@ -1,8 +1,7 @@
 import { Pressable } from 'react-native';
 import { Path, Svg } from 'react-native-svg';
 
-import { pickProfilePic } from '../../utils';
-import { Logger } from '@utils';
+import { getProfilePicFromGallery, Logger } from '@utils';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
@@ -12,7 +11,7 @@ import { Props } from './types';
 const AddImageTile = ({ onImageSelect }: Props) => {
   const pressHandler = async () => {
     try {
-      const profilePic = await pickProfilePic();
+      const profilePic = await getProfilePicFromGallery();
 
       if (onImageSelect) {
         await onImageSelect(profilePic);

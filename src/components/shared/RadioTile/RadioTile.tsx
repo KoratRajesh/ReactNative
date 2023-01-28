@@ -1,7 +1,7 @@
 import { Pressable } from 'react-native';
 import { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 
-import { AnimatedStyledText, Radio } from '@components';
+import { AnimatedStyledText, Radio } from '../../oasis';
 
 import styles from './styles';
 import { colors } from '@foundation';

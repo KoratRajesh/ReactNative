@@ -19,8 +19,7 @@ import AddImageTile from '../../AddImageTile';
 import { useSelectedGalleryPhotos } from '../../../hooks';
 
 import { uploadImageToCloudinary } from '@api';
-import { pickProfilePic } from '../../../utils';
-import { Logger } from '@utils';
+import { getProfilePicFromGallery, Logger } from '@utils';
 
 import styles from './styles';
 import { borderWidths, colors, dimensions } from '@foundation';
@@ -210,7 +209,7 @@ const BottomSheetMenu = ({
 
   const pressHandler = async () => {
     try {
-      const profilePic = await pickProfilePic();
+      const profilePic = await getProfilePicFromGallery();
 
       if (onImageSelect) {
         await onImageSelect(profilePic);

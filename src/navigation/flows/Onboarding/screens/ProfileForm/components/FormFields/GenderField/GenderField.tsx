@@ -5,13 +5,13 @@ import Constants from 'expo-constants';
 
 import {
   Divider,
+  RadioTile,
   RawField,
   Show,
   Stack,
   StyledText,
   WavyBottomSheet,
 } from '@components';
-import RadioTile from '../../RadioTile';
 import InputValue from '../../InputValue';
 
 import styles from './styles';
