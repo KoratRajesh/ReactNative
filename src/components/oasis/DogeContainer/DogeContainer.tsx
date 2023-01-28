@@ -28,7 +28,7 @@ const DogeContainer = ({
       <Stack gap={dimensions[3.5]} style={styles.dogeTooltipWrapper}>
         <View style={styles.tooltipWrapper}>
           <Show when={!!message}>
-            <Tooltip message={message!} width={TOOLTIP_WIDTH} />
+            <Tooltip message={message ?? ''} width={TOOLTIP_WIDTH} />
           </Show>
         </View>
         <Image
