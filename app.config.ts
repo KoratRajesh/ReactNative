@@ -140,7 +140,6 @@ const config: ExpoConfig = {
     renderedSwipeableMemesCount: 5,
     requestRetryCount: 3,
     termsAndConditionsUrl: 'https://lumosincai.wixsite.com/termsand-conditions',
-    userGalleryMaxCount: 4,
     userGenders: ['Male', 'Female', 'Non-binary'],
     userMatchGenders: {
       Men: 'Male',
@@ -148,8 +147,10 @@ const config: ExpoConfig = {
       'Non-Binary': 'Non-Binary',
     },
     userMaxAge: 45,
+    userMemesMaxCount: 4,
     userMemeVibeMaxCount: 10,
     userMinAge: 18,
+    userPhotoDumpMaxCount: 4,
     userPronouns: [
       'He/Him',
       'She/Her',

@@ -8,6 +8,8 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Navigator } from '@navigation';
+import { Show } from '@components';
+
 import { QueryProvider } from '@providers';
 
 import { useInit } from '@hooks';
@@ -34,15 +36,13 @@ const App = () => {
     }
   }, [isInitComplete]);
 
-  if (!isInitComplete) {
-    return null;
-  }
-
   return (
-    <StrictMode>
+    <>
       <StatusBar backgroundColor={colors.transparent} />
-      <Navigator />
-    </StrictMode>
+      <Show when={isInitComplete}>
+        <Navigator />
+      </Show>
+    </>
   );
 };
 
@@ -51,11 +51,13 @@ const AppWithProviders = () => {
     <QueryProvider>
       <SafeAreaProvider>
         <KeyboardProvider statusBarTranslucent>
-          <GestureHandlerRootView style={{ flex: 1 }}>
-            <PortalProvider>
-              <App />
-            </PortalProvider>
-          </GestureHandlerRootView>
+          <PortalProvider>
+            <GestureHandlerRootView style={{ flex: 1 }}>
+              <StrictMode>
+                <App />
+              </StrictMode>
+            </GestureHandlerRootView>
+          </PortalProvider>
         </KeyboardProvider>
       </SafeAreaProvider>
     </QueryProvider>

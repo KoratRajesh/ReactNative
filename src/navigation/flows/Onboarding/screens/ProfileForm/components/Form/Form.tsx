@@ -25,7 +25,7 @@ import { ComponentMap, Props } from './types';
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
 const MAX_IMAGES_COUNT: number =
-  Constants.expoConfig?.extra?.userGalleryMaxCount;
+  Constants.expoConfig?.extra?.userPhotoDumpMaxCount;
 
 // TODO: Provide initial data as prop.
 const Form = ({
