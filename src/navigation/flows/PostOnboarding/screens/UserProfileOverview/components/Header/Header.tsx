@@ -14,6 +14,7 @@ import Animated, {
 import Rive, { Alignment, Fit } from 'rive-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAssets } from 'expo-asset';
+import { useNavigation } from '@react-navigation/native';
 
 import {
   BackWithShaftIcon,
@@ -29,6 +30,7 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 
 import { Props } from './types';
+import { NavigationProp } from '../../types';
 
 const EXPANDED_PADDING = dimensions[44];
 const COLLAPSED_PADDING = dimensions[5];
@@ -37,7 +39,9 @@ const COLLAPSE_OFFSET = EXPANDED_PADDING - COLLAPSED_PADDING;
 const RIVE_FILE_REMOTE_URL =
   'https://res.cloudinary.com/schmooze/raw/authenticated/s--th2b3k1o--/v1674312856/react-native-app/Profile%20Overview%20Screen/header-background.riv';
 
-const Header = ({ scrollOffset, onBackButtonPress }: Props) => {
+const Header = ({ scrollOffset }: Props) => {
+  const navigation = useNavigation<NavigationProp>();
+
   /**
    * Varies from 0 to 1. Full collapse is represented by 1 whereas fully expanded is
    * represented y 0.
@@ -76,6 +80,16 @@ const Header = ({ scrollOffset, onBackButtonPress }: Props) => {
     };
   };
 
+  const navigateToPreviousScreen = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
+
+  const navigateToProfileEditScreen = () => {
+    navigation.navigate('UserProfileOverview');
+  };
+
   return (
     <Animated.View style={[styles.wrapper, wrapperStyle]}>
       <Background />
@@ -83,19 +97,20 @@ const Header = ({ scrollOffset, onBackButtonPress }: Props) => {
       <View style={styles.row} onLayout={barLayoutHandler}>
         <IconButton
           icon={<BackWithShaftIcon size={dimensions[5]} />}
-          onPress={onBackButtonPress}
+          onPress={navigateToPreviousScreen}
         />
 
         <Avatar
           collapseProgress={collapseProgress}
           selfRectRef={avatarLayoutRef}
+          onPress={navigateToProfileEditScreen}
         />
 
         <Stack direction="row" gap={dimensions[3]}>
-          <IconButton icon={<BookmarkIcon size={dimensions[4]} />} size="sm" />
+          <IconButton icon={<BookmarkIcon size={dimensions[4]} />} size="md" />
           <IconButton
             icon={<PreferenceIcon size={dimensions[3.5]} />}
-            size="sm"
+            size="md"
           />
         </Stack>
       </View>

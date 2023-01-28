@@ -5,6 +5,7 @@ import { SharedValue } from 'react-native-reanimated';
 export interface Props {
   collapseProgress: Readonly<SharedValue<number>>;
   selfRectRef: Readonly<MutableRefObject<LayoutRectangle | null>>;
+  onPress?: () => void;
 }
 
 export interface NameAgeLabelProps {

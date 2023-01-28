@@ -1,5 +1,11 @@
 import { useRef, useState } from 'react';
-import { Dimensions, Image, LayoutChangeEvent, View } from 'react-native';
+import {
+  Dimensions,
+  Image,
+  LayoutChangeEvent,
+  Pressable,
+  View,
+} from 'react-native';
 import Animated, {
   interpolate,
   useAnimatedStyle,
@@ -17,6 +23,9 @@ import { dimensions, gridSystem, textVariants } from '@foundation';
 
 import { NameAgeLabelProps, Props } from './types';
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+/* Dimension calculations */
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 
 const LARGE_AVATAR_SIZE = dimensions[32];
@@ -28,7 +37,7 @@ const DEFAULT_BAR_WIDTH =
 
 const LARGE_LEFT_OFFSET = (DEFAULT_BAR_WIDTH - LARGE_AVATAR_SIZE) / 2;
 
-const Avatar = ({ collapseProgress, selfRectRef }: Props) => {
+const Avatar = ({ collapseProgress, selfRectRef, onPress }: Props) => {
   const { data, isFetching } = useUserDetailsQuery();
   const age = data ? getAge(data.dob) : 0;
 
@@ -85,7 +94,10 @@ const Avatar = ({ collapseProgress, selfRectRef }: Props) => {
 
   return (
     <>
-      <Animated.View style={[styles.imageTile, imageTileStyle]}>
+      <AnimatedPressable
+        style={[styles.imageTile, imageTileStyle]}
+        onPress={onPress}
+      >
         <View style={styles.circleWrapper}>
           <Animated.View style={[styles.imageWrapper, imageWrapperStyle]}>
             <ProgressRing
@@ -103,7 +115,7 @@ const Avatar = ({ collapseProgress, selfRectRef }: Props) => {
             <Tag colorScheme="purple" label={percentCompleteLabel} size="md" />
           </Animated.View>
         </View>
-      </Animated.View>
+      </AnimatedPressable>
       <Show when={!!data}>
         <NameAgeLabel
           additionalCollapsedLeftOffset={collapsedNameLeftOffset}

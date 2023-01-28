@@ -1,5 +1,8 @@
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { PostOnboardingFlowStackParamList } from '../../types';
 
-export type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
+export type NavigationProp = NativeStackNavigationProp<
+  PostOnboardingFlowStackParamList,
+  'UserProfileOverview'
+>;
