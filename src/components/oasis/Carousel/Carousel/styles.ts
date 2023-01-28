@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
   bulletsWrapper: {
     alignItems: 'center',
     alignSelf: 'center',
-    marginTop: dimensions[2.5],
+    marginTop: dimensions[4],
   },
   tile: { position: 'relative' },
   wrapper: { overflow: 'visible' },

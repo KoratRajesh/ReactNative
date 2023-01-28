@@ -18,28 +18,28 @@ const ButtonVariants: ComponentStory<ButtonType> = (args) => (
       <div style={{ width: '25%', minWidth: 370 }}>
         <Button size="lg" {...args} />
       </div>
-      <Button size="sm" {...args} />
+      <Button size="md" {...args} />
     </Stack>
 
     <Stack direction="row" gap={10}>
       <div style={{ width: '25%', minWidth: 370 }}>
         <Button isDisabled size="lg" {...args} />
       </div>
-      <Button isDisabled size="sm" {...args} />
+      <Button isDisabled size="md" {...args} />
     </Stack>
 
     <Stack direction="row" gap={10}>
       <div style={{ width: '25%', minWidth: 370 }}>
         <Button isLoading size="lg" {...args} />
       </div>
-      <Button isLoading size="sm" {...args} />
+      <Button isLoading size="md" {...args} />
     </Stack>
 
     <Stack direction="row" gap={10}>
       <div style={{ width: '25%', minWidth: 370 }}>
         <Button size="lg" {...args} />
       </div>
-      <Button size="sm" {...args} />
+      <Button size="md" {...args} />
     </Stack>
   </Stack>
 );

@@ -42,7 +42,16 @@ const BaseButton = ({
   const appliedPressedBackgroundColor =
     pressedBackgroundColor ?? DEFAULT_PRESSED_BACKGROUND_COLOR;
 
-  const borderRadius = size === 'sm' ? borderRadii.sm : borderRadii.md;
+  let borderRadius: number = borderRadii['md'];
+  switch (size) {
+    case 'md':
+      borderRadius = borderRadii['sm'];
+      break;
+    case 'sm':
+      borderRadius = borderRadii['lg'];
+      break;
+  }
+
   const {
     animatedContentColor,
     animatedTextStyle,
@@ -64,6 +73,8 @@ const BaseButton = ({
   ) : (
     icon
   );
+
+  const textVariant = size === 'sm' ? 'b1-m' : 'h4';
 
   return (
     <Pressable
@@ -87,7 +98,10 @@ const BaseButton = ({
           <AnimatedIconColorProvider colorValue={animatedContentColor}>
             <Stack direction="row" gap={dimensions[2]} style={styles.stack}>
               {renderedIcon}
-              <AnimatedStyledText style={animatedTextStyle} variant="h4">
+              <AnimatedStyledText
+                style={animatedTextStyle}
+                variant={textVariant}
+              >
                 {label}
               </AnimatedStyledText>
             </Stack>

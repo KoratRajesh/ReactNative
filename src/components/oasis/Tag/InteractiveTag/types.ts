@@ -14,7 +14,7 @@ interface LabelTagProps extends BaseProps {
 }
 
 interface NonLabelTagProps extends BaseProps {
-  label?: null;
+  label?: string;
   variant: 'add';
 }
 

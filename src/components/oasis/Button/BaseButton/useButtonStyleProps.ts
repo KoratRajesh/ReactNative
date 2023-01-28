@@ -8,7 +8,7 @@ import {
 
 import { useDisabledAnimation } from '../shared';
 
-import { colors, innerShadows } from '@foundation';
+import { borderWidths, colors, innerShadows } from '@foundation';
 
 import { AnimatedShadowViewProps } from '../shared/components';
 
@@ -19,7 +19,7 @@ interface Params {
   disabledBackgroundColor: ColorValue;
   isDisabled: boolean;
   pressedBackgroundColor: ColorValue;
-  size: 'sm' | 'lg';
+  size: 'sm' | 'md' | 'lg';
 }
 
 const useButtonStyleProps = ({
@@ -54,7 +54,11 @@ const useButtonStyleProps = ({
   });
 
   const animatedBorder = useAnimatedStyle(() => {
+    const borderWidth =
+      size === 'sm' ? borderWidths['thick'] : borderWidths['thicker'];
+
     return {
+      borderWidth,
       borderColor: interpolateColor(
         disabledAnimation.value,
         [0, 1],
@@ -63,7 +67,7 @@ const useButtonStyleProps = ({
     };
   });
 
-  const shadow = innerShadows[size === 'sm' ? 'sm' : 'md'];
+  const shadow = innerShadows[size === 'lg' ? 'md' : 'sm'];
   const shadowBounceAnimation = useDerivedValue(() => {
     const factor = bounceAnimation.value;
 

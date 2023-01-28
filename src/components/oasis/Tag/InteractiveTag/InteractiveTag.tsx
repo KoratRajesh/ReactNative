@@ -19,25 +19,25 @@ const InteractiveTag = ({
   onPress,
   ...props
 }: Props) => {
-  const currentVariant = variant ?? 'default';
   const currentColorScheme = colorScheme ?? 'purple';
 
   const { backgroundColor, contentColor } = colorSchemes[currentColorScheme];
   const containerStyle = { backgroundColor };
   const textStyle = { color: contentColor };
 
-  const renderedLabel =
-    currentVariant === 'add' ? null : (
-      <StyledText style={textStyle} variant="b2-m">
-        {label}
-      </StyledText>
-    );
+  const renderedLabel = label ? (
+    <StyledText style={textStyle} variant="b2-m">
+      {label}
+    </StyledText>
+  ) : null;
 
   let renderedIcon: ReactNode | null = null;
+  let labelIconGap = dimensions[1];
   if (variant === 'edit') {
     renderedIcon = <CrossIcon color={colors.onyx} size={dimensions[3]} />;
   }
   if (variant === 'add') {
+    labelIconGap = dimensions[2];
     renderedIcon = <PlusIcon color={colors.black} size={dimensions[3]} />;
   }
 
@@ -48,7 +48,7 @@ const InteractiveTag = ({
       onPress={onPress}
       {...props}
     >
-      <Stack direction="row" gap={dimensions[1]} style={styles.row}>
+      <Stack direction="row" gap={labelIconGap} style={styles.row}>
         {renderedLabel}
         {renderedIcon}
       </Stack>

@@ -12,13 +12,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[6],
   },
   lgWrapper: { alignSelf: 'stretch' },
-  smShadowView: {
+  mdShadowView: {
     alignItems: 'center',
     alignSelf: 'flex-start',
     flexDirection: 'row',
     height: dimensions[11],
     justifyContent: 'center',
     paddingHorizontal: dimensions[5],
+  },
+  mdWrapper: { alignSelf: 'flex-start' },
+  smShadowView: {
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    height: dimensions[9],
+    justifyContent: 'center',
+    paddingHorizontal: dimensions[6],
   },
   smWrapper: { alignSelf: 'flex-start' },
   stack: {

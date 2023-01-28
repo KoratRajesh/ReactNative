@@ -4,7 +4,7 @@ import { AccessibilityProps } from 'react-native';
 import colorSchemes from './colorSchemes';
 
 type ColorScheme = keyof typeof colorSchemes;
-type ButtonSize = 'lg' | 'sm';
+type ButtonSize = 'lg' | 'md' | 'sm';
 
 interface Props extends AccessibilityProps {
   colorScheme?: ColorScheme;

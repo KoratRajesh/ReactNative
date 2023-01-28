@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { AccessibilityProps, ColorValue } from 'react-native';
 
-type ButtonSize = 'sm' | 'lg';
+type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface BaseProps extends AccessibilityProps {
   contentColor?: ColorValue;

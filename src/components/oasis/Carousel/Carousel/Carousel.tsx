@@ -22,6 +22,7 @@ const Carousel = ({
   children,
   scrollOffset,
   testID,
+  wrapperStyle,
   alignment = 'start',
   aspectRatio = 1,
   columnsPerTile = 3,
@@ -69,11 +70,14 @@ const Carousel = ({
         : 0,
   };
 
-  const tileCount = Children.count(children);
+  let tileCount = 0;
+  const childCount = Children.count(children);
   const renderedChildren: ReactNode[] = [];
   Children.forEach(children, (child, index) => {
-    if (isValidElement(child)) {
-      const isLast = index === tileCount - 1;
+    if (child && isValidElement(child)) {
+      ++tileCount;
+      const isLast = index === childCount - 1;
+
       renderedChildren.push(
         <View
           key={keyExtractor(index)}
@@ -116,7 +120,7 @@ const Carousel = ({
         showsHorizontalScrollIndicator={false}
         snapToAlignment={tileAlignment}
         snapToInterval={tileWidth + tileGap}
-        style={styles.wrapper}
+        style={[styles.wrapper, wrapperStyle]}
         testID={testID}
         onScroll={scrollHandler}
         {...props}
@@ -125,7 +129,11 @@ const Carousel = ({
       </Animated.ScrollView>
       <Show when={isBulletsBarVisible}>
         <View style={styles.bulletsWrapper}>
-          <Bullets activeIndex={activeBulletIndex} count={tileCount} />
+          <Bullets
+            activeIndex={activeBulletIndex}
+            count={tileCount}
+            size="sm"
+          />
         </View>
       </Show>
     </View>
