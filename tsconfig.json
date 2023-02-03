@@ -28,6 +28,7 @@
       "@types/*": ["./types/*"],
       "@utils": ["./utils/index"],
       "@utils/*": ["./utils/*"]
-    }
+    },
+    "module": "ESNext"
   }
 }

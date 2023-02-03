@@ -17,11 +17,17 @@ import { useInit } from '@hooks';
 import { colors } from '@foundation';
 
 // TODO: Remove this in production.
-LogBox.ignoreLogs([
-  'findNodeHandle is deprecated in StrictMode',
-  'Using UNSAFE_componentWillReceiveProps in strict mode is not recommended and may indicate bugs in your code',
-  'Using UNSAFE_componentWillMount in strict mode is not recommended and may indicate bugs in your code',
-]);
+if (__DEV__) {
+  import('../ReactotronConfig').then(() =>
+    console.log('Reactotron Configured')
+  );
+
+  LogBox.ignoreLogs([
+    'findNodeHandle is deprecated in StrictMode',
+    'Using UNSAFE_componentWillReceiveProps in strict mode is not recommended and may indicate bugs in your code',
+    'Using UNSAFE_componentWillMount in strict mode is not recommended and may indicate bugs in your code',
+  ]);
+}
 
 // Keep the splash screen visible till we hide it.
 SplashScreen.preventAutoHideAsync();

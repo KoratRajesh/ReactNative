@@ -16,7 +16,8 @@
     "web": "yarn web:stag",
     "web:stag": "yarn start:stag --web",
     "web:prod": "yarn start:prod --web",
-    "build": "yarn registry:login && eas build -e",
+    "prebuild": "yarn registry:login",
+    "build": "eas build -e",
     "format": "yarn run format:check --write",
     "format:check": "yarn prettier 'src/**/*.(tsx|ts|js|jsx)'",
     "format:check:files": "yarn run format:check --list-different",
@@ -29,6 +30,7 @@
     "test": "jest"
   },
   "dependencies": {
+    "@gorhom/bottom-sheet": "^4.4.5",
     "@gorhom/portal": "^1.0.14",
     "@react-native-community/netinfo": "9.3.5",
     "@react-native-firebase/app": "^16.4.3",
@@ -39,6 +41,7 @@
     "@react-navigation/native": "^6.0.13",
     "@react-navigation/native-stack": "^6.9.1",
     "@schmoozedating/neumorphic-view": "^0.1.1",
+    "@shopify/flash-list": "^1.4.1",
     "@tanstack/react-query": "^4.16.1",
     "expo": "~47.0.3",
     "expo-apple-authentication": "~5.0.1",
@@ -101,6 +104,7 @@
     "react-devtools": "^4.26.1",
     "react-dom": "^18.2.0",
     "react-native-web": "^0.18.10",
+    "reactotron-react-native": "^5.0.3",
     "typescript": "4.9.3",
     "with-rn-image-crop-picker": "^0.2.0"
   },
