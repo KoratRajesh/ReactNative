@@ -1,4 +1,4 @@
-import { Artist, Movie, TvShow, Watchlist } from './interests';
+import { Artist, WatchlistItem } from './interests';
 import ReviewState from './ReviewState';
 
 type UserProfile = {
@@ -19,7 +19,6 @@ type UserProfile = {
   matchWithMinAge: number;
   maxMatchDistance: number;
   memes: string[];
-  movies: Movie[];
   profilePhotoUrl: string;
   prompt: string;
   pronouns: string[];
@@ -27,9 +26,8 @@ type UserProfile = {
   school: string;
   shouldShowRateUsPrompt: boolean;
   successfulMatchesCount: number;
-  tvShows: TvShow[];
   userId: number;
-  watchlist: Watchlist[];
+  watchlist: WatchlistItem[];
   work: string;
 };
 

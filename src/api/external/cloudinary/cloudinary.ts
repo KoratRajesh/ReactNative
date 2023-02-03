@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 
 import { mapImageTypeToPreset } from './utils';
 
-import { UploadImageAPIOptions } from './tyoes';
+import { UploadImageAPIOptions } from './types';
 
 const CLOUDINARY_CLOUD_NAME: string =
   Constants.expoConfig?.extra?.cloudinaryCloudName;

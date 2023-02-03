@@ -1,0 +1,118 @@
+import { useRef, useState } from 'react';
+import { Image, View } from 'react-native';
+import { Portal } from '@gorhom/portal';
+import { FlashList } from '@shopify/flash-list';
+
+import {
+  IconButton,
+  OuterShadowView,
+  PlusIcon,
+  SearchBar,
+  SearchBarRef,
+  Show,
+  StyledText,
+  TickIcon,
+} from '@components';
+
+import { useArtistSearchQuery } from '@hooks';
+
+import styles from './styles';
+import { dimensions } from '@foundation';
+
+import { Props, TileProps } from './types';
+
+const BottomSheetSearchBar = ({ selectedItems, onAdd }: Props) => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const isSearchTermNotEmpty = searchTerm.length > 0;
+
+  const searchBarRef = useRef<SearchBarRef>(null);
+
+  const {
+    data: artistList,
+    isLoading,
+    isError,
+  } = useArtistSearchQuery({ searchTerm, keepPreviousData: true });
+  const hasSearchResults = !isLoading && !isError && artistList.length > 0;
+  const isSearchResultsVisible = isSearchTermNotEmpty && hasSearchResults;
+
+  return (
+    <>
+      <SearchBar
+        ref={searchBarRef}
+        placeholder="Search & add artists"
+        onChangeText={setSearchTerm}
+      />
+      <Show when={isSearchResultsVisible}>
+        <Portal hostName="artistSearchMenu">
+          <View style={styles.searchMenuWrapper}>
+            <OuterShadowView
+              boxStyle={styles.searchMenu}
+              wrapperStyle={styles.searchMenuContainer}
+            >
+              <FlashList
+                ItemSeparatorComponent={Divider}
+                contentContainerStyle={styles.searchMenuList}
+                data={artistList}
+                estimatedItemSize={dimensions[16]}
+                renderItem={({ item }) => {
+                  const addMediaItemAndCloseMenu = () => {
+                    onAdd(item);
+                    searchBarRef.current?.blur();
+                    searchBarRef.current?.clear();
+                  };
+
+                  return (
+                    <Tile
+                      isSelected={selectedItems.has(item.externalId)}
+                      name={item.name}
+                      posterUrl={item.thumbnailUrl}
+                      onPress={addMediaItemAndCloseMenu}
+                    />
+                  );
+                }}
+              />
+            </OuterShadowView>
+          </View>
+        </Portal>
+      </Show>
+    </>
+  );
+};
+
+const Divider = () => {
+  return <View style={styles.divider} />;
+};
+
+const Tile = ({ isSelected, name, posterUrl, onPress }: TileProps) => {
+  const colorScheme = isSelected ? 'yellow' : 'white';
+  const renderedButtonIcon = (
+    <Show fallback={<PlusIcon size={dimensions[3]} />} when={isSelected}>
+      <TickIcon size={dimensions[3]} />
+    </Show>
+  );
+
+  return (
+    <View style={styles.tile}>
+      <Image
+        resizeMode="cover"
+        source={{ uri: posterUrl }}
+        style={styles.tilePoster}
+      />
+
+      <View style={styles.tileLabelWrapper}>
+        <StyledText style={styles.tileLabel} variant="b1-m">
+          {name}
+        </StyledText>
+      </View>
+
+      <IconButton
+        colorScheme={colorScheme}
+        icon={renderedButtonIcon}
+        size="sm"
+        onPress={onPress}
+      />
+    </View>
+  );
+};
+
+export default BottomSheetSearchBar;

@@ -1,5 +1,4 @@
 interface InterestBaseAttributes {
-  externalId: number;
   externalSource: string;
   id: number;
   name: string;
@@ -7,7 +6,18 @@ interface InterestBaseAttributes {
   title: string;
 }
 
-export type Artist = InterestBaseAttributes;
-export type Movie = InterestBaseAttributes;
-export type TvShow = InterestBaseAttributes;
-export type Watchlist = InterestBaseAttributes & { type: string };
+export type RegisteredArtist = InterestBaseAttributes & {
+  externalId: string;
+};
+export type RegisteredWatchlistItem = InterestBaseAttributes & {
+  externalId: number;
+  type: 'movie' | 'tvShow';
+};
+
+export type UnregisteredArtist = Omit<RegisteredArtist, 'id'>;
+export type UnregisteredWatchlistItem = Omit<RegisteredWatchlistItem, 'id'>;
+
+export type Artist = RegisteredArtist | UnregisteredArtist;
+export type WatchlistItem = RegisteredWatchlistItem | UnregisteredWatchlistItem;
+
+export type Interest = Artist | WatchlistItem;

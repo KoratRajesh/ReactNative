@@ -12,5 +12,6 @@ export { default as PlusIcon } from './Plus';
 export { default as PreferenceIcon } from './Preference';
 export { default as SearchIcon } from './Search';
 export { default as ShareIcon } from './Share';
+export { default as TickIcon } from './Tick';
 export { default as UploadIcon } from './Upload';
 export type { Props as IconProps } from './types';

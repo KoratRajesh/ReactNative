@@ -5,6 +5,16 @@ const QueryKeyGenerator = {
   SelfUser: () => ['users', 'me'],
   SelfUserMemeSeeds: () => ['users', 'me', 'seeds'],
 
+  // User profile data sources
+  ArtistSearch: (searchTerm: string) => ['profile', 'artistList', searchTerm],
+  ArtistSearchToken: () => ['profile', 'artistToken'],
+  MediaSearch: (searchTerm: string) => ['profile', 'mediaList', searchTerm],
+  UniversitySearch: (searchTerm: string) => [
+    'profile',
+    'universityList',
+    searchTerm,
+  ],
+
   // Meme data
   AllMemes: () => ['memes'],
   SwipeableMemes: () => ['memes', 'swipeable'],

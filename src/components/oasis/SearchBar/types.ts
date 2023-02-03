@@ -8,3 +8,11 @@ export type Props = Omit<
 export interface TextInputWithCrossProps extends Props {
   onCrossPress: () => void;
 }
+
+export interface TextInputRef {
+  blur: () => void;
+  clear: () => void;
+  focus: () => void;
+}
+
+export type SearchBarRef = TextInputRef;

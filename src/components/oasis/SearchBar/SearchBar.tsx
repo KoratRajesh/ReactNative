@@ -1,4 +1,4 @@
-import { forwardRef, useRef, useState } from 'react';
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import {
   NativeSyntheticEvent,
   Pressable,
@@ -18,67 +18,97 @@ import Stack from '../Stack';
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
-import { Props, TextInputWithCrossProps } from './types';
+import {
+  Props,
+  SearchBarRef,
+  TextInputRef,
+  TextInputWithCrossProps,
+} from './types';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-const SearchBar = ({ onBlur, onFocus, ...props }: Props) => {
-  const focusAnimation = useSharedValue(0);
-  const wrapperStyle = useAnimatedStyle(() => {
-    return {
-      backgroundColor: interpolateColor(
-        focusAnimation.value,
-        [0, 1],
-        [colors.flashWhite, colors.titanWhite]
-      ),
+const SearchBar = forwardRef<SearchBarRef, Props>(
+  ({ onBlur, onChangeText, onFocus, ...props }, ref) => {
+    const focusAnimation = useSharedValue(0);
+    const wrapperStyle = useAnimatedStyle(() => {
+      return {
+        backgroundColor: interpolateColor(
+          focusAnimation.value,
+          [0, 1],
+          [colors.flashWhite, colors.titanWhite]
+        ),
+      };
+    });
+
+    const textInputRef = useRef<TextInput | null>(null);
+    const focusInput = () => {
+      textInputRef.current?.focus();
     };
-  });
+    const clearText = () => {
+      textInputRef.current?.clear();
+      if (onChangeText) {
+        onChangeText('');
+      }
+    };
 
-  const textInputRef = useRef<TextInput | null>(null);
-  const focusInput = () => {
-    textInputRef.current?.focus();
-  };
-  const clearText = () => {
-    textInputRef.current?.clear();
-  };
+    const focusHandler = (
+      event: NativeSyntheticEvent<TextInputFocusEventData>
+    ) => {
+      focusAnimation.value = withTiming(1);
+      if (onFocus) {
+        onFocus(event);
+      }
+    };
+    const blurHandler = (
+      event: NativeSyntheticEvent<TextInputFocusEventData>
+    ) => {
+      if (onBlur) {
+        onBlur(event);
+      }
+      focusAnimation.value = withTiming(0);
+    };
 
-  const focusHandler = (
-    event: NativeSyntheticEvent<TextInputFocusEventData>
-  ) => {
-    focusAnimation.value = withTiming(1);
-    if (onFocus) {
-      onFocus(event);
-    }
-  };
-  const blurHandler = (
-    event: NativeSyntheticEvent<TextInputFocusEventData>
-  ) => {
-    if (onBlur) {
-      onBlur(event);
-    }
-    focusAnimation.value = withTiming(0);
-  };
+    useImperativeHandle(
+      ref,
+      () => ({
+        blur: () => {
+          textInputRef.current?.blur();
+        },
+        focus: () => {
+          textInputRef.current?.focus();
+        },
+        clear: () => {
+          textInputRef.current?.clear();
+          if (onChangeText) {
+            onChangeText('');
+          }
+        },
+      }),
+      [onChangeText]
+    );
 
-  return (
-    <AnimatedPressable
-      style={[styles.wrapper, wrapperStyle]}
-      onPress={focusInput}
-    >
-      <Stack direction="row" gap={dimensions[2]} style={styles.row}>
-        <SearchIcon color={colors.onyx} size={dimensions[4]} />
-        <TextInputWithCross
-          ref={textInputRef}
-          onBlur={blurHandler}
-          onCrossPress={clearText}
-          onFocus={focusHandler}
-          {...props}
-        />
-      </Stack>
-    </AnimatedPressable>
-  );
-};
+    return (
+      <AnimatedPressable
+        style={[styles.wrapper, wrapperStyle]}
+        onPress={focusInput}
+      >
+        <Stack direction="row" gap={dimensions[2]} style={styles.row}>
+          <SearchIcon color={colors.onyx} size={dimensions[4]} />
+          <TextInputWithCross
+            ref={textInputRef}
+            onBlur={blurHandler}
+            onChangeText={onChangeText}
+            onCrossPress={clearText}
+            onFocus={focusHandler}
+            {...props}
+          />
+        </Stack>
+      </AnimatedPressable>
+    );
+  }
+);
 
-const TextInputWithCross = forwardRef<TextInput, TextInputWithCrossProps>(
+const TextInputWithCross = forwardRef<TextInputRef, TextInputWithCrossProps>(
   ({ value, onChangeText, onCrossPress, ...props }, ref) => {
     const [isNotEmpty, setIsNotEmpty] = useState((value?.length ?? 0) > 0);
     const crossPressHandler = () => {
@@ -88,6 +118,24 @@ const TextInputWithCross = forwardRef<TextInput, TextInputWithCrossProps>(
 
       setIsNotEmpty(false);
     };
+
+    const textInputRef = useRef<TextInput>(null);
+    useImperativeHandle(
+      ref,
+      () => ({
+        blur: () => {
+          textInputRef.current?.blur();
+        },
+        focus: () => {
+          textInputRef.current?.focus();
+        },
+        clear: () => {
+          textInputRef.current?.clear();
+          setIsNotEmpty(false);
+        },
+      }),
+      []
+    );
 
     const renderedCrossIcon = isNotEmpty ? (
       <Pressable onPress={crossPressHandler}>
@@ -111,7 +159,7 @@ const TextInputWithCross = forwardRef<TextInput, TextInputWithCrossProps>(
     return (
       <Stack direction="row" gap={dimensions[2]} style={styles.inputWrapper}>
         <TextInput
-          ref={ref}
+          ref={textInputRef}
           blurOnSubmit
           cursorColor={colors.lilacPurple}
           placeholderTextColor={colors.philippineGray}

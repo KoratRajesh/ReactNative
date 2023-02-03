@@ -1,0 +1,4 @@
+export interface BottomSheetContentProps {
+  initialValue?: string;
+  onSave: (work: string) => void;
+}
