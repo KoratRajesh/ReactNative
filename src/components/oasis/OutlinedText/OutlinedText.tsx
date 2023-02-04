@@ -49,7 +49,6 @@ const OutlinedText = ({
     const outlineStyle: TextStyle = {
       ...style,
       ...shadowStyles,
-      ...styles.content,
       ...styles.outline,
       color: outlineColor,
       transform: [{ translateX: xOffset }, { translateY: yOffset }],
@@ -71,15 +70,14 @@ const OutlinedText = ({
   const textStyle = {
     ...styles.contentColorStyles,
     ...style,
-    ...styles.content,
   };
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
+      {outlines}
       <StyledText style={textStyle} variant={variant} {...props}>
         {children}
       </StyledText>
-      {outlines}
     </View>
   );
 };
