@@ -8,9 +8,7 @@ import {
 
 import { useDisabledAnimation } from '../shared';
 
-import { borderWidths, colors, innerShadows } from '@foundation';
-
-import { AnimatedShadowViewProps } from '../shared/components';
+import { colors, innerShadows } from '@foundation';
 
 interface Params {
   backgroundColor: ColorValue;
@@ -33,42 +31,36 @@ const useButtonStyleProps = ({
 }: Params) => {
   const disabledAnimation = useDisabledAnimation(isDisabled);
 
-  // Shadow View / Button Container
-  const animatedBackgroundStyle = useAnimatedStyle(() => {
-    let animatedBackgroundColor;
+  const backgroundColorAnimation = useDerivedValue(() => {
+    let animatedBackgroundColor = interpolateColor(
+      bounceAnimation.value,
+      [0, 1],
+      [pressedBackgroundColor as string, backgroundColor as string]
+    );
+
     if (isDisabled) {
       animatedBackgroundColor = interpolateColor(
         disabledAnimation.value,
         [0, 1],
         [backgroundColor as string, disabledBackgroundColor as string]
       );
-    } else {
-      animatedBackgroundColor = interpolateColor(
-        bounceAnimation.value,
-        [0, 1],
-        [pressedBackgroundColor as string, backgroundColor as string]
-      );
     }
 
-    return { backgroundColor: animatedBackgroundColor };
+    return animatedBackgroundColor;
   });
 
-  const animatedBorder = useAnimatedStyle(() => {
-    const borderWidth =
-      size === 'sm' ? borderWidths['thick'] : borderWidths['thicker'];
+  const borderColorAnimation = useDerivedValue(() => {
+    const color = interpolateColor(
+      disabledAnimation.value,
+      [0, 1],
+      [colors.black, colors.onyx]
+    );
 
-    return {
-      borderWidth,
-      borderColor: interpolateColor(
-        disabledAnimation.value,
-        [0, 1],
-        [colors.black, colors.onyx]
-      ),
-    };
+    return color;
   });
 
   const shadow = innerShadows[size === 'lg' ? 'md' : 'sm'];
-  const shadowBounceAnimation = useDerivedValue(() => {
+  const shadowOffsetAnimation = useDerivedValue(() => {
     const factor = bounceAnimation.value;
 
     return {
@@ -76,12 +68,6 @@ const useButtonStyleProps = ({
       y: factor * shadow.y,
     };
   });
-
-  const shadowViewProps: Omit<AnimatedShadowViewProps, 'borderRadius'> = {
-    animatedBackgroundStyle,
-    otherAnimatedStyles: animatedBorder,
-    shadowOffset: shadowBounceAnimation,
-  };
 
   const contentWrapperStyle = useAnimatedStyle(() => {
     const bounceFactor = (1 - bounceAnimation.value) / 4;
@@ -111,7 +97,9 @@ const useButtonStyleProps = ({
     animatedContentColor,
     animatedTextStyle,
     contentWrapperStyle,
-    shadowViewProps,
+    animatedBackgroundColor: backgroundColorAnimation,
+    animatedBorderColor: borderColorAnimation,
+    animatedShadowOffset: shadowOffsetAnimation,
   };
 };
 

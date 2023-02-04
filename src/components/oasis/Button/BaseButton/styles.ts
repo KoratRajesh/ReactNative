@@ -1,11 +1,12 @@
 import { Platform, StyleSheet } from 'react-native';
 
-import { dimensions } from '@foundation';
+import { borderWidths, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   lgShadowView: {
     alignItems: 'center',
     alignSelf: 'stretch',
+    borderWidth: borderWidths['thicker'],
     flexDirection: 'row',
     height: dimensions[13],
     justifyContent: 'center',
@@ -15,6 +16,7 @@ const styles = StyleSheet.create({
   mdShadowView: {
     alignItems: 'center',
     alignSelf: 'flex-start',
+    borderWidth: borderWidths['thicker'],
     flexDirection: 'row',
     height: dimensions[11],
     justifyContent: 'center',
@@ -24,6 +26,7 @@ const styles = StyleSheet.create({
   smShadowView: {
     alignItems: 'center',
     alignSelf: 'flex-start',
+    borderWidth: borderWidths['thick'],
     flexDirection: 'row',
     height: dimensions[9],
     justifyContent: 'center',

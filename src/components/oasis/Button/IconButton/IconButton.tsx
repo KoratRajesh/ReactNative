@@ -1,7 +1,7 @@
 import { ActivityIndicator, Pressable } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { AnimatedShadowView } from '../shared';
+import { AnimatedShadowView } from '../shared/components';
 
 import { AnimatedIconColorProvider } from '@providers';
 
@@ -30,16 +30,21 @@ const IconButton = ({
   const { bounceAnimation, extrudeButton, flattenButton } =
     useBouncyButtonAnimation({ isDisabled });
 
-  const { animatedContentColor, contentWrapperStyle, shadowViewProps } =
-    useButtonStyleProps({
-      bounceAnimation,
-      isDisabled,
-      size,
-      contentColor: colors.contentColor,
-      backgroundColor: colors.backgroundColor,
-      disabledBackgroundColor: colors.disabledBackgroundColor,
-      pressedBackgroundColor: colors.pressedBackgroundColor,
-    });
+  const {
+    animatedBackgroundColor,
+    animatedBorderColor,
+    animatedContentColor,
+    animatedShadowOffset,
+    contentWrapperStyle,
+  } = useButtonStyleProps({
+    bounceAnimation,
+    isDisabled,
+    size,
+    contentColor: colors.contentColor,
+    backgroundColor: colors.backgroundColor,
+    disabledBackgroundColor: colors.disabledBackgroundColor,
+    pressedBackgroundColor: colors.pressedBackgroundColor,
+  });
 
   // TODO: Add design-accurate spinner
   const renderedIcon = isLoading ? (
@@ -61,9 +66,11 @@ const IconButton = ({
       {...props}
     >
       <AnimatedShadowView
+        backgroundColor={animatedBackgroundColor}
+        borderColor={animatedBorderColor}
         borderRadius={borderRadii.full}
+        shadowOffset={animatedShadowOffset}
         style={styles.shadowView}
-        {...shadowViewProps}
       >
         {/* Button contents */}
         <Animated.View style={contentWrapperStyle}>

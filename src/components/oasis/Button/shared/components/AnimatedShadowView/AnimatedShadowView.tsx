@@ -1,12 +1,10 @@
+import { View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
-import { borderWidths, dimensions } from '@foundation';
+import { borderWidths } from '@foundation';
 import styles from './styles';
 
 import { Props } from './types';
-
-const DEFAULT_SHADOW_OFFSET_X = dimensions[0];
-const DEFAULT_SHADOW_OFFSET_Y = dimensions[2];
 
 const BORDER_WIDTH = borderWidths.thicker;
 
@@ -25,9 +23,9 @@ const BORDER_WIDTH = borderWidths.thicker;
  *
  */
 const AnimatedShadowView = ({
-  animatedBackgroundStyle,
+  backgroundColor,
+  borderColor,
   children,
-  otherAnimatedStyles,
   shadowOffset,
   style,
   borderRadius,
@@ -40,7 +38,16 @@ const AnimatedShadowView = ({
     borderBottomStartRadius: borderRadius,
   };
 
-  const animatedShadowStyle = useAnimatedStyle(() => {
+  const wrapperStyle = useAnimatedStyle(() => {
+    return {
+      borderRadius,
+      backgroundColor: backgroundColor.value,
+      borderColor: borderColor.value,
+      borderWidth: BORDER_WIDTH,
+    };
+  });
+
+  const brightOverlayStyle = useAnimatedStyle(() => {
     /**
      * Border width is reduced from the source offset because the source values are based
      * on Figma which includes border width as well. For example, a box with a border of 2
@@ -48,38 +55,27 @@ const AnimatedShadowView = ({
      * 8 (based on 10 - 2). This is because in Figma, shadows are drawn from the outer
      * edge and inner shadows will overlap with border as well.
      */
-    const shadowOffsetX =
-      (shadowOffset?.value.x ?? DEFAULT_SHADOW_OFFSET_X) - BORDER_WIDTH;
-    const shadowOffsetY =
-      (shadowOffset?.value.y ?? DEFAULT_SHADOW_OFFSET_Y) - BORDER_WIDTH;
+    const shadowOffsetX = shadowOffset.value.x - BORDER_WIDTH;
+    const shadowOffsetY = shadowOffset.value.y - BORDER_WIDTH;
 
     return {
+      backgroundColor: backgroundColor?.value,
       bottom: Math.max(shadowOffsetY, 0),
       right: Math.max(shadowOffsetX, 0),
     };
   });
 
   return (
-    <Animated.View
-      style={[
-        styles.wrapper,
-        style,
-        animatedBackgroundStyle,
-        otherAnimatedStyles,
-        { borderRadius, borderWidth: BORDER_WIDTH },
-      ]}
-      {...props}
-    >
+    <Animated.View style={[styles.wrapper, style, wrapperStyle]} {...props}>
       {/* Dark overlay */}
-      <Animated.View style={styles.darkOverlay} />
+      <View style={styles.darkOverlay} />
 
       {/* Bright overlay */}
       <Animated.View
         style={[
           styles.brightOverlay,
           borderBottomRadiusStyle,
-          animatedBackgroundStyle,
-          animatedShadowStyle,
+          brightOverlayStyle,
         ]}
       />
 

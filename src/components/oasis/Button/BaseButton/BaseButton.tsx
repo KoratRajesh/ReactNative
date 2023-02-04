@@ -53,10 +53,12 @@ const BaseButton = ({
   }
 
   const {
+    animatedBackgroundColor,
+    animatedBorderColor,
     animatedContentColor,
+    animatedShadowOffset,
     animatedTextStyle,
     contentWrapperStyle,
-    shadowViewProps,
   } = useButtonStyleProps({
     bounceAnimation,
     contentColor,
@@ -89,9 +91,11 @@ const BaseButton = ({
       {...props}
     >
       <AnimatedShadowView
+        backgroundColor={animatedBackgroundColor}
+        borderColor={animatedBorderColor}
         borderRadius={borderRadius}
+        shadowOffset={animatedShadowOffset}
         style={styles[`${size}ShadowView`]}
-        {...shadowViewProps}
       >
         {/* Button contents */}
         <Animated.View style={contentWrapperStyle}>
