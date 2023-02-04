@@ -6,7 +6,7 @@ import styles from './styles';
 
 import { Props } from './types';
 
-const BORDER_WIDTH = borderWidths.thicker;
+const DEFAULT_BORDER_WIDTH = borderWidths.thicker;
 
 /**
  *
@@ -43,11 +43,12 @@ const AnimatedShadowView = ({
       borderRadius,
       backgroundColor: backgroundColor.value,
       borderColor: borderColor.value,
-      borderWidth: BORDER_WIDTH,
     };
   });
 
   const brightOverlayStyle = useAnimatedStyle(() => {
+    const borderWidth = style?.borderWidth ?? DEFAULT_BORDER_WIDTH;
+
     /**
      * Border width is reduced from the source offset because the source values are based
      * on Figma which includes border width as well. For example, a box with a border of 2
@@ -55,8 +56,8 @@ const AnimatedShadowView = ({
      * 8 (based on 10 - 2). This is because in Figma, shadows are drawn from the outer
      * edge and inner shadows will overlap with border as well.
      */
-    const shadowOffsetX = shadowOffset.value.x - BORDER_WIDTH;
-    const shadowOffsetY = shadowOffset.value.y - BORDER_WIDTH;
+    const shadowOffsetX = shadowOffset.value.x - borderWidth;
+    const shadowOffsetY = shadowOffset.value.y - borderWidth;
 
     return {
       backgroundColor: backgroundColor?.value,

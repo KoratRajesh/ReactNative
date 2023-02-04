@@ -1,12 +1,27 @@
 import { StyleSheet } from 'react-native';
 
-import { dimensions } from '@foundation';
+import { borderWidths, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  lgWrapper: { height: dimensions[10] },
-  mdWrapper: { height: dimensions[8] },
-  shadowView: {
+  lgShadowView: {
     alignItems: 'center',
+    borderWidth: borderWidths['thicker'],
+    height: '100%',
+    justifyContent: 'center',
+    width: '100%',
+  },
+  lgWrapper: { height: dimensions[10] },
+  mdShadowView: {
+    alignItems: 'center',
+    borderWidth: borderWidths['thicker'],
+    height: '100%',
+    justifyContent: 'center',
+    width: '100%',
+  },
+  mdWrapper: { height: dimensions[8] },
+  smShadowView: {
+    alignItems: 'center',
+    borderWidth: borderWidths['thick'],
     height: '100%',
     justifyContent: 'center',
     width: '100%',

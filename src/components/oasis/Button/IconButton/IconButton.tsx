@@ -53,6 +53,8 @@ const IconButton = ({
     icon
   );
 
+  console.log(size, styles[`${size}ShadowView`]);
+
   return (
     <Pressable
       accessible
@@ -70,7 +72,7 @@ const IconButton = ({
         borderColor={animatedBorderColor}
         borderRadius={borderRadii.full}
         shadowOffset={animatedShadowOffset}
-        style={styles.shadowView}
+        style={styles[`${size}ShadowView`]}
       >
         {/* Button contents */}
         <Animated.View style={contentWrapperStyle}>
