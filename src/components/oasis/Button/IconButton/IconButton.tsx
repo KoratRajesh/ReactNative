@@ -53,8 +53,6 @@ const IconButton = ({
     icon
   );
 
-  console.log(size, styles[`${size}ShadowView`]);
-
   return (
     <Pressable
       accessible
