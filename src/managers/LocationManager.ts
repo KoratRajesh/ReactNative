@@ -35,7 +35,7 @@ const LocationManager: LocationPermissionManager = {
      * Open phone's "Settings" app if permission is denied. Otherwise, open
      * permissions modal/dialog.
      */
-    if (status !== Location.PermissionStatus.GRANTED && !canAskAgain) {
+    if (status === Location.PermissionStatus.DENIED && !canAskAgain) {
       await Linking.openSettings();
       return 'PROMPTED';
     }
