@@ -1,32 +1,27 @@
 import { getDobString, mapValueToReviewState } from '@utils';
 
-import { Artist, Movie, TvShow, UserProfile, Watchlist } from '@types';
+import { Artist, UserProfile, WatchlistItem } from '@types';
 import {
   ArtistRawData,
-  MovieRawData,
   SaveUserProfileAPIInputData,
-  TvShowRawData,
   UserProfilePayloadData,
   UserProfileRawData,
-  WatchlistRawData,
+  WatchlistItemRawData,
 } from '../types';
 
 function transformRawDataToInterest(interestsList: ArtistRawData[]): Artist[];
-function transformRawDataToInterest(interestsList: MovieRawData[]): Movie[];
-function transformRawDataToInterest(interestsList: TvShowRawData[]): TvShow[];
 function transformRawDataToInterest(
-  interestsList: WatchlistRawData[]
-): Watchlist[];
+  interestsList: WatchlistItemRawData[]
+): WatchlistItem[];
 function transformRawDataToInterest(
-  interestsList: (
-    | ArtistRawData
-    | MovieRawData
-    | TvShowRawData
-    | WatchlistRawData
-  )[]
-): (Artist | Movie | TvShow | Watchlist)[] {
+  interestsList: (ArtistRawData | WatchlistItemRawData)[]
+): (Artist | WatchlistItem)[] {
+  let isWatchlist = true;
+
   const parsedData = interestsList.map(
     ({ external_id, external_source, thumbnail_url, ...data }) => {
+      isWatchlist = isWatchlist && 'type' in data;
+
       return {
         externalId: external_id,
         externalSource: external_source,
@@ -36,27 +31,25 @@ function transformRawDataToInterest(
     }
   );
 
-  return parsedData;
+  if (isWatchlist) {
+    return parsedData as WatchlistItem[];
+  }
+
+  return parsedData as Artist[];
 }
 
 const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
   const artists = transformRawDataToInterest(data.artists);
-  const movies = transformRawDataToInterest(data.movies);
-  const tvShows = transformRawDataToInterest(data.tv_shows);
-  const watchlist = transformRawDataToInterest(data.watchlist) as Watchlist[];
+  const watchlist = transformRawDataToInterest(data.watchlist);
   const reviewState = mapValueToReviewState(data.review_state);
 
   return {
     artists,
-    movies,
-    tvShows,
     watchlist,
     reviewState,
     activeChatroomCount: data.active_chatroom_count,
     activeMatchesCount: data.active_matches,
     bio: data.bio,
-    bioPromptAssetUrl: data.bio_prompt_asset,
-    countryCode: data.country_code,
     dob: new Date(data.dob_ts),
     firstName: data.first_name,
     gallery: data.gallery,
@@ -125,29 +118,7 @@ const transformWatchlistToRawData = (watchlist: {
 const convertProfileDataToPayload = (
   userData: SaveUserProfileAPIInputData
 ): UserProfilePayloadData => {
-  const artists = userData.artists
-    ? transformInterestToRawData(userData.artists)
-    : null;
-
-  const movies = userData.movies
-    ? transformInterestToRawData(userData.movies)
-    : null;
-
-  const tvShows = userData.tvShows
-    ? transformInterestToRawData(userData.tvShows)
-    : null;
-
-  const watchlist = userData.watchlist
-    ? transformWatchlistToRawData(userData.watchlist)
-    : null;
-
-  const dob = userData.dob ? getDobString(userData.dob) : null;
-
   const transformedData: Nullable<UserProfilePayloadData> = {
-    artists,
-    dob,
-    movies,
-    watchlist,
     bio: userData.bio,
     first_name: userData.firstName,
     gallery: userData.gallery,
@@ -163,13 +134,32 @@ const convertProfileDataToPayload = (
     prompt: userData.prompt,
     pronouns: userData.pronouns,
     school: userData.school,
-    tv_shows: tvShows,
     work: userData.work,
   };
 
+  const artists = userData.artists
+    ? transformInterestToRawData(userData.artists)
+    : null;
+  if (artists) {
+    transformedData.artists = artists;
+  }
+
+  const watchlist = userData.watchlist
+    ? transformWatchlistToRawData(userData.watchlist)
+    : null;
+  if (watchlist) {
+    transformedData.watchlist = watchlist;
+  }
+
+  const dob = userData.dob ? getDobString(userData.dob) : null;
+  if (dob) {
+    transformedData.dob = dob;
+  }
+
+  // Only register those entries which hold value or are set null explicitly.
   const filteredPayload = {};
   for (const key in transformedData) {
-    if (transformedData[key]) {
+    if (transformedData[key] !== undefined) {
       filteredPayload[key] = transformedData[key];
     }
   }

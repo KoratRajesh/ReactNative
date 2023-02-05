@@ -6,8 +6,6 @@ type UserProfile = {
   activeMatchesCount: number;
   artists: Artist[];
   bio: string;
-  bioPromptAssetUrl: string;
-  countryCode: string;
   dob: Date;
   firstName: string;
   gallery: string[];

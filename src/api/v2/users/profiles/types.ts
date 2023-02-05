@@ -6,7 +6,7 @@ interface BasePayload {
 }
 
 export interface ArtistRawData {
-  external_id: number;
+  external_id: string;
   external_source: string;
   id: number;
   name: string;
@@ -19,35 +19,7 @@ export interface ArtistsPayloadData {
   external_source: string;
 }
 
-export interface MovieRawData {
-  external_id: number;
-  external_source: string;
-  id: number;
-  name: string;
-  thumbnail_url: string;
-  title: string;
-}
-
-export interface MoviesPayloadData {
-  external_ids: number[];
-  external_source: string;
-}
-
-export interface TvShowRawData {
-  external_id: number;
-  external_source: string;
-  id: number;
-  name: string;
-  thumbnail_url: string;
-  title: string;
-}
-
-export interface TvShowsPayloadData {
-  external_ids: number[];
-  external_source: string;
-}
-
-export interface WatchlistRawData {
+export interface WatchlistItemRawData {
   external_id: number;
   external_source: string;
   id: number;
@@ -90,7 +62,6 @@ export interface UserProfileRawData {
   match_with_min_age: number;
   max_match_distance: number;
   memes: string[];
-  movies: MovieRawData[];
   profile_photo: string;
   prompt: string;
   pronouns: string[];
@@ -99,11 +70,10 @@ export interface UserProfileRawData {
   school: string;
   show_rate_us_prompt: boolean;
   successful_matches: number;
-  tv_shows: TvShowRawData[];
   unlock_dating_switch: boolean;
   user_id: number;
   user_schmooze_region: string;
-  watchlist: WatchlistRawData[];
+  watchlist: WatchlistItemRawData[];
   work: string;
 }
 
@@ -123,57 +93,49 @@ export type UserProfilePayloadData = Partial<{
   max_match_distance: number;
   meme_seed_items: MemeSeed[];
   memes: string[];
-  movies: MoviesPayloadData;
   profile_photo: string;
   prompt: string;
   pronouns: string[];
   school: string;
-  tv_shows: TvShowsPayloadData;
   watchlist: WatchlistPayloadData;
   work: string;
 }>;
 
 export type GetUserProfileAPI = (payload: BasePayload) => Promise<UserProfile>;
 
-export type SaveUserProfileAPIInputData = Partial<{
-  artists: {
-    externalIds: string[];
-    externalSource: string;
-  };
-  bio: string;
-  dob: Date;
-  firstName: string;
-  gallery: string[];
-  gender: string;
-  locationLat: number;
-  locationLon: number;
-  matchWithGender: string[];
-  matchWithMaxAge: number;
-  matchWithMinAge: number;
-  maxMatchDistance: number;
-  memeSeedItems: MemeSeed[];
-  memes: string[];
-  movies: {
-    externalIds: number[];
-    externalSource: string;
-  };
-  profilePhoto: string;
-  prompt: string;
-  pronouns: string[];
-  school: string;
-  tvShows: {
-    externalIds: number[];
-    externalSource: string;
-  };
-  watchlist: {
-    entities: Array<{
-      externalId: number;
-      type: string;
-    }>;
-    externalSource: string;
-  };
-  work: string;
-}>;
+export type SaveUserProfileAPIInputData = Nullable<
+  Partial<{
+    artists: {
+      externalIds: string[];
+      externalSource: string;
+    };
+    bio: string;
+    dob: Date;
+    firstName: string;
+    gallery: string[];
+    gender: string;
+    locationLat: number;
+    locationLon: number;
+    matchWithGender: ('Male' | 'Female' | 'Non-Binary')[];
+    matchWithMaxAge: number;
+    matchWithMinAge: number;
+    maxMatchDistance: number;
+    memeSeedItems: MemeSeed[];
+    memes: string[];
+    profilePhoto: string;
+    prompt: string;
+    pronouns: string[];
+    school: string;
+    watchlist: {
+      entities: Array<{
+        externalId: number;
+        type: string;
+      }>;
+      externalSource: string;
+    };
+    work: string;
+  }>
+>;
 
 interface SaveUserProfileAPIPayload extends BasePayload {
   userData: SaveUserProfileAPIInputData;

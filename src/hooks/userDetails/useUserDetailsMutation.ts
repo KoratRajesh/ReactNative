@@ -5,7 +5,6 @@ import { useQueryClient } from '@providers';
 import { useAuth } from '../auth';
 
 import { saveUserProfile } from '@api';
-
 import { QueryKeyGenerator } from '@utils';
 
 import { UserProfile } from '@types';
@@ -19,11 +18,17 @@ type UserData = ApiParams['userData'];
 type ApiReturnType = ReturnType<SaveUserProfileAPI>;
 
 type Options = Omit<
-  UseMutationOptions<Awaited<ApiReturnType>, unknown, UserData, unknown>,
+  UseMutationOptions<
+    Awaited<ApiReturnType>,
+    unknown,
+    Nullable<UserData>,
+    UserProfile | undefined
+  >,
   'mutationFn'
 >;
 
 const useUserDetailsMutation = ({
+  onError,
   onMutate,
   onSuccess,
   ...options
@@ -43,18 +48,20 @@ const useUserDetailsMutation = ({
       });
     },
     onMutate: (userData) => {
-      queryClient.setQueryData(
-        QueryKeyGenerator.SelfUser(),
-        (data: UserProfile) => {
-          // TODO: Remove this after initializing useUserProfile call.
-          const prevData: Record<string, any> = data ?? {};
+      const oldData = queryClient.getQueryData<UserProfile>(
+        QueryKeyGenerator.SelfUser()
+      );
 
+      queryClient.setQueryData<Partial<UserProfile>>(
+        QueryKeyGenerator.SelfUser(),
+        (prevData = {}) => {
           return {
             ...prevData,
             bio: userData.bio ?? prevData.bio,
             dob: userData.dob ?? prevData.dob,
             firstName: userData.firstName ?? prevData.firstName,
             gallery: userData.gallery ?? prevData.gallery,
+            gender: userData.gender ?? prevData.gender,
             matchWithGender:
               userData.matchWithGender ?? prevData.matchWithGender,
             matchWithMaxAge:
@@ -74,6 +81,8 @@ const useUserDetailsMutation = ({
       if (onMutate) {
         onMutate(userData);
       }
+
+      return oldData;
     },
     onSuccess: (data, userData, context) => {
       queryClient.setQueryData(
@@ -89,6 +98,13 @@ const useUserDetailsMutation = ({
 
       if (onSuccess) {
         onSuccess(data, userData, context);
+      }
+    },
+    onError: (error, variables, oldUserData) => {
+      queryClient.setQueryData(QueryKeyGenerator.SelfUser(), oldUserData);
+
+      if (onError) {
+        onError(error, variables, oldUserData);
       }
     },
     retry: REQUEST_RETRY_COUNT,
