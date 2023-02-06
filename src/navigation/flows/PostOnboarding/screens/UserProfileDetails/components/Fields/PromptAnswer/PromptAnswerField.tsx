@@ -1,0 +1,45 @@
+import { Image, View } from 'react-native';
+
+import { Show, Stack, StyledText } from '@components';
+
+import { useUserDetailsPartialQuery } from '@hooks';
+
+import styles from './styles';
+import { dimensions } from '@foundation';
+
+const PromptAnswerField = () => {
+  const { data } = useUserDetailsPartialQuery({
+    select: (userData) => ({
+      prompt: userData.prompt,
+      answer: userData.bio,
+    }),
+    notifyOnChangeProps: ['data'],
+  });
+
+  const hasData =
+    (data?.prompt.length ?? 0) > 0 && (data?.answer.length ?? 0) > 0;
+
+  return (
+    <Show when={hasData}>
+      <View style={styles.wrapper}>
+        <Image
+          resizeMethod="scale"
+          resizeMode="contain"
+          source={require('@images/common/prompt-answer.webp')}
+          style={styles.quoteImage}
+        />
+
+        <Stack gap={dimensions[2]}>
+          <StyledText style={styles.prompt} variant="b2-m">
+            {data?.prompt}
+          </StyledText>
+          <StyledText style={styles.answer} variant="h4">
+            {data?.answer}
+          </StyledText>
+        </Stack>
+      </View>
+    </Show>
+  );
+};
+
+export default PromptAnswerField;

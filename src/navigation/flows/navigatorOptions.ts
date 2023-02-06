@@ -7,6 +7,7 @@ const navigatorOptions: NativeStackNavigationOptions = {
   animation: 'fade',
   contentStyle: { backgroundColor: colors.transparent },
   orientation: 'portrait',
+  freezeOnBlur: true,
 };
 
 export default navigatorOptions;
