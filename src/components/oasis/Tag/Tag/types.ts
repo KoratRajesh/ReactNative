@@ -1,4 +1,4 @@
-import { colorSchemes } from './colorSchemes';
+import colorSchemes from './colorSchemes';
 
 export interface Props {
   colorScheme?: keyof typeof colorSchemes;

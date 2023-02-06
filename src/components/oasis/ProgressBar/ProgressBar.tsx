@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, {
+  Extrapolation,
+  interpolate,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -15,11 +17,17 @@ const ProgressBar = ({ progress, color = colors.lilacPurple }: Props) => {
   const progressAnimation = useSharedValue(0);
 
   const progressBarStyle = useAnimatedStyle(() => {
-    const width = `${progressAnimation.value}%`;
+    const percentWidth = interpolate(
+      progressAnimation.value,
+      [0, 100],
+      [0, 100],
+      Extrapolation.CLAMP
+    );
+
     return {
-      width,
       backgroundColor: color,
       opacity: progressAnimation.value === 0 ? 0 : 1,
+      width: `${percentWidth}%`,
     };
   });
 
