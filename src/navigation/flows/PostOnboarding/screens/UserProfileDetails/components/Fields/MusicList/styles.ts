@@ -18,6 +18,7 @@ const styles = StyleSheet.create({
   },
   chipTitle: { color: colors.vampireBlack },
   title: { color: colors.vampireBlack },
+  wrapper: { marginBottom: dimensions[7] },
 });
 
 export default styles;

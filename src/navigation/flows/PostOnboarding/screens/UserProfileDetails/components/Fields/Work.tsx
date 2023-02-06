@@ -1,7 +1,9 @@
 import LabelValue from './LabelValue';
-import { Show } from '@components';
+import { Divider, Show, Stack } from '@components';
 
 import { useUserDetailsPartialQuery } from '@hooks';
+
+import { dimensions } from '@foundation';
 
 const WorkField = () => {
   const { data: work = '' } = useUserDetailsPartialQuery({
@@ -13,7 +15,10 @@ const WorkField = () => {
 
   return (
     <Show when={hasData}>
-      <LabelValue label="I work at" value={work} />
+      <Stack gap={dimensions[7]}>
+        <Divider />
+        <LabelValue label="I work at" value={work} />
+      </Stack>
     </Show>
   );
 };

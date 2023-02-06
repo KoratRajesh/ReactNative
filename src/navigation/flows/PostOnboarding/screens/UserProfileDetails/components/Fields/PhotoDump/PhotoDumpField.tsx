@@ -1,6 +1,6 @@
 import { Image, View } from 'react-native';
 
-import { Carousel, Show, Stack, StyledText } from '@components';
+import { Carousel, Divider, Show, Stack, StyledText } from '@components';
 
 import { useUserDetailsPartialQuery } from '@hooks';
 
@@ -25,13 +25,17 @@ const PhotoDumpField = () => {
 
   return (
     <Show when={hasData}>
-      <Stack gap={dimensions[4]}>
-        <StyledText style={styles.title} variant="h4">
-          My photo dump
-        </StyledText>
-        <Carousel hasBullets isNested columnsPerTile={4}>
-          {renderedImages}
-        </Carousel>
+      <Stack gap={dimensions[7]} style={styles.wrapper}>
+        <Divider />
+
+        <Stack gap={dimensions[4]}>
+          <StyledText style={styles.title} variant="h4">
+            My photo dump
+          </StyledText>
+          <Carousel hasBullets isNested columnsPerTile={4}>
+            {renderedImages}
+          </Carousel>
+        </Stack>
       </Stack>
     </Show>
   );

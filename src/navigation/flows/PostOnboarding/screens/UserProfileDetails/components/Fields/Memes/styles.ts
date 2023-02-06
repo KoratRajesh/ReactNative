@@ -28,6 +28,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   title: { color: colors.vampireBlack },
+  wrapper: { marginBottom: dimensions[7] },
 });
 
 export default styles;

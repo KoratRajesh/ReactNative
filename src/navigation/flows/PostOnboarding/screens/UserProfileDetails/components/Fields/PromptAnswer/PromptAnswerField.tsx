@@ -1,6 +1,6 @@
 import { Image, View } from 'react-native';
 
-import { Show, Stack, StyledText } from '@components';
+import { Divider, Show, Stack, StyledText } from '@components';
 
 import { useUserDetailsPartialQuery } from '@hooks';
 
@@ -21,23 +21,27 @@ const PromptAnswerField = () => {
 
   return (
     <Show when={hasData}>
-      <View style={styles.wrapper}>
-        <Image
-          resizeMethod="scale"
-          resizeMode="contain"
-          source={require('@images/common/prompt-answer.webp')}
-          style={styles.quoteImage}
-        />
+      <Stack gap={dimensions[7]} style={styles.wrapper}>
+        <Divider />
 
-        <Stack gap={dimensions[2]}>
-          <StyledText style={styles.prompt} variant="b2-m">
-            {data?.prompt}
-          </StyledText>
-          <StyledText style={styles.answer} variant="h4">
-            {data?.answer}
-          </StyledText>
-        </Stack>
-      </View>
+        <View style={styles.innerWrapper}>
+          <Image
+            resizeMethod="scale"
+            resizeMode="contain"
+            source={require('@images/common/prompt-answer.webp')}
+            style={styles.quoteImage}
+          />
+
+          <Stack gap={dimensions[2]}>
+            <StyledText style={styles.prompt} variant="b2-m">
+              {data?.prompt}
+            </StyledText>
+            <StyledText style={styles.answer} variant="h4">
+              {data?.answer}
+            </StyledText>
+          </Stack>
+        </View>
+      </Stack>
     </Show>
   );
 };

@@ -19,6 +19,7 @@ const styles = StyleSheet.create({
     padding: PADDING,
   },
   title: { color: colors.vampireBlack },
+  wrapper: { marginBottom: dimensions[7] },
 });
 
 export default styles;

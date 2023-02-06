@@ -2,6 +2,7 @@ import { Image } from 'react-native';
 
 import {
   BidirectionalGapContainer,
+  Divider,
   Show,
   Stack,
   StyledText,
@@ -34,13 +35,17 @@ const MusicListField = () => {
 
   return (
     <Show when={hasData}>
-      <Stack gap={dimensions[3]}>
-        <StyledText style={styles.title} variant="h4">
-          My playlist
-        </StyledText>
-        <BidirectionalGapContainer gap={dimensions[3]}>
-          {renderedChips}
-        </BidirectionalGapContainer>
+      <Stack gap={dimensions[7]} style={styles.wrapper}>
+        <Divider />
+
+        <Stack gap={dimensions[3]}>
+          <StyledText style={styles.title} variant="h4">
+            My playlist
+          </StyledText>
+          <BidirectionalGapContainer gap={dimensions[3]}>
+            {renderedChips}
+          </BidirectionalGapContainer>
+        </Stack>
       </Stack>
     </Show>
   );

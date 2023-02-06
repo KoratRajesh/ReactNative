@@ -22,6 +22,7 @@ const styles = StyleSheet.create({
   tileName: { color: colors.vampireBlack },
   tileWrapper: { flex: 1 },
   title: { color: colors.vampireBlack },
+  wrapper: { marginBottom: dimensions[7] },
 });
 
 export default styles;

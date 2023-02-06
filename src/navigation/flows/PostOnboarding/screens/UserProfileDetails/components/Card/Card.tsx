@@ -1,7 +1,7 @@
 import { NativeScrollEvent, NativeSyntheticEvent, View } from 'react-native';
 import Animated, { useSharedValue } from 'react-native-reanimated';
 
-import { Divider, ScrollIndicator, Stack } from '@components';
+import { ScrollIndicator, Stack } from '@components';
 import ProfilePic from '../ProfilePic';
 import {
   BingeListField,
@@ -52,31 +52,18 @@ const Card = () => {
           </Stack>
 
           {/**
-           * TODO: Move divider inside respective components so that they can also be hid
-           * when the particular component isn't visible.
+           * TODO: Change to stack and remove margin bottom inside every component when
+           * gap support is available.
            */}
-          <Stack gap={dimensions[7]}>
-            <Divider />
+          <View>
             <PhotoDumpField />
-
-            <Divider />
             <PromptAnswerField />
-
-            <Divider />
             <MemesField />
-
-            <Divider />
             <SchoolField />
-
-            <Divider />
             <BingeListField />
-
-            <Divider />
             <MusicListField />
-
-            <Divider />
             <WorkField />
-          </Stack>
+          </View>
         </Stack>
       </Animated.ScrollView>
 

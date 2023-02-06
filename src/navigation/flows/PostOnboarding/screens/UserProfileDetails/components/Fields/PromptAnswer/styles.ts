@@ -4,6 +4,12 @@ import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   answer: { color: colors.vampireBlack },
+  innerWrapper: {
+    backgroundColor: colors.titanPurple,
+    borderRadius: borderRadii['sm'],
+    padding: dimensions[4],
+    position: 'relative',
+  },
   prompt: { color: colors.onyx },
   quoteImage: {
     height: dimensions[6],
@@ -13,12 +19,7 @@ const styles = StyleSheet.create({
     top: -dimensions[3],
     width: dimensions[8],
   },
-  wrapper: {
-    backgroundColor: colors.titanPurple,
-    borderRadius: borderRadii['sm'],
-    padding: dimensions[4],
-    position: 'relative',
-  },
+  wrapper: { marginBottom: dimensions[7] },
 });
 
 export default styles;
