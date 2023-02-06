@@ -14,7 +14,7 @@ import Animated, {
 import { AnimatedStyledText, Show, Tag } from '@components';
 import ProgressRing from '../ProgressRing';
 
-import { useUserDetailsQuery } from '@hooks';
+import { useUserDetailsPercentComplete, useUserDetailsQuery } from '@hooks';
 
 import { getAge } from '@utils';
 
@@ -40,10 +40,6 @@ const LARGE_LEFT_OFFSET = (DEFAULT_BAR_WIDTH - LARGE_AVATAR_SIZE) / 2;
 const Avatar = ({ collapseProgress, selfRectRef, onPress }: Props) => {
   const { data, isFetching } = useUserDetailsQuery();
   const age = data ? getAge(data.dob) : 0;
-
-  // TODO: Add percent complete.
-  const percentComplete = 81;
-  const percentCompleteLabel = `${percentComplete}% completed`;
 
   const imageTileStyle = useAnimatedStyle(() => {
     const isLayoutAvailable = !!selfRectRef.current;
@@ -100,10 +96,7 @@ const Avatar = ({ collapseProgress, selfRectRef, onPress }: Props) => {
       >
         <View style={styles.circleWrapper}>
           <Animated.View style={[styles.imageWrapper, imageWrapperStyle]}>
-            <ProgressRing
-              completePercent={percentComplete}
-              style={styles.percentRing}
-            />
+            <ProfileProgressRing />
             <Show when={!isFetching}>
               <Image
                 source={{ uri: data?.profilePhotoUrl }}
@@ -112,7 +105,7 @@ const Avatar = ({ collapseProgress, selfRectRef, onPress }: Props) => {
             </Show>
           </Animated.View>
           <Animated.View style={[styles.tagWrapper, tagWrapperStyle]}>
-            <Tag colorScheme="purple" label={percentCompleteLabel} size="md" />
+            <ProfilePercentCompleteTag />
           </Animated.View>
         </View>
       </AnimatedPressable>
@@ -222,6 +215,24 @@ const NameAgeLabel = ({
       </AnimatedStyledText>
     </Animated.View>
   );
+};
+
+const ProfileProgressRing = () => {
+  const { percentComplete } = useUserDetailsPercentComplete();
+
+  return (
+    <ProgressRing
+      completePercent={percentComplete}
+      style={styles.percentRing}
+    />
+  );
+};
+
+const ProfilePercentCompleteTag = () => {
+  const { percentComplete } = useUserDetailsPercentComplete();
+  const percentCompleteLabel = `${percentComplete}% completed`;
+
+  return <Tag colorScheme="purple" label={percentCompleteLabel} size="md" />;
 };
 
 export default Avatar;
