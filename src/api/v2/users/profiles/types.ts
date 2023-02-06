@@ -16,7 +16,7 @@ export interface ArtistRawData {
 
 export interface ArtistsPayloadData {
   external_ids: string[];
-  external_source: string;
+  external_source?: string;
 }
 
 export interface WatchlistItemRawData {
@@ -34,7 +34,7 @@ export interface WatchlistPayloadData {
     external_id: number;
     type: string;
   }>;
-  external_source: string;
+  external_source?: string;
 }
 
 export interface UserProfileRawData {
@@ -107,7 +107,9 @@ export type SaveUserProfileAPIInputData = Nullable<
   Partial<{
     artists: {
       externalIds: string[];
-      externalSource: string;
+
+      // Not needed only when the array is empty. Otherwise mandatory in all cases.
+      externalSource?: string;
     };
     bio: string;
     dob: Date;
@@ -131,7 +133,9 @@ export type SaveUserProfileAPIInputData = Nullable<
         externalId: number;
         type: string;
       }>;
-      externalSource: string;
+
+      // Not needed only when the array is empty. Otherwise mandatory in all cases.
+      externalSource?: string;
     };
     work: string;
   }>
