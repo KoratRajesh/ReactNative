@@ -5,10 +5,15 @@ import { BackWithShaftIcon, IconButton, OutlinedText } from '@components';
 import styles from './styles';
 import { dimensions } from '@foundation';
 
-const Header = () => {
+import { Props } from './types';
+
+const Header = ({ onBackPress }: Props) => {
   return (
     <View style={styles.wrapper}>
-      <IconButton icon={<BackWithShaftIcon size={dimensions[5]} />} />
+      <IconButton
+        icon={<BackWithShaftIcon size={dimensions[5]} />}
+        onPress={onBackPress}
+      />
 
       <OutlinedText shadowVariant="lg" variant="h2">
         EDIT PROFILE

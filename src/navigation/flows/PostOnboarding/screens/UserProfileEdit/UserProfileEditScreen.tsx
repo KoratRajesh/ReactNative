@@ -7,11 +7,19 @@ import { Card, Header, ProfileProgressBar } from './components';
 import styles from './styles';
 import { dimensions } from '@foundation';
 
-const UserProfileEditScreen = () => {
+import { Props } from './types';
+
+const UserProfileEditScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(dimensions[10], bottom),
     paddingTop: Math.max(top, dimensions[14]),
+  };
+
+  const navigateToPreviousScreen = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
   };
 
   return (
@@ -21,7 +29,7 @@ const UserProfileEditScreen = () => {
           gap={dimensions[5]}
           style={{ ...styles.wrapper, ...wrapperStyle }}
         >
-          <Header />
+          <Header onBackPress={navigateToPreviousScreen} />
 
           <Stack gap={dimensions[4]} style={styles.innerWrapper}>
             <ProfileProgressBar />

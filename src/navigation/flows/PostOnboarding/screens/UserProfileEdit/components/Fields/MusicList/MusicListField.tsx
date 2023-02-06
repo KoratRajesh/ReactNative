@@ -113,7 +113,6 @@ const MusicListField = forwardRef<FieldRef>((_, ref) => {
   const renderedChips: ReactNode[] = [];
   musicItems.forEach((item) => {
     const removeItem = () => {
-      console.log('remove');
       dispatch({
         item,
         action: 'REMOVE',
