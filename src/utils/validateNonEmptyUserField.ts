@@ -6,8 +6,9 @@ const validateNonEmptyUserField = (
   return (
     fieldData !== null &&
     fieldData !== undefined &&
-    (Array.isArray(fieldData) || typeof fieldData === 'string') &&
-    fieldData.length > 0
+    (fieldData instanceof Date ||
+      ((Array.isArray(fieldData) || typeof fieldData === 'string') &&
+        fieldData.length > 0))
   );
 };
 

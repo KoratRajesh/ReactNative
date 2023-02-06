@@ -2,6 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
   HomeScreen,
+  UserProfileDetailsScreen,
   UserProfileEditScreen,
   UserProfileOverviewScreen,
 } from './screens';
@@ -27,6 +28,12 @@ const PostOnboardingFlow = () => {
       <PostOnboardingFlowStack.Screen
         component={UserProfileEditScreen}
         name="UserProfileEdit"
+        options={{ presentation: 'containedModal' }}
+      />
+      <PostOnboardingFlowStack.Screen
+        component={UserProfileDetailsScreen}
+        name="UserProfileDetails"
+        options={{ presentation: 'transparentModal' }}
       />
     </PostOnboardingFlowStack.Navigator>
   );

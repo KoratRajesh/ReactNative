@@ -18,6 +18,11 @@ const styles = StyleSheet.create({
 
   // TODO: Rectify when gap support is available.
   primaryDetailsWrapper: { marginBottom: dimensions[4] },
+  scrollIndicatorWrapper: {
+    position: 'absolute',
+    right: dimensions[3],
+    top: dimensions[3],
+  },
   wrapper: {
     backgroundColor: colors.white,
     borderColor: colors.vampireBlack,

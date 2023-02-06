@@ -1,8 +1,8 @@
 import { useRef } from 'react';
-import { View } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
+import { NativeScrollEvent, NativeSyntheticEvent, View } from 'react-native';
+import Animated, { useSharedValue } from 'react-native-reanimated';
 
-import { Stack } from '@components';
+import { ScrollIndicator, Stack } from '@components';
 import {
   BingeListField,
   FieldRef,
@@ -25,6 +25,15 @@ import { dimensions } from '@foundation';
 import { ExtraProfileSection } from '../../types';
 
 const Card = () => {
+  const scrollPercent = useSharedValue(0);
+  const updatePercent = ({
+    nativeEvent,
+  }: NativeSyntheticEvent<NativeScrollEvent>) => {
+    scrollPercent.value =
+      (nativeEvent.contentOffset.y * 100) /
+      (nativeEvent.contentSize.height - nativeEvent.layoutMeasurement.height);
+  };
+
   const bingeListFieldRef = useRef<FieldRef>(null);
   const memesFieldRef = useRef<FieldRef>(null);
   const musicListFieldRef = useRef<FieldRef>(null);
@@ -45,7 +54,11 @@ const Card = () => {
 
   return (
     <View style={styles.wrapper}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <Animated.ScrollView
+        scrollEventThrottle={16}
+        showsVerticalScrollIndicator={false}
+        onScroll={updatePercent}
+      >
         <ProfilePic />
 
         <View style={styles.formWrapper}>
@@ -77,7 +90,11 @@ const Card = () => {
 
           <UnfilledSections pressHandlers={unfilledFieldCardPressHandlers} />
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
+
+      <View style={styles.scrollIndicatorWrapper}>
+        <ScrollIndicator scrollPercentProgress={scrollPercent} />
+      </View>
     </View>
   );
 };

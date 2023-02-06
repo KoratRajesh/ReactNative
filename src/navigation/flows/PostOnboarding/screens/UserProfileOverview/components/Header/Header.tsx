@@ -87,7 +87,7 @@ const Header = ({ scrollOffset }: Props) => {
   };
 
   const navigateToProfileEditScreen = () => {
-    navigation.navigate('UserProfileOverview');
+    navigation.navigate('UserProfileDetails');
   };
 
   return (
