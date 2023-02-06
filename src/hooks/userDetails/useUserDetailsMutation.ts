@@ -52,6 +52,7 @@ const useUserDetailsMutation = ({
         QueryKeyGenerator.SelfUser()
       );
 
+      // Update data updates instantly (treating this mutation as an "optimistic update").
       queryClient.setQueryData<Partial<UserProfile>>(
         QueryKeyGenerator.SelfUser(),
         (prevData = {}) => {
@@ -96,11 +97,17 @@ const useUserDetailsMutation = ({
         }
       );
 
+      // Invalidate to trigger re-fetch of user details query.
+      queryClient.invalidateQueries({
+        queryKey: QueryKeyGenerator.SelfUser(),
+      });
+
       if (onSuccess) {
         onSuccess(data, userData, context);
       }
     },
     onError: (error, variables, oldUserData) => {
+      // Roll back data updates and reflect the previous data before mutation.
       queryClient.setQueryData(QueryKeyGenerator.SelfUser(), oldUserData);
 
       if (onError) {

@@ -1,11 +1,13 @@
 import { ProgressBar, Stack, StyledText } from '@components';
 
+import { useUserDetailsPercentComplete } from '@hooks';
+
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
-import { Props } from './types';
+const ProfileProgressBar = () => {
+  const { percentComplete } = useUserDetailsPercentComplete();
 
-const ProfileProgressBar = ({ percentComplete }: Props) => {
   return (
     <Stack direction="row" gap={dimensions[2]} style={styles.wrapper}>
       <ProgressBar color={colors.comicYellow} progress={percentComplete} />

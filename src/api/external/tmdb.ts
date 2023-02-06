@@ -57,7 +57,7 @@ const searchMedia: SearchMediaApi = async ({ abortSignal, searchTerm }) => {
       return;
     }
 
-    const type = item.media_type === 'tv' ? 'tvShow' : 'movie';
+    const type = item.media_type === 'tv' ? 'tv_shows' : 'movies';
     const name =
       item.original_title ??
       item.original_name ??

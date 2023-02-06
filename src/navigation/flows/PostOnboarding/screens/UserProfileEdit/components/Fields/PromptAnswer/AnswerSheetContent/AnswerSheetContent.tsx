@@ -32,9 +32,10 @@ const AnswerSheetContent = (props: Props) => {
 };
 
 const AnswerForm = ({
-  initialValue = '',
+  selectedPrompt,
   onBackPress,
   onSubmit,
+  initialAnswer = '',
 }: AnswerFormProps) => {
   /**
    * Based on Bottom sheet keyboard handling guide for custom text inputs.
@@ -48,7 +49,7 @@ const AnswerForm = ({
     shouldHandleKeyboardEvents.value = false;
   };
 
-  const [answer, setAnswer] = useState(initialValue);
+  const [answer, setAnswer] = useState(initialAnswer);
   const isEmpty = answer.length === 0;
   const saveAnswer = () => {
     onSubmit(answer);
@@ -62,8 +63,8 @@ const AnswerForm = ({
       <View style={styles.answerBoxWrapper}>
         <TextArea
           blurOnSubmit
-          defaultValue={initialValue}
-          label="Award I should be nominated for"
+          defaultValue={initialAnswer}
+          label={selectedPrompt}
           maxLength={ANSWER_MAX_LENGTH}
           onBlur={blurHandler}
           onChangeText={setAnswer}

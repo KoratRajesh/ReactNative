@@ -1,5 +1,6 @@
 export interface AnswerFormProps {
-  initialValue?: string;
+  selectedPrompt: string;
+  initialAnswer?: string;
   onBackPress: () => void;
   onSubmit: (answer: string) => void;
 }

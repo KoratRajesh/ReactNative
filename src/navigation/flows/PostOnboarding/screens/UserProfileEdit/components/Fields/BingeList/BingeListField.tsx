@@ -1,21 +1,34 @@
-import { ReactNode, useReducer, useRef } from 'react';
+import {
+  forwardRef,
+  ReactNode,
+  useImperativeHandle,
+  useReducer,
+  useRef,
+} from 'react';
 import { View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import Constants from 'expo-constants';
 
-import { Carousel, Stack, StyledText } from '@components';
+import { Carousel, Divider, Show, Stack, StyledText } from '@components';
 import BottomSheetContent from './BottomSheetContent';
 import BottomSheet from '../../BottomSheet';
 import CarouselAddCard from '../../CarouselAddCard';
 import CarouselImageCard from '../../CarouselImageCard';
 import SectionHeader from '../../SectionHeader';
 
-import { interestReducer } from '../../../utils';
+import { useUserDetailsMutation, useUserDetailsPartialQuery } from '@hooks';
+
+import {
+  interestReducer,
+  InterestReducerPayload,
+  InterestReducerState,
+} from '../../../utils';
 
 import styles from './styles';
 import { borderWidths, dimensions } from '@foundation';
 
 import { UnregisteredWatchlistItem } from '@types';
+import { FieldRef } from '../types';
 
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userBingeListMaxCount;
@@ -29,32 +42,94 @@ const ITEM_NAME_CHAR_LIMIT = 25;
 const HEADER_CAROUSEL_GAP = dimensions[4] - dimensions[2];
 const TILE_ASPECT_RATIO = 590 / 900;
 
-const BingeListField = () => {
+const BingeListField = forwardRef<FieldRef>((_, ref) => {
   // TODO: Integrate with backend.
   const [{ items: mediaItems }, dispatch] = useReducer(
-    (state, payload) =>
-      interestReducer<UnregisteredWatchlistItem>(state, payload),
-    {
-      items: new Map(),
-    }
+    (
+      state: InterestReducerState<UnregisteredWatchlistItem>,
+      payload: InterestReducerPayload<UnregisteredWatchlistItem>
+    ) => interestReducer<UnregisteredWatchlistItem>(state, payload),
+    { items: new Map() }
   );
 
-  const bottomSheetRef = useRef<BottomSheetModal>(null);
-  const openSheet = () => {
-    bottomSheetRef.current?.present();
+  const hasData = mediaItems.size > 0;
+  const addedItemsCountLabel = `Added ${mediaItems.size} of ${ITEMS_MAX_COUNT} movies/shows`;
+
+  useUserDetailsPartialQuery({
+    select: (userData) => userData.watchlist,
+    notifyOnChangeProps: ['data'],
+    onSuccess: (watchlist) => {
+      dispatch({ action: 'INITIALIZE', list: watchlist });
+    },
+  });
+
+  // TODO: Show snackbar on mutation failure.
+  const { mutate } = useUserDetailsMutation({
+    onError: (_, __, oldData) => {
+      if (oldData?.watchlist) {
+        dispatch({ action: 'RE_INITIALIZE', list: oldData.watchlist });
+      }
+    },
+  });
+  const updateOnServer = (
+    watchlistDataMap: Map<number, UnregisteredWatchlistItem>
+  ) => {
+    const watchlistItemList: {
+      externalId: number;
+      type: string;
+    }[] = [];
+
+    /**
+     * TODO: Enable passing the array of shows to mutation and move all this logic inside
+     * the mutation hook.
+     */
+    let watchlistDataSource = '';
+    watchlistDataMap.forEach((item) => {
+      watchlistItemList.push({
+        externalId: item.externalId,
+        type: item.type,
+      });
+
+      /**
+       * Currently, it is assumed that only one source is used for fetching watchlist
+       * data. In case it happens to have multiple sources, a batching mechanism is needed
+       * where data is grouped into batches based on their source and updated on server as
+       * per backend allows.
+       */
+      watchlistDataSource = item.externalSource;
+    });
+
+    mutate({
+      watchlist: {
+        entities: watchlistItemList,
+        externalSource: watchlistDataSource,
+      },
+    });
   };
+
+  const bottomSheetRef = useRef<BottomSheetModal>(null);
+  const openSheet = () => bottomSheetRef.current?.present();
+  useImperativeHandle(ref, () => ({ onAddField: openSheet }));
 
   const replaceItemsAndCloseSheet = (
     items: Map<number, UnregisteredWatchlistItem>
   ) => {
     bottomSheetRef.current?.dismiss();
-    dispatch({ action: 'REPLACE_ALL', items });
+    dispatch({
+      items,
+      action: 'REPLACE_ALL',
+      callback: updateOnServer,
+    });
   };
 
   const renderedTiles: ReactNode[] = [];
   mediaItems.forEach((item) => {
     const removeItem = () => {
-      dispatch({ action: 'REMOVE', item });
+      dispatch({
+        item,
+        action: 'REMOVE',
+        callback: updateOnServer,
+      });
     };
 
     const name =
@@ -82,7 +157,6 @@ const BingeListField = () => {
     );
   });
 
-  const addedItemsCountLabel = `Added ${mediaItems.size} of ${ITEMS_MAX_COUNT} movies/shows`;
   const renderedAddShowTile =
     mediaItems.size < ITEMS_MAX_COUNT ? (
       <View style={styles.carouselAddCardWrapper}>
@@ -92,23 +166,28 @@ const BingeListField = () => {
 
   return (
     <>
-      <Stack gap={HEADER_CAROUSEL_GAP}>
-        <SectionHeader
-          heading="My binge list"
-          subHeading={addedItemsCountLabel}
-        />
-        <Carousel
-          hasBullets
-          isNested
-          aspectRatio={TILE_ASPECT_RATIO}
-          columnsPerTile={4}
-          widthDeviation={2 * borderWidths.normal}
-          wrapperStyle={styles.carousel}
-        >
-          {renderedTiles}
-          {renderedAddShowTile}
-        </Carousel>
-      </Stack>
+      <Show when={hasData}>
+        <Stack gap={dimensions[7]} style={styles.wrapper}>
+          <Divider />
+          <Stack gap={HEADER_CAROUSEL_GAP}>
+            <SectionHeader
+              heading="My binge list"
+              subHeading={addedItemsCountLabel}
+            />
+            <Carousel
+              hasBullets
+              isNested
+              aspectRatio={TILE_ASPECT_RATIO}
+              columnsPerTile={4}
+              widthDeviation={2 * borderWidths.normal}
+              wrapperStyle={styles.carousel}
+            >
+              {renderedTiles}
+              {renderedAddShowTile}
+            </Carousel>
+          </Stack>
+        </Stack>
+      </Show>
 
       <BottomSheet ref={bottomSheetRef}>
         <BottomSheetContent
@@ -119,6 +198,6 @@ const BingeListField = () => {
       </BottomSheet>
     </>
   );
-};
+});
 
 export default BingeListField;

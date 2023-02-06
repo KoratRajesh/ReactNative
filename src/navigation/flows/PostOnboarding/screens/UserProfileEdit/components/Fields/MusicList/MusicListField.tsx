@@ -1,4 +1,10 @@
-import { ReactNode, useReducer, useRef } from 'react';
+import {
+  forwardRef,
+  ReactNode,
+  useImperativeHandle,
+  useReducer,
+  useRef,
+} from 'react';
 import { Image, Pressable } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import Constants from 'expo-constants';
@@ -6,6 +12,8 @@ import Constants from 'expo-constants';
 import {
   BidirectionalGapContainer,
   CrossIcon,
+  Divider,
+  Show,
   Stack,
   StyledText,
 } from '@components';
@@ -14,39 +22,103 @@ import PlusIcon from './PlusIcon';
 import BottomSheet from '../../BottomSheet';
 import SectionHeader from '../../SectionHeader';
 
-import { interestReducer } from '../../../utils';
+import { useUserDetailsMutation, useUserDetailsPartialQuery } from '@hooks';
+
+import {
+  interestReducer,
+  InterestReducerPayload,
+  InterestReducerState,
+} from '../../../utils';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import { AddArtistChipProps, ArtistChipProps } from './types';
+import { FieldRef } from '../types';
 import { UnregisteredArtist } from '@types';
 
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
 
-const MusicListField = () => {
+const MusicListField = forwardRef<FieldRef>((_, ref) => {
   const [{ items: musicItems }, dispatch] = useReducer(
-    (state, payload) => interestReducer<UnregisteredArtist>(state, payload),
+    (
+      state: InterestReducerState<UnregisteredArtist>,
+      payload: InterestReducerPayload<UnregisteredArtist>
+    ) => interestReducer<UnregisteredArtist>(state, payload),
     { items: new Map() }
   );
+
+  const hasData = musicItems.size > 0;
+  const sectionSubHeading = `Added ${musicItems.size} of ${ITEMS_MAX_COUNT} artists`;
+
+  useUserDetailsPartialQuery({
+    select: (userData) => userData.artists,
+    notifyOnChangeProps: ['data'],
+    onSuccess: (artistList) => {
+      dispatch({ action: 'INITIALIZE', list: artistList });
+    },
+  });
+
+  // TODO: Show snackbar on mutation failure.
+  const { mutate } = useUserDetailsMutation({
+    onError: (_, __, oldData) => {
+      if (oldData?.artists) {
+        dispatch({ action: 'RE_INITIALIZE', list: oldData.artists });
+      }
+    },
+  });
+  const updateOnServer = (artistsDataMap: Map<string, UnregisteredArtist>) => {
+    /**
+     * TODO: Enable passing the array of artists to mutation and move all this logic
+     * inside the mutation hook.
+     */
+    const artistIdList: string[] = [];
+    let artistDataSource = '';
+    artistsDataMap.forEach((artist) => {
+      artistIdList.push(artist.externalId);
+
+      /**
+       * Currently, it is assumed that only one source is used for fetching artists data.
+       * In case it happens to have multiple sources, a batching mechanism is needed where
+       * data is grouped into batches based on their source and updated on server as per
+       * backend allows.
+       */
+      artistDataSource = artist.externalSource;
+    });
+
+    mutate({
+      artists: {
+        externalIds: artistIdList,
+        externalSource: artistDataSource,
+      },
+    });
+  };
 
   const replaceItemsAndCloseSheet = (
     items: Map<string, UnregisteredArtist>
   ) => {
     bottomSheetRef.current?.dismiss();
-    dispatch({ action: 'REPLACE_ALL', items });
+    dispatch({
+      items,
+      action: 'REPLACE_ALL',
+      callback: updateOnServer,
+    });
   };
 
   const bottomSheetRef = useRef<BottomSheetModal>(null);
-  const openSheet = () => {
-    bottomSheetRef.current?.present();
-  };
+  const openSheet = () => bottomSheetRef.current?.present();
+  useImperativeHandle(ref, () => ({ onAddField: openSheet }));
 
   const renderedChips: ReactNode[] = [];
   musicItems.forEach((item) => {
     const removeItem = () => {
-      dispatch({ action: 'REMOVE', item });
+      console.log('remove');
+      dispatch({
+        item,
+        action: 'REMOVE',
+        callback: updateOnServer,
+      });
     };
 
     renderedChips.push(
@@ -63,17 +135,24 @@ const MusicListField = () => {
     musicItems.size < ITEMS_MAX_COUNT ? (
       <AddArtistChip onPress={openSheet} />
     ) : null;
-  const sectionSubHeading = `Added ${musicItems.size} of ${ITEMS_MAX_COUNT} artists`;
 
   return (
     <>
-      <Stack gap={dimensions[4]}>
-        <SectionHeader heading="My playlist" subHeading={sectionSubHeading} />
-        <BidirectionalGapContainer gap={dimensions[3]}>
-          {renderedChips}
-          {renderedAddArtistChip}
-        </BidirectionalGapContainer>
-      </Stack>
+      <Show when={hasData}>
+        <Stack gap={dimensions[7]} style={styles.wrapper}>
+          <Divider />
+          <Stack gap={dimensions[4]}>
+            <SectionHeader
+              heading="My playlist"
+              subHeading={sectionSubHeading}
+            />
+            <BidirectionalGapContainer gap={dimensions[3]}>
+              {renderedChips}
+              {renderedAddArtistChip}
+            </BidirectionalGapContainer>
+          </Stack>
+        </Stack>
+      </Show>
 
       <BottomSheet ref={bottomSheetRef}>
         <BottomSheetContent
@@ -84,7 +163,7 @@ const MusicListField = () => {
       </BottomSheet>
     </>
   );
-};
+});
 
 const ArtistChip = ({ name, photoUrl, onRemove }: ArtistChipProps) => {
   return (

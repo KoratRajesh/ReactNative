@@ -16,17 +16,28 @@ type Payload =
       localFileUrl: string;
     }
   | {
+      action: 'REMOVE';
+      localFileUrl: string;
+      callback?: (imageMap: Data['images']) => void;
+    }
+  | {
+      action: 'REMOVE';
+      remoteUrl: string;
+      callback?: (imageMap: Data['images']) => void;
+    }
+  | {
+      action: 'INITIALIZE_WITH_REMOTE';
+      urlList: string[];
+    }
+  | {
+      action: 'RE_INITIALIZE_WITH_REMOTE';
+      urlList: string[];
+    }
+  | {
       action: 'UPDATE_REMOTE_URL';
       localFileUrl: string;
       remoteUrl: string;
-    }
-  | {
-      action: 'REMOVE';
-      localFileUrl: string;
-    }
-  | {
-      action: 'REMOVE';
-      remoteUrl: string;
+      callback?: (imageMap: Data['images']) => void;
     };
 
 const galleryImagesReducer = (data: Data, payload: Payload) => {
@@ -41,7 +52,24 @@ const galleryImagesReducer = (data: Data, payload: Payload) => {
         localFileUrl: payload.localFileUrl,
       });
 
-      return { ...data };
+      return { images: data.images };
+    case 'INITIALIZE_WITH_REMOTE':
+      if (data.images.size > 0) {
+        return data;
+      }
+
+      payload.urlList.forEach((url) => {
+        data.images.set(url, { remoteUrl: url });
+      });
+
+      return { images: data.images };
+    case 'RE_INITIALIZE_WITH_REMOTE':
+      data.images.clear();
+      payload.urlList.forEach((url) => {
+        data.images.set(url, { remoteUrl: url });
+      });
+
+      return { images: data.images };
     case 'REMOVE':
       if ('remoteUrl' in payload && data.images.has(payload.remoteUrl)) {
         data.images.delete(payload.remoteUrl);
@@ -52,13 +80,25 @@ const galleryImagesReducer = (data: Data, payload: Payload) => {
         data.images.delete(payload.localFileUrl);
       }
 
-      return { ...data };
+      setTimeout(() => {
+        if (payload.callback) {
+          payload.callback(data.images);
+        }
+      });
+
+      return { images: data.images };
     case 'UPDATE_REMOTE_URL':
       if (imageData) {
         imageData['remoteUrl'] = payload.remoteUrl;
         data.images.set(payload.localFileUrl, imageData);
 
-        return { ...data };
+        setTimeout(() => {
+          if (payload.callback) {
+            payload.callback(data.images);
+          }
+        });
+
+        return { images: data.images };
       }
 
       return data;

@@ -9,16 +9,15 @@ import {
 } from '@foundation';
 
 const styles = StyleSheet.create({
-  divider: { marginVertical: dimensions[7] },
-  firstDivider: {
-    marginBottom: dimensions[7],
-    marginTop: dimensions[3],
-  },
+  detailWrapper: { marginBottom: dimensions[7] },
   formWrapper: {
     paddingBottom: dimensions[10],
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
     paddingTop: dimensions[5],
   },
+
+  // TODO: Rectify when gap support is available.
+  primaryDetailsWrapper: { marginBottom: dimensions[4] },
   wrapper: {
     backgroundColor: colors.white,
     borderColor: colors.vampireBlack,

@@ -13,6 +13,8 @@ import {
 } from '@components';
 import BottomSheet from '../../BottomSheet';
 
+import { useUserDetailsMutation, useUserDetailsPartialQuery } from '@hooks';
+
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
@@ -21,40 +23,31 @@ import { BottomSheetContentProps } from './types';
 const GENDERS: string[] = Constants.expoConfig?.extra?.userGenders;
 
 const GenderField = () => {
-  // TODO: Integrate with backend.
-  const genderFromData = 'Male';
+  const { data: gender = '' } = useUserDetailsPartialQuery({
+    select: (userData) => userData.gender,
+    notifyOnChangeProps: ['data'],
+  });
 
-  /**
-   * TODO: Evaluate whether this state is needed since data when saved (mutated) will be
-   * saved in the query cache at the same instance of time.
-   */
-  const [selectedGender, setSelectedGender] = useState(genderFromData);
+  // TODO: Show snackbar on mutation failure.
+  const { mutate } = useUserDetailsMutation();
+  const changeGender = (newGender: string) => mutate({ gender: newGender });
 
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   const openGenderBottomSheet = () => {
     bottomSheetRef.current?.present();
   };
 
-  const updateGender = (gender: string) => {
-    setSelectedGender(gender);
-
-    // TODO: Add logic for updating gender data on backend.
-  };
-
   return (
     <>
       <Pressable style={styles.wrapper} onPress={openGenderBottomSheet}>
-        <StyledText variant="b1-m">{selectedGender}</StyledText>
+        <StyledText variant="b1-m">{gender}</StyledText>
         <View style={styles.iconWrapper}>
           <EditIcon color={colors.black} size={dimensions[3]} />
         </View>
       </Pressable>
 
       <BottomSheet ref={bottomSheetRef} name="genderSheet">
-        <BottomSheetContent
-          selectedValue={selectedGender}
-          onSave={updateGender}
-        />
+        <BottomSheetContent selectedValue={gender} onSave={changeGender} />
       </BottomSheet>
     </>
   );

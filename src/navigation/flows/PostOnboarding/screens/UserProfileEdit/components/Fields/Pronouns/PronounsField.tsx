@@ -12,6 +12,8 @@ import {
 } from '@components';
 import BottomSheet from '../../BottomSheet';
 
+import { useUserDetailsMutation, useUserDetailsPartialQuery } from '@hooks';
+
 import styles from './styles';
 import { dimensions } from '@foundation';
 
@@ -20,35 +22,27 @@ import { BottomSheetContentProps } from './types';
 const PRONOUNS: string[] = Constants.expoConfig?.extra?.userPronouns;
 
 const PronounsField = () => {
-  // TODO: Integrate with backend
-  const [selectedData, setSelectedData] = useState(() => {
-    const selectedPronounsSet = new Set<string>([]);
-    return { pronouns: selectedPronounsSet };
+  const { data: pronouns = new Set<string>() } = useUserDetailsPartialQuery({
+    select: (userData) => new Set<string>(userData.pronouns ?? []),
+    notifyOnChangeProps: ['data'],
   });
+
+  // TODO: Show snackbar on mutation failure.
+  const { mutate } = useUserDetailsMutation();
+  const updatePronouns = (newPronouns: Set<string>) => {
+    mutate({ pronouns: [...newPronouns] });
+  };
 
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   const openBottomSheetContent = () => {
     bottomSheetRef.current?.present();
   };
 
-  const updatePronouns = (pronouns: Set<string>) => {
-    setSelectedData({ pronouns });
-
-    // TODO: Add logic for updating gender data on backend.
-  };
-
   const renderedPronouns: ReactNode[] = [];
-  selectedData.pronouns.forEach((pronoun) => {
-    const togglePronoun = () => {
-      setSelectedData((data) => {
-        if (selectedData.pronouns.has(pronoun)) {
-          data.pronouns.delete(pronoun);
-        } else {
-          data.pronouns.add(pronoun);
-        }
-
-        return { pronouns: data.pronouns };
-      });
+  pronouns.forEach((pronoun) => {
+    const removePronoun = () => {
+      pronouns.delete(pronoun);
+      updatePronouns(pronouns);
     };
 
     renderedPronouns.push(
@@ -56,7 +50,7 @@ const PronounsField = () => {
         key={pronoun}
         label={pronoun}
         variant="edit"
-        onPress={togglePronoun}
+        onPress={removePronoun}
       />
     );
   });
@@ -74,10 +68,7 @@ const PronounsField = () => {
         </BidirectionalGapContainer>
       </Pressable>
       <BottomSheet ref={bottomSheetRef} name="pronounsSheet">
-        <BottomSheetContent
-          selectedValues={selectedData.pronouns}
-          onSave={updatePronouns}
-        />
+        <BottomSheetContent selectedValues={pronouns} onSave={updatePronouns} />
       </BottomSheet>
     </>
   );

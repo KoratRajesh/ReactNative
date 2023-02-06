@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { dimensions, gridSystem } from '@foundation';
+import { colors, dimensions, gridSystem, stroke } from '@foundation';
 
 const styles = StyleSheet.create({
   bottomSheet: {
@@ -20,6 +20,22 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     width: '100%',
   },
+  deleteOptionText: { color: colors.cinnabarRed },
+  divider: {
+    backgroundColor: colors.chillGrey2,
+    height: stroke['md'],
+  },
+  menu: {
+    paddingBottom: dimensions[3],
+    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
+    paddingTop: dimensions[2],
+  },
+  menuOption: {
+    alignItems: 'center',
+    paddingVertical: dimensions[4],
+  },
+  optionText: { color: colors.vampireBlack },
+  wrapper: { marginBottom: dimensions[7] },
 });
 
 export default styles;

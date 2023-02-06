@@ -1,8 +1,10 @@
 import { ReactNode } from 'react';
-import { Image, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 
-import { Show, Stack, StyledText } from '@components';
+import { Divider, Show, Stack, StyledText } from '@components';
 import SectionHeader from '../SectionHeader';
+
+import { useUnfilledSectionList } from '../../hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -30,7 +32,7 @@ const SECTION_DATA = {
     imageSource: require('@images/user-profile-edit-screen/school.webp'),
     label: 'School',
   },
-  TV_SHOWS: {
+  WATCHLIST: {
     imageSource: require('@images/user-profile-edit-screen/tv.webp'),
     label: 'Shows',
   },
@@ -40,12 +42,17 @@ const SECTION_DATA = {
   },
 } satisfies ProfileSectionsDataMap;
 
-const UnfilledSections = ({ sections }: Props) => {
+const UnfilledSections = ({ pressHandlers }: Props) => {
+  const { list: unfilledSections } = useUnfilledSectionList();
+  const hasUnfilledSections = unfilledSections.length > 0;
+
   const renderedSections: ReactNode[] = [];
-  for (let index = 0; index < sections.length; index += 2) {
-    const rowFirstItemName = sections[index];
+  for (let index = 0; index < unfilledSections.length; index += 2) {
+    const rowFirstItemName = unfilledSections[index];
     const rowSecondItemName =
-      index + 1 === sections.length ? null : sections[index + 1];
+      index + 1 === unfilledSections.length
+        ? null
+        : unfilledSections[index + 1];
 
     const firstItemData = SECTION_DATA[rowFirstItemName];
     const secondItemData = rowSecondItemName
@@ -57,11 +64,13 @@ const UnfilledSections = ({ sections }: Props) => {
         <Tile
           imageSource={firstItemData.imageSource}
           label={firstItemData.label}
+          onPress={pressHandlers[rowFirstItemName]}
         />
         <Show fallback={<EmptyTile />} when={!!secondItemData}>
           <Tile
             imageSource={secondItemData?.imageSource}
             label={secondItemData?.label ?? ''}
+            onPress={pressHandlers[rowSecondItemName!]}
           />
         </Show>
       </Stack>
@@ -71,20 +80,24 @@ const UnfilledSections = ({ sections }: Props) => {
   }
 
   return (
-    <Stack gap={dimensions[4]}>
-      <SectionHeader
-        heading="Profile sections"
-        subHeading="Add flavour to your profile"
-      />
-
-      <Stack gap={dimensions[4]}>{renderedSections}</Stack>
-    </Stack>
+    <Show when={hasUnfilledSections}>
+      <Stack gap={dimensions[7]}>
+        <Divider />
+        <Stack gap={dimensions[4]}>
+          <SectionHeader
+            heading="Profile sections"
+            subHeading="Add flavour to your profile"
+          />
+          <Stack gap={dimensions[4]}>{renderedSections}</Stack>
+        </Stack>
+      </Stack>
+    </Show>
   );
 };
 
-const Tile = ({ label, imageSource }: TileProps) => {
+const Tile = ({ label, imageSource, onPress }: TileProps) => {
   return (
-    <View style={[styles.tile, styles.nonEmptyTile]}>
+    <Pressable style={[styles.tile, styles.nonEmptyTile]} onPress={onPress}>
       <Stack gap={dimensions[2]} style={styles.tileContentWrapper}>
         <Image
           resizeMode="contain"
@@ -93,7 +106,7 @@ const Tile = ({ label, imageSource }: TileProps) => {
         />
         <StyledText variant="b2-m">+ Add {label}</StyledText>
       </Stack>
-    </View>
+    </Pressable>
   );
 };
 

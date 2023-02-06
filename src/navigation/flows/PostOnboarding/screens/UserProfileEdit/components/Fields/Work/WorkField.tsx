@@ -1,51 +1,103 @@
-import { useRef, useState } from 'react';
-import { View } from 'react-native';
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
 import {
   BottomSheetModal,
   useBottomSheetInternal,
   useBottomSheetModal,
 } from '@gorhom/bottom-sheet';
 
-import { Button, OutlinedText, Stack } from '@components';
+import {
+  Button,
+  Divider,
+  OutlinedText,
+  Show,
+  Stack,
+  StyledText,
+} from '@components';
 import BottomSheet from '../../BottomSheet';
 import EditableLabelText from '../../EditableLabelText';
+import MenuSheet from '../../MenuSheet';
 import TextArea from '../../TextArea';
+
+import { useUserDetailsMutation, useUserDetailsPartialQuery } from '@hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
 
 import { BottomSheetContentProps } from './types';
+import { FieldRef } from '../types';
 
-const WorkField = () => {
-  /**
-   * TODO: Evaluate whether this state is needed since data when saved (mutated) will be
-   * saved in the query cache at the same instance of time.
-   */
-  const [workplace, setWorkplace] = useState('Schmooze');
-  const updateSchool = (school: string) => {
-    setWorkplace(school);
+const WorkField = forwardRef<FieldRef>((_, ref) => {
+  const { data: workplace = '' } = useUserDetailsPartialQuery({
+    select: (userData) => userData.work,
+    notifyOnChangeProps: ['data'],
+  });
 
-    // TODO: Add logic for updating gender data on backend.
+  const hasData = workplace.length > 0;
+
+  // TODO: Show snackbar on mutation failure.
+  const { mutate } = useUserDetailsMutation();
+  const updateWork = (newWorkplace: string) => {
+    mutate({ work: newWorkplace });
+  };
+
+  const closeMenuAndDeleteWork = () => {
+    menuSheetRef.current?.dismiss();
+    mutate({ work: '' });
   };
 
   const bottomSheetRef = useRef<BottomSheetModal>(null);
-  const openSchoolBottomSheet = () => {
+  const closeMenuAndOpenBottomSheet = () => {
+    menuSheetRef.current?.dismiss();
     bottomSheetRef.current?.present();
   };
 
+  const menuSheetRef = useRef<BottomSheetModal>(null);
+  const openMenuSheet = () => menuSheetRef.current?.present();
+  useImperativeHandle(ref, () => ({
+    onAddField: () => bottomSheetRef.current?.present(),
+  }));
+
   return (
     <>
-      <EditableLabelText
-        label="I work at"
-        value={workplace}
-        onEdit={openSchoolBottomSheet}
-      />
+      <Show when={hasData}>
+        <Stack gap={dimensions[7]} style={styles.wrapper}>
+          <Divider />
+          <EditableLabelText
+            label="I work at"
+            value={workplace}
+            onEdit={openMenuSheet}
+          />
+        </Stack>
+      </Show>
+
       <BottomSheet ref={bottomSheetRef} name="workSheet">
-        <BottomSheetContent initialValue={workplace} onSave={updateSchool} />
+        <BottomSheetContent initialValue={workplace} onSave={updateWork} />
       </BottomSheet>
+
+      <MenuSheet ref={menuSheetRef}>
+        <View style={styles.menu}>
+          <Pressable
+            style={styles.menuOption}
+            onPress={closeMenuAndOpenBottomSheet}
+          >
+            <StyledText style={styles.optionText} variant="b1-m">
+              Change work
+            </StyledText>
+          </Pressable>
+
+          <View style={styles.divider} />
+
+          <Pressable style={styles.menuOption} onPress={closeMenuAndDeleteWork}>
+            <StyledText style={styles.deleteOptionText} variant="b1-m">
+              Remove this section
+            </StyledText>
+          </Pressable>
+        </View>
+      </MenuSheet>
     </>
   );
-};
+});
 
 const BottomSheetContent = ({
   initialValue,

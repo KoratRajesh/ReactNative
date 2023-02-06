@@ -43,7 +43,7 @@ const BottomSheet = forwardRef<BottomSheetModal, Props>(
     return (
       <BottomSheetModal
         ref={ref}
-        backdropComponent={BottomSheetBackdropConfigured}
+        backdropComponent={Backdrop}
         handleIndicatorStyle={styles.handle}
         keyboardBlurBehavior="restore"
         snapPoints={snapPoints ?? animatedSnapPoints}
@@ -64,7 +64,7 @@ const BottomSheet = forwardRef<BottomSheetModal, Props>(
   }
 );
 
-const BottomSheetBackdropConfigured = (props: BottomSheetBackdropProps) => {
+const Backdrop = (props: BottomSheetBackdropProps) => {
   return (
     <BottomSheetBackdrop
       {...props}

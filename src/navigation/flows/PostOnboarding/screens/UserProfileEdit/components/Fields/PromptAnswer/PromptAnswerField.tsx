@@ -1,84 +1,107 @@
-import { useRef, useState } from 'react';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { forwardRef, useImperativeHandle, useRef } from 'react';
+import { View } from 'react-native';
 
-import { EditIcon, IconButton, Stack, StyledText } from '@components';
-import AnswerSheetContent from './AnswerSheetContent';
-import BottomSheet from '../../BottomSheet';
-import PromptSheetContent from './PromptSheetContent';
+import {
+  Divider,
+  EditIcon,
+  IconButton,
+  Show,
+  Stack,
+  StyledText,
+} from '@components';
+import BottomSheets, { BottomSheetsRef } from './BottomSheets';
+
+import { useUserDetailsMutation, useUserDetailsPartialQuery } from '@hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
 
-const PROMPT_SHEET_SNAP_POINTS = ['60%', '90%'];
+import { FieldRef } from '../types';
 
-const PromptAnswerField = () => {
-  const answerSheetRef = useRef<BottomSheetModal>(null);
-  const promptSheetRef = useRef<BottomSheetModal>(null);
-  const openPromptSheet = () => {
-    promptSheetRef.current?.present();
+const PromptAnswerField = forwardRef<FieldRef>((_, ref) => {
+  const { data: answer = '' } = useUserDetailsPartialQuery({
+    select: (userData) => userData.bio ?? '',
+    notifyOnChangeProps: ['data'],
+  });
+  const { data: prompt = '' } = useUserDetailsPartialQuery({
+    select: (userData) => userData.bio ?? '',
+    notifyOnChangeProps: ['data'],
+  });
+
+  const hasData = prompt.length > 0 && answer.length > 0;
+
+  // TODO: Show snackbar on mutation failure.
+  const { mutate } = useUserDetailsMutation();
+  const updateData = (data: { answer?: string; prompt?: string }) => {
+    /**
+     * `undefined` is used here instead of `null` because `undefined` signifies the
+     * absemce of the thing someone/something is referring to (in this context, the key
+     * `bio` and `prompts` are perceived to be not present in the `mutationData` object).
+     */
+    const mutationData: Record<'bio' | 'prompt', string | undefined> = {
+      bio: undefined,
+      prompt: undefined,
+    };
+
+    if (typeof data.answer === 'string') {
+      mutationData.bio = data.answer;
+    }
+
+    if (typeof data.prompt === 'string') {
+      mutationData.prompt = data.prompt;
+    }
+
+    mutate(mutationData);
   };
 
-  const closeAnswerAndOpenPromptSheet = () => {
-    answerSheetRef.current?.dismiss();
-    setTimeout(() => {
-      promptSheetRef.current?.present();
-    }, 250);
+  const bottomSheetsRef = useRef<BottomSheetsRef>(null);
+  const openMenu = () => {
+    bottomSheetsRef.current?.openMenu();
   };
 
-  // TODO: Integrate with backend.
-  const [selectedPrompt, setSelectedPrompt] = useState<string | null>(null);
-  const [answer, setAnswer] = useState('');
-
-  const selectPromptAndCloseSheet = (prompt: string) => {
-    setSelectedPrompt(prompt);
-    promptSheetRef.current?.dismiss();
-    setTimeout(() => {
-      answerSheetRef.current?.present();
-    }, 250);
-  };
-
-  const saveAnswerAndCloseSheet = (newAnswer: string) => {
-    setAnswer(newAnswer);
-    answerSheetRef.current?.close();
-  };
+  useImperativeHandle(ref, () => ({
+    onAddField: () => {
+      bottomSheetsRef.current?.openPrompts();
+    },
+  }));
 
   return (
     <>
-      <Stack gap={dimensions[1]} style={styles.wrapper}>
-        <Stack direction="row" style={styles.header}>
-          <StyledText style={styles.headerText} variant="b2-m">
-            {selectedPrompt}
-          </StyledText>
+      <Show when={hasData}>
+        <Stack gap={dimensions[7]} style={styles.wrapper}>
+          <Divider />
 
-          <IconButton
-            colorScheme="yellow"
-            icon={<EditIcon size={dimensions[3]} />}
-            size="sm"
-            onPress={openPromptSheet}
-          />
+          <Stack gap={dimensions[1]} style={styles.cardWrapper}>
+            <View style={styles.header}>
+              <StyledText style={styles.headerText} variant="b2-m">
+                {prompt}
+              </StyledText>
+
+              <View style={styles.buttonWrapper}>
+                <IconButton
+                  colorScheme="yellow"
+                  icon={<EditIcon size={dimensions[3]} />}
+                  size="sm"
+                  onPress={openMenu}
+                />
+              </View>
+            </View>
+
+            <StyledText style={styles.answer} variant="h4">
+              {answer}
+            </StyledText>
+          </Stack>
         </Stack>
+      </Show>
 
-        <StyledText style={styles.answer} variant="h4">
-          {answer}
-        </StyledText>
-      </Stack>
-
-      <BottomSheet ref={promptSheetRef} snapPoints={PROMPT_SHEET_SNAP_POINTS}>
-        <PromptSheetContent
-          initialValue={selectedPrompt}
-          onSelect={selectPromptAndCloseSheet}
-        />
-      </BottomSheet>
-
-      <BottomSheet ref={answerSheetRef}>
-        <AnswerSheetContent
-          initialValue={answer}
-          onBackPress={closeAnswerAndOpenPromptSheet}
-          onSubmit={saveAnswerAndCloseSheet}
-        />
-      </BottomSheet>
+      <BottomSheets
+        ref={bottomSheetsRef}
+        defaultAnswer={answer}
+        defaultPrompt={prompt}
+        onUpdate={updateData}
+      />
     </>
   );
-};
+});
 
 export default PromptAnswerField;

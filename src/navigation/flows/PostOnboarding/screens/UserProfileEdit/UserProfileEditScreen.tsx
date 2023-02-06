@@ -24,7 +24,7 @@ const UserProfileEditScreen = () => {
           <Header />
 
           <Stack gap={dimensions[4]} style={styles.innerWrapper}>
-            <ProfileProgressBar percentComplete={10} />
+            <ProfileProgressBar />
             <Card />
           </Stack>
         </Stack>

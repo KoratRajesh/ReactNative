@@ -22,6 +22,7 @@ const styles = StyleSheet.create({
     borderWidth: borderWidths['normal'],
     width: dimensions[6],
   },
+  wrapper: { marginBottom: dimensions[7] },
 });
 
 export default styles;

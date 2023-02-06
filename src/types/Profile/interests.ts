@@ -11,7 +11,7 @@ export type RegisteredArtist = InterestBaseAttributes & {
 };
 export type RegisteredWatchlistItem = InterestBaseAttributes & {
   externalId: number;
-  type: 'movie' | 'tvShow';
+  type: 'movies' | 'tv_shows';
 };
 
 export type UnregisteredArtist = Omit<RegisteredArtist, 'id'>;

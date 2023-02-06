@@ -3,12 +3,13 @@ import { ImageSourcePropType } from 'react-native';
 import { ExtraProfileSection } from '../../types';
 
 export interface Props {
-  sections: ExtraProfileSection[];
+  pressHandlers: Record<ExtraProfileSection, () => void>;
 }
 
 export interface TileProps {
   label: string;
   imageSource: ImageSourcePropType;
+  onPress: () => void;
 }
 
 export type ProfileSectionsDataMap = Record<

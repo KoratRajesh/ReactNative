@@ -12,6 +12,7 @@ const styles = StyleSheet.create({
   carouselContentCard: { flex: 1 },
   carouselContentCardName: { color: colors.vampireBlack },
   carouselContentCardWrapper: { height: '100%' },
+  wrapper: { marginBottom: dimensions[7] },
 });
 
 export default styles;
