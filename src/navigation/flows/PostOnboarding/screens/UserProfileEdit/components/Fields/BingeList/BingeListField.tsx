@@ -83,7 +83,7 @@ const BingeListField = forwardRef<FieldRef>((_, ref) => {
      * TODO: Enable passing the array of shows to mutation and move all this logic inside
      * the mutation hook.
      */
-    let watchlistDataSource = '';
+    let watchlistDataSource: string | undefined;
     watchlistDataMap.forEach((item) => {
       watchlistItemList.push({
         externalId: item.externalId,

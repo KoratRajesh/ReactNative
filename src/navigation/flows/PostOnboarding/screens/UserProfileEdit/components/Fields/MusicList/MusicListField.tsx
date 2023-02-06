@@ -74,7 +74,7 @@ const MusicListField = forwardRef<FieldRef>((_, ref) => {
      * inside the mutation hook.
      */
     const artistIdList: string[] = [];
-    let artistDataSource = '';
+    let artistDataSource: string | undefined;
     artistsDataMap.forEach((artist) => {
       artistIdList.push(artist.externalId);
 
