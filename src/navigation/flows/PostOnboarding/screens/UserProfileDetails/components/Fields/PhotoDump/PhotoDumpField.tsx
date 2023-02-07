@@ -9,7 +9,7 @@ import { dimensions } from '@foundation';
 
 const PhotoDumpField = () => {
   const { data: gallery = [] } = useUserDetailsPartialQuery({
-    select: (userData) => userData.gallery,
+    select: (userData) => userData.gallery ?? [],
     notifyOnChangeProps: ['data'],
   });
 

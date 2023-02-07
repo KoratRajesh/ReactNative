@@ -36,7 +36,9 @@ export interface Auth {
    *
    * @public
    */
-  signIn: (userDetails: FirebaseAuthTypes.User) => Promise<void>;
+  signIn: (
+    userDetails: FirebaseAuthTypes.User
+  ) => Promise<{ isOnboardingComplete: boolean }>;
 
   /**
    * Deletes previously saved token.

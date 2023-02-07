@@ -41,7 +41,6 @@ const saveUserProfile: SaveUserProfileAPI = async ({
   });
 
   return {
-    isOnboardingComplete: data.is_new_profile_complete,
     reviewState: mapValueToReviewState(data.review_state),
   };
 };

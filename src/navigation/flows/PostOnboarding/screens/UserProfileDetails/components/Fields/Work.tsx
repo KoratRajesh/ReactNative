@@ -7,7 +7,7 @@ import { dimensions } from '@foundation';
 
 const WorkField = () => {
   const { data: work = '' } = useUserDetailsPartialQuery({
-    select: (userData) => userData.work,
+    select: (userData) => userData.work ?? '',
     notifyOnChangeProps: ['data'],
   });
 

@@ -69,7 +69,6 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     prompt: data.prompt,
     pronouns: data.pronouns,
     school: data.school,
-    shouldShowRateUsPrompt: data.show_rate_us_prompt,
     successfulMatchesCount: data.successful_matches,
     userId: data.user_id,
     work: data.work,
@@ -78,10 +77,10 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
 
 const transformInterestToRawData = <T extends number | string>(interest: {
   externalIds: T[];
-  externalSource: string;
+  externalSource?: string;
 }): {
   external_ids: T[];
-  external_source: string;
+  external_source?: string;
 } => {
   const parsedData = {
     external_source: interest.externalSource,
@@ -96,13 +95,13 @@ const transformWatchlistToRawData = (watchlist: {
     externalId: number;
     type: string;
   }>;
-  externalSource: string;
+  externalSource?: string;
 }): {
   entities: Array<{
     external_id: number;
     type: string;
   }>;
-  external_source: string;
+  external_source?: string;
 } => {
   const entities = watchlist.entities.map((item) => ({
     external_id: item.externalId,

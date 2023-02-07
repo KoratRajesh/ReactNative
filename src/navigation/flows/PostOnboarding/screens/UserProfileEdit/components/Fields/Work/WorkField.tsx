@@ -29,7 +29,7 @@ import { FieldRef } from '../types';
 
 const WorkField = forwardRef<FieldRef>((_, ref) => {
   const { data: workplace = '' } = useUserDetailsPartialQuery({
-    select: (userData) => userData.work,
+    select: (userData) => userData.work ?? '',
     notifyOnChangeProps: ['data'],
   });
 

@@ -10,8 +10,8 @@ import { dimensions } from '@foundation';
 const PromptAnswerField = () => {
   const { data } = useUserDetailsPartialQuery({
     select: (userData) => ({
-      prompt: userData.prompt,
-      answer: userData.bio,
+      prompt: userData.prompt ?? '',
+      answer: userData.bio ?? '',
     }),
     notifyOnChangeProps: ['data'],
   });

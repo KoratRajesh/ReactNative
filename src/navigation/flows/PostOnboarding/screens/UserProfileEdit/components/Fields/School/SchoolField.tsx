@@ -17,7 +17,7 @@ import { FieldRef } from '../types';
 
 const SchoolField = forwardRef<FieldRef>((_, ref) => {
   const { data: school = '' } = useUserDetailsPartialQuery({
-    select: (userData) => userData.school,
+    select: (userData) => userData.school ?? '',
     notifyOnChangeProps: ['data'],
   });
 

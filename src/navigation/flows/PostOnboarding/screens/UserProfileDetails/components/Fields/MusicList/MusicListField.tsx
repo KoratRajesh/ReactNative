@@ -17,7 +17,7 @@ import { ArtistChipProps } from './types';
 
 const MusicListField = () => {
   const { data: artists = [] } = useUserDetailsPartialQuery({
-    select: (userData) => userData.artists,
+    select: (userData) => userData.artists ?? [],
     notifyOnChangeProps: ['data'],
   });
 

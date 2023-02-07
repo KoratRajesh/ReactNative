@@ -7,25 +7,25 @@ const useUnfilledSectionList = () => {
     select: (userData) => {
       const unfilledSectionList: Array<ExtraProfileSection> = [];
 
-      if (userData.memes.length === 0) {
+      if ((userData.memes?.length ?? 0) === 0) {
         unfilledSectionList.push('MEMES');
       }
-      if (userData.artists.length === 0) {
+      if ((userData.artists?.length ?? 0) === 0) {
         unfilledSectionList.push('MUSIC');
       }
-      if (userData.gallery.length === 0) {
+      if ((userData.gallery?.length ?? 0) === 0) {
         unfilledSectionList.push('PHOTOS');
       }
-      if (userData.prompt.length === 0) {
+      if ((userData.prompt?.length ?? 0) === 0) {
         unfilledSectionList.push('PROMPT');
       }
-      if (userData.school.length === 0) {
+      if ((userData.school?.length ?? 0) === 0) {
         unfilledSectionList.push('SCHOOL');
       }
-      if (userData.watchlist.length === 0) {
+      if ((userData.watchlist?.length ?? 0) === 0) {
         unfilledSectionList.push('WATCHLIST');
       }
-      if (userData.work.length === 0) {
+      if ((userData.work?.length ?? 0) === 0) {
         unfilledSectionList.push('WORK');
       }
 

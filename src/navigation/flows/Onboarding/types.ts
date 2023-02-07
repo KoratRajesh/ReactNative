@@ -1,5 +1,9 @@
 import { UserDetailsFormFieldAttributes } from './screens';
 
+export interface Props {
+  onComplete: () => void;
+}
+
 export const OnboardingFlowRoutes = [
   'MatchPreferences',
   'MemeVibe',

@@ -46,7 +46,7 @@ const MemesField = forwardRef<FieldRef>((_, ref) => {
   const photoCountLabel = `Added ${memesMap.size} of ${MAX_IMAGES_COUNT} memes`;
 
   useUserDetailsPartialQuery({
-    select: (userData) => userData.memes,
+    select: (userData) => userData.memes ?? [],
     notifyOnChangeProps: ['data'],
     onSuccess: (imageList) => {
       dispatch({ action: 'INITIALIZE_WITH_REMOTE', urlList: imageList });

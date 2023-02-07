@@ -10,12 +10,16 @@ import {
 } from '@components';
 import { LocationTile, NotificationsTile } from './components';
 
+import { useFinishOnboardingHandler } from '../../providers';
+
 import styles from './styles';
 import { dimensions } from '@foundation';
 
 const PermissionsScreen = () => {
   const { bottom } = useSafeAreaInsets();
   const wrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
+
+  const finishOnboarding = useFinishOnboardingHandler();
 
   return (
     <ScreenFrame>
@@ -40,6 +44,7 @@ const PermissionsScreen = () => {
             colorScheme="green"
             label="Start Schmoozing"
             variant="primary"
+            onPress={finishOnboarding}
           />
         </View>
       </View>

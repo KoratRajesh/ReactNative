@@ -92,15 +92,16 @@ const useUserDetailsMutation = ({
           return {
             ...prevData,
             reviewState: data.reviewState,
-            isOnboardingComplete: data.isOnboardingComplete,
           };
         }
       );
 
       // Invalidate to trigger re-fetch of user details query.
-      queryClient.invalidateQueries({
-        queryKey: QueryKeyGenerator.SelfUser(),
-      });
+      if (context?.isOnboardingComplete) {
+        queryClient.invalidateQueries({
+          queryKey: QueryKeyGenerator.SelfUser(),
+        });
+      }
 
       if (onSuccess) {
         onSuccess(data, userData, context);

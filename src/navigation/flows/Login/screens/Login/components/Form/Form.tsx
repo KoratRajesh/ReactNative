@@ -9,7 +9,7 @@ import OtpFormButtons from '../OtpFormButtons';
 import PhoneNumberForm from '../PhoneNumberForm';
 import SocialLoginButtons from '../SocialLoginButtons';
 
-import { useAuth } from '@hooks';
+import { useAuth, useUpdateUserOnboardedStatus } from '@hooks';
 import { useNumberLogin } from '../../hooks';
 
 import { Logger } from '@utils';
@@ -58,11 +58,15 @@ const OtpFormWithAuth = ({ onOtpVerification }: OtpFormWithAuthProps) => {
   const isSigningInManually = useRef(false);
 
   const signInUser = useAuth((auth) => auth.signIn);
+  const updateOnboardingStatus = useUpdateUserOnboardedStatus();
+
   const signInUserWithOtp = async (otp: string) => {
     try {
       isSigningInManually.current = true;
-      const user = await onOtpVerification(otp);
-      await signInUser(user);
+      const userData = await onOtpVerification(otp);
+
+      const { isOnboardingComplete } = await signInUser(userData);
+      updateOnboardingStatus(isOnboardingComplete);
     } catch (error) {
       Logger.error({
         error: new Error('Failed to sign in with number', { cause: error }),
@@ -80,13 +84,16 @@ const OtpFormWithAuth = ({ onOtpVerification }: OtpFormWithAuthProps) => {
         }
 
         signInUser(user)
+          .then(({ isOnboardingComplete }) => {
+            updateOnboardingStatus(isOnboardingComplete);
+          })
           .catch((error) => Logger.error({ error }))
           .finally(() => setIsSigningInFromBackground(false));
       }
     });
 
     return unsubscribe;
-  }, [signInUser]);
+  }, [signInUser, updateOnboardingStatus]);
 
   return (
     <OtpForm

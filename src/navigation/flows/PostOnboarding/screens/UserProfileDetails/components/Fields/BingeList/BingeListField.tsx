@@ -11,7 +11,7 @@ const ASPECT_RATIO = 193 / 295;
 
 const BingeListField = () => {
   const { data: watchlist = [] } = useUserDetailsPartialQuery({
-    select: (userData) => userData.watchlist,
+    select: (userData) => userData.watchlist ?? [],
     notifyOnChangeProps: ['data'],
   });
 

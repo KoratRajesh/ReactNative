@@ -152,7 +152,4 @@ export interface SaveUserProfileAPIResponse {
 
 export type SaveUserProfileAPI = (
   payload: SaveUserProfileAPIPayload
-) => Promise<{
-  reviewState: ReviewState;
-  isOnboardingComplete: boolean;
-}>;
+) => Promise<{ reviewState: ReviewState }>;

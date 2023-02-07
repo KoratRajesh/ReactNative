@@ -11,7 +11,7 @@ const ASPECT_RATIO = 193 / 220;
 
 const MemesField = () => {
   const { data: memes = [] } = useUserDetailsPartialQuery({
-    select: (userData) => userData.memes,
+    select: (userData) => userData.memes ?? [],
     notifyOnChangeProps: ['data'],
   });
 

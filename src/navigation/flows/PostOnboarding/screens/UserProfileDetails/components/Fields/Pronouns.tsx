@@ -6,7 +6,7 @@ import { dimensions } from '@foundation';
 
 const PronounsField = () => {
   const { data: pronouns = [] } = useUserDetailsPartialQuery({
-    select: (userData) => userData.pronouns,
+    select: (userData) => userData.pronouns ?? [],
     notifyOnChangeProps: ['data'],
   });
 

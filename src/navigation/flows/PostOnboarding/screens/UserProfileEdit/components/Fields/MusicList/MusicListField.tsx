@@ -53,7 +53,7 @@ const MusicListField = forwardRef<FieldRef>((_, ref) => {
   const sectionSubHeading = `Added ${musicItems.size} of ${ITEMS_MAX_COUNT} artists`;
 
   useUserDetailsPartialQuery({
-    select: (userData) => userData.artists,
+    select: (userData) => userData.artists ?? [],
     notifyOnChangeProps: ['data'],
     onSuccess: (artistList) => {
       dispatch({ action: 'INITIALIZE', list: artistList });

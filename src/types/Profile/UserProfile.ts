@@ -4,11 +4,11 @@ import ReviewState from './ReviewState';
 type UserProfile = {
   activeChatroomCount: number;
   activeMatchesCount: number;
-  artists: Artist[];
-  bio: string;
+  artists?: Artist[];
+  bio?: string;
   dob: Date;
   firstName: string;
-  gallery: string[];
+  gallery?: string[];
   gender: string;
   isDeleted: boolean;
   isOnboardingComplete: boolean;
@@ -16,17 +16,16 @@ type UserProfile = {
   matchWithMaxAge: number;
   matchWithMinAge: number;
   maxMatchDistance: number;
-  memes: string[];
+  memes?: string[];
   profilePhotoUrl: string;
-  prompt: string;
-  pronouns: string[];
+  prompt?: string;
+  pronouns?: string[];
   reviewState: ReviewState;
-  school: string;
-  shouldShowRateUsPrompt: boolean;
+  school?: string;
   successfulMatchesCount: number;
   userId: number;
-  watchlist: WatchlistItem[];
-  work: string;
+  watchlist?: WatchlistItem[];
+  work?: string;
 };
 
 export default UserProfile;

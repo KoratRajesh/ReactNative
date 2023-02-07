@@ -21,6 +21,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.lg,
     flex: 1,
     height: dimensions[2] + 2 * borderWidths.normal,
+    maxHeight: dimensions[2] + 2 * borderWidths.normal,
     overflow: 'hidden',
     position: 'relative',
   },

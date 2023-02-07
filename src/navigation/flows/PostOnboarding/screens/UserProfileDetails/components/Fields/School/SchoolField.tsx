@@ -8,7 +8,7 @@ import { dimensions } from '@foundation';
 
 const SchoolField = () => {
   const { data: school = '' } = useUserDetailsPartialQuery({
-    select: (userData) => userData.school,
+    select: (userData) => userData.school ?? '',
     notifyOnChangeProps: ['data'],
   });
 

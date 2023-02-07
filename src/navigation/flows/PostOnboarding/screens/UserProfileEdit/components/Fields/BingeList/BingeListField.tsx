@@ -56,7 +56,7 @@ const BingeListField = forwardRef<FieldRef>((_, ref) => {
   const addedItemsCountLabel = `Added ${mediaItems.size} of ${ITEMS_MAX_COUNT} movies/shows`;
 
   useUserDetailsPartialQuery({
-    select: (userData) => userData.watchlist,
+    select: (userData) => userData.watchlist ?? [],
     notifyOnChangeProps: ['data'],
     onSuccess: (watchlist) => {
       dispatch({ action: 'INITIALIZE', list: watchlist });

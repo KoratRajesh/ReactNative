@@ -56,7 +56,7 @@ const useAuth = create<Auth>((set) => ({
     // Obtain user's ID token.
     const idToken = await userDetails.getIdToken();
 
-    const { authToken } = await signIn({
+    const { authToken, isOnboardingComplete } = await signIn({
       deviceKey,
       idToken,
       platform: Platform.OS,
@@ -65,6 +65,8 @@ const useAuth = create<Auth>((set) => ({
     });
 
     set({ token: authToken });
+
+    return { isOnboardingComplete };
   },
   signOut: async () => {
     // TODO: Sign out from backend.

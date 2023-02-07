@@ -40,7 +40,7 @@ const PhotoDumpField = forwardRef<FieldRef>((_, ref) => {
   const photoCountLabel = `Added ${imageMap.size} of ${MAX_IMAGES_COUNT} photos`;
 
   useUserDetailsPartialQuery({
-    select: (userData) => userData.gallery,
+    select: (userData) => userData.gallery ?? [],
     notifyOnChangeProps: ['data'],
     onSuccess: (imageList) => {
       dispatch({ action: 'INITIALIZE_WITH_REMOTE', urlList: imageList });

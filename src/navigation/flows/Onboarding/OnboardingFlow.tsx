@@ -9,11 +9,13 @@ import {
   UserDetailsFormFieldAttributes,
 } from './screens';
 
+import { FinishOnboardingProvider } from './providers';
+
 import { useProfileProgress } from './hooks';
 
 import navigatorOptions from '../navigatorOptions';
 
-import { OnboardingFlowStackParamList } from './types';
+import { OnboardingFlowStackParamList, Props } from './types';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -41,7 +43,7 @@ const formFields = [
   },
 ] satisfies UserDetailsFormFieldAttributes[];
 
-const OnboardingFlow = () => {
+const OnboardingFlow = ({ onComplete }: Props) => {
   const initializeProgress = useProfileProgress((state) => state.initialize);
   useEffect(() => {
     /**
@@ -55,25 +57,30 @@ const OnboardingFlow = () => {
   }, [initializeProgress]);
 
   return (
-    <OnboardingFlowStack.Navigator
-      initialRouteName="ProfileForm"
-      screenOptions={navigatorOptions}
-    >
-      <OnboardingFlowStack.Screen
-        component={ProfileFormScreen}
-        initialParams={{ formFields }}
-        name="ProfileForm"
-      />
-      <OnboardingFlowStack.Screen
-        component={MatchPreferencesScreen}
-        name="MatchPreferences"
-      />
-      <OnboardingFlowStack.Screen component={MemeVibeScreen} name="MemeVibe" />
-      <OnboardingFlowStack.Screen
-        component={PermissionsScreen}
-        name="Permissions"
-      />
-    </OnboardingFlowStack.Navigator>
+    <FinishOnboardingProvider handler={onComplete}>
+      <OnboardingFlowStack.Navigator
+        initialRouteName="ProfileForm"
+        screenOptions={navigatorOptions}
+      >
+        <OnboardingFlowStack.Screen
+          component={ProfileFormScreen}
+          initialParams={{ formFields }}
+          name="ProfileForm"
+        />
+        <OnboardingFlowStack.Screen
+          component={MatchPreferencesScreen}
+          name="MatchPreferences"
+        />
+        <OnboardingFlowStack.Screen
+          component={MemeVibeScreen}
+          name="MemeVibe"
+        />
+        <OnboardingFlowStack.Screen
+          component={PermissionsScreen}
+          name="Permissions"
+        />
+      </OnboardingFlowStack.Navigator>
+    </FinishOnboardingProvider>
   );
 };
 
