@@ -24,7 +24,7 @@ const PromptAnswerField = forwardRef<FieldRef>((_, ref) => {
     notifyOnChangeProps: ['data'],
   });
   const { data: prompt = '' } = useUserDetailsPartialQuery({
-    select: (userData) => userData.bio ?? '',
+    select: (userData) => userData.prompt ?? '',
     notifyOnChangeProps: ['data'],
   });
 

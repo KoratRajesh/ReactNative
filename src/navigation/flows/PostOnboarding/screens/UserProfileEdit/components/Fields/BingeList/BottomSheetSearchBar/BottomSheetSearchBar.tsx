@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Image, View } from 'react-native';
 import { Portal } from '@gorhom/portal';
 import { FlashList } from '@shopify/flash-list';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 
 import {
   IconButton,
@@ -35,12 +36,26 @@ const BottomSheetSearchBar = ({ selectedItems, onAdd }: Props) => {
   const hasSearchResults = !isLoading && !isError && mediaList.length > 0;
   const isSearchResultsVisible = isSearchTermNotEmpty && hasSearchResults;
 
+  /**
+   * Based on Bottom sheet keyboard handling guide for custom text inputs.
+   * @see {@link https://gorhom.github.io/react-native-bottom-sheet/keyboard-handling}
+   */
+  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+  const focusHandler = () => {
+    shouldHandleKeyboardEvents.value = true;
+  };
+  const blurHandler = () => {
+    shouldHandleKeyboardEvents.value = false;
+  };
+
   return (
     <>
       <SearchBar
         ref={searchBarRef}
         placeholder="Search & add shows"
+        onBlur={blurHandler}
         onChangeText={setSearchTerm}
+        onFocus={focusHandler}
       />
       <Show when={isSearchResultsVisible}>
         <Portal hostName="mediaSearchMenu">

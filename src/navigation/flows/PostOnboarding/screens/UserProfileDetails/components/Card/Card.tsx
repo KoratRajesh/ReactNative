@@ -5,6 +5,7 @@ import { ScrollIndicator, Stack } from '@components';
 import ProfilePic from '../ProfilePic';
 import {
   BingeListField,
+  GenderField,
   MemesField,
   MusicListField,
   NameAgeField,
@@ -48,6 +49,7 @@ const Card = () => {
         <Stack gap={dimensions[4]} style={styles.fieldsWrapper}>
           <Stack gap={dimensions[3]}>
             <NameAgeField />
+            <GenderField />
             <PronounsField />
           </Stack>
 

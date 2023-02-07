@@ -1,4 +1,5 @@
 export { default as BingeListField } from './BingeList';
+export { default as GenderField } from './Gender';
 export { default as MemesField } from './Memes';
 export { default as MusicListField } from './MusicList';
 export { default as NameAgeField } from './NameAge';
