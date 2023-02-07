@@ -3,44 +3,38 @@ import { Image, View } from 'react-native';
 
 import { EditIcon, IconButton } from '@components';
 
-import { useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsMutation, useUserDetailsPartialQuery } from '@hooks';
 
-import { getImageFromGallery, Logger } from '@utils';
 import { uploadImageToCloudinary } from '@api';
+import { obtainPicFromGallery } from '../../utils';
 
 import styles from './styles';
 
 const ProfilePic = () => {
-  /**
-   * TODO: Think of just taking the initial data from query somehow & unsubscribe to query
-   * updates.
-   */
   const { data: picUrl } = useUserDetailsPartialQuery({
     select: (userData) => userData.profilePhotoUrl,
     notifyOnChangeProps: ['data'],
   });
   const [localPicUrl, setLocalPicUrl] = useState<string | null>(null);
 
-  const updatePic = async () => {
-    try {
-      const image = await getImageFromGallery({
-        cropperOptions: { freeStyleCropEnabled: false },
-      });
+  // TODO: Show snackbar on mutation failure.
+  const { mutate } = useUserDetailsMutation();
 
-      setLocalPicUrl(image.path);
+  const updatePic = () =>
+    obtainPicFromGallery({
+      aspectRatio: 1,
+      onImageSelect: async (image) => {
+        setLocalPicUrl(image.path);
 
-      // Upload image to cloudinary.
-      const imageUrl = await uploadImageToCloudinary({
-        type: 'USER_PIC',
-        base64: `data:${image.mime};base64,${image.data}`,
-      });
+        // Upload image to cloudinary.
+        const imageUrl = await uploadImageToCloudinary({
+          type: 'USER_PIC',
+          base64: `data:${image.mime};base64,${image.data}`,
+        });
 
-      // TODO: Update on server.
-      console.log(imageUrl);
-    } catch (error) {
-      Logger.error({ error });
-    }
-  };
+        mutate({ profilePhoto: imageUrl });
+      },
+    });
 
   return (
     <View style={styles.wrapper}>
