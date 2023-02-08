@@ -14,12 +14,14 @@ import {
   StyledText,
 } from '@components';
 
+import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import { BottomSheetContentProps } from './types';
+import { Gender } from '@types';
 
 const GENDERS: string[] = Constants.expoConfig?.extra?.userGenders;
 
@@ -29,9 +31,16 @@ const GenderField = () => {
     notifyOnChangeProps: ['data'],
   });
 
-  // TODO: Show snackbar on mutation failure.
-  const { mutate } = useUserDetailsMutation();
-  const changeGender = (newGender: string) => mutate({ gender: newGender });
+  const showToast = useToast();
+  const { mutate } = useUserDetailsMutation({
+    onError: () => {
+      showToast({
+        label: 'Failed to save gender. Please try again later.',
+        type: 'warning',
+      });
+    },
+  });
+  const changeGender = (newGender: Gender) => mutate({ gender: newGender });
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const openGenderBottomSheet = () => {

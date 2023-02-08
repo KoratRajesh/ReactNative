@@ -14,6 +14,7 @@ import {
 import BottomSheetContent from './BottomSheetContent';
 import EditableLabelText from '../../EditableLabelText';
 
+import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
@@ -29,8 +30,15 @@ const SchoolField = forwardRef<FieldRef>((_, ref) => {
 
   const hasData = school.length > 0;
 
-  // TODO: Show snackbar on mutation failure.
-  const { mutate } = useUserDetailsMutation();
+  const showToast = useToast();
+  const { mutate } = useUserDetailsMutation({
+    onError: () => {
+      showToast({
+        label: 'Failed to save school. Please try again later.',
+        type: 'warning',
+      });
+    },
+  });
   const updateSchool = (newSchool: string) => {
     mutate({ school: newSchool });
   };

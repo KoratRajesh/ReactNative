@@ -11,6 +11,7 @@ import {
 } from '@components';
 import BottomSheets, { BottomSheetsRef } from './BottomSheets';
 
+import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
@@ -30,8 +31,15 @@ const PromptAnswerField = forwardRef<FieldRef>((_, ref) => {
 
   const hasData = prompt.length > 0 && answer.length > 0;
 
-  // TODO: Show snackbar on mutation failure.
-  const { mutate } = useUserDetailsMutation();
+  const showToast = useToast();
+  const { mutate } = useUserDetailsMutation({
+    onError: () => {
+      showToast({
+        label: 'Failed to save prompt and answer. Please try again later.',
+        type: 'warning',
+      });
+    },
+  });
   const updateData = (data: { answer?: string; prompt?: string }) => {
     /**
      * `undefined` is used here instead of `null` because `undefined` signifies the

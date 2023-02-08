@@ -7,6 +7,7 @@ import CarouselAddCard from '../../CarouselAddCard';
 import CarouselImageCard from '../../CarouselImageCard';
 import SectionHeader from '../../SectionHeader';
 
+import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import { uploadImageToCloudinary } from '@api';
@@ -47,7 +48,7 @@ const PhotoDumpField = forwardRef<FieldRef>((_, ref) => {
     },
   });
 
-  // TODO: Show snackbar on mutation failure.
+  const showToast = useToast();
   const { mutate } = useUserDetailsMutation({
     onError: (_, __, oldData) => {
       if (oldData?.memes) {
@@ -56,6 +57,11 @@ const PhotoDumpField = forwardRef<FieldRef>((_, ref) => {
           urlList: oldData?.memes,
         });
       }
+
+      showToast({
+        label: 'Failed to save photo dump. Please try again later.',
+        type: 'warning',
+      });
     },
   });
   const updateOnServer = (imageDataMap: Map<string, GalleryImage>) => {

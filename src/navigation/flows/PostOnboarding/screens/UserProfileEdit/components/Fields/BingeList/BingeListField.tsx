@@ -22,6 +22,7 @@ import CarouselAddCard from '../../CarouselAddCard';
 import CarouselImageCard from '../../CarouselImageCard';
 import SectionHeader from '../../SectionHeader';
 
+import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import {
@@ -49,7 +50,6 @@ const HEADER_CAROUSEL_GAP = dimensions[4] - dimensions[2];
 const TILE_ASPECT_RATIO = 590 / 900;
 
 const BingeListField = forwardRef<FieldRef>((_, ref) => {
-  // TODO: Integrate with backend.
   const [{ items: mediaItems }, dispatch] = useReducer(
     (
       state: InterestReducerState<UnregisteredWatchlistItem>,
@@ -69,12 +69,17 @@ const BingeListField = forwardRef<FieldRef>((_, ref) => {
     },
   });
 
-  // TODO: Show snackbar on mutation failure.
+  const showToast = useToast();
   const { mutate } = useUserDetailsMutation({
     onError: (_, __, oldData) => {
       if (oldData?.watchlist) {
         dispatch({ action: 'RE_INITIALIZE', list: oldData.watchlist });
       }
+
+      showToast({
+        label: 'Failed to save binge list. Please try again later.',
+        type: 'warning',
+      });
     },
   });
   const updateOnServer = (

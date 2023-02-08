@@ -20,6 +20,7 @@ import {
 import EditableLabelText from '../../EditableLabelText';
 import TextArea from '../../TextArea';
 
+import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
@@ -36,8 +37,15 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
 
   const hasData = workplace.length > 0;
 
-  // TODO: Show snackbar on mutation failure.
-  const { mutate } = useUserDetailsMutation();
+  const showToast = useToast();
+  const { mutate } = useUserDetailsMutation({
+    onError: () => {
+      showToast({
+        label: 'Failed to save work. Please try again later.',
+        type: 'warning',
+      });
+    },
+  });
   const updateWork = (newWorkplace: string) => {
     mutate({ work: newWorkplace });
   };

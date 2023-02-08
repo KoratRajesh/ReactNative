@@ -7,6 +7,7 @@ import CarouselAddCard from '../../CarouselAddCard';
 import CarouselImageCard from '../../CarouselImageCard';
 import SectionHeader from '../../SectionHeader';
 
+import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import { uploadImageToCloudinary } from '@api';
@@ -36,7 +37,6 @@ const IMAGE_ASPECT_RATIO = 193 / 220;
 const CAROUSEL_STYLE = { paddingTop: TOP_PADDING_FOR_CROSS };
 
 const MemesField = forwardRef<FieldRef>((_, ref) => {
-  // TODO: Integrate with backend.
   const [{ images: memesMap }, dispatch] = useReducer(
     galleryImagesReducer,
     INITIAL_MEMES_DATA
@@ -53,7 +53,7 @@ const MemesField = forwardRef<FieldRef>((_, ref) => {
     },
   });
 
-  // TODO: Show snackbar on mutation failure.
+  const showToast = useToast();
   const { mutate } = useUserDetailsMutation({
     onError: (_, __, oldData) => {
       if (oldData?.memes) {
@@ -62,6 +62,11 @@ const MemesField = forwardRef<FieldRef>((_, ref) => {
           urlList: oldData?.memes,
         });
       }
+
+      showToast({
+        label: 'Failed to save uploaded memes. Please try again later.',
+        type: 'warning',
+      });
     },
   });
   const updateOnServer = (imageDataMap: Map<string, GalleryImage>) => {

@@ -13,6 +13,7 @@ import {
   Stack,
 } from '@components';
 
+import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
@@ -28,8 +29,15 @@ const PronounsField = () => {
     notifyOnChangeProps: ['data'],
   });
 
-  // TODO: Show snackbar on mutation failure.
-  const { mutate } = useUserDetailsMutation();
+  const showToast = useToast();
+  const { mutate } = useUserDetailsMutation({
+    onError: () => {
+      showToast({
+        label: 'Failed to save pronouns. Please try again later.',
+        type: 'warning',
+      });
+    },
+  });
   const updatePronouns = (newPronouns: Set<string>) => {
     mutate({ pronouns: [...newPronouns] });
   };

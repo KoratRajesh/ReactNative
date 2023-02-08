@@ -3,6 +3,7 @@ import { Image, View } from 'react-native';
 
 import { EditIcon, IconButton } from '@components';
 
+import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import { uploadImageToCloudinary } from '@api';
@@ -17,8 +18,15 @@ const ProfilePic = () => {
   });
   const [localPicUrl, setLocalPicUrl] = useState<string | null>(null);
 
-  // TODO: Show snackbar on mutation failure.
-  const { mutate } = useUserDetailsMutation();
+  const showToast = useToast();
+  const { mutate } = useUserDetailsMutation({
+    onError: () => {
+      showToast({
+        label: 'Failed to save profile picture. Please try again later.',
+        type: 'warning',
+      });
+    },
+  });
 
   const updatePic = () =>
     obtainPicFromGallery({

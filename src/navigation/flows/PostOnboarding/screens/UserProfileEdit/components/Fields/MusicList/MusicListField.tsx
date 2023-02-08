@@ -22,6 +22,7 @@ import BottomSheetContent from './BottomSheetContent';
 import PlusIcon from './PlusIcon';
 import SectionHeader from '../../SectionHeader';
 
+import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import {
@@ -60,12 +61,17 @@ const MusicListField = forwardRef<FieldRef>((_, ref) => {
     },
   });
 
-  // TODO: Show snackbar on mutation failure.
+  const showToast = useToast();
   const { mutate } = useUserDetailsMutation({
     onError: (_, __, oldData) => {
       if (oldData?.artists) {
         dispatch({ action: 'RE_INITIALIZE', list: oldData.artists });
       }
+
+      showToast({
+        label: 'Failed to save artists. Please try again later.',
+        type: 'warning',
+      });
     },
   });
   const updateOnServer = (artistsDataMap: Map<string, UnregisteredArtist>) => {
