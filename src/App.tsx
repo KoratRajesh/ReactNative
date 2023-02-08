@@ -8,9 +8,9 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Navigator } from '@navigation';
-import { Show } from '@components';
+import { Show, Toast } from '@components';
 
-import { QueryProvider } from '@providers';
+import { QueryProvider, ToastProvider } from '@providers';
 
 import { useInit } from '@hooks';
 
@@ -46,7 +46,9 @@ const App = () => {
     <>
       <StatusBar backgroundColor={colors.transparent} />
       <Show when={isInitComplete}>
-        <Navigator />
+        <ToastProvider toastComponent={Toast}>
+          <Navigator />
+        </ToastProvider>
       </Show>
     </>
   );

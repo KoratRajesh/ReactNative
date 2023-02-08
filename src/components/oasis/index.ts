@@ -13,6 +13,7 @@ export { default as SearchBar } from './SearchBar';
 export { default as Show } from './Show';
 export { default as Stack } from './Stack';
 export { default as StyledText } from './StyledText';
+export { default as Toast } from './Toast';
 export { default as WavyTopContainer } from './WavyTopContainer';
 
 // Named exports
@@ -40,4 +41,5 @@ export * from './Stack';
 export * from './StyledText';
 export * from './Switch';
 export * from './Tag';
+export * from './Toast';
 export * from './WavyTopContainer';

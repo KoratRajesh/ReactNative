@@ -1,0 +1,32 @@
+import { Image, View } from 'react-native';
+
+import { OuterShadowView } from '../ShadowView';
+import StyledText from '../StyledText';
+
+import states from './states';
+
+import styles from './styles';
+import { borderRadii } from '@foundation';
+
+import { Props } from './types';
+
+const Toast = ({ label, type }: Props) => {
+  const imageSource = states[type];
+
+  return (
+    <OuterShadowView
+      borderRadius={borderRadii['sm']}
+      boxStyle={styles.wrapper}
+      shadowVariant="popUpCards"
+    >
+      <View style={styles.imageWrapper}>
+        <Image source={imageSource} style={styles.image} />
+      </View>
+      <StyledText style={styles.label} variant="b1-m">
+        {label}
+      </StyledText>
+    </OuterShadowView>
+  );
+};
+
+export default Toast;
