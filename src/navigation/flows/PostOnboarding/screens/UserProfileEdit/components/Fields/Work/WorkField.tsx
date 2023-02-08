@@ -1,12 +1,15 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import {
-  BottomSheetModal,
   useBottomSheetInternal,
   useBottomSheetModal,
 } from '@gorhom/bottom-sheet';
 
 import {
+  BottomMenuSheet,
+  BottomMenuSheetRef,
+  BottomSheet,
+  BottomSheetRef,
   Button,
   Divider,
   OutlinedText,
@@ -14,9 +17,7 @@ import {
   Stack,
   StyledText,
 } from '@components';
-import BottomSheet from '../../BottomSheet';
 import EditableLabelText from '../../EditableLabelText';
-import MenuSheet from '../../MenuSheet';
 import TextArea from '../../TextArea';
 
 import { useUserDetailsMutation, useUserDetailsPartialQuery } from '@hooks';
@@ -41,19 +42,20 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
     mutate({ work: newWorkplace });
   };
 
+  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const openMenuSheet = () => menuSheetRef.current?.present();
+
   const closeMenuAndDeleteWork = () => {
     menuSheetRef.current?.dismiss();
     mutate({ work: '' });
   };
 
-  const bottomSheetRef = useRef<BottomSheetModal>(null);
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
   const closeMenuAndOpenBottomSheet = () => {
     menuSheetRef.current?.dismiss();
     bottomSheetRef.current?.present();
   };
 
-  const menuSheetRef = useRef<BottomSheetModal>(null);
-  const openMenuSheet = () => menuSheetRef.current?.present();
   useImperativeHandle(ref, () => ({
     onAddField: () => bottomSheetRef.current?.present(),
   }));
@@ -75,7 +77,7 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
         <BottomSheetContent initialValue={workplace} onSave={updateWork} />
       </BottomSheet>
 
-      <MenuSheet ref={menuSheetRef}>
+      <BottomMenuSheet ref={menuSheetRef}>
         <View style={styles.menu}>
           <Pressable
             style={styles.menuOption}
@@ -94,7 +96,7 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
             </StyledText>
           </Pressable>
         </View>
-      </MenuSheet>
+      </BottomMenuSheet>
     </>
   );
 });

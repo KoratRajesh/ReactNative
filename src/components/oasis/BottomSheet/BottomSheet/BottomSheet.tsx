@@ -1,23 +1,23 @@
 import { forwardRef } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  BottomSheetBackdrop,
-  BottomSheetBackdropProps,
   BottomSheetModal,
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 
-import { Show } from '@components';
+import Backdrop from '../Backdrop';
+
+import Show from '../../Show';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
 
-import { Props } from './types';
+import { Ref, Props } from './types';
 
 const BOTTOM_SHEET_SNAP_POINTS = ['CONTENT_HEIGHT'];
 
-const BottomSheet = forwardRef<BottomSheetModal, Props>(
+const BottomSheet = forwardRef<Ref, Props>(
   ({ children, snapPoints, ...props }, ref) => {
     const {
       animatedHandleHeight,
@@ -63,17 +63,5 @@ const BottomSheet = forwardRef<BottomSheetModal, Props>(
     );
   }
 );
-
-const Backdrop = (props: BottomSheetBackdropProps) => {
-  return (
-    <BottomSheetBackdrop
-      {...props}
-      appearsOnIndex={0}
-      disappearsOnIndex={-1}
-      opacity={0.6}
-      style={styles.backdrop}
-    />
-  );
-};
 
 export default BottomSheet;

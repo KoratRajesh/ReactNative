@@ -1,9 +1,11 @@
 import { Fragment, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
-import { BottomSheetModal, useBottomSheetModal } from '@gorhom/bottom-sheet';
+import { useBottomSheetModal } from '@gorhom/bottom-sheet';
 
 import {
+  BottomSheet,
+  BottomSheetRef,
   Button,
   EditIcon,
   RadioTile,
@@ -11,7 +13,6 @@ import {
   Stack,
   StyledText,
 } from '@components';
-import BottomSheet from '../../BottomSheet';
 
 import { useUserDetailsMutation, useUserDetailsPartialQuery } from '@hooks';
 
@@ -32,7 +33,7 @@ const GenderField = () => {
   const { mutate } = useUserDetailsMutation();
   const changeGender = (newGender: string) => mutate({ gender: newGender });
 
-  const bottomSheetRef = useRef<BottomSheetModal>(null);
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
   const openGenderBottomSheet = () => {
     bottomSheetRef.current?.present();
   };

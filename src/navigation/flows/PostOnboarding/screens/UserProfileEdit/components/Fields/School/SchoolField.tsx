@@ -1,12 +1,18 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { Pressable, View } from 'react-native';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
-import { Divider, Show, Stack, StyledText } from '@components';
+import {
+  BottomMenuSheet,
+  BottomMenuSheetRef,
+  BottomSheet,
+  BottomSheetRef,
+  Divider,
+  Show,
+  Stack,
+  StyledText,
+} from '@components';
 import BottomSheetContent from './BottomSheetContent';
-import BottomSheet from '../../BottomSheet';
 import EditableLabelText from '../../EditableLabelText';
-import MenuSheet from '../../MenuSheet';
 
 import { useUserDetailsMutation, useUserDetailsPartialQuery } from '@hooks';
 
@@ -29,20 +35,20 @@ const SchoolField = forwardRef<FieldRef>((_, ref) => {
     mutate({ school: newSchool });
   };
 
+  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const openMenuSheet = () => {
+    menuSheetRef.current?.present();
+  };
+
   const closeMenuAndDeleteSchool = () => {
     menuSheetRef.current?.dismiss();
     mutate({ school: '' });
   };
 
-  const bottomSheetRef = useRef<BottomSheetModal>(null);
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
   const closeMenuAndOpenBottomSheet = () => {
     menuSheetRef.current?.dismiss();
     bottomSheetRef.current?.present();
-  };
-
-  const menuSheetRef = useRef<BottomSheetModal>(null);
-  const openMenuSheet = () => {
-    menuSheetRef.current?.present();
   };
 
   useImperativeHandle(ref, () => ({
@@ -66,7 +72,7 @@ const SchoolField = forwardRef<FieldRef>((_, ref) => {
         <BottomSheetContent onSave={updateSchool} />
       </BottomSheet>
 
-      <MenuSheet ref={menuSheetRef}>
+      <BottomMenuSheet ref={menuSheetRef}>
         <View style={styles.menu}>
           <Pressable
             style={styles.menuOption}
@@ -88,7 +94,7 @@ const SchoolField = forwardRef<FieldRef>((_, ref) => {
             </StyledText>
           </Pressable>
         </View>
-      </MenuSheet>
+      </BottomMenuSheet>
     </>
   );
 });

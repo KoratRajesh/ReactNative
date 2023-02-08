@@ -1,16 +1,17 @@
 import { ReactNode, useRef, useState } from 'react';
 import { Pressable } from 'react-native';
 import Constants from 'expo-constants';
-import { BottomSheetModal, useBottomSheetModal } from '@gorhom/bottom-sheet';
+import { useBottomSheetModal } from '@gorhom/bottom-sheet';
 
 import {
   BidirectionalGapContainer,
+  BottomSheet,
+  BottomSheetRef,
   Button,
   Chip,
   InteractiveTag,
   Stack,
 } from '@components';
-import BottomSheet from '../../BottomSheet';
 
 import { useUserDetailsMutation, useUserDetailsPartialQuery } from '@hooks';
 
@@ -33,7 +34,7 @@ const PronounsField = () => {
     mutate({ pronouns: [...newPronouns] });
   };
 
-  const bottomSheetRef = useRef<BottomSheetModal>(null);
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
   const openBottomSheetContent = () => {
     bottomSheetRef.current?.present();
   };

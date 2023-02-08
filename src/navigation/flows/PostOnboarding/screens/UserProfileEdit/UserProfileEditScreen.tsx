@@ -1,7 +1,6 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
-import { ScreenFrame, Stack } from '@components';
+import { BottomSheetProvider, ScreenFrame, Stack } from '@components';
 import { Card, Header, ProfileProgressBar } from './components';
 
 import styles from './styles';
@@ -23,7 +22,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
   };
 
   return (
-    <BottomSheetModalProvider>
+    <BottomSheetProvider>
       <ScreenFrame>
         <Stack
           gap={dimensions[5]}
@@ -37,7 +36,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
           </Stack>
         </Stack>
       </ScreenFrame>
-    </BottomSheetModalProvider>
+    </BottomSheetProvider>
   );
 };
 

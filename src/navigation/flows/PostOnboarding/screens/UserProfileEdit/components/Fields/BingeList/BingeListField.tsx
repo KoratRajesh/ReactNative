@@ -6,12 +6,18 @@ import {
   useRef,
 } from 'react';
 import { View } from 'react-native';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import Constants from 'expo-constants';
 
-import { Carousel, Divider, Show, Stack, StyledText } from '@components';
+import {
+  BottomSheet,
+  BottomSheetRef,
+  Carousel,
+  Divider,
+  Show,
+  Stack,
+  StyledText,
+} from '@components';
 import BottomSheetContent from './BottomSheetContent';
-import BottomSheet from '../../BottomSheet';
 import CarouselAddCard from '../../CarouselAddCard';
 import CarouselImageCard from '../../CarouselImageCard';
 import SectionHeader from '../../SectionHeader';
@@ -107,7 +113,7 @@ const BingeListField = forwardRef<FieldRef>((_, ref) => {
     });
   };
 
-  const bottomSheetRef = useRef<BottomSheetModal>(null);
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
   const openSheet = () => bottomSheetRef.current?.present();
   useImperativeHandle(ref, () => ({ onAddField: openSheet }));
 

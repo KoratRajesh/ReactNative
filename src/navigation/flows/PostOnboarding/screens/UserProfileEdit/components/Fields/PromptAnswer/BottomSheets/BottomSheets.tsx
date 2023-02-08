@@ -5,13 +5,16 @@ import {
   useRef,
   useState,
 } from 'react';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
+import {
+  BottomMenuSheet,
+  BottomMenuSheetRef,
+  BottomSheet,
+  BottomSheetRef,
+} from '@components';
 import MenuSheetContent from '../MenuSheetContent';
 import PromptSheetContent from '../PromptSheetContent';
 import AnswerSheetContent from '../AnswerSheetContent';
-import MenuSheet from '../../../MenuSheet';
-import BottomSheet from '../../../BottomSheet';
 
 import { Props, Ref } from './types';
 
@@ -33,9 +36,9 @@ const BottomSheets = forwardRef<Ref, Props>(
 
     const { answer, prompt } = answerPromptData;
 
-    const answerSheetRef = useRef<BottomSheetModal>(null);
-    const menuSheetRef = useRef<BottomSheetModal>(null);
-    const promptSheetRef = useRef<BottomSheetModal>(null);
+    const answerSheetRef = useRef<BottomSheetRef>(null);
+    const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+    const promptSheetRef = useRef<BottomSheetRef>(null);
 
     useImperativeHandle(
       ref,
@@ -93,13 +96,13 @@ const BottomSheets = forwardRef<Ref, Props>(
 
     return (
       <>
-        <MenuSheet ref={menuSheetRef}>
+        <BottomMenuSheet ref={menuSheetRef}>
           <MenuSheetContent
             onChangePromptPress={closeMenuAndOpenPromptSheet}
             onRemovePress={closeMenuAndDeleteResponses}
             onUpdateAnswerPress={closeMenuAndOpenAnswerSheet}
           />
-        </MenuSheet>
+        </BottomMenuSheet>
 
         <BottomSheet ref={promptSheetRef} snapPoints={PROMPT_SHEET_SNAP_POINTS}>
           <PromptSheetContent

@@ -6,11 +6,12 @@ import {
   useRef,
 } from 'react';
 import { Image, Pressable } from 'react-native';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import Constants from 'expo-constants';
 
 import {
   BidirectionalGapContainer,
+  BottomSheet,
+  BottomSheetRef,
   CrossIcon,
   Divider,
   Show,
@@ -19,7 +20,6 @@ import {
 } from '@components';
 import BottomSheetContent from './BottomSheetContent';
 import PlusIcon from './PlusIcon';
-import BottomSheet from '../../BottomSheet';
 import SectionHeader from '../../SectionHeader';
 
 import { useUserDetailsMutation, useUserDetailsPartialQuery } from '@hooks';
@@ -106,7 +106,7 @@ const MusicListField = forwardRef<FieldRef>((_, ref) => {
     });
   };
 
-  const bottomSheetRef = useRef<BottomSheetModal>(null);
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
   const openSheet = () => bottomSheetRef.current?.present();
   useImperativeHandle(ref, () => ({ onAddField: openSheet }));
 
