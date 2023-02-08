@@ -9,10 +9,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     width: '100%',
   },
-  headerRightButtonIcon: {
-    aspectRatio: 1 / 1,
-    height: dimensions[6],
-  },
   innerWrapper: {
     flex: 1,
     paddingBottom: dimensions[5.5],

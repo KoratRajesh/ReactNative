@@ -1,6 +1,14 @@
-import { fetcher } from '../../utils';
+import { fetcher, getHeaders } from '../../utils';
 
-import { SignInPayload, SignInRawPayload, SignInResponse } from './types';
+import {
+  DeleteUserPayload,
+  DeleteUserResponse,
+  SignInPayload,
+  SignInRawPayload,
+  SignInResponse,
+  SignOutPayload,
+  SignOutResponse,
+} from './types';
 
 const PATH_PREFIX = '/v1/auth';
 
@@ -10,7 +18,7 @@ const PATH_PREFIX = '/v1/auth';
  *
  * @endpoint `/v1/auth/login/v2`
  */
-export const signIn = async ({ abortSignal, ...payload }: SignInPayload) => {
+const signIn = async ({ abortSignal, ...payload }: SignInPayload) => {
   // Transform the source data into back-end compliant format.
   const rawPayload: SignInRawPayload = {
     device_key: payload.deviceKey,
@@ -35,3 +43,49 @@ export const signIn = async ({ abortSignal, ...payload }: SignInPayload) => {
     isOnboardingComplete: data.is_complete,
   };
 };
+
+/**
+ * @description
+ * Invalidates all auth tokens generated previously.
+ *
+ * @endpoint `/v1/auth/logout`
+ */
+const signOut = async ({ abortSignal, authToken }: SignOutPayload) => {
+  const { success } = await fetcher<SignOutResponse>(`${PATH_PREFIX}/logout`, {
+    headers: getHeaders({ authToken }),
+    method: 'POST',
+    signal: abortSignal,
+  });
+
+  if (!success) {
+    throw new Error('Failed to sign out');
+  }
+};
+
+/**
+ * @description
+ * Deletes user's account from the server.
+ *
+ * @endpoint `/v1/auth/logout`
+ */
+const deleteUser = async ({
+  abortSignal,
+  authToken,
+  reason,
+}: DeleteUserPayload) => {
+  const { success } = await fetcher<DeleteUserResponse>(
+    `${PATH_PREFIX}/delete`,
+    {
+      body: JSON.stringify({ reason_of_delete: reason }),
+      headers: getHeaders({ authToken }),
+      method: 'POST',
+      signal: abortSignal,
+    }
+  );
+
+  if (!success) {
+    throw new Error('Failed to delete user');
+  }
+};
+
+export { signIn, signOut, deleteUser };

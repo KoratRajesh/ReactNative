@@ -49,4 +49,14 @@ export interface Auth {
    * @public
    */
   signOut: () => Promise<void>;
+
+  /**
+   * Deletes user account.
+   *
+   * @remarks
+   * This should be triggered by user interaction (clicking a button, etc).
+   *
+   * @public
+   */
+  deleteAccount: (reason: string) => Promise<void>;
 }

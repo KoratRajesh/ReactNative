@@ -77,6 +77,7 @@ const OtpFormWithAuth = ({ onOtpVerification }: OtpFormWithAuthProps) => {
   };
 
   useEffect(() => {
+    // TODO: Move this inside an auth layer/manager.
     const unsubscribe = auth().onAuthStateChanged((user) => {
       if (user) {
         if (!isSigningInManually.current) {

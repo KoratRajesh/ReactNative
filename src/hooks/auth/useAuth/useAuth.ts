@@ -3,14 +3,24 @@ import create from 'zustand';
 import * as Application from 'expo-application';
 
 import { keychainStorage, StorageKeys } from '@storage';
-import { signIn } from '@api';
+import { deleteUser, signIn, signOut } from '@api';
 
 import { Auth } from './types';
 
 const DEVICE_KEY_ATTEMPTS = 5;
 
-const useAuth = create<Auth>((set) => ({
+const useAuth = create<Auth>((set, get) => ({
   token: null,
+  deleteAccount: async (reason) => {
+    const { token } = get();
+    if (!token) {
+      throw new Error('User not authenticated!');
+    }
+
+    await deleteUser({ authToken: token, reason });
+
+    set({ token: null });
+  },
   setToken: (token) => set({ token }),
   signIn: async (userDetails) => {
     if (!userDetails) {
@@ -69,7 +79,12 @@ const useAuth = create<Auth>((set) => ({
     return { isOnboardingComplete };
   },
   signOut: async () => {
-    // TODO: Sign out from backend.
+    const { token } = get();
+    if (!token) {
+      throw new Error('User already logged out!');
+    }
+
+    await signOut({ authToken: token });
 
     set({ token: null });
   },

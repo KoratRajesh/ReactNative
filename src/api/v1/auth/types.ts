@@ -36,8 +36,24 @@ export interface SignInResponse {
     auth_token: string;
     is_complete: boolean;
     user_id: number;
-
-    // TODO: Add appropriate type for this field.
-    profile: null;
   };
+}
+
+export interface SignOutPayload {
+  abortSignal?: AbortSignal;
+  authToken: string;
+}
+
+export interface SignOutResponse {
+  success: boolean;
+}
+
+export interface DeleteUserPayload {
+  abortSignal?: AbortSignal;
+  authToken: string;
+  reason: string;
+}
+
+export interface DeleteUserResponse {
+  success: boolean;
 }

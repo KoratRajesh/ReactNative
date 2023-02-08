@@ -2,9 +2,10 @@ import { Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import { IconButton, Show, Stack } from '@components';
+import { Show, Stack } from '@components';
 import {
   CardStack,
+  HeaderMenuButton,
   HeaderProfileButton,
   MemeLoadingFallback,
 } from './components';
@@ -36,15 +37,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             style={styles.logo}
           />
 
-          {/* TODO: Add press listener */}
-          <IconButton
-            icon={
-              <Image
-                source={require('@assets/images/meme-swipe-screen/sparkles.webp')}
-                style={styles.headerRightButtonIcon}
-              />
-            }
-          />
+          <HeaderMenuButton />
         </View>
 
         <View style={styles.contentWrapper}>
