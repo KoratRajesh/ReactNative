@@ -52,6 +52,9 @@
     }
   },
   "submit": {
-    "production": {}
+    "production": {},
+    "staging": {
+      "ascAppId": "1670470568"
+    }
   }
 }
