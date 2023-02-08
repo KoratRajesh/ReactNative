@@ -15,8 +15,8 @@ const Header = ({ onBackPress }: Props) => {
         onPress={onBackPress}
       />
 
-      <OutlinedText shadowVariant="lg" variant="h2">
-        EDIT PROFILE
+      <OutlinedText shadowVariant="lg" variant="h2-pro">
+        Edit Profile
       </OutlinedText>
 
       <View style={styles.rightPlaceholder} />

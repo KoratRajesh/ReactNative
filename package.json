@@ -18,6 +18,8 @@
     "web:prod": "yarn start:prod --web",
     "prebuild": "yarn registry:login",
     "build": "eas build -e",
+    "submit:staging": "APP_VARIANT=staging eas submit",
+    "submit:production": "APP_VARIANT=production eas submit",
     "format": "yarn run format:check --write",
     "format:check": "yarn prettier 'src/**/*.(tsx|ts|js|jsx)'",
     "format:check:files": "yarn run format:check --list-different",

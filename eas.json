@@ -4,12 +4,12 @@
   },
   "build": {
     "staging": {
-      "distribution": "internal",
       "env": { "APP_VARIANT": "staging" },
       "ios": { "resourceClass": "m1-medium" }
     },
     "staging:simulator": {
       "extends": "staging",
+      "distribution": "internal",
       "ios": { 
         "simulator": true,
         "resourceClass": "m1-medium"
@@ -17,6 +17,7 @@
     },
     "staging:dev": {
       "extends": "staging",
+      "distribution": "internal",
       "developmentClient": true
     },
     "staging:dev:simulator": {
@@ -43,7 +44,7 @@
       "developmentClient": true
     },
     "production:dev:simulator": {
-      "extends": "staging:dev",
+      "extends": "production:dev",
       "ios": { 
         "simulator": true,
         "resourceClass": "m1-medium"
