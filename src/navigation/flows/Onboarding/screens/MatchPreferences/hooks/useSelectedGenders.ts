@@ -1,11 +1,13 @@
 import { useState } from 'react';
 
-const useSelectedGenders = (initialSelectedGenders: string[]) => {
+import { Gender } from '@types';
+
+const useSelectedGenders = (initialSelectedGenders: Gender[]) => {
   const [selectedGendersData, setSelectedGendersData] = useState(() => ({
-    selectedGenders: new Set<string>(initialSelectedGenders),
+    selectedGenders: new Set<Gender>(initialSelectedGenders),
   }));
   const { selectedGenders } = selectedGendersData;
-  const toggleGender = (gender: string) => {
+  const toggleGender = (gender: Gender) => {
     setSelectedGendersData(({ selectedGenders: currSelectedGenders }) => {
       if (currSelectedGenders.has(gender)) {
         currSelectedGenders.delete(gender);

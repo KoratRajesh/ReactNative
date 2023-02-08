@@ -12,6 +12,5 @@ export {
   default as useUserDetailsMutation,
   UserDetailsMutationDataParam,
 } from './useUserDetailsMutation';
-export { default as useUserDetailsPartialQuery } from './useUserDetailsPartialQuery';
 export { default as useUserDetailsPercentComplete } from './useUserDetailsPercentComplete';
 export { default as useUserDetailsQuery } from './useUserDetailsQuery';

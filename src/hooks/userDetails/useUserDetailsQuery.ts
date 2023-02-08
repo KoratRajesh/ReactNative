@@ -13,35 +13,45 @@ import {
 } from '@utils';
 import { primitiveStorage, UserInfoStorageKeys } from '@storage';
 
-import { UserProfile } from '@types';
+import { Gender, ReviewState, UserProfile } from '@types';
 
+const USER_MATCH_MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
+const USER_MATCH_MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
-type Options = Omit<
-  UseQueryOptions<UserProfile, unknown, UserProfile, string[]>,
-  'queryKey' | 'queryFn' | 'cacheTime' | 'select'
->;
+interface Options<TData>
+  extends Omit<
+    UseQueryOptions<UserProfile, unknown, TData, string[]>,
+    'queryKey' | 'queryFn' | 'cacheTime' | 'select'
+  > {
+  select?: (data: UserProfile) => TData;
+}
 
-const useUserDetailsQuery = ({ onError, ...options }: Options = {}) => {
+const useUserDetailsQuery = <T = UserProfile>({
+  onError,
+  ...options
+}: Options<T> = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
 
   const userDetailsQuery = useQuery({
     queryKey: QueryKeyGenerator.SelfUser(),
-    queryFn: ({ signal }) => {
+    queryFn: async ({ signal }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
-      return getUserProfile({ authToken, abortSignal: signal });
+      const data = await getUserProfile({ authToken, abortSignal: signal });
+      setTimeout(() => saveUserDataToStorage(data), 0);
+
+      return data;
     },
     cacheTime: Infinity,
     enabled: isSignedIn,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
     retry: REQUEST_RETRY_COUNT,
-    onSuccess: saveUserDataToStorage,
     placeholderData: getUserDataFromStorage,
     onError: (error) => {
       if (onError) {
@@ -72,6 +82,18 @@ const saveUserDataToStorage = (data: UserProfile) => {
     UserInfoStorageKeys.IsOnboardingComplete,
     data.isOnboardingComplete
   );
+  primitiveStorage.set(
+    UserInfoStorageKeys.MatchWithGenders,
+    JSON.stringify(data.matchWithGenders)
+  );
+  primitiveStorage.set(
+    UserInfoStorageKeys.MatchWithMaxAge,
+    data.matchWithMaxAge
+  );
+  primitiveStorage.set(
+    UserInfoStorageKeys.MatchWithMinAge,
+    data.matchWithMinAge
+  );
   primitiveStorage.set(UserInfoStorageKeys.ProfilePhoto, data.profilePhotoUrl);
   primitiveStorage.set(
     UserInfoStorageKeys.Pronouns,
@@ -87,34 +109,70 @@ const saveUserDataToStorage = (data: UserProfile) => {
  * server.
  */
 const getUserDataFromStorage = () => {
-  const userData: Partial<UserProfile> = {};
+  const userData: UserProfile = {
+    activeChatroomCount: 0,
+    activeMatchesCount: 0,
+    isDeleted: false,
+
+    // Fields saved in storage
+    dob: new Date(),
+    firstName: '',
+    gender: 'Non-Binary',
+    isOnboardingComplete: false,
+    matchWithGenders: [],
+    matchWithMaxAge: USER_MATCH_MAX_AGE,
+    matchWithMinAge: USER_MATCH_MIN_AGE,
+    profilePhotoUrl: '',
+    reviewState: ReviewState.NA,
+    userId: 0,
+  };
 
   if (primitiveStorage.contains(UserInfoStorageKeys.Dob)) {
     userData.dob = new Date(
-      primitiveStorage.getString(UserInfoStorageKeys.Dob) ?? ''
+      primitiveStorage.getString(UserInfoStorageKeys.Dob) as string
     );
   }
 
   if (primitiveStorage.contains(UserInfoStorageKeys.FirstName)) {
     userData.firstName = primitiveStorage.getString(
       UserInfoStorageKeys.FirstName
-    );
+    ) as string;
   }
 
   if (primitiveStorage.contains(UserInfoStorageKeys.Gender)) {
-    userData.gender = primitiveStorage.getString(UserInfoStorageKeys.Gender);
+    userData.gender = primitiveStorage.getString(
+      UserInfoStorageKeys.Gender
+    ) as Gender;
   }
 
   if (primitiveStorage.contains(UserInfoStorageKeys.IsOnboardingComplete)) {
     userData.isOnboardingComplete = primitiveStorage.getBoolean(
       UserInfoStorageKeys.IsOnboardingComplete
+    ) as boolean;
+  }
+
+  if (primitiveStorage.contains(UserInfoStorageKeys.MatchWithGenders)) {
+    userData.matchWithGenders = JSON.parse(
+      primitiveStorage.getString(UserInfoStorageKeys.MatchWithGenders) ?? '[]'
     );
+  }
+
+  if (primitiveStorage.contains(UserInfoStorageKeys.MatchWithMaxAge)) {
+    userData.matchWithMaxAge = primitiveStorage.getNumber(
+      UserInfoStorageKeys.MatchWithMaxAge
+    ) as number;
+  }
+
+  if (primitiveStorage.contains(UserInfoStorageKeys.MatchWithMinAge)) {
+    userData.matchWithMinAge = primitiveStorage.getNumber(
+      UserInfoStorageKeys.MatchWithMinAge
+    ) as number;
   }
 
   if (primitiveStorage.contains(UserInfoStorageKeys.ProfilePhoto)) {
     userData.profilePhotoUrl = primitiveStorage.getString(
       UserInfoStorageKeys.ProfilePhoto
-    );
+    ) as string;
   }
 
   if (primitiveStorage.contains(UserInfoStorageKeys.Pronouns)) {
@@ -130,7 +188,9 @@ const getUserDataFromStorage = () => {
   }
 
   if (primitiveStorage.contains(UserInfoStorageKeys.UserId)) {
-    userData.userId = primitiveStorage.getNumber(UserInfoStorageKeys.UserId);
+    userData.userId = primitiveStorage.getNumber(
+      UserInfoStorageKeys.UserId
+    ) as number;
   }
 
   return userData;

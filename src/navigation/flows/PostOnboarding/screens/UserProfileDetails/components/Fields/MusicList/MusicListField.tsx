@@ -8,7 +8,7 @@ import {
   StyledText,
 } from '@components';
 
-import { useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -16,7 +16,7 @@ import { dimensions } from '@foundation';
 import { ArtistChipProps } from './types';
 
 const MusicListField = () => {
-  const { data: artists = [] } = useUserDetailsPartialQuery({
+  const { data: artists = [] } = useUserDetailsQuery({
     select: (userData) => userData.artists ?? [],
     notifyOnChangeProps: ['data'],
   });

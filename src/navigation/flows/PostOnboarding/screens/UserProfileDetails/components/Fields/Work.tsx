@@ -1,12 +1,12 @@
 import LabelValue from './LabelValue';
 import { Divider, Show, Stack } from '@components';
 
-import { useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 
 import { dimensions } from '@foundation';
 
 const WorkField = () => {
-  const { data: work = '' } = useUserDetailsPartialQuery({
+  const { data: work = '' } = useUserDetailsQuery({
     select: (userData) => userData.work ?? '',
     notifyOnChangeProps: ['data'],
   });

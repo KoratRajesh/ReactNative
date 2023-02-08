@@ -2,13 +2,13 @@ import { Image, View } from 'react-native';
 
 import { Carousel, Divider, Show, Stack, StyledText } from '@components';
 
-import { useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
 
 const PhotoDumpField = () => {
-  const { data: gallery = [] } = useUserDetailsPartialQuery({
+  const { data: gallery = [] } = useUserDetailsQuery({
     select: (userData) => userData.gallery ?? [],
     notifyOnChangeProps: ['data'],
   });

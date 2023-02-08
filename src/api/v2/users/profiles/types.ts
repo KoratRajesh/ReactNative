@@ -1,4 +1,4 @@
-import { MemeSeed, ReviewState, UserProfile } from '@types';
+import { Gender, MemeSeed, ReviewState, UserProfile } from '@types';
 
 interface BasePayload {
   authToken: string;
@@ -48,7 +48,7 @@ export interface UserProfileRawData {
   dob_ts: string;
   first_name: string;
   gallery: string[];
-  gender: string;
+  gender: Gender;
   id: number;
   is_complete: boolean;
   is_deleted: boolean;
@@ -83,11 +83,11 @@ export type UserProfilePayloadData = Partial<{
   dob: string;
   first_name: string;
   gallery: string[];
-  gender: string;
+  gender: Gender;
   is_gte_match_distance_allowed: boolean;
   location_lat: number;
   location_lon: number;
-  match_with_gender: string[];
+  match_with_gender: Gender[];
   match_with_max_age: number;
   match_with_min_age: number;
   max_match_distance: number;
@@ -115,10 +115,10 @@ export type SaveUserProfileAPIInputData = Nullable<
     dob: Date;
     firstName: string;
     gallery: string[];
-    gender: string;
+    gender: Gender;
     locationLat: number;
     locationLon: number;
-    matchWithGender: ('Male' | 'Female' | 'Non-Binary')[];
+    matchWithGenders: Gender[];
     matchWithMaxAge: number;
     matchWithMinAge: number;
     maxMatchDistance: number;

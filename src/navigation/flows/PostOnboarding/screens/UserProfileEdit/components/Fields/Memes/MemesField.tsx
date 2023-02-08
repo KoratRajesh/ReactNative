@@ -7,7 +7,7 @@ import CarouselAddCard from '../../CarouselAddCard';
 import CarouselImageCard from '../../CarouselImageCard';
 import SectionHeader from '../../SectionHeader';
 
-import { useUserDetailsMutation, useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import { uploadImageToCloudinary } from '@api';
 import { Logger } from '@utils';
@@ -45,7 +45,7 @@ const MemesField = forwardRef<FieldRef>((_, ref) => {
   const hasData = memesMap.size > 0;
   const photoCountLabel = `Added ${memesMap.size} of ${MAX_IMAGES_COUNT} memes`;
 
-  useUserDetailsPartialQuery({
+  useUserDetailsQuery({
     select: (userData) => userData.memes ?? [],
     notifyOnChangeProps: ['data'],
     onSuccess: (imageList) => {

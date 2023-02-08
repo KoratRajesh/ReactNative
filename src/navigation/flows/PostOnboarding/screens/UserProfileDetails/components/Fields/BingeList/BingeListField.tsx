@@ -2,7 +2,7 @@ import { Image, View } from 'react-native';
 
 import { Carousel, Divider, Show, Stack, StyledText } from '@components';
 
-import { useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -10,7 +10,7 @@ import { dimensions } from '@foundation';
 const ASPECT_RATIO = 193 / 295;
 
 const BingeListField = () => {
-  const { data: watchlist = [] } = useUserDetailsPartialQuery({
+  const { data: watchlist = [] } = useUserDetailsQuery({
     select: (userData) => userData.watchlist ?? [],
     notifyOnChangeProps: ['data'],
   });

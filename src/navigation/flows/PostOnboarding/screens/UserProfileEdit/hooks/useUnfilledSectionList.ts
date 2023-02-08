@@ -1,9 +1,9 @@
-import { useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 
 import { ExtraProfileSection } from '../types';
 
 const useUnfilledSectionList = () => {
-  const { data: unfilledSections = [] } = useUserDetailsPartialQuery({
+  const { data: unfilledSections = [] } = useUserDetailsQuery({
     select: (userData) => {
       const unfilledSectionList: Array<ExtraProfileSection> = [];
 

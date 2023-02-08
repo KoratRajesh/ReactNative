@@ -1,6 +1,8 @@
+import { Gender } from '@types';
+
 export interface Props {
   initialMaxAge?: number;
   initialMinAge?: number;
-  initialSelectedGenders?: string[];
+  initialSelectedGenders?: Gender[];
   onSubmit?: () => void;
 }

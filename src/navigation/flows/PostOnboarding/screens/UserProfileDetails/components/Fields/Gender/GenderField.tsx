@@ -1,11 +1,11 @@
 import { Show, StyledText } from '@components';
 
-import { useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 
 const NameAgeField = () => {
-  const { data: gender } = useUserDetailsPartialQuery({
+  const { data: gender } = useUserDetailsQuery({
     select: (userData) => userData.gender,
     notifyOnChangeProps: ['data'],
   });

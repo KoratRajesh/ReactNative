@@ -11,7 +11,7 @@ import {
 } from '@components';
 import BottomSheets, { BottomSheetsRef } from './BottomSheets';
 
-import { useUserDetailsMutation, useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -19,11 +19,11 @@ import { dimensions } from '@foundation';
 import { FieldRef } from '../types';
 
 const PromptAnswerField = forwardRef<FieldRef>((_, ref) => {
-  const { data: answer = '' } = useUserDetailsPartialQuery({
+  const { data: answer = '' } = useUserDetailsQuery({
     select: (userData) => userData.bio ?? '',
     notifyOnChangeProps: ['data'],
   });
-  const { data: prompt = '' } = useUserDetailsPartialQuery({
+  const { data: prompt = '' } = useUserDetailsQuery({
     select: (userData) => userData.prompt ?? '',
     notifyOnChangeProps: ['data'],
   });

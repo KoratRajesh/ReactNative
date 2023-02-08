@@ -20,8 +20,10 @@ const HeaderProfileButton = ({ onPress }: Props) => {
 };
 
 const Icon = () => {
-  const { data } = useUserDetailsQuery({ suspense: true });
-  const imageUrl = data?.profilePhotoUrl;
+  const { data: imageUrl } = useUserDetailsQuery({
+    select: (userData) => userData.profilePhotoUrl,
+    suspense: true,
+  });
 
   return (
     <Show when={!!imageUrl}>

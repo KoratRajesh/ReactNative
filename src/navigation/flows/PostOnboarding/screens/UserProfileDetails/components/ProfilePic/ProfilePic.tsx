@@ -1,11 +1,11 @@
 import { Image } from 'react-native';
 
-import { useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 
 const ProfilePic = () => {
-  const { data: profilePhotoUrl = '' } = useUserDetailsPartialQuery({
+  const { data: profilePhotoUrl = '' } = useUserDetailsQuery({
     select: (userData) => userData.profilePhotoUrl,
     notifyOnChangeProps: ['data'],
   });

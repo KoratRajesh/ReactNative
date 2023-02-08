@@ -1,13 +1,13 @@
 import LabelValue from '../LabelValue';
 import { Divider, Show, Stack } from '@components';
 
-import { useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
 
 const SchoolField = () => {
-  const { data: school = '' } = useUserDetailsPartialQuery({
+  const { data: school = '' } = useUserDetailsQuery({
     select: (userData) => userData.school ?? '',
     notifyOnChangeProps: ['data'],
   });

@@ -20,7 +20,7 @@ import {
 import EditableLabelText from '../../EditableLabelText';
 import TextArea from '../../TextArea';
 
-import { useUserDetailsMutation, useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -29,7 +29,7 @@ import { BottomSheetContentProps } from './types';
 import { FieldRef } from '../types';
 
 const WorkField = forwardRef<FieldRef>((_, ref) => {
-  const { data: workplace = '' } = useUserDetailsPartialQuery({
+  const { data: workplace = '' } = useUserDetailsQuery({
     select: (userData) => userData.work ?? '',
     notifyOnChangeProps: ['data'],
   });

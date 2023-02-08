@@ -1,11 +1,11 @@
 import { BidirectionalGapContainer, Show, Tag } from '@components';
 
-import { useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 
 import { dimensions } from '@foundation';
 
 const PronounsField = () => {
-  const { data: pronouns = [] } = useUserDetailsPartialQuery({
+  const { data: pronouns = [] } = useUserDetailsQuery({
     select: (userData) => userData.pronouns ?? [],
     notifyOnChangeProps: ['data'],
   });

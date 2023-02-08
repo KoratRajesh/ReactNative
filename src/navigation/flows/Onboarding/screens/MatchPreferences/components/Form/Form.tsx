@@ -58,7 +58,7 @@ const Form = ({
   const submitHandler = () => {
     mutate(
       {
-        matchWithGender: [...selectedGenders],
+        matchWithGenders: [...selectedGenders],
         matchWithMaxAge: ageRange[1],
         matchWithMinAge: ageRange[0],
       },

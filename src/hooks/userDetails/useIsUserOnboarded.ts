@@ -1,10 +1,10 @@
-import useUserDetailsPartialQuery from './useUserDetailsPartialQuery';
+import useUserDetailsQuery from './useUserDetailsQuery';
 
 import { primitiveStorage, UserInfoStorageKeys } from '@storage';
 
 const useIsUserOnboarded = () => {
   const isOnboardingCompleteOldStatus = getIsOnboardedFromStorage();
-  const { data: isOnboardingComplete } = useUserDetailsPartialQuery({
+  const { data: isOnboardingComplete } = useUserDetailsQuery({
     select: (userData) => userData.isOnboardingComplete,
     notifyOnChangeProps: ['data'],
   });

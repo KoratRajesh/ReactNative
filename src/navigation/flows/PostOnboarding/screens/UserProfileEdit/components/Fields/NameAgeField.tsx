@@ -1,11 +1,11 @@
 import { Show, StyledText } from '@components';
 
-import { useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 
 import { getAge } from '@utils';
 
 const NameAgeField = () => {
-  const { data } = useUserDetailsPartialQuery({
+  const { data } = useUserDetailsQuery({
     select: (userData) => {
       return {
         name: userData.firstName,

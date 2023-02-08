@@ -14,7 +14,7 @@ import {
 import BottomSheetContent from './BottomSheetContent';
 import EditableLabelText from '../../EditableLabelText';
 
-import { useUserDetailsMutation, useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -22,7 +22,7 @@ import { dimensions } from '@foundation';
 import { FieldRef } from '../types';
 
 const SchoolField = forwardRef<FieldRef>((_, ref) => {
-  const { data: school = '' } = useUserDetailsPartialQuery({
+  const { data: school = '' } = useUserDetailsQuery({
     select: (userData) => userData.school ?? '',
     notifyOnChangeProps: ['data'],
   });

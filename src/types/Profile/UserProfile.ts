@@ -1,3 +1,4 @@
+import Gender from './Gender';
 import { Artist, WatchlistItem } from './interests';
 import ReviewState from './ReviewState';
 
@@ -9,20 +10,18 @@ type UserProfile = {
   dob: Date;
   firstName: string;
   gallery?: string[];
-  gender: string;
+  gender: Gender;
   isDeleted: boolean;
   isOnboardingComplete: boolean;
-  matchWithGender: ('Male' | 'Non-Binary' | 'Female')[];
+  matchWithGenders: Gender[];
   matchWithMaxAge: number;
   matchWithMinAge: number;
-  maxMatchDistance: number;
   memes?: string[];
   profilePhotoUrl: string;
   prompt?: string;
   pronouns?: string[];
   reviewState: ReviewState;
   school?: string;
-  successfulMatchesCount: number;
   userId: number;
   watchlist?: WatchlistItem[];
   work?: string;

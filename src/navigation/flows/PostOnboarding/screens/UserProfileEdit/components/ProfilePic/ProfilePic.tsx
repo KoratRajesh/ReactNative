@@ -3,7 +3,7 @@ import { Image, View } from 'react-native';
 
 import { EditIcon, IconButton } from '@components';
 
-import { useUserDetailsMutation, useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import { uploadImageToCloudinary } from '@api';
 import { obtainPicFromGallery } from '../../utils';
@@ -11,7 +11,7 @@ import { obtainPicFromGallery } from '../../utils';
 import styles from './styles';
 
 const ProfilePic = () => {
-  const { data: picUrl } = useUserDetailsPartialQuery({
+  const { data: picUrl } = useUserDetailsQuery({
     select: (userData) => userData.profilePhotoUrl,
     notifyOnChangeProps: ['data'],
   });

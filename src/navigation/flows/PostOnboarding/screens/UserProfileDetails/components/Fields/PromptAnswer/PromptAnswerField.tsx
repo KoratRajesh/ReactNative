@@ -2,13 +2,13 @@ import { Image, View } from 'react-native';
 
 import { Divider, Show, Stack, StyledText } from '@components';
 
-import { useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
 
 const PromptAnswerField = () => {
-  const { data } = useUserDetailsPartialQuery({
+  const { data } = useUserDetailsQuery({
     select: (userData) => ({
       prompt: userData.prompt ?? '',
       answer: userData.bio ?? '',

@@ -22,7 +22,7 @@ import BottomSheetContent from './BottomSheetContent';
 import PlusIcon from './PlusIcon';
 import SectionHeader from '../../SectionHeader';
 
-import { useUserDetailsMutation, useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import {
   interestReducer,
@@ -52,7 +52,7 @@ const MusicListField = forwardRef<FieldRef>((_, ref) => {
   const hasData = musicItems.size > 0;
   const sectionSubHeading = `Added ${musicItems.size} of ${ITEMS_MAX_COUNT} artists`;
 
-  useUserDetailsPartialQuery({
+  useUserDetailsQuery({
     select: (userData) => userData.artists ?? [],
     notifyOnChangeProps: ['data'],
     onSuccess: (artistList) => {

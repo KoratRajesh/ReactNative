@@ -2,7 +2,7 @@ import { Image, View } from 'react-native';
 
 import { Carousel, Divider, Show, Stack, StyledText } from '@components';
 
-import { useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -10,7 +10,7 @@ import { dimensions } from '@foundation';
 const ASPECT_RATIO = 193 / 220;
 
 const MemesField = () => {
-  const { data: memes = [] } = useUserDetailsPartialQuery({
+  const { data: memes = [] } = useUserDetailsQuery({
     select: (userData) => userData.memes ?? [],
     notifyOnChangeProps: ['data'],
   });

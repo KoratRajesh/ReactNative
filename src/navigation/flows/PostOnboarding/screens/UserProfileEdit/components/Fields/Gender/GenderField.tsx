@@ -14,7 +14,7 @@ import {
   StyledText,
 } from '@components';
 
-import { useUserDetailsMutation, useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
@@ -24,7 +24,7 @@ import { BottomSheetContentProps } from './types';
 const GENDERS: string[] = Constants.expoConfig?.extra?.userGenders;
 
 const GenderField = () => {
-  const { data: gender = '' } = useUserDetailsPartialQuery({
+  const { data: gender = '' } = useUserDetailsQuery({
     select: (userData) => userData.gender,
     notifyOnChangeProps: ['data'],
   });

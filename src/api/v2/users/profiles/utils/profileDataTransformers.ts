@@ -1,6 +1,6 @@
 import { getDobString, mapValueToReviewState } from '@utils';
 
-import { Artist, UserProfile, WatchlistItem } from '@types';
+import { Artist, Gender, UserProfile, WatchlistItem } from '@types';
 import {
   ArtistRawData,
   SaveUserProfileAPIInputData,
@@ -56,20 +56,14 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     gender: data.gender,
     isDeleted: data.is_deleted,
     isOnboardingComplete: data.is_profile_complete,
-    matchWithGender: data.match_with_gender.split(',') as (
-      | 'Male'
-      | 'Non-Binary'
-      | 'Female'
-    )[],
+    matchWithGenders: data.match_with_gender.split(',') as Gender[],
     matchWithMaxAge: data.match_with_max_age,
     matchWithMinAge: data.match_with_min_age,
-    maxMatchDistance: data.max_match_distance,
     memes: data.memes,
     profilePhotoUrl: data.profile_photo,
     prompt: data.prompt,
     pronouns: data.pronouns,
     school: data.school,
-    successfulMatchesCount: data.successful_matches,
     userId: data.user_id,
     work: data.work,
   };
@@ -124,7 +118,7 @@ const convertProfileDataToPayload = (
     gender: userData.gender,
     location_lat: userData.locationLat,
     location_lon: userData.locationLon,
-    match_with_gender: userData.matchWithGender,
+    match_with_gender: userData.matchWithGenders,
     match_with_max_age: userData.matchWithMaxAge,
     match_with_min_age: userData.matchWithMinAge,
     memes: userData.memes,

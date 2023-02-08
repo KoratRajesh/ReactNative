@@ -22,7 +22,7 @@ import CarouselAddCard from '../../CarouselAddCard';
 import CarouselImageCard from '../../CarouselImageCard';
 import SectionHeader from '../../SectionHeader';
 
-import { useUserDetailsMutation, useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import {
   interestReducer,
@@ -61,7 +61,7 @@ const BingeListField = forwardRef<FieldRef>((_, ref) => {
   const hasData = mediaItems.size > 0;
   const addedItemsCountLabel = `Added ${mediaItems.size} of ${ITEMS_MAX_COUNT} movies/shows`;
 
-  useUserDetailsPartialQuery({
+  useUserDetailsQuery({
     select: (userData) => userData.watchlist ?? [],
     notifyOnChangeProps: ['data'],
     onSuccess: (watchlist) => {

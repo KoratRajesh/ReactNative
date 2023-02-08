@@ -7,7 +7,7 @@ import CarouselAddCard from '../../CarouselAddCard';
 import CarouselImageCard from '../../CarouselImageCard';
 import SectionHeader from '../../SectionHeader';
 
-import { useUserDetailsMutation, useUserDetailsPartialQuery } from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import { uploadImageToCloudinary } from '@api';
 import { Logger } from '@utils';
@@ -39,7 +39,7 @@ const PhotoDumpField = forwardRef<FieldRef>((_, ref) => {
   const hasData = imageMap.size > 0;
   const photoCountLabel = `Added ${imageMap.size} of ${MAX_IMAGES_COUNT} photos`;
 
-  useUserDetailsPartialQuery({
+  useUserDetailsQuery({
     select: (userData) => userData.gallery ?? [],
     notifyOnChangeProps: ['data'],
     onSuccess: (imageList) => {
