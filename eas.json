@@ -54,7 +54,7 @@
   "submit": {
     "production": {},
     "staging": {
-      "ascAppId": "1670470568"
+      "ios" : { "ascAppId": "1670470568" }
     }
   }
 }

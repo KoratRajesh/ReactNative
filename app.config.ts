@@ -1,7 +1,27 @@
 import { ExpoConfig } from '@expo/config-types';
 
+const currentDate = new Date();
+const year = currentDate.getUTCFullYear();
+const month =
+  currentDate.getUTCMonth() + 1 > 9
+    ? currentDate.getUTCMonth() + 1
+    : `0${currentDate.getUTCMonth() + 1}`;
+const date =
+  currentDate.getUTCDate() > 9
+    ? currentDate.getUTCDate()
+    : `0${currentDate.getUTCDate()}`;
+const hour =
+  currentDate.getUTCHours() > 9
+    ? currentDate.getUTCHours()
+    : `0${currentDate.getUTCHours()}`;
+const minute =
+  currentDate.getUTCMinutes() > 9
+    ? currentDate.getUTCMinutes()
+    : `0${currentDate.getUTCMinutes()}`;
+
 const IS_STAGING = process.env.APP_VARIANT === 'staging';
 const APP_VERSION = '1.0.0';
+const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
 
@@ -51,7 +71,7 @@ const config: ExpoConfig = {
   // iOS Config
   ios: {
     bundleIdentifier: BUNDLE_IDENTIFIER,
-    buildNumber: APP_VERSION,
+    buildNumber: BUILD_VERSION,
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/GoogleService-Info.plist`,
     icon: ICON_PATH,
     supportsTablet: true,
