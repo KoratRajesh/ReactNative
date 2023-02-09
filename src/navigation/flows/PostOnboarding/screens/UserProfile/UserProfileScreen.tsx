@@ -1,0 +1,40 @@
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+import {
+  UserProfileDetailsScreen,
+  UserProfileEditScreen,
+  UserProfileOverviewScreen,
+} from './screens';
+
+import navigatorOptions from '../../../navigatorOptions';
+
+import { UserProfileScreenStackParamList } from './types';
+
+const UserProfileScreenStack =
+  createNativeStackNavigator<UserProfileScreenStackParamList>();
+
+const UserProfileScreen = () => {
+  return (
+    <UserProfileScreenStack.Navigator
+      initialRouteName="UserProfileOverview"
+      screenOptions={navigatorOptions}
+    >
+      <UserProfileScreenStack.Screen
+        component={UserProfileOverviewScreen}
+        name="UserProfileOverview"
+      />
+      <UserProfileScreenStack.Screen
+        component={UserProfileDetailsScreen}
+        name="UserProfileDetails"
+        options={{ presentation: 'transparentModal' }}
+      />
+      <UserProfileScreenStack.Screen
+        component={UserProfileEditScreen}
+        name="UserProfileEdit"
+        options={{ presentation: 'containedModal' }}
+      />
+    </UserProfileScreenStack.Navigator>
+  );
+};
+
+export default UserProfileScreen;

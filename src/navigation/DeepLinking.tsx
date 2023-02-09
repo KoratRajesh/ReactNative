@@ -15,7 +15,6 @@ const prefix = Linking.createURL('/');
 // TODO: Configure deep linking routes.
 const screens = {
   Home: '*',
-  UserProfileDetails: 'profiles/me',
 } satisfies Partial<{
   [T in PostOnboardingFlowRoute]: any;
 }>;

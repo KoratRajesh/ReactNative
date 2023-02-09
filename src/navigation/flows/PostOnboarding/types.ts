@@ -1,18 +1,14 @@
-import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import { NavigatorScreenParams } from '@react-navigation/native';
 
-import { HomeScreenTabParamList } from './screens';
+import {
+  HomeScreenTabParamList,
+  UserProfileScreenStackParamList,
+} from './screens';
 
-export const PostOnboardingFlowRoutes = [
-  'Home',
-  'UserProfileDetails',
-  'UserProfileEdit',
-  'UserProfileOverview',
-] as const;
+export const PostOnboardingFlowRoutes = ['Home', 'UserProfile'] as const;
 export type PostOnboardingFlowRoute = typeof PostOnboardingFlowRoutes[number];
 
 export type PostOnboardingFlowStackParamList = {
-  Home: BottomTabScreenProps<HomeScreenTabParamList>;
-  UserProfileOverview: undefined;
-  UserProfileDetails: undefined;
-  UserProfileEdit: undefined;
+  Home: NavigatorScreenParams<HomeScreenTabParamList>;
+  UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
 };
