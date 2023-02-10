@@ -71,7 +71,7 @@ const Form = ({ onSubmit }: Props) => {
     );
   });
 
-  const userDetailsMutation = useUserDetailsMutation();
+  const { isLoading: isSavingSeeds, mutate } = useUserDetailsMutation();
   const submitHandler = () => {
     const parsedSelectedSeeds: Array<MemeSeed> = [];
     selectedSeeds.forEach((seed) => {
@@ -81,10 +81,7 @@ const Form = ({ onSubmit }: Props) => {
       });
     });
 
-    userDetailsMutation.mutate(
-      { memeSeedItems: parsedSelectedSeeds },
-      { onSuccess: onSubmit }
-    );
+    mutate({ memeSeedItems: parsedSelectedSeeds }, { onSuccess: onSubmit });
   };
 
   const isBottomSheetVisible = !(isLoading || isFetching);
@@ -121,6 +118,7 @@ const Form = ({ onSubmit }: Props) => {
           fallback={
             <Button
               colorScheme="purple"
+              isLoading={isSavingSeeds}
               label="Let's go"
               variant="primary"
               onPress={submitHandler}
@@ -129,6 +127,7 @@ const Form = ({ onSubmit }: Props) => {
         >
           <Button
             colorScheme="white"
+            isLoading={isSavingSeeds}
             label="Skip for now"
             variant="secondary"
             onPress={submitHandler}

@@ -5,7 +5,6 @@ import { BaseButton } from '@components';
 
 import { useAuth, useUpdateUserOnboardedStatus } from '@hooks';
 
-import { signInWithApple } from '../../utils';
 import { Logger } from '@utils';
 
 import styles from './styles';
@@ -14,15 +13,13 @@ import { colors } from '@foundation';
 const AppleSignInButton = () => {
   const [isLoading, setIsLoading] = useState(false);
 
-  const signInUser = useAuth((auth) => auth.signIn);
+  const signInWithApple = useAuth((auth) => auth.signInWithApple);
   const updateOnboardingStatus = useUpdateUserOnboardedStatus();
 
   const signInUserWithApple = async () => {
     try {
       setIsLoading(true);
-      const userData = await signInWithApple();
-
-      const { isOnboardingComplete } = await signInUser(userData);
+      const { isOnboardingComplete } = await signInWithApple();
       updateOnboardingStatus(isOnboardingComplete);
     } catch (error) {
       Logger.error({

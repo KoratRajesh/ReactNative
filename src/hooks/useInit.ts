@@ -15,7 +15,7 @@ const useInit = () => {
     false
   );
 
-  const setToken = useAuth((auth) => auth.setToken);
+  const restoreToken = useAuth((auth) => auth.restoreToken);
 
   // Performs all the critical operations before the user starts interacting with the app.
   useEffect(() => {
@@ -28,10 +28,7 @@ const useInit = () => {
       });
 
       // Read the saved value of "Auth Token" from storage and load it in memory/store.
-      const lastSavedToken = primitiveStorage.getString(StorageKeys.AuthToken);
-      if (lastSavedToken) {
-        setToken(lastSavedToken);
-      }
+      restoreToken();
 
       await fontLoadingPromise;
 
@@ -39,7 +36,7 @@ const useInit = () => {
     };
 
     loadCriticalContent();
-  }, [setToken]);
+  }, [restoreToken]);
 
   /**
    * Following effects perform all the remaining operations that can happen after the user

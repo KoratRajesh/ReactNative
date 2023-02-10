@@ -7,7 +7,7 @@ const GSIGN_IN_WEB_CLIENT_ID: string =
 
 GoogleSignin.configure({ webClientId: GSIGN_IN_WEB_CLIENT_ID });
 
-const signInWithGoogle = async () => {
+const signInFirebaseWithGoogle = async () => {
   // Check if your device supports Google Play.
   await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
 
@@ -23,4 +23,4 @@ const signInWithGoogle = async () => {
   return userCredential.user;
 };
 
-export default signInWithGoogle;
+export default signInFirebaseWithGoogle;

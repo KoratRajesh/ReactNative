@@ -1,80 +1,73 @@
-import { Platform } from 'react-native';
 import create from 'zustand';
-import * as Application from 'expo-application';
+import auth from '@react-native-firebase/auth';
 
-import { keychainStorage, StorageKeys } from '@storage';
-import { deleteUser, signIn, signOut } from '@api';
+import {
+  signInFirebaseWithApple,
+  signInFirebaseWithGoogle,
+  signInToServer,
+} from './utils';
+import { deleteUser, signOut } from '@api';
+import { primitiveStorage, StorageKeys } from '@storage';
 
 import { Auth } from './types';
 
-const DEVICE_KEY_ATTEMPTS = 5;
-
 const useAuth = create<Auth>((set, get) => ({
   token: null,
-  deleteAccount: async (reason) => {
-    const { token } = get();
-    if (!token) {
-      throw new Error('User not authenticated!');
-    }
-
-    await deleteUser({ authToken: token, reason });
-
-    set({ token: null });
+  restoreToken: () => {
+    const authToken = primitiveStorage.getString(StorageKeys.AuthToken) ?? null;
+    set({ token: authToken });
   },
-  setToken: (token) => set({ token }),
-  signIn: async (userDetails) => {
-    if (!userDetails) {
-      throw new Error('The argument `userDetails` is null or undefined');
-    }
+  listenToFirebaseAuthState: (callback) => auth().onAuthStateChanged(callback),
+  signInWithUserDetails: async (userDetails) => {
+    const { authToken, isOnboardingComplete } = await signInToServer(
+      userDetails
+    );
+    set({ token: authToken });
 
-    let deviceKey = await keychainStorage.getItemAsync(StorageKeys.DeviceKey);
+    return { isOnboardingComplete };
+  },
+  sendOtpForNumber: async ({ countryCode, number, isResendAttempt }) => {
+    const confirmation = await auth().signInWithPhoneNumber(
+      `${countryCode} ${number}`,
+      isResendAttempt
+    );
 
-    /**
-     * Try to obtain device key from respective platform. Retry is needed for iOS because
-     * `getIosIdForVendorAsync` method may sometimes return nil, in which case wait and
-     * call the method again later. This might happen when the device has been restarted
-     * before the user has unlocked the device.
-     */
-    for (
-      let attempt = 0;
-      attempt < DEVICE_KEY_ATTEMPTS && !deviceKey;
-      attempt++
-    ) {
-      if (!deviceKey) {
-        if (Platform.OS === 'ios') {
-          try {
-            deviceKey = await Application.getIosIdForVendorAsync();
-          } catch (error) {
-            throw new Error('Failed to obtain iOS Vendor key', {
-              cause: error,
-            });
-          }
-        } else {
-          deviceKey = Application.androidId;
-        }
-      }
-    }
-
-    // Throw error if the device key couldn't be obtained after multiple attempts.
-    if (!deviceKey) {
-      throw new Error('Failed to obtain Android ID');
-    }
-
-    // Save the device key for future use.
-    await keychainStorage.setItemAsync(StorageKeys.DeviceKey, deviceKey);
-
-    // Obtain user's ID token.
-    const idToken = await userDetails.getIdToken();
-
-    const { authToken, isOnboardingComplete } = await signIn({
-      deviceKey,
-      idToken,
-      platform: Platform.OS,
-      firebaseId: userDetails.uid,
-      phoneNumber: userDetails.phoneNumber,
-    });
+    return confirmation;
+  },
+  signInWithApple: async () => {
+    const userDetails = await signInFirebaseWithApple();
+    const { authToken, isOnboardingComplete } = await signInToServer(
+      userDetails
+    );
 
     set({ token: authToken });
+    primitiveStorage.set(StorageKeys.AuthToken, authToken);
+
+    return { isOnboardingComplete };
+  },
+  signInWithGoogle: async () => {
+    const userDetails = await signInFirebaseWithGoogle();
+    const { authToken, isOnboardingComplete } = await signInToServer(
+      userDetails
+    );
+
+    set({ token: authToken });
+    primitiveStorage.set(StorageKeys.AuthToken, authToken);
+
+    return { isOnboardingComplete };
+  },
+  signInWithOtp: async (otp, confirmationResult) => {
+    const credential = await confirmationResult.confirm(otp);
+    if (!credential) {
+      throw new Error('Could not obtain credential for the user.');
+    }
+
+    const { authToken, isOnboardingComplete } = await signInToServer(
+      credential.user
+    );
+
+    set({ token: authToken });
+    primitiveStorage.set(StorageKeys.AuthToken, authToken);
 
     return { isOnboardingComplete };
   },
@@ -84,7 +77,21 @@ const useAuth = create<Auth>((set, get) => ({
       throw new Error('User already logged out!');
     }
 
+    await auth().signOut();
     await signOut({ authToken: token });
+    primitiveStorage.clearAll();
+
+    set({ token: null });
+  },
+  deleteAccount: async (reason) => {
+    const { token } = get();
+    if (!token) {
+      throw new Error('User not authenticated!');
+    }
+
+    await auth().signOut();
+    await deleteUser({ authToken: token, reason });
+    primitiveStorage.clearAll();
 
     set({ token: null });
   },

@@ -1,53 +1,71 @@
 import { useReducer } from 'react';
-import auth from '@react-native-firebase/auth';
+import shallow from 'zustand/shallow';
+
+import { useAuth } from '@hooks';
 
 import { Args, Reducer } from './types';
 
 const useNumberLogin = ({ countryCode }: Args) => {
+  const { sendOtp, signInWithOtp } = useAuth(
+    (auth) => ({
+      sendOtp: auth.sendOtpForNumber,
+      signInWithOtp: auth.signInWithOtp,
+    }),
+    shallow
+  );
+
   const [data, dispatch] = useReducer(reducer, {
     number: '',
     confirmation: null,
   });
 
-  const sendOtp = async (number: string, isResend?: boolean) => {
-    const confirmation = await auth().signInWithPhoneNumber(
-      `${countryCode} ${number}`,
-      isResend
-    );
-
-    dispatch({ type: 'SAVE', confirmation, number });
-  };
-
-  const verifyOtp = async (otp: string) => {
-    if (!data.confirmation) {
-      throw new Error('Cannot verify OTP before it is sent.');
-    }
-
-    const credential = await data.confirmation.confirm(otp);
-    if (!credential) {
-      throw new Error('Could not obtain credential for the user.');
-    }
-
-    return credential.user;
-  };
-
-  const resendOtp = () => sendOtp(data.number, true);
   const resetProcess = () => dispatch({ type: 'RESET' });
+  const resendOtp = async () => {
+    if (data.number.length === 0) {
+      throw new Error('OTP cannot be sent before the number is submitted');
+    }
+
+    await sendOtp({
+      countryCode,
+      number: data.number,
+      isResendAttempt: true,
+    });
+  };
+
+  const saveNumberAndSendOtp = async (number: string) => {
+    const confirmation = await sendOtp({
+      number,
+      countryCode,
+      isResendAttempt: false,
+    });
+
+    dispatch({
+      number,
+      confirmation,
+      type: 'SAVE',
+    });
+  };
+
+  const verifyOtpAndSignIn = async (otp: string) => {
+    if (!data.confirmation) {
+      throw new Error('OTP cannot be verified before it is sent!');
+    }
+
+    return await signInWithOtp(otp, data.confirmation);
+  };
 
   return {
-    data,
-    sendOtp,
+    isNumberSubmitted: !!data.confirmation,
     resendOtp,
-    verifyOtp,
     resetProcess,
+    saveNumberAndSendOtp,
+    verifyOtpAndSignIn,
   };
 };
 
 const reducer: Reducer = (state, { type, ...data }) => {
   switch (type) {
     case 'SAVE':
-    case 'SAVE_NUMBER':
-    case 'SAVE_CONFIRMATION':
       return { ...state, ...data };
     case 'RESET':
       return { number: '', confirmation: null };
