@@ -11,11 +11,6 @@ type LoginState = {
 
 type Payload =
   | { type: 'RESET' }
-  | { type: 'SAVE_NUMBER'; number: string }
-  | {
-      type: 'SAVE_CONFIRMATION';
-      confirmation: FirebaseAuthTypes.ConfirmationResult;
-    }
   | {
       type: 'SAVE';
       number: string;

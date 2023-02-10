@@ -10,6 +10,8 @@ import {
 import { KeyboardAccessoryViewHost, ProfileCard } from './components';
 import { ProfileProgressBar } from '../../components';
 
+import { useStartOnboardingHandler } from '../../providers';
+
 import styles from './styles';
 import { dimensions } from '@foundation';
 
@@ -23,8 +25,11 @@ const ProfileFormScreen = ({ navigation, route }: Props) => {
     paddingBottom: Math.max(dimensions[10], bottom),
   };
 
-  const goToMatchPreferencesScreen = () =>
+  const goToMatchPreferencesScreen = () => {
     navigation.navigate('MatchPreferences');
+  };
+
+  const processStartHandler = useStartOnboardingHandler();
 
   return (
     <ScreenFrame>
@@ -45,7 +50,8 @@ const ProfileFormScreen = ({ navigation, route }: Props) => {
             <ProfileProgressBar />
             <ProfileCard
               formFields={route.params.formFields}
-              onFormComplete={goToMatchPreferencesScreen}
+              onFormFillComplete={goToMatchPreferencesScreen}
+              onFormFillStart={processStartHandler}
             />
           </Stack>
         </Stack>

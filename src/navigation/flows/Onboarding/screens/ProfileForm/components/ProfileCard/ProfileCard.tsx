@@ -36,7 +36,11 @@ import { UserDetailsFormFieldType } from '../../types';
  * - When using user details query, use the `notifyOnChangeProps` and profile pic selector
  *    for this component so that it does not re-render on every update.
  */
-const ProfileCard = ({ formFields, onFormComplete }: Props) => {
+const ProfileCard = ({
+  formFields,
+  onFormFillComplete,
+  onFormFillStart,
+}: Props) => {
   const [profilePicUri, setProfilePicUri] = useState<string>('');
 
   const [isOnFormStep, goToFormStep] = useReducer(() => true, false);
@@ -46,6 +50,10 @@ const ProfileCard = ({ formFields, onFormComplete }: Props) => {
   const openDetailsForm = () => {
     goToFormStep();
     increaseProgress();
+
+    if (onFormFillStart) {
+      onFormFillStart();
+    }
   };
 
   return (
@@ -65,7 +73,7 @@ const ProfileCard = ({ formFields, onFormComplete }: Props) => {
         <ProfileForm
           fields={formFields}
           profilePicSourceUri={profilePicUri}
-          onComplete={onFormComplete}
+          onComplete={onFormFillComplete}
           onProgressUpdate={increaseProgress}
         />
       </Show>

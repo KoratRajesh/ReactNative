@@ -1,6 +1,7 @@
 import { UserDetailsFormFieldAttributes } from './screens';
 
 export interface Props {
+  onStart: () => void;
   onComplete: () => void;
 }
 

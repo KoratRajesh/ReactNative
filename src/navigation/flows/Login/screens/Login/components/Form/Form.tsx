@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import Constants from 'expo-constants';
-import auth from '@react-native-firebase/auth';
+import shallow from 'zustand/shallow';
 
 import { Show } from '@components';
 import OtpForm from '../OtpForm';
@@ -22,27 +22,31 @@ const COUNTRY_CODE: string = Constants.expoConfig?.extra?.countryCode;
 const COUNTRY_NAME: string = Constants.expoConfig?.extra?.countryName;
 
 const Form = () => {
-  const { data, sendOtp, resetProcess, resendOtp, verifyOtp } = useNumberLogin({
+  const {
+    isNumberSubmitted,
+    resendOtp,
+    resetProcess,
+    saveNumberAndSendOtp,
+    verifyOtpAndSignIn,
+  } = useNumberLogin({
     countryCode: COUNTRY_CODE,
   });
-
-  const isNumberEntered = !!data.confirmation;
 
   return (
     <View style={styles.wrapper}>
       <View style={styles.wrapper}>
         <Show
-          fallback={<OtpFormWithAuth onOtpVerification={verifyOtp} />}
-          when={!isNumberEntered}
+          fallback={<OtpFormWithAuth onOtpVerification={verifyOtpAndSignIn} />}
+          when={!isNumberSubmitted}
         >
           <PhoneNumberForm
             countryCode={`${COUNTRY_NAME}${COUNTRY_CODE}`}
-            onSubmit={sendOtp}
+            onSubmit={saveNumberAndSendOtp}
           />
         </Show>
       </View>
 
-      <Show fallback={<SocialLoginButtons />} when={isNumberEntered}>
+      <Show fallback={<SocialLoginButtons />} when={isNumberSubmitted}>
         <OtpFormButtons
           onAnotherMethodButtonPress={resetProcess}
           onResendOtpButtonPress={resendOtp}
@@ -57,15 +61,19 @@ const OtpFormWithAuth = ({ onOtpVerification }: OtpFormWithAuthProps) => {
     useState<boolean>(false);
   const isSigningInManually = useRef(false);
 
-  const signInUser = useAuth((auth) => auth.signIn);
   const updateOnboardingStatus = useUpdateUserOnboardedStatus();
+  const { signInWithUserDetails, listenToFirebaseAuthState } = useAuth(
+    (auth) => ({
+      signInWithUserDetails: auth.signInWithUserDetails,
+      listenToFirebaseAuthState: auth.listenToFirebaseAuthState,
+    }),
+    shallow
+  );
 
   const signInUserWithOtp = async (otp: string) => {
     try {
       isSigningInManually.current = true;
-      const userData = await onOtpVerification(otp);
-
-      const { isOnboardingComplete } = await signInUser(userData);
+      const { isOnboardingComplete } = await onOtpVerification(otp);
       updateOnboardingStatus(isOnboardingComplete);
     } catch (error) {
       Logger.error({
@@ -77,14 +85,13 @@ const OtpFormWithAuth = ({ onOtpVerification }: OtpFormWithAuthProps) => {
   };
 
   useEffect(() => {
-    // TODO: Move this inside an auth layer/manager.
-    const unsubscribe = auth().onAuthStateChanged((user) => {
-      if (user) {
+    const unsubscribe = listenToFirebaseAuthState((userDetails) => {
+      if (userDetails) {
         if (!isSigningInManually.current) {
           setIsSigningInFromBackground(true);
         }
 
-        signInUser(user)
+        signInWithUserDetails(userDetails)
           .then(({ isOnboardingComplete }) => {
             updateOnboardingStatus(isOnboardingComplete);
           })
@@ -94,7 +101,11 @@ const OtpFormWithAuth = ({ onOtpVerification }: OtpFormWithAuthProps) => {
     });
 
     return unsubscribe;
-  }, [signInUser, updateOnboardingStatus]);
+  }, [
+    updateOnboardingStatus,
+    listenToFirebaseAuthState,
+    signInWithUserDetails,
+  ]);
 
   return (
     <OtpForm

@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, View } from 'react-native';
-import auth from '@react-native-firebase/auth';
 
 import {
   BottomMenuSheet,
@@ -11,9 +10,11 @@ import {
 } from '@components';
 
 import { useAuth } from '@hooks';
+import { useQueryClient } from '@providers';
+
+import { Logger } from '@utils';
 
 import styles from './styles';
-import { Logger } from '@utils';
 import { dimensions } from '@foundation';
 
 const HeaderMenuButton = () => {
@@ -21,14 +22,15 @@ const HeaderMenuButton = () => {
   const openSheet = () => menuSheetRef.current?.present();
 
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const queryClient = useQueryClient();
 
   // TODO: Put all the auth stuff in an auth layer/manager.
   const signOutFromServer = useAuth((auth) => auth.signOut);
   const signOut = async () => {
     try {
       setIsSigningOut(true);
-      await auth().signOut();
       await signOutFromServer();
+      queryClient.clear();
     } catch (error) {
       Logger.error({
         error: new Error('Failed to sign in', { cause: error }),
@@ -43,8 +45,8 @@ const HeaderMenuButton = () => {
   const deleteAccount = async () => {
     try {
       setIsDeleting(true);
-      await auth().signOut();
       await deleteAccountFromServer('[DELETED_BY_ADMIN]~[Customer Request]');
+      queryClient.clear();
     } catch (error) {
       Logger.error({
         error: new Error('Failed to delete account', { cause: error }),

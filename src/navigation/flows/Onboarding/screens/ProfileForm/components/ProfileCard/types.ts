@@ -2,7 +2,8 @@ import { UserDetailsFormFieldAttributes } from '../../types';
 
 export interface Props {
   formFields: UserDetailsFormFieldAttributes[];
-  onFormComplete?: () => void;
+  onFormFillStart?: () => void;
+  onFormFillComplete?: () => void;
 }
 
 export interface ProfilePicCardProps {
