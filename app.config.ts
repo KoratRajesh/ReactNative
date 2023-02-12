@@ -60,7 +60,6 @@ const config: ExpoConfig = {
 
   // Icons, Assets, and Bundling
   assetBundlePatterns: ['**/*'],
-  entryPoint: './src/App.tsx',
   splash: {
     image: './assets/splash.png',
     resizeMode: 'contain',
@@ -72,6 +71,7 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: BUNDLE_IDENTIFIER,
     buildNumber: BUILD_VERSION,
+    config: { usesNonExemptEncryption: false },
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/GoogleService-Info.plist`,
     icon: ICON_PATH,
     supportsTablet: true,
