@@ -7,7 +7,6 @@ import {
   Button,
   OutlinedText,
   Show,
-  Stack,
   StyledText,
   WavyBottomSheet,
 } from '@components';
@@ -90,7 +89,7 @@ const Form = ({ onSubmit }: Props) => {
 
   return (
     <>
-      <Stack gap={dimensions[5]}>
+      <View style={styles.wrapper}>
         <OutlinedText
           shadowVariant="lg"
           style={styles.cardTitle}
@@ -107,8 +106,8 @@ const Form = ({ onSubmit }: Props) => {
           </StyledText>
         </View>
 
-        <Stack gap={dimensions[4]}>{renderedSections}</Stack>
-      </Stack>
+        <View style={styles.sectionsWrapper}>{renderedSections}</View>
+      </View>
       <WavyBottomSheet
         isVisible={isBottomSheetVisible}
         style={bottomSheetStyle}
