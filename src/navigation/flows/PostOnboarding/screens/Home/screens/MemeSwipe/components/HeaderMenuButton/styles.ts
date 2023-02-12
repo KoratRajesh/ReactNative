@@ -10,6 +10,9 @@ const styles = StyleSheet.create({
   },
   bottomSheetButton: {
     alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[2],
+    justifyContent: 'center',
     paddingVertical: dimensions[4],
   },
   criticalOption: { color: colors.cinnabarRed },

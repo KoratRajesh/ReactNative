@@ -6,7 +6,6 @@ import {
   NeumorphicButton,
   NeumorphicColoredButton,
   ShareIcon,
-  Stack,
   StyledText,
 } from '@components';
 import CardFrame from '../CardFrame';
@@ -39,10 +38,10 @@ const MemeCard = ({ data, isFirst, swipeCutoffX, swipeCutoffY }: Props) => {
     </NeumorphicColoredButton>
   ) : (
     <NeumorphicButton>
-      <Stack direction="row" gap={dimensions[2]} style={styles.buttonContent}>
+      <View style={styles.buttonContent}>
         <BookmarkIcon color={colors.black} />
         <StyledText variant="b2-m">Bookmark</StyledText>
-      </Stack>
+      </View>
     </NeumorphicButton>
   );
 
@@ -57,10 +56,10 @@ const MemeCard = ({ data, isFirst, swipeCutoffX, swipeCutoffY }: Props) => {
     </View>
   ) : (
     <NeumorphicButton>
-      <Stack direction="row" gap={dimensions[2]} style={styles.buttonContent}>
+      <View style={styles.buttonContent}>
         <ShareIcon color={colors.black} />
         <StyledText variant="b2-m">Share</StyledText>
-      </Stack>
+      </View>
     </NeumorphicButton>
   );
 
@@ -78,10 +77,10 @@ const MemeCard = ({ data, isFirst, swipeCutoffX, swipeCutoffY }: Props) => {
           shouldPlayVideo={isFirst}
         />
       </CardContentOverlay>
-      <Stack direction="row" gap={dimensions[4]} style={styles.actionBar}>
+      <View style={styles.actionBar}>
         {renderedFirstButton}
         {renderedSecondButton}
-      </Stack>
+      </View>
     </CardFrame>
   );
 };

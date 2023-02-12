@@ -1,12 +1,14 @@
 import { StyleSheet } from 'react-native';
 
+import { dimensions } from '@foundation';
+
 const styles = StyleSheet.create({
-  stack: {
+  wrapper: {
     alignItems: 'center',
     flex: 1,
+    gap: dimensions[1],
     justifyContent: 'center',
   },
-  wrapper: { flex: 1 },
 });
 
 export default styles;
