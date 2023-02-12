@@ -1,15 +1,16 @@
+import { View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
   withTiming,
 } from 'react-native-reanimated';
 
-import Stack from '../../Stack';
 import StyledText, { AnimatedStyledText } from '../../StyledText';
 import RawInput from '../RawInput';
+import Show from '../../Show';
 import { ErrorInfoIcon } from '../shared';
 
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 import styles from './styles';
 
 import { Props } from './types';
@@ -35,25 +36,26 @@ const RawField = ({
     return { opacity: withTiming(isInvalid ? 1 : 0) };
   });
 
+  const isErrorFeedbackVisible =
+    isInvalid && !!invalidFeedbackText && invalidFeedbackText.length > 0;
+
   return (
-    <Stack gap={dimensions[2]} style={styles.wrapper}>
-      {label ? (
+    <View style={styles.wrapper}>
+      <Show when={!!label}>
         <AnimatedStyledText style={labelStyle} variant="b2-m">
           {label}
         </AnimatedStyledText>
-      ) : null}
+      </Show>
       <RawInput isDisabled={isDisabled} isInvalid={isInvalid} {...props} />
-      {isInvalid && invalidFeedbackText ? (
-        <Animated.View style={feedbackStyle}>
-          <Stack direction="row" gap={dimensions[1]} style={styles.errorStack}>
-            <ErrorInfoIcon />
-            <StyledText style={styles.feedbackText} variant="b2-m">
-              {invalidFeedbackText}
-            </StyledText>
-          </Stack>
+      <Show when={isErrorFeedbackVisible}>
+        <Animated.View style={[styles.errorStack, feedbackStyle]}>
+          <ErrorInfoIcon />
+          <StyledText style={styles.feedbackText} variant="b2-m">
+            {invalidFeedbackText}
+          </StyledText>
         </Animated.View>
-      ) : null}
-    </Stack>
+      </Show>
+    </View>
   );
 };
 

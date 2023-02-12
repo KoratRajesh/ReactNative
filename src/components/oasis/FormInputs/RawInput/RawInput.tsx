@@ -51,7 +51,8 @@ const RawInput = ({
 
   return (
     <Animated.View style={[styles.wrapper, wrapperStyle, style]} {...props}>
-      <Show fallback={children} when={!children}>
+      {children}
+      <Show when={!children}>
         <AnimatedStyledText style={placeholderStyle} variant="b1">
           {placeholder}
         </AnimatedStyledText>

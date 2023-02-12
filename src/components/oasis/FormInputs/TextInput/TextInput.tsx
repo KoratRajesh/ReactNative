@@ -11,12 +11,9 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import Stack from '../../Stack';
-
 import states from '../states';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import { Props } from './types';
 
@@ -43,8 +40,6 @@ const TextInput = forwardRef<RNTextInput, Props>(
     },
     ref
   ) => {
-    const stackDirection = iconPosition === 'right' ? 'row-reverse' : 'row';
-
     const [isFocused, setIsFocused] = useState(false);
     const inputRef = useRef<RNTextInput | null>(null);
     const focusInput = () => {
@@ -90,6 +85,7 @@ const TextInput = forwardRef<RNTextInput, Props>(
       return {
         backgroundColor: withTiming(backgroundColor, TIMING_CONFIG),
         borderColor: withTiming(borderColor, TIMING_CONFIG),
+        flexDirection: iconPosition === 'right' ? 'row-reverse' : 'row',
       };
     });
 
@@ -102,20 +98,18 @@ const TextInput = forwardRef<RNTextInput, Props>(
         style={[styles.wrapper, wrapperStyle, style]}
         onPress={focusInput}
       >
-        <Stack direction={stackDirection} gap={dimensions[2.5]}>
-          {icon}
-          <AnimatedTextInput
-            ref={ref ?? inputRef}
-            cursorColor={borderColor}
-            editable={!isDisabled}
-            placeholderTextColor={placeholderColor}
-            style={[styles.input, textInputStyle]}
-            onBlur={blurInput}
-            onFocus={focusHandler}
-            onPressOut={focusInput}
-            {...props}
-          />
-        </Stack>
+        {icon}
+        <AnimatedTextInput
+          ref={ref ?? inputRef}
+          cursorColor={borderColor}
+          editable={!isDisabled}
+          placeholderTextColor={placeholderColor}
+          style={[styles.input, textInputStyle]}
+          onBlur={blurInput}
+          onFocus={focusHandler}
+          onPressOut={focusInput}
+          {...props}
+        />
       </AnimatedPressable>
     );
   }
