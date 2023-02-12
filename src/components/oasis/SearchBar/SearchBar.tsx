@@ -4,6 +4,7 @@ import {
   Pressable,
   TextInput,
   TextInputFocusEventData,
+  View,
 } from 'react-native';
 import Animated, {
   interpolateColor,
@@ -13,7 +14,6 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { CrossCircleIcon, SearchIcon } from '../Icon';
-import Stack from '../Stack';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
@@ -92,17 +92,15 @@ const SearchBar = forwardRef<SearchBarRef, Props>(
         style={[styles.wrapper, wrapperStyle]}
         onPress={focusInput}
       >
-        <Stack direction="row" gap={dimensions[2]} style={styles.row}>
-          <SearchIcon color={colors.onyx} size={dimensions[4]} />
-          <TextInputWithCross
-            ref={textInputRef}
-            onBlur={blurHandler}
-            onChangeText={onChangeText}
-            onCrossPress={clearText}
-            onFocus={focusHandler}
-            {...props}
-          />
-        </Stack>
+        <SearchIcon color={colors.onyx} size={dimensions[4]} />
+        <TextInputWithCross
+          ref={textInputRef}
+          onBlur={blurHandler}
+          onChangeText={onChangeText}
+          onCrossPress={clearText}
+          onFocus={focusHandler}
+          {...props}
+        />
       </AnimatedPressable>
     );
   }
@@ -157,7 +155,7 @@ const TextInputWithCross = forwardRef<TextInputRef, TextInputWithCrossProps>(
     };
 
     return (
-      <Stack direction="row" gap={dimensions[2]} style={styles.inputWrapper}>
+      <View style={styles.inputWrapper}>
         <TextInput
           ref={textInputRef}
           blurOnSubmit
@@ -169,7 +167,7 @@ const TextInputWithCross = forwardRef<TextInputRef, TextInputWithCrossProps>(
           {...props}
         />
         {renderedCrossIcon}
-      </Stack>
+      </View>
     );
   }
 );
