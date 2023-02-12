@@ -1,11 +1,15 @@
 import { StyleSheet } from 'react-native';
 
-import { gridSystem } from '@foundation';
+import { dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
-  innerWrapper: { flex: 1 },
+  innerWrapper: {
+    flex: 1,
+    gap: dimensions[4],
+  },
   wrapper: {
     flex: 1,
+    gap: dimensions[5],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
 });

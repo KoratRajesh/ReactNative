@@ -1,23 +1,20 @@
 import { ReactNode, useRef, useState } from 'react';
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
 import { useBottomSheetModal } from '@gorhom/bottom-sheet';
 
 import {
-  BidirectionalGapContainer,
   BottomSheet,
   BottomSheetRef,
   Button,
   Chip,
   InteractiveTag,
-  Stack,
 } from '@components';
 
 import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import { BottomSheetContentProps } from './types';
 
@@ -67,14 +64,14 @@ const PronounsField = () => {
   return (
     <>
       <Pressable style={styles.wrapper} onPress={openBottomSheetContent}>
-        <BidirectionalGapContainer gap={dimensions[3]}>
+        <View style={styles.selectedPronounsWrapper}>
           {renderedPronouns}
           <InteractiveTag
             label={renderedPronouns.length > 0 ? undefined : 'Add Pronoun'}
             variant="add"
             onPress={openBottomSheetContent}
           />
-        </BidirectionalGapContainer>
+        </View>
       </Pressable>
       <BottomSheet ref={bottomSheetRef} name="pronounsSheet">
         <BottomSheetContent selectedValues={pronouns} onSave={updatePronouns} />
@@ -123,21 +120,21 @@ const BottomSheetContent = ({
   });
 
   return (
-    <Stack gap={dimensions[3]} style={styles.optionsWrapper}>
-      <BidirectionalGapContainer gap={dimensions[4]} style={styles.menuWrapper}>
+    <View style={styles.optionsWrapper}>
+      <View style={styles.menuWrapper}>
         {renderedOptions}
 
         {/* TODO: Attach actions/press handlers to these options. */}
         <Chip isSelected={false} label="Prefer Not to Say" />
         <Chip isSelected={false} label="Not Listed" />
-      </BidirectionalGapContainer>
+      </View>
       <Button
         colorScheme="purple"
         label="Save"
         variant="primary"
         onPress={savePronounsAndCloseSheet}
       />
-    </Stack>
+    </View>
   );
 };
 

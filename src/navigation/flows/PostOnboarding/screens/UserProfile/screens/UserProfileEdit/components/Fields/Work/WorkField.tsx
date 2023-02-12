@@ -14,7 +14,6 @@ import {
   Divider,
   OutlinedText,
   Show,
-  Stack,
   StyledText,
 } from '@components';
 import EditableLabelText from '../../EditableLabelText';
@@ -24,7 +23,6 @@ import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import { BottomSheetContentProps } from './types';
 import { FieldRef } from '../types';
@@ -71,14 +69,14 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
   return (
     <>
       <Show when={hasData}>
-        <Stack gap={dimensions[7]} style={styles.wrapper}>
+        <View style={styles.wrapper}>
           <Divider />
           <EditableLabelText
             label="I work at"
             value={workplace}
             onEdit={openMenuSheet}
           />
-        </Stack>
+        </View>
       </Show>
 
       <BottomSheet ref={bottomSheetRef} name="workSheet">
@@ -135,8 +133,8 @@ const BottomSheetContent = ({
   };
 
   return (
-    <Stack gap={dimensions[7]} style={styles.bottomSheet}>
-      <Stack gap={dimensions[6]} style={styles.bottomSheetContent}>
+    <View style={styles.bottomSheet}>
+      <View style={styles.bottomSheetContent}>
         <OutlinedText shadowVariant="sm" variant="h2-pro">
           Add Work
         </OutlinedText>
@@ -149,7 +147,7 @@ const BottomSheetContent = ({
             onFocus={focusHandler}
           />
         </View>
-      </Stack>
+      </View>
 
       <View style={styles.bottomSheetFooter}>
         <Button
@@ -161,7 +159,7 @@ const BottomSheetContent = ({
           onPress={saveWorkplaceAndCloseSheet}
         />
       </View>
-    </Stack>
+    </View>
   );
 };
 

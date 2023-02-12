@@ -1,6 +1,7 @@
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BottomSheetProvider, ScreenFrame, Stack, Toast } from '@components';
+import { BottomSheetProvider, ScreenFrame, Toast } from '@components';
 import { Card, Header, ProfileProgressBar } from './components';
 
 import { ToastProvider } from '@providers';
@@ -27,17 +28,14 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
     <ToastProvider toastComponent={Toast}>
       <BottomSheetProvider>
         <ScreenFrame>
-          <Stack
-            gap={dimensions[5]}
-            style={{ ...styles.wrapper, ...wrapperStyle }}
-          >
+          <View style={[styles.wrapper, wrapperStyle]}>
             <Header onBackPress={navigateToPreviousScreen} />
 
-            <Stack gap={dimensions[4]} style={styles.innerWrapper}>
+            <View style={styles.innerWrapper}>
               <ProfileProgressBar />
               <Card />
-            </Stack>
-          </Stack>
+            </View>
+          </View>
         </ScreenFrame>
       </BottomSheetProvider>
     </ToastProvider>

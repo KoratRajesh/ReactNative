@@ -12,6 +12,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.titanPurple,
     borderRadius: borderRadii['xs'],
+    flexDirection: 'row',
+    gap: dimensions[2],
     height: dimensions[10],
     padding: dimensions[2],
   },
@@ -22,7 +24,13 @@ const styles = StyleSheet.create({
     borderWidth: borderWidths['normal'],
     width: dimensions[6],
   },
-  wrapper: { marginBottom: dimensions[4] },
+  chipsWrapper: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: dimensions[3],
+  },
+  contentWrapper: { gap: dimensions[4] },
+  wrapper: { gap: dimensions[7] },
 });
 
 export default styles;

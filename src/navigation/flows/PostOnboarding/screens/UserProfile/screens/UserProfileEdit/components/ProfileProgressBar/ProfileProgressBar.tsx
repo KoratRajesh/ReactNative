@@ -1,18 +1,22 @@
-import { ProgressBar, Stack, StyledText } from '@components';
+import { View } from 'react-native';
+
+import { ProgressBar, StyledText } from '@components';
 
 import { useUserDetailsPercentComplete } from '@hooks';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 
 const ProfileProgressBar = () => {
   const { percentComplete } = useUserDetailsPercentComplete();
 
   return (
-    <Stack direction="row" gap={dimensions[2]} style={styles.wrapper}>
+    <View style={styles.wrapper}>
       <ProgressBar color={colors.comicYellow} progress={percentComplete} />
-      <StyledText variant="b2-m">{percentComplete}%</StyledText>
-    </Stack>
+      <StyledText style={styles.percentText} variant="b2-m">
+        {percentComplete}%
+      </StyledText>
+    </View>
   );
 };
 

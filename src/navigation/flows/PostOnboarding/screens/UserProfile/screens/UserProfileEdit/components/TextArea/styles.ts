@@ -29,6 +29,7 @@ const styles = StyleSheet.create({
   wrapper: {
     backgroundColor: colors.titanPurple,
     borderRadius: borderRadii['lg'],
+    gap: dimensions[4],
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
     paddingVertical: dimensions[5],
     width: '100%',

@@ -10,7 +10,6 @@ import {
   EditIcon,
   RadioTile,
   Show,
-  Stack,
   StyledText,
 } from '@components';
 
@@ -99,7 +98,7 @@ const BottomSheetContent = ({
   });
 
   return (
-    <Stack gap={dimensions[2.5]} style={styles.optionsWrapper}>
+    <View style={styles.optionsWrapper}>
       <View>{renderedOptions}</View>
       <Button
         colorScheme="purple"
@@ -107,7 +106,7 @@ const BottomSheetContent = ({
         variant="primary"
         onPress={saveGenderAndCloseSheet}
       />
-    </Stack>
+    </View>
   );
 };
 

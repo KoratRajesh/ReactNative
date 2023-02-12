@@ -2,14 +2,7 @@ import { ReactNode, useReducer } from 'react';
 import { Image, View } from 'react-native';
 import { PortalHost } from '@gorhom/portal';
 
-import {
-  Button,
-  CrossIcon,
-  OutlinedText,
-  Show,
-  Stack,
-  StyledText,
-} from '@components';
+import { Button, CrossIcon, OutlinedText, Show, StyledText } from '@components';
 import BottomSheetSearchBar from '../BottomSheetSearchBar';
 
 import { interestReducer } from '../../../../utils';
@@ -48,19 +41,19 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
   const limitReachedMessage = `"Top ${maxItemsCount}" artists added to your profile`;
 
   return (
-    <Stack gap={dimensions[3]} style={styles.wrapper}>
-      <Stack gap={dimensions[5]}>
-        <Stack gap={dimensions[2]} style={styles.header}>
+    <View style={styles.wrapper}>
+      <View style={styles.headerWrapper}>
+        <View style={styles.header}>
           <OutlinedText shadowVariant="sm" variant="h2-pro">
             Add Music Artists
           </OutlinedText>
           <StyledText style={styles.headerSubTitle} variant="b2-m">
             {musicItems.size} of {maxItemsCount} added
           </StyledText>
-        </Stack>
+        </View>
 
         {renderedSearchBar}
-      </Stack>
+      </View>
 
       <View style={styles.nonHeader}>
         <View style={styles.body}>
@@ -69,7 +62,7 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
           </Show>
 
           <Show when={hasListReachedLimit}>
-            <Stack gap={dimensions[3]} style={styles.limitMessage}>
+            <View style={styles.limitMessage}>
               <Image
                 resizeMode="contain"
                 source={require('@images/user-profile-edit-screen/success.webp')}
@@ -77,7 +70,7 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
               />
 
               <StyledText variant="b1-m">{limitReachedMessage}</StyledText>
-            </Stack>
+            </View>
           </Show>
         </View>
 
@@ -93,13 +86,13 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
 
         <PortalHost name="artistSearchMenu" />
       </View>
-    </Stack>
+    </View>
   );
 };
 
 const NoItemPlaceholder = () => {
   return (
-    <Stack gap={dimensions[5]} style={styles.emptyBodyContent}>
+    <View style={styles.emptyBodyContent}>
       <Image
         source={require('@images/user-profile-edit-screen/music.webp')}
         style={styles.bodyImage}
@@ -107,7 +100,7 @@ const NoItemPlaceholder = () => {
       <StyledText style={styles.emptyBodyText} variant="b1-m">
         Top music artists that make up the soundtrack of your life
       </StyledText>
-    </Stack>
+    </View>
   );
 };
 
@@ -134,11 +127,7 @@ const ItemRow = ({ items, maxItemsCount }: ItemRowProps) => {
     );
   }
 
-  return (
-    <Stack direction="row" gap={dimensions[3]}>
-      {renderedItems}
-    </Stack>
-  );
+  return <View style={styles.row}>{renderedItems}</View>;
 };
 
 export default BottomSheetContent;

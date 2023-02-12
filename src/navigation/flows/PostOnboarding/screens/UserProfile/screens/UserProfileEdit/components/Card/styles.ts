@@ -11,13 +11,12 @@ import {
 const styles = StyleSheet.create({
   detailWrapper: { marginBottom: dimensions[7] },
   formWrapper: {
+    gap: dimensions[7],
     paddingBottom: dimensions[10],
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
     paddingTop: dimensions[5],
   },
-
-  // TODO: Rectify when gap support is available.
-  primaryDetailsWrapper: { marginBottom: dimensions[4] },
+  primaryDetailsWrapper: { gap: dimensions[3] },
   scrollIndicatorWrapper: {
     position: 'absolute',
     right: dimensions[3],

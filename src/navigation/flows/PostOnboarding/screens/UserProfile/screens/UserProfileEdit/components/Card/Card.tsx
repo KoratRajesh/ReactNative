@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { NativeScrollEvent, NativeSyntheticEvent, View } from 'react-native';
 import Animated, { useSharedValue } from 'react-native-reanimated';
 
-import { ScrollIndicator, Stack } from '@components';
+import { ScrollIndicator } from '@components';
 import {
   BingeListField,
   FieldRef,
@@ -20,7 +20,6 @@ import ProfilePic from '../ProfilePic';
 import UnfilledSections from '../UnfilledSections';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import { ExtraProfileSection } from '../../types';
 
@@ -62,11 +61,11 @@ const Card = () => {
         <ProfilePic />
 
         <View style={styles.formWrapper}>
-          <Stack gap={dimensions[3]} style={styles.primaryDetailsWrapper}>
+          <View style={styles.primaryDetailsWrapper}>
             <NameAgeField />
             <GenderField />
             <PronounsField />
-          </Stack>
+          </View>
 
           {/**
            * All the below fields offer `marginBottom` to provide gap between the others.

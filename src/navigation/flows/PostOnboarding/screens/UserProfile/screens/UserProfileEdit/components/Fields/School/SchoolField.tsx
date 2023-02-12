@@ -8,7 +8,6 @@ import {
   BottomSheetRef,
   Divider,
   Show,
-  Stack,
   StyledText,
 } from '@components';
 import BottomSheetContent from './BottomSheetContent';
@@ -18,7 +17,6 @@ import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import { FieldRef } from '../types';
 
@@ -66,14 +64,14 @@ const SchoolField = forwardRef<FieldRef>((_, ref) => {
   return (
     <>
       <Show when={hasData}>
-        <Stack gap={dimensions[7]} style={styles.wrapper}>
+        <View style={styles.wrapper}>
           <Divider />
           <EditableLabelText
             label="I go to school at"
             value={school}
             onEdit={openMenuSheet}
           />
-        </Stack>
+        </View>
       </Show>
 
       <BottomSheet ref={bottomSheetRef} name="schoolSheet">

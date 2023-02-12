@@ -1,14 +1,7 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { View } from 'react-native';
 
-import {
-  Divider,
-  EditIcon,
-  IconButton,
-  Show,
-  Stack,
-  StyledText,
-} from '@components';
+import { Divider, EditIcon, IconButton, Show, StyledText } from '@components';
 import BottomSheets, { BottomSheetsRef } from './BottomSheets';
 
 import { useToast } from '@providers';
@@ -76,10 +69,10 @@ const PromptAnswerField = forwardRef<FieldRef>((_, ref) => {
   return (
     <>
       <Show when={hasData}>
-        <Stack gap={dimensions[7]} style={styles.wrapper}>
+        <View style={styles.wrapper}>
           <Divider />
 
-          <Stack gap={dimensions[1]} style={styles.cardWrapper}>
+          <View style={styles.cardWrapper}>
             <View style={styles.header}>
               <StyledText style={styles.headerText} variant="b2-m">
                 {prompt}
@@ -98,8 +91,8 @@ const PromptAnswerField = forwardRef<FieldRef>((_, ref) => {
             <StyledText style={styles.answer} variant="h4">
               {answer}
             </StyledText>
-          </Stack>
-        </Stack>
+          </View>
+        </View>
       </Show>
 
       <BottomSheets

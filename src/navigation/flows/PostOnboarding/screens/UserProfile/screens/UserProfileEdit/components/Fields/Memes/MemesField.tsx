@@ -1,8 +1,9 @@
 import { forwardRef, ReactNode, useImperativeHandle, useReducer } from 'react';
+import { View } from 'react-native';
 import Constants from 'expo-constants';
 import { Image as CropPickerImage } from 'react-native-image-crop-picker';
 
-import { Carousel, Divider, Show, Stack } from '@components';
+import { Carousel, Divider, Show } from '@components';
 import CarouselAddCard from '../../CarouselAddCard';
 import CarouselImageCard from '../../CarouselImageCard';
 import SectionHeader from '../../SectionHeader';
@@ -31,10 +32,7 @@ const INITIAL_MEMES_DATA = {
 };
 
 const TOP_PADDING_FOR_CROSS = dimensions[2];
-const HEADER_CAROUSEL_GAP = dimensions[4] - TOP_PADDING_FOR_CROSS;
-const IMAGE_ASPECT_RATIO = 193 / 220;
-
-const CAROUSEL_STYLE = { paddingTop: TOP_PADDING_FOR_CROSS };
+const IMAGE_ASPECT_RATIO = 193 / (220 + TOP_PADDING_FOR_CROSS);
 
 const MemesField = forwardRef<FieldRef>((_, ref) => {
   const [{ images: memesMap }, dispatch] = useReducer(
@@ -114,12 +112,15 @@ const MemesField = forwardRef<FieldRef>((_, ref) => {
     };
 
     renderedMemes.push(
-      <CarouselImageCard
-        key={imageKey}
-        url={remoteUrl}
-        onRemove={deleteImage}
-        {...(localFileUrl.length > 0 ? { localImageUrl: localFileUrl } : null)}
-      />
+      <View key={imageKey} style={styles.tile}>
+        <CarouselImageCard
+          url={remoteUrl}
+          onRemove={deleteImage}
+          {...(localFileUrl.length > 0
+            ? { localImageUrl: localFileUrl }
+            : null)}
+        />
+      </View>
     );
   });
 
@@ -130,15 +131,17 @@ const MemesField = forwardRef<FieldRef>((_, ref) => {
 
   const renderedAddImageTile =
     memesMap.size < MAX_IMAGES_COUNT ? (
-      <CarouselAddCard onPress={selectImageAndUpload} />
+      <View style={styles.tile}>
+        <CarouselAddCard onPress={selectImageAndUpload} />
+      </View>
     ) : null;
 
   return (
     <Show when={hasData}>
-      <Stack gap={dimensions[7]} style={styles.wrapper}>
+      <View style={styles.wrapper}>
         <Divider />
 
-        <Stack gap={HEADER_CAROUSEL_GAP}>
+        <View style={styles.contentWrapper}>
           <SectionHeader
             heading="My life in memes"
             subHeading={photoCountLabel}
@@ -149,13 +152,12 @@ const MemesField = forwardRef<FieldRef>((_, ref) => {
             aspectRatio={IMAGE_ASPECT_RATIO}
             columnsPerTile={4}
             widthDeviation={2 * borderWidths.normal}
-            wrapperStyle={CAROUSEL_STYLE}
           >
             {renderedMemes}
             {renderedAddImageTile}
           </Carousel>
-        </Stack>
-      </Stack>
+        </View>
+      </View>
     </Show>
   );
 });

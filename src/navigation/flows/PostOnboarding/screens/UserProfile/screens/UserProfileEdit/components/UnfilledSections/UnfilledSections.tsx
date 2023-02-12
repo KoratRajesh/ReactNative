@@ -1,13 +1,11 @@
-import { ReactNode } from 'react';
 import { Image, Pressable, View } from 'react-native';
 
-import { Divider, Show, Stack, StyledText } from '@components';
+import { Divider, Show, StyledText } from '@components';
 import SectionHeader from '../SectionHeader';
 
 import { useUnfilledSectionList } from '../../hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import { ProfileSectionsDataMap, Props, TileProps } from './types';
 
@@ -46,51 +44,35 @@ const UnfilledSections = ({ pressHandlers }: Props) => {
   const { list: unfilledSections } = useUnfilledSectionList();
   const hasUnfilledSections = unfilledSections.length > 0;
 
-  const renderedSections: ReactNode[] = [];
-  for (let index = 0; index < unfilledSections.length; index += 2) {
-    const rowFirstItemName = unfilledSections[index];
-    const rowSecondItemName =
-      index + 1 === unfilledSections.length
-        ? null
-        : unfilledSections[index + 1];
+  const renderedSections = unfilledSections.map((sectionName) => {
+    const sectionData = SECTION_DATA[sectionName];
 
-    const firstItemData = SECTION_DATA[rowFirstItemName];
-    const secondItemData = rowSecondItemName
-      ? SECTION_DATA[rowSecondItemName]
-      : null;
-
-    const renderedRow = (
-      <Stack key={firstItemData.label} direction="row" gap={dimensions[3]}>
-        <Tile
-          imageSource={firstItemData.imageSource}
-          label={firstItemData.label}
-          onPress={pressHandlers[rowFirstItemName]}
-        />
-        <Show fallback={<EmptyTile />} when={!!secondItemData}>
-          <Tile
-            imageSource={secondItemData?.imageSource}
-            label={secondItemData?.label ?? ''}
-            onPress={pressHandlers[rowSecondItemName!]}
-          />
-        </Show>
-      </Stack>
+    return (
+      <Tile
+        key={sectionName}
+        imageSource={sectionData.imageSource}
+        label={sectionData.label}
+        onPress={pressHandlers[sectionName]}
+      />
     );
+  });
 
-    renderedSections.push(renderedRow);
+  if (unfilledSections.length % 2) {
+    renderedSections.push(<View key="empty-tile" style={styles.tile} />);
   }
 
   return (
     <Show when={hasUnfilledSections}>
-      <Stack gap={dimensions[7]}>
+      <View style={styles.wrapper}>
         <Divider />
-        <Stack gap={dimensions[4]}>
+        <View style={styles.contentWrapper}>
           <SectionHeader
             heading="Profile sections"
             subHeading="Add flavour to your profile"
           />
-          <Stack gap={dimensions[4]}>{renderedSections}</Stack>
-        </Stack>
-      </Stack>
+          <View style={styles.listWrapper}>{renderedSections}</View>
+        </View>
+      </View>
     </Show>
   );
 };
@@ -98,20 +80,14 @@ const UnfilledSections = ({ pressHandlers }: Props) => {
 const Tile = ({ label, imageSource, onPress }: TileProps) => {
   return (
     <Pressable style={[styles.tile, styles.nonEmptyTile]} onPress={onPress}>
-      <Stack gap={dimensions[2]} style={styles.tileContentWrapper}>
-        <Image
-          resizeMode="contain"
-          source={imageSource}
-          style={styles.tileImage}
-        />
-        <StyledText variant="b2-m">+ Add {label}</StyledText>
-      </Stack>
+      <Image
+        resizeMode="contain"
+        source={imageSource}
+        style={styles.tileImage}
+      />
+      <StyledText variant="b2-m">+ Add {label}</StyledText>
     </Pressable>
   );
-};
-
-const EmptyTile = () => {
-  return <View style={styles.tile} />;
 };
 
 export default UnfilledSections;

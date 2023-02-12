@@ -8,6 +8,7 @@ const styles = StyleSheet.create({
   cardWrapper: {
     backgroundColor: colors.titanPurple,
     borderRadius: borderRadii['sm'],
+    gap: dimensions[1],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[4],
   },
@@ -19,7 +20,7 @@ const styles = StyleSheet.create({
     color: colors.onyx,
     flex: 1,
   },
-  wrapper: { marginBottom: dimensions[7] },
+  wrapper: { gap: dimensions[7] },
 });
 
 export default styles;

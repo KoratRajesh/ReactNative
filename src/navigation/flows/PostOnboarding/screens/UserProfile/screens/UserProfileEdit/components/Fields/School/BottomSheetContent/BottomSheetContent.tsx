@@ -3,11 +3,10 @@ import { Image, View } from 'react-native';
 import { useBottomSheetModal } from '@gorhom/bottom-sheet';
 import { PortalHost } from '@gorhom/portal';
 
-import { Button, OutlinedText, Show, Stack, StyledText } from '@components';
+import { Button, OutlinedText, Show, StyledText } from '@components';
 import BottomSheetSearchBar from '../BottomSheetSearchBar';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import { Props } from './types';
 
@@ -31,15 +30,15 @@ const BottomSheetContent = ({ onSave }: Props) => {
 
   return (
     <View style={styles.wrapper}>
-      <Stack gap={dimensions[5]} style={styles.header}>
+      <View style={styles.header}>
         <OutlinedText shadowVariant="sm" variant="h2-pro">
           Add School
         </OutlinedText>
         {renderedSearchBar}
-      </Stack>
+      </View>
 
       <View style={styles.bodyWrapper}>
-        <Stack gap={dimensions[6]} style={styles.body}>
+        <View style={styles.body}>
           <Show
             when={!school}
             fallback={
@@ -66,16 +65,16 @@ const BottomSheetContent = ({ onSave }: Props) => {
               </StyledText>
             }
           >
-            <Stack gap={dimensions[1]} style={styles.successSchoolWrapper}>
+            <View style={styles.successSchoolWrapper}>
               <StyledText style={styles.successSchoolName} variant="h4">
                 {school}
               </StyledText>
               <StyledText style={styles.successSchoolMessage} variant="b2-m">
                 Click save to update your profile
               </StyledText>
-            </Stack>
+            </View>
           </Show>
-        </Stack>
+        </View>
 
         <View style={styles.footer}>
           <Show fallback={<View />} when={!!school}>

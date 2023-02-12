@@ -1,8 +1,9 @@
 import { forwardRef, ReactNode, useImperativeHandle, useReducer } from 'react';
+import { View } from 'react-native';
 import { Image as CropPickerImage } from 'react-native-image-crop-picker';
 import Constants from 'expo-constants';
 
-import { Carousel, Divider, Show, Stack } from '@components';
+import { Carousel, Divider, Show } from '@components';
 import CarouselAddCard from '../../CarouselAddCard';
 import CarouselImageCard from '../../CarouselImageCard';
 import SectionHeader from '../../SectionHeader';
@@ -28,9 +29,7 @@ const MAX_IMAGES_COUNT: number =
   Constants.expoConfig?.extra?.userPhotoDumpMaxCount;
 
 const TOP_PADDING_FOR_CROSS = dimensions[2];
-const HEADER_CAROUSEL_GAP = dimensions[4] - TOP_PADDING_FOR_CROSS;
-
-const CAROUSEL_STYLE = { paddingTop: TOP_PADDING_FOR_CROSS };
+const TILE_ASPECT_RATIO = 200 / (200 + TOP_PADDING_FOR_CROSS);
 
 const PhotoDumpField = forwardRef<FieldRef>((_, ref) => {
   const [{ images: imageMap }, dispatch] = useReducer(galleryImagesReducer, {
@@ -114,40 +113,45 @@ const PhotoDumpField = forwardRef<FieldRef>((_, ref) => {
     };
 
     renderedImages.push(
-      <CarouselImageCard
-        key={imageKey}
-        resizeMode="cover"
-        url={remoteUrl}
-        onRemove={deleteImage}
-        {...(localFileUrl.length > 0 ? { localImageUrl: localFileUrl } : null)}
-      />
+      <View key={imageKey} style={styles.tile}>
+        <CarouselImageCard
+          resizeMode="cover"
+          url={remoteUrl}
+          onRemove={deleteImage}
+          {...(localFileUrl.length > 0
+            ? { localImageUrl: localFileUrl }
+            : null)}
+        />
+      </View>
     );
   });
 
   const renderedAddImageTile =
     imageMap.size < MAX_IMAGES_COUNT ? (
-      <CarouselAddCard onPress={selectImageAndUpload} />
+      <View style={styles.tile}>
+        <CarouselAddCard onPress={selectImageAndUpload} />
+      </View>
     ) : null;
 
   return (
     <Show when={hasData}>
-      <Stack gap={dimensions[7]} style={styles.wrapper}>
+      <View style={styles.wrapper}>
         <Divider />
 
-        <Stack gap={HEADER_CAROUSEL_GAP}>
+        <View style={styles.contentWrapper}>
           <SectionHeader heading="My photo dump" subHeading={photoCountLabel} />
           <Carousel
             hasBullets
             isNested
+            aspectRatio={TILE_ASPECT_RATIO}
             columnsPerTile={4}
             widthDeviation={2 * borderWidths.normal}
-            wrapperStyle={CAROUSEL_STYLE}
           >
             {renderedImages}
             {renderedAddImageTile}
           </Carousel>
-        </Stack>
-      </Stack>
+        </View>
+      </View>
     </Show>
   );
 });

@@ -1,4 +1,4 @@
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import Constants from 'expo-constants';
 
@@ -6,7 +6,6 @@ import {
   ForwardIcon,
   OuterShadowView,
   OutlinedText,
-  Stack,
   StyledText,
 } from '@components';
 
@@ -56,14 +55,14 @@ const PromptSheetContent = ({ initialValue, onSelect }: Props) => {
 
 const Header = () => {
   return (
-    <Stack gap={dimensions[2]} style={styles.header}>
+    <View style={styles.header}>
       <OutlinedText shadowVariant="sm" variant="h2-pro">
         Add Prompt
       </OutlinedText>
       <StyledText style={styles.headerSubtitle} variant="b2-m">
         Select a prompt
       </StyledText>
-    </Stack>
+    </View>
   );
 };
 
