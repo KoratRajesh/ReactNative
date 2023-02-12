@@ -1,10 +1,9 @@
 import { ReactNode } from 'react';
+import { View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   withTiming,
 } from 'react-native-reanimated';
-
-import Stack from '../../Stack';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
@@ -19,13 +18,7 @@ const Bullets = ({ activeIndex, count, size = 'lg' }: Props) => {
     );
   }
 
-  const gap = size === 'lg' ? dimensions[1.5] : dimensions[2];
-
-  return (
-    <Stack direction="row" gap={gap}>
-      {renderedBullets}
-    </Stack>
-  );
+  return <View style={styles[`${size}Wrapper`]}>{renderedBullets}</View>;
 };
 
 const Bullet = ({ activeIndex, index, size }: BulletProps) => {
