@@ -16,7 +16,6 @@ import {
   ForwardIcon,
   InnerShadowView,
   Show,
-  Stack,
   StyledText,
   TextButton,
 } from '@components';
@@ -63,33 +62,31 @@ const StatusTile = ({ picState = 'noImage', style }: Props) => {
       shadowOffset={shadowOffset}
       style={{ ...styles.wrapper, ...tileStyle, ...style }}
     >
-      <Stack direction="row" gap={dimensions[3]} style={styles.stack}>
-        <AnimatedIcon
-          aspectRatio={stateData.iconAspectRatio}
-          hasMountingDelay={hasMountingDelay}
-          identifier={picState}
-          isAnimated={stateData.isIconAnimated}
-          source={{ uri: stateData.iconUrl }}
-          width={stateData.iconWidth}
-        />
-        <AnimatedDetails
-          hasMountingDelay={hasMountingDelay}
-          identifier={picState}
-          title={stateData.title}
-        >
-          <Show when={'button' in stateData}>
-            <TextButton
-              icon={<ForwardIcon size={dimensions[2]} />}
-              label={'button' in stateData ? stateData.button.title : ''}
-              size="md"
-              colorScheme={
-                'button' in stateData ? stateData.button.colorScheme : 'black'
-              }
-              onPress={buttonPressHandler}
-            />
-          </Show>
-        </AnimatedDetails>
-      </Stack>
+      <AnimatedIcon
+        aspectRatio={stateData.iconAspectRatio}
+        hasMountingDelay={hasMountingDelay}
+        identifier={picState}
+        isAnimated={stateData.isIconAnimated}
+        source={{ uri: stateData.iconUrl }}
+        width={stateData.iconWidth}
+      />
+      <AnimatedDetails
+        hasMountingDelay={hasMountingDelay}
+        identifier={picState}
+        title={stateData.title}
+      >
+        <Show when={'button' in stateData}>
+          <TextButton
+            icon={<ForwardIcon size={dimensions[2]} />}
+            label={'button' in stateData ? stateData.button.title : ''}
+            size="md"
+            colorScheme={
+              'button' in stateData ? stateData.button.colorScheme : 'black'
+            }
+            onPress={buttonPressHandler}
+          />
+        </Show>
+      </AnimatedDetails>
     </InnerShadowView>
   );
 };

@@ -5,25 +5,24 @@ import {
   useReducer,
   useState,
 } from 'react';
-import { View, ViewStyle } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
 import {
-  BidirectionalGapContainer,
   Chip,
   Divider,
   InteractiveTag,
   RawField,
   Show,
-  Stack,
   WavyBottomSheet,
 } from '@components';
 
-import { dimensions, gridSystem } from '@foundation';
+import styles from './styles';
+import { dimensions } from '@foundation';
 
-import { FormFieldRef, Props } from './types';
-import { UserDetailsFormFieldType } from '../../types';
+import { FormFieldRef, Props } from '../types';
+import { UserDetailsFormFieldType } from '../../../types';
 
 const pronouns: string[] = Constants.expoConfig?.extra?.userPronouns;
 
@@ -51,18 +50,7 @@ const PronounsField = forwardRef<FormFieldRef<'PRONOUNS'>, Props<'PRONOUNS'>>(
     const [isInvalid, setIsInvalid] = useState(false);
 
     const { bottom } = useSafeAreaInsets();
-    const chipGap = dimensions[4];
-
-    /**
-     * TODO: Remove paddingRight and `chipGap` from paddingBottom and
-     * bottomSheetContentStyle when gap support is available.
-     */
-    const bottomSheetStyle = {
-      paddingBottom: Math.max(dimensions[9], bottom) - chipGap,
-      paddingRight: gridSystem.screenGrid.horizontalPadding - chipGap,
-    };
-    const bottomSheetChildrenStyle = { paddingRight: chipGap };
-    const chipWrapperStyle = { paddingTop: dimensions[7] };
+    const bottomSheetStyle = { paddingBottom: Math.max(dimensions[9], bottom) };
 
     useImperativeHandle(
       ref,
@@ -116,61 +104,41 @@ const PronounsField = forwardRef<FormFieldRef<'PRONOUNS'>, Props<'PRONOUNS'>>(
       );
     });
 
-    /**
-     * To account for the extra bottom margin generated due to
-     * BidirectionalGapContainer.
-     *
-     * TODO: Remove when flex gap support is available and BidirectionalGapContainer
-     * is deleted.
-     */
-    const tagGap = dimensions[2];
-    const fieldStyle: Pick<ViewStyle, 'paddingBottom' | 'paddingRight'> = {};
-    if (renderedPronouns.length > 0) {
-      fieldStyle.paddingBottom = dimensions[3] - tagGap;
-      fieldStyle.paddingRight = dimensions[4] - tagGap;
-    }
-
-    const renderedFieldContent =
-      renderedPronouns.length > 0 ? (
-        <BidirectionalGapContainer gap={tagGap}>
-          {renderedPronouns}
-        </BidirectionalGapContainer>
-      ) : null;
-
     return (
       <>
         <Show
           when={isFocused}
           fallback={
-            <BidirectionalGapContainer gap={tagGap}>
+            <View style={styles.tagsWrapper}>
               {renderedPronouns}
               <InteractiveTag variant="add" onPress={editHandler} />
-            </BidirectionalGapContainer>
+            </View>
           }
         >
-          <Stack gap={dimensions[3]}>
-            {!isFirstField ? <Divider /> : null}
+          <View style={styles.wrapper}>
+            <Show when={!isFirstField}>
+              <Divider />
+            </Show>
             <RawField
               isFocused
               invalidFeedbackText="At least 1 pronoun should be selected"
               isInvalid={isInvalid}
               label="My pronouns are"
               placeholder="Select pronouns"
-              style={fieldStyle}
+              style={styles.tagsWrapper}
             >
-              {renderedFieldContent}
+              {renderedPronouns}
             </RawField>
-          </Stack>
+          </View>
         </Show>
 
         {/**
          * TODO: Optimize render by scoping out bottom sheet since the chip component
          * maintains its own state.
          */}
-        {/* TODO: Remove style prop when flex gap support is available. */}
         <WavyBottomSheet isVisible={isFocused} style={bottomSheetStyle}>
-          <View style={bottomSheetChildrenStyle}>{bottomSheetHeader}</View>
-          <BidirectionalGapContainer gap={chipGap} style={chipWrapperStyle}>
+          {bottomSheetHeader}
+          <View style={styles.chipsWrapper}>
             {renderedChips}
 
             {/* TODO: Add actions to the respective chips. */}
@@ -180,8 +148,8 @@ const PronounsField = forwardRef<FormFieldRef<'PRONOUNS'>, Props<'PRONOUNS'>>(
               label="Prefer not to say"
             />
             <Chip key="Not listed" isSelected={false} label="Not listed" />
-          </BidirectionalGapContainer>
-          <View style={bottomSheetChildrenStyle}>{bottomSheetContent}</View>
+          </View>
+          <View>{bottomSheetContent}</View>
         </WavyBottomSheet>
       </>
     );

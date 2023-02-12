@@ -3,7 +3,12 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  bottomSheetContent: { paddingTop: dimensions[7] },
+  bottomSheetContent: {
+    gap: dimensions[4],
+    paddingTop: dimensions[7],
+  },
+  bottomSheetMenu: { gap: dimensions[4] },
+  contentWrapper: { gap: dimensions[2] },
   crossIconWrapper: {
     alignItems: 'center',
     aspectRatio: 1 / 1,
@@ -18,6 +23,7 @@ const styles = StyleSheet.create({
     top: dimensions[0],
   },
   errorText: { color: colors.cinnabarRed },
+  errorWrapper: { gap: dimensions[1] },
   tile: {
     flex: 1,
     position: 'relative',
@@ -26,6 +32,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.lg - dimensions[0.5],
     flex: 1,
   },
+  wrapper: { gap: dimensions[3] },
 });
 
 export default styles;

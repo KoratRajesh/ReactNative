@@ -2,7 +2,7 @@ import { cloneElement, ReactNode, useRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import Constants from 'expo-constants';
 
-import { BackIcon, ForwardIcon, IconButton, Stack } from '@components';
+import { BackIcon, ForwardIcon, IconButton } from '@components';
 import { ProfilePicImageTile } from '../ProfilePic';
 import {
   AgeField,
@@ -18,7 +18,6 @@ import { useUserDetailsFormNavigation } from '../../hooks';
 import { Logger } from '@utils';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import { ComponentMap, Props } from './types';
 
@@ -223,9 +222,7 @@ const Form = ({
         <ProfilePicImageTile sourceUri={profilePicSourceUri} />
       </View>
 
-      <Stack gap={dimensions[4]} style={styles.fieldsWrapper}>
-        {renderedFields}
-      </Stack>
+      <View style={styles.fieldsWrapper}>{renderedFields}</View>
     </ScrollView>
   );
 };

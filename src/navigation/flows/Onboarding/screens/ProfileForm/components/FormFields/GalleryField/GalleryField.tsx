@@ -10,7 +10,8 @@ import {
   Carousel,
   CrossIcon,
   Divider,
-  Stack,
+  InfoIcon,
+  Show,
   StyledText,
   WavyBottomSheet,
 } from '@components';
@@ -143,9 +144,12 @@ const GalleryField = forwardRef<FormFieldRef<'GALLERY'>, Props>(
 
     return (
       <>
-        <Stack gap={dimensions[3]}>
-          {!isFirstField && isFocused ? <Divider /> : null}
-          <Stack gap={dimensions[2]}>
+        <View style={styles.wrapper}>
+          <Show when={!isFirstField && isFocused}>
+            <Divider />
+          </Show>
+
+          <View style={styles.contentWrapper}>
             <StyledText variant="b2-m">My Photo Gallery</StyledText>
             {/**
              * widthDeviation used here is based on the assumption that the field will be
@@ -160,21 +164,21 @@ const GalleryField = forwardRef<FormFieldRef<'GALLERY'>, Props>(
               {renderedAddImageTile}
             </Carousel>
             {renderedErrorText}
-          </Stack>
-        </Stack>
+          </View>
+        </View>
         <WavyBottomSheet
           isVisible={isBottomSheetVisible}
           style={bottomSheetStyle}
         >
           {bottomSheetHeader}
-          <Stack gap={dimensions[4]} style={styles.bottomSheetContent}>
+          <View style={styles.bottomSheetContent}>
             <BottomSheetMenu
               hasZeroImages={selectedPhotos.size === 0}
               onImageSelect={saveImageAndUpload}
               onSubmit={submitImagesHandler}
             />
             {bottomSheetContent}
-          </Stack>
+          </View>
         </WavyBottomSheet>
       </>
     );
@@ -222,7 +226,7 @@ const BottomSheetMenu = ({
   };
 
   return (
-    <Stack gap={dimensions[4]}>
+    <View style={styles.bottomSheetMenu}>
       <Button
         label={photosButtonLabel}
         onPress={pressHandler}
@@ -233,19 +237,21 @@ const BottomSheetMenu = ({
         onPress={onSubmit}
         {...submitButtonProps}
       />
-    </Stack>
+    </View>
   );
 };
 
 const ErrorText = () => {
   return (
-    <Animated.View entering={FadeIn} exiting={FadeOut}>
-      <Stack>
-        {/* TODO: Add info icon */}
-        <StyledText style={styles.errorText} variant="b2-m">
-          At least 1 photo should be uploaded
-        </StyledText>
-      </Stack>
+    <Animated.View
+      entering={FadeIn}
+      exiting={FadeOut}
+      style={styles.errorWrapper}
+    >
+      <InfoIcon color={colors.cinnabarRed} />
+      <StyledText style={styles.errorText} variant="b2-m">
+        At least 1 photo should be uploaded
+      </StyledText>
     </Animated.View>
   );
 };

@@ -8,7 +8,6 @@ import {
   RadioTile,
   RawField,
   Show,
-  Stack,
   StyledText,
   WavyBottomSheet,
 } from '@components';
@@ -100,8 +99,10 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props<'GENDER'>>(
           fallback={<InputValue value={selectedGender} onPress={editHandler} />}
           when={isFocused}
         >
-          <Stack gap={dimensions[3]}>
-            {!isFirstField ? <Divider /> : null}
+          <View style={styles.wrapper}>
+            <Show when={!isFirstField}>
+              <Divider />
+            </Show>
             <RawField
               isFocused
               invalidFeedbackText="Gender cannot be empty"
@@ -111,7 +112,7 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props<'GENDER'>>(
             >
               {renderedFieldContent}
             </RawField>
-          </Stack>
+          </View>
         </Show>
         <WavyBottomSheet isVisible={isFocused} style={bottomSheetStyle}>
           {bottomSheetHeader}

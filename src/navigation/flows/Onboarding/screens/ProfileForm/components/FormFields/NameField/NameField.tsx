@@ -1,13 +1,15 @@
 import { forwardRef, useImperativeHandle, useState } from 'react';
+import { View } from 'react-native';
 
-import { Divider, Show, Stack, TextField, WavyTopContainer } from '@components';
-import KeyboardAccessoryView from '../KeyboardAccessoryView';
-import InputValue from '../InputValue';
+import { Divider, Show, TextField, WavyTopContainer } from '@components';
+import KeyboardAccessoryView from '../../KeyboardAccessoryView';
+import InputValue from '../../InputValue';
 
-import { colors, dimensions, gridSystem } from '@foundation';
+import styles from './styles';
+import { colors, gridSystem } from '@foundation';
 
-import { FormFieldRef, Props } from './types';
-import { UserDetailsFormFieldType } from '../../types';
+import { FormFieldRef, Props } from '../types';
+import { UserDetailsFormFieldType } from '../../../types';
 
 interface NameFieldProps extends Props<'NAME'> {
   onSubmit?: () => void;
@@ -66,8 +68,10 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
         when={isFocused}
       >
         <>
-          <Stack gap={dimensions[3]}>
-            {!isFirstField ? <Divider /> : null}
+          <View style={styles.wrapper}>
+            <Show when={!isFirstField}>
+              <Divider />
+            </Show>
             <TextField
               autoFocus
               invalidFeedbackText="Name cannot be empty"
@@ -78,7 +82,7 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
               onChangeText={changeHandler}
               onSubmitEditing={onSubmit}
             />
-          </Stack>
+          </View>
           <KeyboardAccessoryView isVisible={isFocused}>
             <WavyTopContainer
               backgroundColor={colors.white}

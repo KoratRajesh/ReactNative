@@ -4,6 +4,7 @@ import { borderWidths, colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   fieldsWrapper: {
+    gap: dimensions[4],
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
     paddingVertical: dimensions[5],
   },
