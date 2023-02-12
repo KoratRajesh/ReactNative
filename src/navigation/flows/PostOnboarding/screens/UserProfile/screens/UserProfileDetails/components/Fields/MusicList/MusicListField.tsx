@@ -1,16 +1,10 @@
 import { Image, View } from 'react-native';
 
-import {
-  BidirectionalGapContainer,
-  Divider,
-  Show,
-  StyledText,
-} from '@components';
+import { Divider, Show, StyledText } from '@components';
 
 import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import { ArtistChipProps } from './types';
 
@@ -41,9 +35,7 @@ const MusicListField = () => {
           <StyledText style={styles.title} variant="h4">
             My playlist
           </StyledText>
-          <BidirectionalGapContainer gap={dimensions[3]}>
-            {renderedChips}
-          </BidirectionalGapContainer>
+          <View style={styles.chipsWrapper}>{renderedChips}</View>
         </View>
       </View>
     </Show>
