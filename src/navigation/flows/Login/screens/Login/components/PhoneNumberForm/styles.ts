@@ -9,7 +9,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1],
   },
-  dogeContainer: { padding: dimensions[5] },
+  dogeContainer: {
+    gap: dimensions[7],
+    padding: dimensions[5],
+  },
   inputField: { paddingHorizontal: dimensions[2] },
 });
 

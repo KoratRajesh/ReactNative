@@ -1,9 +1,9 @@
 import { useState } from 'react';
+import { View } from 'react-native';
 
-import { Button, Stack, StyledText } from '@components';
+import { Button, StyledText } from '@components';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import { Props, ResendOtpButtonProps } from './types';
 
@@ -12,11 +12,11 @@ const OtpFormButtons = ({
   onResendOtpButtonPress,
 }: Props) => {
   return (
-    <Stack gap={dimensions[4]}>
+    <View style={styles.wrapper}>
       <StyledText style={styles.loginText} variant="b2-m">
         Didn&apos;t receive a code?
       </StyledText>
-      <Stack gap={dimensions[3]}>
+      <View style={styles.buttonsWrapper}>
         <ResendOtpButton onPress={onResendOtpButtonPress} />
         <Button
           colorScheme="white"
@@ -24,8 +24,8 @@ const OtpFormButtons = ({
           variant="secondary"
           onPress={onAnotherMethodButtonPress}
         />
-      </Stack>
-    </Stack>
+      </View>
+    </View>
   );
 };
 

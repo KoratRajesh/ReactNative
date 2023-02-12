@@ -12,7 +12,6 @@ const styles = StyleSheet.create({
     aspectRatio: 1 / 1,
     height: dimensions[10], // Height of left header button.
   },
-  innerWrapper: { flex: 1 },
   logoImage: {
     aspectRatio: 172 / 48,
     height: dimensions[12],
@@ -24,6 +23,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     flex: 1,
+    gap: dimensions[7],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
 });

@@ -14,6 +14,8 @@ const styles = StyleSheet.create({
   digitBoxList: {
     ...StyleSheet.absoluteFillObject,
     flex: 1,
+    flexDirection: 'row',
+    gap: dimensions[2],
   },
   digitInput: { backgroundColor: colors.transparent },
   textInput: { opacity: 0 },
