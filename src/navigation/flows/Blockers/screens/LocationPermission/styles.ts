@@ -14,6 +14,7 @@ const outerRingColor = '#C8ECF78A';
 const styles = StyleSheet.create({
   contentWrapper: {
     alignItems: 'center',
+    gap: dimensions[7],
     width: '100%',
   },
   description: { textAlign: 'center' },
@@ -49,6 +50,7 @@ const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
     flex: 1,
+    gap: dimensions[13],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
 });
