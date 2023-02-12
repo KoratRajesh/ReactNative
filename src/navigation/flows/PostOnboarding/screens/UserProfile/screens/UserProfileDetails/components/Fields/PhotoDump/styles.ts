@@ -6,6 +6,7 @@ const BORDER_RADIUS = borderRadii['md'];
 const PADDING = dimensions[1];
 
 const styles = StyleSheet.create({
+  contentWrapper: { gap: dimensions[4] },
   image: {
     aspectRatio: 1 / 1,
     borderRadius: BORDER_RADIUS - PADDING,
@@ -19,7 +20,7 @@ const styles = StyleSheet.create({
     padding: PADDING,
   },
   title: { color: colors.vampireBlack },
-  wrapper: { marginBottom: dimensions[7] },
+  wrapper: { gap: dimensions[7] },
 });
 
 export default styles;

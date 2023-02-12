@@ -1,11 +1,10 @@
 import { Image, View } from 'react-native';
 
-import { Divider, Show, Stack, StyledText } from '@components';
+import { Divider, Show, StyledText } from '@components';
 
 import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 const PromptAnswerField = () => {
   const { data } = useUserDetailsQuery({
@@ -21,7 +20,7 @@ const PromptAnswerField = () => {
 
   return (
     <Show when={hasData}>
-      <Stack gap={dimensions[7]} style={styles.wrapper}>
+      <View style={styles.wrapper}>
         <Divider />
 
         <View style={styles.innerWrapper}>
@@ -32,16 +31,14 @@ const PromptAnswerField = () => {
             style={styles.quoteImage}
           />
 
-          <Stack gap={dimensions[2]}>
-            <StyledText style={styles.prompt} variant="b2-m">
-              {data?.prompt}
-            </StyledText>
-            <StyledText style={styles.answer} variant="h4">
-              {data?.answer}
-            </StyledText>
-          </Stack>
+          <StyledText style={styles.prompt} variant="b2-m">
+            {data?.prompt}
+          </StyledText>
+          <StyledText style={styles.answer} variant="h4">
+            {data?.answer}
+          </StyledText>
         </View>
-      </Stack>
+      </View>
     </Show>
   );
 };

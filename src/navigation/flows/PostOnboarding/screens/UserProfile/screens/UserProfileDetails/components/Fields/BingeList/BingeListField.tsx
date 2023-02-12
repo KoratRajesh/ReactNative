@@ -1,11 +1,10 @@
 import { Image, View } from 'react-native';
 
-import { Carousel, Divider, Show, Stack, StyledText } from '@components';
+import { Carousel, Divider, Show, StyledText } from '@components';
 
 import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 const ASPECT_RATIO = 193 / 295;
 
@@ -19,11 +18,7 @@ const BingeListField = () => {
 
   const renderedTiles = watchlist.map((item) => {
     return (
-      <Stack
-        key={item.externalId}
-        gap={dimensions[3]}
-        style={styles.tileWrapper}
-      >
+      <View key={item.externalId} style={styles.tileWrapper}>
         <View key={item.externalId} style={styles.tile}>
           <Image
             resizeMode="cover"
@@ -34,16 +29,16 @@ const BingeListField = () => {
         <StyledText style={styles.tileName} variant="b2-m">
           {item.name}
         </StyledText>
-      </Stack>
+      </View>
     );
   });
 
   return (
     <Show when={hasData}>
-      <Stack gap={dimensions[7]} style={styles.wrapper}>
+      <View style={styles.wrapper}>
         <Divider />
 
-        <Stack gap={dimensions[4]}>
+        <View style={styles.contentWrapper}>
           <StyledText style={styles.title} variant="h4">
             My binge list
           </StyledText>
@@ -55,8 +50,8 @@ const BingeListField = () => {
           >
             {renderedTiles}
           </Carousel>
-        </Stack>
-      </Stack>
+        </View>
+      </View>
     </Show>
   );
 };

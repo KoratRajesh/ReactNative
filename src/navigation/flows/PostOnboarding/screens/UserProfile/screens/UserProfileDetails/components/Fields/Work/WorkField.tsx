@@ -1,9 +1,11 @@
-import LabelValue from './LabelValue';
-import { Divider, Show, Stack } from '@components';
+import { View } from 'react-native';
+
+import LabelValue from '../LabelValue';
+import { Divider, Show } from '@components';
 
 import { useUserDetailsQuery } from '@hooks';
 
-import { dimensions } from '@foundation';
+import styles from './styles';
 
 const WorkField = () => {
   const { data: work = '' } = useUserDetailsQuery({
@@ -15,10 +17,10 @@ const WorkField = () => {
 
   return (
     <Show when={hasData}>
-      <Stack gap={dimensions[7]}>
+      <View style={styles.wrapper}>
         <Divider />
         <LabelValue label="I work at" value={work} />
-      </Stack>
+      </View>
     </Show>
   );
 };

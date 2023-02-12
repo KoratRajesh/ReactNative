@@ -7,6 +7,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.titanPurple,
     borderRadius: borderRadii['xs'],
+    flexDirection: 'row',
+    gap: dimensions[2],
     padding: dimensions[2],
   },
   chipImage: {
@@ -17,8 +19,9 @@ const styles = StyleSheet.create({
     height: dimensions[6],
   },
   chipTitle: { color: colors.vampireBlack },
+  contentWrapper: { gap: dimensions[3] },
   title: { color: colors.vampireBlack },
-  wrapper: { marginBottom: dimensions[7] },
+  wrapper: { gap: dimensions[7] },
 });
 
 export default styles;

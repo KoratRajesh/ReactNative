@@ -1,11 +1,10 @@
 import { Image, View } from 'react-native';
 
-import { Carousel, Divider, Show, Stack, StyledText } from '@components';
+import { Carousel, Divider, Show, StyledText } from '@components';
 
 import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 const PhotoDumpField = () => {
   const { data: gallery = [] } = useUserDetailsQuery({
@@ -25,18 +24,17 @@ const PhotoDumpField = () => {
 
   return (
     <Show when={hasData}>
-      <Stack gap={dimensions[7]} style={styles.wrapper}>
+      <View style={styles.wrapper}>
         <Divider />
-
-        <Stack gap={dimensions[4]}>
+        <View style={styles.contentWrapper}>
           <StyledText style={styles.title} variant="h4">
             My photo dump
           </StyledText>
           <Carousel hasBullets isNested columnsPerTile={4}>
             {renderedImages}
           </Carousel>
-        </Stack>
-      </Stack>
+        </View>
+      </View>
     </Show>
   );
 };

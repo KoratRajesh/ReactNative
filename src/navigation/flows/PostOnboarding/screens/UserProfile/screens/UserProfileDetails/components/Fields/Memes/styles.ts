@@ -6,6 +6,7 @@ const BORDER_RADIUS = borderRadii['md'];
 const PADDING = dimensions[1];
 
 const styles = StyleSheet.create({
+  contentWrapper: { gap: dimensions[4] },
   coverImage: {
     bottom: PADDING,
     left: PADDING,
@@ -28,7 +29,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   title: { color: colors.vampireBlack },
-  wrapper: { marginBottom: dimensions[7] },
+  wrapper: { gap: dimensions[7] },
 });
 
 export default styles;

@@ -1,8 +1,10 @@
-import { BidirectionalGapContainer, Show, Tag } from '@components';
+import { View } from 'react-native';
+
+import { Show, Tag } from '@components';
 
 import { useUserDetailsQuery } from '@hooks';
 
-import { dimensions } from '@foundation';
+import styles from './styles';
 
 const PronounsField = () => {
   const { data: pronouns = [] } = useUserDetailsQuery({
@@ -18,9 +20,7 @@ const PronounsField = () => {
 
   return (
     <Show when={hasData}>
-      <BidirectionalGapContainer gap={dimensions[3]}>
-        {renderedPronouns}
-      </BidirectionalGapContainer>
+      <View style={styles.wrapper}>{renderedPronouns}</View>
     </Show>
   );
 };

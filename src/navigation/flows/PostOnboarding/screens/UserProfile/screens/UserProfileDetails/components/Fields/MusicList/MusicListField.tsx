@@ -1,10 +1,9 @@
-import { Image } from 'react-native';
+import { Image, View } from 'react-native';
 
 import {
   BidirectionalGapContainer,
   Divider,
   Show,
-  Stack,
   StyledText,
 } from '@components';
 
@@ -35,30 +34,30 @@ const MusicListField = () => {
 
   return (
     <Show when={hasData}>
-      <Stack gap={dimensions[7]} style={styles.wrapper}>
+      <View style={styles.wrapper}>
         <Divider />
 
-        <Stack gap={dimensions[3]}>
+        <View style={styles.contentWrapper}>
           <StyledText style={styles.title} variant="h4">
             My playlist
           </StyledText>
           <BidirectionalGapContainer gap={dimensions[3]}>
             {renderedChips}
           </BidirectionalGapContainer>
-        </Stack>
-      </Stack>
+        </View>
+      </View>
     </Show>
   );
 };
 
 const ArtistChip = ({ imageUrl, name }: ArtistChipProps) => {
   return (
-    <Stack direction="row" gap={dimensions[2]} style={styles.chip}>
+    <View style={styles.chip}>
       <Image source={{ uri: imageUrl }} style={styles.chipImage} />
       <StyledText style={styles.chipTitle} variant="b2-m">
         {name}
       </StyledText>
-    </Stack>
+    </View>
   );
 };
 
