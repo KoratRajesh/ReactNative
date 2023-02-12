@@ -1,7 +1,6 @@
 import { ActivityIndicator, Pressable } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import Stack from '../../Stack';
 import { AnimatedStyledText } from '../../StyledText';
 import { AnimatedShadowView } from '../shared';
 
@@ -11,7 +10,7 @@ import { useBouncyButtonAnimation } from '../shared/hooks';
 import useButtonStyleProps from './useButtonStyleProps';
 
 import styles from './styles';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, colors } from '@foundation';
 
 import { Props } from './types';
 
@@ -98,18 +97,13 @@ const BaseButton = ({
         style={styles[`${size}ShadowView`]}
       >
         {/* Button contents */}
-        <Animated.View style={contentWrapperStyle}>
+        <Animated.View style={[styles.row, contentWrapperStyle]}>
           <AnimatedIconColorProvider colorValue={animatedContentColor}>
-            <Stack direction="row" gap={dimensions[2]} style={styles.stack}>
-              {renderedIcon}
-              <AnimatedStyledText
-                style={animatedTextStyle}
-                variant={textVariant}
-              >
-                {label}
-              </AnimatedStyledText>
-            </Stack>
+            {renderedIcon}
           </AnimatedIconColorProvider>
+          <AnimatedStyledText style={animatedTextStyle} variant={textVariant}>
+            {label}
+          </AnimatedStyledText>
         </Animated.View>
       </AnimatedShadowView>
     </Pressable>
