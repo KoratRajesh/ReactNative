@@ -16,6 +16,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[1],
   },
   rangeText: { color: colors.lilacPurple },
+  wrapper: { gap: dimensions[2] },
 });
 
 export default styles;

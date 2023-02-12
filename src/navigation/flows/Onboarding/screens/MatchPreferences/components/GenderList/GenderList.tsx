@@ -1,9 +1,10 @@
 import { ReactNode } from 'react';
+import { View } from 'react-native';
 import Constants from 'expo-constants';
 
-import { Chip, Stack } from '@components';
+import { Chip } from '@components';
 
-import { dimensions } from '@foundation';
+import styles from './styles';
 
 import { Props } from './types';
 import { Gender } from '@types';
@@ -27,11 +28,7 @@ const GenderList = ({ value, onToggle }: Props) => {
     );
   }
 
-  return (
-    <Stack direction="row" gap={dimensions[4]}>
-      {renderedGenders}
-    </Stack>
-  );
+  return <View style={styles.wrapper}>{renderedGenders}</View>;
 };
 
 export default GenderList;
