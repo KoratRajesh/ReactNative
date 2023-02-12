@@ -67,18 +67,6 @@ const Card = () => {
             <PronounsField />
           </View>
 
-          {/**
-           * All the below fields offer `marginBottom` to provide gap between the others.
-           * This was done because the information about whether a field is visible or not
-           * is not available at this level. Since gap should be there only when the field
-           * is visible, it was moved inside the component. This will be fixed when gap
-           * support is available (in RN 0.71+).
-           *
-           * The curly divider is also kept inside these fields for the same reasons.
-           *
-           * TODO: Remove `marginBottom` from all fields when gap support is available.
-           */}
-
           <PhotoDumpField ref={photoDumpFieldRef} />
           <PromptAnswerField ref={promptAnswerFieldRef} />
           <MemesField ref={memesFieldRef} />
