@@ -51,7 +51,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 };
 
 const CardStackContainer = () => {
-  const { data, isFetching, refetch } = useSwipeableContent();
+  const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataQueue = data ? data.get('queue') : null;
 
   const { mutate } = useSwipeContentMutation({
@@ -62,7 +62,7 @@ const CardStackContainer = () => {
     },
   });
 
-  const isEmptyAndLoading = !dataQueue?.length && isFetching;
+  const isEmptyAndLoading = (dataQueue?.length ?? 0) === 0 && isFetching;
 
   const swipeHandler = (args: {
     action: MemeSwipeAction;
@@ -90,9 +90,12 @@ const CardStackContainer = () => {
     }
   };
 
+  // TODO: Add error fallback
   return (
-    <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
-      <CardStack itemsData={dataQueue!} onSwipe={swipeHandler} />
+    <Show when={!isError}>
+      <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
+        <CardStack itemsData={dataQueue!} onSwipe={swipeHandler} />
+      </Show>
     </Show>
   );
 };
