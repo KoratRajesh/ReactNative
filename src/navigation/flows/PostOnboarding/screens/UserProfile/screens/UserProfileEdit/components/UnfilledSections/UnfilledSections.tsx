@@ -1,6 +1,6 @@
 import { Image, Pressable, View } from 'react-native';
+import { Divider, Show, StyledText } from '@schmoozedating/oasis';
 
-import { Divider, Show, StyledText } from '@components';
 import SectionHeader from '../SectionHeader';
 
 import { useUnfilledSectionList } from '../../hooks';

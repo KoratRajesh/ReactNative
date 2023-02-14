@@ -1,11 +1,10 @@
 import { View } from 'react-native';
-
-import { ProgressBar, StyledText } from '@components';
+import { ProgressBar, StyledText } from '@schmoozedating/oasis';
+import { colors } from '@schmoozedating/oasis/foundation';
 
 import { useUserDetailsPercentComplete } from '@hooks';
 
 import styles from './styles';
-import { colors } from '@foundation';
 
 const ProfileProgressBar = () => {
   const { percentComplete } = useUserDetailsPercentComplete();

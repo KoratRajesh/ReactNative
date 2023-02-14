@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import Constants from 'expo-constants';
 import shallow from 'zustand/shallow';
+import { Show } from '@schmoozedating/oasis';
 
-import { Show } from '@components';
 import OtpForm from '../OtpForm';
 import OtpFormButtons from '../OtpFormButtons';
 import PhoneNumberForm from '../PhoneNumberForm';

@@ -2,14 +2,13 @@ import { ReactNode, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
 import { useBottomSheetModal } from '@gorhom/bottom-sheet';
-
 import {
   BottomSheet,
   BottomSheetRef,
   Button,
   Chip,
   InteractiveTag,
-} from '@components';
+} from '@schmoozedating/oasis';
 
 import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';

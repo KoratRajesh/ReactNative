@@ -1,12 +1,11 @@
 import { StyleSheet } from 'react-native';
-
 import {
   borderRadii,
   borderWidths,
   colors,
   dimensions,
   gridSystem,
-} from '@foundation';
+} from '@schmoozedating/oasis/foundation';
 
 const innerRingColor = '#C8ECF7';
 const outerRingColor = '#C8ECF78A';

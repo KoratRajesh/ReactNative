@@ -1,6 +1,5 @@
 import { View } from 'react-native';
-
-import { StyledText, Switch } from '@components';
+import { StyledText, Switch } from '@schmoozedating/oasis';
 
 import styles from './styles';
 

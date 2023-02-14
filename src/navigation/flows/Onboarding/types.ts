@@ -1,4 +1,4 @@
-import { UserDetailsFormFieldAttributes } from './screens';
+import type { UserDetailsFormFieldAttributes } from './screens';
 
 export interface Props {
   onStart: () => void;

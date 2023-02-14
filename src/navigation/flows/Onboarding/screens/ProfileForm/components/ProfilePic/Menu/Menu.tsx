@@ -2,14 +2,18 @@ import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import Animated, { Easing, FadeIn, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { Button, StyledText, UploadIcon, WavyBottomSheet } from '@components';
+import {
+  Button,
+  StyledText,
+  UploadIcon,
+  WavyBottomSheet,
+} from '@schmoozedating/oasis';
+import { dimensions } from '@schmoozedating/oasis/foundation';
 
 import { getProfilePicFromGallery } from '@utils';
 import { Logger } from '@utils';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import { Props } from './types';
 

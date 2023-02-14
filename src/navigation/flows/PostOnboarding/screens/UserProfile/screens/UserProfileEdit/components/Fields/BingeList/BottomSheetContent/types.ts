@@ -1,4 +1,4 @@
-import { UnregisteredWatchlistItem } from '@types';
+import type { UnregisteredWatchlistItem } from '@types';
 
 export interface Props {
   initialItems: Map<number, UnregisteredWatchlistItem>;

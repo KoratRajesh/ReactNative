@@ -1,5 +1,5 @@
-import { ImageProps } from 'react-native';
-import { SharedValue } from 'react-native-reanimated';
+import type { ImageProps } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
 
 export interface Props {
   imageSource: ImageProps['source'];

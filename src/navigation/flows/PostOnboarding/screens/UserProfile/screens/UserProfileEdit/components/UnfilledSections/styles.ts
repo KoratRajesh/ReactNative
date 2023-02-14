@@ -1,6 +1,9 @@
 import { StyleSheet } from 'react-native';
-
-import { borderWidths, colors, dimensions } from '@foundation';
+import {
+  borderWidths,
+  colors,
+  dimensions,
+} from '@schmoozedating/oasis/foundation';
 
 const styles = StyleSheet.create({
   contentWrapper: { gap: dimensions[4] },

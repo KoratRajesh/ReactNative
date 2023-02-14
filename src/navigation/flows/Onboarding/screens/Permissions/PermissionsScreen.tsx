@@ -1,19 +1,19 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
 import {
   Button,
   InnerShadowView,
   OutlinedText,
   ScreenFrame,
   StyledText,
-} from '@components';
+} from '@schmoozedating/oasis';
+import { dimensions } from '@schmoozedating/oasis/foundation';
+
 import { LocationTile, NotificationsTile } from './components';
 
 import { useFinishOnboardingHandler } from '../../providers';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 const PermissionsScreen = () => {
   const { bottom } = useSafeAreaInsets();

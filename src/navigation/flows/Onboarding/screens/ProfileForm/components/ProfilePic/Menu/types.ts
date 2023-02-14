@@ -1,6 +1,6 @@
-import { Image } from 'react-native-image-crop-picker';
+import type { Image } from 'react-native-image-crop-picker';
 
-import states from '../states';
+import type states from '../states';
 
 export interface Props {
   picState?: keyof typeof states;

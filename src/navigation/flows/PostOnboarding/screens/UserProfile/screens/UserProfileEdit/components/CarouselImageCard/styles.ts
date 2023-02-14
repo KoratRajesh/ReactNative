@@ -1,8 +1,12 @@
 import { StyleSheet } from 'react-native';
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  dimensions,
+} from '@schmoozedating/oasis/foundation';
 
 import { convertBase100ToHex } from '@utils';
-
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const CARD_PADDING = dimensions[1];
 const CARD_CROSS_BUTTON_OFFSET = dimensions[2];

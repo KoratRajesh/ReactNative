@@ -1,9 +1,10 @@
 import { Image, Pressable, View } from 'react-native';
+import { CrossIcon } from '@schmoozedating/oasis';
+import { colors, dimensions } from '@schmoozedating/oasis/foundation';
 
-import { CrossIcon, NetworkImage } from '@components';
+import { NetworkImage } from '@components';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
 
 import { Props } from './types';
 

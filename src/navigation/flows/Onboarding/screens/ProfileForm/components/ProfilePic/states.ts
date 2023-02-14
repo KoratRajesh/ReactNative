@@ -1,6 +1,5 @@
 import { Image } from 'react-native';
-
-import { colors } from '@foundation';
+import { colors } from '@schmoozedating/oasis/foundation';
 
 import { ButtonStates } from './types';
 

@@ -1,6 +1,5 @@
-import { ComponentType, ReactNode } from 'react';
-
-import { ToastProps } from '@components';
+import type { ComponentType, ReactNode } from 'react';
+import type { ToastProps } from '@schmoozedating/oasis';
 
 export type ToastData = ToastProps;
 

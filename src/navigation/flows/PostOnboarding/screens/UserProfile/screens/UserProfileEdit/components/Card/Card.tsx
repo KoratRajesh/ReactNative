@@ -1,8 +1,8 @@
 import { useRef } from 'react';
 import { NativeScrollEvent, NativeSyntheticEvent, View } from 'react-native';
 import Animated, { useSharedValue } from 'react-native-reanimated';
-
 import { ScrollIndicator } from '@components';
+
 import {
   BingeListField,
   FieldRef,

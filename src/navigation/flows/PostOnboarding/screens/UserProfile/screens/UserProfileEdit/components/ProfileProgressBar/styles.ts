@@ -1,6 +1,5 @@
 import { StyleSheet } from 'react-native';
-
-import { dimensions, textVariants } from '@foundation';
+import { dimensions, textVariants } from '@schmoozedating/oasis/foundation';
 
 const styles = StyleSheet.create({
   percentText: { lineHeight: textVariants['b2-m'].fontSize },

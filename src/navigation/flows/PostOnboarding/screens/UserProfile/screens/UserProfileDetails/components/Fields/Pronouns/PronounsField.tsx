@@ -1,6 +1,5 @@
 import { View } from 'react-native';
-
-import { Show, Tag } from '@components';
+import { Show, Tag } from '@schmoozedating/oasis';
 
 import { useUserDetailsQuery } from '@hooks';
 

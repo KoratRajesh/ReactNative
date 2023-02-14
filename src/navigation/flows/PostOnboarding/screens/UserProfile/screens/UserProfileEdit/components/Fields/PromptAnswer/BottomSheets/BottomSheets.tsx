@@ -5,13 +5,13 @@ import {
   useRef,
   useState,
 } from 'react';
-
 import {
   BottomMenuSheet,
   BottomMenuSheetRef,
   BottomSheet,
   BottomSheetRef,
-} from '@components';
+} from '@schmoozedating/oasis';
+
 import MenuSheetContent from '../MenuSheetContent';
 import PromptSheetContent from '../PromptSheetContent';
 import AnswerSheetContent from '../AnswerSheetContent';

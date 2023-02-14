@@ -1,5 +1,5 @@
-import { dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
+import { dimensions } from '@schmoozedating/oasis/foundation';
 
 const styles = StyleSheet.create({
   buttonsWrapper: { gap: dimensions[3] },

@@ -1,7 +1,7 @@
-import { ReactElement, RefObject } from 'react';
+import type { ReactElement, RefObject } from 'react';
 
-import { FormFieldRef, FormFieldProps } from '../FormFields';
-import {
+import type { FormFieldRef, FormFieldProps } from '../FormFields';
+import type {
   UserDetailsFormFieldAttributes,
   UserDetailsFormFieldName,
   UserDetailsFormFieldType,

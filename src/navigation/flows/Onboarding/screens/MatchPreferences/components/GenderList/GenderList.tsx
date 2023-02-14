@@ -1,8 +1,7 @@
 import { ReactNode } from 'react';
 import { View } from 'react-native';
 import Constants from 'expo-constants';
-
-import { Chip } from '@components';
+import { Chip } from '@schmoozedating/oasis';
 
 import styles from './styles';
 

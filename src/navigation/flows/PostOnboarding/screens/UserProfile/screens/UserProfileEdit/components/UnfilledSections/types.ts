@@ -1,6 +1,6 @@
-import { ImageSourcePropType } from 'react-native';
+import type { ImageSourcePropType } from 'react-native';
 
-import { ExtraProfileSection } from '../../types';
+import type { ExtraProfileSection } from '../../types';
 
 export interface Props {
   pressHandlers: Record<ExtraProfileSection, () => void>;

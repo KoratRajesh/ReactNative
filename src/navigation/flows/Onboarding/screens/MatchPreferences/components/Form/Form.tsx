@@ -2,8 +2,14 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
+import {
+  Button,
+  Divider,
+  OutlinedText,
+  WavyBottomSheet,
+} from '@schmoozedating/oasis';
+import { dimensions } from '@schmoozedating/oasis/foundation';
 
-import { Button, Divider, OutlinedText, WavyBottomSheet } from '@components';
 import AgeRange from '../AgeRange';
 import GenderList from '../GenderList';
 
@@ -11,7 +17,6 @@ import { useUserDetailsMutation } from '@hooks';
 import { useSelectedGenders } from '../../hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import { Props } from './types';
 

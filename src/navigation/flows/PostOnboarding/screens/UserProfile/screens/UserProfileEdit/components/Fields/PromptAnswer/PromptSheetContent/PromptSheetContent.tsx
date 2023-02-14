@@ -1,16 +1,15 @@
 import { Pressable, View } from 'react-native';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import Constants from 'expo-constants';
-
 import {
   ForwardIcon,
   OuterShadowView,
   OutlinedText,
   StyledText,
-} from '@components';
+} from '@schmoozedating/oasis';
+import { colors, dimensions } from '@schmoozedating/oasis/foundation';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
 
 import { Props } from './types';
 

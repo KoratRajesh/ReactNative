@@ -1,6 +1,6 @@
-import { LocationPermissionScreen } from './screens';
+import { Show } from '@schmoozedating/oasis';
 
-import { Show } from '@components';
+import { LocationPermissionScreen } from './screens';
 
 import { useLocationEnabledStatus } from './hooks';
 

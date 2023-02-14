@@ -1,5 +1,5 @@
-import { gridSystem } from '@foundation';
 import { StyleSheet } from 'react-native';
+import { gridSystem } from '@schmoozedating/oasis/foundation';
 
 const styles = StyleSheet.create({
   wrapper: {

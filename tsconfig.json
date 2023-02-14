@@ -10,8 +10,6 @@
       "@assets/*": ["./assets/*"],
       "@components": ["./components/index"],
       "@components/*": ["./components/*"],
-      "@foundation": ["./foundation/index"],
-      "@foundation/*": ["./foundation/*"],
       "@hooks": ["./hooks/index"],
       "@hooks/*": ["./hooks/*"],
       "@images/*": ["./assets/images/*"],

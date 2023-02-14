@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Show } from '@schmoozedating/oasis';
 
 import {
   BlockersFlow,
@@ -8,7 +9,6 @@ import {
 } from './flows';
 
 import DeepLinking from './DeepLinking';
-import { Show } from '@components';
 
 import {
   useIsUserOnboarded,

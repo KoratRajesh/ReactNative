@@ -1,4 +1,5 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { BottomSheetProvider, ScreenFrame } from '@schmoozedating/oasis';
 
 /**
  * TODO: Move the screen components from `screens` directory to `tabs` and rename every
@@ -7,7 +8,6 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { ChatListScreen, MemeSwipeScreen } from './screens';
 
 import { TabBar, TabBarProps } from './components';
-import { BottomSheetProvider, ScreenFrame } from '@components';
 
 import styles from './styles';
 
