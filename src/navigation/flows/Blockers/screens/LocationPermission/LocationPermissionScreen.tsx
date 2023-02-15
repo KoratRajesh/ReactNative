@@ -1,13 +1,17 @@
 import { useState } from 'react';
 import { Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { Button, OutlinedText, ScreenFrame, StyledText } from '@components';
+import {
+  Button,
+  OutlinedText,
+  ScreenFrame,
+  StyledText,
+} from '@schmoozedating/oasis';
+import { dimensions } from '@schmoozedating/oasis/foundation';
 
 import { Logger } from '@utils';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import { LocationPermissionButtonProps, Props } from './types';
 

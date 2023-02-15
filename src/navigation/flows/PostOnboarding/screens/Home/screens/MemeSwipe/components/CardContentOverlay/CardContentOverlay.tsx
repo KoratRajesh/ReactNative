@@ -4,13 +4,12 @@ import Animated, {
   useAnimatedStyle,
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-
-import { StyledText } from '@components';
+import { StyledText } from '@schmoozedating/oasis';
+import { colors } from '@schmoozedating/oasis/foundation';
 
 import { useCardOffset } from '../../providers';
 
 import styles from './styles';
-import { colors } from '@foundation';
 
 import { GradientOverlayProps, Props } from './types';
 

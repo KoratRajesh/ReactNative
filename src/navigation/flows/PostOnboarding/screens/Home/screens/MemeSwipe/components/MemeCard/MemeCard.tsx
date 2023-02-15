@@ -1,5 +1,4 @@
 import { View } from 'react-native';
-
 import {
   BookmarkIcon,
   MenuHorizontalIcon,
@@ -7,13 +6,14 @@ import {
   NeumorphicColoredButton,
   ShareIcon,
   StyledText,
-} from '@components';
+} from '@schmoozedating/oasis';
+import { colors, dimensions } from '@schmoozedating/oasis/foundation';
+
 import CardFrame from '../CardFrame';
 import CardContent from '../CardContent';
 import CardContentOverlay from '../CardContentOverlay';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
 
 import { Props } from './types';
 

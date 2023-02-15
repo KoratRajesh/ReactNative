@@ -6,15 +6,14 @@ import * as SplashScreen from 'expo-splash-screen';
 import { PortalProvider } from '@gorhom/portal';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { Show } from '@schmoozedating/oasis';
+import { colors } from '@schmoozedating/oasis/foundation';
 
 import { Navigator } from '@navigation';
-import { Show } from '@components';
 
 import { QueryProvider } from '@providers';
 
 import { useInit } from '@hooks';
-
-import { colors } from '@foundation';
 
 // TODO: Remove this in production.
 if (__DEV__) {

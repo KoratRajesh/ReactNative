@@ -1,4 +1,4 @@
-import { Show, StyledText } from '@components';
+import { Show, StyledText } from '@schmoozedating/oasis';
 
 import { useUserDetailsQuery } from '@hooks';
 

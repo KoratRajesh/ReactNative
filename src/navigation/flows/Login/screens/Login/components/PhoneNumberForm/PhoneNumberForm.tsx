@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-
-import { Button, DogeContainer, StyledText, TextField } from '@components';
+import {
+  Button,
+  DogeContainer,
+  StyledText,
+  TextField,
+} from '@schmoozedating/oasis';
 
 import { Logger } from '@utils';
 import { getFormattedNumberString } from '../../utils';

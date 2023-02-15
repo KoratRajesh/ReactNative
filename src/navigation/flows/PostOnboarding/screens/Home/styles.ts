@@ -1,6 +1,5 @@
 import { StyleSheet } from 'react-native';
-
-import { colors } from '@foundation';
+import { colors } from '@schmoozedating/oasis/foundation';
 
 const styles = StyleSheet.create({
   wrapper: { backgroundColor: colors.transparent },

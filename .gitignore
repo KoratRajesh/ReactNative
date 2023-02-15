@@ -17,3 +17,5 @@ web-build/
 
 .vscode
 .npmrc
+
+*error.log

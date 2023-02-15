@@ -1,4 +1,4 @@
-import { ProgressBar } from '@components';
+import { ProgressBar } from '@schmoozedating/oasis';
 
 import { useProfileProgress } from '../hooks';
 

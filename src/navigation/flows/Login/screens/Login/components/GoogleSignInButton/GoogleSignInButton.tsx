@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import { Image } from 'react-native';
-
-import { BaseButton } from '@components';
+import { BaseButton } from '@schmoozedating/oasis';
+import { colors } from '@schmoozedating/oasis/foundation';
 
 import { useAuth, useUpdateUserOnboardedStatus } from '@hooks';
 
 import { Logger } from '@utils';
 
 import styles from './styles';
-import { colors } from '@foundation';
 
 const GoogleSignInButton = () => {
   const [isLoading, setIsLoading] = useState(false);

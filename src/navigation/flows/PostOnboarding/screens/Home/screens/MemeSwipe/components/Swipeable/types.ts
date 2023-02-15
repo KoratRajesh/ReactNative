@@ -1,6 +1,6 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
-import { MemeSwipeAction } from '../../types';
+import type { MemeSwipeAction } from '../../types';
 
 export interface Props {
   children: ReactNode;

@@ -2,14 +2,15 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
-
 import {
   Button,
   OutlinedText,
   Show,
   StyledText,
   WavyBottomSheet,
-} from '@components';
+} from '@schmoozedating/oasis';
+import { dimensions } from '@schmoozedating/oasis/foundation';
+
 import SectionWithDivider from '../SectionWithDivider';
 
 import {
@@ -18,7 +19,6 @@ import {
   useUserDetailsMutation,
 } from '@hooks';
 
-import { dimensions } from '@foundation';
 import styles from './styles';
 
 import { MemeSeed } from '@types';

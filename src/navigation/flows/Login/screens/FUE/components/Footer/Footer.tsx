@@ -1,17 +1,16 @@
 import { Linking, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
-
 import {
   Button,
   ForwardIcon,
   StyledText,
   TextButton,
   WavyTopContainer,
-} from '@components';
+} from '@schmoozedating/oasis';
+import { dimensions } from '@schmoozedating/oasis/foundation';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import { Props } from './types';
 

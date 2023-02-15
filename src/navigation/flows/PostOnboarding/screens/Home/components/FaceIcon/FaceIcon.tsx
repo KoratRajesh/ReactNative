@@ -4,12 +4,10 @@ import Animated, {
   interpolateColor,
   useAnimatedProps,
 } from 'react-native-reanimated';
+import { colors } from '@schmoozedating/oasis/foundation';
+import { animatedIconPropAdapter } from '@schmoozedating/oasis/utils';
 
 import { useTabBarIconAnimation } from '../../hooks';
-
-import { animatedIconPropAdapter } from '@utils';
-
-import { colors } from '@foundation';
 
 import { TabBarIconProps } from '../types';
 

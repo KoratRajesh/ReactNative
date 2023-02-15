@@ -4,7 +4,6 @@ import {
   useBottomSheetInternal,
   useBottomSheetModal,
 } from '@gorhom/bottom-sheet';
-
 import {
   BottomMenuSheet,
   BottomMenuSheetRef,
@@ -15,7 +14,8 @@ import {
   OutlinedText,
   Show,
   StyledText,
-} from '@components';
+} from '@schmoozedating/oasis';
+
 import EditableLabelText from '../../EditableLabelText';
 import TextArea from '../../TextArea';
 

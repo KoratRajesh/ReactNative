@@ -1,4 +1,4 @@
-import { PromoSwipeableItem } from '@types';
+import type { PromoSwipeableItem } from '@types';
 
 export interface Props {
   data: Pick<

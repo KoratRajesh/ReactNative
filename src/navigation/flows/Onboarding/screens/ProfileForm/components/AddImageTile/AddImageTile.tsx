@@ -1,10 +1,10 @@
 import { Pressable } from 'react-native';
 import { Path, Svg } from 'react-native-svg';
+import { colors, dimensions } from '@schmoozedating/oasis/foundation';
 
 import { getProfilePicFromGallery, Logger } from '@utils';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
 
 import { Props } from './types';
 

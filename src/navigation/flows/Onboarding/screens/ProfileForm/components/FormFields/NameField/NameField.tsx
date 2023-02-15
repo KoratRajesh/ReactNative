@@ -1,12 +1,17 @@
 import { forwardRef, useImperativeHandle, useState } from 'react';
 import { View } from 'react-native';
+import {
+  Divider,
+  Show,
+  TextField,
+  WavyTopContainer,
+} from '@schmoozedating/oasis';
+import { colors, gridSystem } from '@schmoozedating/oasis/foundation';
 
-import { Divider, Show, TextField, WavyTopContainer } from '@components';
 import KeyboardAccessoryView from '../../KeyboardAccessoryView';
 import InputValue from '../../InputValue';
 
 import styles from './styles';
-import { colors, gridSystem } from '@foundation';
 
 import { FormFieldRef, Props } from '../types';
 import { UserDetailsFormFieldType } from '../../../types';

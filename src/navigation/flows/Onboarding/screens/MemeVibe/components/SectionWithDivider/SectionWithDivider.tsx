@@ -1,6 +1,5 @@
 import { View } from 'react-native';
-
-import { Chip, Divider, StyledText } from '@components';
+import { Chip, Divider, StyledText } from '@schmoozedating/oasis';
 
 import styles from './styles';
 

@@ -1,5 +1,5 @@
-import { ColorValue, ViewStyle } from 'react-native';
-import { SharedValue } from 'react-native-reanimated';
+import type { ColorValue, ViewStyle } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
 
 export interface Props {
   innerRingColor?: ColorValue;

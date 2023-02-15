@@ -1,7 +1,7 @@
-import { Queue } from '@utils';
+import type { Queue } from '@utils';
 
-import { MemeSwipeableItem, PromoSwipeableItem } from '@types';
-import { MemeSwipeAction } from '../../types';
+import type { MemeSwipeableItem, PromoSwipeableItem } from '@types';
+import type { MemeSwipeAction } from '../../types';
 
 export interface Props {
   itemsData: Queue<MemeSwipeableItem | PromoSwipeableItem>;

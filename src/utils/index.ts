@@ -1,4 +1,3 @@
-export { default as animatedIconPropAdapter } from './animatedIconPropAdapter';
 export { default as convertBase100ToHex } from './convertBase100ToHex';
 export { default as getAge } from './getAge';
 export { default as getDobString } from './getDobString';

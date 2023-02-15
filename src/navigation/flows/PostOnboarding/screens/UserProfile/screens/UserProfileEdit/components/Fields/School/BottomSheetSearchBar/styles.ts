@@ -1,6 +1,5 @@
 import { StyleSheet } from 'react-native';
-
-import { colors, dimensions, stroke } from '@foundation';
+import { colors, dimensions, stroke } from '@schmoozedating/oasis/foundation';
 
 const styles = StyleSheet.create({
   searchMenuDivider: {

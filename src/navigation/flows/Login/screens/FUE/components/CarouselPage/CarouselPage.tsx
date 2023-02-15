@@ -6,8 +6,8 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
+import { StyledText } from '@schmoozedating/oasis';
 
-import { StyledText } from '@components';
 import AnimatedCloudRings from '../AnimatedCloudRings';
 
 import styles from './styles';

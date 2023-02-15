@@ -1,4 +1,4 @@
-import { UserDetailsFormFieldAttributes } from '../../types';
+import type { UserDetailsFormFieldAttributes } from '../../types';
 
 export interface Props {
   formFields: UserDetailsFormFieldAttributes[];

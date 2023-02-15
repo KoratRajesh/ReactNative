@@ -1,6 +1,5 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { Pressable, View } from 'react-native';
-
 import {
   BottomMenuSheet,
   BottomMenuSheetRef,
@@ -9,7 +8,8 @@ import {
   Divider,
   Show,
   StyledText,
-} from '@components';
+} from '@schmoozedating/oasis';
+
 import BottomSheetContent from './BottomSheetContent';
 import EditableLabelText from '../../EditableLabelText';
 

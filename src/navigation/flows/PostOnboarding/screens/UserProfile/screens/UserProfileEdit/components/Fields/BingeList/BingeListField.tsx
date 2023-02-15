@@ -7,7 +7,6 @@ import {
 } from 'react';
 import { View } from 'react-native';
 import Constants from 'expo-constants';
-
 import {
   BottomSheet,
   BottomSheetRef,
@@ -15,7 +14,9 @@ import {
   Divider,
   Show,
   StyledText,
-} from '@components';
+} from '@schmoozedating/oasis';
+import { borderWidths } from '@schmoozedating/oasis/foundation';
+
 import BottomSheetContent from './BottomSheetContent';
 import CarouselAddCard from '../../CarouselAddCard';
 import CarouselImageCard from '../../CarouselImageCard';
@@ -31,7 +32,6 @@ import {
 } from '../../../utils';
 
 import styles from './styles';
-import { borderWidths } from '@foundation';
 
 import { UnregisteredWatchlistItem } from '@types';
 import { FieldRef } from '../types';

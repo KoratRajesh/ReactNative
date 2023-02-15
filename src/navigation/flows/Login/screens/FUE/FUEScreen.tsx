@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 import { Image, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaFrame } from 'react-native-safe-area-context';
+import { PageCarousel, ScreenFrame } from '@schmoozedating/oasis';
 
-import { PageCarousel, ScreenFrame } from '@components';
 import { CarouselPage, Footer } from './components';
 
 import styles from './styles';

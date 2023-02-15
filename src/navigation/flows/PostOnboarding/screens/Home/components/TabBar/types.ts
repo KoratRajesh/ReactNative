@@ -1,10 +1,10 @@
-import { BottomTabNavigationEventMap } from '@react-navigation/bottom-tabs';
-import {
+import type { BottomTabNavigationEventMap } from '@react-navigation/bottom-tabs';
+import type {
   NavigationHelpers,
   TabNavigationState,
 } from '@react-navigation/native';
 
-import { HomeScreenTabParamList } from '../../types';
+import type { HomeScreenTabParamList } from '../../types';
 
 /**
  * The `BottomTabBarProps` interface is not generic and flexible to accomodate the route

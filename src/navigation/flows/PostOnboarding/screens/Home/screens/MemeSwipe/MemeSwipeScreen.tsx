@@ -1,8 +1,9 @@
 import { Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
+import { Show } from '@schmoozedating/oasis';
+import { dimensions } from '@schmoozedating/oasis/foundation';
 
-import { Show } from '@components';
 import {
   CardStack,
   HeaderMenuButton,
@@ -13,7 +14,6 @@ import {
 import { useSwipeableContent, useSwipeContentMutation } from '@hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import { MemeSwipeAction, Props } from './types';
 
