@@ -7,10 +7,9 @@ import Animated, {
   useAnimatedStyle,
 } from 'react-native-reanimated';
 import { colors, dimensions } from '@schmoozedating/oasis/foundation';
+import { animatedIconPropAdapter } from '@schmoozedating/oasis/utils';
 
 import { useTabBarIconAnimation } from '../../hooks';
-
-import { animatedIconPropAdapter } from '@utils';
 
 import { TabBarIconProps } from '../types';
 

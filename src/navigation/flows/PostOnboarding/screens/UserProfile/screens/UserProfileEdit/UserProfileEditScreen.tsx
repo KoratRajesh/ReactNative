@@ -1,11 +1,14 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BottomSheetProvider, ScreenFrame, Toast } from '@schmoozedating/oasis';
+import {
+  BottomSheetProvider,
+  ScreenFrame,
+  Toast,
+  ToastProvider,
+} from '@schmoozedating/oasis';
 import { dimensions } from '@schmoozedating/oasis/foundation';
 
 import { Card, Header, ProfileProgressBar } from './components';
-
-import { ToastProvider } from '@providers';
 
 import styles from './styles';
 
@@ -24,6 +27,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
     }
   };
 
+  // TODO: Move provider at the root entry point where all providers are defined.
   return (
     <ToastProvider toastComponent={Toast}>
       <BottomSheetProvider>
