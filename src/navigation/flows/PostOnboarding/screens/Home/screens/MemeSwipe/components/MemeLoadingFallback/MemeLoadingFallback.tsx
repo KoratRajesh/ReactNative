@@ -27,11 +27,8 @@ const MemeLoadingFallback = () => {
 
   return (
     <Animated.View style={[styles.wrapper, wrapperStyle]}>
-      <OutlinedText shadowVariant="lg" variant="h1-pro">
-        PULLING THEM ALL
-      </OutlinedText>
-      <OutlinedText shadowVariant="lg" variant="h1-pro">
-        FROM THE
+      <OutlinedText shadowVariant="lg" variant="h3-pro">
+        PULLING THEM ALL FROM THE
       </OutlinedText>
       <OutlinedText shadowVariant="lg" variant="h1-pro">
         MEMEVERSE
