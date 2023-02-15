@@ -1,13 +1,13 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ArchiveIcon, IconButton, OutlinedText } from '@schmoozedating/oasis';
+import { dimensions } from '@schmoozedating/oasis/foundation';
 
 import { MatchesTab } from './tabs';
 
 import { HeaderProfileButton } from './components';
-import { ArchiveIcon, IconButton, OutlinedText } from '@components';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import type { Props } from './types';
 

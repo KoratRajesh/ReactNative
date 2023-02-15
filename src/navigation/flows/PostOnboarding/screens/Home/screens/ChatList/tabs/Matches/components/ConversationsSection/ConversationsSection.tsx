@@ -1,6 +1,5 @@
 import { View } from 'react-native';
-
-import { StyledText } from '@components';
+import { StyledText } from '@schmoozedating/oasis';
 
 import { useChatList } from '@hooks';
 
