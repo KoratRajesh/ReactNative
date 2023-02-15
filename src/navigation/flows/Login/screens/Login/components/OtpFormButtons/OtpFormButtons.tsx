@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-
-import { Button, StyledText } from '@components';
+import { Button, StyledText } from '@schmoozedating/oasis';
 
 import styles from './styles';
 

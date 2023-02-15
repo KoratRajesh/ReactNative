@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Image, View } from 'react-native';
-
-import { EditIcon, IconButton } from '@components';
+import { EditIcon, IconButton } from '@schmoozedating/oasis';
 
 import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';

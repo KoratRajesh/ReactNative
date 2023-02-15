@@ -1,7 +1,6 @@
 import { View } from 'react-native';
 import Constants from 'expo-constants';
-
-import { RangeSlider, StyledText } from '@components';
+import { RangeSlider, StyledText } from '@schmoozedating/oasis';
 
 import styles from './styles';
 

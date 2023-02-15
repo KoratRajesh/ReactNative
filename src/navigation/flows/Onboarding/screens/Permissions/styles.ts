@@ -1,6 +1,10 @@
 import { StyleSheet } from 'react-native';
-
-import { borderWidths, colors, dimensions, gridSystem } from '@foundation';
+import {
+  borderWidths,
+  colors,
+  dimensions,
+  gridSystem,
+} from '@schmoozedating/oasis/foundation';
 
 const styles = StyleSheet.create({
   card: { paddingVertical: dimensions[2] },

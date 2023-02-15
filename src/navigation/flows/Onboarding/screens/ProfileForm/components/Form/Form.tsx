@@ -1,8 +1,8 @@
 import { cloneElement, ReactNode, useRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import Constants from 'expo-constants';
+import { BackIcon, ForwardIcon, IconButton } from '@schmoozedating/oasis';
 
-import { BackIcon, ForwardIcon, IconButton } from '@components';
 import { ProfilePicImageTile } from '../ProfilePic';
 import {
   AgeField,

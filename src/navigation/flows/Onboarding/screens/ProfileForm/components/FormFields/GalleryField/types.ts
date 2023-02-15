@@ -1,7 +1,7 @@
-import { Image } from 'react-native-image-crop-picker';
-import { UserDetailsFormFieldType } from '../../../types';
+import type { Image } from 'react-native-image-crop-picker';
+import type { UserDetailsFormFieldType } from '../../../types';
 
-import { Props as FieldProps } from '../types';
+import type { Props as FieldProps } from '../types';
 
 export interface Props extends FieldProps<'GALLERY'> {
   maxImagesCount: number;

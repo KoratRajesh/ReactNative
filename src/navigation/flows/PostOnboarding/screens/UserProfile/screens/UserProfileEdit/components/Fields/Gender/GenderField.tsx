@@ -2,22 +2,22 @@ import { Fragment, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
 import { useBottomSheetModal } from '@gorhom/bottom-sheet';
-
 import {
   BottomSheet,
   BottomSheetRef,
   Button,
   EditIcon,
-  RadioTile,
   Show,
   StyledText,
-} from '@components';
+} from '@schmoozedating/oasis';
+import { colors, dimensions } from '@schmoozedating/oasis/foundation';
+
+import { RadioTile } from '@components';
 
 import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
 
 import { BottomSheetContentProps } from './types';
 import { Gender } from '@types';

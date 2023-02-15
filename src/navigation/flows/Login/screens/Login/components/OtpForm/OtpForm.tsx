@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Constants from 'expo-constants';
+import { Button, DogeContainer } from '@schmoozedating/oasis';
 
-import { Button, DogeContainer } from '@components';
 import OtpInput from '../OtpInput';
 
 import { Logger } from '@utils';

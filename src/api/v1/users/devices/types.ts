@@ -1,4 +1,4 @@
-import { PlatformOSType } from 'react-native';
+import type { PlatformOSType } from 'react-native';
 
 export interface NotificationPreferencePayload {
   abortSignal?: AbortSignal;

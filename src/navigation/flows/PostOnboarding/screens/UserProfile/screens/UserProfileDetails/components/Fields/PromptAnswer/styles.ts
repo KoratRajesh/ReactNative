@@ -1,6 +1,9 @@
 import { StyleSheet } from 'react-native';
-
-import { borderRadii, colors, dimensions } from '@foundation';
+import {
+  borderRadii,
+  colors,
+  dimensions,
+} from '@schmoozedating/oasis/foundation';
 
 const styles = StyleSheet.create({
   answer: { color: colors.vampireBlack },

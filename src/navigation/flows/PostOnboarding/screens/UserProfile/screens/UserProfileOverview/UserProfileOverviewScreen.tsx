@@ -4,12 +4,12 @@ import Animated, {
   useScrollViewOffset,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ScreenFrame } from '@schmoozedating/oasis';
+import { dimensions } from '@schmoozedating/oasis/foundation';
 
 import { Header } from './components';
-import { ScreenFrame } from '@components';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 // Duration of each frame if the app is run in 60 FPS.
 const SINGLE_FRAME_DURATION_IN_MS = 16;

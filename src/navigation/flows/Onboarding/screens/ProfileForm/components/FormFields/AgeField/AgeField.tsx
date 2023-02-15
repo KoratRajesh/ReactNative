@@ -2,20 +2,24 @@ import { forwardRef, useImperativeHandle, useState } from 'react';
 import { Platform, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import DatePicker from 'react-native-date-picker';
-
 import {
   Divider,
   RawField,
   Show,
   StyledText,
   WavyBottomSheet,
-} from '@components';
+} from '@schmoozedating/oasis';
+import {
+  colors,
+  dimensions,
+  gridSystem,
+} from '@schmoozedating/oasis/foundation';
+
 import InputValue from '../../InputValue';
 
 import { getAge } from '@utils';
 
 import styles from './styles';
-import { colors, dimensions, gridSystem } from '@foundation';
 
 import { FormFieldRef, Props } from '../types';
 import { UserDetailsFormFieldType } from '../../../types';

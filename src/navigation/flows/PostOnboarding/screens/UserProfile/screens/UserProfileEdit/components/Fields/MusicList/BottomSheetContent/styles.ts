@@ -1,14 +1,13 @@
 import { StyleSheet } from 'react-native';
-
-import { convertBase100ToHex } from '@utils';
-
 import {
   borderRadii,
   borderWidths,
   colors,
   dimensions,
   gridSystem,
-} from '@foundation';
+} from '@schmoozedating/oasis/foundation';
+
+import { convertBase100ToHex } from '@utils';
 
 const ROW_ITEM_CARD_PADDING = dimensions[0.5];
 const ROW_ITEM_CARD_RADIUS = borderRadii['xs'];

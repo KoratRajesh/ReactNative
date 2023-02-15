@@ -1,9 +1,8 @@
 import { View } from 'react-native';
-
-import { EditIcon, IconButton, StyledText } from '@components';
+import { EditIcon, IconButton, StyledText } from '@schmoozedating/oasis';
+import { dimensions } from '@schmoozedating/oasis/foundation';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import { Props } from './types';
 

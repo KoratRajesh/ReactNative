@@ -6,8 +6,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-
-import { OutlinedText } from '@components';
+import { OutlinedText } from '@schmoozedating/oasis';
 
 import styles from './styles';
 

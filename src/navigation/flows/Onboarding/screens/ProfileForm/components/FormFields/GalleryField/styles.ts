@@ -1,6 +1,10 @@
 import { StyleSheet } from 'react-native';
-
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  dimensions,
+} from '@schmoozedating/oasis/foundation';
 
 const styles = StyleSheet.create({
   bottomSheetContent: {

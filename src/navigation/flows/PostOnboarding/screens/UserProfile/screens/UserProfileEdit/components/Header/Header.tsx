@@ -1,9 +1,12 @@
 import { View } from 'react-native';
-
-import { BackWithShaftIcon, IconButton, OutlinedText } from '@components';
+import {
+  BackWithShaftIcon,
+  IconButton,
+  OutlinedText,
+} from '@schmoozedating/oasis';
+import { dimensions } from '@schmoozedating/oasis/foundation';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import { Props } from './types';
 

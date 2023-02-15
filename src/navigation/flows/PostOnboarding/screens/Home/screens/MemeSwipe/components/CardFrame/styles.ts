@@ -1,12 +1,11 @@
 import { Platform, StyleSheet } from 'react-native';
-
 import {
   borderRadii,
   borderWidths,
   colors,
   dimensions,
   outerShadows,
-} from '@foundation';
+} from '@schmoozedating/oasis/foundation';
 
 const CARD_BORDER_WIDTH = borderWidths.thicker;
 const CARD_RADIUS = borderRadii.lg;

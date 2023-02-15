@@ -1,6 +1,5 @@
 import { StyleSheet } from 'react-native';
-
-import { borderRadii, colors } from '@foundation';
+import { borderRadii, colors } from '@schmoozedating/oasis/foundation';
 
 const styles = StyleSheet.create({
   circleWrapper: {

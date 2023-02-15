@@ -1,4 +1,4 @@
-import { Gender, MemeSeed, ReviewState, UserProfile } from '@types';
+import type { Gender, MemeSeed, ReviewState, UserProfile } from '@types';
 
 interface BasePayload {
   authToken: string;

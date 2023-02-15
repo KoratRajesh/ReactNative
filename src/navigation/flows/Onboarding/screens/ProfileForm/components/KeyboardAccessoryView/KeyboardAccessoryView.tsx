@@ -1,6 +1,5 @@
 import { Portal } from '@gorhom/portal';
-
-import { Show } from '@components';
+import { Show } from '@schmoozedating/oasis';
 
 import { Props } from './types';
 

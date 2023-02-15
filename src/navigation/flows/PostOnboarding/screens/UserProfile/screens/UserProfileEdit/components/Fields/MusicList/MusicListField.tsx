@@ -7,7 +7,6 @@ import {
 } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
-
 import {
   BottomSheet,
   BottomSheetRef,
@@ -15,7 +14,9 @@ import {
   Divider,
   Show,
   StyledText,
-} from '@components';
+} from '@schmoozedating/oasis';
+import { colors, dimensions } from '@schmoozedating/oasis/foundation';
+
 import BottomSheetContent from './BottomSheetContent';
 import PlusIcon from './PlusIcon';
 import SectionHeader from '../../SectionHeader';
@@ -30,7 +31,6 @@ import {
 } from '../../../utils';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
 
 import { AddArtistChipProps, ArtistChipProps } from './types';
 import { FieldRef } from '../types';

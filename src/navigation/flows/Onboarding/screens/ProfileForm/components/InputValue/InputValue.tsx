@@ -1,9 +1,8 @@
 import { Pressable } from 'react-native';
-
-import { EditIcon, StyledText } from '@components';
+import { EditIcon, StyledText } from '@schmoozedating/oasis';
+import { colors, dimensions } from '@schmoozedating/oasis/foundation';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
 
 import { Props } from './types';
 

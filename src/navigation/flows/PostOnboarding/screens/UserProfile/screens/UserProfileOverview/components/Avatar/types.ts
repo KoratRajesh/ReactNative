@@ -1,6 +1,6 @@
-import { MutableRefObject } from 'react';
-import { LayoutRectangle } from 'react-native';
-import { SharedValue } from 'react-native-reanimated';
+import type { MutableRefObject } from 'react';
+import type { LayoutRectangle } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
 
 export interface Props {
   collapseProgress: Readonly<SharedValue<number>>;

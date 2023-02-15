@@ -11,19 +11,18 @@ import Animated, {
   ZoomOut,
 } from 'react-native-reanimated';
 import { useNavigation } from '@react-navigation/native';
-
 import {
   ForwardIcon,
   InnerShadowView,
   Show,
   StyledText,
   TextButton,
-} from '@components';
+} from '@schmoozedating/oasis';
+import { dimensions, innerShadows } from '@schmoozedating/oasis/foundation';
 
 import states from '../states';
 
 import styles from './styles';
-import { dimensions, innerShadows } from '@foundation';
 
 import { AnimatedDetailsProps, AnimatedIconProps, Props } from './types';
 import { ProfileFormScreenNavigationProp } from '../../../types';

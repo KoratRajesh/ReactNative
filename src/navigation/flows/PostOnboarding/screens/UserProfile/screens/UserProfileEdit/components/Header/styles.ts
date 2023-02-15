@@ -1,6 +1,5 @@
 import { StyleSheet } from 'react-native';
-
-import { dimensions } from '@foundation';
+import { dimensions } from '@schmoozedating/oasis/foundation';
 
 const styles = StyleSheet.create({
   rightPlaceholder: {

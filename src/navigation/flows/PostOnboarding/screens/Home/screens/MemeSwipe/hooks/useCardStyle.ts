@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import { Easing, useAnimatedStyle, withTiming } from 'react-native-reanimated';
-
-import { dimensions } from '@foundation';
+import { dimensions } from '@schmoozedating/oasis/foundation';
 
 const timingConfig = {
   duration: 100,

@@ -1,6 +1,7 @@
 import { useReducer, useState } from 'react';
 import { View } from 'react-native';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
+import { Show } from '@schmoozedating/oasis';
 
 import {
   ProfilePicImageTile,
@@ -8,7 +9,6 @@ import {
   ProfilePicStatusTile,
 } from '../ProfilePic';
 import Form, { FormProps } from '../Form';
-import { Show } from '@components';
 
 import { useUserDetailsMutation } from '@hooks';
 import { useProfileProgress } from '../../../../hooks';

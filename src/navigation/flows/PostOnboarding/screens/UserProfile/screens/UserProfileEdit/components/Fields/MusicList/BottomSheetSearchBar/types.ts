@@ -1,4 +1,4 @@
-import { UnregisteredArtist } from '@types';
+import type { UnregisteredArtist } from '@types';
 
 export interface Props {
   selectedItems: Map<string, UnregisteredArtist>;

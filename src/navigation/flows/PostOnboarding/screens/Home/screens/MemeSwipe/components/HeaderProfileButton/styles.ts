@@ -1,6 +1,5 @@
 import { StyleSheet } from 'react-native';
-
-import { borderRadii, dimensions } from '@foundation';
+import { borderRadii, dimensions } from '@schmoozedating/oasis/foundation';
 
 const styles = StyleSheet.create({
   image: {

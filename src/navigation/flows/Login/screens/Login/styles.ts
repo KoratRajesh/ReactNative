@@ -1,6 +1,5 @@
 import { StyleSheet } from 'react-native';
-
-import { dimensions, gridSystem } from '@foundation';
+import { dimensions, gridSystem } from '@schmoozedating/oasis/foundation';
 
 const styles = StyleSheet.create({
   header: {

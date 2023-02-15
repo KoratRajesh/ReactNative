@@ -1,4 +1,4 @@
-import { MemeSwipeableItem } from '@types';
+import type { MemeSwipeableItem } from '@types';
 
 export interface Props {
   data: Pick<

@@ -7,9 +7,9 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { Circle, Svg } from 'react-native-svg';
+import { colors } from '@schmoozedating/oasis/foundation';
 
 import styles from './styles';
-import { colors } from '@foundation';
 
 import { Props } from './types';
 

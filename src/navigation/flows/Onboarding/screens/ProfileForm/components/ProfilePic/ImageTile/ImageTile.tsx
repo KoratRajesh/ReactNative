@@ -1,7 +1,7 @@
 import { Image } from 'react-native';
+import { dimensions, gridSystem } from '@schmoozedating/oasis/foundation';
 
 import styles from './styles';
-import { dimensions, gridSystem } from '@foundation';
 
 import { Props } from './types';
 

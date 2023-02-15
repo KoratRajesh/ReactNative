@@ -15,17 +15,17 @@ import Rive, { Alignment, Fit } from 'rive-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAssets } from 'expo-asset';
 import { useNavigation } from '@react-navigation/native';
-
 import {
   BackWithShaftIcon,
   BookmarkIcon,
   IconButton,
   PreferenceIcon,
   Show,
-} from '@components';
+} from '@schmoozedating/oasis';
+import { dimensions } from '@schmoozedating/oasis/foundation';
+
 import Avatar from '../Avatar';
 
-import { dimensions } from '@foundation';
 import styles from './styles';
 
 import { Props } from './types';

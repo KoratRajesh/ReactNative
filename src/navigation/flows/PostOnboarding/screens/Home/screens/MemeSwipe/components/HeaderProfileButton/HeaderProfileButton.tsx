@@ -1,7 +1,6 @@
 import { Suspense } from 'react';
 import { ActivityIndicator, Image } from 'react-native';
-
-import { IconButton, Show } from '@components';
+import { IconButton, Show } from '@schmoozedating/oasis';
 
 import { useUserDetailsQuery } from '@hooks';
 
