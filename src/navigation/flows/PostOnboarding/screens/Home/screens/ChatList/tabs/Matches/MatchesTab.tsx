@@ -1,18 +1,16 @@
 import { ScrollView } from 'react-native';
 
 import { ConversationsSection, NewMatchesSection } from './components';
-import { Divider, Stack } from '@components';
+import { Divider } from '@components';
 
-import { dimensions } from '@foundation';
+import styles from './styles';
 
 const MatchesTab = () => {
   return (
-    <ScrollView>
-      <Stack gap={dimensions[6]}>
-        <NewMatchesSection />
-        <Divider />
-        <ConversationsSection />
-      </Stack>
+    <ScrollView contentContainerStyle={styles.wrapper}>
+      <NewMatchesSection />
+      <Divider />
+      <ConversationsSection />
     </ScrollView>
   );
 };

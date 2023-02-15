@@ -1,7 +1,8 @@
 import { ChatMessageRaw } from './ChatMessage';
+import { MatchReasonRaw } from './MatchReason';
 import { UserRaw } from './User';
 
-export interface ChatRoomRaw {
+export interface ChatRoomRaw<T extends 'match' | 'friend' | 'customerSupport'> {
   /**
    * @description
    * Epoch timestamp for the time at which the match became successful i.e., when both
@@ -40,7 +41,7 @@ export interface ChatRoomRaw {
    * AppsFlyer link sent by the other. These chatrooms are immediately created after the
    * other user creates the profile.
    */
-  is_bff_match: boolean;
+  is_bff_match: T extends 'friend' ? true : false;
 
   /**
    * @description Flag denoting whether this chatroom has any message exchanged.
@@ -53,7 +54,7 @@ export interface ChatRoomRaw {
   is_golden_match: boolean;
 
   /** @description Flag denoting whether this is the Schmooze Outreach chatroom. */
-  is_team_schmooze: boolean;
+  is_team_schmooze: T extends 'customerSupport' ? true : false;
 
   /**
    * @description
@@ -64,7 +65,16 @@ export interface ChatRoomRaw {
    * Used to sort the chatrooms and show the last message in the chat list screen on the
    * app.
    */
-  last_message_details: ChatMessageRaw;
+  last_message_details:
+    | ChatMessageRaw<'message'>
+    | ChatMessageRaw<'repliedMessage'>;
+
+  /**
+   * @description
+   * An array containing the User IDs who have already seen the "Golden Match Celebration"
+   * screen.
+   */
+  match_reasons: MatchReasonRaw[];
 
   /**
    * @description

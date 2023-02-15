@@ -1,4 +1,4 @@
-import create from 'zustand';
+import { create } from 'zustand';
 import auth from '@react-native-firebase/auth';
 
 import {

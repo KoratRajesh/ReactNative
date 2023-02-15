@@ -1,5 +1,5 @@
 import { useReducer } from 'react';
-import shallow from 'zustand/shallow';
+import { shallow } from 'zustand/shallow';
 
 import { useAuth } from '@hooks';
 

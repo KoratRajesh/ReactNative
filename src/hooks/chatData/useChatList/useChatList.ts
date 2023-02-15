@@ -37,7 +37,7 @@ const useChatList = ({ onError, ...options }: Options = {}) => {
         .where('is_active', '==', true)
         .get();
 
-      console.log(chatroomList.docs);
+      console.log('chatrooms', chatroomList.docs);
       chatroomList.docs.forEach((doc) => {
         console.log(doc);
       });

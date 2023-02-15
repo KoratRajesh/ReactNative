@@ -1,6 +1,9 @@
-import { IceBreakerRaw } from './Icebreaker';
+import { ChatMessageContentRaw } from './ChatMessageContent';
+import { MetaRaw } from './Meta';
 
-export interface ChatMessageRaw {
+export interface ChatMessageRaw<T extends 'message' | 'repliedMessage'> {
+  content: ChatMessageContentRaw;
+
   /** @description Epoch timestamp at which the message was sent by the user. */
   created_at: number;
 
@@ -14,9 +17,11 @@ export interface ChatMessageRaw {
    */
   message_id: number;
 
-  meta: {
-    icebreaker: IceBreakerRaw;
-  };
+  /**
+   * @description
+   * Information about the message such as replied-to message, reactions, icebreaker, etc.
+   */
+  meta: MetaRaw<T>;
 
   /**
    * @description User ID of the sender.

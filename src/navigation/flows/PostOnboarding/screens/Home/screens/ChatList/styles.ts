@@ -24,12 +24,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     width: '100%',
   },
-  innerWrapper: {
+  wrapper: {
     flex: 1,
+    gap: dimensions[5],
     paddingBottom: dimensions[5.5],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
-  wrapper: { flex: 1 },
 });
 
 export default styles;

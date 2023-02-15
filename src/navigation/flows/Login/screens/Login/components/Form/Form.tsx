@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import Constants from 'expo-constants';
-import shallow from 'zustand/shallow';
+import { shallow } from 'zustand/shallow';
 import { Show } from '@schmoozedating/oasis';
 
 import OtpForm from '../OtpForm';

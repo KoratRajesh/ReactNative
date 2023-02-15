@@ -1,4 +1,4 @@
-interface IcebreakerRawBase {
+interface IceBreakerBaseRaw {
   /**
    * @description Title of the section.
    *
@@ -7,7 +7,7 @@ interface IcebreakerRawBase {
   heading_text: string;
 }
 
-interface InterestIceBreakerRaw extends IcebreakerRawBase {
+interface InterestIceBreakerRaw extends IceBreakerBaseRaw {
   /** @description Text value of profile section to be higlighted in ice-breaker UI. */
   data: string;
 
@@ -22,7 +22,7 @@ interface InterestIceBreakerRaw extends IcebreakerRawBase {
   section: 'movie' | 'music';
 }
 
-interface ProfileImageIceBreakerRaw extends IcebreakerRawBase {
+interface ProfileImageIceBreakerRaw extends IceBreakerBaseRaw {
   /** @description URL of the image to be displayed. */
   image_url: string;
 
@@ -34,7 +34,7 @@ interface ProfileImageIceBreakerRaw extends IcebreakerRawBase {
   section: 'gallery' | 'meme';
 }
 
-interface ProfileTextIceBreakerRaw extends IcebreakerRawBase {
+interface ProfileTextIceBreakerRaw extends IceBreakerBaseRaw {
   /** @description Text value of profile section to be higlighted in ice-breaker UI. */
   data: string;
 

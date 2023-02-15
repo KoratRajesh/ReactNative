@@ -1,9 +1,9 @@
-import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import { CompositeScreenProps } from '@react-navigation/native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import type { CompositeScreenProps } from '@react-navigation/native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-import { PostOnboardingFlowStackParamList } from '../../../../types';
-import { HomeScreenTabParamList } from '../../types';
+import type { PostOnboardingFlowStackParamList } from '../../../../types';
+import type { HomeScreenTabParamList } from '../../types';
 
 export type Props = CompositeScreenProps<
   BottomTabScreenProps<HomeScreenTabParamList, 'ChatList'>,

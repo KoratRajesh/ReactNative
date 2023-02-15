@@ -2,6 +2,7 @@ export interface UserRaw {
   first_name: string;
   last_read_time: number;
   profile_pic_data: string;
+  user_id: number;
 
   /**
    * @description Indicates that user is a "Catfish user"
@@ -13,5 +14,6 @@ export interface UserRaw {
    *   can also report this user for catfish activity.
    */
   show_suspicious_activity_prompt: boolean;
-  user_id: number;
+
+  // TODO: Fill `we_met_state` and `we_met_walkover_state`
 }

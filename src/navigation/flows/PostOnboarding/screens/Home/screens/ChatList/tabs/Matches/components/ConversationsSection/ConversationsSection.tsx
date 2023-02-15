@@ -1,4 +1,6 @@
-import { Stack, StyledText } from '@components';
+import { View } from 'react-native';
+
+import { StyledText } from '@components';
 
 import { useChatList } from '@hooks';
 
@@ -9,11 +11,11 @@ const ConversationsSection = () => {
   console.log(data);
 
   return (
-    <Stack>
+    <View>
       <StyledText style={styles.heading} variant="h3">
         Conversations
       </StyledText>
-    </Stack>
+    </View>
   );
 };
 
