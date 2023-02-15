@@ -4,6 +4,7 @@ import { colors, dimensions, gridSystem, stroke } from '@foundation';
 
 const styles = StyleSheet.create({
   bottomSheet: {
+    gap: dimensions[7],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingTop: dimensions[2.5],
   },
@@ -13,6 +14,7 @@ const styles = StyleSheet.create({
   },
   bottomSheetContent: {
     alignItems: 'center',
+    gap: dimensions[6],
     width: '100%',
   },
   bottomSheetFooter: {
@@ -35,7 +37,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[4],
   },
   optionText: { color: colors.vampireBlack },
-  wrapper: { marginBottom: dimensions[7] },
+  wrapper: { gap: dimensions[7] },
 });
 
 export default styles;

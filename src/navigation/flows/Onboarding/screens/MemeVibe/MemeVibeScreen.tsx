@@ -5,7 +5,6 @@ import {
   InnerShadowView,
   OutlinedText,
   ScreenFrame,
-  Stack,
   WavyBottomSheetHost,
 } from '@components';
 import { ProfileProgressBar } from '../../components';
@@ -20,8 +19,10 @@ import { Props } from './types';
 
 const MemeVibeScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
-  const wrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
-  const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
+  const wrapperStyle = {
+    paddingBottom: Math.max(bottom, dimensions[6]),
+    paddingTop: Math.max(top, dimensions[14]),
+  };
 
   const increaseProgress = useProfileProgress(
     (progress) => progress.increaseProgress
@@ -34,25 +35,17 @@ const MemeVibeScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
-        <Stack
-          gap={dimensions[5]}
-          style={{
-            ...contentWrapperStyle,
-            ...styles.contentWrapper,
-          }}
-        >
-          <OutlinedText shadowVariant="lg" variant="h2-pro">
-            MY PROFILE
-          </OutlinedText>
-          <Stack gap={dimensions[4]} style={styles.innerWrapper}>
-            <ProfileProgressBar />
-            <InnerShadowView style={styles.card}>
-              <ScrollView contentContainerStyle={styles.cardList}>
-                <Form onSubmit={submitHandler} />
-              </ScrollView>
-            </InnerShadowView>
-          </Stack>
-        </Stack>
+        <OutlinedText shadowVariant="lg" variant="h2-pro">
+          MY PROFILE
+        </OutlinedText>
+        <View style={styles.innerWrapper}>
+          <ProfileProgressBar />
+          <InnerShadowView style={styles.card}>
+            <ScrollView contentContainerStyle={styles.cardList}>
+              <Form onSubmit={submitHandler} />
+            </ScrollView>
+          </InnerShadowView>
+        </View>
         <WavyBottomSheetHost />
       </View>
     </ScreenFrame>

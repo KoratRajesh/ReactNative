@@ -1,5 +1,5 @@
 import { forwardRef, useImperativeHandle, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import DatePicker from 'react-native-date-picker';
 
@@ -7,18 +7,18 @@ import {
   Divider,
   RawField,
   Show,
-  Stack,
   StyledText,
   WavyBottomSheet,
 } from '@components';
-import InputValue from '../InputValue';
+import InputValue from '../../InputValue';
 
 import { getAge } from '@utils';
 
+import styles from './styles';
 import { colors, dimensions, gridSystem } from '@foundation';
 
-import { FormFieldRef, Props } from './types';
-import { UserDetailsFormFieldType } from '../../types';
+import { FormFieldRef, Props } from '../types';
+import { UserDetailsFormFieldType } from '../../../types';
 
 interface AgeFieldProps extends Props<'AGE'> {
   minAge: number;
@@ -64,7 +64,13 @@ const AgeField = forwardRef<FormFieldRef<'AGE'>, AgeFieldProps>(
     );
 
     const { bottom } = useSafeAreaInsets();
-    const bottomSheetStyle = { paddingBottom: Math.max(bottom, dimensions[9]) };
+    const bottomSheetStyle: ViewStyle = {
+      gap: Platform.select({
+        ios: dimensions[0],
+        android: dimensions[3],
+      }),
+      paddingBottom: Math.max(bottom, dimensions[9]),
+    };
     const datePickerStyle = {
       width: gridSystem.screenGrid.getWidthByColumns(6),
     };
@@ -92,8 +98,10 @@ const AgeField = forwardRef<FormFieldRef<'AGE'>, AgeFieldProps>(
           fallback={<InputValue value={age} onPress={editHandler} />}
           when={isFocused}
         >
-          <Stack gap={dimensions[3]}>
-            {!isFirstField ? <Divider /> : null}
+          <View style={styles.wrapper}>
+            <Show when={!isFirstField}>
+              <Divider />
+            </Show>
             <RawField
               isFocused
               invalidFeedbackText={invalidAgeMessage}
@@ -103,28 +111,21 @@ const AgeField = forwardRef<FormFieldRef<'AGE'>, AgeFieldProps>(
             >
               <StyledText variant="b1">{age}</StyledText>
             </RawField>
-          </Stack>
+          </View>
         </Show>
         <WavyBottomSheet isVisible={isFocused} style={bottomSheetStyle}>
-          <Stack
-            gap={Platform.select({
-              ios: dimensions[0],
-              android: dimensions[3],
-            })}
-          >
-            {bottomSheetHeader}
-            <View>
-              <DatePicker
-                androidVariant="nativeAndroid"
-                date={dob}
-                mode="date"
-                style={datePickerStyle}
-                textColor={colors.vampireBlack}
-                onDateChange={changeHandler}
-              />
-              {bottomSheetContent}
-            </View>
-          </Stack>
+          {bottomSheetHeader}
+          <View>
+            <DatePicker
+              androidVariant="nativeAndroid"
+              date={dob}
+              mode="date"
+              style={datePickerStyle}
+              textColor={colors.vampireBlack}
+              onDateChange={changeHandler}
+            />
+            {bottomSheetContent}
+          </View>
         </WavyBottomSheet>
       </>
     );

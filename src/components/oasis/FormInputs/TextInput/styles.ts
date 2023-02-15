@@ -24,6 +24,7 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths.thick,
+    gap: dimensions[2.5],
     height: dimensions[11],
     justifyContent: 'center',
     paddingHorizontal: dimensions[4],

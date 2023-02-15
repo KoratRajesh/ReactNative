@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Pressable } from 'react-native';
+import { Pressable, ViewStyle } from 'react-native';
 import Animated, {
   interpolateColor,
   useAnimatedStyle,
@@ -8,7 +8,6 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import Stack from '../../Stack';
 import { AnimatedStyledText } from '../../StyledText';
 
 import { AnimatedIconColorProvider } from '@providers';
@@ -16,7 +15,6 @@ import { AnimatedIconColorProvider } from '@providers';
 import styles from './styles';
 import colorSchemes from './colorSchemes';
 import sizes from './sizes';
-import { dimensions } from '@foundation';
 
 import { Props } from './types';
 
@@ -49,7 +47,10 @@ const TextButton = ({
 
   const colorData = colorSchemes[colorScheme];
 
-  const wrapperStyle = useAnimatedStyle(() => {
+  const wrapperStyle: ViewStyle = {
+    flexDirection: iconPosition === 'left' ? 'row-reverse' : 'row',
+  };
+  const animatedWrapperStyle = useAnimatedStyle(() => {
     return {
       backgroundColor: interpolateColor(
         buttonAnimation.value,
@@ -87,32 +88,23 @@ const TextButton = ({
     buttonAnimation.value = withTiming(0);
   };
 
-  const buttonOrder = iconPosition === 'left' ? 'row-reverse' : 'row';
-
   return (
     <AnimatedPressable
       accessible
       accessibilityRole="button"
       disabled={isDisabled}
-      style={[wrapperStyle, styles.wrapper]}
+      style={[styles.wrapper, wrapperStyle, animatedWrapperStyle]}
       testID={testID}
       onPress={onPress}
       onPressIn={pressInHandler}
       onPressOut={pressOutHandler}
       {...props}
     >
+      <AnimatedStyledText style={textStyle} variant={fontVariant}>
+        {label}
+      </AnimatedStyledText>
       <AnimatedIconColorProvider colorValue={contentColor}>
-        <Stack
-          direction={buttonOrder}
-          gap={dimensions[1]}
-          style={styles.container}
-        >
-          <AnimatedStyledText style={textStyle} variant={fontVariant}>
-            {label}
-          </AnimatedStyledText>
-
-          {icon}
-        </Stack>
+        {icon}
       </AnimatedIconColorProvider>
     </AnimatedPressable>
   );

@@ -4,12 +4,16 @@ import { colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   answerBoxWrapper: { position: 'relative' },
+  answerForm: { gap: dimensions[7] },
   footer: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  header: { alignItems: 'center' },
+  header: {
+    alignItems: 'center',
+    gap: dimensions[2],
+  },
   headerSubtitle: { color: colors.onyx },
   headerWrapper: {
     marginBottom: dimensions[7],
@@ -25,6 +29,7 @@ const styles = StyleSheet.create({
   },
   remainingCharacters: { color: colors.onyx },
   wrapper: {
+    gap: dimensions[7],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingTop: dimensions[2],
   },

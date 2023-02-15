@@ -22,7 +22,6 @@ import {
   IconButton,
   PreferenceIcon,
   Show,
-  Stack,
 } from '@components';
 import Avatar from '../Avatar';
 
@@ -106,13 +105,13 @@ const Header = ({ scrollOffset }: Props) => {
           onPress={navigateToProfileEditScreen}
         />
 
-        <Stack direction="row" gap={dimensions[3]}>
+        <View style={styles.rightIconsWrapper}>
           <IconButton icon={<BookmarkIcon size={dimensions[4]} />} size="md" />
           <IconButton
             icon={<PreferenceIcon size={dimensions[3.5]} />}
             size="md"
           />
-        </Stack>
+        </View>
       </View>
     </Animated.View>
   );

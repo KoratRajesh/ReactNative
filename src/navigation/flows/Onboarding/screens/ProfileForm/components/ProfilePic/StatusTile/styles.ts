@@ -8,16 +8,18 @@ const styles = StyleSheet.create({
     height: '100%',
     justifyContent: 'center',
   },
-  stack: {
-    alignItems: 'center',
-    height: dimensions[20] + dimensions[0.5],
-    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
-    paddingVertical: dimensions[5],
+  row: {
     width: '100%',
   },
   wrapper: {
+    alignItems: 'center',
     borderRadius: borderRadii.zero,
     borderWidth: borderWidths.zero,
+    flexDirection: 'row',
+    gap: dimensions[3],
+    height: dimensions[20] + dimensions[0.5],
+    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
+    paddingVertical: dimensions[5],
   },
 });
 

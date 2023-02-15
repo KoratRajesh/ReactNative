@@ -5,7 +5,6 @@ import {
   InnerShadowView,
   OutlinedText,
   ScreenFrame,
-  Stack,
   WavyBottomSheetHost,
 } from '@components';
 import { ProfileProgressBar } from '../../components';
@@ -21,7 +20,7 @@ import { Props } from './types';
 
 const MatchPreferencesScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
-  const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
 
   const shadowAttributes = innerShadows['sm'];
   const shadowOffset = {
@@ -40,25 +39,17 @@ const MatchPreferencesScreen = ({ navigation }: Props) => {
 
   return (
     <ScreenFrame>
-      <View style={styles.wrapper}>
-        <Stack
-          gap={dimensions[5]}
-          style={{
-            ...contentWrapperStyle,
-            ...styles.contentWrapper,
-          }}
-        >
-          <OutlinedText shadowVariant="lg" variant="h2-pro">
-            MY PROFILE
-          </OutlinedText>
-          <Stack gap={dimensions[4]} style={styles.innerWrapper}>
-            <ProfileProgressBar />
-            <InnerShadowView shadowOffset={shadowOffset} style={styles.card}>
-              {/* TODO: Provide initial data after loading it. */}
-              <Form onSubmit={submitHandler} />
-            </InnerShadowView>
-          </Stack>
-        </Stack>
+      <View style={[styles.wrapper, wrapperStyle]}>
+        <OutlinedText shadowVariant="lg" variant="h2-pro">
+          MY PROFILE
+        </OutlinedText>
+        <View style={styles.innerWrapper}>
+          <ProfileProgressBar />
+          <InnerShadowView shadowOffset={shadowOffset} style={styles.card}>
+            {/* TODO: Provide initial data after loading it. */}
+            <Form onSubmit={submitHandler} />
+          </InnerShadowView>
+        </View>
         <WavyBottomSheetHost />
       </View>
     </ScreenFrame>

@@ -8,6 +8,7 @@ const styles = StyleSheet.create({
     height: dimensions['px'],
     width: '100%',
   },
+  wrapper: { gap: dimensions[3] },
 });
 
 export default styles;

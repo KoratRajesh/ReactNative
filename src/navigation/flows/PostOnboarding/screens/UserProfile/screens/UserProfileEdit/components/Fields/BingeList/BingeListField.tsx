@@ -14,7 +14,6 @@ import {
   Carousel,
   Divider,
   Show,
-  Stack,
   StyledText,
 } from '@components';
 import BottomSheetContent from './BottomSheetContent';
@@ -32,7 +31,7 @@ import {
 } from '../../../utils';
 
 import styles from './styles';
-import { borderWidths, dimensions } from '@foundation';
+import { borderWidths } from '@foundation';
 
 import { UnregisteredWatchlistItem } from '@types';
 import { FieldRef } from '../types';
@@ -41,13 +40,7 @@ const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userBingeListMaxCount;
 const ITEM_NAME_CHAR_LIMIT = 25;
 
-/**
- * dimensions[2] is the extra top padding space added to carousel to avoid cropping of
- * cross buttons. dimensions[4] is the actual gap between header and carousel tile's top
- * edge.
- */
-const HEADER_CAROUSEL_GAP = dimensions[4] - dimensions[2];
-const TILE_ASPECT_RATIO = 590 / 900;
+const TILE_ASPECT_RATIO = 590 / 908;
 
 const BingeListField = forwardRef<FieldRef>((_, ref) => {
   const [{ items: mediaItems }, dispatch] = useReducer(
@@ -149,11 +142,7 @@ const BingeListField = forwardRef<FieldRef>((_, ref) => {
         : `${item.name.substring(0, ITEM_NAME_CHAR_LIMIT)}...`;
 
     renderedTiles.push(
-      <Stack
-        key={item.externalId}
-        gap={dimensions[3]}
-        style={styles.carouselContentCardWrapper}
-      >
+      <View key={item.externalId} style={styles.carouselContentCardWrapper}>
         <View style={styles.carouselContentCard}>
           <CarouselImageCard
             resizeMode="cover"
@@ -164,7 +153,7 @@ const BingeListField = forwardRef<FieldRef>((_, ref) => {
         <StyledText style={styles.carouselContentCardName} variant="b2-m">
           {name}
         </StyledText>
-      </Stack>
+      </View>
     );
   });
 
@@ -178,9 +167,9 @@ const BingeListField = forwardRef<FieldRef>((_, ref) => {
   return (
     <>
       <Show when={hasData}>
-        <Stack gap={dimensions[7]} style={styles.wrapper}>
+        <View style={styles.wrapper}>
           <Divider />
-          <Stack gap={HEADER_CAROUSEL_GAP}>
+          <View style={styles.contentWrapper}>
             <SectionHeader
               heading="My binge list"
               subHeading={addedItemsCountLabel}
@@ -191,13 +180,12 @@ const BingeListField = forwardRef<FieldRef>((_, ref) => {
               aspectRatio={TILE_ASPECT_RATIO}
               columnsPerTile={4}
               widthDeviation={2 * borderWidths.normal}
-              wrapperStyle={styles.carousel}
             >
               {renderedTiles}
               {renderedAddShowTile}
             </Carousel>
-          </Stack>
-        </Stack>
+          </View>
+        </View>
       </Show>
 
       <BottomSheet ref={bottomSheetRef}>

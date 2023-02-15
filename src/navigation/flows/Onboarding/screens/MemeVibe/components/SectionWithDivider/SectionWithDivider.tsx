@@ -1,14 +1,8 @@
 import { View } from 'react-native';
 
-import {
-  BidirectionalGapContainer,
-  Chip,
-  Divider,
-  StyledText,
-} from '@components';
+import { Chip, Divider, StyledText } from '@components';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import { Props } from './types';
 
@@ -39,10 +33,7 @@ const SectionWithDivider = ({
         {title}
       </StyledText>
 
-      {/* TODO: Add separate row gap and column gap when gap support is available. */}
-      <BidirectionalGapContainer gap={dimensions[4]}>
-        {renderedSeeds}
-      </BidirectionalGapContainer>
+      <View style={styles.seedsWrapper}>{renderedSeeds}</View>
     </View>
   );
 };

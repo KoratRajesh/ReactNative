@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native';
 
+import { dimensions } from '@foundation';
+
 const styles = StyleSheet.create({
   wrapper: {
-    alignItems: 'flex-start',
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'flex-start',
+    gap: dimensions[4],
   },
 });
 

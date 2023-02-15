@@ -9,7 +9,10 @@ import {
 } from '@foundation';
 
 const styles = StyleSheet.create({
-  header: { alignItems: 'center' },
+  header: {
+    alignItems: 'center',
+    gap: dimensions[2],
+  },
   headerSubtitle: { color: colors.onyx },
   headerWrapper: {
     marginBottom: dimensions[7],

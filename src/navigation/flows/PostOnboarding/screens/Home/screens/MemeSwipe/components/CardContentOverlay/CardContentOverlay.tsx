@@ -5,12 +5,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { Stack, StyledText } from '@components';
+import { StyledText } from '@components';
 
 import { useCardOffset } from '../../providers';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 
 import { GradientOverlayProps, Props } from './types';
 
@@ -78,12 +78,10 @@ const CardContentOverlay = ({
           end={1}
           start={0.0132}
         >
-          <Stack gap={dimensions[4]} style={styles.contentWrapper}>
-            <Image
-              source={require('@assets/images/meme-swipe-screen/bookmark.webp')}
-            />
-            <StyledText variant="h2">Bookmark</StyledText>
-          </Stack>
+          <Image
+            source={require('@assets/images/meme-swipe-screen/bookmark.webp')}
+          />
+          <StyledText variant="h2">Bookmark</StyledText>
         </GradientOverlay>
       </Animated.View>
 
@@ -94,12 +92,10 @@ const CardContentOverlay = ({
           end={0.9813}
           start={0.0223}
         >
-          <Stack gap={dimensions[4]} style={styles.contentWrapper}>
-            <Image
-              source={require('@assets/images/meme-swipe-screen/share.webp')}
-            />
-            <StyledText variant="h2">Share</StyledText>
-          </Stack>
+          <Image
+            source={require('@assets/images/meme-swipe-screen/share.webp')}
+          />
+          <StyledText variant="h2">Share</StyledText>
         </GradientOverlay>
       </Animated.View>
 
@@ -110,12 +106,10 @@ const CardContentOverlay = ({
           end={1.0449}
           start={-0.014}
         >
-          <Stack gap={dimensions[4]} style={styles.contentWrapper}>
-            <Image
-              source={require('@assets/images/meme-swipe-screen/snooze.webp')}
-            />
-            <StyledText variant="h2">MEH</StyledText>
-          </Stack>
+          <Image
+            source={require('@assets/images/meme-swipe-screen/snooze.webp')}
+          />
+          <StyledText variant="h2">MEH</StyledText>
         </GradientOverlay>
       </Animated.View>
 
@@ -126,12 +120,10 @@ const CardContentOverlay = ({
           end={1.0326}
           start={0.0162}
         >
-          <Stack gap={dimensions[4]} style={styles.contentWrapper}>
-            <Image
-              source={require('@assets/images/meme-swipe-screen/schmooze.webp')}
-            />
-            <StyledText variant="h2">LOL</StyledText>
-          </Stack>
+          <Image
+            source={require('@assets/images/meme-swipe-screen/schmooze.webp')}
+          />
+          <StyledText variant="h2">LOL</StyledText>
         </GradientOverlay>
       </Animated.View>
     </View>

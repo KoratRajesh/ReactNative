@@ -1,10 +1,9 @@
 import { View } from 'react-native';
 import Constants from 'expo-constants';
 
-import { RangeSlider, Stack, StyledText } from '@components';
+import { RangeSlider, StyledText } from '@components';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import { Props } from './types';
 
@@ -13,7 +12,7 @@ const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
 
 const AgeRange = ({ value, onChange }: Props) => {
   return (
-    <Stack gap={dimensions[2]}>
+    <View style={styles.wrapper}>
       <View style={styles.ageRangeHeaderWrapper}>
         <StyledText variant="h4">Age Range</StyledText>
 
@@ -30,7 +29,7 @@ const AgeRange = ({ value, onChange }: Props) => {
         min={MIN_AGE}
         onChange={onChange}
       />
-    </Stack>
+    </View>
   );
 };
 

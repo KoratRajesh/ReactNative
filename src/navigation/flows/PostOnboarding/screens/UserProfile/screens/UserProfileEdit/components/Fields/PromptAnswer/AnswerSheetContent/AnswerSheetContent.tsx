@@ -3,11 +3,10 @@ import { Image, View } from 'react-native';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import Constants from 'expo-constants';
 
-import { Button, OutlinedText, Show, Stack, StyledText } from '@components';
+import { Button, OutlinedText, Show, StyledText } from '@components';
 import TextArea from '../../../TextArea';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import { AnswerFormProps, Props } from './types';
 
@@ -16,18 +15,18 @@ const ANSWER_MAX_LENGTH: number =
 
 const AnswerSheetContent = (props: Props) => {
   return (
-    <Stack gap={dimensions[7]} style={styles.wrapper}>
-      <Stack gap={dimensions[2]} style={styles.header}>
+    <View style={styles.wrapper}>
+      <View style={styles.header}>
         <OutlinedText shadowVariant="sm" variant="h2-pro">
           Answer
         </OutlinedText>
         <StyledText style={styles.headerSubtitle} variant="b2-m">
           Add answer to the prompt
         </StyledText>
-      </Stack>
+      </View>
 
       <AnswerForm {...props} />
-    </Stack>
+    </View>
   );
 };
 
@@ -59,7 +58,7 @@ const AnswerForm = ({
   const isRemainingCharNotMoreThan50 = remainingCharacters <= 50;
 
   return (
-    <Stack gap={dimensions[7]}>
+    <View style={styles.answerForm}>
       <View style={styles.answerBoxWrapper}>
         <TextArea
           blurOnSubmit
@@ -103,7 +102,7 @@ const AnswerForm = ({
           onPress={saveAnswer}
         />
       </View>
-    </Stack>
+    </View>
   );
 };
 

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { EditIcon, IconButton, Stack, StyledText } from '@components';
+import { EditIcon, IconButton, StyledText } from '@components';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -9,7 +9,7 @@ import { Props } from './types';
 
 const EditableLabelText = ({ label, value, onEdit }: Props) => {
   return (
-    <Stack gap={dimensions[1.5]}>
+    <View style={styles.wrapper}>
       <View style={styles.labelRow}>
         <StyledText style={styles.label} variant="b1-m">
           {label}
@@ -22,7 +22,7 @@ const EditableLabelText = ({ label, value, onEdit }: Props) => {
         />
       </View>
       <StyledText variant="h4">{value}</StyledText>
-    </Stack>
+    </View>
   );
 };
 

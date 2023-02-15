@@ -1,7 +1,7 @@
 import { NativeScrollEvent, NativeSyntheticEvent, View } from 'react-native';
 import Animated, { useSharedValue } from 'react-native-reanimated';
 
-import { ScrollIndicator, Stack } from '@components';
+import { ScrollIndicator } from '@components';
 import ProfilePic from '../ProfilePic';
 import {
   BingeListField,
@@ -17,7 +17,6 @@ import {
 } from '../Fields';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 const Card = () => {
   const scrollPercent = useSharedValue(0);
@@ -38,35 +37,21 @@ const Card = () => {
       >
         <ProfilePic />
 
-        {/**
-         * dimensions[4] is used instead of dimensions[7] because of extra bottom margin by
-         * pronouns field. And also for that reason, the remaining fields (after pronouns)
-         * are wrapper with a separate stack of dimensions[7] instead of not keeping that
-         * and putting dimensions[7] on the outermost stack.
-         *
-         * TODO: Fix this when gap support is available.
-         */}
-        <Stack gap={dimensions[4]} style={styles.fieldsWrapper}>
-          <Stack gap={dimensions[3]}>
+        <View style={styles.fieldsWrapper}>
+          <View style={styles.primaryFieldsWrapper}>
             <NameAgeField />
             <GenderField />
             <PronounsField />
-          </Stack>
-
-          {/**
-           * TODO: Change to stack and remove margin bottom inside every component when
-           * gap support is available.
-           */}
-          <View>
-            <PhotoDumpField />
-            <PromptAnswerField />
-            <MemesField />
-            <SchoolField />
-            <BingeListField />
-            <MusicListField />
-            <WorkField />
           </View>
-        </Stack>
+
+          <PhotoDumpField />
+          <PromptAnswerField />
+          <MemesField />
+          <SchoolField />
+          <BingeListField />
+          <MusicListField />
+          <WorkField />
+        </View>
       </Animated.ScrollView>
 
       <View style={styles.scrollIndicatorWrapper}>

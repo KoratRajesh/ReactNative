@@ -7,10 +7,9 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { OutlinedText, Stack } from '@components';
+import { OutlinedText } from '@components';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 const MemeLoadingFallback = () => {
   const textAnimation = useSharedValue(0);
@@ -28,17 +27,12 @@ const MemeLoadingFallback = () => {
 
   return (
     <Animated.View style={[styles.wrapper, wrapperStyle]}>
-      <Stack gap={dimensions[1]} style={styles.stack}>
-        <OutlinedText shadowVariant="lg" variant="h1-pro">
-          PULLING THEM ALL
-        </OutlinedText>
-        <OutlinedText shadowVariant="lg" variant="h1-pro">
-          FROM THE
-        </OutlinedText>
-        <OutlinedText shadowVariant="lg" variant="h1-pro">
-          MEMEVERSE
-        </OutlinedText>
-      </Stack>
+      <OutlinedText shadowVariant="lg" variant="h3-pro">
+        PULLING THEM ALL FROM THE
+      </OutlinedText>
+      <OutlinedText shadowVariant="lg" variant="h1-pro">
+        MEMEVERSE
+      </OutlinedText>
     </Animated.View>
   );
 };

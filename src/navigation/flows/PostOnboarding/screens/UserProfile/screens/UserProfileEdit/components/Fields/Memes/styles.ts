@@ -3,7 +3,12 @@ import { StyleSheet } from 'react-native';
 import { dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  wrapper: { marginBottom: dimensions[7] },
+  contentWrapper: { gap: dimensions[2] },
+  tile: {
+    flex: 1,
+    paddingTop: dimensions[2],
+  },
+  wrapper: { gap: dimensions[7] },
 });
 
 export default styles;

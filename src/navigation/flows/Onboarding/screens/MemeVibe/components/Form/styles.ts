@@ -4,6 +4,7 @@ import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   cardTitle: { alignSelf: 'center' },
+  sectionsWrapper: { gap: dimensions[4] },
   selectionTextDescription: {
     color: colors.onyx,
     textAlign: 'center',
@@ -13,6 +14,7 @@ const styles = StyleSheet.create({
     color: colors.vampireBlack,
     marginBottom: dimensions[1],
   },
+  wrapper: { gap: dimensions[5] },
 });
 
 export default styles;

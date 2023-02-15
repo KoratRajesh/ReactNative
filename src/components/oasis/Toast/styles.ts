@@ -12,8 +12,6 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     aspectRatio: 1 / 1,
     justifyContent: 'center',
-    // TODO: Replace with gap when gap support is available.
-    marginRight: dimensions[3],
     width: dimensions[9],
   },
   label: {
@@ -25,6 +23,7 @@ const styles = StyleSheet.create({
     borderColor: colors.black,
     borderWidth: borderWidths['normal'],
     flexDirection: 'row',
+    gap: dimensions[3],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[3],
   },

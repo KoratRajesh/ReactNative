@@ -5,7 +5,6 @@ import {
   BottomMenuSheet,
   BottomMenuSheetRef,
   IconButton,
-  Stack,
   StyledText,
 } from '@components';
 
@@ -15,7 +14,6 @@ import { useQueryClient } from '@providers';
 import { Logger } from '@utils';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 const HeaderMenuButton = () => {
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
@@ -82,21 +80,17 @@ const HeaderMenuButton = () => {
       <BottomMenuSheet ref={menuSheetRef}>
         <View style={styles.bottomSheet}>
           <Pressable style={styles.bottomSheetButton} onPress={signOut}>
-            <Stack direction="row" gap={dimensions[2]}>
-              {renderedLogoutSpinner}
-              <StyledText style={styles.option} variant="b1-m">
-                Sign out
-              </StyledText>
-            </Stack>
+            {renderedLogoutSpinner}
+            <StyledText style={styles.option} variant="b1-m">
+              Sign out
+            </StyledText>
           </Pressable>
           <View style={styles.divider} />
           <Pressable style={styles.bottomSheetButton} onPress={deleteAccount}>
-            <Stack direction="row" gap={dimensions[2]}>
-              {renderedDeleteSpinner}
-              <StyledText style={styles.criticalOption} variant="b1-m">
-                Delete my account
-              </StyledText>
-            </Stack>
+            {renderedDeleteSpinner}
+            <StyledText style={styles.criticalOption} variant="b1-m">
+              Delete my account
+            </StyledText>
           </Pressable>
         </View>
       </BottomMenuSheet>

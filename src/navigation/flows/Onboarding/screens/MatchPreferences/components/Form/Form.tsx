@@ -1,14 +1,9 @@
 import { useState } from 'react';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import {
-  Button,
-  Divider,
-  OutlinedText,
-  Stack,
-  WavyBottomSheet,
-} from '@components';
+import { Button, Divider, OutlinedText, WavyBottomSheet } from '@components';
 import AgeRange from '../AgeRange';
 import GenderList from '../GenderList';
 
@@ -68,8 +63,8 @@ const Form = ({
 
   return (
     <>
-      <Stack gap={dimensions[7]}>
-        <Stack gap={dimensions[5]}>
+      <View style={styles.wrapper}>
+        <View style={styles.genderSection}>
           <OutlinedText
             shadowVariant="sm"
             style={styles.title}
@@ -79,10 +74,10 @@ const Form = ({
           </OutlinedText>
 
           <GenderList value={selectedGenders} onToggle={toggleGender} />
-        </Stack>
+        </View>
         <Divider />
         <AgeRange value={ageRange} onChange={updateAgeRange} />
-      </Stack>
+      </View>
 
       <WavyBottomSheet isVisible style={bottomSheetStyle}>
         <Button

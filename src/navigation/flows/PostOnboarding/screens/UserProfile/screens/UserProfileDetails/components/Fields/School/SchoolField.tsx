@@ -1,10 +1,11 @@
+import { View } from 'react-native';
+
 import LabelValue from '../LabelValue';
-import { Divider, Show, Stack } from '@components';
+import { Divider, Show } from '@components';
 
 import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 const SchoolField = () => {
   const { data: school = '' } = useUserDetailsQuery({
@@ -16,10 +17,10 @@ const SchoolField = () => {
 
   return (
     <Show when={hasData}>
-      <Stack gap={dimensions[7]} style={styles.wrapper}>
+      <View style={styles.wrapper}>
         <Divider />
         <LabelValue label="I go to school at" value={school} />
-      </Stack>
+      </View>
     </Show>
   );
 };

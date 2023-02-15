@@ -16,8 +16,7 @@ const ROW_ITEM_CARD_RADIUS = borderRadii['xs'];
 const styles = StyleSheet.create({
   body: {
     alignItems: 'center',
-    marginBottom: dimensions[14],
-    marginTop: dimensions[5],
+    gap: dimensions[14],
     position: 'relative',
     width: '100%',
   },
@@ -27,6 +26,7 @@ const styles = StyleSheet.create({
   },
   emptyBodyContent: {
     alignItems: 'center',
+    gap: dimensions[5],
     paddingVertical: dimensions[3],
   },
   emptyBodyText: { color: colors.vampireBlack },
@@ -36,20 +36,36 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    marginTop: dimensions[2.5],
+    gap: dimensions[2],
     width: '100%',
   },
   headerSubTitle: { color: colors.onyx },
+  headerWrapper: { gap: dimensions[5] },
   limitMessage: {
     alignItems: 'center',
-    marginTop: dimensions[14],
+    gap: dimensions[3],
     width: '100%',
   },
   limitMessageImage: {
     aspectRatio: 72 / 40,
     height: dimensions[10],
   },
-  nonHeader: { position: 'relative' },
+  nonHeader: {
+    gap: dimensions[14],
+
+    /**
+     * Top padding has been used to add spacing between header (title and search bar) and
+     * content body. Because the search results menu will span the size of this view. If
+     * gap was used (which is ideal), the search results menu will be down by the same gap
+     * and is undesirable.
+     */
+    paddingTop: dimensions[8],
+    position: 'relative',
+  },
+  row: {
+    flexDirection: 'row',
+    gap: dimensions[3],
+  },
   rowItem: {
     aspectRatio: 75 / 104,
     borderRadius: ROW_ITEM_CARD_RADIUS,
@@ -77,6 +93,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    paddingTop: dimensions[3],
   },
 });
 

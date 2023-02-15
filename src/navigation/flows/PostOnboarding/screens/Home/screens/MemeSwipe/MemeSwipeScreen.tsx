@@ -2,7 +2,7 @@ import { Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import { Show, Stack } from '@components';
+import { Show } from '@components';
 import {
   CardStack,
   HeaderMenuButton,
@@ -30,22 +30,18 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
-      <Stack gap={dimensions[5]} style={styles.innerWrapper}>
-        <View style={styles.header}>
-          <HeaderProfileButton onPress={goToProfileScreen} />
+      <View style={styles.header}>
+        <HeaderProfileButton onPress={goToProfileScreen} />
+        <Image
+          source={require('@images/common/logo.webp')}
+          style={styles.logo}
+        />
+        <HeaderMenuButton />
+      </View>
 
-          <Image
-            source={require('@images/common/logo.webp')}
-            style={styles.logo}
-          />
-
-          <HeaderMenuButton />
-        </View>
-
-        <View style={styles.contentWrapper}>
-          <CardStackContainer />
-        </View>
-      </Stack>
+      <View style={styles.contentWrapper}>
+        <CardStackContainer />
+      </View>
     </View>
   );
 };

@@ -4,16 +4,12 @@
   },
   "build": {
     "staging": {
-      "env": { "APP_VARIANT": "staging" },
-      "ios": { "resourceClass": "m1-medium" }
+      "env": { "APP_VARIANT": "staging" }
     },
     "staging:simulator": {
       "extends": "staging",
       "distribution": "internal",
-      "ios": { 
-        "simulator": true,
-        "resourceClass": "m1-medium"
-      }
+      "ios": { "simulator": true }
     },
     "staging:dev": {
       "extends": "staging",
@@ -22,21 +18,14 @@
     },
     "staging:dev:simulator": {
       "extends": "staging:dev",
-      "ios": { 
-        "simulator": true,
-        "resourceClass": "m1-medium"
-      }
+      "ios": { "simulator": true }
     },
     "production": {
-      "env": { "APP_VARIANT": "production" },
-      "ios": { "resourceClass": "m1-medium" }
+      "env": { "APP_VARIANT": "production" }
     },
     "production:simulator": {
       "extends": "production",
-      "ios": { 
-        "simulator": true,
-        "resourceClass": "m1-medium"
-      }
+      "ios": { "simulator": true }
     },
     "production:dev": {
       "extends": "production",
@@ -45,10 +34,7 @@
     },
     "production:dev:simulator": {
       "extends": "production:dev",
-      "ios": { 
-        "simulator": true,
-        "resourceClass": "m1-medium"
-      }
+      "ios": { "simulator": true }
     }
   },
   "submit": {

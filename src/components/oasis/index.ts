@@ -1,5 +1,4 @@
 // Default exports
-export { default as BidirectionalGapContainer } from './BidirectionalGapContainer';
 export { default as Chip } from './Chip';
 export { default as Divider } from './Divider';
 export { default as DogeContainer } from './DogeContainer';
@@ -11,13 +10,11 @@ export { default as Radio } from './Radio';
 export { default as ScreenFrame } from './ScreenFrame';
 export { default as SearchBar } from './SearchBar';
 export { default as Show } from './Show';
-export { default as Stack } from './Stack';
 export { default as StyledText } from './StyledText';
 export { default as Toast } from './Toast';
 export { default as WavyTopContainer } from './WavyTopContainer';
 
 // Named exports
-export * from './BidirectionalGapContainer';
 export * from './BottomSheet';
 export * from './Button';
 export * from './Carousel';
@@ -37,7 +34,6 @@ export * from './SearchBar';
 export * from './ShadowView';
 export * from './Show';
 export * from './Slider';
-export * from './Stack';
 export * from './StyledText';
 export * from './Switch';
 export * from './Tag';

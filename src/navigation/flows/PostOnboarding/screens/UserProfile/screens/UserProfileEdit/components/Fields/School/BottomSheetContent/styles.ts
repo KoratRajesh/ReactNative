@@ -5,6 +5,7 @@ import { colors, dimensions, gridSystem } from '@foundation';
 const styles = StyleSheet.create({
   body: {
     alignItems: 'center',
+    gap: dimensions[6],
     width: '100%',
   },
   bodyText: { textAlign: 'center' },
@@ -21,6 +22,7 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
+    gap: dimensions[5],
     width: '100%',
   },
   image: {
@@ -34,7 +36,10 @@ const styles = StyleSheet.create({
   },
   successSchoolMessage: { color: colors.philippineGray },
   successSchoolName: { color: colors.trexPurple },
-  successSchoolWrapper: { alignItems: 'center' },
+  successSchoolWrapper: {
+    alignItems: 'center',
+    gap: dimensions[1],
+  },
   wrapper: {
     alignItems: 'center',
     flex: 1,

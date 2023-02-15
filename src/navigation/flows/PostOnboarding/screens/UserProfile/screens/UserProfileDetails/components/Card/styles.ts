@@ -10,10 +10,12 @@ import {
 
 const styles = StyleSheet.create({
   fieldsWrapper: {
+    gap: dimensions[7],
     paddingBottom: dimensions[8],
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
     paddingTop: dimensions[5],
   },
+  primaryFieldsWrapper: { gap: dimensions[3] },
   scrollIndicatorWrapper: {
     position: 'absolute',
     right: dimensions[3],

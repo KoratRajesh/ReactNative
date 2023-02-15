@@ -7,6 +7,7 @@ const styles = StyleSheet.create({
   contentWrapper: {
     alignItems: 'center',
     borderRadius: borderRadii.sm,
+    gap: dimensions[1],
     height: dimensions[9],
     justifyContent: 'center',
     paddingHorizontal: dimensions[3],
@@ -16,7 +17,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.black,
     borderRadius: borderRadii.sm,
   },
-  stack: { alignItems: 'center' },
 });
 
 export default styles;

@@ -20,12 +20,16 @@ const styles = StyleSheet.create({
   inputWrapper: {
     alignItems: 'center',
     flex: 1,
+    flexDirection: 'row',
+    gap: dimensions[2],
   },
-  row: { alignItems: 'center' },
   wrapper: {
+    alignItems: 'center',
     borderRadius: borderRadii['xl'],
     borderWidth: borderWidths['thick'],
     flex: 1,
+    flexDirection: 'row',
+    gap: dimensions[2],
     height: dimensions[11],
     justifyContent: 'center',
     paddingHorizontal: dimensions[4],

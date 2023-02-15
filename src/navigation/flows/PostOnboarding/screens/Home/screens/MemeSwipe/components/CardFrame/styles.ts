@@ -1,6 +1,12 @@
 import { Platform, StyleSheet } from 'react-native';
 
-import { borderRadii, borderWidths, colors, outerShadows } from '@foundation';
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  dimensions,
+  outerShadows,
+} from '@foundation';
 
 const CARD_BORDER_WIDTH = borderWidths.thicker;
 const CARD_RADIUS = borderRadii.lg;
@@ -9,6 +15,7 @@ const styles = StyleSheet.create({
   contentWrapper: {
     borderRadius: CARD_RADIUS - CARD_BORDER_WIDTH,
     flex: 1,
+    gap: dimensions[0.5],
     overflow: 'hidden',
   },
   wrapper: {

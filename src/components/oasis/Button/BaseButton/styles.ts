@@ -23,6 +23,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[5],
   },
   mdWrapper: { alignSelf: 'flex-start' },
+  row: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[2],
+    zIndex: Platform.select({ web: 1 }),
+  },
   smShadowView: {
     alignItems: 'center',
     alignSelf: 'flex-start',
@@ -33,10 +39,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[6],
   },
   smWrapper: { alignSelf: 'flex-start' },
-  stack: {
-    alignItems: 'center',
-    zIndex: Platform.select({ web: 1 }),
-  },
 });
 
 export default styles;

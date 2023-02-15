@@ -2,13 +2,7 @@ import { useState } from 'react';
 import { Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  Button,
-  OutlinedText,
-  ScreenFrame,
-  Stack,
-  StyledText,
-} from '@components';
+import { Button, OutlinedText, ScreenFrame, StyledText } from '@components';
 
 import { Logger } from '@utils';
 
@@ -26,17 +20,14 @@ const LocationPermissionScreen = ({ onLocationEnable }: Props) => {
 
   return (
     <ScreenFrame>
-      <Stack
-        gap={dimensions[13]}
-        style={{ ...styles.wrapper, ...wrapperStyle }}
-      >
+      <View style={[styles.wrapper, wrapperStyle]}>
         <Image
           source={require('@images/common/logo.webp')}
           style={styles.logo}
         />
 
         <View style={styles.innerWrapper}>
-          <Stack gap={dimensions[7]} style={styles.contentWrapper}>
+          <View style={styles.contentWrapper}>
             <View style={styles.locationDiskWrapper}>
               <View style={[styles.locationRing, styles.locationRingOuter]}>
                 <View style={[styles.locationRing, styles.locationRingInner]}>
@@ -58,11 +49,11 @@ const LocationPermissionScreen = ({ onLocationEnable }: Props) => {
               You’ll need to enable location services to use Schmooze. Your
               location will be used to find potential matches near you.
             </StyledText>
-          </Stack>
+          </View>
 
           <LocationPermissionButton onEnable={onLocationEnable} />
         </View>
-      </Stack>
+      </View>
     </ScreenFrame>
   );
 };

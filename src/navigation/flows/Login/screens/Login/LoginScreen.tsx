@@ -1,7 +1,7 @@
 import { Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BackWithShaftIcon, IconButton, ScreenFrame, Stack } from '@components';
+import { BackWithShaftIcon, IconButton, ScreenFrame } from '@components';
 import { Form } from './components';
 
 import styles from './styles';
@@ -25,28 +25,26 @@ const LoginScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
-        <Stack gap={dimensions[7]} style={styles.innerWrapper}>
-          {/* Logo */}
-          <View style={styles.header}>
-            <IconButton
-              icon={<BackWithShaftIcon size={dimensions[5]} />}
-              onPress={navigateToPreviousScreen}
+        {/* Logo */}
+        <View style={styles.header}>
+          <IconButton
+            icon={<BackWithShaftIcon size={dimensions[5]} />}
+            onPress={navigateToPreviousScreen}
+          />
+
+          <View style={styles.logoWrapper}>
+            <Image
+              resizeMode="contain"
+              source={require('@images/common/logo.webp')}
+              style={styles.logoImage}
             />
-
-            <View style={styles.logoWrapper}>
-              <Image
-                resizeMode="contain"
-                source={require('@images/common/logo.webp')}
-                style={styles.logoImage}
-              />
-            </View>
-
-            <View style={styles.headerRightFiller} />
           </View>
 
-          {/* Login Form */}
-          <Form />
-        </Stack>
+          <View style={styles.headerRightFiller} />
+        </View>
+
+        {/* Login Form */}
+        <Form />
       </View>
     </ScreenFrame>
   );

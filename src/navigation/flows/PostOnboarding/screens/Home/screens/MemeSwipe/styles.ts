@@ -9,16 +9,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     width: '100%',
   },
-  innerWrapper: {
-    flex: 1,
-    paddingBottom: dimensions[5.5],
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
-  },
   logo: {
     aspectRatio: 172 / 48,
     width: dimensions[36],
   },
-  wrapper: { flex: 1 },
+  wrapper: {
+    flex: 1,
+    gap: dimensions[5],
+    paddingBottom: dimensions[5.5],
+    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+  },
 });
 
 export default styles;

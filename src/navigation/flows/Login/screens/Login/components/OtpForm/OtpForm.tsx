@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import Constants from 'expo-constants';
 
-import { Button, DogeContainer, Stack } from '@components';
+import { Button, DogeContainer } from '@components';
 import OtpInput from '../OtpInput';
 
 import { Logger } from '@utils';
 
-import { dimensions } from '@foundation';
 import styles from './styles';
 
 import { Props } from './types';
@@ -51,23 +50,21 @@ const OtpForm = ({ isSigningInFromBackground = false, onSubmit }: Props) => {
 
   return (
     <DogeContainer message={dogeMessage} style={styles.dogeContainer}>
-      <Stack gap={dimensions[7]}>
-        <OtpInput
-          isInvalid={isInvalid}
-          length={OTP_LENGTH}
-          value={otp}
-          onChangeText={updateOtp}
-          onSubmitEditing={submitOtp}
-        />
-        <Button
-          colorScheme="purple"
-          isDisabled={otp.length !== OTP_LENGTH}
-          isLoading={isButtonLoading || isSigningInFromBackground}
-          label="Next"
-          variant="primary"
-          onPress={submitOtp}
-        />
-      </Stack>
+      <OtpInput
+        isInvalid={isInvalid}
+        length={OTP_LENGTH}
+        value={otp}
+        onChangeText={updateOtp}
+        onSubmitEditing={submitOtp}
+      />
+      <Button
+        colorScheme="purple"
+        isDisabled={otp.length !== OTP_LENGTH}
+        isLoading={isButtonLoading || isSigningInFromBackground}
+        label="Next"
+        variant="primary"
+        onPress={submitOtp}
+      />
     </DogeContainer>
   );
 };

@@ -6,6 +6,7 @@ const BORDER_RADIUS = borderRadii['md'];
 const PADDING = dimensions[1];
 
 const styles = StyleSheet.create({
+  contentWrapper: { gap: dimensions[4] },
   image: {
     borderRadius: BORDER_RADIUS - PADDING,
     flex: 1,
@@ -20,9 +21,12 @@ const styles = StyleSheet.create({
     padding: PADDING,
   },
   tileName: { color: colors.vampireBlack },
-  tileWrapper: { flex: 1 },
+  tileWrapper: {
+    flex: 1,
+    gap: dimensions[3],
+  },
   title: { color: colors.vampireBlack },
-  wrapper: { marginBottom: dimensions[7] },
+  wrapper: { gap: dimensions[7] },
 });
 
 export default styles;

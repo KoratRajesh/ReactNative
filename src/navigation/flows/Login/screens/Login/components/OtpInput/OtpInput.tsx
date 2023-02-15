@@ -6,10 +6,10 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Stack, StyledText, TextField } from '@components';
+import { StyledText, TextField } from '@components';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 
 import { DigitBoxProps, Props } from './types';
 
@@ -49,9 +49,7 @@ const OtpInput = ({
 
   return (
     <View style={styles.wrapper}>
-      <Stack direction="row" gap={dimensions[2]} style={styles.digitBoxList}>
-        {renderedDigitBoxes}
-      </Stack>
+      <View style={styles.digitBoxList}>{renderedDigitBoxes}</View>
 
       <TextField
         caretHidden

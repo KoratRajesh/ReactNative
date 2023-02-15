@@ -10,6 +10,7 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   },
   dogeTooltipWrapper: {
+    gap: dimensions[3.5],
     transform: [{ translateY: dimensions[3] }],
     width: '100%',
     zIndex: 1,

@@ -5,17 +5,15 @@ import {
   useReducer,
   useRef,
 } from 'react';
-import { Image, Pressable } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
 
 import {
-  BidirectionalGapContainer,
   BottomSheet,
   BottomSheetRef,
   CrossIcon,
   Divider,
   Show,
-  Stack,
   StyledText,
 } from '@components';
 import BottomSheetContent from './BottomSheetContent';
@@ -144,19 +142,19 @@ const MusicListField = forwardRef<FieldRef>((_, ref) => {
   return (
     <>
       <Show when={hasData}>
-        <Stack gap={dimensions[7]} style={styles.wrapper}>
+        <View style={styles.wrapper}>
           <Divider />
-          <Stack gap={dimensions[4]}>
+          <View style={styles.contentWrapper}>
             <SectionHeader
               heading="My playlist"
               subHeading={sectionSubHeading}
             />
-            <BidirectionalGapContainer gap={dimensions[3]}>
+            <View style={styles.chipsWrapper}>
               {renderedChips}
               {renderedAddArtistChip}
-            </BidirectionalGapContainer>
-          </Stack>
-        </Stack>
+            </View>
+          </View>
+        </View>
       </Show>
 
       <BottomSheet ref={bottomSheetRef}>
@@ -172,7 +170,7 @@ const MusicListField = forwardRef<FieldRef>((_, ref) => {
 
 const ArtistChip = ({ name, photoUrl, onRemove }: ArtistChipProps) => {
   return (
-    <Stack direction="row" gap={dimensions[2]} style={styles.chip}>
+    <View style={styles.chip}>
       <Image
         resizeMode="cover"
         source={{ uri: photoUrl }}
@@ -186,24 +184,18 @@ const ArtistChip = ({ name, photoUrl, onRemove }: ArtistChipProps) => {
       <Pressable onPress={onRemove}>
         <CrossIcon color={colors.onyx} size={dimensions[4]} />
       </Pressable>
-    </Stack>
+    </View>
   );
 };
 
 const AddArtistChip = ({ onPress }: AddArtistChipProps) => {
   return (
-    <Pressable onPress={onPress}>
-      <Stack
-        direction="row"
-        gap={dimensions[2]}
-        style={{ ...styles.chip, ...styles.addChip }}
-      >
-        <PlusIcon size={dimensions[4]} />
+    <Pressable style={[styles.chip, styles.addChip]} onPress={onPress}>
+      <PlusIcon size={dimensions[4]} />
 
-        <StyledText style={styles.addChipText} variant="b2-m">
-          Add artist
-        </StyledText>
-      </Stack>
+      <StyledText style={styles.addChipText} variant="b2-m">
+        Add artist
+      </StyledText>
     </Pressable>
   );
 };

@@ -7,6 +7,7 @@ const styles = StyleSheet.create({
   innerWrapper: {
     backgroundColor: colors.titanPurple,
     borderRadius: borderRadii['sm'],
+    gap: dimensions[2],
     padding: dimensions[4],
     position: 'relative',
   },
@@ -19,7 +20,7 @@ const styles = StyleSheet.create({
     top: -dimensions[3],
     width: dimensions[8],
   },
-  wrapper: { marginBottom: dimensions[7] },
+  wrapper: { gap: dimensions[7] },
 });
 
 export default styles;

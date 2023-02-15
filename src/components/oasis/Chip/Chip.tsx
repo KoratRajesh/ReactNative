@@ -7,11 +7,10 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import StyledText from '../StyledText';
-import Stack from '../Stack';
 
 import styles from './styles';
 import colorSchemes from './colorSchemes';
-import { borderWidths, colors, dimensions, outerShadows } from '@foundation';
+import { borderWidths, colors, outerShadows } from '@foundation';
 
 import { Props } from './types';
 
@@ -76,6 +75,7 @@ const Chip = ({
       backgroundColor,
       borderColor,
       borderWidth: withTiming(borderWidth, { duration: 60 }),
+      flexDirection: iconPosition === 'left' ? 'row' : 'row-reverse',
       transform: [
         { translateX: withSpring(xOffset, config) },
         { translateY: withSpring(yOffset, config) },
@@ -92,7 +92,6 @@ const Chip = ({
   }
   const textStyle = { color: contentColor };
 
-  const stackDirection = iconPosition === 'left' ? 'row' : 'row-reverse';
   const renderedIcon = isValidElement(icon)
     ? cloneElement(icon, { color: contentColor })
     : null;
@@ -109,16 +108,10 @@ const Chip = ({
       <View style={styles.shadow} />
 
       <Animated.View style={[styles.contentWrapper, contentWrapperStyle]}>
-        <Stack
-          direction={stackDirection}
-          gap={dimensions[1]}
-          style={styles.stack}
-        >
-          {renderedIcon}
-          <StyledText style={textStyle} variant="b2-m">
-            {label}
-          </StyledText>
-        </Stack>
+        {renderedIcon}
+        <StyledText style={textStyle} variant="b2-m">
+          {label}
+        </StyledText>
       </Animated.View>
     </Pressable>
   );
