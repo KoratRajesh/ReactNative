@@ -1,4 +1,7 @@
 const QueryKeyGenerator = {
+  // Chat data
+  ChatList: () => ['chats'],
+
   // User data
   AllUsers: () => ['users'],
   MatchUser: (userId: number) => ['users', userId],

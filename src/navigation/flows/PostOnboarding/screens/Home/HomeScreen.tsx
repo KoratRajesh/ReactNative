@@ -1,6 +1,10 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
-import { MemeSwipeScreen } from './screens';
+/**
+ * TODO: Move the screen components from `screens` directory to `tabs` and rename every
+ * screen from XXScreen to XXTabScreen.
+ */
+import { ChatListScreen, MemeSwipeScreen } from './screens';
 
 import { TabBar, TabBarProps } from './components';
 import { BottomSheetProvider, ScreenFrame } from '@components';
@@ -25,6 +29,7 @@ const HomeScreen = () => {
         >
           {/* TODO: Add screen for other tabs */}
           <HomeScreenTabs.Screen component={MemeSwipeScreen} name="MemeSwipe" />
+          <HomeScreenTabs.Screen component={ChatListScreen} name="ChatList" />
         </HomeScreenTabs.Navigator>
       </ScreenFrame>
     </BottomSheetProvider>

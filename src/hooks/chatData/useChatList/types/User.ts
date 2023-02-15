@@ -1,0 +1,17 @@
+export interface UserRaw {
+  first_name: string;
+  last_read_time: number;
+  profile_pic_data: string;
+
+  /**
+   * @description Indicates that user is a "Catfish user"
+   *
+   * @remarks
+   * - Enabled by backend when the other user in the chatroom has been reported even once
+   *   for any catfishing activity.
+   * - When value is `true`, the other user sees "Catfish Alert" dialog through which they
+   *   can also report this user for catfish activity.
+   */
+  show_suspicious_activity_prompt: boolean;
+  user_id: number;
+}
