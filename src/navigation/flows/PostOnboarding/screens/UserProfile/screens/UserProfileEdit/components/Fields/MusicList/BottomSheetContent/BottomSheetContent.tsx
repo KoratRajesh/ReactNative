@@ -34,10 +34,6 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
   };
 
   const hasListReachedLimit = musicItems.size === maxItemsCount;
-  const renderedSearchBar = hasListReachedLimit ? null : (
-    <BottomSheetSearchBar selectedItems={musicItems} onAdd={addMediaItem} />
-  );
-
   const limitReachedMessage = `"Top ${maxItemsCount}" artists added to your profile`;
 
   return (
@@ -52,13 +48,25 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
           </StyledText>
         </View>
 
-        {renderedSearchBar}
+        <Show when={!hasListReachedLimit}>
+          <BottomSheetSearchBar
+            selectedItems={musicItems}
+            onAdd={addMediaItem}
+          />
+        </Show>
       </View>
 
-      <View style={styles.nonHeader}>
+      <View
+        style={[
+          styles.nonHeader,
+          hasListReachedLimit ? null : styles.nonHeaderIncomplete,
+        ]}
+      >
         <View style={styles.body}>
           <Show fallback={<NoItemPlaceholder />} when={isListNonEmpty}>
-            <ItemRow items={musicItems} maxItemsCount={maxItemsCount} />
+            <View style={styles.rowWrapper}>
+              <ItemRow items={musicItems} maxItemsCount={maxItemsCount} />
+            </View>
           </Show>
 
           <Show when={hasListReachedLimit}>

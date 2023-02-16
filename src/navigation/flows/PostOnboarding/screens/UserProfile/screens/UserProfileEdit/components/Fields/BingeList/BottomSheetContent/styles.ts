@@ -16,7 +16,9 @@ const ROW_ITEM_CARD_RADIUS = borderRadii['xs'];
 const styles = StyleSheet.create({
   body: {
     alignItems: 'center',
-    gap: dimensions[14],
+    flex: 1,
+    gap: dimensions[10],
+    justifyContent: 'center',
     position: 'relative',
     width: '100%',
   },
@@ -44,6 +46,8 @@ const styles = StyleSheet.create({
   limitMessage: {
     alignItems: 'center',
     gap: dimensions[3],
+    paddingBottom: dimensions[6],
+    paddingTop: dimensions[4],
     width: '100%',
   },
   limitMessageImage: {
@@ -51,7 +55,7 @@ const styles = StyleSheet.create({
     height: dimensions[10],
   },
   nonHeader: {
-    gap: dimensions[14],
+    gap: dimensions[8],
 
     /**
      * Top padding has been used to add spacing between header (title and search bar) and
@@ -62,6 +66,7 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[8],
     position: 'relative',
   },
+  nonHeaderIncomplete: { height: dimensions[72] },
   row: {
     flexDirection: 'row',
     gap: dimensions[3],
@@ -89,6 +94,10 @@ const styles = StyleSheet.create({
     borderRadius: ROW_ITEM_CARD_RADIUS - ROW_ITEM_CARD_PADDING,
     height: '100%',
     overflow: 'hidden',
+    width: '100%',
+  },
+  rowWrapper: {
+    flex: 1,
     width: '100%',
   },
   wrapper: {

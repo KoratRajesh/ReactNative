@@ -8,7 +8,11 @@ const styles = StyleSheet.create({
     gap: dimensions[6],
     width: '100%',
   },
-  bodyText: { textAlign: 'center' },
+  bodyText: {
+    color: colors.vampireBlack,
+    textAlign: 'center',
+    width: gridSystem.nestedGrid.getWidthByColumns(6),
+  },
   bodyWrapper: {
     paddingTop: dimensions[11],
     position: 'relative',
