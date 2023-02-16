@@ -1,10 +1,6 @@
 import { StyleSheet } from 'react-native';
-import {
-  borderRadii,
-  borderWidths,
-  dimensions,
-  gridSystem,
-} from '@schmoozedating/oasis/foundation';
+
+import { borderRadii, borderWidths, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   imageWrapper: {

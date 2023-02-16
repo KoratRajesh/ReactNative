@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { Gender } from '@types';
+import type { Gender } from '@types';
 
 const useSelectedGenders = (initialSelectedGenders: Gender[]) => {
   const [selectedGendersData, setSelectedGendersData] = useState(() => ({

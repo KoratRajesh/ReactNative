@@ -3,6 +3,7 @@ import { Image, Pressable, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image as CropPickerImage } from 'react-native-image-crop-picker';
+
 import {
   Button,
   ButtonProps,
@@ -13,13 +14,7 @@ import {
   Show,
   StyledText,
   WavyBottomSheet,
-} from '@schmoozedating/oasis';
-import {
-  borderWidths,
-  colors,
-  dimensions,
-} from '@schmoozedating/oasis/foundation';
-
+} from '@components';
 import AddImageTile from '../../AddImageTile';
 
 import { useSelectedGalleryPhotos } from '../../../hooks';
@@ -28,9 +23,10 @@ import { uploadImageToCloudinary } from '@api';
 import { getProfilePicFromGallery, Logger } from '@utils';
 
 import styles from './styles';
+import { borderWidths, colors, dimensions } from '@foundation';
 
-import { BottomSheetMenuProps, Props } from './types';
-import { FormFieldRef } from '../types';
+import type { BottomSheetMenuProps, Props } from './types';
+import type { FormFieldRef } from '../types';
 
 const GalleryField = forwardRef<FormFieldRef<'GALLERY'>, Props>(
   (

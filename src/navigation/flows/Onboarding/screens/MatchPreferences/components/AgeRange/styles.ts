@@ -1,9 +1,6 @@
 import { StyleSheet } from 'react-native';
-import {
-  borderRadii,
-  colors,
-  dimensions,
-} from '@schmoozedating/oasis/foundation';
+
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   ageRangeHeaderWrapper: {

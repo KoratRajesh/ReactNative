@@ -1,12 +1,13 @@
 import { ReactNode } from 'react';
 import { View } from 'react-native';
 import Constants from 'expo-constants';
-import { Chip } from '@schmoozedating/oasis';
+
+import { Chip } from '@components';
 
 import styles from './styles';
 
-import { Props } from './types';
-import { Gender } from '@types';
+import type { Props } from './types';
+import type { Gender } from '@types';
 
 const genders: Record<string, Gender> =
   Constants.expoConfig?.extra?.userMatchGenders;

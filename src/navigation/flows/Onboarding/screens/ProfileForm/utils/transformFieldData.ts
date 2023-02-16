@@ -1,5 +1,6 @@
-import { UserDetailsMutationDataParam } from '@hooks';
-import { UserDetailsFormFieldType } from '../types';
+import type { UserDetailsMutationDataParam } from '@hooks';
+import type { Gender } from '@types';
+import type { UserDetailsFormFieldType } from '../types';
 
 /**
  * @description
@@ -17,7 +18,8 @@ const transformFieldData = (inputData: UserDetailsFormFieldType) => {
   }
 
   if ('GENDER' in inputData) {
-    data.gender = inputData['GENDER'];
+    // TODO: Fix after introducing type-safety in Expo constants.
+    data.gender = inputData['GENDER'] as Gender;
   }
 
   if ('PRONOUNS' in inputData) {

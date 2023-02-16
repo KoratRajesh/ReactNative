@@ -1,13 +1,12 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import {
   InnerShadowView,
   OutlinedText,
   ScreenFrame,
   WavyBottomSheetHost,
-} from '@schmoozedating/oasis';
-import { dimensions, innerShadows } from '@schmoozedating/oasis/foundation';
-
+} from '@components';
 import { ProfileProgressBar } from '../../components';
 import { Form } from './components';
 
@@ -15,8 +14,9 @@ import { useMemeSeedsPrefetcher } from '@hooks';
 import { useProfileProgress } from '../../hooks';
 
 import styles from './styles';
+import { dimensions, innerShadows } from '@foundation';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const MatchPreferencesScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();

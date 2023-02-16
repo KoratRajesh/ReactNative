@@ -1,9 +1,10 @@
 import { View } from 'react-native';
-import { Chip, Divider, StyledText } from '@schmoozedating/oasis';
+
+import { Chip, Divider, StyledText } from '@components';
 
 import styles from './styles';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const SectionWithDivider = ({
   title,

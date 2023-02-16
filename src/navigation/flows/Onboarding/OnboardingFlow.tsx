@@ -15,7 +15,7 @@ import { useProfileProgress } from './hooks';
 
 import navigatorOptions from '../navigatorOptions';
 
-import { OnboardingFlowStackParamList, Props } from './types';
+import type { OnboardingFlowStackParamList, Props } from './types';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();

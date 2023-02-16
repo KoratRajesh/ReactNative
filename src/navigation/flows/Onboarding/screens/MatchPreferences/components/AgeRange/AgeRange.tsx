@@ -1,10 +1,11 @@
 import { View } from 'react-native';
 import Constants from 'expo-constants';
-import { RangeSlider, StyledText } from '@schmoozedating/oasis';
+
+import { RangeSlider, StyledText } from '@components';
 
 import styles from './styles';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;

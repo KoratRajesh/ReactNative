@@ -1,7 +1,8 @@
 import { Portal } from '@gorhom/portal';
-import { Show } from '@schmoozedating/oasis';
 
-import { Props } from './types';
+import { Show } from '@components';
+
+import type { Props } from './types';
 
 const KeyboardAccessoryView = ({ isVisible = false, children }: Props) => {
   return (

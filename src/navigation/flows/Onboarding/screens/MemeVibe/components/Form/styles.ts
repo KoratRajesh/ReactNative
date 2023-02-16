@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
-import { colors, dimensions } from '@schmoozedating/oasis/foundation';
+
+import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   cardTitle: { alignSelf: 'center' },

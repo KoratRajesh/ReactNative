@@ -1,21 +1,21 @@
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import {
   InnerShadowView,
   OutlinedText,
   ScreenFrame,
   WavyBottomSheetHost,
-} from '@schmoozedating/oasis';
-import { dimensions } from '@schmoozedating/oasis/foundation';
-
+} from '@components';
 import { ProfileProgressBar } from '../../components';
 import { Form } from './components';
 
 import { useProfileProgress } from '../../hooks';
 
 import styles from './styles';
+import { dimensions } from '@foundation';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const MemeVibeScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();

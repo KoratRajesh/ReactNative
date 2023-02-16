@@ -1,9 +1,6 @@
 import { StyleSheet } from 'react-native';
-import {
-  colors,
-  dimensions,
-  gridSystem,
-} from '@schmoozedating/oasis/foundation';
+
+import { colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   contentWrapper: {

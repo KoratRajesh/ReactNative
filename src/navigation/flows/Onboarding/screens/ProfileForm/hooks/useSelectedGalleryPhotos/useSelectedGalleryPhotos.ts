@@ -1,6 +1,6 @@
 import { useReducer } from 'react';
 
-import { TransformedData } from './types';
+import type { TransformedData } from './types';
 
 const useSelectedGalleryPhotos = (initialPhotoUrls: string[]) => {
   const [{ selectedPhotos }, togglePhotoSelection] = useReducer(

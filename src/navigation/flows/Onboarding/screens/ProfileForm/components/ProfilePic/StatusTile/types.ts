@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import type { ImageSourcePropType } from 'react-native';
-import type { InnerShadowViewProps } from '@schmoozedating/oasis';
 
 import type states from '../states';
+
+import type { InnerShadowViewProps } from '@components';
 
 export interface Props {
   picState?: keyof typeof states;

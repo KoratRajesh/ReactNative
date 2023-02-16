@@ -1,9 +1,9 @@
 import { Image } from 'react-native';
-import { dimensions, gridSystem } from '@schmoozedating/oasis/foundation';
 
 import styles from './styles';
+import { dimensions, gridSystem } from '@foundation';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const PLACEHOLDER_IMAGE_WIDTH =
   gridSystem.screenGrid.getWidthByColumns(6) - dimensions[24];

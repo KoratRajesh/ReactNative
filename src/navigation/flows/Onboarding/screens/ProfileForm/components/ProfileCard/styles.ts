@@ -1,10 +1,6 @@
 import { StyleSheet } from 'react-native';
-import {
-  borderRadii,
-  borderWidths,
-  colors,
-  dimensions,
-} from '@schmoozedating/oasis/foundation';
+
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   fullHeightWrapper: { flex: 1 },

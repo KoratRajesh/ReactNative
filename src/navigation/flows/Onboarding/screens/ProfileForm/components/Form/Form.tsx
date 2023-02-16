@@ -1,8 +1,8 @@
 import { cloneElement, ReactNode, useRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import Constants from 'expo-constants';
-import { BackIcon, ForwardIcon, IconButton } from '@schmoozedating/oasis';
 
+import { BackIcon, ForwardIcon, IconButton } from '@components';
 import { ProfilePicImageTile } from '../ProfilePic';
 import {
   AgeField,
@@ -19,7 +19,7 @@ import { Logger } from '@utils';
 
 import styles from './styles';
 
-import { ComponentMap, Props } from './types';
+import type { ComponentMap, Props } from './types';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;

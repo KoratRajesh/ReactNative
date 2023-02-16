@@ -1,6 +1,7 @@
 import type { ColorValue } from 'react-native';
 import type { RouteProp } from '@react-navigation/native';
-import type { TextButtonProps } from '@schmoozedating/oasis';
+
+import type { TextButtonProps } from '@components';
 
 import type { OnboardingFlowStackParamList } from '../../../../types';
 

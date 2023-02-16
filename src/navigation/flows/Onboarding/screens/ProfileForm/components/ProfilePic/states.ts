@@ -1,7 +1,8 @@
 import { Image } from 'react-native';
-import { colors } from '@schmoozedating/oasis/foundation';
 
-import { ButtonStates } from './types';
+import { colors } from '@foundation';
+
+import type { ButtonStates } from './types';
 
 const NO_IMAGE_ICON =
   'https://res.cloudinary.com/schmooze/image/upload/v1668711663/react-native-app/Onboarding%20Screen/Profile%20Pic%20Status%20Icons/no-profile-pic-icon.webp';

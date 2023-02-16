@@ -1,6 +1,6 @@
 import { useReducer } from 'react';
 
-import {
+import type {
   UserDetailsFormFieldAttributes,
   UserDetailsFormFieldName,
 } from '../types';

@@ -1,10 +1,11 @@
 import { Pressable } from 'react-native';
-import { EditIcon, StyledText } from '@schmoozedating/oasis';
-import { colors, dimensions } from '@schmoozedating/oasis/foundation';
+
+import { EditIcon, StyledText } from '@components';
 
 import styles from './styles';
+import { colors, dimensions } from '@foundation';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const InputValue = ({ value = '', onPress }: Props) => {
   return (

@@ -1,20 +1,16 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  OutlinedText,
-  ScreenFrame,
-  WavyBottomSheetHost,
-} from '@schmoozedating/oasis';
-import { dimensions } from '@schmoozedating/oasis/foundation';
 
+import { OutlinedText, ScreenFrame, WavyBottomSheetHost } from '@components';
 import { KeyboardAccessoryViewHost, ProfileCard } from './components';
 import { ProfileProgressBar } from '../../components';
 
 import { useStartOnboardingHandler } from '../../providers';
 
 import styles from './styles';
+import { dimensions } from '@foundation';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const ProfileFormScreen = ({ navigation, route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();

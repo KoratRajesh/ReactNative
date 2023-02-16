@@ -2,15 +2,14 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
+
 import {
   Button,
   OutlinedText,
   Show,
   StyledText,
   WavyBottomSheet,
-} from '@schmoozedating/oasis';
-import { dimensions } from '@schmoozedating/oasis/foundation';
-
+} from '@components';
 import SectionWithDivider from '../SectionWithDivider';
 
 import {
@@ -19,10 +18,11 @@ import {
   useUserDetailsMutation,
 } from '@hooks';
 
+import { dimensions } from '@foundation';
 import styles from './styles';
 
-import { MemeSeed } from '@types';
-import { Props } from './types';
+import type { MemeSeed } from '@types';
+import type { Props } from './types';
 
 const MAX_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMaxCount;
