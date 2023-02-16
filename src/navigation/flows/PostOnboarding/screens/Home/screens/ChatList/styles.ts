@@ -21,11 +21,17 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     flexDirection: 'row',
+    gap: dimensions[4],
     justifyContent: 'space-between',
     width: '100%',
   },
+  headingWrapper: {
+    flex: 1,
+    justifyContent: 'center',
+  },
   wrapper: {
     flex: 1,
+    gap: dimensions[4],
     paddingBottom: dimensions[5.5],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },

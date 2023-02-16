@@ -23,9 +23,11 @@ const ChatListScreen = ({ navigation }: Props) => {
     <View style={[styles.wrapper, wrapperStyle]}>
       <View style={styles.header}>
         <HeaderProfileButton onPress={goToProfileScreen} />
-        <OutlinedText shadowVariant="lg" variant="h2-pro">
-          Chats
-        </OutlinedText>
+        <View style={styles.headingWrapper}>
+          <OutlinedText shadowVariant="sm" variant="h2-pro">
+            Chats
+          </OutlinedText>
+        </View>
         <IconButton icon={<ArchiveIcon size={dimensions[5]} />} />
       </View>
 
