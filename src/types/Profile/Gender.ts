@@ -1,3 +1,2 @@
-type Gender = 'Male' | 'Female' | 'Non-Binary';
-
-export default Gender;
+export const Genders = ['Male', 'Female', 'Non-Binary'] as const;
+export type Gender = typeof Genders[number];
