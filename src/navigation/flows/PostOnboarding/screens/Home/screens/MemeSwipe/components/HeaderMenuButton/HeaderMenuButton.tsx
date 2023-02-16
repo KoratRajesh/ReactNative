@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, View } from 'react-native';
+
 import {
   BottomMenuSheet,
   BottomMenuSheetRef,
   IconButton,
   StyledText,
-} from '@schmoozedating/oasis';
+} from '@components';
 
 import { useAuth } from '@hooks';
 import { useQueryClient } from '@providers';

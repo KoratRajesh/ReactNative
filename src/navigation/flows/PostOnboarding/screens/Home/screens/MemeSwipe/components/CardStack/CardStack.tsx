@@ -6,9 +6,9 @@ import Swipeable from '../Swipeable';
 
 import styles from './styles';
 
-import { Props } from './types';
-import { MemeSwipeableItem } from '@types';
-import { MemeSwipeAction } from '../../types';
+import type { Props } from './types';
+import type { MemeSwipeableItem } from '@types';
+import type { MemeSwipeAction } from '../../types';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 const SCREEN_HEIGHT = Dimensions.get('screen').height;

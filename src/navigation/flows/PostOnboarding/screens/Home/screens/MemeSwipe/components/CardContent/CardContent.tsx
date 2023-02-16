@@ -4,7 +4,7 @@ import { ResizeMode, Video } from 'expo-av';
 
 import styles from './styles';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const CardContent = ({
   blurhash,

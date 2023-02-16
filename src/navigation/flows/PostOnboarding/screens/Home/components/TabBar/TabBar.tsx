@@ -1,18 +1,18 @@
 import { FC } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { WavyTopContainer } from '@schmoozedating/oasis';
-import { dimensions } from '@schmoozedating/oasis/foundation';
 
+import { WavyTopContainer } from '@components';
 import ChatIcon from '../ChatIcon';
 import FaceIcon from '../FaceIcon';
 import NotificationIcon from '../NotificationIcon';
 
 import styles from './styles';
+import { dimensions } from '@foundation';
 
-import { Props } from './types';
-import { TabBarIconProps } from '../types';
-import { HomeScreenRoute } from '../../types';
+import type { Props } from './types';
+import type { TabBarIconProps } from '../types';
+import type { HomeScreenRoute } from '../../types';
 
 const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   MemeSwipe: FaceIcon,

@@ -4,14 +4,15 @@ import Animated, {
   useAnimatedStyle,
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { StyledText } from '@schmoozedating/oasis';
-import { colors } from '@schmoozedating/oasis/foundation';
+
+import { StyledText } from '@components';
 
 import { useCardOffset } from '../../providers';
 
 import styles from './styles';
+import { colors } from '@foundation';
 
-import { GradientOverlayProps, Props } from './types';
+import type { GradientOverlayProps, Props } from './types';
 
 const ANIMATION_CUTOFF = 10;
 

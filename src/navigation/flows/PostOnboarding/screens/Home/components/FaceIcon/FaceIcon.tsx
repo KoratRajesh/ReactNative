@@ -4,12 +4,14 @@ import Animated, {
   interpolateColor,
   useAnimatedProps,
 } from 'react-native-reanimated';
-import { colors } from '@schmoozedating/oasis/foundation';
-import { animatedIconPropAdapter } from '@schmoozedating/oasis/utils';
 
 import { useTabBarIconAnimation } from '../../hooks';
 
-import { TabBarIconProps } from '../types';
+import { animatedIconPropAdapter } from '@utils';
+
+import { colors } from '@foundation';
+
+import type { TabBarIconProps } from '../types';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse);

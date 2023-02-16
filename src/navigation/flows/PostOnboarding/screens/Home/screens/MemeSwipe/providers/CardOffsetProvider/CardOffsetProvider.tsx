@@ -1,6 +1,6 @@
 import { createContext, useMemo } from 'react';
 
-import { ContextData, Props } from './types';
+import type { ContextData, Props } from './types';
 
 const OffsetContext = createContext<ContextData | null>(null);
 

@@ -12,7 +12,7 @@ import {
 
 import styles from './styles';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 

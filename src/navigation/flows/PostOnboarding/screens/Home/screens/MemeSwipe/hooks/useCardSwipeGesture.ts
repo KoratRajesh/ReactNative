@@ -7,7 +7,7 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 
-import { MemeSwipeAction } from '../types';
+import type { MemeSwipeAction } from '../types';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 

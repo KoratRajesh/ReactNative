@@ -1,13 +1,13 @@
 import { View } from 'react-native';
-import { NeumorphicColoredButton, StyledText } from '@schmoozedating/oasis';
-import { colors } from '@schmoozedating/oasis/foundation';
 
+import { NeumorphicColoredButton, StyledText } from '@components';
 import CardFrame from '../CardFrame';
 import CardContent from '../CardContent';
 
 import styles from './styles';
+import { colors } from '@foundation';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const PromoCard = ({ data, isFirst }: Props) => {
   const isVideo = data.type === 'video';

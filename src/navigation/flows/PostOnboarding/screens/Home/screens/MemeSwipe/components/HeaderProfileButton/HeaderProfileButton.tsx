@@ -1,12 +1,13 @@
 import { Suspense } from 'react';
 import { ActivityIndicator, Image } from 'react-native';
-import { IconButton, Show } from '@schmoozedating/oasis';
+
+import { IconButton, Show } from '@components';
 
 import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const HeaderProfileButton = ({ onPress }: Props) => {
   const renderedIcon = (

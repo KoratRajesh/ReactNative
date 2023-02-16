@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import styles from './styles';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const CardFrame = ({ children }: Props) => {
   return (

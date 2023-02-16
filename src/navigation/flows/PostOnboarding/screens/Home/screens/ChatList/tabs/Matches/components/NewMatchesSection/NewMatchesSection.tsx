@@ -1,18 +1,18 @@
-import { View } from 'react-native';
-import { StyledText } from '@schmoozedating/oasis';
+import { Stack, StyledText } from '@components';
 
 import styles from './styles';
+import { dimensions } from '@foundation';
 
 const NewMatchesSection = () => {
   return (
-    <View style={styles.wrapper}>
+    <Stack gap={dimensions[1]}>
       <StyledText style={styles.heading} variant="h3">
         New Matches
       </StyledText>
       <StyledText style={styles.subHeading} variant="b2-m">
         Make your move before time runs out
       </StyledText>
-    </View>
+    </Stack>
   );
 };
 

@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native';
+
 import {
   borderRadii,
   borderWidths,
   colors,
   dimensions,
   gridSystem,
-} from '@schmoozedating/oasis/foundation';
+} from '@foundation';
 
 const styles = StyleSheet.create({
   card: {
@@ -25,7 +26,6 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     flex: 1,
-    gap: dimensions[5],
     paddingBottom: dimensions[5.5],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
