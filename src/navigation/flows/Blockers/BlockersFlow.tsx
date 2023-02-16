@@ -1,12 +1,12 @@
-import { Show } from '@schmoozedating/oasis';
-
 import { LocationPermissionScreen } from './screens';
+
+import { Show } from '@components';
 
 import { useLocationEnabledStatus } from './hooks';
 
 import { Logger } from '@utils';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const BlockersFlow = ({ children }: Props) => {
   const { isEnabled: isLocationEnabled, enableLocation } =
