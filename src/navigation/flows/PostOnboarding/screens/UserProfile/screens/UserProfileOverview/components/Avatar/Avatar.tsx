@@ -10,13 +10,8 @@ import Animated, {
   interpolate,
   useAnimatedStyle,
 } from 'react-native-reanimated';
-import { AnimatedStyledText, Show, Tag } from '@schmoozedating/oasis';
-import {
-  dimensions,
-  gridSystem,
-  textVariants,
-} from '@schmoozedating/oasis/foundation';
 
+import { AnimatedStyledText, Show, Tag } from '@components';
 import ProgressRing from '../ProgressRing';
 
 import { useUserDetailsPercentComplete, useUserDetailsQuery } from '@hooks';
@@ -24,8 +19,9 @@ import { useUserDetailsPercentComplete, useUserDetailsQuery } from '@hooks';
 import { getAge } from '@utils';
 
 import styles from './styles';
+import { dimensions, gridSystem, textVariants } from '@foundation';
 
-import { NameAgeLabelProps, Props } from './types';
+import type { NameAgeLabelProps, Props } from './types';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 

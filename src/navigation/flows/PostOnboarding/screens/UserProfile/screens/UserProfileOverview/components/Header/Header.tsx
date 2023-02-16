@@ -15,21 +15,21 @@ import Rive, { Alignment, Fit } from 'rive-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAssets } from 'expo-asset';
 import { useNavigation } from '@react-navigation/native';
+
 import {
   BackWithShaftIcon,
   BookmarkIcon,
   IconButton,
   PreferenceIcon,
   Show,
-} from '@schmoozedating/oasis';
-import { dimensions } from '@schmoozedating/oasis/foundation';
-
+} from '@components';
 import Avatar from '../Avatar';
 
+import { dimensions } from '@foundation';
 import styles from './styles';
 
-import { Props } from './types';
-import { NavigationProp } from '../../types';
+import type { Props } from './types';
+import type { NavigationProp } from '../../types';
 
 const EXPANDED_PADDING = dimensions[44];
 const COLLAPSED_PADDING = dimensions[5];
