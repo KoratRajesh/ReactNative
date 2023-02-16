@@ -1,11 +1,12 @@
 import { Image, View } from 'react-native';
-import { Divider, Show, StyledText } from '@schmoozedating/oasis';
+
+import { Divider, Show, StyledText } from '@components';
 
 import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 
-import { ArtistChipProps } from './types';
+import type { ArtistChipProps } from './types';
 
 const MusicListField = () => {
   const { data: artists = [] } = useUserDetailsQuery({

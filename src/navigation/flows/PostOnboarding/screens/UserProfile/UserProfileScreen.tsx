@@ -8,7 +8,7 @@ import {
 
 import navigatorOptions from '../../../navigatorOptions';
 
-import { UserProfileScreenStackParamList } from './types';
+import type { UserProfileScreenStackParamList } from './types';
 
 const UserProfileScreenStack =
   createNativeStackNavigator<UserProfileScreenStackParamList>();

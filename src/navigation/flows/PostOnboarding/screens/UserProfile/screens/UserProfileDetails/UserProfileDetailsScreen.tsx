@@ -1,19 +1,19 @@
 import { View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, CrossIcon, EditIcon, IconButton } from '@schmoozedating/oasis';
-import { dimensions } from '@schmoozedating/oasis/foundation';
 
+import { Button, CrossIcon, EditIcon, IconButton } from '@components';
 import { Card, ProfileProgressBar } from './components';
 
 import styles from './styles';
+import { dimensions } from '@foundation';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const UserProfileDetailsScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
-    paddingBottom: Math.max(dimensions[10], bottom),
+    paddingBottom: Math.max(bottom, dimensions[10]),
     paddingTop: Math.max(top, dimensions[14]),
   };
 

@@ -1,5 +1,6 @@
 import { Image, View } from 'react-native';
-import { Carousel, Divider, Show, StyledText } from '@schmoozedating/oasis';
+
+import { Carousel, Divider, Show, StyledText } from '@components';
 
 import { useUserDetailsQuery } from '@hooks';
 

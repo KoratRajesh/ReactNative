@@ -1,10 +1,6 @@
 import { StyleSheet } from 'react-native';
-import {
-  borderRadii,
-  borderWidths,
-  colors,
-  dimensions,
-} from '@schmoozedating/oasis/foundation';
+
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const BORDER_RADIUS = borderRadii['md'];
 const PADDING = dimensions[1];

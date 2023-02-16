@@ -1,7 +1,7 @@
 import { View } from 'react-native';
-import { Divider, Show } from '@schmoozedating/oasis';
 
 import LabelValue from '../LabelValue';
+import { Divider, Show } from '@components';
 
 import { useUserDetailsQuery } from '@hooks';
 
