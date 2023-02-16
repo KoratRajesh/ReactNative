@@ -1,12 +1,11 @@
 import { Image, Pressable, View } from 'react-native';
-import { CrossIcon } from '@schmoozedating/oasis';
-import { colors, dimensions } from '@schmoozedating/oasis/foundation';
 
-import { NetworkImage } from '@components';
+import { CrossIcon, NetworkImage } from '@components';
 
 import styles from './styles';
+import { colors, dimensions } from '@foundation';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const CarouselImageCard = ({
   resizeMode = 'contain',

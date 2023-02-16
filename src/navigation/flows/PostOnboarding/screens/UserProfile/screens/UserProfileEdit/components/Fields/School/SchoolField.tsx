@@ -1,5 +1,6 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { Pressable, View } from 'react-native';
+
 import {
   BottomMenuSheet,
   BottomMenuSheetRef,
@@ -8,8 +9,7 @@ import {
   Divider,
   Show,
   StyledText,
-} from '@schmoozedating/oasis';
-
+} from '@components';
 import BottomSheetContent from './BottomSheetContent';
 import EditableLabelText from '../../EditableLabelText';
 
@@ -18,7 +18,7 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 
-import { FieldRef } from '../types';
+import type { FieldRef } from '../types';
 
 const SchoolField = forwardRef<FieldRef>((_, ref) => {
   const { data: school = '' } = useUserDetailsQuery({

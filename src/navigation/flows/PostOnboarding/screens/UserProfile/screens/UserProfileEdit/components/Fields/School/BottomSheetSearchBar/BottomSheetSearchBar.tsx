@@ -2,18 +2,14 @@ import { Fragment, ReactNode, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { Portal } from '@gorhom/portal';
-import {
-  OuterShadowView,
-  SearchBar,
-  Show,
-  StyledText,
-} from '@schmoozedating/oasis';
+
+import { OuterShadowView, SearchBar, Show, StyledText } from '@components';
 
 import { useUniversitySearchQuery } from '@hooks';
 
 import styles from './styles';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const BottomSheetSearchBar = ({ onSelect }: Props) => {
   const [searchTerm, setSearchTerm] = useState('');

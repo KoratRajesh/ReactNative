@@ -1,22 +1,16 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { View } from 'react-native';
-import {
-  Divider,
-  EditIcon,
-  IconButton,
-  Show,
-  StyledText,
-} from '@schmoozedating/oasis';
-import { dimensions } from '@schmoozedating/oasis/foundation';
 
+import { Divider, EditIcon, IconButton, Show, StyledText } from '@components';
 import BottomSheets, { BottomSheetsRef } from './BottomSheets';
 
 import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
+import { dimensions } from '@foundation';
 
-import { FieldRef } from '../types';
+import type { FieldRef } from '../types';
 
 const PromptAnswerField = forwardRef<FieldRef>((_, ref) => {
   const { data: answer = '' } = useUserDetailsQuery({

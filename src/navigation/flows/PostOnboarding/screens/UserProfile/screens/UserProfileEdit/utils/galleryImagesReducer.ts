@@ -106,4 +106,4 @@ const galleryImagesReducer = (data: Data, payload: Payload) => {
 };
 
 export default galleryImagesReducer;
-export { GalleryImage };
+export type { GalleryImage };

@@ -3,6 +3,7 @@ import { Image, View } from 'react-native';
 import { Portal } from '@gorhom/portal';
 import { FlashList } from '@shopify/flash-list';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+
 import {
   IconButton,
   OuterShadowView,
@@ -12,14 +13,14 @@ import {
   Show,
   StyledText,
   TickIcon,
-} from '@schmoozedating/oasis';
-import { dimensions } from '@schmoozedating/oasis/foundation';
+} from '@components';
 
 import { useMediaSearchQuery } from '@hooks';
 
 import styles from './styles';
+import { dimensions } from '@foundation';
 
-import { Props, TileProps } from './types';
+import type { Props, TileProps } from './types';
 
 const BottomSheetSearchBar = ({ selectedItems, onAdd }: Props) => {
   const [searchTerm, setSearchTerm] = useState('');

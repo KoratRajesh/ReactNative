@@ -1,6 +1,6 @@
 import { useUserDetailsQuery } from '@hooks';
 
-import { ExtraProfileSection } from '../types';
+import type { ExtraProfileSection } from '../types';
 
 const useUnfilledSectionList = () => {
   const { data: unfilledSections = [] } = useUserDetailsQuery({

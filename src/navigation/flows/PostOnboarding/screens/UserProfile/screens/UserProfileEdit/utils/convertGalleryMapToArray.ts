@@ -1,4 +1,4 @@
-import { GalleryImage } from './galleryImagesReducer';
+import type { GalleryImage } from './galleryImagesReducer';
 
 const convertGalleryMapToArray = (imageMap: Map<string, GalleryImage>) => {
   const imageUrlList: string[] = [];

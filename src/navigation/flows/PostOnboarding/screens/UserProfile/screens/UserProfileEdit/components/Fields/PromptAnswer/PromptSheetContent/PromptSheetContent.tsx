@@ -1,17 +1,18 @@
 import { Pressable, View } from 'react-native';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import Constants from 'expo-constants';
+
 import {
   ForwardIcon,
   OuterShadowView,
   OutlinedText,
   StyledText,
-} from '@schmoozedating/oasis';
-import { colors, dimensions } from '@schmoozedating/oasis/foundation';
+} from '@components';
 
 import styles from './styles';
+import { colors, dimensions } from '@foundation';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const PROMPTS: string[] = Constants.expoConfig?.extra?.userPrompts;
 

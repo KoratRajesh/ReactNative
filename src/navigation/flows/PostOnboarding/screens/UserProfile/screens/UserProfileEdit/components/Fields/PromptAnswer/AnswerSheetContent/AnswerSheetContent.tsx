@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { Image, View } from 'react-native';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import Constants from 'expo-constants';
-import { Button, OutlinedText, Show, StyledText } from '@schmoozedating/oasis';
 
+import { Button, OutlinedText, Show, StyledText } from '@components';
 import TextArea from '../../../TextArea';
 
 import styles from './styles';
 
-import { AnswerFormProps, Props } from './types';
+import type { AnswerFormProps, Props } from './types';
 
 const ANSWER_MAX_LENGTH: number =
   Constants.expoConfig?.extra?.userPromptAnswerMaxLength;

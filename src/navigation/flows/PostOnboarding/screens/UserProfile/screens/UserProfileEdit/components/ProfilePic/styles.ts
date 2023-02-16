@@ -1,10 +1,6 @@
 import { StyleSheet } from 'react-native';
-import {
-  borderRadii,
-  borderWidths,
-  colors,
-  dimensions,
-} from '@schmoozedating/oasis/foundation';
+
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 // Border radius & border width of the container card to compute the inner radius.
 const BORDER_WIDTH = borderWidths['normal'];

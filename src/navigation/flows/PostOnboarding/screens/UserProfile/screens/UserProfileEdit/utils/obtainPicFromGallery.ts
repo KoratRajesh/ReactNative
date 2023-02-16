@@ -1,4 +1,4 @@
-import { Image as GalleryImage } from 'react-native-image-crop-picker';
+import type { Image as GalleryImage } from 'react-native-image-crop-picker';
 
 import { getImageFromGallery, Logger } from '@utils';
 

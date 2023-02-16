@@ -2,20 +2,21 @@ import { ReactNode, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
 import { useBottomSheetModal } from '@gorhom/bottom-sheet';
+
 import {
   BottomSheet,
   BottomSheetRef,
   Button,
   Chip,
   InteractiveTag,
-} from '@schmoozedating/oasis';
+} from '@components';
 
 import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 
-import { BottomSheetContentProps } from './types';
+import type { BottomSheetContentProps } from './types';
 
 const PRONOUNS: string[] = Constants.expoConfig?.extra?.userPronouns;
 

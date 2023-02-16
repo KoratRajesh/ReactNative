@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native';
+
 import {
   borderRadii,
   colors,
   dimensions,
   gridSystem,
   textVariants,
-} from '@schmoozedating/oasis/foundation';
+} from '@foundation';
 
 const TEXT_STYLE = textVariants['b1-m'];
 const NO_OF_LINES = 4;

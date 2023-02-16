@@ -1,9 +1,10 @@
 import { Pressable, View } from 'react-native';
-import { StyledText } from '@schmoozedating/oasis';
+
+import { StyledText } from '@components';
 
 import styles from './styles';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const MenuSheetContent = ({
   onChangePromptPress,

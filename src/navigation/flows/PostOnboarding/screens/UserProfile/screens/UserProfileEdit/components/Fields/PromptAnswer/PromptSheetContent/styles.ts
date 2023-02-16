@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native';
+
 import {
   borderRadii,
   borderWidths,
   colors,
   dimensions,
   gridSystem,
-} from '@schmoozedating/oasis/foundation';
+} from '@foundation';
 
 const styles = StyleSheet.create({
   header: {

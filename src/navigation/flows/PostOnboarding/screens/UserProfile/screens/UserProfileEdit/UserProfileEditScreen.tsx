@@ -1,18 +1,15 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  BottomSheetProvider,
-  ScreenFrame,
-  Toast,
-  ToastProvider,
-} from '@schmoozedating/oasis';
-import { dimensions } from '@schmoozedating/oasis/foundation';
 
+import { BottomSheetProvider, ScreenFrame, Toast } from '@components';
 import { Card, Header, ProfileProgressBar } from './components';
 
-import styles from './styles';
+import { ToastProvider } from '@providers';
 
-import { Props } from './types';
+import styles from './styles';
+import { dimensions } from '@foundation';
+
+import type { Props } from './types';
 
 const UserProfileEditScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();

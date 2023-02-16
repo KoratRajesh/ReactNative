@@ -1,8 +1,9 @@
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { colors, dimensions } from '@schmoozedating/oasis/foundation';
 
-import { Props } from './types';
+import { colors, dimensions } from '@foundation';
+
+import type { Props } from './types';
 
 const PlusIcon = ({
   color = colors.lilacPurple,

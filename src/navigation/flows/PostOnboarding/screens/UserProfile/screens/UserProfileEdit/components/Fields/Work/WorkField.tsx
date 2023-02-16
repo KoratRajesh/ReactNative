@@ -4,6 +4,7 @@ import {
   useBottomSheetInternal,
   useBottomSheetModal,
 } from '@gorhom/bottom-sheet';
+
 import {
   BottomMenuSheet,
   BottomMenuSheetRef,
@@ -14,8 +15,7 @@ import {
   OutlinedText,
   Show,
   StyledText,
-} from '@schmoozedating/oasis';
-
+} from '@components';
 import EditableLabelText from '../../EditableLabelText';
 import TextArea from '../../TextArea';
 
@@ -24,8 +24,8 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 
-import { BottomSheetContentProps } from './types';
-import { FieldRef } from '../types';
+import type { BottomSheetContentProps } from './types';
+import type { FieldRef } from '../types';
 
 const WorkField = forwardRef<FieldRef>((_, ref) => {
   const { data: workplace = '' } = useUserDetailsQuery({

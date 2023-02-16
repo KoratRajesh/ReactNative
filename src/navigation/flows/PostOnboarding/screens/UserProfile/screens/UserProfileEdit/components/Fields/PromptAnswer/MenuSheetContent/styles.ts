@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native';
+
 import {
   borderRadii,
   colors,
   dimensions,
   gridSystem,
   stroke,
-} from '@schmoozedating/oasis/foundation';
+} from '@foundation';
 
 const styles = StyleSheet.create({
   deleteOption: { color: colors.cinnabarRed },

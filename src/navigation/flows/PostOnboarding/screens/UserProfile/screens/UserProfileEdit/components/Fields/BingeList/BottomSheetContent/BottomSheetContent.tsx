@@ -1,20 +1,14 @@
 import { ReactNode, useReducer } from 'react';
 import { Image, View } from 'react-native';
 import { PortalHost } from '@gorhom/portal';
-import {
-  Button,
-  CrossIcon,
-  OutlinedText,
-  Show,
-  StyledText,
-} from '@schmoozedating/oasis';
-import { colors, dimensions } from '@schmoozedating/oasis/foundation';
 
+import { Button, CrossIcon, OutlinedText, Show, StyledText } from '@components';
 import BottomSheetSearchBar from '../BottomSheetSearchBar';
 
 import { interestReducer } from '../../../../utils';
 
 import styles from './styles';
+import { colors, dimensions } from '@foundation';
 
 import { ItemRowProps, Props } from './types';
 import { UnregisteredWatchlistItem } from '@types';

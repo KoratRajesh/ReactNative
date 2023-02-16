@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { Image, View } from 'react-native';
 import { useBottomSheetModal } from '@gorhom/bottom-sheet';
 import { PortalHost } from '@gorhom/portal';
-import { Button, OutlinedText, Show, StyledText } from '@schmoozedating/oasis';
 
+import { Button, OutlinedText, Show, StyledText } from '@components';
 import BottomSheetSearchBar from '../BottomSheetSearchBar';
 
 import styles from './styles';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const BottomSheetContent = ({ onSave }: Props) => {
   const { dismiss } = useBottomSheetModal();

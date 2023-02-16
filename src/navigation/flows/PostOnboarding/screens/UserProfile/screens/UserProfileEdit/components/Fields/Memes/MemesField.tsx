@@ -2,9 +2,8 @@ import { forwardRef, ReactNode, useImperativeHandle, useReducer } from 'react';
 import { View } from 'react-native';
 import Constants from 'expo-constants';
 import { Image as CropPickerImage } from 'react-native-image-crop-picker';
-import { Carousel, Divider, Show } from '@schmoozedating/oasis';
-import { borderWidths, dimensions } from '@schmoozedating/oasis/foundation';
 
+import { Carousel, Divider, Show } from '@components';
 import CarouselAddCard from '../../CarouselAddCard';
 import CarouselImageCard from '../../CarouselImageCard';
 import SectionHeader from '../../SectionHeader';
@@ -22,8 +21,9 @@ import {
 } from '../../../utils';
 
 import styles from './styles';
+import { borderWidths, dimensions } from '@foundation';
 
-import { FieldRef } from '../types';
+import type { FieldRef } from '../types';
 
 const MAX_IMAGES_COUNT: number = Constants.expoConfig?.extra?.userMemesMaxCount;
 

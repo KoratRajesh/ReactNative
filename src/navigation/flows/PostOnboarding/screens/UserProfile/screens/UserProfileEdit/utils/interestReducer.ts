@@ -1,4 +1,4 @@
-import { Interest } from '@types';
+import type { Interest } from '@types';
 
 type KeyType<T extends Interest> = T extends { externalId: infer K }
   ? K

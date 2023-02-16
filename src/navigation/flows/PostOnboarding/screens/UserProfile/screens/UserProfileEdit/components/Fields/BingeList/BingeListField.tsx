@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { View } from 'react-native';
 import Constants from 'expo-constants';
+
 import {
   BottomSheet,
   BottomSheetRef,
@@ -14,9 +15,7 @@ import {
   Divider,
   Show,
   StyledText,
-} from '@schmoozedating/oasis';
-import { borderWidths } from '@schmoozedating/oasis/foundation';
-
+} from '@components';
 import BottomSheetContent from './BottomSheetContent';
 import CarouselAddCard from '../../CarouselAddCard';
 import CarouselImageCard from '../../CarouselImageCard';
@@ -32,9 +31,10 @@ import {
 } from '../../../utils';
 
 import styles from './styles';
+import { borderWidths } from '@foundation';
 
-import { UnregisteredWatchlistItem } from '@types';
-import { FieldRef } from '../types';
+import type { UnregisteredWatchlistItem } from '@types';
+import type { FieldRef } from '../types';
 
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userBingeListMaxCount;

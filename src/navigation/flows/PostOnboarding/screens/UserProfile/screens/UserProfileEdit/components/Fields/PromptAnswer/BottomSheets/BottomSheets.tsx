@@ -5,18 +5,18 @@ import {
   useRef,
   useState,
 } from 'react';
+
 import {
   BottomMenuSheet,
   BottomMenuSheetRef,
   BottomSheet,
   BottomSheetRef,
-} from '@schmoozedating/oasis';
-
+} from '@components';
 import MenuSheetContent from '../MenuSheetContent';
 import PromptSheetContent from '../PromptSheetContent';
 import AnswerSheetContent from '../AnswerSheetContent';
 
-import { Props, Ref } from './types';
+import type { Props, Ref } from './types';
 
 const PROMPT_SHEET_SNAP_POINTS = ['60%', '90%'];
 

@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
+
 import {
   BottomSheet,
   BottomSheetRef,
@@ -14,9 +15,7 @@ import {
   Divider,
   Show,
   StyledText,
-} from '@schmoozedating/oasis';
-import { colors, dimensions } from '@schmoozedating/oasis/foundation';
-
+} from '@components';
 import BottomSheetContent from './BottomSheetContent';
 import PlusIcon from './PlusIcon';
 import SectionHeader from '../../SectionHeader';
@@ -31,10 +30,11 @@ import {
 } from '../../../utils';
 
 import styles from './styles';
+import { colors, dimensions } from '@foundation';
 
-import { AddArtistChipProps, ArtistChipProps } from './types';
-import { FieldRef } from '../types';
-import { UnregisteredArtist } from '@types';
+import type { AddArtistChipProps, ArtistChipProps } from './types';
+import type { FieldRef } from '../types';
+import type { UnregisteredArtist } from '@types';
 
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;

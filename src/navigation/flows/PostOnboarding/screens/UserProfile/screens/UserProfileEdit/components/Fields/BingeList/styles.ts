@@ -1,9 +1,6 @@
 import { StyleSheet } from 'react-native';
-import {
-  colors,
-  dimensions,
-  textVariants,
-} from '@schmoozedating/oasis/foundation';
+
+import { colors, dimensions, textVariants } from '@foundation';
 
 const styles = StyleSheet.create({
   carouselAddCardWrapper: {

@@ -1,10 +1,6 @@
 import { StyleSheet } from 'react-native';
-import {
-  colors,
-  dimensions,
-  gridSystem,
-  stroke,
-} from '@schmoozedating/oasis/foundation';
+
+import { colors, dimensions, gridSystem, stroke } from '@foundation';
 
 const styles = StyleSheet.create({
   bottomSheet: {

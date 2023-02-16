@@ -1,10 +1,6 @@
 import { StyleSheet } from 'react-native';
-import {
-  borderRadii,
-  colors,
-  dimensions,
-  stroke,
-} from '@schmoozedating/oasis/foundation';
+
+import { borderRadii, colors, dimensions, stroke } from '@foundation';
 
 const styles = StyleSheet.create({
   divider: {
