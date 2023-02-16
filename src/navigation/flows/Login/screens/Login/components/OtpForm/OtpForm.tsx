@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import Constants from 'expo-constants';
-import { Button, DogeContainer } from '@schmoozedating/oasis';
 
+import { Button, DogeContainer } from '@components';
 import OtpInput from '../OtpInput';
 
 import { Logger } from '@utils';
 
 import styles from './styles';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const OTP_LENGTH: number = Constants.expoConfig?.extra?.otpLength;
 

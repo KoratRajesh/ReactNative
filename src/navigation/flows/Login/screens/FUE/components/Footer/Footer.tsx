@@ -1,18 +1,19 @@
 import { Linking, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
+
 import {
   Button,
   ForwardIcon,
   StyledText,
   TextButton,
   WavyTopContainer,
-} from '@schmoozedating/oasis';
-import { dimensions } from '@schmoozedating/oasis/foundation';
+} from '@components';
 
 import styles from './styles';
+import { dimensions } from '@foundation';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
 

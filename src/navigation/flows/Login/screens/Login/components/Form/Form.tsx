@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import Constants from 'expo-constants';
-import { shallow } from 'zustand/shallow';
-import { Show } from '@schmoozedating/oasis';
+import shallow from 'zustand/shallow';
 
+import { Show } from '@components';
 import OtpForm from '../OtpForm';
 import OtpFormButtons from '../OtpFormButtons';
 import PhoneNumberForm from '../PhoneNumberForm';
@@ -16,7 +16,7 @@ import { Logger } from '@utils';
 
 import styles from './styles';
 
-import { OtpFormWithAuthProps } from './types';
+import type { OtpFormWithAuthProps } from './types';
 
 const COUNTRY_CODE: string = Constants.expoConfig?.extra?.countryCode;
 const COUNTRY_NAME: string = Constants.expoConfig?.extra?.countryName;

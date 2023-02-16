@@ -1,17 +1,13 @@
 import { Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  BackWithShaftIcon,
-  IconButton,
-  ScreenFrame,
-} from '@schmoozedating/oasis';
-import { dimensions } from '@schmoozedating/oasis/foundation';
 
+import { BackWithShaftIcon, IconButton, ScreenFrame } from '@components';
 import { Form } from './components';
 
 import styles from './styles';
+import { dimensions } from '@foundation';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const LoginScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();

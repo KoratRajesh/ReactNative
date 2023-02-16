@@ -3,7 +3,7 @@ import { shallow } from 'zustand/shallow';
 
 import { useAuth } from '@hooks';
 
-import { Args, Reducer } from './types';
+import type { Args, Reducer } from './types';
 
 const useNumberLogin = ({ countryCode }: Args) => {
   const { sendOtp, signInWithOtp } = useAuth(

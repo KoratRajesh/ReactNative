@@ -1,18 +1,14 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import {
-  Button,
-  DogeContainer,
-  StyledText,
-  TextField,
-} from '@schmoozedating/oasis';
+
+import { Button, DogeContainer, StyledText, TextField } from '@components';
 
 import { Logger } from '@utils';
 import { getFormattedNumberString } from '../../utils';
 
 import styles from './styles';
 
-import { CountryCodeChipProps, Props } from './types';
+import type { CountryCodeChipProps, Props } from './types';
 
 const NUMBER_PLACEHOLDER = '000-000-0000';
 const NUMBER_LENGTH = NUMBER_PLACEHOLDER.length;

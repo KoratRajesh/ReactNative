@@ -8,7 +8,7 @@ import Rings from '../Rings';
 
 import styles from './styles';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const AnimatedCloudRings = ({ progress }: Props) => {
   const bottomLeftCloudStyles = useAnimatedStyle(() => {

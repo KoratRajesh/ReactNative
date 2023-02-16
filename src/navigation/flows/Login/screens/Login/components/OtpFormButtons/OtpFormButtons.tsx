@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Button, StyledText } from '@schmoozedating/oasis';
+
+import { Button, StyledText } from '@components';
 
 import styles from './styles';
 
-import { Props, ResendOtpButtonProps } from './types';
+import type { Props, ResendOtpButtonProps } from './types';
 
 const OtpFormButtons = ({
   onAnotherMethodButtonPress,

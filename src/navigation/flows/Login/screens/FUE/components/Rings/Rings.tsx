@@ -1,11 +1,11 @@
 import { View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import Animated, { useAnimatedProps } from 'react-native-reanimated';
-import { colors, dimensions } from '@schmoozedating/oasis/foundation';
 
 import styles from './styles';
+import { colors, dimensions } from '@foundation';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 

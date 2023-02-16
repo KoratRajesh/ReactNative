@@ -5,12 +5,13 @@ import Animated, {
   useAnimatedStyle,
   withTiming,
 } from 'react-native-reanimated';
-import { StyledText, TextField } from '@schmoozedating/oasis';
-import { colors } from '@schmoozedating/oasis/foundation';
+
+import { StyledText, TextField } from '@components';
 
 import styles from './styles';
+import { colors } from '@foundation';
 
-import { DigitBoxProps, Props } from './types';
+import type { DigitBoxProps, Props } from './types';
 
 const DIGIT_PLACEHOLDER = '0';
 
