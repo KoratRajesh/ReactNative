@@ -1,4 +1,4 @@
-import { Stack, StyledText } from '@components';
+import { StyledText } from '@components';
 
 import { useChatList } from '@hooks';
 
@@ -9,11 +9,9 @@ const ConversationsSection = () => {
   console.log(data);
 
   return (
-    <Stack>
-      <StyledText style={styles.heading} variant="h3">
-        Conversations
-      </StyledText>
-    </Stack>
+    <StyledText style={styles.heading} variant="h3">
+      Conversations
+    </StyledText>
   );
 };
 
