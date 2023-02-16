@@ -40,7 +40,7 @@ const NetworkImage = ({
     <View style={[containerStyle, styles.wrapper]}>
       <Show when={!!source}>
         <Image
-          source={source}
+          source={source!}
           style={[networkImageStyle, style]}
           onLoad={imageLoadHandler}
           {...props}
