@@ -1,0 +1,13 @@
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  background: {
+    ...StyleSheet.absoluteFillObject,
+    height: '100%',
+    width: '100%',
+    zIndex: 0,
+  },
+  wrapper: { flex: 1 },
+});
+
+export default styles;
