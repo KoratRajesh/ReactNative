@@ -1,5 +1,6 @@
 import { NativeStackNavigationOptions } from '@react-navigation/native-stack';
-import { colors } from '@schmoozedating/oasis/foundation';
+
+import { colors } from '@foundation';
 
 const navigatorOptions: NativeStackNavigationOptions = {
   headerShown: false,

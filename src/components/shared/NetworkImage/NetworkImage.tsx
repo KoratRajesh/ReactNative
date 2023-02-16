@@ -6,7 +6,7 @@ import {
   View,
 } from 'react-native';
 
-import Show from '../../oasis/Show';
+import { Show } from '../../oasis';
 
 import styles from './styles';
 
