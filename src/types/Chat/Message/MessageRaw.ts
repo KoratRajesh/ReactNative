@@ -1,0 +1,147 @@
+import { MediaRaw } from '../Content';
+import { AskAQuestionRaw, IceBreakerRaw, ReactionRaw } from '../MessageMeta';
+
+interface MessageBaseRaw {
+  /** @description Epoch timestamp at which the message was sent by the user. */
+  created_at: number;
+
+  /** @description Flag denoting that the message was deleted. */
+  is_deleted: boolean;
+
+  /**
+   * @description UUID for the message.
+   *
+   * @remarks Created by backend.
+   */
+  message_id: number;
+
+  /**
+   * @description User ID of the sender.
+   *
+   * @remarks
+   * This can be 0 if the message is sent by Schmooze (in case of auto-drops OR humor
+   * match card).
+   */
+  sender: number;
+
+  /** @description Epoch timestamp at which the message was updated by the user. */
+  updated_at: number;
+}
+
+interface PromptMessage extends MessageBaseRaw {
+  /**
+   * @description Metadata related to the message. This holds information about
+   * **reactions** and **replied-to message** (in case the message is a reply) as well as
+   * engagement prompts by Schmooze — **ice breakers**, **ask a question**, **meme drop**,
+   * and other prompts.
+   */
+  meta: {
+    /**
+     * @description Contains information about the "Ask a Question" prompt.
+     *
+     * @remarks Contains data only if the `type` field has value `ask_a_question`
+     */
+    ask_a_question: AskAQuestionRaw;
+
+    /**
+     * @description Contains information about the "Ice Breaker" prompt.
+     *
+     * @remarks Contains data only if the `type` field has value `icebreaker`
+     */
+    icebreaker: IceBreakerRaw;
+
+    /**
+     * @description Contains information about the "Meme Drop" prompt.
+     *
+     * @remarks Contains data only if the `type` field has value `meme_drop`
+     */
+    meme_drop: MediaRaw[];
+  };
+
+  type: 'ask_a_question' | 'icebreaker' | 'meme_drop';
+}
+
+interface NonReplyMessage extends MessageBaseRaw {
+  /**
+   * @description Value of the message sent by the user.
+   *
+   * @remarks
+   * - Either `text` or `media` field has value at a time but both of these fields won't
+   *   have value at the same time.
+   * - If the `type` property's value is `text` then the `text` field will have value.
+   * - If the `type` property's value is `media` then the `media` field will have value.
+   * - If the `type` property's value is `reply` then either `text` or `media` field will
+   *   have value.
+   */
+  content: {
+    text: string | null;
+    media: MediaRaw[];
+  };
+
+  /**
+   * @description Metadata related to the message. This holds information about
+   * **reactions** and **replied-to message** (in case the message is a reply) as well as
+   * engagement prompts by Schmooze — **ice breakers**, **ask a question**, **meme drop**,
+   * and other prompts.
+   */
+  meta: {
+    /**
+     * @description Contains information about all reactions on current message.
+     *
+     * @remarks
+     * Contains data only if the `type` field is either `media`, `text`, or `reply`.
+     */
+    reactions: ReactionRaw[];
+  };
+
+  type: 'media' | 'text';
+}
+
+interface ReplyMessage extends MessageBaseRaw {
+  /**
+   * @description Value of the message sent by the user.
+   *
+   * @remarks
+   * - Either `text` or `media` field has value at a time but both of these fields won't
+   *   have value at the same time.
+   * - If the `type` property's value is `text` then the `text` field will have value.
+   * - If the `type` property's value is `media` then the `media` field will have value.
+   * - If the `type` property's value is `reply` then either `text` or `media` field will
+   *   have value.
+   */
+  content: {
+    text: string | null;
+    media: MediaRaw[];
+  };
+
+  /**
+   * @description Metadata related to the message. This holds information about
+   * **reactions** and **replied-to message** (in case the message is a reply) as well as
+   * engagement prompts by Schmooze — **ice breakers**, **ask a question**, **meme drop**,
+   * and other prompts.
+   */
+  meta: {
+    /**
+     * @description Contains information about all reactions on current message.
+     *
+     * @remarks
+     * Contains data only if the `type` field is either `media`, `text`, or `reply`.
+     */
+    reactions: ReactionRaw[];
+
+    /**
+     * @description
+     * Contains information about the message to which the current message is a reply.
+     */
+    reply: {
+      original_message: NonReplyMessage;
+      parent_message_id: number;
+    };
+  };
+
+  type: 'reply';
+}
+
+type MessageRaw = PromptMessage | NonReplyMessage | ReplyMessage;
+
+export type { MessageRaw };

@@ -15,4 +15,12 @@ interface AskAQuestionRaw {
   q: string;
 }
 
-export type { AskAQuestionRaw };
+interface AskAQuestion {
+  /** @description Value of the answer to the given question. */
+  answer: AskAQuestionRaw['a'];
+
+  /** @description Value of the question */
+  question: AskAQuestionRaw['q'];
+}
+
+export type { AskAQuestion, AskAQuestionRaw };

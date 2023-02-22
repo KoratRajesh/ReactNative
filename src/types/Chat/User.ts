@@ -1,6 +1,8 @@
-export interface UserRaw {
+import type { CamelCasedPropertiesDeep } from 'type-fest';
+
+interface UserRaw {
   first_name: string;
-  last_read_time: number;
+  last_read_time?: number;
   profile_pic_data: string;
   user_id: number;
 
@@ -13,7 +15,14 @@ export interface UserRaw {
    * - When value is `true`, the other user sees "Catfish Alert" dialog through which they
    *   can also report this user for catfish activity.
    */
-  show_suspicious_activity_prompt: boolean;
+  show_suspicious_activity_prompt?: boolean;
 
   // TODO: Fill `we_met_state` and `we_met_walkover_state`
 }
+
+interface User
+  extends CamelCasedPropertiesDeep<Omit<UserRaw, 'profile_pic_data'>> {
+  profilePicUrl: string;
+}
+
+export type { User, UserRaw };
