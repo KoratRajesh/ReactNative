@@ -1,0 +1,196 @@
+import type {
+  AskAQuestionMessage,
+  IceBreakerMessage,
+  IceBreakerRaw,
+  InterestIceBreaker,
+  Media,
+  MediaMessage,
+  MediaRaw,
+  MemeDropMessage,
+  MessageBase,
+  MessageRaw,
+  ProfileImageIceBreaker,
+  ProfileTextIceBreaker,
+  Reaction,
+  ReactionRaw,
+  ReplyMediaMessage,
+  ReplyTextMessage,
+  TextMessage,
+} from '@types';
+
+/**
+ * TODO: Find some way of determining exact return type depending upon the `type` property
+ * of `rawMessage` field and remove type-casting of this function across all places used.
+ */
+const transformRawMessage = (
+  rawMessage: MessageRaw,
+  isRepliedMessage = false
+):
+  | AskAQuestionMessage
+  | IceBreakerMessage
+  | MemeDropMessage
+  | MediaMessage
+  | ReplyMediaMessage
+  | TextMessage
+  | ReplyTextMessage => {
+  const parsedCommonData = {
+    createdAt: rawMessage.created_at,
+    isDeleted: rawMessage.is_deleted,
+    messageId: rawMessage.message_id,
+    senderId: rawMessage.sender,
+    updatedAt: rawMessage.updated_at,
+  } satisfies Omit<MessageBase, 'type'>;
+
+  switch (rawMessage.type) {
+    case 'ask_a_question': {
+      const askAQuestionDataRaw = rawMessage.meta.ask_a_question;
+
+      return {
+        ...parsedCommonData,
+        type: 'askAQuestion',
+        content: {
+          answer: askAQuestionDataRaw.a,
+          question: askAQuestionDataRaw.q,
+        },
+      } satisfies AskAQuestionMessage;
+    }
+
+    case 'icebreaker': {
+      const iceBreakerDataRaw = rawMessage.meta.icebreaker;
+
+      return {
+        ...parsedCommonData,
+        type: 'iceBreaker',
+        content: transformIceBreaker(iceBreakerDataRaw),
+      } satisfies IceBreakerMessage;
+    }
+
+    case 'meme_drop': {
+      return {
+        ...parsedCommonData,
+        type: 'memeDrop',
+        content: transformMedia(rawMessage.meta.meme_drop),
+      } satisfies MemeDropMessage;
+    }
+
+    case 'media': {
+      return {
+        ...parsedCommonData,
+        type: 'media',
+        content: transformMedia(rawMessage.content.media),
+        reactions: transformReactions(rawMessage.meta.reactions),
+      } satisfies MediaMessage;
+    }
+
+    case 'text': {
+      return {
+        ...parsedCommonData,
+        type: 'text',
+        content: rawMessage.content.text ?? '',
+        reactions: transformReactions(rawMessage.meta.reactions),
+      } satisfies TextMessage;
+    }
+
+    default: {
+      if (isRepliedMessage) {
+        if (rawMessage.content.text) {
+          return {
+            ...parsedCommonData,
+            type: 'text',
+            content: rawMessage.content.text,
+            reactions: transformReactions(rawMessage.meta.reactions),
+          } satisfies TextMessage;
+        } else {
+          return {
+            ...parsedCommonData,
+            type: 'media',
+            content: transformMedia(rawMessage.content.media),
+            reactions: transformReactions(rawMessage.meta.reactions),
+          } satisfies MediaMessage;
+        }
+      }
+
+      if (rawMessage.content.text) {
+        return {
+          ...parsedCommonData,
+          type: 'textReply',
+          content: rawMessage.content.text,
+          reactions: transformReactions(rawMessage.meta.reactions),
+          reply: transformRawMessage(
+            rawMessage.meta.reply.original_message,
+            true
+          ) as ReplyTextMessage['reply'],
+        } satisfies ReplyTextMessage;
+      } else {
+        return {
+          ...parsedCommonData,
+          type: 'mediaReply',
+          content: transformMedia(rawMessage.content.media),
+          reactions: transformReactions(rawMessage.meta.reactions),
+          reply: transformRawMessage(
+            rawMessage.meta.reply.original_message,
+            true
+          ) as ReplyMediaMessage['reply'],
+        } satisfies ReplyMediaMessage;
+      }
+    }
+  }
+};
+
+const transformIceBreaker = (rawIceBreaker: IceBreakerRaw) => {
+  const iceBreakerType = rawIceBreaker.section;
+
+  switch (iceBreakerType) {
+    case 'movie':
+    case 'music':
+      return {
+        headingText: rawIceBreaker.heading_text,
+        imageUrl: rawIceBreaker.image_url,
+        label: rawIceBreaker.data,
+        section: rawIceBreaker.section,
+      } as InterestIceBreaker;
+    case 'gallery':
+    case 'meme':
+      return {
+        headingText: rawIceBreaker.heading_text,
+        imageUrl: rawIceBreaker.image_url,
+        section: rawIceBreaker.section,
+      } as ProfileImageIceBreaker;
+    case 'prompt':
+    case 'school':
+    case 'work':
+      return {
+        headingText: rawIceBreaker.heading_text,
+        label: rawIceBreaker.data,
+        section: rawIceBreaker.section,
+      } as ProfileTextIceBreaker;
+  }
+};
+
+const transformMedia = (rawMedia: MediaRaw[]) => {
+  const parsedMedia: Media[] = rawMedia.map((data) => {
+    return {
+      isDeleted: data.is_deleted,
+      mediaId: data.media_id,
+      type: data.type,
+      url: data.url,
+    };
+  });
+
+  return parsedMedia;
+};
+
+const transformReactions = (rawReactionList: ReactionRaw[]) => {
+  const parsedReactions: Reaction[] = rawReactionList.map((reactionData) => {
+    return {
+      reactedAt: reactionData.reacted_at,
+      reaction: reactionData.reaction,
+      reactionId: reactionData.reaction_id,
+      sender: reactionData.sender,
+    };
+  });
+
+  return parsedReactions;
+};
+
+export default transformRawMessage;
