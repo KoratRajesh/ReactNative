@@ -11,11 +11,11 @@ import Constants from 'expo-constants';
 
 import {
   Chip,
-  Divider,
   InteractiveTag,
   RawField,
   Show,
   WavyBottomSheet,
+  WavyDivider,
 } from '@components';
 
 import styles from './styles';
@@ -117,7 +117,7 @@ const PronounsField = forwardRef<FormFieldRef<'PRONOUNS'>, Props<'PRONOUNS'>>(
         >
           <View style={styles.wrapper}>
             <Show when={!isFirstField}>
-              <Divider />
+              <WavyDivider />
             </Show>
             <RawField
               isFocused

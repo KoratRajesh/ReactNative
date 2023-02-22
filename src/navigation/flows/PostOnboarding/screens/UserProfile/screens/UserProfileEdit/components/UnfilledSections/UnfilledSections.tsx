@@ -1,6 +1,6 @@
 import { Image, Pressable, View } from 'react-native';
 
-import { Divider, Show, StyledText } from '@components';
+import { Show, StyledText, WavyDivider } from '@components';
 import SectionHeader from '../SectionHeader';
 
 import { useUnfilledSectionList } from '../../hooks';
@@ -64,7 +64,7 @@ const UnfilledSections = ({ pressHandlers }: Props) => {
   return (
     <Show when={hasUnfilledSections}>
       <View style={styles.wrapper}>
-        <Divider />
+        <WavyDivider />
         <View style={styles.contentWrapper}>
           <SectionHeader
             heading="Profile sections"

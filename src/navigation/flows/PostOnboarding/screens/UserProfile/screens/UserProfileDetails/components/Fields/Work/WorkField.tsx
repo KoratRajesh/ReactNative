@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import LabelValue from '../LabelValue';
-import { Divider, Show } from '@components';
+import { Show, WavyDivider } from '@components';
 
 import { useUserDetailsQuery } from '@hooks';
 
@@ -18,7 +18,7 @@ const WorkField = () => {
   return (
     <Show when={hasData}>
       <View style={styles.wrapper}>
-        <Divider />
+        <WavyDivider />
         <LabelValue label="I work at" value={work} />
       </View>
     </Show>

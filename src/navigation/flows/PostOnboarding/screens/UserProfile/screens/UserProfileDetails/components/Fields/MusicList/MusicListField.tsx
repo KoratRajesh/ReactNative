@@ -1,6 +1,6 @@
 import { Image, View } from 'react-native';
 
-import { Divider, Show, StyledText } from '@components';
+import { Show, StyledText, WavyDivider } from '@components';
 
 import { useUserDetailsQuery } from '@hooks';
 
@@ -29,7 +29,7 @@ const MusicListField = () => {
   return (
     <Show when={hasData}>
       <View style={styles.wrapper}>
-        <Divider />
+        <WavyDivider />
 
         <View style={styles.contentWrapper}>
           <StyledText style={styles.title} variant="h4">

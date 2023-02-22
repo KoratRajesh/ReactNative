@@ -1,6 +1,5 @@
 // Default exports
 export { default as Chip } from './Chip';
-export { default as Divider } from './Divider';
 export { default as DogeContainer } from './DogeContainer';
 export { default as LinkText } from './LinkText';
 export { default as OutlinedText } from './OutlinedText';

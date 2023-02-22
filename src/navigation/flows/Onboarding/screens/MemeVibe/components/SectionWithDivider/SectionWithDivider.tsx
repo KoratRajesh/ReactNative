@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Chip, Divider, StyledText } from '@components';
+import { Chip, StyledText, WavyDivider } from '@components';
 
 import styles from './styles';
 
@@ -28,7 +28,7 @@ const SectionWithDivider = ({
 
   return (
     <View>
-      <Divider />
+      <WavyDivider />
       <StyledText style={styles.title} variant="b1-m">
         {title}
       </StyledText>

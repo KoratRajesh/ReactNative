@@ -4,11 +4,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import DatePicker from 'react-native-date-picker';
 
 import {
-  Divider,
   RawField,
   Show,
   StyledText,
   WavyBottomSheet,
+  WavyDivider,
 } from '@components';
 import InputValue from '../../InputValue';
 
@@ -100,7 +100,7 @@ const AgeField = forwardRef<FormFieldRef<'AGE'>, AgeFieldProps>(
         >
           <View style={styles.wrapper}>
             <Show when={!isFirstField}>
-              <Divider />
+              <WavyDivider />
             </Show>
             <RawField
               isFocused

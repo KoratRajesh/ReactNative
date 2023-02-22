@@ -4,12 +4,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
 import {
-  Divider,
   RadioTile,
   RawField,
   Show,
   StyledText,
   WavyBottomSheet,
+  WavyDivider,
 } from '@components';
 import InputValue from '../../InputValue';
 
@@ -101,7 +101,7 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props<'GENDER'>>(
         >
           <View style={styles.wrapper}>
             <Show when={!isFirstField}>
-              <Divider />
+              <WavyDivider />
             </Show>
             <RawField
               isFocused

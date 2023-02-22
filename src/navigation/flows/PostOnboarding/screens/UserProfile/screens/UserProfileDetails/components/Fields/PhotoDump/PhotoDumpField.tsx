@@ -1,6 +1,6 @@
 import { Image, View } from 'react-native';
 
-import { Carousel, Divider, Show, StyledText } from '@components';
+import { Carousel, Show, StyledText, WavyDivider } from '@components';
 
 import { useUserDetailsQuery } from '@hooks';
 
@@ -25,7 +25,7 @@ const PhotoDumpField = () => {
   return (
     <Show when={hasData}>
       <View style={styles.wrapper}>
-        <Divider />
+        <WavyDivider />
         <View style={styles.contentWrapper}>
           <StyledText style={styles.title} variant="h4">
             My photo dump

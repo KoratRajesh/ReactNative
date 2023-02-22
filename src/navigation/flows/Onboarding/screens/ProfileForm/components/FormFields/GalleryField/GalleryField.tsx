@@ -9,11 +9,11 @@ import {
   ButtonProps,
   Carousel,
   CrossIcon,
-  Divider,
   InfoIcon,
   Show,
   StyledText,
   WavyBottomSheet,
+  WavyDivider,
 } from '@components';
 import AddImageTile from '../../AddImageTile';
 
@@ -146,7 +146,7 @@ const GalleryField = forwardRef<FormFieldRef<'GALLERY'>, Props>(
       <>
         <View style={styles.wrapper}>
           <Show when={!isFirstField && isFocused}>
-            <Divider />
+            <WavyDivider />
           </Show>
 
           <View style={styles.contentWrapper}>

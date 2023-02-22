@@ -1,7 +1,13 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { View } from 'react-native';
 
-import { Divider, EditIcon, IconButton, Show, StyledText } from '@components';
+import {
+  EditIcon,
+  IconButton,
+  Show,
+  StyledText,
+  WavyDivider,
+} from '@components';
 import BottomSheets, { BottomSheetsRef } from './BottomSheets';
 
 import { useToast } from '@providers';
@@ -70,7 +76,7 @@ const PromptAnswerField = forwardRef<FieldRef>((_, ref) => {
     <>
       <Show when={hasData}>
         <View style={styles.wrapper}>
-          <Divider />
+          <WavyDivider />
 
           <View style={styles.cardWrapper}>
             <View style={styles.header}>

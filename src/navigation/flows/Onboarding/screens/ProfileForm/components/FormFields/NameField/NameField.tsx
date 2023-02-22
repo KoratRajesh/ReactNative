@@ -1,7 +1,7 @@
 import { forwardRef, useImperativeHandle, useState } from 'react';
 import { View } from 'react-native';
 
-import { Divider, Show, TextField, WavyTopContainer } from '@components';
+import { Show, TextField, WavyTopContainer, WavyDivider } from '@components';
 import KeyboardAccessoryView from '../../KeyboardAccessoryView';
 import InputValue from '../../InputValue';
 
@@ -70,7 +70,7 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
         <>
           <View style={styles.wrapper}>
             <Show when={!isFirstField}>
-              <Divider />
+              <WavyDivider />
             </Show>
             <TextField
               autoFocus

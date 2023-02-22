@@ -3,7 +3,12 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import { Button, Divider, OutlinedText, WavyBottomSheet } from '@components';
+import {
+  Button,
+  OutlinedText,
+  WavyBottomSheet,
+  WavyDivider,
+} from '@components';
 import AgeRange from '../AgeRange';
 import GenderList from '../GenderList';
 
@@ -75,7 +80,7 @@ const Form = ({
 
           <GenderList value={selectedGenders} onToggle={toggleGender} />
         </View>
-        <Divider />
+        <WavyDivider />
         <AgeRange value={ageRange} onChange={updateAgeRange} />
       </View>
 

@@ -12,9 +12,9 @@ import {
   BottomSheet,
   BottomSheetRef,
   CrossIcon,
-  Divider,
   Show,
   StyledText,
+  WavyDivider,
 } from '@components';
 import BottomSheetContent from './BottomSheetContent';
 import PlusIcon from './PlusIcon';
@@ -143,7 +143,7 @@ const MusicListField = forwardRef<FieldRef>((_, ref) => {
     <>
       <Show when={hasData}>
         <View style={styles.wrapper}>
-          <Divider />
+          <WavyDivider />
           <View style={styles.contentWrapper}>
             <SectionHeader
               heading="My playlist"

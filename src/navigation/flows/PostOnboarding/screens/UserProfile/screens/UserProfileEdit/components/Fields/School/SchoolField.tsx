@@ -6,9 +6,9 @@ import {
   BottomMenuSheetRef,
   BottomSheet,
   BottomSheetRef,
-  Divider,
   Show,
   StyledText,
+  WavyDivider,
 } from '@components';
 import BottomSheetContent from './BottomSheetContent';
 import EditableLabelText from '../../EditableLabelText';
@@ -65,7 +65,7 @@ const SchoolField = forwardRef<FieldRef>((_, ref) => {
     <>
       <Show when={hasData}>
         <View style={styles.wrapper}>
-          <Divider />
+          <WavyDivider />
           <EditableLabelText
             label="I go to school at"
             value={school}
