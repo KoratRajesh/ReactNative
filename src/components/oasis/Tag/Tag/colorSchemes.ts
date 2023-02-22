@@ -7,6 +7,10 @@ const colorSchemes = {
     backgroundColor: colors.dGray,
     textColor: colors.white,
   },
+  green: {
+    backgroundColor: colors.aquamarineGreenLight,
+    textColor: colors.vampireBlack,
+  },
   lightPurple: {
     backgroundColor: colors.chalkPurple,
     textColor: colors.vampireBlack,
