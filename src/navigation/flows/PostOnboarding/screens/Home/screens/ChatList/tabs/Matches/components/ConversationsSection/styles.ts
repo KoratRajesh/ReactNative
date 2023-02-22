@@ -1,9 +1,11 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   heading: { color: colors.vampireBlack },
+  tileWrapper: { width: '100%' },
+  wrapper: { gap: dimensions[1] },
 });
 
 export default styles;

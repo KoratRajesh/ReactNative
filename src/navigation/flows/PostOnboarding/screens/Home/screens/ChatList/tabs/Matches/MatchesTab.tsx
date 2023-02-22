@@ -1,16 +1,16 @@
 import { ScrollView } from 'react-native';
 
 import { ConversationsSection, NewMatchesSection } from './components';
-import { Divider } from '@components';
 
 import styles from './styles';
 
-const MatchesTab = () => {
+import type { Props } from './types';
+
+const MatchesTab = ({ maxVisibleConversations }: Props) => {
   return (
     <ScrollView contentContainerStyle={styles.wrapper}>
       <NewMatchesSection />
-      <Divider />
-      <ConversationsSection />
+      <ConversationsSection maxVisibleCount={maxVisibleConversations} />
     </ScrollView>
   );
 };

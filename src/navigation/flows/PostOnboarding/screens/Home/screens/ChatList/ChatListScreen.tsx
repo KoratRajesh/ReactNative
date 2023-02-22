@@ -11,6 +11,8 @@ import { dimensions } from '@foundation';
 
 import type { Props } from './types';
 
+const MAX_CHATROOMS_VISIBLE = 10;
+
 const ChatListScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
@@ -32,7 +34,7 @@ const ChatListScreen = ({ navigation }: Props) => {
       </View>
 
       <View style={styles.card}>
-        <MatchesTab />
+        <MatchesTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
       </View>
     </View>
   );
