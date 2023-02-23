@@ -1,4 +1,5 @@
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+import { Image } from 'expo-image';
 
 import { Carousel, Show, StyledText, WavyDivider } from '@components';
 
@@ -17,7 +18,7 @@ const PhotoDumpField = () => {
   const renderedImages = gallery.map((imageUrl) => {
     return (
       <View key={imageUrl} style={styles.tile}>
-        <Image source={{ uri: imageUrl }} style={styles.image} />
+        <Image source={imageUrl} style={styles.image} />
       </View>
     );
   });

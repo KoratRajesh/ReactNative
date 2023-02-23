@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+import { Image } from 'expo-image';
 
 import { EditIcon, IconButton } from '@components';
 
@@ -46,7 +47,7 @@ const ProfilePic = () => {
 
   return (
     <View style={styles.wrapper}>
-      <Image source={{ uri: localPicUrl ?? picUrl }} style={styles.image} />
+      <Image source={localPicUrl ?? picUrl} style={styles.image} />
 
       <View style={styles.buttonWrapper}>
         <IconButton

@@ -1,5 +1,6 @@
 import { ReactNode, useReducer } from 'react';
 import { Image, View } from 'react-native';
+import { Image as ExpoImage } from 'expo-image';
 import { PortalHost } from '@gorhom/portal';
 
 import { Button, CrossIcon, OutlinedText, Show, StyledText } from '@components';
@@ -117,10 +118,7 @@ const ItemRow = ({ items, maxItemsCount }: ItemRowProps) => {
   items.forEach((item) => {
     renderedItems.push(
       <View key={item.externalId} style={styles.rowItem}>
-        <Image
-          source={{ uri: item.thumbnailUrl }}
-          style={styles.rowItemImage}
-        />
+        <ExpoImage source={item.thumbnailUrl} style={styles.rowItemImage} />
 
         <View style={styles.rowItemIconButton}>
           <CrossIcon color={colors.white} size={dimensions[2.5]} />

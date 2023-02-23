@@ -5,7 +5,8 @@ import {
   useReducer,
   useRef,
 } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Image } from 'expo-image';
 import Constants from 'expo-constants';
 
 import {
@@ -171,11 +172,7 @@ const MusicListField = forwardRef<FieldRef>((_, ref) => {
 const ArtistChip = ({ name, photoUrl, onRemove }: ArtistChipProps) => {
   return (
     <View style={styles.chip}>
-      <Image
-        resizeMode="cover"
-        source={{ uri: photoUrl }}
-        style={styles.chipImage}
-      />
+      <Image contentFit="cover" source={photoUrl} style={styles.chipImage} />
 
       <StyledText style={styles.addChipText} variant="b2-m">
         {name}

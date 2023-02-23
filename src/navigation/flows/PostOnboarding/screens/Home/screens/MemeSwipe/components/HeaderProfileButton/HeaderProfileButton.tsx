@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
-import { ActivityIndicator, Image } from 'react-native';
+import { ActivityIndicator } from 'react-native';
+import { Image } from 'expo-image';
 
 import { IconButton, Show } from '@components';
 
@@ -27,7 +28,7 @@ const Icon = () => {
 
   return (
     <Show when={!!imageUrl}>
-      <Image source={{ uri: imageUrl }} style={styles.image} />
+      <Image source={imageUrl} style={styles.image} />
     </Show>
   );
 };

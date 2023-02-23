@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+import { Image } from 'expo-image';
 import { Portal } from '@gorhom/portal';
 import { FlashList } from '@shopify/flash-list';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
@@ -109,8 +110,9 @@ const Tile = ({ isSelected, name, posterUrl, onPress }: TileProps) => {
   return (
     <View style={styles.tile}>
       <Image
-        resizeMode="cover"
-        source={{ uri: posterUrl }}
+        contentFit="cover"
+        recyclingKey={posterUrl}
+        source={posterUrl}
         style={styles.tilePoster}
       />
 

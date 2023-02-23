@@ -1,6 +1,7 @@
-import { Image, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Image } from 'expo-image';
 
-import { CrossIcon, NetworkImage } from '@components';
+import { CrossIcon } from '@components';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
@@ -17,7 +18,7 @@ const CarouselImageCard = ({
     resizeMode === 'contain' ? (
       <Image
         blurRadius={50}
-        source={{ uri: localImageUrl ?? url }}
+        source={localImageUrl ?? url}
         style={styles.cardImageBackground}
       />
     ) : null;
@@ -26,13 +27,12 @@ const CarouselImageCard = ({
     <View style={styles.card}>
       {renderedBackground}
 
-      <NetworkImage
-        resizeMode={resizeMode}
+      <Image
+        contentFit={resizeMode}
+        placeholder={localImageUrl}
+        placeholderContentFit={resizeMode}
+        source={url}
         style={styles.cardImage}
-        {...(url ? { source: { uri: url } } : null)}
-        {...(localImageUrl
-          ? { localFallbackSource: { uri: localImageUrl } }
-          : null)}
       />
 
       <Pressable style={styles.cardCrossButton} onPress={onRemove}>

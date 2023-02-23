@@ -13,7 +13,7 @@ import type { Props } from './types';
 const UserProfileDetailsScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
-    paddingBottom: Math.max(bottom, dimensions[10]),
+    paddingBottom: Math.max(bottom, dimensions[6]),
     paddingTop: Math.max(top, dimensions[14]),
   };
 

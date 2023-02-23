@@ -1,4 +1,5 @@
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+import { Image } from 'expo-image';
 
 import { Carousel, Show, StyledText, WavyDivider } from '@components';
 
@@ -21,15 +22,11 @@ const MemesField = () => {
       <View key={imageUrl} style={styles.tile}>
         <Image
           blurRadius={50}
-          resizeMode="cover"
-          source={{ uri: imageUrl }}
+          contentFit="cover"
+          source={imageUrl}
           style={[styles.image, styles.coverImage]}
         />
-        <Image
-          resizeMode="contain"
-          source={{ uri: imageUrl }}
-          style={styles.image}
-        />
+        <Image contentFit="contain" source={imageUrl} style={styles.image} />
       </View>
     );
   });

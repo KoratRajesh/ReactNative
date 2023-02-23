@@ -1,4 +1,5 @@
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+import { Image } from 'expo-image';
 
 import { Show, StyledText, WavyDivider } from '@components';
 
@@ -45,7 +46,7 @@ const MusicListField = () => {
 const ArtistChip = ({ imageUrl, name }: ArtistChipProps) => {
   return (
     <View style={styles.chip}>
-      <Image source={{ uri: imageUrl }} style={styles.chipImage} />
+      <Image source={imageUrl} style={styles.chipImage} />
       <StyledText style={styles.chipTitle} variant="b2-m">
         {name}
       </StyledText>

@@ -1,5 +1,5 @@
 import { Image, StyleSheet, View } from 'react-native';
-import { Blurhash } from 'react-native-blurhash';
+import { Image as ExpoImage } from 'expo-image';
 import { ResizeMode, Video } from 'expo-av';
 
 import styles from './styles';
@@ -31,7 +31,7 @@ const CardContent = ({
 
   return (
     <View style={styles.wrapper}>
-      <Blurhash blurhash={blurhash} style={StyleSheet.absoluteFillObject} />
+      <ExpoImage placeholder={blurhash} style={StyleSheet.absoluteFillObject} />
       {renderedContent}
     </View>
   );

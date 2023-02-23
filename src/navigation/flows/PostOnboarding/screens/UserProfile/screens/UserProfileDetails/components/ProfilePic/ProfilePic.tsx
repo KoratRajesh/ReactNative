@@ -1,4 +1,4 @@
-import { Image } from 'react-native';
+import { Image } from 'expo-image';
 
 import { useUserDetailsQuery } from '@hooks';
 
@@ -11,11 +11,7 @@ const ProfilePic = () => {
   });
 
   return (
-    <Image
-      resizeMode="cover"
-      source={{ uri: profilePhotoUrl }}
-      style={styles.image}
-    />
+    <Image contentFit="cover" source={profilePhotoUrl} style={styles.image} />
   );
 };
 
