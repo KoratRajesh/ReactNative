@@ -1,10 +1,12 @@
 import type { ColorValue } from 'react-native';
 
+import { convertBase100ToHex } from '@utils';
+
 import { colors } from '@foundation';
 
 const colorSchemes = {
   transparent: {
-    backgroundColor: colors.dGray,
+    backgroundColor: colors.vampireBlack + convertBase100ToHex(40),
     textColor: colors.white,
   },
   green: {
