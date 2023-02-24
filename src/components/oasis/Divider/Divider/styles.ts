@@ -1,11 +1,14 @@
 import { StyleSheet } from 'react-native';
 
-import { borderWidths, colors } from '@foundation';
+import { borderRadii, borderWidths, colors } from '@foundation';
 
 const styles = StyleSheet.create({
   wrapper: {
-    borderColor: colors.chillGrey3,
-    borderWidth: borderWidths['thick'],
+    backgroundColor: colors.chillGrey3,
+    borderRadius: borderRadii['2xs'],
+
+    // Used height here instead of border because of a very thin white line.
+    height: 2 * borderWidths['thick'],
     width: '100%',
   },
 });
