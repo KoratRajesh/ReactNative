@@ -1,19 +1,13 @@
-import type {
-  NativeStackNavigationProp,
-  NativeStackScreenProps,
-} from '@react-navigation/native-stack';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import type { OnboardingFlowStackParamList } from '../../types';
-
-export type ProfileFormScreenNavigationProp = NativeStackNavigationProp<
-  OnboardingFlowStackParamList,
-  'ProfileForm'
->;
 
 export type Props = NativeStackScreenProps<
   OnboardingFlowStackParamList,
   'ProfileForm'
 >;
+
+export type ProfileFormScreenNavigationProp = Props['navigation'];
 
 export type UserDetailsFormFieldType = {
   NAME: string;

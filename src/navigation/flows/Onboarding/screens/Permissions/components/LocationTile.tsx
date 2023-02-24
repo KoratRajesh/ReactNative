@@ -20,7 +20,7 @@ const LocationTile = () => {
       if (isEnabled) {
         const status = await LocationManager.requestPermission();
         if (status !== 'GRANTED') {
-          return;
+          throw new Error('Location permission denied!');
         }
 
         const { latitude, longitude } = await LocationManager.getCoordinates();
