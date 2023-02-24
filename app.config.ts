@@ -124,6 +124,7 @@ const config: ExpoConfig = {
         PhotoLibraryUsageDescription: `Allow ${APP_NAME} to access your photos`,
         CameraUsageDescription: `Allow ${APP_NAME} to access your camera`,
         MicrophoneUsageDescription: `Allow ${APP_NAME} to access your microphone`,
+        NSContactsUsageDescription: `Allow ${APP_NAME} to access your contacts`,
       },
     ],
   ],
@@ -155,8 +156,8 @@ const config: ExpoConfig = {
         ? 'lcfnksw5-staging-user-memes'
         : 'jgppk1fx-user-memes',
     },
-    countryCode: IS_STAGING ? '+91' : '+1',
-    countryName: IS_STAGING ? 'IN' : 'US',
+    countryCode: '+1',
+    countryName: 'US',
     otpLength: 6,
     renderedSwipeableMemesCount: 5,
     requestRetryCount: 3,

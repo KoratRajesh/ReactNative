@@ -8,7 +8,7 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
-import { LocationTile, NotificationsTile } from './components';
+import { ContactsTile, LocationTile, NotificationsTile } from './components';
 
 import { useFinishOnboardingHandler } from '../../providers';
 
@@ -38,6 +38,8 @@ const PermissionsScreen = () => {
             <NotificationsTile />
             <View style={styles.divider} />
             <LocationTile />
+            <View style={styles.divider} />
+            <ContactsTile />
           </InnerShadowView>
 
           <Button

@@ -7419,6 +7419,13 @@ expo-constants@~14.2.0, expo-constants@~14.2.1:
     "@expo/config" "~8.0.0"
     uuid "^3.3.2"
 
+expo-contacts@^11.0.1:
+  version "11.0.1"
+  resolved "https://registry.yarnpkg.com/expo-contacts/-/expo-contacts-11.0.1.tgz#5662e002e76915494ffab2a4b7a52a755769bb5a"
+  integrity sha512-tyoPNySlTgYMnz6dhn47TUpiEbjXYrChruzhsSq0cW/m8Yc8TDT310FuFw0jZQn+FF0a4gMDye2a47YWmtkoOg==
+  dependencies:
+    uuid "^3.4.0"
+
 expo-dev-client@~2.1.1:
   version "2.1.1"
   resolved "https://registry.yarnpkg.com/expo-dev-client/-/expo-dev-client-2.1.1.tgz#d1214b7779bc1dde9a47df58d076e66ab19d5d6c"
