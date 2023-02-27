@@ -1,5 +1,5 @@
 import { ReactNode, useReducer } from 'react';
-import { Image, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { PortalHost } from '@gorhom/portal';
 
@@ -34,6 +34,10 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
     dispatch({ item, action: 'ADD' });
   };
 
+  const removeMediaItem = (item: UnregisteredArtist) => {
+    dispatch({ item, action: 'REMOVE' });
+  };
+
   const hasListReachedLimit = musicItems.size === maxItemsCount;
   const limitReachedMessage = `"Top ${maxItemsCount}" artists added to your profile`;
 
@@ -66,7 +70,13 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
         <View style={styles.body}>
           <Show fallback={<NoItemPlaceholder />} when={isListNonEmpty}>
             <View style={styles.rowWrapper}>
-              <ItemRow items={musicItems} maxItemsCount={maxItemsCount} />
+              <ItemRow
+                items={musicItems}
+                maxItemsCount={maxItemsCount}
+                onRemove={(item) => {
+                  removeMediaItem(item);
+                }}
+              />
             </View>
           </Show>
 
@@ -113,7 +123,7 @@ const NoItemPlaceholder = () => {
   );
 };
 
-const ItemRow = ({ items, maxItemsCount }: ItemRowProps) => {
+const ItemRow = ({ items, maxItemsCount, onRemove }: ItemRowProps) => {
   const renderedItems: ReactNode[] = [];
   items.forEach((item) => {
     renderedItems.push(
@@ -121,7 +131,13 @@ const ItemRow = ({ items, maxItemsCount }: ItemRowProps) => {
         <ExpoImage source={item.thumbnailUrl} style={styles.rowItemImage} />
 
         <View style={styles.rowItemIconButton}>
-          <CrossIcon color={colors.white} size={dimensions[2.5]} />
+          <Pressable
+            onPress={() => {
+              onRemove(item);
+            }}
+          >
+            <CrossIcon color={colors.white} size={dimensions[4]} />
+          </Pressable>
         </View>
       </View>
     );

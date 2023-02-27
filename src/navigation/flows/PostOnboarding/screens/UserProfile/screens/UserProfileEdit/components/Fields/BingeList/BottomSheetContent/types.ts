@@ -9,4 +9,5 @@ export interface Props {
 export interface ItemRowProps {
   items: Map<number, UnregisteredWatchlistItem>;
   maxItemsCount: number;
+  onRemove: (UnregisteredWatchlistItem) => void;
 }
