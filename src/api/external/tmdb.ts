@@ -37,7 +37,7 @@ const searchMedia: SearchMediaApi = async ({ abortSignal, searchTerm }) => {
   const response = await fetch(
     `${API}/search/multi?api_key=${API_KEY}&query=${encodeURI(
       searchTerm
-    )}&include_adult`,
+    )}&include_adult=0`,
     {
       headers: { 'Content-Type': 'application/json' },
       signal: abortSignal,

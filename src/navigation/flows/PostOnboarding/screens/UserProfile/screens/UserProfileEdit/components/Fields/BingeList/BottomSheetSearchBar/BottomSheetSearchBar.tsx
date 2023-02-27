@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Portal } from '@gorhom/portal';
 import { FlashList } from '@shopify/flash-list';
@@ -70,6 +70,7 @@ const BottomSheetSearchBar = ({ selectedItems, onAdd }: Props) => {
                 contentContainerStyle={styles.searchMenuList}
                 data={mediaList}
                 estimatedItemSize={dimensions[16]}
+                keyboardShouldPersistTaps="handled"
                 renderItem={({ item }) => {
                   const addMediaItemAndCloseMenu = () => {
                     onAdd(item);
@@ -108,27 +109,28 @@ const Tile = ({ isSelected, name, posterUrl, onPress }: TileProps) => {
   );
 
   return (
-    <View style={styles.tile}>
-      <Image
-        contentFit="cover"
-        recyclingKey={posterUrl}
-        source={posterUrl}
-        style={styles.tilePoster}
-      />
+    <Pressable onPress={onPress}>
+      <View style={styles.tile}>
+        <Image
+          contentFit="cover"
+          recyclingKey={posterUrl}
+          source={posterUrl}
+          style={styles.tilePoster}
+        />
 
-      <View style={styles.tileLabelWrapper}>
-        <StyledText style={styles.tileLabel} variant="b1-m">
-          {name}
-        </StyledText>
+        <View style={styles.tileLabelWrapper}>
+          <StyledText style={styles.tileLabel} variant="b1-m">
+            {name}
+          </StyledText>
+        </View>
+
+        <IconButton
+          colorScheme={colorScheme}
+          icon={renderedButtonIcon}
+          size="sm"
+        />
       </View>
-
-      <IconButton
-        colorScheme={colorScheme}
-        icon={renderedButtonIcon}
-        size="sm"
-        onPress={onPress}
-      />
-    </View>
+    </Pressable>
   );
 };
 
