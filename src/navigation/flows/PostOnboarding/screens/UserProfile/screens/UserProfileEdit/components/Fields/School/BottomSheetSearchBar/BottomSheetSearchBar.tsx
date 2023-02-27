@@ -85,7 +85,10 @@ const BottomSheetSearchBar = ({ onSelect }: Props) => {
         <Portal hostName="schoolSearchMenu">
           <View style={styles.searchMenuWrapper}>
             <OuterShadowView>
-              <ScrollView contentContainerStyle={styles.searchMenuList}>
+              <ScrollView
+                contentContainerStyle={styles.searchMenuList}
+                keyboardShouldPersistTaps="always"
+              >
                 {renderedList}
               </ScrollView>
             </OuterShadowView>
