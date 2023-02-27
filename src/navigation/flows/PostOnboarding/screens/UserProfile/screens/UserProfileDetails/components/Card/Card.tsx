@@ -31,6 +31,7 @@ const Card = () => {
   return (
     <View style={styles.wrapper}>
       <Animated.ScrollView
+        bounces={false}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         onScroll={updatePercent}
