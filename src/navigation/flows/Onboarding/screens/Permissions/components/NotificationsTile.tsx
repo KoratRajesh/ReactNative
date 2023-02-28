@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Linking } from 'react-native';
 
 import Tile from './Tile';
 
@@ -16,11 +16,12 @@ const NotificationsTile = () => {
       // Only perform the work (requesting permissions) if the switch is enabled.
       if (isEnabled) {
         await NotificationManager.requestPermission();
+        await NotificationManager.updatePreferencesOnServer({
+          isNotificationEnabled: isEnabled,
+        });
+      } else {
+        await Linking.openSettings();
       }
-
-      await NotificationManager.updatePreferencesOnServer({
-        isNotificationEnabled: isEnabled,
-      });
     } catch (error) {
       // Revert back to previous state if the operation fails.
       setIsEnabled((isNotificationEnabled) => !isNotificationEnabled);

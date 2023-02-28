@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Linking } from 'react-native';
 
 import Tile from './Tile';
 
@@ -28,6 +28,8 @@ const LocationTile = () => {
           locationLat: latitude,
           locationLon: longitude,
         });
+      } else {
+        await Linking.openSettings();
       }
     } catch (error) {
       // Revert back to previous state if the operation fails.
