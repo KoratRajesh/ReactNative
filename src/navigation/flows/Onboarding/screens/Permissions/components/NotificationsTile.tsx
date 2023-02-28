@@ -3,13 +3,10 @@ import { AppState } from 'react-native';
 
 import Tile from './Tile';
 
-import { useAuth } from '@hooks';
-
 import { NotificationManager } from '@managers';
 import { Logger } from '@utils';
 
 const NotificationsTile = () => {
-  const authToken = useAuth((auth) => auth.token);
   const [isEnabled, setIsEnabled] = useState(false);
 
   const changeNotificationPreference = async (isEnabled: boolean) => {
@@ -21,14 +18,7 @@ const NotificationsTile = () => {
         await NotificationManager.requestPermission();
       }
 
-      if (!authToken) {
-        throw new Error(
-          'Changing Notification Preference: User not authenticated!'
-        );
-      }
-
       await NotificationManager.updatePreferencesOnServer({
-        authToken,
         isNotificationEnabled: isEnabled,
       });
     } catch (error) {
@@ -51,14 +41,7 @@ const NotificationsTile = () => {
 
         setIsEnabled(isPermissionGranted);
 
-        if (!authToken) {
-          throw new Error(
-            'Updating Notification Preference: User not authenticated!'
-          );
-        }
-
         await NotificationManager.updatePreferencesOnServer({
-          authToken,
           isNotificationEnabled: isPermissionGranted,
         });
       } catch (error) {
@@ -74,7 +57,7 @@ const NotificationsTile = () => {
     });
 
     return subscription.remove;
-  }, [authToken]);
+  }, []);
 
   return (
     <Tile

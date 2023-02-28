@@ -3,14 +3,11 @@ import { AppState, Linking } from 'react-native';
 
 import Tile from './Tile';
 
-import { useAuth } from '@hooks';
-
 import { ContactsManager } from '@managers';
 import { Logger } from '@utils';
 
 const ContactsTile = () => {
   const [isEnabled, setIsEnabled] = useState(false);
-  const authToken = useAuth((auth) => auth.token);
   const enableContacts = async (isEnabled: boolean) => {
     setIsEnabled(isEnabled);
 
@@ -19,12 +16,10 @@ const ContactsTile = () => {
       if (isEnabled) {
         const status = await ContactsManager.requestPermission();
         if (status !== 'GRANTED') {
-          throw new Error('Contacts permission denied');
+          throw new Error('Contacts permission denied.');
         }
-        if (!authToken) {
-          throw new Error('Syncing Contacts: User Authentication Failed');
-        }
-        ContactsManager.syncAllContacts({ authToken });
+
+        await ContactsManager.syncAllContacts();
       } else {
         await Linking.openSettings();
       }
@@ -45,10 +40,7 @@ const ContactsTile = () => {
         const status = await ContactsManager.getPermissionStatus();
         setIsEnabled(status === 'GRANTED');
         if (status === 'GRANTED') {
-          if (!authToken) {
-            throw new Error('Contacts Sync Failed - User not authenticated');
-          }
-          ContactsManager.syncAllContacts({ authToken });
+          await ContactsManager.syncAllContacts();
         }
       } catch (error) {
         Logger.error({ error });
@@ -63,7 +55,7 @@ const ContactsTile = () => {
     });
 
     return subscription.remove;
-  }, [authToken]);
+  }, []);
 
   return (
     <Tile

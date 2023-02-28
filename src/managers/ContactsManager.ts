@@ -1,12 +1,14 @@
 import { Linking } from 'react-native';
 import * as Contacts from 'expo-contacts';
 
-import { syncAllContacts } from '@api';
+import { useAuth } from '@hooks';
+
+import { syncAllContacts as syncAllContactsWithServer } from '@api';
 
 import type { PermissionManager } from './types';
 
 interface ContactsPermissionManager extends PermissionManager {
-  syncAllContacts: ({ authToken }) => Promise<void>;
+  syncAllContacts: () => Promise<void>;
 }
 
 const ContactsManager: ContactsPermissionManager = {
@@ -53,9 +55,15 @@ const ContactsManager: ContactsPermissionManager = {
         return 'NOT_PROMPTED';
     }
   },
-  syncAllContacts: async ({ authToken }) => {
+  syncAllContacts: async () => {
+    const authToken = useAuth.getState().token;
+    console.log(authToken);
+    if (!authToken) {
+      throw new Error('User not authenticated');
+    }
+
     const { status } = await Contacts.getPermissionsAsync();
-    if (status === 'granted') {
+    if (status === Contacts.PermissionStatus.GRANTED) {
       const { data } = await Contacts.getContactsAsync({
         fields: [
           Contacts.Fields.FirstName,
@@ -77,7 +85,11 @@ const ContactsManager: ContactsPermissionManager = {
         };
         return payloadContact;
       });
-      syncAllContacts({ contacts: contactsPayload, authToken: authToken });
+
+      await syncAllContactsWithServer({
+        authToken,
+        contacts: contactsPayload,
+      });
     }
   },
 };
