@@ -1,6 +1,6 @@
 import type { CamelCasedPropertiesDeep } from 'type-fest';
 
-interface UserRaw {
+interface ChatRoomUserRaw {
   first_name: string;
   last_read_time?: number;
   profile_pic_data: string;
@@ -20,9 +20,9 @@ interface UserRaw {
   // TODO: Fill `we_met_state` and `we_met_walkover_state`
 }
 
-interface User
-  extends CamelCasedPropertiesDeep<Omit<UserRaw, 'profile_pic_data'>> {
+interface ChatRoomUser
+  extends CamelCasedPropertiesDeep<Omit<ChatRoomUserRaw, 'profile_pic_data'>> {
   profilePicUrl: string;
 }
 
-export type { User, UserRaw };
+export type { ChatRoomUser, ChatRoomUserRaw };

@@ -1,18 +1,22 @@
 import { ReactNode } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Animated, { Layout } from 'react-native-reanimated';
+import { useNavigation } from '@react-navigation/native';
 
 import { Show, StyledText } from '@components';
 import ErrorFallback from '../ErrorFallback';
 import NoChatRoomFallback from '../NoChatRoomFallback';
 import { ChatRoomTile, TileDivider } from '../../../../components';
 
-import { useChatList, useUserDetailsQuery } from '@hooks';
+import { useChatListQuery, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 
 import type { Props } from './types';
 import type { UserSentMessage } from '@types';
+import type { ChatListScreenNavigationProp } from '../../../../types';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const { data: userId } = useUserDetailsQuery({
@@ -20,7 +24,13 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
     notifyOnChangeProps: ['data'],
   });
 
-  const { data, isLoading, isError } = useChatList({
+  // TODO: Handle cases of archived/deleted chatrooms.
+  const {
+    data,
+    isLoading,
+    isError,
+    refetch: refetchChatList,
+  } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'nonEmpty',
   });
@@ -28,6 +38,8 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const isDataAvailable = !isLoading && !isError && !!data;
   const isListEmpty = isDataAvailable && data.length === 0;
   const isErrorWithNoData = isError && !data;
+
+  const navigation = useNavigation<ChatListScreenNavigationProp>();
 
   const renderedList: ReactNode[] = [];
   if (isDataAvailable && userId) {
@@ -53,13 +65,20 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       const hasDivider = index !== maxChatrooms - 1;
       const isMessageSentBySelf = lastMessage?.senderId === userId;
 
-      // TODO: Pass last message as a route prop while navigating to chat screen.
+      const navigateToChatScreen = () => {
+        navigation.navigate('Chat', {
+          chatRoomId: chatRoomDetails.chatroomId,
+          lastMessage: chatRoomDetails.lastMessageDetails,
+        });
+      };
+
       if (matchUser) {
         renderedList.push(
-          <Animated.View
+          <AnimatedPressable
             key={matchUser.userId}
             layout={Layout}
             style={styles.tileWrapper}
+            onPress={navigateToChatScreen}
           >
             <ChatRoomTile
               createdAtTimestamp={chatRoomDetails.createdOn}
@@ -68,7 +87,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
               name={matchUser.firstName}
               profilePicUrl={matchUser.profilePicUrl}
             />
-          </Animated.View>
+          </AnimatedPressable>
         );
 
         if (hasDivider) {
@@ -83,8 +102,11 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       <StyledText style={styles.heading} variant="h3">
         Conversations
       </StyledText>
-      {/* TODO: Add loading */}
-      <Show fallback={<ErrorFallback />} when={!isErrorWithNoData}>
+      {/* TODO: Add loading state. */}
+      <Show
+        fallback={<ErrorFallback onRetryPress={refetchChatList} />}
+        when={!isErrorWithNoData}
+      >
         <Show fallback={<NoChatRoomFallback />} when={!isListEmpty}>
           <Show when={isDataAvailable}>
             <View>{renderedList}</View>

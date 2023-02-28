@@ -13,7 +13,7 @@ interface MessageBaseRaw {
    *
    * @remarks Created by backend.
    */
-  message_id: number;
+  message_id: string;
 
   /**
    * @description User ID of the sender.
@@ -28,7 +28,7 @@ interface MessageBaseRaw {
   updated_at: number;
 }
 
-interface PromptMessage extends MessageBaseRaw {
+interface PromptMessageRaw extends MessageBaseRaw {
   /**
    * @description Metadata related to the message. This holds information about
    * **reactions** and **replied-to message** (in case the message is a reply) as well as
@@ -61,7 +61,7 @@ interface PromptMessage extends MessageBaseRaw {
   type: 'ask_a_question' | 'icebreaker' | 'meme_drop';
 }
 
-interface NonReplyMessage extends MessageBaseRaw {
+interface NonReplyMessageRaw extends MessageBaseRaw {
   /**
    * @description Value of the message sent by the user.
    *
@@ -85,19 +85,14 @@ interface NonReplyMessage extends MessageBaseRaw {
    * and other prompts.
    */
   meta: {
-    /**
-     * @description Contains information about all reactions on current message.
-     *
-     * @remarks
-     * Contains data only if the `type` field is either `media`, `text`, or `reply`.
-     */
-    reactions: ReactionRaw[];
+    /** @description Contains information about all reactions on current message. */
+    reactions?: ReactionRaw[];
   };
 
   type: 'media' | 'text';
 }
 
-interface ReplyMessage extends MessageBaseRaw {
+interface ReplyMessageRaw extends MessageBaseRaw {
   /**
    * @description Value of the message sent by the user.
    *
@@ -121,20 +116,15 @@ interface ReplyMessage extends MessageBaseRaw {
    * and other prompts.
    */
   meta: {
-    /**
-     * @description Contains information about all reactions on current message.
-     *
-     * @remarks
-     * Contains data only if the `type` field is either `media`, `text`, or `reply`.
-     */
-    reactions: ReactionRaw[];
+    /** @description Contains information about all reactions on current message. */
+    reactions?: ReactionRaw[];
 
     /**
      * @description
      * Contains information about the message to which the current message is a reply.
      */
     reply: {
-      original_message: NonReplyMessage;
+      original_message: NonReplyMessageRaw;
       parent_message_id: number;
     };
   };
@@ -142,6 +132,20 @@ interface ReplyMessage extends MessageBaseRaw {
   type: 'reply';
 }
 
-type MessageRaw = PromptMessage | NonReplyMessage | ReplyMessage;
+interface HumorMatchMessageRaw extends MessageBaseRaw {
+  type: 'humor_match_card';
+}
+
+/** @deprecated */
+interface SillyMatchMessageRaw extends MessageBaseRaw {
+  type: 'silly_match_card';
+}
+
+type MessageRaw =
+  | HumorMatchMessageRaw
+  | PromptMessageRaw
+  | SillyMatchMessageRaw
+  | NonReplyMessageRaw
+  | ReplyMessageRaw;
 
 export type { MessageRaw };

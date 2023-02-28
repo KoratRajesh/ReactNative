@@ -1,8 +1,10 @@
-import transformRawMessage from './transformRawMessage';
+import { transformRawMessage } from '../../utils';
 
 import type {
   ChatRoomBase,
   ChatRoomRaw,
+  ChatRoomUser,
+  ChatRoomUserRaw,
   CustomerSupportChatRoom,
   FriendChatRoom,
   GoldenMatchChatRoom,
@@ -10,8 +12,6 @@ import type {
   MatchReason,
   MatchReasonRaw,
   OutreachChatRoom,
-  User,
-  UserRaw,
 } from '@types';
 
 function transformRawChatRoom(
@@ -115,8 +115,8 @@ const transformMatchReason = (rawMatchReason: MatchReasonRaw[]) => {
   return parsedMatchReasonList;
 };
 
-const transformUserList = (rawList: UserRaw[]) => {
-  const userList: User[] = rawList.map((userData) => {
+const transformUserList = (rawList: ChatRoomUserRaw[]) => {
+  const userList: ChatRoomUser[] = rawList.map((userData) => {
     return {
       firstName: userData.first_name,
       profilePicUrl: userData.profile_pic_data,

@@ -13,8 +13,8 @@ import {
   parseMnOChatRoom,
   reorderChatRoom,
   sortChatRoomList,
-  transformRawChatRoom,
 } from './utils';
+import { transformRawChatRoom } from '../utils';
 
 import type {
   FriendsQueryArgs,
@@ -23,14 +23,14 @@ import type {
   MnOQueryArgs,
   MnOQueryResult,
 } from './types';
-import { ChatRoomRaw, FriendChatRoom } from '@types';
+import type { ChatRoomRaw, FriendChatRoom } from '@types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
-function useChatList(args: FriendsQueryArgs): FriendsQueryResult;
-function useChatList(args: MnOQueryArgs): MnOQueryResult;
-function useChatList({ chatListType, onError, chatRoomType, ...options }) {
+function useChatListQuery(args: FriendsQueryArgs): FriendsQueryResult;
+function useChatListQuery(args: MnOQueryArgs): MnOQueryResult;
+function useChatListQuery({ chatListType, onError, chatRoomType, ...options }) {
   const { isSignedIn } = useSignInStatus();
   const { data: userId } = useUserDetailsQuery({
     select: (userDetails) => userDetails.userId,
@@ -38,6 +38,11 @@ function useChatList({ chatListType, onError, chatRoomType, ...options }) {
   });
 
   const chatRoomTypeValue = chatRoomType ?? 'both';
+
+  /**
+   * Reads data from Firebase only once and caches it. Change listener to it is created
+   * inside useEffect.
+   */
   const chatListQuery = useQuery({
     queryKey: QueryKeyGenerator.ChatList(chatListType, chatRoomTypeValue),
     queryFn: async () => {
@@ -58,8 +63,6 @@ function useChatList({ chatListType, onError, chatRoomType, ...options }) {
       return sortedChatRoomList;
     },
     enabled: isSignedIn && !!userId,
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
     retry: REQUEST_RETRY_COUNT,
     onError: (error) => {
       if (onError) {
@@ -73,15 +76,26 @@ function useChatList({ chatListType, onError, chatRoomType, ...options }) {
     ...options,
   });
 
+  /**
+   * Attaches listener to Firestore changes and updates the query cache. All components
+   * consuming the query will be re-rendered on cache update.
+   */
   const queryClient = useQueryClient();
   useEffect(() => {
-    if (userId) {
+    if (isSignedIn && userId) {
       const firestoreQuery = createFirestoreQuery({
         chatListType,
         userId,
         chatRoomType: chatRoomTypeValue,
       });
 
+      /**
+       * Takes existing chatrooms from current cache and updates them:
+       *
+       * 1. When last message is updated: The chatroom data for that particular chatroom
+       *    is parsed and is re-inserted into the existing list of parsed chatrooms
+       *    without re-creating new objects for other chatrooms.
+       */
       const unsubscribe = firestoreQuery.onSnapshot((snapshot) => {
         const queryKey = QueryKeyGenerator.ChatList(
           chatListType,
@@ -95,6 +109,7 @@ function useChatList({ chatListType, onError, chatRoomType, ...options }) {
           return;
         }
 
+        // TODO: Handle cases of archived/deleted chatrooms.
         snapshot.docChanges().forEach((changedSnapshot) => {
           const updatedRoomRaw = changedSnapshot.doc.data() as ChatRoomRaw;
           if (chatListType === 'friends') {
@@ -117,9 +132,9 @@ function useChatList({ chatListType, onError, chatRoomType, ...options }) {
 
       return unsubscribe;
     }
-  }, [chatListType, chatRoomTypeValue, queryClient, userId]);
+  }, [chatListType, chatRoomTypeValue, isSignedIn, queryClient, userId]);
 
   return chatListQuery;
 }
 
-export default useChatList;
+export default useChatListQuery;

@@ -1,6 +1,6 @@
 import type { CamelCasedPropertiesDeep } from 'type-fest';
 
-import type { User } from '../User';
+import type { ChatRoomUser } from '../User';
 import type { ChatRoomRaw } from './ChatRoomRaw';
 
 type CommonChatRoomAttributesRaw = Pick<
@@ -12,9 +12,8 @@ type CommonChatRoomAttributes =
   CamelCasedPropertiesDeep<CommonChatRoomAttributesRaw>;
 
 interface ChatRoomBase extends CommonChatRoomAttributes {
-  // TODO: Evaluate whether `type` interferes with discriminating unions.
   type: 'CUSTOMER_SUPPORT' | 'GOLDEN_MATCH' | 'MATCH' | 'FRIEND' | 'OUTREACH';
-  userList: User[];
+  userList: ChatRoomUser[];
 }
 
 export type { ChatRoomBase };

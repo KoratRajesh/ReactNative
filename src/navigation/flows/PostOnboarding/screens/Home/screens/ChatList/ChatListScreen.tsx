@@ -30,7 +30,7 @@ const ChatListScreen = ({ navigation }: Props) => {
             Chats
           </OutlinedText>
         </View>
-        <IconButton icon={<ArchiveIcon size={dimensions[5]} />} />
+        <IconButton icon={<ArchiveIcon size={dimensions[4]} />} size="md" />
       </View>
 
       <View style={styles.card}>

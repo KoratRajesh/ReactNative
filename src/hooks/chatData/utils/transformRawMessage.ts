@@ -1,5 +1,7 @@
 import type {
   AskAQuestionMessage,
+  DateStampMessage,
+  HumorMatchMessage,
   IceBreakerMessage,
   IceBreakerRaw,
   InterestIceBreaker,
@@ -7,6 +9,7 @@ import type {
   MediaMessage,
   MediaRaw,
   MemeDropMessage,
+  Message,
   MessageBase,
   MessageRaw,
   ProfileImageIceBreaker,
@@ -25,19 +28,11 @@ import type {
 const transformRawMessage = (
   rawMessage: MessageRaw,
   isRepliedMessage = false
-):
-  | AskAQuestionMessage
-  | IceBreakerMessage
-  | MemeDropMessage
-  | MediaMessage
-  | ReplyMediaMessage
-  | TextMessage
-  | ReplyTextMessage => {
+): Exclude<Message, DateStampMessage> | null => {
   const parsedCommonData = {
     createdAt: rawMessage.created_at,
     isDeleted: rawMessage.is_deleted,
     messageId: rawMessage.message_id,
-    senderId: rawMessage.sender,
     updatedAt: rawMessage.updated_at,
   } satisfies Omit<MessageBase, 'type'>;
 
@@ -47,6 +42,7 @@ const transformRawMessage = (
 
       return {
         ...parsedCommonData,
+        senderId: rawMessage.sender,
         type: 'askAQuestion',
         content: {
           answer: askAQuestionDataRaw.a,
@@ -55,11 +51,19 @@ const transformRawMessage = (
       } satisfies AskAQuestionMessage;
     }
 
+    case 'humor_match_card': {
+      return {
+        ...parsedCommonData,
+        type: 'humorMatch',
+      } satisfies HumorMatchMessage;
+    }
+
     case 'icebreaker': {
       const iceBreakerDataRaw = rawMessage.meta.icebreaker;
 
       return {
         ...parsedCommonData,
+        senderId: rawMessage.sender,
         type: 'iceBreaker',
         content: transformIceBreaker(iceBreakerDataRaw),
       } satisfies IceBreakerMessage;
@@ -76,36 +80,48 @@ const transformRawMessage = (
     case 'media': {
       return {
         ...parsedCommonData,
+        senderId: rawMessage.sender,
         type: 'media',
         content: transformMedia(rawMessage.content.media),
-        reactions: transformReactions(rawMessage.meta.reactions),
+        reactions: rawMessage.meta.reactions
+          ? transformReactions(rawMessage.meta.reactions)
+          : [],
       } satisfies MediaMessage;
     }
 
     case 'text': {
       return {
         ...parsedCommonData,
+        senderId: rawMessage.sender,
         type: 'text',
         content: rawMessage.content.text ?? '',
-        reactions: transformReactions(rawMessage.meta.reactions),
+        reactions: rawMessage.meta.reactions
+          ? transformReactions(rawMessage.meta.reactions)
+          : [],
       } satisfies TextMessage;
     }
 
-    default: {
+    case 'reply': {
       if (isRepliedMessage) {
         if (rawMessage.content.text) {
           return {
             ...parsedCommonData,
+            senderId: rawMessage.sender,
             type: 'text',
             content: rawMessage.content.text,
-            reactions: transformReactions(rawMessage.meta.reactions),
+            reactions: rawMessage.meta.reactions
+              ? transformReactions(rawMessage.meta.reactions)
+              : [],
           } satisfies TextMessage;
         } else {
           return {
             ...parsedCommonData,
+            senderId: rawMessage.sender,
             type: 'media',
             content: transformMedia(rawMessage.content.media),
-            reactions: transformReactions(rawMessage.meta.reactions),
+            reactions: rawMessage.meta.reactions
+              ? transformReactions(rawMessage.meta.reactions)
+              : [],
           } satisfies MediaMessage;
         }
       }
@@ -113,9 +129,12 @@ const transformRawMessage = (
       if (rawMessage.content.text) {
         return {
           ...parsedCommonData,
+          senderId: rawMessage.sender,
           type: 'textReply',
           content: rawMessage.content.text,
-          reactions: transformReactions(rawMessage.meta.reactions),
+          reactions: rawMessage.meta.reactions
+            ? transformReactions(rawMessage.meta.reactions)
+            : [],
           reply: transformRawMessage(
             rawMessage.meta.reply.original_message,
             true
@@ -124,9 +143,12 @@ const transformRawMessage = (
       } else {
         return {
           ...parsedCommonData,
+          senderId: rawMessage.sender,
           type: 'mediaReply',
           content: transformMedia(rawMessage.content.media),
-          reactions: transformReactions(rawMessage.meta.reactions),
+          reactions: rawMessage.meta.reactions
+            ? transformReactions(rawMessage.meta.reactions)
+            : [],
           reply: transformRawMessage(
             rawMessage.meta.reply.original_message,
             true
@@ -134,6 +156,9 @@ const transformRawMessage = (
         } satisfies ReplyMediaMessage;
       }
     }
+
+    default:
+      return null;
   }
 };
 

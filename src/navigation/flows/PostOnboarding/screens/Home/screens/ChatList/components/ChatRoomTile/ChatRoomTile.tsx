@@ -1,4 +1,5 @@
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+import { Image } from 'expo-image';
 
 import { Show, StyledText, Tag } from '@components';
 
@@ -17,6 +18,13 @@ const ChatRoomTile = ({
   name,
   profilePicUrl,
 }: Props) => {
+  /**
+   * TODO: Handle the following cases
+   *
+   * 1. Icebreaker
+   * 2. Ask a Question
+   * 3. Meme drop
+   */
   let lastMessageLabel = 'Start your chat :)';
   if (lastMessageDetails) {
     switch (lastMessageDetails.type) {
@@ -52,12 +60,7 @@ const ChatRoomTile = ({
 
   return (
     <View style={styles.wrapper}>
-      <Image
-        resizeMethod="scale"
-        resizeMode="cover"
-        source={{ uri: profilePicUrl }}
-        style={styles.avatar}
-      />
+      <Image contentFit="cover" source={profilePicUrl} style={styles.avatar} />
 
       <View style={styles.detailsWrapper}>
         <View style={styles.nameMessageWrapper}>
@@ -116,13 +119,13 @@ const MessageIconsRow = ({
             when={isImageMessage}
             fallback={
               <Image
-                source={require('@images/chat-list-screen/gif-message-icon.webp')}
+                source={require('@images/common/gif-message-icon.webp')}
                 style={styles.messageTextIcon}
               />
             }
           >
             <Image
-              source={require('@images/chat-list-screen/image-message-icon.webp')}
+              source={require('@images/common/image-message-icon.webp')}
               style={styles.messageTextIcon}
             />
           </Show>

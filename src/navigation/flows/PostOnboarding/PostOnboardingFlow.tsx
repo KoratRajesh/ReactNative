@@ -1,10 +1,10 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { HomeScreen, UserProfileScreen } from './screens';
+import { ChatScreen, HomeScreen, UserProfileScreen } from './screens';
 
 import navigatorOptions from '../navigatorOptions';
 
-import { PostOnboardingFlowStackParamList } from './types';
+import type { PostOnboardingFlowStackParamList } from './types';
 
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -15,6 +15,7 @@ const PostOnboardingFlow = () => {
       initialRouteName="Home"
       screenOptions={navigatorOptions}
     >
+      <PostOnboardingFlowStack.Screen component={ChatScreen} name="Chat" />
       <PostOnboardingFlowStack.Screen component={HomeScreen} name="Home" />
       <PostOnboardingFlowStack.Screen
         component={UserProfileScreen}

@@ -1,3 +1,4 @@
+export * from './ChatRoom';
 export * from './ChatRoomBase';
 export * from './ChatRoomRaw';
 export * from './CustomerSupportChatRoom';

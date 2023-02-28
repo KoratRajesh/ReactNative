@@ -9,10 +9,15 @@ type BaseAttributesRaw = Pick<
 type BaseAttributes = CamelCasedPropertiesDeep<BaseAttributesRaw>;
 
 interface MessageBase extends BaseAttributes {
-  senderId: number;
-
-  // TODO: Evaluate whether this interferes with discriminated unions.
-  type: 'askAQuestion' | 'iceBreaker' | 'media' | 'memeDrop' | 'reply' | 'text';
+  type:
+    | 'askAQuestion'
+    | 'dateStamp'
+    | 'humorMatch'
+    | 'iceBreaker'
+    | 'media'
+    | 'memeDrop'
+    | 'reply'
+    | 'text';
 }
 
 export type { MessageBase };

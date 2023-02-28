@@ -4,11 +4,17 @@ import type { AskAQuestion, IceBreaker } from '../MessageMeta';
 
 interface AskAQuestionMessage extends MessageBase {
   content: AskAQuestion;
+  senderId: number;
   type: 'askAQuestion';
+}
+
+interface HumorMatchMessage extends MessageBase {
+  type: 'humorMatch';
 }
 
 interface IceBreakerMessage extends MessageBase {
   content: IceBreaker;
+  senderId: number;
   type: 'iceBreaker';
 }
 
@@ -17,4 +23,9 @@ interface MemeDropMessage extends MessageBase {
   type: 'memeDrop';
 }
 
-export type { AskAQuestionMessage, IceBreakerMessage, MemeDropMessage };
+export type {
+  AskAQuestionMessage,
+  HumorMatchMessage,
+  IceBreakerMessage,
+  MemeDropMessage,
+};

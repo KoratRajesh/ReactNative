@@ -1,20 +1,6 @@
-import type {
-  CustomerSupportChatRoom,
-  FriendChatRoom,
-  GoldenMatchChatRoom,
-  MatchChatRoom,
-  OutreachChatRoom,
-} from '@types';
+import type { ChatRoom } from '@types';
 
-type List = Array<
-  | CustomerSupportChatRoom
-  | FriendChatRoom
-  | GoldenMatchChatRoom
-  | MatchChatRoom
-  | OutreachChatRoom
->;
-
-const sortChatRoomList = (chatRoomList: List) => {
+const sortChatRoomList = (chatRoomList: ChatRoom[]) => {
   const sortedList = chatRoomList.sort((firstChatRoom, secondChatRoom) => {
     const firstRoomTimestamp =
       firstChatRoom.lastMessageDetails?.updatedAt ?? firstChatRoom.createdOn;

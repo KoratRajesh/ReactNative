@@ -4,7 +4,9 @@ import { Button, StyledText } from '@components';
 
 import styles from './styles';
 
-const ErrorFallback = () => {
+import type { Props } from './types';
+
+const ErrorFallback = ({ onRetryPress }: Props) => {
   return (
     <View style={styles.wrapper}>
       <View style={styles.contentWrapper}>
@@ -18,7 +20,12 @@ const ErrorFallback = () => {
       </View>
 
       {/* TODO: Add press handler. */}
-      <Button colorScheme="yellow" label="Retry" variant="primary" />
+      <Button
+        colorScheme="yellow"
+        label="Retry"
+        variant="primary"
+        onPress={onRetryPress}
+      />
     </View>
   );
 };

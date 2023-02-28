@@ -1,9 +1,13 @@
 const QueryKeyGenerator = {
   // Chat data
+  ChatRoom: (roomId: string) => ['chatRoom', roomId],
+  AllChatList: () => ['chatRoom', 'list'],
   ChatList: (
     listType: 'matchesAndOutreach' | 'friends',
     roomType: 'empty' | 'nonEmpty' | 'both'
-  ) => ['chats', listType, roomType],
+  ) => ['chatRoom', 'list', listType, roomType],
+  AllChatMessages: () => ['chatMessages'],
+  ChatMessages: (chatRoomId: string) => ['chatMessages', chatRoomId],
 
   // User data
   AllUsers: () => ['users'],

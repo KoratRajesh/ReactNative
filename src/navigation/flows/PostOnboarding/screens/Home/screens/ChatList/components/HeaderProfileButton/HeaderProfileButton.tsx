@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
-import { ActivityIndicator, Image } from 'react-native';
+import { ActivityIndicator } from 'react-native';
+import { Image } from 'expo-image';
 
 import { IconButton, Show } from '@components';
 
@@ -7,7 +8,7 @@ import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const HeaderProfileButton = ({ onPress }: Props) => {
   const renderedIcon = (
@@ -16,7 +17,7 @@ const HeaderProfileButton = ({ onPress }: Props) => {
     </Suspense>
   );
 
-  return <IconButton icon={renderedIcon} onPress={onPress} />;
+  return <IconButton icon={renderedIcon} size="md" onPress={onPress} />;
 };
 
 const Icon = () => {
@@ -27,7 +28,7 @@ const Icon = () => {
 
   return (
     <Show when={!!imageUrl}>
-      <Image source={{ uri: imageUrl }} style={styles.image} />
+      <Image source={imageUrl} style={styles.image} />
     </Show>
   );
 };
