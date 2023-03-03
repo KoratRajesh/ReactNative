@@ -57,7 +57,6 @@ const ContactsManager: ContactsPermissionManager = {
   },
   syncAllContacts: async () => {
     const authToken = useAuth.getState().token;
-    console.log(authToken);
     if (!authToken) {
       throw new Error('User not authenticated');
     }
