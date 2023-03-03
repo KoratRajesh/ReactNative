@@ -5,12 +5,10 @@ import { InfiniteData } from '@tanstack/react-query';
 import { useSignInStatus } from '../../auth';
 import { useQueryClient } from '@providers';
 
-import { transformRawMessage } from '../utils';
+import { getIsOnSameDay, transformRawMessage } from '../utils';
 import { QueryKeyGenerator } from '@utils';
 
 import type { Message, MessageRaw } from '@types';
-
-const DAY_DURATION_IN_MS = 24 * 60 * 60 * 1000;
 
 /**
  * @description
@@ -163,16 +161,14 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
             // Add to page if message is new.
             else if (
               latestMessage.type !== 'dateStamp' &&
-              messageUpdate.createdAt > latestMessage.createdAt
+              messageUpdate.createdAt > latestMessage.createdAt &&
+              messageUpdate.messageId !== latestMessage.messageId
             ) {
               // Check if the update (`messageUpdate`) is first message of present day.
-              const latestMessageDate = new Date(latestMessage.createdAt);
-              const messageUpdateDate = new Date(messageUpdate.createdAt);
-
-              const isOnSameDay =
-                latestMessageDate.getDate() === messageUpdateDate.getDate() &&
-                latestMessageDate.getTime() - messageUpdateDate.getTime() <
-                  DAY_DURATION_IN_MS;
+              const isOnSameDay = getIsOnSameDay(
+                latestMessage.createdAt,
+                messageUpdate.createdAt
+              );
 
               /**
                * Create and include timestamp message in new messages if the update is
