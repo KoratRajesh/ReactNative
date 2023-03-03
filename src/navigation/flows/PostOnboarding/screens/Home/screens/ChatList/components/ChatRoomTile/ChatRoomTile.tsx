@@ -119,13 +119,13 @@ const MessageIconsRow = ({
             when={isImageMessage}
             fallback={
               <Image
-                source={require('@images/common/gif-message-icon.webp')}
+                source={require('@images/common/video-icon.webp')}
                 style={styles.messageTextIcon}
               />
             }
           >
             <Image
-              source={require('@images/common/image-message-icon.webp')}
+              source={require('@images/common/image-icon.webp')}
               style={styles.messageTextIcon}
             />
           </Show>

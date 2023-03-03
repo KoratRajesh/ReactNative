@@ -45,13 +45,13 @@ const BubbleReplyTag = ({ isSentBySelf, message, senderName }: Props) => {
           when={isGif}
           fallback={
             <Image
-              source={require('@images/common/image-message-icon.webp')}
+              source={require('@images/common/image-icon.webp')}
               style={styles.mediaReplyIcon}
             />
           }
         >
           <Image
-            source={require('@images/common/gif-message-icon.webp')}
+            source={require('@images/common/video-icon.webp')}
             style={styles.mediaReplyIcon}
           />
         </Show>
