@@ -9,6 +9,7 @@ type BaseAttributesRaw = Pick<
 type BaseAttributes = CamelCasedPropertiesDeep<BaseAttributesRaw>;
 
 interface MessageBase extends BaseAttributes {
+  sendStatus: 'sending' | 'sent' | 'failed';
   type:
     | 'askAQuestion'
     | 'dateStamp'

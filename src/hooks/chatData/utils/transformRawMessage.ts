@@ -33,6 +33,7 @@ const transformRawMessage = (
     createdAt: rawMessage.created_at,
     isDeleted: rawMessage.is_deleted,
     messageId: rawMessage.message_id,
+    sendStatus: 'sent',
     updatedAt: rawMessage.updated_at,
   } satisfies Omit<MessageBase, 'type'>;
 
