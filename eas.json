@@ -4,7 +4,8 @@
   },
   "build": {
     "staging": {
-      "env": { "APP_VARIANT": "staging" }
+      "env": { "APP_VARIANT": "staging" },
+      "android": { "buildType": "apk" }
     },
     "staging:simulator": {
       "extends": "staging",
