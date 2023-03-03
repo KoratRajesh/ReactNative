@@ -1,4 +1,3 @@
-import { Logger } from '@utils';
 import { fetcher, getHeaders } from '../../utils';
 
 import type { ContactSyncPayload, ContactSyncResponse } from './types';
@@ -25,7 +24,7 @@ const syncAllContacts = async ({ contacts, authToken }: ContactSyncPayload) => {
   );
 
   if (!success) {
-    Logger.log('Failed to sync contacts');
+    throw new Error('Failed to sync contacts');
   }
 };
 
