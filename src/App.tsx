@@ -18,7 +18,7 @@ import { colors } from '@foundation';
 
 // TODO: Remove this in production.
 if (__DEV__) {
-  import('../ReactotronConfig').then(() =>
+  import('../reactotron.config').then(() =>
     console.log('Reactotron Configured')
   );
 
