@@ -1,11 +1,6 @@
 import { useRef, useState } from 'react';
-import {
-  Dimensions,
-  Image,
-  LayoutChangeEvent,
-  Pressable,
-  View,
-} from 'react-native';
+import { Dimensions, LayoutChangeEvent, Pressable, View } from 'react-native';
+import { Image } from 'expo-image';
 import Animated, {
   interpolate,
   useAnimatedStyle,
@@ -38,7 +33,7 @@ const DEFAULT_BAR_WIDTH =
 const LARGE_LEFT_OFFSET = (DEFAULT_BAR_WIDTH - LARGE_AVATAR_SIZE) / 2;
 
 const Avatar = ({ collapseProgress, selfRectRef, onPress }: Props) => {
-  const { data, isFetching } = useUserDetailsQuery();
+  const { data } = useUserDetailsQuery();
   const age = data ? getAge(data.dob) : 0;
 
   const imageTileStyle = useAnimatedStyle(() => {
@@ -97,12 +92,7 @@ const Avatar = ({ collapseProgress, selfRectRef, onPress }: Props) => {
         <View style={styles.circleWrapper}>
           <Animated.View style={[styles.imageWrapper, imageWrapperStyle]}>
             <ProfileProgressRing />
-            <Show when={!isFetching}>
-              <Image
-                source={{ uri: data?.profilePhotoUrl }}
-                style={styles.image}
-              />
-            </Show>
+            <Image source={data?.profilePhotoUrl ?? ''} style={styles.image} />
           </Animated.View>
           <Animated.View style={[styles.tagWrapper, tagWrapperStyle]}>
             <ProfilePercentCompleteTag />
