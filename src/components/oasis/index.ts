@@ -1,4 +1,5 @@
 // Default exports
+export { default as BlurView } from './BlurView';
 export { default as Chip } from './Chip';
 export { default as DogeContainer } from './DogeContainer';
 export { default as LinkText } from './LinkText';
@@ -14,6 +15,7 @@ export { default as Toast } from './Toast';
 export { default as WavyTopContainer } from './WavyTopContainer';
 
 // Named exports
+export * from './BlurView';
 export * from './BottomSheet';
 export * from './Button';
 export * from './Carousel';

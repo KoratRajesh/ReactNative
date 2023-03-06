@@ -1,8 +1,7 @@
 import { View } from 'react-native';
-import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, CrossIcon, EditIcon, IconButton } from '@components';
+import { BlurView, Button, CrossIcon, EditIcon, IconButton } from '@components';
 import { Card, ProfileProgressBar } from './components';
 
 import styles from './styles';

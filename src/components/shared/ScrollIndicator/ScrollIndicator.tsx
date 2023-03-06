@@ -4,7 +4,8 @@ import Animated, {
   interpolate,
   useAnimatedStyle,
 } from 'react-native-reanimated';
-import { BlurView } from 'expo-blur';
+
+import { BlurView } from '../../oasis';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
