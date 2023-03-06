@@ -1,19 +1,19 @@
 import { PortalHost } from '@gorhom/portal';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
-import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
+
+import { useKeyboardInsets } from '@hooks';
 
 const KeyboardAccessoryViewHost = () => {
-  const { height, progress } = useReanimatedKeyboardAnimation();
+  const { height, progress } = useKeyboardInsets();
   const wrapperStyle = useAnimatedStyle(() => {
-    const isKeyboardNotHidden = progress.value !== 0;
+    const isKeyboardNotHidden = progress.value > 0.1;
 
     return {
-      bottom: 0,
+      bottom: height.value,
       display: isKeyboardNotHidden ? 'flex' : 'none',
       left: 0,
       position: 'absolute',
       right: 0,
-      transform: [{ translateY: height.value }],
     };
   });
 
