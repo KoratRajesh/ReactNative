@@ -77,6 +77,7 @@ const config: ExpoConfig = {
     supportsTablet: true,
     usesAppleSignIn: true,
     infoPlist: {
+      CADisableMinimumFrameDurationOnPhone: true,
       UIBackgroundModes: ['fetch', 'remote-notification'],
     },
   },

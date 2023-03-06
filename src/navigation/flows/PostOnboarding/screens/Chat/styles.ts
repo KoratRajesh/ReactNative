@@ -8,6 +8,7 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[3],
   },
+  keyboardFrame: { gap: dimensions[2] },
   list: {
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingTop: dimensions[1],
