@@ -1,6 +1,6 @@
-import Gender from './Gender';
-import { Artist, WatchlistItem } from './interests';
-import ReviewState from './ReviewState';
+import type { Gender } from './Gender';
+import type ReviewState from './ReviewState';
+import type { Artist, WatchlistItem } from './interests';
 
 type UserProfile = {
   activeChatroomCount: number;

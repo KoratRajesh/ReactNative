@@ -1,4 +1,4 @@
-import type { UserRaw } from '../User';
+import type { ChatRoomUserRaw } from '../User';
 import type { MatchReasonRaw } from '../MatchReason';
 import type { MessageRaw } from '../Message';
 
@@ -78,7 +78,7 @@ interface ChatRoomRaw {
    * List of user entity where each entity holds some (and not all) information related to
    * given user.
    */
-  users: UserRaw[];
+  users: ChatRoomUserRaw[];
 }
 
 export type { ChatRoomRaw };
