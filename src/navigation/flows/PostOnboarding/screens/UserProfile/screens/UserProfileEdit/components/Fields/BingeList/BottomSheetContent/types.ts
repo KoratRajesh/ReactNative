@@ -1,4 +1,4 @@
-import type { UnregisteredWatchlistItem } from '@types';
+import type { UnregisteredWatchlistItem, WatchlistItem } from '@types';
 
 export interface Props {
   initialItems: Map<number, UnregisteredWatchlistItem>;
@@ -9,5 +9,5 @@ export interface Props {
 export interface ItemRowProps {
   items: Map<number, UnregisteredWatchlistItem>;
   maxItemsCount: number;
-  onRemove: (UnregisteredWatchlistItem) => void;
+  onRemove: (item: WatchlistItem) => void;
 }

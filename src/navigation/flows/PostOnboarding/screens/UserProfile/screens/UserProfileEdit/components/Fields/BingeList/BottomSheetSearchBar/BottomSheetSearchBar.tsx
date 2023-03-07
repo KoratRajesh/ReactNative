@@ -109,27 +109,24 @@ const Tile = ({ isSelected, name, posterUrl, onPress }: TileProps) => {
   );
 
   return (
-    <Pressable onPress={onPress}>
-      <View style={styles.tile}>
-        <Image
-          contentFit="cover"
-          recyclingKey={posterUrl}
-          source={posterUrl}
-          style={styles.tilePoster}
-        />
+    <Pressable style={styles.tile} onPress={onPress}>
+      <Image
+        contentFit="cover"
+        recyclingKey={posterUrl}
+        source={posterUrl}
+        style={styles.tilePoster}
+      />
 
-        <View style={styles.tileLabelWrapper}>
-          <StyledText style={styles.tileLabel} variant="b1-m">
-            {name}
-          </StyledText>
-        </View>
-
-        <IconButton
-          colorScheme={colorScheme}
-          icon={renderedButtonIcon}
-          size="sm"
-        />
+      <View style={styles.tileLabelWrapper}>
+        <StyledText style={styles.tileLabel} variant="b1-m">
+          {name}
+        </StyledText>
       </View>
+      <IconButton
+        colorScheme={colorScheme}
+        icon={renderedButtonIcon}
+        size="sm"
+      />
     </Pressable>
   );
 };

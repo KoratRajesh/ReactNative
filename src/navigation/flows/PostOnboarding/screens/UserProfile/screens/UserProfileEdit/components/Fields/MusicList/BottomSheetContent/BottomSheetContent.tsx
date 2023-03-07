@@ -30,11 +30,11 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
   };
 
   const isListNonEmpty = musicItems.size > 0;
-  const addMediaItem = (item: UnregisteredArtist) => {
+  const addArtist = (item: UnregisteredArtist) => {
     dispatch({ item, action: 'ADD' });
   };
 
-  const removeMediaItem = (item: UnregisteredArtist) => {
+  const removeArtist = (item: UnregisteredArtist) => {
     dispatch({ item, action: 'REMOVE' });
   };
 
@@ -54,10 +54,7 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
         </View>
 
         <Show when={!hasListReachedLimit}>
-          <BottomSheetSearchBar
-            selectedItems={musicItems}
-            onAdd={addMediaItem}
-          />
+          <BottomSheetSearchBar selectedItems={musicItems} onAdd={addArtist} />
         </Show>
       </View>
 
@@ -73,9 +70,7 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
               <ItemRow
                 items={musicItems}
                 maxItemsCount={maxItemsCount}
-                onRemove={(item) => {
-                  removeMediaItem(item);
-                }}
+                onRemove={removeArtist}
               />
             </View>
           </Show>
@@ -126,16 +121,15 @@ const NoItemPlaceholder = () => {
 const ItemRow = ({ items, maxItemsCount, onRemove }: ItemRowProps) => {
   const renderedItems: ReactNode[] = [];
   items.forEach((item) => {
+    const removeItem = () => {
+      onRemove(item);
+    };
     renderedItems.push(
       <View key={item.externalId} style={styles.rowItem}>
         <ExpoImage source={item.thumbnailUrl} style={styles.rowItemImage} />
 
         <View style={styles.rowItemIconButton}>
-          <Pressable
-            onPress={() => {
-              onRemove(item);
-            }}
-          >
+          <Pressable onPress={removeItem}>
             <CrossIcon color={colors.white} size={dimensions[4]} />
           </Pressable>
         </View>
