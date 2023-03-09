@@ -1,4 +1,4 @@
-import { SendMessageAPIMessage, SendMessageAPIRawPayload } from '../types';
+import { SendMessageAPIMessage, SendMessageAPIRawPayload } from '..//types';
 
 const parseMeta = (
   message: SendMessageAPIMessage

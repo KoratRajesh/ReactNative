@@ -1,1 +1,2 @@
-export { sendMessage } from './send';
+export * from './delete';
+export * from './send';
