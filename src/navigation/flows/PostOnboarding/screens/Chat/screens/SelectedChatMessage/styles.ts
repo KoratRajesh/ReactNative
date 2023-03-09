@@ -1,0 +1,35 @@
+import { StyleSheet } from 'react-native';
+
+import {
+  borderRadii,
+  colors,
+  dimensions,
+  gridSystem,
+  stroke,
+} from '@foundation';
+
+const styles = StyleSheet.create({
+  divider: {
+    backgroundColor: colors.chillGrey5,
+    height: stroke['sm'],
+    width: '100%',
+  },
+  menu: {
+    backgroundColor: colors.chillGrey1,
+    borderRadius: borderRadii['md'],
+    paddingHorizontal: dimensions[3],
+    position: 'absolute',
+    width: dimensions[48],
+  },
+  messageWrapper: {
+    maxWidth:
+      gridSystem.screenGrid.getWidthByColumns(6) -
+      gridSystem.screenGrid.getWidthByColumns(2),
+    position: 'absolute',
+  },
+  otherUserMessageWrapper: { alignSelf: 'flex-end' },
+  selfUserMessageWrapper: { alignSelf: 'flex-end' },
+  wrapper: { flex: 1 },
+});
+
+export default styles;
