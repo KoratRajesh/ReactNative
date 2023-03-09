@@ -9,7 +9,7 @@ import { useQueryClient } from '@providers';
 import { useAuth } from '../auth';
 
 import { sendMessage } from '@api';
-import { getIsOnSameDay } from './utils';
+import { addNewMessageToPages } from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { Message } from '@types';
@@ -32,7 +32,7 @@ type Options = Omit<
   'mutationFn'
 >;
 
-const useChatMessageMutation = ({
+const useSendMessageMutation = ({
   onError,
   onMutate,
   ...options
@@ -61,28 +61,7 @@ const useChatMessageMutation = ({
           return;
         }
 
-        const updatedPages = [...data.pages];
-
-        let isOnSameDay = false;
-        const latestMessage = data.pages[0][0];
-
-        // Add datestamp message if needed.
-        if (data.pages[0].length > 0 && latestMessage.type !== 'dateStamp') {
-          isOnSameDay = getIsOnSameDay(
-            message.createdAt,
-            latestMessage.createdAt
-          );
-
-          if (!isOnSameDay) {
-            updatedPages[0].unshift({
-              time: message.createdAt,
-              type: 'dateStamp',
-            });
-          }
-        }
-
-        updatedPages[0] = [message, ...updatedPages[0]];
-
+        const updatedPages = addNewMessageToPages(message, data.pages);
         return { ...data, pages: updatedPages };
       });
 
@@ -115,16 +94,7 @@ const useChatMessageMutation = ({
         return { ...data, pages: updatedPages };
       });
 
-      Logger.error({
-        error: new Error(
-          `
-          Failed to send message to chatroom ${chatRoomId}:
-          ${JSON.stringify(message)}
-          `,
-          { cause: error }
-        ),
-      });
-
+      Logger.error({ error: error as Error });
       if (onError) {
         onError(error, { chatRoomId, message }, context);
       }
@@ -135,4 +105,4 @@ const useChatMessageMutation = ({
   return chatMessageMutation;
 };
 
-export default useChatMessageMutation;
+export default useSendMessageMutation;
