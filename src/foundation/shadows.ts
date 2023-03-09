@@ -1,6 +1,11 @@
 import colors from './colors';
 
 const innerShadows = {
+  zero: {
+    x: 0,
+    y: 0,
+    color: colors.vampireBlack,
+  },
   xs: {
     x: 2,
     y: 4,
