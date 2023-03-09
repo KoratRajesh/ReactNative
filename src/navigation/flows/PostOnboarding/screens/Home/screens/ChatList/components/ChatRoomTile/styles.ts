@@ -46,7 +46,8 @@ const styles = StyleSheet.create({
   },
   timeTagWrapper: {
     alignItems: 'flex-end',
-    gap: dimensions[2.5],
+    gap: dimensions[1.5],
+    paddingTop: dimensions[0.5],
   },
   wrapper: {
     alignItems: 'center',
