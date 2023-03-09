@@ -13,6 +13,11 @@ type CommonChatRoomAttributes =
 
 interface ChatRoomBase extends CommonChatRoomAttributes {
   type: 'CUSTOMER_SUPPORT' | 'GOLDEN_MATCH' | 'MATCH' | 'FRIEND' | 'OUTREACH';
+
+  /**
+   * TODO: Remove this field since data will be accessed separately from `user-profiles`
+   * collection or the API.
+   */
   userList: ChatRoomUser[];
 }
 
