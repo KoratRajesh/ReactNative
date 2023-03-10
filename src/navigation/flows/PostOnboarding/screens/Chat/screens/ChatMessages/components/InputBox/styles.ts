@@ -3,8 +3,10 @@ import { StyleSheet } from 'react-native';
 import {
   borderRadii,
   borderWidths,
+  colors,
   dimensions,
   gridSystem,
+  stroke,
   textVariants,
 } from '@foundation';
 
@@ -12,12 +14,18 @@ const MAX_LINES = 5;
 const INITIAL_FIELD_CHILD_HEIGHT = dimensions[8];
 
 const inputTextVariant = textVariants['b2-m'];
+const inputPlaceholderVariant = textVariants['b1-m'];
+
+const EMPTY_BOX_RADIUS = borderRadii['2xl'];
+const EMPTY_BOX_PADDING = dimensions[2];
+const NON_EMPTY_BOX_RADIUS = borderRadii['xl'];
+const NON_EMPTY_BOX_PADDING = dimensions[3];
 
 const styles = StyleSheet.create({
   box: {
-    borderRadius: borderRadii['2xl'],
+    borderRadius: EMPTY_BOX_RADIUS,
     borderWidth: borderWidths['normal'],
-    paddingHorizontal: dimensions[2],
+    paddingHorizontal: EMPTY_BOX_PADDING,
   },
   boxContent: {
     flexDirection: 'row',
@@ -25,7 +33,12 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[2],
     width: '100%',
   },
-  focusedBox: { paddingHorizontal: dimensions[3] },
+  divider: {
+    backgroundColor: colors.chillGrey2,
+    height: stroke['sm'],
+    width: '100%',
+  },
+  focusedBoxContent: { gap: dimensions[2.5] },
   imageIcon: {
     aspectRatio: 1 / 1,
     width: dimensions[5],
@@ -38,22 +51,32 @@ const styles = StyleSheet.create({
   },
   input: {
     ...inputTextVariant,
-    flex: 1,
     maxHeight:
       MAX_LINES * inputTextVariant.lineHeight +
       (inputTextVariant.lineHeight - inputTextVariant.fontSize),
-    minHeight: INITIAL_FIELD_CHILD_HEIGHT,
-
-    // Added as a hack to make text appear vertically center aligned inside textbox.
-    // TODO: See if the hack is needed in Android.
-    paddingBottom: inputTextVariant.lineHeight - inputTextVariant.fontSize,
+    paddingBottom: 0,
+    paddingTop: 0,
   },
   inputPlaceholder: {
-    ...textVariants['b1-m'],
-    flex: 1,
-    minHeight: INITIAL_FIELD_CHILD_HEIGHT,
+    ...inputPlaceholderVariant,
+    lineHeight: inputPlaceholderVariant.fontSize,
+    paddingBottom: 0,
+    paddingTop: 0,
   },
-  nonEmptyBox: { borderRadius: borderRadii['xl'] },
+  inputWrapper: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  lessRoundedBox: {
+    borderRadius: NON_EMPTY_BOX_RADIUS,
+    paddingHorizontal: NON_EMPTY_BOX_PADDING,
+  },
+  nonReplyInputWrapper: { minHeight: INITIAL_FIELD_CHILD_HEIGHT },
+  replyAndDividerWrapper: { gap: dimensions[3] },
+  replyBox: {
+    paddingBottom: dimensions[2],
+    paddingTop: dimensions[3],
+  },
   sendButton: { alignSelf: 'center' },
   wrapper: { paddingHorizontal: gridSystem.screenGrid.horizontalPadding },
 });

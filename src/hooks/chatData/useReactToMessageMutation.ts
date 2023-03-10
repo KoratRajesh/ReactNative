@@ -69,7 +69,7 @@ const useReactToMessageMutation = ({
           return;
         }
 
-        const messageToUpdate = data.pages[pageIndex][messageIndex];
+        const messageToUpdate = { ...data.pages[pageIndex][messageIndex] };
         switch (messageToUpdate.type) {
           case 'media':
           case 'mediaReply':
@@ -78,12 +78,15 @@ const useReactToMessageMutation = ({
             const userDetails = queryClient.getQueryData<UserProfile>(
               QueryKeyGenerator.SelfUser()
             );
-            messageToUpdate.reactions.push({
-              reactionId: localReactionId,
-              reactedAt: Date.now(),
-              reaction: '+1',
-              sender: userDetails?.userId ?? -1,
-            });
+            messageToUpdate.reactions = [
+              ...messageToUpdate.reactions,
+              {
+                reactionId: localReactionId,
+                reactedAt: Date.now(),
+                reaction: '+1',
+                sender: userDetails?.userId ?? -1,
+              },
+            ];
 
             const updatedPages = updateMessageInPages(
               messageToUpdate,

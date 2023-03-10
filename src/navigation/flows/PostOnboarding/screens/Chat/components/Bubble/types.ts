@@ -1,8 +1,8 @@
-import type { UserSentMessage } from '@types';
+import type { ReactNode } from 'react';
+import type { ViewStyle } from 'react-native';
 
 export interface Props {
-  message: UserSentMessage;
-  otherUserName: string;
-  selfId: number;
-  selfName: string;
+  children: ReactNode;
+  isSentBySelf: boolean;
+  style?: ViewStyle;
 }

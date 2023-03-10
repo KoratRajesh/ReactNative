@@ -5,14 +5,14 @@ import type {
   UserProfileScreenStackParamList,
 } from './screens';
 
-import type { DateStampMessage, Message } from '@types';
+import type { ChatRoom, DateStampMessage, Message } from '@types';
 
 const PostOnboardingFlowRoutes = ['Chat', 'Home', 'UserProfile'] as const;
 
 type PostOnboardingFlowRoute = typeof PostOnboardingFlowRoutes[number];
 type PostOnboardingFlowStackParamList = {
   Chat: {
-    chatRoomId: string;
+    chatRoomId: ChatRoom['chatRoomId'];
     lastMessage?: Exclude<Message, DateStampMessage> | null;
   };
   Home: NavigatorScreenParams<HomeScreenTabParamList>;

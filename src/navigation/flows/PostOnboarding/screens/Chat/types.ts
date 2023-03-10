@@ -1,15 +1,31 @@
-import type { ReactNode } from 'react';
-import type { ViewStyle } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import type { PostOnboardingFlowStackParamList } from '../../types';
+import type { ChatRoom, UserSentMessage } from '@types';
 
-export type Props = NativeStackScreenProps<
-  PostOnboardingFlowStackParamList,
-  'Chat'
->;
+const ChatScreenRoutes = ['ChatMessages', 'SelectedChatMessage'] as const;
+type ChatScreenRoute = typeof ChatScreenRoutes[number];
 
-export interface KeyboardAdjustableFrameProps {
-  children: ReactNode;
-  style?: ViewStyle;
-}
+type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList, 'Chat'>;
+
+type ChatMessagesParams = Props['route']['params'];
+type ChatScreenStackParamList = {
+  ChatMessages: ChatMessagesParams;
+  SelectedChatMessage: {
+    chatRoomId: ChatRoom['chatRoomId'];
+    coordinates: {
+      pageX: number;
+      pageY: number;
+    };
+    message: UserSentMessage;
+    otherUserName: string;
+    selfName: string;
+  };
+};
+
+export type {
+  ChatScreenRoute,
+  ChatScreenRoutes,
+  ChatScreenStackParamList,
+  Props,
+};

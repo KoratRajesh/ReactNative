@@ -78,6 +78,7 @@ const BubbleReplyTag = ({ isSentBySelf, message, senderName }: Props) => {
       <Show when={!!contentUrl}>
         <ExpoImage
           contentFit="cover"
+          recyclingKey={contentUrl}
           source={contentUrl}
           style={styles.media}
         />

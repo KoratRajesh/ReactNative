@@ -18,6 +18,7 @@ const borderStyles = {
 
 const borderWidths = {
   zero: 0,
+  thinner: 0.4,
   thin: 0.8,
   normal: 1.2,
   thick: 1.6,

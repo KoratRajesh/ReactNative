@@ -68,14 +68,14 @@ const useChatRoomDetailsQuery = <T = NonCustSupChatRoom>({
     },
     placeholderData: () => {
       const queriesData = queryClient.getQueriesData(
-        QueryKeyGenerator.AllChatList()
+        QueryKeyGenerator.AllChatRoomList()
       );
 
       for (let queryIndex = 0; queryIndex < queriesData.length; queryIndex++) {
         const chatRoomList = queriesData[queryIndex][1] as ChatRoom[];
         for (let roomIndex = 0; roomIndex < chatRoomList.length; roomIndex++) {
           const room = chatRoomList[roomIndex];
-          if (room.chatroomId === roomId) {
+          if (room.chatRoomId === roomId) {
             return room;
           }
         }

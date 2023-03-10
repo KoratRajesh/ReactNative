@@ -1,5 +1,7 @@
+import type { ChatRoom, UserSentMessage } from '@types';
+
 export interface Props {
-  chatRoomId: string;
-  messageId: string;
+  chatRoomId: ChatRoom['chatRoomId'];
+  messageId: UserSentMessage['messageId'];
   onDelete: () => void;
 }

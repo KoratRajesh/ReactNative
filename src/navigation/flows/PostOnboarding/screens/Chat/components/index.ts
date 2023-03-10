@@ -1,3 +1,3 @@
-export { default as InputBox } from './InputBox';
-export { default as Message } from './Message';
-export { default as PageHeader } from './PageHeader';
+export { default as Bubble } from './Bubble';
+export { default as BubbleContent } from './BubbleContent';
+export { default as BubbleReaction } from './BubbleReaction';

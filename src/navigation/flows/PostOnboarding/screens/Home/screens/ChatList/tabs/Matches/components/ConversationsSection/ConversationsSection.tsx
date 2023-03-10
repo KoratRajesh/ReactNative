@@ -67,7 +67,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
 
       const navigateToChatScreen = () => {
         navigation.navigate('Chat', {
-          chatRoomId: chatRoomDetails.chatroomId,
+          chatRoomId: chatRoomDetails.chatRoomId,
           lastMessage: chatRoomDetails.lastMessageDetails,
         });
       };

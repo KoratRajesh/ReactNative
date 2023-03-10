@@ -2,6 +2,7 @@ import { useChatRoomDetailsQuery, useUserDetailsQuery } from '@hooks';
 
 import type { ChatRoomUser } from '@types';
 
+// TODO: Refactor this hook to consume data from `user-profiles` collection or API.
 const useBothUserDetails = (chatRoomId: string) => {
   const { data: selfId } = useUserDetailsQuery({
     select: (data) => data.userId,

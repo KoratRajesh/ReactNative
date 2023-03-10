@@ -39,7 +39,7 @@ function transformRawChatRoom(
   type: ChatRoomBase['type']
 ): any {
   const parsedCommonData = {
-    chatroomId: rawChatRoom.chatroom_id,
+    chatRoomId: rawChatRoom.chatroom_id,
     createdOn: rawChatRoom.created_on,
     isEmpty: rawChatRoom.is_empty,
     userIds: rawChatRoom.user_ids,

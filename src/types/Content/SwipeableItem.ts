@@ -1,3 +1,5 @@
+import type { ChatRoom } from '../Chat';
+
 export type SwipeableItemBase = {
   blurhash: string;
   bucket: string;
@@ -25,7 +27,7 @@ export type MemeSwipeableItem = SwipeableItemBase & {
     firstName: string;
     profilePhotoUrl: string;
     userId: number;
-    chatroomId: string;
+    chatRoomId: ChatRoom['chatRoomId'];
     hasTooltip: boolean;
   };
 };

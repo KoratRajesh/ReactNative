@@ -44,7 +44,7 @@ function useChatListQuery({ chatListType, onError, chatRoomType, ...options }) {
    * inside useEffect.
    */
   const chatListQuery = useQuery({
-    queryKey: QueryKeyGenerator.ChatList(chatListType, chatRoomTypeValue),
+    queryKey: QueryKeyGenerator.ChatRoomList(chatListType, chatRoomTypeValue),
     queryFn: async () => {
       if (!userId) {
         throw new Error('Failed to obtain user ID');
@@ -97,7 +97,7 @@ function useChatListQuery({ chatListType, onError, chatRoomType, ...options }) {
        *    without re-creating new objects for other chatrooms.
        */
       const unsubscribe = firestoreQuery.onSnapshot((snapshot) => {
-        const queryKey = QueryKeyGenerator.ChatList(
+        const queryKey = QueryKeyGenerator.ChatRoomList(
           chatListType,
           chatRoomTypeValue
         );

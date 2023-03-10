@@ -1,9 +1,9 @@
-import type { Reaction } from '@types';
+import type { ChatRoom, Reaction, UserSentMessage } from '@types';
 
 export interface Props {
-  chatRoomId: string;
+  chatRoomId: ChatRoom['chatRoomId'];
   isLiked: boolean;
-  messageId: string;
+  messageId: UserSentMessage['messageId'];
   reactionId?: Reaction['reactionId'] | null;
   onToggle: () => void;
 }

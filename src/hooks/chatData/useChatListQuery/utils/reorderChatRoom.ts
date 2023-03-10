@@ -12,7 +12,7 @@ const reorderChatRoom = <T extends MnOChatRoom | FriendChatRoom>(
   let isUpdatedRoomAdded = false;
   chatList.forEach((roomData) => {
     // Add the room (in current iteration) to the list if different from updated room.
-    if (roomData.chatroomId !== updatedRoom.chatroomId) {
+    if (roomData.chatRoomId !== updatedRoom.chatRoomId) {
       const timestamp =
         roomData.lastMessageDetails?.updatedAt ?? roomData.createdOn;
 

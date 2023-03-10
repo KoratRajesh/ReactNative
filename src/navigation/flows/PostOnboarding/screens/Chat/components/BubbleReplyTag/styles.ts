@@ -1,5 +1,7 @@
 import { StyleSheet } from 'react-native';
 
+import { convertBase100ToHex } from '@utils';
+
 import {
   borderRadii,
   borderWidths,
@@ -7,7 +9,6 @@ import {
   dimensions,
   gridSystem,
 } from '@foundation';
-import { convertBase100ToHex } from '@utils';
 
 const OUTER_CARD_RADIUS = borderRadii['md'];
 const OUTER_CARD_PADDING = dimensions[2];

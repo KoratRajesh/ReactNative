@@ -5,13 +5,14 @@ import type { ChatRoomRaw } from './ChatRoomRaw';
 
 type CommonChatRoomAttributesRaw = Pick<
   ChatRoomRaw,
-  'chatroom_id' | 'created_on' | 'is_empty' | 'user_ids'
+  'created_on' | 'is_empty' | 'user_ids'
 >;
 
 type CommonChatRoomAttributes =
   CamelCasedPropertiesDeep<CommonChatRoomAttributesRaw>;
 
 interface ChatRoomBase extends CommonChatRoomAttributes {
+  chatRoomId: string;
   type: 'CUSTOMER_SUPPORT' | 'GOLDEN_MATCH' | 'MATCH' | 'FRIEND' | 'OUTREACH';
 
   /**

@@ -1,13 +1,18 @@
+import type { ChatRoom } from '@types';
+
 const QueryKeyGenerator = {
   // Chat data
-  ChatRoom: (roomId: string) => ['chatRoom', roomId],
-  AllChatList: () => ['chatRoom', 'list'],
-  ChatList: (
+  ChatRoom: (roomId: ChatRoom['chatRoomId']) => ['chatRoom', roomId],
+  AllChatRoomList: () => ['chatRoom', 'list'],
+  ChatRoomList: (
     listType: 'matchesAndOutreach' | 'friends',
     roomType: 'empty' | 'nonEmpty' | 'both'
   ) => ['chatRoom', 'list', listType, roomType],
   AllChatMessages: () => ['chatMessages'],
-  ChatMessages: (chatRoomId: string) => ['chatMessages', chatRoomId],
+  ChatMessages: (chatRoomId: ChatRoom['chatRoomId']) => [
+    'chatMessages',
+    chatRoomId,
+  ],
 
   // User data
   AllUsers: () => ['users'],
