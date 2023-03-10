@@ -2,9 +2,29 @@ import type { ComponentType, ReactNode } from 'react';
 
 import type { ToastProps } from '@components';
 
-export type ToastData = ToastProps;
+type UnregisteredToastData = ToastProps;
+interface RegisteredToastData extends UnregisteredToastData {
+  id: number;
+}
 
-export interface Props {
+interface Props {
   children: ReactNode;
   toastComponent: ComponentType<ToastProps>;
 }
+
+type ReducerPayload =
+  | {
+      data: UnregisteredToastData;
+      type: 'ENQUE';
+    }
+  | {
+      toastId: number;
+      type: 'DEQUE';
+    };
+
+export type {
+  Props,
+  ReducerPayload,
+  RegisteredToastData,
+  UnregisteredToastData,
+};

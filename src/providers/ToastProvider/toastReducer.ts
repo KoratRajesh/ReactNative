@@ -1,16 +1,22 @@
-import type { ToastData } from './types';
+import type { ReducerPayload, RegisteredToastData } from './types';
 
-type Payload = {
-  data: ToastData;
-  type: 'ENQUE' | 'DEQUE';
-};
-
-const toastReducer = (state: ToastData[], payload: Payload) => {
+const toastReducer = (
+  state: RegisteredToastData[],
+  payload: ReducerPayload
+): RegisteredToastData[] => {
   switch (payload.type) {
-    case 'ENQUE':
-      return [...state, payload.data];
+    case 'ENQUE': {
+      const randomId = Math.round(Math.random() * 1000);
+      return [
+        ...state,
+        {
+          ...payload.data,
+          id: randomId,
+        },
+      ];
+    }
     case 'DEQUE':
-      return state.filter((toastData) => toastData !== payload.data);
+      return state.filter((toastData) => toastData.id !== payload.toastId);
   }
 };
 
