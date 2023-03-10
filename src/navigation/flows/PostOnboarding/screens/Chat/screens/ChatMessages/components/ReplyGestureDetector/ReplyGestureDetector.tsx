@@ -47,6 +47,8 @@ const ReplyGestureDetector = ({
   });
 
   const swipeGesture = Gesture.Pan()
+    .activeOffsetX(0)
+    .activeOffsetY(2000)
     .onUpdate((e) => {
       translateX.value = interpolate(
         e.translationX,
