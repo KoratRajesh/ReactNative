@@ -76,10 +76,8 @@ const UserSentMessage = ({
   return (
     <ReplyGestureDetector
       style={{
-        ...styles.bubbleWrapper,
-        ...(isSentBySelf
-          ? styles.selfBubbleWrapper
-          : styles.otherUserBubbleWrapper),
+        ...styles.wrapper,
+        ...(isSentBySelf ? styles.selfWrapper : styles.otherUserWrapper),
       }}
       onLongPress={longPressHandler}
       onSwipe={setReply}
