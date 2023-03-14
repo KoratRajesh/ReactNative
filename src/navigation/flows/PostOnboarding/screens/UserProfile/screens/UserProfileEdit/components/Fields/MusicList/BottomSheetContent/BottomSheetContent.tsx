@@ -1,5 +1,5 @@
 import { ReactNode, useReducer } from 'react';
-import { Image, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { PortalHost } from '@gorhom/portal';
 
@@ -30,8 +30,12 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
   };
 
   const isListNonEmpty = musicItems.size > 0;
-  const addMediaItem = (item: UnregisteredArtist) => {
+  const addArtist = (item: UnregisteredArtist) => {
     dispatch({ item, action: 'ADD' });
+  };
+
+  const removeArtist = (item: UnregisteredArtist) => {
+    dispatch({ item, action: 'REMOVE' });
   };
 
   const hasListReachedLimit = musicItems.size === maxItemsCount;
@@ -50,10 +54,7 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
         </View>
 
         <Show when={!hasListReachedLimit}>
-          <BottomSheetSearchBar
-            selectedItems={musicItems}
-            onAdd={addMediaItem}
-          />
+          <BottomSheetSearchBar selectedItems={musicItems} onAdd={addArtist} />
         </Show>
       </View>
 
@@ -66,7 +67,11 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
         <View style={styles.body}>
           <Show fallback={<NoItemPlaceholder />} when={isListNonEmpty}>
             <View style={styles.rowWrapper}>
-              <ItemRow items={musicItems} maxItemsCount={maxItemsCount} />
+              <ItemRow
+                items={musicItems}
+                maxItemsCount={maxItemsCount}
+                onRemove={removeArtist}
+              />
             </View>
           </Show>
 
@@ -113,15 +118,20 @@ const NoItemPlaceholder = () => {
   );
 };
 
-const ItemRow = ({ items, maxItemsCount }: ItemRowProps) => {
+const ItemRow = ({ items, maxItemsCount, onRemove }: ItemRowProps) => {
   const renderedItems: ReactNode[] = [];
   items.forEach((item) => {
+    const removeItem = () => {
+      onRemove(item);
+    };
     renderedItems.push(
       <View key={item.externalId} style={styles.rowItem}>
         <ExpoImage source={item.thumbnailUrl} style={styles.rowItemImage} />
 
         <View style={styles.rowItemIconButton}>
-          <CrossIcon color={colors.white} size={dimensions[2.5]} />
+          <Pressable onPress={removeItem}>
+            <CrossIcon color={colors.white} size={dimensions[4]} />
+          </Pressable>
         </View>
       </View>
     );

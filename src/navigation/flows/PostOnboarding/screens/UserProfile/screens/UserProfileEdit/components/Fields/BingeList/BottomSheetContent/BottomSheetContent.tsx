@@ -1,5 +1,5 @@
 import { ReactNode, useReducer } from 'react';
-import { Image, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { PortalHost } from '@gorhom/portal';
 
@@ -12,7 +12,7 @@ import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import { ItemRowProps, Props } from './types';
-import { UnregisteredWatchlistItem } from '@types';
+import { UnregisteredWatchlistItem, WatchlistItem } from '@types';
 
 const stateInitializer = (
   sourceData: Map<number, UnregisteredWatchlistItem>
@@ -35,6 +35,10 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
   const isListNonEmpty = mediaItems.size > 0;
   const addMediaItem = (item: UnregisteredWatchlistItem) => {
     dispatch({ item, action: 'ADD' });
+  };
+
+  const removeMediaItem = (item: WatchlistItem) => {
+    dispatch({ item, action: 'REMOVE' });
   };
 
   const hasListReachedLimit = mediaItems.size === maxItemsCount;
@@ -69,7 +73,11 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
         <View style={styles.body}>
           <Show fallback={<NoItemPlaceholder />} when={isListNonEmpty}>
             <View style={styles.rowWrapper}>
-              <ItemRow items={mediaItems} maxItemsCount={maxItemsCount} />
+              <ItemRow
+                items={mediaItems}
+                maxItemsCount={maxItemsCount}
+                onRemove={removeMediaItem}
+              />
             </View>
           </Show>
 
@@ -116,14 +124,20 @@ const NoItemPlaceholder = () => {
   );
 };
 
-const ItemRow = ({ items, maxItemsCount }: ItemRowProps) => {
+const ItemRow = ({ items, maxItemsCount, onRemove }: ItemRowProps) => {
   const renderedItems: ReactNode[] = [];
   items.forEach((item) => {
+    const removeItem = () => {
+      onRemove(item);
+    };
+
     renderedItems.push(
       <View key={item.externalId} style={styles.rowItem}>
         <ExpoImage source={item.thumbnailUrl} style={styles.rowItemImage} />
         <View style={styles.rowItemIconButton}>
-          <CrossIcon color={colors.white} size={dimensions[2.5]} />
+          <Pressable onPress={removeItem}>
+            <CrossIcon color={colors.white} size={dimensions[4]} />
+          </Pressable>
         </View>
       </View>
     );
