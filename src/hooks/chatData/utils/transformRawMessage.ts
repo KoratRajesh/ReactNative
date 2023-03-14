@@ -200,6 +200,7 @@ const transformMedia = (rawMedia: MediaRaw[]) => {
       mediaId: data.media_id,
       type: data.type,
       url: data.url,
+      caption: data.caption,
     };
   });
 

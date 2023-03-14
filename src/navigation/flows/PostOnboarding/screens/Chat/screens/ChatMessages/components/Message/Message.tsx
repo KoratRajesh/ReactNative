@@ -13,6 +13,8 @@ import styles from './styles';
 
 import type { Props, UserSentMessageProps } from './types';
 import type { NavigationProp } from '../../types';
+import MemeDrop from '../MemeDropMessage/MemeDrop';
+import AskAQuestion from '../AskAQuestionMessage/AskAQuestion';
 
 const Message = ({ data, ...props }: Props) => {
   // TODO: Handle other type cases.
@@ -24,6 +26,21 @@ const Message = ({ data, ...props }: Props) => {
     case 'text':
     case 'textReply':
       return <UserSentMessage message={data} {...props} />;
+    case 'memeDrop':
+      return (
+        <MemeDrop
+          descriptionMeta={data.content[0].caption}
+          imageUrl={data.content[0].url}
+        />
+      );
+    case 'askAQuestion':
+      return (
+        <AskAQuestion
+          data={data.content}
+          otherUserData={props.otherUserDetails}
+          selfUserData={props.selfUserDetails}
+        />
+      );
     default:
       // TODO: Remove this when other types are added.
       return <StyledText>{data.type}</StyledText>;

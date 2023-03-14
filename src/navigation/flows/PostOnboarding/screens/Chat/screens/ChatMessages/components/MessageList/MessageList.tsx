@@ -53,6 +53,20 @@ const MessageList = ({
                   otherUserName={otherUserDetails?.firstName ?? ''}
                   selfUserId={selfDetails?.userId ?? -1}
                   selfUserName={selfDetails?.firstName ?? ''}
+                  otherUserDetails={
+                    otherUserDetails! ?? {
+                      profilePicUrl: '',
+                      firstName: '',
+                      userId: 0,
+                    }
+                  }
+                  selfUserDetails={
+                    selfDetails! ?? {
+                      profilePicUrl: '',
+                      firstName: '',
+                      userId: 0,
+                    }
+                  }
                 />
               </Show>
             </View>
@@ -67,6 +81,20 @@ const MessageList = ({
             otherUserName={otherUserDetails?.firstName ?? ''}
             selfUserId={selfDetails?.userId ?? -1}
             selfUserName={selfDetails?.firstName ?? ''}
+            otherUserDetails={
+              otherUserDetails ?? {
+                profilePicUrl: '',
+                firstName: '',
+                userId: 0,
+              }
+            }
+            selfUserDetails={
+              selfDetails! ?? {
+                profilePicUrl: '',
+                firstName: '',
+                userId: 0,
+              }
+            }
           />
         );
       }}
