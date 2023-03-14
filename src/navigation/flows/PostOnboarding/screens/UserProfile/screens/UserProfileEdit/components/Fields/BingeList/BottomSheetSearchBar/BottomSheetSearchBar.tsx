@@ -6,7 +6,7 @@ import { FlashList } from '@shopify/flash-list';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 
 import {
-  IconButton,
+  InnerShadowView,
   OuterShadowView,
   PlusIcon,
   SearchBar,
@@ -19,7 +19,7 @@ import {
 import { useMediaSearchQuery } from '@hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props, TileProps } from './types';
 
@@ -101,10 +101,12 @@ const Divider = () => {
 };
 
 const Tile = ({ isSelected, name, posterUrl, onPress }: TileProps) => {
-  const colorScheme = isSelected ? 'yellow' : 'white';
   const renderedButtonIcon = (
-    <Show fallback={<PlusIcon size={dimensions[3]} />} when={isSelected}>
-      <TickIcon size={dimensions[3]} />
+    <Show
+      fallback={<PlusIcon color={colors.black} size={dimensions[3]} />}
+      when={isSelected}
+    >
+      <TickIcon color={colors.black} size={dimensions[3]} />
     </Show>
   );
 
@@ -122,11 +124,15 @@ const Tile = ({ isSelected, name, posterUrl, onPress }: TileProps) => {
           {name}
         </StyledText>
       </View>
-      <IconButton
-        colorScheme={colorScheme}
-        icon={renderedButtonIcon}
-        size="sm"
-      />
+      <InnerShadowView
+        style={styles.selectedButton}
+        shadowOffset={{
+          x: 0,
+          y: dimensions[1],
+        }}
+      >
+        {renderedButtonIcon}
+      </InnerShadowView>
     </Pressable>
   );
 };
