@@ -6,6 +6,7 @@ export {
   MemeSeedsCollectionItem,
 } from './useMemeSeedsQuery';
 export { default as useMediaSearchQuery } from './useMediaSearchQuery';
+export { default as useOtherUserDetailsQuery } from './useOtherUserDetailsQuery';
 export { default as useUniversitySearchQuery } from './useUniversitySearchQuery';
 export { default as useUpdateUserOnboardedStatus } from './useUpdateUserOnboardedStatus';
 export {
