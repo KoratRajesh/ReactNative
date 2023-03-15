@@ -3,6 +3,7 @@ import type { Gender, MemeSeed, ReviewState, UserProfile } from '@types';
 interface BasePayload {
   authToken: string;
   abortSignal?: AbortSignal;
+  userId?: number;
 }
 
 export interface ArtistRawData {
@@ -57,6 +58,7 @@ export interface UserProfileRawData {
   is_profile_complete: boolean;
   location_lat: number;
   location_lon: number;
+  location_text?: string;
   match_with_gender: string;
   match_with_max_age: number;
   match_with_min_age: number;
