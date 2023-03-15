@@ -6,7 +6,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import StyledText from '../StyledText';
+import StyledText from '../../StyledText';
 
 import styles from './styles';
 import colorSchemes from './colorSchemes';
