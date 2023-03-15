@@ -7,7 +7,12 @@ import type {
 
 import type { ChatRoom, DateStampMessage, Message } from '@types';
 
-const PostOnboardingFlowRoutes = ['Chat', 'Home', 'UserProfile'] as const;
+const PostOnboardingFlowRoutes = [
+  'Chat',
+  'Home',
+  'MatchProfile',
+  'UserProfile',
+] as const;
 
 type PostOnboardingFlowRoute = typeof PostOnboardingFlowRoutes[number];
 type PostOnboardingFlowStackParamList = {
@@ -16,6 +21,10 @@ type PostOnboardingFlowStackParamList = {
     lastMessage?: Exclude<Message, DateStampMessage> | null;
   };
   Home: NavigatorScreenParams<HomeScreenTabParamList>;
+  MatchProfile: {
+    chatRoomId: ChatRoom['chatRoomId'];
+    userId: number;
+  };
   UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
 };
 

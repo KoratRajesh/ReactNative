@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Portal } from '@gorhom/portal';
 import { FlashList } from '@shopify/flash-list';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 
 import {
-  IconButton,
+  InnerShadowView,
   OuterShadowView,
   PlusIcon,
   SearchBar,
@@ -19,9 +19,14 @@ import {
 import { useMediaSearchQuery } from '@hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props, TileProps } from './types';
+
+const TILE_BUTTON_SHADOW = {
+  x: 0,
+  y: dimensions[1],
+};
 
 const BottomSheetSearchBar = ({ selectedItems, onAdd }: Props) => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -70,6 +75,7 @@ const BottomSheetSearchBar = ({ selectedItems, onAdd }: Props) => {
                 contentContainerStyle={styles.searchMenuList}
                 data={mediaList}
                 estimatedItemSize={dimensions[16]}
+                keyboardShouldPersistTaps="handled"
                 renderItem={({ item }) => {
                   const addMediaItemAndCloseMenu = () => {
                     onAdd(item);
@@ -100,15 +106,17 @@ const Divider = () => {
 };
 
 const Tile = ({ isSelected, name, posterUrl, onPress }: TileProps) => {
-  const colorScheme = isSelected ? 'yellow' : 'white';
   const renderedButtonIcon = (
-    <Show fallback={<PlusIcon size={dimensions[3]} />} when={isSelected}>
-      <TickIcon size={dimensions[3]} />
+    <Show
+      fallback={<PlusIcon color={colors.black} size={dimensions[3]} />}
+      when={isSelected}
+    >
+      <TickIcon color={colors.black} size={dimensions[3]} />
     </Show>
   );
 
   return (
-    <View style={styles.tile}>
+    <Pressable style={styles.tile} onPress={onPress}>
       <Image
         contentFit="cover"
         recyclingKey={posterUrl}
@@ -121,14 +129,13 @@ const Tile = ({ isSelected, name, posterUrl, onPress }: TileProps) => {
           {name}
         </StyledText>
       </View>
-
-      <IconButton
-        colorScheme={colorScheme}
-        icon={renderedButtonIcon}
-        size="sm"
-        onPress={onPress}
-      />
-    </View>
+      <InnerShadowView
+        shadowOffset={TILE_BUTTON_SHADOW}
+        style={styles.selectedButton}
+      >
+        {renderedButtonIcon}
+      </InnerShadowView>
+    </Pressable>
   );
 };
 

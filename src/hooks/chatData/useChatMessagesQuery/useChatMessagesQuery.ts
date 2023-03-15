@@ -19,6 +19,7 @@ const MESSAGES_BATCH_SIZE: number =
 const useChatMessagesQuery = ({ chatRoomId }: Args) => {
   const { isSignedIn } = useSignInStatus();
 
+  // TODO: Update stale time and cache time to minimum when storage layer is added.
   const chatMessagesQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.ChatMessages(chatRoomId),
     queryFn: async ({ pageParam }) => {

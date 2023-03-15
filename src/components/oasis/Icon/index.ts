@@ -10,6 +10,7 @@ export { default as EditIcon } from './Edit';
 export { default as ForwardIcon } from './Forward';
 export { default as HeartIcon } from './Heart';
 export { default as InfoIcon } from './Info';
+export { default as LocationIcon } from './Location';
 export { default as MenuHorizontalIcon } from './MenuHorizontal';
 export { default as PlusIcon } from './Plus';
 export { default as PreferenceIcon } from './Preference';

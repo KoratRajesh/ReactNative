@@ -1,10 +1,15 @@
 import type { ReactNode } from 'react';
 import type { ViewStyle } from 'react-native';
+import type { CompositeScreenProps } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import type { ChatScreenStackParamList } from '../../types';
+import type { PostOnboardingFlowStackParamList } from '../../../../types';
 
-type Props = NativeStackScreenProps<ChatScreenStackParamList, 'ChatMessages'>;
+type Props = CompositeScreenProps<
+  NativeStackScreenProps<ChatScreenStackParamList, 'ChatMessages'>,
+  NativeStackScreenProps<PostOnboardingFlowStackParamList>
+>;
 
 type NavigationProp = Props['navigation'];
 

@@ -64,9 +64,10 @@ const transformRawMessage = (
 
       return {
         ...parsedCommonData,
+        content: rawMessage.content.text ?? '',
+        iceBreakerData: transformIceBreaker(iceBreakerDataRaw),
         senderId: rawMessage.sender,
         type: 'iceBreaker',
-        content: transformIceBreaker(iceBreakerDataRaw),
       } satisfies IceBreakerMessage;
     }
 
@@ -170,7 +171,6 @@ const transformIceBreaker = (rawIceBreaker: IceBreakerRaw) => {
     case 'movie':
     case 'music':
       return {
-        headingText: rawIceBreaker.heading_text,
         imageUrl: rawIceBreaker.image_url,
         label: rawIceBreaker.data,
         section: rawIceBreaker.section,
@@ -178,7 +178,6 @@ const transformIceBreaker = (rawIceBreaker: IceBreakerRaw) => {
     case 'gallery':
     case 'meme':
       return {
-        headingText: rawIceBreaker.heading_text,
         imageUrl: rawIceBreaker.image_url,
         section: rawIceBreaker.section,
       } as ProfileImageIceBreaker;
@@ -186,7 +185,6 @@ const transformIceBreaker = (rawIceBreaker: IceBreakerRaw) => {
     case 'school':
     case 'work':
       return {
-        headingText: rawIceBreaker.heading_text,
         label: rawIceBreaker.data,
         section: rawIceBreaker.section,
       } as ProfileTextIceBreaker;

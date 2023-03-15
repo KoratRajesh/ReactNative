@@ -13,7 +13,8 @@ interface HumorMatchMessage extends MessageBase {
 }
 
 interface IceBreakerMessage extends MessageBase {
-  content: IceBreaker;
+  content: string;
+  iceBreakerData: IceBreaker;
   senderId: number;
   type: 'iceBreaker';
 }

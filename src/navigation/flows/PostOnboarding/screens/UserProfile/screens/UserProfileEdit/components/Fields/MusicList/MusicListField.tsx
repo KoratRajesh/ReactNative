@@ -6,7 +6,6 @@ import {
   useRef,
 } from 'react';
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
 import Constants from 'expo-constants';
 
 import {
@@ -15,6 +14,7 @@ import {
   CrossIcon,
   Show,
   StyledText,
+  TileChip,
   WavyDivider,
 } from '@components';
 import BottomSheetContent from './BottomSheetContent';
@@ -33,7 +33,7 @@ import {
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
-import type { AddArtistChipProps, ArtistChipProps } from './types';
+import type { AddArtistChipProps } from './types';
 import type { FieldRef } from '../types';
 import type { UnregisteredArtist } from '@types';
 
@@ -126,11 +126,15 @@ const MusicListField = forwardRef<FieldRef>((_, ref) => {
     };
 
     renderedChips.push(
-      <ArtistChip
+      <TileChip
         key={item.externalId}
-        name={item.name}
-        photoUrl={item.thumbnailUrl}
-        onRemove={removeItem}
+        imageUrl={item.thumbnailUrl}
+        label={item.name}
+        icon={
+          <Pressable onPress={removeItem}>
+            <CrossIcon color={colors.onyx} size={dimensions[4]} />
+          </Pressable>
+        }
       />
     );
   });
@@ -168,22 +172,6 @@ const MusicListField = forwardRef<FieldRef>((_, ref) => {
     </>
   );
 });
-
-const ArtistChip = ({ name, photoUrl, onRemove }: ArtistChipProps) => {
-  return (
-    <View style={styles.chip}>
-      <Image contentFit="cover" source={photoUrl} style={styles.chipImage} />
-
-      <StyledText style={styles.addChipText} variant="b2-m">
-        {name}
-      </StyledText>
-
-      <Pressable onPress={onRemove}>
-        <CrossIcon color={colors.onyx} size={dimensions[4]} />
-      </Pressable>
-    </View>
-  );
-};
 
 const AddArtistChip = ({ onPress }: AddArtistChipProps) => {
   return (

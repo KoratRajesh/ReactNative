@@ -95,7 +95,8 @@ const Header = ({ scrollOffset }: Props) => {
 
       <View style={styles.row} onLayout={barLayoutHandler}>
         <IconButton
-          icon={<BackWithShaftIcon size={dimensions[5]} />}
+          icon={<BackWithShaftIcon size={dimensions[4]} />}
+          size="md"
           onPress={navigateToPreviousScreen}
         />
 

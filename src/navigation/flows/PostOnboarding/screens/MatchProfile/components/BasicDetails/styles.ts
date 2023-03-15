@@ -1,0 +1,12 @@
+import { StyleSheet } from 'react-native';
+
+import { colors, dimensions } from '@foundation';
+
+const styles = StyleSheet.create({
+  name: { color: colors.white },
+  namePronounsWrapper: { gap: dimensions[1] },
+  pronouns: { color: colors.chillGrey4 },
+  wrapper: { gap: dimensions[3] },
+});
+
+export default styles;

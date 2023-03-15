@@ -13,7 +13,12 @@ import { dimensions } from '@foundation';
 
 import type { Props } from './types';
 
-const PageHeader = ({ avatarUrl, name, onBackPress }: Props) => {
+const PageHeader = ({
+  avatarUrl,
+  name,
+  onBackPress,
+  onProfilePress,
+}: Props) => {
   return (
     <View style={styles.header}>
       <IconButton
@@ -25,6 +30,7 @@ const PageHeader = ({ avatarUrl, name, onBackPress }: Props) => {
         <IconButton
           icon={<Image source={avatarUrl} style={styles.image} />}
           size="md"
+          onPress={onProfilePress}
         />
         <OutlinedText shadowVariant="sm" variant="h2-pro">
           {name}

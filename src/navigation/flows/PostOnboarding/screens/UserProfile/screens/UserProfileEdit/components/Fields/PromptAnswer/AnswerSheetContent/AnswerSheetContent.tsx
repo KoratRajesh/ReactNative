@@ -73,7 +73,7 @@ const AnswerForm = ({
         <Image
           resizeMethod="scale"
           resizeMode="contain"
-          source={require('@images/common/prompt-answer.webp')}
+          source={require('@images/common/ending-quotes.webp')}
           style={styles.quoteImage}
         />
       </View>

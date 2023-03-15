@@ -13,6 +13,7 @@ type UserProfile = {
   gender: Gender;
   isDeleted: boolean;
   isOnboardingComplete: boolean;
+  location?: string;
   matchWithGenders: Gender[];
   matchWithMaxAge: number;
   matchWithMinAge: number;

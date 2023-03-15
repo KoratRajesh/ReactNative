@@ -29,6 +29,8 @@ interface MessageBaseRaw {
 }
 
 interface PromptMessageRaw extends MessageBaseRaw {
+  content: { text: string | null };
+
   /**
    * @description Metadata related to the message. This holds information about
    * **reactions** and **replied-to message** (in case the message is a reply) as well as

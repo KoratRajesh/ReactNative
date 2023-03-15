@@ -55,11 +55,9 @@ const UserSentMessage = ({
   selfUserName,
 }: UserSentMessageProps) => {
   const isSentBySelf = message.senderId === selfUserId;
-  const messageBubbleRef = useRef<View>(null);
-
   const hasReaction = message.reactions.length > 0;
-  const reactionId = hasReaction ? message.reactions[0].reactionId : null;
 
+  const messageBubbleRef = useRef<View>(null);
   const navigation = useNavigation<NavigationProp>();
   const longPressHandler = () => {
     setTimeout(() => {
@@ -118,12 +116,7 @@ const UserSentMessage = ({
                 : styles.otherUserReactionWrapper,
             ]}
           >
-            <BubbleReaction
-              canUnreact={!isSentBySelf}
-              chatRoomId={chatRoomId}
-              messageId={message.messageId}
-              reactionId={reactionId!}
-            />
+            <BubbleReaction />
           </View>
         </Show>
       </View>

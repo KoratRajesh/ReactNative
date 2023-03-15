@@ -1,4 +1,4 @@
-import { ColorValue, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import Animated, { useAnimatedProps } from 'react-native-reanimated';
 
@@ -10,7 +10,7 @@ import { animatedIconPropAdapter } from '@utils';
 
 import { colors, dimensions, stroke } from '@foundation';
 
-import type { Props } from '../types';
+import type { AnimatedIconPathProps, IconPathProps, Props } from './types';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -83,23 +83,33 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * In the above example, the `ThunderBoltIcon` icon will be `pink` in color irrespective of
  * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
-const ThunderBoltIcon = ({ color, size = dimensions[4] }: Props) => {
+const ThunderBoltIcon = ({
+  color,
+  fillColor = colors.white,
+  size = dimensions[4],
+}: Props) => {
   return (
     <View style={{ aspectRatio: 14 / 11, height: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 11 14" width="100%">
-        <Show fallback={<AnimatedIconPath />} when={!!color}>
-          <IconPath color={color} />
+        <Show
+          fallback={<AnimatedIconPath fillColor={fillColor} />}
+          when={!!color}
+        >
+          <IconPath color={color} fillColor={fillColor} />
         </Show>
       </Svg>
     </View>
   );
 };
 
-const IconPath = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
+const IconPath = ({
+  color = colors.vampireBlack,
+  fillColor = colors.white,
+}: IconPathProps) => {
   return (
     <Path
       d="M1.135 7c.087-1.686.408-3.884 1.225-5.5a.823.823 0 0 1 .638-.445A22.38 22.38 0 0 1 5.595.921c.855 0 1.609.063 2.192.14.589.078.897.69.662 1.235l-.926 2.15c.811.03 1.444.094 2.033.214a.778.778 0 0 1 .532 1.164c-1.031 1.78-3.463 4.712-6.98 7.255 0-1.901.334-3.21.92-5.106H2.081A.934.934 0 0 1 1.135 7Z"
-      fill={colors.white}
+      fill={fillColor}
       stroke={color}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -108,7 +118,9 @@ const IconPath = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
   );
 };
 
-const AnimatedIconPath = () => {
+const AnimatedIconPath = ({
+  fillColor = colors.white,
+}: AnimatedIconPathProps) => {
   const animatedColor = useAnimatedIconColor();
   const animatedProps = useAnimatedProps(
     () => ({ stroke: animatedColor.value }),
@@ -120,7 +132,7 @@ const AnimatedIconPath = () => {
     <AnimatedPath
       animatedProps={animatedProps}
       d="M1.135 7c.087-1.686.408-3.884 1.225-5.5a.823.823 0 0 1 .638-.445A22.38 22.38 0 0 1 5.595.921c.855 0 1.609.063 2.192.14.589.078.897.69.662 1.235l-.926 2.15c.811.03 1.444.094 2.033.214a.778.778 0 0 1 .532 1.164c-1.031 1.78-3.463 4.712-6.98 7.255 0-1.901.334-3.21.92-5.106H2.081A.934.934 0 0 1 1.135 7Z"
-      fill={colors.white}
+      fill={fillColor}
       strokeLinecap="round"
       strokeLinejoin="round"
       strokeWidth={stroke['md']}

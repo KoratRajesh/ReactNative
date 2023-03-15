@@ -17,6 +17,7 @@ const parseContent = (
           };
         }),
       };
+    case 'iceBreaker':
     case 'text':
     case 'textReply':
       return {

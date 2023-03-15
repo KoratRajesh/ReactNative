@@ -1,14 +1,23 @@
 import { colors } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 
 import type { ColorSchemes } from './types';
 
 const colorSchemes = {
+  red: {
+    defaultBackgroundColor: colors.transparent,
+    defaultContentColor: colors.cinnabarRed,
+    disabledBackgroundColor: colors.transparent,
+    disabledContentColor: colors.cinnabarRed,
+    pressedBackgroundColor: colors.flashWhite + convertBase100ToHex(56),
+    pressedContentColor: colors.cinnabarRed,
+  },
   purple: {
     defaultBackgroundColor: colors.transparent,
     defaultContentColor: colors.trexPurple,
     disabledBackgroundColor: colors.transparent,
     disabledContentColor: colors.dGray,
-    pressedBackgroundColor: colors.flashWhite + '8f', // 56% opacity
+    pressedBackgroundColor: colors.flashWhite + convertBase100ToHex(56),
     pressedContentColor: colors.trexPurple,
   },
   black: {
@@ -16,7 +25,7 @@ const colorSchemes = {
     defaultContentColor: colors.vampireBlack,
     disabledBackgroundColor: colors.transparent,
     disabledContentColor: colors.dGray,
-    pressedBackgroundColor: colors.flashWhite + '8f', // 56% opacity
+    pressedBackgroundColor: colors.flashWhite + convertBase100ToHex(56),
     pressedContentColor: colors.vampireBlack,
   },
 } satisfies ColorSchemes;

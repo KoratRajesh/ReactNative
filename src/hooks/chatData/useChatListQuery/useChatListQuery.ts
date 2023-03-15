@@ -42,6 +42,8 @@ function useChatListQuery({ chatListType, onError, chatRoomType, ...options }) {
   /**
    * Reads data from Firebase only once and caches it. Change listener to it is created
    * inside useEffect.
+   *
+   * TODO: Reduce stale time and cache time when storage layer is added.
    */
   const chatListQuery = useQuery({
     queryKey: QueryKeyGenerator.ChatRoomList(chatListType, chatRoomTypeValue),

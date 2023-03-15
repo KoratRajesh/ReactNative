@@ -56,6 +56,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     gender: data.gender,
     isDeleted: data.is_deleted,
     isOnboardingComplete: data.is_profile_complete,
+    location: data.location_text,
     matchWithGenders: data.match_with_gender.split(',') as Gender[],
     matchWithMaxAge: data.match_with_max_age,
     matchWithMinAge: data.match_with_min_age,

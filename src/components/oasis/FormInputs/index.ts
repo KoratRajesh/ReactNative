@@ -1,3 +1,6 @@
+export { default as DescriptionInput } from './DescriptionInput';
+export * from './DescriptionInput';
+
 export { default as RawField } from './RawField';
 export * from './RawField';
 
