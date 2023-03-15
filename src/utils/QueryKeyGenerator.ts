@@ -16,7 +16,7 @@ const QueryKeyGenerator = {
 
   // User data
   AllUsers: () => ['users'],
-  MatchUser: (userId: number) => ['users', userId],
+  OtherUser: (userId: number) => ['users', userId],
   SelfUser: () => ['users', 'me'],
   SelfUserMemeSeeds: () => ['users', 'me', 'seeds'],
 
