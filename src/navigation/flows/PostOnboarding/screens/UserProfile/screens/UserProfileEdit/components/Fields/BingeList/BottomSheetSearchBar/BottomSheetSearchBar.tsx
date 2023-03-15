@@ -23,6 +23,11 @@ import { colors, dimensions } from '@foundation';
 
 import type { Props, TileProps } from './types';
 
+const TILE_BUTTON_SHADOW = {
+  x: 0,
+  y: dimensions[1],
+};
+
 const BottomSheetSearchBar = ({ selectedItems, onAdd }: Props) => {
   const [searchTerm, setSearchTerm] = useState('');
   const isSearchTermNotEmpty = searchTerm.length > 0;
@@ -125,11 +130,8 @@ const Tile = ({ isSelected, name, posterUrl, onPress }: TileProps) => {
         </StyledText>
       </View>
       <InnerShadowView
+        shadowOffset={TILE_BUTTON_SHADOW}
         style={styles.selectedButton}
-        shadowOffset={{
-          x: 0,
-          y: dimensions[1],
-        }}
       >
         {renderedButtonIcon}
       </InnerShadowView>
