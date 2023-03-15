@@ -17,13 +17,6 @@ const styles = StyleSheet.create({
     height: dimensions[10],
     padding: dimensions[2],
   },
-  chipImage: {
-    aspectRatio: 1,
-    borderColor: colors.lilacPurple,
-    borderRadius: borderRadii['2xs'],
-    borderWidth: borderWidths['normal'],
-    width: dimensions[6],
-  },
   chipsWrapper: {
     flexDirection: 'row',
     flexWrap: 'wrap',
