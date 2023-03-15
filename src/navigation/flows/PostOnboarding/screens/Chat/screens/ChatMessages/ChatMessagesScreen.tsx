@@ -36,6 +36,15 @@ const ChatMessagesScreen = ({ navigation, route }: Props) => {
     }
   };
 
+  const navigateToMatchProfileScreen = () => {
+    if (otherUserData) {
+      navigation.navigate('MatchProfile', {
+        chatRoomId,
+        userId: otherUserData.userId,
+      });
+    }
+  };
+
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
@@ -44,6 +53,7 @@ const ChatMessagesScreen = ({ navigation, route }: Props) => {
             avatarUrl={avatarUrl}
             name={name}
             onBackPress={navigateToPrevScreen}
+            onProfilePress={navigateToMatchProfileScreen}
           />
         </View>
         <KeyboardAdjustableFrame style={styles.keyboardFrame}>
