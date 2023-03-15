@@ -28,6 +28,11 @@ interface SendMessageAPIRawPayload {
   message_id: string;
   meta?: Partial<{
     // TODO: Add ask a question and icebreaker.
+    icebreaker: {
+      data?: string;
+      section: string;
+      image_url?: string;
+    };
     reply: { parent_message_id: string };
   }>;
   meta_type?: MetaTypeRaw;
