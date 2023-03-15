@@ -26,7 +26,7 @@ const SCREEN_WIDTH = Dimensions.get('screen').width;
 const LARGE_AVATAR_SIZE = dimensions[32];
 const SMALL_AVATAR_SIZE = dimensions[8];
 
-const DEFAULT_BAR_HEIGHT = dimensions[10];
+const DEFAULT_BAR_HEIGHT = dimensions[8];
 const DEFAULT_BAR_WIDTH =
   SCREEN_WIDTH - 2 * gridSystem.screenGrid.horizontalPadding;
 

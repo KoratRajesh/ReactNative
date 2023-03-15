@@ -11,15 +11,14 @@ const Header = ({ onBackPress }: Props) => {
   return (
     <View style={styles.wrapper}>
       <IconButton
-        icon={<BackWithShaftIcon size={dimensions[5]} />}
+        icon={<BackWithShaftIcon size={dimensions[4]} />}
+        size="md"
         onPress={onBackPress}
       />
 
-      <OutlinedText shadowVariant="lg" variant="h2-pro">
+      <OutlinedText shadowVariant="sm" variant="h2-pro">
         Edit Profile
       </OutlinedText>
-
-      <View style={styles.rightPlaceholder} />
     </View>
   );
 };
