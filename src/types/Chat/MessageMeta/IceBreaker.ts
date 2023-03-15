@@ -2,16 +2,7 @@ import type { CamelCasedPropertiesDeep } from 'type-fest';
 
 // ************************ Raw Interface ************************
 
-interface IceBreakerBaseRaw {
-  /**
-   * @description Title of the section.
-   *
-   * @remarks This value is rendered on UI as the heading.
-   */
-  heading_text: string;
-}
-
-interface InterestIceBreakerRaw extends IceBreakerBaseRaw {
+interface InterestIceBreakerRaw {
   /** @description Text value of profile section to be higlighted in ice-breaker UI. */
   data: string;
 
@@ -22,12 +13,12 @@ interface InterestIceBreakerRaw extends IceBreakerBaseRaw {
   section: 'movie' | 'music';
 }
 
-interface ProfileImageIceBreakerRaw extends IceBreakerBaseRaw {
+interface ProfileImageIceBreakerRaw {
   image_url: string;
   section: 'gallery' | 'meme';
 }
 
-interface ProfileTextIceBreakerRaw extends IceBreakerBaseRaw {
+interface ProfileTextIceBreakerRaw {
   data: string;
   section: 'prompt' | 'school' | 'work';
 }
