@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   avatar: {
@@ -8,10 +8,26 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     height: dimensions[8],
   },
+  bottomSheet: {
+    gap: dimensions[7],
+    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    paddingTop: dimensions[2.5],
+  },
+  bottomSheetBodyWrapper: {
+    position: 'relative',
+    width: '100%',
+  },
+  bottomSheetContent: {
+    alignItems: 'center',
+    gap: dimensions[6],
+    width: '100%',
+  },
   container: {
     alignItems: 'center',
     backgroundColor: colors.white,
+    borderColor: colors.black,
     borderRadius: dimensions[4],
+    borderWidth: 2,
     flexDirection: 'column',
     justifyContent: 'center',
     marginBottom: dimensions[1],

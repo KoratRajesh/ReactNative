@@ -46,7 +46,7 @@ const transformRawMessage = (
         senderId: rawMessage.sender,
         type: 'askAQuestion',
         content: {
-          answer: askAQuestionDataRaw.a,
+          answer: askAQuestionDataRaw.a ?? [],
           question: askAQuestionDataRaw.q,
         },
       } satisfies AskAQuestionMessage;

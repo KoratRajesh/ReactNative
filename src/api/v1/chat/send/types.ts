@@ -67,6 +67,23 @@ type SendReactionAPIPayload = {
 
 type SendReactionAPIResponse = { success: boolean };
 
+/********************** ASK A QUESTION API **********************/
+
+type SendAnswerAPIPayload = {
+  authToken: string;
+  answer: string;
+  messageId: string;
+  chatroomId: string;
+};
+
+type SendAnswerAPIRawPayload = {
+  answer: string;
+  message_id: string;
+  chatroom_id: string;
+};
+
+type SendAnswerAPIResponse = { success: boolean };
+
 export {
   ContentTypeRaw,
   MetaTypeRaw,
@@ -77,4 +94,7 @@ export {
   SendReactionAPIPayload,
   SendReactionAPIRawPayload,
   SendReactionAPIResponse,
+  SendAnswerAPIPayload,
+  SendAnswerAPIResponse,
+  SendAnswerAPIRawPayload,
 };

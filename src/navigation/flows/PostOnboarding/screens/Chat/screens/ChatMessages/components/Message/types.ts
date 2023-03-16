@@ -1,12 +1,11 @@
-import type { ChatRoom, ChatRoomUser, Message, UserSentMessage } from '@types';
+import type { ChatRoom, Message, UserSentMessage } from '@types';
 
 interface Props {
   chatRoomId: ChatRoom['chatRoomId'];
   data: Message;
   otherUserName: string;
   selfUserId: number;
-  otherUserDetails?: ChatRoomUser;
-  selfUserDetails?: ChatRoomUser;
+
   selfUserName: string;
 }
 

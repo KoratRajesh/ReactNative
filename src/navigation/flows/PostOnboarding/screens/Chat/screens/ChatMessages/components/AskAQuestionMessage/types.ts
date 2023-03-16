@@ -1,7 +1,12 @@
-import { AskAQuestion, ChatRoomUser } from '@types';
+import { AskAQuestion } from '@types';
 
 export interface Props {
   data: AskAQuestion;
-  otherUserData?: ChatRoomUser;
-  selfUserData?: ChatRoomUser;
+  messageId: string;
+  chatroomId: string;
+}
+
+export interface AnswerProps {
+  question: string;
+  onSave: (answer: string) => void;
 }

@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
-import { ScreenFrame } from '@components';
+import { BottomSheetProvider, ScreenFrame } from '@components';
 import { InputBox, MessageList, PageHeader } from './components';
 
 import { useBothUserDetails } from './hooks';
@@ -46,30 +46,32 @@ const ChatMessagesScreen = ({ navigation, route }: Props) => {
   };
 
   return (
-    <ScreenFrame>
-      <View style={[styles.wrapper, wrapperStyle]}>
-        <View style={styles.headerWrapper}>
-          <PageHeader
-            avatarUrl={avatarUrl}
-            name={name}
-            onBackPress={navigateToPrevScreen}
-            onProfilePress={navigateToMatchProfileScreen}
-          />
+    <BottomSheetProvider>
+      <ScreenFrame>
+        <View style={[styles.wrapper, wrapperStyle]}>
+          <View style={styles.headerWrapper}>
+            <PageHeader
+              avatarUrl={avatarUrl}
+              name={name}
+              onBackPress={navigateToPrevScreen}
+              onProfilePress={navigateToMatchProfileScreen}
+            />
+          </View>
+          <KeyboardAdjustableFrame style={styles.keyboardFrame}>
+            <MessageList
+              chatRoomId={chatRoomId}
+              lastMessage={lastMessage}
+              otherUserDetails={otherUserData}
+              selfDetails={selfData}
+            />
+            <InputBox
+              chatRoomId={chatRoomId}
+              selfUserId={selfData?.userId ?? -1}
+            />
+          </KeyboardAdjustableFrame>
         </View>
-        <KeyboardAdjustableFrame style={styles.keyboardFrame}>
-          <MessageList
-            chatRoomId={chatRoomId}
-            lastMessage={lastMessage}
-            otherUserDetails={otherUserData}
-            selfDetails={selfData}
-          />
-          <InputBox
-            chatRoomId={chatRoomId}
-            selfUserId={selfData?.userId ?? -1}
-          />
-        </KeyboardAdjustableFrame>
-      </View>
-    </ScreenFrame>
+      </ScreenFrame>
+    </BottomSheetProvider>
   );
 };
 

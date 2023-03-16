@@ -36,9 +36,9 @@ const Message = ({ data, ...props }: Props) => {
     case 'askAQuestion':
       return (
         <AskAQuestion
+          chatroomId={props.chatRoomId}
           data={data.content}
-          otherUserData={props.otherUserDetails}
-          selfUserData={props.selfUserDetails}
+          messageId={data.messageId}
         />
       );
     default:

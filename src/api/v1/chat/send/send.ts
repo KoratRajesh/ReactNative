@@ -7,6 +7,9 @@ import {
 import { fetcher, getHeaders } from '../../../utils';
 
 import type {
+  SendAnswerAPIPayload,
+  SendAnswerAPIRawPayload,
+  SendAnswerAPIResponse,
   SendMessageAPIPayload,
   SendMessageAPIRawPayload,
   SendMessageAPIResponse,
@@ -16,7 +19,7 @@ import type {
 } from './types';
 
 const PATH_PREFIX = '/v1/chat/send';
-
+const ANSWER_PATH_PREFIX = '/v1/chat/ask-a-question/answer';
 const sendMessage = async ({
   abortSignal,
   authToken,
@@ -87,4 +90,33 @@ const sendReaction = async ({
   }
 };
 
-export { sendMessage, sendReaction };
+const sendAnswer = async ({
+  answer,
+  messageId,
+  chatroomId,
+  authToken,
+}: SendAnswerAPIPayload) => {
+  const payload: SendAnswerAPIRawPayload = {
+    answer,
+    message_id: messageId,
+    chatroom_id: chatroomId,
+  };
+
+  const { success } = await fetcher<SendAnswerAPIResponse>(
+    `${ANSWER_PATH_PREFIX}`,
+    {
+      body: JSON.stringify(payload),
+      headers: getHeaders({ authToken }),
+      method: 'POST',
+    }
+  );
+  if (!success) {
+    throw new Error(
+      `
+      Failed to send answer for messageId ${messageId} in chatroom ${chatroomId}
+      `
+    );
+  }
+};
+
+export { sendMessage, sendReaction, sendAnswer };
