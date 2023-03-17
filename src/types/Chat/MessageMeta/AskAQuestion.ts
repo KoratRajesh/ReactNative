@@ -1,6 +1,8 @@
+import { CamelCasedPropertiesDeep } from 'type-fest';
+
 interface Answer {
   /** @description ID of the user who sent the message. */
-  sender: number;
+  sender_id: number;
 
   /** @description ID of the user who sent the message. */
   text: string;
@@ -19,7 +21,7 @@ interface AskAQuestionRaw {
 
 interface AskAQuestion {
   /** @description Value of the answer to the given question. */
-  answer: Array<Answer>;
+  answer: Array<CamelCasedPropertiesDeep<Answer>>;
 
   /** @description Value of the question */
   question: AskAQuestionRaw['q'];

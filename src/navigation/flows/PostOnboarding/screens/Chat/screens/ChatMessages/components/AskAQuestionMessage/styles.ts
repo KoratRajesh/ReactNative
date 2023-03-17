@@ -8,6 +8,10 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     height: dimensions[8],
   },
+  blurText: {
+    height: 16,
+    width: 100,
+  },
   bottomSheet: {
     gap: dimensions[7],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
@@ -41,6 +45,12 @@ const styles = StyleSheet.create({
   headingText: {
     color: colors.lilacPurple,
     marginTop: dimensions[4],
+  },
+  lockIcon: {
+    height: 16,
+    position: 'absolute',
+    right: 0,
+    width: 16,
   },
   otherUserAnswer: {
     marginHorizontal: dimensions[3],

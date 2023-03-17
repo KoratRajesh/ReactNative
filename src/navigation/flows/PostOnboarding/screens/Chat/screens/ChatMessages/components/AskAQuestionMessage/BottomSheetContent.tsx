@@ -23,11 +23,10 @@ const BottomSheetContent = ({ question, onSave }: AnswerProps) => {
   };
 
   const saveAnswerAndCloseSheet = () => {
-    console.log('hi');
     dismiss('answerSheet');
     onSave(answer);
   };
-
+  //TODO Fix bottom sheet not dismissing on save
   return (
     <View style={styles.bottomSheet}>
       <View style={styles.bottomSheetContent}>

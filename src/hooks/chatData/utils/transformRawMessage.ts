@@ -46,7 +46,11 @@ const transformRawMessage = (
         senderId: rawMessage.sender,
         type: 'askAQuestion',
         content: {
-          answer: askAQuestionDataRaw.a ?? [],
+          answer:
+            askAQuestionDataRaw.a?.map(({ sender_id, ...properties }) => ({
+              senderId: sender_id,
+              ...properties,
+            })) ?? [],
           question: askAQuestionDataRaw.q,
         },
       } satisfies AskAQuestionMessage;

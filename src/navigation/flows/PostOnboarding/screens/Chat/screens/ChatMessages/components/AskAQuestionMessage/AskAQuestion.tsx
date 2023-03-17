@@ -1,4 +1,4 @@
-import { View, TouchableOpacity } from 'react-native';
+import { View, Pressable } from 'react-native';
 
 import { Image } from 'expo-image';
 
@@ -10,44 +10,35 @@ import { useBothUserDetails } from '../../hooks';
 import BottomSheetContent from './BottomSheetContent';
 import { useRef } from 'react';
 
-import { useAuth } from '@hooks';
-import { sendAnswer } from '@api';
+import useSendAnswerMutation from '@hooks/chatData/useSendAnswerMutation';
 
 const AskAQuestion = ({ data, chatroomId, messageId }: Props) => {
+  const { mutate } = useSendAnswerMutation();
   const { selfData, otherUserData } = useBothUserDetails(chatroomId);
-
-  const tapHandler = () => {
-    console.log('');
-    bottomSheetRef.current?.present();
-  };
-
   const bottomSheetRef = useRef<BottomSheetRef>(null);
 
-  const selfAnswer = {
-    sender: 81410,
-    text: 'hello',
-    ts: 1222222123,
-  };
-  const otherAnswer = { sender: 81410, text: 'hello', ts: 1222222123 };
-
   const saveAnswer = async (answer) => {
-    bottomSheetRef.current?.close();
+    bottomSheetRef.current?.dismiss();
     try {
-      const authToken = useAuth.getState().token;
-      if (!authToken) {
-        throw new Error('User not authenticated');
-      }
-
-      sendAnswer({
-        authToken: authToken,
-        chatroomId: chatroomId,
-        answer: answer,
-        messageId: messageId,
-      });
+      mutate({ answer, chatroomId, messageId });
     } catch (e) {
       console.log(e);
     }
   };
+
+  const tapHandler = () => {
+    if (selfAnswer) {
+      return;
+    }
+    bottomSheetRef.current?.present();
+  };
+
+  const selfAnswer = data.answer.find((a) => {
+    return a.senderId === selfData?.userId;
+  });
+  const otherAnswer = data.answer.find(
+    (a) => a.senderId === otherUserData?.userId
+  );
 
   return (
     <View style={styles.wrapper}>
@@ -69,8 +60,21 @@ const AskAQuestion = ({ data, chatroomId, messageId }: Props) => {
 
           <Bubble isSentBySelf={false} style={styles.otherUserAnswer}>
             <Show
-              fallback={<Image source={'@images/chat-screen/blur-text.webp'} />}
               when={!!otherAnswer && !!selfAnswer}
+              fallback={
+                <View>
+                  <Image
+                    blurRadius={8}
+                    contentFit="fill"
+                    source={require('@images/chat-screen/blur-text.png')}
+                    style={styles.blurText}
+                  />
+                  <Image
+                    source={require('@images/chat-screen/lock.png')}
+                    style={styles.lockIcon}
+                  />
+                </View>
+              }
             >
               <StyledText>{otherAnswer?.text}</StyledText>
             </Show>
@@ -78,7 +82,7 @@ const AskAQuestion = ({ data, chatroomId, messageId }: Props) => {
         </View>
 
         <View style={styles.selfUserWrapper}>
-          <TouchableOpacity onPress={tapHandler}>
+          <Pressable onPress={tapHandler}>
             <Bubble isSentBySelf style={styles.otherUserAnswer}>
               <Show
                 fallback={<StyledText>+ Add yours</StyledText>}
@@ -87,7 +91,7 @@ const AskAQuestion = ({ data, chatroomId, messageId }: Props) => {
                 <StyledText>{selfAnswer?.text}</StyledText>
               </Show>
             </Bubble>
-          </TouchableOpacity>
+          </Pressable>
           <Show when={!!selfData}>
             <Image
               contentFit="contain"
