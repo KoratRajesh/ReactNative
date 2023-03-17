@@ -14,4 +14,5 @@ export interface NameAgeLabelProps {
   collapseProgress: Readonly<SharedValue<number>>;
   name: string;
   parentFrameRef: Readonly<MutableRefObject<LayoutRectangle | null>>;
+  onPress?: () => void;
 }

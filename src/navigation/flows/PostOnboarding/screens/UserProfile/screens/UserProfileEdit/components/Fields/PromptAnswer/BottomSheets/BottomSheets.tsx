@@ -76,8 +76,8 @@ const BottomSheets = forwardRef<Ref, Props>(
     };
 
     const selectPromptAndCloseSheet = (newPrompt: string) => {
-      setAnswerPromptData((data) => ({
-        ...data,
+      setAnswerPromptData(() => ({
+        answer: '',
         prompt: newPrompt,
       }));
       promptSheetRef.current?.dismiss();

@@ -1,6 +1,5 @@
 // Default exports
 export { default as BlurView } from './BlurView';
-export { default as Chip } from './Chip';
 export { default as DogeContainer } from './DogeContainer';
 export { default as LinkText } from './LinkText';
 export { default as OutlinedText } from './OutlinedText';
