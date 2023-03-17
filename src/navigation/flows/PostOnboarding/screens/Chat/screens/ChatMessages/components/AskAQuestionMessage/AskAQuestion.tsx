@@ -69,7 +69,7 @@ const AskAQuestion = ({ data, chatroomId, messageId }: Props) => {
 
           <Bubble isSentBySelf={false} style={styles.otherUserAnswer}>
             <Show
-              fallback={<StyledText>Hi</StyledText>}
+              fallback={<Image source={'@images/chat-screen/blur-text.webp'} />}
               when={!!otherAnswer && !!selfAnswer}
             >
               <StyledText>{otherAnswer?.text}</StyledText>
@@ -101,10 +101,7 @@ const AskAQuestion = ({ data, chatroomId, messageId }: Props) => {
         Answers are shown when you both respond
       </StyledText>
       <BottomSheet ref={bottomSheetRef} name="answerSheet">
-        <BottomSheetContent
-          question={data.question}
-          onSave={saveAnswer}
-         />
+        <BottomSheetContent question={data.question} onSave={saveAnswer} />
       </BottomSheet>
     </View>
   );
