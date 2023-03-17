@@ -106,6 +106,7 @@ const Avatar = ({ collapseProgress, selfRectRef, onPress }: Props) => {
           collapseProgress={collapseProgress}
           name={data?.firstName ?? ''}
           parentFrameRef={selfRectRef}
+          onPress={onPress}
         />
       </Show>
     </>
@@ -118,6 +119,7 @@ const NameAgeLabel = ({
   collapseProgress,
   name,
   parentFrameRef,
+  onPress,
 }: NameAgeLabelProps) => {
   const [textWrapperSize, setTextWrapperSize] = useState({
     height: DEFAULT_BAR_HEIGHT,
@@ -196,13 +198,15 @@ const NameAgeLabel = ({
 
   return (
     <Animated.View style={nameWrapperStyle}>
-      <AnimatedStyledText
-        style={textStyle}
-        variant="h3"
-        onLayout={layoutHandler}
-      >
-        {name}, {age}
-      </AnimatedStyledText>
+      <Pressable onPress={onPress}>
+        <AnimatedStyledText
+          style={textStyle}
+          variant="h3"
+          onLayout={layoutHandler}
+        >
+          {name}, {age}
+        </AnimatedStyledText>
+      </Pressable>
     </Animated.View>
   );
 };
