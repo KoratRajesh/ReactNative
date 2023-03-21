@@ -31,7 +31,7 @@ jobs:
         uses: 'google-github-actions/auth@v1'
         with:
           credentials_json: '${{ secrets.GOOGLE_CREDENTIALS }}'
-          
+
       - name: 'Set up Cloud SDK'
         uses: 'google-github-actions/setup-gcloud@v1'
         with:
@@ -39,6 +39,9 @@ jobs:
 
       - name: 'Use gcloud CLI'
         run: 'gcloud info'
+
+      - name: 📦 Authenticate yarn
+        run: npx google-artifactregistry-auth
 
       - name: 📦 Install dependencies
         run: yarn install
