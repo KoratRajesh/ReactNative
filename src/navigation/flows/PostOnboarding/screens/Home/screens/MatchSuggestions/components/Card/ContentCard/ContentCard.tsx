@@ -21,20 +21,20 @@ import {
   Show,
   WavyDivider,
 } from '@components';
-import ActionSection from '../ActionSection';
-import SchmoozedYouTag from '../SchmoozedYouTag';
+import ActionSection from '../../ActionSection';
+import SchmoozedYouTag from '../../SchmoozedYouTag';
 import {
   BingeListField,
   MemesField,
   MusicListField,
   PhotoDumpField,
   PromptAnswerField,
-} from '../Fields';
+} from '../../Fields';
 
 import { useScrollPercent, useUserDetailsQuery } from '@hooks';
 
 import { getAge } from '@utils';
-import { getHasData } from '../../utils';
+import { getHasData } from '../../../utils';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
@@ -86,7 +86,7 @@ const Card = ({ isOnTop = false, data, onAction }: Props) => {
         style={styles.list}
         onScroll={updateScrollPercent}
       >
-        <CardContent data={data} />
+        <Content data={data} />
         <ActionSection onSchmooze={schmoozeMatch} onSnooze={snoozeMatch} />
       </ScrollView>
 
@@ -109,7 +109,7 @@ const Card = ({ isOnTop = false, data, onAction }: Props) => {
   );
 };
 
-const CardContent = ({ data }: CardContentProps) => {
+const Content = ({ data }: CardContentProps) => {
   const { data: selfPhotoUrl = '' } = useUserDetailsQuery({
     select: (data) => data.profilePhotoUrl,
     notifyOnChangeProps: ['data'],

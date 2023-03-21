@@ -2,8 +2,8 @@ import { ReactNode, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Constants from 'expo-constants';
 
-import Card from '../Card';
 import AutoSwipeable, { AutoSwipeableRef } from '../AutoSwipeable';
+import { ContentCard } from '../Card';
 
 import { useMatchSuggestionListQuery, useReactToMatchMutation } from '@hooks';
 
@@ -66,7 +66,11 @@ const SwipeableCard = ({ data, position }: SwipeableCardProps) => {
 
   return (
     <AutoSwipeable ref={swipeableRef}>
-      <Card data={data} isOnTop={position === 0} onAction={reactToMatch} />
+      <ContentCard
+        data={data}
+        isOnTop={position === 0}
+        onAction={reactToMatch}
+      />
     </AutoSwipeable>
   );
 };
