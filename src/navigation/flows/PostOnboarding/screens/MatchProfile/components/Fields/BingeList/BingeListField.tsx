@@ -29,7 +29,7 @@ const BingeListField = ({ data }: Props) => {
 
     return (
       <View key={item.externalId} style={styles.tileWrapper}>
-        <View key={item.externalId} style={styles.tile}>
+        <View style={styles.tile}>
           <Image
             contentFit="cover"
             source={item.thumbnailUrl}

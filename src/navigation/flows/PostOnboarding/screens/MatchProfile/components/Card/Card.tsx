@@ -1,31 +1,26 @@
-import {
-  Image,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  View,
-} from 'react-native';
-import Animated, { useSharedValue } from 'react-native-reanimated';
+import { Image, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
-import BasicDetails from '../BasicDetails';
 import {
   BingeListField,
-  LabelValueField,
   MemesField,
   MusicListField,
   PhotoDumpField,
   PromptAnswerField,
 } from '../Fields';
-import HumorMatchLabel from '../HumorMatchLabel';
-import ProfilePicCard from '../ProfilePicCard';
 import {
+  BasicUserDetails,
   ForwardIcon,
+  HumorMatchLabel,
   LocationIcon,
+  ProfileLabelValueField,
+  ProfilePicTile,
   ScrollIndicator,
   Show,
   TextButton,
 } from '@components';
 
-import { useOtherUserDetailsQuery } from '@hooks';
+import { useOtherUserDetailsQuery, useScrollPercent } from '@hooks';
 
 import { getAge } from '@utils';
 import { getHasData } from '../../utils';
@@ -47,14 +42,7 @@ const Card = ({ userId }: CardWithDataProps) => {
 };
 
 const CardContent = ({ userData }: Props) => {
-  const scrollPercent = useSharedValue(0);
-  const updatePercent = ({
-    nativeEvent,
-  }: NativeSyntheticEvent<NativeScrollEvent>) => {
-    scrollPercent.value =
-      (nativeEvent.contentOffset.y * 100) /
-      (nativeEvent.contentSize.height - nativeEvent.layoutMeasurement.height);
-  };
+  const { scrollPercent, updateScrollPercent } = useScrollPercent();
 
   return (
     <View style={styles.wrapper}>
@@ -62,27 +50,26 @@ const CardContent = ({ userData }: Props) => {
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         style={styles.card}
-        onScroll={updatePercent}
+        onScroll={updateScrollPercent}
       >
-        <ProfilePicCard url={userData.profilePhotoUrl}>
-          <BasicDetails
+        <ProfilePicTile url={userData.profilePhotoUrl}>
+          <BasicUserDetails
             age={getAge(userData.dob)}
             name={userData.firstName}
             pronouns={userData.pronouns}
           >
             <HumorMatchLabel matchPercent={81.2} />
-          </BasicDetails>
-        </ProfilePicCard>
+          </BasicUserDetails>
+        </ProfilePicTile>
 
         <View style={styles.detailsWrapper}>
           {/* Work */}
           <Show when={!!userData.work}>
-            <LabelValueField
-              label="Works at"
-              value={userData.work!}
+            <ProfileLabelValueField
+              title={userData.work!}
               icon={
                 <Image
-                  source={require('@images/match-profile-screen/briefcase.webp')}
+                  source={require('@images/common/briefcase.webp')}
                   style={styles.fieldIcon}
                 />
               }
@@ -119,12 +106,12 @@ const CardContent = ({ userData }: Props) => {
 
           {/* School */}
           <Show when={getHasData(userData.school)}>
-            <LabelValueField
-              label="School"
-              value={userData.school!}
+            {/* TODO: Add degree. */}
+            <ProfileLabelValueField
+              title={userData.school!}
               icon={
                 <Image
-                  source={require('@images/match-profile-screen/school.webp')}
+                  source={require('@images/common/school.webp')}
                   style={styles.fieldIcon}
                 />
               }
@@ -133,10 +120,9 @@ const CardContent = ({ userData }: Props) => {
 
           {/* Location */}
           <Show when={getHasData(userData.location)}>
-            <LabelValueField
+            <ProfileLabelValueField
               icon={<LocationIcon color={colors.trexPurple} />}
-              label={`${userData.firstName}'s Location`}
-              value={userData.location!}
+              title={userData.location!}
             />
           </Show>
         </View>

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WavyTopContainer } from '@components';
 import ChatIcon from '../ChatIcon';
 import FaceIcon from '../FaceIcon';
+import HeartIcon from '../HeartIcon';
 import NotificationIcon from '../NotificationIcon';
 
 import styles from './styles';
@@ -15,6 +16,7 @@ import type { TabBarIconProps } from '../types';
 import type { HomeScreenRoute } from '../../types';
 
 const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
+  MatchSuggestions: HeartIcon,
   MemeSwipe: FaceIcon,
   ChatList: ChatIcon,
   Notifications: NotificationIcon,

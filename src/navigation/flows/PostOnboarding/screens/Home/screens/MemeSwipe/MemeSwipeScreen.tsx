@@ -3,12 +3,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
 import { Show } from '@components';
-import {
-  CardStack,
-  HeaderMenuButton,
-  HeaderProfileButton,
-  MemeLoadingFallback,
-} from './components';
+import { CardStack, HeaderMenuButton, MemeLoadingFallback } from './components';
+import { HeaderProfileButton } from '../../components';
 
 import { useSwipeableContent, useSwipeContentMutation } from '@hooks';
 

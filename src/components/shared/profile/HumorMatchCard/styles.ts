@@ -1,0 +1,112 @@
+import { StyleSheet } from 'react-native';
+
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+
+const BORDER_RADIUS = borderRadii['2xs'];
+const BORDER_WIDTH = borderWidths['normal'];
+
+const styles = StyleSheet.create({
+  avatar: {
+    aspectRatio: 1 / 1,
+    borderColor: colors.titanPurple,
+    borderRadius: borderRadii['full'],
+    borderWidth: borderWidths['thicker'],
+    height: dimensions[11],
+  },
+  avatarRow: {
+    flexDirection: 'row',
+    width: dimensions[19],
+  },
+  chip: {
+    backgroundColor: colors.titanPurple,
+    borderRadius: borderRadii['lg'],
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1],
+  },
+  chipList: { overflow: 'visible' },
+  chipRow: {
+    alignSelf: 'center',
+    gap: dimensions[2],
+    overflow: 'visible',
+  },
+  chipRowWrapper: { height: dimensions[5.5] },
+  compatibilityRow: {
+    alignItems: 'center',
+    backgroundColor: colors.white,
+    borderRadius: borderRadii['3xl'],
+    flexDirection: 'row',
+    gap: dimensions[2],
+    padding: dimensions[2],
+  },
+  contentWrapper: {
+    alignItems: 'center',
+    gap: dimensions[5],
+  },
+  humorScoreWrapper: {
+    flex: 1,
+    flexWrap: 'wrap',
+    gap: dimensions[0.5],
+  },
+  imageTile: {
+    aspectRatio: 1 / 1,
+    backgroundColor: colors.white,
+    borderColor: colors.white,
+    borderRadius: BORDER_RADIUS,
+    borderWidth: BORDER_WIDTH,
+    height: '100%',
+  },
+  imageTileBackground: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: BORDER_RADIUS - BORDER_WIDTH,
+  },
+  imageTileContent: {
+    borderRadius: BORDER_RADIUS - BORDER_WIDTH,
+    flex: 1,
+  },
+  imageTileList: {
+    aspectRatio: 3 / 1,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    justifyContent: 'center',
+    width: '100%',
+  },
+  imageTileListWrapper: {
+    aspectRatio: 16 / 5,
+    width: '100%',
+  },
+  infoIconWrapper: {
+    aspectRatio: 1 / 1,
+    backgroundColor: colors.comicYellow,
+    borderRadius: borderRadii['full'],
+    width: dimensions[2.5],
+  },
+  rightAvatar: { transform: [{ translateX: -dimensions[3] }] },
+  seal: {
+    aspectRatio: 1 / 1,
+    width: dimensions[10],
+  },
+  sectionText: { color: colors.onyx },
+  sectionTextWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[1],
+  },
+  titleWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[1],
+  },
+  vibeSection: {
+    alignItems: 'center',
+    gap: dimensions[2],
+  },
+  wrapper: {
+    backgroundColor: colors.chalkPurple,
+    borderColor: colors.melrosePurple,
+    paddingBottom: dimensions[6],
+    paddingHorizontal: dimensions[4],
+    paddingTop: dimensions[4],
+  },
+});
+
+export default styles;

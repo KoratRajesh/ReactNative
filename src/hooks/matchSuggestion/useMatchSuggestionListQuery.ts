@@ -1,0 +1,74 @@
+import { useQuery, UseQueryOptions } from '@tanstack/react-query';
+import Constants from 'expo-constants';
+
+import { useAuth, useSignInStatus } from '../auth';
+import { useQueryClient } from '@providers';
+
+import { getAllMatches } from '@api';
+import { Logger, QueryKeyGenerator } from '@utils';
+
+import type { MatchProfile, MatchRecoStatus } from '@types';
+
+const REQUEST_RETRY_COUNT: number =
+  Constants.expoConfig?.extra?.requestRetryCount;
+
+type MatchMap = Map<MatchProfile['userId'], MatchProfile>;
+type QueryData = {
+  matchMap: MatchMap;
+  recoStatus: MatchRecoStatus;
+};
+type Options = Omit<
+  UseQueryOptions<QueryData, unknown, QueryData, string[]>,
+  'queryKey' | 'queryFn' | 'cacheTime'
+>;
+
+const useMatchSuggestionListQuery = ({ onError, ...options }: Options = {}) => {
+  const authToken = useAuth((auth) => auth.token);
+  const { isSignedIn } = useSignInStatus();
+  const queryClient = useQueryClient();
+
+  const matchSuggestionQuery = useQuery({
+    queryKey: QueryKeyGenerator.MatchUsers(),
+    queryFn: async ({ queryKey, signal }) => {
+      if (!authToken) {
+        throw new Error('User not authenticated!');
+      }
+
+      const { matchList, recoStatus } = await getAllMatches({
+        authToken,
+        abortSignal: signal,
+      });
+
+      const oldMatchMap = queryClient.getQueryData<MatchMap>(queryKey);
+      const matchMap: MatchMap = oldMatchMap ? new Map(oldMatchMap) : new Map();
+
+      matchList.forEach((matchData) => {
+        if (!matchMap.has(matchData.userId)) {
+          matchMap.set(matchData.userId, matchData);
+        }
+      });
+
+      return {
+        matchMap,
+        recoStatus,
+      };
+    },
+    enabled: isSignedIn,
+    refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
+    retry: REQUEST_RETRY_COUNT,
+    onError: (error) => {
+      if (onError) {
+        onError(error);
+      }
+
+      Logger.error({ error: error as Error });
+    },
+    ...options,
+  });
+
+  return matchSuggestionQuery;
+};
+
+export default useMatchSuggestionListQuery;
+export type { QueryData as MatchSuggestionListQueryData };

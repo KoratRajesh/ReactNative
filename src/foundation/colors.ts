@@ -10,7 +10,7 @@ const colors = {
   jordyBlue: '#8ebbff',
 
   // Primary colors
-  comicYellow: '#fff3a3',
+  comicYellow: '#fff299',
   comicYellowLight: '#fff8c2',
   comicYellowExtraLight: '#FEFCEB',
   aquamarineGreen: '#62d9b2',
@@ -31,6 +31,7 @@ const colors = {
   philippineGray: '#8b8b8b',
   dGray: '#969696',
   trexPurple: '#7657C6',
+  darkBlue: '#0D5A86',
 
   // UI semantic colors
   red: '#fc8272',

@@ -1,5 +1,5 @@
 import type { ChatRoomUserRaw } from '../User';
-import type { MatchReasonRaw } from '../MatchReason';
+import type { MatchReasonRaw } from '../../MatchReason';
 import type { MessageRaw } from '../Message';
 
 interface ChatRoomRaw {

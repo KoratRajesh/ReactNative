@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
   },
   fieldIcon: {
     aspectRatio: 1 / 1,
-    width: dimensions[4],
+    height: dimensions[4],
   },
   footer: {
     alignItems: 'center',

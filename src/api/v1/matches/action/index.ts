@@ -1,0 +1,1 @@
+export { reactToMatch } from './action';

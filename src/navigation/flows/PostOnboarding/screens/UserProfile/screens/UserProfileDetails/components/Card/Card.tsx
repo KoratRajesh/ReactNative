@@ -1,5 +1,5 @@
-import { NativeScrollEvent, NativeSyntheticEvent, View } from 'react-native';
-import Animated, { useSharedValue } from 'react-native-reanimated';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { ScrollIndicator } from '@components';
 import ProfilePic from '../ProfilePic';
@@ -16,17 +16,12 @@ import {
   WorkField,
 } from '../Fields';
 
+import { useScrollPercent } from '@hooks';
+
 import styles from './styles';
 
 const Card = () => {
-  const scrollPercent = useSharedValue(0);
-  const updatePercent = ({
-    nativeEvent,
-  }: NativeSyntheticEvent<NativeScrollEvent>) => {
-    scrollPercent.value =
-      (nativeEvent.contentOffset.y * 100) /
-      (nativeEvent.contentSize.height - nativeEvent.layoutMeasurement.height);
-  };
+  const { scrollPercent, updateScrollPercent } = useScrollPercent();
 
   return (
     <View style={styles.wrapper}>
@@ -34,7 +29,7 @@ const Card = () => {
         bounces={false}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        onScroll={updatePercent}
+        onScroll={updateScrollPercent}
       >
         <ProfilePic />
 

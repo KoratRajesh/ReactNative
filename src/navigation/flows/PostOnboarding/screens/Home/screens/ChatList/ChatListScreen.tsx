@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MatchesTab } from './tabs';
 
-import { HeaderProfileButton } from './components';
+import { HeaderProfileButton } from '../../components';
 import { ArchiveIcon, IconButton, OutlinedText } from '@components';
 
 import styles from './styles';

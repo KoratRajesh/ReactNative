@@ -161,6 +161,7 @@ const config: ExpoConfig = {
     },
     countryCode: '+1',
     countryName: 'US',
+    matchCardsMaxCount: 3,
     otpLength: 6,
     renderedSwipeableMemesCount: 5,
     requestRetryCount: 3,

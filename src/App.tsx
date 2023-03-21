@@ -45,7 +45,7 @@ const App = () => {
 
   return (
     <>
-      <StatusBar backgroundColor={colors.transparent} />
+      <StatusBar backgroundColor={colors.transparent} barStyle="dark-content" />
       <Show when={isInitComplete}>
         <Navigator />
       </Show>

@@ -2,7 +2,7 @@ import type { CamelCasedPropertiesDeep } from 'type-fest';
 
 import type { ChatRoomBase } from './ChatRoomBase';
 import type { ChatRoomRaw } from './ChatRoomRaw';
-import type { MatchReason } from '../MatchReason';
+import type { MatchReason } from '../../MatchReason';
 import type {
   AskAQuestionMessage,
   IceBreakerMessage,

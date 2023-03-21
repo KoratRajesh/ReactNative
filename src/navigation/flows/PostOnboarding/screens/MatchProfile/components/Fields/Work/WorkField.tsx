@@ -1,19 +1,18 @@
 import { Image } from 'react-native';
 
-import LabelValue from '../LabelValue';
+import { ProfileLabelValueField } from '@components';
 
 import styles from './styles';
 
-import { Props } from './types';
+import type { Props } from './types';
 
 const WorkField = ({ name }: Props) => {
   return (
-    <LabelValue
-      label="Works at"
-      value={name}
+    <ProfileLabelValueField
+      title={name}
       icon={
         <Image
-          source={require('@images/match-profile-screen/briefcase.webp')}
+          source={require('@images/common/briefcase.webp')}
           style={styles.image}
         />
       }
