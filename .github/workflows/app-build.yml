@@ -26,9 +26,21 @@ jobs:
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
+          
+      - id: 'auth'
+        uses: 'google-github-actions/auth@v1'
+        with:
+          service_account: 'consumer@kings-landing-367111.iam.gserviceaccount.com'
 
-      - name: 📦 Install dependencies
-        run: yarn install
+      - name: 'Set up Cloud SDK'
+        uses: 'google-github-actions/setup-gcloud@v1'
+        with:
+          version: '>= 363.0.0'
+
+      - name: 'Use gcloud CLI'
+        run: 'gcloud info'
+        - name: 📦 Install dependencies
+          run: yarn install
 
       - name: 🚀 Build app
         run: yarn build staging --auto-submit -p=all
