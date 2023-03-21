@@ -30,8 +30,8 @@ jobs:
       - id: 'auth'
         uses: 'google-github-actions/auth@v1'
         with:
-          service_account: 'consumer@kings-landing-367111.iam.gserviceaccount.com'
-
+          credentials_json: '${{ secrets.GOOGLE_CREDENTIALS }}'
+          
       - name: 'Set up Cloud SDK'
         uses: 'google-github-actions/setup-gcloud@v1'
         with:
