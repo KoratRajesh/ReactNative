@@ -21,7 +21,7 @@ const ContentLayer = () => {
       case 'HAS_NO_MATCH_SUGGESTIONS':
         return <NoSuggestionCard />;
       case 'HAS_LOCKED_MATCH_SUGGESTIONS': {
-        const profileUrl = data.dummyProfileUrlList[0];
+        const profileUrl = data.dummyProfileList[0].profilePicUrl;
 
         return (
           <Show when={!!profileUrl}>
