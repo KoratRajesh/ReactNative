@@ -16,3 +16,8 @@ export enum UserInfoStorageKeys {
   ReviewState = 'user.reviewState',
   UserId = 'user.userId',
 }
+
+export enum MetaInfoStorageKeys {
+  MemeSwipes = 'meta.memeSwipes',
+  MatchFetchTimeStamp = 'meta.matchFetchTimeStamp',
+}

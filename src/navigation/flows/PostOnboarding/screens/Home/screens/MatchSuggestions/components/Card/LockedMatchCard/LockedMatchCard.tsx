@@ -1,4 +1,6 @@
+import { useCallback, useState } from 'react';
 import { View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 
@@ -6,15 +8,29 @@ import { Show, StyledText } from '@components';
 
 import { useUserDetailsQuery } from '@hooks';
 
+import { getFetchMatchPercent } from '../../../utils';
+import { MemeSwipeCountManager } from '@managers';
+
 import styles from './styles';
 import { colors } from '@foundation';
 
 import type { Props } from './types';
 
 const LockedMatchCard = ({ backgroundImageUrl }: Props) => {
-  // TODO: Integrate with meme swipe percent.
-  const progressPercent = 10;
-  const progressBarStyle = { width: `${progressPercent}%` };
+  const [percentComplete, setPercentComplete] = useState(() =>
+    getFetchMatchPercent(MemeSwipeCountManager.swipeCount)
+  );
+  useFocusEffect(
+    useCallback(() => {
+      const completedPercent = getFetchMatchPercent(
+        MemeSwipeCountManager.swipeCount
+      );
+      setPercentComplete(completedPercent);
+    }, [])
+  );
+
+  const normalizedProgressPercent = percentComplete * 0.75;
+  const progressBarStyle = { width: `${normalizedProgressPercent}%` };
 
   return (
     <View style={styles.wrapper}>

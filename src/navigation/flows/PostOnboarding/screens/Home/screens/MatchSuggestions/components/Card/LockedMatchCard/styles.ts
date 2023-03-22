@@ -66,8 +66,6 @@ const styles = StyleSheet.create({
   },
   barMinFillIndicator: {
     backgroundColor: colors.aquamarineGreen + convertBase100ToHex(25),
-    borderBottomLeftRadius: BAR_HEIGHT / 2,
-    borderTopLeftRadius: BAR_HEIGHT / 2,
     height: BAR_HEIGHT,
     left: 0,
     position: 'absolute',

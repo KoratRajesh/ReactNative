@@ -1,11 +1,27 @@
+import { useEffect } from 'react';
+
 import { ExhaustedMatchCard, LockedMatchCard, NoSuggestionCard } from '../Card';
 import CardStack from '../CardStack';
 import { Show } from '@components';
 
 import { useMatchSuggestionListQuery } from '@hooks';
+import { useQueryClient } from '@providers';
+
+import { QueryKeyGenerator } from '@utils';
+
+const MATCH_REFETCH_COUNT = 3;
 
 const ContentLayer = () => {
   const { data, isLoading } = useMatchSuggestionListQuery();
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    if (data?.matchMap.size === MATCH_REFETCH_COUNT) {
+      queryClient.invalidateQueries({
+        exact: true,
+        queryKey: QueryKeyGenerator.MatchUsers(),
+      });
+    }
+  }, [data?.matchMap.size, queryClient]);
 
   // TODO: Add loading indicator.
   if (isLoading) {
