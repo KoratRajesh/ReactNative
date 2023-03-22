@@ -48,6 +48,8 @@ const ExhaustedMatchCard = () => {
           onPress={openSheet}
         />
       </LinearGradient>
+
+      {/* TODO: Refetch matches on preference update. */}
       <BottomSheet ref={bottomSheetRef}>
         <BottomSheetContent />
       </BottomSheet>
