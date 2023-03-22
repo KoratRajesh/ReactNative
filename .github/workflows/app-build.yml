@@ -17,9 +17,6 @@ jobs:
       id-token: 'write'
 
     steps:
-      - name: pwd
-        run: pwd
-        
       - name: 🏗 Setup repo
         uses: actions/checkout@v3
       
@@ -52,6 +49,9 @@ jobs:
           cache: yarn
           always-auth: true
           scope: '@schmoozedating'
+      
+      - name: pwd
+        run: cat $NPM_CONFIG_USERCONFIG
           
       - name: Google Registry Auth
         run: yarn registry:login
