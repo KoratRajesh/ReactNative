@@ -62,5 +62,5 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.GCR_TOKEN }}
           
       - name: 🚀 Build app
-        run: eas build --non-interactive -e staging
+        run: eas build --non-interactive -e staging -p all
           
