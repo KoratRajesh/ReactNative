@@ -24,7 +24,10 @@ jobs:
         uses: actions/setup-node@v3
         with:
           node-version: 18.x
+          registry-url: 'https://us-central1-npm.pkg.dev/kings-landing-367111/schmooze-npm/'
           cache: yarn
+          always-auth: true
+          scope: '@schmoozedating'
 
       - name: 🏗 Setup EAS
         uses: expo/expo-github-action@v8
