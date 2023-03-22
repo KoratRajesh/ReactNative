@@ -48,9 +48,8 @@ jobs:
       - name: 'Use gcloud CLI'
         run: 'gcloud info'
 
-      - uses: borales/actions-yarn@v2.0.0
-        with:
-          cmd: install # will run `yarn install` command
+      - name: 📦 Install dependencies
+        run: yarn install
           
       - name: 🚀 Build app
         run: yarn build staging --auto-submit -p=all
