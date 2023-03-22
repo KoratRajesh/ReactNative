@@ -7,7 +7,7 @@ import {
   PreferenceIcon,
   StyledText,
 } from '@components';
-import { CardStack } from './components';
+import { ContentLayer } from './components';
 import { HeaderProfileButton } from '../../components';
 
 import styles from './styles';
@@ -44,7 +44,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         </StyledText>
       </View>
 
-      <CardStack />
+      <ContentLayer />
     </View>
   );
 };

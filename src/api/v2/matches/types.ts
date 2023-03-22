@@ -68,7 +68,10 @@ type MatchListRaw = Array<{
 interface GetAllMatchesAPIResponse {
   success: boolean;
   data: {
-    end_state_details: { name: MatchRecoStatus };
+    end_state_details: {
+      locked_match: string[];
+      name: MatchRecoStatus;
+    };
     matches: MatchListRaw;
   };
 }

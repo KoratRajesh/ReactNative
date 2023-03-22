@@ -174,9 +174,11 @@ const config: ExpoConfig = {
       'Non-Binary': 'Non-Binary',
     },
     userMaxAge: 45,
+    userMaxMatchDistance: 120,
     userMemesMaxCount: 4,
     userMemeVibeMaxCount: 10,
     userMinAge: 18,
+    userMinMatchDistance: 5,
     userPhotoDumpMaxCount: 4,
     userPlaylistMaxCount: 4,
     userPrompts: [

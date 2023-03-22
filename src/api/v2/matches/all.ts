@@ -27,6 +27,7 @@ const getAllMatches = async ({
   const matchList = transformMatchList(data.matches);
   return {
     matchList,
+    dummyProfileUrlList: data.end_state_details.locked_match,
     recoStatus: data.end_state_details.name,
   };
 };
