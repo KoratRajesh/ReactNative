@@ -11,6 +11,11 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: 'read'
+      id-token: 'write'
+
     steps:
       - name: 🏗 Setup repo
         uses: actions/checkout@v3
@@ -40,12 +45,22 @@ jobs:
       - name: 'Use gcloud CLI'
         run: 'gcloud info'
 
-      - name: 📦 Authenticate yarn
-        run: npx google-artifactregistry-auth
+      - name: Find yarn cache
+        id: yarn-cache-path
+        run: echo "::set-output name=dir::$(yarn cache dir)"
+
+      - name: Restore cache
+        uses: actions/cache@v2
+        with:
+          path: "$(( steps.yarn-cache-path.outputs.dir ))"
+          key: "$(( runner.os ))-yarn-$(( hashFiles('**/yarn.lock') ))"
+          restore-keys: "$(( runner.os ))-yarn-"
 
       - name: 📦 Install dependencies
         run: yarn install
-
+        with:
+          credentials_json: '${{ secrets.GOOGLE_CREDENTIALS }}'
+          
       - name: 🚀 Build app
         run: yarn build staging --auto-submit -p=all
           
