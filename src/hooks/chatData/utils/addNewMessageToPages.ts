@@ -1,4 +1,4 @@
-import getIsOnSameDay from './getIsOnSameDay';
+import { getIsOnSameDay } from '@utils';
 
 import type { DateStampMessage, Message } from '@types';
 

@@ -6,6 +6,7 @@ import { useQueryClient } from '@providers';
 
 import { getAllMatches } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 import type { MatchProfile } from '@types';
 
@@ -38,6 +39,8 @@ const useMatchSuggestionListQuery = ({ onError, ...options }: Options = {}) => {
         authToken,
         abortSignal: signal,
       });
+
+      primitiveStorage.set(MetaInfoStorageKeys.MatchFetchTimeStamp, Date.now());
 
       const oldMatchMap = queryClient.getQueryData<MatchMap>(queryKey);
       const matchMap: MatchMap = oldMatchMap ? new Map(oldMatchMap) : new Map();
