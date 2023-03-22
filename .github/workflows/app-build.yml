@@ -49,12 +49,6 @@ jobs:
           cache: yarn
           always-auth: true
           scope: '@schmoozedating'
-      
-      - name: pwd
-        run: cat $NPM_CONFIG_USERCONFIG
-          
-      - name: Google Registry Auth
-        run: yarn registry:login
 
       - name: 🏗 Setup EAS
         uses: expo/expo-github-action@v8
@@ -64,6 +58,8 @@ jobs:
 
       - name: 📦 Install dependencies
         run: yarn install
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GCR_TOKEN }}
           
       - name: 🚀 Build app
         run: yarn build staging --auto-submit -p=all
