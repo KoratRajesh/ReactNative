@@ -100,6 +100,7 @@ export type UserProfilePayloadData = Partial<{
   prompt: string;
   pronouns: string[];
   school: string;
+  should_expand_match_age_bracket: boolean;
   watchlist: WatchlistPayloadData;
   work: string;
 }>;

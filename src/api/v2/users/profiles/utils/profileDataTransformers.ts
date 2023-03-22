@@ -133,6 +133,7 @@ const convertProfileDataToPayload = (
     prompt: userData.prompt,
     pronouns: userData.pronouns,
     school: userData.school,
+    should_expand_match_age_bracket: userData.hasExpandedMatchesBracket,
     work: userData.work,
   };
 
