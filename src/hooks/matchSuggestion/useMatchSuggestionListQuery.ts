@@ -16,6 +16,7 @@ type MatchMap = Map<MatchProfile['userId'], MatchProfile>;
 type QueryData = {
   matchMap: MatchMap;
   recoStatus: MatchRecoStatus;
+  dummyProfileUrlList: string[];
 };
 type Options = Omit<
   UseQueryOptions<QueryData, unknown, QueryData, string[]>,
@@ -34,10 +35,11 @@ const useMatchSuggestionListQuery = ({ onError, ...options }: Options = {}) => {
         throw new Error('User not authenticated!');
       }
 
-      const { matchList, recoStatus } = await getAllMatches({
-        authToken,
-        abortSignal: signal,
-      });
+      const { dummyProfileUrlList, matchList, recoStatus } =
+        await getAllMatches({
+          authToken,
+          abortSignal: signal,
+        });
 
       const oldMatchMap = queryClient.getQueryData<MatchMap>(queryKey);
       const matchMap: MatchMap = oldMatchMap ? new Map(oldMatchMap) : new Map();
@@ -49,6 +51,7 @@ const useMatchSuggestionListQuery = ({ onError, ...options }: Options = {}) => {
       });
 
       return {
+        dummyProfileUrlList,
         matchMap,
         recoStatus,
       };

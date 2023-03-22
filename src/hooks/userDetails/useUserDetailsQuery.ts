@@ -17,6 +17,8 @@ import { Gender, ReviewState, UserProfile } from '@types';
 
 const USER_MATCH_MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const USER_MATCH_MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
+const USER_MATCH_MAX_DIST: number =
+  Constants.expoConfig?.extra?.userMaxMatchDistance;
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
@@ -118,10 +120,13 @@ const getUserDataFromStorage = () => {
     dob: new Date(),
     firstName: '',
     gender: 'Non-Binary',
+    hasExpandedMatchesBracket: false,
+    hasMatchesSlightlyAway: false,
     isOnboardingComplete: false,
     matchWithGenders: [],
     matchWithMaxAge: USER_MATCH_MAX_AGE,
     matchWithMinAge: USER_MATCH_MIN_AGE,
+    maxMatchDistance: USER_MATCH_MAX_DIST,
     profilePhotoUrl: '',
     reviewState: ReviewState.NA,
     userId: 0,

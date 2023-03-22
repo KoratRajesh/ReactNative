@@ -63,6 +63,12 @@ const useUserDetailsMutation = ({
             firstName: userData.firstName ?? prevData.firstName,
             gallery: userData.gallery ?? prevData.gallery,
             gender: userData.gender ?? prevData.gender,
+            hasExpandedMatchesBracket:
+              userData.hasExpandedMatchesBracket ??
+              prevData.hasExpandedMatchesBracket,
+            hasMatchesSlightlyAway:
+              userData.hasMatchesSlightlyAway ??
+              prevData.hasMatchesSlightlyAway,
             matchWithGenders:
               userData.matchWithGenders ?? prevData.matchWithGenders,
             matchWithMaxAge:
