@@ -16,7 +16,6 @@
     "web": "yarn web:stag",
     "web:stag": "yarn start:stag --web",
     "web:prod": "yarn start:prod --web",
-    "prebuild": "yarn registry:login",
     "build": "eas build -e",
     "submit:staging": "APP_VARIANT=staging eas submit -e staging",
     "submit:production": "APP_VARIANT=production eas submit -e staging",
