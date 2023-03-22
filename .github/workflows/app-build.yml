@@ -51,7 +51,7 @@ jobs:
           scope: '@schmoozedating'
           
       - name: Google Registry Auth
-        run: npx google-artifactregistry-auth
+        run: yarn registry:login
 
       - name: 🏗 Setup EAS
         uses: expo/expo-github-action@v8
