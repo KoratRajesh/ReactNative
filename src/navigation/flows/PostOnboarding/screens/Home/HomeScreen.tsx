@@ -29,7 +29,7 @@ const HomeScreen = () => {
       <BottomSheetProvider>
         <ScreenFrame>
           <HomeScreenTabs.Navigator
-            initialRouteName="MatchSuggestions"
+            initialRouteName="MemeSwipe"
             sceneContainerStyle={styles.wrapper}
             screenOptions={tabBarOptions}
             tabBar={(props) => (
