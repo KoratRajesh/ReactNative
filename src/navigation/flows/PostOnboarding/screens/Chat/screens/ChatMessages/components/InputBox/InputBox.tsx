@@ -13,7 +13,7 @@ import InputBoxReplyTag from '../InputBoxReplyTag';
 import { useSendMessageMutation } from '@hooks';
 import { useReply } from '../../../../providers';
 
-import { createTextMessage } from '../../utils';
+import { createTextMessage } from '@utils';
 
 import styles from './styles';
 import { colors, dimensions, innerShadows } from '@foundation';

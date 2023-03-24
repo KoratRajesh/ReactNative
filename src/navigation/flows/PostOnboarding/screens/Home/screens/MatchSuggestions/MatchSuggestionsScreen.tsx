@@ -10,6 +10,8 @@ import {
 import { ContentLayer } from './components';
 import { HeaderProfileButton } from '../../components';
 
+import { useRefetchMatchOnNewDay } from '@hooks';
+
 import styles from './styles';
 import { dimensions } from '@foundation';
 
@@ -18,6 +20,8 @@ import type { Props } from './types';
 const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
+
+  useRefetchMatchOnNewDay();
 
   const goToProfileScreen = () => {
     navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });

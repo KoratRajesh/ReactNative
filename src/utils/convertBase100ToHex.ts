@@ -9,7 +9,13 @@ const convertBase100ToHex = (value: number) => {
    */
   const scaledValue = 255 * (value / 100);
 
-  return scaledValue.toString(16).slice(0, 2);
+  const valueFragments = scaledValue.toString(16).split('.');
+  let hexValue = valueFragments[0].slice(0, 2);
+  if (hexValue.length === 1) {
+    hexValue = `0${hexValue}`;
+  }
+
+  return hexValue;
 };
 
 export default convertBase100ToHex;

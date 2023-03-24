@@ -29,6 +29,10 @@ const ContentLayer = () => {
   }
 
   if (data) {
+    if (data.matchMap.size > 0) {
+      return <CardStack map={data.matchMap} />;
+    }
+
     switch (data?.recoStatus) {
       case 'HAS_MORE_MATCH_SUGGESTIONS':
         return <CardStack map={data.matchMap} />;

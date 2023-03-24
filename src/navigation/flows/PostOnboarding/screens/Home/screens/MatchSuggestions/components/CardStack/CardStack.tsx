@@ -1,6 +1,7 @@
 import { ReactNode, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Constants from 'expo-constants';
+import { useNavigation } from '@react-navigation/native';
 
 import AutoSwipeable, { AutoSwipeableRef } from '../AutoSwipeable';
 import { ContentCard } from '../Card';
@@ -10,6 +11,7 @@ import { useReactToMatchMutation } from '@hooks';
 import styles from './styles';
 
 import type { Props, SwipeableCardProps } from './types';
+import type { MatchSuggestionScreenNavigationProp } from '../../types';
 
 const MAX_CARD_COUNT: number = Constants.expoConfig?.extra?.matchCardsMaxCount;
 
@@ -50,12 +52,22 @@ const SwipeableCard = ({ data, position }: SwipeableCardProps) => {
     },
   });
 
+  const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const reactToMatch = (type: 'schmooze' | 'snooze') => {
     mutate({
       matchId: data.userId,
       status: type,
       // TODO: Add note
     });
+
+    if (data.hasSchmoozed) {
+      navigation.navigate('MatchSuccess', {
+        chatRoomId: data.chatRoomId ?? '',
+        matchId: data.userId,
+        matchName: data.firstName,
+        matchProfilePicUrl: data.profilePhotoUrl,
+      });
+    }
   };
 
   return (
