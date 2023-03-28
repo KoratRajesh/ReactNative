@@ -21,7 +21,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
 
   const goToProfileScreen = () => {
-    navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
+    // TODO: Reset to UserProfileOverview
+    navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
   };
 
   return (
