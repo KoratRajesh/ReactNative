@@ -27,6 +27,9 @@ const getAllMatches = async ({
   const matchList = transformMatchList(data.matches);
   return {
     matchList,
+    dummyProfileList: data.end_state_details.locked_match.map((dummyData) => ({
+      profilePicUrl: dummyData.profile_photo,
+    })),
     recoStatus: data.end_state_details.name,
   };
 };

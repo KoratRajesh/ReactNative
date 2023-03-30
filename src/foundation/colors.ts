@@ -32,6 +32,8 @@ const colors = {
   dGray: '#969696',
   trexPurple: '#7657C6',
   darkBlue: '#0D5A86',
+  darkBlueLight: '#11668A',
+  deepSeaBlue: '#0E98B7',
 
   // UI semantic colors
   red: '#fc8272',

@@ -2,6 +2,7 @@
 export { default as ArchiveIcon } from './Archive';
 export { default as BackIcon } from './Back';
 export { default as BackWithShaftIcon } from './BackWithShaft';
+export { default as BellIcon } from './Bell';
 export { default as BookmarkIcon } from './Bookmark';
 export { default as CrossIcon } from './Cross';
 export { default as CrossCircleIcon } from './CrossCircle';

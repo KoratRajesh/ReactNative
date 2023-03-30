@@ -7,6 +7,10 @@ import { CardStack, HeaderMenuButton, MemeLoadingFallback } from './components';
 import { HeaderProfileButton } from '../../components';
 
 import { useSwipeableContent, useSwipeContentMutation } from '@hooks';
+import { useQueryClient } from '@providers';
+
+import { MemeSwipeCountManager } from '@managers';
+import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -47,11 +51,21 @@ const CardStackContainer = () => {
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataQueue = data ? data.get('queue') : null;
 
+  const queryClient = useQueryClient();
   const { mutate } = useSwipeContentMutation({
     onMutate: () => {
       if ((dataQueue?.length ?? 0) <= MIN_MEMES_COUNT && !isFetching) {
         refetch();
       }
+
+      if (getCanFetchMoreMatches(MemeSwipeCountManager.swipeCount + 1)) {
+        queryClient.invalidateQueries({
+          exact: true,
+          queryKey: QueryKeyGenerator.MatchUsers(),
+        });
+      }
+
+      MemeSwipeCountManager.increment();
     },
   });
 

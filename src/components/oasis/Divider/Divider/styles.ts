@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['2xs'],
 
     // Used height here instead of border because of a very thin white line.
-    height: 2 * borderWidths['thick'],
+    height: 2 * borderWidths['normal'],
     width: '100%',
   },
 });

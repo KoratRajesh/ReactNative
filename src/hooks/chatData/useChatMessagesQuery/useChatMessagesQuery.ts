@@ -5,8 +5,8 @@ import { useSignInStatus } from '../../auth';
 import useRoomMessageSubscription from './useRoomMessageSubscription';
 
 import { createSingleReadQuery } from './utils';
-import { getIsOnSameDay, transformRawMessage } from '../utils';
-import { Logger, QueryKeyGenerator } from '@utils';
+import { transformRawMessage } from '../utils';
+import { getIsOnSameDay, Logger, QueryKeyGenerator } from '@utils';
 
 import type { Args } from './types';
 import type { Message, MessageRaw, UserSentMessage } from '@types';

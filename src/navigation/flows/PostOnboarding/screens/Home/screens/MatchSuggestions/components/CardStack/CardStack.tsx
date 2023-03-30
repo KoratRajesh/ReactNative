@@ -5,28 +5,22 @@ import Constants from 'expo-constants';
 import AutoSwipeable, { AutoSwipeableRef } from '../AutoSwipeable';
 import { ContentCard } from '../Card';
 
-import { useMatchSuggestionListQuery, useReactToMatchMutation } from '@hooks';
+import { useReactToMatchMutation } from '@hooks';
 
 import styles from './styles';
 
-import type { SwipeableCardProps } from './types';
+import type { Props, SwipeableCardProps } from './types';
 
 const MAX_CARD_COUNT: number = Constants.expoConfig?.extra?.matchCardsMaxCount;
 
-const CardStack = () => {
-  const { data } = useMatchSuggestionListQuery();
-
+const CardStack = ({ map }: Props) => {
   const renderedCards: ReactNode[] = [];
-  const matchDataList = data ? Array.from(data.matchMap) : [];
+  const matchDataList = Array.from(map);
 
-  for (
-    let index = 0;
-    index < Math.min(MAX_CARD_COUNT, data?.matchMap?.size ?? 0);
-    index++
-  ) {
+  for (let index = 0; index < Math.min(MAX_CARD_COUNT, map.size); index++) {
     const [matchId, matchData] = matchDataList[index];
 
-    if (data?.matchMap && matchId) {
+    if (matchId) {
       renderedCards.push(
         <View
           key={matchId}

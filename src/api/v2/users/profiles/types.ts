@@ -70,6 +70,7 @@ export interface UserProfileRawData {
   referred_profile_count: string;
   review_state: string;
   school: string;
+  should_expand_match_age_bracket: boolean;
   show_rate_us_prompt: boolean;
   successful_matches: number;
   unlock_dating_switch: boolean;
@@ -99,6 +100,7 @@ export type UserProfilePayloadData = Partial<{
   prompt: string;
   pronouns: string[];
   school: string;
+  should_expand_match_age_bracket: boolean;
   watchlist: WatchlistPayloadData;
   work: string;
 }>;
@@ -118,6 +120,8 @@ export type SaveUserProfileAPIInputData = Nullable<
     firstName: string;
     gallery: string[];
     gender: Gender;
+    hasExpandedMatchesBracket: boolean;
+    hasMatchesSlightlyAway: boolean;
     locationLat: number;
     locationLon: number;
     matchWithGenders: Gender[];

@@ -11,7 +11,9 @@ import {
 } from './screens';
 
 import { TabBar, TabBarProps } from './components';
-import { BottomSheetProvider, ScreenFrame } from '@components';
+import { BottomSheetProvider, ScreenFrame, Toast } from '@components';
+
+import { ToastProvider } from '@providers';
 
 import styles from './styles';
 
@@ -23,24 +25,31 @@ const tabBarOptions = { headerShown: false };
 
 const HomeScreen = () => {
   return (
-    <BottomSheetProvider>
-      <ScreenFrame>
-        <HomeScreenTabs.Navigator
-          initialRouteName="MemeSwipe"
-          sceneContainerStyle={styles.wrapper}
-          screenOptions={tabBarOptions}
-          tabBar={(props) => <TabBar {...(props as unknown as TabBarProps)} />}
-        >
-          {/* TODO: Add screen for other tabs */}
-          <HomeScreenTabs.Screen component={MemeSwipeScreen} name="MemeSwipe" />
-          <HomeScreenTabs.Screen
-            component={MatchSuggestionsScreen}
-            name="MatchSuggestions"
-          />
-          <HomeScreenTabs.Screen component={ChatListScreen} name="ChatList" />
-        </HomeScreenTabs.Navigator>
-      </ScreenFrame>
-    </BottomSheetProvider>
+    <ToastProvider toastComponent={Toast}>
+      <BottomSheetProvider>
+        <ScreenFrame>
+          <HomeScreenTabs.Navigator
+            initialRouteName="MemeSwipe"
+            sceneContainerStyle={styles.wrapper}
+            screenOptions={tabBarOptions}
+            tabBar={(props) => (
+              <TabBar {...(props as unknown as TabBarProps)} />
+            )}
+          >
+            {/* TODO: Add screen for other tabs */}
+            <HomeScreenTabs.Screen
+              component={MemeSwipeScreen}
+              name="MemeSwipe"
+            />
+            <HomeScreenTabs.Screen
+              component={MatchSuggestionsScreen}
+              name="MatchSuggestions"
+            />
+            <HomeScreenTabs.Screen component={ChatListScreen} name="ChatList" />
+          </HomeScreenTabs.Navigator>
+        </ScreenFrame>
+      </BottomSheetProvider>
+    </ToastProvider>
   );
 };
 

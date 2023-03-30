@@ -6,17 +6,18 @@ import { useQueryClient } from '@providers';
 
 import { getAllMatches } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
-import type { MatchProfile, MatchRecoStatus } from '@types';
+import type { MatchProfile } from '@types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
 type MatchMap = Map<MatchProfile['userId'], MatchProfile>;
-type QueryData = {
-  matchMap: MatchMap;
-  recoStatus: MatchRecoStatus;
-};
+type QueryData = Omit<
+  Awaited<ReturnType<typeof getAllMatches>>,
+  'matchList'
+> & { matchMap: MatchMap };
 type Options = Omit<
   UseQueryOptions<QueryData, unknown, QueryData, string[]>,
   'queryKey' | 'queryFn' | 'cacheTime'
@@ -34,10 +35,12 @@ const useMatchSuggestionListQuery = ({ onError, ...options }: Options = {}) => {
         throw new Error('User not authenticated!');
       }
 
-      const { matchList, recoStatus } = await getAllMatches({
+      const { dummyProfileList, matchList, recoStatus } = await getAllMatches({
         authToken,
         abortSignal: signal,
       });
+
+      primitiveStorage.set(MetaInfoStorageKeys.MatchFetchTimeStamp, Date.now());
 
       const oldMatchMap = queryClient.getQueryData<MatchMap>(queryKey);
       const matchMap: MatchMap = oldMatchMap ? new Map(oldMatchMap) : new Map();
@@ -49,6 +52,7 @@ const useMatchSuggestionListQuery = ({ onError, ...options }: Options = {}) => {
       });
 
       return {
+        dummyProfileList,
         matchMap,
         recoStatus,
       };
