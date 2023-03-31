@@ -1,4 +1,5 @@
-import { Image, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
+import { useRef } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
@@ -15,7 +16,8 @@ import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
 import styles from './styles';
 import { dimensions } from '@foundation';
 
-import type { MemeSwipeAction, Props } from './types';
+import type { CardStackContainerProps, MemeSwipeAction, Props } from './types';
+import MatchWidget from './components/MatchWidget/MatchWidget';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -27,6 +29,12 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const goToProfileScreen = () => {
     navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
   };
+
+  const goToMatchesScreen = () => {
+    navigation.navigate('MatchSuggestions');
+  };
+
+  const swipeRef = useRef<number>(0);
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
@@ -40,13 +48,20 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       </View>
 
       <View style={styles.contentWrapper}>
-        <CardStackContainer />
+        {/* <MatchWidget /> */}
+        <CardStackContainer
+          goToMatchesScreen={goToMatchesScreen}
+          swipeRef={swipeRef}
+        />
       </View>
     </View>
   );
 };
 
-const CardStackContainer = () => {
+const CardStackContainer = ({
+  swipeRef,
+  goToMatchesScreen,
+}: CardStackContainerProps) => {
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataQueue = data ? data.get('queue') : null;
 
@@ -70,6 +85,9 @@ const CardStackContainer = () => {
 
   const isEmptyAndLoading = (dataQueue?.length ?? 0) === 0 && isFetching;
 
+  const dailyLimitExhausted =
+    dataQueue?.first?.bucket === 'user_per_day_exhaustion';
+
   const swipeHandler = (args: {
     action: MemeSwipeAction;
     memeId: number;
@@ -79,6 +97,8 @@ const CardStackContainer = () => {
     if (!swipedMeme) {
       return;
     }
+
+    swipeRef.current += 10;
 
     switch (args.action) {
       // TODO: Handle bookmark and share cases.
@@ -98,11 +118,16 @@ const CardStackContainer = () => {
 
   // TODO: Add error fallback
   return (
-    <Show when={!isError}>
-      <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
-        <CardStack itemsData={dataQueue!} onSwipe={swipeHandler} />
+    <>
+      <Pressable onPress={goToMatchesScreen}>
+        <MatchWidget outOfMemes={dailyLimitExhausted} swipeRef={swipeRef} />
+      </Pressable>
+      <Show when={!isError}>
+        <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
+          <CardStack itemsData={dataQueue!} onSwipe={swipeHandler} />
+        </Show>
       </Show>
-    </Show>
+    </>
   );
 };
 

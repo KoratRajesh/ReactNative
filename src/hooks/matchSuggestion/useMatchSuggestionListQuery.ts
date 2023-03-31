@@ -34,7 +34,6 @@ const useMatchSuggestionListQuery = ({ onError, ...options }: Options = {}) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-
       const { dummyProfileList, matchList, recoStatus } = await getAllMatches({
         authToken,
         abortSignal: signal,
@@ -52,7 +51,7 @@ const useMatchSuggestionListQuery = ({ onError, ...options }: Options = {}) => {
           matchMap.set(matchData.userId, matchData);
         }
       });
-
+      console.log(matchList, recoStatus, dummyProfileList);
       return {
         dummyProfileList,
         matchMap,
@@ -71,6 +70,7 @@ const useMatchSuggestionListQuery = ({ onError, ...options }: Options = {}) => {
 
       Logger.error({ error: error as Error });
     },
+    staleTime: Infinity,
     ...options,
   });
 
