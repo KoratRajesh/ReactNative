@@ -45,7 +45,7 @@ const TileList = ({ data, onTilePress }: Props) => {
 
   return (
     <>
-      <SearchBar onChangeText={inputChangeHandler} />
+      <SearchBar placeholder="Search" onChangeText={inputChangeHandler} />
       <FlashList
         ItemSeparatorComponent={ChatRoomTileDivider}
         ListEmptyComponent={NoResultsFallback}

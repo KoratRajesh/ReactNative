@@ -8,7 +8,7 @@ import {
   ScreenFrame,
   Show,
 } from '@components';
-import { MatchesList } from './components';
+import { FriendsList, MatchesList } from './components';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -17,6 +17,8 @@ import type { Props } from './types';
 import type { ChatRoom, DateStampMessage, Message } from '@types';
 
 const AllChatsScreen = ({ navigation, route }: Props) => {
+  const isFriendsChatList = route?.params?.type === 'friends';
+
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
 
@@ -53,8 +55,11 @@ const AllChatsScreen = ({ navigation, route }: Props) => {
         </View>
 
         <View style={styles.card}>
-          <Show when={route.params.type === 'matches'}>
-            <MatchesList onTilePress={navigateToChatScreen} />
+          <Show
+            fallback={<MatchesList onTilePress={navigateToChatScreen} />}
+            when={isFriendsChatList}
+          >
+            <FriendsList onTilePress={navigateToChatScreen} />
           </Show>
         </View>
       </View>
