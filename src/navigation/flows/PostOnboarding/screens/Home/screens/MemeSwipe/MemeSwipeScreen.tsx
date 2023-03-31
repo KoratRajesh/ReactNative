@@ -59,6 +59,7 @@ const CardStackContainer = () => {
 
       if (getCanFetchMoreMatches(MemeSwipeCountManager.swipeCount + 1)) {
         queryClient.invalidateQueries({
+          exact: true,
           queryKey: QueryKeyGenerator.MatchUsers(),
         });
       }
