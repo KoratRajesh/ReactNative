@@ -5,6 +5,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BottomSheet, BottomSheetRef, Button, StyledText } from '@components';
 import BottomSheetContent from './BottomSheetContent';
 
+import { useQueryClient } from '@providers';
+
+import { QueryKeyGenerator } from '@utils';
+
 import styles from './styles';
 import { colors } from '@foundation';
 
@@ -18,6 +22,14 @@ const ExhaustedMatchCard = () => {
     if (bottomSheetRef.current) {
       bottomSheetRef.current.present();
     }
+  };
+
+  const queryClient = useQueryClient();
+  const refetchMatches = () => {
+    queryClient.invalidateQueries({
+      exact: true,
+      queryKey: QueryKeyGenerator.MatchUsers(),
+    });
   };
 
   return (
@@ -50,7 +62,7 @@ const ExhaustedMatchCard = () => {
       </LinearGradient>
 
       {/* TODO: Refetch matches on preference update. */}
-      <BottomSheet ref={bottomSheetRef}>
+      <BottomSheet ref={bottomSheetRef} onDismiss={refetchMatches}>
         <BottomSheetContent />
       </BottomSheet>
     </>

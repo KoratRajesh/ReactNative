@@ -22,6 +22,7 @@ interface BaseProfile {
 }
 
 interface MatchProfile extends BaseProfile {
+  chatRoomId?: string;
   hasSchmoozed: boolean;
   humorMatchPercent: number;
   matchNote?: string;

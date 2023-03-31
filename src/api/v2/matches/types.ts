@@ -38,6 +38,7 @@ interface WatchlistItemRaw {
 type MatchListRaw = Array<{
   artists?: ArtistRaw[];
   bio?: string;
+  chatroomId?: string;
   dob: string;
   first_name: string;
   gallery?: string[];

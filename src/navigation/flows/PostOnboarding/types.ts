@@ -11,6 +11,7 @@ const PostOnboardingFlowRoutes = [
   'Chat',
   'Home',
   'MatchProfile',
+  'MatchSuccess',
   'UserProfile',
 ] as const;
 
@@ -24,6 +25,12 @@ type PostOnboardingFlowStackParamList = {
   MatchProfile: {
     chatRoomId: ChatRoom['chatRoomId'];
     userId: number;
+  };
+  MatchSuccess: {
+    chatRoomId: ChatRoom['chatRoomId'];
+    matchId: number;
+    matchName: string;
+    matchProfilePicUrl: string;
   };
   UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
 };

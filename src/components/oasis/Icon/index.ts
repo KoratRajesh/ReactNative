@@ -8,6 +8,7 @@ export { default as CrossIcon } from './Cross';
 export { default as CrossCircleIcon } from './CrossCircle';
 export { default as DeleteIcon } from './Delete';
 export { default as EditIcon } from './Edit';
+export { default as ExpandIcon } from './Expand';
 export { default as ForwardIcon } from './Forward';
 export { default as HeartIcon } from './Heart';
 export { default as InfoIcon } from './Info';

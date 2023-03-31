@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>748286713278-brvlbhrj5dqdemjl0oiao7q6c6bbuokc.apps.googleusercontent.com</string>
+	<string>748286713278-dglesu25f406g21em751r2a324vahsgi.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.748286713278-brvlbhrj5dqdemjl0oiao7q6c6bbuokc</string>
+	<string>com.googleusercontent.apps.748286713278-dglesu25f406g21em751r2a324vahsgi</string>
 	<key>ANDROID_CLIENT_ID</key>
 	<string>748286713278-074ktjjvssqshvemuitvq17fevnmuv5v.apps.googleusercontent.com</string>
 	<key>API_KEY</key>
@@ -15,7 +15,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.schmoozeapps.schmooze</string>
+	<string>com.schmoozeapps.v1</string>
 	<key>PROJECT_ID</key>
 	<string>schmooze-lumos</string>
 	<key>STORAGE_BUCKET</key>
@@ -31,7 +31,7 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:748286713278:ios:a1840ff9a3204368246def</string>
+	<string>1:748286713278:ios:053d9493a5a4761f246def</string>
 	<key>DATABASE_URL</key>
 	<string>https://schmooze-lumos.firebaseio.com</string>
 </dict>

@@ -4,8 +4,12 @@ import {
   ChatScreen,
   HomeScreen,
   MatchProfileScreen,
+  MatchSuccessScreen,
   UserProfileScreen,
 } from './screens';
+
+import { ToastProvider } from '@providers';
+import { Toast } from '@components';
 
 import navigatorOptions from '../navigatorOptions';
 
@@ -16,21 +20,27 @@ const PostOnboardingFlowStack =
 
 const PostOnboardingFlow = () => {
   return (
-    <PostOnboardingFlowStack.Navigator
-      initialRouteName="Home"
-      screenOptions={navigatorOptions}
-    >
-      <PostOnboardingFlowStack.Screen component={ChatScreen} name="Chat" />
-      <PostOnboardingFlowStack.Screen component={HomeScreen} name="Home" />
-      <PostOnboardingFlowStack.Screen
-        component={MatchProfileScreen}
-        name="MatchProfile"
-      />
-      <PostOnboardingFlowStack.Screen
-        component={UserProfileScreen}
-        name="UserProfile"
-      />
-    </PostOnboardingFlowStack.Navigator>
+    <ToastProvider toastComponent={Toast}>
+      <PostOnboardingFlowStack.Navigator
+        initialRouteName="Home"
+        screenOptions={navigatorOptions}
+      >
+        <PostOnboardingFlowStack.Screen component={ChatScreen} name="Chat" />
+        <PostOnboardingFlowStack.Screen component={HomeScreen} name="Home" />
+        <PostOnboardingFlowStack.Screen
+          component={MatchProfileScreen}
+          name="MatchProfile"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={MatchSuccessScreen}
+          name="MatchSuccess"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={UserProfileScreen}
+          name="UserProfile"
+        />
+      </PostOnboardingFlowStack.Navigator>
+    </ToastProvider>
   );
 };
 
