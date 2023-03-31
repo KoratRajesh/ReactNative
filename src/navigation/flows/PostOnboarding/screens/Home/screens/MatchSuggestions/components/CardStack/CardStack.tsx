@@ -15,7 +15,7 @@ import type { MatchSuggestionScreenNavigationProp } from '../../types';
 
 const MAX_CARD_COUNT: number = Constants.expoConfig?.extra?.matchCardsMaxCount;
 
-const CardStack = ({ map }: Props) => {
+const CardStack = ({ map, onSwipe }: Props) => {
   const renderedCards: ReactNode[] = [];
   const matchDataList = Array.from(map);
 
@@ -31,7 +31,7 @@ const CardStack = ({ map }: Props) => {
             ...StyleSheet.absoluteFillObject,
           }}
         >
-          <SwipeableCard data={matchData} position={index} />
+          <SwipeableCard data={matchData} position={index} onSwipe={onSwipe} />
         </View>
       );
     }
@@ -40,7 +40,7 @@ const CardStack = ({ map }: Props) => {
   return <View style={styles.wrapper}>{renderedCards}</View>;
 };
 
-const SwipeableCard = ({ data, position }: SwipeableCardProps) => {
+const SwipeableCard = ({ data, position, onSwipe }: SwipeableCardProps) => {
   const swipeableRef = useRef<AutoSwipeableRef>(null);
   const { mutate } = useReactToMatchMutation({
     onMutate: ({ status }) => {
@@ -48,6 +48,10 @@ const SwipeableCard = ({ data, position }: SwipeableCardProps) => {
         swipeableRef.current?.swipe('right');
       } else {
         swipeableRef.current?.swipe('left');
+      }
+
+      if (onSwipe) {
+        onSwipe();
       }
     },
   });

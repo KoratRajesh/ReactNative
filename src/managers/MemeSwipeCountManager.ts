@@ -14,7 +14,7 @@ class MemeSwipeCountManager {
       const lastFetchTime =
         primitiveStorage.getNumber(MetaInfoStorageKeys.MatchFetchTimeStamp) ??
         0;
-      if (getIsOnSameDay(lastFetchTime, Date.now())) {
+      if (!getIsOnSameDay(lastFetchTime, Date.now())) {
         this.reset();
       }
     }
