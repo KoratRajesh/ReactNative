@@ -5,6 +5,7 @@ import {
   borderWidths,
   colors,
   dimensions,
+  gridSystem,
   stroke,
   textVariants,
 } from '@foundation';
@@ -63,6 +64,7 @@ const styles = StyleSheet.create({
   nonReplyInputWrapper: { minHeight: INITIAL_FIELD_CHILD_HEIGHT },
   replyAndDividerWrapper: { gap: dimensions[3] },
   sendButton: { alignSelf: 'center' },
+  wrapper: { paddingHorizontal: gridSystem.screenGrid.horizontalPadding },
 });
 
 export default styles;

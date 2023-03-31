@@ -28,7 +28,6 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[6],
   },
-  inputWrapper: { paddingHorizontal: gridSystem.screenGrid.horizontalPadding },
   timerIcon: {
     aspectRatio: 1 / 1,
     width: dimensions[4],

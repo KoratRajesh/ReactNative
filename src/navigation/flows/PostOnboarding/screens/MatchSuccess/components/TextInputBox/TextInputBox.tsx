@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import { Platform, Pressable, TextInput, View } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import {
   IconButton,
@@ -7,23 +8,71 @@ import {
   SendIcon,
   Show,
   ThunderBoltIcon,
+  Tooltip,
 } from '@components';
 
-import { useSendMessageMutation } from '@hooks';
+import { useToast } from '@providers';
+import { useSendMessageMutation, useUserDetailsQuery } from '@hooks';
 
 import { createTextMessage } from '@utils';
 
 import styles from './styles';
 import { colors, dimensions, innerShadows } from '@foundation';
 
-import type { Props } from './types';
+import type { BaseTextInputBoxProps, Props } from './types';
 
-const TextInputBox = ({
+const TextInputBox = ({ chatRoomId, matchName, onSendSuccess }: Props) => {
+  const [isTooltipVisible, setIsTooltipVisible] = useState(false);
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      setIsTooltipVisible(true);
+    }, 2000);
+
+    return () => clearTimeout(timeoutId);
+  }, []);
+
+  const [isInputFocusedOnce, turnOnFocusState] = useReducer(() => true, false);
+
+  const { data: selfUserId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
+
+  const showToast = useToast();
+  const messageSentHandler = () => {
+    onSendSuccess();
+    showToast({
+      label: `Message sent to ${matchName}`,
+      type: 'message',
+    });
+  };
+
+  return (
+    <View style={styles.inputWrapper}>
+      <Show when={!isInputFocusedOnce && isTooltipVisible}>
+        <Animated.View
+          entering={FadeIn.duration(200)}
+          exiting={FadeOut.duration(150)}
+        >
+          <Tooltip colorScheme="yellow" label="Not sure what to say first?" />
+        </Animated.View>
+      </Show>
+      <BaseTextInputBox
+        chatRoomId={chatRoomId}
+        selfUserId={selfUserId ?? -1}
+        onFocus={turnOnFocusState}
+        onSendSuccess={messageSentHandler}
+      />
+    </View>
+  );
+};
+
+const BaseTextInputBox = ({
   chatRoomId,
   selfUserId,
   onFocus,
   onSendSuccess,
-}: Props) => {
+}: BaseTextInputBoxProps) => {
   const [isFocused, setIsFocused] = useState(false);
   const focusHandler = () => {
     setIsFocused(true);

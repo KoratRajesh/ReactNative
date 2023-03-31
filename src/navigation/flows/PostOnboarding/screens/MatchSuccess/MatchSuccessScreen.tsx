@@ -1,34 +1,22 @@
-import { useEffect, useReducer, useState } from 'react';
 import { Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, {
-  FadeIn,
-  FadeOut,
-  useAnimatedStyle,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import {
   CrossIcon,
   IconButton,
   OutlinedText,
   ScreenFrame,
-  Show,
   StyledText,
-  Tooltip,
 } from '@components';
 import { AnimatedRings, TextInputBox, TileFrame } from './components';
 
-import { useKeyboardInsets, useUserDetailsQuery } from '@hooks';
-import { useToast } from '@providers';
+import { useKeyboardInsets } from '@hooks';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
-import type {
-  KeyboardAdjustableFrameProps,
-  Props,
-  WrappedTextInputBoxProps,
-} from './types';
+import type { KeyboardAdjustableFrameProps, Props } from './types';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 const BACKGROUND_GRADIENT = [colors.tidalGreen, colors.tidalGreen];
@@ -93,7 +81,7 @@ const MatchSuccessScreen = ({ navigation, route }: Props) => {
         </View>
 
         <KeyboardAdjustableFrame>
-          <WrappedTextInputBox
+          <TextInputBox
             chatRoomId={chatRoomId}
             matchName={matchName}
             onSendSuccess={navigateToPrevScreen}
@@ -131,56 +119,6 @@ const KeyboardAdjustableFrame = ({
   });
 
   return <Animated.View style={wrapperStyle}>{children}</Animated.View>;
-};
-
-const WrappedTextInputBox = ({
-  chatRoomId,
-  matchName,
-  onSendSuccess,
-}: WrappedTextInputBoxProps) => {
-  const [isTooltipVisible, setIsTooltipVisible] = useState(false);
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      setIsTooltipVisible(true);
-    }, 2000);
-
-    return () => clearTimeout(timeoutId);
-  }, []);
-
-  const [isInputFocusedOnce, turnOnFocusState] = useReducer(() => true, false);
-
-  const { data: selfUserId } = useUserDetailsQuery({
-    select: (data) => data.userId,
-    notifyOnChangeProps: ['data'],
-  });
-
-  const showToast = useToast();
-  const messageSentHandler = () => {
-    onSendSuccess();
-    showToast({
-      label: `Message sent to ${matchName}`,
-      type: 'message',
-    });
-  };
-
-  return (
-    <View style={styles.inputWrapper}>
-      <Show when={!isInputFocusedOnce && isTooltipVisible}>
-        <Animated.View
-          entering={FadeIn.duration(200)}
-          exiting={FadeOut.duration(150)}
-        >
-          <Tooltip colorScheme="yellow" label="Not sure what to say first?" />
-        </Animated.View>
-      </Show>
-      <TextInputBox
-        chatRoomId={chatRoomId}
-        selfUserId={selfUserId ?? -1}
-        onFocus={turnOnFocusState}
-        onSendSuccess={messageSentHandler}
-      />
-    </View>
-  );
 };
 
 export default MatchSuccessScreen;

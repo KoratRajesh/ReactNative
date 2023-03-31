@@ -12,9 +12,3 @@ export type MatchSuccessNavigationProp = Props['navigation'];
 export interface KeyboardAdjustableFrameProps {
   children: ReactNode;
 }
-
-export interface WrappedTextInputBoxProps {
-  chatRoomId: string;
-  matchName: string;
-  onSendSuccess: () => void;
-}
