@@ -1,10 +1,16 @@
 import { Image, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 
 import { Button, StyledText } from '@components';
 
 import styles from './styles';
 
+import type { ChatListScreenNavigationProp } from '../../../../types';
+
 const NoChatRoomFallback = () => {
+  const navigation = useNavigation<ChatListScreenNavigationProp>();
+  const navigateToMemesTab = () => navigation.navigate('MemeSwipe');
+
   return (
     <View style={styles.wrapper}>
       <View style={styles.contentWrapper}>
@@ -18,8 +24,12 @@ const NoChatRoomFallback = () => {
         </StyledText>
       </View>
 
-      {/* TODO: Add press handler. */}
-      <Button colorScheme="yellow" label="Swipe Memes" variant="primary" />
+      <Button
+        colorScheme="yellow"
+        label="Swipe Memes"
+        variant="primary"
+        onPress={navigateToMemesTab}
+      />
     </View>
   );
 };

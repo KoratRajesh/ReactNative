@@ -6,7 +6,6 @@ import {
   colors,
   dimensions,
   gridSystem,
-  textVariants,
 } from '@foundation';
 
 const styles = StyleSheet.create({
@@ -30,18 +29,6 @@ const styles = StyleSheet.create({
   headingWrapper: {
     flex: 1,
     justifyContent: 'center',
-  },
-  searchBar: {
-    alignItems: 'center',
-    backgroundColor: colors.titanWhite,
-    borderRadius: borderRadii['lg'],
-    flexDirection: 'row',
-    gap: dimensions[2.5],
-    padding: dimensions[2],
-  },
-  searchBarInput: {
-    ...textVariants.b2,
-    padding: 0,
   },
   wrapper: {
     flex: 1,

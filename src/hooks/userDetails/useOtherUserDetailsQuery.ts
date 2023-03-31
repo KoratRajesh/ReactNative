@@ -6,11 +6,12 @@ import { useAuth, useSignInStatus } from '../auth';
 import { getUserProfile } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
 
-import { UserProfile } from '@types';
+import type { UserProfile } from '@types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
+// TODO: Change `UserProfile` to `MatchProfile` and other profile types.
 interface Options<TData>
   extends Omit<
     UseQueryOptions<UserProfile, unknown, TData, string[]>,

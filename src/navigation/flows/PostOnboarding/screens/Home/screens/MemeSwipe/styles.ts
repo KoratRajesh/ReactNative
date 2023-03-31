@@ -5,9 +5,16 @@ import { dimensions, gridSystem } from '@foundation';
 const styles = StyleSheet.create({
   contentWrapper: { flex: 1 },
   header: {
+    alignItems: 'center',
     flexDirection: 'row',
+    gap: dimensions[4],
     justifyContent: 'space-between',
     width: '100%',
+  },
+  headingWrapper: {
+    alignItems: 'center',
+    flex: 1,
+    flexDirection: 'row',
   },
   logo: {
     aspectRatio: 172 / 48,

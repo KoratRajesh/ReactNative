@@ -1,8 +1,8 @@
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import { Show } from '@components';
+import { OutlinedText, Show } from '@components';
 import { CardStack, HeaderMenuButton, MemeLoadingFallback } from './components';
 import { HeaderProfileButton } from '../../components';
 
@@ -33,10 +33,11 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     <View style={[styles.wrapper, wrapperStyle]}>
       <View style={styles.header}>
         <HeaderProfileButton onPress={goToProfileScreen} />
-        <Image
-          source={require('@images/common/logo.webp')}
-          style={styles.logo}
-        />
+        <View style={styles.headingWrapper}>
+          <OutlinedText shadowVariant="sm" variant="h2-pro">
+            Schmooze
+          </OutlinedText>
+        </View>
         <HeaderMenuButton />
       </View>
 

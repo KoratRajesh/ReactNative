@@ -15,6 +15,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['lg'],
     borderWidth: borderWidths['normal'],
     flex: 1,
+    gap: dimensions[4],
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
     paddingVertical: dimensions[3],
   },
@@ -29,6 +30,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
   },
+  tabSwitcherWrapper: { paddingVertical: dimensions[2] },
   wrapper: {
     flex: 1,
     gap: dimensions[4],

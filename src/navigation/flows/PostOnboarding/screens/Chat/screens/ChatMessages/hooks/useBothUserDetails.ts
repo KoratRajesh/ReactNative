@@ -1,11 +1,13 @@
-import { useChatRoomDetailsQuery, useUserDetailsQuery } from '@hooks';
+import {
+  useChatRoomDetailsQuery,
+  useOtherUserDetailsQuery,
+  useUserDetailsQuery,
+} from '@hooks';
 
-import type { ChatRoomUser } from '@types';
+import { ChatRoomUser, ReviewState } from '@types';
 
-// TODO: Refactor this hook to consume data from `user-profiles` collection or API.
 const useBothUserDetails = (chatRoomId: string) => {
-  const { data: selfId } = useUserDetailsQuery({
-    select: (data) => data.userId,
+  const { data: selfData } = useUserDetailsQuery({
     notifyOnChangeProps: ['data'],
   });
 
@@ -15,15 +17,37 @@ const useBothUserDetails = (chatRoomId: string) => {
     select: (roomData) => roomData.userList,
   });
 
-  let selfData: ChatRoomUser | null = null;
-  let otherUserData: ChatRoomUser | null = null;
-
+  let otherUserId = -1;
+  let otherUserPlaceholderData: ChatRoomUser | null = null;
   if (userList) {
-    const selfIndex = userList[0].userId === selfId ? 0 : 1;
-
-    selfData = userList[selfIndex];
-    otherUserData = userList[1 - selfIndex];
+    const otherUserIndex = userList[0].userId !== selfData?.userId ? 0 : 1;
+    otherUserId = userList[otherUserIndex].userId;
+    otherUserPlaceholderData = userList[otherUserIndex];
   }
+
+  const { data: otherUserData } = useOtherUserDetailsQuery({
+    userId: otherUserId,
+    enabled: otherUserId !== -1,
+    notifyOnChangeProps: ['data'],
+    placeholderData: {
+      activeChatroomCount: 0,
+      activeMatchesCount: 0,
+      dob: new Date(),
+      firstName: otherUserPlaceholderData?.firstName ?? '',
+      gender: 'Non-Binary',
+      hasExpandedMatchesBracket: false,
+      hasMatchesSlightlyAway: false,
+      isDeleted: false,
+      isOnboardingComplete: false,
+      matchWithGenders: [],
+      matchWithMaxAge: 0,
+      matchWithMinAge: 0,
+      maxMatchDistance: 0,
+      profilePhotoUrl: otherUserPlaceholderData?.profilePicUrl ?? '',
+      reviewState: ReviewState.Approved,
+      userId: otherUserPlaceholderData?.userId ?? -1,
+    },
+  });
 
   return {
     selfData,

@@ -61,6 +61,7 @@ const HeaderMenuButton = () => {
     <>
       {/* TODO: Open meme vibe sheet instead */}
       <IconButton
+        size="md"
         icon={
           <Image
             source={require('@assets/images/meme-swipe-screen/sparkles.webp')}

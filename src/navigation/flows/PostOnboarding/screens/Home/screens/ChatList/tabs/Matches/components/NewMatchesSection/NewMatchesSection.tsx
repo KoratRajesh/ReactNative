@@ -1,6 +1,6 @@
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useReducer } from 'react';
 import { ScrollView, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 
 import { Show, StyledText } from '@components';
 import EmptyNewMatchTile from '../EmptyNewMatchTile';
@@ -53,6 +53,16 @@ const NewMatchesSection = () => {
           );
         })
       : null;
+
+  // To update the displayed timer whenever the user comes to the same screen.
+  const [, rerender] = useReducer((value) => !value, false);
+  useFocusEffect(rerender);
+
+  // To update the displayed timer after every half hour.
+  useEffect(() => {
+    const intervalId = setInterval(rerender, 30 * 60 * 1000);
+    return () => clearInterval(intervalId);
+  }, []);
 
   return (
     <View style={styles.wrapper}>
