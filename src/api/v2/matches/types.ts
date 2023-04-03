@@ -70,7 +70,7 @@ interface GetAllMatchesAPIResponse {
   success: boolean;
   data: {
     end_state_details: {
-      locked_match: Array<{ profile_photo }>;
+      locked_match: Array<{ profile_photo: string }>;
       name: MatchRecoStatus;
     };
     matches: MatchListRaw;

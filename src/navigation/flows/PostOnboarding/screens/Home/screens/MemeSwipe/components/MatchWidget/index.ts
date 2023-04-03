@@ -1,1 +1,1 @@
-export * from './MatchWidget';
+export { default } from './MatchWidget';

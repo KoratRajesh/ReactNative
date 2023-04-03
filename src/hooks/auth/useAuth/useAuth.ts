@@ -7,7 +7,7 @@ import {
   signInToServer,
 } from './utils';
 import { deleteUser, signOut } from '@api';
-import { keychainStorage, primitiveStorage, StorageKeys } from '@storage';
+import { primitiveStorage, StorageKeys } from '@storage';
 
 import { Auth } from './types';
 
@@ -92,8 +92,6 @@ const useAuth = create<Auth>((set, get) => ({
     await auth().signOut();
     await deleteUser({ authToken: token, reason });
     primitiveStorage.clearAll();
-    const BOOLEAN_KEY = 'myBooleanKey6';
-    keychainStorage.deleteItemAsync(BOOLEAN_KEY);
 
     set({ token: null });
   },

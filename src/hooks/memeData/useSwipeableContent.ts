@@ -13,18 +13,25 @@ const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
 type SwipeableItem = MemeSwipeableItem | PromoSwipeableItem;
-type SwipeableContent = Map<'queue', Queue<SwipeableItem>>;
-type Options = Omit<
-  UseQueryOptions<SwipeableContent, unknown, SwipeableContent, string[]>,
-  'queryKey' | 'queryFn' | 'cacheTime'
->;
+
+type QueryData = {
+  queue: Queue<SwipeableItem>;
+  isFinalSuggestion: boolean;
+};
+interface Options<TData>
+  extends Omit<
+    UseQueryOptions<QueryData, unknown, TData, string[]>,
+    'queryKey' | 'queryFn' | 'cacheTime' | 'select'
+  > {
+  select?: (data: QueryData) => TData;
+}
 
 /**
  * TODO: Evaluate whether a simpler data structure can be used to store the data instead
  * of a map of queue of objects (as creating, updating, and deleting might be too much
  * work on lower-end devices)
  */
-const useSwipeableContent = (options?: Options) => {
+const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
   const queryClient = useQueryClient();
@@ -36,26 +43,32 @@ const useSwipeableContent = (options?: Options) => {
         throw new Error('User not authenticated!');
       }
 
-      const dataList = await getSwipeableContent({
+      const { isLastBatch, list } = await getSwipeableContent({
         authToken,
         abortSignal: signal,
       });
-      const previousData = queryClient.getQueryData<SwipeableContent>(queryKey);
+      const previousData = queryClient.getQueryData<QueryData>(queryKey);
 
       // TODO: Handle de-duplication.
       if (previousData) {
-        const queue = previousData.get('queue');
+        const queue = previousData.queue;
         if (!queue) {
           throw new Error(
             'Content/meme queue inside previously saved data was not found!'
           );
         }
 
-        queue.addItems(dataList);
-        return new Map().set('queue', queue);
+        queue.addItems(list);
+        return {
+          queue: new Queue(queue),
+          isFinalSuggestion: isLastBatch,
+        };
       } else {
-        const dataQueue = new Queue(dataList);
-        return new Map().set('queue', dataQueue);
+        const dataQueue = new Queue(list);
+        return {
+          queue: new Queue(dataQueue),
+          isFinalSuggestion: isLastBatch,
+        };
       }
     },
     enabled: isSignedIn,
@@ -74,4 +87,4 @@ const useSwipeableContent = (options?: Options) => {
 };
 
 export default useSwipeableContent;
-export type { SwipeableContent };
+export type { QueryData as SwipeableContentQueryData };

@@ -82,6 +82,11 @@ const colors = {
 
   // Bottom tab bar colors - Home/Meme Swipe Screen (not in DS)
   oliveGreen: '#B7C788',
+
+  breezeBlue1: '#97DBF6',
+  breezeBlue2: '#99E0FF',
+  breezeBlue3: '#B2CED9',
+  breezeBlue4: '#CEF1FF',
 } as const;
 
 export default colors;

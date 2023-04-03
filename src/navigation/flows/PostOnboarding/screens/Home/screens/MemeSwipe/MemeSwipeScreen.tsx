@@ -1,10 +1,14 @@
-import { Image, Pressable, View } from 'react-native';
-import { useRef } from 'react';
+import { Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
 import { Show } from '@components';
-import { CardStack, HeaderMenuButton, MemeLoadingFallback } from './components';
+import {
+  CardStack,
+  HeaderMenuButton,
+  MatchWidget,
+  MemeLoadingFallback,
+} from './components';
 import { HeaderProfileButton } from '../../components';
 
 import { useSwipeableContent, useSwipeContentMutation } from '@hooks';
@@ -12,12 +16,12 @@ import { useQueryClient } from '@providers';
 
 import { MemeSwipeCountManager } from '@managers';
 import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
 
-import type { CardStackContainerProps, MemeSwipeAction, Props } from './types';
-import MatchWidget from './components/MatchWidget/MatchWidget';
+import type { MemeSwipeAction, Props } from './types';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -29,12 +33,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const goToProfileScreen = () => {
     navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
   };
-
-  const goToMatchesScreen = () => {
-    navigation.navigate('MatchSuggestions');
-  };
-
-  const swipeRef = useRef<number>(0);
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
@@ -48,22 +46,15 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       </View>
 
       <View style={styles.contentWrapper}>
-        {/* <MatchWidget /> */}
-        <CardStackContainer
-          goToMatchesScreen={goToMatchesScreen}
-          swipeRef={swipeRef}
-        />
+        <ContentContainer />
       </View>
     </View>
   );
 };
 
-const CardStackContainer = ({
-  swipeRef,
-  goToMatchesScreen,
-}: CardStackContainerProps) => {
+const ContentContainer = () => {
   const { data, isError, isFetching, refetch } = useSwipeableContent();
-  const dataQueue = data ? data.get('queue') : null;
+  const dataQueue = data ? data.queue : null;
 
   const queryClient = useQueryClient();
   const { mutate } = useSwipeContentMutation({
@@ -77,6 +68,11 @@ const CardStackContainer = ({
           exact: true,
           queryKey: QueryKeyGenerator.MatchUsers(),
         });
+
+        primitiveStorage.set(
+          MetaInfoStorageKeys.HasSwipedForFirstMatches,
+          true
+        );
       }
 
       MemeSwipeCountManager.increment();
@@ -84,9 +80,6 @@ const CardStackContainer = ({
   });
 
   const isEmptyAndLoading = (dataQueue?.length ?? 0) === 0 && isFetching;
-
-  const dailyLimitExhausted =
-    dataQueue?.first?.bucket === 'user_per_day_exhaustion';
 
   const swipeHandler = (args: {
     action: MemeSwipeAction;
@@ -97,8 +90,6 @@ const CardStackContainer = ({
     if (!swipedMeme) {
       return;
     }
-
-    swipeRef.current += 10;
 
     switch (args.action) {
       // TODO: Handle bookmark and share cases.
@@ -119,9 +110,7 @@ const CardStackContainer = ({
   // TODO: Add error fallback
   return (
     <>
-      <Pressable onPress={goToMatchesScreen}>
-        <MatchWidget outOfMemes={dailyLimitExhausted} swipeRef={swipeRef} />
-      </Pressable>
+      <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
       <Show when={!isError}>
         <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
           <CardStack itemsData={dataQueue!} onSwipe={swipeHandler} />
