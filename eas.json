@@ -24,6 +24,10 @@
     "production": {
       "env": { "APP_VARIANT": "production" }
     },
+    "production:preview": {
+      "extends": "production",
+      "distribution": "internal"
+    },
     "production:simulator": {
       "extends": "production",
       "ios": { "simulator": true }

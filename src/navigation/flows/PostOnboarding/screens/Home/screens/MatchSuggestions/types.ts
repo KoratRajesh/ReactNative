@@ -6,10 +6,10 @@ import type { PostOnboardingFlowStackParamList } from '../../../../types';
 import type { HomeScreenTabParamList } from '../../types';
 
 type Props = CompositeScreenProps<
-  BottomTabScreenProps<HomeScreenTabParamList, 'MemeSwipe'>,
+  BottomTabScreenProps<HomeScreenTabParamList, 'MatchSuggestions'>,
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
 
-type MemeSwipeScreenNavigationProp = Props['navigation'];
+type MatchSuggestionScreenNavigationProp = Props['navigation'];
 
-export type { MemeSwipeScreenNavigationProp, Props };
+export type { MatchSuggestionScreenNavigationProp, Props };

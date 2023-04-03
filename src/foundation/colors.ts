@@ -8,6 +8,7 @@ const colors = {
   tidalGreen: '#ebffaf',
   cyan: '#9be7ff',
   jordyBlue: '#8ebbff',
+  darkOliveGreen: '#414F0A',
 
   // Primary colors
   comicYellow: '#fff299',

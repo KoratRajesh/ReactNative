@@ -17,6 +17,7 @@ const transformMatchList = (rawList: MatchListRaw) => {
         };
       }),
       bio: matchItemRaw.bio,
+      chatRoomId: matchItemRaw.chatroomId,
       dob: new Date(matchItemRaw.dob),
       firstName: matchItemRaw.first_name,
       gallery: matchItemRaw.gallery,

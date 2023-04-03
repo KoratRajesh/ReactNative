@@ -42,8 +42,10 @@ const useMatchSuggestionListQuery = ({ onError, ...options }: Options = {}) => {
 
       primitiveStorage.set(MetaInfoStorageKeys.MatchFetchTimeStamp, Date.now());
 
-      const oldMatchMap = queryClient.getQueryData<MatchMap>(queryKey);
-      const matchMap: MatchMap = oldMatchMap ? new Map(oldMatchMap) : new Map();
+      const oldData = queryClient.getQueryData<QueryData>(queryKey);
+      const matchMap: MatchMap = oldData
+        ? new Map(oldData.matchMap)
+        : new Map();
 
       matchList.forEach((matchData) => {
         if (!matchMap.has(matchData.userId)) {
@@ -61,6 +63,7 @@ const useMatchSuggestionListQuery = ({ onError, ...options }: Options = {}) => {
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
     retry: REQUEST_RETRY_COUNT,
+    staleTime: Infinity,
     onError: (error) => {
       if (onError) {
         onError(error);

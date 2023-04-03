@@ -1,5 +1,3 @@
-import { useEffect } from 'react';
-
 import { ExhaustedMatchCard, LockedMatchCard, NoSuggestionCard } from '../Card';
 import CardStack from '../CardStack';
 import { Show } from '@components';
@@ -12,25 +10,26 @@ import { QueryKeyGenerator } from '@utils';
 const MATCH_REFETCH_COUNT = 3;
 
 const ContentLayer = () => {
-  const { data, isLoading } = useMatchSuggestionListQuery();
+  const { data, isLoading, isFetching } = useMatchSuggestionListQuery();
   const queryClient = useQueryClient();
-  useEffect(() => {
-    if (data?.matchMap.size === MATCH_REFETCH_COUNT) {
-      queryClient.invalidateQueries({
-        exact: true,
-        queryKey: QueryKeyGenerator.MatchUsers(),
-      });
-    }
-  }, [data?.matchMap.size, queryClient]);
 
   // TODO: Add loading indicator.
   if (isLoading) {
     return null;
   }
 
+  const invalidateMatchQuery = () => {
+    if ((data?.matchMap.size ?? 0) <= MATCH_REFETCH_COUNT && !isFetching) {
+      queryClient.invalidateQueries({
+        exact: true,
+        queryKey: QueryKeyGenerator.MatchUsers(),
+      });
+    }
+  };
+
   if (data) {
     if (data.matchMap.size > 0) {
-      return <CardStack map={data.matchMap} />;
+      return <CardStack map={data.matchMap} onSwipe={invalidateMatchQuery} />;
     }
 
     switch (data?.recoStatus) {
