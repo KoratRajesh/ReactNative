@@ -4,6 +4,7 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 import { Show } from '@components';
 import {
+  ChangeProfilePicState,
   FirstLockedMatchesState,
   LoadingState,
   LockedMatchesState,
@@ -11,15 +12,26 @@ import {
   RespondToMatchesState,
 } from './states';
 
-import { useMatchSuggestionListQuery } from '@hooks';
+import { useMatchSuggestionListQuery, useUserDetailsQuery } from '@hooks';
 
 import { getFetchMatchPercent } from '@utils';
 
 import styles from './styles';
 
 import type { Props } from './types';
+import { ReviewState } from '@types';
 
 const MatchWidget = ({ memeSwipeCount }: Props) => {
+  const { data: profileReviewState } = useUserDetailsQuery({
+    select: (data) => data.reviewState,
+    notifyOnChangeProps: ['data'],
+  });
+
+  const hasBlockedMatchSuggestions =
+    profileReviewState === ReviewState.Challenged ||
+    profileReviewState === ReviewState.Rejected ||
+    profileReviewState === ReviewState.UnderReview;
+
   const { data, isFetching } = useMatchSuggestionListQuery({
     onSuccess: (data) => {
       if (data.matchMap.size > 0) {
@@ -49,38 +61,45 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
 
   return (
     <View style={styles.wrapper}>
-      <Show fallback={<LoadingState />} when={!isFetching}>
-        <Show
-          when={hasHadFirstMatchSuggestions}
-          fallback={
-            <FirstLockedMatchesState
-              percentComplete={getFetchMatchPercent(memeSwipeCount)}
-              profileList={data?.dummyProfileList ?? []}
-            />
-          }
-        >
+      <Show
+        fallback={<ChangeProfilePicState />}
+        when={!hasBlockedMatchSuggestions}
+      >
+        <Show fallback={<LoadingState />} when={!isFetching}>
           <Show
-            when={hasNoMatchSuggestions}
+            when={hasHadFirstMatchSuggestions}
             fallback={
-              <RespondToMatchesState matchMap={data?.matchMap ?? new Map()} />
+              <FirstLockedMatchesState
+                percentComplete={getFetchMatchPercent(memeSwipeCount)}
+                profileList={data?.dummyProfileList ?? []}
+              />
             }
           >
-            <>
-              <Show
-                when={data?.recoStatus === 'HAS_EXHAUSTED_DAILY_MATCH_LIMIT'}
-              >
-                <NoMatchesState />
-              </Show>
-              <Show when={data?.recoStatus === 'HAS_LOCKED_MATCH_SUGGESTIONS'}>
-                <LockedMatchesState
-                  profileList={data?.dummyProfileList ?? []}
-                />
-              </Show>
-              <Show when={data?.recoStatus === 'HAS_NO_MATCH_SUGGESTIONS'}>
-                {/* TODO: Add state */}
-                <NoMatchesState />
-              </Show>
-            </>
+            <Show
+              when={hasNoMatchSuggestions}
+              fallback={
+                <RespondToMatchesState matchMap={data?.matchMap ?? new Map()} />
+              }
+            >
+              <>
+                <Show
+                  when={data?.recoStatus === 'HAS_EXHAUSTED_DAILY_MATCH_LIMIT'}
+                >
+                  <NoMatchesState />
+                </Show>
+                <Show
+                  when={data?.recoStatus === 'HAS_LOCKED_MATCH_SUGGESTIONS'}
+                >
+                  <LockedMatchesState
+                    profileList={data?.dummyProfileList ?? []}
+                  />
+                </Show>
+                <Show when={data?.recoStatus === 'HAS_NO_MATCH_SUGGESTIONS'}>
+                  {/* TODO: Add state */}
+                  <NoMatchesState />
+                </Show>
+              </>
+            </Show>
           </Show>
         </Show>
       </Show>
