@@ -39,7 +39,9 @@ const TileList = ({ data, onTilePress }: Props) => {
           const otherUser = chatRoom.userList.find(
             (userData) => userData.userId !== userId
           );
-          return otherUser?.firstName.includes(searchTerm);
+          return otherUser?.firstName
+            .toLowerCase()
+            .includes(searchTerm.toLowerCase());
         })
       : data) ?? [];
 
