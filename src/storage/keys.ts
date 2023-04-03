@@ -20,4 +20,5 @@ export enum UserInfoStorageKeys {
 export enum MetaInfoStorageKeys {
   MemeSwipes = 'meta.memeSwipes',
   MatchFetchTimeStamp = 'meta.matchFetchTimeStamp',
+  HasSwipedForFirstMatches = 'meta.hasSwipedForFirstMatches',
 }

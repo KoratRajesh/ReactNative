@@ -23,6 +23,7 @@ const borderWidths = {
   normal: 1.2,
   thick: 1.6,
   thicker: 2,
+  thickest: 2.4,
 } as const;
 
 export { borderRadii, borderStyles, borderWidths };
