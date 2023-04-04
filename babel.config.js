@@ -14,6 +14,7 @@ module.exports = function (api) {
             '@foundation': './src/foundation',
             '@hooks': './src/hooks',
             '@images': './src/assets/images',
+            '@lottie': './src/assets/lottie',
             '@managers': './src/managers',
             '@navigation': './src/navigation',
             '@providers': './src/providers',

@@ -3,7 +3,10 @@ import { StyleSheet } from 'react-native';
 import { dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
-  contentWrapper: { flex: 1 },
+  contentWrapper: {
+    flex: 1,
+    gap: dimensions[4.5],
+  },
   header: {
     alignItems: 'center',
     flexDirection: 'row',

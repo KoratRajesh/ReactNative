@@ -5,6 +5,7 @@ export { default as debounce } from './debounce';
 export { default as getAge } from './getAge';
 export { default as getCanFetchMoreMatches } from './getCanFetchMoreMatches';
 export { default as getDobString } from './getDobString';
+export { default as getFetchMatchPercent } from './getFetchMatchPercent';
 export { default as getImageFromGallery } from './getImageFromGallery';
 export { default as getIsOnSameDay } from './getIsOnSameDay';
 export { default as getProfilePicFromGallery } from './getProfilePicFromGallery';
