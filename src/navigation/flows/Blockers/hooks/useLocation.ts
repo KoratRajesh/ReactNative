@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import { useUserDetailsMutation } from '@hooks';
 
 import { LocationManager } from '@managers';
+import { truncateDecimal } from '@utils';
 
 const useLocation = () => {
   const [isEnabled, setIsEnabled] = useState(true);
@@ -18,8 +19,8 @@ const useLocation = () => {
       if (isPermissionGranted) {
         const { latitude, longitude } = await LocationManager.getCoordinates();
         mutate({
-          locationLat: latitude,
-          locationLon: longitude,
+          locationLat: truncateDecimal(latitude, 6),
+          locationLon: truncateDecimal(longitude, 6),
         });
       }
     };
@@ -49,8 +50,8 @@ const useLocation = () => {
       if (isLocationEnabled) {
         const { latitude, longitude } = await LocationManager.getCoordinates();
         mutate({
-          locationLat: latitude,
-          locationLon: longitude,
+          locationLat: truncateDecimal(latitude, 6),
+          locationLon: truncateDecimal(longitude, 6),
         });
 
         if (onSuccess) {

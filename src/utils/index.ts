@@ -13,4 +13,5 @@ export { default as Logger } from './Logger';
 export { default as mapValueToReviewState } from './mapValueToReviewState';
 export { default as QueryKeyGenerator } from './QueryKeyGenerator';
 export { default as Queue } from './Queue';
+export { default as truncateDecimal } from './truncateDecimal';
 export { default as validateNonEmptyUserField } from './validateNonEmptyUserField';
