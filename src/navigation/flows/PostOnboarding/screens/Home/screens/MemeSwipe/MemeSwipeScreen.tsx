@@ -3,7 +3,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
 import { OutlinedText, Show } from '@components';
-import { Show } from '@components';
 import {
   CardStack,
   HeaderMenuButton,
