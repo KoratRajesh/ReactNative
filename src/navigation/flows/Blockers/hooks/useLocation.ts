@@ -1,15 +1,27 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { useUserDetailsMutation } from '@hooks';
+
 import { LocationManager } from '@managers';
 
-const useLocationEnabledStatus = () => {
+const useLocation = () => {
   const [isEnabled, setIsEnabled] = useState(true);
 
+  const { mutate } = useUserDetailsMutation();
   useEffect(() => {
     const updateLocationPreference = async () => {
       const status = await LocationManager.getPermissionStatus();
-      setIsEnabled(status === 'GRANTED');
+      const isPermissionGranted = status === 'GRANTED';
+      setIsEnabled(isPermissionGranted);
+
+      if (isPermissionGranted) {
+        const { latitude, longitude } = await LocationManager.getCoordinates();
+        mutate({
+          locationLat: latitude,
+          locationLon: longitude,
+        });
+      }
     };
 
     updateLocationPreference();
@@ -20,7 +32,7 @@ const useLocationEnabledStatus = () => {
     });
 
     return subscription.remove;
-  }, []);
+  }, [mutate]);
 
   const enableLocation = async ({
     onError,
@@ -34,8 +46,16 @@ const useLocationEnabledStatus = () => {
       const isLocationEnabled = status === 'GRANTED';
 
       setIsEnabled(isLocationEnabled);
-      if (isLocationEnabled && onSuccess) {
-        onSuccess();
+      if (isLocationEnabled) {
+        const { latitude, longitude } = await LocationManager.getCoordinates();
+        mutate({
+          locationLat: latitude,
+          locationLon: longitude,
+        });
+
+        if (onSuccess) {
+          onSuccess();
+        }
       }
     } catch (error) {
       if (onError) {
@@ -47,4 +67,4 @@ const useLocationEnabledStatus = () => {
   return { isEnabled, enableLocation };
 };
 
-export default useLocationEnabledStatus;
+export default useLocation;

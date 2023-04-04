@@ -2,15 +2,14 @@ import { LocationPermissionScreen } from './screens';
 
 import { Show } from '@components';
 
-import { useLocationEnabledStatus } from './hooks';
+import { useLocation } from './hooks';
 
 import { Logger } from '@utils';
 
 import type { Props } from './types';
 
 const BlockersFlow = ({ children }: Props) => {
-  const { isEnabled: isLocationEnabled, enableLocation } =
-    useLocationEnabledStatus();
+  const { isEnabled: isLocationEnabled, enableLocation } = useLocation();
 
   const locationEnableHandler = async () => {
     await enableLocation({
