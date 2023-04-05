@@ -15,6 +15,7 @@
       "@hooks": ["./hooks/index"],
       "@hooks/*": ["./hooks/*"],
       "@images/*": ["./assets/images/*"],
+      "@lottie/*": ["./assets/lottie/*"],
       "@managers": ["./managers/index"],
       "@managers/*": ["./managers/*"],
       "@navigation": ["./navigation/index"],

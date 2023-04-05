@@ -3,7 +3,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
 import { Show } from '@components';
-import { CardStack, HeaderMenuButton, MemeLoadingFallback } from './components';
+import {
+  CardStack,
+  HeaderMenuButton,
+  MatchWidget,
+  MemeLoadingFallback,
+} from './components';
 import { HeaderProfileButton } from '../../components';
 
 import { useSwipeableContent, useSwipeContentMutation } from '@hooks';
@@ -11,6 +16,7 @@ import { useQueryClient } from '@providers';
 
 import { MemeSwipeCountManager } from '@managers';
 import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -40,15 +46,15 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       </View>
 
       <View style={styles.contentWrapper}>
-        <CardStackContainer />
+        <ContentContainer />
       </View>
     </View>
   );
 };
 
-const CardStackContainer = () => {
+const ContentContainer = () => {
   const { data, isError, isFetching, refetch } = useSwipeableContent();
-  const dataQueue = data ? data.get('queue') : null;
+  const dataQueue = data ? data.queue : null;
 
   const queryClient = useQueryClient();
   const { mutate } = useSwipeContentMutation({
@@ -62,6 +68,11 @@ const CardStackContainer = () => {
           exact: true,
           queryKey: QueryKeyGenerator.MatchUsers(),
         });
+
+        primitiveStorage.set(
+          MetaInfoStorageKeys.HasSwipedForFirstMatches,
+          true
+        );
       }
 
       MemeSwipeCountManager.increment();
@@ -98,11 +109,14 @@ const CardStackContainer = () => {
 
   // TODO: Add error fallback
   return (
-    <Show when={!isError}>
-      <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
-        <CardStack itemsData={dataQueue!} onSwipe={swipeHandler} />
+    <>
+      <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
+      <Show when={!isError}>
+        <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
+          <CardStack itemsData={dataQueue!} onSwipe={swipeHandler} />
+        </Show>
       </Show>
-    </Show>
+    </>
   );
 };
 

@@ -1,5 +1,5 @@
 type SwipeableContentAPIItemBase = {
-  bucket: string;
+  bucket: 'user_per_day_exhaustion' | 'top';
   blur_hash: string;
   content_url: string;
   id: number;

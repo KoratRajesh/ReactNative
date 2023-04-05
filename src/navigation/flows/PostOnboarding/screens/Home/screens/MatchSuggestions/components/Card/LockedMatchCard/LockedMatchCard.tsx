@@ -8,8 +8,9 @@ import { Show, StyledText } from '@components';
 
 import { useUserDetailsQuery } from '@hooks';
 
-import { getFetchMatchPercent } from '../../../utils';
 import { MemeSwipeCountManager } from '@managers';
+
+import { getFetchMatchPercent } from '@utils';
 
 import styles from './styles';
 import { colors } from '@foundation';
