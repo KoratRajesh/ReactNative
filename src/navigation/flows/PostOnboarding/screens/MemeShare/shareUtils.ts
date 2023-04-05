@@ -5,11 +5,11 @@ import RNFetchBlob from 'rn-fetch-blob';
 import RNFS from 'react-native-fs';
 import * as MediaLibrary from 'expo-media-library';
 import { PlatformProps, ShareOptionProps } from './types';
-import {
-  CreativeKit,
-  PhotoContentParams,
-  VideoContentParams,
-} from '@snapchat/snap-kit-react-native';
+// import {
+//   CreativeKit,
+//   PhotoContentParams,
+//   VideoContentParams,
+// } from '@snapchat/snap-kit-react-native';
 
 const openShareOptions = async ({ url, type }: ShareOptionProps) => {
   let filePath = '';
@@ -119,42 +119,42 @@ const shareToSnapchat = async ({ url, type }: PlatformProps) => {
   };
   RNFetchBlob.config(configOptions)
     .fetch('GET', url)
-    .then(async (resp) => {
-      try {
-        const photoContent: PhotoContentParams = {
-          content: {
-            uri: `file://${resp.data}`,
-          },
-        };
-        if (type === 'image') {
-          CreativeKit.sharePhoto(photoContent)
-            .then(() => {
-              // handle success
-            })
-            .catch((error) => {
-              console.log(error);
-              // handle error
-            });
-        } else {
-          console.log(resp.data);
-          const videoContent: VideoContentParams = {
-            content: {
-              uri: `file://${resp.data}`,
-            },
-          };
-          CreativeKit.shareVideo(videoContent)
-            .then(() => {
-              //
-            })
-            .catch((e) => {
-              console.log(e);
-            });
-        }
-        // remove the image or pdf from device's storage
-        await RNFS.unlink(resp.path());
-      } catch (e) {
-        console.log(e);
-      }
+    .then(async () => {
+      // try {
+      //   const photoContent: PhotoContentParams = {
+      //     content: {
+      //       uri: `file://${resp.data}`,
+      //     },
+      //   };
+      //   if (type === 'image') {
+      //     CreativeKit.sharePhoto(photoContent)
+      //       .then(() => {
+      //         // handle success
+      //       })
+      //       .catch((error) => {
+      //         console.log(error);
+      //         // handle error
+      //       });
+      //   } else {
+      //     console.log(resp.data);
+      //     const videoContent: VideoContentParams = {
+      //       content: {
+      //         uri: `file://${resp.data}`,
+      //       },
+      //     };
+      //     CreativeKit.shareVideo(videoContent)
+      //       .then(() => {
+      //         //
+      //       })
+      //       .catch((e) => {
+      //         console.log(e);
+      //       });
+      //   }
+      //   // remove the image or pdf from device's storage
+      //   await RNFS.unlink(resp.path());
+      // } catch (e) {
+      //   console.log(e);
+      // }
     });
 };
 
