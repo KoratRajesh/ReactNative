@@ -6,7 +6,7 @@ import { useSwipeableContent } from '@hooks';
 
 import styles from './styles';
 
-const NoMatchesState = () => {
+const ExhaustedMatchesState = () => {
   const { data, isFetching } = useSwipeableContent();
   const isMemeSuggestionExhausted = isFetching
     ? false
@@ -34,4 +34,4 @@ const NoMatchesState = () => {
   );
 };
 
-export default NoMatchesState;
+export default ExhaustedMatchesState;

@@ -5,10 +5,11 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { Show } from '@components';
 import {
   ChangeProfilePicState,
+  ExhaustedMatchesState,
   FirstLockedMatchesState,
   LoadingState,
   LockedMatchesState,
-  NoMatchesState,
+  NoSuggestionsState,
   RespondToMatchesState,
 } from './states';
 
@@ -85,7 +86,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
                 <Show
                   when={data?.recoStatus === 'HAS_EXHAUSTED_DAILY_MATCH_LIMIT'}
                 >
-                  <NoMatchesState />
+                  <ExhaustedMatchesState />
                 </Show>
                 <Show
                   when={data?.recoStatus === 'HAS_LOCKED_MATCH_SUGGESTIONS'}
@@ -95,8 +96,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
                   />
                 </Show>
                 <Show when={data?.recoStatus === 'HAS_NO_MATCH_SUGGESTIONS'}>
-                  {/* TODO: Add state */}
-                  <NoMatchesState />
+                  <NoSuggestionsState />
                 </Show>
               </>
             </Show>
