@@ -2557,11 +2557,6 @@
   dependencies:
     "@sinonjs/commons" "^2.0.0"
 
-"@snapchat/snap-kit-react-native@^0.4.0":
-  version "0.4.0"
-  resolved "https://registry.yarnpkg.com/@snapchat/snap-kit-react-native/-/snap-kit-react-native-0.4.0.tgz#1c0545b3ec036acb7664e4d87cc68899ce2e32fc"
-  integrity sha512-hGHJzRZvFUk+OhLbUeMSIvGyqg74d9R/WsGhJj6BumNYE1VoCLGCVAjDk61TWeYwkAnIThQraiJAQU5sP1/9qg==
-
 "@storybook/addon-a11y@^6.5.13":
   version "6.5.16"
   resolved "https://registry.yarnpkg.com/@storybook/addon-a11y/-/addon-a11y-6.5.16.tgz#9288a6c1d111fa4ec501d213100ffff91757d3fc"
