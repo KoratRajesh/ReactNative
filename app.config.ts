@@ -26,7 +26,7 @@ const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
 
 const BUNDLE_IDENTIFIER = IS_STAGING
-  ? 'com.schmoozeapps.v2staging'
+  ? 'com.schmoozeapps.schmooze.staging'
   : 'com.schmoozeapps.v1';
 
 const FIREBASE_CONFIG_DIR = IS_STAGING
