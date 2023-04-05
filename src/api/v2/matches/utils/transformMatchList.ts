@@ -37,7 +37,7 @@ const transformMatchList = (rawList: MatchListRaw) => {
         }) ?? [],
       memes: matchItemRaw.memes,
       memeSeeds:
-        matchItemRaw.match_meme_vibes?.map((seed) => {
+        matchItemRaw.match_tags?.map((seed) => {
           return {
             id: seed.tag_id,
             name: seed.tag_name,

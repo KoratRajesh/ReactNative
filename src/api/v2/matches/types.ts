@@ -45,8 +45,8 @@ type MatchListRaw = Array<{
   gender: Gender;
   humor_match_percentage: number;
   location_text?: string;
-  match_meme_vibes?: MemeVibeRaw[];
   match_reasons?: MatchReasonRaw[];
+  match_tags?: MemeVibeRaw[];
   memes?: string[];
   other_user_meta?: { note_text: string };
   other_user_status?: boolean;
