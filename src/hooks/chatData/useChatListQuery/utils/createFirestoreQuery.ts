@@ -1,7 +1,7 @@
 import firestore from '@react-native-firebase/firestore';
 
 interface Args {
-  chatListType: 'matchesAndOutreach' | 'friends';
+  chatListType: 'matchesAndOutreach' | 'friends' | 'both';
   userId: number;
   chatRoomType: 'empty' | 'nonEmpty' | 'both';
 }
@@ -14,7 +14,7 @@ const createFirestoreQuery = ({ chatListType, chatRoomType, userId }: Args) => {
 
   if (chatListType === 'friends') {
     query = query.where('doc_type', '==', 'BFF_MATCH');
-  } else {
+  } else if (chatListType === 'matchesAndOutreach') {
     query = query.where('doc_type', 'in', [
       'GOLDEN_MATCH',
       'MATCH',

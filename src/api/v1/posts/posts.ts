@@ -8,6 +8,7 @@ import {
 import {
   SaveMemeStatusAPIPayload,
   SaveMemeStatusAPIRawResponse,
+  ShareMemeAPIPayload,
   SwipeableContentAPIPayload,
   SwipeableContentAPIRawResponse,
 } from './types';
@@ -78,7 +79,7 @@ export const getSwipeableContent = async ({
       const shareWithDetails = item.share_with[0];
 
       parsedMemeItem.shareWith = {
-        chatroomId: shareWithDetails.chatroom_id,
+        chatRoomId: shareWithDetails.chatroom_id,
         firstName: shareWithDetails.first_name,
         hasTooltip: shareWithDetails.show_tooltip,
         profilePhotoUrl: shareWithDetails.profile_photo,
@@ -136,5 +137,41 @@ export const saveMemeStatus = async ({
     throw new Error(
       `Failed to record meme interaction (${action} swipe) for ${memeId}`
     );
+  }
+};
+
+export const memeShare = async ({
+  abortSignal,
+  authToken,
+  chatroomList,
+  contactList,
+  memeId,
+  platformId,
+  sharePlatformName,
+  type,
+}: ShareMemeAPIPayload) => {
+  const { success } = await fetcher<SaveMemeStatusAPIRawResponse>(
+    `${PATH_PREFIX}/interact/${memeId}/share`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify({
+        share_platform_name: sharePlatformName,
+        platform_id: platformId,
+        contact_list: contactList.map((item) => {
+          return {
+            contact_no: item.contactNo,
+            contact_name: item.contactName,
+          };
+        }),
+        type,
+        chatroom_list: chatroomList,
+      }),
+      signal: abortSignal,
+    }
+  );
+
+  if (!success) {
+    throw new Error(`Failed to record meme share`);
   }
 };

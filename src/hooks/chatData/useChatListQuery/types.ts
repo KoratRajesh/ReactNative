@@ -23,10 +23,18 @@ type MnOQueryArgs = {
 } & BaseArgs<FriendChatRoom>;
 type MnOQueryResult = UseQueryResult<MnOChatRoom[]>;
 
+type AllChatRoom = FriendChatRoom | MnOChatRoom;
+
+type AllQueryArgs = { chatListType: 'both' } & BaseArgs<AllChatRoom>;
+
+type AllChatroomQueryResult = UseQueryResult<AllChatRoom[]>;
 export type {
   FriendsQueryArgs,
   FriendsQueryResult,
   MnOChatRoom,
   MnOQueryArgs,
   MnOQueryResult,
+  AllChatRoom,
+  AllQueryArgs,
+  AllChatroomQueryResult,
 };

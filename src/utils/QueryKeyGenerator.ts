@@ -30,10 +30,12 @@ const QueryKeyGenerator = {
     'universityList',
     searchTerm,
   ],
-
+  RecentlySharedUsers: () => ['recently', 'shared', 'users'],
   // Meme data
   AllMemes: () => ['memes'],
   SwipeableMemes: () => ['memes', 'swipeable'],
+  AppInitData: () => ['app', 'init', 'data'],
+  ContactSearch: (searchTerm: string) => ['contact', 'search', searchTerm],
 } as const;
 
 export default QueryKeyGenerator;

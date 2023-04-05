@@ -2,7 +2,7 @@ import { Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import { Show } from '@components';
+import { BottomSheetRef, Show } from '@components';
 import { CardStack, HeaderMenuButton, MemeLoadingFallback } from './components';
 import { HeaderProfileButton } from '../../components';
 
@@ -11,7 +11,10 @@ import { useSwipeableContent, useSwipeContentMutation } from '@hooks';
 import styles from './styles';
 import { dimensions } from '@foundation';
 
-import type { MemeSwipeAction, Props } from './types';
+import type { CardStackProps, MemeSwipeAction, Props } from './types';
+import MemeShareSheet from '../../../MemeShare/MemeShareSheet';
+import { useRef, useState } from 'react';
+import { MemeSwipeableItem } from '@types';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -19,11 +22,11 @@ const MIN_MEMES_COUNT: number =
 const MemeSwipeScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
-
+  const [currentMeme, setCurrentMeme] = useState<MemeSwipeableItem>();
   const goToProfileScreen = () => {
     navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
   };
-
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
       <View style={styles.header}>
@@ -36,13 +39,19 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       </View>
 
       <View style={styles.contentWrapper}>
-        <CardStackContainer />
+        <CardStackContainer
+          shareCallback={(item) => {
+            setCurrentMeme(item);
+            bottomSheetRef.current?.present();
+          }}
+        />
       </View>
+      <MemeShareSheet ref={bottomSheetRef} meme={currentMeme} />
     </View>
   );
 };
 
-const CardStackContainer = () => {
+const CardStackContainer = ({ shareCallback }: CardStackProps) => {
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataQueue = data ? data.get('queue') : null;
 
@@ -86,7 +95,11 @@ const CardStackContainer = () => {
   return (
     <Show when={!isError}>
       <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
-        <CardStack itemsData={dataQueue!} onSwipe={swipeHandler} />
+        <CardStack
+          itemsData={dataQueue!}
+          onPressShare={shareCallback}
+          onSwipe={swipeHandler}
+        />
       </Show>
     </Show>
   );

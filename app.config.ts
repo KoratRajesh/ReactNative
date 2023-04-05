@@ -26,8 +26,8 @@ const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
 
 const BUNDLE_IDENTIFIER = IS_STAGING
-  ? 'com.schmoozeapps.schmooze.staging'
-  : 'com.schmoozeapps.schmooze';
+  ? 'com.schmoozeapps.v2staging'
+  : 'com.schmoozeapps.v1';
 
 const FIREBASE_CONFIG_DIR = IS_STAGING
   ? './config/firebase/staging'
@@ -79,6 +79,20 @@ const config: ExpoConfig = {
     infoPlist: {
       CADisableMinimumFrameDurationOnPhone: true,
       UIBackgroundModes: ['fetch', 'remote-notification'],
+      LSApplicationQueriesSchemes: [
+        'fb',
+        'twitter',
+        'facebook',
+        'fb-messenger',
+        'fbshareextension',
+        'whatsapp',
+        'instagram',
+        'instagram-stories',
+        'snapchat',
+        'mailto',
+        'sms',
+      ],
+      SCSDKClientId: '6faa09bb-1528-49d6-9826-9374a804e4f4',
     },
   },
 
@@ -99,6 +113,8 @@ const config: ExpoConfig = {
     '@react-native-firebase/app',
     '@react-native-firebase/auth',
     '@react-native-google-signin/google-signin',
+    './plugins/build-gradle-plugin.js',
+    './plugins/android-manifest-plugin.js',
     'expo-apple-authentication',
     [
       'expo-build-properties',
@@ -116,6 +132,14 @@ const config: ExpoConfig = {
             '-keep class com.facebook.react.turbomodule.** { *; } ' +
             '-keep class expo.modules.** { *; }',
         },
+      },
+    ],
+    [
+      'expo-media-library',
+      {
+        photosPermission: 'Allow $(PRODUCT_NAME) to access your photos.',
+        savePhotosPermission: 'Allow $(PRODUCT_NAME) to save photos.',
+        isAccessMediaLocationEnabled: true,
       },
     ],
     [

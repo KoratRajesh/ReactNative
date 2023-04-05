@@ -8,3 +8,4 @@ export * from './Content';
 export * from './MatchReason';
 export * from './MatchRecoStatus';
 export * from './Profile';
+export * from './Share';

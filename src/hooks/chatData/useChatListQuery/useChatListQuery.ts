@@ -17,6 +17,8 @@ import {
 import { transformRawChatRoom } from '../utils';
 
 import type {
+  AllChatroomQueryResult,
+  AllQueryArgs,
   FriendsQueryArgs,
   FriendsQueryResult,
   MnOChatRoom,
@@ -30,6 +32,7 @@ const REQUEST_RETRY_COUNT: number =
 
 function useChatListQuery(args: FriendsQueryArgs): FriendsQueryResult;
 function useChatListQuery(args: MnOQueryArgs): MnOQueryResult;
+function useChatListQuery(args: AllQueryArgs): AllChatroomQueryResult;
 function useChatListQuery({ chatListType, onError, chatRoomType, ...options }) {
   const { isSignedIn } = useSignInStatus();
   const { data: userId } = useUserDetailsQuery({

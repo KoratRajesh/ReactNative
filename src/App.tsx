@@ -12,7 +12,7 @@ import { Show } from '@components';
 
 import { QueryProvider } from '@providers';
 
-import { useInit } from '@hooks';
+import { useAppInitQuery, useInit } from '@hooks';
 
 import { colors } from '@foundation';
 
@@ -35,7 +35,7 @@ SplashScreen.preventAutoHideAsync();
 
 const App = () => {
   const isInitComplete = useInit();
-
+  useAppInitQuery();
   // Hide the splash screen after the initialization completes.
   useEffect(() => {
     if (isInitComplete) {

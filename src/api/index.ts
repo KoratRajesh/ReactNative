@@ -1,3 +1,4 @@
+export * from './app/init';
 export * from './v1/auth';
 export * from './v1/chat';
 export * from './v1/contacts';

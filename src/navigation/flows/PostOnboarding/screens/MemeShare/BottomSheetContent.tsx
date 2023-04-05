@@ -1,0 +1,57 @@
+import { View } from 'react-native';
+import { Image } from 'expo-image';
+import { BottomSheetRef, StyledText } from '@components';
+import { colors } from '@foundation';
+import styles from './styles';
+import RecentSection from './RecentSection';
+import ContactsSection from './ContactsSection';
+import ChatDMSection from './ChatDMSection';
+import PlatformSection from './PlatformSection';
+import { SearchChatlistBottomSheet } from './SearchChatlistBottomSheet';
+import { useRef } from 'react';
+import { ShareToContactsBottomSheet } from './ShareContactsBottomSheet';
+const BottomSheetContent = ({ url, type }) => {
+  const chatListSearchRef = useRef<BottomSheetRef>(null);
+  const contactSearchRef = useRef<BottomSheetRef>(null);
+  return (
+    <View>
+      <View style={{ backgroundColor: colors.chillGrey1 }}>
+        <View style={styles.imageWrapper}>
+          <Image source={url} style={styles.image} />
+          <StyledText style={{ color: colors.vampireBlack }} variant="b2-m">
+            Laugh the way you live
+          </StyledText>
+        </View>
+
+        <View style={{ marginVertical: 12, marginHorizontal: 4 }}>
+          <PlatformSection type={type} url={url} />
+        </View>
+      </View>
+      <RecentSection
+        onChangeSelection={(list) => {
+          console.log(list);
+        }}
+      />
+      <ChatDMSection />
+      <ContactsSection
+        onPressSearch={() => {
+          contactSearchRef.current?.present();
+        }}
+      />
+      <ShareToContactsBottomSheet
+        ref={contactSearchRef}
+        onPressBack={() => {
+          contactSearchRef.current?.dismiss();
+        }}
+      />
+      <SearchChatlistBottomSheet
+        ref={chatListSearchRef}
+        onPressBack={() => {
+          chatListSearchRef.current?.dismiss();
+        }}
+      />
+    </View>
+  );
+};
+
+export default BottomSheetContent;

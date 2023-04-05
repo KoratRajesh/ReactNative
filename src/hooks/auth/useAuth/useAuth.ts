@@ -36,10 +36,11 @@ const useAuth = create<Auth>((set, get) => ({
   },
   signInWithApple: async () => {
     const userDetails = await signInFirebaseWithApple();
+    console.log(userDetails);
     const { authToken, isOnboardingComplete } = await signInToServer(
       userDetails
     );
-
+    console.log(authToken);
     set({ token: authToken });
     primitiveStorage.set(StorageKeys.AuthToken, authToken);
 
