@@ -19,7 +19,6 @@ import {
   ProfilePicTile,
   ScrollIndicator,
   Show,
-  WavyDivider,
 } from '@components';
 import ActionSection from '../../ActionSection';
 import SchmoozedYouTag from '../../SchmoozedYouTag';
@@ -169,47 +168,27 @@ const Content = ({ data }: CardContentProps) => {
 
         {/* Photo Dump */}
         <Show when={getHasData(data.gallery)}>
-          <>
-            <WavyDivider />
-            <PhotoDumpField data={data.gallery!} />
-          </>
+          <PhotoDumpField data={data.gallery!} />
         </Show>
 
         {/* Bio & Prompt */}
         <Show when={getHasData(data.bio) && getHasData(data.prompt)}>
-          <>
-            <WavyDivider />
-            <PromptAnswerField answer={data.bio!} prompt={data.prompt!} />
-          </>
+          <PromptAnswerField answer={data.bio!} prompt={data.prompt!} />
         </Show>
 
         {/* Memes */}
         <Show when={getHasData(data.memes)}>
-          <>
-            <WavyDivider />
-            <MemesField data={data.memes!} />
-          </>
+          <MemesField data={data.memes!} />
         </Show>
 
         {/* Watchlist */}
         <Show when={getHasData(data.watchlist)}>
-          <>
-            <WavyDivider />
-            <BingeListField data={data.watchlist!} />
-          </>
+          <BingeListField data={data.watchlist!} />
         </Show>
 
         {/* Music List */}
         <Show when={getHasData(data.artists)}>
-          <>
-            <WavyDivider />
-            <MusicListField data={data.artists!} />
-          </>
-        </Show>
-
-        {/* School/location divider */}
-        <Show when={getHasData(data.school) || getHasData(data.location)}>
-          <WavyDivider />
+          <MusicListField data={data.artists!} />
         </Show>
 
         {/* School */}
