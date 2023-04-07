@@ -102,6 +102,7 @@
     "@storybook/storybook-deployer": "^2.8.16",
     "@storybook/testing-library": "^0.0.13",
     "@types/react": "~18.0.27",
+    "@types/react-native": "^0.71.5",
     "babel-loader": "^8.3.0",
     "babel-plugin-module-resolver": "^4.1.0",
     "babel-plugin-react-native-web": "^0.18.10",
