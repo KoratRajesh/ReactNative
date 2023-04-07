@@ -40,6 +40,26 @@ const ChatDMSection = () => {
       });
     }
   };
+  const flatListRenderItem = ({ item }) => {
+    const otherUserDetails = item.userList.find(
+      (user) => user.userId !== userId
+    );
+
+    return (
+      <ChatShareTile
+        imageUrl={otherUserDetails?.profilePicUrl ?? ''}
+        name={otherUserDetails?.firstName ?? ''}
+        isSelected={
+          selectedChatrooms.filter(
+            (chatroom) => chatroom.chatRoomId === item.chatRoomId
+          ).length > 0
+        }
+        onPress={() => {
+          toggleSelection(item);
+        }}
+      />
+    );
+  };
 
   return (
     <Show when={(data.length ?? 0) > 0}>
@@ -54,27 +74,9 @@ const ChatDMSection = () => {
         </StyledText>
         <FlashList
           data={data}
+          estimatedItemSize={10}
           keyExtractor={(item) => item.chatRoomId}
-          renderItem={({ item }) => {
-            const otherUserDetails = item.userList.find(
-              (user) => user.userId !== userId
-            );
-
-            return (
-              <ChatShareTile
-                imageUrl={otherUserDetails?.profilePicUrl ?? ''}
-                name={otherUserDetails?.firstName ?? ''}
-                isSelected={
-                  selectedChatrooms.filter(
-                    (chatroom) => chatroom.chatRoomId === item.chatRoomId
-                  ).length > 0
-                }
-                onPress={() => {
-                  toggleSelection(item);
-                }}
-              />
-            );
-          }}
+          renderItem={flatListRenderItem}
         />
       </View>
     </Show>
