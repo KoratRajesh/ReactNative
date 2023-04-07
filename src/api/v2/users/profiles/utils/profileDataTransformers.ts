@@ -1,8 +1,15 @@
 import { getDobString, mapValueToReviewState } from '@utils';
 
-import { Artist, Gender, UserProfile, WatchlistItem } from '@types';
+import {
+  Artist,
+  Gender,
+  MatchProfile,
+  UserProfile,
+  WatchlistItem,
+} from '@types';
 import {
   ArtistRawData,
+  OtherUserProfileRawData,
   SaveUserProfileAPIInputData,
   UserProfilePayloadData,
   UserProfileRawData,
@@ -167,4 +174,54 @@ const convertProfileDataToPayload = (
   return filteredPayload;
 };
 
-export { convertProfileDataToPayload, convertResToProfileData };
+const convertResToMatchProfileData = (
+  data: OtherUserProfileRawData
+): MatchProfile => {
+  const artists = transformRawDataToInterest(data.artists);
+  const watchlist = transformRawDataToInterest(data.watchlist);
+
+  return {
+    artists,
+    watchlist,
+    bio: data.bio,
+    chatRoomId: data.chatroomId,
+    dob: new Date(data.dob),
+    firstName: data.first_name,
+    gallery: data.gallery,
+    gender: data.gender,
+    hasSchmoozed: data.other_user_status ?? false,
+    humorMatchPercent: data.humor_match_percentage ?? 0,
+    location: data.location_text,
+    matchReasons:
+      data.match_reasons?.map((reasonRaw) => {
+        return {
+          contentUrl: reasonRaw.content_url,
+          description: reasonRaw.desc,
+          postId: reasonRaw.post_id,
+          title: reasonRaw.title,
+        };
+      }) ?? [],
+    memes: data.memes,
+    memeSeeds:
+      data.match_tags?.map((seed) => {
+        return {
+          id: seed.tag_id,
+          name: seed.tag_name,
+        };
+      }) ?? [],
+    profilePhotoUrl: data.profile_photo,
+    prompt: data.prompt,
+    pronouns: data.pronouns,
+    school: data.school,
+    userId: data.user_id,
+    work: data.work,
+
+    // TODO: Add match note
+  };
+};
+
+export {
+  convertProfileDataToPayload,
+  convertResToMatchProfileData,
+  convertResToProfileData,
+};

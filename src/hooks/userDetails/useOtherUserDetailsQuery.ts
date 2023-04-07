@@ -3,24 +3,24 @@ import Constants from 'expo-constants';
 
 import { useAuth, useSignInStatus } from '../auth';
 
-import { getUserProfile } from '@api';
+import { getOtherUserProfile } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
 
-import { UserProfile } from '@types';
+import type { MatchProfile } from '@types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
 interface Options<TData>
   extends Omit<
-    UseQueryOptions<UserProfile, unknown, TData, string[]>,
+    UseQueryOptions<MatchProfile, unknown, TData, string[]>,
     'queryKey' | 'queryFn' | 'cacheTime' | 'select'
   > {
-  select?: (data: UserProfile) => TData;
+  select?: (data: MatchProfile) => TData;
   userId: number;
 }
 
-const useOtherUserDetailsQuery = <T = UserProfile>({
+const useOtherUserDetailsQuery = <T = MatchProfile>({
   userId,
   onError,
   ...options
@@ -35,7 +35,7 @@ const useOtherUserDetailsQuery = <T = UserProfile>({
         throw new Error('User not authenticated!');
       }
 
-      const data = await getUserProfile({
+      const data = await getOtherUserProfile({
         authToken,
         userId,
         abortSignal: signal,

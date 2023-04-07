@@ -1,7 +1,7 @@
-import type { UserProfile } from '@types';
+import type { MatchProfile } from '@types';
 
 interface Props {
-  userData: UserProfile;
+  userData: MatchProfile;
 }
 
 interface CardWithDataProps {

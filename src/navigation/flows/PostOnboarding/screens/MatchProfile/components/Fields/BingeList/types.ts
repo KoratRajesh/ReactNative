@@ -1,5 +1,5 @@
 import type { WatchlistItem } from '@types';
 
 export interface Props {
-  data: WatchlistItem[];
+  data: Pick<WatchlistItem, 'externalId' | 'name' | 'thumbnailUrl'>[];
 }
