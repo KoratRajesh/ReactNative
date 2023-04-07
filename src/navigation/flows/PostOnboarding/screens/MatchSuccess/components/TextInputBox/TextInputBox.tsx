@@ -48,7 +48,7 @@ const TextInputBox = ({ chatRoomId, matchName, onSendSuccess }: Props) => {
   };
 
   return (
-    <View style={styles.inputWrapper}>
+    <View style={styles.wrapper}>
       <Show when={!isInputFocusedOnce && isTooltipVisible}>
         <Animated.View
           entering={FadeIn.duration(200)}
