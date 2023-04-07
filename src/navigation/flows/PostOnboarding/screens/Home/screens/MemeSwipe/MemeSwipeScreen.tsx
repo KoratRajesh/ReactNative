@@ -1,4 +1,4 @@
-import { Image, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
@@ -21,7 +21,7 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import styles from './styles';
 import { dimensions } from '@foundation';
 
-import type { MemeSwipeAction, Props } from './types';
+import type { ContentContainerProps, MemeSwipeAction, Props } from './types';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -32,6 +32,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
   const goToProfileScreen = () => {
     navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
+  };
+
+  const navigateToMatchSuggestionsTab = () => {
+    navigation.navigate('MatchSuggestions');
   };
 
   return (
@@ -46,13 +50,13 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       </View>
 
       <View style={styles.contentWrapper}>
-        <ContentContainer />
+        <ContentContainer onMatchWidgetPress={navigateToMatchSuggestionsTab} />
       </View>
     </View>
   );
 };
 
-const ContentContainer = () => {
+const ContentContainer = ({ onMatchWidgetPress }: ContentContainerProps) => {
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataQueue = data ? data.queue : null;
 
@@ -110,7 +114,9 @@ const ContentContainer = () => {
   // TODO: Add error fallback
   return (
     <>
-      <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
+      <Pressable onPress={onMatchWidgetPress}>
+        <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
+      </Pressable>
       <Show when={!isError}>
         <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
           <CardStack itemsData={dataQueue!} onSwipe={swipeHandler} />

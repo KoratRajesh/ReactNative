@@ -18,3 +18,7 @@ export type Props = CompositeScreenProps<
   BottomTabScreenProps<HomeScreenTabParamList, 'MemeSwipe'>,
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
+
+export interface ContentContainerProps {
+  onMatchWidgetPress?: () => void;
+}
