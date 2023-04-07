@@ -1,5 +1,6 @@
 import { ExhaustedMatchCard, LockedMatchCard, NoSuggestionCard } from '../Card';
 import CardStack from '../CardStack';
+import LoadingCardStack from '../LoadingCardStack';
 import { Show } from '@components';
 
 import { useMatchSuggestionListQuery } from '@hooks';
@@ -10,12 +11,11 @@ import { QueryKeyGenerator } from '@utils';
 const MATCH_REFETCH_COUNT = 3;
 
 const ContentLayer = () => {
-  const { data, isLoading, isFetching } = useMatchSuggestionListQuery();
+  const { data, isFetching } = useMatchSuggestionListQuery();
   const queryClient = useQueryClient();
 
-  // TODO: Add loading indicator.
-  if (isLoading) {
-    return null;
+  if (isFetching && data?.matchMap.size === 0) {
+    return <LoadingCardStack />;
   }
 
   const invalidateMatchQuery = () => {

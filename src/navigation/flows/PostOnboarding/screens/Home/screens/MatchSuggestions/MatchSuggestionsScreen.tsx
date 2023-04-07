@@ -18,10 +18,10 @@ import { dimensions } from '@foundation';
 import type { Props } from './types';
 
 const MatchSuggestionsScreen = ({ navigation }: Props) => {
+  useRefetchMatchOnNewDay();
+
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
-
-  useRefetchMatchOnNewDay();
 
   const goToProfileScreen = () => {
     navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });

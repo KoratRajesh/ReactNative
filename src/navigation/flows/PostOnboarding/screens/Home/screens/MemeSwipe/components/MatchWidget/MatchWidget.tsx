@@ -35,7 +35,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
 
   const { data, isFetching } = useMatchSuggestionListQuery({
     onSuccess: (data) => {
-      if (data.matchMap.size > 0) {
+      if (data.recoStatus !== 'HAS_LOCKED_MATCH_SUGGESTIONS') {
         turnOnHasFirstSuggestionsFlag();
       }
     },
@@ -44,9 +44,9 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
   const [hasHadFirstMatchSuggestions, turnOnHasFirstSuggestionsFlag] =
     useReducer(
       () => true,
-      data?.matchMap.size,
-      (matchListSize) => {
-        if (matchListSize && matchListSize > 0) {
+      data?.recoStatus,
+      (status) => {
+        if (status !== 'HAS_LOCKED_MATCH_SUGGESTIONS') {
           return true;
         }
 

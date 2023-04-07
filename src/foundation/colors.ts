@@ -86,7 +86,8 @@ const colors = {
   breezeBlue1: '#97DBF6',
   breezeBlue2: '#99E0FF',
   breezeBlue3: '#B2CED9',
-  breezeBlue4: '#CEF1FF',
+  breezeBlue4: '#CAE3EC',
+  breezeBlue5: '#CEF1FF',
 } as const;
 
 export default colors;
