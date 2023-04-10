@@ -123,8 +123,8 @@ const AgeRangeSlider = () => {
 };
 
 const AgeRangeSwitch = () => {
-  const { data: hasMatchesSlightlyAway = false } = useUserDetailsQuery({
-    select: (data) => data.hasMatchesSlightlyAway,
+  const { data: hasExpandedMatchesBracket = false } = useUserDetailsQuery({
+    select: (data) => data.hasExpandedMatchesBracket,
     notifyOnChangeProps: ['data'],
   });
 
@@ -137,12 +137,15 @@ const AgeRangeSwitch = () => {
       }),
   });
 
-  const togglePreference = (hasMatchesSlightlyAway: boolean) => {
-    mutate({ hasMatchesSlightlyAway });
+  const togglePreference = (hasExpandedMatchesBracket: boolean) => {
+    mutate({ hasExpandedMatchesBracket });
   };
 
   return (
-    <Switch isSelected={hasMatchesSlightlyAway} onChange={togglePreference} />
+    <Switch
+      isSelected={hasExpandedMatchesBracket}
+      onChange={togglePreference}
+    />
   );
 };
 
@@ -186,8 +189,8 @@ const DistanceSlider = () => {
 };
 
 const DistanceSwitch = () => {
-  const { data: hasExpandedMatchesBracket = false } = useUserDetailsQuery({
-    select: (data) => data.hasExpandedMatchesBracket,
+  const { data: hasMatchesSlightlyAway = false } = useUserDetailsQuery({
+    select: (data) => data.hasMatchesSlightlyAway,
     notifyOnChangeProps: ['data'],
   });
 
@@ -200,15 +203,12 @@ const DistanceSwitch = () => {
       }),
   });
 
-  const togglePreference = (hasExpandedMatchesBracket: boolean) => {
-    mutate({ hasExpandedMatchesBracket });
+  const togglePreference = (hasMatchesSlightlyAway: boolean) => {
+    mutate({ hasMatchesSlightlyAway });
   };
 
   return (
-    <Switch
-      isSelected={hasExpandedMatchesBracket}
-      onChange={togglePreference}
-    />
+    <Switch isSelected={hasMatchesSlightlyAway} onChange={togglePreference} />
   );
 };
 
