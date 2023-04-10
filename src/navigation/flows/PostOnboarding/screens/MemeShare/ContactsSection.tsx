@@ -98,7 +98,7 @@ const ContactsSection = ({ onPressSearch }) => {
       fallback={<ShareContactsCard />}
       when={
         permissionStatus === Contacts.PermissionStatus.GRANTED &&
-        data?.length == 0 &&
+        data?.length != 0 &&
         chatList?.length != 0
       }
     >
@@ -115,7 +115,7 @@ const ContactsSection = ({ onPressSearch }) => {
         <View style={{ height: '80%' }}>
           <FlatList
             data={contacts}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(_, item) => item.toString()}
             showsVerticalScrollIndicator={false}
             renderItem={({ item }) => {
               const number = item.phoneNumbers;
