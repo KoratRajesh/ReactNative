@@ -1,4 +1,4 @@
-import { FlatList, View } from 'react-native';
+import { View } from 'react-native';
 
 import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
 import { useEffect, useRef, useState } from 'react';
@@ -9,6 +9,7 @@ import { ShareContactsCard } from './components/ShareContactsCard';
 import { ContactTile } from './components';
 import { dimensions } from '@foundation';
 import { useChatListQuery, useRecentShareListQuery } from '@hooks';
+import { FlatList } from 'react-native-gesture-handler';
 const ContactsSection = ({ onPressSearch }) => {
   const searchBarRef = useRef<SearchBarRef>(null);
 
@@ -19,7 +20,7 @@ const ContactsSection = ({ onPressSearch }) => {
   };
 
   const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
+    shouldHandleKeyboardEvents.value = true;
     onPressSearch();
   };
 
@@ -93,6 +94,23 @@ const ContactsSection = ({ onPressSearch }) => {
       }
     }
   };
+  const flatListRenderItem = ({ item }) => {
+    const number = item.phoneNumbers;
+    const phoneNo = number && number[0];
+    return (
+      <ContactTile
+        name={item.firstName ?? ''}
+        phoneNumber={phoneNo?.number ?? ''}
+        isSelected={
+          selectedContacts.filter((contact) => item.id === contact.id).length >
+          0
+        }
+        onPress={() => {
+          toggleSelection(item);
+        }}
+      />
+    );
+  };
   return (
     <Show
       fallback={<ShareContactsCard />}
@@ -116,24 +134,8 @@ const ContactsSection = ({ onPressSearch }) => {
           <FlatList
             data={contacts}
             keyExtractor={(_, item) => item.toString()}
+            renderItem={flatListRenderItem}
             showsVerticalScrollIndicator={false}
-            renderItem={({ item }) => {
-              const number = item.phoneNumbers;
-              const phoneNo = number && number[0];
-              return (
-                <ContactTile
-                  name={item.firstName ?? ''}
-                  phoneNumber={phoneNo?.number ?? ''}
-                  isSelected={
-                    selectedContacts.filter((contact) => item.id === contact.id)
-                      .length > 0
-                  }
-                  onPress={() => {
-                    toggleSelection(item);
-                  }}
-                />
-              );
-            }}
             onEndReached={loadMoreContacts}
             onEndReachedThreshold={0.1}
             //estimatedItemSize={72}

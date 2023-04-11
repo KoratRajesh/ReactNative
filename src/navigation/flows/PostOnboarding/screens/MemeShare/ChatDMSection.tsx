@@ -74,7 +74,7 @@ const ChatDMSection = () => {
         </StyledText>
         <FlashList
           data={data}
-          estimatedItemSize={10}
+          estimatedItemSize={200}
           keyExtractor={(item) => item.chatRoomId}
           renderItem={flatListRenderItem}
         />

@@ -52,6 +52,7 @@ const RecentSection = ({ onChangeSelection }: RecentSectionPropType) => {
           data={data}
           estimatedItemSize={10}
           renderItem={flatListRenderItem}
+          showsHorizontalScrollIndicator={false}
         />
       </View>
     </Show>
