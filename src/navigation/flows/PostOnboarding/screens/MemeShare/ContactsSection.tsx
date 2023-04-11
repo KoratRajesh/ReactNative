@@ -91,25 +91,9 @@ const ContactsSection = ({ onPressSearch }) => {
       } else {
         console.log(selectedContact);
         setSelectedContacts((prevState) => [...prevState, selectedContact]);
+        console.log({ selectedContacts });
       }
     }
-  };
-  const flatListRenderItem = ({ item }) => {
-    const number = item.phoneNumbers;
-    const phoneNo = number && number[0];
-    return (
-      <ContactTile
-        name={item.firstName ?? ''}
-        phoneNumber={phoneNo?.number ?? ''}
-        isSelected={
-          selectedContacts.filter((contact) => item.id === contact.id).length >
-          0
-        }
-        onPress={() => {
-          toggleSelection(item);
-        }}
-      />
-    );
   };
   return (
     <Show
@@ -134,8 +118,24 @@ const ContactsSection = ({ onPressSearch }) => {
           <FlatList
             data={contacts}
             keyExtractor={(_, item) => item.toString()}
-            renderItem={flatListRenderItem}
             showsVerticalScrollIndicator={false}
+            renderItem={({ item }) => {
+              const number = item.phoneNumbers;
+              const phoneNo = number && number[0];
+              return (
+                <ContactTile
+                  name={item.firstName ?? ''}
+                  phoneNumber={phoneNo?.number ?? ''}
+                  isSelected={
+                    selectedContacts.filter((contact) => item.id === contact.id)
+                      .length > 0
+                  }
+                  onPress={() => {
+                    toggleSelection(item);
+                  }}
+                />
+              );
+            }}
             onEndReached={loadMoreContacts}
             onEndReachedThreshold={0.1}
             //estimatedItemSize={72}

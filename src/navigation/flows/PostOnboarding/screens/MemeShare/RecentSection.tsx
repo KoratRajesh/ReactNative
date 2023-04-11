@@ -27,21 +27,6 @@ const RecentSection = ({ onChangeSelection }: RecentSectionPropType) => {
       setSelectedUsers((prevState) => [...prevState, selectedUser]);
     }
   };
-  const flatListRenderItem = ({ item }) => {
-    return (
-      <RecentTile
-        imageUrl={item.profileUrl}
-        isContact={!!item.contactNo}
-        name={item.userName}
-        isSelected={
-          selectedUsers.filter((user) => item.id === user.id).length > 0
-        }
-        onPress={() => {
-          toggleSelection(item);
-        }}
-      />
-    );
-  };
 
   return (
     <Show when={(data?.length ?? 0) > 0}>
@@ -51,8 +36,22 @@ const RecentSection = ({ onChangeSelection }: RecentSectionPropType) => {
           horizontal
           data={data}
           estimatedItemSize={10}
-          renderItem={flatListRenderItem}
           showsHorizontalScrollIndicator={false}
+          renderItem={({ item }) => {
+            return (
+              <RecentTile
+                imageUrl={item.profileUrl}
+                isContact={!!item.contactNo}
+                name={item.userName}
+                isSelected={
+                  selectedUsers.filter((user) => item.id === user.id).length > 0
+                }
+                onPress={() => {
+                  toggleSelection(item);
+                }}
+              />
+            );
+          }}
         />
       </View>
     </Show>

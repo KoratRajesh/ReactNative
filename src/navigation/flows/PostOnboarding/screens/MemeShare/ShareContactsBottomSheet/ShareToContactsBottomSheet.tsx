@@ -14,16 +14,15 @@ import { forwardRef, useState } from 'react';
 import { ContactShareProps } from './types';
 import styles from './styles';
 import { useContactSearchQuery } from '@hooks';
-import { FlashList } from '@shopify/flash-list';
 import { ContactTile } from '../components';
-import { dimensions } from '@foundation';
 import { Contact } from 'expo-contacts';
+import { FlatList } from 'react-native-gesture-handler';
 const ShareToContactsBottomSheet = forwardRef<
   BottomSheetRef,
   ContactShareProps
 >((props: ContactShareProps, ref) => {
   return (
-    <BottomSheet ref={ref}>
+    <BottomSheet ref={ref} snapPoints={['70%']}>
       <BottomSheetContent onPressBack={props.onPressBack} />
     </BottomSheet>
   );
@@ -33,7 +32,6 @@ const BottomSheetContent = ({ onPressBack }: ContactShareProps) => {
   const [searchText, setSearchText] = useState('');
 
   const { data } = useContactSearchQuery({ searchTerm: searchText });
-
   const [selectedContacts, setSelectedContacts] = useState<Contact[]>([]);
 
   const toggleSelection = (selectedContact) => {
@@ -50,7 +48,6 @@ const BottomSheetContent = ({ onPressBack }: ContactShareProps) => {
       } else {
         console.log('add');
         setSelectedContacts((prevState) => [...prevState, selectedContact]);
-        console.log(selectedContacts);
       }
     }
   };
@@ -68,13 +65,14 @@ const BottomSheetContent = ({ onPressBack }: ContactShareProps) => {
         />
         <StyledText variant="h4">Share via imessage</StyledText>
       </View>
-      <SearchBar autoFocus onChangeText={setSearchText} />
-      <FlashList
-        //  ItemSeparatorComponent={Divider}
+      <View style={styles.searchContainer}>
+        <SearchBar autoFocus onChangeText={setSearchText} />
+      </View>
+      <FlatList
         data={data}
-        estimatedItemSize={dimensions[16]}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(_, i) => i.toString()}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
         renderItem={({ item }) => {
           let phoneNo = '';
           const phoneNumbers = item.phoneNumbers;
@@ -85,10 +83,9 @@ const BottomSheetContent = ({ onPressBack }: ContactShareProps) => {
             <ContactTile
               name={item.firstName ?? ''}
               phoneNumber={phoneNo}
-              isSelected={
-                selectedContacts.filter((contact) => item.id === contact.id)
-                  .length > 0
-              }
+              isSelected={selectedContacts.some(
+                (contact) => item.id === contact.id
+              )}
               onPress={() => {
                 toggleSelection(item);
               }}

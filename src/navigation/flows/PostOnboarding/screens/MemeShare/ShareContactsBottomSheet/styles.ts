@@ -15,10 +15,15 @@ const styles = StyleSheet.create({
     marginBottom: dimensions[3],
     marginTop: dimensions[4],
   },
+  searchContainer: { height: dimensions[10], marginBottom: dimensions[5] },
   shareText: {
     marginLeft: dimensions[2],
   },
-  wrapper: { paddingHorizontal: dimensions[4] },
+  wrapper: {
+    flex: 1,
+    flexDirection: 'column',
+    paddingHorizontal: dimensions[4],
+  },
 });
 
 export default styles;

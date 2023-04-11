@@ -6,6 +6,7 @@ const styles = StyleSheet.create({
   contactWrapper: {
     marginHorizontal: 20,
   },
+  container: { flex: 1 },
   image: {
     borderRadius: borderRadii.sm,
     height: 52,

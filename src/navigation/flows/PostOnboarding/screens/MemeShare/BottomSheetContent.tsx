@@ -14,7 +14,7 @@ const BottomSheetContent = ({ url, type }) => {
   const chatListSearchRef = useRef<BottomSheetRef>(null);
   const contactSearchRef = useRef<BottomSheetRef>(null);
   return (
-    <View>
+    <View style={styles.container}>
       <View style={{ backgroundColor: colors.chillGrey1 }}>
         <View style={styles.imageWrapper}>
           <Image source={url} style={styles.image} />
