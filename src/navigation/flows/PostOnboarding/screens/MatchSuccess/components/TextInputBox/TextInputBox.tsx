@@ -1,6 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { Platform, Pressable, TextInput, View } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import {
   IconButton,
@@ -50,12 +49,7 @@ const TextInputBox = ({ chatRoomId, matchName, onSendSuccess }: Props) => {
   return (
     <View style={styles.wrapper}>
       <Show when={!isInputFocusedOnce && isTooltipVisible}>
-        <Animated.View
-          entering={FadeIn.duration(200)}
-          exiting={FadeOut.duration(150)}
-        >
-          <Tooltip colorScheme="yellow" label="Not sure what to say first?" />
-        </Animated.View>
+        <Tooltip colorScheme="yellow" label="Not sure what to say first?" />
       </Show>
       <BaseTextInputBox
         chatRoomId={chatRoomId}

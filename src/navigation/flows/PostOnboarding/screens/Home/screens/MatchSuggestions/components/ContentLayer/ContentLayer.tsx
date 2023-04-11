@@ -38,7 +38,7 @@ const MatchStatesLayer = () => {
   const { data, isFetching } = useMatchSuggestionListQuery();
   const queryClient = useQueryClient();
 
-  if (isFetching && data?.matchMap.size === 0) {
+  if (isFetching && (data ? data.matchMap.size === 0 : true)) {
     return <LoadingCardStack />;
   }
 
