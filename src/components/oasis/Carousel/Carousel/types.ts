@@ -5,6 +5,7 @@ import type { SharedValue } from 'react-native-reanimated';
 export interface Props extends AccessibilityProps {
   alignment?: 'center' | 'start' | 'end';
   aspectRatio?: number;
+  bulletColor?: string;
   children: ReactNode;
   columnsPerTile?: number;
   isNested?: boolean;

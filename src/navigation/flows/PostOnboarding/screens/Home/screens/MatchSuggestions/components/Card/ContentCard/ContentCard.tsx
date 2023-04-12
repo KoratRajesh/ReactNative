@@ -168,7 +168,7 @@ const Content = ({ data }: CardContentProps) => {
 
         {/* Photo Dump */}
         <Show when={getHasData(data.gallery)}>
-          <PhotoDumpField data={data.gallery!} />
+          <PhotoDumpField data={data.gallery!} ownerName={data.firstName} />
         </Show>
 
         {/* Bio & Prompt */}
@@ -178,17 +178,17 @@ const Content = ({ data }: CardContentProps) => {
 
         {/* Memes */}
         <Show when={getHasData(data.memes)}>
-          <MemesField data={data.memes!} />
+          <MemesField data={data.memes!} ownerName={data.firstName} />
         </Show>
 
         {/* Watchlist */}
         <Show when={getHasData(data.watchlist)}>
-          <BingeListField data={data.watchlist!} />
+          <BingeListField data={data.watchlist!} ownerName={data.firstName} />
         </Show>
 
         {/* Music List */}
         <Show when={getHasData(data.artists)}>
-          <MusicListField data={data.artists!} />
+          <MusicListField data={data.artists!} ownerName={data.firstName} />
         </Show>
 
         {/* School */}
