@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
   },
   icon: {
     aspectRatio: 1 / 1,
-    height: dimensions[6],
+    height: dimensions[4],
   },
   option: { color: colors.vampireBlack },
 });

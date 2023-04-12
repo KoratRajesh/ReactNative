@@ -1,9 +1,9 @@
 import { View } from 'react-native';
 import { Image } from 'expo-image';
 
-import { Show, StyledText, Tag } from '@components';
+import { Show, StyledText, Tag } from '../../../oasis';
 
-import { parseActivityTime } from '../../utils';
+import { parseLastMessageTime } from '@utils';
 
 import styles from './styles';
 
@@ -43,7 +43,7 @@ const ChatRoomTile = ({
     }
   }
 
-  const renderedTimestamp = parseActivityTime(
+  const renderedTimestamp = parseLastMessageTime(
     lastMessageDetails?.updatedAt ?? createdAtTimestamp
   );
 

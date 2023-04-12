@@ -1,4 +1,5 @@
 // Default exports
+export { default as BinaryNavChips } from './BinaryNavChips';
 export { default as BlurView } from './BlurView';
 export { default as DogeContainer } from './DogeContainer';
 export { default as LinkText } from './LinkText';
@@ -15,6 +16,7 @@ export { default as Tooltip } from './Tooltip';
 export { default as WavyTopContainer } from './WavyTopContainer';
 
 // Named exports
+export * from './BinaryNavChips';
 export * from './BlurView';
 export * from './BottomSheet';
 export * from './Button';
