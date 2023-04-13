@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
 import { useEffect, useRef, useState } from 'react';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
@@ -22,7 +22,7 @@ const ContactsSection = ({ onPressSearch }) => {
     onPressSearch();
   };
 
-  const PAGE_SIZE = 10;
+  const PAGE_SIZE = 20;
 
   const [permissionStatus, setPermissionStatus] =
     useState<Contacts.PermissionStatus>();
@@ -52,6 +52,7 @@ const ContactsSection = ({ onPressSearch }) => {
             Contacts.Fields.ID,
             Contacts.Fields.PhoneNumbers,
           ],
+          sort: 'firstName',
         });
         if (data.length > 0) {
           setContacts((prevState) => [...prevState, ...data]);
@@ -103,8 +104,9 @@ const ContactsSection = ({ onPressSearch }) => {
         </View>
         <View style={{ height: '80%' }}>
           <FlatList
+            ListFooterComponent={<ActivityIndicator size={'small'} />}
             data={contacts}
-            keyExtractor={(_, item) => item.toString()}
+            keyExtractor={(_, index) => index.toString()}
             showsVerticalScrollIndicator={false}
             renderItem={({ item }) => {
               const number = item.phoneNumbers;
@@ -125,7 +127,6 @@ const ContactsSection = ({ onPressSearch }) => {
             }}
             onEndReached={loadMoreContacts}
             onEndReachedThreshold={0.1}
-            //estimatedItemSize={72}
           />
         </View>
       </View>

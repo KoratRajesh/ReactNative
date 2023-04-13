@@ -8,15 +8,15 @@ import {
   SearchBar,
   StyledText,
 } from '@components';
-
+import * as Contacts from 'expo-contacts';
 import { Image } from 'expo-image';
-import { forwardRef, useState } from 'react';
+import { forwardRef, useEffect, useState } from 'react';
 import { ContactShareProps } from './types';
 import styles from './styles';
-import { useContactSearchQuery } from '@hooks';
 import { ContactTile } from '../components';
 import { Contact } from 'expo-contacts';
 import { FlatList } from 'react-native-gesture-handler';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 const ShareToContactsBottomSheet = forwardRef<
   BottomSheetRef,
   ContactShareProps
@@ -29,10 +29,33 @@ const ShareToContactsBottomSheet = forwardRef<
 });
 
 const BottomSheetContent = ({ onPressBack }: ContactShareProps) => {
-  const [searchText, setSearchText] = useState('');
+  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
 
-  const { data } = useContactSearchQuery({ searchTerm: searchText });
+  const [searchText, setSearchText] = useState('');
+  const [contacts, setContacts] = useState<Contacts.Contact[]>([]);
   const [selectedContacts, setSelectedContacts] = useState<Contact[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [pageNumber, setPageNumber] = useState(0);
+  const [hasNextPage, setHasNextPage] = useState(true);
+  const PAGE_SIZE = 20;
+
+  const loadMoreContacts = () => {
+    if (!loading && hasNextPage) {
+      setPageNumber((prevState) => prevState + 1);
+    }
+  };
+
+  // const { data } = useContactSearchQuery({ searchTerm: searchText });
+
+  const blurHandler = () => {
+    shouldHandleKeyboardEvents.value = false;
+  };
+
+  const focusHandler = () => {
+    shouldHandleKeyboardEvents.value = true;
+    // onPressSearch();
+    console.log('hello');
+  };
 
   const toggleSelection = (selectedContact) => {
     console.log(selectedContact.id);
@@ -52,9 +75,42 @@ const BottomSheetContent = ({ onPressBack }: ContactShareProps) => {
     }
   };
 
-  if (!data) {
-    return <View />;
-  }
+  useEffect(() => {
+    const fetchContacts = async () => {
+      const { status } = await Contacts.getPermissionsAsync();
+
+      if (status === Contacts.PermissionStatus.GRANTED) {
+        const { data } = await Contacts.getContactsAsync({
+          pageSize: PAGE_SIZE,
+          pageOffset: pageNumber * PAGE_SIZE,
+          fields: [
+            Contacts.Fields.Name,
+            Contacts.Fields.FirstName,
+            Contacts.Fields.LastName,
+            Contacts.Fields.ID,
+            Contacts.Fields.PhoneNumbers,
+          ],
+          sort: 'firstName',
+          ...(searchText ? { name: searchText } : {}),
+        });
+        console.log(data.length);
+        if (data.length > 0) {
+          setContacts(data);
+        } else {
+          setContacts([]);
+          setHasNextPage(false);
+        }
+      }
+      setLoading(false);
+    };
+    const delayDebounceFn = setTimeout(() => {
+      setLoading(true);
+      console.log(searchText);
+      fetchContacts();
+    }, 1500);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchText, pageNumber]);
   return (
     <View style={styles.wrapper}>
       <View style={styles.navBar}>
@@ -66,22 +122,39 @@ const BottomSheetContent = ({ onPressBack }: ContactShareProps) => {
         <StyledText variant="h4">Share via imessage</StyledText>
       </View>
       <View style={styles.searchContainer}>
-        <SearchBar autoFocus onChangeText={setSearchText} />
+        <SearchBar
+          autoFocus
+          onBlur={blurHandler}
+          onChangeText={setSearchText}
+          onFocus={focusHandler}
+        />
       </View>
       <FlatList
-        data={data}
+        data={contacts}
         keyExtractor={(_, i) => i.toString()}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
+        ListEmptyComponent={
+          <StyledText style={{ textAlign: 'center' }} variant="h4">
+            {!hasNextPage && !loading
+              ? `No Contacts Found with the name ${searchText}🙁`
+              : `Fetching Contacts...`}
+          </StyledText>
+        }
         renderItem={({ item }) => {
           let phoneNo = '';
+          const name = item.name
+            ? item.name.length > 30
+              ? item.name.split(' ')[0]
+              : item.name
+            : '';
           const phoneNumbers = item.phoneNumbers;
           if (phoneNumbers) {
             phoneNo = phoneNumbers[0].number ?? '';
           }
           return (
             <ContactTile
-              name={item.firstName ?? ''}
+              name={name}
               phoneNumber={phoneNo}
               isSelected={selectedContacts.some(
                 (contact) => item.id === contact.id
@@ -92,6 +165,8 @@ const BottomSheetContent = ({ onPressBack }: ContactShareProps) => {
             />
           );
         }}
+        onEndReached={loadMoreContacts}
+        onEndReachedThreshold={0.1}
       />
     </View>
   );
