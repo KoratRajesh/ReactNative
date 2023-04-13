@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
 
 import ImageListModal from '../../ImageListModal';
+import ImageWithSkeleton from '../../ImageWithSkeleton';
 import { Carousel, StyledText } from '@components';
 
 import { useModal } from '../../../hooks';
@@ -17,7 +17,7 @@ const PhotoDumpField = ({ data, ownerName }: Props) => {
   const renderedImages = data.map((imageUrl) => {
     return (
       <Pressable key={imageUrl} style={styles.tile} onPress={openModal}>
-        <Image source={imageUrl} style={styles.image} />
+        <ImageWithSkeleton source={imageUrl} style={styles.image} />
       </Pressable>
     );
   });

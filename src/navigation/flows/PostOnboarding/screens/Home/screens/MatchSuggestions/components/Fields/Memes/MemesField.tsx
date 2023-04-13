@@ -2,6 +2,7 @@ import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 
 import ImageListModal from '../../ImageListModal';
+import ImageWithSkeleton from '../../ImageWithSkeleton';
 import { Carousel, StyledText } from '@components';
 
 import { useModal } from '../../../hooks';
@@ -25,7 +26,11 @@ const MemesField = ({ data, ownerName }: Props) => {
           source={imageUrl}
           style={[styles.image, styles.coverImage]}
         />
-        <Image contentFit="contain" source={imageUrl} style={styles.image} />
+        <ImageWithSkeleton
+          contentFit="contain"
+          source={imageUrl}
+          style={styles.image}
+        />
       </Pressable>
     );
   });

@@ -34,6 +34,7 @@ const colors = {
   trexPurple: '#7657C6',
   darkBlue: '#0D5A86',
   darkBlueLight: '#11668A',
+  darkBlueExtraLight: '#3D768F',
   deepSeaBlue: '#0E98B7',
 
   // UI semantic colors

@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
 
+import ImageWithSkeleton from '../../ImageWithSkeleton';
 import InterestListModal from '../../InterestListModal';
 import { Carousel, StyledText } from '@components';
 
@@ -30,10 +30,9 @@ const BingeListField = ({ data, ownerName }: Props) => {
         onPress={openModal}
       >
         <View style={styles.tile}>
-          <Image
-            contentFit="cover"
+          <ImageWithSkeleton
+            imageStyle={styles.image}
             source={item.thumbnailUrl}
-            style={styles.image}
           />
         </View>
         <StyledText style={styles.tileName} variant="c1-m">
