@@ -1,21 +1,101 @@
-import { View } from 'react-native';
+import { ReactNode, useEffect, useReducer } from 'react';
+import { ScrollView, View } from 'react-native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 
-import { Divider, StyledText } from '@components';
+import { Show, StyledText } from '@components';
+import EmptyNewMatchTile from '../EmptyNewMatchTile';
+import NewMatchTile from '../NewMatchTile';
+
+import { useChatListQuery, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 
+import type { ChatListScreenNavigationProp } from '../../../../types';
+
 const NewMatchesSection = () => {
+  const navigation = useNavigation<ChatListScreenNavigationProp>();
+  const { data } = useChatListQuery({
+    chatListType: 'matchesAndOutreach',
+    chatRoomType: 'empty',
+  });
+
+  const { data: selfUserId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
+
+  const isEmpty = data ? data.length === 0 : true;
+  const renderedTiles: ReactNode[] | null =
+    selfUserId && data
+      ? data.map((chatRoomData) => {
+          const matchDetails = chatRoomData.userList.find(
+            (userData) => userData.userId !== selfUserId
+          );
+          if (!matchDetails) {
+            return null;
+          }
+
+          const navigateToChatScreen = () => {
+            navigation.navigate('Chat', {
+              chatRoomId: chatRoomData.chatRoomId,
+              lastMessage: chatRoomData.lastMessageDetails,
+            });
+          };
+
+          return (
+            <NewMatchTile
+              key={matchDetails.userId}
+              createdAt={chatRoomData.createdOn}
+              name={matchDetails.firstName}
+              profilePicUrl={matchDetails.profilePicUrl}
+              onPress={navigateToChatScreen}
+            />
+          );
+        })
+      : null;
+
+  // To update the displayed timer whenever the user comes to the same screen.
+  const [, rerender] = useReducer((value) => !value, false);
+  useFocusEffect(rerender);
+
+  // To update the displayed timer after every half hour.
+  useEffect(() => {
+    const intervalId = setInterval(rerender, 30 * 60 * 1000);
+    return () => clearInterval(intervalId);
+  }, []);
+
   return (
     <View style={styles.wrapper}>
-      <View style={styles.contentWrapper}>
-        <StyledText style={styles.heading} variant="h3">
-          New Matches
-        </StyledText>
+      <View style={styles.headingWrapper}>
+        <View style={styles.titleWrapper}>
+          <StyledText style={styles.heading} variant="h3">
+            New Matches
+          </StyledText>
+          <Show when={!!data}>
+            <View style={styles.countBadge}>
+              <StyledText variant="c1-m">{data?.length}</StyledText>
+            </View>
+          </Show>
+        </View>
         <StyledText style={styles.subHeading} variant="b2-m">
           Make your move before time runs out
         </StyledText>
       </View>
-      <Divider />
+
+      <ScrollView
+        horizontal
+        contentContainerStyle={styles.list}
+        showsHorizontalScrollIndicator={false}
+      >
+        <Show when={isEmpty}>
+          <>
+            <EmptyNewMatchTile />
+            <EmptyNewMatchTile />
+            <EmptyNewMatchTile />
+          </>
+        </Show>
+        {renderedTiles}
+      </ScrollView>
     </View>
   );
 };

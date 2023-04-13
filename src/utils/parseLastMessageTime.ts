@@ -1,13 +1,13 @@
-const dayRangeInMs = 24 * 60 * 60 * 1000;
+const DAY_RANGE_IN_MS = 24 * 60 * 60 * 1000;
 
-const parseActivityTime = (timestamp: number) => {
+const parseLastMessageTime = (timestamp: number) => {
   const givenDate = new Date(timestamp);
   const currentDate = new Date();
 
   // When timestamp is within 24 hours and on same day, show HH:MM.
   if (
     givenDate.getDate() === currentDate.getDate() &&
-    currentDate.getTime() - timestamp < dayRangeInMs
+    currentDate.getTime() - timestamp < DAY_RANGE_IN_MS
   ) {
     let hour: string | number = givenDate.getHours();
     hour = hour < 10 ? `0${hour}` : hour;
@@ -60,4 +60,4 @@ const getFirstDayOfWeek = (dateObject: Date) => {
   return firstDayOfWeek;
 };
 
-export default parseActivityTime;
+export default parseLastMessageTime;

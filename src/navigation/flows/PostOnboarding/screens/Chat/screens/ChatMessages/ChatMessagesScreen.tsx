@@ -28,7 +28,7 @@ const ChatMessagesScreen = ({ navigation, route }: Props) => {
 
   const { selfData, otherUserData } = useBothUserDetails(chatRoomId);
   const name = otherUserData?.firstName ?? '';
-  const avatarUrl = otherUserData?.profilePicUrl ?? '';
+  const avatarUrl = otherUserData?.profilePhotoUrl ?? '';
 
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {

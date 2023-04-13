@@ -2,8 +2,8 @@ import { View } from 'react-native';
 
 import styles from './styles';
 
-const TileDivider = () => {
+const ChatRoomTileDivider = () => {
   return <View style={styles.wrapper} />;
 };
 
-export default TileDivider;
+export default ChatRoomTileDivider;

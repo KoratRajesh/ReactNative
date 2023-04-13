@@ -2,7 +2,7 @@ import { Image, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import { Show } from '@components';
+import { OutlinedText, Show } from '@components';
 import {
   CardStack,
   HeaderMenuButton,
@@ -31,7 +31,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
 
   const goToProfileScreen = () => {
-    navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
+    // TODO: Reset to UserProfileOverview
+    navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
   };
 
   const navigateToMatchSuggestionsTab = () => {
@@ -42,10 +43,11 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     <View style={[styles.wrapper, wrapperStyle]}>
       <View style={styles.header}>
         <HeaderProfileButton onPress={goToProfileScreen} />
-        <Image
-          source={require('@images/common/logo.webp')}
-          style={styles.logo}
-        />
+        <View style={styles.headingWrapper}>
+          <OutlinedText shadowVariant="sm" variant="h2-pro">
+            Schmooze
+          </OutlinedText>
+        </View>
         <HeaderMenuButton />
       </View>
 

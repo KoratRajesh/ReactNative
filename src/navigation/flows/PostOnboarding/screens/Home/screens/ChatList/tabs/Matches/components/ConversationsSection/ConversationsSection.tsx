@@ -3,14 +3,21 @@ import { Pressable, View } from 'react-native';
 import Animated, { Layout } from 'react-native-reanimated';
 import { useNavigation } from '@react-navigation/native';
 
-import { Show, StyledText } from '@components';
+import {
+  ChatRoomTile,
+  ChatRoomTileDivider,
+  ForwardIcon,
+  Show,
+  StyledText,
+  TextButton,
+} from '@components';
 import ErrorFallback from '../ErrorFallback';
 import NoChatRoomFallback from '../NoChatRoomFallback';
-import { ChatRoomTile, TileDivider } from '../../../../components';
 
 import { useChatListQuery, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
+import { dimensions } from '@foundation';
 
 import type { Props } from './types';
 import type { UserSentMessage } from '@types';
@@ -38,6 +45,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const isDataAvailable = !isLoading && !isError && !!data;
   const isListEmpty = isDataAvailable && data.length === 0;
   const isErrorWithNoData = isError && !data;
+  const hasMoreThan10Rooms = data ? data.length > 10 : false;
 
   const navigation = useNavigation<ChatListScreenNavigationProp>();
 
@@ -91,7 +99,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         );
 
         if (hasDivider) {
-          renderedList.push(<TileDivider key={`divider-${index}`} />);
+          renderedList.push(<ChatRoomTileDivider key={`divider-${index}`} />);
         }
       }
     }
@@ -109,10 +117,37 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       >
         <Show fallback={<NoChatRoomFallback />} when={!isListEmpty}>
           <Show when={isDataAvailable}>
-            <View>{renderedList}</View>
+            <>
+              <View>{renderedList}</View>
+              <Show when={hasMoreThan10Rooms}>
+                <SeeMoreButton />
+              </Show>
+            </>
           </Show>
         </Show>
       </Show>
+    </View>
+  );
+};
+
+const SeeMoreButton = () => {
+  const navigation = useNavigation<ChatListScreenNavigationProp>();
+  const navigateToAllChatsScreen = () => {
+    navigation.navigate('AllChats', {
+      type: 'matches',
+    });
+  };
+
+  return (
+    <View style={styles.footerWrapper}>
+      <View>
+        <TextButton
+          icon={<ForwardIcon size={dimensions[2]} />}
+          label="See more"
+          size="md"
+          onPress={navigateToAllChatsScreen}
+        />
+      </View>
     </View>
   );
 };

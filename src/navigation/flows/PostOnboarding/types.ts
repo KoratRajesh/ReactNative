@@ -8,6 +8,7 @@ import type {
 import type { ChatRoom, DateStampMessage, Message } from '@types';
 
 const PostOnboardingFlowRoutes = [
+  'AllChats',
   'Chat',
   'Home',
   'MatchProfile',
@@ -17,6 +18,7 @@ const PostOnboardingFlowRoutes = [
 
 type PostOnboardingFlowRoute = typeof PostOnboardingFlowRoutes[number];
 type PostOnboardingFlowStackParamList = {
+  AllChats: { type: 'matches' | 'friends' };
   Chat: {
     chatRoomId: ChatRoom['chatRoomId'];
     lastMessage?: Exclude<Message, DateStampMessage> | null;
