@@ -1,5 +1,4 @@
 import { View } from 'react-native';
-
 import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
 import { useEffect, useRef, useState } from 'react';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
@@ -8,7 +7,6 @@ import styles from './styles';
 import { ShareContactsCard } from './components/ShareContactsCard';
 import { ContactTile } from './components';
 import { dimensions } from '@foundation';
-import { useChatListQuery, useRecentShareListQuery } from '@hooks';
 import { FlatList } from 'react-native-gesture-handler';
 const ContactsSection = ({ onPressSearch }) => {
   const searchBarRef = useRef<SearchBarRef>(null);
@@ -37,13 +35,6 @@ const ContactsSection = ({ onPressSearch }) => {
   const [loading, setLoading] = useState(false);
   const [pageNumber, setPageNumber] = useState(0);
   const [hasNextPage, setHasNextPage] = useState(true);
-
-  const { data } = useRecentShareListQuery({});
-
-  const { data: chatList } = useChatListQuery({
-    chatListType: 'both',
-    chatRoomType: 'both',
-  });
 
   useEffect(() => {
     (async () => {
@@ -98,11 +89,7 @@ const ContactsSection = ({ onPressSearch }) => {
   return (
     <Show
       fallback={<ShareContactsCard />}
-      when={
-        permissionStatus === Contacts.PermissionStatus.GRANTED &&
-        data?.length != 0 &&
-        chatList?.length != 0
-      }
+      when={permissionStatus === Contacts.PermissionStatus.GRANTED}
     >
       <View style={styles.contactWrapper}>
         <StyledText variant="h4">Contacts</StyledText>
