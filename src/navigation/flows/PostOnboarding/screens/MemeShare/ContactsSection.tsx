@@ -104,16 +104,21 @@ const ContactsSection = ({ onPressSearch }) => {
         </View>
         <View style={{ height: '80%' }}>
           <FlatList
-            ListFooterComponent={<ActivityIndicator size={'small'} />}
+            ListFooterComponent={<ActivityIndicator size="small" />}
             data={contacts}
             keyExtractor={(_, index) => index.toString()}
             showsVerticalScrollIndicator={false}
             renderItem={({ item }) => {
               const number = item.phoneNumbers;
               const phoneNo = number && number[0];
+              const name = item.name
+                ? item.name.length > 30
+                  ? item.name.split(' ')[0]
+                  : item.name
+                : '';
               return (
                 <ContactTile
-                  name={item.firstName ?? ''}
+                  name={name}
                   phoneNumber={phoneNo?.number ?? ''}
                   isSelected={
                     selectedContacts.filter((contact) => item.id === contact.id)
