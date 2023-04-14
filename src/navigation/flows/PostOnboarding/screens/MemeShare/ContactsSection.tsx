@@ -1,6 +1,6 @@
 import { ActivityIndicator, View } from 'react-native';
 import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import * as Contacts from 'expo-contacts';
 import styles from './styles';
@@ -10,32 +10,47 @@ import { dimensions } from '@foundation';
 import { FlatList } from 'react-native-gesture-handler';
 const ContactsSection = ({ onPressSearch }) => {
   const searchBarRef = useRef<SearchBarRef>(null);
-
   const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
-
   const blurHandler = () => {
     shouldHandleKeyboardEvents.value = false;
   };
-
   const focusHandler = () => {
     shouldHandleKeyboardEvents.value = true;
     onPressSearch();
   };
-
   const PAGE_SIZE = 20;
-
   const [permissionStatus, setPermissionStatus] =
     useState<Contacts.PermissionStatus>();
-
   const [contacts, setContacts] = useState<Contacts.Contact[]>([]);
   const [selectedContacts, setSelectedContacts] = useState<Contacts.Contact[]>(
     []
   );
-
   const [loading, setLoading] = useState(false);
   const [pageNumber, setPageNumber] = useState(0);
   const [hasNextPage, setHasNextPage] = useState(true);
 
+  const renderItem = ({ item }) => {
+    const number = item.phoneNumbers;
+    const phoneNo = number && number[0];
+    const name = item.name
+      ? item.name.length > 30
+        ? item.name.split(' ')[0]
+        : item.name
+      : '';
+    return (
+      <ContactTile
+        name={name}
+        phoneNumber={phoneNo?.number ?? ''}
+        isSelected={
+          selectedContacts.filter((contact) => item.id === contact.id).length >
+          0
+        }
+        onPress={() => {
+          toggleSelection(item);
+        }}
+      />
+    );
+  };
   useEffect(() => {
     (async () => {
       const { status } = await Contacts.getPermissionsAsync();
@@ -70,23 +85,24 @@ const ContactsSection = ({ onPressSearch }) => {
     }
   };
 
-  const toggleSelection = (selectedContact) => {
-    if (selectedContact) {
-      const isSelected = selectedContacts.some(
-        (contact) => contact.id === selectedContact.id
-      );
-
-      if (isSelected) {
-        setSelectedContacts((prevState) =>
-          prevState.filter((contact) => contact.id !== selectedContact.id)
+  const toggleSelection = useCallback(
+    (selectedContact) => {
+      if (selectedContact) {
+        const isSelected = selectedContacts.some(
+          (contact) => contact.id === selectedContact.id
         );
-      } else {
-        console.log(selectedContact);
-        setSelectedContacts((prevState) => [...prevState, selectedContact]);
-        console.log({ selectedContacts });
+
+        if (isSelected) {
+          setSelectedContacts((prevState) =>
+            prevState.filter((contact) => contact.id !== selectedContact.id)
+          );
+        } else {
+          setSelectedContacts((prevState) => [...prevState, selectedContact]);
+        }
       }
-    }
-  };
+    },
+    [selectedContacts]
+  );
   return (
     <Show
       fallback={<ShareContactsCard />}
@@ -107,29 +123,8 @@ const ContactsSection = ({ onPressSearch }) => {
             ListFooterComponent={<ActivityIndicator size="small" />}
             data={contacts}
             keyExtractor={(_, index) => index.toString()}
+            renderItem={renderItem}
             showsVerticalScrollIndicator={false}
-            renderItem={({ item }) => {
-              const number = item.phoneNumbers;
-              const phoneNo = number && number[0];
-              const name = item.name
-                ? item.name.length > 30
-                  ? item.name.split(' ')[0]
-                  : item.name
-                : '';
-              return (
-                <ContactTile
-                  name={name}
-                  phoneNumber={phoneNo?.number ?? ''}
-                  isSelected={
-                    selectedContacts.filter((contact) => item.id === contact.id)
-                      .length > 0
-                  }
-                  onPress={() => {
-                    toggleSelection(item);
-                  }}
-                />
-              );
-            }}
             onEndReached={loadMoreContacts}
             onEndReachedThreshold={0.1}
           />

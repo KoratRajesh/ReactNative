@@ -2,10 +2,10 @@ import { Show, StyledText } from '@components';
 import { dimensions } from '@foundation';
 import { useChatListQuery, useUserDetailsQuery } from '@hooks';
 import { AllChatRoom } from '@hooks/chatData/useChatListQuery/types';
-import { FlashList } from '@shopify/flash-list';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { ChatShareTile } from './components/ChatShareTile';
+import { FlatList } from 'react-native-gesture-handler';
 
 const ChatDMSection = () => {
   const [selectedChatrooms, setSelectedChatrooms] = useState<AllChatRoom[]>([]);
@@ -20,26 +20,29 @@ const ChatDMSection = () => {
     notifyOnChangeProps: ['data'],
   });
 
+  const toggleSelection = useCallback(
+    (selectedChatroom) => {
+      const isSelected = !!selectedChatrooms.find(
+        (chatroom) => chatroom.chatRoomId === selectedChatroom.chatRoomId
+      );
+
+      if (isSelected) {
+        setSelectedChatrooms((prevState) =>
+          prevState.filter(
+            (chatroom) => chatroom.chatRoomId !== selectedChatroom.chatRoomId
+          )
+        );
+      } else {
+        setSelectedChatrooms((prevState) => {
+          return [...prevState, selectedChatroom];
+        });
+      }
+    },
+    [selectedChatrooms]
+  );
   if (isLoading || isError) {
     return <View />;
   }
-  const toggleSelection = (selectedChatroom) => {
-    const isSelected = !!selectedChatrooms.find(
-      (chatroom) => chatroom.chatRoomId === selectedChatroom.chatRoomId
-    );
-
-    if (isSelected) {
-      setSelectedChatrooms((prevState) =>
-        prevState.filter(
-          (chatroom) => chatroom.chatRoomId !== selectedChatroom.chatRoomId
-        )
-      );
-    } else {
-      setSelectedChatrooms((prevState) => {
-        return [...prevState, selectedChatroom];
-      });
-    }
-  };
   return (
     <Show when={(data.length ?? 0) > 0}>
       <View>
@@ -51,9 +54,8 @@ const ChatDMSection = () => {
         >
           Schmooze DM&apos;s
         </StyledText>
-        <FlashList
+        <FlatList
           data={data}
-          estimatedItemSize={200}
           keyExtractor={(item) => item.chatRoomId}
           renderItem={({ item }) => {
             const otherUserDetails = item.userList.find(
