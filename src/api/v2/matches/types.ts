@@ -1,4 +1,9 @@
-import type { Gender, MatchRecoStatus } from '@types';
+import type {
+  Gender,
+  MatchReasonRaw,
+  MatchRecoStatus,
+  MemeVibeRaw,
+} from '@types';
 
 interface GetAllMatchesAPIPayload {
   abortSignal?: AbortSignal;
@@ -12,18 +17,6 @@ interface ArtistRaw {
   name: string;
   thumbnail_url: string;
   title: string;
-}
-
-interface MatchReasonRaw {
-  post_id: number;
-  content_url: string;
-  title: string;
-  desc: string;
-}
-
-interface MemeVibeRaw {
-  tag_id: number;
-  tag_name: string;
 }
 
 interface WatchlistItemRaw {
@@ -45,8 +38,8 @@ type MatchListRaw = Array<{
   gender: Gender;
   humor_match_percentage: number;
   location_text?: string;
-  match_meme_vibes?: MemeVibeRaw[];
   match_reasons?: MatchReasonRaw[];
+  match_tags?: MemeVibeRaw[];
   memes?: string[];
   other_user_meta?: { note_text: string };
   other_user_status?: boolean;

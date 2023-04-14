@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
   circle: {
     aspectRatio: 1 / 1,
     backgroundColor: colors.breezeBlue2,
-    borderColor: colors.breezeBlue4,
+    borderColor: colors.breezeBlue5,
     borderRadius: borderRadii['full'],
     borderWidth: borderWidths['thickest'],
     height: dimensions[9],

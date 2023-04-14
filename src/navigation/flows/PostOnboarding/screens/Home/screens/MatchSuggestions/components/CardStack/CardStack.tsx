@@ -64,7 +64,7 @@ const SwipeableCard = ({ data, position, onSwipe }: SwipeableCardProps) => {
       // TODO: Add note
     });
 
-    if (data.hasSchmoozed) {
+    if (data.hasSchmoozed && type === 'schmooze') {
       navigation.navigate('MatchSuccess', {
         chatRoomId: data.chatRoomId ?? '',
         matchId: data.userId,

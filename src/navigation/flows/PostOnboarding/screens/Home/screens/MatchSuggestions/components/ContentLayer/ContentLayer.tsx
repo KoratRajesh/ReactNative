@@ -1,21 +1,45 @@
-import { ExhaustedMatchCard, LockedMatchCard, NoSuggestionCard } from '../Card';
+import {
+  ExhaustedMatchCard,
+  LockedMatchCard,
+  NoSuggestionCard,
+  NotApprovedMatchCard,
+} from '../Card';
 import CardStack from '../CardStack';
+import LoadingCardStack from '../LoadingCardStack';
 import { Show } from '@components';
 
-import { useMatchSuggestionListQuery } from '@hooks';
+import { useMatchSuggestionListQuery, useUserDetailsQuery } from '@hooks';
 import { useQueryClient } from '@providers';
 
 import { QueryKeyGenerator } from '@utils';
 
+import { ReviewState } from '@types';
+
 const MATCH_REFETCH_COUNT = 3;
 
 const ContentLayer = () => {
-  const { data, isLoading, isFetching } = useMatchSuggestionListQuery();
+  const { data: reviewState } = useUserDetailsQuery({
+    select: (data) => data.reviewState,
+    notifyOnChangeProps: ['data'],
+  });
+
+  const canSeeMatches =
+    reviewState !== ReviewState.Rejected &&
+    reviewState !== ReviewState.Challenged;
+
+  return (
+    <Show fallback={<NotApprovedMatchCard />} when={canSeeMatches}>
+      <MatchStatesLayer />
+    </Show>
+  );
+};
+
+const MatchStatesLayer = () => {
+  const { data, isFetching } = useMatchSuggestionListQuery();
   const queryClient = useQueryClient();
 
-  // TODO: Add loading indicator.
-  if (isLoading) {
-    return null;
+  if (isFetching && (data ? data.matchMap.size === 0 : true)) {
+    return <LoadingCardStack />;
   }
 
   const invalidateMatchQuery = () => {

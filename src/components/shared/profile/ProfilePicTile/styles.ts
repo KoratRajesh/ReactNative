@@ -16,6 +16,10 @@ const styles = StyleSheet.create({
     right: 0,
   },
   image: { aspectRatio: 4 / 5 },
+  imageFallback: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: colors.darkBlueExtraLight,
+  },
   wrapper: {
     borderBottomWidth: CARD_BORDER,
     borderColor: colors.black,

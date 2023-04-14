@@ -44,7 +44,7 @@ const ExhaustedMatchCard = () => {
           </StyledText>
           <View style={styles.descriptionWrapper}>
             <Image
-              source={require('@images/match-recommendation-screen/globe.webp')}
+              source={require('@images/common/globe.webp')}
               style={styles.image}
             />
             <StyledText style={styles.description} variant="b2-m">

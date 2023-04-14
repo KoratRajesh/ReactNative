@@ -1,4 +1,1 @@
-export {
-  convertProfileDataToPayload,
-  convertResToProfileData,
-} from './profileDataTransformers';
+export * from './profileDataTransformers';

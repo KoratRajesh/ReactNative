@@ -1,9 +1,15 @@
 import { fetcher, getHeaders } from '../../../utils';
-import { convertProfileDataToPayload, convertResToProfileData } from './utils';
+import {
+  convertProfileDataToPayload,
+  convertResToMatchProfileData,
+  convertResToProfileData,
+} from './utils';
 import { mapValueToReviewState } from '@utils';
 
 import {
+  GetOtherUserProfileAPI,
   GetUserProfileAPI,
+  OtherUserProfileRawData,
   SaveUserProfileAPI,
   SaveUserProfileAPIResponse,
   UserProfileRawData,
@@ -14,11 +20,9 @@ const PATH_PREFIX = '/v2/users/profiles';
 const getUserProfile: GetUserProfileAPI = async ({
   abortSignal,
   authToken,
-  userId,
 }) => {
-  const suffix = userId ?? 'me';
   const { data } = await fetcher<{ data: UserProfileRawData }>(
-    `${PATH_PREFIX}/${suffix}`,
+    `${PATH_PREFIX}/me`,
     {
       headers: getHeaders({ authToken }),
       signal: abortSignal,
@@ -26,6 +30,22 @@ const getUserProfile: GetUserProfileAPI = async ({
   );
 
   return convertResToProfileData(data);
+};
+
+const getOtherUserProfile: GetOtherUserProfileAPI = async ({
+  abortSignal,
+  authToken,
+  userId,
+}) => {
+  const { data } = await fetcher<{ data: OtherUserProfileRawData }>(
+    `${PATH_PREFIX}/${userId}`,
+    {
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+    }
+  );
+
+  return convertResToMatchProfileData(data);
 };
 
 const saveUserProfile: SaveUserProfileAPI = async ({
@@ -47,4 +67,4 @@ const saveUserProfile: SaveUserProfileAPI = async ({
   };
 };
 
-export { getUserProfile, saveUserProfile };
+export { getOtherUserProfile, getUserProfile, saveUserProfile };

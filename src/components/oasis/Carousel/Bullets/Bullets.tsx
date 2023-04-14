@@ -10,23 +10,41 @@ import { colors, dimensions } from '@foundation';
 
 import type { BulletProps, Props } from './types';
 
-const Bullets = ({ activeIndex, count, size = 'lg' }: Props) => {
+const Bullets = ({
+  activeIndex,
+  count,
+  color = colors.black,
+  size = 'lg',
+}: Props) => {
   const renderedBullets: ReactNode[] = [];
   for (let index = 0; index < count; index++) {
     renderedBullets.push(
-      <Bullet key={index} activeIndex={activeIndex} index={index} size={size} />
+      <Bullet
+        key={index}
+        activeIndex={activeIndex}
+        color={color}
+        index={index}
+        size={size}
+      />
     );
   }
 
   return <View style={styles[`${size}Wrapper`]}>{renderedBullets}</View>;
 };
 
-const Bullet = ({ activeIndex, index, size }: BulletProps) => {
+const Bullet = ({
+  activeIndex,
+  index,
+  size,
+  color = colors.black,
+}: BulletProps) => {
   const style = useAnimatedStyle(() => {
     const isActive = activeIndex.value === index;
+    const backgroundColor = isActive ? color : colors.transparent;
 
     return {
-      backgroundColor: withTiming(isActive ? colors.black : colors.transparent),
+      backgroundColor: withTiming(backgroundColor),
+      borderColor: color,
       height: size === 'lg' ? dimensions[2.5] : dimensions[2],
     };
   });

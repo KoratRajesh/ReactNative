@@ -1,12 +1,23 @@
-import type { Gender, MemeSeed, ReviewState, UserProfile } from '@types';
+import type {
+  Gender,
+  MatchProfile,
+  MatchReasonRaw,
+  MemeSeed,
+  MemeVibeRaw,
+  ReviewState,
+  UserProfile,
+} from '@types';
 
 interface BasePayload {
   authToken: string;
   abortSignal?: AbortSignal;
-  userId?: number;
 }
 
-export interface ArtistRawData {
+interface OtherUserPayload extends BasePayload {
+  userId: number;
+}
+
+interface ArtistRawData {
   external_id: string;
   external_source: string;
   id: number;
@@ -15,12 +26,12 @@ export interface ArtistRawData {
   title: string;
 }
 
-export interface ArtistsPayloadData {
+interface ArtistsPayloadData {
   external_ids: string[];
   external_source?: string;
 }
 
-export interface WatchlistItemRawData {
+interface WatchlistItemRawData {
   external_id: number;
   external_source: string;
   id: number;
@@ -30,7 +41,7 @@ export interface WatchlistItemRawData {
   type: string;
 }
 
-export interface WatchlistPayloadData {
+interface WatchlistPayloadData {
   entities: Array<{
     external_id: number;
     type: string;
@@ -38,49 +49,70 @@ export interface WatchlistPayloadData {
   external_source?: string;
 }
 
-export interface UserProfileRawData {
-  active_chatroom_count: number;
-  active_matches: number;
+interface BaseUserProfileRawData {
   artists: ArtistRawData[];
   bio: string;
-  bio_prompt_asset: string;
-  country_code: string;
   dob: string;
-  dob_ts: string;
   first_name: string;
   gallery: string[];
   gender: Gender;
+  location_lat: number;
+  location_lon: number;
+  location_text?: string;
+  memes: string[];
+  profile_photo: string;
+  prompt: string;
+  pronouns: string[];
+  school: string;
+  user_id: number;
+  watchlist: WatchlistItemRawData[];
+  work: string;
+}
+
+interface OtherUserProfileRawData extends BaseUserProfileRawData {
+  chatroomId: string;
+  distance: number;
+  distance_code: string;
+  humor_match_percentage?: number;
+  locked_match: boolean;
+  match_reasons?: MatchReasonRaw[];
+  match_tags: MemeVibeRaw[];
+  other_user_status?: boolean;
+  ugc_user_data: {
+    right_swipes: string;
+    badge_url: string;
+    total_memes: string;
+    rank: number;
+    state: string;
+  };
+}
+
+interface UserProfileRawData extends BaseUserProfileRawData {
+  active_chatroom_count: number;
+  active_matches: number;
+  bio_prompt_asset: string;
+  country_code: string;
+  dob_ts: string;
   id: number;
   is_complete: boolean;
   is_deleted: boolean;
   is_gte_match_distance_allowed: boolean;
   is_interest_filled: boolean;
   is_profile_complete: boolean;
-  location_lat: number;
-  location_lon: number;
-  location_text?: string;
   match_with_gender: string;
   match_with_max_age: number;
   match_with_min_age: number;
   max_match_distance: number;
-  memes: string[];
-  profile_photo: string;
-  prompt: string;
-  pronouns: string[];
   referred_profile_count: string;
   review_state: string;
-  school: string;
   should_expand_match_age_bracket: boolean;
   show_rate_us_prompt: boolean;
   successful_matches: number;
   unlock_dating_switch: boolean;
-  user_id: number;
   user_schmooze_region: string;
-  watchlist: WatchlistItemRawData[];
-  work: string;
 }
 
-export type UserProfilePayloadData = Partial<{
+type UserProfilePayloadData = Partial<{
   artists: ArtistsPayloadData;
   bio: string;
   dob: string;
@@ -105,9 +137,12 @@ export type UserProfilePayloadData = Partial<{
   work: string;
 }>;
 
-export type GetUserProfileAPI = (payload: BasePayload) => Promise<UserProfile>;
+type GetUserProfileAPI = (payload: BasePayload) => Promise<UserProfile>;
+type GetOtherUserProfileAPI = (
+  payload: OtherUserPayload
+) => Promise<MatchProfile>;
 
-export type SaveUserProfileAPIInputData = Nullable<
+type SaveUserProfileAPIInputData = Nullable<
   Partial<{
     artists: {
       externalIds: string[];
@@ -151,11 +186,26 @@ interface SaveUserProfileAPIPayload extends BasePayload {
   userData: SaveUserProfileAPIInputData;
 }
 
-export interface SaveUserProfileAPIResponse {
+interface SaveUserProfileAPIResponse {
   review_state: string;
   is_new_profile_complete: boolean;
 }
 
-export type SaveUserProfileAPI = (
+type SaveUserProfileAPI = (
   payload: SaveUserProfileAPIPayload
 ) => Promise<{ reviewState: ReviewState }>;
+
+export type {
+  ArtistRawData,
+  ArtistsPayloadData,
+  GetOtherUserProfileAPI,
+  GetUserProfileAPI,
+  OtherUserProfileRawData,
+  SaveUserProfileAPI,
+  SaveUserProfileAPIInputData,
+  SaveUserProfileAPIResponse,
+  UserProfileRawData,
+  UserProfilePayloadData,
+  WatchlistItemRawData,
+  WatchlistPayloadData,
+};

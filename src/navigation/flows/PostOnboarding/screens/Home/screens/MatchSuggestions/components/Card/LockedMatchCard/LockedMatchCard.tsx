@@ -36,7 +36,7 @@ const LockedMatchCard = ({ backgroundImageUrl }: Props) => {
   return (
     <View style={styles.wrapper}>
       <Image
-        blurRadius={30}
+        blurRadius={100}
         source={backgroundImageUrl}
         style={styles.overlay}
       />

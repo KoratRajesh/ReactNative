@@ -5,10 +5,11 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { Show } from '@components';
 import {
   ChangeProfilePicState,
+  ExhaustedMatchesState,
   FirstLockedMatchesState,
   LoadingState,
   LockedMatchesState,
-  NoMatchesState,
+  NoSuggestionsState,
   RespondToMatchesState,
 } from './states';
 
@@ -34,7 +35,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
 
   const { data, isFetching } = useMatchSuggestionListQuery({
     onSuccess: (data) => {
-      if (data.matchMap.size > 0) {
+      if (data.recoStatus !== 'HAS_LOCKED_MATCH_SUGGESTIONS') {
         turnOnHasFirstSuggestionsFlag();
       }
     },
@@ -43,9 +44,9 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
   const [hasHadFirstMatchSuggestions, turnOnHasFirstSuggestionsFlag] =
     useReducer(
       () => true,
-      data?.matchMap.size,
-      (matchListSize) => {
-        if (matchListSize && matchListSize > 0) {
+      data?.recoStatus,
+      (status) => {
+        if (status !== 'HAS_LOCKED_MATCH_SUGGESTIONS') {
           return true;
         }
 
@@ -85,7 +86,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
                 <Show
                   when={data?.recoStatus === 'HAS_EXHAUSTED_DAILY_MATCH_LIMIT'}
                 >
-                  <NoMatchesState />
+                  <ExhaustedMatchesState />
                 </Show>
                 <Show
                   when={data?.recoStatus === 'HAS_LOCKED_MATCH_SUGGESTIONS'}
@@ -95,8 +96,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
                   />
                 </Show>
                 <Show when={data?.recoStatus === 'HAS_NO_MATCH_SUGGESTIONS'}>
-                  {/* TODO: Add state */}
-                  <NoMatchesState />
+                  <NoSuggestionsState />
                 </Show>
               </>
             </Show>

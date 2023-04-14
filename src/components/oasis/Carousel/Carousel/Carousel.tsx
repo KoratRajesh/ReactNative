@@ -10,7 +10,7 @@ import Bullets from '../Bullets';
 import Show from '../../Show';
 
 import styles from './styles';
-import { dimensions, gridSystem } from '@foundation';
+import { colors, dimensions, gridSystem } from '@foundation';
 
 import type { Props } from './types';
 
@@ -25,6 +25,7 @@ const Carousel = ({
   wrapperStyle,
   alignment = 'start',
   aspectRatio = 1,
+  bulletColor = colors.black,
   columnsPerTile = 3,
   hasBullets = false,
   isNested = false,
@@ -131,6 +132,7 @@ const Carousel = ({
         <View style={styles.bulletsWrapper}>
           <Bullets
             activeIndex={activeBulletIndex}
+            color={bulletColor}
             count={tileCount}
             size="sm"
           />
