@@ -23,8 +23,6 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['full'],
     height: dimensions[4],
     justifyContent: 'center',
-    position: 'absolute',
-    right: 0,
     width: dimensions[4],
   },
 
@@ -34,14 +32,10 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     color: colors.white,
     height: dimensions[4],
-    position: 'absolute',
-    right: 0,
-    top: dimensions[3],
     width: dimensions[4],
   },
   wrapper: {
-    alignItems: 'flex-start',
-
+    alignItems: 'center',
     flexDirection: 'row',
     flex: 1,
     height: dimensions[9],
