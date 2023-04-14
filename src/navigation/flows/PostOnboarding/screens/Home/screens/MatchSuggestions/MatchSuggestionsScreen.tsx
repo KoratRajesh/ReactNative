@@ -27,6 +27,10 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
   };
 
+  const goToSettingsScreen = () => {
+    navigation.navigate('Settings');
+  };
+
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
       <View style={styles.header}>
@@ -39,6 +43,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         <IconButton
           icon={<PreferenceIcon size={dimensions[3.5]} />}
           size="md"
+          onPress={goToSettingsScreen}
         />
       </View>
 

@@ -6,6 +6,7 @@ import {
   HomeScreen,
   MatchProfileScreen,
   MatchSuccessScreen,
+  SettingsScreen,
   UserProfileScreen,
 } from './screens';
 
@@ -39,6 +40,10 @@ const PostOnboardingFlow = () => {
         <PostOnboardingFlowStack.Screen
           component={MatchSuccessScreen}
           name="MatchSuccess"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={SettingsScreen}
+          name="Settings"
         />
         <PostOnboardingFlowStack.Screen
           component={UserProfileScreen}

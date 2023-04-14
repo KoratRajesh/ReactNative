@@ -13,6 +13,7 @@ const PostOnboardingFlowRoutes = [
   'Home',
   'MatchProfile',
   'MatchSuccess',
+  'Settings',
   'UserProfile',
 ] as const;
 
@@ -34,6 +35,7 @@ type PostOnboardingFlowStackParamList = {
     matchName: string;
     matchProfilePicUrl: string;
   };
+  Settings: undefined;
   UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
 };
 

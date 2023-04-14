@@ -130,5 +130,5 @@ export interface Auth {
    *
    * @public
    */
-  deleteAccount: (reason: string) => Promise<void>;
+  deleteAccount: (reason: string, moreText?: string) => Promise<void>;
 }

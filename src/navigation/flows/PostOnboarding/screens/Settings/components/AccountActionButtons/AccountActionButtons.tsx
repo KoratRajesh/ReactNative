@@ -1,0 +1,147 @@
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+
+import FeedbackBottomSheetContent from './FeedbackBottomSheetContent';
+import ReasonsBottomSheetContent from './ReasonsBottomSheetContent';
+
+import {
+  BottomMenuSheet,
+  BottomMenuSheetRef,
+  BottomSheet,
+  BottomSheetRef,
+  IconButton,
+  MenuHorizontalIcon,
+  Show,
+  StyledText,
+} from '@components';
+
+import { useAuth } from '@hooks';
+
+import { Logger } from '@utils';
+
+import { dimensions } from '@foundation';
+import styles from './styles';
+
+import type { DeleteSheetsRef } from './types';
+
+const AccountActionButtons = () => {
+  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const openMenuSheet = () => menuSheetRef.current?.present();
+
+  const deleteSheetsRef = useRef<DeleteSheetsRef>(null);
+  const closeMenuAndPresentDeleteSheet = () => {
+    menuSheetRef.current?.dismiss();
+    deleteSheetsRef.current?.present();
+  };
+
+  return (
+    <>
+      <IconButton
+        icon={<MenuHorizontalIcon size={dimensions[5]} />}
+        size="md"
+        onPress={openMenuSheet}
+      />
+
+      <BottomMenuSheet ref={menuSheetRef}>
+        <View style={styles.bottomSheet}>
+          <SignOutButton />
+          <View style={styles.divider} />
+          <Pressable
+            style={styles.bottomSheetButton}
+            onPress={closeMenuAndPresentDeleteSheet}
+          >
+            <StyledText style={styles.criticalOption} variant="b1-m">
+              Delete my account
+            </StyledText>
+          </Pressable>
+        </View>
+      </BottomMenuSheet>
+
+      <DeleteSheets ref={deleteSheetsRef} />
+    </>
+  );
+};
+
+const SignOutButton = () => {
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const signOutFromServer = useAuth((auth) => auth.signOut);
+  const signOut = async () => {
+    try {
+      setIsSigningOut(true);
+      await signOutFromServer();
+    } catch (error) {
+      Logger.error({
+        error: new Error('Failed to sign out', { cause: error }),
+      });
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
+  return (
+    <Pressable style={styles.bottomSheetButton} onPress={signOut}>
+      <Show when={isSigningOut}>
+        <ActivityIndicator />
+      </Show>
+      <StyledText style={styles.option} variant="b1-m">
+        Sign out
+      </StyledText>
+    </Pressable>
+  );
+};
+
+const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
+  const selectedDeleteReasonRef = useRef<string | null>(null);
+
+  const deleteReasonsSheetRef = useRef<BottomSheetRef>(null);
+  useImperativeHandle(
+    ref,
+    () => ({
+      present: () => deleteReasonsSheetRef.current?.present(),
+    }),
+    []
+  );
+
+  const feedbackSheetRef = useRef<BottomSheetRef>(null);
+  const saveReasonAndOpenFeedbackSheet = (reason: string) => {
+    deleteReasonsSheetRef.current?.dismiss();
+    selectedDeleteReasonRef.current = reason;
+    feedbackSheetRef.current?.present();
+  };
+
+  const feedbackBackPressHandler = () => {
+    feedbackSheetRef.current?.dismiss();
+    deleteReasonsSheetRef.current?.present();
+  };
+
+  const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
+  const submitFeedbackAndDeleteAccount = async (feedbackText: string) => {
+    await deleteAccountFromServer(
+      selectedDeleteReasonRef.current!,
+      feedbackText
+    );
+  };
+
+  return (
+    <>
+      {/* Rendered reasons */}
+      <BottomSheet ref={deleteReasonsSheetRef}>
+        <ReasonsBottomSheetContent
+          onExceptionalReasonSelect={saveReasonAndOpenFeedbackSheet}
+          onSubmit={deleteAccountFromServer}
+        />
+      </BottomSheet>
+
+      {/* Feedback card */}
+      <BottomSheet ref={feedbackSheetRef}>
+        <View style={styles.feedbackBottomSheet}>
+          <FeedbackBottomSheetContent
+            onBackPress={feedbackBackPressHandler}
+            onSubmit={submitFeedbackAndDeleteAccount}
+          />
+        </View>
+      </BottomSheet>
+    </>
+  );
+});
+
+export default AccountActionButtons;

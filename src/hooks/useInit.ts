@@ -1,12 +1,17 @@
 import { useEffect, useReducer } from 'react';
 import { AppState, Platform } from 'react-native';
 import { loadAsync as loadFontsAsync } from 'expo-font';
+import Constants from 'expo-constants';
 import NetInfo from '@react-native-community/netinfo';
 import { onlineManager, focusManager } from '@tanstack/react-query';
+import appsFlyer from 'react-native-appsflyer';
 
 import { useAuth } from './auth';
 
 import { primitiveStorage, StorageKeys } from '@storage';
+
+const appsFlyerInit: Record<string, string> =
+  Constants.expoConfig?.extra?.appsFlyerInit;
 
 /** Sets up initial resources such as fonts, previously-saved auth token, etc. */
 const useInit = () => {
@@ -85,6 +90,14 @@ const useInit = () => {
         }
       }
     );
+
+    appsFlyer.initSdk({
+      devKey: appsFlyerInit.devKey,
+      isDebug: false,
+      appId: appsFlyerInit.appId,
+      timeToWaitForATTUserAuthorization: 10, //for iOS 14.5
+    });
+    appsFlyer.setAppInviteOneLinkID(appsFlyerInit.oneLinkId);
 
     const unsubscribeEverything = () => {
       unsubscribeTokenChange();
