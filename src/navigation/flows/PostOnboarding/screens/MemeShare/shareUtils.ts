@@ -1,5 +1,4 @@
-import Share, { Social } from 'react-native-share';
-
+import Share from 'react-native-share';
 import * as SMS from 'expo-sms';
 import RNFetchBlob from 'rn-fetch-blob';
 import RNFS from 'react-native-fs';
@@ -11,30 +10,36 @@ import { PlatformProps, ShareOptionProps } from './types';
 //   VideoContentParams,
 // } from '@snapchat/snap-kit-react-native';
 
-const openShareOptions = async ({ url, type }: ShareOptionProps) => {
-  let filePath = '';
-
-  const configOptions = {
+const getBase64Data = async (url: string, type: string) => {
+  const extension = type === 'image' ? '.jpeg' : '.mp4';
+  const fs = RNFetchBlob.fs;
+  const fileName = `${new Date().getTime()}.${extension}`;
+  const resp = await RNFetchBlob.config({
     fileCache: true,
-    path:
-      RNFS.DocumentDirectoryPath +
-      (type === 'image' ? '/SomeFileName.png' : '/SomeFileName.mp4'), // no difference when using jpeg / jpg / png /
+    path: RNFS.DocumentDirectoryPath + fileName,
+  }).fetch('GET', url);
+  const filePath = resp.path();
+  const base64Data = await resp.readFile('base64');
+  await fs.unlink(resp.path());
+  return { base64Data, filePath };
+};
+
+const openShareOptions = async ({ url, type }: ShareOptionProps) => {
+  const { base64Data } = await getBase64Data(url, type);
+  const options = {
+    social: Share.Social.WHATSAPP,
+    forceDialog: true,
+    type: type === 'image' ? 'image/png' : 'video/mp4',
+    url:
+      type === 'image'
+        ? 'data:image/png;base64,' + base64Data
+        : 'data:video/mp4;base64,' + base64Data,
   };
-  RNFetchBlob.config(configOptions)
-    .fetch('GET', url)
-    .then(async (resp) => {
-      filePath = resp.path();
-      const options = {
-        type: type === 'image' ? 'image/png' : 'video/mp4',
-        url:
-          type === 'video'
-            ? `file://${resp.data}`
-            : 'data:image/png;base64,' + (await resp.base64()),
-      };
-      await Share.open(options);
-      // remove the image or pdf from device's storage
-      await RNFS.unlink(filePath);
-    });
+  try {
+    await Share.open(options);
+  } catch (error) {
+    console.log(error);
+  }
 };
 
 const shareToSMS = async ({ url, type, contacts }) => {
@@ -45,7 +50,6 @@ const shareToSMS = async ({ url, type, contacts }) => {
       (type === 'image' ? '/SomeFileName.png' : '/SomeFileName.mp4'), //
   };
   const response = await RNFetchBlob.config(configOptions).fetch('GET', url);
-  console.log(await response.base64());
   if (response != null) {
     try {
       await SMS.sendSMSAsync(contacts, 'My sample HelloWorld message', {
@@ -62,102 +66,100 @@ const shareToSMS = async ({ url, type, contacts }) => {
 };
 
 const shareToInstagramStory = async ({ url, type }: PlatformProps) => {
-  let filePath = '';
-
-  const configOptions = {
-    fileCache: true,
-    path:
-      RNFS.DocumentDirectoryPath +
-      (type === 'video' ? '/SomeFileName.mp4' : '/SomeFileName.png'),
+  const { base64Data } = await getBase64Data(url, type);
+  const options = {
+    social: Share.Social.INSTAGRAM_STORIES,
+    appId: '706012913741273',
+    forceDialog: true,
+    type: type === 'image' ? 'image/png' : 'video/mp4',
+    backgroundImage:
+      type === 'image'
+        ? 'data:image/png;base64,' + base64Data
+        : 'data:video/mp4;base64,' + base64Data,
   };
-  RNFetchBlob.config(configOptions)
-    .fetch('GET', url)
-    .then(async (resp) => {
+  try {
+    await Share.shareSingle(options);
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+const shareToFacebookStory = async ({ url, type }: PlatformProps) => {
+  const { base64Data } = await getBase64Data(url, type);
+  const options = {
+    social: Share.Social.FACEBOOK_STORIES,
+    appId: '706012913741273',
+    forceDialog: true,
+    type: type === 'image' ? 'image/png' : 'video/mp4',
+    backgroundImage:
+      type === 'image'
+        ? 'data:image/png;base64,' + base64Data
+        : 'data:video/mp4;base64,' + base64Data,
+  };
+  try {
+    await Share.shareSingle(options);
+  } catch (error) {
+    console.log(error);
+  }
+};
+const shareToSnapchatAndroid = async ({ url, type }: PlatformProps) => {
+  const { base64Data } = await getBase64Data(url, type);
+  const options = {
+    social: Share.Social.SNAPCHAT,
+    forceDialog: true,
+    type: type === 'image' ? 'image/png' : 'video/mp4',
+    url:
+      type === 'image'
+        ? 'data:image/png;base64,' + base64Data
+        : 'data:video/mp4;base64,' + base64Data,
+  };
+  try {
+    await Share.shareSingle(options);
+  } catch (error) {
+    console.log(error);
+  }
+};
+const shareToSnapchatIOS = async ({ url, type }: PlatformProps) => {
+  console.log(url, type);
+  /**
+
       try {
-        console.log(resp.base64());
-        filePath = resp.path();
-        console.log(filePath);
+        const photoContent: PhotoContentParams = {
+          content: {
+            uri: `file://${resp.data}`,
+          },
+        };
         if (type === 'image') {
-          const options = {
-            url: `file://${resp.path()}`,
-            social: Social.InstagramStories,
-            appId: '706012913741273',
-            type: 'image/png',
-            forceDialog: true,
-            backgroundImage: `file://${resp.path()}`,
-
-            // (Platform.OS === 'android' ? 'file://' + filePath)
-          };
-          await Share.shareSingle(options);
+          CreativeKit.sharePhoto(photoContent)
+            .then(() => {
+              // handle success
+            })
+            .catch((error) => {
+              console.log(error);
+              // handle error
+            });
         } else {
-          const options = {
-            url: `file://${resp.path()}`,
-            social: Social.InstagramStories,
-            appId: '706012913741273',
-            type: 'video/mp4',
-            forceDialog: true,
-            backgroundVideo: `file://${resp.path()}`,
-
-            // (Platform.OS === 'android' ? 'file://' + filePath)
+          console.log(resp.data);
+          const videoContent: VideoContentParams = {
+            content: {
+              uri: `file://${resp.data}`,
+            },
           };
-          await Share.shareSingle(options);
+          CreativeKit.shareVideo(videoContent)
+            .then(() => {
+              //
+            })
+            .catch((e) => {
+              console.log(e);
+            });
         }
         // remove the image or pdf from device's storage
-        await RNFS.unlink(filePath);
+        await RNFS.unlink(resp.path());
       } catch (e) {
         console.log(e);
       }
-    });
+       */
 };
-
-const shareToSnapchat = async ({ url, type }: PlatformProps) => {
-  const configOptions = {
-    fileCache: true,
-    path:
-      RNFS.DocumentDirectoryPath +
-      (type === 'video' ? '/SomeFileName.mp4' : '/SomeFileName.png'), // no difference when using jpeg / jpg / png /
-  };
-  RNFetchBlob.config(configOptions)
-    .fetch('GET', url)
-    .then(async () => {
-      // try {
-      //   const photoContent: PhotoContentParams = {
-      //     content: {
-      //       uri: `file://${resp.data}`,
-      //     },
-      //   };
-      //   if (type === 'image') {
-      //     CreativeKit.sharePhoto(photoContent)
-      //       .then(() => {
-      //         // handle success
-      //       })
-      //       .catch((error) => {
-      //         console.log(error);
-      //         // handle error
-      //       });
-      //   } else {
-      //     console.log(resp.data);
-      //     const videoContent: VideoContentParams = {
-      //       content: {
-      //         uri: `file://${resp.data}`,
-      //       },
-      //     };
-      //     CreativeKit.shareVideo(videoContent)
-      //       .then(() => {
-      //         //
-      //       })
-      //       .catch((e) => {
-      //         console.log(e);
-      //       });
-      //   }
-      //   // remove the image or pdf from device's storage
-      //   await RNFS.unlink(resp.path());
-      // } catch (e) {
-      //   console.log(e);
-      // }
-    });
-};
-
 const saveMediaToGallery = async ({ url, type }) => {
   try {
     const res = await RNFetchBlob.config({
@@ -178,101 +180,48 @@ const saveMediaToGallery = async ({ url, type }) => {
   }
 };
 
-const shareToWhatsapp = async ({ url, type }) => {
-  let filePath = '';
-
-  const configOptions = {
-    fileCache: true,
-    path:
-      RNFS.DocumentDirectoryPath +
-      (type === 'video' ? '/SomeFileName.mp4' : '/SomeFileName.png'),
+const shareToWhatsapp = async ({ url, type }: PlatformProps) => {
+  const { base64Data } = await getBase64Data(url, type);
+  const options = {
+    social: Share.Social.WHATSAPP,
+    forceDialog: true,
+    type: type === 'image' ? 'image/png' : 'video/mp4',
+    url:
+      type === 'image'
+        ? 'data:image/png;base64,' + base64Data
+        : 'data:video/mp4;base64,' + base64Data,
   };
-  RNFetchBlob.config(configOptions)
-    .fetch('GET', url)
-    .then(async (resp) => {
-      try {
-        console.log(resp.base64());
-        filePath = resp.path();
-        console.log(filePath);
-        if (type === 'image') {
-          const options = {
-            social: Social.Whatsapp,
-            appId: '706012913741273',
-            title: 'Share via',
-            message: 'some message',
-          };
-          await Share.shareSingle(options);
-        } else {
-          const options = {
-            url: `file://${resp.path()}`,
-            social: Social.Whatsapp,
-            appId: '706012913741273',
-            type: 'video/mp4',
-
-            // (Platform.OS === 'android' ? 'file://' + filePath)
-          };
-          await Share.shareSingle(options);
-        }
-        // remove the image or pdf from device's storage
-        await RNFS.unlink(filePath);
-      } catch (e) {
-        console.log(e);
-      }
-    });
+  try {
+    await Share.shareSingle(options);
+  } catch (error) {
+    console.log(error);
+  }
 };
 
-const shareToTwitter = async ({ url, type }) => {
-  let filePath = '';
-
-  const configOptions = {
-    fileCache: true,
-    path:
-      RNFS.DocumentDirectoryPath +
-      (type === 'video' ? '/SomeFileName.mp4' : '/SomeFileName.png'),
+const shareToTwitter = async ({ url, type }: PlatformProps) => {
+  const { base64Data } = await getBase64Data(url, type);
+  const options = {
+    social: Share.Social.TWITTER,
+    forceDialog: true,
+    type: type === 'image' ? 'image/png' : 'video/mp4',
+    url:
+      type === 'image'
+        ? 'data:image/png;base64,' + base64Data
+        : 'data:video/mp4;base64,' + base64Data,
   };
-  RNFetchBlob.config(configOptions)
-    .fetch('GET', url)
-    .then(async (resp) => {
-      try {
-        console.log(resp.base64());
-        filePath = resp.path();
-        console.log(filePath);
-        if (type === 'image') {
-          const options = {
-            social: Social.Twitter,
-            appId: '706012913741273',
-            uri: 'data:image/png;base64,' + (await resp.base64()),
-            url: `file://${resp.path()}`,
-            type: 'image/png',
-            title: 'Share via',
-            message: 'some message',
-          };
-          await Share.shareSingle(options);
-        } else {
-          const options = {
-            social: Social.Twitter,
-            appId: '706012913741273',
-            url: `file://${resp.path()}`,
-            type: 'video/mp4',
-            title: 'Share via',
-            message: 'some message',
-
-            // (Platform.OS === 'android' ? 'file://' + filePath)
-          };
-          await Share.shareSingle(options);
-        }
-        // remove the image or pdf from device's storage
-        await RNFS.unlink(filePath);
-      } catch (e) {
-        console.log(e);
-      }
-    });
+  try {
+    await Share.shareSingle(options);
+  } catch (error) {
+    console.log(error);
+  }
 };
 
 export {
   openShareOptions,
   shareToInstagramStory,
-  shareToSnapchat,
+  shareToFacebookStory,
+  shareToSnapchatAndroid,
+  shareToSnapchatIOS,
   shareToSMS,
   saveMediaToGallery,
   shareToWhatsapp,
