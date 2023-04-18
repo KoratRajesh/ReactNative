@@ -24,84 +24,28 @@ const getBase64Data = async (url: string, type: string) => {
   return { base64Data, filePath };
 };
 
-const openShareOptions = async ({ url, type }: ShareOptionProps) => {
-  const { base64Data } = await getBase64Data(url, type);
-  const options = {
-    social: Share.Social.WHATSAPP,
-    forceDialog: true,
-    type: type === 'image' ? 'image/png' : 'video/mp4',
-    url:
-      type === 'image'
-        ? 'data:image/png;base64,' + base64Data
-        : 'data:video/mp4;base64,' + base64Data,
-  };
-  try {
-    await Share.open(options);
-  } catch (error) {
-    console.log(error);
-  }
-};
-
 const shareToSMS = async ({ url, type, contacts }) => {
-  const configOptions = {
-    fileCache: true,
-    path:
-      RNFS.DocumentDirectoryPath +
-      (type === 'image' ? '/SomeFileName.png' : '/SomeFileName.mp4'), //
-  };
-  const response = await RNFetchBlob.config(configOptions).fetch('GET', url);
-  if (response != null) {
-    try {
-      await SMS.sendSMSAsync(contacts, 'My sample HelloWorld message', {
+  const { base64Data } = await getBase64Data(url, type);
+  try {
+    await SMS.sendSMSAsync(
+      contacts,
+      'Hey, checkout this meme I found on Schmooze!',
+      {
         attachments: {
-          uri: 'data:image/png;base64,' + (await response.base64()),
+          uri:
+            type === 'image'
+              ? 'data:image/png;base64,' + base64Data
+              : 'data:video/mp4;base64,' + base64Data,
           mimeType: type === 'image' ? 'image/png' : 'video/mp4',
           filename: type === 'image' ? 'SomeFileName.png' : 'SomeFileName.mp4',
         },
-      });
-    } catch (e) {
-      console.log(e);
-    }
+      }
+    );
+  } catch (e) {
+    console.log(e);
   }
 };
 
-const shareToInstagramStory = async ({ url, type }: PlatformProps) => {
-  const { base64Data } = await getBase64Data(url, type);
-  const options = {
-    social: Share.Social.INSTAGRAM_STORIES,
-    appId: '706012913741273',
-    forceDialog: true,
-    type: type === 'image' ? 'image/png' : 'video/mp4',
-    backgroundImage:
-      type === 'image'
-        ? 'data:image/png;base64,' + base64Data
-        : 'data:video/mp4;base64,' + base64Data,
-  };
-  try {
-    await Share.shareSingle(options);
-  } catch (error) {
-    console.log(error);
-  }
-};
-
-const shareToFacebookStory = async ({ url, type }: PlatformProps) => {
-  const { base64Data } = await getBase64Data(url, type);
-  const options = {
-    social: Share.Social.FACEBOOK_STORIES,
-    appId: '706012913741273',
-    forceDialog: true,
-    type: type === 'image' ? 'image/png' : 'video/mp4',
-    backgroundImage:
-      type === 'image'
-        ? 'data:image/png;base64,' + base64Data
-        : 'data:video/mp4;base64,' + base64Data,
-  };
-  try {
-    await Share.shareSingle(options);
-  } catch (error) {
-    console.log(error);
-  }
-};
 const shareToSnapchatAndroid = async ({ url, type }: PlatformProps) => {
   const { base64Data } = await getBase64Data(url, type);
   const options = {
@@ -160,8 +104,87 @@ const shareToSnapchatIOS = async ({ url, type }: PlatformProps) => {
       }
        */
 };
+
+const shareToInstagramStory = async ({ url, type }: PlatformProps) => {
+  const { base64Data } = await getBase64Data(url, type);
+  const options = {
+    social: Share.Social.INSTAGRAM_STORIES,
+    appId: '706012913741273',
+    forceDialog: true,
+    type: type === 'image' ? 'image/png' : 'video/mp4',
+    backgroundImage:
+      type === 'image'
+        ? 'data:image/png;base64,' + base64Data
+        : 'data:video/mp4;base64,' + base64Data,
+  };
+  try {
+    await Share.shareSingle(options);
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+const shareToInstagramDirect = async ({ url, type }: PlatformProps) => {
+  const { base64Data } = await getBase64Data(url, type);
+  const options = {
+    social: Share.Social.INSTAGRAM,
+    appId: '706012913741273',
+    forceDialog: true,
+    type: type === 'image' ? 'image/png' : 'video/mp4',
+    url:
+      type === 'image'
+        ? 'data:image/png;base64,' + base64Data
+        : 'data:video/mp4;base64,' + base64Data,
+  };
+  try {
+    await Share.shareSingle(options);
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+const openShareOptions = async ({ url, type }: ShareOptionProps) => {
+  const { base64Data } = await getBase64Data(url, type);
+  const options = {
+    forceDialog: true,
+    type: type === 'image' ? 'image/png' : 'video/mp4',
+    url:
+      type === 'image'
+        ? 'data:image/png;base64,' + base64Data
+        : 'data:video/mp4;base64,' + base64Data,
+  };
+  try {
+    await Share.open(options);
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+const shareToFacebookStory = async ({ url, type }: PlatformProps) => {
+  const { base64Data } = await getBase64Data(url, type);
+  const options = {
+    social: Share.Social.FACEBOOK_STORIES,
+    appId: '706012913741273',
+    forceDialog: true,
+    type: type === 'image' ? 'image/png' : 'video/mp4',
+    backgroundImage:
+      type === 'image'
+        ? 'data:image/png;base64,' + base64Data
+        : 'data:video/mp4;base64,' + base64Data,
+  };
+  try {
+    await Share.shareSingle(options);
+  } catch (error) {
+    console.log(error);
+  }
+};
 const saveMediaToGallery = async ({ url, type }) => {
   try {
+    const result: MediaLibrary.PermissionResponse =
+      await MediaLibrary.getPermissionsAsync();
+    if (!result.granted) {
+      await MediaLibrary.requestPermissionsAsync();
+    }
     const res = await RNFetchBlob.config({
       fileCache: true,
       appendExt: type === 'video' ? 'mp4' : 'png',
@@ -221,6 +244,7 @@ export {
   shareToInstagramStory,
   shareToFacebookStory,
   shareToSnapchatAndroid,
+  shareToInstagramDirect,
   shareToSnapchatIOS,
   shareToSMS,
   saveMediaToGallery,

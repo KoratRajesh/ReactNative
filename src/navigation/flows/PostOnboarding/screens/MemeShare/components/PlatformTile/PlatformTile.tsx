@@ -9,12 +9,14 @@ import Props from './types';
 
 const PlatformTile = ({ title, onPress }: Props) => {
   const imageMap = {
-    instagram: require('@assets/images/share-modal/instagram.png'),
+    stories: require('@assets/images/share-modal/stories.png'),
+    direct: require('@assets/images/share-modal/direct.png'),
     facebook: require('@assets/images/share-modal/facebook.png'),
     snapchat: require('@assets/images/share-modal/snapchat.png'),
     twitter: require('@assets/images/share-modal/twitter.png'),
     text: require('@assets/images/share-modal/text.png'),
-    whatsapp: require('@assets/images/share-modal/whatsapp.png'),
+    download: require('@assets/images/share-modal/download.png'),
+    more: require('@assets/images/share-modal/more.png'),
   };
 
   return (

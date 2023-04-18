@@ -137,8 +137,8 @@ const config: ExpoConfig = {
     [
       'expo-media-library',
       {
-        photosPermission: 'Allow $(PRODUCT_NAME) to access your photos.',
-        savePhotosPermission: 'Allow $(PRODUCT_NAME) to save photos.',
+        photosPermission: `Allow ${APP_NAME} to access your photos.`,
+        savePhotosPermission: `Allow ${APP_NAME} to save photos.`,
         isAccessMediaLocationEnabled: true,
       },
     ],

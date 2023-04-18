@@ -1,49 +1,73 @@
-import { useAppInitQuery } from '@hooks';
-import { FlashList } from '@shopify/flash-list';
 import PlatformTile from './components/PlatformTile';
 import {
   shareToInstagramStory,
-  shareToFacebookStory,
   shareToSnapchatAndroid,
   shareToSnapchatIOS,
   shareToTwitter,
-  shareToWhatsapp,
+  openShareOptions,
+  shareToSMS,
+  shareToInstagramDirect,
+  saveMediaToGallery,
 } from './shareUtils';
 import { PlatformProps } from './types';
-import { Platform } from 'react-native';
+import { Platform, ToastAndroid } from 'react-native';
+import { FlatList } from 'react-native-gesture-handler';
+// import { useAppInitQuery } from '@hooks';
 
-const PlatformSection = ({ url, type }: PlatformProps) => {
-  const { data } = useAppInitQuery();
-
+const PlatformSection = ({ type, url }: PlatformProps) => {
+  // const { data } = useAppInitQuery();
   const onSelect = (platform) => {
+    console.log({ platform });
     switch (platform) {
-      case 'Instagram':
-        shareToInstagramStory({ url, type });
-        break;
-      case 'Facebook':
-        shareToFacebookStory({ url, type });
+      case 'Text':
+        shareToSMS({ type, url, contacts: [] });
         break;
       case 'Snapchat':
         if (Platform.OS === 'android') {
-          shareToSnapchatAndroid({ url, type });
+          shareToSnapchatAndroid({ type, url });
         } else if (Platform.OS === 'ios') {
-          shareToSnapchatIOS({ url, type });
+          shareToSnapchatIOS({ type, url });
         }
         break;
-      case 'Twitter':
-        shareToTwitter({ url, type });
+      case 'Stories':
+        shareToInstagramStory({ type, url });
         break;
-      case 'WhatsApp':
-        shareToWhatsapp({ url, type });
+      case 'Direct':
+        shareToInstagramDirect({ type, url });
+        break;
+      case 'Twitter':
+        shareToTwitter({ type, url });
+        break;
+      case 'Download':
+        ToastAndroid.showWithGravity('Downloading', 1000, 0.4);
+        saveMediaToGallery({ type, url }).then((shared) => {
+          if (shared) {
+            ToastAndroid.showWithGravity('Meme Downloaded!', 1000, 0.4);
+          }
+        });
+
+        break;
+      case 'More':
+        openShareOptions({ type, url });
         break;
     }
   };
+  const arr = [
+    { id: 1, name: 'Text' },
+    { id: 2, name: 'Snapchat' },
+    { id: 3, name: 'Stories' },
+    { id: 4, name: 'Direct' },
+    { id: 5, name: 'Twitter' },
+    { id: 7, name: 'Download' },
+    { id: 8, name: 'More' },
+  ];
 
   return (
-    <FlashList
+    <FlatList
       horizontal
-      data={data?.sharePlatforms}
-      estimatedItemSize={80}
+      scrollEnabled
+      data={arr}
+      keyExtractor={(_, i) => i.toString()}
       showsHorizontalScrollIndicator={false}
       renderItem={({ item }) => {
         return (
