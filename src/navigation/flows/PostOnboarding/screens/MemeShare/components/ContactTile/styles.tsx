@@ -5,8 +5,9 @@ import { borderRadii, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   icon: {
     aspectRatio: 1 / 1,
-
+    borderRadius: dimensions[9] / 2,
     height: dimensions[9],
+    overflow: 'hidden',
     width: dimensions[9],
   },
   infoWrapper: {

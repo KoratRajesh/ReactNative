@@ -17,12 +17,15 @@ import { ContactTile } from '../components';
 import { Contact } from 'expo-contacts';
 import { FlatList } from 'react-native-gesture-handler';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+import { FooterComponent } from '../components/FooterComponent';
 const ShareToContactsBottomSheet = forwardRef<
   BottomSheetRef,
   ContactShareProps
 >((props: ContactShareProps, ref) => {
+  const renderFooter = (props) => <FooterComponent {...props} />;
+
   return (
-    <BottomSheet ref={ref} snapPoints={['70%']}>
+    <BottomSheet ref={ref} footerComponent={renderFooter} snapPoints={['70%']}>
       <BottomSheetContent onPressBack={props.onPressBack} />
     </BottomSheet>
   );
@@ -54,11 +57,9 @@ const BottomSheetContent = ({ onPressBack }: ContactShareProps) => {
   const focusHandler = () => {
     shouldHandleKeyboardEvents.value = true;
     // onPressSearch();
-    console.log('hello');
   };
 
   const toggleSelection = (selectedContact) => {
-    console.log(selectedContact.id);
     if (selectedContact) {
       const isSelected = selectedContacts.some(
         (contact) => contact.id === selectedContact.id
@@ -69,7 +70,6 @@ const BottomSheetContent = ({ onPressBack }: ContactShareProps) => {
           prevState.filter((contact) => contact.id !== selectedContact.id)
         );
       } else {
-        console.log('add');
         setSelectedContacts((prevState) => [...prevState, selectedContact]);
       }
     }
@@ -89,11 +89,11 @@ const BottomSheetContent = ({ onPressBack }: ContactShareProps) => {
             Contacts.Fields.LastName,
             Contacts.Fields.ID,
             Contacts.Fields.PhoneNumbers,
+            Contacts.Fields.Image,
           ],
           sort: 'firstName',
           ...(searchText ? { name: searchText } : {}),
         });
-        console.log(data.length);
         if (data.length > 0) {
           setContacts(data);
         } else {
@@ -105,9 +105,8 @@ const BottomSheetContent = ({ onPressBack }: ContactShareProps) => {
     };
     const delayDebounceFn = setTimeout(() => {
       setLoading(true);
-      console.log(searchText);
       fetchContacts();
-    }, 1500);
+    }, 1000);
 
     return () => clearTimeout(delayDebounceFn);
   }, [searchText, pageNumber]);
@@ -154,6 +153,8 @@ const BottomSheetContent = ({ onPressBack }: ContactShareProps) => {
           }
           return (
             <ContactTile
+              image={item.image ? item.image.uri : ''}
+              imageAvailable={!!item.imageAvailable}
               name={name}
               phoneNumber={phoneNo}
               isSelected={selectedContacts.some(

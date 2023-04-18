@@ -5,7 +5,14 @@ import { InnerShadowView, Show, StyledText, TickIcon } from '@components';
 import { Props } from './types';
 import { borderRadii, colors, dimensions } from '@foundation';
 
-const ContactTile = ({ name, phoneNumber, isSelected, onPress }: Props) => {
+const ContactTile = ({
+  name,
+  phoneNumber,
+  isSelected,
+  onPress,
+  imageAvailable,
+  image,
+}: Props) => {
   const TILE_BUTTON_SHADOW = {
     x: 0,
     y: dimensions[1],
@@ -14,8 +21,12 @@ const ContactTile = ({ name, phoneNumber, isSelected, onPress }: Props) => {
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
       <Image
-        source={require('@assets/images/share-modal/contact-icon.png')}
         style={styles.icon}
+        source={
+          imageAvailable && image
+            ? { uri: image }
+            : require('@assets/images/share-modal/contact-icon.png')
+        }
       />
       <View style={styles.infoWrapper}>
         <StyledText

@@ -39,6 +39,8 @@ const ContactsSection = ({ onPressSearch }) => {
       : '';
     return (
       <ContactTile
+        image={item.image ? item.image.uri : ''}
+        imageAvailable={!!item.imageAvailable}
         name={name}
         phoneNumber={phoneNo?.number ?? ''}
         isSelected={
@@ -66,6 +68,7 @@ const ContactsSection = ({ onPressSearch }) => {
             Contacts.Fields.LastName,
             Contacts.Fields.ID,
             Contacts.Fields.PhoneNumbers,
+            Contacts.Fields.Image,
           ],
           sort: 'firstName',
         });
