@@ -14,6 +14,7 @@ const PlatformTile = ({ title, onPress }: Props) => {
     snapchat: require('@assets/images/share-modal/snapchat.png'),
     twitter: require('@assets/images/share-modal/twitter.png'),
     text: require('@assets/images/share-modal/text.png'),
+    whatsapp: require('@assets/images/share-modal/whatsapp.png'),
   };
 
   return (
