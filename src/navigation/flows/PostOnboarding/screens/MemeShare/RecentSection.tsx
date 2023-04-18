@@ -6,27 +6,29 @@ import { Show, StyledText } from '@components';
 import { RecentTile } from './components/RecentTile';
 import { useRecentShareListQuery } from '@hooks';
 import { RecentSectionPropType } from './types';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { RecentlySharedUser } from '@types';
 
 const RecentSection = ({ onChangeSelection }: RecentSectionPropType) => {
   const { data } = useRecentShareListQuery({});
   const [selectedUsers, setSelectedUsers] = useState<RecentlySharedUser[]>([]);
-
-  const toggleSelection = (selectedUser: RecentlySharedUser) => {
-    onChangeSelection([...selectedUsers]);
-    const isSelected = selectedUsers.some(
-      (recentUser) => recentUser.id === selectedUser.id
-    );
-
-    if (isSelected) {
-      setSelectedUsers((prevState) =>
-        prevState.filter((user) => user.id !== selectedUser.id)
+  const toggleSelection = useCallback(
+    (selectedUser: RecentlySharedUser) => {
+      onChangeSelection([...selectedUsers]);
+      const isSelected = selectedUsers.some(
+        (recentUser) => recentUser.id === selectedUser.id
       );
-    } else {
-      setSelectedUsers((prevState) => [...prevState, selectedUser]);
-    }
-  };
+
+      if (isSelected) {
+        setSelectedUsers((prevState) =>
+          prevState.filter((user) => user.id !== selectedUser.id)
+        );
+      } else {
+        setSelectedUsers((prevState) => [...prevState, selectedUser]);
+      }
+    },
+    [selectedUsers, onChangeSelection]
+  );
 
   return (
     <Show when={(data?.length ?? 0) > 0}>
