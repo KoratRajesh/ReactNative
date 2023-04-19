@@ -8,11 +8,13 @@ import { BottomSheetRef, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useChatListQuery } from '@hooks';
 import { useRecentShareListQuery } from '@hooks';
-import { RefObject, useEffect, useState } from 'react';
+import { RefObject, useContext, useEffect, useState } from 'react';
+import { MemeSheetContext } from '../../providers/ShareProvider';
 type IProps = {
   contactSearchRef: RefObject<BottomSheetRef>;
 };
 const ShareContactsCard = ({ contactSearchRef }: IProps) => {
+  const { setSelectedChatrooms } = useContext(MemeSheetContext);
   const { data } = useChatListQuery({
     chatListType: 'both',
     chatRoomType: 'both',
@@ -55,9 +57,9 @@ const ShareContactsCard = ({ contactSearchRef }: IProps) => {
     console.log(status);
   };
   const onPressHandler = () => {
-    console.log(permissionStatus);
     if (permissionStatus === 'granted') {
       contactSearchRef.current?.present();
+      setSelectedChatrooms([]);
     } else {
       askForContactPermission();
     }

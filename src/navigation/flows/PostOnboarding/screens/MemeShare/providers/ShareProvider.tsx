@@ -66,36 +66,50 @@ export const MemeSheetProvider = ({ children }: Props) => {
       setLabel('Send Separately');
     }
   }, [selectedContacts]);
-
   const handleShareContacts = useCallback(async () => {
     setLoading(true);
-    const contactsWithName = selectedContacts.map((contact) => {
-      const phoneNumbers = contact.phoneNumbers?.map((number) => number.number);
-      const name = contact.name ?? '';
-      const firstPhoneNumber =
-        phoneNumbers && phoneNumbers.length > 0 ? phoneNumbers[0] ?? '' : '';
-      return { contactName: name, contactNo: firstPhoneNumber };
-    });
-    const contactsWithoutName = selectedContacts.flatMap((contact) => {
-      return (
-        contact.phoneNumbers &&
-        contact.phoneNumbers.map((phone) => phone.number)
-      );
-    });
     try {
-      await mutate({
-        memeId,
-        type: 'external',
-        contactList: contactsWithName,
-      });
-      shareToSMS({ contacts: contactsWithoutName, url, type }).then(() =>
-        setLoading(false)
-      );
+      if (selectedChatrooms.length > 0) {
+        const chatroomList = selectedChatrooms.map((room) => room.chatRoomId);
+        await mutate({
+          memeId,
+          type: 'internal',
+          chatroomList,
+        });
+        setLoading(false);
+        setLabel('Sent Successfully');
+      } else {
+        const contactsWithName = selectedContacts.map((contact) => {
+          const phoneNumbers = contact.phoneNumbers?.map(
+            (number) => number.number
+          );
+          const name = contact.name ?? '';
+          const firstPhoneNumber =
+            phoneNumbers && phoneNumbers.length > 0
+              ? phoneNumbers[0] ?? ''
+              : '';
+          return { contactName: name, contactNo: firstPhoneNumber };
+        });
+        const contactsWithoutName = selectedContacts.flatMap((contact) => {
+          return (
+            contact.phoneNumbers &&
+            contact.phoneNumbers.map((phone) => phone.number)
+          );
+        });
+        await mutate({
+          memeId,
+          type: 'external',
+          contactList: contactsWithName,
+        });
+        shareToSMS({ contacts: contactsWithoutName, url, type }).then(() =>
+          setLoading(false)
+        );
+      }
     } catch (error) {
       console.error('Error:', error);
       setLoading(false);
     }
-  }, [selectedContacts, memeId, mutate, type, url]);
+  }, [selectedContacts, memeId, mutate, type, url, selectedChatrooms]);
 
   const contextValue = useMemo(
     () => ({

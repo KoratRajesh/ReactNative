@@ -165,6 +165,7 @@ export const memeShare = async (payload: ShareMemeAPIPayload) => {
       signal: abortSignal,
     }
   );
+  console.log(success);
   if (!success) {
     throw new Error(`Failed to record meme share`);
   }

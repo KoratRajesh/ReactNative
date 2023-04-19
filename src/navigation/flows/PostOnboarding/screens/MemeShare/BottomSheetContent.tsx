@@ -39,7 +39,7 @@ const BottomSheetContent = ({ url, type }) => {
       />
       <ChatDMSection data={data} isError={isError} isLoading={isLoading} />
       <ContactsSection
-        chatDataLength={data ? data.length : null}
+        chatDataLength={data ? data.length : undefined}
         contactSearchRef={contactSearchRef}
         onPressSearch={() => {
           contactSearchRef.current?.present();

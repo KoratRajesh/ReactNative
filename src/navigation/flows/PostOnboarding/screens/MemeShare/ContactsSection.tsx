@@ -130,7 +130,6 @@ const ContactsSection = ({
     [selectedContacts, setSelectedContacts]
   );
   const hasNoChats = chatDataLength == 0;
-  console.log(!hasNoChats);
   return (
     <Show
       fallback={<ShareContactsCard contactSearchRef={contactSearchRef} />}
