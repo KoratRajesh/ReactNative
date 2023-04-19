@@ -6,18 +6,27 @@ import { styles } from './styles';
 import { MemeSheetContext } from '../../providers/ShareProvider';
 
 const FooterComponent = (props) => {
-  const { label, setLabel, handleShareContacts, loading, selectedContacts } =
-    useContext(MemeSheetContext);
+  const {
+    label,
+    setLabel,
+    handleShareContacts,
+    loading,
+    selectedContacts,
+    selectedChatrooms,
+  } = useContext(MemeSheetContext);
   useEffect(() => {
     setLabel('Send Separately');
   }, [setLabel]);
+  const isDisabled = !(
+    selectedContacts.length > 0 || selectedChatrooms.length > 0
+  );
   return (
     <BottomSheetFooter {...props}>
       <View style={styles.container}>
         <View style={styles.buttonContainer}>
           <Button
             colorScheme="purple"
-            isDisabled={!selectedContacts || selectedContacts.length === 0}
+            isDisabled={isDisabled}
             isLoading={loading}
             label={label}
             variant="primary"

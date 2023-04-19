@@ -1,14 +1,15 @@
 import { Show, StyledText } from '@components';
 import { dimensions } from '@foundation';
 import { useChatListQuery, useUserDetailsQuery } from '@hooks';
-import { AllChatRoom } from '@hooks/chatData/useChatListQuery/types';
-import { useCallback, useState } from 'react';
+import { useCallback, useContext } from 'react';
 import { View } from 'react-native';
 import { ChatShareTile } from './components/ChatShareTile';
 import { FlatList } from 'react-native-gesture-handler';
+import { MemeSheetContext } from './providers/ShareProvider';
 
 const ChatDMSection = () => {
-  const [selectedChatrooms, setSelectedChatrooms] = useState<AllChatRoom[]>([]);
+  const { selectedChatrooms, setSelectedChatrooms } =
+    useContext(MemeSheetContext);
 
   const { data, isLoading, isError } = useChatListQuery({
     chatListType: 'both',
@@ -38,7 +39,7 @@ const ChatDMSection = () => {
         });
       }
     },
-    [selectedChatrooms]
+    [selectedChatrooms, setSelectedChatrooms]
   );
   if (isLoading || isError) {
     return <View />;

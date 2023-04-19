@@ -10,6 +10,7 @@ import { MemeSheetContextType } from './types';
 import * as Contacts from 'expo-contacts';
 import { shareToSMS } from '../shareUtils';
 import useMemeShareMutation from '@hooks/shareData/useShareMemeMutation';
+import { AllChatRoom } from '@hooks/chatData/useChatListQuery/types';
 export const MemeSheetContext = createContext<MemeSheetContextType>({
   selectedContacts: [],
   setSelectedContacts: () => {
@@ -36,6 +37,10 @@ export const MemeSheetContext = createContext<MemeSheetContextType>({
     console.warn('setSelectedContacts is not implemented');
   },
   memeId: '',
+  selectedChatrooms: [],
+  setSelectedChatrooms: () => {
+    console.warn('You are using it out of scope');
+  },
 });
 
 interface Props {
@@ -46,6 +51,8 @@ export const MemeSheetProvider = ({ children }: Props) => {
   const [selectedContacts, setSelectedContacts] = useState<Contacts.Contact[]>(
     []
   );
+  const [selectedChatrooms, setSelectedChatrooms] = useState<AllChatRoom[]>([]);
+
   const { mutate } = useMemeShareMutation();
   const [loading, setLoading] = useState(false);
   const [label, setLabel] = useState('');
@@ -103,6 +110,8 @@ export const MemeSheetProvider = ({ children }: Props) => {
       setUrl,
       memeId,
       setMemeId,
+      selectedChatrooms,
+      setSelectedChatrooms,
     }),
     [
       handleShareContacts,
@@ -116,6 +125,8 @@ export const MemeSheetProvider = ({ children }: Props) => {
       setUrl,
       memeId,
       setMemeId,
+      selectedChatrooms,
+      setSelectedChatrooms,
     ]
   );
 

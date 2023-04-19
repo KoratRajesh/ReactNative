@@ -11,8 +11,13 @@ import { MemeSheetContext } from './providers/ShareProvider';
 const MemeShareSheet = forwardRef<BottomSheetRef, ShareSheetProps>(
   (props: ShareSheetProps, ref) => {
     const { meme } = props;
-    const { setSelectedContacts, setType, setUrl, setMemeId } =
-      useContext(MemeSheetContext);
+    const {
+      setSelectedContacts,
+      setType,
+      setUrl,
+      setMemeId,
+      setSelectedChatrooms,
+    } = useContext(MemeSheetContext);
     useEffect(() => {
       if (meme) {
         const { type, shareUrl, id } = meme;
@@ -27,7 +32,10 @@ const MemeShareSheet = forwardRef<BottomSheetRef, ShareSheetProps>(
           <BottomSheet
             ref={ref}
             footerComponent={(props) => <FooterComponent {...props} />}
-            onDismiss={() => setSelectedContacts([])}
+            onDismiss={() => {
+              setSelectedContacts([]);
+              setSelectedChatrooms([]);
+            }}
           >
             {<BottomSheetContent type={meme.type} url={meme.shareUrl} />}
           </BottomSheet>
