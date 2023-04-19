@@ -8,6 +8,8 @@ import {
 } from 'react';
 import { MemeSheetContextType } from './types';
 import * as Contacts from 'expo-contacts';
+import { shareToSMS } from '../shareUtils';
+import useMemeShareMutation from '@hooks/shareData/useShareMemeMutation';
 export const MemeSheetContext = createContext<MemeSheetContextType>({
   selectedContacts: [],
   setSelectedContacts: () => {
@@ -24,6 +26,15 @@ export const MemeSheetContext = createContext<MemeSheetContextType>({
   setLoading: () => {
     console.warn('setLoading is not implemented');
   },
+  setType: () => {
+    console.warn('setType is not implemented');
+  },
+  setUrl: () => {
+    console.warn('setmeme is not implemented');
+  },
+  setMemeId: () => {
+    console.warn('setSelectedContacts is not implemented');
+  },
 });
 
 interface Props {
@@ -34,9 +45,12 @@ export const MemeSheetProvider = ({ children }: Props) => {
   const [selectedContacts, setSelectedContacts] = useState<Contacts.Contact[]>(
     []
   );
+  const { mutate } = useMemeShareMutation();
   const [loading, setLoading] = useState(false);
   const [label, setLabel] = useState('');
-
+  const [type, setType] = useState('');
+  const [url, setUrl] = useState('');
+  const [memeId, setMemeId] = useState('');
   useEffect(() => {
     if (selectedContacts.length > 0) {
       setLabel(`Send Separately (${selectedContacts.length})`);
@@ -46,9 +60,34 @@ export const MemeSheetProvider = ({ children }: Props) => {
   }, [selectedContacts]);
 
   const handleShareContacts = useCallback(async () => {
-    console.log('reached');
-    console.log({ selectedContacts });
-  }, [selectedContacts]);
+    setLoading(true);
+    const contactsWithName = selectedContacts.map((contact) => {
+      const phoneNumbers = contact.phoneNumbers?.map((number) => number.number);
+      const name = contact.name ?? '';
+      const firstPhoneNumber =
+        phoneNumbers && phoneNumbers.length > 0 ? phoneNumbers[0] ?? '' : '';
+      return { contactName: name, contactNo: firstPhoneNumber };
+    });
+    const contactsWithoutName = selectedContacts.flatMap((contact) => {
+      return (
+        contact.phoneNumbers &&
+        contact.phoneNumbers.map((phone) => phone.number)
+      );
+    });
+    try {
+      await mutate({
+        memeId,
+        type: 'external',
+        contactList: contactsWithName,
+      });
+      shareToSMS({ contacts: contactsWithoutName, url, type }).then(() =>
+        setLoading(false)
+      );
+    } catch (error) {
+      console.error('Error:', error);
+      setLoading(false);
+    }
+  }, [selectedContacts, memeId, mutate, type, url]);
 
   const contextValue = useMemo(
     () => ({
@@ -59,6 +98,9 @@ export const MemeSheetProvider = ({ children }: Props) => {
       setLabel,
       setLoading,
       setSelectedContacts,
+      setType,
+      setUrl,
+      setMemeId,
     }),
     [
       handleShareContacts,
@@ -68,6 +110,9 @@ export const MemeSheetProvider = ({ children }: Props) => {
       setLabel,
       setLoading,
       setSelectedContacts,
+      setType,
+      setUrl,
+      setMemeId,
     ]
   );
 

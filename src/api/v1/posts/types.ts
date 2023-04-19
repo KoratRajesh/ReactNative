@@ -56,10 +56,10 @@ export type SaveMemeStatusAPIRawResponse = { success: boolean };
 export type ShareMemeAPIPayload = {
   abortSignal?: AbortSignal;
   authToken: string;
-  chatroomList: string[];
+  chatroomList?: string[];
   memeId: string;
-  platformId: string;
-  sharePlatformName: string;
+  platformId?: string; //
+  sharePlatformName?: string; //
   type: 'internal' | 'external';
-  contactList: { contactName: string; contactNo: string }[];
+  contactList?: { contactName: string; contactNo: string }[]; //
 };
