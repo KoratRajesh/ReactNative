@@ -1,3 +1,4 @@
+import useMemeShareMutation from '@hooks/shareData/useShareMemeMutation';
 import PlatformTile from './components/PlatformTile';
 import {
   shareToInstagramStory,
@@ -12,31 +13,53 @@ import {
 import { PlatformProps } from './types';
 import { Platform, ToastAndroid } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
+import { useContext } from 'react';
+import { MemeSheetContext } from './providers/ShareProvider';
 // import { useAppInitQuery } from '@hooks';
 
 const PlatformSection = ({ type, url }: PlatformProps) => {
+  const { mutate } = useMemeShareMutation();
+  const { memeId } = useContext(MemeSheetContext);
+
   // const { data } = useAppInitQuery();
-  const onSelect = (platform) => {
-    console.log({ platform });
-    switch (platform) {
+  const shareOnPlatform = async (
+    item: { id: number; name: string },
+    shareFn: () => void
+  ) => {
+    try {
+      await mutate({
+        memeId,
+        type: 'external',
+        platformId: item.id.toString(),
+        sharePlatformName: item.name,
+      });
+      shareFn();
+    } catch (error) {
+      throw new Error('Failed to share the meme');
+    }
+  };
+  const onSelect = async (item: { id: number; name: string }) => {
+    switch (item.name) {
       case 'Text':
-        shareToSMS({ type, url, contacts: [] });
+        shareOnPlatform(item, () => shareToSMS({ type, url, contacts: [] }));
         break;
       case 'Snapchat':
-        if (Platform.OS === 'android') {
-          shareToSnapchatAndroid({ type, url });
-        } else if (Platform.OS === 'ios') {
-          shareToSnapchatIOS({ type, url });
-        }
+        shareOnPlatform(item, () => {
+          if (Platform.OS === 'android') {
+            shareToSnapchatAndroid({ type, url });
+          } else if (Platform.OS === 'ios') {
+            shareToSnapchatIOS({ type, url });
+          }
+        });
         break;
       case 'Stories':
-        shareToInstagramStory({ type, url });
+        shareOnPlatform(item, () => shareToInstagramStory({ url, type }));
         break;
       case 'Direct':
-        shareToInstagramDirect({ type, url });
+        shareOnPlatform(item, () => shareToInstagramDirect({ url, type }));
         break;
       case 'Twitter':
-        shareToTwitter({ type, url });
+        shareOnPlatform(item, () => shareToTwitter({ url, type }));
         break;
       case 'Download':
         ToastAndroid.showWithGravity('Downloading', 1000, 0.4);
@@ -47,19 +70,19 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
         });
 
         break;
-      case 'More':
+      case 'Others':
         openShareOptions({ type, url });
         break;
     }
   };
   const arr = [
     { id: 1, name: 'Text' },
-    { id: 2, name: 'Snapchat' },
-    { id: 3, name: 'Stories' },
+    { id: 3, name: 'Twitter' },
+    { id: 4, name: 'Stories' },
     { id: 4, name: 'Direct' },
-    { id: 5, name: 'Twitter' },
+    { id: 5, name: 'Snapchat' },
     { id: 7, name: 'Download' },
-    { id: 8, name: 'More' },
+    { id: 8, name: 'Others' },
   ];
 
   return (
@@ -74,7 +97,7 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
           <PlatformTile
             title={item.name}
             onPress={() => {
-              onSelect(item.name);
+              onSelect(item);
             }}
           />
         );

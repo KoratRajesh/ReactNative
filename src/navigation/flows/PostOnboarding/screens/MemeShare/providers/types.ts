@@ -6,6 +6,7 @@ export type MemeSheetContextType = {
   setType: React.Dispatch<React.SetStateAction<string>>;
   setUrl: React.Dispatch<React.SetStateAction<string>>;
   setMemeId: React.Dispatch<React.SetStateAction<string>>;
+  memeId: string;
   label: string;
   setLabel: React.Dispatch<React.SetStateAction<string>>;
   loading: boolean;

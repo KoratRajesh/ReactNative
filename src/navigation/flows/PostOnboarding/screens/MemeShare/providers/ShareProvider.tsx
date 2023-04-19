@@ -35,6 +35,7 @@ export const MemeSheetContext = createContext<MemeSheetContextType>({
   setMemeId: () => {
     console.warn('setSelectedContacts is not implemented');
   },
+  memeId: '',
 });
 
 interface Props {
@@ -100,6 +101,7 @@ export const MemeSheetProvider = ({ children }: Props) => {
       setSelectedContacts,
       setType,
       setUrl,
+      memeId,
       setMemeId,
     }),
     [
@@ -112,6 +114,7 @@ export const MemeSheetProvider = ({ children }: Props) => {
       setSelectedContacts,
       setType,
       setUrl,
+      memeId,
       setMemeId,
     ]
   );
