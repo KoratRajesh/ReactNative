@@ -9,12 +9,14 @@ import { FooterComponent } from './components/FooterComponent';
 
 const MemeShareSheet = forwardRef<BottomSheetRef, ShareSheetProps>(
   (props: ShareSheetProps, ref) => {
-    const renderFooter = (props) => <FooterComponent {...props} />;
     const { meme } = props;
     if (meme) {
       return (
         <View>
-          <BottomSheet ref={ref} footerComponent={renderFooter}>
+          <BottomSheet
+            ref={ref}
+            footerComponent={(props) => <FooterComponent {...props} />}
+          >
             {<BottomSheetContent type={meme.type} url={meme.shareUrl} />}
           </BottomSheet>
         </View>
