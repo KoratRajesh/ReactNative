@@ -7,7 +7,7 @@ import {
   useState,
 } from 'react';
 import { MemeSheetContextType } from './types';
-
+import * as Contacts from 'expo-contacts';
 export const MemeSheetContext = createContext<MemeSheetContextType>({
   selectedContacts: [],
   setSelectedContacts: () => {
@@ -31,7 +31,9 @@ interface Props {
 }
 
 export const MemeSheetProvider = ({ children }: Props) => {
-  const [selectedContacts, setSelectedContacts] = useState<string[]>([]);
+  const [selectedContacts, setSelectedContacts] = useState<Contacts.Contact[]>(
+    []
+  );
   const [loading, setLoading] = useState(false);
   const [label, setLabel] = useState('');
 

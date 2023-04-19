@@ -1,6 +1,6 @@
 import { ActivityIndicator, View } from 'react-native';
 import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import * as Contacts from 'expo-contacts';
 import styles from './styles';
@@ -8,6 +8,8 @@ import { ShareContactsCard } from './components/ShareContactsCard';
 import { ContactTile } from './components';
 import { dimensions } from '@foundation';
 import { FlatList } from 'react-native-gesture-handler';
+import { MemeSheetContext } from './providers/ShareProvider';
+
 const ContactsSection = ({ onPressSearch }) => {
   const searchBarRef = useRef<SearchBarRef>(null);
   const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
@@ -22,9 +24,8 @@ const ContactsSection = ({ onPressSearch }) => {
   const [permissionStatus, setPermissionStatus] =
     useState<Contacts.PermissionStatus>();
   const [contacts, setContacts] = useState<Contacts.Contact[]>([]);
-  const [selectedContacts, setSelectedContacts] = useState<Contacts.Contact[]>(
-    []
-  );
+  const { selectedContacts, setSelectedContacts } =
+    useContext(MemeSheetContext);
   const [loading, setLoading] = useState(false);
   const [pageNumber, setPageNumber] = useState(0);
   const [hasNextPage, setHasNextPage] = useState(true);
@@ -104,7 +105,7 @@ const ContactsSection = ({ onPressSearch }) => {
         }
       }
     },
-    [selectedContacts]
+    [selectedContacts, setSelectedContacts]
   );
   return (
     <Show

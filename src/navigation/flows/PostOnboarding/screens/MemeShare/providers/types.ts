@@ -1,6 +1,7 @@
+import * as Contacts from 'expo-contacts';
 export type MemeSheetContextType = {
-  selectedContacts: string[];
-  setSelectedContacts: React.Dispatch<React.SetStateAction<string[]>>;
+  selectedContacts: Contacts.Contact[];
+  setSelectedContacts: React.Dispatch<React.SetStateAction<Contacts.Contact[]>>;
   handleShareContacts: () => Promise<void>;
   label: string;
   loading: boolean;

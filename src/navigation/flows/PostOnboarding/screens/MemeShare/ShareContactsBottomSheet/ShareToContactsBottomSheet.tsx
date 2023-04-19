@@ -1,5 +1,4 @@
 import { View } from 'react-native';
-
 import {
   BackIcon,
   BottomSheet,
@@ -10,14 +9,14 @@ import {
 } from '@components';
 import * as Contacts from 'expo-contacts';
 import { Image } from 'expo-image';
-import { forwardRef, useEffect, useState } from 'react';
+import { forwardRef, useContext, useEffect, useState } from 'react';
 import { ContactShareProps } from './types';
 import styles from './styles';
 import { ContactTile } from '../components';
-import { Contact } from 'expo-contacts';
 import { FlatList } from 'react-native-gesture-handler';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { FooterComponent } from '../components/FooterComponent';
+import { MemeSheetContext } from '../providers/ShareProvider';
 const ShareToContactsBottomSheet = forwardRef<
   BottomSheetRef,
   ContactShareProps
@@ -36,7 +35,8 @@ const BottomSheetContent = ({ onPressBack }: ContactShareProps) => {
 
   const [searchText, setSearchText] = useState('');
   const [contacts, setContacts] = useState<Contacts.Contact[]>([]);
-  const [selectedContacts, setSelectedContacts] = useState<Contact[]>([]);
+  const { selectedContacts, setSelectedContacts } =
+    useContext(MemeSheetContext);
   const [loading, setLoading] = useState(false);
   const [pageNumber, setPageNumber] = useState(0);
   const [hasNextPage, setHasNextPage] = useState(true);
