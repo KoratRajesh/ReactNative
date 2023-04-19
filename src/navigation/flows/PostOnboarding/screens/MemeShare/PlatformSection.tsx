@@ -15,10 +15,12 @@ import { Platform, ToastAndroid } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 import { useContext } from 'react';
 import { MemeSheetContext } from './providers/ShareProvider';
+import useMemeDownloadMutation from '@hooks/shareData/useDownloadMemeMutation';
 // import { useAppInitQuery } from '@hooks';
 
 const PlatformSection = ({ type, url }: PlatformProps) => {
   const { mutate } = useMemeShareMutation();
+  const downloadMutation = useMemeDownloadMutation();
   const { memeId } = useContext(MemeSheetContext);
 
   // const { data } = useAppInitQuery();
@@ -63,6 +65,7 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
         break;
       case 'Download':
         ToastAndroid.showWithGravity('Downloading', 1000, 0.4);
+        downloadMutation.mutate({ memeId });
         saveMediaToGallery({ type, url }).then((shared) => {
           if (shared) {
             ToastAndroid.showWithGravity('Meme Downloaded!', 1000, 0.4);

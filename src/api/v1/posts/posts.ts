@@ -9,6 +9,7 @@ import {
   SaveMemeStatusAPIPayload,
   SaveMemeStatusAPIRawResponse,
   ShareMemeAPIPayload,
+  DownloadMemeAPIPayload,
   SwipeableContentAPIPayload,
   SwipeableContentAPIRawResponse,
 } from './types';
@@ -139,9 +140,9 @@ export const saveMemeStatus = async ({
     );
   }
 };
+
 export const memeShare = async (payload: ShareMemeAPIPayload) => {
   const { abortSignal, authToken, ...data } = payload;
-  console.log({ payload });
   const { success } = await fetcher<SaveMemeStatusAPIRawResponse>(
     `${PATH_PREFIX}/interact/share/${data.memeId}`,
     {
@@ -164,6 +165,21 @@ export const memeShare = async (payload: ShareMemeAPIPayload) => {
       signal: abortSignal,
     }
   );
+  if (!success) {
+    throw new Error(`Failed to record meme share`);
+  }
+};
+
+export const memeDownload = async (payload: DownloadMemeAPIPayload) => {
+  const { authToken, memeId } = payload;
+  const { success } = await fetcher<SaveMemeStatusAPIRawResponse>(
+    `${PATH_PREFIX}/interact/${memeId}/save`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    }
+  );
+  console.log(success);
   if (!success) {
     throw new Error(`Failed to record meme share`);
   }

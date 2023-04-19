@@ -53,6 +53,11 @@ export type SaveMemeStatusAPIPayload = {
 
 export type SaveMemeStatusAPIRawResponse = { success: boolean };
 
+export type DownloadMemeAPIPayload = {
+  abortSignal?: AbortSignal;
+  authToken: string;
+  memeId: string;
+};
 export type ShareMemeAPIPayload = {
   abortSignal?: AbortSignal;
   authToken: string;
