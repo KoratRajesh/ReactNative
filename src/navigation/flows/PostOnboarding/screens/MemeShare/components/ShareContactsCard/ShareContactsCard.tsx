@@ -4,12 +4,15 @@ import { Image } from 'expo-image';
 
 import * as Contacts from 'expo-contacts';
 import styles from './styles';
-import { Show, StyledText } from '@components';
+import { BottomSheetRef, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useChatListQuery } from '@hooks';
 import { useRecentShareListQuery } from '@hooks';
-import { useEffect, useState } from 'react';
-const ShareContactsCard = () => {
+import { RefObject, useEffect, useState } from 'react';
+type IProps = {
+  contactSearchRef: RefObject<BottomSheetRef>;
+};
+const ShareContactsCard = ({ contactSearchRef }: IProps) => {
   const { data } = useChatListQuery({
     chatListType: 'both',
     chatRoomType: 'both',
@@ -51,7 +54,14 @@ const ShareContactsCard = () => {
 
     console.log(status);
   };
-
+  const onPressHandler = () => {
+    console.log(permissionStatus);
+    if (permissionStatus === 'granted') {
+      contactSearchRef.current?.present();
+    } else {
+      askForContactPermission();
+    }
+  };
   return (
     <Show
       fallback={
@@ -64,6 +74,7 @@ const ShareContactsCard = () => {
               borderWidth: 1,
             },
           ]}
+          onPress={onPressHandler}
         >
           <View style={styles.infoWrapper}>
             <View style={{ flex: 1 }}>

@@ -28,6 +28,7 @@ const styles = StyleSheet.create({
   wrapper: {
     backgroundColor: colors.white,
     borderRadius: borderRadii.md,
+    marginBottom: dimensions[18],
     marginHorizontal: dimensions[5],
     marginTop: dimensions[4],
     paddingHorizontal: dimensions[5],

@@ -1,6 +1,19 @@
 import { ActivityIndicator, View } from 'react-native';
-import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import {
+  BottomSheetRef,
+  SearchBar,
+  SearchBarRef,
+  Show,
+  StyledText,
+} from '@components';
+import {
+  RefObject,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import * as Contacts from 'expo-contacts';
 import styles from './styles';
@@ -9,8 +22,16 @@ import { ContactTile } from './components';
 import { dimensions } from '@foundation';
 import { FlatList } from 'react-native-gesture-handler';
 import { MemeSheetContext } from './providers/ShareProvider';
-
-const ContactsSection = ({ onPressSearch }) => {
+type IProps = {
+  onPressSearch: () => void;
+  chatDataLength: number | undefined;
+  contactSearchRef: RefObject<BottomSheetRef>;
+};
+const ContactsSection = ({
+  onPressSearch,
+  chatDataLength,
+  contactSearchRef,
+}: IProps) => {
   const searchBarRef = useRef<SearchBarRef>(null);
   const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
   const blurHandler = () => {
@@ -23,6 +44,7 @@ const ContactsSection = ({ onPressSearch }) => {
   const PAGE_SIZE = 20;
   const [permissionStatus, setPermissionStatus] =
     useState<Contacts.PermissionStatus>();
+  console.log(permissionStatus);
   const [contacts, setContacts] = useState<Contacts.Contact[]>([]);
   const { selectedContacts, setSelectedContacts } =
     useContext(MemeSheetContext);
@@ -107,10 +129,12 @@ const ContactsSection = ({ onPressSearch }) => {
     },
     [selectedContacts, setSelectedContacts]
   );
+  const hasNoChats = chatDataLength == 0;
+  console.log(!hasNoChats);
   return (
     <Show
-      fallback={<ShareContactsCard />}
-      when={permissionStatus === Contacts.PermissionStatus.GRANTED}
+      fallback={<ShareContactsCard contactSearchRef={contactSearchRef} />}
+      when={hasNoChats}
     >
       <View style={styles.contactWrapper}>
         <StyledText variant="h4">Contacts</StyledText>

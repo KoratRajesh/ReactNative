@@ -10,9 +10,14 @@ import PlatformSection from './PlatformSection';
 import { SearchChatlistBottomSheet } from './SearchChatlistBottomSheet';
 import { useRef } from 'react';
 import { ShareToContactsBottomSheet } from './ShareContactsBottomSheet';
+import { useChatListQuery } from '@hooks';
 const BottomSheetContent = ({ url, type }) => {
   const chatListSearchRef = useRef<BottomSheetRef>(null);
   const contactSearchRef = useRef<BottomSheetRef>(null);
+  const { data, isLoading, isError } = useChatListQuery({
+    chatListType: 'both',
+    chatRoomType: 'both',
+  });
   return (
     <View style={styles.container}>
       <View style={{ backgroundColor: colors.chillGrey1 }}>
@@ -32,8 +37,10 @@ const BottomSheetContent = ({ url, type }) => {
           console.log(list);
         }}
       />
-      <ChatDMSection />
+      <ChatDMSection data={data} isError={isError} isLoading={isLoading} />
       <ContactsSection
+        chatDataLength={data ? data.length : null}
+        contactSearchRef={contactSearchRef}
         onPressSearch={() => {
           contactSearchRef.current?.present();
         }}

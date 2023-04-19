@@ -9,5 +9,6 @@ export const styles = StyleSheet.create({
   },
   container: {
     backgroundColor: colors.white,
+    height: 100,
   },
 });
