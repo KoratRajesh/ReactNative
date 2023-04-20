@@ -143,6 +143,7 @@ export const saveMemeStatus = async ({
 
 export const memeShare = async (payload: ShareMemeAPIPayload) => {
   const { abortSignal, authToken, ...data } = payload;
+  console.log('reached one two three');
   const { success } = await fetcher<SaveMemeStatusAPIRawResponse>(
     `${PATH_PREFIX}/interact/share/${data.memeId}`,
     {
@@ -160,7 +161,7 @@ export const memeShare = async (payload: ShareMemeAPIPayload) => {
           })),
         }),
         type: data.type,
-        ...(data.chatroomList && { chatroomList: data.chatroomList }),
+        ...(data.chatroomList && { chatroom_list: data.chatroomList }),
       }),
       signal: abortSignal,
     }

@@ -71,6 +71,7 @@ export const MemeSheetProvider = ({ children }: Props) => {
     try {
       if (selectedChatrooms.length > 0) {
         const chatroomList = selectedChatrooms.map((room) => room.chatRoomId);
+        console.log('hi');
         await mutate({
           memeId,
           type: 'internal',
@@ -79,6 +80,7 @@ export const MemeSheetProvider = ({ children }: Props) => {
         setLoading(false);
         setLabel('Sent Successfully');
       } else {
+        console.log('hello');
         const contactsWithName = selectedContacts.map((contact) => {
           const phoneNumbers = contact.phoneNumbers?.map(
             (number) => number.number

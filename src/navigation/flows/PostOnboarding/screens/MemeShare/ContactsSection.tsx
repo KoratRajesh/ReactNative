@@ -44,7 +44,6 @@ const ContactsSection = ({
   const PAGE_SIZE = 20;
   const [permissionStatus, setPermissionStatus] =
     useState<Contacts.PermissionStatus>();
-  console.log(permissionStatus);
   const [contacts, setContacts] = useState<Contacts.Contact[]>([]);
   const { selectedContacts, setSelectedContacts } =
     useContext(MemeSheetContext);
@@ -133,7 +132,7 @@ const ContactsSection = ({
   return (
     <Show
       fallback={<ShareContactsCard contactSearchRef={contactSearchRef} />}
-      when={hasNoChats}
+      when={hasNoChats || permissionStatus !== 'granted'}
     >
       <View style={styles.contactWrapper}>
         <StyledText variant="h4">Contacts</StyledText>
