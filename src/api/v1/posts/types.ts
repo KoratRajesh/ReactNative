@@ -66,5 +66,5 @@ export type ShareMemeAPIPayload = {
   platformId?: string; //
   sharePlatformName?: string; //
   type: 'internal' | 'external';
-  contactList?: { contactName: string; contactNo: string }[]; //
+  contactList?: { contact_name: string; contact_no: string }[]; //
 };

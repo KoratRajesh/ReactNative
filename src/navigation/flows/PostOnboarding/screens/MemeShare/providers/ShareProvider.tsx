@@ -90,7 +90,7 @@ export const MemeSheetProvider = ({ children }: Props) => {
             phoneNumbers && phoneNumbers.length > 0
               ? phoneNumbers[0] ?? ''
               : '';
-          return { contactName: name, contactNo: firstPhoneNumber };
+          return { contact_name: name, contact_no: firstPhoneNumber };
         });
         const contactsWithoutName = selectedContacts.flatMap((contact) => {
           return (

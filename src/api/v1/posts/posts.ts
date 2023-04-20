@@ -143,8 +143,7 @@ export const saveMemeStatus = async ({
 
 export const memeShare = async (payload: ShareMemeAPIPayload) => {
   const { abortSignal, authToken, ...data } = payload;
-  console.log('reached one two three');
-  const { success } = await fetcher<SaveMemeStatusAPIRawResponse>(
+  const response = await fetcher<SaveMemeStatusAPIRawResponse>(
     `${PATH_PREFIX}/interact/share/${data.memeId}`,
     {
       method: 'POST',
@@ -155,10 +154,7 @@ export const memeShare = async (payload: ShareMemeAPIPayload) => {
         }),
         ...(data.platformId && { platformId: data.platformId }),
         ...(data.contactList && {
-          contactList: data.contactList.map((item) => ({
-            contact_no: item.contactNo,
-            contact_name: item.contactName,
-          })),
+          contact_list: data.contactList,
         }),
         type: data.type,
         ...(data.chatroomList && { chatroom_list: data.chatroomList }),
@@ -166,8 +162,7 @@ export const memeShare = async (payload: ShareMemeAPIPayload) => {
       signal: abortSignal,
     }
   );
-  console.log(success);
-  if (!success) {
+  if (!response.success) {
     throw new Error(`Failed to record meme share`);
   }
 };
@@ -181,7 +176,6 @@ export const memeDownload = async (payload: DownloadMemeAPIPayload) => {
       headers: getHeaders({ authToken }),
     }
   );
-  console.log(success);
   if (!success) {
     throw new Error(`Failed to record meme share`);
   }
