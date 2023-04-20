@@ -1,4 +1,4 @@
-import { MemeSwipeableItem, RecentlySharedUser } from '@types';
+import { MemeSwipeableItem } from '@types';
 import { Social } from 'react-native-share';
 
 export interface PlatformProps {
@@ -14,8 +14,4 @@ export interface ShareOptionProps {
 
 export interface ShareSheetProps {
   meme?: MemeSwipeableItem;
-}
-
-export interface RecentSectionPropType {
-  onChangeSelection: (list: RecentlySharedUser[]) => void;
 }

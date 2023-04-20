@@ -1,53 +1,61 @@
 import { View } from 'react-native';
-import { FlashList } from '@shopify/flash-list';
-
 import { Show, StyledText } from '@components';
-
 import { RecentTile } from './components/RecentTile';
 import { useRecentShareListQuery } from '@hooks';
-import { RecentSectionPropType } from './types';
 import { useCallback, useState } from 'react';
 import { RecentlySharedUser } from '@types';
+import { dimensions } from '@foundation';
+import { FlatList } from 'react-native-gesture-handler';
 
-const RecentSection = ({ onChangeSelection }: RecentSectionPropType) => {
+const RecentSection = () => {
   const { data } = useRecentShareListQuery({});
   const [selectedUsers, setSelectedUsers] = useState<RecentlySharedUser[]>([]);
-  const toggleSelection = useCallback(
-    (selectedUser: RecentlySharedUser) => {
-      onChangeSelection([...selectedUsers]);
-      const isSelected = selectedUsers.some(
-        (recentUser) => recentUser.id === selectedUser.id
-      );
 
+  const toggleSelection = useCallback(
+    (item: RecentlySharedUser) => {
+      const isSelected = selectedUsers.some(
+        (user) =>
+          user.internalShareMeta.shareWithUserId ===
+          item.internalShareMeta.shareWithUserId
+      );
       if (isSelected) {
         setSelectedUsers((prevState) =>
-          prevState.filter((user) => user.id !== selectedUser.id)
+          prevState.filter(
+            (user) =>
+              user.internalShareMeta.shareWithUserId !==
+              item.internalShareMeta.shareWithUserId
+          )
         );
       } else {
-        setSelectedUsers((prevState) => [...prevState, selectedUser]);
+        setSelectedUsers((prevState) => [...prevState, item]);
       }
     },
-    [selectedUsers, onChangeSelection]
+    [selectedUsers]
   );
 
   return (
     <Show when={(data?.length ?? 0) > 0}>
-      <View>
-        <StyledText variant="c1-m">Recents</StyledText>
-        <FlashList
+      <View style={{ marginHorizontal: 20 }}>
+        <StyledText variant="h4">Recents</StyledText>
+        <FlatList
           horizontal
           data={data}
-          estimatedItemSize={10}
           showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{
+            paddingVertical: dimensions[2],
+          }}
           renderItem={({ item }) => {
+            const isSelected = selectedUsers.some(
+              (user) =>
+                user.internalShareMeta.shareWithUserId ===
+                item.internalShareMeta.shareWithUserId
+            );
             return (
               <RecentTile
-                imageUrl={item.profileUrl}
-                isContact={!!item.contactNo}
-                name={item.userName}
-                isSelected={
-                  selectedUsers.filter((user) => item.id === user.id).length > 0
-                }
+                imageUrl={item.internalShareMeta.profilePhoto}
+                isContact={!!item.externalShareMeta.contactNo}
+                isSelected={isSelected}
+                name={item.internalShareMeta.userName}
                 onPress={() => {
                   toggleSelection(item);
                 }}

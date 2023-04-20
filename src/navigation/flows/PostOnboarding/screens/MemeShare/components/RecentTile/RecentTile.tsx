@@ -1,8 +1,8 @@
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 
 import styles from './styles';
-import { StyledText } from '@components';
+import { InnerShadowView, StyledText, TickIcon } from '@components';
 import { colors, dimensions } from '@foundation';
 import { RecentTileProps } from './types';
 const RecentTile = ({
@@ -12,25 +12,40 @@ const RecentTile = ({
   onPress,
   isContact,
 }: RecentTileProps) => {
+  const TILE_BUTTON_SHADOW = {
+    x: 0,
+    y: dimensions[1],
+  };
+
   return (
-    <Pressable style={styles.wrapper} onPress={onPress}>
-      <Image
-        style={isSelected ? styles.selectedIcon : styles.icon}
-        source={
-          isContact
-            ? require('@assets/images/share-modal/contact-icon.png')
-            : imageUrl
-        }
-      />
-      <StyledText
-        variant="c1-m"
-        style={{
-          color: isSelected ? colors.trexPurple : colors.vampireBlack,
-          marginTop: dimensions[1],
-        }}
-      >
-        {name}
-      </StyledText>
+    <Pressable onPress={onPress}>
+      <View style={styles.wrapper}>
+        <View>
+          <Image
+            style={isSelected ? styles.imageSelected : styles.imageUnSelected}
+            source={
+              isContact
+                ? require('@assets/images/share-modal/contact-icon.png')
+                : imageUrl
+            }
+          />
+          {isSelected ? <InnerShadowView
+              shadowOffset={TILE_BUTTON_SHADOW}
+              style={styles.innerShadowStyles}
+            >
+              <TickIcon color={colors.black} size={dimensions[4]} />
+            </InnerShadowView> : null}
+        </View>
+        <StyledText
+          variant="c1-m"
+          style={{
+            color: isSelected ? colors.onyx : colors.black,
+            textAlign: 'center',
+          }}
+        >
+          {name.length > 8 ? `${name.slice(0, 8)}..` : name}
+        </StyledText>
+      </View>
     </Pressable>
   );
 };
