@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'column',
     justifyContent: 'center',
-    marginRight: dimensions[2.5],
+    paddingRight: dimensions[2.5],
   },
 });
 

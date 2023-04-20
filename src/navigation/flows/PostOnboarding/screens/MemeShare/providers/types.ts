@@ -1,5 +1,8 @@
-import { RecentlySharedUser } from '@types';
 import * as Contacts from 'expo-contacts';
+export type ISelectedChatRoom = {
+  chatRoomId: string;
+  userIds: number[];
+};
 export type MemeSheetContextType = {
   selectedContacts: Contacts.Contact[];
   setSelectedContacts: React.Dispatch<React.SetStateAction<Contacts.Contact[]>>;
@@ -12,8 +15,8 @@ export type MemeSheetContextType = {
   setLabel: React.Dispatch<React.SetStateAction<string>>;
   loading: boolean;
   setLoading: React.Dispatch<React.SetStateAction<boolean>>;
-  selectedChatrooms: string[];
-  setSelectedChatrooms: React.Dispatch<React.SetStateAction<string[]>>;
-  selectedUsers: RecentlySharedUser[];
-  setSelectedUsers: React.Dispatch<React.SetStateAction<RecentlySharedUser[]>>;
+  selectedChatrooms: ISelectedChatRoom[];
+  setSelectedChatrooms: React.Dispatch<
+    React.SetStateAction<ISelectedChatRoom[]>
+  >;
 };

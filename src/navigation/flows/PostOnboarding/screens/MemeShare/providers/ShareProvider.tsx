@@ -6,11 +6,10 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { MemeSheetContextType } from './types';
+import { ISelectedChatRoom, MemeSheetContextType } from './types';
 import * as Contacts from 'expo-contacts';
 import { shareToSMS } from '../shareUtils';
 import useMemeShareMutation from '@hooks/shareData/useShareMemeMutation';
-import { RecentlySharedUser } from '@types';
 const outOfScopeFn = () => console.warn('You are using it out of scope');
 export const MemeSheetContext = createContext<MemeSheetContextType>({
   selectedContacts: [],
@@ -28,8 +27,6 @@ export const MemeSheetContext = createContext<MemeSheetContextType>({
   setMemeId: outOfScopeFn,
   selectedChatrooms: [],
   setSelectedChatrooms: outOfScopeFn,
-  selectedUsers: [],
-  setSelectedUsers: outOfScopeFn,
 });
 
 interface Props {
@@ -40,8 +37,9 @@ export const MemeSheetProvider = ({ children }: Props) => {
   const [selectedContacts, setSelectedContacts] = useState<Contacts.Contact[]>(
     []
   );
-  const [selectedChatrooms, setSelectedChatrooms] = useState<string[]>([]);
-  const [selectedUsers, setSelectedUsers] = useState<RecentlySharedUser[]>([]);
+  const [selectedChatrooms, setSelectedChatrooms] = useState<
+    ISelectedChatRoom[]
+  >([]);
 
   const { mutate } = useMemeShareMutation();
   const [loading, setLoading] = useState(false);
@@ -57,13 +55,13 @@ export const MemeSheetProvider = ({ children }: Props) => {
     }
   }, [selectedContacts]);
   const handleShareContacts = useCallback(async () => {
-    // setLoading(true);
+    setLoading(true);
     try {
       if (selectedChatrooms.length > 0) {
         await mutate({
           memeId,
           type: 'internal',
-          chatroomList: selectedChatrooms,
+          chatroomList: selectedChatrooms.map((room) => room.chatRoomId),
         });
         setLoading(false);
         setLabel('Sent Successfully');
@@ -115,8 +113,6 @@ export const MemeSheetProvider = ({ children }: Props) => {
       setMemeId,
       selectedChatrooms,
       setSelectedChatrooms,
-      selectedUsers,
-      setSelectedUsers,
     }),
     [
       handleShareContacts,
@@ -132,8 +128,6 @@ export const MemeSheetProvider = ({ children }: Props) => {
       setMemeId,
       selectedChatrooms,
       setSelectedChatrooms,
-      selectedUsers,
-      setSelectedUsers,
     ]
   );
 

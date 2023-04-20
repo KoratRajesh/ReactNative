@@ -32,7 +32,7 @@ const BottomSheetContent = ({ url, type }) => {
           <PlatformSection type={type} url={url} />
         </View>
       </View>
-      <RecentSection />
+      <RecentSection chatRoomData={data} />
       <ChatDMSection data={data} isError={isError} isLoading={isLoading} />
       <ContactsSection
         chatDataLength={data ? data.length : undefined}
