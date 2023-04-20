@@ -10,7 +10,6 @@ import { MemeSheetContextType } from './types';
 import * as Contacts from 'expo-contacts';
 import { shareToSMS } from '../shareUtils';
 import useMemeShareMutation from '@hooks/shareData/useShareMemeMutation';
-import { AllChatRoom } from '@hooks/chatData/useChatListQuery/types';
 import { RecentlySharedUser } from '@types';
 const outOfScopeFn = () => console.warn('You are using it out of scope');
 export const MemeSheetContext = createContext<MemeSheetContextType>({
@@ -41,7 +40,7 @@ export const MemeSheetProvider = ({ children }: Props) => {
   const [selectedContacts, setSelectedContacts] = useState<Contacts.Contact[]>(
     []
   );
-  const [selectedChatrooms, setSelectedChatrooms] = useState<AllChatRoom[]>([]);
+  const [selectedChatrooms, setSelectedChatrooms] = useState<string[]>([]);
   const [selectedUsers, setSelectedUsers] = useState<RecentlySharedUser[]>([]);
 
   const { mutate } = useMemeShareMutation();
@@ -58,14 +57,13 @@ export const MemeSheetProvider = ({ children }: Props) => {
     }
   }, [selectedContacts]);
   const handleShareContacts = useCallback(async () => {
-    setLoading(true);
+    // setLoading(true);
     try {
       if (selectedChatrooms.length > 0) {
-        const chatroomList = selectedChatrooms.map((room) => room.chatRoomId);
         await mutate({
           memeId,
           type: 'internal',
-          chatroomList,
+          chatroomList: selectedChatrooms,
         });
         setLoading(false);
         setLabel('Sent Successfully');

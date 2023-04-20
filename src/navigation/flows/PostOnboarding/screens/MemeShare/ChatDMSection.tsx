@@ -22,20 +22,18 @@ const ChatDMSection = ({ data, isError, isLoading }: IParams) => {
   });
 
   const toggleSelection = useCallback(
-    (selectedChatroom) => {
+    (selectedChatroomId) => {
       const isSelected = !!selectedChatrooms.find(
-        (chatroom) => chatroom.chatRoomId === selectedChatroom.chatRoomId
+        (id) => id === selectedChatroomId
       );
 
       if (isSelected) {
         setSelectedChatrooms((prevState) =>
-          prevState.filter(
-            (chatroom) => chatroom.chatRoomId !== selectedChatroom.chatRoomId
-          )
+          prevState.filter((id) => id !== selectedChatroomId)
         );
       } else {
         setSelectedChatrooms((prevState) => {
-          return [...prevState, selectedChatroom];
+          return [...prevState, selectedChatroomId];
         });
       }
     },
@@ -68,12 +66,11 @@ const ChatDMSection = ({ data, isError, isLoading }: IParams) => {
                 imageUrl={otherUserDetails?.profilePicUrl ?? ''}
                 name={otherUserDetails?.firstName ?? ''}
                 isSelected={
-                  selectedChatrooms.filter(
-                    (chatroom) => chatroom.chatRoomId === item.chatRoomId
-                  ).length > 0
+                  selectedChatrooms.filter((id) => id === item.chatRoomId)
+                    .length > 0
                 }
                 onPress={() => {
-                  toggleSelection(item);
+                  toggleSelection(item.chatRoomId);
                 }}
               />
             );
