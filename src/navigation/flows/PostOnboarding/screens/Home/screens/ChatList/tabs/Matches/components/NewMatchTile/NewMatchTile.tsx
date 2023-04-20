@@ -9,11 +9,11 @@ import styles from './styles';
 import type { Props, RingProps } from './types';
 
 const MS_IN_HOUR = 3600000;
-const MS_IN_DAY = 24 * MS_IN_HOUR;
+const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
 
 const NewMatchTile = ({ createdAt, name, profilePicUrl, onPress }: Props) => {
-  const msLeft = createdAt + MS_IN_DAY - Date.now();
-  const percentLeft = (msLeft * 100) / MS_IN_DAY;
+  const msLeft = createdAt + MS_IN_TWO_DAYS - Date.now();
+  const percentLeft = (msLeft * 100) / MS_IN_TWO_DAYS;
   const hoursLeft = Math.round(msLeft / MS_IN_HOUR);
 
   return (
