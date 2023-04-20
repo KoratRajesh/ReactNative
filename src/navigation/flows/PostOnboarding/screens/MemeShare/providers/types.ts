@@ -1,4 +1,5 @@
 import { AllChatRoom } from '@hooks/chatData/useChatListQuery/types';
+import { RecentlySharedUser } from '@types';
 import * as Contacts from 'expo-contacts';
 export type MemeSheetContextType = {
   selectedContacts: Contacts.Contact[];
@@ -14,4 +15,6 @@ export type MemeSheetContextType = {
   setLoading: React.Dispatch<React.SetStateAction<boolean>>;
   selectedChatrooms: AllChatRoom[];
   setSelectedChatrooms: React.Dispatch<React.SetStateAction<AllChatRoom[]>>;
+  selectedUsers: RecentlySharedUser[];
+  setSelectedUsers: React.Dispatch<React.SetStateAction<RecentlySharedUser[]>>;
 };

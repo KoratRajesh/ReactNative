@@ -13,12 +13,15 @@ const FooterComponent = (props) => {
     loading,
     selectedContacts,
     selectedChatrooms,
+    selectedUsers,
   } = useContext(MemeSheetContext);
   useEffect(() => {
     setLabel('Send Separately');
   }, [setLabel]);
   const isDisabled = !(
-    selectedContacts.length > 0 || selectedChatrooms.length > 0
+    selectedContacts.length > 0 ||
+    selectedChatrooms.length > 0 ||
+    selectedUsers.length > 0
   );
   return (
     <BottomSheetFooter {...props}>

@@ -2,14 +2,15 @@ import { View } from 'react-native';
 import { Show, StyledText } from '@components';
 import { RecentTile } from './components/RecentTile';
 import { useRecentShareListQuery } from '@hooks';
-import { useCallback, useState } from 'react';
+import { useCallback, useContext } from 'react';
 import { RecentlySharedUser } from '@types';
 import { dimensions } from '@foundation';
 import { FlatList } from 'react-native-gesture-handler';
+import { MemeSheetContext } from './providers/ShareProvider';
 
 const RecentSection = () => {
   const { data } = useRecentShareListQuery({});
-  const [selectedUsers, setSelectedUsers] = useState<RecentlySharedUser[]>([]);
+  const { selectedUsers, setSelectedUsers } = useContext(MemeSheetContext);
 
   const toggleSelection = useCallback(
     (item: RecentlySharedUser) => {
@@ -30,7 +31,7 @@ const RecentSection = () => {
         setSelectedUsers((prevState) => [...prevState, item]);
       }
     },
-    [selectedUsers]
+    [selectedUsers, setSelectedUsers]
   );
 
   return (
