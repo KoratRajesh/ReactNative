@@ -12,6 +12,8 @@ const MemeShareSheet = forwardRef<BottomSheetRef, ShareSheetProps>(
   (props: ShareSheetProps, ref) => {
     const { meme } = props;
     const {
+      selectedContacts,
+      selectedChatrooms,
       setSelectedContacts,
       setType,
       setUrl,
@@ -31,7 +33,11 @@ const MemeShareSheet = forwardRef<BottomSheetRef, ShareSheetProps>(
         <View>
           <BottomSheet
             ref={ref}
-            footerComponent={(props) => <FooterComponent {...props} />}
+            footerComponent={
+              selectedContacts.length > 0 || selectedChatrooms.length > 0
+                ? (props) => <FooterComponent {...props} />
+                : () => <View />
+            }
             onDismiss={() => {
               setSelectedContacts([]);
               setSelectedChatrooms([]);
