@@ -9,7 +9,6 @@ const fetcher = async <TResponse>(path: RequestInfo, config?: RequestInit) => {
   const parsedResponse = await response.json();
 
   if (!response.ok) {
-    console.log(parsedResponse);
     throw new Error(JSON.stringify(parsedResponse));
   }
 

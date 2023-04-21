@@ -53,8 +53,7 @@ const ShareContactsCard = ({ contactSearchRef }: IProps) => {
 
   const askForContactPermission = async () => {
     const { status } = await Contacts.requestPermissionsAsync();
-
-    console.log(status);
+    setPermissionStatus(status);
   };
   const onPressHandler = () => {
     if (permissionStatus === 'granted') {

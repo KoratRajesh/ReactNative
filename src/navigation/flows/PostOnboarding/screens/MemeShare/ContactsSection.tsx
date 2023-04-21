@@ -128,11 +128,22 @@ const ContactsSection = ({
     },
     [selectedContacts, setSelectedContacts]
   );
-  const hasNoChats = chatDataLength == 0;
+  const showContactsCondition = () => {
+    const hasNoChats = chatDataLength == 0;
+    if (permissionStatus !== 'granted') {
+      return false;
+    } else {
+      if (hasNoChats) {
+        return true;
+      } else {
+        return false;
+      }
+    }
+  };
   return (
     <Show
       fallback={<ShareContactsCard contactSearchRef={contactSearchRef} />}
-      when={hasNoChats || permissionStatus !== 'granted'}
+      when={showContactsCondition()}
     >
       <View style={styles.contactWrapper}>
         <StyledText variant="h4">Contacts</StyledText>
