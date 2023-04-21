@@ -5,19 +5,27 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   circle: {
     aspectRatio: 1 / 1,
-    backgroundColor: colors.breezeBlue2,
     borderColor: colors.breezeBlue5,
     borderRadius: borderRadii['full'],
     borderWidth: borderWidths['thickest'],
-    height: dimensions[9],
     overflow: 'hidden',
+    width: dimensions[9],
   },
   circleWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
     height: '100%',
     justifyContent: 'center',
-    paddingRight: dimensions[7],
+  },
+  firstCircle: {
+    transform: [{ translateX: dimensions[2] }],
+    zIndex: 1,
+  },
+  innerCircle: {
+    aspectRatio: 1 / 1,
+    borderRadius: borderRadii['full'],
+    overflow: 'hidden',
+    width: '100%',
   },
   secondCircle: {
     position: 'absolute',
