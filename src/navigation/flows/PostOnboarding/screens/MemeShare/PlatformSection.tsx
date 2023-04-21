@@ -11,19 +11,48 @@ import {
   saveMediaToGallery,
 } from './shareUtils';
 import { PlatformProps } from './types';
-import { Platform, ToastAndroid } from 'react-native';
+import { Linking, Platform, ToastAndroid, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
-import { useContext } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { MemeSheetContext } from './providers/ShareProvider';
 import useMemeDownloadMutation from '@hooks/shareData/useDownloadMemeMutation';
+import Share from 'react-native-share';
+import { PlatformData, platformData } from './platformData';
 // import { useAppInitQuery } from '@hooks';
 
 const PlatformSection = ({ type, url }: PlatformProps) => {
   const { mutate } = useMemeShareMutation();
   const downloadMutation = useMemeDownloadMutation();
   const { memeId } = useContext(MemeSheetContext);
-
-  // const { data } = useAppInitQuery();
+  const [platforms, setPlatforms] = useState<PlatformData>(platformData);
+  const [isPlatformInfoReady, setIsPlatformInfoReady] = useState(false);
+  const showAndroidToast = (text: string) => {
+    if (Platform.OS === 'android') {
+      ToastAndroid.showWithGravity(text, 1000, 0.4);
+    }
+  };
+  const isAppInstalled = async (packageName: string): Promise<boolean> => {
+    if (packageName.startsWith('com.')) {
+      if (Platform.OS === 'android') {
+        try {
+          const { isInstalled } = await Share.isPackageInstalled(packageName);
+          return isInstalled;
+        } catch (e) {
+          return false;
+        }
+      } else {
+        const appUrlScheme = `${packageName}://`;
+        try {
+          await Linking.canOpenURL(appUrlScheme);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+    } else {
+      return true;
+    }
+  };
   const shareOnPlatform = async (
     item: { id: number; name: string },
     shareFn: () => void
@@ -64,11 +93,11 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
         shareOnPlatform(item, () => shareToTwitter({ url, type }));
         break;
       case 'Download':
-        ToastAndroid.showWithGravity('Downloading', 1000, 0.4);
+        showAndroidToast('Downloading');
         downloadMutation.mutate({ memeId });
         saveMediaToGallery({ type, url }).then((shared) => {
           if (shared) {
-            ToastAndroid.showWithGravity('Meme Downloaded!', 1000, 0.4);
+            showAndroidToast('Meme Downloaded!');
           }
         });
 
@@ -78,34 +107,43 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
         break;
     }
   };
-  const arr = [
-    { id: 1, name: 'Text' },
-    { id: 3, name: 'Twitter' },
-    { id: 4, name: 'Stories' },
-    { id: 4, name: 'Direct' },
-    { id: 5, name: 'Snapchat' },
-    { id: 7, name: 'Download' },
-    { id: 8, name: 'Others' },
-  ];
-
+  useEffect(() => {
+    console.log('hello');
+    if (!isPlatformInfoReady) {
+      const updatedPlatforms = platforms.map(async (platform) => {
+        const isInstalled = await isAppInstalled(platform.packageName);
+        return { ...platform, isInstalled };
+      });
+      Promise.all(updatedPlatforms).then((data) => {
+        setPlatforms(data);
+        setIsPlatformInfoReady(true);
+      });
+    }
+  }, [platforms, isPlatformInfoReady]);
   return (
-    <FlatList
-      horizontal
-      scrollEnabled
-      data={arr}
-      keyExtractor={(_, i) => i.toString()}
-      showsHorizontalScrollIndicator={false}
-      renderItem={({ item }) => {
-        return (
-          <PlatformTile
-            title={item.name}
-            onPress={() => {
-              onSelect(item);
-            }}
-          />
-        );
-      }}
-    />
+    isPlatformInfoReady && (
+      <FlatList
+        horizontal
+        scrollEnabled
+        data={platforms}
+        keyExtractor={(_, i) => i.toString()}
+        showsHorizontalScrollIndicator={false}
+        renderItem={({ item }) => {
+          if (item.isInstalled) {
+            return (
+              <PlatformTile
+                title={item.name}
+                onPress={() => {
+                  onSelect(item);
+                }}
+              />
+            );
+          } else {
+            return <View />;
+          }
+        }}
+      />
+    )
   );
 };
 
