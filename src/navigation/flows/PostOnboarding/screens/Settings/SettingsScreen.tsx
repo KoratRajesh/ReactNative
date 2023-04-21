@@ -29,10 +29,8 @@ const PP_URL: string = Constants.expoConfig?.extra?.privacyPolicyUrl;
 
 const SettingsScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
-  const wrapperStyle = {
-    paddingBottom: Math.max(dimensions[5], bottom),
-    paddingTop: Math.max(dimensions[12], top),
-  };
+  const wrapperStyle = { paddingTop: Math.max(dimensions[12], top) };
+  const listStyle = { paddingBottom: Math.max(dimensions[5], bottom) };
 
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
@@ -57,32 +55,30 @@ const SettingsScreen = ({ navigation }: Props) => {
   return (
     <BottomSheetProvider>
       <ScreenFrame>
-        <ScrollView contentContainerStyle={styles.scrollWrapper}>
-          <View style={[styles.wrapper, wrapperStyle]}>
-            {/* Header Row */}
-            <View style={styles.headerRow}>
-              <View style={styles.titleAlign}>
-                <IconButton
-                  icon={<BackWithShaftIcon size={dimensions[5]} />}
-                  size="md"
-                  onPress={navigateToPreviousScreen}
-                />
-                <OutlinedText shadowVariant="sm" variant="h2-pro">
-                  Preferences
-                </OutlinedText>
-              </View>
-              <AccountActionButtons />
+        <View style={[styles.wrapper, wrapperStyle]}>
+          {/* Header Row */}
+          <View style={styles.headerRow}>
+            <View style={styles.titleAlign}>
+              <IconButton
+                icon={<BackWithShaftIcon size={dimensions[4]} />}
+                size="md"
+                onPress={navigateToPreviousScreen}
+              />
+              <OutlinedText shadowVariant="sm" variant="h2-pro">
+                Preferences
+              </OutlinedText>
             </View>
-
+            <AccountActionButtons />
+          </View>
+          <ScrollView
+            contentContainerStyle={[styles.scrollWrapper, listStyle]}
+            showsVerticalScrollIndicator={false}
+          >
             {/* Match Preferences Card */}
-            <View style={styles.card}>
-              <Form />
-            </View>
+            <Form />
 
             {/* Permissions Card */}
-            <View style={styles.permissionsCard}>
-              <PermissionsCard />
-            </View>
+            <PermissionsCard />
 
             {/* Invite your friends card */}
             <InviteFriendsCard />
@@ -111,8 +107,8 @@ const SettingsScreen = ({ navigation }: Props) => {
                 onPress={openPrivacyPolicy}
               />
             </View>
-          </View>
-        </ScrollView>
+          </ScrollView>
+        </View>
       </ScreenFrame>
     </BottomSheetProvider>
   );

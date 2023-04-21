@@ -37,7 +37,7 @@ const AccountActionButtons = () => {
   return (
     <>
       <IconButton
-        icon={<MenuHorizontalIcon size={dimensions[5]} />}
+        icon={<MenuHorizontalIcon size={dimensions[4]} />}
         size="md"
         onPress={openMenuSheet}
       />
