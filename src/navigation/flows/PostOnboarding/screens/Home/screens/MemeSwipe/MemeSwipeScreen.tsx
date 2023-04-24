@@ -1,4 +1,4 @@
-import { Image, View } from 'react-native';
+import { Image, View, BackHandler } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
@@ -13,7 +13,7 @@ import { dimensions } from '@foundation';
 
 import type { CardStackProps, MemeSwipeAction, Props } from './types';
 import MemeShareSheet from '../../../MemeShare/MemeShareSheet';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MemeSwipeableItem } from '@types';
 
 const MIN_MEMES_COUNT: number =
@@ -27,6 +27,20 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
   };
   const bottomSheetRef = useRef<BottomSheetRef>(null);
+  useEffect(() => {
+    const backAction = () => {
+      bottomSheetRef.current?.close();
+      return true;
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      backAction
+    );
+
+    return () => backHandler.remove();
+  }, []);
+
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
       <View style={styles.header}>
