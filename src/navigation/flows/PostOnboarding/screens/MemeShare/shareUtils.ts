@@ -163,11 +163,11 @@ const openShareOptions = async ({ url, type }: ShareOptionProps) => {
 const shareToFacebookStory = async ({ url, type }: PlatformProps) => {
   const { base64Data } = await getBase64Data(url, type);
   const options = {
-    social: Share.Social.FACEBOOK_STORIES,
+    social: Share.Social.FACEBOOK,
     appId: '706012913741273',
     forceDialog: true,
     type: type === 'image' ? 'image/png' : 'video/mp4',
-    backgroundImage:
+    url:
       type === 'image'
         ? 'data:image/png;base64,' + base64Data
         : 'data:video/mp4;base64,' + base64Data,

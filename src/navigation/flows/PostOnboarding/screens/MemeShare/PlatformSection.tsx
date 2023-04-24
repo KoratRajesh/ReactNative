@@ -9,6 +9,8 @@ import {
   shareToSMS,
   shareToInstagramDirect,
   saveMediaToGallery,
+  shareToWhatsapp,
+  shareToFacebookStory,
 } from './shareUtils';
 import { PlatformProps } from './types';
 import { Linking, Platform, ToastAndroid, View } from 'react-native';
@@ -91,6 +93,12 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
         break;
       case 'Twitter':
         shareOnPlatform(item, () => shareToTwitter({ url, type }));
+        break;
+      case 'WhatsApp':
+        shareOnPlatform(item, () => shareToWhatsapp({ type, url }));
+        break;
+      case 'Facebook':
+        shareOnPlatform(item, () => shareToFacebookStory({ type, url }));
         break;
       case 'Download':
         showAndroidToast('Downloading');
