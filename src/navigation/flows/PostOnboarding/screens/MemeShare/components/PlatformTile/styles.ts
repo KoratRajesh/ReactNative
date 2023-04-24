@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
     flexDirection: 'column',
-    marginHorizontal: 4,
+    marginRight: dimensions[7],
   },
 });
 
