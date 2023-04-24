@@ -36,12 +36,12 @@ export const platformData = [
     packageName: 'com.snapchat.android',
     isInstalled: true,
   },
-  { id: 9, name: 'Download', packageName: 'download', isInstalled: true },
-  { id: 8, name: 'Others', packageName: 'others', isInstalled: true },
   {
     id: 2,
     name: 'Facebook',
     packageName: 'com.facebook.katana',
     isInstalled: true,
   },
+  { id: 9, name: 'Download', packageName: 'download', isInstalled: true },
+  { id: 8, name: 'Others', packageName: 'others', isInstalled: true },
 ];
