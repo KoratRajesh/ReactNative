@@ -1,7 +1,10 @@
 import { memeShare } from '@api';
+import { BottomSheetRef } from '@components';
 import { useAuth } from '@hooks/auth';
+import { useToast } from '@providers';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import Constants from 'expo-constants';
+import { RefObject } from 'react';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -10,7 +13,9 @@ type MemeShareApi = typeof memeShare;
 type ApiParams = Parameters<MemeShareApi>[0];
 type ApiReturnType = ReturnType<MemeShareApi>;
 
-type MutationArgs = Omit<ApiParams, 'abortSignal' | 'authToken'>;
+interface MutationArgs extends Omit<ApiParams, 'abortSignal' | 'authToken'> {
+  ref: RefObject<BottomSheetRef> | null;
+}
 
 type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
@@ -19,6 +24,7 @@ type Options = Omit<
 
 const useMemeShareMutation = ({ ...options }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
+  const showToast = useToast();
   // const queryClient = useQueryClient();
 
   const memeShareMutation = useMutation({
@@ -31,6 +37,10 @@ const useMemeShareMutation = ({ ...options }: Options = {}) => {
     },
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
+    onSuccess: (_, { ref }) => {
+      showToast({ label: 'Shared Successfully!', type: 'success' });
+      ref?.current?.close();
+    },
     ...options,
   });
 

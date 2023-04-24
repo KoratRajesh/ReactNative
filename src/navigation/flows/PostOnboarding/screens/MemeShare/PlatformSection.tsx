@@ -12,27 +12,25 @@ import {
   shareToWhatsapp,
   shareToFacebookStory,
 } from './shareUtils';
-import { PlatformProps } from './types';
-import { Linking, Platform, ToastAndroid, View } from 'react-native';
+import { PlatformData, PlatformProps } from './types';
+import { Linking, Platform, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 import { useContext, useEffect, useState } from 'react';
 import { MemeSheetContext } from './providers/ShareProvider';
 import useMemeDownloadMutation from '@hooks/shareData/useDownloadMemeMutation';
 import Share from 'react-native-share';
-import { PlatformData, platformData } from './platformData';
+import { platformData } from './platformData';
 // import { useAppInitQuery } from '@hooks';
+import { useToast } from '@providers';
 
 const PlatformSection = ({ type, url }: PlatformProps) => {
+  const showToast = useToast();
   const { mutate } = useMemeShareMutation();
   const downloadMutation = useMemeDownloadMutation();
-  const { memeId } = useContext(MemeSheetContext);
+  const { memeId, bottomSheetRef } = useContext(MemeSheetContext);
   const [platforms, setPlatforms] = useState<PlatformData>(platformData);
   const [isPlatformInfoReady, setIsPlatformInfoReady] = useState(false);
-  const showAndroidToast = (text: string) => {
-    if (Platform.OS === 'android') {
-      ToastAndroid.showWithGravity(text, 1000, 0.4);
-    }
-  };
+
   const isAppInstalled = async (packageName: string): Promise<boolean> => {
     if (packageName.startsWith('com.')) {
       if (Platform.OS === 'android') {
@@ -65,6 +63,7 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
         type: 'external',
         platformId: item.id.toString(),
         sharePlatformName: item.name,
+        ref: bottomSheetRef,
       });
       shareFn();
     } catch (error) {
@@ -101,11 +100,11 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
         shareOnPlatform(item, () => shareToFacebookStory({ type, url }));
         break;
       case 'Download':
-        showAndroidToast('Downloading');
+        showToast({ label: 'Downloading', type: 'message' });
         downloadMutation.mutate({ memeId });
         saveMediaToGallery({ type, url }).then((shared) => {
           if (shared) {
-            showAndroidToast('Meme Downloaded!');
+            showToast({ label: 'Meme Downloaded!', type: 'message' });
           }
         });
 

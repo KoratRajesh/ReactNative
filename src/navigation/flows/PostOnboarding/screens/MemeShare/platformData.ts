@@ -1,10 +1,5 @@
 import { Platform } from 'react-native';
-export type PlatformData = {
-  id: number;
-  name: string;
-  packageName: string;
-  isInstalled: boolean;
-}[];
+
 export const platformData = [
   {
     id: Platform.OS === 'ios' ? 1 : 7,

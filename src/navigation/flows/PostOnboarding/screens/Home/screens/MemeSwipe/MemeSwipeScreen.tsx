@@ -2,7 +2,7 @@ import { Image, View, BackHandler } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import { BottomSheetRef, Show } from '@components';
+import { Show } from '@components';
 import { CardStack, HeaderMenuButton, MemeLoadingFallback } from './components';
 import { HeaderProfileButton } from '../../components';
 
@@ -13,8 +13,9 @@ import { dimensions } from '@foundation';
 
 import type { CardStackProps, MemeSwipeAction, Props } from './types';
 import MemeShareSheet from '../../../MemeShare/MemeShareSheet';
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { MemeSwipeableItem } from '@types';
+import { MemeSheetContext } from '../../../MemeShare/providers/ShareProvider';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -26,10 +27,12 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const goToProfileScreen = () => {
     navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
   };
-  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const { bottomSheetRef } = useContext(MemeSheetContext);
+
   useEffect(() => {
     const backAction = () => {
-      bottomSheetRef.current?.close();
+      bottomSheetRef?.current?.close();
+
       return true;
     };
 
@@ -37,14 +40,13 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       'hardwareBackPress',
       backAction
     );
-
     return () => backHandler.remove();
-  }, []);
+  }, [bottomSheetRef]);
   useEffect(() => {
     if (currentMeme !== null) {
-      bottomSheetRef.current?.present();
+      bottomSheetRef?.current?.present();
     }
-  }, [currentMeme]);
+  }, [currentMeme, bottomSheetRef]);
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
       <View style={styles.header}>

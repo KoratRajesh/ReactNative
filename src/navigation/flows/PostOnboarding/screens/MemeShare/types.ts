@@ -1,6 +1,11 @@
 import { MemeSwipeableItem } from '@types';
 import { Social } from 'react-native-share';
-
+export type PlatformData = {
+  id: number;
+  name: string;
+  packageName: string;
+  isInstalled: boolean;
+}[];
 export interface PlatformProps {
   platform?: Social;
   url: string;

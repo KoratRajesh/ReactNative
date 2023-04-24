@@ -10,7 +10,6 @@ const FooterComponent = (props) => {
     label,
     setLabel,
     handleShareContacts,
-    loading,
     selectedContacts,
     selectedChatrooms,
   } = useContext(MemeSheetContext);
@@ -27,7 +26,6 @@ const FooterComponent = (props) => {
           <Button
             colorScheme="purple"
             isDisabled={isDisabled}
-            isLoading={loading}
             label={label}
             variant="primary"
             onPress={handleShareContacts}

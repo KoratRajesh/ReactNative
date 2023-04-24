@@ -1,3 +1,4 @@
+import { BottomSheetRef } from '@components';
 import * as Contacts from 'expo-contacts';
 export type ISelectedChatRoom = {
   chatRoomId: string;
@@ -5,6 +6,7 @@ export type ISelectedChatRoom = {
 };
 export type MemeSheetContextType = {
   selectedContacts: Contacts.Contact[];
+  bottomSheetRef: React.RefObject<BottomSheetRef> | null;
   setSelectedContacts: React.Dispatch<React.SetStateAction<Contacts.Contact[]>>;
   handleShareContacts: () => Promise<void>;
   setType: React.Dispatch<React.SetStateAction<string>>;
@@ -13,8 +15,6 @@ export type MemeSheetContextType = {
   memeId: string;
   label: string;
   setLabel: React.Dispatch<React.SetStateAction<string>>;
-  loading: boolean;
-  setLoading: React.Dispatch<React.SetStateAction<boolean>>;
   selectedChatrooms: ISelectedChatRoom[];
   setSelectedChatrooms: React.Dispatch<
     React.SetStateAction<ISelectedChatRoom[]>
