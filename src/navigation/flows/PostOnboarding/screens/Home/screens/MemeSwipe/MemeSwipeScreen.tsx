@@ -40,7 +40,11 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
     return () => backHandler.remove();
   }, []);
-
+  useEffect(() => {
+    if (currentMeme !== null) {
+      bottomSheetRef.current?.present();
+    }
+  }, [currentMeme]);
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
       <View style={styles.header}>
@@ -56,11 +60,14 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         <CardStackContainer
           shareCallback={(item) => {
             setCurrentMeme(item);
-            bottomSheetRef.current?.present();
           }}
         />
       </View>
-      <MemeShareSheet ref={bottomSheetRef} meme={currentMeme} />
+      <MemeShareSheet
+        ref={bottomSheetRef}
+        meme={currentMeme}
+        onDismissSheet={() => setCurrentMeme(undefined)}
+      />
     </View>
   );
 };

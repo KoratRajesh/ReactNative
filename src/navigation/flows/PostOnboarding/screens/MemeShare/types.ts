@@ -14,4 +14,5 @@ export interface ShareOptionProps {
 
 export interface ShareSheetProps {
   meme?: MemeSwipeableItem;
+  onDismissSheet: () => void;
 }

@@ -116,7 +116,6 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
     }
   };
   useEffect(() => {
-    console.log('hello');
     if (!isPlatformInfoReady) {
       const updatedPlatforms = platforms.map(async (platform) => {
         const isInstalled = await isAppInstalled(platform.packageName);
