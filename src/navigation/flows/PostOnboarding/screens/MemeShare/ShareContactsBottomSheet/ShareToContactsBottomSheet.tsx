@@ -21,10 +21,18 @@ const ShareToContactsBottomSheet = forwardRef<
   BottomSheetRef,
   ContactShareProps
 >((props: ContactShareProps, ref) => {
-  const renderFooter = (props) => <FooterComponent {...props} />;
+  const { selectedContacts, selectedChatrooms } = useContext(MemeSheetContext);
 
   return (
-    <BottomSheet ref={ref} footerComponent={renderFooter} snapPoints={['70%']}>
+    <BottomSheet
+      ref={ref}
+      snapPoints={['70%']}
+      footerComponent={
+        selectedContacts.length > 0 || selectedChatrooms.length > 0
+          ? (props) => <FooterComponent {...props} />
+          : () => <View />
+      }
+    >
       <BottomSheetContent onPressBack={props.onPressBack} />
     </BottomSheet>
   );
