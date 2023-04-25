@@ -1,9 +1,9 @@
 import Share from 'react-native-share';
 import * as SMS from 'expo-sms';
 import RNFetchBlob from 'rn-fetch-blob';
-import RNFS from 'react-native-fs';
 import * as MediaLibrary from 'expo-media-library';
 import { PlatformProps, ShareOptionProps } from './types';
+import * as FileSystem from 'expo-file-system';
 // import {
 //   CreativeKit,
 //   PhotoContentParams,
@@ -11,32 +11,39 @@ import { PlatformProps, ShareOptionProps } from './types';
 // } from '@snapchat/snap-kit-react-native';
 
 const getBase64Data = async (url: string, type: string) => {
-  const extension = type === 'image' ? '.jpeg' : '.mp4';
-  const fs = RNFetchBlob.fs;
-  const fileName = `${new Date().getTime()}.${extension}`;
   const resp = await RNFetchBlob.config({
     fileCache: true,
-    path: RNFS.DocumentDirectoryPath + fileName,
   }).fetch('GET', url);
+  const filePath = `file://${resp.path()}`;
+  console.log({ filePath });
   const base64Data = await resp.readFile('base64');
-  await fs.unlink(resp.path());
+  await RNFetchBlob.fs.unlink(resp.path());
   const uri =
     type === 'image'
       ? 'data:image/png;base64,' + base64Data
       : 'data:video/mp4;base64,' + base64Data;
-  return { uri };
+  return { uri, filePath };
 };
 
 const shareToSMS = async ({ url, type, contacts }) => {
-  const { uri } = await getBase64Data(url, type);
   try {
-    await SMS.sendSMSAsync(contacts, '', {
-      attachments: {
-        uri,
-        mimeType: type === 'image' ? 'image/png' : 'video/mp4',
-        filename: type === 'image' ? 'SomeFileName.png' : 'SomeFileName.mp4',
-      },
-    });
+    const resp = await RNFetchBlob.config({
+      fileCache: true,
+    }).fetch('GET', url);
+    const filePath = `file://${resp.path()}`;
+    const contentUri = await FileSystem.getContentUriAsync(filePath);
+    console.log(contentUri);
+    await SMS.sendSMSAsync(
+      contacts,
+      'Hey, checkout this meme I found on Schmooze!',
+      {
+        attachments: {
+          uri: contentUri,
+          mimeType: type === 'image' ? 'image/png' : 'video/mp4',
+          filename: type === 'image' ? 'SomeFileName.png' : 'SomeFileName.mp4',
+        },
+      }
+    );
   } catch (e) {
     console.log(e);
   }
