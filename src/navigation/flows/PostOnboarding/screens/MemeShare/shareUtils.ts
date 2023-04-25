@@ -15,7 +15,6 @@ const getBase64Data = async (url: string, type: string) => {
     fileCache: true,
   }).fetch('GET', url);
   const filePath = `file://${resp.path()}`;
-  console.log({ filePath });
   const base64Data = await resp.readFile('base64');
   await RNFetchBlob.fs.unlink(resp.path());
   const uri =
@@ -32,7 +31,6 @@ const shareToSMS = async ({ url, type, contacts }) => {
     }).fetch('GET', url);
     const filePath = `file://${resp.path()}`;
     const contentUri = await FileSystem.getContentUriAsync(filePath);
-    console.log(contentUri);
     await SMS.sendSMSAsync(
       contacts,
       'Hey, checkout this meme I found on Schmooze!',
