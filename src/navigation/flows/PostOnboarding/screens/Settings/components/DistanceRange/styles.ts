@@ -1,34 +1,21 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  description: { color: colors.onyx },
+  description: {
+    color: colors.onyx,
+    flex: 1,
+  },
   distanceHeaderWrapper: {
     alignItems: 'flex-start',
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  distanceRangeWrapper: {
-    backgroundColor: colors.white,
-    borderRadius: borderRadii['2xs'],
-    flexDirection: 'row',
-    paddingBottom: dimensions[2],
-    paddingHorizontal: dimensions[2],
-  },
-  radioDescriptionContainer: {
-    alignItems: 'flex-start',
-    flexDirection: 'row',
-    paddingRight: dimensions[8],
-  },
-  radioTileWrapper: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
-    paddingVertical: dimensions[4],
-  },
+  distanceRangeWrapper: { gap: dimensions[1.5] },
+  radioTileWrapper: { flexDirection: 'row' },
   rangeText: { color: colors.lilacPurple },
-  wrapper: { gap: dimensions[2] },
+  wrapper: { gap: dimensions[5.5] },
 });
 
 export default styles;
