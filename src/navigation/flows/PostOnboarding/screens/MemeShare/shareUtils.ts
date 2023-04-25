@@ -18,44 +18,37 @@ const getBase64Data = async (url: string, type: string) => {
     fileCache: true,
     path: RNFS.DocumentDirectoryPath + fileName,
   }).fetch('GET', url);
-  const filePath = resp.path();
   const base64Data = await resp.readFile('base64');
   await fs.unlink(resp.path());
-  return { base64Data, filePath };
+  const uri =
+    type === 'image'
+      ? 'data:image/png;base64,' + base64Data
+      : 'data:video/mp4;base64,' + base64Data;
+  return { uri };
 };
 
 const shareToSMS = async ({ url, type, contacts }) => {
-  const { base64Data } = await getBase64Data(url, type);
+  const { uri } = await getBase64Data(url, type);
   try {
-    await SMS.sendSMSAsync(
-      contacts,
-      'Hey, checkout this meme I found on Schmooze!',
-      {
-        attachments: {
-          uri:
-            type === 'image'
-              ? 'data:image/png;base64,' + base64Data
-              : 'data:video/mp4;base64,' + base64Data,
-          mimeType: type === 'image' ? 'image/png' : 'video/mp4',
-          filename: type === 'image' ? 'SomeFileName.png' : 'SomeFileName.mp4',
-        },
-      }
-    );
+    await SMS.sendSMSAsync(contacts, '', {
+      attachments: {
+        uri,
+        mimeType: type === 'image' ? 'image/png' : 'video/mp4',
+        filename: type === 'image' ? 'SomeFileName.png' : 'SomeFileName.mp4',
+      },
+    });
   } catch (e) {
     console.log(e);
   }
 };
 
 const shareToSnapchatAndroid = async ({ url, type }: PlatformProps) => {
-  const { base64Data } = await getBase64Data(url, type);
+  const { uri } = await getBase64Data(url, type);
   const options = {
     social: Share.Social.SNAPCHAT,
     forceDialog: true,
     type: type === 'image' ? 'image/png' : 'video/mp4',
-    url:
-      type === 'image'
-        ? 'data:image/png;base64,' + base64Data
-        : 'data:video/mp4;base64,' + base64Data,
+    url: uri,
   };
   try {
     await Share.shareSingle(options);
@@ -106,16 +99,13 @@ const shareToSnapchatIOS = async ({ url, type }: PlatformProps) => {
 };
 
 const shareToInstagramStory = async ({ url, type }: PlatformProps) => {
-  const { base64Data } = await getBase64Data(url, type);
+  const { uri } = await getBase64Data(url, type);
   const options = {
     social: Share.Social.INSTAGRAM_STORIES,
     appId: '706012913741273',
     forceDialog: true,
     type: type === 'image' ? 'image/png' : 'video/mp4',
-    backgroundImage:
-      type === 'image'
-        ? 'data:image/png;base64,' + base64Data
-        : 'data:video/mp4;base64,' + base64Data,
+    backgroundImage: uri,
   };
   try {
     await Share.shareSingle(options);
@@ -125,16 +115,13 @@ const shareToInstagramStory = async ({ url, type }: PlatformProps) => {
 };
 
 const shareToInstagramDirect = async ({ url, type }: PlatformProps) => {
-  const { base64Data } = await getBase64Data(url, type);
+  const { uri } = await getBase64Data(url, type);
   const options = {
     social: Share.Social.INSTAGRAM,
     appId: '706012913741273',
     forceDialog: true,
     type: type === 'image' ? 'image/png' : 'video/mp4',
-    url:
-      type === 'image'
-        ? 'data:image/png;base64,' + base64Data
-        : 'data:video/mp4;base64,' + base64Data,
+    url: uri,
   };
   try {
     await Share.shareSingle(options);
@@ -144,14 +131,11 @@ const shareToInstagramDirect = async ({ url, type }: PlatformProps) => {
 };
 
 const openShareOptions = async ({ url, type }: ShareOptionProps) => {
-  const { base64Data } = await getBase64Data(url, type);
+  const { uri } = await getBase64Data(url, type);
   const options = {
     forceDialog: true,
     type: type === 'image' ? 'image/png' : 'video/mp4',
-    url:
-      type === 'image'
-        ? 'data:image/png;base64,' + base64Data
-        : 'data:video/mp4;base64,' + base64Data,
+    url: uri,
   };
   try {
     await Share.open(options);
@@ -161,16 +145,13 @@ const openShareOptions = async ({ url, type }: ShareOptionProps) => {
 };
 
 const shareToFacebookStory = async ({ url, type }: PlatformProps) => {
-  const { base64Data } = await getBase64Data(url, type);
+  const { uri } = await getBase64Data(url, type);
   const options = {
     social: Share.Social.FACEBOOK,
     appId: '706012913741273',
     forceDialog: true,
     type: type === 'image' ? 'image/png' : 'video/mp4',
-    url:
-      type === 'image'
-        ? 'data:image/png;base64,' + base64Data
-        : 'data:video/mp4;base64,' + base64Data,
+    url: uri,
   };
   try {
     await Share.shareSingle(options);
@@ -178,6 +159,37 @@ const shareToFacebookStory = async ({ url, type }: PlatformProps) => {
     console.log(error);
   }
 };
+
+const shareToWhatsapp = async ({ url, type }: PlatformProps) => {
+  const { uri } = await getBase64Data(url, type);
+  const options = {
+    social: Share.Social.WHATSAPP,
+    forceDialog: true,
+    type: type === 'image' ? 'image/png' : 'video/mp4',
+    url: uri,
+  };
+  try {
+    await Share.shareSingle(options);
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+const shareToTwitter = async ({ url, type }: PlatformProps) => {
+  const { uri } = await getBase64Data(url, type);
+  const options = {
+    social: Share.Social.TWITTER,
+    forceDialog: true,
+    type: type === 'image' ? 'image/png' : 'video/mp4',
+    url: uri,
+  };
+  try {
+    await Share.shareSingle(options);
+  } catch (error) {
+    console.log(error);
+  }
+};
+
 const saveMediaToGallery = async ({ url, type }) => {
   try {
     const result: MediaLibrary.PermissionResponse =
@@ -200,42 +212,6 @@ const saveMediaToGallery = async ({ url, type }) => {
   } catch (e) {
     console.log(e);
     return false;
-  }
-};
-
-const shareToWhatsapp = async ({ url, type }: PlatformProps) => {
-  const { base64Data } = await getBase64Data(url, type);
-  const options = {
-    social: Share.Social.WHATSAPP,
-    forceDialog: true,
-    type: type === 'image' ? 'image/png' : 'video/mp4',
-    url:
-      type === 'image'
-        ? 'data:image/png;base64,' + base64Data
-        : 'data:video/mp4;base64,' + base64Data,
-  };
-  try {
-    await Share.shareSingle(options);
-  } catch (error) {
-    console.log(error);
-  }
-};
-
-const shareToTwitter = async ({ url, type }: PlatformProps) => {
-  const { base64Data } = await getBase64Data(url, type);
-  const options = {
-    social: Share.Social.TWITTER,
-    forceDialog: true,
-    type: type === 'image' ? 'image/png' : 'video/mp4',
-    url:
-      type === 'image'
-        ? 'data:image/png;base64,' + base64Data
-        : 'data:video/mp4;base64,' + base64Data,
-  };
-  try {
-    await Share.shareSingle(options);
-  } catch (error) {
-    console.log(error);
   }
 };
 
