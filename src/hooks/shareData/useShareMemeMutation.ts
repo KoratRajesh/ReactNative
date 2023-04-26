@@ -88,8 +88,10 @@ const useMemeShareMutation = ({ ...options }: Options = {}) => {
       }
       console.log({ ei: 'hello moto' });
       showToast({ label: 'Shared Successfully', type: 'notification' });
-      ref?.current?.close();
       contactRef?.current?.close();
+      setTimeout(() => {
+        ref?.current?.close();
+      }, 1000);
     },
     ...options,
   });
