@@ -11,7 +11,7 @@ import { useRecentShareListQuery } from '@hooks';
 import { RefObject, useContext, useEffect, useState } from 'react';
 import { MemeSheetContext } from '../../providers/ShareProvider';
 type IProps = {
-  contactSearchRef: RefObject<BottomSheetRef>;
+  contactSearchRef: RefObject<BottomSheetRef> | null;
 };
 const ShareContactsCard = ({ contactSearchRef }: IProps) => {
   const { setSelectedChatrooms } = useContext(MemeSheetContext);
@@ -57,7 +57,7 @@ const ShareContactsCard = ({ contactSearchRef }: IProps) => {
   };
   const onPressHandler = () => {
     if (permissionStatus === 'granted') {
-      contactSearchRef.current?.present();
+      contactSearchRef?.current?.present();
       setSelectedChatrooms([]);
     } else {
       askForContactPermission();

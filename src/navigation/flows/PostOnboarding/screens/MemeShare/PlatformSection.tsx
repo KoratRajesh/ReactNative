@@ -1,25 +1,14 @@
 import useMemeShareMutation from '@hooks/shareData/useShareMemeMutation';
 import PlatformTile from './components/PlatformTile';
-import {
-  shareToInstagramStory,
-  shareToSnapchatAndroid,
-  shareToSnapchatIOS,
-  shareToTwitter,
-  openShareOptions,
-  shareToSMS,
-  shareToInstagramDirect,
-  saveMediaToGallery,
-  shareToWhatsapp,
-  shareToFacebookStory,
-} from './shareUtils';
 import { PlatformData, PlatformProps } from './types';
-import { Linking, Platform, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 import { useContext, useEffect, useState } from 'react';
 import { MemeSheetContext } from './providers/ShareProvider';
 import useMemeDownloadMutation from '@hooks/shareData/useDownloadMemeMutation';
 import Share from 'react-native-share';
 import { platformData } from './platformData';
+import { saveMediaToGallery } from './shareUtils';
 // import { useAppInitQuery } from '@hooks';
 
 const PlatformSection = ({ type, url }: PlatformProps) => {
@@ -51,59 +40,25 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
       return true;
     }
   };
-  const shareOnPlatform = async (
-    item: { id: number; name: string },
-    shareFn: () => void
-  ) => {
+  const shareOnPlatform = async (item: { id: number; name: string }) => {
     try {
-      await mutate({
-        memeId,
-        type: 'external',
-        platformId: item.id.toString(),
-        sharePlatformName: item.name,
-        ref: bottomSheetRef,
-      });
-      shareFn();
+      if (item.id === 8) {
+        downloadMutation.mutate({ memeId, ref: bottomSheetRef });
+        saveMediaToGallery({ type, url }).then(() =>
+          bottomSheetRef?.current?.close()
+        );
+      } else {
+        await mutate({
+          memeId,
+          type: 'external',
+          platformId: item.id.toString(),
+          sharePlatformName: item.name,
+          ref: bottomSheetRef,
+          item: { ...item, url, type },
+        });
+      }
     } catch (error) {
       throw new Error('Failed to share the meme');
-    }
-  };
-  const onSelect = async (item: { id: number; name: string }) => {
-    switch (item.name) {
-      case 'Text':
-        shareOnPlatform(item, () => shareToSMS({ type, url, contacts: [] }));
-        break;
-      case 'Snapchat':
-        shareOnPlatform(item, () => {
-          if (Platform.OS === 'android') {
-            shareToSnapchatAndroid({ type, url });
-          } else if (Platform.OS === 'ios') {
-            shareToSnapchatIOS({ type, url });
-          }
-        });
-        break;
-      case 'Stories':
-        shareOnPlatform(item, () => shareToInstagramStory({ url, type }));
-        break;
-      case 'Direct':
-        shareOnPlatform(item, () => shareToInstagramDirect({ url, type }));
-        break;
-      case 'Twitter':
-        shareOnPlatform(item, () => shareToTwitter({ url, type }));
-        break;
-      case 'WhatsApp':
-        shareOnPlatform(item, () => shareToWhatsapp({ type, url }));
-        break;
-      case 'Facebook':
-        shareOnPlatform(item, () => shareToFacebookStory({ type, url }));
-        break;
-      case 'Download':
-        downloadMutation.mutate({ memeId, ref: bottomSheetRef });
-        saveMediaToGallery({ type, url });
-        break;
-      case 'Others':
-        openShareOptions({ type, url });
-        break;
     }
   };
   useEffect(() => {
@@ -118,30 +73,36 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
       });
     }
   }, [platforms, isPlatformInfoReady]);
-  return (
-    isPlatformInfoReady && (
-      <FlatList
-        horizontal
-        scrollEnabled
-        data={platforms}
-        keyExtractor={(_, i) => i.toString()}
-        showsHorizontalScrollIndicator={false}
-        renderItem={({ item }) => {
-          if (item.isInstalled) {
-            return (
-              <PlatformTile
-                title={item.name}
-                onPress={() => {
-                  onSelect(item);
-                }}
-              />
-            );
-          } else {
-            return <View />;
-          }
-        }}
-      />
-    )
+  return isPlatformInfoReady ? (
+    <FlatList
+      horizontal
+      scrollEnabled
+      data={platforms}
+      keyExtractor={(_, i) => i.toString()}
+      showsHorizontalScrollIndicator={false}
+      renderItem={({ item }) => {
+        if (item.isInstalled) {
+          return (
+            <PlatformTile
+              title={
+                item.id === 8 || item.id === 9
+                  ? item.name.split('_')[1]
+                  : item.name
+              }
+              onPress={() => {
+                shareOnPlatform(item);
+              }}
+            />
+          );
+        } else {
+          return <View />;
+        }
+      }}
+    />
+  ) : (
+    <View>
+      <ActivityIndicator />
+    </View>
   );
 };
 

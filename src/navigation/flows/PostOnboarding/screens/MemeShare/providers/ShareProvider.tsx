@@ -9,10 +9,11 @@ import {
 } from 'react';
 import { ISelectedChatRoom, MemeSheetContextType } from './types';
 import * as Contacts from 'expo-contacts';
-import { shareToSMS } from '../shareUtils';
 import useMemeShareMutation from '@hooks/shareData/useShareMemeMutation';
 import { BottomSheetRef } from '@components';
+
 const outOfScopeFn = async () => console.warn('You are using it out of scope');
+
 export const MemeSheetContext = createContext<MemeSheetContextType>({
   selectedContacts: [],
   setSelectedContacts: outOfScopeFn,
@@ -26,6 +27,7 @@ export const MemeSheetContext = createContext<MemeSheetContextType>({
   selectedChatrooms: [],
   setSelectedChatrooms: outOfScopeFn,
   bottomSheetRef: null,
+  contactSearchRef: null,
 });
 
 interface Props {
@@ -42,10 +44,12 @@ export const MemeSheetProvider = ({ children }: Props) => {
 
   const { mutate } = useMemeShareMutation();
   const [label, setLabel] = useState('');
-  const [type, setType] = useState('');
+  const [type, setType] = useState<'image' | 'video'>('image');
   const [url, setUrl] = useState('');
   const [memeId, setMemeId] = useState('');
   const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const contactSearchRef = useRef<BottomSheetRef>(null);
+
   useEffect(() => {
     if (selectedContacts.length > 0) {
       setLabel(`Send Separately (${selectedContacts.length})`);
@@ -61,6 +65,7 @@ export const MemeSheetProvider = ({ children }: Props) => {
           type: 'internal',
           chatroomList: selectedChatrooms.map((room) => room.chatRoomId),
           ref: bottomSheetRef,
+          item: { id: 10, name: 'internal', type, url },
         });
       } else {
         const contactsWithName = selectedContacts.map((contact) => {
@@ -85,8 +90,11 @@ export const MemeSheetProvider = ({ children }: Props) => {
           type: 'external',
           contactList: contactsWithName,
           ref: bottomSheetRef,
+          platformId: '1',
+          item: { id: 1, name: 'Text', type, url },
+          contactsWithoutName,
+          contactRef: contactSearchRef,
         });
-        shareToSMS({ contacts: contactsWithoutName, url, type });
       }
     } catch (error) {
       console.error('Error:', error);
@@ -107,6 +115,7 @@ export const MemeSheetProvider = ({ children }: Props) => {
       selectedChatrooms,
       setSelectedChatrooms,
       bottomSheetRef,
+      contactSearchRef,
     }),
     [
       handleShareContacts,
@@ -121,6 +130,7 @@ export const MemeSheetProvider = ({ children }: Props) => {
       selectedChatrooms,
       setSelectedChatrooms,
       bottomSheetRef,
+      contactSearchRef,
     ]
   );
 

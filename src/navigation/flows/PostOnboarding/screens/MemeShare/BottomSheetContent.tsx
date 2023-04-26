@@ -8,12 +8,13 @@ import ContactsSection from './ContactsSection';
 import ChatDMSection from './ChatDMSection';
 import PlatformSection from './PlatformSection';
 import { SearchChatlistBottomSheet } from './SearchChatlistBottomSheet';
-import { useRef } from 'react';
+import { useContext, useRef } from 'react';
 import { ShareToContactsBottomSheet } from './ShareContactsBottomSheet';
 import { useChatListQuery } from '@hooks';
+import { MemeSheetContext } from './providers/ShareProvider';
 const BottomSheetContent = ({ url, type }) => {
   const chatListSearchRef = useRef<BottomSheetRef>(null);
-  const contactSearchRef = useRef<BottomSheetRef>(null);
+  const { contactSearchRef } = useContext(MemeSheetContext);
   const { data, isLoading, isError } = useChatListQuery({
     chatListType: 'both',
     chatRoomType: 'both',
@@ -38,13 +39,13 @@ const BottomSheetContent = ({ url, type }) => {
         chatDataLength={data ? data.length : undefined}
         contactSearchRef={contactSearchRef}
         onPressSearch={() => {
-          contactSearchRef.current?.present();
+          contactSearchRef?.current?.present();
         }}
       />
       <ShareToContactsBottomSheet
         ref={contactSearchRef}
         onPressBack={() => {
-          contactSearchRef.current?.dismiss();
+          contactSearchRef?.current?.dismiss();
         }}
       />
       <SearchChatlistBottomSheet

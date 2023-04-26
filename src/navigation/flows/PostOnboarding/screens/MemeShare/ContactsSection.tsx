@@ -6,14 +6,7 @@ import {
   Show,
   StyledText,
 } from '@components';
-import {
-  RefObject,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import * as Contacts from 'expo-contacts';
 import styles from './styles';
@@ -25,7 +18,7 @@ import { MemeSheetContext } from './providers/ShareProvider';
 type IProps = {
   onPressSearch: () => void;
   chatDataLength: number | undefined;
-  contactSearchRef: RefObject<BottomSheetRef>;
+  contactSearchRef: React.RefObject<BottomSheetRef> | null;
 };
 const ContactsSection = ({
   onPressSearch,
