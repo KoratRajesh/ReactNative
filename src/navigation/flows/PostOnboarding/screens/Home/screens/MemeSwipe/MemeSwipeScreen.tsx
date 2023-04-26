@@ -111,6 +111,9 @@ const CardStackContainer = ({ shareCallback }: CardStackProps) => {
           shownAt: args.shownAt,
         });
         break;
+      case 'SHARE':
+        shareCallback(swipedMeme as MemeSwipeableItem);
+        break;
     }
   };
 
