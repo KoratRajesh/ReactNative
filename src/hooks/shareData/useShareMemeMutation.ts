@@ -39,7 +39,9 @@ const useMemeShareMutation = ({ ...options }: Options = {}) => {
     retryDelay: (attempt) => attempt * 1000,
     onSuccess: (_, { ref }) => {
       showToast({ label: 'Shared Successfully!', type: 'success' });
-      ref?.current?.close();
+      setTimeout(() => {
+        ref?.current?.close();
+      }, 1000);
     },
     ...options,
   });

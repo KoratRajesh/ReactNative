@@ -21,10 +21,8 @@ import useMemeDownloadMutation from '@hooks/shareData/useDownloadMemeMutation';
 import Share from 'react-native-share';
 import { platformData } from './platformData';
 // import { useAppInitQuery } from '@hooks';
-import { useToast } from '@providers';
 
 const PlatformSection = ({ type, url }: PlatformProps) => {
-  const showToast = useToast();
   const { mutate } = useMemeShareMutation();
   const downloadMutation = useMemeDownloadMutation();
   const { memeId, bottomSheetRef } = useContext(MemeSheetContext);
@@ -100,14 +98,8 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
         shareOnPlatform(item, () => shareToFacebookStory({ type, url }));
         break;
       case 'Download':
-        showToast({ label: 'Downloading', type: 'message' });
-        downloadMutation.mutate({ memeId });
-        saveMediaToGallery({ type, url }).then((shared) => {
-          if (shared) {
-            showToast({ label: 'Meme Downloaded!', type: 'message' });
-          }
-        });
-
+        downloadMutation.mutate({ memeId, ref: bottomSheetRef });
+        saveMediaToGallery({ type, url });
         break;
       case 'Others':
         openShareOptions({ type, url });

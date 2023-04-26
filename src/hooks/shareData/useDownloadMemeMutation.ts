@@ -1,7 +1,10 @@
 import { memeDownload } from '@api';
+import { BottomSheetRef } from '@components';
 import { useAuth } from '@hooks/auth';
+import { useToast } from '@providers';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import Constants from 'expo-constants';
+import { RefObject } from 'react';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -10,8 +13,9 @@ type MemeDownloadApi = typeof memeDownload;
 type ApiParams = Parameters<MemeDownloadApi>[0];
 type ApiReturnType = ReturnType<MemeDownloadApi>;
 
-type MutationArgs = Omit<ApiParams, 'abortSignal' | 'authToken'>;
-
+interface MutationArgs extends Omit<ApiParams, 'abortSignal' | 'authToken'> {
+  ref: RefObject<BottomSheetRef> | null;
+}
 type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
   'mutationFn'
@@ -19,6 +23,8 @@ type Options = Omit<
 
 const useMemeDownloadMutation = ({ ...options }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
+  const showToast = useToast();
+
   // const queryClient = useQueryClient();
 
   const memeDownloadMutation = useMutation({
@@ -31,6 +37,16 @@ const useMemeDownloadMutation = ({ ...options }: Options = {}) => {
     },
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
+    onMutate: () => {
+      showToast({ label: 'Downloading', type: 'message' });
+    },
+    onSuccess: (_, { ref }) => {
+      setTimeout(() => {
+        ref?.current?.close();
+      }, 1000);
+
+      showToast({ label: 'Meme Downloaded!', type: 'message' });
+    },
     ...options,
   });
 
