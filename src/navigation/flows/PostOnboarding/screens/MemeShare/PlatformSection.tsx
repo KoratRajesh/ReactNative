@@ -8,12 +8,13 @@ import { MemeSheetContext } from './providers/ShareProvider';
 import useMemeDownloadMutation from '@hooks/shareData/useDownloadMemeMutation';
 import Share from 'react-native-share';
 import { platformData } from './platformData';
+import { BottomSheetRef } from '@components';
 // import { useAppInitQuery } from '@hooks';
 
 const PlatformSection = ({ type, url }: PlatformProps) => {
   const { mutate } = useMemeShareMutation();
   const downloadMutation = useMemeDownloadMutation();
-  const { memeId, bottomSheetRef } = useContext(MemeSheetContext);
+  const { memeId, bottomSheetRef, setLoading } = useContext(MemeSheetContext);
   const [platforms, setPlatforms] = useState<PlatformData>(platformData);
   const [isPlatformInfoReady, setIsPlatformInfoReady] = useState(false);
 
@@ -44,7 +45,7 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
       if (item.id === 11) {
         downloadMutation.mutate({
           memeId,
-          ref: bottomSheetRef,
+          ref: bottomSheetRef as React.RefObject<BottomSheetRef>,
           item: { url, type, ...item },
         });
       } else {
@@ -53,8 +54,9 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
           type: 'external',
           platformId: item.id.toString(),
           sharePlatformName: item.name,
-          ref: bottomSheetRef,
+          ref: bottomSheetRef as React.RefObject<BottomSheetRef>,
           item: { ...item, url, type },
+          setLoading,
         });
       }
     } catch (error) {

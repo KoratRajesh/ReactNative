@@ -2,7 +2,7 @@ import { Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import { Show } from '@components';
+import { BottomSheetRef, Show } from '@components';
 import { CardStack, HeaderMenuButton, MemeLoadingFallback } from './components';
 import { HeaderProfileButton } from '../../components';
 
@@ -13,7 +13,7 @@ import { dimensions } from '@foundation';
 
 import type { CardStackProps, MemeSwipeAction, Props } from './types';
 import MemeShareSheet from '../../../MemeShare/MemeShareSheet';
-import { useContext, useEffect, useState } from 'react';
+import { RefObject, useContext, useEffect, useState } from 'react';
 import { MemeSwipeableItem } from '@types';
 import { MemeSheetContext } from '../../../MemeShare/providers/ShareProvider';
 
@@ -28,6 +28,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
   };
   const { bottomSheetRef } = useContext(MemeSheetContext);
+  const ref = bottomSheetRef as RefObject<BottomSheetRef>;
 
   useEffect(() => {
     if (currentMeme !== null) {
@@ -53,7 +54,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         />
       </View>
       <MemeShareSheet
-        ref={bottomSheetRef}
+        ref={ref}
         meme={currentMeme}
         onDismissSheet={() => setCurrentMeme(undefined)}
       />

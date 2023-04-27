@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { useEffect, useContext } from 'react';
+import { useContext } from 'react';
 import { BottomSheetFooter } from '@gorhom/bottom-sheet';
 import { Button } from '@components';
 import { styles } from './styles';
@@ -8,14 +8,12 @@ import { MemeSheetContext } from '../../providers/ShareProvider';
 const FooterComponent = (props) => {
   const {
     label,
-    setLabel,
     handleShareContacts,
     selectedContacts,
     selectedChatrooms,
+    loading,
   } = useContext(MemeSheetContext);
-  useEffect(() => {
-    setLabel('Send Separately');
-  }, [setLabel]);
+
   const isDisabled = !(
     selectedContacts.length > 0 || selectedChatrooms.length > 0
   );
@@ -25,8 +23,9 @@ const FooterComponent = (props) => {
         <View style={styles.buttonContainer}>
           <Button
             colorScheme="purple"
-            isDisabled={isDisabled}
-            label={label}
+            isDisabled={isDisabled || loading}
+            isLoading={loading}
+            label={label as string}
             variant="primary"
             onPress={handleShareContacts}
           />

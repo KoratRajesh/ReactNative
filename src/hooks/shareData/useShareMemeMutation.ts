@@ -15,7 +15,7 @@ import {
 import { useToast } from '@providers';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import Constants from 'expo-constants';
-import { RefObject } from 'react';
+import { Dispatch, RefObject, SetStateAction } from 'react';
 import { Platform } from 'react-native';
 
 const REQUEST_RETRY_COUNT: number =
@@ -30,6 +30,7 @@ interface MutationArgs extends Omit<ApiParams, 'abortSignal' | 'authToken'> {
   ref: RefObject<BottomSheetRef | null>;
   item: { id: number; name: string; url: string; type: 'image' | 'video' };
   contactsWithoutName?: (string | undefined)[];
+  setLoading: Dispatch<SetStateAction<boolean>>;
 }
 
 type Options = Omit<
@@ -52,7 +53,13 @@ const useMemeShareMutation = ({ ...options }: Options = {}) => {
     },
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
-    onSuccess: async (_, { ref, item, contactsWithoutName, contactRef }) => {
+    onMutate: ({ setLoading }) => {
+      setLoading(true);
+    },
+    onSuccess: async (
+      _,
+      { ref, item, contactsWithoutName, contactRef, setLoading }
+    ) => {
       const { name, type, url } = item;
       switch (name) {
         case 'contacts':
@@ -86,6 +93,7 @@ const useMemeShareMutation = ({ ...options }: Options = {}) => {
           await openShareOptions({ type, url });
           break;
       }
+      setLoading(false);
       showToast({ label: 'Shared Successfully', type: 'notification' });
       contactRef?.current?.close();
       setTimeout(() => {

@@ -21,10 +21,11 @@ import { useBottomSheetBackHandler } from '@hooks';
 const ShareToContactsBottomSheet = ({ onPressBack }: ContactShareProps) => {
   const { selectedContacts, selectedChatrooms, contactSearchRef } =
     useContext(MemeSheetContext);
-  const handleSheetPositionChange = useBottomSheetBackHandler(contactSearchRef);
+  const ref = contactSearchRef as RefObject<BottomSheetRef>;
+  const handleSheetPositionChange = useBottomSheetBackHandler(ref);
   return (
     <BottomSheet
-      ref={contactSearchRef as RefObject<BottomSheetRef>}
+      ref={ref}
       opacity={0.8}
       snapPoints={['70%']}
       footerComponent={

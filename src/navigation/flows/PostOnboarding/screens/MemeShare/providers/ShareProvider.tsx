@@ -18,7 +18,6 @@ export const MemeSheetContext = createContext<MemeSheetContextType>({
   selectedContacts: [],
   setSelectedContacts: outOfScopeFn,
   handleShareContacts: outOfScopeFn,
-  label: 'Send Separately',
   setLabel: outOfScopeFn,
   setType: outOfScopeFn,
   setUrl: outOfScopeFn,
@@ -26,8 +25,8 @@ export const MemeSheetContext = createContext<MemeSheetContextType>({
   setMemeId: outOfScopeFn,
   selectedChatrooms: [],
   setSelectedChatrooms: outOfScopeFn,
-  bottomSheetRef: null,
-  contactSearchRef: null,
+  loading: false,
+  setLoading: outOfScopeFn,
 });
 
 interface Props {
@@ -45,18 +44,21 @@ export const MemeSheetProvider = ({ children }: Props) => {
   const { mutate } = useMemeShareMutation();
   const [label, setLabel] = useState('');
   const [type, setType] = useState<'image' | 'video'>('image');
+  const [loading, setLoading] = useState(false);
   const [url, setUrl] = useState('');
   const [memeId, setMemeId] = useState('');
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const contactSearchRef = useRef<BottomSheetRef>(null);
 
   useEffect(() => {
-    if (selectedContacts.length > 0) {
-      setLabel(`Send Separately (${selectedContacts.length})`);
-    } else {
-      setLabel('Send Separately');
+    if (selectedContacts.length + selectedChatrooms.length > 0) {
+      setLabel(
+        `Send Separately (${
+          selectedContacts.length + selectedChatrooms.length
+        })`
+      );
     }
-  }, [selectedContacts]);
+  }, [selectedContacts, selectedChatrooms]);
   const handleShareContacts = useCallback(async () => {
     try {
       if (selectedChatrooms.length > 0) {
@@ -66,6 +68,7 @@ export const MemeSheetProvider = ({ children }: Props) => {
           chatroomList: selectedChatrooms.map((room) => room.chatRoomId),
           ref: bottomSheetRef,
           item: { id: 10, name: 'internal', type, url },
+          setLoading,
         });
       } else {
         const contactsWithName = selectedContacts.map((contact) => {
@@ -94,6 +97,7 @@ export const MemeSheetProvider = ({ children }: Props) => {
           item: { id: 1, name: 'Text', type, url },
           contactsWithoutName,
           contactRef: contactSearchRef,
+          setLoading,
         });
       }
     } catch (error) {
@@ -116,6 +120,8 @@ export const MemeSheetProvider = ({ children }: Props) => {
       setSelectedChatrooms,
       bottomSheetRef,
       contactSearchRef,
+      loading,
+      setLoading,
     }),
     [
       handleShareContacts,
@@ -130,6 +136,8 @@ export const MemeSheetProvider = ({ children }: Props) => {
       selectedChatrooms,
       setSelectedChatrooms,
       bottomSheetRef,
+      loading,
+      setLoading,
       contactSearchRef,
     ]
   );
