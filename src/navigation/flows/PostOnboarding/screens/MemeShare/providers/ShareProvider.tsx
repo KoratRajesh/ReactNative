@@ -70,6 +70,7 @@ export const MemeSheetProvider = ({ children }: Props) => {
           item: { id: 10, name: 'internal', type, url },
           setLoading,
         });
+        setSelectedChatrooms([]);
       } else {
         const contactsWithName = selectedContacts.map((contact) => {
           const phoneNumbers = contact.phoneNumbers?.map(
@@ -99,6 +100,7 @@ export const MemeSheetProvider = ({ children }: Props) => {
           contactRef: contactSearchRef,
           setLoading,
         });
+        setSelectedContacts([]);
       }
     } catch (error) {
       console.error('Error:', error);
