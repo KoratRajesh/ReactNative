@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { BackHandler, View } from 'react-native';
 import {
   BackIcon,
   BottomSheet,
@@ -21,8 +21,22 @@ const ShareToContactsBottomSheet = forwardRef<
   BottomSheetRef,
   ContactShareProps
 >((props: ContactShareProps, ref) => {
-  const { selectedContacts, selectedChatrooms } = useContext(MemeSheetContext);
+  const { selectedContacts, selectedChatrooms, contactSearchRef } =
+    useContext(MemeSheetContext);
 
+  useEffect(() => {
+    const backAction = () => {
+      contactSearchRef?.current?.close();
+
+      return true;
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      backAction
+    );
+    return () => backHandler.remove();
+  }, [contactSearchRef]);
   return (
     <BottomSheet
       ref={ref}

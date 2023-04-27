@@ -1,4 +1,4 @@
-import { Image, View, BackHandler } from 'react-native';
+import { Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
@@ -29,19 +29,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   };
   const { bottomSheetRef } = useContext(MemeSheetContext);
 
-  useEffect(() => {
-    const backAction = () => {
-      bottomSheetRef?.current?.close();
-
-      return true;
-    };
-
-    const backHandler = BackHandler.addEventListener(
-      'hardwareBackPress',
-      backAction
-    );
-    return () => backHandler.remove();
-  }, [bottomSheetRef]);
   useEffect(() => {
     if (currentMeme !== null) {
       bottomSheetRef?.current?.present();
