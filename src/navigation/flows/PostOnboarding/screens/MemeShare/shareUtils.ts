@@ -105,23 +105,29 @@ const shareToSnapchatIOS = async ({ url, type }: PlatformProps) => {
 
 const shareToInstagramStory = async ({ url, type }: PlatformProps) => {
   try {
-    const cache = await RNFetchBlob.config({
-      fileCache: true,
-      appendExt: type === 'video' ? 'mp4' : 'jpeg',
-    }).fetch('GET', url);
-    const base64Data = cache.readFile('base64');
+    if (type === 'video') {
+      const cache = await RNFetchBlob.config({
+        fileCache: true,
+        appendExt: type === 'video' ? 'mp4' : 'jpeg',
+      }).fetch('GET', url);
 
-    await Share.shareSingle({
-      social: Share.Social.INSTAGRAM_STORIES,
-      appId: '706012913741273',
-      forceDialog: true,
-      ...(type === 'image'
-        ? {
-            backgroundImage: 'data:image/png;base64,' + base64Data,
-            type: 'image/jpeg',
-          }
-        : { backgroundVideo: 'file://' + cache.path() }),
-    });
+      await Share.shareSingle({
+        social: Share.Social.INSTAGRAM_STORIES,
+        appId: '706012913741273',
+        forceDialog: true,
+        backgroundVideo: 'file://' + cache.path(),
+      });
+    } else {
+      const { uri } = await getBase64Data(url, type);
+      const options = {
+        social: Share.Social.INSTAGRAM_STORIES,
+        appId: '706012913741273',
+        forceDialog: true,
+        type: 'image/png',
+        backgroundImage: uri,
+      };
+      await Share.shareSingle(options);
+    }
   } catch (error) {
     console.log(error);
   }
