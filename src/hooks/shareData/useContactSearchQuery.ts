@@ -33,7 +33,6 @@ const useContactSearchQuery = ({ searchTerm, ...options }: Options) => {
             (contact) =>
               contact.name && contact.name.toLowerCase().includes(searchTerm)
           );
-          console.log(filteredContacts.length);
           return filteredContacts;
         }
       }
