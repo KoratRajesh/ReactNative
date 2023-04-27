@@ -86,7 +86,6 @@ const useMemeShareMutation = ({ ...options }: Options = {}) => {
           await openShareOptions({ type, url });
           break;
       }
-      console.log({ ei: 'hello moto' });
       showToast({ label: 'Shared Successfully', type: 'notification' });
       contactRef?.current?.close();
       setTimeout(() => {

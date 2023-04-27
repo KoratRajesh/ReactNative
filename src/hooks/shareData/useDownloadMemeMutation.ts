@@ -1,6 +1,7 @@
 import { memeDownload } from '@api';
 import { BottomSheetRef } from '@components';
 import { useAuth } from '@hooks/auth';
+import { saveMediaToGallery } from '@navigation/flows/PostOnboarding/screens/MemeShare';
 import { useToast } from '@providers';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import Constants from 'expo-constants';
@@ -15,6 +16,7 @@ type ApiReturnType = ReturnType<MemeDownloadApi>;
 
 interface MutationArgs extends Omit<ApiParams, 'abortSignal' | 'authToken'> {
   ref: RefObject<BottomSheetRef | null>;
+  item: { id: number; name: string; url: string; type: 'image' | 'video' };
 }
 type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
@@ -38,14 +40,16 @@ const useMemeDownloadMutation = ({ ...options }: Options = {}) => {
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
     onMutate: () => {
-      showToast({ label: 'Downloading', type: 'message' });
+      showToast({ label: 'Downloading', type: 'notification' });
     },
-    onSuccess: (_, { ref }) => {
+    onSuccess: (_, { ref, item }) => {
+      const { url, type } = item;
+      saveMediaToGallery({ type, url });
       setTimeout(() => {
         ref?.current?.close();
       }, 1000);
 
-      showToast({ label: 'Meme Downloaded!', type: 'message' });
+      showToast({ label: 'Meme Downloaded!', type: 'notification' });
     },
     ...options,
   });

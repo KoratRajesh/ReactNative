@@ -8,7 +8,6 @@ import { MemeSheetContext } from './providers/ShareProvider';
 import useMemeDownloadMutation from '@hooks/shareData/useDownloadMemeMutation';
 import Share from 'react-native-share';
 import { platformData } from './platformData';
-import { saveMediaToGallery } from './shareUtils';
 // import { useAppInitQuery } from '@hooks';
 
 const PlatformSection = ({ type, url }: PlatformProps) => {
@@ -42,11 +41,12 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
   };
   const shareOnPlatform = async (item: { id: number; name: string }) => {
     try {
-      if (item.id === 8) {
-        downloadMutation.mutate({ memeId, ref: bottomSheetRef });
-        saveMediaToGallery({ type, url }).then(() =>
-          bottomSheetRef?.current?.close()
-        );
+      if (item.id === 11) {
+        downloadMutation.mutate({
+          memeId,
+          ref: bottomSheetRef,
+          item: { url, type, ...item },
+        });
       } else {
         await mutate({
           memeId,
