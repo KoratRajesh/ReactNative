@@ -128,6 +128,7 @@ const Form = ({ onSubmit }: Props) => {
             colorScheme="white"
             isLoading={isSavingSeeds}
             label="Skip for now"
+            testID="Onboarding-ProfileForm-Form-MemeVibeSkipButton"
             variant="secondary"
             onPress={submitHandler}
           />

@@ -65,6 +65,7 @@ const PhoneNumberForm = ({ countryCode, onSubmit }: Props) => {
         maxLength={NUMBER_LENGTH}
         placeholder={NUMBER_PLACEHOLDER}
         style={styles.inputField}
+        testID="Login-Login-PhoneNumberForm-InputPhoneNumber"
         textContentType="telephoneNumber"
         value={number}
         onChangeText={formatNumber}
@@ -76,6 +77,7 @@ const PhoneNumberForm = ({ countryCode, onSubmit }: Props) => {
         isDisabled={number.length !== NUMBER_LENGTH}
         isLoading={isButtonLoading}
         label="Next"
+        testID="Login-Login-PhoneNumberForm-NextButton"
         variant="primary"
         onPress={saveNumber}
       />

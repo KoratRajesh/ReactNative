@@ -27,6 +27,8 @@ const useAuth = create<Auth>((set, get) => ({
     return { isOnboardingComplete };
   },
   sendOtpForNumber: async ({ countryCode, number, isResendAttempt }) => {
+    const settings = auth().settings;
+    settings.appVerificationDisabledForTesting = true;
     const confirmation = await auth().signInWithPhoneNumber(
       `${countryCode} ${number}`,
       isResendAttempt

@@ -52,7 +52,10 @@ const AgeField = forwardRef<FormFieldRef<'AGE'>, AgeFieldProps>(
       () => ({
         blur: () => setIsFocused(false),
         focus: () => setIsFocused(true),
-        getValue: () => dob,
+        getValue: () => {
+          console.log(dob);
+          return dob;
+        },
         setIsValid: (isValid) => setIsInvalid(!isValid),
         getIsValid: () => {
           const age = getAge(dob);
@@ -109,7 +112,12 @@ const AgeField = forwardRef<FormFieldRef<'AGE'>, AgeFieldProps>(
               label="My age is"
               placeholder="Select DOB"
             >
-              <StyledText variant="b1">{age}</StyledText>
+              <StyledText
+                testID="Onboarding-ProfileForm-AgeField-DOBField"
+                variant="b1"
+              >
+                {age}
+              </StyledText>
             </RawField>
           </View>
         </Show>
@@ -121,6 +129,7 @@ const AgeField = forwardRef<FormFieldRef<'AGE'>, AgeFieldProps>(
               date={dob}
               mode="date"
               style={datePickerStyle}
+              testID="Onboarding-ProfileForm-AgeField-DatePicker"
               textColor={colors.vampireBlack}
               onDateChange={changeHandler}
             />

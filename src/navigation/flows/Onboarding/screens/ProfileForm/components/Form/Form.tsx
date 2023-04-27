@@ -205,7 +205,11 @@ const Form = ({
         bottomSheetHeader: (
           <View style={styles.navigationButtonsWrapper}>
             <IconButton icon={<BackIcon />} onPress={validateAndFocusPrev} />
-            <IconButton icon={<ForwardIcon />} onPress={validateAndProceed} />
+            <IconButton
+              icon={<ForwardIcon />}
+              testID="Onboarding-ProfileForm-Form-ForwardButton"
+              onPress={validateAndProceed}
+            />
           </View>
         ),
       })

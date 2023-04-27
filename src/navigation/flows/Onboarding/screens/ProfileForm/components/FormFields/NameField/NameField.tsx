@@ -78,6 +78,7 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
               isInvalid={isInvalid}
               label="My name is"
               placeholder="Enter name"
+              testID="Onboarding-ProfileForm-NameTextFeild"
               value={name}
               onChangeText={changeHandler}
               onSubmitEditing={onSubmit}

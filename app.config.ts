@@ -132,6 +132,7 @@ const config: ExpoConfig = {
   // Runtime Config and Config Plugins (Build Plugins for Packages)
   jsEngine: 'hermes',
   plugins: [
+    '@config-plugins/detox',
     '@react-native-firebase/app',
     '@react-native-firebase/auth',
     '@react-native-google-signin/google-signin',

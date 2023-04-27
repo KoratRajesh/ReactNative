@@ -1,4 +1,4 @@
-import getImageFromGallery from './getImageFromGallery';
+import getImageFromGallery from './getImageFromGalery';
 
 const getProfilePicFromGallery = async () => {
   const image = await getImageFromGallery({
@@ -11,7 +11,6 @@ const getProfilePicFromGallery = async () => {
       freeStyleCropEnabled: false,
     },
   });
-
   return image;
 };
 
