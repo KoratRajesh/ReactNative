@@ -40,6 +40,7 @@ const ShareToContactsBottomSheet = forwardRef<
   return (
     <BottomSheet
       ref={ref}
+      opacity={0.8}
       snapPoints={['70%']}
       footerComponent={
         selectedContacts.length > 0 || selectedChatrooms.length > 0
