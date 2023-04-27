@@ -67,10 +67,10 @@ const useMemeShareMutation = ({ ...options }: Options = {}) => {
             await shareToSnapchatIOS({ type, url });
           }
           break;
-        case 'Stories':
+        case 'Instagram_Stories':
           await shareToInstagramStory({ url, type });
           break;
-        case 'Direct':
+        case 'Instagram_Direct':
           await shareToInstagramDirect({ url, type });
           break;
         case 'Twitter':

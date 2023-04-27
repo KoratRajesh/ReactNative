@@ -1,4 +1,4 @@
-import Share, { ShareSingleOptions } from 'react-native-share';
+import Share from 'react-native-share';
 import * as SMS from 'expo-sms';
 import RNFetchBlob from 'rn-fetch-blob';
 import * as MediaLibrary from 'expo-media-library';
@@ -104,16 +104,24 @@ const shareToSnapchatIOS = async ({ url, type }: PlatformProps) => {
 };
 
 const shareToInstagramStory = async ({ url, type }: PlatformProps) => {
-  const { uri } = await getBase64Data(url, type);
-  const options: ShareSingleOptions = {
-    social: Share.Social.INSTAGRAM_STORIES,
-    appId: '706012913741273',
-    forceDialog: true,
-    type: type === 'image' ? 'image/png' : 'video/mp4',
-    ...(type === 'image' ? { backgroundImage: uri } : { backgroundVideo: uri }),
-  };
   try {
-    await Share.shareSingle(options);
+    const cache = await RNFetchBlob.config({
+      fileCache: true,
+      appendExt: type === 'video' ? 'mp4' : 'jpeg',
+    }).fetch('GET', url);
+    const base64Data = cache.readFile('base64');
+
+    await Share.shareSingle({
+      social: Share.Social.INSTAGRAM_STORIES,
+      appId: '706012913741273',
+      forceDialog: true,
+      ...(type === 'image'
+        ? {
+            backgroundImage: 'data:image/png;base64,' + base64Data,
+            type: 'image/jpeg',
+          }
+        : { backgroundVideo: 'file://' + cache.path() }),
+    });
   } catch (error) {
     console.log(error);
   }
