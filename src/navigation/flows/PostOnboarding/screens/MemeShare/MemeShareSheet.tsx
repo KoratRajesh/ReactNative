@@ -7,6 +7,7 @@ import { forwardRef, useContext, useEffect } from 'react';
 import { ShareSheetProps } from './types';
 import { FooterComponent } from './components/FooterComponent';
 import { MemeSheetContext } from './providers/ShareProvider';
+import { useBottomSheetBackHandler } from '@hooks';
 
 const MemeShareSheet = forwardRef<BottomSheetRef, ShareSheetProps>(
   (props: ShareSheetProps, ref) => {
@@ -19,7 +20,9 @@ const MemeShareSheet = forwardRef<BottomSheetRef, ShareSheetProps>(
       setUrl,
       setMemeId,
       setSelectedChatrooms,
+      bottomSheetRef,
     } = useContext(MemeSheetContext);
+    const handleSheetPositionChange = useBottomSheetBackHandler(bottomSheetRef);
     useEffect(() => {
       if (meme) {
         const { type, shareUrl, id } = meme;
@@ -39,6 +42,7 @@ const MemeShareSheet = forwardRef<BottomSheetRef, ShareSheetProps>(
                 ? (props) => <FooterComponent {...props} />
                 : () => <View />
             }
+            onChange={handleSheetPositionChange}
             onDismiss={() => {
               setSelectedContacts([]);
               setSelectedChatrooms([]);

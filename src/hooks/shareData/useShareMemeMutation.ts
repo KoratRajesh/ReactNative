@@ -26,8 +26,8 @@ type ApiParams = Parameters<MemeShareApi>[0];
 type ApiReturnType = ReturnType<MemeShareApi>;
 
 interface MutationArgs extends Omit<ApiParams, 'abortSignal' | 'authToken'> {
-  contactRef?: RefObject<BottomSheetRef> | null;
-  ref: RefObject<BottomSheetRef> | null;
+  contactRef?: RefObject<BottomSheetRef | null>;
+  ref: RefObject<BottomSheetRef | null>;
   item: { id: number; name: string; url: string; type: 'image' | 'video' };
   contactsWithoutName?: (string | undefined)[];
 }

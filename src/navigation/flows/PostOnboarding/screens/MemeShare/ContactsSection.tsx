@@ -18,7 +18,7 @@ import { MemeSheetContext } from './providers/ShareProvider';
 type IProps = {
   onPressSearch: () => void;
   chatDataLength: number | undefined;
-  contactSearchRef: React.RefObject<BottomSheetRef> | null;
+  contactSearchRef: React.RefObject<BottomSheetRef | null>;
 };
 const ContactsSection = ({
   onPressSearch,

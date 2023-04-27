@@ -1,11 +1,9 @@
-import { Platform } from 'react-native';
-
 export const platformData = [
   {
-    id: Platform.OS === 'ios' ? 1 : 7,
-    name: Platform.OS === 'ios' ? 'Text' : 'WhatsApp',
-    packageName: Platform.OS === 'ios' ? 'text' : 'com.whatsapp',
-    isInstalled: Platform.OS === 'ios' ? true : true,
+    id: 7,
+    name: 'WhatsApp',
+    packageName: 'com.whatsapp',
+    isInstalled: true,
   },
   {
     id: 3,
@@ -14,14 +12,14 @@ export const platformData = [
     isInstalled: true,
   },
   {
-    id: 4,
-    name: 'Stories',
+    id: 9,
+    name: 'Instagram_Stories',
     packageName: 'com.instagram.android',
     isInstalled: true,
   },
   {
-    id: 4,
-    name: 'Direct',
+    id: 8,
+    name: 'Instagram_Direct',
     packageName: 'com.instagram.android',
     isInstalled: true,
   },
@@ -37,6 +35,6 @@ export const platformData = [
     packageName: 'com.facebook.katana',
     isInstalled: true,
   },
-  { id: 9, name: 'Download', packageName: 'download', isInstalled: true },
-  { id: 8, name: 'Others', packageName: 'others', isInstalled: true },
+  { id: 11, name: 'Download', packageName: 'download', isInstalled: true },
+  { id: 6, name: 'Others', packageName: 'others', isInstalled: true },
 ];

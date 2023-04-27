@@ -1,4 +1,4 @@
-import { BackHandler, View } from 'react-native';
+import { View } from 'react-native';
 import { Image } from 'expo-image';
 import { BottomSheetRef, StyledText } from '@components';
 import { colors } from '@foundation';
@@ -8,31 +8,17 @@ import ContactsSection from './ContactsSection';
 import ChatDMSection from './ChatDMSection';
 import PlatformSection from './PlatformSection';
 import { SearchChatlistBottomSheet } from './SearchChatlistBottomSheet';
-import { useContext, useEffect, useRef } from 'react';
+import { useContext, useRef } from 'react';
 import { ShareToContactsBottomSheet } from './ShareContactsBottomSheet';
 import { useChatListQuery } from '@hooks';
 import { MemeSheetContext } from './providers/ShareProvider';
 const BottomSheetContent = ({ url, type }) => {
   const chatListSearchRef = useRef<BottomSheetRef>(null);
-  const { contactSearchRef, bottomSheetRef } = useContext(MemeSheetContext);
+  const { contactSearchRef } = useContext(MemeSheetContext);
   const { data, isLoading, isError } = useChatListQuery({
     chatListType: 'both',
     chatRoomType: 'both',
   });
-
-  useEffect(() => {
-    const backAction = () => {
-      bottomSheetRef?.current?.close();
-
-      return true;
-    };
-
-    const backHandler = BackHandler.addEventListener(
-      'hardwareBackPress',
-      backAction
-    );
-    return () => backHandler.remove();
-  }, [bottomSheetRef]);
 
   return (
     <View style={styles.container}>
@@ -58,7 +44,6 @@ const BottomSheetContent = ({ url, type }) => {
         }}
       />
       <ShareToContactsBottomSheet
-        ref={contactSearchRef}
         onPressBack={() => {
           contactSearchRef?.current?.dismiss();
         }}

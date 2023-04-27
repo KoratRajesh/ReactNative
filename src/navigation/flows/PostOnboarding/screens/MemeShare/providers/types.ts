@@ -6,8 +6,8 @@ export type ISelectedChatRoom = {
 };
 export type MemeSheetContextType = {
   selectedContacts: Contacts.Contact[];
-  bottomSheetRef: React.RefObject<BottomSheetRef> | null;
-  contactSearchRef: React.RefObject<BottomSheetRef> | null;
+  bottomSheetRef: React.RefObject<BottomSheetRef | null>;
+  contactSearchRef: React.RefObject<BottomSheetRef | null>;
   setSelectedContacts: React.Dispatch<React.SetStateAction<Contacts.Contact[]>>;
   handleShareContacts: () => Promise<void>;
   setType: React.Dispatch<React.SetStateAction<string>>;

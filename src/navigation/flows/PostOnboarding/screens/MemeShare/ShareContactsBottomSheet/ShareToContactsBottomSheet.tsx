@@ -1,4 +1,5 @@
-import { BackHandler, View } from 'react-native';
+import { RefObject, useContext, useEffect, useState } from 'react';
+import { View } from 'react-native';
 import {
   BackIcon,
   BottomSheet,
@@ -9,7 +10,6 @@ import {
 } from '@components';
 import * as Contacts from 'expo-contacts';
 import { Image } from 'expo-image';
-import { forwardRef, useContext, useEffect, useState } from 'react';
 import { ContactShareProps } from './types';
 import styles from './styles';
 import { ContactTile } from '../components';
@@ -17,29 +17,14 @@ import { FlatList } from 'react-native-gesture-handler';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { FooterComponent } from '../components/FooterComponent';
 import { MemeSheetContext } from '../providers/ShareProvider';
-const ShareToContactsBottomSheet = forwardRef<
-  BottomSheetRef,
-  ContactShareProps
->((props: ContactShareProps, ref) => {
+import { useBottomSheetBackHandler } from '@hooks';
+const ShareToContactsBottomSheet = ({ onPressBack }: ContactShareProps) => {
   const { selectedContacts, selectedChatrooms, contactSearchRef } =
     useContext(MemeSheetContext);
-
-  useEffect(() => {
-    const backAction = () => {
-      contactSearchRef?.current?.close();
-
-      return true;
-    };
-
-    const backHandler = BackHandler.addEventListener(
-      'hardwareBackPress',
-      backAction
-    );
-    return () => backHandler.remove();
-  }, [contactSearchRef]);
+  const handleSheetPositionChange = useBottomSheetBackHandler(contactSearchRef);
   return (
     <BottomSheet
-      ref={ref}
+      ref={contactSearchRef as RefObject<BottomSheetRef>}
       opacity={0.8}
       snapPoints={['70%']}
       footerComponent={
@@ -47,11 +32,12 @@ const ShareToContactsBottomSheet = forwardRef<
           ? (props) => <FooterComponent {...props} />
           : () => <View />
       }
+      onChange={handleSheetPositionChange}
     >
-      <BottomSheetContent onPressBack={props.onPressBack} />
+      <BottomSheetContent onPressBack={onPressBack} />
     </BottomSheet>
   );
-});
+};
 
 const BottomSheetContent = ({ onPressBack }: ContactShareProps) => {
   const { shouldHandleKeyboardEvents } = useBottomSheetInternal();

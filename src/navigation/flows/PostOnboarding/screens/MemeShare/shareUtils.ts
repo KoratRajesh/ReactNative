@@ -1,4 +1,4 @@
-import Share from 'react-native-share';
+import Share, { ShareSingleOptions } from 'react-native-share';
 import * as SMS from 'expo-sms';
 import RNFetchBlob from 'rn-fetch-blob';
 import * as MediaLibrary from 'expo-media-library';
@@ -105,12 +105,12 @@ const shareToSnapchatIOS = async ({ url, type }: PlatformProps) => {
 
 const shareToInstagramStory = async ({ url, type }: PlatformProps) => {
   const { uri } = await getBase64Data(url, type);
-  const options = {
+  const options: ShareSingleOptions = {
     social: Share.Social.INSTAGRAM_STORIES,
     appId: '706012913741273',
     forceDialog: true,
     type: type === 'image' ? 'image/png' : 'video/mp4',
-    backgroundImage: uri,
+    ...(type === 'image' ? { backgroundImage: uri } : { backgroundVideo: uri }),
   };
   try {
     await Share.shareSingle(options);

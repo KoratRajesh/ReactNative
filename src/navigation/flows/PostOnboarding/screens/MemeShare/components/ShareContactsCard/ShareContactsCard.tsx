@@ -11,7 +11,7 @@ import { useRecentShareListQuery } from '@hooks';
 import { RefObject, useContext, useEffect, useState } from 'react';
 import { MemeSheetContext } from '../../providers/ShareProvider';
 type IProps = {
-  contactSearchRef: RefObject<BottomSheetRef> | null;
+  contactSearchRef: RefObject<BottomSheetRef | null>;
 };
 const ShareContactsCard = ({ contactSearchRef }: IProps) => {
   const { setSelectedChatrooms } = useContext(MemeSheetContext);

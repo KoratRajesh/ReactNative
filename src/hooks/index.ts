@@ -13,3 +13,4 @@ export { default as useKeyboardInsets } from './useKeyboardInsets';
 export { default as useRefreshOnScreenFocus } from './useRefreshOnScreenFocus';
 export { default as useScrollPercent } from './useScrollPercent';
 export { default as useAppInitQuery } from './useAppInitData';
+export { default as useBottomSheetBackHandler } from './useBottomSheetBackHandler';

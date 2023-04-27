@@ -49,6 +49,7 @@ const RecentSection = ({ chatRoomData }: IParams) => {
       );
     }
   }, [chatRoomData]);
+  console.log(data?.length);
   return (
     <Show when={(data?.length ?? 0) > 0}>
       <View style={{ marginHorizontal: 20 }}>

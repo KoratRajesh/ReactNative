@@ -14,7 +14,7 @@ type ApiParams = Parameters<MemeDownloadApi>[0];
 type ApiReturnType = ReturnType<MemeDownloadApi>;
 
 interface MutationArgs extends Omit<ApiParams, 'abortSignal' | 'authToken'> {
-  ref: RefObject<BottomSheetRef> | null;
+  ref: RefObject<BottomSheetRef | null>;
 }
 type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
