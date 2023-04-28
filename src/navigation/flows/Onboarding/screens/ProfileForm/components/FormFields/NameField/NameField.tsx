@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useState } from 'react';
+import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
 import { View } from 'react-native';
 
 import { Show, TextField, WavyTopContainer, WavyDivider } from '@components';
@@ -31,7 +31,33 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
 
     const [isInvalid, setIsInvalid] = useState(false);
     const [isFocused, setIsFocused] = useState(isInitiallyFocused);
+    const [invalidFeedbackText, setInvalidFeedbackText] = useState('');
 
+    const isValidName = useCallback(() => {
+      const regex = /^[a-zA-Z]+(([',. -][a-zA-Z ])?[a-zA-Z]*)*$/;
+      const reservedWords = ['admin', 'root', 'system'];
+      let feedback = '';
+
+      if (name.length === 0) {
+        feedback = 'Name cannot be empty.';
+        setInvalidFeedbackText(feedback);
+        return false;
+      }
+
+      if (!regex.test(name)) {
+        feedback = 'Name cannot contain special characters or numbers';
+        setInvalidFeedbackText(feedback);
+        return false;
+      }
+
+      if (reservedWords.includes(name.toLowerCase())) {
+        feedback = 'Name cannot be a reserved word.';
+        setInvalidFeedbackText(feedback);
+        return false;
+      }
+
+      return true;
+    }, [name]);
     useImperativeHandle(
       ref,
       () => ({
@@ -39,9 +65,9 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
         focus: () => setIsFocused(true),
         getValue: () => name,
         setIsValid: (isValid) => setIsInvalid(!isValid),
-        getIsValid: () => name.length > 0,
+        getIsValid: () => isValidName(),
       }),
-      [name]
+      [name, isValidName]
     );
 
     const wavyContainerStyle = {
@@ -74,7 +100,7 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
             </Show>
             <TextField
               autoFocus
-              invalidFeedbackText="Name cannot be empty"
+              invalidFeedbackText={invalidFeedbackText}
               isInvalid={isInvalid}
               label="My name is"
               placeholder="Enter name"
