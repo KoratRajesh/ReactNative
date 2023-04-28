@@ -35,8 +35,8 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
       } else {
         const appUrlScheme = `${iosPackageName}://`;
         try {
-          await Linking.canOpenURL(appUrlScheme);
-          return true;
+          const supported = await Linking.canOpenURL(appUrlScheme);
+          return supported;
         } catch (e) {
           return false;
         }
