@@ -27,7 +27,7 @@ const ShareToContactsBottomSheet = ({ onPressBack }: ContactShareProps) => {
     <BottomSheet
       ref={ref}
       opacity={0.8}
-      snapPoints={['70%']}
+      snapPoints={['70%', '100%']}
       footerComponent={
         selectedContacts.length > 0 || selectedChatrooms.length > 0
           ? (props) => <FooterComponent {...props} />
@@ -50,7 +50,8 @@ const BottomSheetContent = ({ onPressBack }: ContactShareProps) => {
   const [loading, setLoading] = useState(false);
   const [pageNumber, setPageNumber] = useState(0);
   const [hasNextPage, setHasNextPage] = useState(true);
-  const PAGE_SIZE = 20;
+
+  const PAGE_SIZE = 10;
 
   const loadMoreContacts = () => {
     if (!loading && hasNextPage) {
@@ -105,7 +106,7 @@ const BottomSheetContent = ({ onPressBack }: ContactShareProps) => {
           ...(searchText ? { name: searchText } : {}),
         });
         if (data.length > 0) {
-          setContacts(data);
+          setContacts((prevState) => [...prevState, ...data]);
         } else {
           setContacts([]);
           setHasNextPage(false);
@@ -115,11 +116,15 @@ const BottomSheetContent = ({ onPressBack }: ContactShareProps) => {
     };
     const delayDebounceFn = setTimeout(() => {
       setLoading(true);
+      setPageNumber(0);
+      setContacts([]);
       fetchContacts();
     }, 1000);
 
     return () => clearTimeout(delayDebounceFn);
   }, [searchText, pageNumber]);
+
+  console.log({ length: contacts.length, pageNumber });
   return (
     <View style={styles.wrapper}>
       <View style={styles.navBar}>
