@@ -18,17 +18,22 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
   const [platforms, setPlatforms] = useState<PlatformData>(platformData);
   const [isPlatformInfoReady, setIsPlatformInfoReady] = useState(false);
 
-  const isAppInstalled = async (packageName: string): Promise<boolean> => {
-    if (packageName.startsWith('com.')) {
+  const isAppInstalled = async (
+    androidPackageName: string,
+    iosPackageName: string
+  ): Promise<boolean> => {
+    if (androidPackageName.startsWith('com.')) {
       if (Platform.OS === 'android') {
         try {
-          const { isInstalled } = await Share.isPackageInstalled(packageName);
+          const { isInstalled } = await Share.isPackageInstalled(
+            androidPackageName
+          );
           return isInstalled;
         } catch (e) {
           return false;
         }
       } else {
-        const appUrlScheme = `${packageName}://`;
+        const appUrlScheme = `${iosPackageName}://`;
         try {
           await Linking.canOpenURL(appUrlScheme);
           return true;
@@ -66,7 +71,10 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
   useEffect(() => {
     if (!isPlatformInfoReady) {
       const updatedPlatforms = platforms.map(async (platform) => {
-        const isInstalled = await isAppInstalled(platform.packageName);
+        const isInstalled = await isAppInstalled(
+          platform.packageName,
+          platform.iosPackageName
+        );
         return { ...platform, isInstalled };
       });
       Promise.all(updatedPlatforms).then((data) => {
