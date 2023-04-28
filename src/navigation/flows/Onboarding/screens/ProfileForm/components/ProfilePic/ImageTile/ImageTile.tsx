@@ -5,8 +5,9 @@ import { dimensions, gridSystem } from '@foundation';
 
 import type { Props } from './types';
 
-const PLACEHOLDER_IMAGE_WIDTH =
-  gridSystem.screenGrid.getWidthByColumns(6) - dimensions[24];
+const PLACEHOLDER_IMAGE_WIDTH = Math.floor(
+  gridSystem.screenGrid.getWidthByColumns(6) - dimensions[24]
+);
 const PLACEHOLDER_IMAGE_URL = `https://res.cloudinary.com/schmooze/image/upload/c_scale,w_${
   PLACEHOLDER_IMAGE_WIDTH + 20
 }/v1668709569/react-native-app/Onboarding%20Screen/profile-photo-placeholder.webp`;
