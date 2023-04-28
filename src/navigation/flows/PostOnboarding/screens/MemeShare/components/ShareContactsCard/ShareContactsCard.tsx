@@ -1,4 +1,4 @@
-import { View, Pressable } from 'react-native';
+import { View, Pressable, Linking } from 'react-native';
 
 import { Image } from 'expo-image';
 
@@ -53,12 +53,16 @@ const ShareContactsCard = ({ contactSearchRef }: IProps) => {
 
   const askForContactPermission = async () => {
     const { status } = await Contacts.requestPermissionsAsync();
+    console.log(status);
     setPermissionStatus(status);
   };
-  const onPressHandler = () => {
+  const onPressHandler = async () => {
+    console.log({ permissionStatus });
     if (permissionStatus === 'granted') {
       contactSearchRef?.current?.present();
       setSelectedChatrooms([]);
+    } else if (permissionStatus === 'denied') {
+      await Linking.openSettings();
     } else {
       askForContactPermission();
     }
@@ -105,7 +109,7 @@ const ShareContactsCard = ({ contactSearchRef }: IProps) => {
     >
       <Pressable
         style={[styles.wrapper, styles.shadowProp]}
-        onPress={askForContactPermission}
+        onPress={onPressHandler}
       >
         <View style={styles.infoWrapper}>
           <View style={{ flex: 1 }}>
