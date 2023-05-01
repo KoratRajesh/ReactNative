@@ -3,13 +3,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import {
-  Button,
-  OutlinedText,
-  Show,
-  StyledText,
-  WavyBottomSheet,
-} from '@components';
+import { Button, OutlinedText, StyledText, WavyBottomSheet } from '@components';
 import SectionWithDivider from '../SectionWithDivider';
 
 import {
@@ -23,6 +17,7 @@ import styles from './styles';
 
 import type { MemeSeed } from '@types';
 import type { Props } from './types';
+import { useToast } from '@providers';
 
 const MAX_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMaxCount;
@@ -30,6 +25,7 @@ const MAX_MEME_VIBE_SELECTIONS: number =
 type Seed = MemeSeedsCollectionItem['seedList'][0];
 
 const Form = ({ onSubmit }: Props) => {
+  const showToast = useToast();
   const { bottom } = useSafeAreaInsets();
   const bottomSheetStyle = {
     paddingBottom: Math.max(bottom, dimensions[6]),
@@ -72,20 +68,23 @@ const Form = ({ onSubmit }: Props) => {
 
   const { isLoading: isSavingSeeds, mutate } = useUserDetailsMutation();
   const submitHandler = () => {
-    const parsedSelectedSeeds: Array<MemeSeed> = [];
-    selectedSeeds.forEach((seed) => {
-      parsedSelectedSeeds.push({
-        id: seed.id,
-        name: seed.name,
+    if (hasSelectedNoSeeds) {
+      showToast({ label: 'Select at least 3 topics', type: 'warning' });
+    } else {
+      const parsedSelectedSeeds: Array<MemeSeed> = [];
+      selectedSeeds.forEach((seed) => {
+        parsedSelectedSeeds.push({
+          id: seed.id,
+          name: seed.name,
+        });
       });
-    });
-
-    mutate({ memeSeedItems: parsedSelectedSeeds }, { onSuccess: onSubmit });
+      mutate({ memeSeedItems: parsedSelectedSeeds }, { onSuccess: onSubmit });
+    }
   };
 
   const isBottomSheetVisible = !(isLoading || isFetching);
   const selectedSeedsCount = selectedSeeds.size;
-  const hasSelectedNoSeeds = selectedSeedsCount === 0;
+  const hasSelectedNoSeeds = selectedSeedsCount < 3;
 
   return (
     <>
@@ -112,26 +111,13 @@ const Form = ({ onSubmit }: Props) => {
         isVisible={isBottomSheetVisible}
         style={bottomSheetStyle}
       >
-        <Show
-          when={hasSelectedNoSeeds}
-          fallback={
-            <Button
-              colorScheme="purple"
-              isLoading={isSavingSeeds}
-              label="Let's go"
-              variant="primary"
-              onPress={submitHandler}
-            />
-          }
-        >
-          <Button
-            colorScheme="white"
-            isLoading={isSavingSeeds}
-            label="Skip for now"
-            variant="secondary"
-            onPress={submitHandler}
-          />
-        </Show>
+        <Button
+          colorScheme="purple"
+          isLoading={isSavingSeeds}
+          label="Let's go"
+          variant="primary"
+          onPress={submitHandler}
+        />
       </WavyBottomSheet>
     </>
   );
