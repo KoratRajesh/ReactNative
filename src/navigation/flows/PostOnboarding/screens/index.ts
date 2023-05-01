@@ -1,4 +1,5 @@
 export { default as AllChatsScreen } from './AllChats';
+export { default as ArchivedChatsScreen } from './ArchivedChats';
 export { default as ChatScreen } from './Chat';
 export { default as HomeScreen } from './Home';
 export { default as MatchProfileScreen } from './MatchProfile';
@@ -7,6 +8,7 @@ export { default as SettingsScreen } from './Settings';
 export { default as UserProfileScreen } from './UserProfile';
 
 export * from './AllChats';
+export * from './ArchivedChats';
 export * from './Chat';
 export * from './Home';
 export * from './MatchProfile';

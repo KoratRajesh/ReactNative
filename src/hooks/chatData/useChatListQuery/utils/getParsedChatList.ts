@@ -6,28 +6,60 @@ import transformRawChatRoom from './transformRawChatRoom';
 import type { MnOChatRoom } from '../types';
 import type { ChatRoomRaw, FriendChatRoom } from '@types';
 
-const getParsedChatList = (
-  chatRoomRawCollection: FirebaseFirestoreTypes.QuerySnapshot<FirebaseFirestoreTypes.DocumentData>,
-  listType: 'friends' | 'matchesAndOutreach'
-) => {
-  if (listType === 'friends') {
-    const chatRoomList: FriendChatRoom[] = [];
-    chatRoomRawCollection.docs.forEach((doc) => {
-      const rawChatRoom = doc.data() as ChatRoomRaw;
-      const parsedChatRoom = transformRawChatRoom(rawChatRoom, 'FRIEND');
-      chatRoomList.push(parsedChatRoom);
-    });
+interface Args {
+  chatRoomRawCollection: FirebaseFirestoreTypes.QuerySnapshot<FirebaseFirestoreTypes.DocumentData>;
+  listType: 'archived' | 'friends' | 'matchesAndOutreach';
+  getIsChatRoomArchived: (chatRoomRaw: ChatRoomRaw) => boolean;
+}
 
-    return chatRoomList;
-  } else {
-    const chatRoomList: MnOChatRoom[] = [];
-    chatRoomRawCollection.docs.forEach((doc) => {
-      const rawChatRoom = doc.data() as ChatRoomRaw;
-      const parsedChatRoom = parseMnOChatRoom(rawChatRoom);
-      chatRoomList.push(parsedChatRoom);
-    });
+const getParsedChatList = ({
+  chatRoomRawCollection,
+  listType,
+  getIsChatRoomArchived,
+}: Args) => {
+  switch (listType) {
+    case 'archived': {
+      const chatRoomList: (MnOChatRoom | FriendChatRoom)[] = [];
+      chatRoomRawCollection.docs.forEach((doc) => {
+        const rawChatRoom = doc.data() as ChatRoomRaw;
+        const isFriendChatRoom = rawChatRoom.doc_type === 'BFF_MATCH';
 
-    return chatRoomList;
+        const parsedChatRoom = isFriendChatRoom
+          ? transformRawChatRoom(rawChatRoom, 'FRIEND')
+          : parseMnOChatRoom(rawChatRoom);
+        chatRoomList.push(parsedChatRoom);
+      });
+
+      return chatRoomList;
+    }
+    case 'friends': {
+      const chatRoomList: FriendChatRoom[] = [];
+      chatRoomRawCollection.docs.forEach((doc) => {
+        const rawChatRoom = doc.data() as ChatRoomRaw;
+        if (getIsChatRoomArchived(rawChatRoom)) {
+          return;
+        }
+
+        const parsedChatRoom = transformRawChatRoom(rawChatRoom, 'FRIEND');
+        chatRoomList.push(parsedChatRoom);
+      });
+
+      return chatRoomList;
+    }
+    case 'matchesAndOutreach': {
+      const chatRoomList: MnOChatRoom[] = [];
+      chatRoomRawCollection.docs.forEach((doc) => {
+        const rawChatRoom = doc.data() as ChatRoomRaw;
+        if (getIsChatRoomArchived(rawChatRoom)) {
+          return;
+        }
+
+        const parsedChatRoom = parseMnOChatRoom(rawChatRoom);
+        chatRoomList.push(parsedChatRoom);
+      });
+
+      return chatRoomList;
+    }
   }
 };
 

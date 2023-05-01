@@ -17,6 +17,7 @@ export { default as MenuHorizontalIcon } from './MenuHorizontal';
 export { default as PlusIcon } from './Plus';
 export { default as PreferenceIcon } from './Preference';
 export { default as ReplyIcon } from './Reply';
+export { default as RestoreIcon } from './Restore';
 export { default as SearchIcon } from './Search';
 export { default as SendIcon } from './Send';
 export { default as ShareIcon } from './Share';
