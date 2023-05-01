@@ -1,15 +1,17 @@
 import { useEffect, useReducer } from 'react';
 import { AppState, Platform } from 'react-native';
-import { loadAsync as loadFontsAsync } from 'expo-font';
-import Constants from 'expo-constants';
 import NetInfo from '@react-native-community/netinfo';
 import { onlineManager, focusManager } from '@tanstack/react-query';
+import Constants from 'expo-constants';
+import { loadAsync as loadFontsAsync } from 'expo-font';
 import appsFlyer from 'react-native-appsflyer';
+import { GiphySDK } from '@giphy/react-native-sdk';
 
 import { useAuth } from './auth';
 
 import { primitiveStorage, StorageKeys } from '@storage';
 
+const GIPHY_API_KEY: string = Constants.expoConfig?.extra?.giphyApiKey;
 const appsFlyerInit: Record<string, string> =
   Constants.expoConfig?.extra?.appsFlyerInit;
 
@@ -91,6 +93,8 @@ const useInit = () => {
       }
     );
 
+    // SDK configurations
+    GiphySDK.configure({ apiKey: GIPHY_API_KEY });
     appsFlyer.initSdk({
       devKey: appsFlyerInit.devKey,
       isDebug: false,

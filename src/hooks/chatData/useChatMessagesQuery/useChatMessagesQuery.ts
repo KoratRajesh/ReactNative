@@ -81,6 +81,7 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
       return parsedMessages;
     },
     enabled: isSignedIn,
+    refetchOnWindowFocus: false,
     retry: REQUEST_RETRY_COUNT,
 
     /**

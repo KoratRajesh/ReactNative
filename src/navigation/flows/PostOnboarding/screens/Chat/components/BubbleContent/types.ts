@@ -6,3 +6,7 @@ export interface Props {
   selfId: number;
   selfName: string;
 }
+
+export interface GifProps {
+  id: string;
+}

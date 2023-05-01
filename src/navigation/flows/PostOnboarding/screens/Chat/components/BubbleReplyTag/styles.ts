@@ -14,11 +14,17 @@ const OUTER_CARD_RADIUS = borderRadii['md'];
 const OUTER_CARD_PADDING = dimensions[2];
 
 const styles = StyleSheet.create({
+  gif: {
+    aspectRatio: 1 / 1,
+    width: '100%',
+  },
+  gifCover: { ...StyleSheet.absoluteFillObject },
   media: {
     aspectRatio: 1 / 1,
     borderColor: colors.white,
     borderRadius: borderRadii['2xs'],
     borderWidth: borderWidths['thick'],
+    overflow: 'hidden',
     width: dimensions[10],
   },
   mediaMessage: {

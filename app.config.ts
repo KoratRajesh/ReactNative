@@ -179,6 +179,7 @@ const config: ExpoConfig = {
       campaign: 'invite_friends',
     },
     eas: { projectId: '06d4d554-1fe8-4c25-85fd-59d09938130c' },
+    giphyApiKey: 'rrWF7aey5R32v999afu0bUx3Sp1e6a2Q',
     gSignInWebClientId: IS_STAGING
       ? '875669912739-0lcv3j6sv1ajmbvqhq79c4oc1e0sihvv.apps.googleusercontent.com'
       : '748286713278-8eudsui7fjihndprg1tf7d0p3bga4rm8.apps.googleusercontent.com',

@@ -2,10 +2,15 @@ import { ReactNode } from 'react';
 import { Image, View } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import Constants from 'expo-constants';
+import {
+  GiphyMediaView,
+  GiphyRendition,
+  ResizeMode,
+} from '@giphy/react-native-sdk';
 
 import { Show, StyledText } from '@components';
 
-import { convertGiphyUrlToMediaUrl } from '../../utils';
+import { getGifId } from '../../utils';
 
 import styles from './styles';
 
@@ -17,6 +22,8 @@ const REPLY_CHAR_LIMIT: number =
 const BubbleReplyTag = ({ isSentBySelf, message, senderName }: Props) => {
   let renderedMessage: ReactNode | null = null;
   let contentUrl: string | null = null;
+  let isGif = false;
+  let gifId: string | null = null;
 
   // TODO: Handle replies on icebreaker, meme drop, and ask a question.
   if (message.type === 'text') {
@@ -32,11 +39,11 @@ const BubbleReplyTag = ({ isSentBySelf, message, senderName }: Props) => {
     );
   } else if (message.type === 'media') {
     contentUrl = message.content[0].url;
-    const isGif = message.content[0].type === 'gif';
     const label = isGif ? 'GIF' : 'Photo';
 
-    if (isGif) {
-      contentUrl = convertGiphyUrlToMediaUrl(contentUrl);
+    if (message.content[0].type === 'gif') {
+      isGif = true;
+      gifId = getGifId(contentUrl);
     }
 
     renderedMessage = (
@@ -76,12 +83,28 @@ const BubbleReplyTag = ({ isSentBySelf, message, senderName }: Props) => {
         {renderedMessage}
       </View>
       <Show when={!!contentUrl}>
-        <ExpoImage
-          contentFit="cover"
-          recyclingKey={contentUrl}
-          source={contentUrl}
-          style={styles.media}
-        />
+        <Show
+          when={!isGif}
+          fallback={
+            <View style={styles.media}>
+              <GiphyMediaView
+                autoPlay={false}
+                media={{ id: gifId! }}
+                renditionType={GiphyRendition.DownsizedStill}
+                resizeMode={ResizeMode.Cover}
+                style={styles.gif}
+              />
+              <View style={styles.gifCover} />
+            </View>
+          }
+        >
+          <ExpoImage
+            contentFit="cover"
+            recyclingKey={contentUrl}
+            source={contentUrl}
+            style={styles.media}
+          />
+        </Show>
       </Show>
     </View>
   );

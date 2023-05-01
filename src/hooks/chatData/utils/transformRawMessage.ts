@@ -193,9 +193,16 @@ const transformIceBreaker = (rawIceBreaker: IceBreakerRaw) => {
 
 const transformMedia = (rawMedia: MediaRaw[]) => {
   const parsedMedia: Media[] = rawMedia.map((data) => {
+    if (data.type === 'gif') {
+      return {
+        isDeleted: data.is_deleted,
+        mediaId: data.media_id,
+        type: data.type,
+        url: data.url,
+      };
+    }
     return {
       isDeleted: data.is_deleted,
-      mediaId: data.media_id,
       type: data.type,
       url: data.url,
     };
