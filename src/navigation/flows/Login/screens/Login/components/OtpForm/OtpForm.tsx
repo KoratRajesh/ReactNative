@@ -16,6 +16,8 @@ const OtpForm = ({ isSigningInFromBackground = false, onSubmit }: Props) => {
   const [otp, setOtp] = useState('');
   const [isInvalid, setIsInvalid] = useState(false);
   const [isButtonLoading, setIsButtonLoading] = useState(false);
+  const [invalidFeedbackText, setInvalidFeedbackText] =
+    useState('Wrong OTP entered');
 
   const updateOtp = (inputOtp: string) => {
     setIsInvalid(false);
@@ -33,6 +35,8 @@ const OtpForm = ({ isSigningInFromBackground = false, onSubmit }: Props) => {
         await onSubmit(otp);
       }
     } catch (error) {
+      setIsInvalid(true);
+      setInvalidFeedbackText(error.message.split(': ')[1]);
       Logger.error({
         error: new Error('Failed to sign in with OTP', { cause: error }),
       });
@@ -51,6 +55,7 @@ const OtpForm = ({ isSigningInFromBackground = false, onSubmit }: Props) => {
   return (
     <DogeContainer message={dogeMessage} style={styles.dogeContainer}>
       <OtpInput
+        invalidFeedbackText={invalidFeedbackText}
         isInvalid={isInvalid}
         length={OTP_LENGTH}
         value={otp}

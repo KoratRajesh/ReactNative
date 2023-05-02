@@ -21,6 +21,7 @@ export interface Props extends ModifiedTextInput {
   length?: number;
   value: string;
   onChangeText: (value: string) => void;
+  invalidFeedbackText: string;
 }
 
 export interface DigitBoxProps {

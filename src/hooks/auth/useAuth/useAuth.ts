@@ -62,19 +62,23 @@ const useAuth = create<Auth>((set, get) => ({
     return { isOnboardingComplete };
   },
   signInWithOtp: async (otp, confirmationResult) => {
-    const credential = await confirmationResult.confirm(otp);
-    if (!credential) {
-      throw new Error('Could not obtain credential for the user.');
+    try {
+      const credential = await confirmationResult.confirm(otp);
+      if (!credential) {
+        throw new Error('Could not obtain credential for the user.');
+      }
+
+      const { authToken, isOnboardingComplete } = await signInToServer(
+        credential.user
+      );
+      set({ token: authToken });
+      primitiveStorage.set(StorageKeys.AuthToken, authToken);
+
+      return { isOnboardingComplete };
+    } catch (error) {
+      const message = error.code.split('/')[1].replace(/-/g, ' ');
+      throw new Error(message);
     }
-
-    const { authToken, isOnboardingComplete } = await signInToServer(
-      credential.user
-    );
-
-    set({ token: authToken });
-    primitiveStorage.set(StorageKeys.AuthToken, authToken);
-
-    return { isOnboardingComplete };
   },
   signOut: async () => {
     const { token } = get();

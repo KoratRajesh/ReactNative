@@ -79,6 +79,7 @@ const OtpFormWithAuth = ({ onOtpVerification }: OtpFormWithAuthProps) => {
       Logger.error({
         error: new Error('Failed to sign in with number', { cause: error }),
       });
+      throw new Error(error);
     } finally {
       isSigningInManually.current = false;
     }
