@@ -16,12 +16,12 @@ import { Logger } from '@utils';
 
 import styles from './styles';
 
-import type { OtpFormWithAuthProps } from './types';
+import type { FormProps, OtpFormWithAuthProps } from './types';
 
 const COUNTRY_CODE: string = Constants.expoConfig?.extra?.countryCode;
 const COUNTRY_NAME: string = Constants.expoConfig?.extra?.countryName;
 
-const Form = () => {
+const Form = ({ currentScreen, setCurrentScreen }: FormProps) => {
   const {
     isNumberSubmitted,
     resendOtp,
@@ -31,13 +31,17 @@ const Form = () => {
   } = useNumberLogin({
     countryCode: COUNTRY_CODE,
   });
-
+  useEffect(() => {
+    if (isNumberSubmitted) {
+      setCurrentScreen('OTP');
+    }
+  }, [isNumberSubmitted, setCurrentScreen]);
   return (
     <View style={styles.wrapper}>
       <View style={styles.wrapper}>
         <Show
           fallback={<OtpFormWithAuth onOtpVerification={verifyOtpAndSignIn} />}
-          when={!isNumberSubmitted}
+          when={currentScreen === 'PhoneNumber'}
         >
           <PhoneNumberForm
             countryCode={`${COUNTRY_NAME}${COUNTRY_CODE}`}
@@ -46,7 +50,7 @@ const Form = () => {
         </Show>
       </View>
 
-      <Show fallback={<SocialLoginButtons />} when={isNumberSubmitted}>
+      <Show fallback={<SocialLoginButtons />} when={currentScreen === 'OTP'}>
         <OtpFormButtons
           onAnotherMethodButtonPress={resetProcess}
           onResendOtpButtonPress={resendOtp}

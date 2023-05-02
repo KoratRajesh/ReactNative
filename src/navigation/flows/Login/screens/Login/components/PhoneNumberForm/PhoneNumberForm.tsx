@@ -43,7 +43,6 @@ const PhoneNumberForm = ({ countryCode, onSubmit }: Props) => {
       }
       const phoneRegex = /^(\+\d{1,2}\s)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}$/g;
       if (!phoneRegex.test(number)) {
-        console.log({ a: 'pointless' });
         setIsInvalid(true);
         return;
       }

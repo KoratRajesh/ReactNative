@@ -8,17 +8,25 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { useState } from 'react';
 
 const LoginScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
+  const [currentScreen, setCurrentScreen] = useState<'OTP' | 'PhoneNumber'>(
+    'PhoneNumber'
+  );
   const wrapperStyle = {
     paddingBottom: Math.max(bottom, dimensions[6]),
     paddingTop: Math.max(top, dimensions[12]),
   };
 
   const navigateToPreviousScreen = () => {
-    if (navigation.canGoBack()) {
-      navigation.goBack();
+    if (currentScreen === 'OTP') {
+      setCurrentScreen('PhoneNumber');
+    } else {
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
     }
   };
 
@@ -44,7 +52,10 @@ const LoginScreen = ({ navigation }: Props) => {
         </View>
 
         {/* Login Form */}
-        <Form />
+        <Form
+          currentScreen={currentScreen}
+          setCurrentScreen={setCurrentScreen}
+        />
       </View>
     </ScreenFrame>
   );

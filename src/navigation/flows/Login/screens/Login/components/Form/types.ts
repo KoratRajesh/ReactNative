@@ -3,3 +3,8 @@ export interface OtpFormWithAuthProps {
     otp: string
   ) => Promise<{ isOnboardingComplete: boolean }>;
 }
+
+export interface FormProps {
+  currentScreen: 'OTP' | 'PhoneNumber';
+  setCurrentScreen: React.Dispatch<React.SetStateAction<'OTP' | 'PhoneNumber'>>;
+}

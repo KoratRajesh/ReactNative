@@ -47,7 +47,6 @@ const OtpInput = ({
       />
     );
   }
-  console.log(isInvalid);
 
   return (
     <View style={styles.wrapper}>

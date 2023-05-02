@@ -66,7 +66,6 @@ const useNumberLogin = ({ countryCode }: Args) => {
       throw new Error(error.message);
     }
   };
-
   return {
     isNumberSubmitted: !!data.confirmation,
     resendOtp,
