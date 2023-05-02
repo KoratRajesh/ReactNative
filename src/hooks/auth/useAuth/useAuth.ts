@@ -27,12 +27,17 @@ const useAuth = create<Auth>((set, get) => ({
     return { isOnboardingComplete };
   },
   sendOtpForNumber: async ({ countryCode, number, isResendAttempt }) => {
-    const confirmation = await auth().signInWithPhoneNumber(
-      `${countryCode} ${number}`,
-      isResendAttempt
-    );
-
-    return confirmation;
+    try {
+      const confirmation = await auth().signInWithPhoneNumber(
+        `${countryCode} ${number}`,
+        isResendAttempt
+      );
+      return confirmation;
+    } catch (error) {
+      const startIndex = error.message.indexOf('] ') + 2;
+      const endIndex = error.message.indexOf('.', startIndex) + 1;
+      return new Error(error.message.substring(startIndex, endIndex).trim());
+    }
   },
   signInWithApple: async () => {
     const userDetails = await signInFirebaseWithApple();
