@@ -39,15 +39,15 @@ const useMemeDownloadMutation = ({ ...options }: Options = {}) => {
     },
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
-    onMutate: () => {
+    onMutate: ({ ref }) => {
       showToast({ label: 'Downloading', type: 'notification' });
-    },
-    onSuccess: (_, { ref, item }) => {
-      const { url, type } = item;
-      saveMediaToGallery({ type, url });
       setTimeout(() => {
         ref?.current?.close();
       }, 1000);
+    },
+    onSuccess: (_, { item }) => {
+      const { url, type } = item;
+      saveMediaToGallery({ type, url });
 
       showToast({ label: 'Meme Downloaded!', type: 'notification' });
     },
