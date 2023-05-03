@@ -1,15 +1,20 @@
-import { ReactNode } from 'react';
-import { View } from 'react-native';
+import { ReactNode, useRef } from 'react';
+import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
+import {
+  GiphyMediaView,
+  GiphyRendition,
+  ResizeMode,
+} from '@giphy/react-native-sdk';
 
 import BubbleReplyTag from '../BubbleReplyTag';
 import { Show, StyledText } from '@components';
 
-import { convertGiphyUrlToMediaUrl } from '../../utils';
+import { getGifId } from '../../utils';
 
 import styles from './styles';
 
-import type { Props } from './types';
+import type { GifProps, Props } from './types';
 import type { ReplyMediaMessage, ReplyTextMessage } from '@types';
 
 const BubbleContent = ({ message, otherUserName, selfId, selfName }: Props) => {
@@ -22,22 +27,23 @@ const BubbleContent = ({ message, otherUserName, selfId, selfName }: Props) => {
       </StyledText>
     );
   } else if (
-    message.type === 'media' ||
-    (message.type === 'mediaReply' && message.content.length > 0)
+    (message.type === 'media' || message.type === 'mediaReply') &&
+    message.content.length > 0
   ) {
-    let contentUrl = message.content[0].url;
     if (message.content[0].type === 'gif') {
-      contentUrl = convertGiphyUrlToMediaUrl(contentUrl);
+      const gifId = getGifId(message.content[0].url);
+      renderedMessage = <Gif id={gifId} />;
+    } else {
+      const messageId = message.messageId;
+      renderedMessage = (
+        <Image
+          contentFit="cover"
+          recyclingKey={messageId}
+          source={message.content[0].url}
+          style={styles.media}
+        />
+      );
     }
-
-    renderedMessage = (
-      <Image
-        contentFit="cover"
-        recyclingKey={contentUrl}
-        source={contentUrl}
-        style={styles.media}
-      />
-    );
   }
 
   const isSentBySelf = message.senderId === selfId;
@@ -67,6 +73,38 @@ const BubbleContent = ({ message, otherUserName, selfId, selfName }: Props) => {
       </Show>
       {renderedMessage}
     </View>
+  );
+};
+
+const Gif = ({ id }: GifProps) => {
+  const giphyViewRef = useRef<GiphyMediaView>(null);
+  const playTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const playGif = () => {
+    if (playTimeoutRef.current) {
+      clearTimeout(playTimeoutRef.current);
+    }
+
+    giphyViewRef.current?.resume();
+
+    // Stop the GIF after 10 seconds of continuous playback.
+    playTimeoutRef.current = setTimeout(() => {
+      giphyViewRef.current?.pause();
+      playTimeoutRef.current = null;
+    }, 10000);
+  };
+
+  return (
+    <Pressable style={styles.media} onPress={playGif}>
+      <GiphyMediaView
+        ref={giphyViewRef}
+        autoPlay={false}
+        media={{ id }}
+        renditionType={GiphyRendition.FixedWidth}
+        resizeMode={ResizeMode.Cover}
+        style={styles.gif}
+      />
+      <View style={styles.gifCover} />
+    </Pressable>
   );
 };
 

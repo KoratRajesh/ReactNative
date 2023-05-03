@@ -1,10 +1,11 @@
 import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 import Constants from 'expo-constants';
+import { GiphyMediaView, GiphyRendition } from '@giphy/react-native-sdk';
 
 import { CrossIcon, Show, StyledText } from '@components';
 
-import { convertGiphyUrlToMediaUrl } from '../../../../utils';
+import { getGifId } from '../../../../utils';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
@@ -21,15 +22,18 @@ const InputBoxReplyTag = ({ reply, senderName, onClear }: Props) => {
   if (text.length > REPLY_CHAR_LIMIT) {
     text = `${text.substring(0, REPLY_CHAR_LIMIT)}...`;
   }
-
   const mediaData =
     !isText && reply.content.length > 0 ? (reply.content[0] as Media) : null;
+
+  let isGif = false;
+  let gifId: string | null = null;
   let mediaUrl: string | null = null;
   if (mediaData) {
-    mediaUrl =
-      mediaData.type === 'gif'
-        ? convertGiphyUrlToMediaUrl(mediaData.url)
-        : mediaData.url;
+    mediaUrl = mediaData.url;
+    if (mediaData.type === 'gif') {
+      isGif = true;
+      gifId = getGifId(mediaData.url);
+    }
   }
 
   return (
@@ -47,12 +51,26 @@ const InputBoxReplyTag = ({ reply, senderName, onClear }: Props) => {
         </View>
 
         <Show when={!!mediaData}>
-          <Image
-            contentFit="cover"
-            recyclingKey={mediaUrl}
-            source={mediaUrl}
-            style={styles.media}
-          />
+          <Show
+            when={!isGif}
+            fallback={
+              <View style={styles.media}>
+                <GiphyMediaView
+                  autoPlay={false}
+                  media={{ id: gifId! }}
+                  renditionType={GiphyRendition.FixedWidthSmall}
+                  style={styles.gif}
+                />
+              </View>
+            }
+          >
+            <Image
+              contentFit="cover"
+              recyclingKey={mediaUrl}
+              source={mediaUrl}
+              style={styles.media}
+            />
+          </Show>
         </Show>
       </View>
       <Pressable onPress={onClear}>

@@ -16,4 +16,4 @@ const QueryProvider = ({ children }: Props) => {
 const useQueryClient = () => queryClient;
 
 export default QueryProvider;
-export { useQueryClient };
+export { queryClient, useQueryClient };

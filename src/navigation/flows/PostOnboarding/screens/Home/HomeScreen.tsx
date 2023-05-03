@@ -13,11 +13,12 @@ import {
 import { TabBar, TabBarProps } from './components';
 import { BottomSheetProvider, ScreenFrame, Toast } from '@components';
 
+import { ToastProvider } from '@providers';
+
 import styles from './styles';
 
 import type { HomeScreenTabParamList } from './types';
 import { MemeSheetProvider } from '../MemeShare/providers/ShareProvider';
-import { ToastProvider } from '@providers';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 

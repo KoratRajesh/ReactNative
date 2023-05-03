@@ -10,7 +10,7 @@ import Bullets from '../Bullets';
 import Show from '../../Show';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 
@@ -22,6 +22,7 @@ const PageCarousel = ({
   scrollOffset,
   testID,
   width,
+  bulletColor = colors.black,
   gap = dimensions[5],
   keyExtractor = (index) => index,
   ...props
@@ -90,7 +91,11 @@ const PageCarousel = ({
       </Animated.ScrollView>
       <Show when={isBulletsBarVisible}>
         <View style={styles.bulletsWrapper}>
-          <Bullets activeIndex={activeBulletIndex} count={bulletCount} />
+          <Bullets
+            activeIndex={activeBulletIndex}
+            color={bulletColor}
+            count={bulletCount}
+          />
         </View>
       </Show>
     </View>

@@ -1,10 +1,17 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MatchesTab } from './tabs';
+import { FriendsTab, MatchesTab } from './tabs';
 
 import { HeaderProfileButton } from '../../components';
-import { ArchiveIcon, IconButton, OutlinedText } from '@components';
+import {
+  ArchiveIcon,
+  BinaryNavChips,
+  IconButton,
+  OutlinedText,
+  Show,
+} from '@components';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -12,13 +19,22 @@ import { dimensions } from '@foundation';
 import type { Props } from './types';
 
 const MAX_CHATROOMS_VISIBLE = 10;
+const TABS = ['Matches', 'Friends'] as const;
 
 const ChatListScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
 
+  const [selectedTab, setSelectedTab] = useState<typeof TABS[number]>(TABS[0]);
+  const changeSelectedTab = (tab: string) => {
+    if (tab === 'Matches' || tab === 'Friends') {
+      setSelectedTab(tab);
+    }
+  };
+
   const goToProfileScreen = () => {
-    navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
+    // TODO: Reset to UserProfileOverview
+    navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
   };
 
   return (
@@ -34,7 +50,17 @@ const ChatListScreen = ({ navigation }: Props) => {
       </View>
 
       <View style={styles.card}>
-        <MatchesTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
+        <View style={styles.tabSwitcherWrapper}>
+          <BinaryNavChips options={TABS} onChange={changeSelectedTab} />
+        </View>
+        <Show
+          when={selectedTab === 'Matches'}
+          fallback={
+            <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
+          }
+        >
+          <MatchesTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
+        </Show>
       </View>
     </View>
   );

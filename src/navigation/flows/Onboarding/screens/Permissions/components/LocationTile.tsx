@@ -6,7 +6,7 @@ import Tile from './Tile';
 import { useUserDetailsMutation } from '@hooks';
 
 import { LocationManager } from '@managers';
-import { Logger } from '@utils';
+import { Logger, truncateDecimal } from '@utils';
 
 const LocationTile = () => {
   const [isEnabled, setIsEnabled] = useState(false);
@@ -25,8 +25,8 @@ const LocationTile = () => {
 
         const { latitude, longitude } = await LocationManager.getCoordinates();
         await userDetailsMutation.mutateAsync({
-          locationLat: latitude,
-          locationLon: longitude,
+          locationLat: truncateDecimal(latitude, 6),
+          locationLon: truncateDecimal(longitude, 6),
         });
       } else {
         await Linking.openSettings();

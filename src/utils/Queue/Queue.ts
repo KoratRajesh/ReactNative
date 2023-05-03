@@ -60,9 +60,15 @@ class Queue<T> {
     return this._length;
   }
 
-  constructor(data?: Array<T>) {
+  constructor(data?: Array<T> | Queue<T>) {
     if (data) {
-      this.addItems.bind(this)(data);
+      if (Array.isArray(data)) {
+        this.addItems.bind(this)(data);
+      } else {
+        data.forEach((item) => {
+          this.addLast.bind(this)(item);
+        });
+      }
     }
   }
 

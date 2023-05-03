@@ -8,10 +8,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
   },
+  gif: {
+    aspectRatio: 1 / 1,
+    height: '100%',
+  },
   media: {
     aspectRatio: 1 / 1,
     borderRadius: borderRadii['xs'],
     height: dimensions[8],
+    overflow: 'hidden',
   },
   name: { color: colors.philippineGray },
   textContentWrapper: {

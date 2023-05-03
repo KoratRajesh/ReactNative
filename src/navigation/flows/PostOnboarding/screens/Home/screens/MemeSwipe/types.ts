@@ -20,6 +20,7 @@ export type Props = CompositeScreenProps<
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
 
-export type CardStackProps = {
+export interface ContentContainerProps {
   shareCallback: (item: MemeSwipeableItem) => void;
-};
+  onMatchWidgetPress?: () => void;
+}

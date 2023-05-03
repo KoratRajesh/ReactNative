@@ -1,32 +1,28 @@
 import { ReactNode, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Constants from 'expo-constants';
+import { useNavigation } from '@react-navigation/native';
 
-import Card from '../Card';
 import AutoSwipeable, { AutoSwipeableRef } from '../AutoSwipeable';
+import { ContentCard } from '../Card';
 
-import { useMatchSuggestionListQuery, useReactToMatchMutation } from '@hooks';
+import { useReactToMatchMutation } from '@hooks';
 
 import styles from './styles';
 
-import type { SwipeableCardProps } from './types';
+import type { Props, SwipeableCardProps } from './types';
+import type { MatchSuggestionScreenNavigationProp } from '../../types';
 
 const MAX_CARD_COUNT: number = Constants.expoConfig?.extra?.matchCardsMaxCount;
 
-const CardStack = () => {
-  const { data } = useMatchSuggestionListQuery();
-
+const CardStack = ({ map, onSwipe }: Props) => {
   const renderedCards: ReactNode[] = [];
-  const matchDataList = data ? Array.from(data.matchMap) : [];
+  const matchDataList = Array.from(map);
 
-  for (
-    let index = 0;
-    index < Math.min(MAX_CARD_COUNT, data?.matchMap?.size ?? 0);
-    index++
-  ) {
+  for (let index = 0; index < Math.min(MAX_CARD_COUNT, map.size); index++) {
     const [matchId, matchData] = matchDataList[index];
 
-    if (data?.matchMap && matchId) {
+    if (matchId) {
       renderedCards.push(
         <View
           key={matchId}
@@ -35,7 +31,7 @@ const CardStack = () => {
             ...StyleSheet.absoluteFillObject,
           }}
         >
-          <SwipeableCard data={matchData} position={index} />
+          <SwipeableCard data={matchData} position={index} onSwipe={onSwipe} />
         </View>
       );
     }
@@ -44,7 +40,7 @@ const CardStack = () => {
   return <View style={styles.wrapper}>{renderedCards}</View>;
 };
 
-const SwipeableCard = ({ data, position }: SwipeableCardProps) => {
+const SwipeableCard = ({ data, position, onSwipe }: SwipeableCardProps) => {
   const swipeableRef = useRef<AutoSwipeableRef>(null);
   const { mutate } = useReactToMatchMutation({
     onMutate: ({ status }) => {
@@ -53,20 +49,38 @@ const SwipeableCard = ({ data, position }: SwipeableCardProps) => {
       } else {
         swipeableRef.current?.swipe('left');
       }
+
+      if (onSwipe) {
+        onSwipe();
+      }
     },
   });
 
+  const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const reactToMatch = (type: 'schmooze' | 'snooze') => {
     mutate({
       matchId: data.userId,
       status: type,
       // TODO: Add note
     });
+
+    if (data.hasSchmoozed && type === 'schmooze') {
+      navigation.navigate('MatchSuccess', {
+        chatRoomId: data.chatRoomId ?? '',
+        matchId: data.userId,
+        matchName: data.firstName,
+        matchProfilePicUrl: data.profilePhotoUrl,
+      });
+    }
   };
 
   return (
     <AutoSwipeable ref={swipeableRef}>
-      <Card data={data} isOnTop={position === 0} onAction={reactToMatch} />
+      <ContentCard
+        data={data}
+        isOnTop={position === 0}
+        onAction={reactToMatch}
+      />
     </AutoSwipeable>
   );
 };

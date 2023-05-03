@@ -1,1 +1,1 @@
-export { default as convertGiphyUrlToMediaUrl } from './convertGiphyUrlToMediaUrl';
+export { default as getGifId } from './getGifId';

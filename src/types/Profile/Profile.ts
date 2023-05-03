@@ -22,6 +22,7 @@ interface BaseProfile {
 }
 
 interface MatchProfile extends BaseProfile {
+  chatRoomId?: string;
   hasSchmoozed: boolean;
   humorMatchPercent: number;
   matchNote?: string;
@@ -33,11 +34,14 @@ interface MatchProfile extends BaseProfile {
 interface UserProfile extends BaseProfile {
   activeChatroomCount: number;
   activeMatchesCount: number;
+  hasExpandedMatchesBracket: boolean;
+  hasMatchesSlightlyAway: boolean;
   isDeleted: boolean;
   isOnboardingComplete: boolean;
   matchWithGenders: Gender[];
   matchWithMaxAge: number;
   matchWithMinAge: number;
+  maxMatchDistance: number;
   reviewState: ReviewState;
   watchlist?: WatchlistItem[];
 }

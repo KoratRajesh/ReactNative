@@ -1,6 +1,9 @@
+import { useReducer } from 'react';
 import { View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
+
+import { Show } from '../../../oasis';
 
 import { convertBase100ToHex } from '@utils';
 
@@ -16,9 +19,19 @@ const COLORS = [
 ];
 
 const ProfilePicTile = ({ children, url }: Props) => {
+  const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
+
   return (
     <View style={styles.wrapper}>
-      <Image contentFit="cover" source={url} style={styles.image} />
+      <Image
+        contentFit="cover"
+        source={url}
+        style={styles.image}
+        onLoad={markImageAsLoaded}
+      />
+      <Show when={!isImageLoaded}>
+        <View style={[styles.image, styles.imageFallback]} />
+      </Show>
       <LinearGradient colors={COLORS} style={styles.gradient}>
         {children}
       </LinearGradient>

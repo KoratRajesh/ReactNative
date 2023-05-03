@@ -32,6 +32,8 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     height: dimensions[11],
     justifyContent: 'center',
+    maxHeight: dimensions[11],
+    minHeight: dimensions[11],
     paddingHorizontal: dimensions[4],
   },
 });

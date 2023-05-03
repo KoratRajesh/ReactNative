@@ -8,14 +8,18 @@ import type {
 import type { ChatRoom, DateStampMessage, Message } from '@types';
 
 const PostOnboardingFlowRoutes = [
+  'AllChats',
   'Chat',
   'Home',
   'MatchProfile',
+  'MatchSuccess',
+  'Settings',
   'UserProfile',
 ] as const;
 
 type PostOnboardingFlowRoute = typeof PostOnboardingFlowRoutes[number];
 type PostOnboardingFlowStackParamList = {
+  AllChats: { type: 'matches' | 'friends' };
   Chat: {
     chatRoomId: ChatRoom['chatRoomId'];
     lastMessage?: Exclude<Message, DateStampMessage> | null;
@@ -25,6 +29,13 @@ type PostOnboardingFlowStackParamList = {
     chatRoomId: ChatRoom['chatRoomId'];
     userId: number;
   };
+  MatchSuccess: {
+    chatRoomId: ChatRoom['chatRoomId'];
+    matchId: number;
+    matchName: string;
+    matchProfilePicUrl: string;
+  };
+  Settings: undefined;
   UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
 };
 

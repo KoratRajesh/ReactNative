@@ -84,14 +84,14 @@ const useAuth = create<Auth>((set, get) => ({
 
     set({ token: null });
   },
-  deleteAccount: async (reason) => {
+  deleteAccount: async (reason, moreText) => {
     const { token } = get();
     if (!token) {
       throw new Error('User not authenticated!');
     }
 
     await auth().signOut();
-    await deleteUser({ authToken: token, reason });
+    await deleteUser({ authToken: token, reason, moreText });
     primitiveStorage.clearAll();
 
     set({ token: null });

@@ -4,11 +4,12 @@ import {
   UseMutationOptions,
 } from '@tanstack/react-query';
 import Constants from 'expo-constants';
+import { readAsStringAsync } from 'expo-file-system';
 
 import { useQueryClient } from '@providers';
 import { useAuth } from '../auth';
 
-import { sendMessage } from '@api';
+import { sendMessage, uploadImageToCloudinary } from '@api';
 import { addNewMessageToPages } from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
 
@@ -41,12 +42,47 @@ const useSendMessageMutation = ({
   const queryClient = useQueryClient();
 
   const chatMessageMutation = useMutation({
-    mutationFn: ({ chatRoomId, message }) => {
+    mutationFn: async ({ chatRoomId, message }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
-      return sendMessage({
+      if (message.type === 'media' && message.content[0].type === 'image') {
+        const localPath = message.content[0].url;
+        const base64raw = await readAsStringAsync(localPath, {
+          encoding: 'base64',
+        });
+        const pathFragments = localPath.split('.');
+        const extension = pathFragments[pathFragments.length - 1];
+        const base64 = `data:image/${extension};base64,${base64raw}`;
+        const imageUrl = await uploadImageToCloudinary({
+          type: 'CHAT_IMAGE',
+          base64,
+        });
+
+        /**
+         * At the time of writing, sending only a single image was supported. For that
+         * reason, the image sending mechanism was designed to work for sending a single
+         * image.
+         */
+        await sendMessage({
+          authToken,
+          chatRoomId,
+          message: {
+            ...message,
+            content: [
+              {
+                ...message.content[0],
+                url: imageUrl,
+              },
+            ],
+          },
+        });
+
+        return;
+      }
+
+      await sendMessage({
         authToken,
         chatRoomId,
         message,
@@ -60,7 +96,6 @@ const useSendMessageMutation = ({
         if (!data) {
           return;
         }
-
         const updatedPages = addNewMessageToPages(message, data.pages);
         return { ...data, pages: updatedPages };
       });

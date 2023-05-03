@@ -1,4 +1,4 @@
-import { ColorValue, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { ClipPath, Defs, G, Path } from 'react-native-svg';
 import Animated, { useAnimatedProps } from 'react-native-reanimated';
 
@@ -10,7 +10,7 @@ import { animatedIconPropAdapter } from '@utils';
 
 import { colors, dimensions, stroke } from '@foundation';
 
-import type { Props } from '../types';
+import type { AnimatedIconPathsProps, IconPathsProps, Props } from './types';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -83,14 +83,21 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * In the above example, the `DeleteIcon` icon will be `pink` in color irrespective of
  * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
-const DeleteIcon = ({ color, size = dimensions[4] }: Props) => {
+const DeleteIcon = ({
+  color,
+  size = dimensions[4],
+  fillColor = colors.white,
+}: Props) => {
   return (
     <View style={{ aspectRatio: 20 / 20, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 20 20" width="100%">
         <G clipPath="url(#a)">
           {/* <Path d="M2.188 5.932h15.625H2.188Z" fill="#FC8272" /> */}
-          <Show fallback={<AnimatedIconPaths />} when={!!color}>
-            <IconPaths color={color} />
+          <Show
+            fallback={<AnimatedIconPaths fillColor={fillColor} />}
+            when={!!color}
+          >
+            <IconPaths color={color} fillColor={fillColor} />
           </Show>
         </G>
         <Defs>
@@ -107,7 +114,10 @@ const DeleteIcon = ({ color, size = dimensions[4] }: Props) => {
   );
 };
 
-const IconPaths = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
+const IconPaths = ({
+  color = colors.vampireBlack,
+  fillColor = colors.white,
+}: IconPathsProps) => {
   return (
     <>
       <Path
@@ -118,7 +128,7 @@ const IconPaths = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
       />
       <Path
         d="M15.613 5.932H4.383l-.08 1.453a40.948 40.948 0 0 0 .39 8.335 2.457 2.457 0 0 0 2.43 2.093h5.752c1.216 0 2.25-.89 2.43-2.092.413-2.758.544-5.55.39-8.336l-.08-1.453h-.002Z"
-        fill={colors.white}
+        fill={fillColor}
         stroke={color}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -135,7 +145,9 @@ const IconPaths = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
   );
 };
 
-const AnimatedIconPaths = () => {
+const AnimatedIconPaths = ({
+  fillColor = colors.white,
+}: AnimatedIconPathsProps) => {
   const animatedColor = useAnimatedIconColor();
   const animatedProps = useAnimatedProps(
     () => ({ stroke: animatedColor.value }),
@@ -154,7 +166,7 @@ const AnimatedIconPaths = () => {
       <AnimatedPath
         animatedProps={animatedProps}
         d="M15.613 5.932H4.383l-.08 1.453a40.948 40.948 0 0 0 .39 8.335 2.457 2.457 0 0 0 2.43 2.093h5.752c1.216 0 2.25-.89 2.43-2.092.413-2.758.544-5.55.39-8.336l-.08-1.453h-.002Z"
-        fill={colors.white}
+        fill={fillColor}
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={stroke['md']}

@@ -51,6 +51,7 @@ export interface SignOutResponse {
 export interface DeleteUserPayload {
   abortSignal?: AbortSignal;
   authToken: string;
+  moreText?: string;
   reason: string;
 }
 

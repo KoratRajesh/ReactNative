@@ -20,13 +20,16 @@ const minute =
     : `0${currentDate.getUTCMinutes()}`;
 
 const IS_STAGING = process.env.APP_VARIANT === 'staging';
-const APP_VERSION = '1.0.0';
+const IS_ANDROID = process.env.PLATFORM !== 'ios';
+const APP_VERSION = '3.1.10';
 const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
 
 const BUNDLE_IDENTIFIER = IS_STAGING
   ? 'com.schmoozeapps.schmooze.staging'
+  : IS_ANDROID
+  ? 'com.schmoozeapps.schmooze'
   : 'com.schmoozeapps.v1';
 
 const FIREBASE_CONFIG_DIR = IS_STAGING
@@ -69,6 +72,11 @@ const config: ExpoConfig = {
 
   // iOS Config
   ios: {
+    associatedDomains: [
+      'applinks:schmooze.onelink.me',
+      'applinks:link.schmooze.tech',
+      'applinks:join.schmooze.tech',
+    ],
     bundleIdentifier: BUNDLE_IDENTIFIER,
     buildNumber: BUILD_VERSION,
     config: { usesNonExemptEncryption: false },
@@ -105,6 +113,37 @@ const config: ExpoConfig = {
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/google-services.json`,
     icon: ICON_PATH,
     package: BUNDLE_IDENTIFIER,
+    intentFilters: [
+      {
+        action: 'VIEW',
+        data: [
+          {
+            scheme: 'https',
+            host: 'join.schmooze.tech',
+          },
+        ],
+        category: ['BROWSABLE', 'DEFAULT'],
+      },
+      {
+        action: 'VIEW',
+        data: [
+          {
+            scheme: 'https',
+            host: 'link.schmooze.tech',
+          },
+        ],
+        category: ['BROWSABLE', 'DEFAULT'],
+      },
+      {
+        action: 'VIEW',
+        data: [
+          {
+            scheme: 'schmooze', // <<-- uri scheme as configured on AF dashboard
+          },
+        ],
+        category: ['BROWSABLE', 'DEFAULT'],
+      },
+    ],
   },
 
   // Runtime Config and Config Plugins (Build Plugins for Packages)
@@ -152,11 +191,22 @@ const config: ExpoConfig = {
         NSContactsUsageDescription: `Allow ${APP_NAME} to access your contacts`,
       },
     ],
+    ['react-native-appsflyer', {}],
   ],
 
   // Data and Keys
   extra: {
+    appsFlyerInit: {
+      appId: '1551217274',
+      devKey: 'sgS8abVHhAeHMXafzVAzXT',
+      oneLinkId: 'q0DU',
+    },
+    appsFlyerOptions: {
+      brandDomain: 'link.schmooze.tech',
+      campaign: 'invite_friends',
+    },
     eas: { projectId: '06d4d554-1fe8-4c25-85fd-59d09938130c' },
+    giphyApiKey: 'rrWF7aey5R32v999afu0bUx3Sp1e6a2Q',
     gSignInWebClientId: IS_STAGING
       ? '875669912739-0lcv3j6sv1ajmbvqhq79c4oc1e0sihvv.apps.googleusercontent.com'
       : '748286713278-8eudsui7fjihndprg1tf7d0p3bga4rm8.apps.googleusercontent.com',
@@ -185,11 +235,20 @@ const config: ExpoConfig = {
     },
     countryCode: '+1',
     countryName: 'US',
+    deleteReasonsMap: {
+      'Found someone on schmooze?': false,
+      'Did not like the memes?': false,
+      'Did not get good matches?': false,
+      'Matches are not responding?': false,
+      'Did you hit any nasty bug in the app?': false,
+      'None of the above': true,
+    },
     matchCardsMaxCount: 3,
     otpLength: 6,
+    privacyPolicyUrl: 'https://privacy-policy.schmooze.tech/',
     renderedSwipeableMemesCount: 5,
     requestRetryCount: 3,
-    termsAndConditionsUrl: 'https://lumosincai.wixsite.com/termsand-conditions',
+    termsAndConditionsUrl: 'https://terms-of-use.schmooze.tech/',
     userBingeListMaxCount: 4,
     userGenders: ['Male', 'Female', 'Non-Binary'],
     userMatchGenders: {
@@ -198,9 +257,11 @@ const config: ExpoConfig = {
       'Non-Binary': 'Non-Binary',
     },
     userMaxAge: 45,
+    userMaxMatchDistance: 120,
     userMemesMaxCount: 4,
     userMemeVibeMaxCount: 10,
     userMinAge: 18,
+    userMinMatchDistance: 5,
     userPhotoDumpMaxCount: 4,
     userPlaylistMaxCount: 4,
     userPrompts: [

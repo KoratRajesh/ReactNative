@@ -8,7 +8,7 @@ import { saveMemeStatus } from '@api';
 
 import { Logger, QueryKeyGenerator, Queue } from '@utils';
 
-import { SwipeableContent } from './useSwipeableContent';
+import { SwipeableContentQueryData } from './useSwipeableContent';
 import { MemeSwipeableItem } from '@types';
 
 const REQUEST_RETRY_COUNT: number =
@@ -27,7 +27,7 @@ type MemeMutationArg = Omit<ApiParams, 'authToken'> & {
 };
 type MutationArg = MemeMutationArg | PromoMutationArg;
 
-type SwipeableItem = SwipeableContent extends Map<unknown, Queue<infer T>>
+type SwipeableItem = SwipeableContentQueryData['queue'] extends Queue<infer T>
   ? T
   : never;
 type MutationContext = {
@@ -76,13 +76,18 @@ const useSwipeContentMutation = ({ onError, onMutate }: Args = {}) => {
       }
 
       let swipedContent: SwipeableItem | null = null;
-      queryClient.setQueryData<SwipeableContent>(
+      queryClient.setQueryData<SwipeableContentQueryData>(
         QueryKeyGenerator.SwipeableMemes(),
         (oldData) => {
-          const contentQueue = oldData?.get('queue');
-          swipedContent = contentQueue?.removeFirst() ?? null;
-          if (swipedContent) {
-            return new Map().set('queue', contentQueue);
+          if (oldData) {
+            const contentQueue = oldData.queue;
+            swipedContent = contentQueue?.removeFirst() ?? null;
+            if (swipedContent) {
+              return {
+                ...oldData,
+                queue: new Queue(contentQueue),
+              };
+            }
           }
         }
       );
@@ -94,13 +99,16 @@ const useSwipeContentMutation = ({ onError, onMutate }: Args = {}) => {
       return {};
     },
     onError: (error, variables, context) => {
-      queryClient.setQueryData<SwipeableContent>(
+      queryClient.setQueryData<SwipeableContentQueryData>(
         QueryKeyGenerator.SwipeableMemes(),
         (oldData) => {
-          if (context?.swipedMeme) {
-            const contentQueue = oldData?.get('queue');
+          if (oldData && context?.swipedMeme) {
+            const contentQueue = oldData.queue;
             contentQueue?.addFirst(context.swipedMeme);
-            return new Map().set('queue', contentQueue);
+            return {
+              ...oldData,
+              queue: new Queue(contentQueue),
+            };
           }
 
           return oldData;

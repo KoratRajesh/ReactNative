@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
   focusedBoxContent: { gap: dimensions[2.5] },
   imageIcon: {
     aspectRatio: 1 / 1,
-    width: dimensions[5],
+    height: dimensions[5],
   },
   imageIconWrapper: {
     alignItems: 'center',

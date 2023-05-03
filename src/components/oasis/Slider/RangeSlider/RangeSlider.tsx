@@ -1,36 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { LayoutChangeEvent, TextInput, View } from 'react-native';
+import { LayoutChangeEvent, View } from 'react-native';
 import Animated, {
-  runOnJS,
-  useAnimatedProps,
   useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
-import { InnerShadowView } from '../../ShadowView';
+import Thumb from '../Thumb';
 
 import styles from './styles';
-import {
-  borderWidths,
-  dimensions,
-  gridSystem,
-  innerShadows,
-} from '@foundation';
+import { dimensions, gridSystem } from '@foundation';
 
-import type { Props, ThumbProps } from './types';
+import type { Props } from './types';
 
 const THUMB_SIZE = dimensions[6];
-
-const thumbShadow = innerShadows.sm;
-const thumbShadowOffset = {
-  x: thumbShadow.x - borderWidths.thicker,
-  y: thumbShadow.y - borderWidths.thicker,
-};
-
-const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
 // TODO: Add story for this component.
 const RangeSlider = ({
@@ -109,6 +93,7 @@ const RangeSlider = ({
       </View>
 
       <Thumb
+        hasLabel
         labelMax={max}
         labelMin={min}
         maxTranslateX={firstThumbMaxTranslation}
@@ -118,6 +103,7 @@ const RangeSlider = ({
         onDragEnd={firstThumbChangeHandler}
       />
       <Thumb
+        hasLabel
         labelMax={max}
         labelMin={min}
         maxTranslateX={width - THUMB_SIZE}
@@ -128,75 +114,6 @@ const RangeSlider = ({
         onDragEnd={secondThumbChangeHandler}
       />
     </View>
-  );
-};
-
-const Thumb = ({
-  translateXOffset = 0,
-  labelMax,
-  labelMin,
-  maxTranslateX,
-  minTranslateX,
-  translateX,
-  trackWidth,
-  onDragEnd,
-}: ThumbProps) => {
-  const start = useSharedValue(0);
-  const gesture = Gesture.Pan()
-    .onStart(() => {
-      start.value = translateX.value;
-    })
-    .onUpdate((e) => {
-      const max =
-        typeof maxTranslateX === 'number' ? maxTranslateX : maxTranslateX.value;
-      const min =
-        typeof minTranslateX === 'number' ? minTranslateX : minTranslateX.value;
-
-      translateX.value = Math.min(
-        max,
-        Math.max(min, e.translationX + start.value)
-      );
-    })
-    .onEnd(() => {
-      start.value = translateX.value;
-      if (onDragEnd) {
-        runOnJS(onDragEnd)(start.value + translateXOffset);
-      }
-    });
-
-  const thumbStyle = useAnimatedStyle(() => {
-    return { transform: [{ translateX: translateX.value }] };
-  });
-
-  const labelProps = useAnimatedProps(() => {
-    const labelValue = Math.round(
-      labelMin +
-        (labelMax - labelMin) *
-          ((translateX.value + translateXOffset) / trackWidth)
-    );
-
-    return {
-      editable: false,
-      text: `${labelValue}`,
-      defaultValue: `${labelValue}`,
-    };
-  });
-
-  return (
-    <GestureDetector gesture={gesture}>
-      <Animated.View style={[styles.thumbWrapper, thumbStyle]}>
-        <View style={styles.thumbLabelWrapper}>
-          <AnimatedTextInput
-            animatedProps={labelProps}
-            style={styles.thumbLabel}
-          />
-        </View>
-        <InnerShadowView
-          shadowOffset={thumbShadowOffset}
-          style={styles.thumb}
-        />
-      </Animated.View>
-    </GestureDetector>
   );
 };
 

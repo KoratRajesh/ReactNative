@@ -24,12 +24,16 @@
     "production": {
       "env": { "APP_VARIANT": "production" }
     },
-    "production:simulator": {
+    "production:preview": {
       "extends": "production",
+      "android": { "buildType": "apk" }
+    },
+    "production:simulator": {
+      "extends": "production:preview",
       "ios": { "simulator": true }
     },
     "production:dev": {
-      "extends": "production",
+      "extends": "production:preview",
       "distribution": "internal",
       "developmentClient": true
     },

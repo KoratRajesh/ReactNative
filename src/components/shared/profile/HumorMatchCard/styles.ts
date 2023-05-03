@@ -1,6 +1,12 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  dimensions,
+  gridSystem,
+} from '@foundation';
 
 const BORDER_RADIUS = borderRadii['2xs'];
 const BORDER_WIDTH = borderWidths['normal'];
@@ -79,6 +85,26 @@ const styles = StyleSheet.create({
     backgroundColor: colors.comicYellow,
     borderRadius: borderRadii['full'],
     width: dimensions[2.5],
+  },
+  modalBackground: { flex: 1 },
+  modalBackgroundWrapper: { ...StyleSheet.absoluteFillObject },
+  modalCarouselWrapper: {
+    aspectRatio: 4 / 5,
+    width: '100%',
+  },
+  modalTileCover: { ...StyleSheet.absoluteFillObject },
+  modalTileImage: { flex: 1 },
+  modalTileWrapper: {
+    borderRadius: borderRadii['lg'],
+    flex: 1,
+    overflow: 'hidden',
+  },
+  modalWrapper: {
+    alignItems: 'center',
+    flex: 1,
+    gap: dimensions[5],
+    justifyContent: 'center',
+    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   rightAvatar: { transform: [{ translateX: -dimensions[3] }] },
   seal: {

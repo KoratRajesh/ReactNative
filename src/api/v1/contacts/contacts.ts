@@ -10,7 +10,7 @@ const syncAllContacts = async ({ contacts, authToken }: ContactSyncPayload) => {
       contact_id: contact.contactId,
       first_name: contact.firstName,
       last_name: contact.lastName,
-      contact_no: contact.contactNo,
+      contact_no_list: contact.contactNo,
     };
   });
 

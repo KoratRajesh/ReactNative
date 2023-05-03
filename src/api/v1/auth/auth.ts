@@ -71,12 +71,17 @@ const signOut = async ({ abortSignal, authToken }: SignOutPayload) => {
 const deleteUser = async ({
   abortSignal,
   authToken,
+  moreText,
   reason,
 }: DeleteUserPayload) => {
+  const payload: Record<string, string> = { reason_of_delete: reason };
+  if (moreText) {
+    payload['more_text'] = moreText;
+  }
   const { success } = await fetcher<DeleteUserResponse>(
     `${PATH_PREFIX}/delete`,
     {
-      body: JSON.stringify({ reason_of_delete: reason }),
+      body: JSON.stringify(payload),
       headers: getHeaders({ authToken }),
       method: 'POST',
       signal: abortSignal,

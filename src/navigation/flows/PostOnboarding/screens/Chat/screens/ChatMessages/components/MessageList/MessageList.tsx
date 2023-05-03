@@ -36,6 +36,7 @@ const MessageList = ({
       estimatedItemSize={40}
       getItemType={getMessageType}
       initialScrollIndex={0}
+      showsVerticalScrollIndicator={false}
       ListFooterComponent={() => {
         const isLastMessageVisible = messagesList.length === 0 && !!lastMessage;
 

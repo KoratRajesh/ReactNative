@@ -6,17 +6,18 @@ import { useQueryClient } from '@providers';
 
 import { getAllMatches } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
-import type { MatchProfile, MatchRecoStatus } from '@types';
+import type { MatchProfile } from '@types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
 type MatchMap = Map<MatchProfile['userId'], MatchProfile>;
-type QueryData = {
-  matchMap: MatchMap;
-  recoStatus: MatchRecoStatus;
-};
+type QueryData = Omit<
+  Awaited<ReturnType<typeof getAllMatches>>,
+  'matchList'
+> & { matchMap: MatchMap };
 type Options = Omit<
   UseQueryOptions<QueryData, unknown, QueryData, string[]>,
   'queryKey' | 'queryFn' | 'cacheTime'
@@ -34,13 +35,17 @@ const useMatchSuggestionListQuery = ({ onError, ...options }: Options = {}) => {
         throw new Error('User not authenticated!');
       }
 
-      const { matchList, recoStatus } = await getAllMatches({
+      const { dummyProfileList, matchList, recoStatus } = await getAllMatches({
         authToken,
         abortSignal: signal,
       });
 
-      const oldMatchMap = queryClient.getQueryData<MatchMap>(queryKey);
-      const matchMap: MatchMap = oldMatchMap ? new Map(oldMatchMap) : new Map();
+      primitiveStorage.set(MetaInfoStorageKeys.MatchFetchTimeStamp, Date.now());
+
+      const oldData = queryClient.getQueryData<QueryData>(queryKey);
+      const matchMap: MatchMap = oldData
+        ? new Map(oldData.matchMap)
+        : new Map();
 
       matchList.forEach((matchData) => {
         if (!matchMap.has(matchData.userId)) {
@@ -49,6 +54,7 @@ const useMatchSuggestionListQuery = ({ onError, ...options }: Options = {}) => {
       });
 
       return {
+        dummyProfileList,
         matchMap,
         recoStatus,
       };
@@ -57,6 +63,7 @@ const useMatchSuggestionListQuery = ({ onError, ...options }: Options = {}) => {
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
     retry: REQUEST_RETRY_COUNT,
+    staleTime: Infinity,
     onError: (error) => {
       if (onError) {
         onError(error);

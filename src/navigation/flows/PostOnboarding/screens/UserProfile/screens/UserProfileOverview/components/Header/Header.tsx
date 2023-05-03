@@ -89,6 +89,10 @@ const Header = ({ scrollOffset }: Props) => {
     navigation.navigate('UserProfileDetails');
   };
 
+  const navigateToSettingsScreen = () => {
+    navigation.navigate('Settings');
+  };
+
   return (
     <Animated.View style={[styles.wrapper, wrapperStyle]}>
       <Background />
@@ -111,6 +115,7 @@ const Header = ({ scrollOffset }: Props) => {
           <IconButton
             icon={<PreferenceIcon size={dimensions[3.5]} />}
             size="md"
+            onPress={navigateToSettingsScreen}
           />
         </View>
       </View>

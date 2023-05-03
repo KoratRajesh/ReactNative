@@ -7,8 +7,10 @@ import {
   PreferenceIcon,
   StyledText,
 } from '@components';
-import { CardStack } from './components';
+import { ContentLayer } from './components';
 import { HeaderProfileButton } from '../../components';
+
+import { useRefetchMatchOnNewDay } from '@hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -16,11 +18,17 @@ import { dimensions } from '@foundation';
 import type { Props } from './types';
 
 const MatchSuggestionsScreen = ({ navigation }: Props) => {
+  useRefetchMatchOnNewDay();
+
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
 
   const goToProfileScreen = () => {
     navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
+  };
+
+  const goToSettingsScreen = () => {
+    navigation.navigate('Settings');
   };
 
   return (
@@ -35,6 +43,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         <IconButton
           icon={<PreferenceIcon size={dimensions[3.5]} />}
           size="md"
+          onPress={goToSettingsScreen}
         />
       </View>
 
@@ -44,7 +53,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         </StyledText>
       </View>
 
-      <CardStack />
+      <ContentLayer />
     </View>
   );
 };

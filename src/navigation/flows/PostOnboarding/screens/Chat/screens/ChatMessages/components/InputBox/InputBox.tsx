@@ -1,5 +1,10 @@
-import { useRef, useState } from 'react';
+import { isValidElement, useEffect, useRef, useState } from 'react';
 import { Image, Platform, Pressable, TextInput, View } from 'react-native';
+import {
+  GiphyDialog,
+  GiphyDialogEvent,
+  GiphyDialogMediaSelectEventHandler,
+} from '@giphy/react-native-sdk';
 
 import {
   IconButton,
@@ -13,15 +18,96 @@ import InputBoxReplyTag from '../InputBoxReplyTag';
 import { useSendMessageMutation } from '@hooks';
 import { useReply } from '../../../../providers';
 
-import { createTextMessage } from '../../utils';
+import { createMediaMessage } from '../../utils';
+import { createTextMessage, getImageFromGallery, Logger } from '@utils';
 
 import styles from './styles';
 import { colors, dimensions, innerShadows } from '@foundation';
 
-import type { Props } from './types';
+import type {
+  GifSendButtonProps,
+  ImageSendButtonProps,
+  Props,
+  TextInputBoxProps,
+} from './types';
 import type { MediaMessage, TextMessage, UserSentMessage } from '@types';
 
 const InputBox = ({ chatRoomId, selfUserId }: Props) => {
+  const [replyDetails, dispatchReply] = useReply();
+  const hasReply = Object.keys(replyDetails).length > 0;
+  const clearReply = () => dispatchReply({ type: 'clear' });
+
+  const { mutate } = useSendMessageMutation({ onMutate: clearReply });
+  const sendMessage = (messageText: string) => {
+    const message = hasReply
+      ? createTextMessage({
+          content: messageText,
+          senderId: selfUserId,
+          type: 'textReply',
+          reply: replyDetails.message as TextMessage | MediaMessage,
+        })
+      : createTextMessage({
+          content: messageText,
+          senderId: selfUserId,
+          type: 'text',
+        });
+
+    mutate({ chatRoomId, message });
+  };
+
+  const sendImage = (localImagePath: string) => {
+    const message = replyDetails.message
+      ? createMediaMessage({
+          content: [{ url: localImagePath, type: 'image' }],
+          senderId: selfUserId,
+          type: 'mediaReply',
+          reply: replyDetails.message as TextMessage | MediaMessage,
+        })
+      : createMediaMessage({
+          content: [{ url: localImagePath, type: 'image' }],
+          senderId: selfUserId,
+          type: 'media',
+        });
+
+    mutate({ chatRoomId, message });
+  };
+
+  const renderedReplyTag = hasReply ? (
+    <View style={styles.replyAndDividerWrapper}>
+      <InputBoxReplyTag
+        reply={replyDetails?.message as UserSentMessage}
+        senderName={replyDetails?.senderName as string}
+        onClear={clearReply}
+      />
+      <View style={styles.divider} />
+    </View>
+  ) : null;
+
+  return (
+    <TextInputBox
+      otherRenderedMessageOptions={
+        <View style={styles.imageIconWrapper}>
+          <ImageSendButton onSend={sendImage} />
+          <GifSendButton
+            chatRoomId={chatRoomId}
+            reply={replyDetails.message}
+            selfUserId={selfUserId}
+            onSend={mutate}
+          />
+        </View>
+      }
+      onSend={sendMessage}
+    >
+      {renderedReplyTag}
+    </TextInputBox>
+  );
+};
+
+const TextInputBox = ({
+  children,
+  otherRenderedMessageOptions,
+  onSend,
+}: TextInputBoxProps) => {
   const [isFocused, setIsFocused] = useState(false);
   const focusHandler = () => setIsFocused(true);
   const blurHandler = () => setIsFocused(false);
@@ -33,37 +119,20 @@ const InputBox = ({ chatRoomId, selfUserId }: Props) => {
     setIsTextEmpty(text.length === 0);
   };
 
-  const [replyDetails, dispatchReply] = useReply();
-  const hasReply = Object.keys(replyDetails).length > 0;
-  const clearReply = () => dispatchReply({ type: 'clear' });
-
-  const isIceBreakerButtonVisible = isTextEmpty && !hasReply;
-  const isBoxLessRounded = hasReply || !isTextEmpty;
+  const hasHeader = isValidElement(children);
+  const isIceBreakerButtonVisible = isTextEmpty && !hasHeader;
+  const isBoxLessRounded = hasHeader || !isTextEmpty;
   const boxShadow = isBoxLessRounded
     ? innerShadows['zero']
     : innerShadows['sm'];
 
   const textInputRef = useRef<TextInput>(null);
-  const { mutate } = useSendMessageMutation({ onMutate: clearReply });
+
   const sendTextMessage = () => {
     if (textInputRef.current && textValueRef.current.length > 0) {
       textInputRef.current.blur();
       textInputRef.current.clear();
-
-      const message = hasReply
-        ? createTextMessage({
-            content: textValueRef.current,
-            senderId: selfUserId,
-            type: 'textReply',
-            reply: replyDetails.message as TextMessage | MediaMessage,
-          })
-        : createTextMessage({
-            content: textValueRef.current,
-            senderId: selfUserId,
-            type: 'text',
-          });
-
-      mutate({ message, chatRoomId });
+      onSend(textValueRef.current);
     }
   };
 
@@ -74,20 +143,10 @@ const InputBox = ({ chatRoomId, selfUserId }: Props) => {
         style={{
           ...styles.box,
           ...(isBoxLessRounded ? styles.lessRoundedBox : null),
-          ...(hasReply ? styles.replyBox : null),
+          ...(hasHeader ? styles.replyBox : null),
         }}
       >
-        <Show when={hasReply}>
-          <View style={styles.replyAndDividerWrapper}>
-            <InputBoxReplyTag
-              reply={replyDetails?.message as UserSentMessage}
-              senderName={replyDetails?.senderName as string}
-              onClear={clearReply}
-            />
-            <View style={styles.divider} />
-          </View>
-        </Show>
-
+        {children}
         <View
           style={[
             styles.boxContent,
@@ -107,7 +166,7 @@ const InputBox = ({ chatRoomId, selfUserId }: Props) => {
           <View
             style={[
               styles.inputWrapper,
-              hasReply ? null : styles.nonReplyInputWrapper,
+              hasHeader ? null : styles.nonReplyInputWrapper,
             ]}
           >
             <TextInput
@@ -116,57 +175,103 @@ const InputBox = ({ chatRoomId, selfUserId }: Props) => {
               placeholder="Type a message..."
               placeholderTextColor={colors.dGray}
               style={isFocused ? styles.input : styles.inputPlaceholder}
-              textAlignVertical="center"
-              verticalAlign="middle"
               onBlur={blurHandler}
               onChangeText={textChangeHandler}
               onFocus={focusHandler}
-              /**
-               * On Android 13, ANRs can happen with suggestions (in case of Samsung
-               * devices and grammarly keyboard).
-               *
-               * Context:
-               * https://github.com/facebook/react-native/issues/35936
-               *
-               * To avoid those scenarios, we do not show any suggestions till the issue is
-               * resolved.
-               */
               {...Platform.select({
-                android: {
-                  autoCorrect: false,
-                  keyboardType: 'visible-password',
+                ios: {
+                  textAlignVertical: 'center',
+                  verticalAlign: 'middle',
                 },
               })}
             />
           </View>
 
           {/* Right side icons */}
-          <Show
-            when={isTextEmpty}
-            fallback={
-              <Pressable style={styles.sendButton} onPress={sendTextMessage}>
-                <SendIcon color={colors.vampireBlack} size={dimensions[6]} />
-              </Pressable>
-            }
-          >
-            <View style={styles.imageIconWrapper}>
-              {/**
-               * TODO: Extract each image button into separate components to scoop out
-               * implementation.
-               */}
-              <Image
-                source={require('@images/common/image-icon.webp')}
-                style={styles.imageIcon}
-              />
-              <Image
-                source={require('@images/chat-screen/gif-icon.webp')}
-                style={styles.imageIcon}
-              />
-            </View>
+          <Show fallback={otherRenderedMessageOptions} when={!isTextEmpty}>
+            <Pressable style={styles.sendButton} onPress={sendTextMessage}>
+              <SendIcon color={colors.vampireBlack} size={dimensions[6]} />
+            </Pressable>
           </Show>
         </View>
       </InnerShadowView>
     </View>
+  );
+};
+
+const ImageSendButton = ({ onSend }: ImageSendButtonProps) => {
+  const sendImageFromGallery = async () => {
+    try {
+      const image = await getImageFromGallery({
+        pickerOptions: { includeBase64: true },
+        cropperOptions: { includeBase64: true },
+      });
+
+      const localPath = image.path;
+      onSend(localPath);
+    } catch (error) {
+      Logger.error({
+        error: new Error('Failed to pick image from gallery', { cause: error }),
+      });
+    }
+  };
+
+  return (
+    <Pressable onPress={sendImageFromGallery}>
+      <Image
+        source={require('@images/common/image-icon.webp')}
+        style={styles.imageIcon}
+      />
+    </Pressable>
+  );
+};
+
+const GifSendButton = ({
+  chatRoomId,
+  reply,
+  selfUserId,
+  onSend,
+}: GifSendButtonProps) => {
+  // Handling GIFs selection in GiphyDialog
+  useEffect(() => {
+    const gifSelectHandler: GiphyDialogMediaSelectEventHandler = ({
+      media,
+    }) => {
+      GiphyDialog.hide();
+
+      const components = media.data.url.split('-');
+      const mediaId = components[components.length - 1];
+      const message = reply
+        ? createMediaMessage({
+            content: [{ url: media.data.url, type: 'gif', mediaId: mediaId }],
+            senderId: selfUserId,
+            type: 'mediaReply',
+            reply: reply as TextMessage | MediaMessage,
+          })
+        : createMediaMessage({
+            content: [{ url: media.data.url, type: 'gif', mediaId: mediaId }],
+            senderId: selfUserId,
+            type: 'media',
+          });
+
+      onSend({ message, chatRoomId });
+    };
+
+    const listener = GiphyDialog.addListener(
+      GiphyDialogEvent.MediaSelected,
+      gifSelectHandler
+    );
+
+    return listener.remove;
+  }, [chatRoomId, reply, selfUserId, onSend]);
+
+  return (
+    <Pressable onPress={GiphyDialog.show}>
+      <Image
+        source={require('@images/chat-screen/gif-icon.webp')}
+        style={styles.imageIcon}
+      />
+    </Pressable>
   );
 };
 

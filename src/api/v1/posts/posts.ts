@@ -39,6 +39,7 @@ export const getSwipeableContent = async ({
     }
   );
 
+  let isLastBatch = false;
   const parsedData = data.map((item) => {
     const commonAttributes = {
       blurhash: item.blur_hash,
@@ -88,10 +89,17 @@ export const getSwipeableContent = async ({
       };
     }
 
+    if (item.bucket === 'user_per_day_exhaustion') {
+      isLastBatch = true;
+    }
+
     return parsedMemeItem;
   });
 
-  return parsedData;
+  return {
+    isLastBatch,
+    list: parsedData,
+  };
 };
 
 /**

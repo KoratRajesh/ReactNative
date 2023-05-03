@@ -19,8 +19,16 @@ export interface ChipProps {
 
 export interface FitTilesListProps {
   list: MatchReason[];
+  onTilePress: () => void;
 }
 
 export interface ImageTileProps {
   source: string;
+  onPress: () => void;
+}
+
+export interface ImageModalProps {
+  imageList: Array<Pick<MatchReason, 'contentUrl'>>;
+  isVisible: boolean;
+  onClose: () => void;
 }

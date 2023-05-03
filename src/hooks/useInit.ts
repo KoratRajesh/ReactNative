@@ -1,12 +1,19 @@
 import { useEffect, useReducer } from 'react';
 import { AppState, Platform } from 'react-native';
-import { loadAsync as loadFontsAsync } from 'expo-font';
 import NetInfo from '@react-native-community/netinfo';
 import { onlineManager, focusManager } from '@tanstack/react-query';
+import Constants from 'expo-constants';
+import { loadAsync as loadFontsAsync } from 'expo-font';
+import appsFlyer from 'react-native-appsflyer';
+import { GiphySDK } from '@giphy/react-native-sdk';
 
 import { useAuth } from './auth';
 
 import { primitiveStorage, StorageKeys } from '@storage';
+
+const GIPHY_API_KEY: string = Constants.expoConfig?.extra?.giphyApiKey;
+const appsFlyerInit: Record<string, string> =
+  Constants.expoConfig?.extra?.appsFlyerInit;
 
 /** Sets up initial resources such as fonts, previously-saved auth token, etc. */
 const useInit = () => {
@@ -85,6 +92,16 @@ const useInit = () => {
         }
       }
     );
+
+    // SDK configurations
+    GiphySDK.configure({ apiKey: GIPHY_API_KEY });
+    appsFlyer.initSdk({
+      devKey: appsFlyerInit.devKey,
+      isDebug: false,
+      appId: appsFlyerInit.appId,
+      timeToWaitForATTUserAuthorization: 10, //for iOS 14.5
+    });
+    appsFlyer.setAppInviteOneLinkID(appsFlyerInit.oneLinkId);
 
     const unsubscribeEverything = () => {
       unsubscribeTokenChange();

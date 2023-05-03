@@ -1,8 +1,15 @@
 import { getDobString, mapValueToReviewState } from '@utils';
 
-import { Artist, Gender, UserProfile, WatchlistItem } from '@types';
+import {
+  Artist,
+  Gender,
+  MatchProfile,
+  UserProfile,
+  WatchlistItem,
+} from '@types';
 import {
   ArtistRawData,
+  OtherUserProfileRawData,
   SaveUserProfileAPIInputData,
   UserProfilePayloadData,
   UserProfileRawData,
@@ -54,12 +61,15 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     firstName: data.first_name,
     gallery: data.gallery,
     gender: data.gender,
+    hasExpandedMatchesBracket: data.should_expand_match_age_bracket,
+    hasMatchesSlightlyAway: data.is_gte_match_distance_allowed,
     isDeleted: data.is_deleted,
     isOnboardingComplete: data.is_profile_complete,
     location: data.location_text,
     matchWithGenders: data.match_with_gender.split(',') as Gender[],
     matchWithMaxAge: data.match_with_max_age,
     matchWithMinAge: data.match_with_min_age,
+    maxMatchDistance: data.max_match_distance,
     memes: data.memes,
     profilePhotoUrl: data.profile_photo,
     prompt: data.prompt,
@@ -117,17 +127,20 @@ const convertProfileDataToPayload = (
     first_name: userData.firstName,
     gallery: userData.gallery,
     gender: userData.gender,
+    is_gte_match_distance_allowed: userData.hasMatchesSlightlyAway,
     location_lat: userData.locationLat,
     location_lon: userData.locationLon,
     match_with_gender: userData.matchWithGenders,
     match_with_max_age: userData.matchWithMaxAge,
     match_with_min_age: userData.matchWithMinAge,
+    max_match_distance: userData.maxMatchDistance,
     memes: userData.memes,
     meme_seed_items: userData.memeSeedItems,
     profile_photo: userData.profilePhoto,
     prompt: userData.prompt,
     pronouns: userData.pronouns,
     school: userData.school,
+    should_expand_match_age_bracket: userData.hasExpandedMatchesBracket,
     work: userData.work,
   };
 
@@ -161,4 +174,54 @@ const convertProfileDataToPayload = (
   return filteredPayload;
 };
 
-export { convertProfileDataToPayload, convertResToProfileData };
+const convertResToMatchProfileData = (
+  data: OtherUserProfileRawData
+): MatchProfile => {
+  const artists = transformRawDataToInterest(data.artists);
+  const watchlist = transformRawDataToInterest(data.watchlist);
+
+  return {
+    artists,
+    watchlist,
+    bio: data.bio,
+    chatRoomId: data.chatroomId,
+    dob: new Date(data.dob),
+    firstName: data.first_name,
+    gallery: data.gallery,
+    gender: data.gender,
+    hasSchmoozed: data.other_user_status ?? false,
+    humorMatchPercent: data.humor_match_percentage ?? 0,
+    location: data.location_text,
+    matchReasons:
+      data.match_reasons?.map((reasonRaw) => {
+        return {
+          contentUrl: reasonRaw.content_url,
+          description: reasonRaw.desc,
+          postId: reasonRaw.post_id,
+          title: reasonRaw.title,
+        };
+      }) ?? [],
+    memes: data.memes,
+    memeSeeds:
+      data.match_tags?.map((seed) => {
+        return {
+          id: seed.tag_id,
+          name: seed.tag_name,
+        };
+      }) ?? [],
+    profilePhotoUrl: data.profile_photo,
+    prompt: data.prompt,
+    pronouns: data.pronouns,
+    school: data.school,
+    userId: data.user_id,
+    work: data.work,
+
+    // TODO: Add match note
+  };
+};
+
+export {
+  convertProfileDataToPayload,
+  convertResToMatchProfileData,
+  convertResToProfileData,
+};

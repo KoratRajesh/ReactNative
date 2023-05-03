@@ -1,0 +1,96 @@
+import { useState } from 'react';
+import { Pressable } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
+
+import { ChatRoomTile, ChatRoomTileDivider, SearchBar } from '@components';
+import NoResultsFallback from '../NoResultsFallback';
+
+import { useUserDetailsQuery } from '@hooks';
+
+import { debounce } from '@utils';
+
+import { dimensions } from '@foundation';
+
+import type { Props } from './types';
+import type { UserSentMessage } from '@types';
+
+const TileList = ({ data, onTilePress }: Props) => {
+  const { data: userId = -1 } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
+
+  const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSetSearchTerm = debounce(
+    'setChatRoomSearchTerm',
+    setSearchTerm
+  );
+
+  const inputChangeHandler = (text: string) => {
+    if (text.length === 0) {
+      setSearchTerm('');
+    }
+    debouncedSetSearchTerm(text);
+  };
+
+  const filteredData =
+    (searchTerm.length > 0
+      ? data?.filter((chatRoom) => {
+          const otherUser = chatRoom.userList.find(
+            (userData) => userData.userId !== userId
+          );
+          return otherUser?.firstName
+            .toLowerCase()
+            .includes(searchTerm.toLowerCase());
+        })
+      : data) ?? [];
+
+  return (
+    <>
+      <SearchBar placeholder="Search" onChangeText={inputChangeHandler} />
+      <FlashList
+        ItemSeparatorComponent={ChatRoomTileDivider}
+        ListEmptyComponent={NoResultsFallback}
+        data={filteredData}
+        estimatedItemSize={dimensions[21]}
+        renderItem={({ item: chatRoomDetails }) => {
+          const matchUser = chatRoomDetails.userList.find((user) => {
+            return user.userId !== userId;
+          });
+
+          let lastMessage: UserSentMessage | null = null;
+          if (chatRoomDetails.lastMessageDetails) {
+            switch (chatRoomDetails.lastMessageDetails.type) {
+              case 'media':
+              case 'mediaReply':
+              case 'text':
+              case 'textReply':
+                lastMessage = chatRoomDetails.lastMessageDetails;
+            }
+          }
+          const isMessageSentBySelf = lastMessage?.senderId === userId;
+          const pressHandler = () => {
+            onTilePress({
+              chatRoomId: chatRoomDetails.chatRoomId,
+              lastMessage: chatRoomDetails.lastMessageDetails,
+            });
+          };
+
+          return (
+            <Pressable onPress={pressHandler}>
+              <ChatRoomTile
+                createdAtTimestamp={chatRoomDetails.createdOn}
+                isMessageSentBySelf={isMessageSentBySelf}
+                lastMessageDetails={lastMessage}
+                name={matchUser?.firstName ?? ''}
+                profilePicUrl={matchUser?.profilePicUrl ?? ''}
+              />
+            </Pressable>
+          );
+        }}
+      />
+    </>
+  );
+};
+
+export default TileList;

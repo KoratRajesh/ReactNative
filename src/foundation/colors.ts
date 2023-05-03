@@ -8,6 +8,7 @@ const colors = {
   tidalGreen: '#ebffaf',
   cyan: '#9be7ff',
   jordyBlue: '#8ebbff',
+  darkOliveGreen: '#414F0A',
 
   // Primary colors
   comicYellow: '#fff299',
@@ -32,6 +33,9 @@ const colors = {
   dGray: '#969696',
   trexPurple: '#7657C6',
   darkBlue: '#0D5A86',
+  darkBlueLight: '#11668A',
+  darkBlueExtraLight: '#3D768F',
+  deepSeaBlue: '#0E98B7',
 
   // UI semantic colors
   red: '#fc8272',
@@ -79,6 +83,12 @@ const colors = {
 
   // Bottom tab bar colors - Home/Meme Swipe Screen (not in DS)
   oliveGreen: '#B7C788',
+
+  breezeBlue1: '#97DBF6',
+  breezeBlue2: '#99E0FF',
+  breezeBlue3: '#B2CED9',
+  breezeBlue4: '#CAE3EC',
+  breezeBlue5: '#CEF1FF',
 } as const;
 
 export default colors;

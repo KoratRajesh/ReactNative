@@ -5,7 +5,6 @@
 
 export * from './Chat';
 export * from './Content';
-export * from './MatchReason';
-export * from './MatchRecoStatus';
+export * from './Match';
 export * from './Profile';
 export * from './Share';
