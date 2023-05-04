@@ -9,11 +9,13 @@ import { getFormattedNumberString } from '../../utils';
 import styles from './styles';
 
 import type { CountryCodeChipProps, Props } from './types';
+import { useToast } from '@providers';
 
 const NUMBER_PLACEHOLDER = '000-000-0000';
 const NUMBER_LENGTH = NUMBER_PLACEHOLDER.length;
 
 const PhoneNumberForm = ({ countryCode, onSubmit }: Props) => {
+  const showToast = useToast();
   const [number, setNumber] = useState('');
   const [isInvalid, setIsInvalid] = useState(false);
   const [isButtonLoading, setIsButtonLoading] = useState(false);
@@ -58,7 +60,12 @@ const PhoneNumberForm = ({ countryCode, onSubmit }: Props) => {
       setIsButtonLoading(false);
     }
   };
-
+  const onCountryCodePress = () => {
+    showToast({
+      label: 'We are available in India, USA and Canada only',
+      type: 'warning',
+    });
+  };
   const dogeMessage = isInvalid
     ? 'Uh-oh! Looks like the number you entered is invalid'
     : 'Hey, let’s get started with your phone number!';
@@ -78,6 +85,7 @@ const PhoneNumberForm = ({ countryCode, onSubmit }: Props) => {
         value={number}
         onChangeText={formatNumber}
         onFocus={resetInvalidState}
+        onIconPress={onCountryCodePress}
         onSubmitEditing={saveNumber}
       />
       <Button
