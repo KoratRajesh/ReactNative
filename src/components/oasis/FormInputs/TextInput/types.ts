@@ -12,4 +12,5 @@ export interface Props extends ModifiedTextInputProps {
   isDisabled?: boolean;
   isInvalid?: boolean;
   style?: ViewStyle;
+  onIconPress?: () => void;
 }
