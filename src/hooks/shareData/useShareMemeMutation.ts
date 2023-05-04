@@ -12,7 +12,7 @@ import {
   shareToTwitter,
   shareToWhatsapp,
 } from '@navigation/flows/PostOnboarding/screens/MemeShare/shareUtils';
-import { useToast } from '@providers';
+
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { Dispatch, RefObject, SetStateAction } from 'react';
@@ -40,7 +40,6 @@ type Options = Omit<
 
 const useMemeShareMutation = ({ ...options }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
-  const showToast = useToast();
   // const queryClient = useQueryClient();
 
   const memeShareMutation = useMutation({
@@ -94,7 +93,6 @@ const useMemeShareMutation = ({ ...options }: Options = {}) => {
           break;
       }
       setLoading(false);
-      showToast({ label: 'Shared Successfully', type: 'notification' });
       contactRef?.current?.close();
       setTimeout(() => {
         ref?.current?.close();
