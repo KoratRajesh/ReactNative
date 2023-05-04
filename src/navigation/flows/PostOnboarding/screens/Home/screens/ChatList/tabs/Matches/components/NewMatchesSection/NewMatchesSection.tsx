@@ -36,7 +36,7 @@ const NewMatchesSection = () => {
           }
 
           const navigateToChatScreen = () => {
-            navigation.navigate('Chat', {
+            navigation.navigate('ChatMessages', {
               chatRoomId: chatRoomData.chatRoomId,
               lastMessage: chatRoomData.lastMessageDetails,
             });

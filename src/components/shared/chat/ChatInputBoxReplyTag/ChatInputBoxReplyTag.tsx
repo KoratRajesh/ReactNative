@@ -1,0 +1,83 @@
+import { Pressable, View } from 'react-native';
+import { Image } from 'expo-image';
+import Constants from 'expo-constants';
+import { GiphyMediaView, GiphyRendition } from '@giphy/react-native-sdk';
+
+import { CrossIcon, Show, StyledText } from '../../../oasis';
+
+import { getGifId } from '@utils';
+
+import styles from './styles';
+import { colors, dimensions } from '@foundation';
+
+import type { Props } from './types';
+import type { Media } from '@types';
+
+const REPLY_CHAR_LIMIT: number =
+  Constants.expoConfig?.extra?.chatMessageReplyTextLimit;
+
+const ChatInputBoxReplyTag = ({ reply, senderName, onClear }: Props) => {
+  const isText = typeof reply.content === 'string';
+  let text = isText ? (reply.content as string) : '';
+  if (text.length > REPLY_CHAR_LIMIT) {
+    text = `${text.substring(0, REPLY_CHAR_LIMIT)}...`;
+  }
+  const mediaData =
+    !isText && reply.content.length > 0 ? (reply.content[0] as Media) : null;
+
+  let isGif = false;
+  let gifId: string | null = null;
+  let mediaUrl: string | null = null;
+  if (mediaData) {
+    mediaUrl = mediaData.url;
+    if (mediaData.type === 'gif') {
+      isGif = true;
+      gifId = getGifId(mediaData.url);
+    }
+  }
+
+  return (
+    <View style={styles.wrapper}>
+      <View style={styles.contentWrapper}>
+        <View style={styles.textContentWrapper}>
+          <StyledText style={styles.name} variant="b2-m">
+            {senderName}
+          </StyledText>
+          <Show when={isText}>
+            <StyledText style={styles.textMessage} variant="b2-m">
+              {text}
+            </StyledText>
+          </Show>
+        </View>
+
+        <Show when={!!mediaData}>
+          <Show
+            when={!isGif}
+            fallback={
+              <View style={styles.media}>
+                <GiphyMediaView
+                  autoPlay={false}
+                  media={{ id: gifId! }}
+                  renditionType={GiphyRendition.FixedWidthSmall}
+                  style={styles.gif}
+                />
+              </View>
+            }
+          >
+            <Image
+              contentFit="cover"
+              recyclingKey={mediaUrl}
+              source={mediaUrl}
+              style={styles.media}
+            />
+          </Show>
+        </Show>
+      </View>
+      <Pressable onPress={onClear}>
+        <CrossIcon color={colors.lilacPurple} size={dimensions[4]} />
+      </Pressable>
+    </View>
+  );
+};
+
+export default ChatInputBoxReplyTag;

@@ -1,2 +1,4 @@
 export { default } from './ProgressBar';
-export type { Props as ProgressBarProps } from './types';
+export { default as ProgressBarBase } from './ProgressBarBase';
+
+export type { Props as ProgressBarProps, ProgressBarBaseProps } from './types';

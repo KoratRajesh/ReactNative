@@ -30,7 +30,12 @@ const REQUEST_RETRY_COUNT: number =
 
 function useChatListQuery(args: FriendsQueryArgs): FriendsQueryResult;
 function useChatListQuery(args: MnOQueryArgs): MnOQueryResult;
-function useChatListQuery({ chatListType, onError, chatRoomType, ...options }) {
+function useChatListQuery({
+  chatListType,
+  onError,
+  chatRoomType,
+  ...options
+}: FriendsQueryArgs | MnOQueryArgs): FriendsQueryResult | MnOQueryResult {
   const { isSignedIn } = useSignInStatus();
   const { data: userId } = useUserDetailsQuery({
     select: (userDetails) => userDetails.userId,

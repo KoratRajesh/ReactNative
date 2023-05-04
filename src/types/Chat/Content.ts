@@ -13,15 +13,27 @@ interface GifRaw {
   url: string;
 }
 
-type MediaRaw = ImageRaw | GifRaw;
+interface VideoRaw {
+  caption?: string;
+  is_deleted: boolean;
+  media_id: string;
+  type: 'video';
+  url: string;
+}
 
-type Image = CamelCasedPropertiesDeep<ImageRaw>;
+type MediaRaw = ImageRaw | GifRaw | VideoRaw;
+
+type Image = CamelCasedPropertiesDeep<ImageRaw> & { previewUrl: string };
 type Gif = CamelCasedPropertiesDeep<GifRaw>;
+type Video = CamelCasedPropertiesDeep<VideoRaw> & { thumbnailUrl: string };
 
-type Media<T extends 'gif' | 'image' | 'both' = 'both'> = T extends 'both'
-  ? Image | Gif
-  : T extends 'gif'
-  ? Gif
-  : Image;
+type Media<T extends 'gif' | 'image' | 'video' | 'all' = 'all'> =
+  T extends 'all'
+    ? Image | Gif | Video
+    : T extends 'gif'
+    ? Gif
+    : T extends 'image'
+    ? Image
+    : Video;
 
 export type { Media, MediaRaw };
