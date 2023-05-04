@@ -32,7 +32,7 @@ const AllChatsScreen = ({ navigation, route }: Props) => {
     chatRoomId: ChatRoom['chatRoomId'];
     lastMessage?: Exclude<Message, DateStampMessage> | null;
   }) => {
-    navigation.navigate('Chat', {
+    navigation.navigate('ChatMessages', {
       chatRoomId: data.chatRoomId,
       lastMessage: data.lastMessage,
     });

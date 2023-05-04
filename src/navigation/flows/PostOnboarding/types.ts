@@ -22,7 +22,7 @@ type PostOnboardingFlowRoute = typeof PostOnboardingFlowRoutes[number];
 type PostOnboardingFlowStackParamList = {
   AllChats: { type: 'matches' | 'friends' };
   ArchivedChats: undefined;
-  Chat: {
+  ChatMessages: {
     chatRoomId: ChatRoom['chatRoomId'];
     lastMessage?: Exclude<Message, DateStampMessage> | null;
   };

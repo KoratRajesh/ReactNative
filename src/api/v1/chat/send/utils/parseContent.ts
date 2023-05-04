@@ -9,9 +9,16 @@ const parseContent = (
       return {
         text: null,
         media: message.content.map((mediaItem) => {
+          if (mediaItem.type === 'gif') {
+            return {
+              is_deleted: mediaItem.isDeleted,
+              media_id: mediaItem.mediaId,
+              type: mediaItem.type,
+              url: mediaItem.url,
+            };
+          }
           return {
             is_deleted: mediaItem.isDeleted,
-            media_id: mediaItem.mediaId,
             type: mediaItem.type,
             url: mediaItem.url,
           };

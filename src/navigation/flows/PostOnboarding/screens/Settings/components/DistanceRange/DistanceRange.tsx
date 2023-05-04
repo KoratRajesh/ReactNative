@@ -50,14 +50,12 @@ const DistanceRangeSlider = () => {
   };
 
   return (
-    <>
+    <View style={styles.distanceRangeWrapper}>
       <View style={styles.distanceHeaderWrapper}>
         <StyledText variant="h4">Distance</StyledText>
-        <View style={styles.distanceRangeWrapper}>
-          <StyledText style={styles.rangeText} variant="b1-m">
-            {0} - {distance} miles
-          </StyledText>
-        </View>
+        <StyledText style={styles.rangeText} variant="b1-m">
+          {0} - {distance} miles
+        </StyledText>
       </View>
       <Slider
         hasLabel
@@ -66,7 +64,7 @@ const DistanceRangeSlider = () => {
         min={MIN_DIST}
         onChange={updateDistance}
       />
-    </>
+    </View>
   );
 };
 
@@ -91,11 +89,9 @@ const DistanceSwitch = () => {
 
   return (
     <View style={styles.radioTileWrapper}>
-      <View style={styles.radioDescriptionContainer}>
-        <StyledText style={styles.description} variant="b2-m">
-          See people slightly further away if I run out
-        </StyledText>
-      </View>
+      <StyledText style={styles.description} variant="b2-m">
+        See people slightly further away if I run out
+      </StyledText>
 
       <Switch isSelected={hasMatchesSlightlyAway} onChange={togglePreference} />
     </View>

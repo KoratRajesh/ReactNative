@@ -6,6 +6,7 @@ export { default as getAge } from './getAge';
 export { default as getCanFetchMoreMatches } from './getCanFetchMoreMatches';
 export { default as getDobString } from './getDobString';
 export { default as getFetchMatchPercent } from './getFetchMatchPercent';
+export { default as getGifId } from './getGifId';
 export { default as getImageFromGallery } from './getImageFromGallery';
 export { default as getIsOnSameDay } from './getIsOnSameDay';
 export { default as getProfilePicFromGallery } from './getProfilePicFromGallery';
@@ -16,3 +17,5 @@ export { default as QueryKeyGenerator } from './QueryKeyGenerator';
 export { default as Queue } from './Queue';
 export { default as truncateDecimal } from './truncateDecimal';
 export { default as validateNonEmptyUserField } from './validateNonEmptyUserField';
+
+export * from './cloudinary';

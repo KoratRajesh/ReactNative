@@ -1,12 +1,39 @@
 import type { CamelCasedPropertiesDeep } from 'type-fest';
 
-interface MediaRaw {
+interface ImageRaw {
   is_deleted: boolean;
-  media_id: string;
-  type: 'image' | 'gif';
+  type: 'image';
   url: string;
 }
 
-type Media = CamelCasedPropertiesDeep<MediaRaw>;
+interface GifRaw {
+  is_deleted: boolean;
+  media_id: string;
+  type: 'gif';
+  url: string;
+}
+
+interface VideoRaw {
+  caption?: string;
+  is_deleted: boolean;
+  media_id: string;
+  type: 'video';
+  url: string;
+}
+
+type MediaRaw = ImageRaw | GifRaw | VideoRaw;
+
+type Image = CamelCasedPropertiesDeep<ImageRaw> & { previewUrl: string };
+type Gif = CamelCasedPropertiesDeep<GifRaw>;
+type Video = CamelCasedPropertiesDeep<VideoRaw> & { thumbnailUrl: string };
+
+type Media<T extends 'gif' | 'image' | 'video' | 'all' = 'all'> =
+  T extends 'all'
+    ? Image | Gif | Video
+    : T extends 'gif'
+    ? Gif
+    : T extends 'image'
+    ? Image
+    : Video;
 
 export type { Media, MediaRaw };

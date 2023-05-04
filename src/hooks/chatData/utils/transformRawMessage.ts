@@ -1,3 +1,5 @@
+import { getScaledImage, getVideoThumbnailUrl } from '@utils';
+
 import type {
   AskAQuestionMessage,
   DateStampMessage,
@@ -21,14 +23,21 @@ import type {
   TextMessage,
 } from '@types';
 
+interface Args {
+  isRepliedMessage?: boolean;
+  rawMessage: MessageRaw;
+  mediaPreviewWidth?: number;
+}
+
 /**
  * TODO: Find some way of determining exact return type depending upon the `type` property
  * of `rawMessage` field and remove type-casting of this function across all places used.
  */
-const transformRawMessage = (
-  rawMessage: MessageRaw,
-  isRepliedMessage = false
-): Exclude<Message, DateStampMessage> | null => {
+const transformRawMessage = ({
+  rawMessage,
+  mediaPreviewWidth,
+  isRepliedMessage = false,
+}: Args): Exclude<Message, DateStampMessage> | null => {
   const parsedCommonData = {
     createdAt: rawMessage.created_at,
     isDeleted: rawMessage.is_deleted,
@@ -75,7 +84,7 @@ const transformRawMessage = (
       return {
         ...parsedCommonData,
         type: 'memeDrop',
-        content: transformMedia(rawMessage.meta.meme_drop),
+        content: transformMedia(rawMessage.meta.meme_drop, mediaPreviewWidth),
       } satisfies MemeDropMessage;
     }
 
@@ -84,7 +93,7 @@ const transformRawMessage = (
         ...parsedCommonData,
         senderId: rawMessage.sender,
         type: 'media',
-        content: transformMedia(rawMessage.content.media),
+        content: transformMedia(rawMessage.content.media, mediaPreviewWidth),
         reactions: rawMessage.meta.reactions
           ? transformReactions(rawMessage.meta.reactions)
           : [],
@@ -120,7 +129,10 @@ const transformRawMessage = (
             ...parsedCommonData,
             senderId: rawMessage.sender,
             type: 'media',
-            content: transformMedia(rawMessage.content.media),
+            content: transformMedia(
+              rawMessage.content.media,
+              mediaPreviewWidth
+            ),
             reactions: rawMessage.meta.reactions
               ? transformReactions(rawMessage.meta.reactions)
               : [],
@@ -137,24 +149,26 @@ const transformRawMessage = (
           reactions: rawMessage.meta.reactions
             ? transformReactions(rawMessage.meta.reactions)
             : [],
-          reply: transformRawMessage(
-            rawMessage.meta.reply.original_message,
-            true
-          ) as ReplyTextMessage['reply'],
+          reply: transformRawMessage({
+            mediaPreviewWidth,
+            rawMessage: rawMessage.meta.reply.original_message,
+            isRepliedMessage: true,
+          }) as ReplyTextMessage['reply'],
         } satisfies ReplyTextMessage;
       } else {
         return {
           ...parsedCommonData,
           senderId: rawMessage.sender,
           type: 'mediaReply',
-          content: transformMedia(rawMessage.content.media),
+          content: transformMedia(rawMessage.content.media, mediaPreviewWidth),
           reactions: rawMessage.meta.reactions
             ? transformReactions(rawMessage.meta.reactions)
             : [],
-          reply: transformRawMessage(
-            rawMessage.meta.reply.original_message,
-            true
-          ) as ReplyMediaMessage['reply'],
+          reply: transformRawMessage({
+            mediaPreviewWidth,
+            rawMessage: rawMessage.meta.reply.original_message,
+            isRepliedMessage: true,
+          }) as ReplyMediaMessage['reply'],
         } satisfies ReplyMediaMessage;
       }
     }
@@ -191,14 +205,44 @@ const transformIceBreaker = (rawIceBreaker: IceBreakerRaw) => {
   }
 };
 
-const transformMedia = (rawMedia: MediaRaw[]) => {
+const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
   const parsedMedia: Media[] = rawMedia.map((data) => {
-    return {
-      isDeleted: data.is_deleted,
-      mediaId: data.media_id,
-      type: data.type,
-      url: data.url,
-    };
+    if (data.type === 'gif') {
+      return {
+        isDeleted: data.is_deleted,
+        mediaId: data.media_id,
+        type: data.type,
+        url: data.url,
+      } satisfies Media<'gif'>;
+    } else if (data.type === 'image') {
+      return {
+        isDeleted: data.is_deleted,
+        type: data.type,
+        url: data.url,
+        previewUrl: mediaPreviewWidth
+          ? getScaledImage({
+              imageUrl: data.url,
+              width: mediaPreviewWidth,
+            })
+          : data.url,
+      } satisfies Media<'image'>;
+    } else {
+      const originalThumbnailUrl = getVideoThumbnailUrl(data.url);
+
+      return {
+        caption: data.caption,
+        isDeleted: data.is_deleted,
+        mediaId: data.media_id,
+        thumbnailUrl: mediaPreviewWidth
+          ? getScaledImage({
+              imageUrl: originalThumbnailUrl,
+              width: mediaPreviewWidth,
+            })
+          : originalThumbnailUrl,
+        type: 'video',
+        url: data.url,
+      } satisfies Media<'video'>;
+    }
   });
 
   return parsedMedia;

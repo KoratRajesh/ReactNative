@@ -1,7 +1,7 @@
 import type { FirebaseFirestoreTypes } from '@react-native-firebase/firestore';
 
 import parseMnOChatRoom from './parseMnOChatRoom';
-import transformRawChatRoom from './transformRawChatRoom';
+import { transformRawChatRoom } from '../../utils';
 
 import type { MnOChatRoom } from '../types';
 import type { ChatRoomRaw, FriendChatRoom } from '@types';

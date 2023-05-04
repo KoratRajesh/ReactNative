@@ -84,7 +84,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       const isMessageSentBySelf = lastMessage?.senderId === userId;
 
       const navigateToChatScreen = () => {
-        navigation.navigate('Chat', {
+        navigation.navigate('ChatMessages', {
           chatRoomId: chatRoomDetails.chatRoomId,
           lastMessage: chatRoomDetails.lastMessageDetails,
         });

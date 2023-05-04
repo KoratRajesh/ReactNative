@@ -16,7 +16,7 @@ const REQUEST_RETRY_COUNT: number =
 const MESSAGES_BATCH_SIZE: number =
   Constants.expoConfig?.extra?.chatMessagesBatchSize;
 
-const useChatMessagesQuery = ({ chatRoomId }: Args) => {
+const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
   const { isSignedIn } = useSignInStatus();
 
   // TODO: Update stale time and cache time to minimum when storage layer is added.
@@ -72,7 +72,10 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
         }
         nextMessageTime = currentMessageTime;
 
-        const parsedMessage = transformRawMessage(messageRaw);
+        const parsedMessage = transformRawMessage({
+          mediaPreviewWidth,
+          rawMessage: messageRaw,
+        });
         if (parsedMessage) {
           parsedMessages.push(parsedMessage);
         }
@@ -81,6 +84,7 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
       return parsedMessages;
     },
     enabled: isSignedIn,
+    refetchOnWindowFocus: false,
     retry: REQUEST_RETRY_COUNT,
 
     /**
@@ -142,7 +146,7 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
     },
   });
 
-  useRoomMessageSubscription(chatRoomId);
+  useRoomMessageSubscription(chatRoomId, mediaPreviewWidth);
 
   return chatMessagesQuery;
 };

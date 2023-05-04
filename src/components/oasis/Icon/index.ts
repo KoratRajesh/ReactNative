@@ -14,6 +14,7 @@ export { default as HeartIcon } from './Heart';
 export { default as InfoIcon } from './Info';
 export { default as LocationIcon } from './Location';
 export { default as MenuHorizontalIcon } from './MenuHorizontal';
+export { default as PlayIcon } from './Play';
 export { default as PlusIcon } from './Plus';
 export { default as PreferenceIcon } from './Preference';
 export { default as ReplyIcon } from './Reply';

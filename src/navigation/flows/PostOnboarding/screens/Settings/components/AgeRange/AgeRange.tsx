@@ -75,7 +75,7 @@ const AgeRangeSlider = () => {
   };
 
   return (
-    <>
+    <View style={styles.ageRangeWrapper}>
       <View style={styles.ageRangeHeaderWrapper}>
         <StyledText variant="h4">Age Range</StyledText>
 
@@ -92,7 +92,7 @@ const AgeRangeSlider = () => {
         min={MIN_AGE}
         onChange={updateAgeRange}
       />
-    </>
+    </View>
   );
 };
 
@@ -117,11 +117,9 @@ const AgeRangeSwitch = () => {
 
   return (
     <View style={styles.radioTileWrapper}>
-      <View style={styles.radioDescriptionContainer}>
-        <StyledText style={styles.description} variant="b2-m">
-          See people 2 years on either side if I run out
-        </StyledText>
-      </View>
+      <StyledText style={styles.description} variant="b2-m">
+        See people 2 years on either side if I run out
+      </StyledText>
 
       <Switch
         isSelected={hasExpandedMatchesBracket}

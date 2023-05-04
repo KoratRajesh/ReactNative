@@ -1,13 +1,13 @@
-import { Image, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
 import { OutlinedText, Show } from '@components';
 import {
   CardStack,
-  HeaderMenuButton,
   MatchWidget,
   MemeLoadingFallback,
+  MemeVibeSheetButton,
 } from './components';
 import { HeaderProfileButton } from '../../components';
 
@@ -48,7 +48,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             Schmooze
           </OutlinedText>
         </View>
-        <HeaderMenuButton />
+        <MemeVibeSheetButton />
       </View>
 
       <View style={styles.contentWrapper}>

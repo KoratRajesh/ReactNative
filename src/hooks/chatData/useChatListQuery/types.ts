@@ -10,9 +10,7 @@ import type {
 type BaseArgs<T> = Omit<
   UseQueryOptions<T[], unknown, T[], string[]>,
   'queryKey' | 'queryFn' | 'select'
-> & {
-  chatRoomType?: 'empty' | 'nonEmpty' | 'both';
-};
+> & { chatRoomType?: 'empty' | 'nonEmpty' | 'both' };
 
 type ArchivedQueryArgs = BaseArgs<FriendChatRoom> & {
   chatListType: 'archived';

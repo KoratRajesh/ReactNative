@@ -20,7 +20,10 @@ import type { Message, MessageRaw } from '@types';
  * Attaches listener to Firestore changes and updates the query cache on every Firestore
  * update. All components consuming the query will be re-rendered on cache update.
  */
-const useRoomMessageSubscription = (chatRoomId: string) => {
+const useRoomMessageSubscription = (
+  chatRoomId: string,
+  mediaPreviewWidth: number
+) => {
   const { isSignedIn } = useSignInStatus();
   const queryClient = useQueryClient();
 
@@ -44,7 +47,10 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
         let updatedPages = currentQueryData.pages;
         snapshot.docChanges().forEach((changedSnapshot) => {
           const messageUpdateRaw = changedSnapshot.doc.data() as MessageRaw;
-          const messageUpdate = transformRawMessage(messageUpdateRaw);
+          const messageUpdate = transformRawMessage({
+            mediaPreviewWidth,
+            rawMessage: messageUpdateRaw,
+          });
 
           if (messageUpdate) {
             const latestMessage = updatedPages[0][0];
@@ -81,7 +87,7 @@ const useRoomMessageSubscription = (chatRoomId: string) => {
 
       return unsubscribe;
     }
-  }, [chatRoomId, isSignedIn, queryClient]);
+  }, [chatRoomId, isSignedIn, queryClient, mediaPreviewWidth]);
 };
 
 export default useRoomMessageSubscription;

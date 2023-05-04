@@ -20,6 +20,7 @@ const minute =
     : `0${currentDate.getUTCMinutes()}`;
 
 const IS_STAGING = process.env.APP_VARIANT === 'staging';
+const IS_ANDROID = process.env.PLATFORM !== 'ios';
 const APP_VERSION = '3.1.10';
 const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 
@@ -27,6 +28,8 @@ const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
 
 const BUNDLE_IDENTIFIER = IS_STAGING
   ? 'com.schmoozeapps.schmooze.staging'
+  : IS_ANDROID
+  ? 'com.schmoozeapps.schmooze'
   : 'com.schmoozeapps.v1';
 
 const FIREBASE_CONFIG_DIR = IS_STAGING
@@ -179,6 +182,7 @@ const config: ExpoConfig = {
       campaign: 'invite_friends',
     },
     eas: { projectId: '06d4d554-1fe8-4c25-85fd-59d09938130c' },
+    giphyApiKey: 'rrWF7aey5R32v999afu0bUx3Sp1e6a2Q',
     gSignInWebClientId: IS_STAGING
       ? '875669912739-0lcv3j6sv1ajmbvqhq79c4oc1e0sihvv.apps.googleusercontent.com'
       : '748286713278-8eudsui7fjihndprg1tf7d0p3bga4rm8.apps.googleusercontent.com',
