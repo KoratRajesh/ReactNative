@@ -8,11 +8,11 @@ import {
   shareToInstagramStory,
   shareToSMS,
   shareToSnapchatAndroid,
-  shareToSnapchatIOS,
+  // shareToSnapchatIOS,
   shareToTwitter,
   shareToWhatsapp,
 } from '@navigation/flows/PostOnboarding/screens/MemeShare/shareUtils';
-
+import { useToast } from '@providers';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { Dispatch, RefObject, SetStateAction } from 'react';
@@ -40,6 +40,7 @@ type Options = Omit<
 
 const useMemeShareMutation = ({ ...options }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
+  const showToast = useToast();
   // const queryClient = useQueryClient();
 
   const memeShareMutation = useMutation({
@@ -70,7 +71,9 @@ const useMemeShareMutation = ({ ...options }: Options = {}) => {
           if (Platform.OS === 'android') {
             await shareToSnapchatAndroid({ type, url });
           } else if (Platform.OS === 'ios') {
-            await shareToSnapchatIOS({ type, url });
+            showToast({ label: 'Coming Soon', type: 'notification' });
+
+            // await shareToSnapchatIOS({ type, url });
           }
           break;
         case 'Instagram_Stories':
