@@ -1,10 +1,10 @@
-import type { MnOChatRoom } from '../types';
-import type { FriendChatRoom } from '@types';
+import type { ChatRoom } from '@types';
 
-const reorderChatRoom = <T extends MnOChatRoom | FriendChatRoom>(
-  updatedRoom: T,
-  chatList: T[]
-) => {
+const reorderChatRoom = <T extends ChatRoom>(updatedRoom: T, chatList: T[]) => {
+  if (chatList.length === 0) {
+    return [updatedRoom];
+  }
+
   const updatedTimestamp =
     updatedRoom.lastMessageDetails?.updatedAt ?? updatedRoom.createdOn;
 

@@ -2,6 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
   AllChatsScreen,
+  ArchivedChatsScreen,
   ChatMessagesScreen,
   HomeScreen,
   MatchProfileScreen,
@@ -30,6 +31,10 @@ const PostOnboardingFlow = () => {
         <PostOnboardingFlowStack.Screen
           component={AllChatsScreen}
           name="AllChats"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={ArchivedChatsScreen}
+          name="ArchivedChats"
         />
         <PostOnboardingFlowStack.Screen
           component={ChatMessagesScreen}

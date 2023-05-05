@@ -1,9 +1,11 @@
 import { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Animated as RNAnimated, Pressable, View } from 'react-native';
 import Animated, { Layout } from 'react-native-reanimated';
+import Swipeable from 'react-native-gesture-handler/Swipeable';
 import { useNavigation } from '@react-navigation/native';
 
 import {
+  ArchiveIcon,
   ChatRoomTile,
   ChatRoomTileDivider,
   ForwardIcon,
@@ -13,7 +15,13 @@ import {
 } from '@components';
 import ErrorFallback from '../ErrorFallback';
 
-import { useChatListQuery, useUserDetailsQuery } from '@hooks';
+import {
+  useArchiveChatRoomMutation,
+  useChatListQuery,
+  useUserDetailsQuery,
+} from '@hooks';
+
+import { renderSwipeActionButton } from '../../../../../../../../utils';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -22,7 +30,7 @@ import type { Props } from './types';
 import type { UserSentMessage } from '@types';
 import type { ChatListScreenNavigationProp } from '../../../../types';
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 
 const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const { data: userId } = useUserDetailsQuery({
@@ -47,6 +55,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const hasMoreThan10Rooms = data ? data.length > 10 : false;
 
   const navigation = useNavigation<ChatListScreenNavigationProp>();
+  const { mutate } = useArchiveChatRoomMutation();
 
   const renderedList: ReactNode[] = [];
   if (isDataAvailable && userId) {
@@ -54,7 +63,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
 
     for (let index = 0; index < maxChatrooms; index++) {
       const chatRoomDetails = data[index];
-      const matchUser = chatRoomDetails.userList.find((user) => {
+      const friendUser = chatRoomDetails.userList.find((user) => {
         return user.userId !== userId;
       });
 
@@ -79,22 +88,47 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         });
       };
 
-      if (matchUser) {
+      const archiveChatRoom = () => {
+        mutate({
+          chatRoomId: chatRoomDetails.chatRoomId,
+          chatRoomType: 'friends',
+        });
+      };
+
+      const renderArchiveButton = (
+        _,
+        dragAnimatedValue: RNAnimated.AnimatedInterpolation<number | string>
+      ) => {
+        return renderSwipeActionButton({
+          dragAnimatedValue,
+          onPress: archiveChatRoom,
+          IconComponent: ArchiveIcon,
+          label: 'Archive',
+        });
+      };
+
+      if (friendUser) {
         renderedList.push(
-          <AnimatedPressable
-            key={matchUser.userId}
+          <AnimatedSwipeable
+            key={friendUser.userId}
+            friction={2}
             layout={Layout}
-            style={styles.tileWrapper}
-            onPress={navigateToChatScreen}
+            overshootFriction={3}
+            renderRightActions={renderArchiveButton}
           >
-            <ChatRoomTile
-              createdAtTimestamp={chatRoomDetails.createdOn}
-              isMessageSentBySelf={isMessageSentBySelf}
-              lastMessageDetails={lastMessage}
-              name={matchUser.firstName}
-              profilePicUrl={matchUser.profilePicUrl}
-            />
-          </AnimatedPressable>
+            <Pressable
+              style={styles.tileWrapper}
+              onPress={navigateToChatScreen}
+            >
+              <ChatRoomTile
+                createdAtTimestamp={chatRoomDetails.createdOn}
+                isMessageSentBySelf={isMessageSentBySelf}
+                lastMessageDetails={lastMessage}
+                name={friendUser.firstName}
+                profilePicUrl={friendUser.profilePicUrl}
+              />
+            </Pressable>
+          </AnimatedSwipeable>
         );
 
         if (hasDivider) {

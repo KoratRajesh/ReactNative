@@ -54,7 +54,7 @@ const TileList = ({ data, onTilePress }: Props) => {
         data={filteredData}
         estimatedItemSize={dimensions[21]}
         renderItem={({ item: chatRoomDetails }) => {
-          const matchUser = chatRoomDetails.userList.find((user) => {
+          const otherUser = chatRoomDetails.userList.find((user) => {
             return user.userId !== userId;
           });
 
@@ -82,8 +82,8 @@ const TileList = ({ data, onTilePress }: Props) => {
                 createdAtTimestamp={chatRoomDetails.createdOn}
                 isMessageSentBySelf={isMessageSentBySelf}
                 lastMessageDetails={lastMessage}
-                name={matchUser?.firstName ?? ''}
-                profilePicUrl={matchUser?.profilePicUrl ?? ''}
+                name={otherUser?.firstName ?? ''}
+                profilePicUrl={otherUser?.profilePicUrl ?? ''}
               />
             </Pressable>
           );

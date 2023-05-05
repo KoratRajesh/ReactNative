@@ -12,16 +12,24 @@ type BaseArgs<T> = Omit<
   'queryKey' | 'queryFn' | 'select'
 > & { chatRoomType?: 'empty' | 'nonEmpty' | 'both' };
 
-type FriendsQueryArgs = { chatListType: 'friends' } & BaseArgs<FriendChatRoom>;
+type ArchivedQueryArgs = BaseArgs<FriendChatRoom> & {
+  chatListType: 'archived';
+  chatRoomType: 'nonEmpty';
+};
+type ArchivedQueryResult = UseQueryResult<(FriendChatRoom | MnOChatRoom)[]>;
+
+type FriendsQueryArgs = BaseArgs<FriendChatRoom> & { chatListType: 'friends' };
 type FriendsQueryResult = UseQueryResult<Array<FriendChatRoom>>;
 
 type MnOChatRoom = GoldenMatchChatRoom | MatchChatRoom | OutreachChatRoom;
-type MnOQueryArgs = {
+type MnOQueryArgs = BaseArgs<FriendChatRoom> & {
   chatListType: 'matchesAndOutreach';
-} & BaseArgs<FriendChatRoom>;
+};
 type MnOQueryResult = UseQueryResult<MnOChatRoom[]>;
 
 export type {
+  ArchivedQueryArgs,
+  ArchivedQueryResult,
   FriendsQueryArgs,
   FriendsQueryResult,
   MnOChatRoom,
