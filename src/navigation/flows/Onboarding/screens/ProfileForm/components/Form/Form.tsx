@@ -1,4 +1,4 @@
-import { cloneElement, ReactNode, useRef } from 'react';
+import { cloneElement, ReactNode, useEffect, useRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import Constants from 'expo-constants';
 
@@ -33,6 +33,8 @@ const Form = ({
   onFieldSubmit,
   onProgressUpdate,
   onComplete,
+  dispatchFormStep,
+  setProfilePicUri,
 }: Props) => {
   const { latestFieldIndex, totalFields, increaseLatestFieldIndex } =
     useUserDetailsFormNavigation({
@@ -47,7 +49,6 @@ const Form = ({
       },
     });
   const activeFieldIndex = useRef(latestFieldIndex);
-
   /**
    * Ref for each input field that contains methods to validate, focus, and blur the
    * specific input field.
@@ -57,7 +58,7 @@ const Form = ({
   const genderFieldRef = useRef<FormFieldRef<'GENDER'>>(null);
   const pronounsFieldRef = useRef<FormFieldRef<'PRONOUNS'>>(null);
   const galleryFieldRef = useRef<FormFieldRef<'GALLERY'>>(null);
-
+  const scrollRef = useRef<ScrollView>(null);
   const validateAndSubmit = async (callback: () => void) => {
     const activeFielDetails = fields[activeFieldIndex.current];
     const activeFieldRef = fieldsMap[activeFielDetails.name].ref;
@@ -185,6 +186,10 @@ const Form = ({
     };
 
     const validateAndFocusPrev = () => {
+      if (activeFieldIndex.current === 0) {
+        dispatchFormStep({ type: 'HIDE_FORM_STEP' });
+        setProfilePicUri('');
+      }
       const goToPrevField = () => {
         const prevFieldIndex = Math.max(index - 1, 0);
         activeFieldIndex.current = prevFieldIndex;
@@ -212,9 +217,16 @@ const Form = ({
     );
   }
 
+  useEffect(() => {
+    scrollRef.current?.scrollTo({
+      y: 100,
+      animated: true,
+    });
+  }, []);
   // TODO: Fix scroll into view issues and remove styles.listContent
   return (
     <ScrollView
+      ref={scrollRef}
       contentContainerStyle={styles.listContent}
       showsVerticalScrollIndicator={false}
     >

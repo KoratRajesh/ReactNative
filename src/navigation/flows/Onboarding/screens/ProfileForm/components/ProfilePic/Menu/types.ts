@@ -6,6 +6,7 @@ export interface Props {
   picState?: keyof typeof states;
   onImageUpload: (image: Image) => void;
   onProcessComplete: () => void;
+  buttonHandler: () => void;
 }
 
 export type ButtonHandler = (() => void) | (() => Promise<void>);

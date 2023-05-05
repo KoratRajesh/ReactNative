@@ -111,11 +111,11 @@ const GalleryField = forwardRef<FormFieldRef<'GALLERY'>, Props>(
         urlPromise: imageUrlPromise,
       });
     };
-
-    const hasReachedImageLimit = selectedPhotos.size < 4;
-    const renderedAddImageTile = hasReachedImageLimit ? (
-      <AddImageTile onImageSelect={saveImageAndUpload} />
-    ) : null;
+    const hasReachedImageLimit = selectedPhotos.size <= 4;
+    const renderedAddImageTile =
+      selectedPhotos.size < 4 ? (
+        <AddImageTile onImageSelect={saveImageAndUpload} />
+      ) : null;
     const renderedTiles = Array.from(selectedPhotos, ([, photoData]) => {
       const uri =
         'localPath' in photoData ? photoData.localPath : photoData.url;
@@ -137,7 +137,6 @@ const GalleryField = forwardRef<FormFieldRef<'GALLERY'>, Props>(
         onSubmit(photos);
       }
     };
-
     const renderedErrorText = isInvalid ? <ErrorText /> : null;
     const isBottomSheetVisible =
       isFocused && (hasReachedImageLimit || !!bottomSheetContent);
@@ -174,6 +173,7 @@ const GalleryField = forwardRef<FormFieldRef<'GALLERY'>, Props>(
           <View style={styles.bottomSheetContent}>
             <BottomSheetMenu
               hasZeroImages={selectedPhotos.size === 0}
+              selectedPhotosSize={selectedPhotos.size}
               onImageSelect={saveImageAndUpload}
               onSubmit={submitImagesHandler}
             />
@@ -189,6 +189,7 @@ const BottomSheetMenu = ({
   hasZeroImages,
   onImageSelect,
   onSubmit,
+  selectedPhotosSize,
 }: BottomSheetMenuProps) => {
   const primaryButtonProps = {
     colorScheme: 'purple',
@@ -227,11 +228,13 @@ const BottomSheetMenu = ({
 
   return (
     <View style={styles.bottomSheetMenu}>
-      <Button
-        label={photosButtonLabel}
-        onPress={pressHandler}
-        {...photosButtonProps}
-      />
+      {selectedPhotosSize < 4 && (
+        <Button
+          label={photosButtonLabel}
+          onPress={pressHandler}
+          {...photosButtonProps}
+        />
+      )}
       <Button
         label={submitButtonLabel}
         onPress={onSubmit}

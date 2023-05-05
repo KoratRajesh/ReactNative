@@ -7,9 +7,11 @@ import {
   ProfilePicMenu,
   ProfilePicStatusTile,
 } from '../ProfilePic';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
 import { styles } from './styles';
+import { Logger, getProfilePicFromGallery } from '@utils';
+import { useEffect } from 'react';
 
 /** Includes only the profile pic and the logic related to that pic upload process. */
 const ProfilePicCard = ({
@@ -18,7 +20,6 @@ const ProfilePicCard = ({
   onPicSelect,
 }: ProfilePicCardProps) => {
   const userDetailsMutation = useUserDetailsMutation();
-  console.log(sourceUri);
 
   const saveImageUriAndUpload = async (image: PickerImage) => {
     // Reset mutation before performing it again.
@@ -45,13 +46,30 @@ const ProfilePicCard = ({
       ? 'uploading'
       : mapReviewStateToPicState(userDetailsMutation.data?.reviewState);
 
+  const buttonHandler: () => void = async () => {
+    try {
+      const profilePic = await getProfilePicFromGallery();
+      await saveImageUriAndUpload(profilePic);
+    } catch (error) {
+      Logger.error({
+        error: new Error('Failed to obtain profile pic', { cause: error }),
+      });
+    }
+  };
+  useEffect(() => {
+    console.log('reached here');
+  }, []);
+
   return (
     <>
-      <View style={styles.placeholderImageWrapper}>
-        <ProfilePicImageTile sourceUri={sourceUri} />
-      </View>
+      <Pressable onPress={buttonHandler}>
+        <View style={styles.placeholderImageWrapper}>
+          <ProfilePicImageTile sourceUri={sourceUri} />
+        </View>
+      </Pressable>
       <ProfilePicStatusTile picState={picState} style={styles.statusTile} />
       <ProfilePicMenu
+        buttonHandler={buttonHandler}
         picState={picState}
         onImageUpload={saveImageUriAndUpload}
         onProcessComplete={onComplete}

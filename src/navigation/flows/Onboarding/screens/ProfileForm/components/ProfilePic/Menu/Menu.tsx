@@ -5,28 +5,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, StyledText, UploadIcon, WavyBottomSheet } from '@components';
 
-import { getProfilePicFromGallery } from '@utils';
-import { Logger } from '@utils';
-
 import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
 
-const Menu = ({ picState, onImageUpload, onProcessComplete }: Props) => {
+const Menu = ({ picState, onProcessComplete, buttonHandler }: Props) => {
   const { bottom } = useSafeAreaInsets();
   const bottomSheetStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
-
-  let buttonHandler: () => void = async () => {
-    try {
-      const profilePic = await getProfilePicFromGallery();
-      await onImageUpload(profilePic);
-    } catch (error) {
-      Logger.error({
-        error: new Error('Failed to obtain profile pic', { cause: error }),
-      });
-    }
-  };
 
   let message = '';
   let buttonLabel = 'Upload a photo';
