@@ -53,11 +53,9 @@ const ShareContactsCard = ({ contactSearchRef }: IProps) => {
 
   const askForContactPermission = async () => {
     const { status } = await Contacts.requestPermissionsAsync();
-    console.log(status);
     setPermissionStatus(status);
   };
   const onPressHandler = async () => {
-    console.log({ permissionStatus });
     if (permissionStatus === 'granted') {
       contactSearchRef?.current?.present();
       setSelectedChatrooms([]);
