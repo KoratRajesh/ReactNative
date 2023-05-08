@@ -11,7 +11,6 @@ import { Pressable, View } from 'react-native';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
 import { styles } from './styles';
 import { Logger, getProfilePicFromGallery } from '@utils';
-import { useEffect } from 'react';
 
 /** Includes only the profile pic and the logic related to that pic upload process. */
 const ProfilePicCard = ({
@@ -56,9 +55,6 @@ const ProfilePicCard = ({
       });
     }
   };
-  useEffect(() => {
-    console.log('reached here');
-  }, []);
 
   return (
     <>
