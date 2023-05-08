@@ -6,7 +6,7 @@ export type PlatformData = {
   packageName: string;
   isInstalled: boolean;
   iosPackageName: string;
-}[];
+};
 export interface PlatformProps {
   platform?: Social;
   url: string;

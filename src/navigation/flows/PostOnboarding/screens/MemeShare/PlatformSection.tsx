@@ -3,7 +3,7 @@ import PlatformTile from './components/PlatformTile';
 import { PlatformData, PlatformProps } from './types';
 import { ActivityIndicator, Linking, Platform, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
-import { useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { MemeSheetContext } from './providers/ShareProvider';
 import useMemeDownloadMutation from '@hooks/shareData/useDownloadMemeMutation';
 import Share from 'react-native-share';
@@ -15,38 +15,47 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
   const { mutate } = useMemeShareMutation();
   const downloadMutation = useMemeDownloadMutation();
   const { memeId, bottomSheetRef, setLoading } = useContext(MemeSheetContext);
-  const [platforms, setPlatforms] = useState<PlatformData>(platformData);
+  const [platforms, setPlatforms] = useState<PlatformData[]>(platformData);
   const [isPlatformInfoReady, setIsPlatformInfoReady] = useState(false);
 
-  const isAppInstalled = async (
-    androidPackageName: string,
-    iosPackageName: string
-  ): Promise<boolean> => {
-    if (androidPackageName.startsWith('com.')) {
-      if (Platform.OS === 'android') {
-        try {
-          const { isInstalled } = await Share.isPackageInstalled(
-            androidPackageName
-          );
-          return isInstalled;
-        } catch (e) {
-          return false;
+  const isAppInstalled = useCallback(
+    async (platform: PlatformData): Promise<boolean> => {
+      if (platform.id === 3 && type === 'video') {
+        return false;
+      }
+      if (platform.packageName.startsWith('com.')) {
+        if (Platform.OS === 'android') {
+          try {
+            const { isInstalled } = await Share.isPackageInstalled(
+              platform.packageName
+            );
+            return isInstalled;
+          } catch (e) {
+            return false;
+          }
+        } else {
+          if (platform.id === 5) {
+            return false;
+          }
+          const appUrlScheme = `${platform.iosPackageName}://`;
+          try {
+            const supported = await Linking.canOpenURL(appUrlScheme);
+            return supported;
+          } catch (e) {
+            return false;
+          }
         }
       } else {
-        const appUrlScheme = `${iosPackageName}://`;
-        try {
-          const supported = await Linking.canOpenURL(appUrlScheme);
-          return supported;
-        } catch (e) {
-          return false;
-        }
+        return true;
       }
-    } else {
-      return true;
-    }
-  };
+    },
+    [type]
+  );
   const shareOnPlatform = async (item: { id: number; name: string }) => {
     try {
+      /* id for download is 11. Wherever possible, number comparision should be preferred over string comparision.
+      The data is in platformData.ts for now but later on it has to be fetched from backend
+      */
       if (item.id === 11) {
         downloadMutation.mutate({
           memeId,
@@ -71,10 +80,7 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
   useEffect(() => {
     if (!isPlatformInfoReady) {
       const updatedPlatforms = platforms.map(async (platform) => {
-        const isInstalled = await isAppInstalled(
-          platform.packageName,
-          platform.iosPackageName
-        );
+        const isInstalled = await isAppInstalled(platform);
         return { ...platform, isInstalled };
       });
       Promise.all(updatedPlatforms).then((data) => {
@@ -82,7 +88,7 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
         setIsPlatformInfoReady(true);
       });
     }
-  }, [platforms, isPlatformInfoReady]);
+  }, [platforms, isPlatformInfoReady, isAppInstalled]);
   return isPlatformInfoReady ? (
     <FlatList
       horizontal
