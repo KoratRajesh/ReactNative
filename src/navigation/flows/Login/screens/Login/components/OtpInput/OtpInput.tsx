@@ -65,6 +65,7 @@ const OtpInput = ({
         maxLength={length}
         spellCheck={false}
         style={styles.textInput}
+        testID="otp-textField"
         textContentType="oneTimeCode"
         underlineColorAndroid="transparent"
         onBlur={blurField}
@@ -99,7 +100,7 @@ const DigitBox = ({
   });
 
   return (
-    <Animated.View style={[styles.digitBox, boxStyle]}>
+    <Animated.View style={[styles.digitBox, boxStyle]} testID="otp-digit-boxes">
       <StyledText
         variant="b1"
         style={{

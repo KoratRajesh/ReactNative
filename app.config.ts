@@ -27,7 +27,7 @@ const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
 
 const BUNDLE_IDENTIFIER = IS_STAGING
   ? 'com.schmoozeapps.schmooze.staging'
-  : 'com.schmoozeapps.v1';
+  : 'com.schmoozeapps.schmooze';
 
 const FIREBASE_CONFIG_DIR = IS_STAGING
   ? './config/firebase/staging'

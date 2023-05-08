@@ -11,7 +11,7 @@ module.exports.openApp = async function openApp() {
     return await openAppForDebugBuild(platform);
   } else {
     return await device.launchApp({
-      newInstance: false,
+      newInstance: true,
       permissions: { location: 'YES', notifications: 'YES' }, //iOS only, think of solution for android
     });
   }
@@ -46,6 +46,8 @@ async function openAppForDebugBuild(platform) {
 
 const getDeepLinkUrl = (url) => {
   console.log(url);
+  if (platform === 'android')
+    return `exp+schmooze://expo-development-client/?url=http%3A%2F%2F10.0.2.2%3A8081`;
   return `exp+schmooze://expo-development-client/?url=http%3A%2F%2F192.168.1.141%3A8081`;
 };
 

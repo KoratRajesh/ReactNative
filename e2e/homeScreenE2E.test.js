@@ -9,20 +9,37 @@ describe('Home screen', () => {
 
   it('open app', async () => {
     await element(by.text('Got It')).tap();
+    await element(by.text('Got It')).tap();
+    await element(by.text('Got It')).tap();
     await element(by.text('Schmooze')).swipe('down');
-    // await element(by.text('Get me in')).tap();
+    await element(by.text('Get me in')).tap();
   });
 
   it('login', async () => {
-    await element(by.text('Get me in')).tap();
+    await element(by.text('Get me in')).longPress();
+    await waitFor(
+      element(by.id('Login-Login-PhoneNumberForm-InputPhoneNumber'))
+    )
+      .toBeVisible()
+      .withTimeout(5000);
+    await element(by.id('Login-Login-PhoneNumberForm-InputPhoneNumber')).tap();
     await element(
       by.id('Login-Login-PhoneNumberForm-InputPhoneNumber')
-    ).typeText('9878787984');
-    await element(by.id('Login-Login-PhoneNumberForm-NextButton')).tap();
-
-    // these tests not required as firebase authentication has been disabled for test numbers
-    // await element(by.id('Login-Login-OtpForm-OtpInput')).typeText('000000');
-    // await element(by.id('Login-Login-OtpForm-NextButton')).tap();
+    ).typeText('9878787987 \n');
+    await waitFor(element(by.id('otp-digit-boxes')).atIndex(0))
+      .toBeVisible()
+      .withTimeout(2000);
+    await element(by.id('otp-digit-boxes')).atIndex(0).tap();
+    await element(by.id('Login-login-otpForm-otpInput')).typeText('000000\n');
+    // await element(by.id('Login-Login-OtpForm-NextButton')).longPress();
+    // await element(by.id('Login-login-otpForm-otpInput')).inputOtp('000000');
+    // for (let i = 0; i < 6; i++) {
+    //   const inputOtp = i === 5 ? '0 \n' : '0';
+    //   await element(by.id('otp-digit-boxes')).atIndex(i).inputOtp('000000');
+    // }
+    await waitFor(element(by.text('Upload a photo')))
+      .toBeVisible()
+      .withTimeout(5000);
     await element(by.text('Upload a photo')).tap();
     await waitFor(element(by.text('Continue'))).toBeFocused();
     await element(by.text('Continue')).tap();

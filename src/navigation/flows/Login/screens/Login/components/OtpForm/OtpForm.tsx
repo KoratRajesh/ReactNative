@@ -53,7 +53,7 @@ const OtpForm = ({ isSigningInFromBackground = false, onSubmit }: Props) => {
       <OtpInput
         isInvalid={isInvalid}
         length={OTP_LENGTH}
-        testID="Login-Login-OtpForm-OtpInput"
+        testID={'Login-login-otpForm-otpInput'}
         value={otp}
         onChangeText={updateOtp}
         onSubmitEditing={submitOtp}
