@@ -32,21 +32,29 @@ const ChatListScreen = ({ navigation }: Props) => {
     }
   };
 
-  const goToProfileScreen = () => {
+  const navigateToProfileScreen = () => {
     // TODO: Reset to UserProfileOverview
     navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
+  };
+
+  const navigateToArchiveScreen = () => {
+    navigation.navigate('ArchivedChats');
   };
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
       <View style={styles.header}>
-        <HeaderProfileButton onPress={goToProfileScreen} />
+        <HeaderProfileButton onPress={navigateToProfileScreen} />
         <View style={styles.headingWrapper}>
           <OutlinedText shadowVariant="sm" variant="h2-pro">
             Chats
           </OutlinedText>
         </View>
-        <IconButton icon={<ArchiveIcon size={dimensions[4]} />} size="md" />
+        <IconButton
+          icon={<ArchiveIcon size={dimensions[4]} />}
+          size="md"
+          onPress={navigateToArchiveScreen}
+        />
       </View>
 
       <View style={styles.card}>

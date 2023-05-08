@@ -11,14 +11,13 @@ import {
   createFirestoreQuery,
   getParsedChatList,
   parseMnOChatRoom,
-  reorderChatRoom,
   sortChatRoomList,
 } from './utils';
-import { transformRawChatRoom } from '../utils';
+import { reorderChatRoom, transformRawChatRoom } from '../utils';
 
 import type {
-  AllChatroomQueryResult,
-  AllQueryArgs,
+  ArchivedQueryArgs,
+  ArchivedQueryResult,
   FriendsQueryArgs,
   FriendsQueryResult,
   MnOChatRoom,
@@ -30,10 +29,18 @@ import type { ChatRoomRaw, FriendChatRoom } from '@types';
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
+function useChatListQuery(args: ArchivedQueryArgs): ArchivedQueryResult;
 function useChatListQuery(args: FriendsQueryArgs): FriendsQueryResult;
 function useChatListQuery(args: MnOQueryArgs): MnOQueryResult;
-function useChatListQuery(args: AllQueryArgs): AllChatroomQueryResult;
-function useChatListQuery({ chatListType, onError, chatRoomType, ...options }) {
+function useChatListQuery({
+  chatListType,
+  onError,
+  chatRoomType,
+  ...options
+}: ArchivedQueryArgs | FriendsQueryArgs | MnOQueryArgs):
+  | ArchivedQueryResult
+  | FriendsQueryResult
+  | MnOQueryResult {
   const { isSignedIn } = useSignInStatus();
   const { data: userId } = useUserDetailsQuery({
     select: (userDetails) => userDetails.userId,
@@ -62,7 +69,12 @@ function useChatListQuery({ chatListType, onError, chatRoomType, ...options }) {
       });
 
       const collectionSnapshot = await query.get();
-      const chatRoomList = getParsedChatList(collectionSnapshot, chatListType);
+      const chatRoomList = getParsedChatList({
+        chatRoomRawCollection: collectionSnapshot,
+        listType: chatListType,
+        getIsChatRoomArchived: (room) =>
+          room.archived?.includes(userId) ?? false,
+      });
       const sortedChatRoomList = sortChatRoomList(chatRoomList);
 
       return sortedChatRoomList;
@@ -95,42 +107,102 @@ function useChatListQuery({ chatListType, onError, chatRoomType, ...options }) {
       });
 
       /**
-       * Takes existing chatrooms from current cache and updates them:
+       * Listens to changes to individual chatroom (new additions or updates in existing
+       * ones) and inserts/re-orders those chatrooms at the correct position in the list.
        *
-       * 1. When last message is updated: The chatroom data for that particular chatroom
-       *    is parsed and is re-inserted into the existing list of parsed chatrooms
-       *    without re-creating new objects for other chatrooms.
+       * @remarks
+       * When an updated chatroom is received, a new object is re-created for that
+       * particular chatroom for reasons related to immutability. No new object is created
+       * for other chatrooms in the list. The new chatroom object replaces the old one and
+       * is inserted at the correct position.
        */
       const unsubscribe = firestoreQuery.onSnapshot((snapshot) => {
         const queryKey = QueryKeyGenerator.ChatRoomList(
           chatListType,
           chatRoomTypeValue
         );
-        const currentList = queryClient.getQueryData<
-          FriendsQueryResult['data'] | MnOQueryResult['data']
-        >(queryKey);
-
-        if (!currentList) {
-          return;
-        }
 
         // TODO: Handle cases of archived/deleted chatrooms.
         snapshot.docChanges().forEach((changedSnapshot) => {
           const updatedRoomRaw = changedSnapshot.doc.data() as ChatRoomRaw;
-          if (chatListType === 'friends') {
-            const updatedRoom = transformRawChatRoom(updatedRoomRaw, 'FRIEND');
-            const reorderedList = reorderChatRoom(
-              updatedRoom,
-              currentList as FriendChatRoom[]
-            );
-            queryClient.setQueryData(queryKey, reorderedList);
-          } else {
-            const updatedRoom = parseMnOChatRoom(updatedRoomRaw);
-            const reorderedList = reorderChatRoom(
-              updatedRoom,
-              currentList as MnOChatRoom[]
-            );
-            queryClient.setQueryData(queryKey, reorderedList);
+          const isArchiveRoom =
+            updatedRoomRaw.archived?.includes(userId) ?? false;
+
+          switch (chatListType) {
+            case 'archived': {
+              if (changedSnapshot.type !== 'removed') {
+                queryClient.setQueryData<Array<FriendChatRoom | MnOChatRoom>>(
+                  queryKey,
+                  (chatList) => {
+                    if (!chatList) {
+                      return;
+                    }
+
+                    const updatedRoom =
+                      updatedRoomRaw.doc_type === 'BFF_MATCH'
+                        ? transformRawChatRoom(updatedRoomRaw, 'FRIEND')
+                        : parseMnOChatRoom(updatedRoomRaw);
+
+                    const reorderedList = reorderChatRoom(
+                      updatedRoom,
+                      chatList
+                    );
+
+                    return reorderedList;
+                  }
+                );
+              }
+
+              break;
+            }
+            case 'friends': {
+              if (!isArchiveRoom) {
+                queryClient.setQueryData<FriendChatRoom[]>(
+                  queryKey,
+                  (chatList) => {
+                    if (!chatList) {
+                      return;
+                    }
+
+                    const updatedRoom = transformRawChatRoom(
+                      updatedRoomRaw,
+                      'FRIEND'
+                    );
+
+                    const reorderedList = reorderChatRoom(
+                      updatedRoom,
+                      chatList
+                    );
+
+                    return reorderedList;
+                  }
+                );
+              }
+
+              break;
+            }
+            case 'matchesAndOutreach': {
+              if (!isArchiveRoom) {
+                queryClient.setQueryData<MnOChatRoom[]>(
+                  queryKey,
+                  (chatList) => {
+                    if (!chatList) {
+                      return;
+                    }
+
+                    const updatedRoom = parseMnOChatRoom(updatedRoomRaw);
+                    const reorderedList = reorderChatRoom(
+                      updatedRoom,
+                      chatList
+                    );
+
+                    return reorderedList;
+                  }
+                );
+              }
+
+              break;
+            }
           }
         });
       });

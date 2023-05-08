@@ -1,4 +1,4 @@
-import transformRawChatRoom from './transformRawChatRoom';
+import { transformRawChatRoom } from '../../utils';
 
 import type { MnOChatRoom } from '../types';
 import type { ChatRoomRaw } from '@types';

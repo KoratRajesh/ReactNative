@@ -47,7 +47,7 @@ function transformRawChatRoom(
   } satisfies Omit<ChatRoomBase, 'type'>;
 
   const parsedLastMessage = rawChatRoom.last_message_details
-    ? transformRawMessage(rawChatRoom.last_message_details)
+    ? transformRawMessage({ rawMessage: rawChatRoom.last_message_details })
     : null;
 
   switch (type) {

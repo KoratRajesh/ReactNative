@@ -1,0 +1,139 @@
+import { useMutation, UseMutationOptions } from '@tanstack/react-query';
+import Constants from 'expo-constants';
+import firestore from '@react-native-firebase/firestore';
+
+import { useAuth } from '../auth';
+import { useQueryClient } from '@providers';
+import { useUserDetailsQuery } from '../userDetails';
+
+import { Logger, QueryKeyGenerator } from '@utils';
+import { reorderChatRoom } from './utils';
+
+import type { ChatRoom } from '@types';
+
+const REQUEST_RETRY_COUNT: number =
+  Constants.expoConfig?.extra?.requestRetryCount;
+
+type MutationArgs = {
+  chatRoomId: ChatRoom['chatRoomId'];
+  chatRoomType: 'archived' | 'matchesAndOutreach' | 'friends';
+};
+type Options = Omit<
+  UseMutationOptions<void, unknown, MutationArgs, ChatRoom | null>,
+  'mutationFn'
+>;
+
+const useArchiveChatRoomMutation = ({
+  onError,
+  onMutate,
+  ...options
+}: Options = {}) => {
+  const authToken = useAuth((auth) => auth.token);
+  const queryClient = useQueryClient();
+
+  const { data: userId = -1 } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
+
+  const chatMessageMutation = useMutation({
+    mutationFn: async ({ chatRoomId, chatRoomType }) => {
+      if (!authToken) {
+        throw new Error('User not authenticated!');
+      }
+
+      const chatRoomQuery = firestore()
+        .collection('chatrooms_v2')
+        .doc(chatRoomId);
+      const roomDataDoc = await chatRoomQuery.get();
+
+      const roomData = roomDataDoc.data();
+      if (!roomData) {
+        throw new Error(
+          'Archive chatroom: failed to query chatroom from Firestore.'
+        );
+      }
+
+      if (chatRoomType === 'archived') {
+        if ('archived' in roomData && Array.isArray(roomData['archived'])) {
+          const updatedArchivedIds = roomData['archived'].filter(
+            (roomUserId: number) => roomUserId !== userId
+          );
+
+          await chatRoomQuery.set(
+            { archived: updatedArchivedIds },
+            { merge: true }
+          );
+        }
+      } else {
+        if ('archived' in roomData && Array.isArray(roomData['archived'])) {
+          if (!roomData['archived'].includes(userId)) {
+            await chatRoomQuery.set(
+              {
+                archived: [...roomData['archived'], userId],
+              },
+              { merge: true }
+            );
+          }
+        } else {
+          await chatRoomQuery.set({ archived: [userId] }, { merge: true });
+        }
+      }
+    },
+    retry: REQUEST_RETRY_COUNT,
+    retryDelay: (attempt) => attempt * 1000,
+    onMutate: async ({ chatRoomId, chatRoomType }) => {
+      const queryKey = QueryKeyGenerator.ChatRoomList(chatRoomType, 'nonEmpty');
+
+      let deletedChatRoom: ChatRoom | null = null;
+      queryClient.setQueryData<ChatRoom[]>(queryKey, (chatRoomList) => {
+        const filteredChatRooms = chatRoomList?.filter((chatRoom) => {
+          const isNotTargetChatRoom = chatRoom.chatRoomId !== chatRoomId;
+
+          if (!isNotTargetChatRoom) {
+            deletedChatRoom = chatRoom;
+          }
+
+          return isNotTargetChatRoom;
+        });
+
+        if (chatRoomList?.length !== filteredChatRooms?.length) {
+          return filteredChatRooms;
+        }
+      });
+
+      if (onMutate) {
+        onMutate({ chatRoomId, chatRoomType });
+      }
+
+      return deletedChatRoom;
+    },
+    onError: (error, args, deletedChatRoom) => {
+      if (deletedChatRoom) {
+        const queryKey = QueryKeyGenerator.ChatRoomList(
+          args.chatRoomType,
+          'nonEmpty'
+        );
+        queryClient.setQueryData<ChatRoom[]>(queryKey, (chatRoomList) => {
+          if (chatRoomList) {
+            const originalChatList = reorderChatRoom(
+              deletedChatRoom!,
+              chatRoomList
+            );
+            return originalChatList;
+          }
+        });
+      }
+
+      Logger.error({ error: error as Error });
+      if (onError) {
+        onError(error, args, deletedChatRoom);
+      }
+    },
+    ...options,
+  });
+
+  return chatMessageMutation;
+};
+
+export default useArchiveChatRoomMutation;

@@ -3,6 +3,8 @@ import type { MatchReasonRaw } from '../../Match';
 import type { MessageRaw } from '../Message';
 
 interface ChatRoomRaw {
+  archived?: number[];
+
   /** @description Epoch timestamp for the time at which the chatroom was created. */
   created_on: number;
 
