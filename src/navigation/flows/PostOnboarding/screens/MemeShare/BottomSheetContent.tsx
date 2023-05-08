@@ -17,7 +17,7 @@ const BottomSheetContent = ({ url, type }) => {
   const { contactSearchRef } = useContext(MemeSheetContext);
   const ref = contactSearchRef as RefObject<BottomSheetRef>;
   const { data, isLoading, isError } = useChatListQuery({
-    chatListType: 'both',
+    chatListType: 'matchesAndOutreach',
     chatRoomType: 'both',
   });
 
