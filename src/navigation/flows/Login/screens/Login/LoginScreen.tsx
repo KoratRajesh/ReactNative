@@ -1,4 +1,4 @@
-import { Image, View, BackHandler } from 'react-native';
+import { Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackWithShaftIcon, IconButton, ScreenFrame, Toast } from '@components';
@@ -8,8 +8,9 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ToastProvider } from '@providers';
+import { useBackHandler } from '@hooks';
 
 const LoginScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
@@ -33,15 +34,9 @@ const LoginScreen = ({ navigation }: Props) => {
     }
   }, [currentScreen, navigation]);
 
-  useEffect(() => {
-    BackHandler.addEventListener('hardwareBackPress', navigateToPreviousScreen);
-    return () => {
-      BackHandler.removeEventListener(
-        'hardwareBackPress',
-        navigateToPreviousScreen
-      );
-    };
-  }, [navigateToPreviousScreen]);
+  const backButtonPressed = useBackHandler(navigateToPreviousScreen);
+  console.log(backButtonPressed);
+
   return (
     <ToastProvider toastComponent={Toast}>
       <ScreenFrame>
