@@ -1,4 +1,4 @@
-import { Image, View } from 'react-native';
+import { Image, View, BackHandler } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackWithShaftIcon, IconButton, ScreenFrame, Toast } from '@components';
@@ -8,7 +8,7 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ToastProvider } from '@providers';
 
 const LoginScreen = ({ navigation }: Props) => {
@@ -21,16 +21,27 @@ const LoginScreen = ({ navigation }: Props) => {
     paddingTop: Math.max(top, dimensions[12]),
   };
 
-  const navigateToPreviousScreen = () => {
+  const navigateToPreviousScreen = useCallback(() => {
     if (currentScreen === 'OTP') {
       setCurrentScreen('PhoneNumber');
+      return true;
     } else {
       if (navigation.canGoBack()) {
         navigation.goBack();
       }
+      return true;
     }
-  };
+  }, [currentScreen, navigation]);
 
+  useEffect(() => {
+    BackHandler.addEventListener('hardwareBackPress', navigateToPreviousScreen);
+    return () => {
+      BackHandler.removeEventListener(
+        'hardwareBackPress',
+        navigateToPreviousScreen
+      );
+    };
+  }, [navigateToPreviousScreen]);
   return (
     <ToastProvider toastComponent={Toast}>
       <ScreenFrame>

@@ -21,7 +21,6 @@ const Form = ({ currentScreen, setCurrentScreen }: FormProps) => {
   const {
     isNumberSubmitted,
     resendOtp,
-    resetProcess,
     saveNumberAndSendOtp,
     verifyOtpAndSignIn,
   } = useNumberLogin({
@@ -48,7 +47,7 @@ const Form = ({ currentScreen, setCurrentScreen }: FormProps) => {
 
       <Show fallback={<SocialLoginButtons />} when={currentScreen === 'OTP'}>
         <OtpFormButtons
-          onAnotherMethodButtonPress={resetProcess}
+          onAnotherMethodButtonPress={() => setCurrentScreen('PhoneNumber')}
           onResendOtpButtonPress={resendOtp}
         />
       </Show>
