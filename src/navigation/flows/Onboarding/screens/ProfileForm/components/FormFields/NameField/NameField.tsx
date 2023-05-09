@@ -39,7 +39,7 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
       let feedback = '';
 
       if (name.length === 0) {
-        feedback = 'Name cannot be empty.';
+        feedback = 'Please provide a name.';
         setInvalidFeedbackText(feedback);
         return false;
       }
