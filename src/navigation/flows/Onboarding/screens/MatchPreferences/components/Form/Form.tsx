@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
@@ -12,13 +12,13 @@ import {
 import AgeRange from '../AgeRange';
 import GenderList from '../GenderList';
 
-import { useUserDetailsMutation } from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { useSelectedGenders } from '../../hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
 
-import type { Props } from './types';
+import type { AgeProp, Props } from './types';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
@@ -29,6 +29,40 @@ const Form = ({
   initialSelectedGenders = [],
   onSubmit,
 }: Props) => {
+  const { data } = useUserDetailsQuery();
+
+  useEffect(() => {
+    console.log('hey there');
+  }, [data]);
+
+  const calculateAge = useCallback(
+    (birthday: Date) => {
+      const today = new Date();
+      const birthDate = new Date(birthday);
+      let calculatedAge = today.getFullYear() - birthDate.getFullYear();
+      const m = today.getMonth() - birthDate.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+        calculatedAge--;
+      }
+
+      // Calculate the new min and max age values
+      let newMinAge = calculatedAge - 2;
+      let newMaxAge = calculatedAge + 2;
+
+      // If the new min or max age is outside the initial range, set it to the initial value
+      if (newMinAge < initialMinAge) {
+        newMinAge = initialMinAge;
+      }
+      if (newMaxAge > initialMaxAge) {
+        newMaxAge = initialMaxAge;
+      }
+
+      // Set the new age object
+      return [newMinAge, newMaxAge] as AgeProp;
+    },
+    [initialMaxAge, initialMinAge]
+  );
+
   const { bottom } = useSafeAreaInsets();
   const bottomSheetStyle = {
     paddingBottom: Math.max(bottom, dimensions[6]),
@@ -39,11 +73,12 @@ const Form = ({
     initialSelectedGenders
   );
 
-  const [ageRange, setAgeRange] = useState<[number, number]>([
+  const [ageRange, setAgeRange] = useState<AgeProp>([
     initialMinAge,
     initialMaxAge,
   ]);
   const updateAgeRange = (minAge: number, maxAge: number) => {
+    console.log('reached updateage');
     setAgeRange((range) => {
       if (range[0] === minAge && range[1] === maxAge) {
         return range;
@@ -65,6 +100,15 @@ const Form = ({
       { onSuccess: onSubmit }
     );
   };
+  // /*
+  useEffect(() => {
+    console.log('popo');
+    if (data) {
+      const calculatedAge = calculateAge(data.dob);
+      setAgeRange(calculatedAge);
+    }
+  }, [calculateAge, data]);
+  // */
 
   return (
     <>

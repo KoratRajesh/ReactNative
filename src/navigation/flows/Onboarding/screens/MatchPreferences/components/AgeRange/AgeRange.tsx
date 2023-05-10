@@ -1,14 +1,10 @@
 import { View } from 'react-native';
-import Constants from 'expo-constants';
 
 import { RangeSlider, StyledText } from '@components';
 
 import styles from './styles';
 
 import type { Props } from './types';
-
-const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
-const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
 
 const AgeRange = ({ value, onChange }: Props) => {
   return (
@@ -23,10 +19,10 @@ const AgeRange = ({ value, onChange }: Props) => {
         </View>
       </View>
       <RangeSlider
-        initialEnd={value[1]}
-        initialStart={value[0]}
-        max={MAX_AGE}
-        min={MIN_AGE}
+        max={value[1]}
+        min={value[0]}
+        // max={MAX_AGE}
+        // min={MIN_AGE}
         onChange={onChange}
       />
     </View>

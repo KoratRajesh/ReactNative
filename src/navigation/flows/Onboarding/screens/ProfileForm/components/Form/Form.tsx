@@ -59,6 +59,7 @@ const Form = ({
   const pronounsFieldRef = useRef<FormFieldRef<'PRONOUNS'>>(null);
   const galleryFieldRef = useRef<FormFieldRef<'GALLERY'>>(null);
   const scrollRef = useRef<ScrollView>(null);
+
   const validateAndSubmit = async (callback: () => void) => {
     const activeFielDetails = fields[activeFieldIndex.current];
     const activeFieldRef = fieldsMap[activeFielDetails.name].ref;

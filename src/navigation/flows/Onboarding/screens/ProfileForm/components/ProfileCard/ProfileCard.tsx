@@ -97,6 +97,7 @@ const ProfileCard = ({
 /** Includes profile pic as well as the user details form. */
 const ProfileForm = (props: Omit<FormProps, 'onFieldSubmit'>) => {
   const userDetailsMutation = useUserDetailsMutation();
+
   const saveFieldData = async (inputData: UserDetailsFormFieldType) => {
     const data = transformFieldData(inputData);
 
