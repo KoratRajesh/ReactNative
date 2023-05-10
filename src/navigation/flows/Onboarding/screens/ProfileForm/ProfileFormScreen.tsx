@@ -1,4 +1,4 @@
-import { Alert, BackHandler, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { OutlinedText, ScreenFrame, WavyBottomSheetHost } from '@components';
@@ -11,7 +11,7 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
-import { useEffect } from 'react';
+import { useBackHandler } from '@hooks';
 
 const ProfileFormScreen = ({ navigation, route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -23,31 +23,7 @@ const ProfileFormScreen = ({ navigation, route }: Props) => {
   };
 
   const processStartHandler = useStartOnboardingHandler();
-  const backButtonHandler = () => {
-    Alert.alert(
-      'Exit App',
-      'Are you sure you want to exit the app?',
-      [
-        {
-          text: 'Cancel',
-          onPress: () => null,
-          style: 'cancel',
-        },
-        {
-          text: 'Exit',
-          onPress: () => BackHandler.exitApp(),
-        },
-      ],
-      { cancelable: false }
-    );
-    return true;
-  };
-  useEffect(() => {
-    BackHandler.addEventListener('hardwareBackPress', backButtonHandler);
-    return () => {
-      BackHandler.removeEventListener('hardwareBackPress', backButtonHandler);
-    };
-  }, []);
+  useBackHandler();
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
