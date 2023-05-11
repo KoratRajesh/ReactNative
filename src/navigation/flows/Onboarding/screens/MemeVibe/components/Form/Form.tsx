@@ -113,6 +113,7 @@ const Form = ({ onSubmit }: Props) => {
       >
         <Button
           colorScheme="purple"
+          isDisabled={hasSelectedNoSeeds}
           isLoading={isSavingSeeds}
           label="Let's go"
           variant="primary"
