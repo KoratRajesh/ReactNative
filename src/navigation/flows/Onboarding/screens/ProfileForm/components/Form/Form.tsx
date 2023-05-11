@@ -220,7 +220,11 @@ const Form = ({
 
   useEffect(() => {
     /* TODO: Make it dynamic according to the keyboard height and latestFieldIndex */
-    scrollRef.current?.scrollToEnd();
+    setTimeout(() => {
+      scrollRef.current?.scrollToEnd({
+        animated: true,
+      });
+    }, 300);
   }, []);
   // TODO: Fix scroll into view issues and remove styles.listContent
   return (
