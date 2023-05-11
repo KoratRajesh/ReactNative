@@ -18,8 +18,8 @@ const THUMB_SIZE = dimensions[6];
 
 // TODO: Add story for this component.
 const RangeSlider = ({
-  // initialStart,
-  // initialEnd,
+  initialStart,
+  initialEnd,
   max,
   min,
   onChange,
@@ -28,7 +28,6 @@ const RangeSlider = ({
     gridSystem.nestedGrid.getWidthByColumns(6)
   );
   const setSliderWidth = ({ nativeEvent }: LayoutChangeEvent) => {
-    console.log('reached');
     setWidth(nativeEvent.layout.width);
   };
 
@@ -36,9 +35,10 @@ const RangeSlider = ({
   const secondThumbTranslationX = useSharedValue(width - THUMB_SIZE);
 
   const initialValuesRef = useRef({
-    start: 20,
-    end: 24,
+    start: initialStart ?? min,
+    end: initialEnd ?? max,
   });
+
   useEffect(() => {
     const initialStartValue = initialValuesRef.current.start;
     const firstThumbProportion = (initialStartValue - min) / (max - min);
@@ -50,16 +50,6 @@ const RangeSlider = ({
     const secondThumbTranslateX = secondThumbProportion * width - THUMB_SIZE;
     secondThumbTranslationX.value = withTiming(secondThumbTranslateX);
   }, [firstThumbTranslationX, secondThumbTranslationX, width, max, min]);
-  console.log({
-    firstThumbTranslationX: firstThumbTranslationX.value,
-    secondThumbTranslationX: secondThumbTranslationX.value,
-    width,
-    max,
-    min,
-    initialValuesRef,
-    // secondDiv: secondThumbTranslationX.value / width,
-    // firstDiv: firstThumbTranslationX.value / width
-  });
 
   const selectedTrackStyle = useAnimatedStyle(() => {
     return {
@@ -85,7 +75,6 @@ const RangeSlider = ({
         min + (max - min) * (firstThumbTranslationX.value / width)
       );
       const end = Math.round(min + (max - min) * (translateX / width));
-      console.log(start, end);
       onChange(start, end);
     }
   };

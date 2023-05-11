@@ -31,10 +31,6 @@ const Form = ({
 }: Props) => {
   const { data } = useUserDetailsQuery();
 
-  useEffect(() => {
-    console.log('hey there');
-  }, [data]);
-
   const calculateAge = useCallback(
     (birthday: Date) => {
       const today = new Date();
@@ -78,7 +74,6 @@ const Form = ({
     initialMaxAge,
   ]);
   const updateAgeRange = (minAge: number, maxAge: number) => {
-    console.log('reached updateage');
     setAgeRange((range) => {
       if (range[0] === minAge && range[1] === maxAge) {
         return range;
@@ -102,7 +97,6 @@ const Form = ({
   };
   // /*
   useEffect(() => {
-    console.log('popo');
     if (data) {
       const calculatedAge = calculateAge(data.dob);
       setAgeRange(calculatedAge);

@@ -34,8 +34,7 @@ const LoginScreen = ({ navigation }: Props) => {
     }
   }, [currentScreen, navigation]);
 
-  const backButtonPressed = useBackHandler(navigateToPreviousScreen);
-  console.log(backButtonPressed);
+  useBackHandler(navigateToPreviousScreen);
 
   return (
     <ToastProvider toastComponent={Toast}>
