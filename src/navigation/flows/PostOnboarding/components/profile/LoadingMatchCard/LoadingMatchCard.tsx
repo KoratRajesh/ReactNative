@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 import { Show } from '@components';
 
@@ -8,56 +9,57 @@ import { colors } from '@foundation';
 
 import type { Props } from './types';
 
-const SHIMMER_COLOR = [colors.breezeBlue4, colors.coolMint1];
-const SHIMMER_START = { x: 0, y: 0.5 };
-const SHIMMER_END = { x: 0.8, y: 0.5 };
+const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
+
+const SHIMMER_COLORS = [colors.breezeBlue4, colors.coolMint1];
+const SHIMMER_LOCATION = [0.4, 0.8];
 
 const LoadingCardStack = ({ isPending = false }: Props) => {
   return (
     <View style={styles.wrapper}>
       <View style={styles.profilePic}>
-        <LinearGradient
-          colors={SHIMMER_COLOR}
-          end={SHIMMER_END}
-          start={SHIMMER_START}
+        <ShimmerPlaceholder
+          isInteraction={false}
+          location={SHIMMER_LOCATION}
+          shimmerColors={SHIMMER_COLORS}
           style={styles.topBadge}
         />
 
         <View style={styles.details}>
-          <LinearGradient
-            colors={SHIMMER_COLOR}
-            end={SHIMMER_END}
-            start={SHIMMER_START}
+          <ShimmerPlaceholder
+            isInteraction={false}
+            location={SHIMMER_LOCATION}
+            shimmerColors={SHIMMER_COLORS}
             style={styles.name}
           />
           <View style={styles.pronounsWrapper}>
-            <LinearGradient
-              colors={SHIMMER_COLOR}
-              end={SHIMMER_END}
-              start={SHIMMER_START}
+            <ShimmerPlaceholder
+              isInteraction={false}
+              location={SHIMMER_LOCATION}
+              shimmerColors={SHIMMER_COLORS}
               style={styles.pronoun}
             />
-            <LinearGradient
-              colors={SHIMMER_COLOR}
-              end={SHIMMER_END}
-              start={SHIMMER_START}
+            <ShimmerPlaceholder
+              isInteraction={false}
+              location={SHIMMER_LOCATION}
+              shimmerColors={SHIMMER_COLORS}
               style={styles.pronoun}
             />
           </View>
-          <LinearGradient
-            colors={SHIMMER_COLOR}
-            end={SHIMMER_END}
-            start={SHIMMER_START}
+          <ShimmerPlaceholder
+            isInteraction={false}
+            location={SHIMMER_LOCATION}
+            shimmerColors={SHIMMER_COLORS}
             style={styles.matchPercent}
           />
         </View>
       </View>
 
       <View style={styles.fieldsWrapper}>
-        <LinearGradient
-          colors={SHIMMER_COLOR}
-          end={SHIMMER_END}
-          start={SHIMMER_START}
+        <ShimmerPlaceholder
+          isInteraction={false}
+          location={SHIMMER_LOCATION}
+          shimmerColors={SHIMMER_COLORS}
           style={styles.job}
         />
         <Show when={isPending}>
