@@ -12,6 +12,7 @@ import { colors } from '@foundation';
 
 import type { Props } from './types';
 
+const TRANSPARENT_COLORS = [colors.transparent];
 const COLORS = [
   colors.transparent,
   colors.black + convertBase100ToHex(72),
@@ -20,6 +21,7 @@ const COLORS = [
 
 const ProfilePicTile = ({ children, url }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
+  const visibleGradient = isImageLoaded ? COLORS : TRANSPARENT_COLORS;
 
   return (
     <View style={styles.wrapper}>
@@ -32,7 +34,7 @@ const ProfilePicTile = ({ children, url }: Props) => {
       <Show when={!isImageLoaded}>
         <View style={[styles.image, styles.imageFallback]} />
       </Show>
-      <LinearGradient colors={COLORS} style={styles.gradient}>
+      <LinearGradient colors={visibleGradient} style={styles.gradient}>
         {children}
       </LinearGradient>
     </View>

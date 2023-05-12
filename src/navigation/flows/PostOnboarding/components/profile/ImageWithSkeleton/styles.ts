@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, dimensions } from '@foundation';
 
 const BORDER_RADIUS = borderRadii['md'];
 const PADDING = dimensions[1];
@@ -11,10 +11,8 @@ const styles = StyleSheet.create({
     flex: 1,
     overflow: 'hidden',
   },
-  imageFallback: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.coolMint3,
-  },
+  imageFallback: { height: '100%' },
+  imageFallbackWrapper: { ...StyleSheet.absoluteFillObject },
   wrapper: { flex: 1 },
 });
 

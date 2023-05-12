@@ -5,13 +5,12 @@ import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { Show } from '@components';
 
 import styles from './styles';
-import { colors } from '@foundation';
 
 import type { Props } from './types';
 
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
 
-const SHIMMER_COLORS = [colors.breezeBlue4, colors.coolMint1];
+const SHIMMER_COLORS = ['#D4F1FC', '#9CE1FC'];
 const SHIMMER_LOCATION = [0.4, 0.8];
 
 const LoadingCardStack = ({ isPending = false }: Props) => {
