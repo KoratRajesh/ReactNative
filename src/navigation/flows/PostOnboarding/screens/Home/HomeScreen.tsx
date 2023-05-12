@@ -1,4 +1,7 @@
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import {
+  BottomTabNavigationOptions,
+  createBottomTabNavigator,
+} from '@react-navigation/bottom-tabs';
 
 /**
  * TODO: Move the screen components from `screens` directory to `tabs` and rename every
@@ -27,7 +30,10 @@ import { useMatchSuggestionsQuery } from '@hooks';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
-const tabBarOptions = { headerShown: false };
+const tabBarOptions: BottomTabNavigationOptions = {
+  headerShown: false,
+  freezeOnBlur: true,
+};
 
 const HomeScreen = ({ navigation }: Props) => {
   const showMatchSuggestionModal = () => {
@@ -77,11 +83,10 @@ const MatchSuggestionListener = ({
   onSuggestionReceived,
 }: MatchSuggestionListenerProps) => {
   useMatchSuggestionsQuery({
-    select: (data) => data.pendingMatchMap,
+    select: (data) => data.pendingMatchList,
     notifyOnChangeProps: ['data'],
     onSuccess: (data) => {
-      console.log(data);
-      if (data.size > 0) {
+      if (data.length > 0) {
         onSuggestionReceived();
       }
     },

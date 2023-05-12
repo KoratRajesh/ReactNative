@@ -12,7 +12,7 @@ import { colors } from '@foundation';
 
 import type { Props } from './types';
 
-const TRANSPARENT_COLORS = [colors.transparent];
+const TRANSPARENT_COLORS = [colors.transparent, colors.transparent];
 const COLORS = [
   colors.transparent,
   colors.black + convertBase100ToHex(72),

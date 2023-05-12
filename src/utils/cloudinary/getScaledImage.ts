@@ -15,8 +15,6 @@ const getScaledImage = ({ imageUrl, width, height }: Args) => {
     updatedUrl += `${urlFragments[index]}/`;
   }
 
-  console.log(params);
-
   updatedUrl += `upload/${params}/${urlFragments[urlFragments.length - 2]}/${
     urlFragments[urlFragments.length - 1]
   }`;
