@@ -16,26 +16,22 @@ import type { MatchReaction } from '@types';
 
 const MAX_CARD_COUNT: number = Constants.expoConfig?.extra?.matchCardsMaxCount;
 
-const CardStack = ({ map, onSwipe }: Props) => {
+const CardStack = ({ list, onSwipe }: Props) => {
   const renderedCards: ReactNode[] = [];
-  const matchDataList = Array.from(map);
+  for (let index = 0; index < Math.min(MAX_CARD_COUNT, list.length); index++) {
+    const matchData = list[index];
 
-  for (let index = 0; index < Math.min(MAX_CARD_COUNT, map.size); index++) {
-    const [matchId, matchData] = matchDataList[index];
-
-    if (matchId) {
-      renderedCards.push(
-        <View
-          key={matchId}
-          style={{
-            zIndex: MAX_CARD_COUNT - index,
-            ...StyleSheet.absoluteFillObject,
-          }}
-        >
-          <SwipeableCard data={matchData} position={index} onSwipe={onSwipe} />
-        </View>
-      );
-    }
+    renderedCards.push(
+      <View
+        key={matchData.userId}
+        style={{
+          zIndex: MAX_CARD_COUNT - index,
+          ...StyleSheet.absoluteFillObject,
+        }}
+      >
+        <SwipeableCard data={matchData} position={index} onSwipe={onSwipe} />
+      </View>
+    );
   }
 
   return <View style={styles.wrapper}>{renderedCards}</View>;

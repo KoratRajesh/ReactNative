@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useQuery, UseQueryOptions } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 
@@ -8,19 +9,11 @@ import { getAllMatches } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
-import type { MatchProfile } from '@types';
-import { useRef } from 'react';
-
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
-type MatchMap = Map<MatchProfile['userId'], MatchProfile>;
 type APIResponse = Awaited<ReturnType<typeof getAllMatches>>;
-interface QueryData
-  extends Omit<APIResponse, 'pendingMatchList' | 'schmoozedYouMatchList'> {
-  pendingMatchMap: MatchMap;
-  schmoozedYouMatchMap: MatchMap;
-}
+type QueryData = APIResponse;
 interface Options<TData>
   extends Omit<
     UseQueryOptions<QueryData, unknown, TData, string[]>,
@@ -36,6 +29,9 @@ const useMatchSuggestionsQuery = <T = QueryData>({
 }: Options<T> = {}) => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
+
+  const pendingMatchIdsRef = useRef(new Set<number>());
+  const schmoozedYouMatchIdsRef = useRef(new Set<number>());
 
   const queryClient = useQueryClient();
   const appStateRef = useRef<'HAS_OPENED_APP' | 'IS_USING_APP'>(
@@ -59,28 +55,28 @@ const useMatchSuggestionsQuery = <T = QueryData>({
       primitiveStorage.set(MetaInfoStorageKeys.MatchFetchTimeStamp, Date.now());
       const oldData = queryClient.getQueryData<QueryData>(queryKey);
 
-      const pendingMatchMap: MatchMap = oldData
-        ? new Map(oldData.pendingMatchMap)
-        : new Map();
+      const updatedPendingMatchList = [...(oldData?.pendingMatchList ?? [])];
       pendingMatchList.forEach((matchData) => {
-        if (!pendingMatchMap.has(matchData.userId)) {
-          pendingMatchMap.set(matchData.userId, matchData);
+        if (!pendingMatchIdsRef.current.has(matchData.userId)) {
+          updatedPendingMatchList.push(matchData);
+          pendingMatchIdsRef.current.add(matchData.userId);
         }
       });
 
-      const schmoozedYouMatchMap: MatchMap = oldData
-        ? new Map(oldData.schmoozedYouMatchMap)
-        : new Map();
+      const updatedSchmoozedYouMatchList = [
+        ...(oldData?.schmoozedYouMatchList ?? []),
+      ];
       schmoozedYouMatchList.forEach((matchData) => {
-        if (!schmoozedYouMatchMap.has(matchData.userId)) {
-          schmoozedYouMatchMap.set(matchData.userId, matchData);
+        if (!schmoozedYouMatchIdsRef.current.has(matchData.userId)) {
+          updatedSchmoozedYouMatchList.push(matchData);
+          schmoozedYouMatchIdsRef.current.add(matchData.userId);
         }
       });
 
       return {
         ...data,
-        pendingMatchMap,
-        schmoozedYouMatchMap,
+        pendingMatchList: updatedPendingMatchList,
+        schmoozedYouMatchList: updatedSchmoozedYouMatchList,
       };
     },
     enabled: isSignedIn,

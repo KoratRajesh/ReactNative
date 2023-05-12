@@ -56,17 +56,33 @@ const useReactToMatchMutation = ({ onError, onMutate }: Args = {}) => {
         QueryKeyGenerator.MatchUsers(),
         (data) => {
           if (data) {
-            if (data.pendingMatchMap.has(variables.matchId)) {
-              data.pendingMatchMap.delete(variables.matchId);
+            const updatedSchmoozedYouMatchList =
+              data.schmoozedYouMatchList.filter((matchData) => {
+                return matchData.userId !== variables.matchId;
+              });
+
+            if (
+              updatedSchmoozedYouMatchList.length !==
+              data.schmoozedYouMatchList.length
+            ) {
               return {
                 ...data,
-                pendingMatchMap: new Map(data.pendingMatchMap),
+                schmoozedYouMatchList: updatedSchmoozedYouMatchList,
               };
-            } else if (data.schmoozedYouMatchMap.has(variables.matchId)) {
-              data.schmoozedYouMatchMap.delete(variables.matchId);
+            }
+
+            const updatedPendingMatchList = data.pendingMatchList.filter(
+              (matchData) => {
+                return matchData.userId !== variables.matchId;
+              }
+            );
+
+            if (
+              updatedPendingMatchList.length !== data.pendingMatchList.length
+            ) {
               return {
                 ...data,
-                schmoozedYouMatchMap: new Map(data.schmoozedYouMatchMap),
+                pendingMatchList: updatedPendingMatchList,
               };
             }
           }

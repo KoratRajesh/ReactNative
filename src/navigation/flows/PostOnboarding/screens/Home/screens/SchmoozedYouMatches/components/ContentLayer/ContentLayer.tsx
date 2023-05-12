@@ -21,17 +21,17 @@ import type { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 const MATCH_REFETCH_COUNT = 1;
 
 const ContentLayer = () => {
-  const { data: matchMap, isFetching } = useMatchSuggestionsQuery({
-    select: (data) => data.schmoozedYouMatchMap,
+  const { data: matchList, isFetching } = useMatchSuggestionsQuery({
+    select: (data) => data.schmoozedYouMatchList,
   });
 
   const isLoadingMatches =
-    isFetching && (matchMap ? matchMap.size === 0 : true);
-  const hasMatches = !!matchMap && matchMap.size > 0;
+    isFetching && (matchList ? matchList.length === 0 : true);
+  const hasMatches = !!matchList && matchList.length > 0;
 
   const queryClient = useQueryClient();
   const invalidateMatchQuery = () => {
-    if ((matchMap?.size ?? 0) <= MATCH_REFETCH_COUNT && !isFetching) {
+    if ((matchList?.length ?? 0) <= MATCH_REFETCH_COUNT && !isFetching) {
       queryClient.invalidateQueries({
         exact: true,
         queryKey: QueryKeyGenerator.MatchUsers(),
@@ -43,11 +43,8 @@ const ContentLayer = () => {
     <Show fallback={<LoadingMatchCard isPending />} when={!isLoadingMatches}>
       <Show fallback={<NoSchmoozedYouMatchesLayer />} when={hasMatches}>
         <View style={styles.wrapper}>
-          <CountBadge count={matchMap?.size ?? 0} />
-          <CardStack
-            map={matchMap ?? new Map()}
-            onSwipe={invalidateMatchQuery}
-          />
+          <CountBadge count={matchList?.length ?? 0} />
+          <CardStack list={matchList ?? []} onSwipe={invalidateMatchQuery} />
         </View>
       </Show>
     </Show>

@@ -31,14 +31,12 @@ const MatchSuggestionsScreen = () => {
     paddingTop: Math.max(dimensions[14], top),
   };
 
-  const { data: matchMap, isLoading } = useMatchSuggestionsQuery({
-    select: (data) => data.pendingMatchMap,
+  const { data: matchList = [], isLoading } = useMatchSuggestionsQuery({
+    select: (data) => data.pendingMatchList,
     notifyOnChangeProps: ['data'],
   });
 
-  const matchProfileKeyValueList = matchMap ? Array.from(matchMap) : [];
-  const matchProfileData =
-    matchProfileKeyValueList.length > 0 ? matchProfileKeyValueList[0][1] : null;
+  const matchProfileData = matchList.length > 0 ? matchList[0] : null;
 
   const { mutate } = useReactToMatchMutation();
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
