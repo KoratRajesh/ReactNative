@@ -14,11 +14,14 @@ import styles from './styles';
 
 import type { ProgressBarProps, Props } from './types';
 
-const FirstLockedMatchesState = ({ percentComplete, profileList }: Props) => {
+const FirstLockedMatchesState = ({
+  percentComplete,
+  profilePicList,
+}: Props) => {
   const firstMatchUrl =
-    profileList.length > 0 ? profileList[0].profilePicUrl : undefined;
+    profilePicList.length > 0 ? profilePicList[0] : undefined;
   const secondMatchUrl =
-    profileList.length > 1 ? profileList[1].profilePicUrl : undefined;
+    profilePicList.length > 1 ? profilePicList[1] : undefined;
 
   return (
     <>

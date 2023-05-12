@@ -6,7 +6,6 @@ import { WavyTopContainer } from '@components';
 import ChatIcon from '../ChatIcon';
 import FaceIcon from '../FaceIcon';
 import HeartIcon from '../HeartIcon';
-import NotificationIcon from '../NotificationIcon';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -16,10 +15,9 @@ import type { TabBarIconProps } from '../types';
 import type { HomeScreenRoute } from '../../types';
 
 const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
-  MatchSuggestions: HeartIcon,
-  MemeSwipe: FaceIcon,
   ChatList: ChatIcon,
-  Notifications: NotificationIcon,
+  MemeSwipe: FaceIcon,
+  SchmoozedYouMatches: HeartIcon,
 } as const;
 
 const TabBar = ({ navigation, state }: Props) => {

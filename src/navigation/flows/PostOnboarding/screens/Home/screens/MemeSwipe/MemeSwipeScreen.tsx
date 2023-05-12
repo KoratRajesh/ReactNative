@@ -16,7 +16,6 @@ import { useQueryClient } from '@providers';
 
 import { MemeSwipeCountManager } from '@managers';
 import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -36,7 +35,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   };
 
   const navigateToMatchSuggestionsTab = () => {
-    navigation.navigate('MatchSuggestions');
+    navigation.navigate('SchmoozedYouMatches');
   };
 
   return (
@@ -74,11 +73,6 @@ const ContentContainer = ({ onMatchWidgetPress }: ContentContainerProps) => {
           exact: true,
           queryKey: QueryKeyGenerator.MatchUsers(),
         });
-
-        primitiveStorage.set(
-          MetaInfoStorageKeys.HasSwipedForFirstMatches,
-          true
-        );
       }
 
       MemeSwipeCountManager.increment();

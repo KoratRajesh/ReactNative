@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Pressable } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 
-import { ChatRoomTile, ChatRoomTileDivider, SearchBar } from '@components';
+import { SearchBar } from '@components';
 import NoResultsFallback from '../NoResultsFallback';
+import { ChatRoomTile, ChatRoomTileDivider } from '../../../../components';
 
 import { useUserDetailsQuery } from '@hooks';
 

@@ -5,6 +5,6 @@ export * from './v1/matches';
 export * from './v1/posts';
 export * from './v1/tags';
 export * from './v1/users';
-export * from './v2/matches';
 export * from './v2/users';
+export * from './v3/matches';
 export * from './external';

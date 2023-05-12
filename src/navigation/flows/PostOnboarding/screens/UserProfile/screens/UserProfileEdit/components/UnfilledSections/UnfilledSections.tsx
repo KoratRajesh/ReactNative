@@ -11,7 +11,7 @@ import type { ProfileSectionsDataMap, Props, TileProps } from './types';
 
 const SECTION_DATA = {
   MEMES: {
-    imageSource: require('@images/user-profile-edit-screen/memes.webp'),
+    imageSource: require('@images/common/memes.webp'),
     label: 'Memes',
   },
   MUSIC: {

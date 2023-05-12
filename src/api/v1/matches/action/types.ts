@@ -1,9 +1,11 @@
+import type { MatchReaction } from '@types';
+
 interface ReactToMatchAPIPayload {
   abortSignal?: AbortSignal;
   authToken: string;
   matchId: number;
   note?: string;
-  status: 'schmooze' | 'snooze';
+  status: MatchReaction;
 }
 
 interface ReactToMatchAPIRawPayload {

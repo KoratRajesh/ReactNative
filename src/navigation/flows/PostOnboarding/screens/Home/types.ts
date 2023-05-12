@@ -1,14 +1,29 @@
-export const HomeScreenRoutes = [
-  'MatchSuggestions',
-  'MemeSwipe',
-  'Notifications',
-  'ChatList',
-] as const;
-export type HomeScreenRoute = typeof HomeScreenRoutes[number];
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-export type HomeScreenTabParamList = {
+import type { PostOnboardingFlowStackParamList } from '../../types';
+
+const HomeScreenRoutes = [
+  'ChatList',
+  'MemeSwipe',
+  'SchmoozedYouMatches',
+] as const;
+type HomeScreenRoute = typeof HomeScreenRoutes[number];
+
+type HomeScreenTabParamList = {
   ChatList: undefined;
-  MatchSuggestions: undefined;
   MemeSwipe: undefined;
-  Notifications: undefined;
+  SchmoozedYouMatches: undefined;
+};
+
+type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList, 'Home'>;
+interface MatchSuggestionListenerProps {
+  onSuggestionReceived: () => void;
+}
+
+export {
+  HomeScreenRoute,
+  HomeScreenRoutes,
+  HomeScreenTabParamList,
+  MatchSuggestionListenerProps,
+  Props,
 };

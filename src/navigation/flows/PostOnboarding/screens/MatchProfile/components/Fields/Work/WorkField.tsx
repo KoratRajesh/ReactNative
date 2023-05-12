@@ -1,6 +1,6 @@
 import { Image } from 'react-native';
 
-import { ProfileLabelValueField } from '@components';
+import { ProfileLabelValueField } from '../../../../../components';
 
 import styles from './styles';
 

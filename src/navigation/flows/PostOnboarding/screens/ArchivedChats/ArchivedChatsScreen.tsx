@@ -6,8 +6,6 @@ import { FlashList } from '@shopify/flash-list';
 import {
   BackWithShaftIcon,
   Button,
-  ChatRoomTile,
-  ChatRoomTileDivider,
   IconButton,
   OutlinedText,
   RestoreIcon,
@@ -15,6 +13,7 @@ import {
   Show,
   StyledText,
 } from '@components';
+import { ChatRoomTile, ChatRoomTileDivider } from '../../components';
 
 import {
   useArchiveChatRoomMutation,
@@ -58,7 +57,7 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
     chatRoomId: ChatRoom['chatRoomId'];
     lastMessage?: Exclude<Message, DateStampMessage> | null;
   }) => {
-    navigation.navigate('Chat', {
+    navigation.navigate('ChatMessages', {
       chatRoomId: data.chatRoomId,
       lastMessage: data.lastMessage,
     });

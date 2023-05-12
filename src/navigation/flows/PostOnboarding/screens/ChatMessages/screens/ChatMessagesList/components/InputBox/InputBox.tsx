@@ -6,7 +6,10 @@ import {
   GiphyDialogMediaSelectEventHandler,
 } from '@giphy/react-native-sdk';
 
-import { ChatInputBox, ChatInputBoxReplyTag } from '@components';
+import {
+  ChatInputBox,
+  ChatInputBoxReplyTag,
+} from '../../../../../../components';
 
 import { useSendMessageMutation } from '@hooks';
 import { useReply } from '../../../../providers';

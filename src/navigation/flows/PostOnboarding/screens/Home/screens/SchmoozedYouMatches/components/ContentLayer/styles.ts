@@ -1,0 +1,73 @@
+import { StyleSheet } from 'react-native';
+
+import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
+
+const styles = StyleSheet.create({
+  card: {
+    borderRadius: borderRadii['lg'],
+    overflow: 'hidden',
+  },
+  cardContent: {
+    alignItems: 'center',
+    gap: dimensions[5],
+  },
+  cardContentWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.coolMint4,
+    gap: dimensions[8],
+    paddingBottom: dimensions[9],
+    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
+    paddingTop: dimensions[8],
+  },
+  cardDescription: {
+    color: colors.onyxBlue,
+    textAlign: 'center',
+  },
+  cardHeader: {
+    alignItems: 'center',
+    backgroundColor: colors.white,
+    flexDirection: 'row',
+    gap: dimensions[1.5],
+    justifyContent: 'center',
+    paddingVertical: dimensions[3],
+  },
+  cardHeaderText: { marginTop: dimensions[0.5] },
+  cardWrapper: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  editProfileImage: {
+    aspectRatio: 94 / 109,
+    height: dimensions[15],
+  },
+  likesYouImage: {
+    aspectRatio: 1 / 1,
+    height: dimensions[15],
+  },
+  memesImage: {
+    aspectRatio: 1 / 1,
+    height: dimensions[18],
+  },
+  noMatchesWrapper: { flex: 1 },
+  topSection: {
+    alignItems: 'center',
+    flex: 1,
+    gap: dimensions[5],
+    justifyContent: 'center',
+    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
+  },
+  topSectionContent: {
+    alignItems: 'center',
+    gap: dimensions[1],
+  },
+  topSectionDescription: {
+    color: colors.onyxBlue,
+    textAlign: 'center',
+  },
+  wrapper: {
+    flex: 1,
+    gap: dimensions[3],
+  },
+});
+
+export default styles;

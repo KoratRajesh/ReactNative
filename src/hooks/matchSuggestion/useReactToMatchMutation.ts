@@ -8,7 +8,7 @@ import { reactToMatch } from '@api';
 
 import { Logger, QueryKeyGenerator } from '@utils';
 
-import type { MatchSuggestionListQueryData } from './useMatchSuggestionListQuery';
+import type { MatchSuggestionsQueryData } from './useMatchSuggestionsQuery';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -52,15 +52,21 @@ const useReactToMatchMutation = ({ onError, onMutate }: Args = {}) => {
       Logger.error({ error: error as Error });
     },
     onMutate: (variables) => {
-      queryClient.setQueryData<MatchSuggestionListQueryData>(
+      queryClient.setQueryData<MatchSuggestionsQueryData>(
         QueryKeyGenerator.MatchUsers(),
         (data) => {
           if (data) {
-            const isDeleted = data.matchMap.delete(variables.matchId);
-            if (isDeleted) {
+            if (data.pendingMatchMap.has(variables.matchId)) {
+              data.pendingMatchMap.delete(variables.matchId);
               return {
                 ...data,
-                matchMap: new Map(data.matchMap),
+                pendingMatchMap: new Map(data.pendingMatchMap),
+              };
+            } else if (data.schmoozedYouMatchMap.has(variables.matchId)) {
+              data.schmoozedYouMatchMap.delete(variables.matchId);
+              return {
+                ...data,
+                schmoozedYouMatchMap: new Map(data.schmoozedYouMatchMap),
               };
             }
           }

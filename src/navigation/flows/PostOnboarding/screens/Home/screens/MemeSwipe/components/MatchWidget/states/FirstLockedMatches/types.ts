@@ -1,6 +1,6 @@
 export interface Props {
   percentComplete: number;
-  profileList: Array<{ profilePicUrl: string }>;
+  profilePicList: Array<string>;
 }
 
 export interface LockedAvatarProps {

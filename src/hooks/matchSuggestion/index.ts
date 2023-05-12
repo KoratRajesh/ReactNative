@@ -1,7 +1,5 @@
-export { default as useMatchSuggestionListQuery } from './useMatchSuggestionListQuery';
+export { default as useMatchSuggestionsQuery } from './useMatchSuggestionsQuery';
 export { default as useReactToMatchMutation } from './useReactToMatchMutation';
-export { default as useRefetchMatchOnNewDay } from './useRefetchMatchOnNewDay';
 
-export * from './useMatchSuggestionListQuery';
+export * from './useMatchSuggestionsQuery';
 export * from './useReactToMatchMutation';
-export * from './useRefetchMatchOnNewDay';

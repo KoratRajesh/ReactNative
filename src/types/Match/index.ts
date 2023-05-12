@@ -1,3 +1,3 @@
+export * from './MatchReaction';
 export * from './MatchReason';
-export * from './MatchRecoStatus';
 export * from './MemeVibe';

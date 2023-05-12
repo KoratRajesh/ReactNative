@@ -9,5 +9,6 @@ export * from './userDetails';
 export { default as useFireAndForgetMutation } from './useFireAndForgetMutation';
 export { default as useInit } from './useInit';
 export { default as useKeyboardInsets } from './useKeyboardInsets';
+export { default as useModalDisclosure } from './useModalDisclosure';
 export { default as useRefreshOnScreenFocus } from './useRefreshOnScreenFocus';
 export { default as useScrollPercent } from './useScrollPercent';

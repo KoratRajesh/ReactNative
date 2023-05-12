@@ -6,8 +6,6 @@ import { useNavigation } from '@react-navigation/native';
 
 import {
   ArchiveIcon,
-  ChatRoomTile,
-  ChatRoomTileDivider,
   ForwardIcon,
   Show,
   StyledText,
@@ -15,6 +13,10 @@ import {
 } from '@components';
 import ErrorFallback from '../ErrorFallback';
 import NoChatRoomFallback from '../NoChatRoomFallback';
+import {
+  ChatRoomTile,
+  ChatRoomTileDivider,
+} from '../../../../../../../../components';
 
 import {
   useArchiveChatRoomMutation,

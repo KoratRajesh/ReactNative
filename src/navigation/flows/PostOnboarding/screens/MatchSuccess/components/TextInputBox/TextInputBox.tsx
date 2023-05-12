@@ -1,7 +1,8 @@
 import { useEffect, useReducer, useState } from 'react';
 import { View } from 'react-native';
 
-import { ChatInputBox, Show, Tooltip } from '@components';
+import { Show, Tooltip } from '@components';
+import { ChatInputBox } from '../../../../components';
 
 import { useToast } from '@providers';
 import { useSendMessageMutation, useUserDetailsQuery } from '@hooks';

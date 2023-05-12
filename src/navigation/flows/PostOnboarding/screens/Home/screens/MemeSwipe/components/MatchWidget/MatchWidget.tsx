@@ -1,26 +1,25 @@
-import { useReducer } from 'react';
+import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { useFocusEffect } from '@react-navigation/native';
 
 import { Show } from '@components';
 import {
   ChangeProfilePicState,
-  ExhaustedMatchesState,
   FirstLockedMatchesState,
   LoadingState,
-  LockedMatchesState,
-  NoSuggestionsState,
-  RespondToMatchesState,
+  PostMatchReactionState,
 } from './states';
 
-import { useMatchSuggestionListQuery, useUserDetailsQuery } from '@hooks';
+import { useMatchSuggestionsQuery, useUserDetailsQuery } from '@hooks';
 
+import { MemeSwipeCountManager } from '@managers';
 import { getFetchMatchPercent } from '@utils';
 
 import styles from './styles';
 
 import type { Props } from './types';
-import { ReviewState } from '@types';
+import { MatchReaction, ReviewState } from '@types';
 
 const MatchWidget = ({ memeSwipeCount }: Props) => {
   const { data: profileReviewState } = useUserDetailsQuery({
@@ -33,32 +32,42 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
     profileReviewState === ReviewState.Rejected ||
     profileReviewState === ReviewState.UnderReview;
 
-  const { data, isFetching } = useMatchSuggestionListQuery({
+  const { data, isFetching } = useMatchSuggestionsQuery({
     onSuccess: (data) => {
-      if (data.recoStatus !== 'HAS_LOCKED_MATCH_SUGGESTIONS') {
-        turnOnHasFirstSuggestionsFlag();
+      if (
+        data.isWidgetVisible &&
+        data.widgetDetails.isProgressBarVisible &&
+        data.widgetDetails.progressBarDetails.memeSwipeCount >
+          MemeSwipeCountManager.swipeCount
+      ) {
+        MemeSwipeCountManager.initialize(
+          data.widgetDetails.progressBarDetails.memeSwipeCount
+        );
       }
     },
   });
 
-  const [hasHadFirstMatchSuggestions, turnOnHasFirstSuggestionsFlag] =
-    useReducer(
-      () => true,
-      data?.recoStatus,
-      (status) => {
-        if (status !== 'HAS_LOCKED_MATCH_SUGGESTIONS') {
-          return true;
-        }
+  const [latestReactionOnMatchRec, setLatestReactionOnMatchRec] = useState(
+    () => {
+      return primitiveStorage.getString(
+        MetaInfoStorageKeys.LatestReactionOnMatchRec
+      ) as MatchReaction;
+    }
+  );
+  useFocusEffect(
+    useCallback(() => {
+      setLatestReactionOnMatchRec(
+        primitiveStorage.getString(
+          MetaInfoStorageKeys.LatestReactionOnMatchRec
+        ) as MatchReaction
+      );
+    }, [])
+  );
 
-        return (
-          primitiveStorage.getBoolean(
-            MetaInfoStorageKeys.HasSwipedForFirstMatches
-          ) ?? false
-        );
-      }
-    );
-
-  const hasNoMatchSuggestions = data?.matchMap.size === 0;
+  const matchData =
+    latestReactionOnMatchRec === 'schmooze'
+      ? data?.widgetDetails.schmoozeDetails
+      : data?.widgetDetails.snoozeDetails;
 
   return (
     <View style={styles.wrapper}>
@@ -68,38 +77,20 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
       >
         <Show fallback={<LoadingState />} when={!isFetching}>
           <Show
-            when={hasHadFirstMatchSuggestions}
+            when={data?.widgetDetails.isProgressBarVisible ?? true}
             fallback={
               <FirstLockedMatchesState
                 percentComplete={getFetchMatchPercent(memeSwipeCount)}
-                profileList={data?.dummyProfileList ?? []}
+                profilePicList={
+                  data?.widgetDetails.progressBarDetails.picUrlList ?? []
+                }
               />
             }
           >
-            <Show
-              when={hasNoMatchSuggestions}
-              fallback={
-                <RespondToMatchesState matchMap={data?.matchMap ?? new Map()} />
-              }
-            >
-              <>
-                <Show
-                  when={data?.recoStatus === 'HAS_EXHAUSTED_DAILY_MATCH_LIMIT'}
-                >
-                  <ExhaustedMatchesState />
-                </Show>
-                <Show
-                  when={data?.recoStatus === 'HAS_LOCKED_MATCH_SUGGESTIONS'}
-                >
-                  <LockedMatchesState
-                    profileList={data?.dummyProfileList ?? []}
-                  />
-                </Show>
-                <Show when={data?.recoStatus === 'HAS_NO_MATCH_SUGGESTIONS'}>
-                  <NoSuggestionsState />
-                </Show>
-              </>
-            </Show>
+            <PostMatchReactionState
+              profilePicList={matchData?.picUrlList ?? []}
+              title={matchData?.label ?? ''}
+            />
           </Show>
         </Show>
       </Show>

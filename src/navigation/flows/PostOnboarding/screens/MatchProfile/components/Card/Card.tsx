@@ -9,16 +9,18 @@ import {
   PromptAnswerField,
 } from '../Fields';
 import {
-  BasicUserDetails,
   ForwardIcon,
-  HumorMatchLabel,
   LocationIcon,
-  ProfileLabelValueField,
-  ProfilePicTile,
   ScrollIndicator,
   Show,
   TextButton,
 } from '@components';
+import {
+  BasicUserDetails,
+  HumorMatchLabel,
+  ProfileLabelValueField,
+  ProfilePicTile,
+} from '../../../../components';
 
 import { useOtherUserDetailsQuery, useScrollPercent } from '@hooks';
 

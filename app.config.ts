@@ -20,7 +20,7 @@ const minute =
     : `0${currentDate.getUTCMinutes()}`;
 
 const IS_STAGING = process.env.APP_VARIANT === 'staging';
-const IS_ANDROID = process.env.PLATFORM !== 'ios';
+const IS_ANDROID = process.env.PLATFORM === 'android';
 const APP_VERSION = '3.1.10';
 const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 

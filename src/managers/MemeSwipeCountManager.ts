@@ -32,6 +32,12 @@ class MemeSwipeCountManager {
     this.#swipeCount = 0;
     primitiveStorage.set(MetaInfoStorageKeys.MemeSwipes, 0);
   }
+
+  static initialize(count: number) {
+    this.#swipeCount = count;
+    primitiveStorage.set(MetaInfoStorageKeys.MemeSwipes, count);
+    primitiveStorage.set(MetaInfoStorageKeys.MatchFetchTimeStamp, Date.now());
+  }
 }
 
 export default MemeSwipeCountManager;
