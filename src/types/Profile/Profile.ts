@@ -1,8 +1,8 @@
-import type { MatchReason } from '../MatchReason';
 import type { Gender } from './Gender';
 import type { Artist, WatchlistItem } from './interests';
 import type MemeSeed from './MemeSeed';
 import type ReviewState from './ReviewState';
+import type { MatchReason } from '../Match';
 
 interface BaseProfile {
   artists?: Artist[];

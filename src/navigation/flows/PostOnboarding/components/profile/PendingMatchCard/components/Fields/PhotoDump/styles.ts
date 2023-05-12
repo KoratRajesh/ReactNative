@@ -17,6 +17,7 @@ const styles = StyleSheet.create({
     borderColor: colors.vampireBlack,
     borderRadius: BORDER_RADIUS,
     borderWidth: borderWidths['normal'],
+    flex: 1,
     padding: PADDING,
   },
   title: { color: colors.onyx },

@@ -12,7 +12,7 @@ import type { Props } from './types';
 
 const PhotoDumpField = ({ data, ownerName }: Props) => {
   const { isModalOpen, closeModal, openModal } = useModalDisclosure();
-  const modalTitle = `${ownerName}'s Memes`;
+  const modalTitle = `${ownerName}'s photo dump`;
 
   const renderedImages = data.map((imageUrl) => {
     return (
