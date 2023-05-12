@@ -33,6 +33,10 @@ const Navigator = () => {
   const [isOnboardingInProcess, setIsOnboardingInProcess] = useState(
     !isOnboardingComplete
   );
+  // temporary workaround. Core logic needs to be improved later
+  const [isOnboardingCompleteState, setIsOnboardingCompleteState] =
+    useState(isOnboardingComplete);
+
   useEffect(() => {
     if (!isSignedIn) {
       updateOnboardingStatus(false);
@@ -43,9 +47,12 @@ const Navigator = () => {
   const finishOnboarding = () => {
     updateOnboardingStatus(true);
     setIsOnboardingInProcess(false);
+    setIsOnboardingCompleteState(true);
   };
 
-  const isInOnboardingFlow = isOnboardingComplete && !isOnboardingInProcess;
+  // If the user has completed onboarding and is signed in, they will be sent directly to the BlockersFlow and PostOnboardingFlow.
+  const isInOnboardingFlow =
+    isOnboardingCompleteState && !isOnboardingInProcess;
 
   return (
     <DeepLinking>

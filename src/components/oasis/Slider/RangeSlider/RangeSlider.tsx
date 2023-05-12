@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { LayoutChangeEvent, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -34,22 +34,31 @@ const RangeSlider = ({
   const firstThumbTranslationX = useSharedValue(0);
   const secondThumbTranslationX = useSharedValue(width - THUMB_SIZE);
 
-  const initialValuesRef = useRef({
-    start: initialStart ?? min,
-    end: initialEnd ?? max,
-  });
-
+  const memoizedValues = useMemo(() => {
+    return {
+      start: initialStart ? initialStart : min,
+      end: initialEnd ? initialEnd : max,
+    };
+  }, [initialStart, min, initialEnd, max]);
   useEffect(() => {
-    const initialStartValue = initialValuesRef.current.start;
+    const initialStartValue = memoizedValues.start;
     const firstThumbProportion = (initialStartValue - min) / (max - min);
     const firstThumbTranslateX = firstThumbProportion * width;
     firstThumbTranslationX.value = withTiming(firstThumbTranslateX);
 
-    const initialEndValue = initialValuesRef.current.end;
+    const initialEndValue = memoizedValues.end;
     const secondThumbProportion = (initialEndValue - min) / (max - min);
     const secondThumbTranslateX = secondThumbProportion * width - THUMB_SIZE;
     secondThumbTranslationX.value = withTiming(secondThumbTranslateX);
-  }, [firstThumbTranslationX, secondThumbTranslationX, width, max, min]);
+  }, [
+    firstThumbTranslationX,
+    secondThumbTranslationX,
+    width,
+    max,
+    min,
+    memoizedValues.start,
+    memoizedValues.end,
+  ]);
 
   const selectedTrackStyle = useAnimatedStyle(() => {
     return {
