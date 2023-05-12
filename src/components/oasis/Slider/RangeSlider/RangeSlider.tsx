@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LayoutChangeEvent, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -34,19 +34,16 @@ const RangeSlider = ({
   const firstThumbTranslationX = useSharedValue(0);
   const secondThumbTranslationX = useSharedValue(width - THUMB_SIZE);
 
-  const memoizedValues = useMemo(() => {
-    return {
-      start: initialStart ? initialStart : min,
-      end: initialEnd ? initialEnd : max,
-    };
-  }, [initialStart, min, initialEnd, max]);
+  const [initialValues, setInitialValues] = useState({ start: 18, end: 45 });
   useEffect(() => {
-    const initialStartValue = memoizedValues.start;
+    const initialStartValue = initialValues.start;
+    // const initialStartValue = initialValuesRef.current.start;
     const firstThumbProportion = (initialStartValue - min) / (max - min);
     const firstThumbTranslateX = firstThumbProportion * width;
     firstThumbTranslationX.value = withTiming(firstThumbTranslateX);
 
-    const initialEndValue = memoizedValues.end;
+    // const initialEndValue = initialValuesRef.current.end;
+    const initialEndValue = initialValues.end;
     const secondThumbProportion = (initialEndValue - min) / (max - min);
     const secondThumbTranslateX = secondThumbProportion * width - THUMB_SIZE;
     secondThumbTranslationX.value = withTiming(secondThumbTranslateX);
@@ -56,8 +53,8 @@ const RangeSlider = ({
     width,
     max,
     min,
-    memoizedValues.start,
-    memoizedValues.end,
+    initialValues.start,
+    initialValues.end,
   ]);
 
   const selectedTrackStyle = useAnimatedStyle(() => {
@@ -66,6 +63,11 @@ const RangeSlider = ({
       right: width - (secondThumbTranslationX.value + THUMB_SIZE / 2),
     };
   });
+  useEffect(() => {
+    setTimeout(() => {
+      setInitialValues({ end: initialEnd ?? max, start: initialStart ?? min });
+    }, 500);
+  }, [initialEnd, initialStart, max, min]);
 
   const firstThumbChangeHandler = (translateX: number) => {
     if (onChange) {
