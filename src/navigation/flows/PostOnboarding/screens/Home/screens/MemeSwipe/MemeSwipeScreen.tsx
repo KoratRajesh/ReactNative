@@ -6,6 +6,7 @@ import { OutlinedText, Show } from '@components';
 import {
   CardStack,
   MatchWidget,
+  MatchWidgetVisibilityDetector,
   MemeLoadingFallback,
   MemeVibeSheetButton,
 } from './components';
@@ -110,9 +111,11 @@ const ContentContainer = ({ onMatchWidgetPress }: ContentContainerProps) => {
   // TODO: Add error fallback
   return (
     <>
-      <Pressable onPress={onMatchWidgetPress}>
-        <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
-      </Pressable>
+      <MatchWidgetVisibilityDetector>
+        <Pressable onPress={onMatchWidgetPress}>
+          <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
+        </Pressable>
+      </MatchWidgetVisibilityDetector>
       <Show when={!isError}>
         <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
           <CardStack itemsData={dataQueue!} onSwipe={swipeHandler} />

@@ -95,7 +95,7 @@ const HumorMatchCard = ({
             </View>
 
             <Image
-              source={require('@images/match-recommendation-screen/humor-score-seal.webp')}
+              source={require('@images/schmoozed-you-matches-screen/humor-score-seal.webp')}
               style={styles.seal}
             />
           </Pressable>
