@@ -1,4 +1,4 @@
-import { ReactNode, useState } from 'react';
+import { ReactNode } from 'react';
 import {
   Dimensions,
   Image,
@@ -19,6 +19,8 @@ import {
   StyledText,
   ThunderBoltIcon,
 } from '@components';
+
+import { useModalDisclosure } from '@hooks';
 
 import styles from './styles';
 import { colors, dimensions, gridSystem, innerShadows } from '@foundation';
@@ -44,16 +46,17 @@ const HumorMatchCard = ({
   hasIceBreaker = false,
   onInfoIconPress,
 }: Props) => {
-  const [isModalVisible, setIsModalVisible] = useState(false);
-  const openModal = () => setIsModalVisible(true);
-  const closeModal = () => setIsModalVisible(false);
+  const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
+    useModalDisclosure();
 
-  const renderedTiles = matchReasons.map((reason) => {
+  const renderedTiles = matchReasons.map((reason, index) => {
+    const showModal = () => openModal(index);
+
     return (
       <ImageTile
         key={reason.postId}
         source={reason.contentUrl}
-        onPress={openModal}
+        onPress={showModal}
       />
     );
   });
@@ -92,7 +95,7 @@ const HumorMatchCard = ({
             </View>
 
             <Image
-              source={require('@images/schmoozed-you-matches-screen/humor-score-seal.webp')}
+              source={require('@images/match-recommendation-screen/humor-score-seal.webp')}
               style={styles.seal}
             />
           </Pressable>
@@ -156,7 +159,8 @@ const HumorMatchCard = ({
       </InnerShadowView>
       <ImageModal
         imageList={matchReasons}
-        isVisible={isModalVisible}
+        isVisible={isModalOpen}
+        visibleTileIndex={initialVisibleIndex}
         onClose={closeModal}
       />
     </>
@@ -180,12 +184,13 @@ const FitTilesList = ({ list, onTilePress }: FitTilesListProps) => {
     index++
   ) {
     const matchReason = list[index];
+    const tilePressHandler = () => onTilePress(index);
 
     renderedTiles.push(
       <ImageTile
         key={matchReason.postId}
         source={matchReason.contentUrl}
-        onPress={onTilePress}
+        onPress={tilePressHandler}
       />
     );
   }
@@ -211,7 +216,12 @@ const ImageTile = ({ source, onPress }: ImageTileProps) => {
   );
 };
 
-const ImageModal = ({ imageList, isVisible, onClose }: ImageModalProps) => {
+const ImageModal = ({
+  imageList,
+  isVisible,
+  visibleTileIndex = 0,
+  onClose,
+}: ImageModalProps) => {
   const carouselWidth =
     SCREEN_WIDTH - 2 * gridSystem.screenGrid.horizontalPadding;
 
@@ -243,7 +253,11 @@ const ImageModal = ({ imageList, isVisible, onClose }: ImageModalProps) => {
           You both swiped these memes
         </OutlinedText>
         <View style={styles.modalCarouselWrapper}>
-          <PageCarousel bulletColor={colors.white} width={carouselWidth}>
+          <PageCarousel
+            bulletColor={colors.white}
+            initialScrollIndex={visibleTileIndex}
+            width={carouselWidth}
+          >
             {renderedTiles}
           </PageCarousel>
         </View>

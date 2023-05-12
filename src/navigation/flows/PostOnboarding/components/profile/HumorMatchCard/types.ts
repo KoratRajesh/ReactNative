@@ -19,7 +19,7 @@ export interface ChipProps {
 
 export interface FitTilesListProps {
   list: MatchReason[];
-  onTilePress: () => void;
+  onTilePress: (index: number) => void;
 }
 
 export interface ImageTileProps {
@@ -30,5 +30,6 @@ export interface ImageTileProps {
 export interface ImageModalProps {
   imageList: Array<Pick<MatchReason, 'contentUrl'>>;
   isVisible: boolean;
+  visibleTileIndex?: number;
   onClose: () => void;
 }

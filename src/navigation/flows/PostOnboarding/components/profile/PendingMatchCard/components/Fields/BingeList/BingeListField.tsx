@@ -13,11 +13,14 @@ import type { Props } from './types';
 const ASPECT_RATIO = 193 / 295;
 
 const BingeListField = ({ data, ownerName }: Props) => {
-  const { isModalOpen, closeModal, openModal } = useModalDisclosure();
+  const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
+    useModalDisclosure();
   const modalTitle = `${ownerName}'s binge list`;
   const interestList: Array<{ contentUrl: string; title: string }> = [];
 
-  const renderedTiles = data.map((item) => {
+  const renderedTiles = data.map((item, index) => {
+    const showModal = () => openModal(index);
+
     interestList.push({
       contentUrl: item.thumbnailUrl,
       title: item.name,
@@ -27,7 +30,7 @@ const BingeListField = ({ data, ownerName }: Props) => {
       <Pressable
         key={item.externalId}
         style={styles.tileWrapper}
-        onPress={openModal}
+        onPress={showModal}
       >
         <View style={styles.tile}>
           <ImageWithSkeleton
@@ -61,6 +64,7 @@ const BingeListField = ({ data, ownerName }: Props) => {
         isVisible={isModalOpen}
         list={interestList}
         title={modalTitle}
+        visibleTileIndex={initialVisibleIndex}
         onClose={closeModal}
       />
     </>

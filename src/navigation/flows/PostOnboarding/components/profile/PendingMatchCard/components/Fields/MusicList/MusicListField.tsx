@@ -10,18 +10,20 @@ import styles from './styles';
 import type { Props } from './types';
 
 const MusicListField = ({ data, ownerName }: Props) => {
-  const { isModalOpen, closeModal, openModal } = useModalDisclosure();
   const modalTitle = `${ownerName}'s artists`;
+  const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
+    useModalDisclosure();
   const interestList: Array<{ contentUrl: string; title: string }> = [];
 
-  const renderedChips = data.map((artist) => {
+  const renderedChips = data.map((artist, index) => {
+    const showModal = () => openModal(index);
     interestList.push({
       contentUrl: artist.thumbnailUrl,
       title: artist.name,
     });
 
     return (
-      <Pressable key={artist.externalId} onPress={openModal}>
+      <Pressable key={artist.externalId} onPress={showModal}>
         <TileChip imageUrl={artist.thumbnailUrl} label={artist.name} />
       </Pressable>
     );
@@ -39,6 +41,7 @@ const MusicListField = ({ data, ownerName }: Props) => {
         isVisible={isModalOpen}
         list={interestList}
         title={modalTitle}
+        visibleTileIndex={initialVisibleIndex}
         onClose={closeModal}
       />
     </>

@@ -11,12 +11,15 @@ import styles from './styles';
 import type { Props } from './types';
 
 const PhotoDumpField = ({ data, ownerName }: Props) => {
-  const { isModalOpen, closeModal, openModal } = useModalDisclosure();
   const modalTitle = `${ownerName}'s photo dump`;
+  const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
+    useModalDisclosure();
 
-  const renderedImages = data.map((imageUrl) => {
+  const renderedImages = data.map((imageUrl, index) => {
+    const showModal = () => openModal(index);
+
     return (
-      <Pressable key={imageUrl} style={styles.tile} onPress={openModal}>
+      <Pressable key={imageUrl} style={styles.tile} onPress={showModal}>
         <ImageWithSkeleton source={imageUrl} style={styles.image} />
       </Pressable>
     );
@@ -36,6 +39,7 @@ const PhotoDumpField = ({ data, ownerName }: Props) => {
         imageList={data}
         isVisible={isModalOpen}
         title={modalTitle}
+        visibleTileIndex={initialVisibleIndex}
         onClose={closeModal}
       />
     </>

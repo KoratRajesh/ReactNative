@@ -10,7 +10,13 @@ import type { Props } from './types';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 
-const ImageListModal = ({ imageList, isVisible, title, onClose }: Props) => {
+const ImageListModal = ({
+  imageList,
+  isVisible,
+  title,
+  visibleTileIndex = 0,
+  onClose,
+}: Props) => {
   const carouselWidth =
     SCREEN_WIDTH - 2 * gridSystem.screenGrid.horizontalPadding;
 
@@ -42,7 +48,11 @@ const ImageListModal = ({ imageList, isVisible, title, onClose }: Props) => {
           {title}
         </OutlinedText>
         <View style={styles.carouselWrapper}>
-          <PageCarousel bulletColor={colors.white} width={carouselWidth}>
+          <PageCarousel
+            bulletColor={colors.white}
+            initialScrollIndex={visibleTileIndex}
+            width={carouselWidth}
+          >
             {renderedTiles}
           </PageCarousel>
         </View>

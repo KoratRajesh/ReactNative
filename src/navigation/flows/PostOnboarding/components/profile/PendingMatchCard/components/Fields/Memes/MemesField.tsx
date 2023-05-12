@@ -14,12 +14,15 @@ import type { Props } from './types';
 const ASPECT_RATIO = 193 / 220;
 
 const MemesField = ({ data, ownerName }: Props) => {
-  const { isModalOpen, closeModal, openModal } = useModalDisclosure();
+  const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
+    useModalDisclosure();
   const modalTitle = `${ownerName}'s Memes`;
 
-  const renderedImages = data.map((imageUrl) => {
+  const renderedImages = data.map((imageUrl, index) => {
+    const showModal = () => openModal(index);
+
     return (
-      <Pressable key={imageUrl} style={styles.tile} onPress={openModal}>
+      <Pressable key={imageUrl} style={styles.tile} onPress={showModal}>
         <Image
           blurRadius={50}
           contentFit="cover"
@@ -54,6 +57,7 @@ const MemesField = ({ data, ownerName }: Props) => {
         imageList={data}
         isVisible={isModalOpen}
         title={modalTitle}
+        visibleTileIndex={initialVisibleIndex}
         onClose={closeModal}
       />
     </>

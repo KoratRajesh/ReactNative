@@ -1,14 +1,24 @@
 import { useState } from 'react';
 
 const useModalDisclosure = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const openModal = () => setIsOpen(true);
-  const closeModal = () => setIsOpen(false);
+  const [modalState, setModalState] = useState({
+    initialIndex: 0,
+    isOpen: false,
+  });
+
+  const openModal = (index = 0) =>
+    setModalState({
+      initialIndex: index,
+      isOpen: true,
+    });
+  const closeModal = () =>
+    setModalState((prevState) => ({ ...prevState, isOpen: false }));
 
   return {
     openModal,
     closeModal,
-    isModalOpen: isOpen,
+    isModalOpen: modalState.isOpen,
+    initialVisibleIndex: modalState.initialIndex,
   };
 };
 

@@ -6,6 +6,7 @@ export interface Props extends AccessibilityProps {
   bulletColor?: string;
   children?: ReactNode;
   gap?: number;
+  initialScrollIndex?: number;
   keyExtractor?: (index: number) => Key;
   scrollOffset?: SharedValue<number>;
   testID?: string;

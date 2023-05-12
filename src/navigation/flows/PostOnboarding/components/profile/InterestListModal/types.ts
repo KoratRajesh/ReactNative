@@ -5,5 +5,6 @@ export interface Props {
   }>;
   isVisible: boolean;
   title: string;
+  visibleTileIndex?: number;
   onClose: () => void;
 }

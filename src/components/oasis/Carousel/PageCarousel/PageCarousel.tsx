@@ -1,4 +1,4 @@
-import { Children, isValidElement } from 'react';
+import { Children, isValidElement, useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import Animated, {
   useAnimatedScrollHandler,
@@ -24,6 +24,7 @@ const PageCarousel = ({
   width,
   bulletColor = colors.black,
   gap = dimensions[5],
+  initialScrollIndex = 0,
   keyExtractor = (index) => index,
   ...props
 }: Props) => {
@@ -36,6 +37,20 @@ const PageCarousel = ({
    * @refer {@link https://docs.swmansion.com/react-native-reanimated/docs/next/api/hooks/useScrollViewOffset}
    */
   const internalScrollOffset = useSharedValue(0);
+  const listRef = useRef<Animated.ScrollView>(null);
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      if (listRef.current) {
+        listRef.current.scrollTo({
+          animated: true,
+          x: initialScrollIndex * width,
+        });
+      }
+    }, 0);
+
+    return () => clearTimeout(timeoutId);
+  }, [initialScrollIndex, width, listRef]);
+
   const activeBulletIndex = useDerivedValue(() => {
     return Math.round(internalScrollOffset.value / width);
   });
@@ -78,6 +93,7 @@ const PageCarousel = ({
   return (
     <View style={[styles.wrapper, { width }]}>
       <Animated.ScrollView
+        ref={listRef}
         disableIntervalMomentum
         horizontal
         pagingEnabled
