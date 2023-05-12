@@ -16,13 +16,19 @@ import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
-
+import { shareToTwitter } from '../../../../../MemeShare';
 /**
  * This card is meant to be used in the sub-tree of `Swipeable` component (available in
  * the parent directory). Because the `CardContentOverlay` component is used in this
  * component which uses `CardOffsetProvider` provided by the `Swipeable` component.
  */
-const MemeCard = ({ data, isFirst, swipeCutoffX, swipeCutoffY }: Props) => {
+const MemeCard = ({
+  data,
+  isFirst,
+  swipeCutoffX,
+  swipeCutoffY,
+  onPressShare,
+}: Props) => {
   const isUserShareableMeme = 'shareWith' in data && !!data.shareWith;
   const isVideo = data.type === 'video';
 
@@ -37,7 +43,11 @@ const MemeCard = ({ data, isFirst, swipeCutoffX, swipeCutoffY }: Props) => {
       </View>
     </NeumorphicColoredButton>
   ) : (
-    <NeumorphicButton>
+    <NeumorphicButton
+      onPress={() => {
+        shareToTwitter({ url: data.contentUrl, type: data.type });
+      }}
+    >
       <View style={styles.buttonContent}>
         <BookmarkIcon color={colors.black} />
         <StyledText variant="b2-m">Bookmark</StyledText>
@@ -55,7 +65,7 @@ const MemeCard = ({ data, isFirst, swipeCutoffX, swipeCutoffY }: Props) => {
       </NeumorphicColoredButton>
     </View>
   ) : (
-    <NeumorphicButton>
+    <NeumorphicButton onPress={onPressShare}>
       <View style={styles.buttonContent}>
         <ShareIcon color={colors.black} />
         <StyledText variant="b2-m">Share</StyledText>

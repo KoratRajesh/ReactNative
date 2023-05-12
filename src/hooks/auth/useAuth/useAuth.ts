@@ -39,7 +39,6 @@ const useAuth = create<Auth>((set, get) => ({
     const { authToken, isOnboardingComplete } = await signInToServer(
       userDetails
     );
-
     set({ token: authToken });
     primitiveStorage.set(StorageKeys.AuthToken, authToken);
 

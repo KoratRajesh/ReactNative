@@ -1,8 +1,7 @@
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
-
-import { OutlinedText, Show } from '@components';
+import { OutlinedText, Show, BottomSheetRef } from '@components';
 import {
   CardStack,
   MatchWidget,
@@ -20,7 +19,11 @@ import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
 import styles from './styles';
 import { dimensions } from '@foundation';
 
-import type { ContentContainerProps, MemeSwipeAction, Props } from './types';
+import type { MemeSwipeAction, Props, ContentContainerProps } from './types';
+import MemeShareSheet from '../../../MemeShare/MemeShareSheet';
+import { RefObject, useContext, useEffect, useState } from 'react';
+import { MemeSwipeableItem } from '@types';
+import { MemeSheetContext } from '../../../MemeShare/providers/ShareProvider';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -28,7 +31,7 @@ const MIN_MEMES_COUNT: number =
 const MemeSwipeScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
-
+  const [currentMeme, setCurrentMeme] = useState<MemeSwipeableItem>();
   const goToProfileScreen = () => {
     // TODO: Reset to UserProfileOverview
     navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
@@ -37,7 +40,14 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const navigateToMatchSuggestionsTab = () => {
     navigation.navigate('SchmoozedYouMatches');
   };
+  const { bottomSheetRef } = useContext(MemeSheetContext);
+  const ref = bottomSheetRef as RefObject<BottomSheetRef>;
 
+  useEffect(() => {
+    if (currentMeme !== null) {
+      bottomSheetRef?.current?.present();
+    }
+  }, [currentMeme, bottomSheetRef]);
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
       <View style={styles.header}>
@@ -51,13 +61,26 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       </View>
 
       <View style={styles.contentWrapper}>
-        <ContentContainer onMatchWidgetPress={navigateToMatchSuggestionsTab} />
+        <ContentContainer
+          shareCallback={(item) => {
+            setCurrentMeme(item);
+          }}
+          onMatchWidgetPress={navigateToMatchSuggestionsTab}
+        />
       </View>
+      <MemeShareSheet
+        ref={ref}
+        meme={currentMeme}
+        onDismissSheet={() => setCurrentMeme(undefined)}
+      />
     </View>
   );
 };
 
-const ContentContainer = ({ onMatchWidgetPress }: ContentContainerProps) => {
+const ContentContainer = ({
+  onMatchWidgetPress,
+  shareCallback,
+}: ContentContainerProps) => {
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataQueue = data ? data.queue : null;
 
@@ -104,6 +127,9 @@ const ContentContainer = ({ onMatchWidgetPress }: ContentContainerProps) => {
           shownAt: args.shownAt,
         });
         break;
+      case 'SHARE':
+        shareCallback(swipedMeme as MemeSwipeableItem);
+        break;
     }
   };
 
@@ -115,7 +141,11 @@ const ContentContainer = ({ onMatchWidgetPress }: ContentContainerProps) => {
       </Pressable>
       <Show when={!isError}>
         <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
-          <CardStack itemsData={dataQueue!} onSwipe={swipeHandler} />
+          <CardStack
+            itemsData={dataQueue!}
+            onPressShare={shareCallback}
+            onSwipe={swipeHandler}
+          />
         </Show>
       </Show>
     </>

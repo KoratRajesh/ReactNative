@@ -87,6 +87,20 @@ const config: ExpoConfig = {
     infoPlist: {
       CADisableMinimumFrameDurationOnPhone: true,
       UIBackgroundModes: ['fetch', 'remote-notification'],
+      LSApplicationQueriesSchemes: [
+        'fb',
+        'twitter',
+        'facebook',
+        'fb-messenger',
+        'fbshareextension',
+        'whatsapp',
+        'instagram',
+        'instagram-stories',
+        'snapchat',
+        'mailto',
+        'sms',
+      ],
+      SCSDKClientId: '6faa09bb-1528-49d6-9826-9374a804e4f4',
     },
   },
 
@@ -138,6 +152,8 @@ const config: ExpoConfig = {
     '@react-native-firebase/app',
     '@react-native-firebase/auth',
     '@react-native-google-signin/google-signin',
+    // './plugins/build-gradle-plugin.js',
+    // './plugins/android-manifest-plugin.js',
     'expo-apple-authentication',
     [
       'expo-build-properties',
@@ -155,6 +171,14 @@ const config: ExpoConfig = {
             '-keep class com.facebook.react.turbomodule.** { *; } ' +
             '-keep class expo.modules.** { *; }',
         },
+      },
+    ],
+    [
+      'expo-media-library',
+      {
+        photosPermission: `Allow ${APP_NAME} to access your photos.`,
+        savePhotosPermission: `Allow ${APP_NAME} to save photos.`,
+        isAccessMediaLocationEnabled: true,
       },
     ],
     [
