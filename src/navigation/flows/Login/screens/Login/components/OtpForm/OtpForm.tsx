@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Constants from 'expo-constants';
 
 import { Button, DogeContainer } from '@components';
@@ -9,6 +9,7 @@ import { Logger } from '@utils';
 import styles from './styles';
 
 import type { Props } from './types';
+import { Keyboard } from 'react-native';
 
 const OTP_LENGTH: number = Constants.expoConfig?.extra?.otpLength;
 
@@ -51,6 +52,11 @@ const OtpForm = ({ isSigningInFromBackground = false, onSubmit }: Props) => {
   if (isSigningInFromBackground) {
     dogeMessage = "We automatically got the code for you and you're all set!";
   }
+  useEffect(() => {
+    if (otp.length === 6) {
+      Keyboard.dismiss();
+    }
+  }, [otp]);
 
   return (
     <DogeContainer message={dogeMessage} style={styles.dogeContainer}>
