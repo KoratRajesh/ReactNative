@@ -24,6 +24,8 @@ import MemeShareSheet from '../../../MemeShare/MemeShareSheet';
 import { RefObject, useContext, useEffect, useState } from 'react';
 import { MemeSwipeableItem } from '@types';
 import { MemeSheetContext } from '../../../MemeShare/providers/ShareProvider';
+import useOpStatusQuery from '@hooks/userDetails/useOpStatusQuery';
+import { InviteCard } from './components/InviteCard';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -32,6 +34,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const [currentMeme, setCurrentMeme] = useState<MemeSwipeableItem>();
+  const { data: opStatus } = useOpStatusQuery({});
   const goToProfileScreen = () => {
     // TODO: Reset to UserProfileOverview
     navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
@@ -61,12 +64,14 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       </View>
 
       <View style={styles.contentWrapper}>
-        <ContentContainer
-          shareCallback={(item) => {
-            setCurrentMeme(item);
-          }}
-          onMatchWidgetPress={navigateToMatchSuggestionsTab}
-        />
+        <Show fallback={<InviteCard />} when={!opStatus?.is_launched}>
+          <ContentContainer
+            shareCallback={(item) => {
+              setCurrentMeme(item);
+            }}
+            onMatchWidgetPress={navigateToMatchSuggestionsTab}
+          />
+        </Show>
       </View>
       <MemeShareSheet
         ref={ref}

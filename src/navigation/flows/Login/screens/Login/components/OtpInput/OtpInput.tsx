@@ -25,6 +25,7 @@ const OtpInput = ({
   onChangeText,
   isInvalid = false,
   length = 6,
+  invalidFeedbackText,
   ...props
 }: Props) => {
   const [isFocused, setIsFocused] = useState(false);
@@ -59,7 +60,7 @@ const OtpInput = ({
         autoCorrect={false}
         blurOnSubmit={false}
         clearButtonMode="never"
-        invalidFeedbackText="Wrong OTP entered"
+        invalidFeedbackText={invalidFeedbackText}
         isInvalid={isInvalid}
         keyboardType="number-pad"
         maxLength={length}

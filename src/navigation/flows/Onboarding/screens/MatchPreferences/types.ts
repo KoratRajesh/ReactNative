@@ -6,3 +6,8 @@ export type Props = NativeStackScreenProps<
   OnboardingFlowStackParamList,
   'MatchPreferences'
 >;
+
+export type AgeProp = [
+  number, // initialMaxAge:
+  number //initialMinAge:
+];

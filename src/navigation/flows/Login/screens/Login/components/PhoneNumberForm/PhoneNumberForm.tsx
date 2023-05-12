@@ -9,14 +9,19 @@ import { getFormattedNumberString } from '../../utils';
 import styles from './styles';
 
 import type { CountryCodeChipProps, Props } from './types';
+import { useToast } from '@providers';
 
 const NUMBER_PLACEHOLDER = '000-000-0000';
 const NUMBER_LENGTH = NUMBER_PLACEHOLDER.length;
 
 const PhoneNumberForm = ({ countryCode, onSubmit }: Props) => {
+  const showToast = useToast();
   const [number, setNumber] = useState('');
   const [isInvalid, setIsInvalid] = useState(false);
   const [isButtonLoading, setIsButtonLoading] = useState(false);
+  const [invalidFeedbackText, setInvalidFeedbackText] = useState(
+    'You’ve entered wrong phone no.'
+  );
 
   const resetInvalidState = () => setIsInvalid(false);
 
@@ -38,18 +43,29 @@ const PhoneNumberForm = ({ countryCode, onSubmit }: Props) => {
         setIsInvalid(true);
         return;
       }
-
+      const phoneRegex = /^(\+\d{1,2}\s)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}$/g;
+      if (!phoneRegex.test(number)) {
+        setIsInvalid(true);
+        return;
+      }
       if (onSubmit) {
         setIsButtonLoading(true);
         await onSubmit(number);
       }
     } catch (error) {
+      setIsInvalid(true);
+      setInvalidFeedbackText(error.message);
       Logger.error({ error });
     } finally {
       setIsButtonLoading(false);
     }
   };
-
+  const onCountryCodePress = () => {
+    showToast({
+      label: 'We are available in India, USA and Canada only',
+      type: 'warning',
+    });
+  };
   const dogeMessage = isInvalid
     ? 'Uh-oh! Looks like the number you entered is invalid'
     : 'Hey, let’s get started with your phone number!';
@@ -59,7 +75,7 @@ const PhoneNumberForm = ({ countryCode, onSubmit }: Props) => {
       <TextField
         dataDetectorTypes="phoneNumber"
         icon={<CountryCodeChip isInvalid={isInvalid} value={countryCode} />}
-        invalidFeedbackText="You’ve entered wrong phone no."
+        invalidFeedbackText={invalidFeedbackText}
         isInvalid={isInvalid}
         keyboardType="phone-pad"
         maxLength={NUMBER_LENGTH}
@@ -69,6 +85,7 @@ const PhoneNumberForm = ({ countryCode, onSubmit }: Props) => {
         value={number}
         onChangeText={formatNumber}
         onFocus={resetInvalidState}
+        onIconPress={onCountryCodePress}
         onSubmitEditing={saveNumber}
       />
       <Button

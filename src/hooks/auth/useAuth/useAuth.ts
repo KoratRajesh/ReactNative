@@ -27,12 +27,17 @@ const useAuth = create<Auth>((set, get) => ({
     return { isOnboardingComplete };
   },
   sendOtpForNumber: async ({ countryCode, number, isResendAttempt }) => {
-    const confirmation = await auth().signInWithPhoneNumber(
-      `${countryCode} ${number}`,
-      isResendAttempt
-    );
-
-    return confirmation;
+    try {
+      const confirmation = await auth().signInWithPhoneNumber(
+        `${countryCode} ${number}`,
+        isResendAttempt
+      );
+      return confirmation;
+    } catch (error) {
+      const startIndex = error.message.indexOf('] ') + 2;
+      const endIndex = error.message.indexOf('.', startIndex) + 1;
+      return new Error(error.message.substring(startIndex, endIndex).trim());
+    }
   },
   signInWithApple: async () => {
     const userDetails = await signInFirebaseWithApple();
@@ -56,19 +61,23 @@ const useAuth = create<Auth>((set, get) => ({
     return { isOnboardingComplete };
   },
   signInWithOtp: async (otp, confirmationResult) => {
-    const credential = await confirmationResult.confirm(otp);
-    if (!credential) {
-      throw new Error('Could not obtain credential for the user.');
+    try {
+      const credential = await confirmationResult.confirm(otp);
+      if (!credential) {
+        throw new Error('Could not obtain credential for the user.');
+      }
+
+      const { authToken, isOnboardingComplete } = await signInToServer(
+        credential.user
+      );
+      set({ token: authToken });
+      primitiveStorage.set(StorageKeys.AuthToken, authToken);
+
+      return { isOnboardingComplete };
+    } catch (error) {
+      const message = error.code.split('/')[1].replace(/-/g, ' ');
+      throw new Error(message);
     }
-
-    const { authToken, isOnboardingComplete } = await signInToServer(
-      credential.user
-    );
-
-    set({ token: authToken });
-    primitiveStorage.set(StorageKeys.AuthToken, authToken);
-
-    return { isOnboardingComplete };
   },
   signOut: async () => {
     const { token } = get();

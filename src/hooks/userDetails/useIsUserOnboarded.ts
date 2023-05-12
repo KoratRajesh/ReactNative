@@ -8,7 +8,6 @@ const useIsUserOnboarded = () => {
     select: (userData) => userData.isOnboardingComplete,
     notifyOnChangeProps: ['data'],
   });
-
   return isOnboardingComplete ?? isOnboardingCompleteOldStatus;
 };
 
