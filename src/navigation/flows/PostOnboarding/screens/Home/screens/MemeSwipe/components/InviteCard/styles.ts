@@ -27,7 +27,7 @@ export const styles = StyleSheet.create({
   moreFunView: {
     backgroundColor: colors.coolMint4,
     borderRadius: dimensions[3],
-    marginBottom: 5,
+    marginBottom: dimensions[2],
     marginHorizontal: 14,
   },
   notifyText: {
