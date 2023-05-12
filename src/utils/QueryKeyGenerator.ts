@@ -18,8 +18,8 @@ const QueryKeyGenerator = {
   AllUsers: () => ['users'],
   MatchUsers: () => ['users', 'match'],
   OtherUser: (userId: number) => ['users', userId],
-  SelfUser: () => ['users', 'me'],
-  SelfUserMemeSeeds: () => ['users', 'me', 'seeds'],
+  SelfUser: () => ['users', 'self'],
+  SelfUserMemeSeeds: () => ['users', 'self', 'seeds'],
 
   // User profile data sources
   ArtistSearch: (searchTerm: string) => ['profile', 'artistList', searchTerm],

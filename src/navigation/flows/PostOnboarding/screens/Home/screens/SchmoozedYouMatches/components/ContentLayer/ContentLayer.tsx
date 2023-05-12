@@ -18,7 +18,7 @@ import { colors, dimensions } from '@foundation';
 
 import type { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 
-const MATCH_REFETCH_COUNT = 3;
+const MATCH_REFETCH_COUNT = 1;
 
 const ContentLayer = () => {
   const { data: matchMap, isFetching } = useMatchSuggestionsQuery({

@@ -54,6 +54,7 @@ const useUserDetailsQuery = <T = UserProfile>({
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
     retry: REQUEST_RETRY_COUNT,
+    staleTime: Infinity,
     placeholderData: getUserDataFromStorage,
     onError: (error) => {
       if (onError) {
