@@ -36,6 +36,7 @@ const styles = StyleSheet.create({
     overflow: 'visible',
   },
   chipRowWrapper: { height: dimensions[5.5] },
+  chipText: { color: colors.trexPurple },
   compatibilityRow: {
     alignItems: 'center',
     backgroundColor: colors.white,

@@ -171,7 +171,9 @@ const HumorMatchCard = ({
 const Chip = ({ label }: ChipProps) => {
   return (
     <View style={styles.chip}>
-      <StyledText variant="c1-m">{label}</StyledText>
+      <StyledText style={styles.chipText} variant="c1-m">
+        {label}
+      </StyledText>
     </View>
   );
 };
