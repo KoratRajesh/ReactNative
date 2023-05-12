@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,6 +27,7 @@ import { borderWidths, colors, dimensions } from '@foundation';
 
 import type { BottomSheetMenuProps, Props } from './types';
 import type { FormFieldRef } from '../types';
+import { useIsFocused } from '@react-navigation/native';
 
 const GalleryField = forwardRef<FormFieldRef<'GALLERY'>, Props>(
   (
@@ -63,6 +64,7 @@ const GalleryField = forwardRef<FormFieldRef<'GALLERY'>, Props>(
      */
     const { selectedPhotos, addPhoto, removePhoto, getSelectedPhotosArray } =
       useSelectedGalleryPhotos(defaultValue);
+    const isScreenFocused = useIsFocused();
 
     /**
      * This is needed in case the parent components want to open the bottom sheet menu of
@@ -130,6 +132,11 @@ const GalleryField = forwardRef<FormFieldRef<'GALLERY'>, Props>(
         </View>
       );
     });
+    useEffect(() => {
+      if (isScreenFocused) {
+        setIsFocused(true);
+      }
+    }, [isScreenFocused]);
 
     const submitImagesHandler = async () => {
       const photos = await getSelectedPhotosArray();
