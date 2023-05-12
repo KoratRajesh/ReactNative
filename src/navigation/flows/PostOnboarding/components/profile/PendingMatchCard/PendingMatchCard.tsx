@@ -5,16 +5,21 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { ScrollView } from 'react-native-gesture-handler';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import { ActionSection, CardContent } from './components';
-import { FloatingButton, ScrollIndicator } from '@components';
+import { FloatingButton, ScrollIndicator, Show } from '@components';
 
 import { useScrollPercent } from '@hooks';
 
+import { convertBase100ToHex } from '@utils';
+
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
+
+const GRADIENT_COLORS = [colors.white + convertBase100ToHex(10), colors.white];
 
 const PendingMatchCard = ({ isOnTop = false, data, onAction }: Props) => {
   const floatingButtonOpacity = useSharedValue(1);
@@ -80,6 +85,13 @@ const PendingMatchCard = ({ isOnTop = false, data, onAction }: Props) => {
           onPress={schmoozeMatch}
         />
       </Animated.View>
+
+      <Show when={!isOnTop}>
+        <LinearGradient
+          colors={GRADIENT_COLORS}
+          style={styles.gradientFooter}
+        />
+      </Show>
     </Animated.View>
   );
 };

@@ -23,6 +23,15 @@ const styles = StyleSheet.create({
     aspectRatio: 1 / 1,
     height: dimensions[8],
   },
+  gradientFooter: {
+    borderBottomLeftRadius: CARD_RADIUS,
+    borderBottomRightRadius: CARD_RADIUS,
+    bottom: 0,
+    height: dimensions[7],
+    left: 0,
+    position: 'absolute',
+    right: 0,
+  },
   imageWrapper: {
     borderRadius: CARD_RADIUS - CARD_WIDTH,
     overflow: 'hidden',
