@@ -1,4 +1,4 @@
-import { Image, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
@@ -22,6 +22,8 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { ContentContainerProps, MemeSwipeAction, Props } from './types';
+import useOpStatusQuery from '@hooks/userDetails/useOpStatusQuery';
+import { InviteCard } from './components/InviteCard';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -29,7 +31,7 @@ const MIN_MEMES_COUNT: number =
 const MemeSwipeScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
-
+  const { data: opStatus } = useOpStatusQuery({});
   const goToProfileScreen = () => {
     // TODO: Reset to UserProfileOverview
     navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
@@ -52,7 +54,12 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       </View>
 
       <View style={styles.contentWrapper}>
-        <ContentContainer onMatchWidgetPress={navigateToMatchSuggestionsTab} />
+        <Show fallback={<InviteCard />} when={!opStatus?.is_launched}>
+          <ContentContainer
+            onMatchWidgetPress={navigateToMatchSuggestionsTab}
+          />
+        </Show>
+        {/* <InviteCard /> */}
       </View>
     </View>
   );

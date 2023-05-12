@@ -30,6 +30,7 @@ const QueryKeyGenerator = {
     'universityList',
     searchTerm,
   ],
+  OPStatus: () => ['profile', 'opStatus'],
 
   // Meme data
   AllMemes: () => ['memes'],
