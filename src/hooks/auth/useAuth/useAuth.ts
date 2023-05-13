@@ -94,7 +94,7 @@ const useAuth = create<Auth>((set, get) => ({
       );
     } catch (error) {
       if (error.code) {
-        const message = error.code.split('/')[1].replace(/-/g, ' ');
+        const message = error.code.split('/')[1];
         throw new Error(message);
       } else {
         throw error;
