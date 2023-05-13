@@ -47,7 +47,7 @@ const HomeScreen = ({ navigation }: Props) => {
         <MemeSheetProvider>
           <BottomSheetProvider>
             <MemeVibeBottomSheetProvider>
-              <ScreenFrame>
+              <ScreenFrame colors={['#CDE7F9', '#9FD2F4']} showBgImage={false}>
                 <HomeScreenTabs.Navigator
                   initialRouteName="MemeSwipe"
                   sceneContainerStyle={styles.wrapper}

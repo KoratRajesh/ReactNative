@@ -5,4 +5,5 @@ export interface Props {
   bgSource?: ImageSourcePropType;
   children?: ReactNode;
   colors?: string[];
+  showBgImage?: boolean;
 }

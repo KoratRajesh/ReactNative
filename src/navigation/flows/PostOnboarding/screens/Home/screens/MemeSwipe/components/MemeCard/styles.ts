@@ -1,14 +1,8 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  actionBar: {
-    backgroundColor: colors.neumGrey1,
-    flexDirection: 'row',
-    gap: dimensions[4],
-    padding: dimensions[4],
-  },
   buttonContent: {
     alignItems: 'center',
     flexDirection: 'row',
