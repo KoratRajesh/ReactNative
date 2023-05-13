@@ -16,10 +16,8 @@ export async function requestUserPermission() {
 }
 const getFCMToken = async () => {
   const fcmToken = primitiveStorage.getString(StorageKeys.FCMToken) ?? null;
-  console.log({ fcmToken });
   if (!fcmToken) {
     const fcmToken = await messaging().getToken();
-    console.log({ fcmToken });
     primitiveStorage.set(StorageKeys.FCMToken, fcmToken);
   }
 };
@@ -44,7 +42,6 @@ export const NotificationHandler = async () => {
           'Notification caused app to open from quit state:',
           remoteMessage.notification
         );
-        console.log(remoteMessage); // e.g. "Settings"
       }
     });
 
