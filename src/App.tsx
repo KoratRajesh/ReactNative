@@ -15,6 +15,8 @@ import { QueryProvider } from '@providers';
 import { useAppInitQuery, useInit } from '@hooks';
 
 import { colors } from '@foundation';
+import { useUxCam } from '@utils/UxCam';
+import { NotificationHandler } from '@utils/notifications/helper';
 
 // TODO: Remove this in production.
 if (__DEV__) {
@@ -34,6 +36,7 @@ if (__DEV__) {
 SplashScreen.preventAutoHideAsync();
 
 const App = () => {
+  useUxCam();
   const isInitComplete = useInit();
   useAppInitQuery();
   // Hide the splash screen after the initialization completes.
@@ -42,6 +45,9 @@ const App = () => {
       SplashScreen.hideAsync();
     }
   }, [isInitComplete]);
+  useEffect(() => {
+    NotificationHandler();
+  }, []);
 
   return (
     <>

@@ -75,7 +75,7 @@ const useAuth = create<Auth>((set, get) => ({
 
       return { isOnboardingComplete };
     } catch (error) {
-      const message = error.code.split('/')[1].replace(/-/g, ' ');
+      const message = error.code.split('/')[1];
       throw new Error(message);
     }
   },

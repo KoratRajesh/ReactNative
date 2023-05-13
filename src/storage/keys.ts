@@ -1,6 +1,7 @@
 export enum StorageKeys {
   AuthToken = 'AuthToken',
   DeviceKey = 'DeviceKey',
+  FCMToken = 'FCMToken',
 }
 
 export enum UserInfoStorageKeys {

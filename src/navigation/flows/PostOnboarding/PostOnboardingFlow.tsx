@@ -14,15 +14,28 @@ import {
 
 import { ToastProvider } from '@providers';
 import { Toast } from '@components';
+import * as RNUxcam from 'react-native-ux-cam';
 
 import navigatorOptions from '../navigatorOptions';
 
 import type { PostOnboardingFlowStackParamList } from './types';
+import { useEffect } from 'react';
+import { useUserDetailsQuery } from '@hooks';
 
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 
 const PostOnboardingFlow = () => {
+  const { data: userId = -1 } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
+
+  useEffect(() => {
+    if (userId > 0) {
+      RNUxcam.default.setUserIdentity(userId.toString());
+    }
+  }, [userId]);
   return (
     <ToastProvider toastComponent={Toast}>
       <PostOnboardingFlowStack.Navigator
