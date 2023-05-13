@@ -6,10 +6,10 @@ import useFireAndForgetMutation from '../useFireAndForgetMutation';
 
 import { saveMemeStatus } from '@api';
 
-import { Logger, QueryKeyGenerator, Queue } from '@utils';
+import { Logger, QueryKeyGenerator } from '@utils';
 
-import { SwipeableContentQueryData } from './useSwipeableContent';
-import { MemeSwipeableItem } from '@types';
+import type { SwipeableContentQueryData } from './useSwipeableContent';
+import type { MemeSwipeableItem } from '@types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -27,9 +27,7 @@ type MemeMutationArg = Omit<ApiParams, 'authToken'> & {
 };
 type MutationArg = MemeMutationArg | PromoMutationArg;
 
-type SwipeableItem = SwipeableContentQueryData['queue'] extends Queue<infer T>
-  ? T
-  : never;
+type SwipeableItem = SwipeableContentQueryData['list'][number];
 type MutationContext = {
   swipedMeme?: MemeSwipeableItem;
 };
@@ -71,26 +69,26 @@ const useSwipeContentMutation = ({ onError, onMutate }: Args = {}) => {
       }
     },
     onMutate: (variables) => {
-      if (onMutate) {
-        onMutate(variables);
-      }
-
       let swipedContent: SwipeableItem | null = null;
       queryClient.setQueryData<SwipeableContentQueryData>(
         QueryKeyGenerator.SwipeableMemes(),
         (oldData) => {
           if (oldData) {
-            const contentQueue = oldData.queue;
-            swipedContent = contentQueue?.removeFirst() ?? null;
-            if (swipedContent) {
+            const contentList = oldData.list;
+            if (contentList.length > 0) {
+              swipedContent = contentList[0];
               return {
                 ...oldData,
-                queue: new Queue(contentQueue),
+                list: contentList.slice(1),
               };
             }
           }
         }
       );
+
+      if (onMutate) {
+        onMutate(variables);
+      }
 
       if (!variables.isPromoItem && swipedContent) {
         return { swipedMeme: swipedContent };
@@ -103,11 +101,12 @@ const useSwipeContentMutation = ({ onError, onMutate }: Args = {}) => {
         QueryKeyGenerator.SwipeableMemes(),
         (oldData) => {
           if (oldData && context?.swipedMeme) {
-            const contentQueue = oldData.queue;
-            contentQueue?.addFirst(context.swipedMeme);
+            const oldContentList = oldData.list;
             return {
               ...oldData,
-              queue: new Queue(contentQueue),
+              list: ([context.swipedMeme] as SwipeableItem[]).concat(
+                oldContentList
+              ),
             };
           }
 

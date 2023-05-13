@@ -60,12 +60,12 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
 const ContentContainer = ({ onMatchWidgetPress }: ContentContainerProps) => {
   const { data, isError, isFetching, refetch } = useSwipeableContent();
-  const dataQueue = data ? data.queue : null;
+  const dataList = data?.list ?? [];
 
   const queryClient = useQueryClient();
   const { mutate } = useSwipeContentMutation({
     onMutate: () => {
-      if ((dataQueue?.length ?? 0) <= MIN_MEMES_COUNT && !isFetching) {
+      if (dataList.length <= MIN_MEMES_COUNT && !isFetching) {
         refetch();
       }
 
@@ -80,14 +80,14 @@ const ContentContainer = ({ onMatchWidgetPress }: ContentContainerProps) => {
     },
   });
 
-  const isEmptyAndLoading = (dataQueue?.length ?? 0) === 0 && isFetching;
+  const isEmptyAndLoading = (dataList?.length ?? 0) === 0 && isFetching;
 
   const swipeHandler = (args: {
     action: MemeSwipeAction;
     memeId: number;
     shownAt: Date;
   }) => {
-    const swipedMeme = dataQueue?.first;
+    const swipedMeme = dataList[0];
     if (!swipedMeme) {
       return;
     }
@@ -118,7 +118,7 @@ const ContentContainer = ({ onMatchWidgetPress }: ContentContainerProps) => {
       </MatchWidgetVisibilityDetector>
       <Show when={!isError}>
         <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
-          <CardStack itemsData={dataQueue!} onSwipe={swipeHandler} />
+          <CardStack list={dataList} onSwipe={swipeHandler} />
         </Show>
       </Show>
     </>

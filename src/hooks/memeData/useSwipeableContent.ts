@@ -5,7 +5,7 @@ import { useAuth, useSignInStatus } from '../auth';
 import { useQueryClient } from '@providers';
 
 import { getSwipeableContent } from '@api';
-import { Logger, QueryKeyGenerator, Queue } from '@utils';
+import { Logger, QueryKeyGenerator } from '@utils';
 
 import { MemeSwipeableItem, PromoSwipeableItem } from '@types';
 
@@ -15,7 +15,7 @@ const REQUEST_RETRY_COUNT: number =
 type SwipeableItem = MemeSwipeableItem | PromoSwipeableItem;
 
 type QueryData = {
-  queue: Queue<SwipeableItem>;
+  list: SwipeableItem[];
   isFinalSuggestion: boolean;
 };
 interface Options<TData>
@@ -26,11 +26,6 @@ interface Options<TData>
   select?: (data: QueryData) => TData;
 }
 
-/**
- * TODO: Evaluate whether a simpler data structure can be used to store the data instead
- * of a map of queue of objects (as creating, updating, and deleting might be too much
- * work on lower-end devices)
- */
 const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
@@ -51,22 +46,20 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
 
       // TODO: Handle de-duplication.
       if (previousData) {
-        const queue = previousData.queue;
-        if (!queue) {
+        const oldList = previousData.list;
+        if (!oldList) {
           throw new Error(
-            'Content/meme queue inside previously saved data was not found!'
+            'Content/meme list inside previously saved data was not found!'
           );
         }
 
-        queue.addItems(list);
         return {
-          queue: new Queue(queue),
+          list: list.push(...oldList),
           isFinalSuggestion: isLastBatch,
         };
       } else {
-        const dataQueue = new Queue(list);
         return {
-          queue: new Queue(dataQueue),
+          list,
           isFinalSuggestion: isLastBatch,
         };
       }
