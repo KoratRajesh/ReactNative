@@ -36,7 +36,7 @@ if (__DEV__) {
 SplashScreen.preventAutoHideAsync();
 
 const App = () => {
-  useUxCam();
+  useUxCam(); // comment this line if you are working on a simulator.
   const isInitComplete = useInit();
 
   // Hide the splash screen after the initialization completes.

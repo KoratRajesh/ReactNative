@@ -24,7 +24,7 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
         fill: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.oliveGreen, colors.periwinklePurple]
+          [colors.oliveGreen, colors.newBlue]
         ),
       };
     },

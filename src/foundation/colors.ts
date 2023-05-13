@@ -81,6 +81,8 @@ const colors = {
   chillGrey3: '#dfe0e2',
   chillGrey4: '#d6d7d9',
   chillGrey5: '#cacbce',
+  blueGreen: '#1576B8',
+  newBlue: '#B6DDF7',
 
   // Bottom tab bar colors - Home/Meme Swipe Screen (not in DS)
   oliveGreen: '#B7C788',

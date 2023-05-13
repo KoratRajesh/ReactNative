@@ -5,7 +5,7 @@ import { dimensions } from '@foundation';
 const styles = StyleSheet.create({
   icon: {
     aspectRatio: 1 / 1,
-    height: dimensions[4],
+    height: dimensions[9],
   },
 });
 

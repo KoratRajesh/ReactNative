@@ -1,4 +1,4 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { ResizeMode, Video, VideoProps } from 'expo-av';
 import { useIsFocused } from '@react-navigation/native';
@@ -6,12 +6,15 @@ import { useIsFocused } from '@react-navigation/native';
 import styles from './styles';
 
 import type { Props } from './types';
+import { BookmarkIcon, ShareIcon } from '@components';
+import { colors, dimensions } from '@foundation';
 
 const CardContent = ({
   blurhash,
   contentUrl,
   isVideo,
   shouldPlayVideo,
+  onPressShare,
 }: Props) => {
   const renderedContent = isVideo ? (
     <VideoContent
@@ -32,7 +35,17 @@ const CardContent = ({
   return (
     <View style={styles.wrapper}>
       <ExpoImage placeholder={blurhash} style={StyleSheet.absoluteFillObject} />
+
       {renderedContent}
+
+      <View style={styles.actionBar}>
+        <Pressable onPress={onPressShare}>
+          <ShareIcon color={colors.black} size={dimensions[6]} />
+        </Pressable>
+        <Pressable onPress={onPressShare}>
+          <BookmarkIcon color={colors.black} size={dimensions[6]} />
+        </Pressable>
+      </View>
     </View>
   );
 };

@@ -24,10 +24,17 @@ const ScreenFrame = ({
   children,
   bgSource = require('@images/common/background.webp'),
   colors = DEFAULT_BACKGROUND_GRADIENT,
+  showBgImage = true,
 }: Props) => {
   return (
     <LinearGradient colors={colors} style={styles.wrapper}>
-      <Image resizeMode="repeat" source={bgSource} style={styles.background} />
+      {showBgImage ? (
+        <Image
+          resizeMode="repeat"
+          source={bgSource}
+          style={styles.background}
+        />
+      ) : null}
       {children}
     </LinearGradient>
   );

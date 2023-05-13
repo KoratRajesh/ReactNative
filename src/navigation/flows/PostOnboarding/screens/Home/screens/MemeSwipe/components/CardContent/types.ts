@@ -3,4 +3,5 @@ export interface Props {
   contentUrl: string;
   isVideo: boolean;
   shouldPlayVideo?: boolean;
+  onPressShare: () => void;
 }
