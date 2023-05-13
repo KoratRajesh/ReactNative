@@ -20,16 +20,17 @@ const minute =
     : `0${currentDate.getUTCMinutes()}`;
 
 const IS_STAGING = process.env.APP_VARIANT === 'staging';
-const IS_ANDROID = process.env.PLATFORM === 'android';
 const APP_VERSION = '3.1.10';
 const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
 
-const BUNDLE_IDENTIFIER = IS_STAGING
+const ANDROID_BUNDLE_IDENTIFIER = IS_STAGING
   ? 'com.schmoozeapps.schmooze.staging'
-  : IS_ANDROID
-  ? 'com.schmoozeapps.schmooze'
+  : 'com.schmoozeapps.schmooze';
+
+const IOS_BUNDLE_IDENTIFIER = IS_STAGING
+  ? 'com.schmoozeapps.schmooze.staging'
   : 'com.schmoozeapps.v1';
 
 const FIREBASE_CONFIG_DIR = IS_STAGING
@@ -77,7 +78,7 @@ const config: ExpoConfig = {
       'applinks:link.schmooze.tech',
       'applinks:join.schmooze.tech',
     ],
-    bundleIdentifier: BUNDLE_IDENTIFIER,
+    bundleIdentifier: IOS_BUNDLE_IDENTIFIER,
     buildNumber: BUILD_VERSION,
     config: { usesNonExemptEncryption: false },
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/GoogleService-Info.plist`,
@@ -98,7 +99,7 @@ const config: ExpoConfig = {
     },
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/google-services.json`,
     icon: ICON_PATH,
-    package: BUNDLE_IDENTIFIER,
+    package: ANDROID_BUNDLE_IDENTIFIER,
     intentFilters: [
       {
         action: 'VIEW',
