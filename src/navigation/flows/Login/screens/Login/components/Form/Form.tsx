@@ -9,7 +9,7 @@ import OtpFormButtons from '../OtpFormButtons';
 import PhoneNumberForm from '../PhoneNumberForm';
 import SocialLoginButtons from '../SocialLoginButtons';
 
-import { useAuth, useUpdateUserOnboardedStatus } from '@hooks';
+import { useAuth } from '@hooks';
 import { useNumberLogin } from '../../hooks';
 
 import { Logger } from '@utils';
@@ -61,7 +61,6 @@ const OtpFormWithAuth = ({ onOtpVerification }: OtpFormWithAuthProps) => {
     useState<boolean>(false);
   const isSigningInManually = useRef(false);
 
-  const updateOnboardingStatus = useUpdateUserOnboardedStatus();
   const { signInWithUserDetails, listenToFirebaseAuthState } = useAuth(
     (auth) => ({
       signInWithUserDetails: auth.signInWithUserDetails,
@@ -73,8 +72,7 @@ const OtpFormWithAuth = ({ onOtpVerification }: OtpFormWithAuthProps) => {
   const signInUserWithOtp = async (otp: string) => {
     try {
       isSigningInManually.current = true;
-      const { isOnboardingComplete } = await onOtpVerification(otp);
-      updateOnboardingStatus(isOnboardingComplete);
+      await onOtpVerification(otp);
     } catch (error) {
       Logger.error({
         error: new Error('Failed to sign in with number', { cause: error }),
@@ -92,20 +90,13 @@ const OtpFormWithAuth = ({ onOtpVerification }: OtpFormWithAuthProps) => {
         }
 
         signInWithUserDetails(userDetails)
-          .then(({ isOnboardingComplete }) => {
-            updateOnboardingStatus(isOnboardingComplete);
-          })
           .catch((error) => Logger.error({ error }))
           .finally(() => setIsSigningInFromBackground(false));
       }
     });
 
     return unsubscribe;
-  }, [
-    updateOnboardingStatus,
-    listenToFirebaseAuthState,
-    signInWithUserDetails,
-  ]);
+  }, [listenToFirebaseAuthState, signInWithUserDetails]);
 
   return (
     <OtpForm

@@ -1,6 +1,7 @@
 import type { FirebaseAuthTypes } from '@react-native-firebase/auth';
 
 export type AuthToken = string;
+export type AuthMeta = { isOnboardingComplete: boolean | null };
 
 export interface Auth {
   /**
@@ -19,14 +20,18 @@ export interface Auth {
    */
   readonly token: AuthToken | null;
 
+  readonly meta: AuthMeta;
+
+  updateMeta: (data: Partial<AuthMeta>) => void;
+
   /**
-   * Restores token if saved in storage in previous session.
+   * Restores token and metadata if saved in storage in previous session.
    *
    * @param {AuthToken | null} token - The value to set for token.
    *
    * @public
    */
-  restoreToken: () => void;
+  restoreData: () => void;
 
   /**
    * Sends an OTP to the phone number received as argument.
@@ -49,7 +54,7 @@ export interface Auth {
   signInWithOtp: (
     otp: string,
     confirmationResult: FirebaseAuthTypes.ConfirmationResult
-  ) => Promise<{ isOnboardingComplete: boolean }>;
+  ) => Promise<void>;
 
   /**
    * Signs in to Firebase using Google Sign-in and fetches new auth token from the server.
@@ -60,7 +65,7 @@ export interface Auth {
    *
    * @public
    */
-  signInWithGoogle: () => Promise<{ isOnboardingComplete: boolean }>;
+  signInWithGoogle: () => Promise<void>;
 
   /**
    * Signs in to Firebase using Apple Sign-in and fetches new auth token from the server.
@@ -73,7 +78,7 @@ export interface Auth {
    *
    * @public
    */
-  signInWithApple: () => Promise<{ isOnboardingComplete: boolean }>;
+  signInWithApple: () => Promise<void>;
 
   /**
    * Obtains a new auth token from the server and saves it to store. The token is also
@@ -89,9 +94,7 @@ export interface Auth {
    *
    * @public
    */
-  signInWithUserDetails: (
-    userDetails: FirebaseAuthTypes.User
-  ) => Promise<{ isOnboardingComplete: boolean }>;
+  signInWithUserDetails: (userDetails: FirebaseAuthTypes.User) => Promise<void>;
 
   /**
    * Attaches a listener to changes in Firebase Auth State. The listener is passed as an

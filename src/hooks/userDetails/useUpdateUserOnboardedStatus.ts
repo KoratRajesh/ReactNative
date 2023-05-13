@@ -1,14 +1,11 @@
 import { useCallback } from 'react';
 
-import { useQueryClient } from '@providers';
+import { useAuth } from '../auth';
 
-import { primitiveStorage, UserInfoStorageKeys } from '@storage';
-import { QueryKeyGenerator } from '@utils';
-
-import { UserProfile } from '@types';
+import { primitiveStorage, StorageKeys } from '@storage';
 
 const useUpdateUserOnboardedStatus = () => {
-  const queryClient = useQueryClient();
+  const updateMeta = useAuth((auth) => auth.updateMeta);
 
   /**
    * This function was wrapped in a callback only because the returned function was
@@ -21,21 +18,13 @@ const useUpdateUserOnboardedStatus = () => {
   const updateUserOnboardedStatus = useCallback(
     (isOnboardingComplete: boolean) => {
       primitiveStorage.set(
-        UserInfoStorageKeys.IsOnboardingComplete,
+        StorageKeys.IsOnboardingComplete,
         isOnboardingComplete
       );
 
-      queryClient.setQueryData<Partial<UserProfile>>(
-        QueryKeyGenerator.SelfUser(),
-        (data = {}) => {
-          return {
-            ...data,
-            isOnboardingComplete,
-          };
-        }
-      );
+      updateMeta({ isOnboardingComplete });
     },
-    [queryClient]
+    [updateMeta]
   );
 
   return updateUserOnboardedStatus;

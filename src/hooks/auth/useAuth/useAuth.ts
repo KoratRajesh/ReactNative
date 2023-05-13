@@ -13,18 +13,29 @@ import { Auth } from './types';
 
 const useAuth = create<Auth>((set, get) => ({
   token: null,
-  restoreToken: () => {
+  meta: { isOnboardingComplete: null },
+  updateMeta: (newMeta) => {
+    set((currData) => {
+      return {
+        meta: {
+          ...currData.meta,
+          ...newMeta,
+        },
+      };
+    });
+  },
+  restoreData: () => {
     const authToken = primitiveStorage.getString(StorageKeys.AuthToken) ?? null;
-    set({ token: authToken });
+    const isOnboardingComplete =
+      primitiveStorage.getBoolean(StorageKeys.IsOnboardingComplete) ?? null;
+    set({ token: authToken, meta: { isOnboardingComplete } });
   },
   listenToFirebaseAuthState: (callback) => auth().onAuthStateChanged(callback),
   signInWithUserDetails: async (userDetails) => {
     const { authToken, isOnboardingComplete } = await signInToServer(
       userDetails
     );
-    set({ token: authToken });
-
-    return { isOnboardingComplete };
+    set({ token: authToken, meta: { isOnboardingComplete } });
   },
   sendOtpForNumber: async ({ countryCode, number, isResendAttempt }) => {
     const confirmation = await auth().signInWithPhoneNumber(
@@ -40,10 +51,12 @@ const useAuth = create<Auth>((set, get) => ({
       userDetails
     );
 
-    set({ token: authToken });
+    set({ token: authToken, meta: { isOnboardingComplete } });
     primitiveStorage.set(StorageKeys.AuthToken, authToken);
-
-    return { isOnboardingComplete };
+    primitiveStorage.set(
+      StorageKeys.IsOnboardingComplete,
+      isOnboardingComplete
+    );
   },
   signInWithGoogle: async () => {
     const userDetails = await signInFirebaseWithGoogle();
@@ -51,10 +64,12 @@ const useAuth = create<Auth>((set, get) => ({
       userDetails
     );
 
-    set({ token: authToken });
+    set({ token: authToken, meta: { isOnboardingComplete } });
     primitiveStorage.set(StorageKeys.AuthToken, authToken);
-
-    return { isOnboardingComplete };
+    primitiveStorage.set(
+      StorageKeys.IsOnboardingComplete,
+      isOnboardingComplete
+    );
   },
   signInWithOtp: async (otp, confirmationResult) => {
     const credential = await confirmationResult.confirm(otp);
@@ -66,10 +81,12 @@ const useAuth = create<Auth>((set, get) => ({
       credential.user
     );
 
-    set({ token: authToken });
+    set({ token: authToken, meta: { isOnboardingComplete } });
     primitiveStorage.set(StorageKeys.AuthToken, authToken);
-
-    return { isOnboardingComplete };
+    primitiveStorage.set(
+      StorageKeys.IsOnboardingComplete,
+      isOnboardingComplete
+    );
   },
   signOut: async () => {
     const { token } = get();
@@ -81,7 +98,7 @@ const useAuth = create<Auth>((set, get) => ({
     await signOut({ authToken: token });
     primitiveStorage.clearAll();
 
-    set({ token: null });
+    set({ token: null, meta: { isOnboardingComplete: null } });
   },
   deleteAccount: async (reason, moreText) => {
     const { token } = get();
@@ -93,7 +110,7 @@ const useAuth = create<Auth>((set, get) => ({
     await deleteUser({ authToken: token, reason, moreText });
     primitiveStorage.clearAll();
 
-    set({ token: null });
+    set({ token: null, meta: { isOnboardingComplete: null } });
   },
 }));
 

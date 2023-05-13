@@ -1,5 +1,6 @@
 export enum StorageKeys {
   AuthToken = 'AuthToken',
+  IsOnboardingComplete = 'IsOnboardingComplete',
   DeviceKey = 'DeviceKey',
 }
 
@@ -7,7 +8,6 @@ export enum UserInfoStorageKeys {
   Dob = 'user.dob',
   FirstName = 'user.firstName',
   Gender = 'user.gender',
-  IsOnboardingComplete = 'user.isOnboardingComplete',
   MatchWithMaxAge = 'user.matchWithMaxAge',
   MatchWithMinAge = 'user.matchWithMinAge',
   MatchWithGenders = 'user.matchWithGenders',
