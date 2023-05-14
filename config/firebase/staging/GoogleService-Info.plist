@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>875669912739-jta25r8un75fls5umgqdcphi8gjv8umk.apps.googleusercontent.com</string>
+	<string>875669912739-ur8i6k58cm872gccgs5t61pv678nevd3.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.875669912739-jta25r8un75fls5umgqdcphi8gjv8umk</string>
+	<string>com.googleusercontent.apps.875669912739-ur8i6k58cm872gccgs5t61pv678nevd3</string>
 	<key>ANDROID_CLIENT_ID</key>
 	<string>875669912739-0gppitn3fd89bebv1qhm6hqgcqkl7unt.apps.googleusercontent.com</string>
 	<key>API_KEY</key>
@@ -15,7 +15,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.schmoozeapps.schmooze.staging</string>
+	<string>com.schmoozeapps.v2staging</string>
 	<key>PROJECT_ID</key>
 	<string>schmooze-staging</string>
 	<key>STORAGE_BUCKET</key>
@@ -31,7 +31,7 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:875669912739:ios:15b4a0b4f6930b78dcd316</string>
+	<string>1:875669912739:ios:a320fa16f6ecfb1bdcd316</string>
 	<key>DATABASE_URL</key>
 	<string>https://schmooze-staging-default-rtdb.firebaseio.com</string>
 </dict>

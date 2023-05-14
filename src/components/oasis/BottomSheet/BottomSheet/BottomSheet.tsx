@@ -18,7 +18,7 @@ import type { Props, Ref } from './types';
 const BOTTOM_SHEET_SNAP_POINTS = ['CONTENT_HEIGHT'];
 
 const BottomSheet = forwardRef<Ref, Props>(
-  ({ children, snapPoints, ...props }, ref) => {
+  ({ children, snapPoints, opacity, ...props }, ref) => {
     const {
       animatedHandleHeight,
       animatedSnapPoints,
@@ -43,11 +43,13 @@ const BottomSheet = forwardRef<Ref, Props>(
     return (
       <BottomSheetModal
         ref={ref}
-        backdropComponent={Backdrop}
         handleIndicatorStyle={styles.handle}
         keyboardBlurBehavior="restore"
         snapPoints={snapPoints ?? animatedSnapPoints}
         style={snapPoints ? null : bottomSheetContentStyle}
+        backdropComponent={(props) => (
+          <Backdrop {...props} opacity={opacity ? opacity : 0.6} />
+        )}
         {...props}
         {...animatedProps}
       >

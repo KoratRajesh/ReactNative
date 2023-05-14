@@ -15,7 +15,7 @@ import type { Props, Ref } from './types';
 
 const MENU_SNAP_POINTS = ['CONTENT_HEIGHT'];
 
-const BottomMenuSheet = forwardRef<Ref, Props>(({ children }, ref) => {
+const BottomMenuSheet = forwardRef<Ref, Props>(({ children, opacity }, ref) => {
   const {
     animatedContentHeight,
     animatedHandleHeight,
@@ -30,7 +30,6 @@ const BottomMenuSheet = forwardRef<Ref, Props>(({ children }, ref) => {
     <BottomSheetModal
       ref={ref}
       detached
-      backdropComponent={Backdrop}
       backgroundStyle={styles.sheetWrapperBackground}
       bottomInset={bottomGap}
       contentHeight={animatedContentHeight}
@@ -38,6 +37,9 @@ const BottomMenuSheet = forwardRef<Ref, Props>(({ children }, ref) => {
       handleHeight={animatedHandleHeight}
       snapPoints={animatedSnapPoints}
       style={styles.sheet}
+      backdropComponent={(props) => (
+        <Backdrop {...props} opacity={opacity ? opacity : 0.6} />
+      )}
     >
       <BottomSheetView onLayout={handleContentLayout}>
         {children}

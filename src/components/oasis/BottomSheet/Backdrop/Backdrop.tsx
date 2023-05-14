@@ -4,14 +4,16 @@ import {
 } from '@gorhom/bottom-sheet';
 
 import styles from './styles';
-
-const Backdrop = (props: BottomSheetBackdropProps) => {
+interface Props extends BottomSheetBackdropProps {
+  opacity?: number;
+}
+const Backdrop = ({ opacity, ...props }: Props) => {
   return (
     <BottomSheetBackdrop
       {...props}
       appearsOnIndex={0}
       disappearsOnIndex={-1}
-      opacity={0.6}
+      opacity={opacity}
       style={styles.backdrop}
     />
   );

@@ -52,3 +52,19 @@ export type SaveMemeStatusAPIPayload = {
 };
 
 export type SaveMemeStatusAPIRawResponse = { success: boolean };
+
+export type DownloadMemeAPIPayload = {
+  abortSignal?: AbortSignal;
+  authToken: string;
+  memeId: string;
+};
+export type ShareMemeAPIPayload = {
+  abortSignal?: AbortSignal;
+  authToken: string;
+  chatroomList?: string[];
+  memeId: string;
+  platformId?: string; //
+  sharePlatformName?: string; //
+  type: 'internal' | 'external';
+  contactList?: { contact_name: string; contact_no: string }[]; //
+};
