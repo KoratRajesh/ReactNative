@@ -1,1 +1,0 @@
-export { fetchAppInitData } from './init';

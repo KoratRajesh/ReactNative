@@ -9,6 +9,7 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { useBackHandler } from '@hooks';
 
 const ProfileFormScreen = ({ navigation, route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -19,6 +20,7 @@ const ProfileFormScreen = ({ navigation, route }: Props) => {
     navigation.navigate('MatchPreferences');
   };
 
+  useBackHandler();
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>

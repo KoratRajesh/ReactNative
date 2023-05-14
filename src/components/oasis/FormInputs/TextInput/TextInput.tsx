@@ -16,6 +16,7 @@ import states from '../states';
 import styles from './styles';
 
 import type { Props } from './types';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 const AnimatedTextInput = Animated.createAnimatedComponent(RNTextInput);
@@ -36,6 +37,7 @@ const TextInput = forwardRef<RNTextInput, Props>(
       isInvalid = false,
       onFocus,
       onBlur,
+      onIconPress,
       ...props
     },
     ref
@@ -98,7 +100,8 @@ const TextInput = forwardRef<RNTextInput, Props>(
         style={[styles.wrapper, wrapperStyle, style]}
         onPress={focusInput}
       >
-        {icon}
+        <TouchableOpacity onPress={onIconPress}>{icon}</TouchableOpacity>
+
         <AnimatedTextInput
           ref={ref ?? inputRef}
           cursorColor={borderColor}

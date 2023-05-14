@@ -142,12 +142,12 @@ const PronounsField = forwardRef<FormFieldRef<'PRONOUNS'>, Props<'PRONOUNS'>>(
             {renderedChips}
 
             {/* TODO: Add actions to the respective chips. */}
-            <Chip
+            {/* <Chip
               key="Prefer not to say"
               isSelected={false}
               label="Prefer not to say"
             />
-            <Chip key="Not listed" isSelected={false} label="Not listed" />
+            <Chip key="Not listed" isSelected={false} label="Not listed" /> */}
           </View>
           <View>{bottomSheetContent}</View>
         </WavyBottomSheet>

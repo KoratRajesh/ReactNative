@@ -37,10 +37,11 @@ const QueryKeyGenerator = {
     searchTerm,
   ],
   RecentlySharedUsers: () => ['recently', 'shared', 'users'],
+  OPStatus: () => ['profile', 'opStatus'],
+
   // Meme data
   AllMemes: () => ['memes'],
   SwipeableMemes: () => ['memes', 'swipeable'],
-  AppInitData: () => ['app', 'init', 'data'],
   ContactSearch: (searchTerm: string) => ['contact', 'search', searchTerm],
 } as const;
 

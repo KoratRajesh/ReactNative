@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { Button, StyledText } from '@components';
@@ -33,28 +33,36 @@ const ResendOtpButton = ({ onPress }: ResendOtpButtonProps) => {
   const [countdown, setCountdown] = useState(0);
   const [isButtonLoading, setIsButtonLoading] = useState(false);
 
-  const pressHandler = async () => {
-    try {
-      setIsButtonLoading(true);
-      await onPress();
-      setIsButtonLoading(false);
+  const pressHandler = useCallback(
+    async (isInitialCall = false) => {
+      try {
+        setIsButtonLoading(true);
+        if (!isInitialCall) {
+          await onPress();
+        }
+        setIsButtonLoading(false);
 
-      setCountdown(30);
-      const interval = setInterval(() => {
-        setCountdown((currentCount) => {
-          const updatedCount = currentCount - 1;
-          if (updatedCount === 0) {
-            clearInterval(interval);
-          }
-          return updatedCount;
-        });
-      }, 1000);
-    } catch (error) {
-      throw new Error(error);
-    } finally {
-      setIsButtonLoading(false);
-    }
-  };
+        setCountdown(30);
+        const interval = setInterval(() => {
+          setCountdown((currentCount) => {
+            const updatedCount = currentCount - 1;
+            if (updatedCount === 0) {
+              clearInterval(interval);
+            }
+            return updatedCount;
+          });
+        }, 1000);
+      } catch (error) {
+        throw new Error(error);
+      } finally {
+        setIsButtonLoading(false);
+      }
+    },
+    [onPress]
+  );
+  useEffect(() => {
+    pressHandler(true);
+  }, [pressHandler]);
 
   const buttonLabel =
     countdown === 0 ? 'Send another code' : `Send another code (${countdown}s)`;

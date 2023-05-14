@@ -1,3 +1,4 @@
-export interface OtpFormWithAuthProps {
-  onOtpVerification: (otp: string) => Promise<void>;
+export interface FormProps {
+  currentScreen: 'OTP' | 'PhoneNumber';
+  setCurrentScreen: React.Dispatch<React.SetStateAction<'OTP' | 'PhoneNumber'>>;
 }

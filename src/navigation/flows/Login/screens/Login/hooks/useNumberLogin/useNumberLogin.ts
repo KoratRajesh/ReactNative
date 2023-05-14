@@ -33,27 +33,39 @@ const useNumberLogin = ({ countryCode }: Args) => {
   };
 
   const saveNumberAndSendOtp = async (number: string) => {
-    const confirmation = await sendOtp({
-      number,
-      countryCode,
-      isResendAttempt: false,
-    });
+    try {
+      const confirmation = await sendOtp({
+        number,
+        countryCode,
+        isResendAttempt: false,
+      });
 
-    dispatch({
-      number,
-      confirmation,
-      type: 'SAVE',
-    });
+      // check if confirmation is an instance of Error
+      if (confirmation instanceof Error) {
+        throw confirmation;
+      }
+
+      dispatch({
+        number,
+        confirmation,
+        type: 'SAVE',
+      });
+    } catch (error) {
+      throw new Error(error.message);
+    }
   };
 
   const verifyOtpAndSignIn = async (otp: string) => {
-    if (!data.confirmation) {
-      throw new Error('OTP cannot be verified before it is sent!');
+    try {
+      if (!data.confirmation) {
+        throw new Error('OTP cannot be verified before it is sent!');
+      }
+
+      return await signInWithOtp(otp, data.confirmation);
+    } catch (error) {
+      throw new Error(error.message);
     }
-
-    return await signInWithOtp(otp, data.confirmation);
   };
-
   return {
     isNumberSubmitted: !!data.confirmation,
     resendOtp,

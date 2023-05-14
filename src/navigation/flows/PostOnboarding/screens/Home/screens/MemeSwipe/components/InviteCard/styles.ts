@@ -1,0 +1,41 @@
+import { colors, dimensions } from '@foundation';
+import { StyleSheet } from 'react-native';
+
+export const styles = StyleSheet.create({
+  buttonView: { marginHorizontal: dimensions[5], marginTop: dimensions[3] },
+  extraText: {
+    marginBottom: dimensions[8],
+    textAlign: 'center',
+  },
+  helpText: {
+    marginTop: dimensions[15],
+    textAlign: 'center',
+  },
+  image: {
+    borderRadius: 320,
+    height: 184,
+    marginHorizontal: 74,
+    marginTop: dimensions[6],
+    width: 184,
+  },
+
+  moreFunText: {
+    paddingHorizontal: dimensions[4.5],
+    paddingVertical: dimensions[2],
+    textAlign: 'center',
+  },
+  moreFunView: {
+    backgroundColor: colors.coolMint4,
+    borderRadius: dimensions[3],
+    marginBottom: dimensions[2],
+    marginHorizontal: 14,
+  },
+  notifyText: {
+    textAlign: 'center',
+  },
+  waitingListText: {
+    marginBottom: dimensions[3],
+    marginTop: dimensions[8],
+    textAlign: 'center',
+  },
+});

@@ -38,12 +38,17 @@ const useAuth = create<Auth>((set, get) => ({
     set({ token: authToken, meta: { isOnboardingComplete } });
   },
   sendOtpForNumber: async ({ countryCode, number, isResendAttempt }) => {
-    const confirmation = await auth().signInWithPhoneNumber(
-      `${countryCode} ${number}`,
-      isResendAttempt
-    );
-
-    return confirmation;
+    try {
+      const confirmation = await auth().signInWithPhoneNumber(
+        `${countryCode} ${number}`,
+        isResendAttempt
+      );
+      return confirmation;
+    } catch (error) {
+      const startIndex = error.message.indexOf('] ') + 2;
+      const endIndex = error.message.indexOf('.', startIndex) + 1;
+      return new Error(error.message.substring(startIndex, endIndex).trim());
+    }
   },
   signInWithApple: async () => {
     const userDetails = await signInFirebaseWithApple();
@@ -72,21 +77,29 @@ const useAuth = create<Auth>((set, get) => ({
     );
   },
   signInWithOtp: async (otp, confirmationResult) => {
-    const credential = await confirmationResult.confirm(otp);
-    if (!credential) {
-      throw new Error('Could not obtain credential for the user.');
+    try {
+      const credential = await confirmationResult.confirm(otp);
+      if (!credential) {
+        throw new Error('Could not obtain credential for the user.');
+      }
+
+      const { authToken, isOnboardingComplete } = await signInToServer(
+        credential.user
+      );
+      set({ token: authToken, meta: { isOnboardingComplete } });
+      primitiveStorage.set(StorageKeys.AuthToken, authToken);
+      primitiveStorage.set(
+        StorageKeys.IsOnboardingComplete,
+        isOnboardingComplete
+      );
+    } catch (error) {
+      if (error.code) {
+        const message = error.code.split('/')[1].replace(/-/g, ' ');
+        throw new Error(message);
+      } else {
+        throw error;
+      }
     }
-
-    const { authToken, isOnboardingComplete } = await signInToServer(
-      credential.user
-    );
-
-    set({ token: authToken, meta: { isOnboardingComplete } });
-    primitiveStorage.set(StorageKeys.AuthToken, authToken);
-    primitiveStorage.set(
-      StorageKeys.IsOnboardingComplete,
-      isOnboardingComplete
-    );
   },
   signOut: async () => {
     const { token } = get();
