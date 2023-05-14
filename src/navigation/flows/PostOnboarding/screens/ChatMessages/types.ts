@@ -1,24 +1,26 @@
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-
-import type { PostOnboardingFlowStackParamList } from '../../types';
-import type { ChatRoom, Media, UserSentMessage } from '@types';
+import type {
+  ChatRoom,
+  DateStampMessage,
+  Media,
+  Message,
+  UserSentMessage,
+} from '@types';
 
 const ChatMessagesScreenRoutes = [
-  'ChatMessagesList',
+  'CSChatMessagesList',
   'MessageMedia',
+  'NonCSChatMessagesList',
   'SelectedChatMessage',
 ] as const;
 type ChatMessagesScreenRoute = typeof ChatMessagesScreenRoutes[number];
 
-type Props = NativeStackScreenProps<
-  PostOnboardingFlowStackParamList,
-  'ChatMessages'
->;
-
-type ChatMessagesParams = Props['route']['params'];
-type ChatMessagesScreenStackParamList = {
-  ChatMessagesList: ChatMessagesParams;
+type InternalChatMessagesScreenStackParamList = {
+  CSChatMessagesList: undefined;
   MessageMedia: { media: Media<'image'> | Media<'video'> };
+  NonCSChatMessagesList: {
+    chatRoomId: ChatRoom['chatRoomId'];
+    lastMessage?: Exclude<Message, DateStampMessage> | null;
+  };
   SelectedChatMessage: {
     chatRoomId: ChatRoom['chatRoomId'];
     coordinates: {
@@ -27,13 +29,21 @@ type ChatMessagesScreenStackParamList = {
     };
     message: UserSentMessage;
     otherUserName: string;
-    selfName: string;
   };
 };
+
+/**
+ * Making utility routes private (Media Preview, Selected Chat Messages Menu) which should
+ * not be accessed via external navigation.
+ */
+type ChatMessagesScreenStackParamList = Pick<
+  InternalChatMessagesScreenStackParamList,
+  'CSChatMessagesList' | 'NonCSChatMessagesList'
+>;
 
 export type {
   ChatMessagesScreenRoute,
   ChatMessagesScreenRoutes,
   ChatMessagesScreenStackParamList,
-  Props,
+  InternalChatMessagesScreenStackParamList,
 };

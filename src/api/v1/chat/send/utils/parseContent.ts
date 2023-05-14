@@ -9,19 +9,29 @@ const parseContent = (
       return {
         text: null,
         media: message.content.map((mediaItem) => {
-          if (mediaItem.type === 'gif') {
-            return {
-              is_deleted: mediaItem.isDeleted,
-              media_id: mediaItem.mediaId,
-              type: mediaItem.type,
-              url: mediaItem.url,
-            };
+          switch (mediaItem.type) {
+            case 'gif':
+              return {
+                is_deleted: mediaItem.isDeleted,
+                media_id: mediaItem.mediaId,
+                type: mediaItem.type,
+                url: mediaItem.url,
+              };
+            case 'image':
+              return {
+                is_deleted: mediaItem.isDeleted,
+                type: mediaItem.type,
+                url: mediaItem.url,
+              };
+            case 'video':
+              return {
+                caption: mediaItem.caption,
+                media_id: mediaItem.mediaId,
+                is_deleted: mediaItem.isDeleted,
+                type: mediaItem.type,
+                url: mediaItem.url,
+              };
           }
-          return {
-            is_deleted: mediaItem.isDeleted,
-            type: mediaItem.type,
-            url: mediaItem.url,
-          };
         }),
       };
     case 'iceBreaker':

@@ -3,6 +3,7 @@ import type { TextInputProps } from 'react-native';
 
 export interface Props extends TextInputProps {
   children?: ReactNode;
+  leftSlot?: ReactElement;
   otherRenderedMessageOptions?: ReactElement;
   onSend: (message: string) => void;
 }

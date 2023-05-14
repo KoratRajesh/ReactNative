@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FriendsTab, MatchesTab } from './tabs';
@@ -37,6 +37,10 @@ const ChatListScreen = ({ navigation }: Props) => {
     navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
   };
 
+  const navigateToCSChatRoom = () => {
+    navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
+  };
+
   const navigateToArchiveScreen = () => {
     navigation.navigate('ArchivedChats');
   };
@@ -69,6 +73,13 @@ const ChatListScreen = ({ navigation }: Props) => {
         >
           <MatchesTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
         </Show>
+
+        <Pressable style={styles.csButton} onPress={navigateToCSChatRoom}>
+          <Image
+            source={require('@images/common/boo.webp')}
+            style={styles.csButtonImage}
+          />
+        </Pressable>
       </View>
     </View>
   );

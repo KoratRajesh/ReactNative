@@ -2,6 +2,7 @@ import type { ChatRoom } from '@types';
 
 const QueryKeyGenerator = {
   // Chat data
+  CSChatRoomId: () => ['chatMeta', 'customerSupport'],
   ChatRoom: (roomId: ChatRoom['chatRoomId']) => ['chatRoom', roomId],
   AllChatRoomList: () => ['chatRoom', 'list'],
   ChatRoomList: (
@@ -9,6 +10,11 @@ const QueryKeyGenerator = {
     roomType: 'empty' | 'nonEmpty' | 'both'
   ) => ['chatRoom', 'list', listType, roomType],
   AllChatMessages: () => ['chatMessages'],
+  CSChatMessages: (chatRoomId: ChatRoom['chatRoomId']) => [
+    'chatMessages',
+    'customerSupport',
+    chatRoomId,
+  ],
   ChatMessages: (chatRoomId: ChatRoom['chatRoomId']) => [
     'chatMessages',
     chatRoomId,

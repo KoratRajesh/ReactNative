@@ -37,8 +37,11 @@ const NewMatchesSection = () => {
 
           const navigateToChatScreen = () => {
             navigation.navigate('ChatMessages', {
-              chatRoomId: chatRoomData.chatRoomId,
-              lastMessage: chatRoomData.lastMessageDetails,
+              screen: 'NonCSChatMessagesList',
+              params: {
+                chatRoomId: chatRoomData.chatRoomId,
+                lastMessage: chatRoomData.lastMessageDetails,
+              },
             });
           };
 

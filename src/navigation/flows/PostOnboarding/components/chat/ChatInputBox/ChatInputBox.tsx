@@ -8,13 +8,7 @@ import {
   View,
 } from 'react-native';
 
-import {
-  IconButton,
-  InnerShadowView,
-  SendIcon,
-  Show,
-  ThunderBoltIcon,
-} from '@components';
+import { InnerShadowView, SendIcon, Show } from '@components';
 
 import styles from './styles';
 import { colors, dimensions, innerShadows } from '@foundation';
@@ -23,6 +17,7 @@ import type { Props } from './types';
 
 const ChatInputBox = ({
   children,
+  leftSlot,
   otherRenderedMessageOptions,
   onSend,
   onBlur,
@@ -59,7 +54,8 @@ const ChatInputBox = ({
   };
 
   const hasHeader = isValidElement(children);
-  const isIceBreakerButtonVisible = isTextEmpty && !hasHeader;
+  const isLeftSlotVisible =
+    isValidElement(leftSlot) && isTextEmpty && !hasHeader;
   const isBoxLessRounded = hasHeader || !isTextEmpty;
   const boxShadow = isBoxLessRounded
     ? innerShadows['zero']
@@ -80,6 +76,7 @@ const ChatInputBox = ({
       shadowOffset={boxShadow}
       style={{
         ...styles.box,
+        ...(!isLeftSlotVisible ? styles.emptyLeftSlotBox : null),
         ...(isBoxLessRounded ? styles.lessRoundedBox : null),
         ...(hasHeader ? styles.replyBox : null),
       }}
@@ -89,17 +86,7 @@ const ChatInputBox = ({
         style={[styles.boxContent, isFocused ? styles.focusedBoxContent : null]}
       >
         {/* Icebreaker button */}
-        {/**
-         * TODO: Evaluate whether this should be included in this component. Can be made
-         * composable.
-         */}
-        <Show when={isIceBreakerButtonVisible}>
-          <IconButton
-            colorScheme="yellow"
-            icon={<ThunderBoltIcon size={dimensions[4]} />}
-            size="md"
-          />
-        </Show>
+        <Show when={isLeftSlotVisible}>{leftSlot!}</Show>
 
         {/* Text input */}
         <View
