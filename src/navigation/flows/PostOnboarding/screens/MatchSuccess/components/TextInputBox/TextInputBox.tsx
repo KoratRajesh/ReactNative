@@ -1,7 +1,7 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useEffect, useReducer } from 'react';
 import { View } from 'react-native';
 
-import { Show, Tooltip } from '@components';
+import { IconButton, Show, ThunderBoltIcon, Tooltip } from '@components';
 import { ChatInputBox } from '../../../../components';
 
 import { useToast } from '@providers';
@@ -10,16 +10,14 @@ import { useSendMessageMutation, useUserDetailsQuery } from '@hooks';
 import { createTextMessage } from '@utils';
 
 import styles from './styles';
+import { dimensions } from '@foundation';
 
 import type { BaseTextInputBoxProps, Props } from './types';
 
 const TextInputBox = ({ chatRoomId, matchName, onSendSuccess }: Props) => {
-  const [isTooltipVisible, setIsTooltipVisible] = useState(false);
+  const [isTooltipVisible, showTooltip] = useReducer(() => true, false);
   useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      setIsTooltipVisible(true);
-    }, 2000);
-
+    const timeoutId = setTimeout(showTooltip, 2000);
     return () => clearTimeout(timeoutId);
   }, []);
 
@@ -72,7 +70,19 @@ const BaseTextInputBox = ({
     }
   };
 
-  return <ChatInputBox onFocus={onFocus} onSend={sendTextMessage} />;
+  return (
+    <ChatInputBox
+      leftSlot={
+        <IconButton
+          colorScheme="yellow"
+          icon={<ThunderBoltIcon size={dimensions[4]} />}
+          size="md"
+        />
+      }
+      onFocus={onFocus}
+      onSend={sendTextMessage}
+    />
+  );
 };
 
 export default TextInputBox;

@@ -2,16 +2,24 @@ import { StyleSheet } from 'react-native';
 
 import { dimensions, gridSystem } from '@foundation';
 
+const BUTTON_HEIGHT = dimensions[14];
+
 const styles = StyleSheet.create({
+  iconButton: {
+    alignItems: 'center',
+    aspectRatio: 4 / 3,
+    height: '100%',
+    justifyContent: 'center',
+  },
   iconsWrapper: {
     alignItems: 'baseline',
     flexDirection: 'row',
-    height: dimensions[6],
+    height: BUTTON_HEIGHT,
     justifyContent: 'space-around',
   },
   tabBar: {
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
-    paddingTop: dimensions[4.5],
+    paddingTop: dimensions[0.5],
   },
 });
 

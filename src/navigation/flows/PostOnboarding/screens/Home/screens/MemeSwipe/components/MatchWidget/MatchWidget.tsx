@@ -32,17 +32,14 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
     profileReviewState === ReviewState.Rejected ||
     profileReviewState === ReviewState.UnderReview;
 
-  const { data, isFetching } = useMatchSuggestionsQuery({
-    onSuccess: (data) => {
+  const { data: widgetDetails, isFetching } = useMatchSuggestionsQuery({
+    select: (data) => data.widgetDetails,
+    onSuccess: ({ isProgressBarVisible, progressBarDetails }) => {
       if (
-        data.isWidgetVisible &&
-        data.widgetDetails.isProgressBarVisible &&
-        data.widgetDetails.progressBarDetails.memeSwipeCount >
-          MemeSwipeCountManager.swipeCount
+        isProgressBarVisible &&
+        progressBarDetails.memeSwipeCount > MemeSwipeCountManager.swipeCount
       ) {
-        MemeSwipeCountManager.initialize(
-          data.widgetDetails.progressBarDetails.memeSwipeCount
-        );
+        MemeSwipeCountManager.initialize(progressBarDetails.memeSwipeCount);
       }
     },
   });
@@ -66,8 +63,8 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
 
   const matchData =
     latestReactionOnMatchRec === 'schmooze'
-      ? data?.widgetDetails.schmoozeDetails
-      : data?.widgetDetails.snoozeDetails;
+      ? widgetDetails?.schmoozeDetails
+      : widgetDetails?.snoozeDetails;
 
   return (
     <View style={styles.wrapper}>
@@ -77,12 +74,12 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
       >
         <Show fallback={<LoadingState />} when={!isFetching}>
           <Show
-            when={data?.widgetDetails.isProgressBarVisible ?? true}
+            when={widgetDetails?.isProgressBarVisible ?? true}
             fallback={
               <FirstLockedMatchesState
                 percentComplete={getFetchMatchPercent(memeSwipeCount)}
                 profilePicList={
-                  data?.widgetDetails.progressBarDetails.picUrlList ?? []
+                  widgetDetails?.progressBarDetails.picUrlList ?? []
                 }
               />
             }

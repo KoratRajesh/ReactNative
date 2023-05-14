@@ -20,17 +20,23 @@ const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   SchmoozedYouMatches: HeartIcon,
 } as const;
 
+const BUTTON_HEIGHT = dimensions[8];
+
 const TabBar = ({ navigation, state }: Props) => {
   const { bottom } = useSafeAreaInsets();
   const footerStyle = {
     ...styles.tabBar,
     paddingBottom: Math.max(
-      bottom,
-      Platform.select({
-        android: dimensions[6],
-        ios: dimensions[8],
-        default: dimensions[6],
-      })
+      0,
+      Math.max(
+        bottom,
+        Platform.select({
+          android: dimensions[6],
+          ios: dimensions[8],
+          default: dimensions[6],
+        })
+      ) -
+        BUTTON_HEIGHT / 2
     ),
   };
 
@@ -69,6 +75,7 @@ const TabBar = ({ navigation, state }: Props) => {
     return (
       <Pressable
         key={route.name}
+        style={styles.iconButton}
         onLongPress={longPressHandler}
         onPress={openTab}
       >

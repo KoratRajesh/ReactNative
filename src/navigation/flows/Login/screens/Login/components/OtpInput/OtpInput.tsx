@@ -53,9 +53,9 @@ const OtpInput = ({
       <View style={styles.digitBoxList}>{renderedDigitBoxes}</View>
 
       <TextField
+        autoFocus
         caretHidden
         disableFullscreenUI
-        autoCapitalize="characters"
         autoComplete="sms-otp"
         autoCorrect={false}
         blurOnSubmit={false}

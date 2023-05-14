@@ -1,4 +1,4 @@
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 
 import styles from './styles';
@@ -18,12 +18,6 @@ const LockedAvatar = ({ imageUrl }: Props) => {
         source={imageUrl ?? DUMMY_PROFILE_URL}
         style={styles.lockedAvatar}
       />
-      <View style={styles.lockWrapper}>
-        <Image
-          source={require('@images/meme-swipe-screen/lock.webp')}
-          style={styles.lock}
-        />
-      </View>
     </View>
   );
 };

@@ -3,7 +3,7 @@ import { Image } from 'react-native';
 
 import { BaseButton } from '@components';
 
-import { useAuth, useUpdateUserOnboardedStatus } from '@hooks';
+import { useAuth } from '@hooks';
 
 import { Logger } from '@utils';
 
@@ -14,13 +14,10 @@ const GoogleSignInButton = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const signInWithGoogle = useAuth((auth) => auth.signInWithGoogle);
-  const updateOnboardingStatus = useUpdateUserOnboardedStatus();
-
   const signInUserWithGoogle = async () => {
     try {
       setIsLoading(true);
-      const { isOnboardingComplete } = await signInWithGoogle();
-      updateOnboardingStatus(isOnboardingComplete);
+      await signInWithGoogle();
     } catch (error) {
       Logger.error({
         error: new Error('Failed to sign in with Google', { cause: error }),

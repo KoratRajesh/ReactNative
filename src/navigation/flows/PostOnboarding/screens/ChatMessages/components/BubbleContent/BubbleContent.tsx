@@ -18,53 +18,59 @@ import { colors, dimensions } from '@foundation';
 import type { GifProps, Props } from './types';
 import type { ReplyMediaMessage, ReplyTextMessage } from '@types';
 
-const BubbleContent = ({ message, otherUserName, selfId, selfName }: Props) => {
+const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
   // TODO: Handle messages based on `sendStatus` key.
   let renderedMessage: ReactNode | null = null;
-  if (message.type === 'text' || message.type === 'textReply') {
-    renderedMessage = (
-      <StyledText style={styles.text} variant="b2-m">
-        {message.content}
-      </StyledText>
-    );
-  } else if (
-    (message.type === 'media' || message.type === 'mediaReply') &&
-    message.content.length > 0
-  ) {
-    const messageContent = message.content[0];
-    switch (messageContent.type) {
-      case 'gif': {
-        const gifId = getGifId(messageContent.url);
-        renderedMessage = <Gif id={gifId} />;
-        break;
-      }
-      case 'image': {
-        const messageId = message.messageId;
+  if (message.content.length > 0) {
+    switch (message.type) {
+      case 'text':
+      case 'textReply': {
         renderedMessage = (
-          <Image
-            contentFit="cover"
-            recyclingKey={messageId}
-            source={messageContent.previewUrl}
-            style={styles.media}
-          />
+          <StyledText style={styles.text} variant="b2-m">
+            {message.content}
+          </StyledText>
         );
         break;
       }
-      case 'video': {
-        const messageId = message.messageId;
-        renderedMessage = (
-          <>
-            <Image
-              contentFit="cover"
-              recyclingKey={messageId}
-              source={messageContent.thumbnailUrl}
-              style={styles.media}
-            />
-            <View style={[styles.media, styles.videoOverlay]}>
-              <PlayIcon color={colors.white} size={dimensions[13]} />
-            </View>
-          </>
-        );
+      case 'media':
+      case 'mediaReply': {
+        const messageContent = message.content[0];
+        switch (messageContent.type) {
+          case 'gif': {
+            const gifId = getGifId(messageContent.url);
+            renderedMessage = <Gif id={gifId} />;
+            break;
+          }
+          case 'image': {
+            const messageId = message.messageId;
+            renderedMessage = (
+              <Image
+                contentFit="cover"
+                recyclingKey={messageId}
+                source={messageContent.previewUrl}
+                style={styles.media}
+              />
+            );
+            break;
+          }
+          case 'video': {
+            const messageId = message.messageId;
+            renderedMessage = (
+              <>
+                <Image
+                  contentFit="cover"
+                  recyclingKey={messageId}
+                  source={messageContent.thumbnailUrl}
+                  style={styles.media}
+                />
+                <View style={[styles.media, styles.videoOverlay]}>
+                  <PlayIcon color={colors.white} size={dimensions[13]} />
+                </View>
+              </>
+            );
+            break;
+          }
+        }
         break;
       }
     }
@@ -78,7 +84,7 @@ const BubbleContent = ({ message, otherUserName, selfId, selfName }: Props) => {
     (message.type === 'textReply' && !message.reply.isDeleted);
   if (isReplyVisible) {
     repliedToMessageSenderName =
-      message.reply.senderId === selfId ? selfName : otherUserName;
+      message.reply.senderId === selfId ? 'You' : otherUserName;
   }
 
   return (

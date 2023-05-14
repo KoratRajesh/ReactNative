@@ -1,5 +1,4 @@
 export { default as useArtistSearchQuery } from './useArtistSearchQuery';
-export { default as useIsUserOnboarded } from './useIsUserOnboarded';
 export { default as useMemeSeedsPrefetcher } from './useMemeSeedsPrefetcher';
 export {
   default as useMemeSeedsQuery,

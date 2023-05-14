@@ -1,5 +1,7 @@
 import { StyleSheet } from 'react-native';
 
+import { convertBase100ToHex } from '@utils';
+
 import {
   borderRadii,
   borderWidths,
@@ -18,6 +20,28 @@ const styles = StyleSheet.create({
     gap: dimensions[4],
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
     paddingVertical: dimensions[3],
+  },
+  csButton: {
+    aspectRatio: 1 / 1,
+    backgroundColor: colors.white,
+    borderRadius: borderRadii['full'],
+    bottom: dimensions[4],
+    elevation: 10,
+    height: dimensions[13],
+    position: 'absolute',
+    right: dimensions[4],
+    shadowColor: colors.black + convertBase100ToHex(24),
+    shadowOffset: {
+      height: 1,
+      width: 0,
+    },
+    shadowOpacity: 1,
+    shadowRadius: 6,
+  },
+  csButtonImage: {
+    aspectRatio: 1 / 1,
+    borderRadius: borderRadii['full'],
+    flex: 1,
   },
   header: {
     alignItems: 'center',

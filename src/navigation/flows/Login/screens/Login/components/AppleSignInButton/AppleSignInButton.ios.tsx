@@ -3,7 +3,7 @@ import { Image } from 'react-native';
 
 import { BaseButton } from '@components';
 
-import { useAuth, useUpdateUserOnboardedStatus } from '@hooks';
+import { useAuth } from '@hooks';
 
 import { Logger } from '@utils';
 
@@ -14,13 +14,10 @@ const AppleSignInButton = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const signInWithApple = useAuth((auth) => auth.signInWithApple);
-  const updateOnboardingStatus = useUpdateUserOnboardedStatus();
-
   const signInUserWithApple = async () => {
     try {
       setIsLoading(true);
-      const { isOnboardingComplete } = await signInWithApple();
-      updateOnboardingStatus(isOnboardingComplete);
+      await signInWithApple();
     } catch (error) {
       Logger.error({
         error: new Error('Failed to sign in with Apple', { cause: error }),

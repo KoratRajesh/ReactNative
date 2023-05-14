@@ -1,8 +1,9 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
-  ChatMessagesListScreen,
+  CSChatMessagesListScreen,
   MessageMediaScreen,
+  NonCSChatMessagesListScreen,
   SelectedChatMessageScreen,
 } from './screens';
 
@@ -13,23 +14,26 @@ import { Toast } from '@components';
 
 import navigatorOptions from '../../../navigatorOptions';
 
-import type { ChatMessagesScreenStackParamList, Props } from './types';
+import type { InternalChatMessagesScreenStackParamList } from './types';
 
 const ChatMessagesScreenStack =
-  createNativeStackNavigator<ChatMessagesScreenStackParamList>();
+  createNativeStackNavigator<InternalChatMessagesScreenStackParamList>();
 
-const ChatMessagesScreen = ({ route }: Props) => {
+const ChatMessagesScreen = () => {
   return (
     <ReplyProvider>
       <ToastProvider toastComponent={Toast}>
         <ChatMessagesScreenStack.Navigator
-          initialRouteName="ChatMessagesList"
+          initialRouteName="NonCSChatMessagesList"
           screenOptions={navigatorOptions}
         >
           <ChatMessagesScreenStack.Screen
-            component={ChatMessagesListScreen}
-            initialParams={route.params}
-            name="ChatMessagesList"
+            component={CSChatMessagesListScreen}
+            name="CSChatMessagesList"
+          />
+          <ChatMessagesScreenStack.Screen
+            component={NonCSChatMessagesListScreen}
+            name="NonCSChatMessagesList"
           />
           <ChatMessagesScreenStack.Screen
             component={MessageMediaScreen}

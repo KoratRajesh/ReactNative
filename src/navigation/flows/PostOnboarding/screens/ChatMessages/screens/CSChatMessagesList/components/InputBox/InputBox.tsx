@@ -1,0 +1,126 @@
+import { View } from 'react-native';
+
+import { ChatInputBox, ChatInputBoxReplyTag } from '@components';
+import { ImageSendButton } from '../../../../components';
+
+import { useSendCSMessageMutation, useUserDetailsQuery } from '@hooks';
+import { useReply } from '../../../../providers';
+
+import { createMediaMessage } from '../../../../utils';
+import { createTextMessage, Logger } from '@utils';
+
+import styles from './styles';
+import { gridSystem } from '@foundation';
+
+import type { Props } from './types';
+import type { MediaMessage, TextMessage, UserSentMessage } from '@types';
+
+const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
+
+const InputBox = ({ chatRoomId }: Props) => {
+  const [replyDetails, dispatchReply] = useReply();
+  const hasReply = Object.keys(replyDetails).length > 0;
+  const clearReply = () => dispatchReply({ type: 'clear' });
+
+  const { data: userId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
+
+  const { mutate } = useSendCSMessageMutation({ onMutate: clearReply });
+  const sendMessage = (messageText: string) => {
+    if (!chatRoomId) {
+      const error = new Error(
+        'Cannot send message since CS chat room ID is not available.'
+      );
+      Logger.error({ error });
+      throw error;
+    }
+
+    if (!userId) {
+      const error = new Error(
+        'Cannot send message since self user ID is not available.'
+      );
+      Logger.error({ error });
+      throw error;
+    }
+
+    const message = hasReply
+      ? createTextMessage({
+          content: messageText,
+          senderId: userId,
+          type: 'textReply',
+          reply: replyDetails.message as TextMessage | MediaMessage,
+        })
+      : createTextMessage({
+          content: messageText,
+          senderId: userId,
+          type: 'text',
+        });
+
+    mutate({ chatRoomId, message });
+  };
+
+  const sendImage = (localImagePath: string) => {
+    if (!chatRoomId) {
+      const error = new Error(
+        'Cannot send message since CS chat room ID is not available.'
+      );
+      Logger.error({ error });
+      throw error;
+    }
+
+    if (!userId) {
+      const error = new Error(
+        'Cannot send message since self user ID is not available.'
+      );
+      Logger.error({ error });
+      throw error;
+    }
+
+    const message = replyDetails.message
+      ? createMediaMessage({
+          content: [{ url: localImagePath, type: 'image' }],
+          senderId: userId,
+          type: 'mediaReply',
+          reply: replyDetails.message as TextMessage | MediaMessage,
+          width: CHAT_BUBBLE_WIDTH,
+        })
+      : createMediaMessage({
+          content: [{ url: localImagePath, type: 'image' }],
+          senderId: userId,
+          type: 'media',
+          width: CHAT_BUBBLE_WIDTH,
+        });
+
+    mutate({ chatRoomId, message });
+  };
+
+  const renderedReplyTag = hasReply ? (
+    <View style={styles.replyAndDividerWrapper}>
+      <ChatInputBoxReplyTag
+        reply={replyDetails?.message as UserSentMessage}
+        senderName={replyDetails?.senderName as string}
+        onClear={clearReply}
+      />
+      <View style={styles.divider} />
+    </View>
+  ) : null;
+
+  return (
+    <View style={styles.wrapper}>
+      <ChatInputBox
+        otherRenderedMessageOptions={
+          <View style={styles.imageIconWrapper}>
+            <ImageSendButton onSend={sendImage} />
+          </View>
+        }
+        onSend={sendMessage}
+      >
+        {renderedReplyTag}
+      </ChatInputBox>
+    </View>
+  );
+};
+
+export default InputBox;

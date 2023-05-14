@@ -18,18 +18,13 @@ const Y_CUTOFF = Math.min(SCREEN_HEIGHT / 3, 60);
 
 const MAX_RENDERED_MEMES = 3;
 
-const CardStack = ({ itemsData, onSwipe, onPressShare }: Props) => {
+const CardStack = ({ list, onSwipe, onPressShare }: Props) => {
   const renderedCards: JSX.Element[] = [];
-  const maxRenderedCardsCount = Math.min(itemsData.length, MAX_RENDERED_MEMES);
+  const maxRenderedCardsCount = Math.min(list.length, MAX_RENDERED_MEMES);
 
-  let currentIterator = itemsData.firstNode;
-  for (
-    let index = 0;
-    index < maxRenderedCardsCount && currentIterator;
-    index++
-  ) {
+  for (let index = 0; index < maxRenderedCardsCount; index++) {
     const isFirstCard = index === 0;
-    const itemData = currentIterator.value;
+    const itemData = list[index];
 
     const renderedCardLayer = itemData.isPromo ? (
       <PromoCard data={itemData} isFirst={isFirstCard} />
@@ -66,8 +61,6 @@ const CardStack = ({ itemsData, onSwipe, onPressShare }: Props) => {
         {renderedCardLayer}
       </Swipeable>
     );
-
-    currentIterator = currentIterator.next;
   }
 
   return <View style={styles.wrapper}>{renderedCards}</View>;

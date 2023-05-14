@@ -2,7 +2,6 @@ import type { UserDetailsFormFieldAttributes } from '../../types';
 
 export interface Props {
   formFields: UserDetailsFormFieldAttributes[];
-  onFormFillStart?: () => void;
   onFormFillComplete?: () => void;
 }
 

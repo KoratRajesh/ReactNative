@@ -30,6 +30,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[2],
     width: '100%',
   },
+  emptyLeftSlotBox: { paddingHorizontal: NON_EMPTY_BOX_PADDING },
   focusedBoxContent: { gap: dimensions[2.5] },
   input: {
     ...inputTextVariant,

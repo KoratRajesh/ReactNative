@@ -44,11 +44,7 @@ const formStepReducer = (
   }
 };
 
-const ProfileCard = ({
-  formFields,
-  onFormFillComplete,
-  onFormFillStart,
-}: Props) => {
+const ProfileCard = ({ formFields, onFormFillComplete }: Props) => {
   const [profilePicUri, setProfilePicUri] = useState<string>('');
   const [{ isOnFormStep }, dispatchFormStep] = useReducer(formStepReducer, {
     isOnFormStep: false,
@@ -61,10 +57,6 @@ const ProfileCard = ({
   const openDetailsForm = () => {
     dispatchFormStep({ type: 'SHOW_FORM_STEP' });
     increaseProgress();
-
-    if (onFormFillStart) {
-      onFormFillStart();
-    }
   };
 
   return (

@@ -82,10 +82,6 @@ const saveUserDataToStorage = (data: UserProfile) => {
   primitiveStorage.set(UserInfoStorageKeys.FirstName, data.firstName);
   primitiveStorage.set(UserInfoStorageKeys.Gender, data.gender);
   primitiveStorage.set(
-    UserInfoStorageKeys.IsOnboardingComplete,
-    data.isOnboardingComplete
-  );
-  primitiveStorage.set(
     UserInfoStorageKeys.MatchWithGenders,
     JSON.stringify(data.matchWithGenders)
   );
@@ -149,12 +145,6 @@ const getUserDataFromStorage = () => {
     userData.gender = primitiveStorage.getString(
       UserInfoStorageKeys.Gender
     ) as Gender;
-  }
-
-  if (primitiveStorage.contains(UserInfoStorageKeys.IsOnboardingComplete)) {
-    userData.isOnboardingComplete = primitiveStorage.getBoolean(
-      UserInfoStorageKeys.IsOnboardingComplete
-    ) as boolean;
   }
 
   if (primitiveStorage.contains(UserInfoStorageKeys.MatchWithGenders)) {

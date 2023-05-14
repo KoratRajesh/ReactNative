@@ -1,11 +1,12 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
 import type {
+  ChatMessagesScreenStackParamList,
   HomeScreenTabParamList,
   UserProfileScreenStackParamList,
 } from './screens';
 
-import type { ChatRoom, DateStampMessage, Message } from '@types';
+import type { ChatRoom } from '@types';
 
 const PostOnboardingFlowRoutes = [
   'AllChats',
@@ -23,10 +24,7 @@ type PostOnboardingFlowRoute = typeof PostOnboardingFlowRoutes[number];
 type PostOnboardingFlowStackParamList = {
   AllChats: { type: 'matches' | 'friends' };
   ArchivedChats: undefined;
-  ChatMessages: {
-    chatRoomId: ChatRoom['chatRoomId'];
-    lastMessage?: Exclude<Message, DateStampMessage> | null;
-  };
+  ChatMessages: NavigatorScreenParams<ChatMessagesScreenStackParamList>;
   Home: NavigatorScreenParams<HomeScreenTabParamList>;
   MatchProfile: {
     chatRoomId: ChatRoom['chatRoomId'];

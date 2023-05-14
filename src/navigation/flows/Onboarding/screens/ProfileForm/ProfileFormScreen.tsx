@@ -5,8 +5,6 @@ import { OutlinedText, ScreenFrame, WavyBottomSheetHost } from '@components';
 import { KeyboardAccessoryViewHost, ProfileCard } from './components';
 import { ProfileProgressBar } from '../../components';
 
-import { useStartOnboardingHandler } from '../../providers';
-
 import styles from './styles';
 import { dimensions } from '@foundation';
 
@@ -22,7 +20,6 @@ const ProfileFormScreen = ({ navigation, route }: Props) => {
     navigation.navigate('MatchPreferences');
   };
 
-  const processStartHandler = useStartOnboardingHandler();
   useBackHandler();
   return (
     <ScreenFrame>
@@ -38,7 +35,6 @@ const ProfileFormScreen = ({ navigation, route }: Props) => {
             <ProfileCard
               formFields={route.params.formFields}
               onFormFillComplete={goToMatchPreferencesScreen}
-              onFormFillStart={processStartHandler}
             />
           </View>
         </View>

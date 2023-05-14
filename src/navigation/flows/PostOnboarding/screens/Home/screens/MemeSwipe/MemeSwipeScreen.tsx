@@ -5,6 +5,7 @@ import { OutlinedText, Show, BottomSheetRef } from '@components';
 import {
   CardStack,
   MatchWidget,
+  MatchWidgetVisibilityDetector,
   MemeLoadingFallback,
   MemeVibeSheetButton,
 } from './components';
@@ -87,12 +88,12 @@ const ContentContainer = ({
   shareCallback,
 }: ContentContainerProps) => {
   const { data, isError, isFetching, refetch } = useSwipeableContent();
-  const dataQueue = data ? data.queue : null;
+  const dataList = data?.list ?? [];
 
   const queryClient = useQueryClient();
   const { mutate } = useSwipeContentMutation({
     onMutate: () => {
-      if ((dataQueue?.length ?? 0) <= MIN_MEMES_COUNT && !isFetching) {
+      if (dataList.length <= MIN_MEMES_COUNT && !isFetching) {
         refetch();
       }
 
@@ -107,14 +108,14 @@ const ContentContainer = ({
     },
   });
 
-  const isEmptyAndLoading = (dataQueue?.length ?? 0) === 0 && isFetching;
+  const isEmptyAndLoading = (dataList?.length ?? 0) === 0 && isFetching;
 
   const swipeHandler = (args: {
     action: MemeSwipeAction;
     memeId: number;
     shownAt: Date;
   }) => {
-    const swipedMeme = dataQueue?.first;
+    const swipedMeme = dataList[0];
     if (!swipedMeme) {
       return;
     }
@@ -141,13 +142,15 @@ const ContentContainer = ({
   // TODO: Add error fallback
   return (
     <>
-      <Pressable onPress={onMatchWidgetPress}>
-        <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
-      </Pressable>
+      <MatchWidgetVisibilityDetector>
+        <Pressable onPress={onMatchWidgetPress}>
+          <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
+        </Pressable>
+      </MatchWidgetVisibilityDetector>
       <Show when={!isError}>
         <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
           <CardStack
-            itemsData={dataQueue!}
+            list={dataList}
             onPressShare={shareCallback}
             onSwipe={swipeHandler}
           />

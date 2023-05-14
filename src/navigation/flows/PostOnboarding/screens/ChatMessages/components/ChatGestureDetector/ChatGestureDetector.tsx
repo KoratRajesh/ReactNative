@@ -1,0 +1,97 @@
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, {
+  Extrapolation,
+  interpolate,
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import * as Haptics from 'expo-haptics';
+
+import { ReplyIcon } from '@components';
+
+import styles from './styles';
+import { colors, dimensions } from '@foundation';
+
+import type { Props } from './types';
+
+const MAX_TRANSLATION = dimensions[20];
+const CUTOFF_DISTANCE = dimensions[10];
+
+const ChatGestureDetector = ({
+  children,
+  style,
+  onLongPress,
+  onSwipe,
+}: Props) => {
+  const longPressGesture = Gesture.LongPress().onStart(() => {
+    runOnJS(Haptics.impactAsync)(Haptics.ImpactFeedbackStyle.Light);
+    if (onLongPress) {
+      runOnJS(onLongPress)();
+    }
+  });
+
+  const translateX = useSharedValue(0);
+  const wrapperStyle = useAnimatedStyle(() => {
+    return {
+      position: 'relative',
+      transform: [{ translateX: translateX.value }],
+    };
+  });
+
+  const replyIconWrapperStyle = useAnimatedStyle(() => {
+    return {
+      opacity: interpolate(translateX.value, [0, MAX_TRANSLATION], [0, 1]),
+      left: -MAX_TRANSLATION,
+      width: MAX_TRANSLATION,
+    };
+  });
+
+  const swipeGesture = Gesture.Pan()
+    .activeOffsetX(0)
+    .activeOffsetY(2000)
+    .onUpdate((e) => {
+      translateX.value = interpolate(
+        e.translationX,
+        [
+          0,
+          MAX_TRANSLATION,
+          MAX_TRANSLATION * 2,
+          MAX_TRANSLATION * 3,
+          MAX_TRANSLATION * 4,
+        ],
+        [
+          0,
+          MAX_TRANSLATION * 0.75,
+          MAX_TRANSLATION * 1.1,
+          MAX_TRANSLATION * 1.35,
+          MAX_TRANSLATION * 1.5,
+        ],
+        Extrapolation.CLAMP
+      );
+    })
+    .onEnd((e) => {
+      translateX.value = withTiming(0);
+      if (e.translationX >= CUTOFF_DISTANCE) {
+        runOnJS(Haptics.impactAsync)(Haptics.ImpactFeedbackStyle.Light);
+        runOnJS(onSwipe)();
+      }
+    });
+
+  const composedGesture = Gesture.Race(swipeGesture, longPressGesture);
+
+  return (
+    <GestureDetector gesture={composedGesture}>
+      <Animated.View style={[style, wrapperStyle]}>
+        <Animated.View style={[styles.iconWrapper, replyIconWrapperStyle]}>
+          <ReplyIcon color={colors.vampireBlack} size={dimensions[6]} />
+        </Animated.View>
+
+        {children}
+      </Animated.View>
+    </GestureDetector>
+  );
+};
+
+export default ChatGestureDetector;
