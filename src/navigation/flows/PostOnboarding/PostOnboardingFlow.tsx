@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import * as RNUxcam from 'react-native-ux-cam';
 
 import {
   AllChatsScreen,
@@ -12,15 +14,14 @@ import {
   UserProfileScreen,
 } from './screens';
 
-import { ToastProvider } from '@providers';
 import { Toast } from '@components';
-import * as RNUxcam from 'react-native-ux-cam';
+import { ToastProvider } from '@providers';
+
+import { useUserDetailsQuery } from '@hooks';
 
 import navigatorOptions from '../navigatorOptions';
 
 import type { PostOnboardingFlowStackParamList } from './types';
-import { useEffect } from 'react';
-import { useUserDetailsQuery } from '@hooks';
 
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();

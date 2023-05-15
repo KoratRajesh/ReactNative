@@ -76,17 +76,17 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
           <Show
             when={widgetDetails?.isProgressBarVisible ?? true}
             fallback={
-              <FirstLockedMatchesState
-                percentComplete={getFetchMatchPercent(memeSwipeCount)}
-                profilePicList={
-                  widgetDetails?.progressBarDetails.picUrlList ?? []
-                }
+              <PostMatchReactionState
+                profilePicList={matchData?.picUrlList ?? []}
+                title={matchData?.label ?? ''}
               />
             }
           >
-            <PostMatchReactionState
-              profilePicList={matchData?.picUrlList ?? []}
-              title={matchData?.label ?? ''}
+            <FirstLockedMatchesState
+              percentComplete={getFetchMatchPercent(memeSwipeCount)}
+              profilePicList={
+                widgetDetails?.progressBarDetails.picUrlList ?? []
+              }
             />
           </Show>
         </Show>

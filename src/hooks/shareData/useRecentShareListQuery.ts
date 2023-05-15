@@ -1,8 +1,11 @@
-import { useSignInStatus, useUserDetailsQuery } from '@hooks';
 import { useQuery } from '@tanstack/react-query';
-import { Logger, QueryKeyGenerator } from '@utils';
 import firestore from '@react-native-firebase/firestore';
+
+import { useSignInStatus } from '../auth';
+import { useUserDetailsQuery } from '../userDetails';
+
 import { getParsedRecentList } from './utils';
+import { Logger, QueryKeyGenerator } from '@utils';
 
 const useRecentShareListQuery = ({ ...options }) => {
   const { isSignedIn } = useSignInStatus();
@@ -13,7 +16,7 @@ const useRecentShareListQuery = ({ ...options }) => {
 
   const REQUEST_RETRY_COUNT = 3;
 
-  const chatListQuery = useQuery({
+  const recentShareListQuery = useQuery({
     queryKey: QueryKeyGenerator.RecentlySharedUsers(),
     queryFn: async () => {
       if (!userId) {
@@ -35,12 +38,14 @@ const useRecentShareListQuery = ({ ...options }) => {
     retry: REQUEST_RETRY_COUNT,
     onError: (error) => {
       Logger.error({
-        error: new Error('Failed to fetch chatrooms list', { cause: error }),
+        error: new Error('Failed to fetch recently shared users list', {
+          cause: error,
+        }),
       });
     },
     ...options,
   });
-  return chatListQuery;
+  return recentShareListQuery;
 };
 
 export default useRecentShareListQuery;
