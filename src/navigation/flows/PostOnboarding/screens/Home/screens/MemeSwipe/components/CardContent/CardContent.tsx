@@ -40,10 +40,10 @@ const CardContent = ({
 
       <View style={styles.actionBar}>
         <Pressable onPress={onPressShare}>
-          <ShareIcon color={colors.black} size={dimensions[6]} />
+          <ShareIcon color={colors.white} size={dimensions[8]} />
         </Pressable>
         <Pressable onPress={onPressShare}>
-          <BookmarkIcon color={colors.black} size={dimensions[6]} />
+          <BookmarkIcon color={colors.white} size={dimensions[8]} />
         </Pressable>
       </View>
     </View>

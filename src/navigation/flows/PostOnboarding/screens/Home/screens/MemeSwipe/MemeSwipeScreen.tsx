@@ -35,7 +35,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const [currentMeme, setCurrentMeme] = useState<MemeSwipeableItem>();
-  const { data: opStatus } = useOpStatusQuery({});
+  const { data: opStatus, isLoading: opStatusLoading } = useOpStatusQuery({});
   const goToProfileScreen = () => {
     // TODO: Reset to UserProfileOverview
     navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
@@ -65,14 +65,16 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       </View>
 
       <View style={styles.contentWrapper}>
-        <Show fallback={<InviteCard />} when={!!opStatus?.is_launched}>
-          <ContentContainer
-            shareCallback={(item) => {
-              setCurrentMeme(item);
-            }}
-            onMatchWidgetPress={navigateToMatchSuggestionsTab}
-          />
-        </Show>
+        {!opStatusLoading && (
+          <Show fallback={<InviteCard />} when={!!opStatus?.is_launched}>
+            <ContentContainer
+              shareCallback={(item) => {
+                setCurrentMeme(item);
+              }}
+              onMatchWidgetPress={navigateToMatchSuggestionsTab}
+            />
+          </Show>
+        )}
         {/* <InviteCard /> */}
       </View>
       <MemeShareSheet
