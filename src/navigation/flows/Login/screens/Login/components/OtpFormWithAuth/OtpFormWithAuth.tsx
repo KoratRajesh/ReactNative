@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { OtpFormWithAuthProps } from './types';
-import { useAuth, useUpdateUserOnboardedStatus } from '@hooks';
 import { shallow } from 'zustand/shallow';
-import { Logger } from '@utils';
-import OtpForm from '../OtpForm/OtpForm';
 
-const OtpFormWithAuth = ({ onOtpVerification }: OtpFormWithAuthProps) => {
+import OtpForm from '../OtpForm';
+
+import { useAuth } from '@hooks';
+
+import { Logger } from '@utils';
+
+import type { Props } from './types';
+
+const OtpFormWithAuth = ({ onOtpVerification }: Props) => {
   const [isSigningInFromBackground, setIsSigningInFromBackground] =
     useState<boolean>(false);
   const isSigningInManually = useRef(false);
 
-  const updateOnboardingStatus = useUpdateUserOnboardedStatus();
   const { signInWithUserDetails, listenToFirebaseAuthState } = useAuth(
     (auth) => ({
       signInWithUserDetails: auth.signInWithUserDetails,
@@ -22,13 +25,7 @@ const OtpFormWithAuth = ({ onOtpVerification }: OtpFormWithAuthProps) => {
   const signInUserWithOtp = async (otp: string) => {
     try {
       isSigningInManually.current = true;
-      const { isOnboardingComplete } = await onOtpVerification(otp);
-      updateOnboardingStatus(isOnboardingComplete);
-    } catch (error) {
-      Logger.error({
-        error: new Error('Failed to sign in with number', { cause: error }),
-      });
-      throw new Error(error);
+      await onOtpVerification(otp);
     } finally {
       isSigningInManually.current = false;
     }
@@ -42,20 +39,13 @@ const OtpFormWithAuth = ({ onOtpVerification }: OtpFormWithAuthProps) => {
         }
 
         signInWithUserDetails(userDetails)
-          .then(({ isOnboardingComplete }) => {
-            updateOnboardingStatus(isOnboardingComplete);
-          })
           .catch((error) => Logger.error({ error }))
           .finally(() => setIsSigningInFromBackground(false));
       }
     });
 
     return unsubscribe;
-  }, [
-    updateOnboardingStatus,
-    listenToFirebaseAuthState,
-    signInWithUserDetails,
-  ]);
+  }, [listenToFirebaseAuthState, signInWithUserDetails]);
 
   return (
     <OtpForm

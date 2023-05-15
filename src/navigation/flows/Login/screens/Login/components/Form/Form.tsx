@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import Constants from 'expo-constants';
 
 import { Show } from '@components';
+import OtpFormWithAuth from '../OtpFormWithAuth';
 import OtpFormButtons from '../OtpFormButtons';
 import PhoneNumberForm from '../PhoneNumberForm';
 import SocialLoginButtons from '../SocialLoginButtons';
@@ -12,7 +13,6 @@ import { useNumberLogin } from '../../hooks';
 import styles from './styles';
 
 import type { FormProps } from './types';
-import OtpFormWithAuth from '../OtpFormWithAuth';
 
 const COUNTRY_CODE: string = Constants.expoConfig?.extra?.countryCode;
 const COUNTRY_NAME: string = Constants.expoConfig?.extra?.countryName;
@@ -54,4 +54,5 @@ const Form = ({ currentScreen, setCurrentScreen }: FormProps) => {
     </View>
   );
 };
+
 export default Form;

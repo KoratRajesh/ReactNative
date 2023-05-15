@@ -61,7 +61,7 @@ const useNumberLogin = ({ countryCode }: Args) => {
         throw new Error('OTP cannot be verified before it is sent!');
       }
 
-      return await signInWithOtp(otp, data.confirmation);
+      await signInWithOtp(otp, data.confirmation);
     } catch (error) {
       throw new Error(error.message);
     }

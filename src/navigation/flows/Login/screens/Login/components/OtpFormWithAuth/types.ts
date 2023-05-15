@@ -1,3 +1,3 @@
-export interface OtpFormWithAuthProps {
+export interface Props {
   onOtpVerification: (otp: string) => Promise<void>;
 }

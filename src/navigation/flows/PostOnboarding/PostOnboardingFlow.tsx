@@ -70,6 +70,7 @@ const PostOnboardingFlow = () => {
           options={{
             animation: 'slide_from_bottom',
             presentation: 'fullScreenModal',
+            animationDuration: 600,
           }}
         />
         <PostOnboardingFlowStack.Screen
