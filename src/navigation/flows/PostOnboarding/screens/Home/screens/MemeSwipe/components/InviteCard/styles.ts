@@ -2,12 +2,16 @@ import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
-  buttonView: { marginHorizontal: dimensions[5], marginTop: dimensions[3] },
+  buttonView: {
+    marginBottom: dimensions[6.5],
+    marginHorizontal: dimensions[5],
+  },
   extraText: {
     marginBottom: dimensions[8],
     textAlign: 'center',
   },
   helpText: {
+    marginBottom: dimensions[3],
     marginTop: dimensions[15],
     textAlign: 'center',
   },

@@ -7,32 +7,40 @@ import { Button, StyledText } from '@components';
 const InviteCard = () => {
   return (
     <CardFrame>
-      <View style={{ flex: 1, flexDirection: 'column' }}>
-        <Image
-          source={require('@assets/images/meme-swipe-screen/minnions.webp')}
-          style={styles.image}
-        />
-        <StyledText style={styles.waitingListText} variant="b-ultra">
-          You have joined the waitlist!
-        </StyledText>
-        <StyledText style={styles.extraText} variant="b1">
-          You join 10K+ Indians who will all be let into Schmooze at the same
-          time
-        </StyledText>
-        <View style={styles.moreFunView}>
+      <View
+        style={{
+          flexGrow: 1,
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+        }}
+      >
+        <View>
+          <Image
+            source={require('@assets/images/meme-swipe-screen/minnions.webp')}
+            style={styles.image}
+          />
+          <StyledText style={styles.waitingListText} variant="b-ultra">
+            You have joined the waitlist!
+          </StyledText>
+          <StyledText style={styles.extraText} variant="b1">
+            You join 10K+ Indians who will all be let into Schmooze at the same
+            time
+          </StyledText>
+          <View style={styles.moreFunView}>
+            <StyledText
+              style={styles.moreFunText}
+              variant="b2-m"
+            >{`Because,\nMore people = More Matches = More fun`}</StyledText>
+          </View>
           <StyledText
-            style={styles.moreFunText}
+            style={styles.notifyText}
             variant="b2-m"
-          >{`Because,\nMore people = More Matches = More fun`}</StyledText>
+          >{`🔔 You will be notified once we are live in India :)`}</StyledText>
+          <StyledText
+            style={styles.helpText}
+            variant="b2"
+          >{`Help us open sooner 💚`}</StyledText>
         </View>
-        <StyledText
-          style={styles.notifyText}
-          variant="b2-m"
-        >{`🔔 You will be notified once we are live in India :)`}</StyledText>
-        <StyledText
-          style={styles.helpText}
-          variant="b2"
-        >{`Help us open sooner 💚`}</StyledText>
         <View style={styles.buttonView}>
           <Button
             colorScheme="purple"

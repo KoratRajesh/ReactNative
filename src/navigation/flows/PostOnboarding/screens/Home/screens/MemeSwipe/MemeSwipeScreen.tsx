@@ -65,7 +65,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       </View>
 
       <View style={styles.contentWrapper}>
-        <Show fallback={<InviteCard />} when={!opStatus?.is_launched}>
+        <Show fallback={<InviteCard />} when={!!opStatus?.is_launched}>
           <ContentContainer
             shareCallback={(item) => {
               setCurrentMeme(item);
