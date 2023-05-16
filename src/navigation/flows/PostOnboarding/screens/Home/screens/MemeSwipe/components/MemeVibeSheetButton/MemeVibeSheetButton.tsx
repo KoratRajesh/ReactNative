@@ -15,7 +15,7 @@ const MemeVibeSheetButton = () => {
       size="md"
       icon={
         <Image
-          source={require('@assets/images/meme-swipe-screen/sparkles.webp')}
+          source={require('@assets/images/meme-swipe-screen/sparkles_.webp')}
           style={styles.icon}
         />
       }
