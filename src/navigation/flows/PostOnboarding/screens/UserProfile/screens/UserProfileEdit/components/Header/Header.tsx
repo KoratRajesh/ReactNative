@@ -6,6 +6,7 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
+import AccountActionButtons from '../AccountActionButtons/AccountActionButtons';
 
 const Header = ({ onBackPress }: Props) => {
   return (
@@ -15,10 +16,10 @@ const Header = ({ onBackPress }: Props) => {
         size="md"
         onPress={onBackPress}
       />
-
       <OutlinedText shadowVariant="sm" variant="h2-pro">
         Edit Profile
       </OutlinedText>
+      <AccountActionButtons />
     </View>
   );
 };

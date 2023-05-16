@@ -11,12 +11,7 @@ import {
   StyledText,
   TextButton,
 } from '@components';
-import {
-  AccountActionButtons,
-  Form,
-  InviteFriendsCard,
-  PermissionsCard,
-} from './components';
+import { Form, InviteFriendsCard, PermissionsCard } from './components';
 
 import { dimensions } from '@foundation';
 import styles from './styles';
@@ -68,7 +63,6 @@ const SettingsScreen = ({ navigation }: Props) => {
                 Preferences
               </OutlinedText>
             </View>
-            <AccountActionButtons />
           </View>
           <ScrollView
             contentContainerStyle={[styles.scrollWrapper, listStyle]}
