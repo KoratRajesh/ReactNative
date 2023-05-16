@@ -81,8 +81,6 @@ const colors = {
   chillGrey3: '#dfe0e2',
   chillGrey4: '#d6d7d9',
   chillGrey5: '#cacbce',
-  blueGreen: '#1576B8',
-  newBlue: '#B6DDF7',
   blurHashPlaceholder: '#8D8B7A',
 
   // Bottom tab bar colors - Home/Meme Swipe Screen (not in DS)
@@ -93,6 +91,9 @@ const colors = {
   breezeBlue3: '#B2CED9',
   breezeBlue4: '#CAE3EC',
   breezeBlue5: '#CEF1FF',
+  steelBlue: '#1576B8',
+  babyBlue: '#B6DDF7',
+  pastelGreen: '#D1E78F',
 } as const;
 
 export default colors;

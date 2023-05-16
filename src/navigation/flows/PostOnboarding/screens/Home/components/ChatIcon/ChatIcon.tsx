@@ -26,7 +26,7 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
         fill: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.oliveGreen, colors.newBlue]
+          [colors.pastelGreen, colors.babyBlue]
         ),
         stroke: interpolateColor(
           activeAnimation.value,
