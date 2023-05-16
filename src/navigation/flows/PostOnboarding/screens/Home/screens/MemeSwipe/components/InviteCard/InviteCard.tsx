@@ -3,8 +3,40 @@ import CardFrame from '../CardFrame';
 import { Image } from 'expo-image';
 import { styles } from './styles';
 import { Button, StyledText } from '@components';
+import appsFlyer from 'react-native-appsflyer';
+import Constants from 'expo-constants';
+import Share, { ShareOptions } from 'react-native-share';
+import { useUserDetailsQuery } from '@hooks';
+import { Logger } from '@utils';
 
+const appsFlyerOptions: Record<string, string> =
+  Constants.expoConfig?.extra?.appsFlyerOptions;
 const InviteCard = () => {
+  const { data } = useUserDetailsQuery();
+
+  const onPress = async () => {
+    appsFlyer.generateInviteLink(
+      {
+        brandDomain: appsFlyerOptions.brandDomain,
+        channel: '',
+        campaign: appsFlyerOptions.campaign,
+        customerID: data ? data.userId.toString() : '0000',
+      },
+      async (link: string) => {
+        const options: ShareOptions = {
+          url: link,
+          message: `Yo! I joined Schmooze. Such an amazing app to be on. You should definitely check it out. You can download the app from here: `,
+        };
+        await Share.open(options);
+      },
+      async (err) => {
+        Logger.error({
+          error: new Error('Failed to share invite link', { cause: err }),
+        });
+      }
+    );
+  };
+
   return (
     <CardFrame>
       <View
@@ -47,7 +79,7 @@ const InviteCard = () => {
             // icon={<EditIcon size={dimensions[4]} />}
             label="Invite Friends"
             variant="primary"
-            onPress={() => console.log('hello')}
+            onPress={onPress}
           />
         </View>
       </View>
