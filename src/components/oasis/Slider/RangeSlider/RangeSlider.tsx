@@ -66,7 +66,7 @@ const RangeSlider = ({
   useEffect(() => {
     setTimeout(() => {
       setInitialValues({ end: initialEnd ?? max, start: initialStart ?? min });
-    }, 500);
+    }, 0);
   }, [initialEnd, initialStart, max, min]);
 
   const firstThumbChangeHandler = (translateX: number) => {
