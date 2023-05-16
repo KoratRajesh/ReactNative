@@ -16,11 +16,13 @@ export const styles = StyleSheet.create({
     textAlign: 'center',
   },
   image: {
-    borderRadius: 320,
+    borderRadius: dimensions[80],
     height: 184,
-    marginHorizontal: 74,
-    marginTop: dimensions[6],
     width: 184,
+  },
+  imageContainer: {
+    alignItems: 'center',
+    marginTop: dimensions[6],
   },
 
   moreFunText: {
@@ -31,7 +33,7 @@ export const styles = StyleSheet.create({
   moreFunView: {
     backgroundColor: colors.coolMint4,
     borderRadius: dimensions[3],
-    marginBottom: dimensions[2],
+    marginBottom: dimensions[3],
     marginHorizontal: 14,
   },
   notifyText: {

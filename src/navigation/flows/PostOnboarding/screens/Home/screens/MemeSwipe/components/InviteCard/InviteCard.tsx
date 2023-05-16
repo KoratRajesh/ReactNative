@@ -47,10 +47,12 @@ const InviteCard = () => {
         }}
       >
         <View>
-          <Image
-            source={require('@assets/images/meme-swipe-screen/minnions.webp')}
-            style={styles.image}
-          />
+          <View style={styles.imageContainer}>
+            <Image
+              source={require('@assets/images/meme-swipe-screen/minnions.webp')}
+              style={styles.image}
+            />
+          </View>
           <StyledText style={styles.waitingListText} variant="b-ultra">
             You have joined the waitlist!
           </StyledText>
@@ -66,14 +68,14 @@ const InviteCard = () => {
           </View>
           <StyledText
             style={styles.notifyText}
-            variant="b2-m"
-          >{`🔔 You will be notified once we are live in India :)`}</StyledText>
+            variant="b1"
+          >{`🔔 You will be notified once we are live in \nIndia :)`}</StyledText>
+        </View>
+        <View style={styles.buttonView}>
           <StyledText
             style={styles.helpText}
             variant="b2"
           >{`Help us open sooner 💚`}</StyledText>
-        </View>
-        <View style={styles.buttonView}>
           <Button
             colorScheme="purple"
             // icon={<EditIcon size={dimensions[4]} />}
