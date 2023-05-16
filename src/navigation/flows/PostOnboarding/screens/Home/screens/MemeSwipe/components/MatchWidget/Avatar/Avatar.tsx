@@ -8,18 +8,18 @@ import type { Props } from './types';
 const DUMMY_PROFILE_URL =
   'https://res.cloudinary.com/schmooze/image/upload/v1655028899/Profile_Pics/emma.webp';
 
-const LockedAvatar = ({ imageUrl }: Props) => {
+const Avatar = ({ imageUrl, isBlurred = false }: Props) => {
   return (
-    <View style={styles.lockedAvatarWrapper}>
+    <View style={styles.avatarWrapper}>
       <ExpoImage
-        blurRadius={imageUrl ? 130 : 15}
+        blurRadius={imageUrl && isBlurred ? 130 : 15}
         contentFit="cover"
         contentPosition="center"
         source={imageUrl ?? DUMMY_PROFILE_URL}
-        style={styles.lockedAvatar}
+        style={styles.avatar}
       />
     </View>
   );
 };
 
-export default LockedAvatar;
+export default Avatar;

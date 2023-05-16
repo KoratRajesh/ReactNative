@@ -1,8 +1,8 @@
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  lockedAvatar: { flex: 1 },
-  lockedAvatarWrapper: {
+  avatar: { flex: 1 },
+  avatarWrapper: {
     aspectRatio: 1 / 1,
     flex: 1,
   },

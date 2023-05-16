@@ -6,8 +6,8 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
+import Avatar from '../../Avatar';
 import AvatarRow from '../../AvatarRow';
-import LockedAvatar from '../../LockedAvatar';
 import { StyledText } from '@components';
 
 import styles from './styles';
@@ -33,8 +33,8 @@ const FirstLockedMatchesState = ({
         </View>
       </View>
       <AvatarRow
-        firstAvatar={<LockedAvatar imageUrl={firstMatchUrl} />}
-        secondAvatar={<LockedAvatar imageUrl={secondMatchUrl} />}
+        firstAvatar={<Avatar isBlurred imageUrl={firstMatchUrl} />}
+        secondAvatar={<Avatar isBlurred imageUrl={secondMatchUrl} />}
       />
     </>
   );
