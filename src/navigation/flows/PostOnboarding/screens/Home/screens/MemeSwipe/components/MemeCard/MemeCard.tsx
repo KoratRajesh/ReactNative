@@ -1,7 +1,12 @@
+import { Pressable, View } from 'react-native';
+
 import CardFrame from '../CardFrame';
 import CardContent from '../CardContent';
 import CardContentOverlay from '../CardContentOverlay';
-import MemeActionBar from '../MemeActionBar';
+import { BookmarkIcon, ShareIcon } from '@components';
+
+import styles from './styles';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 
@@ -32,8 +37,16 @@ const MemeCard = ({
           isVideo={isVideo}
           shouldPlayVideo={isFirst}
         />
+        <View style={styles.actionBar}>
+          <Pressable onPress={onPressShare}>
+            <ShareIcon color={colors.white} size={dimensions[5]} />
+          </Pressable>
+          {/* TODO: Add bookmark functionality. */}
+          <Pressable>
+            <BookmarkIcon color={colors.white} size={dimensions[5]} />
+          </Pressable>
+        </View>
       </CardContentOverlay>
-      <MemeActionBar onPressShare={onPressShare} />
     </CardFrame>
   );
 };
