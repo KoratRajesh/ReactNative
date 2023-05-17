@@ -234,8 +234,8 @@ const config: ExpoConfig = {
         ? 'lcfnksw5-staging-user-memes'
         : 'jgppk1fx-user-memes',
     },
-    countryCode: '+1',
-    countryName: 'US',
+    countryCode: '+91',
+    countryName: 'IN',
     deleteReasonsMap: {
       'Found someone on schmooze?': false,
       'Did not like the memes?': false,
