@@ -37,7 +37,6 @@ const QueryKeyGenerator = {
     searchTerm,
   ],
   RecentlySharedUsers: () => ['recently', 'shared', 'users'],
-  OPStatus: () => ['profile', 'opStatus'],
 
   // Meme data
   AllMemes: () => ['memes'],
@@ -45,7 +44,8 @@ const QueryKeyGenerator = {
   ContactSearch: (searchTerm: string) => ['contact', 'search', searchTerm],
 
   // Metadata
-  MatchEquation: () => ['matchEquation'],
+  AppAvailabilityStatus: () => ['app', 'availabilityStatus'],
+  MatchEquation: () => ['app', 'matchEquation'],
 } as const;
 
 export default QueryKeyGenerator;

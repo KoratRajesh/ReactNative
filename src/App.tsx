@@ -15,7 +15,6 @@ import { QueryProvider } from '@providers';
 import { useInit } from '@hooks';
 
 import { colors } from '@foundation';
-import { NotificationHandler } from '@utils/notifications/helper';
 
 // TODO: Remove this in production.
 if (__DEV__) {
@@ -43,9 +42,6 @@ const App = () => {
       SplashScreen.hideAsync();
     }
   }, [isInitComplete]);
-  useEffect(() => {
-    NotificationHandler();
-  }, []);
 
   return (
     <>

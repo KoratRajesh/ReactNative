@@ -3,6 +3,7 @@ export * from './auth';
 export * from './chatData';
 export * from './matchData';
 export * from './memeData';
+export * from './metaData';
 export * from './shareData';
 export * from './userDetails';
 export * from './useBackHandler';

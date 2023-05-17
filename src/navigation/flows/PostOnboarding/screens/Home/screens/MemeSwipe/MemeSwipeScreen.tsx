@@ -1,6 +1,8 @@
+import { RefObject, useContext, useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
+
 import { OutlinedText, Show, BottomSheetRef } from '@components';
 import {
   CardStack,
@@ -10,8 +12,12 @@ import {
   MemeVibeSheetButton,
 } from './components';
 import { HeaderProfileButton } from '../../components';
+import MemeShareSheet from '../../../MemeShare/MemeShareSheet';
+import { MemeSheetContext } from '../../../MemeShare/providers/ShareProvider';
+import { InviteCard } from './components/InviteCard';
 
 import {
+  useAppAvailabilityStatusQuery,
   useMatchEquationQuery,
   useSwipeableContent,
   useSwipeContentMutation,
@@ -21,16 +27,11 @@ import { useQueryClient } from '@providers';
 import { MemeSwipeCountManager } from '@managers';
 import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
 
-import styles from './styles';
 import { dimensions } from '@foundation';
+import styles from './styles';
 
-import MemeShareSheet from '../../../MemeShare/MemeShareSheet';
-import { RefObject, useContext, useEffect, useState } from 'react';
-import { MemeSwipeableItem } from '@types';
-import { MemeSheetContext } from '../../../MemeShare/providers/ShareProvider';
 import type { ContentContainerProps, MemeSwipeAction, Props } from './types';
-import useOpStatusQuery from '@hooks/userDetails/useOpStatusQuery';
-import { InviteCard } from './components/InviteCard';
+import { MemeSwipeableItem } from '@types';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -39,7 +40,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const [currentMeme, setCurrentMeme] = useState<MemeSwipeableItem>();
-  const { data: opStatus, isLoading: opStatusLoading } = useOpStatusQuery({});
+  const {
+    data: appAvailabilityStatus,
+    isLoading: isAppAvailabilityStatusLoading,
+  } = useAppAvailabilityStatusQuery({});
   const goToProfileScreen = () => {
     // TODO: Reset to UserProfileOverview
     navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
@@ -69,8 +73,11 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       </View>
 
       <View style={styles.contentWrapper}>
-        {!opStatusLoading && (
-          <Show fallback={<InviteCard />} when={!!opStatus?.is_launched}>
+        {!isAppAvailabilityStatusLoading && (
+          <Show
+            fallback={<InviteCard />}
+            when={!!appAvailabilityStatus?.isLaunched}
+          >
             <ContentContainer
               shareCallback={(item) => {
                 setCurrentMeme(item);

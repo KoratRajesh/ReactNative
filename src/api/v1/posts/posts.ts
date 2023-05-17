@@ -7,12 +7,12 @@ import {
 } from '@types';
 import {
   DownloadMemeAPIPayload,
-  ShareMemeAPIPayload,
   SaveMemeStatusAPIPayload,
   SaveMemeStatusAPIRawResponse,
+  ShareMemeAPIPayload,
+  ShareMemeRequestBody,
   SwipeableContentAPIPayload,
   SwipeableContentAPIRawResponse,
-  ShareMemeRequestBody,
 } from './types';
 
 const PATH_PREFIX = '/v1/posts';
@@ -185,7 +185,7 @@ const shareMeme = async ({
     }
   );
   if (!response.success) {
-    throw new Error(`Failed to record meme share`);
+    throw new Error('Failed to share meme');
   }
 };
 
@@ -198,7 +198,7 @@ const downloadMeme = async ({ authToken, memeId }: DownloadMemeAPIPayload) => {
     }
   );
   if (!success) {
-    throw new Error(`Failed to record meme share`);
+    throw new Error('Failed to download meme');
   }
 };
 

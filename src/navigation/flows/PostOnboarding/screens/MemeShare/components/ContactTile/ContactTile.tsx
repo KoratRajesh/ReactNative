@@ -25,7 +25,7 @@ const ContactTile = ({
         source={
           imageAvailable && image
             ? { uri: image }
-            : require('@assets/images/share-modal/contact-icon.webp')
+            : require('@assets/images/meme-swipe-screen/contact-icon.webp')
         }
       />
       <View style={styles.infoWrapper}>

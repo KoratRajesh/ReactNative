@@ -87,7 +87,6 @@ const config: ExpoConfig = {
     usesAppleSignIn: true,
     infoPlist: {
       CADisableMinimumFrameDurationOnPhone: true,
-      UIBackgroundModes: ['fetch', 'remote-notification'],
       LSApplicationQueriesSchemes: [
         'facebook',
         'fb',
@@ -102,6 +101,7 @@ const config: ExpoConfig = {
         'whatsapp',
       ],
       SCSDKClientId: '6faa09bb-1528-49d6-9826-9374a804e4f4',
+      UIBackgroundModes: ['fetch', 'remote-notification'],
     },
   },
 

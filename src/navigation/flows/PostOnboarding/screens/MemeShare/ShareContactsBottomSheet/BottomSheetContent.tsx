@@ -114,7 +114,7 @@ const BottomSheetContent = ({ onPressBack }: ContactShareProps) => {
       <View style={styles.navBar}>
         <IconButton icon={<BackIcon />} size="md" onPress={onPressBack} />
         <Image
-          source={require('@assets/images/share-modal/text-square.webp')}
+          source={require('@assets/images/meme-swipe-screen/text-square.webp')}
           style={styles.iMessageImage}
         />
         <StyledText variant="h4">Share via imessage</StyledText>

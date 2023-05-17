@@ -3,32 +3,34 @@ import Constants from 'expo-constants';
 
 import { useAuth } from '../auth';
 
-import { getOPStatus } from '@api';
+import { getAppAvailabilityStatus } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
-type ApiReturnType = ReturnType<typeof getOPStatus>;
-type OPStatus = Awaited<ApiReturnType>;
+type ApiReturnType = Awaited<ReturnType<typeof getAppAvailabilityStatus>>;
 
 type BaseOptions = Omit<
-  UseQueryOptions<OPStatus, unknown, OPStatus, string[]>,
+  UseQueryOptions<ApiReturnType, unknown, ApiReturnType, string[]>,
   'queryKey' | 'queryFn' | 'select'
 >;
 
-const useOpStatusQuery = ({ onError, ...options }: BaseOptions) => {
+const useAppAvailabilityStatusQuery = ({
+  onError,
+  ...options
+}: BaseOptions) => {
   const authToken = useAuth((auth) => auth.token);
   //   const { isSignedIn } = useSignInStatus();
 
   const universitySearchQuery = useQuery({
-    queryKey: QueryKeyGenerator.OPStatus(),
+    queryKey: QueryKeyGenerator.AppAvailabilityStatus(),
     queryFn: async ({ signal }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
-      const data = await getOPStatus({
+      const data = await getAppAvailabilityStatus({
         authToken,
         abortSignal: signal,
       });
@@ -52,4 +54,4 @@ const useOpStatusQuery = ({ onError, ...options }: BaseOptions) => {
   return universitySearchQuery;
 };
 
-export default useOpStatusQuery;
+export default useAppAvailabilityStatusQuery;

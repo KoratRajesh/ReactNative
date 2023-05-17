@@ -9,16 +9,16 @@ import Props from './types';
 
 const PlatformTile = ({ title, onPress }: Props) => {
   const imageMap = {
-    instagram: require('@assets/images/share-modal/stories.webp'),
-    stories: require('@assets/images/share-modal/stories.webp'),
-    whatsapp: require('@assets/images/share-modal/whatsapp.webp'),
-    direct: require('@assets/images/share-modal/direct.webp'),
-    facebook: require('@assets/images/share-modal/facebook.webp'),
-    snapchat: require('@assets/images/share-modal/snapchat.webp'),
-    twitter: require('@assets/images/share-modal/twitter.webp'),
-    text: require('@assets/images/share-modal/text.webp'),
-    download: require('@assets/images/share-modal/download.webp'),
-    others: require('@assets/images/share-modal/more.webp'),
+    instagram: require('@assets/images/meme-swipe-screen/stories.webp'),
+    stories: require('@assets/images/meme-swipe-screen/stories.webp'),
+    whatsapp: require('@assets/images/meme-swipe-screen/whatsapp.webp'),
+    direct: require('@assets/images/meme-swipe-screen/direct.webp'),
+    facebook: require('@assets/images/meme-swipe-screen/facebook.webp'),
+    snapchat: require('@assets/images/meme-swipe-screen/snapchat.webp'),
+    twitter: require('@assets/images/meme-swipe-screen/twitter.webp'),
+    text: require('@assets/images/meme-swipe-screen/text.webp'),
+    download: require('@assets/images/meme-swipe-screen/download.webp'),
+    others: require('@assets/images/meme-swipe-screen/more.webp'),
   };
 
   return (
