@@ -6,9 +6,9 @@ import type {
 
 export interface Props extends Omit<BottomSheetModalProps, 'snapPoints'> {
   children: ReactElement;
+  maxHeight?: number;
+  opacity?: number;
   snapPoints?: (number | string)[];
-  maxHeight?: number | undefined;
-  opacity?: number | undefined;
 }
 
 export type Ref = BottomSheetModal;

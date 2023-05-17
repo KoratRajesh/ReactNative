@@ -47,7 +47,7 @@ const useAuth = create<Auth>((set, get) => ({
     } catch (error) {
       const startIndex = error.message.indexOf('] ') + 2;
       const endIndex = error.message.indexOf('.', startIndex) + 1;
-      return new Error(error.message.substring(startIndex, endIndex).trim());
+      throw new Error(error.message.substring(startIndex, endIndex).trim());
     }
   },
   signInWithApple: async () => {

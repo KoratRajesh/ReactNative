@@ -92,7 +92,7 @@ const ShareContactsCard = ({ contactSearchRef }: IProps) => {
               </StyledText>
             </View>
             <Image
-              source={require(`@assets/images/share-modal/share-friends.png`)}
+              source={require(`@assets/images/share-modal/share-friends.webp`)}
               style={styles.inviteImage}
             />
           </View>
@@ -123,7 +123,7 @@ const ShareContactsCard = ({ contactSearchRef }: IProps) => {
           </View>
           <Image
             contentFit={'contain'}
-            source={require(`@assets/images/share-modal/invite-friends.png`)}
+            source={require(`@assets/images/share-modal/invite-friends.webp`)}
             style={styles.inviteImage}
           />
         </View>

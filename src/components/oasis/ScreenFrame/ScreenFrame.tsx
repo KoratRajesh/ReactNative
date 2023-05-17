@@ -1,4 +1,3 @@
-import { Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import styles from './styles';
@@ -14,7 +13,7 @@ const DEFAULT_BACKGROUND_GRADIENT = [
 /**
  * TODO: Change background doodle image.
  *
- * {@link "https://www.figma.com/file/YjrGkfSrjzMmevzSlIDp7D/%F0%9F%8F%9D%EF%B8%8F-Oasis-Design-system?node-id=855%3A4012&t=gVupCYkKnt23Y0hb-0"}
+ * {@link https://www.figma.com/file/YjrGkfSrjzMmevzSlIDp7D/%F0%9F%8F%9D%EF%B8%8F-Oasis-Design-system?node-id=855%3A4012&t=gVupCYkKnt23Y0hb-0}
  *
  * The above background image is not repeating the pattern. To use this, either the
  * full resolution image needs to be used (which will increase the app size) or ask
@@ -22,19 +21,10 @@ const DEFAULT_BACKGROUND_GRADIENT = [
  */
 const ScreenFrame = ({
   children,
-  bgSource = require('@images/common/background.webp'),
   colors = DEFAULT_BACKGROUND_GRADIENT,
-  showBgImage = false,
 }: Props) => {
   return (
     <LinearGradient colors={colors} style={styles.wrapper}>
-      {showBgImage ? (
-        <Image
-          resizeMode="repeat"
-          source={bgSource}
-          style={styles.background}
-        />
-      ) : null}
       {children}
     </LinearGradient>
   );

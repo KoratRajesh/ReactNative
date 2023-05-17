@@ -25,7 +25,7 @@ const RecentTile = ({
             style={isSelected ? styles.imageSelected : styles.imageUnSelected}
             source={
               isContact
-                ? require('@assets/images/share-modal/contact-icon.png')
+                ? require('@assets/images/share-modal/contact-icon.webp')
                 : imageUrl
             }
           />

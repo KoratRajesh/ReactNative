@@ -85,7 +85,7 @@ const BottomSheetContent = ({ onPressBack }: SearchChatlistProps) => {
       <View style={styles.navBar}>
         <IconButton icon={<BackIcon />} onPress={onPressBack} />
         <Image
-          source={require('@assets/images/share-modal/text-square.png')}
+          source={require('@assets/images/share-modal/text-square.webp')}
           style={styles.iMessageImage}
         />
         <StyledText variant="h4">Share via imessage</StyledText>

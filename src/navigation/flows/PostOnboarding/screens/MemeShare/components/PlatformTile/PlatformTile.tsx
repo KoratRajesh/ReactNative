@@ -9,16 +9,16 @@ import Props from './types';
 
 const PlatformTile = ({ title, onPress }: Props) => {
   const imageMap = {
-    instagram: require('@assets/images/share-modal/stories.png'),
-    stories: require('@assets/images/share-modal/stories.png'),
-    whatsapp: require('@assets/images/share-modal/whatsapp.png'),
-    direct: require('@assets/images/share-modal/direct.png'),
-    facebook: require('@assets/images/share-modal/facebook.png'),
-    snapchat: require('@assets/images/share-modal/snapchat.png'),
-    twitter: require('@assets/images/share-modal/twitter.png'),
-    text: require('@assets/images/share-modal/text.png'),
-    download: require('@assets/images/share-modal/download.png'),
-    others: require('@assets/images/share-modal/more.png'),
+    instagram: require('@assets/images/share-modal/stories.webp'),
+    stories: require('@assets/images/share-modal/stories.webp'),
+    whatsapp: require('@assets/images/share-modal/whatsapp.webp'),
+    direct: require('@assets/images/share-modal/direct.webp'),
+    facebook: require('@assets/images/share-modal/facebook.webp'),
+    snapchat: require('@assets/images/share-modal/snapchat.webp'),
+    twitter: require('@assets/images/share-modal/twitter.webp'),
+    text: require('@assets/images/share-modal/text.webp'),
+    download: require('@assets/images/share-modal/download.webp'),
+    others: require('@assets/images/share-modal/more.webp'),
   };
 
   return (
