@@ -43,7 +43,6 @@ const Form = ({ currentScreen, setCurrentScreen }: FormProps) => {
   }, [isNumberSubmitted, setCurrentScreen]);
   useEffect(() => {
     const handleFetchCountryCode = async () => {
-      console.log('uhhhh');
       try {
         let deviceKey = await keychainStorage.getItemAsync(
           StorageKeys.DeviceKey
