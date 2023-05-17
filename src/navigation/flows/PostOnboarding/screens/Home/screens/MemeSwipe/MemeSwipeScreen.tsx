@@ -11,7 +11,11 @@ import {
 } from './components';
 import { HeaderProfileButton } from '../../components';
 
-import { useSwipeableContent, useSwipeContentMutation } from '@hooks';
+import {
+  useMatchEquationQuery,
+  useSwipeableContent,
+  useSwipeContentMutation,
+} from '@hooks';
 import { useQueryClient } from '@providers';
 
 import { MemeSwipeCountManager } from '@managers';
@@ -94,13 +98,19 @@ const ContentContainer = ({
   const dataList = data?.list ?? [];
 
   const queryClient = useQueryClient();
+  const { data: matchEquationData } = useMatchEquationQuery();
   const { mutate } = useSwipeContentMutation({
     onMutate: () => {
       if (dataList.length <= MIN_MEMES_COUNT && !isFetching) {
         refetch();
       }
 
-      if (getCanFetchMoreMatches(MemeSwipeCountManager.swipeCount + 1)) {
+      if (
+        getCanFetchMoreMatches(
+          MemeSwipeCountManager.swipeCount + 1,
+          matchEquationData?.equation ?? '5+7x'
+        )
+      ) {
         queryClient.invalidateQueries({
           exact: true,
           queryKey: QueryKeyGenerator.MatchUsers(),

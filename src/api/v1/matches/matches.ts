@@ -1,12 +1,33 @@
-import { fetcher, getHeaders } from '../../../utils';
+import { fetcher, getHeaders } from '../../utils';
 
 import type {
+  GetMatchEquationAPIPayload,
+  GetMatchEquationAPIResponse,
   ReactToMatchAPIPayload,
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
 } from './types';
 
 const PATH_PREFIX = '/v1/matches';
+
+const getMatchEquation = async ({
+  authToken,
+  abortSignal,
+}: GetMatchEquationAPIPayload) => {
+  const { success, data } = await fetcher<GetMatchEquationAPIResponse>(
+    `${PATH_PREFIX}/match_equation`,
+    {
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+    }
+  );
+
+  if (!success) {
+    throw new Error('Failed to get match equation');
+  }
+
+  return { equation: data.match_equation };
+};
 
 const reactToMatch = async ({
   authToken,
@@ -35,4 +56,4 @@ const reactToMatch = async ({
   }
 };
 
-export { reactToMatch };
+export { getMatchEquation, reactToMatch };

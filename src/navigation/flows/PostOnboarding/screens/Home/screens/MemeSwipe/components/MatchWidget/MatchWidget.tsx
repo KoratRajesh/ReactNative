@@ -11,7 +11,11 @@ import {
   PostMatchReactionState,
 } from './states';
 
-import { useMatchSuggestionsQuery, useUserDetailsQuery } from '@hooks';
+import {
+  useMatchEquationQuery,
+  useMatchSuggestionsQuery,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import { MemeSwipeCountManager } from '@managers';
 import { getFetchMatchPercent } from '@utils';
@@ -32,6 +36,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
     profileReviewState === ReviewState.Rejected ||
     profileReviewState === ReviewState.UnderReview;
 
+  const { data: matchEquationData } = useMatchEquationQuery();
   const { data: widgetDetails, isFetching } = useMatchSuggestionsQuery({
     select: (data) => data.widgetDetails,
     onSuccess: ({ isProgressBarVisible, progressBarDetails }) => {
@@ -83,7 +88,10 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
             }
           >
             <FirstLockedMatchesState
-              percentComplete={getFetchMatchPercent(memeSwipeCount)}
+              percentComplete={getFetchMatchPercent(
+                memeSwipeCount,
+                matchEquationData?.equation ?? '5+7x'
+              )}
               profilePicList={
                 widgetDetails?.progressBarDetails.picUrlList ?? []
               }

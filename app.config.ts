@@ -153,8 +153,6 @@ const config: ExpoConfig = {
     '@react-native-firebase/app',
     '@react-native-firebase/auth',
     '@react-native-google-signin/google-signin',
-    // './plugins/build-gradle-plugin.js',
-    // './plugins/android-manifest-plugin.js',
     'expo-apple-authentication',
     [
       'expo-build-properties',

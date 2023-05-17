@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useRef } from 'react';
+import { TextInput } from 'react-native';
 import Constants from 'expo-constants';
 
 import { Button, DogeContainer } from '@components';
@@ -9,35 +10,56 @@ import { Logger } from '@utils';
 import styles from './styles';
 
 import type { Props } from './types';
-import { Keyboard } from 'react-native';
 
 const OTP_LENGTH: number = Constants.expoConfig?.extra?.otpLength;
 
 const OtpForm = ({ isSigningInFromBackground = false, onSubmit }: Props) => {
-  const [otp, setOtp] = useState('');
-  const [isInvalid, setIsInvalid] = useState(false);
   const [isButtonLoading, setIsButtonLoading] = useState(false);
-  const [invalidFeedbackText, setInvalidFeedbackText] =
-    useState('Wrong OTP entered');
+  const [otpData, setOtpData] = useState({
+    otp: '',
+    isInvalid: false,
+    invalidMessage: '',
+  });
 
+  const inputRef = useRef<TextInput>(null);
   const updateOtp = (inputOtp: string) => {
-    setIsInvalid(false);
-    setOtp(inputOtp);
+    setOtpData({
+      otp: inputOtp,
+      isInvalid: false,
+      invalidMessage: '',
+    });
+
+    if (inputOtp.length === OTP_LENGTH) {
+      inputRef.current?.blur();
+    }
   };
 
   const submitOtp = async () => {
     try {
-      if (otp.length < OTP_LENGTH) {
-        setIsInvalid(true);
+      if (otpData.otp.length < OTP_LENGTH) {
+        setOtpData((data) => {
+          return {
+            ...data,
+            isInvalid: true,
+            invalidMessage: `OTP must be ${OTP_LENGTH} characters long`,
+          };
+        });
+        return;
       }
 
       if (onSubmit) {
         setIsButtonLoading(true);
-        await onSubmit(otp);
+        await onSubmit(otpData.otp);
       }
     } catch (error) {
-      setIsInvalid(true);
-      setInvalidFeedbackText(error.message.split(': ')[1]);
+      setOtpData((data) => {
+        return {
+          ...data,
+          isInvalid: true,
+          message: error.message.split(': ')[1] ?? 'Wrong OTP entered',
+        };
+      });
+
       Logger.error({
         error: new Error('Failed to sign in with OTP', { cause: error }),
       });
@@ -46,31 +68,27 @@ const OtpForm = ({ isSigningInFromBackground = false, onSubmit }: Props) => {
     }
   };
 
-  let dogeMessage = isInvalid
+  let dogeMessage = otpData.isInvalid
     ? 'Uh-oh! looks like the code you entered is wrong'
     : 'Please enter the code we sent on your number';
   if (isSigningInFromBackground) {
     dogeMessage = "We automatically got the code for you and you're all set!";
   }
-  useEffect(() => {
-    if (otp.length === 6) {
-      Keyboard.dismiss();
-    }
-  }, [otp]);
 
   return (
     <DogeContainer message={dogeMessage} style={styles.dogeContainer}>
       <OtpInput
-        invalidFeedbackText={invalidFeedbackText}
-        isInvalid={isInvalid}
+        ref={inputRef}
+        invalidFeedbackText={otpData.invalidMessage}
+        isInvalid={otpData.isInvalid}
         length={OTP_LENGTH}
-        value={otp}
+        value={otpData.otp}
         onChangeText={updateOtp}
         onSubmitEditing={submitOtp}
       />
       <Button
         colorScheme="purple"
-        isDisabled={otp.length !== OTP_LENGTH}
+        isDisabled={otpData.otp.length !== OTP_LENGTH}
         isLoading={isButtonLoading || isSigningInFromBackground}
         label="Next"
         variant="primary"

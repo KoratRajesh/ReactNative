@@ -4,8 +4,8 @@ import { Easing, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { dimensions } from '@foundation';
 
 const timingConfig = {
-  duration: 350,
-  easing: Easing.inOut(Easing.ease),
+  duration: 100,
+  easing: Easing.bezierFn(0, 0.55, 0.45, 1),
 };
 
 interface Args {
