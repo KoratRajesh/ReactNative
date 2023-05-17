@@ -1,4 +1,4 @@
-import { memeDownload } from '@api';
+import { downloadMeme } from '@api';
 import { BottomSheetRef } from '@components';
 import { useAuth } from '@hooks/auth';
 import { saveMediaToGallery } from '@navigation/flows/PostOnboarding/screens/MemeShare';
@@ -10,7 +10,7 @@ import { RefObject } from 'react';
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
-type MemeDownloadApi = typeof memeDownload;
+type MemeDownloadApi = typeof downloadMeme;
 type ApiParams = Parameters<MemeDownloadApi>[0];
 type ApiReturnType = ReturnType<MemeDownloadApi>;
 
@@ -34,7 +34,7 @@ const useMemeDownloadMutation = ({ ...options }: Options = {}) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-      return memeDownload({ authToken, ...args });
+      return downloadMeme({ authToken, ...args });
       //   return
     },
     retry: REQUEST_RETRY_COUNT,

@@ -1,4 +1,4 @@
-import { memeShare } from '@api';
+import { shareMeme } from '@api';
 import { BottomSheetRef } from '@components';
 import { useAuth } from '@hooks/auth';
 import {
@@ -21,7 +21,7 @@ import { Platform } from 'react-native';
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
-type MemeShareApi = typeof memeShare;
+type MemeShareApi = typeof shareMeme;
 type ApiParams = Parameters<MemeShareApi>[0];
 type ApiReturnType = ReturnType<MemeShareApi>;
 
@@ -48,7 +48,7 @@ const useMemeShareMutation = ({ ...options }: Options = {}) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-      return memeShare({ authToken, ...args });
+      return shareMeme({ authToken, ...args });
       //   return
     },
     retry: REQUEST_RETRY_COUNT,
