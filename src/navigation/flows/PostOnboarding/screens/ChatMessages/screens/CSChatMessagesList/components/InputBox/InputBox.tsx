@@ -1,7 +1,10 @@
 import { View } from 'react-native';
 
-import { ChatInputBox, ChatInputBoxReplyTag } from '@components';
 import { ImageSendButton } from '../../../../components';
+import {
+  ChatInputBox,
+  ChatInputBoxReplyTag,
+} from '../../../../../../components';
 
 import { useSendCSMessageMutation, useUserDetailsQuery } from '@hooks';
 import { useReply } from '../../../../providers';
