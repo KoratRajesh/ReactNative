@@ -1,1 +1,1 @@
-export { default as MemeActionBar } from './MemeActionBar';
+export { default } from './MemeActionBar';

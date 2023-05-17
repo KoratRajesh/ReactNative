@@ -1,9 +1,9 @@
 import CardFrame from '../CardFrame';
 import CardContent from '../CardContent';
 import CardContentOverlay from '../CardContentOverlay';
+import MemeActionBar from '../MemeActionBar';
 
 import type { Props } from './types';
-import { MemeActionBar } from '../MemeActionBar';
 
 /**
  * This card is meant to be used in the sub-tree of `Swipeable` component (available in

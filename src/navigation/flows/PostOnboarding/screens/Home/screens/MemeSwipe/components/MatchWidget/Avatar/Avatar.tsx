@@ -12,7 +12,7 @@ const Avatar = ({ imageUrl, isBlurred = false }: Props) => {
   return (
     <View style={styles.avatarWrapper}>
       <ExpoImage
-        blurRadius={imageUrl && isBlurred ? 130 : 15}
+        blurRadius={isBlurred ? (imageUrl ? 130 : 15) : 0}
         contentFit="cover"
         contentPosition="center"
         source={imageUrl ?? DUMMY_PROFILE_URL}
