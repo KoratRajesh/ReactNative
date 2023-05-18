@@ -13,7 +13,7 @@ import { colors } from '@foundation';
 
 import type { DigitBoxProps, Props } from './types';
 
-const DIGIT_PLACEHOLDER = '0';
+const DIGIT_PLACEHOLDER = '';
 
 const TIMING_CONFIG = {
   duration: 150,
