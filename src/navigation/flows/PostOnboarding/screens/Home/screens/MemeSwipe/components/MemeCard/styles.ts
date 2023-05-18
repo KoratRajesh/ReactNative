@@ -4,7 +4,7 @@ import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   actionBar: {
-    backgroundColor: colors.blurHashPlaceholder,
+    backgroundColor: colors.transparent,
     bottom: dimensions[4],
     flexDirection: 'row',
     gap: dimensions[5],
