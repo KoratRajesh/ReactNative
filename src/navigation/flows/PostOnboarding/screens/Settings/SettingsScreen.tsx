@@ -17,6 +17,7 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 
 import type { Props } from './types';
+import AccountActionButtons from './components/AccountActionButtons';
 
 const VERSION: string = Constants.expoConfig?.version ?? '';
 const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
@@ -63,6 +64,7 @@ const SettingsScreen = ({ navigation }: Props) => {
                 Preferences
               </OutlinedText>
             </View>
+            <AccountActionButtons />
           </View>
           <ScrollView
             contentContainerStyle={[styles.scrollWrapper, listStyle]}
