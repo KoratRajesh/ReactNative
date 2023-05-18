@@ -7,18 +7,6 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[4.5],
   },
-  header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: dimensions[4],
-    justifyContent: 'space-between',
-    width: '100%',
-  },
-  headingWrapper: {
-    alignItems: 'center',
-    flex: 1,
-    flexDirection: 'row',
-  },
   logo: {
     aspectRatio: 172 / 48,
     width: dimensions[36],

@@ -3,15 +3,13 @@ import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import { OutlinedText, Show, BottomSheetRef } from '@components';
+import { Show, BottomSheetRef } from '@components';
 import {
   CardStack,
   MatchWidget,
   MatchWidgetVisibilityDetector,
   MemeLoadingFallback,
-  MemeVibeSheetButton,
 } from './components';
-import { HeaderProfileButton } from '../../components';
 import MemeShareSheet from '../../../MemeShare/MemeShareSheet';
 import { MemeSheetContext } from '../../../MemeShare/providers/ShareProvider';
 import { InviteCard } from './components/InviteCard';
@@ -32,6 +30,7 @@ import styles from './styles';
 
 import type { ContentContainerProps, MemeSwipeAction, Props } from './types';
 import { MemeSwipeableItem } from '@types';
+import { Header } from './components/Header';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -62,15 +61,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   }, [currentMeme, bottomSheetRef]);
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
-      <View style={styles.header}>
-        <HeaderProfileButton onPress={goToProfileScreen} />
-        <View style={styles.headingWrapper}>
-          <OutlinedText shadowVariant="sm" variant="h2-pro">
-            Schmooze
-          </OutlinedText>
-        </View>
-        <MemeVibeSheetButton />
-      </View>
+      <Header goToProfileScreen={goToProfileScreen} />
 
       <View style={styles.contentWrapper}>
         {!isAppAvailabilityStatusLoading && (
