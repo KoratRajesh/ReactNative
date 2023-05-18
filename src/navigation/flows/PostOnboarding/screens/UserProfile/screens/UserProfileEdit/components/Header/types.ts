@@ -1,3 +1,4 @@
-export interface Props {
+export type Props = {
   onBackPress: () => void;
-}
+  goToSettingsScreen: () => void;
+};

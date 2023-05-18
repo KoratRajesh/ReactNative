@@ -23,6 +23,9 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
       navigation.goBack();
     }
   };
+  const goToSettingsScreen = () => {
+    navigation.navigate('Settings');
+  };
 
   // TODO: Move provider at the root entry point where all providers are defined.
   return (
@@ -30,7 +33,10 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
       <BottomSheetProvider>
         <ScreenFrame>
           <View style={[styles.wrapper, wrapperStyle]}>
-            <Header onBackPress={navigateToPreviousScreen} />
+            <Header
+              goToSettingsScreen={goToSettingsScreen}
+              onBackPress={navigateToPreviousScreen}
+            />
 
             <View style={styles.innerWrapper}>
               <ProfileProgressBar />
