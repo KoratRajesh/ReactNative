@@ -6,10 +6,9 @@ import { colors as foundationColors } from '@foundation';
 import type { Props } from './types';
 
 const DEFAULT_BACKGROUND_GRADIENT = [
-  foundationColors.cyan,
-  foundationColors.jordyBlue,
+  foundationColors.paleBlue,
+  foundationColors.powderBlue,
 ];
-
 /**
  * TODO: Change background doodle image.
  *

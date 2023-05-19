@@ -9,6 +9,8 @@ const colors = {
   cyan: '#9be7ff',
   jordyBlue: '#8ebbff',
   darkOliveGreen: '#414F0A',
+  paleBlue: '#CDE7F9',
+  powderBlue: '#9FD2F4',
 
   // Primary colors
   comicYellow: '#fff299',
