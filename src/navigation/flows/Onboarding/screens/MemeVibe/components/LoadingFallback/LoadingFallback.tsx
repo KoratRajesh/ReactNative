@@ -1,0 +1,95 @@
+import { useRef, useState } from 'react';
+import { View } from 'react-native';
+import { Image } from 'expo-image';
+import Animated, {
+  FadeIn,
+  FadeInDown,
+  FadeOutUp,
+  useAnimatedStyle,
+  withSpring,
+} from 'react-native-reanimated';
+
+import { AnimatedStyledText, Experimental_Button, Show } from '@components';
+
+import { useMemeSeedsQuery } from '@hooks';
+
+import styles from './styles';
+import { borderRadii } from '@foundation';
+
+const LoadingFallback = () => {
+  const initialRenderTimeRef = useRef(Date.now());
+  const [hasLoadedAfter5Seconds, setHasLoadedAfter5Seconds] = useState(false);
+  const { isLoading } = useMemeSeedsQuery({
+    notifyOnChangeProps: ['isLoading'],
+    onSuccess: () => {
+      if ((Date.now() - initialRenderTimeRef.current) / 1000 < 3000) {
+        setTimeout(() => setHasLoadedAfter5Seconds(true), 2000);
+      } else {
+        setHasLoadedAfter5Seconds(true);
+      }
+    },
+  });
+
+  const hasDataLoaded = !isLoading && hasLoadedAfter5Seconds;
+
+  const videoWrapperStyle = useAnimatedStyle(() => {
+    const borderRadius = hasDataLoaded
+      ? borderRadii['full']
+      : borderRadii['2xl'];
+
+    return {
+      borderRadius: withSpring(borderRadius, {
+        damping: 60,
+        mass: 20,
+        stiffness: 42,
+        overshootClamping: false,
+        restDisplacementThreshold: 0.01,
+        restSpeedThreshold: 2,
+      }),
+    };
+  });
+
+  return (
+    <View style={styles.wrapper}>
+      <View style={styles.innerWrapper}>
+        <Show
+          when={!hasDataLoaded}
+          fallback={
+            <AnimatedStyledText
+              key="ending-text"
+              entering={FadeInDown}
+              variant="h1"
+            >
+              So we can suggest potential matches to you
+            </AnimatedStyledText>
+          }
+        >
+          <AnimatedStyledText
+            key="starting-text"
+            exiting={FadeOutUp}
+            variant="h1"
+          >
+            Let’s pick your meme vibe
+          </AnimatedStyledText>
+        </Show>
+        <Animated.View style={[styles.videoWrapper, videoWrapperStyle]}>
+          <Image
+            contentFit="cover"
+            source={require('@gif/meme-vibe-screen/mr-bean.gif')}
+            style={styles.gif}
+          />
+        </Animated.View>
+      </View>
+
+      <View style={styles.buttonWrapper}>
+        <Show when={hasDataLoaded}>
+          <Animated.View entering={FadeIn}>
+            <Experimental_Button label="Continue" />
+          </Animated.View>
+        </Show>
+      </View>
+    </View>
+  );
+};
+
+export default LoadingFallback;

@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 import { convertBase100ToHex } from '@utils';
 
@@ -30,7 +30,10 @@ const styles = StyleSheet.create({
     height: dimensions[13],
     position: 'absolute',
     right: dimensions[4],
-    shadowColor: colors.black + convertBase100ToHex(24),
+    shadowColor: Platform.select({
+      ios: colors.black + convertBase100ToHex(24),
+      android: colors.black + convertBase100ToHex(70),
+    }),
     shadowOffset: {
       height: 1,
       width: 0,

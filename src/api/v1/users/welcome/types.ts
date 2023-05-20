@@ -1,24 +1,19 @@
-export type FetchCountryCodesPayload = {
+import type { PlatformOSType } from 'react-native';
+
+export type GetCountryCodePayload = {
   abortSignal?: AbortSignal;
   deviceKey: string;
   phoneNumber?: string;
-  platform: string;
+  platformName: PlatformOSType;
 };
 
-export type FetchCountryCodesRawPayload = {
+export type GetCountryCodeRawPayload = {
   device_key: string;
   phone_no?: string;
   platform: string;
 };
 
-export type FetchCountryCodesResponse = {
+export type GetCountryCodeRawResponse = {
   success: boolean;
-  data: {
-    country_code: string;
-  };
-};
-
-export type FetchCountryCodesResult = {
-  success: boolean;
-  countryCode: string;
+  data: { country_code: string };
 };

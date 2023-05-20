@@ -9,7 +9,6 @@ import { Button, IdeaIcon, Show, StyledText } from '@components';
 
 import { useMatchSuggestionsQuery } from '@hooks';
 import { useQueryClient } from '@providers';
-import { useMemeVibeSheetRef } from '../../../../providers';
 
 import { QueryKeyGenerator } from '@utils';
 
@@ -62,12 +61,11 @@ const NoSchmoozedYouMatchesLayer = () => {
   );
 
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
-  const memeVibeSheetRef = useMemeVibeSheetRef();
   const openProfileEditOrMemeVibe = () => {
     if (isProfileUpdateTip) {
       navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
     } else {
-      memeVibeSheetRef?.current?.present();
+      navigation.navigate('MemeVibe');
     }
   };
 

@@ -1,7 +1,7 @@
 import { useQuery, UseQueryOptions } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 
-import { useAuth } from '../auth';
+import { useAuth, useSignInStatus } from '../auth';
 
 import { getAppAvailabilityStatus } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
@@ -21,9 +21,9 @@ const useAppAvailabilityStatusQuery = ({
   ...options
 }: BaseOptions) => {
   const authToken = useAuth((auth) => auth.token);
-  //   const { isSignedIn } = useSignInStatus();
+  const { isSignedIn } = useSignInStatus();
 
-  const universitySearchQuery = useQuery({
+  const appAvailabilityStatusQuery = useQuery({
     queryKey: QueryKeyGenerator.AppAvailabilityStatus(),
     queryFn: async ({ signal }) => {
       if (!authToken) {
@@ -37,7 +37,7 @@ const useAppAvailabilityStatusQuery = ({
 
       return data;
     },
-    // enabled: isSignedIn && searchTerm.length > 0,
+    enabled: isSignedIn,
     retry: REQUEST_RETRY_COUNT,
     onError: (error) => {
       if (onError) {
@@ -45,13 +45,15 @@ const useAppAvailabilityStatusQuery = ({
       }
 
       Logger.error({
-        error: new Error('Failed to fetch OP Status', { cause: error }),
+        error: new Error('Failed to fetch app availability status', {
+          cause: error,
+        }),
       });
     },
     ...options,
   });
 
-  return universitySearchQuery;
+  return appAvailabilityStatusQuery;
 };
 
 export default useAppAvailabilityStatusQuery;

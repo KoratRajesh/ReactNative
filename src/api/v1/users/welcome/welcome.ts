@@ -1,40 +1,40 @@
-import { fetcher } from '@api/utils';
-import {
-  FetchCountryCodesPayload,
-  FetchCountryCodesResult,
-  FetchCountryCodesRawPayload,
-  FetchCountryCodesResponse,
+import { fetcher, getHeaders } from '../../../utils';
+
+import type {
+  GetCountryCodePayload,
+  GetCountryCodeRawPayload,
+  GetCountryCodeRawResponse,
 } from './types';
 
 const PATH_PREFIX = `/v1/users/welcome`;
 
-const fetchCountryCodes = async ({
-  ...payload
-}: FetchCountryCodesPayload): Promise<FetchCountryCodesResult> => {
-  const rawPayload: FetchCountryCodesRawPayload = {
-    device_key: payload.deviceKey,
-    phone_no: payload.phoneNumber,
-    platform: payload.platform,
+const getCountryCode = async ({
+  abortSignal,
+  deviceKey,
+  platformName,
+  phoneNumber,
+}: GetCountryCodePayload) => {
+  const rawPayload: GetCountryCodeRawPayload = {
+    device_key: deviceKey,
+    phone_no: phoneNumber,
+    platform: platformName,
   };
 
-  const response = await fetcher<FetchCountryCodesResponse>(`${PATH_PREFIX}`, {
-    method: 'POST',
-    body: JSON.stringify(rawPayload),
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
+  const { data, success } = await fetcher<GetCountryCodeRawResponse>(
+    `${PATH_PREFIX}`,
+    {
+      method: 'POST',
+      body: JSON.stringify(rawPayload),
+      headers: getHeaders(),
+      signal: abortSignal,
+    }
+  );
 
-  const { success, data } = await response;
-
-  if (!success || !data) {
-    throw new Error('Failed to fetch country codes');
+  if (!success) {
+    throw new Error('Failed to fetch country code.');
   }
 
-  return {
-    success,
-    countryCode: data.country_code,
-  };
+  return { countryCode: data.country_code };
 };
 
-export { fetchCountryCodes };
+export { getCountryCode };

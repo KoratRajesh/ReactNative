@@ -1,0 +1,123 @@
+import { ReactNode, useRef, useState } from 'react';
+import { View } from 'react-native';
+
+import { Experimental_RadioChip, Show, StyledText } from '@components';
+
+import { useMemeSeedsQuery, useUserDetailsMutation } from '@hooks';
+import { useToast } from '@providers';
+
+import { debounce } from '@utils';
+
+import styles from './styles';
+
+import type { MemeSeed } from '@types';
+
+const LanguageSection = () => {
+  const showToast = useToast();
+  const [selectedSeedsData, setSelectedSeedsData] = useState(() => ({
+    seeds: new Map<number, MemeSeed>(),
+  }));
+  const { seeds: selectedSeeds } = selectedSeedsData;
+
+  const isDataInitializedRef = useRef(false);
+  const { data = [] } = useMemeSeedsQuery({
+    select: (data) => data.languageSeeds,
+    onSuccess: (data) => {
+      if (!isDataInitializedRef.current) {
+        const newSelectedSeedMap = new Map<number, MemeSeed>();
+        data.forEach((seed) => {
+          if (seed.isFollowed) {
+            newSelectedSeedMap.set(seed.id, seed);
+          }
+        });
+        setSelectedSeedsData({ seeds: newSelectedSeedMap });
+
+        isDataInitializedRef.current = true;
+      }
+    },
+  });
+
+  const { mutate } = useUserDetailsMutation();
+  const debouncedMutate = debounce(
+    'categorySeedsMutation',
+    (seedMap: Map<number, MemeSeed>) => {
+      const seedList: MemeSeed[] = [];
+      seedMap.forEach((seed) => {
+        seedList.push(seed);
+      });
+
+      mutate({ memeLanguageItems: seedList });
+    }
+  );
+
+  const renderedChips: ReactNode[] = [];
+  for (let index = 0; index < data.length; index += 2) {
+    const firstSeedItem = data[index];
+    const isFirstSeedSelected = selectedSeeds.has(firstSeedItem.id);
+    const toggleFirstSeed = (isSelected: boolean) => {
+      if (firstSeedItem.name.toLowerCase() !== 'english') {
+        setSelectedSeedsData(({ seeds }) => {
+          if (isSelected) {
+            seeds.set(firstSeedItem.id, firstSeedItem);
+          } else {
+            seeds.delete(firstSeedItem.id);
+          }
+
+          debouncedMutate(seeds);
+          return { seeds };
+        });
+      } else {
+        showToast({
+          label: 'Cannot deselect English',
+          type: 'warning',
+        });
+      }
+    };
+
+    const secondSeedItem = data[index + 1] ?? null;
+    const isSecondSeedSelected = secondSeedItem
+      ? selectedSeeds.has(secondSeedItem.id)
+      : false;
+    const toggleSecondSeed = (isSelected: boolean) => {
+      setSelectedSeedsData(({ seeds }) => {
+        if (isSelected) {
+          seeds.set(secondSeedItem.id, secondSeedItem);
+        } else {
+          seeds.delete(secondSeedItem.id);
+        }
+
+        return { seeds };
+      });
+    };
+
+    renderedChips.push(
+      <View key={`row-${index}`} style={styles.row}>
+        <View style={styles.tileWrapper}>
+          <Experimental_RadioChip
+            isSelected={isFirstSeedSelected}
+            label={firstSeedItem.name}
+            onChange={toggleFirstSeed}
+          />
+        </View>
+        <View style={styles.tileWrapper}>
+          <Show when={!!secondSeedItem}>
+            <Experimental_RadioChip
+              isSelected={isSecondSeedSelected}
+              label={secondSeedItem?.name}
+              onChange={toggleSecondSeed}
+            />
+          </Show>
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.wrapper}>
+      <StyledText variant="h4">I consume memes in</StyledText>
+      <View style={styles.rowList}>{renderedChips}</View>
+    </View>
+  );
+};
+
+export default LanguageSection;

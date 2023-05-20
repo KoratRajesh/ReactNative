@@ -3,6 +3,7 @@ export { default as createTextMessage } from './createTextMessage';
 export { default as convertBase100ToHex } from './convertBase100ToHex';
 export { default as debounce } from './debounce';
 export { default as getAge } from './getAge';
+export { default as getDeviceKey } from './getDeviceKey';
 export { default as getDobString } from './getDobString';
 export { default as getGifId } from './getGifId';
 export { default as getImageFromGallery } from './getImageFromGallery';

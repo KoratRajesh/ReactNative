@@ -1,1 +1,1 @@
-export { fetchCountryCodes } from './welcome';
+export { getCountryCode } from './welcome';

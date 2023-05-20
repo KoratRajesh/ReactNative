@@ -20,6 +20,8 @@ export type Props = CompositeScreenProps<
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
 
+export type NavigationProp = Props['navigation'];
+
 export interface ContentContainerProps {
   shareCallback: (item: MemeSwipeableItem) => void;
   onMatchWidgetPress?: () => void;

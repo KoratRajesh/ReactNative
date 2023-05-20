@@ -17,7 +17,6 @@ import { TabBar, TabBarProps } from './components';
 import { BottomSheetProvider, ScreenFrame, Toast } from '@components';
 
 import { ToastProvider } from '@providers';
-import { MemeVibeBottomSheetProvider } from './providers';
 
 import { useMatchSuggestionsQuery } from '@hooks';
 
@@ -47,32 +46,30 @@ const HomeScreen = ({ navigation }: Props) => {
       <ToastProvider toastComponent={Toast}>
         <BottomSheetProvider>
           <MemeSheetProvider>
-            <MemeVibeBottomSheetProvider>
-              <ScreenFrame colors={['#CDE7F9', '#9FD2F4']}>
-                <HomeScreenTabs.Navigator
-                  initialRouteName="MemeSwipe"
-                  sceneContainerStyle={styles.wrapper}
-                  screenOptions={tabBarOptions}
-                  tabBar={(props) => (
-                    <TabBar {...(props as unknown as TabBarProps)} />
-                  )}
-                >
-                  {/* TODO: Add screen for other tabs */}
-                  <HomeScreenTabs.Screen
-                    component={MemeSwipeScreen}
-                    name="MemeSwipe"
-                  />
-                  <HomeScreenTabs.Screen
-                    component={SchmoozedYouMatchesScreen}
-                    name="SchmoozedYouMatches"
-                  />
-                  <HomeScreenTabs.Screen
-                    component={ChatListScreen}
-                    name="ChatList"
-                  />
-                </HomeScreenTabs.Navigator>
-              </ScreenFrame>
-            </MemeVibeBottomSheetProvider>
+            <ScreenFrame>
+              <HomeScreenTabs.Navigator
+                initialRouteName="MemeSwipe"
+                sceneContainerStyle={styles.wrapper}
+                screenOptions={tabBarOptions}
+                tabBar={(props) => (
+                  <TabBar {...(props as unknown as TabBarProps)} />
+                )}
+              >
+                {/* TODO: Add screen for other tabs */}
+                <HomeScreenTabs.Screen
+                  component={MemeSwipeScreen}
+                  name="MemeSwipe"
+                />
+                <HomeScreenTabs.Screen
+                  component={SchmoozedYouMatchesScreen}
+                  name="SchmoozedYouMatches"
+                />
+                <HomeScreenTabs.Screen
+                  component={ChatListScreen}
+                  name="ChatList"
+                />
+              </HomeScreenTabs.Navigator>
+            </ScreenFrame>
           </MemeSheetProvider>
         </BottomSheetProvider>
       </ToastProvider>

@@ -10,6 +10,7 @@ import {
   MatchProfileScreen,
   MatchSuccessScreen,
   MatchSuggestionScreen,
+  MemeVibeScreen,
   SettingsScreen,
   UserProfileScreen,
 } from './screens';
@@ -72,6 +73,10 @@ const PostOnboardingFlow = () => {
             presentation: 'fullScreenModal',
             animationDuration: 600,
           }}
+        />
+        <PostOnboardingFlowStack.Screen
+          component={MemeVibeScreen}
+          name="MemeVibe"
         />
         <PostOnboardingFlowStack.Screen
           component={SettingsScreen}

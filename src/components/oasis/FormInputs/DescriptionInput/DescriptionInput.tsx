@@ -15,7 +15,7 @@ import Animated, {
 import { SendIcon } from '../../Icon';
 import Show from '../../Show';
 
-import states from '../states';
+import states, { State } from '../variants';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
@@ -107,7 +107,7 @@ const DescriptionInput = forwardRef<TextInput, Props>(
       iconOutlineColor = colors.dGray;
     }
 
-    let inputState: keyof typeof states = 'default';
+    let inputState: State = 'default';
     if (isDisabled) {
       inputState = 'disabled';
     } else if (isFocused) {
@@ -119,7 +119,7 @@ const DescriptionInput = forwardRef<TextInput, Props>(
       borderColor,
       placeholderColor,
       color: textColor,
-    } = states[inputState];
+    } = states['v1'][inputState];
 
     const wrapperStyle = useAnimatedStyle(() => {
       return {

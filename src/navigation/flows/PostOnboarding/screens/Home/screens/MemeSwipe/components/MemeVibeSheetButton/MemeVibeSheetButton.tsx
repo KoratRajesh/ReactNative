@@ -1,14 +1,17 @@
 import { Image } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 
 import { IconButton } from '@components';
 
-import { useMemeVibeSheetRef } from '../../../../providers';
-
 import styles from './styles';
 
+import type { NavigationProp } from '../../types';
+
 const MemeVibeSheetButton = () => {
-  const memeVibeSheetRef = useMemeVibeSheetRef();
-  const openMemeVibeSheet = () => memeVibeSheetRef?.current?.present();
+  const navigation = useNavigation<NavigationProp>();
+  const navigateToMemeVibeScreen = () => {
+    navigation.navigate('MemeVibe');
+  };
 
   return (
     <IconButton
@@ -19,7 +22,7 @@ const MemeVibeSheetButton = () => {
           style={styles.icon}
         />
       }
-      onPress={openMemeVibeSheet}
+      onPress={navigateToMemeVibeScreen}
     />
   );
 };

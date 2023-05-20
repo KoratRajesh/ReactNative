@@ -45,6 +45,7 @@ const QueryKeyGenerator = {
 
   // Metadata
   AppAvailabilityStatus: () => ['app', 'availabilityStatus'],
+  CountryCode: () => ['app', 'countryCode'],
   MatchEquation: () => ['app', 'matchEquation'],
 } as const;
 

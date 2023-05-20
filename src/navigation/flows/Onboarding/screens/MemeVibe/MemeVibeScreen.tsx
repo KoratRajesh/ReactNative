@@ -1,16 +1,12 @@
-import { ScrollView, View } from 'react-native';
+import { useReducer } from 'react';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  InnerShadowView,
-  OutlinedText,
-  ScreenFrame,
-  WavyBottomSheetHost,
-} from '@components';
-import { ProfileProgressBar } from '../../components';
-import { Form } from './components';
+import { ScreenFrame, Show } from '@components';
+import { Form, LoadingFallback } from './components';
 
 import { useProfileProgress } from '../../hooks';
+import { useMemeSeedsQuery } from '@hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -19,34 +15,34 @@ import type { Props } from './types';
 
 const MemeVibeScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
-  const wrapperStyle = {
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
+  const loadingWrapperStyle = {
     paddingBottom: Math.max(bottom, dimensions[6]),
-    paddingTop: Math.max(top, dimensions[14]),
   };
 
   const increaseProgress = useProfileProgress(
     (progress) => progress.increaseProgress
   );
-  const submitHandler = () => {
+
+  const navigateToLanguageScreen = () => {
     increaseProgress();
-    navigation.navigate('Permissions');
+    navigation.navigate('MemeLanguage');
   };
+
+  const [isDataLoaded, markDataAsLoaded] = useReducer(() => true, false);
+  useMemeSeedsQuery({ onSuccess: markDataAsLoaded });
 
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
-        <OutlinedText shadowVariant="lg" variant="h2-pro">
-          MY PROFILE
-        </OutlinedText>
-        <View style={styles.innerWrapper}>
-          <ProfileProgressBar />
-          <InnerShadowView style={styles.card}>
-            <ScrollView contentContainerStyle={styles.cardList}>
-              <Form onSubmit={submitHandler} />
-            </ScrollView>
-          </InnerShadowView>
-        </View>
-        <WavyBottomSheetHost />
+        <Show
+          fallback={<Form onSubmit={navigateToLanguageScreen} />}
+          when={!isDataLoaded}
+        >
+          <View style={[styles.loadingWrapper, loadingWrapperStyle]}>
+            <LoadingFallback />
+          </View>
+        </Show>
       </View>
     </ScreenFrame>
   );

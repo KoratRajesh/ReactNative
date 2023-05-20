@@ -12,8 +12,10 @@ import type { ProgressBarBaseProps } from './types';
 
 const ProgressBarBase = ({
   progress,
+  borderColor = colors.black,
   color = colors.lilacPurple,
 }: ProgressBarBaseProps) => {
+  const emptyBarStyle = { borderColor };
   const progressBarStyle = useAnimatedStyle(() => {
     const percentWidth = interpolate(
       progress.value,
@@ -23,6 +25,7 @@ const ProgressBarBase = ({
     );
 
     return {
+      borderColor,
       backgroundColor: color,
       opacity: progress.value === 0 ? 0 : 1,
       width: `${percentWidth}%`,
@@ -31,7 +34,7 @@ const ProgressBarBase = ({
 
   return (
     <View style={styles.wrapper}>
-      <View style={styles.emptyBar} />
+      <View style={[styles.emptyBar, emptyBarStyle]} />
       <Animated.View style={[styles.bar, progressBarStyle]} />
     </View>
   );
