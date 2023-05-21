@@ -5,7 +5,7 @@ export { default as HomeScreen } from './Home';
 export { default as MatchProfileScreen } from './MatchProfile';
 export { default as MatchSuccessScreen } from './MatchSuccess';
 export { default as MatchSuggestionScreen } from './MatchSuggestion';
-export { default as MemeVibeScreen } from './MemeVibe';
+export { default as MemePreferencesScreen } from './MemePreferences';
 export { default as SettingsScreen } from './Settings';
 export { default as UserProfileScreen } from './UserProfile';
 
@@ -16,6 +16,6 @@ export * from './Home';
 export * from './MatchProfile';
 export * from './MatchSuccess';
 export * from './MatchSuggestion';
-export * from './MemeVibe';
+export * from './MemePreferences';
 export * from './Settings';
 export * from './UserProfile';

@@ -10,7 +10,7 @@ import type { NavigationProp } from '../../types';
 const MemeVibeSheetButton = () => {
   const navigation = useNavigation<NavigationProp>();
   const navigateToMemeVibeScreen = () => {
-    navigation.navigate('MemeVibe');
+    navigation.navigate('MemePreferences');
   };
 
   return (

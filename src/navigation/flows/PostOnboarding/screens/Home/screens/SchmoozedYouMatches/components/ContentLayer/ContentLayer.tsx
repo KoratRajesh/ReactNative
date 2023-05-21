@@ -65,7 +65,7 @@ const NoSchmoozedYouMatchesLayer = () => {
     if (isProfileUpdateTip) {
       navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
     } else {
-      navigation.navigate('MemeVibe');
+      navigation.navigate('MemePreferences');
     }
   };
 
