@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Button, DogeContainer, StyledText, TextField } from '@components';
 
@@ -74,7 +74,6 @@ const PhoneNumberForm = ({ countryCode, onSubmit }: Props) => {
     <DogeContainer message={dogeMessage} style={styles.dogeContainer}>
       <TextField
         dataDetectorTypes="phoneNumber"
-        icon={<CountryCodeChip isInvalid={isInvalid} value={countryCode} />}
         invalidFeedbackText={invalidFeedbackText}
         isInvalid={isInvalid}
         keyboardType="phone-pad"
@@ -83,9 +82,13 @@ const PhoneNumberForm = ({ countryCode, onSubmit }: Props) => {
         style={styles.inputField}
         textContentType="telephoneNumber"
         value={number}
+        icon={
+          <Pressable onPress={onCountryCodePress}>
+            <CountryCodeChip isInvalid={isInvalid} value={countryCode} />
+          </Pressable>
+        }
         onChangeText={formatNumber}
         onFocus={resetInvalidState}
-        onIconPress={onCountryCodePress}
         onSubmitEditing={saveNumber}
       />
       <Button
