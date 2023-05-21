@@ -41,14 +41,14 @@ const VibeSeedsSection = () => {
 
   const { mutate } = useUserDetailsMutation();
   const debouncedMutate = debounce(
-    'categorySeedsMutation',
+    'vibeSeedsMutation',
     (seedMap: Map<number, MemeSeed>) => {
       const seedList: MemeSeed[] = [];
       seedMap.forEach((seed) => {
         seedList.push(seed);
       });
 
-      mutate({ memeLanguageItems: seedList });
+      mutate({ memeSeedItems: seedList });
     }
   );
 

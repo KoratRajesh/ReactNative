@@ -44,7 +44,7 @@ const CategorySeedsSection = () => {
         seedList.push(seed);
       });
 
-      mutate({ memeSeedItems: seedList });
+      mutate({ memeCategoryItems: seedList });
     }
   );
 

@@ -39,7 +39,7 @@ const LanguageSection = () => {
 
   const { mutate } = useUserDetailsMutation();
   const debouncedMutate = debounce(
-    'categorySeedsMutation',
+    'languageSeedsMutation',
     (seedMap: Map<number, MemeSeed>) => {
       const seedList: MemeSeed[] = [];
       seedMap.forEach((seed) => {
@@ -79,15 +79,23 @@ const LanguageSection = () => {
       ? selectedSeeds.has(secondSeedItem.id)
       : false;
     const toggleSecondSeed = (isSelected: boolean) => {
-      setSelectedSeedsData(({ seeds }) => {
-        if (isSelected) {
-          seeds.set(secondSeedItem.id, secondSeedItem);
-        } else {
-          seeds.delete(secondSeedItem.id);
-        }
+      if (secondSeedItem.name.toLowerCase() !== 'english') {
+        setSelectedSeedsData(({ seeds }) => {
+          if (isSelected) {
+            seeds.set(secondSeedItem.id, secondSeedItem);
+          } else {
+            seeds.delete(secondSeedItem.id);
+          }
 
-        return { seeds };
-      });
+          debouncedMutate(seeds);
+          return { seeds };
+        });
+      } else {
+        showToast({
+          label: 'Cannot deselect English',
+          type: 'warning',
+        });
+      }
     };
 
     renderedChips.push(
