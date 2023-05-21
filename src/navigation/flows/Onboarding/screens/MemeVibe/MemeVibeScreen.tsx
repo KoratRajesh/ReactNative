@@ -6,7 +6,6 @@ import { ScreenFrame, Show } from '@components';
 import { Form, LoadingFallback } from './components';
 
 import { useProfileProgress } from '../../hooks';
-import { useMemeSeedsQuery } from '@hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -29,18 +28,17 @@ const MemeVibeScreen = ({ navigation }: Props) => {
     navigation.navigate('MemeLanguage');
   };
 
-  const [isDataLoaded, markDataAsLoaded] = useReducer(() => true, false);
-  useMemeSeedsQuery({ onSuccess: markDataAsLoaded });
+  const [hasStartedForm, markFormAsStarted] = useReducer(() => true, false);
 
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
         <Show
           fallback={<Form onSubmit={navigateToLanguageScreen} />}
-          when={!isDataLoaded}
+          when={!hasStartedForm}
         >
           <View style={[styles.loadingWrapper, loadingWrapperStyle]}>
-            <LoadingFallback />
+            <LoadingFallback onProceed={markFormAsStarted} />
           </View>
         </Show>
       </View>

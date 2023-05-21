@@ -16,7 +16,9 @@ import { useMemeSeedsQuery } from '@hooks';
 import styles from './styles';
 import { borderRadii } from '@foundation';
 
-const LoadingFallback = () => {
+import type { Props } from './types';
+
+const LoadingFallback = ({ onProceed }: Props) => {
   const initialRenderTimeRef = useRef(Date.now());
   const [hasLoadedAfter5Seconds, setHasLoadedAfter5Seconds] = useState(false);
   const { isLoading } = useMemeSeedsQuery({
@@ -84,7 +86,7 @@ const LoadingFallback = () => {
       <View style={styles.buttonWrapper}>
         <Show when={hasDataLoaded}>
           <Animated.View entering={FadeIn}>
-            <Experimental_Button label="Continue" />
+            <Experimental_Button label="Continue" onPress={onProceed} />
           </Animated.View>
         </Show>
       </View>
