@@ -21,9 +21,11 @@ import { useUserDetailsQuery } from '@hooks';
 import { getAge } from '@utils';
 
 import styles from './styles';
-import { colors } from '@foundation';
 
 import type { Props } from './types';
+
+const ICON_COLOR = '#1576B8';
+const ICON_FILL_COLOR = '#C8E6F9';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -126,10 +128,7 @@ const CardContent = ({ data }: Props) => {
           <ProfileLabelValueField
             title={data.location!}
             icon={
-              <LocationIcon
-                color={colors.trexPurple}
-                fillColor={colors.periwinklePurple}
-              />
+              <LocationIcon color={ICON_COLOR} fillColor={ICON_FILL_COLOR} />
             }
           />
         </Show>
