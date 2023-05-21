@@ -10,7 +10,7 @@
     "android": "yarn android:stag",
     "android:stag": "yarn start:stag --android",
     "android:prod": "yarn start:prod --android",
-    "ios": "yarn run:ios",
+    "ios": "yarn ios:stag",
     "ios:stag": "yarn start:stag --ios",
     "ios:prod": "yarn start:prod --ios",
     "web": "yarn web:stag",
