@@ -1,3 +1,4 @@
+import { useEffect, useReducer } from 'react';
 import { View } from 'react-native';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,7 +15,6 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
-import { useEffect, useReducer } from 'react';
 
 const RANDOM_MATCH_COUNT = Math.round(Math.random() * 300 + 200);
 
