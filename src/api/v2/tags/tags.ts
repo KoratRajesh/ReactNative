@@ -1,7 +1,7 @@
-import { MemeSeed } from '@types';
 import { fetcher, getHeaders } from '../../utils';
 
-import { SeedRaw, SeedsAPIPayload, SeedsAPIRawResponse } from './types';
+import type { SeedRaw, SeedsAPIPayload, SeedsAPIRawResponse } from './types';
+import type { MemeSeed } from '@types';
 
 const PATH_PREFIX = '/v2/tags';
 

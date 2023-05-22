@@ -12,4 +12,5 @@ const getAppAvailabilityStatus = async ({ abortSignal, authToken }) => {
 
   return { isLaunched: data.is_launched };
 };
+
 export { getAppAvailabilityStatus };
