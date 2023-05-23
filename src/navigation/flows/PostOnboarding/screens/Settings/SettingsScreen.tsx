@@ -11,13 +11,17 @@ import {
   StyledText,
   TextButton,
 } from '@components';
-import { Form, InviteFriendsCard, PermissionsCard } from './components';
+import {
+  AccountActionButtons,
+  Form,
+  InviteFriendsCard,
+  PermissionsCard,
+} from './components';
 
 import { dimensions } from '@foundation';
 import styles from './styles';
 
 import type { Props } from './types';
-import AccountActionButtons from './components/AccountActionButtons';
 
 const VERSION: string = Constants.expoConfig?.version ?? '';
 const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
