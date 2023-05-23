@@ -2,22 +2,30 @@ import { Platform, StyleSheet } from 'react-native';
 
 import { convertBase100ToHex } from '@utils';
 
-import {
-  borderRadii,
-  borderWidths,
-  colors,
-  dimensions,
-  gridSystem,
-} from '@foundation';
+import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
+
+const CARD_RADIUS = borderRadii['lg'];
 
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.white,
-    borderColor: colors.onyx,
-    borderRadius: borderRadii['lg'],
-    borderWidth: borderWidths['normal'],
+    borderRadius: CARD_RADIUS,
+    elevation: 10,
     flex: 1,
     gap: dimensions[4],
+    shadowColor: Platform.select({
+      ios: colors.black + convertBase100ToHex(12),
+      android: colors.black + convertBase100ToHex(60),
+    }),
+    shadowOffset: {
+      height: 0,
+      width: 0,
+    },
+    shadowOpacity: 1,
+    shadowRadius: 8,
+  },
+  cardContentWrapper: {
+    flex: 1,
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
     paddingVertical: dimensions[3],
   },
@@ -57,7 +65,13 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
   },
-  tabSwitcherWrapper: { paddingVertical: dimensions[2] },
+  tabSwitcherWrapper: {
+    backgroundColor: colors.chillGrey1,
+    borderTopLeftRadius: CARD_RADIUS,
+    borderTopRightRadius: CARD_RADIUS,
+    paddingHorizontal: dimensions[2],
+    paddingTop: dimensions[5],
+  },
   wrapper: {
     flex: 1,
     gap: dimensions[4],

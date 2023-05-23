@@ -1,15 +1,16 @@
 import { RefObject, useContext, useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import { Show, BottomSheetRef } from '@components';
+import { Show, BottomSheetRef, OutlinedText, IconButton } from '@components';
 import {
   CardStack,
   MatchWidget,
   MatchWidgetVisibilityDetector,
   MemeLoadingFallback,
 } from './components';
+import { HeaderProfileButton } from '../../components';
 import MemeShareSheet from '../../../MemeShare/MemeShareSheet';
 import { MemeSheetContext } from '../../../MemeShare/providers/ShareProvider';
 import { InviteCard } from './components/InviteCard';
@@ -29,8 +30,7 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 
 import type { ContentContainerProps, MemeSwipeAction, Props } from './types';
-import { MemeSwipeableItem } from '@types';
-import { Header } from './components/Header';
+import type { MemeSwipeableItem } from '@types';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -43,14 +43,14 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     data: appAvailabilityStatus,
     isLoading: isAppAvailabilityStatusLoading,
   } = useAppAvailabilityStatusQuery({});
-  const goToProfileScreen = () => {
-    // TODO: Reset to UserProfileOverview
-    navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
-  };
 
-  const navigateToMatchSuggestionsTab = () => {
+  const navigateToProfileScreen = () =>
+    navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
+  const navigateToMemePreferencesScreen = () =>
+    navigation.navigate('MemePreferences');
+  const navigateToMatchSuggestionsTab = () =>
     navigation.navigate('SchmoozedYouMatches');
-  };
+
   const { bottomSheetRef } = useContext(MemeSheetContext);
   const ref = bottomSheetRef as RefObject<BottomSheetRef>;
 
@@ -61,7 +61,25 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   }, [currentMeme, bottomSheetRef]);
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
-      <Header goToProfileScreen={goToProfileScreen} />
+      <View style={styles.header}>
+        <HeaderProfileButton onPress={navigateToProfileScreen} />
+        <View style={styles.headerText}>
+          <OutlinedText shadowVariant="sm" variant="h2-pro">
+            Schmooze
+          </OutlinedText>
+        </View>
+
+        <IconButton
+          size="md"
+          icon={
+            <Image
+              source={require('@assets/images/meme-swipe-screen/vibe.webp')}
+              style={styles.headerIcon}
+            />
+          }
+          onPress={navigateToMemePreferencesScreen}
+        />
+      </View>
 
       <View style={styles.contentWrapper}>
         {!isAppAvailabilityStatusLoading && (

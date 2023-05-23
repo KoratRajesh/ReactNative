@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import Show from '../Show';
 
-import StyledText from '../StyledText';
+import { Show, StyledText } from '@components';
 
 import styles from './styles';
 
 import type { Props } from './types';
 
-const BinaryNavChips = <T extends string>({
+const TabBar = <T extends string>({
   options,
   initialValue,
   onChange,
@@ -29,30 +28,22 @@ const BinaryNavChips = <T extends string>({
     const pressHandler = () => changeSelectedOption(option);
 
     return (
-      <Pressable
-        key={option}
-        style={[styles.chip, isSelected ? styles.selectedChip : null]}
-        onPress={pressHandler}
-      >
+      <Pressable key={option} style={styles.chip} onPress={pressHandler}>
         <StyledText
           style={isSelected ? styles.selectedChipText : null}
           variant="b2-m"
         >
           {option}
         </StyledText>
-        <Show when={!isSelected}>
-          <View style={styles.unselectedChipDot} />
+
+        <Show when={isSelected}>
+          <View style={styles.selectedChipBar} />
         </Show>
       </Pressable>
     );
   });
 
-  return (
-    <View>
-      <View style={styles.background} />
-      <View style={styles.innerWrapper}>{renderedOptions}</View>
-    </View>
-  );
+  return <View style={styles.wrapper}>{renderedOptions}</View>;
 };
 
-export default BinaryNavChips;
+export default TabBar;
