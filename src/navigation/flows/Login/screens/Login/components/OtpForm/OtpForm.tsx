@@ -56,7 +56,7 @@ const OtpForm = ({ isSigningInFromBackground = false, onSubmit }: Props) => {
         return {
           ...data,
           isInvalid: true,
-          message: error.message.split(': ')[1] ?? 'Wrong OTP entered',
+          message: error.code ?? 'Wrong OTP entered',
         };
       });
 
