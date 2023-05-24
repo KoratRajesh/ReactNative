@@ -7,7 +7,7 @@ const getCanFetchMoreMatches = (count: number, equation: string) => {
     return normalizedCount >= 0 && !(normalizedCount % 7);
   } else {
     // For 2x
-    return !(count % 2);
+    return !(count % 4);
   }
 };
 
