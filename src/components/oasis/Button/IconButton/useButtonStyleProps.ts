@@ -12,15 +12,16 @@ import { colors, innerShadows } from '@foundation';
 
 import type { ButtonSize } from './types';
 
-interface Params {
+type Params = {
   backgroundColor: ColorValue;
   bounceAnimation: SharedValue<number>;
   contentColor: ColorValue;
   disabledBackgroundColor: ColorValue;
   isDisabled: boolean;
   pressedBackgroundColor: ColorValue;
+  showShadow?: boolean;
   size: ButtonSize;
-}
+};
 
 const useButtonStyleProps = ({
   backgroundColor,
@@ -29,6 +30,7 @@ const useButtonStyleProps = ({
   disabledBackgroundColor,
   isDisabled,
   pressedBackgroundColor,
+  showShadow = true,
   size,
 }: Params) => {
   const disabledAnimation = useDisabledAnimation(isDisabled);
@@ -60,14 +62,13 @@ const useButtonStyleProps = ({
 
     return color;
   });
-
   const shadow = size === 'lg' ? innerShadows.md : innerShadows.sm;
   const animatedShadowOffset = useDerivedValue(() => {
     const factor = bounceAnimation.value;
 
     return {
-      x: factor * shadow.x,
-      y: factor * shadow.y,
+      x: showShadow ? factor * shadow.x : 0,
+      y: showShadow ? factor * shadow.y : 0,
     };
   });
 
