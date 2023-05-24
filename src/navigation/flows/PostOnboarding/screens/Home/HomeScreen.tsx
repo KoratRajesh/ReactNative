@@ -44,8 +44,8 @@ const HomeScreen = ({ navigation }: Props) => {
   return (
     <>
       <ToastProvider toastComponent={Toast}>
-        <BottomSheetProvider>
-          <MemeSheetProvider>
+        <MemeSheetProvider>
+          <BottomSheetProvider>
             <ScreenFrame>
               <HomeScreenTabs.Navigator
                 initialRouteName="MemeSwipe"
@@ -70,8 +70,8 @@ const HomeScreen = ({ navigation }: Props) => {
                 />
               </HomeScreenTabs.Navigator>
             </ScreenFrame>
-          </MemeSheetProvider>
-        </BottomSheetProvider>
+          </BottomSheetProvider>
+        </MemeSheetProvider>
       </ToastProvider>
       <MatchSuggestionListener
         onSuggestionReceived={showMatchSuggestionModal}
