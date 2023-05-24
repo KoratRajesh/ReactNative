@@ -13,10 +13,6 @@ const styles = StyleSheet.create({
     gap: dimensions[4],
     width: '100%',
   },
-  headerIcon: {
-    aspectRatio: 1 / 1,
-    height: dimensions[4],
-  },
   headerText: { flex: 1 },
   logo: {
     aspectRatio: 172 / 48,

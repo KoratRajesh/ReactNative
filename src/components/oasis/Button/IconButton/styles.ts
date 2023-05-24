@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
   lgWrapper: { height: dimensions[10] },
   mdShadowView: {
     alignItems: 'center',
-    borderWidth: borderWidths.thicker,
+    // borderWidth: borderWidths.thicker,
     height: '100%',
     justifyContent: 'center',
     width: '100%',

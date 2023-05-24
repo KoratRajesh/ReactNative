@@ -1,9 +1,9 @@
 import { RefObject, useContext, useEffect, useState } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import { Show, BottomSheetRef, OutlinedText, IconButton } from '@components';
+import { Show, BottomSheetRef, OutlinedText } from '@components';
 import {
   CardStack,
   MatchWidget,
@@ -13,6 +13,7 @@ import {
 import { HeaderProfileButton } from '../../components';
 import MemeShareSheet from '../../../MemeShare/MemeShareSheet';
 import { MemeSheetContext } from '../../../MemeShare/providers/ShareProvider';
+import MemeVibeIcon from './components/MemeVibeIcon';
 import { InviteCard } from './components/InviteCard';
 
 import {
@@ -68,17 +69,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             Schmooze
           </OutlinedText>
         </View>
-
-        <IconButton
-          size="md"
-          icon={
-            <Image
-              source={require('@assets/images/meme-swipe-screen/vibe.webp')}
-              style={styles.headerIcon}
-            />
-          }
-          onPress={navigateToMemePreferencesScreen}
-        />
+        <MemeVibeIcon onPress={navigateToMemePreferencesScreen} />
       </View>
 
       <View style={styles.contentWrapper}>
@@ -95,7 +86,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             />
           </Show>
         )}
-        {/* <InviteCard /> */}
       </View>
       <MemeShareSheet
         ref={ref}
