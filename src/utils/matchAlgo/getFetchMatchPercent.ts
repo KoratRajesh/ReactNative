@@ -12,7 +12,7 @@ const getFetchMatchPercent = (count: number, equation: string) => {
     return percent * 100;
   } else {
     // For 2x
-    return ((count % 2) / 2) * 100;
+    return ((count % 4) / 4) * 100;
   }
 };
 
