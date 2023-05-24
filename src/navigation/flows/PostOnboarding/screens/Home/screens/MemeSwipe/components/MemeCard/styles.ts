@@ -9,8 +9,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[5],
     justifyContent: 'flex-end',
+    left: dimensions[4],
     position: 'absolute',
-    right: dimensions[4],
     zIndex: 1,
   },
 });
