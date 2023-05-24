@@ -13,7 +13,7 @@ import type { MemeSwipeAction } from '../../types';
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 const SCREEN_HEIGHT = Dimensions.get('screen').height;
 
-const X_CUTOFF = SCREEN_WIDTH / 3.5;
+const X_CUTOFF = SCREEN_WIDTH / 5;
 const Y_CUTOFF = Math.min(SCREEN_HEIGHT / 3, 60);
 
 const MAX_RENDERED_MEMES = 3;

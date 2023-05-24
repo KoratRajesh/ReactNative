@@ -1,11 +1,11 @@
 import { View } from 'react-native';
 
-import { NeumorphicColoredButton, StyledText } from '@components';
+// import { StyledText } from '@components';
 import CardFrame from '../CardFrame';
 import CardContent from '../CardContent';
 
 import styles from './styles';
-import { colors } from '@foundation';
+// import { colors } from '@foundation';
 
 import type { Props } from './types';
 
@@ -21,16 +21,7 @@ const PromoCard = ({ data, isFirst }: Props) => {
         isVideo={isVideo}
         shouldPlayVideo={isFirst}
       />
-      <View style={styles.actionBar}>
-        {/* TODO: Add press listener */}
-        <NeumorphicColoredButton color={colors.bluePurple}>
-          <View style={styles.buttonContent}>
-            <StyledText style={styles.buttonText} variant="b2-m">
-              {data.promoData.label}
-            </StyledText>
-          </View>
-        </NeumorphicColoredButton>
-      </View>
+      <View style={styles.actionBar}>{/* TODO: Add press listener */}</View>
     </CardFrame>
   );
 };

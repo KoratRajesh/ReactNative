@@ -32,7 +32,7 @@ const MemeCard = ({
       >
         {/* TODO: Replace hardcoded blurhash value with actual value. */}
         <CardContent
-          blurhash="9JCZRy01"
+          blurhash={data.blurhash}
           contentUrl={data.contentUrl}
           isVideo={isVideo}
           shouldPlayVideo={isFirst}
