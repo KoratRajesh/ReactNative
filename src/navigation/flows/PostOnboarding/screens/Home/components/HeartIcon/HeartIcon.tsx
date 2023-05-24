@@ -26,6 +26,11 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
           [0, 1],
           [colors.pastelGreen, colors.babyBlue]
         ),
+        stroke: interpolateColor(
+          activeAnimation.value,
+          [0, 1],
+          [colors.mossGreen, colors.dodgerBlue]
+        ),
       };
     },
     [],

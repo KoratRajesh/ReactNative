@@ -30,7 +30,7 @@ const FaceIcon = ({ isActive }: TabBarIconProps) => {
         stroke: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.pastelGreen, colors.babyBlue]
+          [colors.mossGreen, colors.dodgerBlue]
         ),
       };
     },
