@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
   thumb: {
     aspectRatio: 1 / 1,
     backgroundColor: colors.flashWhite,
-    borderColor: colors.black,
+    borderColor: colors.deepDarkBlue,
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.thicker,
     height: THUMB_SIZE,

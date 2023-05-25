@@ -4,10 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
 import {
-  Button,
-  OutlinedText,
-  WavyBottomSheet,
-  WavyDivider,
+  Experimental_Button as ExperimentalButton,
+  StyledText,
 } from '@components';
 import AgeRange from '../AgeRange';
 import GenderList from '../GenderList';
@@ -60,10 +58,11 @@ const Form = ({
   );
 
   const { bottom } = useSafeAreaInsets();
-  const bottomSheetStyle = {
-    paddingBottom: Math.max(bottom, dimensions[6]),
-    paddingTop: dimensions[7],
-  };
+  // const bottomSheetStyle = {
+  //   paddingBottom: Math.max(bottom, dimensions[6]),
+  //   paddingTop: dimensions[7],
+  // };
+  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
   const { selectedGenders, toggleGender } = useSelectedGenders(
     initialSelectedGenders
@@ -107,31 +106,29 @@ const Form = ({
   return (
     <>
       <View style={styles.wrapper}>
+        <View style={styles.extraTextSection}>
+          <StyledText variant="b-ultra">✍🏼 Tell us your preference</StyledText>
+          <StyledText variant="b2">
+            Which is also important for your profile
+          </StyledText>
+        </View>
         <View style={styles.genderSection}>
-          <OutlinedText
-            shadowVariant="sm"
-            style={styles.title}
-            variant="h3-pro"
-          >
+          <StyledText style={styles.title} variant="h4">
             I’m looking for . . .
-          </OutlinedText>
+          </StyledText>
 
           <GenderList value={selectedGenders} onToggle={toggleGender} />
         </View>
-        <WavyDivider />
-        <AgeRange value={ageRange} onChange={updateAgeRange} />
+        <AgeRange onboarding value={ageRange} onChange={updateAgeRange} />
       </View>
-
-      <WavyBottomSheet isVisible style={bottomSheetStyle}>
-        <Button
-          colorScheme="purple"
+      <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
+        <ExperimentalButton
           isDisabled={isButtonDisabled}
           isLoading={isLoading}
-          label="Take me Schmoozing"
-          variant="primary"
+          label="Continue"
           onPress={submitHandler}
         />
-      </WavyBottomSheet>
+      </View>
     </>
   );
 };
