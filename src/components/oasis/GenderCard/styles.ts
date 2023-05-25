@@ -1,20 +1,23 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     borderRadius: borderRadii.sm,
-    gap: dimensions[1],
-    height: dimensions[9],
-    justifyContent: 'center',
-    paddingHorizontal: dimensions[3],
-  },
-  container1: {
-    alignItems: 'center',
-    borderRadius: borderRadii.sm,
     justifyContent: 'center',
     paddingHorizontal: 20,
+    shadowColor: Platform.select({
+      ios: colors.black + convertBase100ToHex(16),
+      android: colors.black + convertBase100ToHex(50),
+    }),
+    shadowOffset: {
+      height: 0,
+      width: 0,
+    },
+    shadowOpacity: 1,
+    shadowRadius: 8,
   },
   image: {
     backgroundColor: colors.transparent,

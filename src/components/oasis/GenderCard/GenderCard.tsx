@@ -72,7 +72,7 @@ const GenderCard = ({ gender, onChange, isSelected }: Props) => {
       onPressIn={pressInHandler}
       onPressOut={pressOutHandler}
     >
-      <Animated.View style={[styles.container1, contentWrapperStyles]}>
+      <Animated.View style={[styles.container, contentWrapperStyles]}>
         <Image source={imageSource} style={styles.image} />
         <StyledText style={styles.text} variant="b2">
           {gender}
