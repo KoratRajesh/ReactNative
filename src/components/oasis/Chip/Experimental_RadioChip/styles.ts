@@ -3,7 +3,6 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const BLUE_SHADE = '#136AA5';
-const SELECTED_BORDER_COLOR = '#82A90C';
 const SELECTED_LABEL_TEXT = '#0F5E92';
 
 const styles = StyleSheet.create({
@@ -22,7 +21,7 @@ const styles = StyleSheet.create({
   selectedLabel: { color: SELECTED_LABEL_TEXT },
   selectedWrapper: {
     backgroundColor: colors.tidalGreen,
-    borderColor: SELECTED_BORDER_COLOR,
+    borderColor: colors.fernGreen,
   },
   wrapper: {
     alignItems: 'center',

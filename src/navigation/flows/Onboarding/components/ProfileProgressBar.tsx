@@ -4,8 +4,6 @@ import { useProfileProgress } from '../hooks';
 
 import { colors } from '@foundation';
 
-const PROGRESS_BAR_STROKE = '#82A90C';
-
 const ProfileProgressBar = () => {
   const progress = useProfileProgress(
     (state) => (100 * state.currentStep) / state.totalSteps
@@ -13,7 +11,7 @@ const ProfileProgressBar = () => {
 
   return (
     <ProgressBar
-      borderColor={PROGRESS_BAR_STROKE}
+      borderColor={colors.fernGreen}
       color={colors.tidalGreen}
       progress={progress}
     />

@@ -20,6 +20,7 @@ const colors = {
   lilacPurple: '#947bd3',
   lilacPurpleLight: '#a894db',
   lilacPurpleExtraLight: '#d8d1ef',
+  fernGreen: '#82A90C',
 
   // Secondary colors
   flashWhite: '#f1f1f1',

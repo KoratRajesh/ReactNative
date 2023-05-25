@@ -6,7 +6,6 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const CARD_COLOR = '#C8E5F9';
 const CARD_RADIUS = borderRadii['sm'];
-const SELECTED_CARD_BORDER_COLOR = '#82A90C';
 const SELECTED_CARD_BORDER_WIDTH = borderWidths['normal'];
 
 const styles = StyleSheet.create({
@@ -37,7 +36,7 @@ const styles = StyleSheet.create({
   },
   selectedWrapper: {
     backgroundColor: colors.tidalGreen,
-    borderColor: SELECTED_CARD_BORDER_COLOR,
+    borderColor: colors.fernGreen,
     borderWidth: SELECTED_CARD_BORDER_WIDTH,
   },
   wrapper: {
