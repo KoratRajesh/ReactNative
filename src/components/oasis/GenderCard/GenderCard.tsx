@@ -74,7 +74,7 @@ const GenderCard = ({ gender, onChange, isSelected }: Props) => {
     >
       <Animated.View style={[styles.container, contentWrapperStyles]}>
         <Image source={imageSource} style={styles.image} />
-        <StyledText style={styles.text} variant="b2">
+        <StyledText style={styles.text} variant="c1-m">
           {gender}
         </StyledText>
       </Animated.View>

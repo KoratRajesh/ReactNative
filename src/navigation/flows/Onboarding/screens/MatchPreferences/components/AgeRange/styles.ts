@@ -49,6 +49,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: dimensions[6],
   },
+  textContainer: {
+    flex: 0.8, // 80% width
+  },
   wrapper: { gap: dimensions[2] },
 });
 
