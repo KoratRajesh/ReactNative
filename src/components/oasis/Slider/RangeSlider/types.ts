@@ -1,7 +1,7 @@
 export interface Props {
-  initialStart?: number;
-  min: number;
+  initialEnd: number;
+  initialStart: number;
   max: number;
-  initialEnd?: number;
+  min: number;
   onChange?: (start: number, end: number) => void;
 }
