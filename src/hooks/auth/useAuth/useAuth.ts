@@ -6,7 +6,7 @@ import {
   signInFirebaseWithGoogle,
   signInToServer,
 } from './utils';
-import { deleteUser, signOut } from '@api';
+import { deleteUser, signOut, getUserProfile } from '@api';
 import { primitiveStorage, StorageKeys } from '@storage';
 
 import { Auth } from './types';
@@ -24,10 +24,12 @@ const useAuth = create<Auth>((set, get) => ({
       };
     });
   },
-  restoreData: () => {
+  restoreData: async () => {
     const authToken = primitiveStorage.getString(StorageKeys.AuthToken) ?? null;
-    const isOnboardingComplete =
-      primitiveStorage.getBoolean(StorageKeys.IsOnboardingComplete) ?? null;
+    // const isOnboardingComplete = StorageKeys.IsOnboardingComplete) ?? null;
+    const { isOnboardingComplete } = await getUserProfile({
+      authToken: authToken as string,
+    });
     set({ token: authToken, meta: { isOnboardingComplete } });
   },
   listenToFirebaseAuthState: (callback) => auth().onAuthStateChanged(callback),
