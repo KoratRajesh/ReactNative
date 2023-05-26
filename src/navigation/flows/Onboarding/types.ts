@@ -6,6 +6,7 @@ export interface Props {
 
 export const OnboardingFlowRoutes = [
   'MatchPreferences',
+  'MatchPreferencesInit',
   'MemeLanguage',
   'MemePreferenceResults',
   'MemeVibe',
@@ -16,6 +17,7 @@ export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 
 export type OnboardingFlowStackParamList = {
   MatchPreferences: undefined;
+  MatchPreferencesInit: undefined;
   MemeLanguage: undefined;
   MemePreferenceResults: undefined;
   MemeVibe: undefined;

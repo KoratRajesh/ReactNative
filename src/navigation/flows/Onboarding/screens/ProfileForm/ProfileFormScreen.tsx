@@ -17,7 +17,7 @@ const ProfileFormScreen = ({ navigation, route }: Props) => {
   const innerWrapperStyle = { paddingBottom: Math.max(dimensions[10], bottom) };
 
   const goToMatchPreferencesScreen = () => {
-    navigation.navigate('MatchPreferences');
+    navigation.navigate('MatchPreferencesInit');
   };
 
   useBackHandler();

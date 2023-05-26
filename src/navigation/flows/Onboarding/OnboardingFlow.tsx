@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
+  MatchPreferencesInitScreen,
   MatchPreferencesScreen,
   MemeLanguageScreen,
   MemePreferenceResultsScreen,
@@ -72,6 +73,11 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             component={ProfileFormScreen}
             initialParams={{ formFields }}
             name="ProfileForm"
+          />
+
+          <OnboardingFlowStack.Screen
+            component={MatchPreferencesInitScreen}
+            name="MatchPreferencesInit"
           />
           <OnboardingFlowStack.Screen
             component={MatchPreferencesScreen}
