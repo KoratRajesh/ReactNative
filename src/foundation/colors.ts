@@ -98,6 +98,7 @@ const colors = {
   babyBlue: '#B6DDF7',
   pastelGreen: '#D1E78F',
   mossGreen: '#617C0D',
+  widgetColor: '#CDE8F9',
 } as const;
 
 export default colors;

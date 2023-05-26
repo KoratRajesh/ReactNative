@@ -47,9 +47,11 @@ const AgeRange = ({
       </View>
       {!onboarding && togglePreference ? (
         <View style={styles.switchView}>
-          <StyledText variant="b2-m">
-            See people 2 years either side if i ran out
-          </StyledText>
+          <View style={styles.textContainer}>
+            <StyledText variant="b2-m">
+              See people 2 years either side if i ran out
+            </StyledText>
+          </View>
           <Switch
             isSelected={!!hasExpandedMatchesBracket}
             variant="experimental"
