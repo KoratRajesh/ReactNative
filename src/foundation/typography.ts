@@ -15,6 +15,12 @@ interface Typeface {
 }
 
 const textVariants = {
+  a1: {
+    fontSize: 28,
+    fontFamily: GTMaruFont.Bold,
+    letterSpacing: 0.25,
+    lineHeight: 44,
+  },
   h1: {
     fontSize: 24,
     fontFamily: GTMaruFont.Bold,

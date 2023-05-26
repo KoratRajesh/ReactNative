@@ -29,7 +29,7 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
         stroke: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.mossGreen, colors.dodgerBlue]
+          [colors.mossGreen, colors.steelBlue]
         ),
       };
     },

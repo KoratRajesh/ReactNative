@@ -11,6 +11,7 @@ import {
 const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
+    borderTopColor: colors.chillGrey4,
     borderTopWidth: borderWidths.normal,
     height: dimensions[13],
     justifyContent: 'center',
@@ -32,6 +33,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: borderRadii.lg,
     borderTopRightRadius: borderRadii.lg,
     flexDirection: 'row',
+    gap: dimensions[4],
     justifyContent: 'center',
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
   },
@@ -42,9 +44,8 @@ const styles = StyleSheet.create({
   },
   label: { color: colors.vampireBlack },
   wrapper: {
-    backgroundColor: colors.comicYellowLight,
+    backgroundColor: colors.coolMint3,
     borderRadius: borderRadii.lg,
-    borderWidth: borderWidths.normal,
     overflow: 'visible',
     position: 'relative',
     width: '100%',

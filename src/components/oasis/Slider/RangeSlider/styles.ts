@@ -12,8 +12,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.deepDarkBlue,
   },
   track: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.chillGrey5,
     borderRadius: borderRadii.lg,
+
     height: dimensions[2],
     overflow: 'hidden',
     width: '100%',
