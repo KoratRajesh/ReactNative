@@ -24,8 +24,7 @@ const useInit = () => {
   );
 
   const restoreData = useAuth((auth) => auth.restoreData);
-  const { data } = useCountryCodeQuery();
-  console.log(data);
+  useCountryCodeQuery();
   // Performs all the critical operations before the user starts interacting with the app.
   useEffect(() => {
     const loadCriticalContent = async () => {

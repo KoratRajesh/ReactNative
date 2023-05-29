@@ -7,11 +7,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.transparent,
     bottom: dimensions[4],
     flexDirection: 'row',
-    gap: dimensions[5],
-    justifyContent: 'flex-end',
-    left: dimensions[4],
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
     position: 'absolute',
+    width: '100%',
     zIndex: 1,
+  },
+  actionButtons: {
+    flexDirection: 'row',
+    gap: dimensions[3],
   },
 });
 
