@@ -40,7 +40,7 @@ const FUEScreen = ({ navigation }: Props) => {
           <Image
             resizeMethod="resize"
             resizeMode="contain"
-            source={require('@images/fue-screen/logo-full.webp')}
+            source={require('@images/fue-screen/logo-new.webp')}
             style={styles.logoImage}
           />
         </View>

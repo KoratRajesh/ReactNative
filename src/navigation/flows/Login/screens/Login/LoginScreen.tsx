@@ -38,7 +38,7 @@ const LoginScreen = ({ navigation }: Props) => {
             <View style={styles.logoWrapper}>
               <Image
                 resizeMode="contain"
-                source={require('@images/common/logo.webp')}
+                source={require('@images/fue-screen/logo-new.webp')}
                 style={styles.logoImage}
               />
             </View>

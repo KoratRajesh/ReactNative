@@ -10,6 +10,7 @@ import { GiphySDK } from '@giphy/react-native-sdk';
 import { useAuth } from './auth';
 
 import { primitiveStorage, StorageKeys } from '@storage';
+import { useCountryCodeQuery } from '@hooks';
 
 const GIPHY_API_KEY: string = Constants.expoConfig?.extra?.giphyApiKey;
 const appsFlyerInit: Record<string, string> =
@@ -23,7 +24,8 @@ const useInit = () => {
   );
 
   const restoreData = useAuth((auth) => auth.restoreData);
-
+  const { data } = useCountryCodeQuery();
+  console.log(data);
   // Performs all the critical operations before the user starts interacting with the app.
   useEffect(() => {
     const loadCriticalContent = async () => {
@@ -35,7 +37,7 @@ const useInit = () => {
       });
 
       // Read the saved value of "Auth Token" from storage and load it in memory/store.
-      restoreData();
+      await restoreData();
 
       await fontLoadingPromise;
 

@@ -61,7 +61,7 @@ const MatchPreferencesInit = ({ navigation }: Props) => {
                 entering={FadeInDown}
                 variant="h1"
               >
-                How happy they are...lets find yours..
+                Everyone has a preference. What’s yours?
               </AnimatedStyledText>
             }
           >
@@ -70,7 +70,7 @@ const MatchPreferencesInit = ({ navigation }: Props) => {
               exiting={FadeOutUp}
               variant="h1"
             >
-              Everyone has a preference. What’s your?
+              Everyone has a preference. What’s yours?
             </AnimatedStyledText>
           </Show>
           <Animated.View style={[styles.videoWrapper, videoWrapperStyle]}>

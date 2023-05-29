@@ -18,7 +18,7 @@ const AgeRange = ({
 }: Props) => {
   return (
     <View style={styles.wrapper}>
-      <StyledText variant="b1-m">Age Range</StyledText>
+      <StyledText variant="b-ultra">Age Range</StyledText>
       {onboarding ? (
         <View style={styles.recommendView}>
           <View style={styles.butterflyView}>
@@ -35,7 +35,7 @@ const AgeRange = ({
       <View style={styles.sliderView}>
         <StyledText
           style={{ color: colors.onyxBlue, marginBottom: 4 }}
-          variant="b-ultra"
+          variant="b1-m"
         >{`Between ${value[0]} and ${value[1]}`}</StyledText>
         <RangeSlider
           initialEnd={value[1]}

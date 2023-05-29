@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     borderColor: colors.breezeBlue5,
     borderRadius: borderRadii['full'],
     borderWidth: borderWidths['thickest'],
-    height: dimensions[9],
+    height: dimensions[11],
     overflow: 'hidden',
   },
   title: { flex: 1 },

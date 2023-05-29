@@ -1,7 +1,5 @@
 import { StyleSheet } from 'react-native';
 
-import { convertBase100ToHex } from '@utils';
-
 import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
@@ -14,7 +12,7 @@ const styles = StyleSheet.create({
     minHeight: dimensions[14],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[2.5],
-    shadowColor: colors.black + convertBase100ToHex(20),
+    shadowColor: colors.widgetShadowColor,
     shadowOffset: {
       width: 0,
       height: 0,

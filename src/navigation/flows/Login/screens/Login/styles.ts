@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
   },
   logoImage: {
     aspectRatio: 172 / 48,
-    height: dimensions[12],
+    height: dimensions[16],
   },
   logoWrapper: {
     alignItems: 'center',

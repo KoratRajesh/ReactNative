@@ -99,6 +99,7 @@ const colors = {
   pastelGreen: '#D1E78F',
   mossGreen: '#617C0D',
   widgetColor: '#CDE8F9',
+  widgetShadowColor: '#A5CAE4',
 } as const;
 
 export default colors;

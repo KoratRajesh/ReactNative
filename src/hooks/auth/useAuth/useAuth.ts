@@ -26,6 +26,9 @@ const useAuth = create<Auth>((set, get) => ({
   },
   restoreData: async () => {
     const authToken = primitiveStorage.getString(StorageKeys.AuthToken) ?? null;
+    if (!authToken) {
+      return;
+    }
     // const isOnboardingComplete = StorageKeys.IsOnboardingComplete) ?? null;
     const { isOnboardingComplete } = await getUserProfile({
       authToken: authToken as string,

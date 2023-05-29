@@ -85,9 +85,9 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
       <View style={styles.wrapper}>
         <View style={styles.extraTextSection}>
           <StyledText variant="b-ultra">✍🏼 Tell us your preference</StyledText>
-          <StyledText variant="b2">
+          {/* <StyledText variant="b2">
             Which is also important for your profile
-          </StyledText>
+          </StyledText> */}
         </View>
         <View style={styles.genderSection}>
           <StyledText style={styles.title} variant="h4">
