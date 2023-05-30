@@ -17,3 +17,4 @@ export { default as useRefreshOnScreenFocus } from './useRefreshOnScreenFocus';
 export { default as useScrollPercent } from './useScrollPercent';
 export { default as useBottomSheetBackHandler } from './useBottomSheetBackHandler';
 export { default as useBackHandler } from './useBackHandler';
+export { default as useUxCam } from './UxCam';
