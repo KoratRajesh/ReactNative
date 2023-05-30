@@ -85,7 +85,7 @@ const TabBar = ({ navigation, state }: Props) => {
   });
 
   return (
-    <WavyTopContainer style={footerStyle}>
+    <WavyTopContainer style={footerStyle} variant="experimental">
       <View style={styles.iconsWrapper}>{renderedTabIcons}</View>
     </WavyTopContainer>
   );

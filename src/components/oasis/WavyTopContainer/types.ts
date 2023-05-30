@@ -7,5 +7,6 @@ export interface Props {
   backgroundColor?: ColorValue;
   children?: ReactNode;
   style?: StyleProps;
+  variant?: 'v1' | 'experimental';
   width?: string | number;
 }

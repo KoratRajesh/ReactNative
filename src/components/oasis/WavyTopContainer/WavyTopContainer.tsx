@@ -11,12 +11,13 @@ const WavyTopContainer = ({
   children,
   style,
   backgroundColor = colors.tidalGreen,
+  variant = 'v1',
   width = '100%',
 }: Props) => {
   return (
     <View style={{ width }}>
       <View style={styles.wave}>
-        <Wave color={backgroundColor} />
+        <Wave color={backgroundColor} hasOutline={variant === 'v1'} />
         <View style={[styles.gapFill, { backgroundColor }]} />
       </View>
       <View style={[{ backgroundColor }, style]}>{children}</View>
