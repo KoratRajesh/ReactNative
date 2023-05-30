@@ -196,7 +196,7 @@ const config: ExpoConfig = {
 
   // Data and Keys
   extra: {
-    appsFlyerInit: {
+    appsflyerKeys: {
       appId: '1551217274',
       devKey: 'sgS8abVHhAeHMXafzVAzXT',
       oneLinkId: 'q0DU',
@@ -212,6 +212,7 @@ const config: ExpoConfig = {
       : '748286713278-8eudsui7fjihndprg1tf7d0p3bga4rm8.apps.googleusercontent.com',
     storageEncryptionKey: IS_STAGING ? '8212F8EC59373' : 'FF5FD4295938E',
     tmdbApiKey: 'd3939a86734a22b768c09cbbda9edfda',
+    uxCamAppKey: 'p7eufd3xbj3y4cf',
 
     // Data variables
     apiOrigin: IS_STAGING
