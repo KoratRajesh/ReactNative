@@ -15,7 +15,6 @@ import { QueryProvider } from '@providers';
 import { useInit } from '@hooks';
 
 import { colors } from '@foundation';
-import { useUxCam } from '@hooks';
 
 // TODO: Remove this in production.
 if (__DEV__) {
@@ -36,7 +35,6 @@ SplashScreen.preventAutoHideAsync();
 
 const App = () => {
   const isInitComplete = useInit();
-  useUxCam();
 
   // Hide the splash screen after the initialization completes.
   useEffect(() => {
