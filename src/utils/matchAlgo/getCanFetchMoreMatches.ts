@@ -6,7 +6,7 @@ const getCanFetchMoreMatches = (count: number, equation: string) => {
     // If normalized count is negative, the whole condition evaluates to false.
     return normalizedCount >= 0 && !(normalizedCount % 7);
   } else {
-    // For 2x
+    // For 4x
     return !(count % 4);
   }
 };

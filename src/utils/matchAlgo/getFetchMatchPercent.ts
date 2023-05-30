@@ -11,7 +11,7 @@ const getFetchMatchPercent = (count: number, equation: string) => {
     const percent = swipedMemesInRange / 7;
     return percent * 100;
   } else {
-    // For 2x
+    // For 4x
     return ((count % 4) / 4) * 100;
   }
 };
