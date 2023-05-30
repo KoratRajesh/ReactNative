@@ -5,9 +5,9 @@ import type {
 } from '@gorhom/bottom-sheet';
 
 export interface Props extends Omit<BottomSheetModalProps, 'snapPoints'> {
+  backdropOpacity?: number;
   children: ReactElement;
   maxHeight?: number;
-  opacity?: number;
   snapPoints?: (number | string)[];
 }
 

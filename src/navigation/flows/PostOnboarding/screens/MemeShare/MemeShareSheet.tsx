@@ -36,7 +36,7 @@ const MemeShareSheet = forwardRef<BottomSheetRef, ShareSheetProps>(
         <View>
           <BottomSheet
             ref={ref}
-            opacity={0.8}
+            backdropOpacity={0.8}
             footerComponent={
               selectedContacts.length > 0 || selectedChatrooms.length > 0
                 ? (props) => <FooterComponent {...props} />

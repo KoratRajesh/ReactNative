@@ -43,7 +43,7 @@ const getSwipeableContent = async ({
   let isLastBatch = false;
   const parsedData = data.map((item) => {
     const commonAttributes = {
-      blurhash: item.blur_hash,
+      blurhash: item.content_blurhash ?? '9JCZRy01',
       bucket: item.bucket,
       contentUrl: item.content_url,
       id: item.id,

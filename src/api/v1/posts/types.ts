@@ -39,7 +39,7 @@ export interface ShareMemeRequestBody {
 
 export type SwipeableContentAPIItemBase = {
   bucket: 'user_per_day_exhaustion' | 'top';
-  blur_hash: string;
+  content_blurhash: string;
   content_url: string;
   id: number;
   is_last_post: false;

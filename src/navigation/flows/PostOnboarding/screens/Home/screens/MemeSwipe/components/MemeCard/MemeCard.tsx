@@ -32,18 +32,18 @@ const MemeCard = ({
       >
         {/* TODO: Replace hardcoded blurhash value with actual value. */}
         <CardContent
-          blurhash="9JCZRy01"
+          blurhash={data.blurhash}
           contentUrl={data.contentUrl}
           isVideo={isVideo}
           shouldPlayVideo={isFirst}
         />
         <View style={styles.actionBar}>
-          <Pressable onPress={onPressShare}>
-            <ShareIcon color={colors.white} size={dimensions[5]} />
-          </Pressable>
           {/* TODO: Add bookmark functionality. */}
           <Pressable>
             <BookmarkIcon color={colors.white} size={dimensions[5]} />
+          </Pressable>
+          <Pressable onPress={onPressShare}>
+            <ShareIcon color={colors.white} size={dimensions[5]} />
           </Pressable>
         </View>
       </CardContentOverlay>
