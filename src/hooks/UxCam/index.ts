@@ -1,1 +1,1 @@
-export { default as useUxCam } from './useUxCam';
+export { default } from './useUxCam';
