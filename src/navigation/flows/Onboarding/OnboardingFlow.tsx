@@ -7,6 +7,7 @@ import {
   MemeLanguageScreen,
   MemePreferenceResultsScreen,
   MemeVibeScreen,
+  OnboardingInitScreen,
   PermissionsScreen,
   ProfileFormScreen,
   UserDetailsFormFieldAttributes,
@@ -66,13 +67,18 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     <ToastProvider toastComponent={Toast}>
       <FinishOnboardingProvider handler={onComplete}>
         <OnboardingFlowStack.Navigator
-          initialRouteName="ProfileForm"
+          initialRouteName="OnboardingInit"
           screenOptions={navigatorOptions}
         >
           <OnboardingFlowStack.Screen
             component={ProfileFormScreen}
             initialParams={{ formFields }}
             name="ProfileForm"
+          />
+
+          <OnboardingFlowStack.Screen
+            component={OnboardingInitScreen}
+            name="OnboardingInit"
           />
 
           <OnboardingFlowStack.Screen
