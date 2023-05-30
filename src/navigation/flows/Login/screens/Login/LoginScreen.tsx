@@ -10,6 +10,8 @@ import { dimensions } from '@foundation';
 import { ToastProvider } from '@providers';
 
 import type { Props } from './types';
+import { useCallback, useState } from 'react';
+import { useBackHandler } from '@hooks';
 
 const LoginScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
@@ -17,12 +19,23 @@ const LoginScreen = ({ navigation }: Props) => {
     paddingBottom: Math.max(bottom, dimensions[6]),
     paddingTop: Math.max(top, dimensions[12]),
   };
+  const [currentScreen, setCurrentScreen] = useState<'OTP' | 'PhoneNumber'>(
+    'PhoneNumber'
+  );
 
-  const navigateToPreviousScreen = () => {
-    if (navigation.canGoBack()) {
-      navigation.goBack();
+  const navigateToPreviousScreen = useCallback(() => {
+    if (currentScreen === 'OTP') {
+      setCurrentScreen('PhoneNumber');
+      return true;
+    } else {
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
+      return true;
     }
-  };
+  }, [currentScreen, navigation]);
+
+  useBackHandler(navigateToPreviousScreen);
 
   return (
     <ToastProvider toastComponent={Toast}>
@@ -47,7 +60,10 @@ const LoginScreen = ({ navigation }: Props) => {
           </View>
 
           {/* Login Form */}
-          <Form />
+          <Form
+            currentScreen={currentScreen}
+            setCurrentScreen={setCurrentScreen}
+          />
         </View>
       </ScreenFrame>
     </ToastProvider>

@@ -10,8 +10,10 @@ import { useNumberLogin } from '../../hooks';
 import { useCountryCodeQuery } from '@hooks';
 
 import styles from './styles';
+import { FormProps } from './types';
+import { useEffect } from 'react';
 
-const Form = () => {
+const Form = ({ currentScreen, setCurrentScreen }: FormProps) => {
   const { data: countryCode = '' } = useCountryCodeQuery();
   const {
     isNumberSubmitted,
@@ -21,12 +23,17 @@ const Form = () => {
     resetProcess,
   } = useNumberLogin({ countryCode });
 
+  useEffect(() => {
+    if (isNumberSubmitted) {
+      setCurrentScreen('OTP');
+    }
+  }, [isNumberSubmitted, setCurrentScreen]);
   return (
     <View style={styles.wrapper}>
       <View style={styles.wrapper}>
         <Show
           fallback={<OtpFormWithAuth onOtpVerification={verifyOtpAndSignIn} />}
-          when={!isNumberSubmitted}
+          when={currentScreen === 'PhoneNumber'}
         >
           <PhoneNumberForm
             countryCode={countryCode}
