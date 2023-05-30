@@ -84,8 +84,6 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
 const SoundIcon = ({ color, isMuted = false, size = dimensions[4] }: Props) => {
-  console.log(isMuted);
-
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">
