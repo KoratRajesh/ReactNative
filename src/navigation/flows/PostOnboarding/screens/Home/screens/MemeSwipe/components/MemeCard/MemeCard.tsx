@@ -40,10 +40,18 @@ const MemeCard = ({
         <View style={styles.actionBar}>
           {/* TODO: Add bookmark functionality. */}
           <Pressable>
-            <BookmarkIcon color={colors.white} size={dimensions[5]} />
+            <BookmarkIcon
+              color={colors.white}
+              fillColor={colors.transparent}
+              size={dimensions[5]}
+            />
           </Pressable>
           <Pressable onPress={onPressShare}>
-            <ShareIcon color={colors.white} size={dimensions[5]} />
+            <ShareIcon
+              color={colors.white}
+              fillColor={colors.transparent}
+              size={dimensions[5]}
+            />
           </Pressable>
         </View>
       </CardContentOverlay>

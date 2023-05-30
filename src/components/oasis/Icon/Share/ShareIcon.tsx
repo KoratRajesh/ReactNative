@@ -10,7 +10,7 @@ import { animatedIconPropAdapter } from '@utils';
 
 import { colors, dimensions } from '@foundation';
 
-import type { Props } from '../types';
+import type { Props } from './types';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -83,13 +83,17 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * In the above example, the `ShareIcon` icon will be `pink` in color irrespective of
  * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
-const ShareIcon = ({ color, size = dimensions[4] }: Props) => {
+const ShareIcon = ({
+  color,
+  fillColor = colors.white,
+  size = dimensions[4],
+}: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 16 16" width="100%">
         <Path
           d="M8.605 5.882c-4.894.576-7.323 1.974-7.84 6.974-.03.288.308.455.524.262 2.764-2.457 4.202-3.283 7.316-3v4.174c0 .29.355.433.556.223l5.929-6.213a.323.323 0 0 0 .002-.443L9.164 1.502a.323.323 0 0 0-.559.22v4.16Z"
-          fill="transparent"
+          fill={fillColor}
         />
         <Show fallback={<AnimatedIconPaths />} when={!!color}>
           <IconPaths color={color} />
