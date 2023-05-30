@@ -21,7 +21,7 @@ import styles from './styles';
 
 import type { Props } from './types';
 
-const MemeVibeScreen = ({ navigation }: Props) => {
+const MemePreferencesScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(dimensions[12], top) };
   const listStyle = { paddingBottom: Math.max(dimensions[20], bottom) };
@@ -60,4 +60,4 @@ const MemeVibeScreen = ({ navigation }: Props) => {
   );
 };
 
-export default MemeVibeScreen;
+export default MemePreferencesScreen;
