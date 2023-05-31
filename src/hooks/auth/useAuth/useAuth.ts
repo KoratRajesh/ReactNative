@@ -6,7 +6,7 @@ import {
   signInFirebaseWithGoogle,
   signInToServer,
 } from './utils';
-import { deleteUser, signOut, getUserProfile } from '@api';
+import { deleteUser, signOut } from '@api';
 import { primitiveStorage, StorageKeys } from '@storage';
 
 import { Auth } from './types';
@@ -29,10 +29,11 @@ const useAuth = create<Auth>((set, get) => ({
     if (!authToken) {
       return;
     }
-    // const isOnboardingComplete = StorageKeys.IsOnboardingComplete) ?? null;
-    const { isOnboardingComplete } = await getUserProfile({
-      authToken: authToken as string,
-    });
+    const isOnboardingComplete =
+      primitiveStorage.getBoolean(StorageKeys.IsOnboardingComplete) ?? null;
+    // const { isOnboardingComplete } = await getUserProfile({
+    //   authToken: authToken as string,
+    // });
     set({ token: authToken, meta: { isOnboardingComplete } });
   },
   listenToFirebaseAuthState: (callback) => auth().onAuthStateChanged(callback),
@@ -52,6 +53,7 @@ const useAuth = create<Auth>((set, get) => ({
     } catch (error) {
       const startIndex = error.message.indexOf('] ') + 2;
       const endIndex = error.message.indexOf('.', startIndex) + 1;
+      console.log(error);
       throw new Error(error.message.substring(startIndex, endIndex).trim());
     }
   },
