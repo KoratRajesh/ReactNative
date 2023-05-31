@@ -8,12 +8,38 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { styles } from './styles';
 import { Image } from 'expo-image';
-const OnboardingInit = () => {
+import { Props } from './types';
+import { UserDetailsFormFieldAttributes } from '../ProfileForm';
+
+const formFields = [
+  {
+    name: 'NAME',
+    isMandatory: true,
+  },
+  {
+    name: 'AGE',
+    isMandatory: true,
+  },
+  {
+    name: 'GENDER',
+    isMandatory: true,
+  },
+  {
+    name: 'PRONOUNS',
+    isMandatory: false,
+  },
+  {
+    name: 'GALLERY',
+    isMandatory: false,
+  },
+] satisfies UserDetailsFormFieldAttributes[];
+
+const OnboardingInit = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
 
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[30]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
-  const onProceed = () => console.log('lol');
+  const onProceed = () => navigation.navigate('ProfileForm', { formFields });
 
   return (
     <ScreenFrame>
@@ -22,7 +48,7 @@ const OnboardingInit = () => {
           <OutlinedText variant="a1">{'Hi you,\nWe are Schmooze'}</OutlinedText>
           <Image
             source={require('@images/Onboarding/frozen-olaf.webp')}
-            style={{ height: 188, width: 335 }}
+            style={styles.image}
           />
         </View>
         <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
