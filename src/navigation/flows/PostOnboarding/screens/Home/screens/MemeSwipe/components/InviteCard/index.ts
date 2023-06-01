@@ -1,1 +1,1 @@
-export { default as InviteCard } from './InviteCard';
+export { default } from './InviteCard';

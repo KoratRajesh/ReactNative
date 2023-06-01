@@ -1,0 +1,39 @@
+import { View } from 'react-native';
+import { Image } from 'expo-image';
+
+import { StyledText } from '@components';
+import PeopleSectionGroup from '../PeopleSectionGroup';
+import PlatformSection from '../PlatformSection';
+
+import styles from './styles';
+
+import type { Props } from './types';
+
+const ShareMemeSheetContent = ({ data, onContactsOpen, onSubmit }: Props) => {
+  return (
+    <View style={styles.wrapper}>
+      <View style={styles.header}>
+        <View style={styles.headerTitleWrapper}>
+          <Image source={data.shareUrl} style={styles.image} />
+          <StyledText style={styles.headerTitle} variant="b2-m">
+            Laugh the way you live
+          </StyledText>
+        </View>
+
+        <PlatformSection
+          contentId={data.id}
+          contentType={data.type}
+          contentUrl={data.shareUrl}
+          onPlatformPress={onSubmit}
+        />
+      </View>
+      <PeopleSectionGroup
+        data={data}
+        onContactsOpen={onContactsOpen}
+        onSubmit={onSubmit}
+      />
+    </View>
+  );
+};
+
+export default ShareMemeSheetContent;

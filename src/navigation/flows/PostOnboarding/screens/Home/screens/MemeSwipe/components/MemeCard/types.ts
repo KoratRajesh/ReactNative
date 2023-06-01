@@ -8,5 +8,5 @@ export interface Props {
   isFirst: boolean;
   swipeCutoffX: number;
   swipeCutoffY: number;
-  onPressShare: () => void;
+  onSharePress: () => void;
 }

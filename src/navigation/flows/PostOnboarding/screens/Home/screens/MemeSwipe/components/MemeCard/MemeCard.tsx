@@ -20,7 +20,7 @@ const MemeCard = ({
   isFirst,
   swipeCutoffX,
   swipeCutoffY,
-  onPressShare,
+  onSharePress,
 }: Props) => {
   const isVideo = data.type === 'video';
 
@@ -46,7 +46,7 @@ const MemeCard = ({
               size={dimensions[5]}
             />
           </Pressable>
-          <Pressable onPress={onPressShare}>
+          <Pressable onPress={onSharePress}>
             <ShareIcon
               color={colors.white}
               fillColor={colors.transparent}

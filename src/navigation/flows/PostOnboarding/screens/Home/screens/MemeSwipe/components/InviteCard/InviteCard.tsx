@@ -1,20 +1,25 @@
 import { View } from 'react-native';
-import CardFrame from '../CardFrame';
-import { Image } from 'expo-image';
-import { styles } from './styles';
-import { Button, StyledText } from '@components';
 import appsFlyer from 'react-native-appsflyer';
-import Constants from 'expo-constants';
 import Share, { ShareOptions } from 'react-native-share';
+import Constants from 'expo-constants';
+import { Image } from 'expo-image';
+
+import CardFrame from '../CardFrame';
+import { Button, StyledText } from '@components';
+
 import { useUserDetailsQuery } from '@hooks';
+
 import { Logger } from '@utils';
+
+import { styles } from './styles';
 
 const appsFlyerOptions: Record<string, string> =
   Constants.expoConfig?.extra?.appsFlyerOptions;
+
 const InviteCard = () => {
   const { data } = useUserDetailsQuery();
 
-  const onPress = async () => {
+  const pressHandler = async () => {
     appsFlyer.generateInviteLink(
       {
         brandDomain: appsFlyerOptions.brandDomain,
@@ -39,53 +44,45 @@ const InviteCard = () => {
 
   return (
     <CardFrame>
-      <View
-        style={{
-          flexGrow: 1,
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-        }}
-      >
-        <View>
-          <View style={styles.imageContainer}>
-            <Image
-              source={require('@assets/images/meme-swipe-screen/minnions.webp')}
-              style={styles.image}
-            />
+      <View style={styles.wrapper}>
+        <View style={styles.contentWrapper}>
+          <Image
+            source={require('@assets/images/meme-swipe-screen/minnions.webp')}
+            style={styles.image}
+          />
+          <View style={styles.header}>
+            <StyledText variant="h3">You have joined the waitlist!</StyledText>
+            <StyledText style={styles.headerDescription} variant="b1-m">
+              You join 10K+ Indians who will all be let into Schmooze at the
+              same time
+            </StyledText>
           </View>
-          <StyledText style={styles.waitingListText} variant="b-ultra">
-            You have joined the waitlist!
-          </StyledText>
-          <StyledText style={styles.extraText} variant="b1">
-            You join 10K+ Indians who will all be let into Schmooze at the same
-            time
-          </StyledText>
-          <View style={styles.moreFunView}>
-            <StyledText
-              style={styles.moreFunText}
-              variant="b2-m"
-            >{`Because,\nMore people = More Matches = More fun`}</StyledText>
+
+          <View style={styles.descriptionContentWrapper}>
+            <View style={styles.moreFunWrapper}>
+              <StyledText
+                style={styles.moreFunText}
+                variant="b2-m"
+              >{`Because,\nMore people = More Matches = More fun`}</StyledText>
+            </View>
+            <StyledText style={styles.notifyText} variant="b2-m">
+              🔔 You will be notified once we are live in India :)
+            </StyledText>
           </View>
-          <StyledText
-            style={styles.notifyText}
-            variant="b1"
-          >{`🔔 You will be notified once we are live in \nIndia :)`}</StyledText>
         </View>
-        <View style={styles.buttonView}>
-          <StyledText
-            style={styles.helpText}
-            variant="b2"
-          >{`Help us open sooner 💚`}</StyledText>
+
+        <View style={styles.buttonWrapper}>
+          <StyledText style={styles.buttonWrapperText} variant="b2-m">
+            Help us open sooner 💚
+          </StyledText>
           <Button
             colorScheme="purple"
-            // icon={<EditIcon size={dimensions[4]} />}
             label="Invite Friends"
             variant="primary"
-            onPress={onPress}
+            onPress={pressHandler}
           />
         </View>
       </View>
-      {/* TODO: Replace hardcoded blurhash value with actual value. */}
     </CardFrame>
   );
 };

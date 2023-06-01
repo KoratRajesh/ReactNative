@@ -1,16 +1,17 @@
 import { fetcher, getHeaders } from '../../utils';
 
-import {
+import type {
   MemeSwipeableItem,
   PromoSwipeableItem,
   SwipeableItemBase,
 } from '@types';
-import {
-  DownloadMemeAPIPayload,
+import type {
+  SaveDownloadMemeInteractionAPIPayload,
+  SaveDownloadMemeInteractionAPIResponse,
   SaveMemeStatusAPIPayload,
   SaveMemeStatusAPIRawResponse,
-  ShareMemeAPIPayload,
-  ShareMemeRequestBody,
+  SaveShareMemeInteractionAPIPayload,
+  SaveShareMemeInteractionRequestBody,
   SwipeableContentAPIPayload,
   SwipeableContentAPIRawResponse,
 } from './types';
@@ -150,17 +151,17 @@ const saveMemeStatus = async ({
   }
 };
 
-const shareMeme = async ({
+const saveShareMemeInteraction = async ({
   abortSignal,
   authToken,
   ...data
-}: ShareMemeAPIPayload) => {
-  const requestBody: ShareMemeRequestBody = {
+}: SaveShareMemeInteractionAPIPayload) => {
+  const requestBody: SaveShareMemeInteractionRequestBody = {
     type: data.type,
   };
 
-  if (data.sharePlatformName) {
-    requestBody.share_platform_name = data.sharePlatformName;
+  if (data.platformName) {
+    requestBody.share_platform_name = data.platformName;
   }
 
   if (data.platformId) {
@@ -168,7 +169,12 @@ const shareMeme = async ({
   }
 
   if (data.contactList) {
-    requestBody.contact_list = data.contactList;
+    requestBody.contact_list = data.contactList.map((contact) => {
+      return {
+        contact_name: contact.contactName,
+        contact_no: contact.contactNo,
+      };
+    });
   }
 
   if (data.chatroomList) {
@@ -189,8 +195,11 @@ const shareMeme = async ({
   }
 };
 
-const downloadMeme = async ({ authToken, memeId }: DownloadMemeAPIPayload) => {
-  const { success } = await fetcher<SaveMemeStatusAPIRawResponse>(
+const saveDownloadMemeInteraction = async ({
+  authToken,
+  memeId,
+}: SaveDownloadMemeInteractionAPIPayload) => {
+  const { success } = await fetcher<SaveDownloadMemeInteractionAPIResponse>(
     `${PATH_PREFIX}/interact/${memeId}/save`,
     {
       method: 'POST',
@@ -202,4 +211,9 @@ const downloadMeme = async ({ authToken, memeId }: DownloadMemeAPIPayload) => {
   }
 };
 
-export { getSwipeableContent, saveMemeStatus, shareMeme, downloadMeme };
+export {
+  getSwipeableContent,
+  saveMemeStatus,
+  saveShareMemeInteraction,
+  saveDownloadMemeInteraction,
+};

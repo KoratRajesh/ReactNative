@@ -6,9 +6,7 @@ export { default as getAge } from './getAge';
 export { default as getDeviceKey } from './getDeviceKey';
 export { default as getDobString } from './getDobString';
 export { default as getGifId } from './getGifId';
-export { default as getImageFromGallery } from './getImageFromGallery';
 export { default as getIsOnSameDay } from './getIsOnSameDay';
-export { default as getProfilePicFromGallery } from './getProfilePicFromGallery';
 export { default as Logger } from './Logger';
 export { default as mapValueToReviewState } from './mapValueToReviewState';
 export { default as parseLastMessageTime } from './parseLastMessageTime';
@@ -18,4 +16,5 @@ export { default as truncateDecimal } from './truncateDecimal';
 export { default as validateNonEmptyUserField } from './validateNonEmptyUserField';
 
 export * from './cloudinary';
+export * from './media';
 export * from './matchAlgo';

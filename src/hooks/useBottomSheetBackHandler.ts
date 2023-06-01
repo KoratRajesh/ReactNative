@@ -1,18 +1,20 @@
-import { BottomSheetRef } from '@components';
-import { BottomSheetModalProps } from '@gorhom/bottom-sheet';
-import { useCallback, useRef } from 'react';
+import { RefObject, useCallback, useRef } from 'react';
 import { BackHandler, NativeEventSubscription } from 'react-native';
+import { BottomSheetModalProps } from '@gorhom/bottom-sheet';
+
+import type { BottomMenuSheetRef, BottomSheetRef } from '@components';
 
 /**
  * hook that dismisses the bottom sheet on the hardware back button press if it is visible
- * @param bottomSheetRef ref to the bottom sheet which is going to be closed/dismissed on the back press
+ * @param ref ref to the bottom sheet which is going to be closed/dismissed on the back press
  */
 const useBottomSheetBackHandler = (
-  bottomSheetRef: React.RefObject<BottomSheetRef | null>
+  ref: RefObject<BottomSheetRef | BottomMenuSheetRef | null>
 ) => {
   const backHandlerSubscriptionRef = useRef<NativeEventSubscription | null>(
     null
   );
+
   const handleSheetPositionChange = useCallback<
     NonNullable<BottomSheetModalProps['onChange']>
   >(
@@ -23,7 +25,7 @@ const useBottomSheetBackHandler = (
         backHandlerSubscriptionRef.current = BackHandler.addEventListener(
           'hardwareBackPress',
           () => {
-            bottomSheetRef.current?.dismiss();
+            ref.current?.dismiss();
             return true;
           }
         );
@@ -32,8 +34,9 @@ const useBottomSheetBackHandler = (
         backHandlerSubscriptionRef.current = null;
       }
     },
-    [bottomSheetRef, backHandlerSubscriptionRef]
+    [ref]
   );
+
   return handleSheetPositionChange;
 };
 export default useBottomSheetBackHandler;

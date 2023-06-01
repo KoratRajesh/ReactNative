@@ -3,20 +3,24 @@ import { AppState, Linking } from 'react-native';
 
 import Tile from './Tile';
 
+import { useAuth } from '@hooks';
+
 import { NotificationManager } from '@managers';
 import { Logger } from '@utils';
 
 const NotificationsTile = () => {
   const [isEnabled, setIsEnabled] = useState(false);
+  const authToken = useAuth((auth) => auth.token);
 
   const changeNotificationPreference = async (isEnabled: boolean) => {
     setIsEnabled(isEnabled);
 
     try {
       // Only perform the work (requesting permissions) if the switch is enabled.
-      if (isEnabled) {
+      if (isEnabled && authToken) {
         await NotificationManager.requestPermission();
         await NotificationManager.updatePreferencesOnServer({
+          authToken,
           isNotificationEnabled: isEnabled,
         });
       } else {
@@ -37,14 +41,17 @@ const NotificationsTile = () => {
   useEffect(() => {
     const updateNotificationPreference = async () => {
       try {
-        const status = await NotificationManager.getPermissionStatus();
-        const isPermissionGranted = status === 'GRANTED';
+        if (authToken) {
+          const status = await NotificationManager.getPermissionStatus();
+          const isPermissionGranted = status === 'GRANTED';
 
-        setIsEnabled(isPermissionGranted);
+          setIsEnabled(isPermissionGranted);
 
-        await NotificationManager.updatePreferencesOnServer({
-          isNotificationEnabled: isPermissionGranted,
-        });
+          await NotificationManager.updatePreferencesOnServer({
+            authToken,
+            isNotificationEnabled: isPermissionGranted,
+          });
+        }
       } catch (error) {
         Logger.error({ error });
       }
@@ -58,7 +65,7 @@ const NotificationsTile = () => {
     });
 
     return subscription.remove;
-  }, []);
+  }, [authToken]);
 
   return (
     <Tile

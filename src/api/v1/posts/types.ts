@@ -1,7 +1,13 @@
-export type DownloadMemeAPIPayload = {
+import type { CamelCasedPropertiesDeep } from 'type-fest';
+
+export type SaveDownloadMemeInteractionAPIPayload = {
   abortSignal?: AbortSignal;
   authToken: string;
-  memeId: string;
+  memeId: number;
+};
+
+export type SaveDownloadMemeInteractionAPIResponse = {
+  success: boolean;
 };
 
 export type SaveMemeStatusAPIPayload = {
@@ -18,21 +24,26 @@ export type SaveMemeStatusAPIRawResponse = {
   success: boolean;
 };
 
-export type ShareMemeAPIPayload = {
+type ContactRaw = {
+  contact_name: string;
+  contact_no: string;
+};
+
+export type SaveShareMemeInteractionAPIPayload = {
   abortSignal?: AbortSignal;
   authToken: string;
   chatroomList?: string[];
-  contactList?: { contact_name: string; contact_no: string }[];
-  memeId: string;
-  platformId?: string;
-  sharePlatformName?: string;
+  contactList?: CamelCasedPropertiesDeep<ContactRaw>[];
+  memeId: number;
+  platformId?: number;
+  platformName?: string;
   type: 'internal' | 'external';
 };
 
-export interface ShareMemeRequestBody {
+export interface SaveShareMemeInteractionRequestBody {
   chatroom_list?: string[];
-  contact_list?: { contact_name: string; contact_no: string }[];
-  platformId?: string;
+  contact_list?: ContactRaw[];
+  platformId?: number;
   share_platform_name?: string;
   type: string;
 }

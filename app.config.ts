@@ -209,6 +209,7 @@ const config: ExpoConfig = {
     gSignInWebClientId: IS_STAGING
       ? '875669912739-0lcv3j6sv1ajmbvqhq79c4oc1e0sihvv.apps.googleusercontent.com'
       : '748286713278-8eudsui7fjihndprg1tf7d0p3bga4rm8.apps.googleusercontent.com',
+    instagramAppId: '706012913741273',
     storageEncryptionKey: IS_STAGING ? '8212F8EC59373' : 'FF5FD4295938E',
     tmdbApiKey: 'd3939a86734a22b768c09cbbda9edfda',
     uxCamAppKey: 'p7eufd3xbj3y4cf',

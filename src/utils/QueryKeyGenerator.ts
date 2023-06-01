@@ -23,6 +23,7 @@ const QueryKeyGenerator = {
   // User data
   AllUsers: () => ['users'],
   MatchUsers: () => ['users', 'match'],
+  RecentlySharedUsers: () => ['users', 'recentlyShared'],
   OtherUser: (userId: number) => ['users', userId],
   SelfUser: () => ['users', 'self'],
   SelfUserMemeSeeds: () => ['users', 'self', 'seeds'],
@@ -36,17 +37,19 @@ const QueryKeyGenerator = {
     'universityList',
     searchTerm,
   ],
-  RecentlySharedUsers: () => ['recently', 'shared', 'users'],
 
   // Meme data
   AllMemes: () => ['memes'],
   SwipeableMemes: () => ['memes', 'swipeable'],
-  ContactSearch: (searchTerm: string) => ['contact', 'search', searchTerm],
 
   // Metadata
-  AppAvailabilityStatus: () => ['app', 'availabilityStatus'],
-  CountryCode: () => ['app', 'countryCode'],
-  MatchEquation: () => ['app', 'matchEquation'],
+  AppAvailabilityStatus: () => ['meta', 'availabilityStatus'],
+  CountryCode: () => ['meta', 'countryCode'],
+  MatchEquation: () => ['meta', 'matchEquation'],
+
+  // Misc
+  ContactList: () => ['misc', 'contactList'],
+  ContactSearch: (searchTerm: string) => ['misc', 'contactList', searchTerm],
 } as const;
 
 export default QueryKeyGenerator;

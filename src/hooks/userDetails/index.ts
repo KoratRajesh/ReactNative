@@ -1,10 +1,15 @@
 export { default as useArtistSearchQuery } from './useArtistSearchQuery';
 export {
   default as useMemeSeedsQuery,
-  MemeSeedsCollectionItem,
+  SeedCollectionData,
 } from './useMemeSeedsQuery';
 export { default as useMediaSearchQuery } from './useMediaSearchQuery';
 export { default as useOtherUserDetailsQuery } from './useOtherUserDetailsQuery';
+export {
+  default as useRecentlySharedUserListQuery,
+  RecentlySharedUser,
+  RecentlySharedUserQueryData,
+} from './useRecentlySharedUserListQuery';
 export { default as useUniversitySearchQuery } from './useUniversitySearchQuery';
 export { default as useUpdateUserOnboardedStatus } from './useUpdateUserOnboardedStatus';
 export {

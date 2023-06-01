@@ -1,19 +1,20 @@
-import { RefObject, useContext, useEffect, useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import { Show, BottomSheetRef, OutlinedText, IconButton } from '@components';
+import { Show, OutlinedText, IconButton } from '@components';
 import {
   CardStack,
+  InviteCard,
   MatchWidget,
   MatchWidgetVisibilityDetector,
   MemeLoadingFallback,
+  MemeShareSheet,
 } from './components';
 import { HeaderProfileButton } from '../../components';
-import MemeShareSheet from '../../../MemeShare/MemeShareSheet';
-import { MemeSheetContext } from '../../../MemeShare/providers/ShareProvider';
-import { InviteCard } from './components/InviteCard';
+
+import { MemeShareSheetProvider, useMemeShareSheet } from './providers';
+import { useQueryClient } from '@providers';
 
 import {
   useAppAvailabilityStatusQuery,
@@ -21,7 +22,6 @@ import {
   useSwipeableContent,
   useSwipeContentMutation,
 } from '@hooks';
-import { useQueryClient } from '@providers';
 
 import { MemeSwipeCountManager } from '@managers';
 import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
@@ -30,7 +30,7 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 
 import type { ContentContainerProps, MemeSwipeAction, Props } from './types';
-import type { MemeSwipeableItem } from '@types';
+import type { MemeSwipeableItem, PromoSwipeableItem } from '@types';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -38,7 +38,6 @@ const MIN_MEMES_COUNT: number =
 const MemeSwipeScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
-  const [currentMeme, setCurrentMeme] = useState<MemeSwipeableItem>();
   const {
     data: appAvailabilityStatus,
     isLoading: isAppAvailabilityStatusLoading,
@@ -51,65 +50,47 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const navigateToMatchSuggestionsTab = () =>
     navigation.navigate('SchmoozedYouMatches');
 
-  const { bottomSheetRef } = useContext(MemeSheetContext);
-  const ref = bottomSheetRef as RefObject<BottomSheetRef>;
-
-  useEffect(() => {
-    if (currentMeme !== null) {
-      bottomSheetRef?.current?.present();
-    }
-  }, [currentMeme, bottomSheetRef]);
   return (
-    <View style={[styles.wrapper, wrapperStyle]}>
-      <View style={styles.header}>
-        <HeaderProfileButton onPress={navigateToProfileScreen} />
-        <View style={styles.headerText}>
-          <OutlinedText shadowVariant="sm" variant="h2-pro">
-            Schmooze
-          </OutlinedText>
+    <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
+      <View style={[styles.wrapper, wrapperStyle]}>
+        <View style={styles.header}>
+          <HeaderProfileButton onPress={navigateToProfileScreen} />
+          <View style={styles.headerText}>
+            <OutlinedText shadowVariant="sm" variant="h2-pro">
+              Schmooze
+            </OutlinedText>
+          </View>
+
+          <IconButton
+            size="md"
+            icon={
+              <Image
+                source={require('@assets/images/meme-swipe-screen/vibe.webp')}
+                style={styles.headerIcon}
+              />
+            }
+            onPress={navigateToMemePreferencesScreen}
+          />
         </View>
 
-        <IconButton
-          size="md"
-          icon={
-            <Image
-              source={require('@assets/images/meme-swipe-screen/vibe.webp')}
-              style={styles.headerIcon}
-            />
-          }
-          onPress={navigateToMemePreferencesScreen}
-        />
-      </View>
-
-      <View style={styles.contentWrapper}>
-        {!isAppAvailabilityStatusLoading && (
-          <Show
-            fallback={<InviteCard />}
-            when={!!appAvailabilityStatus?.isLaunched}
-          >
-            <ContentContainer
-              shareCallback={(item) => {
-                setCurrentMeme(item);
-              }}
-              onMatchWidgetPress={navigateToMatchSuggestionsTab}
-            />
+        <View style={styles.contentWrapper}>
+          <Show when={!isAppAvailabilityStatusLoading}>
+            <Show
+              fallback={<InviteCard />}
+              when={!appAvailabilityStatus?.isLaunched}
+            >
+              <ContentContainer
+                onMatchWidgetPress={navigateToMatchSuggestionsTab}
+              />
+            </Show>
           </Show>
-        )}
-        {/* <InviteCard /> */}
+        </View>
       </View>
-      <MemeShareSheet
-        ref={ref}
-        meme={currentMeme}
-        onDismissSheet={() => setCurrentMeme(undefined)}
-      />
-    </View>
+    </MemeShareSheetProvider>
   );
 };
 
-const ContentContainer = ({
-  onMatchWidgetPress,
-  shareCallback,
-}: ContentContainerProps) => {
+const ContentContainer = ({ onMatchWidgetPress }: ContentContainerProps) => {
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataList = data?.list ?? [];
 
@@ -139,31 +120,29 @@ const ContentContainer = ({
 
   const isEmptyAndLoading = (dataList?.length ?? 0) === 0 && isFetching;
 
+  const { showSheet: showMemeShareSheet } = useMemeShareSheet();
   const swipeHandler = (args: {
     action: MemeSwipeAction;
-    memeId: number;
+    data: MemeSwipeableItem | PromoSwipeableItem;
     shownAt: Date;
   }) => {
-    const swipedMeme = dataList[0];
-    if (!swipedMeme) {
-      return;
-    }
-
     switch (args.action) {
-      // TODO: Handle bookmark and share cases.
+      // TODO: Handle bookmark case.
       case 'SCHMOOZE':
       case 'SNOOZE':
         mutate({
           action: args.action === 'SCHMOOZE' ? 'right' : 'left',
-          bucket: swipedMeme.bucket,
-          isPromoItem: swipedMeme.isPromo,
-          memeId: swipedMeme.id,
-          meta: swipedMeme.meta,
+          bucket: args.data.bucket,
+          isPromoItem: args.data.isPromo,
+          memeId: args.data.id,
+          meta: args.data.meta,
           shownAt: args.shownAt,
         });
         break;
       case 'SHARE':
-        shareCallback(swipedMeme as MemeSwipeableItem);
+        if (!args.data.isPromo) {
+          showMemeShareSheet(args.data);
+        }
         break;
     }
   };
@@ -180,7 +159,7 @@ const ContentContainer = ({
         <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
           <CardStack
             list={dataList}
-            onPressShare={shareCallback}
+            onSharePress={showMemeShareSheet}
             onSwipe={swipeHandler}
           />
         </Show>

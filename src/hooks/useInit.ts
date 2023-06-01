@@ -95,31 +95,36 @@ const useInit = () => {
       }
     );
 
-    // Giphy SDK configuration
-    GiphySDK.configure({ apiKey: GIPHY_API_KEY });
+    // SDK Configurations
+    if (!__DEV__) {
+      // Giphy SDK configuration
+      GiphySDK.configure({ apiKey: GIPHY_API_KEY });
 
-    // Appsflyer SDK configuration
-    appsFlyer.initSdk({
-      devKey: APPSFLYER_KEYS.devKey,
-      isDebug: false,
-      appId: APPSFLYER_KEYS.appId,
-      timeToWaitForATTUserAuthorization: 10, //for iOS 14.5
-    });
-    appsFlyer.setAppInviteOneLinkID(APPSFLYER_KEYS.oneLinkId);
+      // Appsflyer SDK configuration
+      appsFlyer.initSdk({
+        devKey: APPSFLYER_KEYS.devKey,
+        isDebug: false,
+        appId: APPSFLYER_KEYS.appId,
+        timeToWaitForATTUserAuthorization: 10, //for iOS 14.5
+      });
+      appsFlyer.setAppInviteOneLinkID(APPSFLYER_KEYS.oneLinkId);
 
-    // UXCam SDK configuration
-    // {UxCam.optIntoSchematicRecordings} - Add this to enable iOS screen recordings.
-    UxCam.optIntoSchematicRecordings();
-    UxCam.enableAdvancedGestureRecognizers(false);
-    UxCam.startWithConfiguration({
-      userAppKey: UXCAM_APP_KEY,
-      enableAutomaticScreenNameTagging: false,
-    });
+      // UXCam SDK configuration
+      // {UxCam.optIntoSchematicRecordings} - Add this to enable iOS screen recordings.
+      UxCam.optIntoSchematicRecordings();
+      UxCam.enableAdvancedGestureRecognizers(false);
+      UxCam.startWithConfiguration({
+        userAppKey: UXCAM_APP_KEY,
+        enableAutomaticScreenNameTagging: false,
+      });
+    }
 
     const unsubscribeEverything = () => {
       unsubscribeTokenChange();
-      appStateSubscription.remove();
-      UxCam.stopSessionAndUploadData();
+      if (!__DEV__) {
+        appStateSubscription.remove();
+        UxCam.stopSessionAndUploadData();
+      }
     };
 
     return unsubscribeEverything;
