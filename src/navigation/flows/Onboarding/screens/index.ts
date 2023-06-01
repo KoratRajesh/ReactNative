@@ -6,5 +6,6 @@ export { default as MemeVibeScreen } from './MemeVibe';
 export { default as PermissionsScreen } from './Permissions';
 export { default as ProfileFormScreen } from './ProfileForm';
 export { default as OnboardingInitScreen } from './OnboardingInit';
+export { default as NameGenderFormScreen } from './NameGenderForm';
 
 export * from './ProfileForm';

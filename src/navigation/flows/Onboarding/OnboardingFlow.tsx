@@ -7,6 +7,7 @@ import {
   MemeLanguageScreen,
   MemePreferenceResultsScreen,
   MemeVibeScreen,
+  NameGenderFormScreen,
   OnboardingInitScreen,
   PermissionsScreen,
   ProfileFormScreen,
@@ -62,7 +63,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     // TODO: Initialize current step based on the data previously filled by user.
     initializeProgress(0, stepsCount);
   }, [initializeProgress]);
-
+  // While adding new screens, arrange according to the UX flow
   return (
     <ToastProvider toastComponent={Toast}>
       <FinishOnboardingProvider handler={onComplete}>
@@ -71,14 +72,17 @@ const OnboardingFlow = ({ onComplete }: Props) => {
           screenOptions={navigatorOptions}
         >
           <OnboardingFlowStack.Screen
+            component={OnboardingInitScreen}
+            name="OnboardingInit"
+          />
+          <OnboardingFlowStack.Screen
+            component={NameGenderFormScreen}
+            name="NameGenderForm"
+          />
+          <OnboardingFlowStack.Screen
             component={ProfileFormScreen}
             initialParams={{ formFields }}
             name="ProfileForm"
-          />
-
-          <OnboardingFlowStack.Screen
-            component={OnboardingInitScreen}
-            name="OnboardingInit"
           />
 
           <OnboardingFlowStack.Screen

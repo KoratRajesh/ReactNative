@@ -10,6 +10,7 @@ export const OnboardingFlowRoutes = [
   'MemeLanguage',
   'MemePreferenceResults',
   'MemeVibe',
+  'NameGenderForm',
   'OnboardingInit',
   'Permissions',
   'ProfileForm',
@@ -22,7 +23,8 @@ export type OnboardingFlowStackParamList = {
   MemeLanguage: undefined;
   MemePreferenceResults: undefined;
   MemeVibe: undefined;
+  NameGenderForm: { formFields: UserDetailsFormFieldAttributes[] };
+  OnboardingInit: undefined;
   Permissions: undefined;
   ProfileForm: { formFields: UserDetailsFormFieldAttributes[] };
-  OnboardingInit: undefined;
 };
