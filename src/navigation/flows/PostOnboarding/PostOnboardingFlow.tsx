@@ -1,6 +1,4 @@
-import { useEffect } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import * as RNUxcam from 'react-native-ux-cam';
 
 import {
   AllChatsScreen,
@@ -18,8 +16,6 @@ import {
 import { Toast } from '@components';
 import { ToastProvider } from '@providers';
 
-import { useUserDetailsQuery } from '@hooks';
-
 import navigatorOptions from '../navigatorOptions';
 
 import type { PostOnboardingFlowStackParamList } from './types';
@@ -28,16 +24,6 @@ const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 
 const PostOnboardingFlow = () => {
-  const { data: userId = -1 } = useUserDetailsQuery({
-    select: (data) => data.userId,
-    notifyOnChangeProps: ['data'],
-  });
-
-  useEffect(() => {
-    if (userId > 0) {
-      RNUxcam.default.setUserIdentity(userId.toString());
-    }
-  }, [userId]);
   return (
     <ToastProvider toastComponent={Toast}>
       <PostOnboardingFlowStack.Navigator

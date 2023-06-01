@@ -10,7 +10,7 @@ import UxCam from 'react-native-ux-cam';
 
 import { useAuth } from './auth';
 
-import { primitiveStorage, StorageKeys } from '@storage';
+import { primitiveStorage, StorageKeys, UserInfoStorageKeys } from '@storage';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -117,6 +117,11 @@ const useInit = () => {
         userAppKey: UXCAM_APP_KEY,
         enableAutomaticScreenNameTagging: false,
       });
+
+      const userId = primitiveStorage.getNumber(UserInfoStorageKeys.UserId);
+      if (userId) {
+        UxCam.setUserIdentity(userId.toString());
+      }
     }
 
     const unsubscribeEverything = () => {
