@@ -13,8 +13,9 @@ import {
   UserProfileScreen,
 } from './screens';
 
-import { Toast } from '@components';
 import { ToastProvider } from '@providers';
+
+import { Toast } from '@components';
 
 import navigatorOptions from '../navigatorOptions';
 
