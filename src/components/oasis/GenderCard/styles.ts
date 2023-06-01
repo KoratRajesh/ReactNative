@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: borderRadii.sm,
     justifyContent: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: dimensions[5],
     shadowColor: Platform.select({
       ios: colors.black + convertBase100ToHex(16),
       android: colors.black + convertBase100ToHex(50),
@@ -26,7 +26,11 @@ const styles = StyleSheet.create({
     width: dimensions[13],
   },
   pressable: { flex: 1 },
-  text: { marginBottom: dimensions[2.5], marginTop: dimensions[1] },
+  text: {
+    paddingBottom: dimensions[2.5],
+    paddingTop: dimensions[1],
+    textAlign: 'left',
+  },
 });
 
 export { styles };
