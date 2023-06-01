@@ -37,7 +37,6 @@ const NameGenderFormScreen = () => {
       field?.setIsValid(false);
       return null;
     }
-    increaseProgress();
     const fieldValue = await field?.getValue();
     return fieldValue;
   };
@@ -49,7 +48,7 @@ const NameGenderFormScreen = () => {
     if (!name || !gender) {
       return;
     }
-
+    increaseProgress(2);
     const routeObj = { NAME: name, GENDER: gender };
     console.log(routeObj);
   };
