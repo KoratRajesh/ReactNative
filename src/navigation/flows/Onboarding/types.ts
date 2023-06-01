@@ -1,10 +1,11 @@
-import type { UserDetailsFormFieldAttributes } from './screens';
+import type { UserDetailsFormFieldAttributes, AgeRoute } from './screens';
 
 export interface Props {
   onComplete: () => void;
 }
 
 export const OnboardingFlowRoutes = [
+  'AgeForm',
   'MatchPreferences',
   'MatchPreferencesInit',
   'MemeLanguage',
@@ -18,12 +19,13 @@ export const OnboardingFlowRoutes = [
 export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 
 export type OnboardingFlowStackParamList = {
+  AgeForm: AgeRoute;
   MatchPreferences: undefined;
   MatchPreferencesInit: undefined;
   MemeLanguage: undefined;
   MemePreferenceResults: undefined;
   MemeVibe: undefined;
-  NameGenderForm: { formFields: UserDetailsFormFieldAttributes[] };
+  NameGenderForm: undefined;
   OnboardingInit: undefined;
   Permissions: undefined;
   ProfileForm: { formFields: UserDetailsFormFieldAttributes[] };

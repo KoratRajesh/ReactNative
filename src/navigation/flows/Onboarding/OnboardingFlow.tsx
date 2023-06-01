@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
+  AgeFormScreen,
   MatchPreferencesInitScreen,
   MatchPreferencesScreen,
   MemeLanguageScreen,
@@ -27,10 +28,12 @@ import {
   OnboardingFlowStackParamList,
   Props,
 } from './types';
+import type { AgeRoute } from './screens';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
 
+const initialAgeFormParams: AgeRoute = { GENDER: '', NAME: '' };
 const formFields = [
   {
     name: 'NAME',
@@ -78,6 +81,11 @@ const OnboardingFlow = ({ onComplete }: Props) => {
           <OnboardingFlowStack.Screen
             component={NameGenderFormScreen}
             name="NameGenderForm"
+          />
+          <OnboardingFlowStack.Screen
+            component={AgeFormScreen}
+            initialParams={initialAgeFormParams}
+            name="AgeForm"
           />
           <OnboardingFlowStack.Screen
             component={ProfileFormScreen}

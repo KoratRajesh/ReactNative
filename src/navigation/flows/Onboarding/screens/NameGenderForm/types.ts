@@ -11,6 +11,7 @@ export type UserDetailsFormFieldType = {
   NAME: string;
   GENDER: string;
 };
+export type AgeRoute = UserDetailsFormFieldType;
 export type FieldRef = RefObject<FormFieldRef<'GENDER' | 'NAME'>>;
 export type UserDetailsFormFieldName = keyof UserDetailsFormFieldType;
 

@@ -11,12 +11,12 @@ import {
 } from '@components';
 import { ProfileProgressBar } from '../../components';
 
-import type { FieldRef, FormFieldRef } from './types';
+import type { AgeRoute, FieldRef, FormFieldRef, Props } from './types';
 import { styles } from './styles';
 import { useProfileProgress } from '../../hooks';
 import { GenderField, NameField } from './components';
 
-const NameGenderFormScreen = () => {
+const NameGenderFormScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
@@ -49,8 +49,8 @@ const NameGenderFormScreen = () => {
       return;
     }
     increaseProgress(2);
-    const routeObj = { NAME: name, GENDER: gender };
-    console.log(routeObj);
+    const routeObj: AgeRoute = { NAME: name, GENDER: gender };
+    navigation.navigate('AgeForm', routeObj);
   };
 
   return (
