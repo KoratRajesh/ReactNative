@@ -16,5 +16,5 @@ export { default as truncateDecimal } from './truncateDecimal';
 export { default as validateNonEmptyUserField } from './validateNonEmptyUserField';
 
 export * from './cloudinary';
-export * from './media';
 export * from './matchAlgo';
+export * from './media';
