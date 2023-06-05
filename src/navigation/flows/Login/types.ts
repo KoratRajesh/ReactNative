@@ -1,7 +1,7 @@
-export const LoginFlowRoutes = ['FUE', 'Login'] as const;
+export const LoginFlowRoutes = ['OTP', 'PhoneNumber'] as const;
 export type LoginFlowRoute = typeof LoginFlowRoutes[number];
 
 export type LoginFlowStackParamList = {
-  FUE: undefined;
-  Login: undefined;
+  PhoneNumber: undefined;
+  OTP: { phoneNumber: string };
 };

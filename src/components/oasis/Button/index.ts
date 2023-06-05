@@ -10,6 +10,9 @@ export * from './FloatingButton';
 export { default as IconButton } from './IconButton';
 export * from './IconButton';
 
+export { default as MiniButton } from './MiniButton';
+export * from './MiniButton';
+
 export { default as TextButton } from './TextButton';
 export * from './TextButton';
 

@@ -1,20 +1,12 @@
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  CrossIcon,
-  IconButton,
-  OutlinedText,
-  ScreenFrame,
-  Toast,
-} from '@components';
+import { CrossIcon, IconButton, OutlinedText, ScreenFrame } from '@components';
 import {
   CategorySeedsSection,
   LanguageSeedsSection,
   VibeSeedsSection,
 } from './components';
-
-import { ToastProvider } from '@providers';
 
 import { dimensions } from '@foundation';
 import styles from './styles';
@@ -33,30 +25,28 @@ const MemePreferencesScreen = ({ navigation }: Props) => {
   };
 
   return (
-    <ToastProvider toastComponent={Toast}>
-      <ScreenFrame>
-        <View style={[styles.wrapper, wrapperStyle]}>
-          <View style={styles.headerRow}>
-            <View style={styles.title}>
-              <IconButton
-                icon={<CrossIcon size={dimensions[4]} />}
-                size="md"
-                onPress={navigateToPreviousScreen}
-              />
-              <OutlinedText shadowVariant="sm" variant="h2-pro">
-                Meme vibe
-              </OutlinedText>
-            </View>
+    <ScreenFrame>
+      <View style={[styles.wrapper, wrapperStyle]}>
+        <View style={styles.headerRow}>
+          <View style={styles.title}>
+            <IconButton
+              icon={<CrossIcon size={dimensions[4]} />}
+              size="md"
+              onPress={navigateToPreviousScreen}
+            />
+            <OutlinedText shadowVariant="sm" variant="h2-pro">
+              Meme vibe
+            </OutlinedText>
           </View>
-
-          <ScrollView contentContainerStyle={[styles.list, listStyle]}>
-            <VibeSeedsSection />
-            <LanguageSeedsSection />
-            <CategorySeedsSection />
-          </ScrollView>
         </View>
-      </ScreenFrame>
-    </ToastProvider>
+
+        <ScrollView contentContainerStyle={[styles.list, listStyle]}>
+          <VibeSeedsSection />
+          <LanguageSeedsSection />
+          <CategorySeedsSection />
+        </ScrollView>
+      </View>
+    </ScreenFrame>
   );
 };
 

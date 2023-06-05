@@ -1,0 +1,57 @@
+import { useState } from 'react';
+import { View } from 'react-native';
+
+import OTPInput from '../OTPInput';
+import ResendOTPField from '../ResendOTPField';
+import { Experimental_Button } from '@components';
+
+import { useOTPConfirmationValue } from '../../../../providers';
+import { useAuth } from '@hooks';
+
+import { Logger } from '@utils';
+
+import styles from './styles';
+
+import type { Props } from './types';
+
+const OTP_LENGTH = 6;
+
+const Form = ({ countryCode, phoneNumber }: Props) => {
+  const [otp, setOtp] = useState('');
+  const confirmationValue = useOTPConfirmationValue();
+
+  const signInWithOTP = useAuth((auth) => auth.signInWithOtp);
+  const verifyOTPAndSignIn = async () => {
+    try {
+      if (confirmationValue && otp.length === OTP_LENGTH) {
+        await signInWithOTP(otp, confirmationValue);
+      }
+    } catch (error) {
+      Logger.error({
+        error: new Error('Failed to sign-in with OTP', {
+          cause: error,
+        }),
+      });
+    }
+  };
+
+  return (
+    <View style={styles.wrapper}>
+      <View style={styles.contentWrapper}>
+        <OTPInput
+          length={OTP_LENGTH}
+          value={otp}
+          onChangeText={setOtp}
+          onSubmitEditing={verifyOTPAndSignIn}
+        />
+        <ResendOTPField countryCode={countryCode} phoneNumber={phoneNumber} />
+      </View>
+      <Experimental_Button
+        label="Verify & proceed"
+        onPress={verifyOTPAndSignIn}
+      />
+    </View>
+  );
+};
+
+export default Form;

@@ -8,9 +8,9 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Navigator } from '@navigation';
-import { Show } from '@components';
+import { Show, Toast } from '@components';
 
-import { QueryProvider } from '@providers';
+import { QueryProvider, ToastProvider } from '@providers';
 
 import { useInit } from '@hooks';
 
@@ -61,7 +61,9 @@ const AppWithProviders = () => {
           <PortalProvider>
             <GestureHandlerRootView style={{ flex: 1 }}>
               <StrictMode>
-                <App />
+                <ToastProvider toastComponent={Toast}>
+                  <App />
+                </ToastProvider>
               </StrictMode>
             </GestureHandlerRootView>
           </PortalProvider>
