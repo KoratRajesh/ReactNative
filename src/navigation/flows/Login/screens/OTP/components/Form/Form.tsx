@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
+import Constants from 'expo-constants';
 
 import OTPInput from '../OTPInput';
 import ResendOTPField from '../ResendOTPField';
@@ -14,7 +15,7 @@ import styles from './styles';
 
 import type { Props } from './types';
 
-const OTP_LENGTH = 6;
+const OTP_LENGTH: number = Constants.expoConfig?.extra?.otpLength;
 
 const Form = ({ countryCode, phoneNumber }: Props) => {
   const [otp, setOtp] = useState('');
