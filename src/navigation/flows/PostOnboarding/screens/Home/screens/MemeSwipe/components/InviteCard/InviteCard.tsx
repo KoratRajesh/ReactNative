@@ -46,7 +46,7 @@ const InviteCard = () => {
       <View style={styles.wrapper}>
         <View style={styles.contentWrapper}>
           <Image
-            source={require('@assets/images/meme-swipe-screen/minnions.webp')}
+            source={require('@assets/images/meme-swipe-screen/minions.webp')}
             style={styles.image}
           />
           <View style={styles.header}>

@@ -8,16 +8,16 @@ import styles from './styles';
 import type { Props } from './types';
 
 const IMAGE_MAP = {
-  instagram: require('@assets/images/meme-swipe-screen/stories.webp'),
-  stories: require('@assets/images/meme-swipe-screen/stories.webp'),
-  whatsapp: require('@assets/images/meme-swipe-screen/whatsapp.webp'),
   direct: require('@assets/images/meme-swipe-screen/direct.webp'),
-  facebook: require('@assets/images/meme-swipe-screen/facebook.webp'),
-  snapchat: require('@assets/images/meme-swipe-screen/snapchat.webp'),
-  twitter: require('@assets/images/meme-swipe-screen/twitter.webp'),
-  text: require('@assets/images/meme-swipe-screen/text.webp'),
   download: require('@assets/images/meme-swipe-screen/download.webp'),
+  facebook: require('@assets/images/meme-swipe-screen/facebook.webp'),
+  instagram: require('@assets/images/meme-swipe-screen/instagram.webp'),
   others: require('@assets/images/meme-swipe-screen/more.webp'),
+  snapchat: require('@assets/images/meme-swipe-screen/snapchat.webp'),
+  stories: require('@assets/images/meme-swipe-screen/stories.webp'),
+  text: require('@assets/images/meme-swipe-screen/text.webp'),
+  twitter: require('@assets/images/meme-swipe-screen/twitter.webp'),
+  whatsapp: require('@assets/images/meme-swipe-screen/whatsapp.webp'),
 };
 
 const PlatformTile = ({ title, onPress }: Props) => {
