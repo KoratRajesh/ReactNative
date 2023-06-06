@@ -6,6 +6,7 @@ export type Props = {
   isLoading?: boolean;
   testID?: string;
   variant?: 'gradient' | 'ring';
+  disabledBackground?: string;
   onPress?: () => void;
 };
 
@@ -13,4 +14,5 @@ export type ButtonBackgroundProps = {
   children: ReactNode;
   isDisabled: boolean;
   variant?: 'gradient' | 'ring';
+  disabledBackground?: string;
 };
