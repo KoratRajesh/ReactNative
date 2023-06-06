@@ -15,6 +15,7 @@ export const OnboardingFlowRoutes = [
   'OnboardingInit',
   'Permissions',
   'ProfileForm',
+  'ProfilePicForm',
 ] as const;
 export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 
@@ -29,4 +30,5 @@ export type OnboardingFlowStackParamList = {
   OnboardingInit: undefined;
   Permissions: undefined;
   ProfileForm: { formFields: UserDetailsFormFieldAttributes[] };
+  ProfilePicForm: undefined;
 };
