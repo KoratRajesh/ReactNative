@@ -9,6 +9,7 @@ export { default as OnboardingInitScreen } from './OnboardingInit';
 export { default as NameGenderFormScreen } from './NameGenderForm';
 export { default as AgeFormScreen } from './AgeForm';
 export { default as ProfilePicFormScreen } from './ProfilePicForm';
+export { default as ProfessionScreen } from './Profession';
 
 export * from './ProfileForm';
 export * from './NameGenderForm';
