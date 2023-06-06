@@ -1,13 +1,55 @@
-import { ScreenFrame, StyledText } from '@components';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { ProfileProgressBar } from '../../components';
-import { styles } from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
+import {
+  ArrowIcon,
+  Experimental_IconButton as ExperimentalIconButton,
+  ScreenFrame,
+  StyledText,
+} from '@components';
+import { AgeInput, Calendar } from './components';
+import { ProfileProgressBar } from '../../components';
 
+import { styles } from './styles';
+
+import type { AgeData } from './components';
+import { AgeRefProps } from './types';
+const DISABLED_BACKGROUND_COLOR = '#7FC3F2';
+const DISABLED_ICON_COLOR = '#5993BA';
 const AgeFormScreen = () => {
   const { top } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
+  const ageRef = useRef<AgeRefProps>(null);
+  const [showOnCalendar, setShowOnCalendar] = useState(true);
+  const [ageData, setAgeData] = useState<AgeData>({
+    day: '',
+    month: '',
+    year: '',
+  });
+  const handleInvalid = () => {
+    ageRef.current?.setIsValid(true);
+    setShowOnCalendar(true);
+  };
+
+  const { day, month, year } = ageData;
+  const hasMaxLengthReached =
+    day.length === 2 && month.length === 2 && year.length === 4;
+
+  useEffect(() => {
+    const { day, month, year } = ageData;
+    const currentAgeRef = ageRef.current;
+
+    if (day.length === 2 && month.length === 2 && year.length === 4) {
+      const valid = currentAgeRef?.getIsValid();
+      if (!valid) {
+        setShowOnCalendar(false);
+        currentAgeRef?.setIsValid(false);
+      }
+    }
+  }, [ageData]);
+
+  const isDisabled = !hasMaxLengthReached || !showOnCalendar;
 
   return (
     <ScreenFrame>
@@ -16,6 +58,26 @@ const AgeFormScreen = () => {
         <View style={styles.metaText}>
           <StyledText variant="h3">🎂 When is your birthday</StyledText>
           <StyledText variant="b2">We use it to show your age</StyledText>
+        </View>
+        <Calendar ageData={ageData} showOnCalendar={showOnCalendar} />
+        <AgeInput
+          ref={ageRef}
+          ageData={ageData}
+          handleInvalidInput={handleInvalid}
+          setAgeData={setAgeData}
+        />
+        <StyledText>Hey there {showOnCalendar}</StyledText>
+        <View style={styles.buttonContainer}>
+          <ExperimentalIconButton
+            disabledBackground={DISABLED_BACKGROUND_COLOR}
+            isDisabled={isDisabled}
+            icon={
+              <ArrowIcon
+                color={isDisabled ? DISABLED_ICON_COLOR : colors.white}
+              />
+            }
+            onPress={() => console.log('pollool')}
+          />
         </View>
       </View>
     </ScreenFrame>
