@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Alert, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import {
@@ -49,6 +49,18 @@ const AgeFormScreen = () => {
     }
   }, [ageData]);
 
+  const onSubmit = () => {
+    const age = ageRef.current?.getAge();
+    Alert.alert(
+      `Your age is ${age}`,
+      'Make sure this is your correct age as you can’t change this later',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Confirm', onPress: () => console.log('hey there') },
+      ]
+    );
+  };
+
   const isDisabled = !hasMaxLengthReached || !showOnCalendar;
 
   return (
@@ -76,7 +88,7 @@ const AgeFormScreen = () => {
                 color={isDisabled ? DISABLED_ICON_COLOR : colors.white}
               />
             }
-            onPress={() => console.log('pollool')}
+            onPress={onSubmit}
           />
         </View>
       </View>

@@ -22,9 +22,6 @@ const styles = StyleSheet.create({
     gap: dimensions[7],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
-  profileText: {
-    alignItems: 'center',
-  },
   wrapper: {
     backgroundColor: colors.white,
     borderColor: colors.black,

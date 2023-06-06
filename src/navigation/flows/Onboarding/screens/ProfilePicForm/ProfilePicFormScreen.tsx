@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
 
-import { OutlinedText, ScreenFrame } from '@components';
+import { ScreenFrame } from '@components';
 import { dimensions } from '@foundation';
 
 import { ProfileProgressBar } from '../../components';
@@ -76,11 +76,6 @@ const ProfilePicFormScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame>
       <View style={[styles.contentWrapper, contentWrapperStyle]}>
-        <View style={styles.profileText}>
-          <OutlinedText shadowVariant="lg" variant="h2-pro">
-            MY PROFILE
-          </OutlinedText>
-        </View>
         <ProfileProgressBar />
         <View style={styles.wrapper}>
           <ProfilePicCard
