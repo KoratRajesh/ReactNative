@@ -26,7 +26,6 @@ const ProfilePicFormScreen = ({ navigation }: Props) => {
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
-  //   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
   const increaseProgress = useProfileProgress(
     (state) => state.increaseProgress
   );

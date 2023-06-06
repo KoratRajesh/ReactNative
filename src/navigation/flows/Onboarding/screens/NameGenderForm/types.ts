@@ -11,7 +11,10 @@ export type UserDetailsFormFieldType = {
   NAME: string;
   GENDER: string;
 };
-export type AgeRoute = UserDetailsFormFieldType;
+export type AgeRoute = {
+  name: string;
+  gender: GenderFields;
+};
 export type FieldRef = RefObject<FormFieldRef<'GENDER' | 'NAME'>>;
 export type UserDetailsFormFieldName = keyof UserDetailsFormFieldType;
 
@@ -22,3 +25,5 @@ export interface FormFieldRef<N extends UserDetailsFormFieldName> {
   getIsValid: () => boolean;
   setIsValid: (isValid: boolean) => void;
 }
+
+export type GenderFields = 'Male' | 'Female' | 'Non-Binary' | null | undefined;

@@ -11,7 +11,13 @@ import {
 } from '@components';
 import { ProfileProgressBar } from '../../components';
 
-import type { AgeRoute, FieldRef, FormFieldRef, Props } from './types';
+import type {
+  AgeRoute,
+  FieldRef,
+  FormFieldRef,
+  GenderFields,
+  Props,
+} from './types';
 import { styles } from './styles';
 import { useProfileProgress } from '../../hooks';
 import { GenderField, NameField } from './components';
@@ -49,7 +55,7 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
       return;
     }
     increaseProgress(2);
-    const routeObj: AgeRoute = { NAME: name, GENDER: gender };
+    const routeObj: AgeRoute = { name, gender: gender as GenderFields };
     navigation.navigate('AgeForm', routeObj);
   };
 
