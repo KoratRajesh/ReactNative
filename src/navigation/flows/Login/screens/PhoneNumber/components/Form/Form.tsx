@@ -7,6 +7,8 @@ import CountryCodeText from '../CountryCodeText';
 import { useOTPConfirmationSetter } from '../../../../providers';
 import { useAuth, useCountryCodeQuery } from '@hooks';
 
+import { Logger } from '@utils';
+
 import styles from './styles';
 
 import type { Props } from './types';
@@ -15,9 +17,15 @@ const NUMBER_LENGTH = 10;
 
 const Form = ({ onSubmit }: Props) => {
   const [number, setNumber] = useState('');
-  const [isSavingNumber, setIsSavingNumber] = useState(false);
   const { data: countryCode = '' } = useCountryCodeQuery({
     notifyOnChangeProps: ['data'],
+  });
+  const [signingInData, setSigningInData] = useState<{
+    isSavingNumber: boolean;
+    errorMessage: string | null;
+  }>({
+    isSavingNumber: false,
+    errorMessage: null,
   });
 
   const setOtpConfirmation = useOTPConfirmationSetter();
@@ -26,7 +34,7 @@ const Form = ({ onSubmit }: Props) => {
   const saveNumber = async () => {
     if (onSubmit) {
       try {
-        setIsSavingNumber(true);
+        setSigningInData((oldData) => ({ ...oldData, isSavingNumber: true }));
         const confirmation = await sendOtp({
           number,
           countryCode,
@@ -34,10 +42,35 @@ const Form = ({ onSubmit }: Props) => {
         });
         setOtpConfirmation(confirmation);
         onSubmit(number);
+      } catch (error) {
+        setSigningInData((oldData) => ({
+          ...oldData,
+          errorMessage: error.message,
+        }));
+        Logger.error({
+          error: new Error(
+            `Failed to send OTP to number ${countryCode}-${number}`,
+            { cause: error }
+          ),
+        });
       } finally {
-        setIsSavingNumber(false);
+        setSigningInData((oldData) => ({ ...oldData, isSavingNumber: false }));
       }
     }
+  };
+
+  const inputChangeHandler = (newNumber: string) => {
+    setNumber(newNumber);
+    setSigningInData((oldData) => {
+      if (oldData.errorMessage) {
+        return {
+          errorMessage: null,
+          isSavingNumber: oldData.isSavingNumber,
+        };
+      }
+
+      return oldData;
+    });
   };
 
   return (
@@ -47,19 +80,21 @@ const Form = ({ onSubmit }: Props) => {
         <TextField
           dataDetectorTypes="phoneNumber"
           icon={<CountryCodeText />}
+          invalidFeedbackText={signingInData.errorMessage ?? undefined}
+          isInvalid={!!signingInData.errorMessage}
           keyboardType="phone-pad"
           maxLength={NUMBER_LENGTH}
           placeholder="Enter mobile number"
           textContentType="telephoneNumber"
           variant="experimental"
-          onChangeText={setNumber}
+          onChangeText={inputChangeHandler}
           onSubmitEditing={saveNumber}
         />
       </View>
 
       <Experimental_Button
         isDisabled={number.length !== NUMBER_LENGTH}
-        isLoading={isSavingNumber}
+        isLoading={signingInData.isSavingNumber}
         label="Continue"
         onPress={saveNumber}
       />

@@ -14,7 +14,7 @@ const ErrorInfoIcon = ({ size = dimensions[4] }: Props) => {
         <Circle
           cx={8}
           cy={8}
-          fill={colors.redAccent}
+          fill={colors.white}
           r={6.3}
           stroke={colors.red}
           strokeWidth={1.4}

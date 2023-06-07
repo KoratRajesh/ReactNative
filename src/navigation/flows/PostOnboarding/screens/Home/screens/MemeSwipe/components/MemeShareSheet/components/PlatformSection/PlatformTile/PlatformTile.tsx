@@ -14,7 +14,7 @@ const IMAGE_MAP = {
   instagram: require('@assets/images/meme-swipe-screen/instagram.webp'),
   others: require('@assets/images/meme-swipe-screen/more.webp'),
   snapchat: require('@assets/images/meme-swipe-screen/snapchat.webp'),
-  stories: require('@assets/images/meme-swipe-screen/stories.webp'),
+  stories: require('@assets/images/meme-swipe-screen/instagram.webp'),
   text: require('@assets/images/meme-swipe-screen/text.webp'),
   twitter: require('@assets/images/meme-swipe-screen/twitter.webp'),
   whatsapp: require('@assets/images/meme-swipe-screen/whatsapp.webp'),

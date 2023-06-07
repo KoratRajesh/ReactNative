@@ -18,6 +18,7 @@ type ModifiedTextInput = Omit<
 
 export interface Props extends ModifiedTextInput {
   isInvalid?: boolean;
+  invalidFeedbackMessage?: string;
   length?: number;
   value: string;
   onChangeText: (value: string) => void;

@@ -16,7 +16,9 @@ import { useInit } from '@hooks';
 
 import { colors } from '@foundation';
 
-// TODO: Remove this in production.
+// Keep the splash screen visible till we hide it.
+SplashScreen.preventAutoHideAsync();
+
 if (__DEV__) {
   import('../reactotron.config').then(() =>
     console.log('Reactotron Configured')
@@ -29,9 +31,6 @@ if (__DEV__) {
     'Using UNSAFE_componentWillMount in strict mode is not recommended and may indicate bugs in your code',
   ]);
 }
-
-// Keep the splash screen visible till we hide it.
-SplashScreen.preventAutoHideAsync();
 
 const App = () => {
   const isInitComplete = useInit();

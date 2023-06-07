@@ -21,7 +21,17 @@ const TIMING_CONFIG = {
 };
 
 const OTPInput = forwardRef<TextInput, Props>(
-  ({ value, onChangeText, isInvalid = false, length = 6, ...props }, ref) => {
+  (
+    {
+      invalidFeedbackMessage,
+      value,
+      onChangeText,
+      isInvalid = false,
+      length = 6,
+      ...props
+    },
+    ref
+  ) => {
     const [isFocused, setIsFocused] = useState(false);
     const focusField = () => setIsFocused(true);
     const blurField = () => setIsFocused(false);
@@ -54,6 +64,7 @@ const OTPInput = forwardRef<TextInput, Props>(
           autoCorrect={false}
           blurOnSubmit={false}
           clearButtonMode="never"
+          invalidFeedbackText={invalidFeedbackMessage}
           isInvalid={isInvalid}
           keyboardType="number-pad"
           maxLength={length}

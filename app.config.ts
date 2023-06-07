@@ -66,8 +66,8 @@ const config: ExpoConfig = {
   assetBundlePatterns: ['**/*'],
   splash: {
     image: './assets/splash.png',
-    resizeMode: 'contain',
-    backgroundColor: '#ffffff',
+    resizeMode: 'cover',
+    backgroundColor: '#CDE7F9',
   },
   web: { favicon: './assets/favicon.png' },
 

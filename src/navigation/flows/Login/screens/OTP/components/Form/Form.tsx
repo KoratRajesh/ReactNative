@@ -19,20 +19,34 @@ const OTP_LENGTH: number = Constants.expoConfig?.extra?.otpLength;
 
 const Form = ({ countryCode, phoneNumber }: Props) => {
   const [otp, setOtp] = useState('');
-  const confirmationValue = useOTPConfirmationValue();
+  const [signingInData, setSigningInData] = useState<{
+    isSigningIn: boolean;
+    errorMessage: string | null;
+  }>({
+    isSigningIn: false,
+    errorMessage: null,
+  });
 
+  const confirmationValue = useOTPConfirmationValue();
   const signInWithOTP = useAuth((auth) => auth.signInWithOtp);
   const verifyOTPAndSignIn = async () => {
     try {
       if (confirmationValue && otp.length === OTP_LENGTH) {
+        setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
         await signInWithOTP(otp, confirmationValue);
       }
     } catch (error) {
+      setSigningInData((oldData) => ({
+        ...oldData,
+        errorMessage: error.message,
+      }));
       Logger.error({
         error: new Error('Failed to sign-in with OTP', {
           cause: error,
         }),
       });
+    } finally {
+      setSigningInData((oldData) => ({ ...oldData, isSigningIn: false }));
     }
   };
 
@@ -40,6 +54,8 @@ const Form = ({ countryCode, phoneNumber }: Props) => {
     <View style={styles.wrapper}>
       <View style={styles.contentWrapper}>
         <OTPInput
+          invalidFeedbackMessage={signingInData.errorMessage ?? undefined}
+          isInvalid={!!signingInData.errorMessage}
           length={OTP_LENGTH}
           value={otp}
           onChangeText={setOtp}
@@ -48,6 +64,8 @@ const Form = ({ countryCode, phoneNumber }: Props) => {
         <ResendOTPField countryCode={countryCode} phoneNumber={phoneNumber} />
       </View>
       <Experimental_Button
+        isDisabled={otp.length !== OTP_LENGTH}
+        isLoading={signingInData.isSigningIn}
         label="Verify & proceed"
         onPress={verifyOTPAndSignIn}
       />
