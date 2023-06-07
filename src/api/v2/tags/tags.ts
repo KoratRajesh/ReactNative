@@ -37,5 +37,6 @@ export const getMemeSeedCollection = async ({
     categorySeeds: parseSeedList(data.meme_category),
     languageSeeds: parseSeedList(data.meme_language),
     vibeSeeds: parseSeedList(data.meme_vibe),
+    interestSeeds: parseSeedList(data.meme_interest),
   };
 };

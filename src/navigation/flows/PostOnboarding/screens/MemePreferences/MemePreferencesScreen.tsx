@@ -11,6 +11,7 @@ import {
 import {
   CategorySeedsSection,
   LanguageSeedsSection,
+  SpecificSeedsSection,
   VibeSeedsSection,
 } from './components';
 
@@ -51,6 +52,7 @@ const MemeVibeScreen = ({ navigation }: Props) => {
 
           <ScrollView contentContainerStyle={[styles.list, listStyle]}>
             <VibeSeedsSection />
+            <SpecificSeedsSection />
             <LanguageSeedsSection />
             <CategorySeedsSection />
           </ScrollView>
