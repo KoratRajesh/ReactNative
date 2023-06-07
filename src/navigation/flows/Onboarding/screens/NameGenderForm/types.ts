@@ -12,7 +12,7 @@ export type UserDetailsFormFieldType = {
   GENDER: string;
 };
 export type AgeRoute = {
-  name: string;
+  firstName: string;
   gender: GenderFields;
 };
 export type FieldRef = RefObject<FormFieldRef<'GENDER' | 'NAME'>>;

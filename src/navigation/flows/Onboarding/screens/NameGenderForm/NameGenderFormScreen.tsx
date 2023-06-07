@@ -55,7 +55,10 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
       return;
     }
     increaseProgress(2);
-    const routeObj: AgeRoute = { name, gender: gender as GenderFields };
+    const routeObj: AgeRoute = {
+      firstName: name,
+      gender: gender as GenderFields,
+    };
     navigation.navigate('AgeForm', routeObj);
   };
 

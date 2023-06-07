@@ -13,7 +13,7 @@ import { ProfessionCard, ProfessionInput } from './components';
 import { ProfileProgressBar } from '../../components';
 
 import { styles } from './styles';
-import type { BasicDetails, Props, RenderProfessions } from './types';
+import type { Props, RenderProfessions } from './types';
 import { useUserDetailsMutation } from '@hooks';
 import { useProfileProgress } from '../../hooks';
 
@@ -51,12 +51,14 @@ const ProfessionScreen = ({ navigation, route }: Props) => {
   });
 
   const onSubmit = async () => {
-    const basicDetails: BasicDetails = route.params;
+    const { dob, ...basicDetails } = route.params;
+    basicDetails['dob'] = new Date(dob);
     if (selectedProfession === 'Studying') {
       basicDetails['school'] = name;
     } else {
       basicDetails['work'] = name;
     }
+    console.log(basicDetails);
     await mutateAsync(basicDetails);
     increaseProgress();
     navigation.navigate('MatchPreferencesInit');

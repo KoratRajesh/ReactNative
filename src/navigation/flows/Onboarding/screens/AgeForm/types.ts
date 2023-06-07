@@ -14,5 +14,5 @@ export type Props = NativeStackScreenProps<
   'AgeForm'
 >;
 export type ProfessionRoute = AgeRoute & {
-  dob: Date;
+  dob: string;
 };

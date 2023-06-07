@@ -64,7 +64,7 @@ const AgeFormScreen = ({ navigation, route }: Props) => {
       const dob = ageRef.current?.getDob();
       const routeObj: ProfessionRoute = {
         ...route.params,
-        dob,
+        dob: dob.toISOString(),
       };
       const age = getAge(dob);
 
