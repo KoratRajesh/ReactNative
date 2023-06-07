@@ -1,14 +1,18 @@
 export type AgeRefProps = {
   getIsValid: () => boolean;
   setIsValid: (isValid: boolean) => void;
-  getAge: () => number;
+  getDob: () => Date;
 };
 
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import type { OnboardingFlowStackParamList } from '../../types';
+import { AgeRoute } from '../NameGenderForm';
 
 export type Props = NativeStackScreenProps<
   OnboardingFlowStackParamList,
   'AgeForm'
 >;
+export type ProfessionRoute = AgeRoute & {
+  dob: Date;
+};

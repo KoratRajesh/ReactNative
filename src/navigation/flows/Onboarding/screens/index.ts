@@ -13,3 +13,4 @@ export { default as ProfessionScreen } from './Profession';
 
 export * from './ProfileForm';
 export * from './NameGenderForm';
+export * from './AgeForm';

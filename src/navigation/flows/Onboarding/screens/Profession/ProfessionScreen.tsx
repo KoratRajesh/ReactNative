@@ -13,20 +13,27 @@ import { ProfessionCard, ProfessionInput } from './components';
 import { ProfileProgressBar } from '../../components';
 
 import { styles } from './styles';
-import type { RenderProfessions } from './types';
+import type { BasicDetails, Props, RenderProfessions } from './types';
+import { useUserDetailsMutation } from '@hooks';
+import { useProfileProgress } from '../../hooks';
 
 const renderProfessions: RenderProfessions = [
   { id: 1, name: 'Studying' },
   { id: 2, name: 'Working' },
 ];
 
-const ProfessionScreen = () => {
+const ProfessionScreen = ({ navigation, route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
+  const { isLoading, mutateAsync } = useUserDetailsMutation();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
   const [name, setName] = useState('');
   const [selectedProfession, setSelectedProfession] = useState('');
+
+  const increaseProgress = useProfileProgress(
+    (state) => state.increaseProgress
+  );
 
   const renderedProfessions = renderProfessions.map((profession) => {
     const isSelected = selectedProfession === profession.name;
@@ -43,7 +50,17 @@ const ProfessionScreen = () => {
     );
   });
 
-  const onSubmit = () => console.log('name', name);
+  const onSubmit = async () => {
+    const basicDetails: BasicDetails = route.params;
+    if (selectedProfession === 'Studying') {
+      basicDetails['school'] = name;
+    } else {
+      basicDetails['work'] = name;
+    }
+    await mutateAsync(basicDetails);
+    increaseProgress();
+    navigation.navigate('MatchPreferencesInit');
+  };
   const isNameEmpty = name.length === 0;
 
   const isButtonDisabled =
@@ -75,6 +92,7 @@ const ProfessionScreen = () => {
         <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
           <ExperimentalButton
             isDisabled={isButtonDisabled}
+            isLoading={isLoading}
             label={buttonLabel}
             onPress={onSubmit}
           />

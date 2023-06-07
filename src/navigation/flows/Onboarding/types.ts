@@ -1,4 +1,8 @@
-import type { UserDetailsFormFieldAttributes, AgeRoute } from './screens';
+import type {
+  UserDetailsFormFieldAttributes,
+  AgeRoute,
+  ProfessionRoute,
+} from './screens';
 
 export interface Props {
   onComplete: () => void;
@@ -30,7 +34,7 @@ export type OnboardingFlowStackParamList = {
   NameGenderForm: undefined;
   OnboardingInit: undefined;
   Permissions: undefined;
-  Profession: undefined;
+  Profession: ProfessionRoute;
   ProfileForm: { formFields: UserDetailsFormFieldAttributes[] };
   ProfilePicForm: undefined;
 };

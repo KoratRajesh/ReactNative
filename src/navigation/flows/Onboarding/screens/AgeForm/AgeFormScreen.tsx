@@ -14,13 +14,15 @@ import { ProfileProgressBar } from '../../components';
 import { styles } from './styles';
 
 import type { AgeData } from './components';
-import { AgeRefProps, Props } from './types';
+import type { AgeRefProps, ProfessionRoute, Props } from './types';
 import { useProfileProgress } from '../../hooks';
+import { getAge } from '@utils';
+import { formatNumber } from './utils';
 
 const DISABLED_BACKGROUND_COLOR = '#7FC3F2';
 const DISABLED_ICON_COLOR = '#5993BA';
 
-const AgeFormScreen = ({ navigation }: Props) => {
+const AgeFormScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const ageRef = useRef<AgeRefProps>(null);
@@ -37,7 +39,9 @@ const AgeFormScreen = ({ navigation }: Props) => {
 
   const { day, month, year } = ageData;
   const hasMaxLengthReached =
-    day.length === 2 && month.length === 2 && year.length === 4;
+    formatNumber(day).length === 2 &&
+    parseInt(month) <= 12 &&
+    year.length === 4;
 
   useEffect(() => {
     const { day, month, year } = ageData;
@@ -55,21 +59,30 @@ const AgeFormScreen = ({ navigation }: Props) => {
   const increaseProgress = useProfileProgress(
     (state) => state.increaseProgress
   );
-
   const onSubmit = () => {
-    const age = ageRef.current?.getAge();
-    const onPress = () => {
-      increaseProgress();
-      navigation.navigate('Profession');
-    };
-    Alert.alert(
-      `Your age is ${age}`,
-      'Make sure this is your correct age as you can’t change this later',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Confirm', onPress },
-      ]
-    );
+    if (ageRef.current) {
+      const dob = ageRef.current?.getDob();
+      const routeObj: ProfessionRoute = {
+        ...route.params,
+        dob,
+      };
+      const age = getAge(dob);
+
+      Alert.alert(
+        `Your age is ${age}`,
+        'Make sure this is your correct age as you can’t change this later',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'Confirm',
+            onPress: () => {
+              increaseProgress();
+              navigation.navigate('Profession', routeObj);
+            },
+          },
+        ]
+      );
+    }
   };
 
   const isDisabled = !hasMaxLengthReached || !showOnCalendar;

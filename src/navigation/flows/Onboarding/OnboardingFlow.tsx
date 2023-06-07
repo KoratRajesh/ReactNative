@@ -30,12 +30,16 @@ import {
   OnboardingFlowStackParamList,
   Props,
 } from './types';
-import type { AgeRoute } from './screens';
+import type { AgeRoute, ProfessionRoute } from './screens';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
 
-const initialAgeFormParams: AgeRoute = { GENDER: '', NAME: '' };
+const initialAgeFormParams: AgeRoute = { gender: null, name: '' };
+const initialProfessionParams: ProfessionRoute = {
+  ...initialAgeFormParams,
+  dob: new Date(),
+};
 const formFields = [
   {
     name: 'NAME',
@@ -68,6 +72,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     // TODO: Initialize current step based on the data previously filled by user.
     initializeProgress(0, stepsCount);
   }, [initializeProgress]);
+
   // While adding new screens, arrange according to the UX flow
   return (
     <ToastProvider toastComponent={Toast}>
@@ -95,6 +100,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
           />
           <OnboardingFlowStack.Screen
             component={ProfessionScreen}
+            initialParams={initialProfessionParams}
             name="Profession"
           />
           <OnboardingFlowStack.Screen

@@ -39,7 +39,6 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
     ref
   ) => {
     const [isInvalid, setIsInvalid] = useState<boolean>(false);
-    const [age, setAge] = useState<number>(0);
     const [invalidFeedbackText, setInvalidFeedbackText] = useState(
       'Please enter a valid date'
     );
@@ -68,7 +67,6 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
         setInvalidFeedbackText(feedback);
         return false;
       }
-      setAge(age);
       return true;
     }, [ageData, maxAge, minAge]);
 
@@ -90,12 +88,15 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
 
     useImperativeHandle(
       ref,
-      () => ({
-        getAge: () => age,
-        getIsValid: () => isValidAge(),
-        setIsValid: (isInvalid) => setIsInvalid(!isInvalid),
-      }),
-      [age, isValidAge]
+      () => {
+        const { year, day, month } = ageData;
+        return {
+          getDob: () => new Date(`${year}-${month}-${day}`),
+          getIsValid: () => isValidAge(),
+          setIsValid: (isInvalid) => setIsInvalid(!isInvalid),
+        };
+      },
+      [ageData, isValidAge]
     );
 
     return (
