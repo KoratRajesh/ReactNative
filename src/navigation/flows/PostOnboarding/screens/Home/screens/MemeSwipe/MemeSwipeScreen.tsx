@@ -32,7 +32,6 @@ import styles from './styles';
 
 import type { ContentContainerProps, MemeSwipeAction, Props } from './types';
 import type { MemeSwipeableItem } from '@types';
-import { useIsFocused } from '@react-navigation/native';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -103,14 +102,6 @@ const ContentContainer = ({
 }: ContentContainerProps) => {
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataList = data?.list ?? [];
-  const isFocused = useIsFocused();
-
-  useEffect(() => {
-    if (isFocused) {
-      // Run your function here when the screen is focused from a particular screen
-      console.log('Screen is focused from the particular screen');
-    }
-  }, [isFocused]);
 
   const queryClient = useQueryClient();
   const { data: matchEquationData } = useMatchEquationQuery();
