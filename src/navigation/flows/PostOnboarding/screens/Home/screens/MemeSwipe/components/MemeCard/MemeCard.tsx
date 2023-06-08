@@ -56,9 +56,9 @@ const MemeCard = ({
           {isVideo ? (
             <Pressable onPress={onPressMute}>
               {isMuted ? (
-                <MuteIcon color={colors.white} size={dimensions[5]} />
-              ) : (
                 <UnMuteIcon color={colors.white} size={dimensions[5]} />
+              ) : (
+                <MuteIcon color={colors.white} size={dimensions[5]} />
               )}
             </Pressable>
           ) : null}
