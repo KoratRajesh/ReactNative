@@ -9,7 +9,7 @@ import * as FileSystem from 'expo-file-system';
 //   PhotoContentParams,
 //   VideoContentParams,
 // } from '@snapchat/snap-kit-react-native';
-
+// TODO: Remove all console logs and make a general error wrapper that will handle all share related errors
 const getBase64Data = async (url: string, type: string) => {
   const resp = await RNFetchBlob.config({
     fileCache: true,
