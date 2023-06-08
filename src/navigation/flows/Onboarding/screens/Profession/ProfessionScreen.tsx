@@ -58,7 +58,6 @@ const ProfessionScreen = ({ navigation, route }: Props) => {
     } else {
       basicDetails['work'] = name;
     }
-    console.log(basicDetails);
     await mutateAsync(basicDetails);
     increaseProgress();
     navigation.navigate('MatchPreferencesInit');

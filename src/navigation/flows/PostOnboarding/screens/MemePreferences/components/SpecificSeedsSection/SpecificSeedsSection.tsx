@@ -11,7 +11,7 @@ import { styles } from './styles';
 
 import { MemeSeed } from '@types';
 
-const CategorySeedsSection = () => {
+const SpecificSeedsSection = () => {
   const [selectedSeedsData, setSelectedSeedsData] = useState(() => ({
     seeds: new Map<number, MemeSeed>(),
   }));
@@ -37,14 +37,14 @@ const CategorySeedsSection = () => {
 
   const { mutate } = useUserDetailsMutation();
   const debouncedMutate = debounce(
-    'categorySeedsMutation',
+    'interestSeedsMutation',
     (seedMap: Map<number, MemeSeed>) => {
       const seedList: MemeSeed[] = [];
       seedMap.forEach((seed) => {
         seedList.push(seed);
       });
 
-      mutate({ memeCategoryItems: seedList });
+      mutate({ memeInterestItems: seedList });
     }
   );
 
@@ -86,4 +86,4 @@ const CategorySeedsSection = () => {
   );
 };
 
-export default CategorySeedsSection;
+export default SpecificSeedsSection;

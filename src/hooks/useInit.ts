@@ -6,7 +6,7 @@ import Constants from 'expo-constants';
 import { loadAsync as loadFontsAsync } from 'expo-font';
 import appsFlyer from 'react-native-appsflyer';
 import { GiphySDK } from '@giphy/react-native-sdk';
-import UxCam from 'react-native-ux-cam';
+// import UxCam from 'react-native-ux-cam';
 
 import { useAuth } from './auth';
 
@@ -16,7 +16,7 @@ import { useCountryCodeQuery } from '@hooks';
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
 const GIPHY_API_KEY: string = Constants.expoConfig?.extra?.giphyApiKey;
-const UXCAM_APP_KEY: string = Constants.expoConfig?.extra?.uxCamAppKey;
+// const UXCAM_APP_KEY: string = Constants.expoConfig?.extra?.uxCamAppKey;
 
 /** Sets up initial resources such as fonts, previously-saved auth token, etc. */
 const useInit = () => {
@@ -110,17 +110,17 @@ const useInit = () => {
 
     // UXCam SDK configuration
     // {UxCam.optIntoSchematicRecordings} - Add this to enable iOS screen recordings.
-    UxCam.optIntoSchematicRecordings();
-    UxCam.enableAdvancedGestureRecognizers(false);
-    UxCam.startWithConfiguration({
-      userAppKey: UXCAM_APP_KEY,
-      enableAutomaticScreenNameTagging: false,
-    });
+    // UxCam.optIntoSchematicRecordings();
+    // UxCam.enableAdvancedGestureRecognizers(false);
+    // UxCam.startWithConfiguration({
+    //   userAppKey: UXCAM_APP_KEY,
+    //   enableAutomaticScreenNameTagging: false,
+    // });
 
     const unsubscribeEverything = () => {
       unsubscribeTokenChange();
       appStateSubscription.remove();
-      UxCam.stopSessionAndUploadData();
+      // UxCam.stopSessionAndUploadData();
     };
 
     return unsubscribeEverything;

@@ -87,6 +87,7 @@ const useUserDetailsMutation = ({
 
       if (
         userData.memeCategoryItems ||
+        userData.memeInterestItems ||
         userData.memeLanguageItems ||
         userData.memeSeedItems
       ) {
