@@ -3,7 +3,11 @@ import { View } from 'react-native';
 
 import { StyledText } from '@components';
 
-import { useMemeSeedsQuery, useUserDetailsMutation } from '@hooks';
+import {
+  useMemeSeedsQuery,
+  useSwipeableContent,
+  useUserDetailsMutation,
+} from '@hooks';
 import SpecificVibeCard from '../SpecificVibeCard';
 import { debounce } from '@utils';
 
@@ -12,6 +16,7 @@ import { styles } from './styles';
 import { MemeSeed } from '@types';
 
 const SpecificSeedsSection = () => {
+  const { refetch } = useSwipeableContent();
   const [selectedSeedsData, setSelectedSeedsData] = useState(() => ({
     seeds: new Map<number, MemeSeed>(),
   }));
@@ -35,7 +40,11 @@ const SpecificSeedsSection = () => {
     },
   });
 
-  const { mutate } = useUserDetailsMutation();
+  const { mutate } = useUserDetailsMutation({
+    onSettled: () => {
+      refetch();
+    },
+  });
   const debouncedMutate = debounce(
     'interestSeedsMutation',
     (seedMap: Map<number, MemeSeed>) => {
