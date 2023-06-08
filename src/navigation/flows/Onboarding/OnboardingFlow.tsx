@@ -35,10 +35,10 @@ import type { AgeRoute, ProfessionRoute } from './screens';
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
 
-const initialAgeFormParams: AgeRoute = { gender: null, name: '' };
+const initialAgeFormParams: AgeRoute = { gender: null, firstName: '' };
 const initialProfessionParams: ProfessionRoute = {
   ...initialAgeFormParams,
-  dob: new Date(),
+  dob: new Date().toISOString(),
 };
 const formFields = [
   {
