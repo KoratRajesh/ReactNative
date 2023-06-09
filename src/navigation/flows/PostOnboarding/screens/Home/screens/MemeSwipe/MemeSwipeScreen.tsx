@@ -102,7 +102,6 @@ const ContentContainer = ({
 }: ContentContainerProps) => {
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataList = data?.list ?? [];
-
   const queryClient = useQueryClient();
   const { data: matchEquationData } = useMatchEquationQuery();
   const { mutate } = useSwipeContentMutation({
