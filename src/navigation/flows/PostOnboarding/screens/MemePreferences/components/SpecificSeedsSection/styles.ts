@@ -1,7 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { dimensions, stroke } from '@foundation';
-
-const DIVIDER_COLOR = '#A7CFEB';
+import { dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   cardWrapper: {
@@ -12,11 +10,6 @@ const styles = StyleSheet.create({
   cards: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-  },
-  divider: {
-    backgroundColor: DIVIDER_COLOR,
-    height: stroke['md'],
-    width: '100%',
   },
   wrapper: {
     gap: dimensions[5],

@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   cardWrapper: {
@@ -12,8 +12,8 @@ const styles = StyleSheet.create({
   },
   gif: {
     borderRadius: dimensions[2],
-    height: dimensions[28],
-    width: dimensions[36],
+    height: gridSystem.screenGrid.getWidthByColumns(2.05),
+    width: gridSystem.screenGrid.getWidthByColumns(2.57),
   },
 });
 
