@@ -6,6 +6,7 @@ import Constants from 'expo-constants';
 import { loadAsync as loadFontsAsync } from 'expo-font';
 import appsFlyer from 'react-native-appsflyer';
 import { GiphySDK } from '@giphy/react-native-sdk';
+import { Audio } from 'expo-av';
 // import UxCam from 'react-native-ux-cam';
 
 import { useAuth } from './auth';
@@ -116,6 +117,9 @@ const useInit = () => {
     //   userAppKey: UXCAM_APP_KEY,
     //   enableAutomaticScreenNameTagging: false,
     // });
+
+    //Audio enabled in IOS
+    Audio.setAudioModeAsync({ playsInSilentModeIOS: true });
 
     const unsubscribeEverything = () => {
       unsubscribeTokenChange();
