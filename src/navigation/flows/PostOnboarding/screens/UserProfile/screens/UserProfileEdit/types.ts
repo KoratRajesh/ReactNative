@@ -10,13 +10,13 @@ export type Props = CompositeScreenProps<
 >;
 
 export const EXTRA_PROFILE_SECTIONS = [
-  'MEMES',
-  'MUSIC',
-  'PHOTOS',
-  'PROMPT',
-  'SCHOOL',
-  'WATCHLIST',
-  'WORK',
+  'Memes',
+  'Music',
+  'Photos',
+  'Prompt',
+  'School',
+  'Shows',
+  'Work',
 ] as const;
 
 export type ExtraProfileSection = typeof EXTRA_PROFILE_SECTIONS[number];
