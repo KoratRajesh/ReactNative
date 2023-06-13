@@ -86,7 +86,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 const MuteIcon = ({ color, size = dimensions[4] }: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
-      <Svg fill="none" height="100%" viewBox="0 0 20 20" width="100%">
+      <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">
         <Show fallback={<AnimatedIconPath />} when={!!color}>
           <IconPath color={color} />
         </Show>
@@ -99,19 +99,19 @@ const IconPath = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
   return (
     <>
       <Path
-        d="M10.9812 2.88419L5.5 8H3C2.44772 8 2 8.44772 2 9V14.5C2 15.0523 2.44772 15.5 3 15.5H6.5L10.9515 19.9515C11.7074 20.7074 13 20.172 13 19.1029V3.76146C13 2.71221 11.7483 2.16827 10.9812 2.88419Z"
+        d="M10.981 2.884L5.5 8H3a1 1 0 00-1 1v5.5a1 1 0 001 1h3.5l4.451 4.451c.756.756 2.049.221 2.049-.848V3.76c0-1.049-1.252-1.593-2.019-.877z"
         stroke={color}
         strokeWidth={1.6}
       />
       <Path
-        d="M16.6633 8C18.5418 11.092 18.5032 13.072 16.6633 16.1449"
+        d="M16.663 8c1.879 3.092 1.84 5.072 0 8.145"
         stroke={color}
         strokeLinecap="round"
         strokeWidth={1.2}
       />
       <Path
-        d="M19.9431 5.48877C23.047 10.2009 22.9744 12.8253 19.9431 17.5115"
-        stroke={color}
+        d="M19.943 5.489c3.104 4.712 3.031 7.336 0 12.023"
+        stroke="#fff"
         strokeLinecap="round"
         strokeWidth={1.3}
       />
@@ -131,7 +131,7 @@ const AnimatedIconPath = () => {
     <>
       <AnimatedPath
         animatedProps={animatedProps}
-        d="M12.037 2.616L5.5 8H3a1 1 0 00-1 1v5.5a1 1 0 001 1h3.5l5.514 4.779c.777.673 1.986.121 1.986-.907V3.542c0-1.013-1.18-1.57-1.963-.926z"
+        d="M10.981 2.884L5.5 8H3a1 1 0 00-1 1v5.5a1 1 0 001 1h3.5l4.451 4.451c.756.756 2.049.221 2.049-.848V3.76c0-1.049-1.252-1.593-2.019-.877z"
         strokeWidth={1.6}
       />
       <AnimatedPath
@@ -142,7 +142,7 @@ const AnimatedIconPath = () => {
       />
       <AnimatedPath
         animatedProps={animatedProps}
-        d="M19.943 5.489c3.104 4.712 3.032 7.336 0 12.023"
+        d="M19.943 5.489c3.104 4.712 3.031 7.336 0 12.023"
         strokeLinecap="round"
         strokeWidth={1.3}
       />
