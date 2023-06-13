@@ -164,7 +164,7 @@ const shareMeme = async ({
   }
 
   if (data.platformId) {
-    requestBody.platformId = data.platformId;
+    requestBody.platform_id = data.platformId;
   }
 
   if (data.contactList) {
