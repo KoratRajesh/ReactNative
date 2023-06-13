@@ -7,12 +7,14 @@ import { loadAsync as loadFontsAsync } from 'expo-font';
 import appsFlyer from 'react-native-appsflyer';
 import { GiphySDK } from '@giphy/react-native-sdk';
 import { Audio } from 'expo-av';
+
 // import UxCam from 'react-native-ux-cam';
 
 import { useAuth } from './auth';
 
 import { primitiveStorage, StorageKeys } from '@storage';
 import { useCountryCodeQuery } from '@hooks';
+import messaging from '@react-native-firebase/messaging';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -73,6 +75,34 @@ const useInit = () => {
         }
       }
     );
+    const handleNotificationOpenedApp = (remoteMessage) => {
+      console.log(
+        'Notification caused app to open from background state:',
+        remoteMessage.notification
+      );
+    };
+
+    const getInitialNotification = async () => {
+      try {
+        const remoteMessage = await messaging().getInitialNotification();
+        if (remoteMessage) {
+          console.log(
+            'Notification caused app to open from quit state:',
+            remoteMessage.notification
+          );
+        }
+      } catch (error) {
+        console.log('Error retrieving initial notification:', error);
+      }
+    };
+
+    // Subscribe to notification opened events
+    const unsubscribeNotifications = messaging().onNotificationOpenedApp(
+      handleNotificationOpenedApp
+    );
+
+    // Check for initial notification when the app loads
+    getInitialNotification();
 
     /**
      * @desciption Listens to changes in Network state and updates React Query.
@@ -127,6 +157,7 @@ const useInit = () => {
       unsubscribeTokenChange();
       appStateSubscription.remove();
       // UxCam.stopSessionAndUploadData();
+      unsubscribeNotifications();
     };
 
     return unsubscribeEverything;
