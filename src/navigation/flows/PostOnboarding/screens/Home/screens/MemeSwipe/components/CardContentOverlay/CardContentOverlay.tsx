@@ -3,16 +3,15 @@ import Animated, {
   interpolate,
   useAnimatedStyle,
 } from 'react-native-reanimated';
-import { LinearGradient } from 'expo-linear-gradient';
-
 import { StyledText } from '@components';
+import GradientOverlay from '../GradientOverlay';
 
 import { useCardOffset } from '../../providers';
 
 import styles from './styles';
 import { colors } from '@foundation';
 
-import type { GradientOverlayProps, Props } from './types';
+import type { Props } from './types';
 
 const ANIMATION_CUTOFF = 10;
 
@@ -102,7 +101,7 @@ const CardContentOverlay = ({
       {/* Snooze overlay */}
       <Animated.View style={[styles.overlay, snoozeOverlayStyle]}>
         <GradientOverlay
-          colors={[colors.neumRed, colors.red]}
+          colors={[colors.white, colors.black]}
           end={1.0449}
           start={-0.014}
         >
@@ -127,24 +126,6 @@ const CardContentOverlay = ({
         </GradientOverlay>
       </Animated.View>
     </View>
-  );
-};
-
-const GradientOverlay = ({
-  children,
-  colors,
-  end,
-  start,
-}: GradientOverlayProps) => {
-  return (
-    <LinearGradient
-      colors={colors}
-      end={{ x: 0.5, y: end }}
-      start={{ x: 0.5, y: start }}
-      style={styles.gradient}
-    >
-      {children}
-    </LinearGradient>
   );
 };
 

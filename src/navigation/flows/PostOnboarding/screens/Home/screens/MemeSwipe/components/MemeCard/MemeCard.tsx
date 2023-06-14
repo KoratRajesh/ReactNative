@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, Vibration, View } from 'react-native';
 
 import CardFrame from '../CardFrame';
 import CardContent from '../CardContent';
@@ -12,6 +12,7 @@ import type { Props } from './types';
 import MuteIcon from '@components/oasis/Icon/MuteIcon';
 import UnMuteIcon from '@components/oasis/Icon/UnMuteIcon';
 import { useState } from 'react';
+import { LinearGradient } from 'expo-linear-gradient';
 
 /**
  * This card is meant to be used in the sub-tree of `Swipeable` component (available in
@@ -27,7 +28,10 @@ const MemeCard = ({
 }: Props) => {
   const [isMuted, setIsMuted] = useState(false);
   const isVideo = data.type === 'video';
-  const onPressMute = () => setIsMuted(!isMuted);
+  const onPressMute = () => {
+    Vibration.vibrate();
+    setIsMuted(!isMuted);
+  };
 
   return (
     <CardFrame>
@@ -63,6 +67,16 @@ const MemeCard = ({
             </Pressable>
           ) : null}
         </View>
+        <LinearGradient
+          end={{ x: 0, y: 1 }}
+          start={{ x: 0, y: 0 }}
+          style={styles.gradient}
+          colors={[
+            'rgba(0, 0, 0, 0)',
+            'rgba(0, 0, 0, 0.288)',
+            'rgba(0, 0, 0, 0.4)',
+          ]}
+        />
       </CardContentOverlay>
     </CardFrame>
   );
