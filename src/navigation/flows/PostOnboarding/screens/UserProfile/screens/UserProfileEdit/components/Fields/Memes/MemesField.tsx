@@ -52,7 +52,6 @@ const MemesField = forwardRef<FieldRef>((_, ref) => {
   const { data } = useUserDetailsQuery({
     select: (userData) => userData.memes ?? [],
     notifyOnChangeProps: ['data'],
-    onSettled: (data, error) => console.log(data, error),
   });
   useEffect(() => {
     if (data) {

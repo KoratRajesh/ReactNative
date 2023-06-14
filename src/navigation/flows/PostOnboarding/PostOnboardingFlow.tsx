@@ -23,6 +23,7 @@ import { useUserDetailsQuery } from '@hooks';
 import navigatorOptions from '../navigatorOptions';
 
 import type { PostOnboardingFlowStackParamList } from './types';
+import { NotificationManager } from '@managers';
 
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -38,6 +39,16 @@ const PostOnboardingFlow = () => {
       RNUxcam.default.setUserIdentity(userId.toString());
     }
   }, [userId]);
+  const updateFCMToken = async () => {
+    const status = await NotificationManager.requestPermission();
+
+    await NotificationManager.updatePreferencesOnServer({
+      isNotificationEnabled: status === 'DENIED' ? false : true,
+    });
+  };
+  useEffect(() => {
+    updateFCMToken();
+  }, []);
   return (
     <ToastProvider toastComponent={Toast}>
       <PostOnboardingFlowStack.Navigator
