@@ -14,7 +14,6 @@ import {
   Carousel,
   Show,
   StyledText,
-  WavyDivider,
 } from '@components';
 import BottomSheetContent from './BottomSheetContent';
 import CarouselAddCard from '../../CarouselAddCard';
@@ -168,7 +167,6 @@ const BingeListField = forwardRef<FieldRef>((_, ref) => {
     <>
       <Show when={hasData}>
         <View style={styles.wrapper}>
-          <WavyDivider />
           <View style={styles.contentWrapper}>
             <SectionHeader
               heading="My binge list"

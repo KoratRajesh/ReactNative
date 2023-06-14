@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import Constants from 'expo-constants';
 import { Image as CropPickerImage } from 'react-native-image-crop-picker';
 
-import { Carousel, Show, WavyDivider } from '@components';
+import { Carousel, Show } from '@components';
 import CarouselAddCard from '../../CarouselAddCard';
 import CarouselImageCard from '../../CarouselImageCard';
 import SectionHeader from '../../SectionHeader';
@@ -139,8 +139,6 @@ const MemesField = forwardRef<FieldRef>((_, ref) => {
   return (
     <Show when={hasData}>
       <View style={styles.wrapper}>
-        <WavyDivider />
-
         <View style={styles.contentWrapper}>
           <SectionHeader
             heading="My life in memes"

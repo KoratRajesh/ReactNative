@@ -14,7 +14,6 @@ import {
   OutlinedText,
   Show,
   StyledText,
-  WavyDivider,
 } from '@components';
 import EditableLabelText from '../../EditableLabelText';
 import TextArea from '../../TextArea';
@@ -70,7 +69,6 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
     <>
       <Show when={hasData}>
         <View style={styles.wrapper}>
-          <WavyDivider />
           <EditableLabelText
             label="I work at"
             value={workplace}
