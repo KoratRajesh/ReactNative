@@ -13,6 +13,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   actionButtons: {
+    alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
   },

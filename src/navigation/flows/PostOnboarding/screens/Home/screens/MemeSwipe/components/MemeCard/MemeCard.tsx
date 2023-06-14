@@ -1,4 +1,4 @@
-import { Pressable, Vibration, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import CardFrame from '../CardFrame';
 import CardContent from '../CardContent';
@@ -29,7 +29,6 @@ const MemeCard = ({
   const [isMuted, setIsMuted] = useState(false);
   const isVideo = data.type === 'video';
   const onPressMute = () => {
-    Vibration.vibrate();
     setIsMuted(!isMuted);
   };
 
@@ -58,7 +57,10 @@ const MemeCard = ({
             </Pressable>
           </View>
           {isVideo ? (
-            <Pressable onPress={onPressMute}>
+            <Pressable
+              style={{ backgroundColor: colors.transparent, padding: 8 }}
+              onPress={onPressMute}
+            >
               {isMuted ? (
                 <UnMuteIcon color={colors.white} size={dimensions[5]} />
               ) : (
