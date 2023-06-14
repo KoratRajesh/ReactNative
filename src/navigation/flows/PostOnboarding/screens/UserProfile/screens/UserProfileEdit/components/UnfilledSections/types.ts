@@ -1,4 +1,5 @@
 import type { ImageSourcePropType } from 'react-native';
+import { ExtraProfileSection } from '../../types';
 
 export interface Props {
   pressHandler: (label: string) => void;
@@ -15,3 +16,11 @@ export type SectionData = {
   imageSource: number;
   label: string;
 }[];
+
+export type ProfileSectionsDataMap = Record<
+  ExtraProfileSection,
+  {
+    label: string;
+    imageSource: ImageSourcePropType;
+  }
+>;

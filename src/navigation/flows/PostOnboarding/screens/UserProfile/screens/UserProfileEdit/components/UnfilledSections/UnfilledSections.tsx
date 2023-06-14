@@ -1,77 +1,79 @@
 import { Image, Pressable, View } from 'react-native';
 
-import { StyledText, WavyDivider } from '@components';
+import { Show, StyledText } from '@components';
 import SectionHeader from '../SectionHeader';
+
+import { useUnfilledSections } from '../../hooks';
 
 import styles from './styles';
 
-import type { Props, SectionData, TileProps } from './types';
+import type { ProfileSectionsDataMap, Props, TileProps } from './types';
 
-const sectionData: SectionData = [
-  {
-    id: 1,
+const SECTION_DATA = {
+  MEMES: {
     imageSource: require('@images/common/memes.webp'),
     label: 'Memes',
   },
-  {
-    id: 2,
+  MUSIC: {
     imageSource: require('@images/user-profile-edit-screen/music.webp'),
     label: 'Music',
   },
-  {
-    id: 3,
+  PHOTOS: {
     imageSource: require('@images/user-profile-edit-screen/camera.webp'),
     label: 'Photos',
   },
-  {
-    id: 4,
+  PROMPT: {
     imageSource: require('@images/user-profile-edit-screen/prompt.webp'),
     label: 'Prompt',
   },
-  {
-    id: 5,
+  SCHOOL: {
     imageSource: require('@images/user-profile-edit-screen/school.webp'),
     label: 'School',
   },
-  {
-    id: 6,
+  SHOWS: {
     imageSource: require('@images/user-profile-edit-screen/tv.webp'),
     label: 'Shows',
   },
-  {
-    id: 7,
+  WORK: {
     imageSource: require('@images/user-profile-edit-screen/work.webp'),
     label: 'Work',
   },
-];
+} satisfies ProfileSectionsDataMap;
 
 const UnfilledSections = ({ pressHandler }: Props) => {
-  const renderedSections = sectionData.map((section) => {
+  const { list: unfilledSections } = useUnfilledSections();
+  const hasUnfilledSections = unfilledSections.length > 0;
+
+  const renderedSections = unfilledSections.map((sectionName) => {
+    const sectionData = SECTION_DATA[sectionName];
+
     return (
       <Tile
-        key={section.id}
-        imageSource={section.imageSource}
-        label={section.label}
-        onPress={() => pressHandler(section.label)}
+        key={sectionName}
+        imageSource={sectionData.imageSource}
+        label={sectionData.label}
+        onPress={() => pressHandler(sectionData.label)}
       />
     );
   });
 
-  if (sectionData.length % 2) {
+  if (unfilledSections.length % 2) {
     renderedSections.push(<View key="empty-tile" style={styles.tile} />);
   }
 
   return (
-    <View style={styles.wrapper}>
-      <WavyDivider />
-      <View style={styles.contentWrapper}>
-        <SectionHeader
-          heading="Profile sections"
-          subHeading="Add flavour to your profile"
-        />
-        <View style={styles.listWrapper}>{renderedSections}</View>
+    <Show when={hasUnfilledSections}>
+      <View style={styles.wrapper}>
+        {/* <WavyDivider /> */}
+        <View style={styles.contentWrapper}>
+          <SectionHeader
+            heading="Profile sections"
+            subHeading="Add flavour to your profile"
+          />
+          <View style={styles.listWrapper}>{renderedSections}</View>
+        </View>
       </View>
-    </View>
+    </Show>
   );
 };
 
