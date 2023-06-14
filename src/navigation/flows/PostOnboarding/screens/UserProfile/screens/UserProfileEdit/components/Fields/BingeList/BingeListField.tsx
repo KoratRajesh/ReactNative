@@ -1,6 +1,7 @@
 import {
   forwardRef,
   ReactNode,
+  useEffect,
   useImperativeHandle,
   useReducer,
   useRef,
@@ -53,13 +54,16 @@ const BingeListField = forwardRef<FieldRef>((_, ref) => {
   const hasData = mediaItems.size > 0;
   const addedItemsCountLabel = `Added ${mediaItems.size} of ${ITEMS_MAX_COUNT} movies/shows`;
 
-  useUserDetailsQuery({
+  const { data: watchList } = useUserDetailsQuery({
     select: (userData) => userData.watchlist ?? [],
     notifyOnChangeProps: ['data'],
-    onSuccess: (watchlist) => {
-      dispatch({ action: 'INITIALIZE', list: watchlist });
-    },
   });
+
+  useEffect(() => {
+    if (watchList) {
+      dispatch({ action: 'INITIALIZE', list: watchList });
+    }
+  }, [watchList]);
 
   const showToast = useToast();
   const { mutate } = useUserDetailsMutation({

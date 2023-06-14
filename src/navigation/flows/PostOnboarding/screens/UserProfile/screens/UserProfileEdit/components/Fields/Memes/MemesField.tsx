@@ -1,4 +1,10 @@
-import { forwardRef, ReactNode, useImperativeHandle, useReducer } from 'react';
+import {
+  forwardRef,
+  ReactNode,
+  useEffect,
+  useImperativeHandle,
+  useReducer,
+} from 'react';
 import { View } from 'react-native';
 import Constants from 'expo-constants';
 import { Image as CropPickerImage } from 'react-native-image-crop-picker';
@@ -43,13 +49,16 @@ const MemesField = forwardRef<FieldRef>((_, ref) => {
   const hasData = memesMap.size > 0;
   const photoCountLabel = `Added ${memesMap.size} of ${MAX_IMAGES_COUNT} memes`;
 
-  useUserDetailsQuery({
+  const { data } = useUserDetailsQuery({
     select: (userData) => userData.memes ?? [],
     notifyOnChangeProps: ['data'],
-    onSuccess: (imageList) => {
-      dispatch({ action: 'INITIALIZE_WITH_REMOTE', urlList: imageList });
-    },
+    onSettled: (data, error) => console.log(data, error),
   });
+  useEffect(() => {
+    if (data) {
+      dispatch({ action: 'INITIALIZE_WITH_REMOTE', urlList: data });
+    }
+  }, [data]);
 
   const showToast = useToast();
   const { mutate } = useUserDetailsMutation({

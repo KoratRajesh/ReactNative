@@ -1,6 +1,7 @@
 import {
   forwardRef,
   ReactNode,
+  useEffect,
   useImperativeHandle,
   useReducer,
   useRef,
@@ -51,13 +52,15 @@ const MusicListField = forwardRef<FieldRef>((_, ref) => {
   const hasData = musicItems.size > 0;
   const sectionSubHeading = `Added ${musicItems.size} of ${ITEMS_MAX_COUNT} artists`;
 
-  useUserDetailsQuery({
+  const { data: artistList } = useUserDetailsQuery({
     select: (userData) => userData.artists ?? [],
     notifyOnChangeProps: ['data'],
-    onSuccess: (artistList) => {
-      dispatch({ action: 'INITIALIZE', list: artistList });
-    },
   });
+  useEffect(() => {
+    if (artistList) {
+      dispatch({ action: 'INITIALIZE', list: artistList });
+    }
+  }, [artistList]);
 
   const showToast = useToast();
   const { mutate } = useUserDetailsMutation({
