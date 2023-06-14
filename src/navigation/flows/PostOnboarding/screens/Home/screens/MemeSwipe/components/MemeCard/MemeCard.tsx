@@ -69,12 +69,12 @@ const MemeCard = ({
         </View>
         <LinearGradient
           end={{ x: 0, y: 1 }}
-          start={{ x: 0, y: 0 }}
+          start={{ x: 0, y: 0.75 }}
           style={styles.gradient}
           colors={[
             'rgba(0, 0, 0, 0)',
             'rgba(0, 0, 0, 0.288)',
-            'rgba(0, 0, 0, 0.4)',
+            'rgba(0, 0, 0, 0.6264)',
           ]}
         />
       </CardContentOverlay>
