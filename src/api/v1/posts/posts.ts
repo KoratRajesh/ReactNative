@@ -136,7 +136,7 @@ const saveMemeStatus = async ({
       headers: getHeaders({ authToken }),
       body: JSON.stringify({
         meta,
-        screenTime,
+        screen_time: screenTime,
         post_bucket: bucket,
       }),
       signal: abortSignal,
