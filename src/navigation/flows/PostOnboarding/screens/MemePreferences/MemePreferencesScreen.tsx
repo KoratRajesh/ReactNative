@@ -21,14 +21,24 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 
 import type { Props } from './types';
+import { useState } from 'react';
+import { useSwipeableContent } from '@hooks';
 
 const MemeVibeScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(dimensions[12], top) };
   const listStyle = { paddingBottom: Math.max(dimensions[20], bottom) };
+  const [isPreferenceChanged, setIsPreferenceChanged] = useState(false);
+  const { refetch } = useSwipeableContent({
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+  });
 
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
+      if (isPreferenceChanged) {
+        refetch();
+      }
       navigation.goBack();
     }
   };
@@ -51,10 +61,16 @@ const MemeVibeScreen = ({ navigation }: Props) => {
           </View>
 
           <ScrollView contentContainerStyle={[styles.list, listStyle]}>
-            <VibeSeedsSection />
-            <SpecificSeedsSection />
-            <LanguageSeedsSection />
-            <CategorySeedsSection />
+            <VibeSeedsSection setIsPreferenceChanged={setIsPreferenceChanged} />
+            <SpecificSeedsSection
+              setIsPreferenceChanged={setIsPreferenceChanged}
+            />
+            <LanguageSeedsSection
+              setIsPreferenceChanged={setIsPreferenceChanged}
+            />
+            <CategorySeedsSection
+              setIsPreferenceChanged={setIsPreferenceChanged}
+            />
           </ScrollView>
         </View>
       </ScreenFrame>

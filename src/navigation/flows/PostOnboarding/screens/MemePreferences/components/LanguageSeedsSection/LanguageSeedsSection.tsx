@@ -11,8 +11,8 @@ import { debounce } from '@utils';
 import styles from './styles';
 
 import type { MemeSeed } from '@types';
-
-const LanguageSection = () => {
+import type { Props } from './types';
+const LanguageSection = ({ setIsPreferenceChanged }: Props) => {
   const showToast = useToast();
   const [selectedSeedsData, setSelectedSeedsData] = useState(() => ({
     seeds: new Map<number, MemeSeed>(),
@@ -37,7 +37,9 @@ const LanguageSection = () => {
     },
   });
 
-  const { mutate } = useUserDetailsMutation();
+  const { mutate } = useUserDetailsMutation({
+    onSettled: () => setIsPreferenceChanged(true),
+  });
   const debouncedMutate = debounce(
     'languageSeedsMutation',
     (seedMap: Map<number, MemeSeed>) => {

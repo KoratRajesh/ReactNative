@@ -11,11 +11,11 @@ import { debounce } from '@utils';
 import styles from './styles';
 
 import type { MemeSeed } from '@types';
-
+import type { Props } from './types';
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
-const VibeSeedsSection = () => {
+const VibeSeedsSection = ({ setIsPreferenceChanged }: Props) => {
   const isDataInitializedRef = useRef(false);
   const { data = [] } = useMemeSeedsQuery({
     select: (data) => data.vibeSeeds,
@@ -39,7 +39,9 @@ const VibeSeedsSection = () => {
   }));
   const { seeds: selectedSeeds } = selectedSeedsData;
 
-  const { mutate } = useUserDetailsMutation();
+  const { mutate } = useUserDetailsMutation({
+    onSettled: () => setIsPreferenceChanged(true),
+  });
   const debouncedMutate = debounce(
     'vibeSeedsMutation',
     (seedMap: Map<number, MemeSeed>) => {

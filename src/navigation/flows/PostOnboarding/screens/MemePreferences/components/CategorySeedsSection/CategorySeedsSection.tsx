@@ -10,8 +10,8 @@ import { debounce } from '@utils';
 import styles from './styles';
 
 import type { MemeSeed } from '@types';
-
-const CategorySeedsSection = () => {
+import type { Props } from './types';
+const CategorySeedsSection = ({ setIsPreferenceChanged }: Props) => {
   const [selectedSeedsData, setSelectedSeedsData] = useState(() => ({
     seeds: new Map<number, MemeSeed>(),
   }));
@@ -35,7 +35,9 @@ const CategorySeedsSection = () => {
     },
   });
 
-  const { mutate } = useUserDetailsMutation();
+  const { mutate } = useUserDetailsMutation({
+    onSettled: () => setIsPreferenceChanged(true),
+  });
   const debouncedMutate = debounce(
     'categorySeedsMutation',
     (seedMap: Map<number, MemeSeed>) => {
