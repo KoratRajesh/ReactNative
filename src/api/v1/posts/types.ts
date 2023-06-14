@@ -24,7 +24,7 @@ export type ShareMemeAPIPayload = {
   chatroomList?: string[];
   contactList?: { contact_name: string; contact_no: string }[];
   memeId: string;
-  platformId?: string;
+  platformId?: number;
   sharePlatformName?: string;
   type: 'internal' | 'external';
 };
@@ -32,7 +32,7 @@ export type ShareMemeAPIPayload = {
 export interface ShareMemeRequestBody {
   chatroom_list?: string[];
   contact_list?: { contact_name: string; contact_no: string }[];
-  platform_id?: string;
+  platform_id?: number;
   share_platform_name?: string;
   type: string;
 }

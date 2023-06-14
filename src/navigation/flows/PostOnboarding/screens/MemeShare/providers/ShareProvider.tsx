@@ -94,7 +94,7 @@ export const MemeSheetProvider = ({ children }: Props) => {
           type: 'external',
           contactList: contactsWithName,
           ref: bottomSheetRef,
-          platformId: '1',
+          platformId: 1,
           item: { id: 1, name: 'Text', type, url },
           contactsWithoutName,
           contactRef: contactSearchRef,

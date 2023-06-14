@@ -66,7 +66,7 @@ const PlatformSection = ({ type, url }: PlatformProps) => {
         await mutate({
           memeId,
           type: 'external',
-          platformId: item.id.toString(),
+          platformId: item.id,
           sharePlatformName: item.name,
           ref: bottomSheetRef as React.RefObject<BottomSheetRef>,
           item: { ...item, url, type },
