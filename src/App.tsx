@@ -8,15 +8,17 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Navigator } from '@navigation';
-import { Show } from '@components';
+import { Show, Toast } from '@components';
 
-import { QueryProvider } from '@providers';
+import { QueryProvider, ToastProvider } from '@providers';
 
 import { useInit } from '@hooks';
 
 import { colors } from '@foundation';
 
-// TODO: Remove this in production.
+// Keep the splash screen visible till we hide it.
+SplashScreen.preventAutoHideAsync();
+
 if (__DEV__) {
   import('../reactotron.config').then(() =>
     console.log('Reactotron Configured')
@@ -29,9 +31,6 @@ if (__DEV__) {
     'Using UNSAFE_componentWillMount in strict mode is not recommended and may indicate bugs in your code',
   ]);
 }
-
-// Keep the splash screen visible till we hide it.
-SplashScreen.preventAutoHideAsync();
 
 const App = () => {
   const isInitComplete = useInit();
@@ -61,7 +60,9 @@ const AppWithProviders = () => {
           <PortalProvider>
             <GestureHandlerRootView style={{ flex: 1 }}>
               <StrictMode>
-                <App />
+                <ToastProvider toastComponent={Toast}>
+                  <App />
+                </ToastProvider>
               </StrictMode>
             </GestureHandlerRootView>
           </PortalProvider>

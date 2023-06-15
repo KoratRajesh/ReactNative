@@ -7,7 +7,7 @@ import Animated, {
 import Show from '../../Show';
 import { AnimatedStyledText } from '../../StyledText';
 
-import states from '../states';
+import states, { State } from '../variants';
 
 import styles from './styles';
 
@@ -27,7 +27,7 @@ const RawInput = ({
   style,
   ...props
 }: Props) => {
-  let inputState: keyof typeof states = 'default';
+  let inputState: State = 'default';
   if (isDisabled) {
     inputState = 'disabled';
   } else if (isInvalid) {
@@ -36,7 +36,8 @@ const RawInput = ({
     inputState = 'focused';
   }
 
-  const { backgroundColor, borderColor, placeholderColor } = states[inputState];
+  const { backgroundColor, borderColor, placeholderColor } =
+    states['v1'][inputState];
 
   const wrapperStyle = useAnimatedStyle(() => {
     return {

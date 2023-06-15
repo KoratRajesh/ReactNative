@@ -8,11 +8,13 @@ import {
   MatchProfileScreen,
   MatchSuccessScreen,
   MatchSuggestionScreen,
+  MemePreferencesScreen,
   SettingsScreen,
   UserProfileScreen,
 } from './screens';
 
 import { ToastProvider } from '@providers';
+
 import { Toast } from '@components';
 
 import navigatorOptions from '../navigatorOptions';
@@ -56,7 +58,12 @@ const PostOnboardingFlow = () => {
           options={{
             animation: 'slide_from_bottom',
             presentation: 'fullScreenModal',
+            animationDuration: 600,
           }}
+        />
+        <PostOnboardingFlowStack.Screen
+          component={MemePreferencesScreen}
+          name="MemePreferences"
         />
         <PostOnboardingFlowStack.Screen
           component={SettingsScreen}

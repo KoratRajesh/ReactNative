@@ -1,17 +1,16 @@
-import {
-  BottomSheetBackdrop,
-  BottomSheetBackdropProps,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 
 import styles from './styles';
 
-const Backdrop = (props: BottomSheetBackdropProps) => {
+import type { Props } from './types';
+
+const Backdrop = ({ opacity = 0.6, ...props }: Props) => {
   return (
     <BottomSheetBackdrop
       {...props}
       appearsOnIndex={0}
       disappearsOnIndex={-1}
-      opacity={0.6}
+      opacity={opacity}
       style={styles.backdrop}
     />
   );

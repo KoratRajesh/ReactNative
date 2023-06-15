@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,6 +27,7 @@ import { borderWidths, colors, dimensions } from '@foundation';
 
 import type { BottomSheetMenuProps, Props } from './types';
 import type { FormFieldRef } from '../types';
+import { useIsFocused } from '@react-navigation/native';
 
 const GalleryField = forwardRef<FormFieldRef<'GALLERY'>, Props>(
   (
@@ -63,6 +64,7 @@ const GalleryField = forwardRef<FormFieldRef<'GALLERY'>, Props>(
      */
     const { selectedPhotos, addPhoto, removePhoto, getSelectedPhotosArray } =
       useSelectedGalleryPhotos(defaultValue);
+    const isScreenFocused = useIsFocused();
 
     /**
      * This is needed in case the parent components want to open the bottom sheet menu of
@@ -111,11 +113,11 @@ const GalleryField = forwardRef<FormFieldRef<'GALLERY'>, Props>(
         urlPromise: imageUrlPromise,
       });
     };
-
-    const hasReachedImageLimit = selectedPhotos.size < 4;
-    const renderedAddImageTile = hasReachedImageLimit ? (
-      <AddImageTile onImageSelect={saveImageAndUpload} />
-    ) : null;
+    const hasReachedImageLimit = selectedPhotos.size <= 4;
+    const renderedAddImageTile =
+      selectedPhotos.size < 4 ? (
+        <AddImageTile onImageSelect={saveImageAndUpload} />
+      ) : null;
     const renderedTiles = Array.from(selectedPhotos, ([, photoData]) => {
       const uri =
         'localPath' in photoData ? photoData.localPath : photoData.url;
@@ -130,6 +132,11 @@ const GalleryField = forwardRef<FormFieldRef<'GALLERY'>, Props>(
         </View>
       );
     });
+    useEffect(() => {
+      if (isScreenFocused) {
+        setIsFocused(true);
+      }
+    }, [isScreenFocused]);
 
     const submitImagesHandler = async () => {
       const photos = await getSelectedPhotosArray();
@@ -137,7 +144,6 @@ const GalleryField = forwardRef<FormFieldRef<'GALLERY'>, Props>(
         onSubmit(photos);
       }
     };
-
     const renderedErrorText = isInvalid ? <ErrorText /> : null;
     const isBottomSheetVisible =
       isFocused && (hasReachedImageLimit || !!bottomSheetContent);
@@ -174,6 +180,7 @@ const GalleryField = forwardRef<FormFieldRef<'GALLERY'>, Props>(
           <View style={styles.bottomSheetContent}>
             <BottomSheetMenu
               hasZeroImages={selectedPhotos.size === 0}
+              selectedPhotosSize={selectedPhotos.size}
               onImageSelect={saveImageAndUpload}
               onSubmit={submitImagesHandler}
             />
@@ -189,6 +196,7 @@ const BottomSheetMenu = ({
   hasZeroImages,
   onImageSelect,
   onSubmit,
+  selectedPhotosSize,
 }: BottomSheetMenuProps) => {
   const primaryButtonProps = {
     colorScheme: 'purple',
@@ -227,11 +235,13 @@ const BottomSheetMenu = ({
 
   return (
     <View style={styles.bottomSheetMenu}>
-      <Button
-        label={photosButtonLabel}
-        onPress={pressHandler}
-        {...photosButtonProps}
-      />
+      {selectedPhotosSize < 4 && (
+        <Button
+          label={photosButtonLabel}
+          onPress={pressHandler}
+          {...photosButtonProps}
+        />
+      )}
       <Button
         label={submitButtonLabel}
         onPress={onSubmit}

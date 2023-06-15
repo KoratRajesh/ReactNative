@@ -1,0 +1,63 @@
+import { useEffect, useReducer } from 'react';
+import { View } from 'react-native';
+import { Image } from 'expo-image';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import {
+  Experimental_Button,
+  ScreenFrame,
+  Show,
+  StyledText,
+} from '@components';
+import { LoadingFallback } from './components';
+
+import styles from './styles';
+import { dimensions } from '@foundation';
+
+import type { Props } from './types';
+
+const RANDOM_MATCH_COUNT = Math.round(Math.random() * 300 + 200);
+
+const MemePreferenceResultsScreen = ({ navigation }: Props) => {
+  const { bottom } = useSafeAreaInsets();
+  const menuWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
+
+  const navigateToPremissionsScreen = () => {
+    navigation.navigate('Permissions');
+  };
+
+  const [isNumberGenerated, markNumberAsGenerated] = useReducer(
+    () => true,
+    false
+  );
+  useEffect(() => {
+    const timeoutId = setTimeout(markNumberAsGenerated, 5000);
+    return () => clearTimeout(timeoutId);
+  }, []);
+
+  return (
+    <ScreenFrame>
+      <Show fallback={<LoadingFallback />} when={isNumberGenerated}>
+        <View style={styles.wrapper}>
+          <Image
+            source={require('@gif/meme-preference-results/people.gif')}
+            style={styles.gif}
+          />
+          <View style={styles.textWrapper}>
+            <StyledText style={styles.text} variant="h1">
+              Voila! there are {RANDOM_MATCH_COUNT} people like your taste
+            </StyledText>
+          </View>
+          <View style={[styles.menuWrapper, menuWrapperStyle]}>
+            <Experimental_Button
+              label="Continue"
+              onPress={navigateToPremissionsScreen}
+            />
+          </View>
+        </View>
+      </Show>
+    </ScreenFrame>
+  );
+};
+
+export default MemePreferenceResultsScreen;

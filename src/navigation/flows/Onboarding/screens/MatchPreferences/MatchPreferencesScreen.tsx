@@ -10,7 +10,6 @@ import {
 import { ProfileProgressBar } from '../../components';
 import { Form } from './components';
 
-import { useMemeSeedsPrefetcher } from '@hooks';
 import { useProfileProgress } from '../../hooks';
 
 import styles from './styles';
@@ -28,7 +27,6 @@ const MatchPreferencesScreen = ({ navigation }: Props) => {
     y: shadowAttributes.y,
   };
 
-  useMemeSeedsPrefetcher();
   const increaseProgress = useProfileProgress(
     (progress) => progress.increaseProgress
   );

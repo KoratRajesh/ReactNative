@@ -14,8 +14,8 @@ const styles = StyleSheet.create({
   },
   // TODO: Remove this after figuring out way to keep field above.
   listContent: {
+    flexGrow: 1,
     paddingBottom: 2 * dimensions[56],
-    position: 'relative',
   },
   navigationButtonsWrapper: {
     flexDirection: 'row',

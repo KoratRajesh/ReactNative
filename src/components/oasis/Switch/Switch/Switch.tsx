@@ -14,17 +14,27 @@ const shadowOffset = {
   y: shadow.y,
 };
 
-// TODO: Add story for this component.
-const Switch = (props: Props) => {
+const Switch = ({ variant = 'v1', isSelected, onChange }: Props) => {
   const translateX = useSharedValue(0);
+  const experimentalStyles =
+    variant === 'experimental'
+      ? isSelected
+        ? styles.experimentalSelectedThumb
+        : styles.experimentalUnselectedThumb
+      : null;
 
   return (
     <BaseSwitch
+      isSelected={isSelected}
       translateX={translateX}
+      variant={variant}
       thumb={
-        <InnerShadowView shadowOffset={shadowOffset} style={styles.thumb} />
+        <InnerShadowView
+          shadowOffset={shadowOffset}
+          style={{ ...styles.thumb, ...experimentalStyles }}
+        />
       }
-      {...props}
+      onChange={onChange}
     />
   );
 };

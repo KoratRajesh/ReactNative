@@ -5,8 +5,15 @@ export interface Props {
   onFormFillComplete?: () => void;
 }
 
-export interface ProfilePicCardProps {
-  sourceUri?: string;
-  onComplete: () => void;
-  onPicSelect: (imageUri: string) => void;
+export interface FormStepState {
+  isOnFormStep: boolean;
 }
+interface FormStepActionShow {
+  type: 'SHOW_FORM_STEP';
+}
+
+interface FormStepActionHide {
+  type: 'HIDE_FORM_STEP';
+}
+
+export type FormStepAction = FormStepActionShow | FormStepActionHide;

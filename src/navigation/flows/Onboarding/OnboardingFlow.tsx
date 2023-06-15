@@ -3,6 +3,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
   MatchPreferencesScreen,
+  MemeLanguageScreen,
+  MemePreferenceResultsScreen,
   MemeVibeScreen,
   PermissionsScreen,
   ProfileFormScreen,
@@ -15,7 +17,11 @@ import { useProfileProgress } from './hooks';
 
 import navigatorOptions from '../navigatorOptions';
 
-import type { OnboardingFlowStackParamList, Props } from './types';
+import {
+  OnboardingFlowRoutes,
+  OnboardingFlowStackParamList,
+  Props,
+} from './types';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -46,11 +52,8 @@ const formFields = [
 const OnboardingFlow = ({ onComplete }: Props) => {
   const initializeProgress = useProfileProgress((state) => state.initialize);
   useEffect(() => {
-    /**
-     * 1 for the Profile pic step, then one step each for every field, and the remaining
-     * two steps for Match Preferences and Meme Vibe.
-     */
-    const stepsCount = 1 + formFields.length + 2;
+    const stepsCount =
+      1 + formFields.length + (OnboardingFlowRoutes.length - 2);
 
     // TODO: Initialize current step based on the data previously filled by user.
     initializeProgress(0, stepsCount);
@@ -74,6 +77,14 @@ const OnboardingFlow = ({ onComplete }: Props) => {
         <OnboardingFlowStack.Screen
           component={MemeVibeScreen}
           name="MemeVibe"
+        />
+        <OnboardingFlowStack.Screen
+          component={MemeLanguageScreen}
+          name="MemeLanguage"
+        />
+        <OnboardingFlowStack.Screen
+          component={MemePreferenceResultsScreen}
+          name="MemePreferenceResults"
         />
         <OnboardingFlowStack.Screen
           component={PermissionsScreen}

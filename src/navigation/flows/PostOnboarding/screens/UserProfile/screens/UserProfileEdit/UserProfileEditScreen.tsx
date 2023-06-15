@@ -1,8 +1,16 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BottomSheetProvider, ScreenFrame, Toast } from '@components';
-import { Card, Header, ProfileProgressBar } from './components';
+import {
+  BackWithShaftIcon,
+  BottomSheetProvider,
+  IconButton,
+  OutlinedText,
+  PreferenceIcon,
+  ScreenFrame,
+  Toast,
+} from '@components';
+import { Card, ProfileProgressBar } from './components';
 
 import { ToastProvider } from '@providers';
 
@@ -18,6 +26,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
     paddingTop: Math.max(top, dimensions[14]),
   };
 
+  const navigateToSettingsScreen = () => navigation.navigate('Settings');
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -30,7 +39,22 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
       <BottomSheetProvider>
         <ScreenFrame>
           <View style={[styles.wrapper, wrapperStyle]}>
-            <Header onBackPress={navigateToPreviousScreen} />
+            <View style={styles.headerWrapper}>
+              <IconButton
+                icon={<BackWithShaftIcon size={dimensions[4]} />}
+                size="md"
+                onPress={navigateToPreviousScreen}
+              />
+              <OutlinedText shadowVariant="sm" variant="h2-pro">
+                Edit Profile
+              </OutlinedText>
+
+              <IconButton
+                icon={<PreferenceIcon size={dimensions[3.5]} />}
+                size="md"
+                onPress={navigateToSettingsScreen}
+              />
+            </View>
 
             <View style={styles.innerWrapper}>
               <ProfileProgressBar />

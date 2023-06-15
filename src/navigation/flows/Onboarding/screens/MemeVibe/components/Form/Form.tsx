@@ -1,22 +1,20 @@
-import { useState } from 'react';
-import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
+import { FlashList } from '@shopify/flash-list';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-  Button,
-  OutlinedText,
+  Experimental_IconButton,
+  Experimental_ImageWithDetailTile,
+  ForwardIcon,
   Show,
   StyledText,
-  WavyBottomSheet,
 } from '@components';
-import SectionWithDivider from '../SectionWithDivider';
+import { ProfileProgressBar } from '../../../../components';
 
-import {
-  MemeSeedsCollectionItem,
-  useMemeSeedsQuery,
-  useUserDetailsMutation,
-} from '@hooks';
+import { useToast } from '@providers';
+import { useMemeSeedsQuery, useUserDetailsMutation } from '@hooks';
 
 import { dimensions } from '@foundation';
 import styles from './styles';
@@ -24,116 +22,114 @@ import styles from './styles';
 import type { MemeSeed } from '@types';
 import type { Props } from './types';
 
-const MAX_MEME_VIBE_SELECTIONS: number =
-  Constants.expoConfig?.extra?.userMemeVibeMaxCount;
-
-type Seed = MemeSeedsCollectionItem['seedList'][0];
+const MIN_MEME_VIBE_SELECTIONS: number =
+  Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
 const Form = ({ onSubmit }: Props) => {
+  const showToast = useToast();
   const { bottom } = useSafeAreaInsets();
-  const bottomSheetStyle = {
-    paddingBottom: Math.max(bottom, dimensions[6]),
-    paddingTop: dimensions[7],
-  };
+  const bottomMenuStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
+  const isDataInitializedRef = useRef(false);
+  const { data = [] } = useMemeSeedsQuery({
+    select: (data) => data.vibeSeeds,
+    onSuccess: (data) => {
+      if (!isDataInitializedRef.current) {
+        const newSelectedSeedMap = new Map<number, MemeSeed>();
+        data.forEach((seed) => {
+          if (seed.isFollowed) {
+            newSelectedSeedMap.set(seed.id, seed);
+          }
+        });
+        setSelectedSeedsData({ seeds: newSelectedSeedMap });
+
+        isDataInitializedRef.current = true;
+      }
+    },
+  });
   const [selectedSeedsData, setSelectedSeedsData] = useState(() => ({
-    seeds: new Map<number, Seed>(),
+    seeds: new Map<number, MemeSeed>(),
   }));
   const { seeds: selectedSeeds } = selectedSeedsData;
 
-  const {
-    data: memeSeedCollections,
-    isLoading,
-    isFetching,
-  } = useMemeSeedsQuery();
-  const renderedSections = memeSeedCollections?.map(({ seedList, title }) => {
-    const toggleSeed = (seed: Seed) => {
-      setSelectedSeedsData(({ seeds }) => {
-        if (seeds.has(seed.id)) {
-          seeds.delete(seed.id);
-        } else if (selectedSeeds.size < MAX_MEME_VIBE_SELECTIONS) {
-          seeds.set(seed.id, seed);
-        }
-
-        return { seeds };
-      });
-    };
-
-    return (
-      <SectionWithDivider
-        key={title}
-        seedList={seedList}
-        selectedSeedList={selectedSeeds}
-        title={title}
-        onToggle={toggleSeed}
-      />
-    );
+  const { isLoading: isSavingSeeds, mutate } = useUserDetailsMutation({
+    onSuccess: onSubmit,
   });
-
-  const { isLoading: isSavingSeeds, mutate } = useUserDetailsMutation();
-  const submitHandler = () => {
-    const parsedSelectedSeeds: Array<MemeSeed> = [];
-    selectedSeeds.forEach((seed) => {
-      parsedSelectedSeeds.push({
-        id: seed.id,
-        name: seed.name,
+  const saveMemeSeeds = () => {
+    if (selectedSeeds.size < MIN_MEME_VIBE_SELECTIONS) {
+      showToast({
+        label: `Select at least ${MIN_MEME_VIBE_SELECTIONS} topics`,
+        type: 'warning',
       });
-    });
-
-    mutate({ memeSeedItems: parsedSelectedSeeds }, { onSuccess: onSubmit });
+    } else {
+      const parsedSelectedSeeds: Array<MemeSeed> = [];
+      selectedSeeds.forEach((seed) => {
+        parsedSelectedSeeds.push(seed);
+      });
+      mutate({ memeSeedItems: parsedSelectedSeeds }, { onSuccess: onSubmit });
+    }
   };
 
-  const isBottomSheetVisible = !(isLoading || isFetching);
-  const selectedSeedsCount = selectedSeeds.size;
-  const hasSelectedNoSeeds = selectedSeedsCount === 0;
+  const hasSelectedEnoughSeeds = selectedSeeds.size >= MIN_MEME_VIBE_SELECTIONS;
 
   return (
-    <>
-      <View style={styles.wrapper}>
-        <OutlinedText
-          shadowVariant="lg"
-          style={styles.cardTitle}
-          variant="h2-pro"
-        >
-          #MyMemevibe
-        </OutlinedText>
-        <View style={styles.selectionTextSection}>
-          <StyledText style={styles.selectionTextTitle} variant="b1-m">
-            Selected {selectedSeedsCount} of {MAX_MEME_VIBE_SELECTIONS}
-          </StyledText>
-          <StyledText style={styles.selectionTextDescription} variant="b2-m">
-            Select topics to see memes tailored to your interests
+    <View style={styles.wrapper}>
+      <View style={styles.headerWrapper}>
+        <ProfileProgressBar />
+
+        <View style={styles.header}>
+          <StyledText variant="h3">😆 Pick your meme vibe</StyledText>
+          <StyledText style={styles.headerDescription} variant="b2-m">
+            Select {MIN_MEME_VIBE_SELECTIONS} or more
           </StyledText>
         </View>
-
-        <View style={styles.sectionsWrapper}>{renderedSections}</View>
       </View>
-      <WavyBottomSheet
-        isVisible={isBottomSheetVisible}
-        style={bottomSheetStyle}
-      >
-        <Show
-          when={hasSelectedNoSeeds}
-          fallback={
-            <Button
-              colorScheme="purple"
+
+      <View style={styles.contentWrapper}>
+        <FlashList
+          contentContainerStyle={styles.listWrapper}
+          data={data}
+          estimatedItemSize={112}
+          extraData={selectedSeedsData}
+          renderItem={({ item }) => {
+            const toggleSeed = () => {
+              setSelectedSeedsData(({ seeds }) => {
+                if (seeds.has(item.id)) {
+                  seeds.delete(item.id);
+                } else {
+                  seeds.set(item.id, item);
+                }
+
+                return { seeds };
+              });
+            };
+
+            return (
+              <Pressable style={styles.tileWrapper} onPress={toggleSeed}>
+                <Experimental_ImageWithDetailTile
+                  description={item.description}
+                  imageUrl={item.imageUrl}
+                  isSelected={selectedSeeds.has(item.id)}
+                  title={item.name}
+                />
+              </Pressable>
+            );
+          }}
+        />
+
+        <Show when={hasSelectedEnoughSeeds}>
+          <View style={[styles.bottomMenu, bottomMenuStyle]}>
+            <View style={styles.bottomMenuLeftPlaceholder} />
+            <StyledText>{selectedSeeds.size} Selected</StyledText>
+            <Experimental_IconButton
+              icon={<ForwardIcon />}
               isLoading={isSavingSeeds}
-              label="Let's go"
-              variant="primary"
-              onPress={submitHandler}
+              onPress={saveMemeSeeds}
             />
-          }
-        >
-          <Button
-            colorScheme="white"
-            isLoading={isSavingSeeds}
-            label="Skip for now"
-            variant="secondary"
-            onPress={submitHandler}
-          />
+          </View>
         </Show>
-      </WavyBottomSheet>
-    </>
+      </View>
+    </View>
   );
 };
 

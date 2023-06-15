@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
+import Avatar from '../../Avatar';
 import AvatarRow from '../../AvatarRow';
-import LockedAvatar from '../../LockedAvatar';
 import { Show, StyledText } from '@components';
 
 import styles from './styles';
@@ -23,13 +23,13 @@ const PostMatchReactionState = ({ profilePicList, title }: Props) => {
         when={!!secondMatchUrl}
         fallback={
           <View style={styles.circle}>
-            <LockedAvatar imageUrl={firstMatchUrl} />
+            <Avatar imageUrl={firstMatchUrl} />
           </View>
         }
       >
         <AvatarRow
-          firstAvatar={<LockedAvatar imageUrl={firstMatchUrl} />}
-          secondAvatar={<LockedAvatar imageUrl={secondMatchUrl} />}
+          firstAvatar={<Avatar imageUrl={firstMatchUrl} />}
+          secondAvatar={<Avatar imageUrl={secondMatchUrl} />}
         />
       </Show>
     </>

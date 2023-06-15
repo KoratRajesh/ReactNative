@@ -6,6 +6,7 @@ import type {
   UserDetailsFormFieldName,
   UserDetailsFormFieldType,
 } from '../../types';
+import { FormStepAction } from '../ProfileCard/types';
 
 export interface Props {
   profilePicSourceUri: string;
@@ -13,6 +14,8 @@ export interface Props {
   onProgressUpdate?: () => void;
   onFieldSubmit?: (data: UserDetailsFormFieldType) => void;
   onComplete?: () => void;
+  dispatchFormStep: React.Dispatch<FormStepAction>;
+  setProfilePicUri: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export type ComponentMap<

@@ -1,0 +1,18 @@
+import type { SHAREABLE_PLATFORM_LIST } from '@hooks';
+
+export interface Props {
+  contentId: number;
+  contentType: 'image' | 'video';
+  contentUrl: string;
+  onPlatformPress: () => void;
+}
+
+export type PlatformList = Array<
+  | typeof SHAREABLE_PLATFORM_LIST[number]
+  | {
+      id: null;
+      name: 'Download';
+      packageName: null;
+      iosPackageName: null;
+    }
+>;

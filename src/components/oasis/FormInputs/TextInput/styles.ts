@@ -1,14 +1,15 @@
 import { Platform, StyleSheet } from 'react-native';
 
-import {
-  borderRadii,
-  borderWidths,
-  colors,
-  dimensions,
-  textVariants,
-} from '@foundation';
+import { convertBase100ToHex } from '@utils';
+
+import { borderRadii, colors, dimensions, textVariants } from '@foundation';
 
 const styles = StyleSheet.create({
+  experimentalWrapper: {
+    shadowColor: colors.black + convertBase100ToHex(12),
+    shadowOpacity: 1,
+    shadowRadius: 8,
+  },
   input: {
     ...textVariants.b1,
     alignItems: 'center',
@@ -23,8 +24,7 @@ const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'stretch',
     borderRadius: borderRadii.xs,
-    borderWidth: borderWidths.thick,
-    gap: dimensions[2.5],
+    gap: dimensions[3],
     height: dimensions[11],
     justifyContent: 'center',
     paddingHorizontal: dimensions[4],

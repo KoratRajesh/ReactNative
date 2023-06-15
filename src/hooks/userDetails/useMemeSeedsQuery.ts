@@ -10,15 +10,17 @@ const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
 type GetMemeSeedCollectionAPI = typeof getMemeSeedCollection;
-type ApiReturnType = ReturnType<GetMemeSeedCollectionAPI>;
-type MemeSeedsCollectionItem = Awaited<ApiReturnType>[0];
+type SeedCollectionData = Awaited<ReturnType<GetMemeSeedCollectionAPI>>;
 
-type Options = Omit<
-  UseQueryOptions<MemeSeedsCollectionItem[]>,
-  'queryKey' | 'queryFn' | 'cacheTime'
->;
+interface Options<TData>
+  extends Omit<
+    UseQueryOptions<SeedCollectionData, unknown, TData, string[]>,
+    'queryKey' | 'queryFn' | 'cacheTime' | 'select'
+  > {
+  select?: (data: SeedCollectionData) => TData;
+}
 
-const useMemeSeedsQuery = (options?: Options) => {
+const useMemeSeedsQuery = <T = SeedCollectionData>(options?: Options<T>) => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
 
@@ -32,8 +34,8 @@ const useMemeSeedsQuery = (options?: Options) => {
       return getMemeSeedCollection({ authToken, abortSignal: signal });
     },
     enabled: isSignedIn,
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
+    refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
     retry: REQUEST_RETRY_COUNT,
     onError: (error) =>
       Logger.error({
@@ -46,4 +48,4 @@ const useMemeSeedsQuery = (options?: Options) => {
 };
 
 export default useMemeSeedsQuery;
-export type { MemeSeedsCollectionItem };
+export type { SeedCollectionData };

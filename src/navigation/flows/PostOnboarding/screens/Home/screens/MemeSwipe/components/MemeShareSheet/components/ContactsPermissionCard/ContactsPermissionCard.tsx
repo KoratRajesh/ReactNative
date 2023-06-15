@@ -1,0 +1,94 @@
+import { View, Image } from 'react-native';
+
+import { ForwardIcon, StyledText, TextButton } from '@components';
+
+import { useChatListQuery, useRecentlySharedUserListQuery } from '@hooks';
+import { useContactsPermission } from '../../../../hooks';
+
+import styles from './styles';
+import { dimensions } from '@foundation';
+
+import type { Props } from './types';
+
+const ContactsPermissionCard = ({ onSharePress }: Props) => {
+  const { data: recentlySharedUserList } = useRecentlySharedUserListQuery();
+  const { data: matchesChatList } = useChatListQuery({
+    chatListType: 'matchesAndOutreach',
+    chatRoomType: 'both',
+  });
+  const { data: friendsChatList } = useChatListQuery({
+    chatListType: 'friends',
+    chatRoomType: 'both',
+  });
+
+  const hasNoChats =
+    matchesChatList?.length === 0 &&
+    friendsChatList?.length === 0 &&
+    recentlySharedUserList?.length == 0;
+
+  const { permissionStatus, requestPermission } = useContactsPermission();
+
+  const isBlueCardVisible = hasNoChats || permissionStatus !== 'GRANTED';
+  const renderedDescription = isBlueCardVisible
+    ? 'Friends are waiting for memes, share laughs in one click.'
+    : 'We need contacts access to share memes to your friends!';
+  let buttonLabel = '';
+  switch (permissionStatus) {
+    case 'NOT_PROMPTED':
+    case 'PROMPTED':
+      buttonLabel = 'Allow access';
+      break;
+    case 'DENIED':
+      buttonLabel = 'Open Settings';
+      break;
+    case 'GRANTED':
+      buttonLabel = 'Share';
+      break;
+  }
+
+  const pressHandler = () => {
+    if (permissionStatus === 'GRANTED') {
+      onSharePress();
+    } else {
+      requestPermission();
+    }
+  };
+
+  return (
+    <View
+      style={[
+        styles.wrapper,
+        isBlueCardVisible ? styles.blueWrapper : styles.shadowWrapper,
+      ]}
+    >
+      <View style={styles.infoWrapper}>
+        <View style={styles.infoContentWrapper}>
+          <StyledText style={styles.title} variant="h4">
+            Share with your friends
+          </StyledText>
+          <StyledText style={styles.description} variant="b2-m">
+            {renderedDescription}
+          </StyledText>
+        </View>
+        <Image
+          resizeMode="contain"
+          style={styles.inviteImage}
+          source={
+            isBlueCardVisible
+              ? require('@images/meme-swipe-screen/share-friends.webp')
+              : require('@images/meme-swipe-screen/invite-friends.webp')
+          }
+        />
+      </View>
+      <TextButton
+        colorScheme="purple"
+        icon={<ForwardIcon size={dimensions[3]} />}
+        label={buttonLabel}
+        size="lg"
+        onPress={pressHandler}
+      />
+    </View>
+  );
+};
+
+export default ContactsPermissionCard;

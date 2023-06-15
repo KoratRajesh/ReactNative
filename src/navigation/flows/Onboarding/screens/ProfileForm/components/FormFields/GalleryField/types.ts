@@ -12,4 +12,5 @@ export interface BottomSheetMenuProps {
   hasZeroImages?: boolean;
   onImageSelect?: (image: Image) => void;
   onSubmit?: () => void;
+  selectedPhotosSize: number;
 }

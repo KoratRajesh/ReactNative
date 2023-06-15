@@ -1,0 +1,76 @@
+import { useState } from 'react';
+import { View } from 'react-native';
+import Constants from 'expo-constants';
+
+import OTPInput from '../OTPInput';
+import ResendOTPField from '../ResendOTPField';
+import { Experimental_Button } from '@components';
+
+import { useOTPConfirmationValue } from '../../../../providers';
+import { useAuth } from '@hooks';
+
+import { Logger } from '@utils';
+
+import styles from './styles';
+
+import type { Props } from './types';
+
+const OTP_LENGTH: number = Constants.expoConfig?.extra?.otpLength;
+
+const Form = ({ countryCode, phoneNumber }: Props) => {
+  const [otp, setOtp] = useState('');
+  const [signingInData, setSigningInData] = useState<{
+    isSigningIn: boolean;
+    errorMessage: string | null;
+  }>({
+    isSigningIn: false,
+    errorMessage: null,
+  });
+
+  const confirmationValue = useOTPConfirmationValue();
+  const signInWithOTP = useAuth((auth) => auth.signInWithOtp);
+  const verifyOTPAndSignIn = async () => {
+    try {
+      if (confirmationValue && otp.length === OTP_LENGTH) {
+        setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
+        await signInWithOTP(otp, confirmationValue);
+      }
+    } catch (error) {
+      setSigningInData((oldData) => ({
+        ...oldData,
+        errorMessage: error.message,
+      }));
+      Logger.error({
+        error: new Error('Failed to sign-in with OTP', {
+          cause: error,
+        }),
+      });
+    } finally {
+      setSigningInData((oldData) => ({ ...oldData, isSigningIn: false }));
+    }
+  };
+
+  return (
+    <View style={styles.wrapper}>
+      <View style={styles.contentWrapper}>
+        <OTPInput
+          invalidFeedbackMessage={signingInData.errorMessage ?? undefined}
+          isInvalid={!!signingInData.errorMessage}
+          length={OTP_LENGTH}
+          value={otp}
+          onChangeText={setOtp}
+          onSubmitEditing={verifyOTPAndSignIn}
+        />
+        <ResendOTPField countryCode={countryCode} phoneNumber={phoneNumber} />
+      </View>
+      <Experimental_Button
+        isDisabled={otp.length !== OTP_LENGTH}
+        isLoading={signingInData.isSigningIn}
+        label="Verify & proceed"
+        onPress={verifyOTPAndSignIn}
+      />
+    </View>
+  );
+};
+
+export default Form;

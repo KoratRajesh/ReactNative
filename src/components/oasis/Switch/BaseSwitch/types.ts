@@ -7,4 +7,5 @@ export interface Props {
   onChange: (isSelected: boolean) => void;
   thumb: ReactElement;
   translateX: SharedValue<number>;
+  variant?: 'v1' | 'experimental';
 }

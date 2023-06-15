@@ -1,0 +1,185 @@
+import { useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import {
+  BottomSheetFlatList,
+  useBottomSheetInternal,
+} from '@gorhom/bottom-sheet';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import SelectablePersonTile from '../SelectablePersonTile';
+import { Button, SearchBar, Show } from '@components';
+
+import {
+  ContactListQueryPageItem,
+  SHAREABLE_PLATFORM_LIST,
+  useContactListQuery,
+  useShareMemeMutation,
+} from '@hooks';
+
+import { debounce } from '@utils';
+
+import styles from './styles';
+import { dimensions } from '@foundation';
+
+import type { Props } from './types';
+
+const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
+  const { bottom } = useSafeAreaInsets();
+  const wrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
+  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
+
+  const { data: contactPages, fetchNextPage } = useContactListQuery();
+  const { mutate } = useShareMemeMutation();
+  const [selectedContacts, setSelectedContacts] = useState({
+    data: new Map<ContactListQueryPageItem['id'], ContactListQueryPageItem>(),
+  });
+  const hasSelectedContacts = selectedContacts.data.size > 0;
+  const contactList = contactPages?.pages.flat(1);
+
+  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+  const blurHandler = () => {
+    shouldHandleKeyboardEvents.value = false;
+  };
+  const focusHandler = () => {
+    shouldHandleKeyboardEvents.value = true;
+  };
+
+  const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSetSearchTerm = debounce(
+    'setContactsSearchTerm',
+    setSearchTerm
+  );
+
+  const inputChangeHandler = (text: string) => {
+    if (text.length === 0) {
+      setSearchTerm('');
+    }
+    debouncedSetSearchTerm(text);
+  };
+
+  const filteredList =
+    (searchTerm.length > 0
+      ? contactList?.filter(
+          (contact) =>
+            contact?.firstName
+              ?.toLowerCase()
+              .includes(searchTerm.toLowerCase()) ||
+            contact?.lastName?.toLowerCase().includes(searchTerm.toLowerCase())
+        )
+      : contactList) ?? [];
+
+  const submitButtonLabel = `Send separately (${selectedContacts.data.size})`;
+  const shareMemeWithContacts = () => {
+    const textPlatformData = SHAREABLE_PLATFORM_LIST.find(
+      (platform) => platform.name === 'Text'
+    );
+
+    const selectedContactList: Parameters<typeof mutate>[0]['contactList'] = [];
+    const contactWithoutNameList: Parameters<
+      typeof mutate
+    >[0]['contactsWithoutName'] = [];
+
+    selectedContacts.data.forEach((contact) => {
+      if (contact.name) {
+        selectedContactList.push({
+          contactName: contact.name,
+          contactNo: contact.phoneNumbers?.[0].digits ?? '',
+        });
+      } else {
+        contactWithoutNameList.push(contact.phoneNumbers?.[0].digits ?? '');
+      }
+    });
+
+    mutate({
+      contentType: data.type,
+      contentUrl: data.shareUrl,
+      memeId: data.id,
+      platformId: textPlatformData?.id ?? 1,
+      platformName: textPlatformData?.name ?? 'Text',
+      type: 'external',
+      contactList: selectedContactList,
+      contactsWithoutName: contactWithoutNameList,
+    });
+
+    onSubmit();
+  };
+
+  return (
+    <View
+      style={[
+        styles.wrapper,
+        wrapperStyle,
+        hasSelectedContacts ? styles.selectedContactsWrapper : null,
+      ]}
+    >
+      <SearchBar
+        placeholder="Search contacts"
+        onBlur={blurHandler}
+        onChangeText={inputChangeHandler}
+        onFocus={focusHandler}
+      />
+
+      <BottomSheetFlatList
+        ListFooterComponent={<ActivityIndicator size="small" />}
+        contentContainerStyle={styles.listWrapper}
+        data={filteredList}
+        keyExtractor={(_, index) => index.toString()}
+        renderItem={({ item }) => {
+          if (!item) {
+            return null;
+          }
+
+          const phoneNo =
+            item.phoneNumbers && item.phoneNumbers.length > 0
+              ? item.phoneNumbers[0].number
+              : '';
+          const name = item.name
+            ? item.name.length > 30
+              ? item.name.split(' ')[0]
+              : item.name
+            : '';
+
+          const isSelected = selectedContacts.data.has(item.id);
+          const toggleSelection = () => {
+            if (selectedContacts.data.has(item.id)) {
+              setSelectedContacts(({ data }) => {
+                data.delete(item.id);
+                return { data };
+              });
+            } else {
+              setSelectedContacts(({ data }) => {
+                data.set(item.id, item);
+                return { data };
+              });
+            }
+          };
+
+          return (
+            <SelectablePersonTile
+              description={phoneNo}
+              imageUrl={item.image?.uri}
+              isSelected={isSelected}
+              name={name}
+              onPress={toggleSelection}
+            />
+          );
+        }}
+        onEndReached={() => fetchNextPage()}
+        onEndReachedThreshold={0.1}
+      />
+
+      <Show when={hasSelectedContacts}>
+        <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
+          <Button
+            colorScheme="purple"
+            label={submitButtonLabel}
+            variant="primary"
+            onPress={shareMemeWithContacts}
+          />
+        </View>
+      </Show>
+    </View>
+  );
+};
+
+export default ShareWithContactsSheetContent;

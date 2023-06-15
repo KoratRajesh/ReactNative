@@ -2,8 +2,6 @@ import { Linking, Platform } from 'react-native';
 import messaging from '@react-native-firebase/messaging';
 import * as Application from 'expo-application';
 
-import { useAuth } from '@hooks';
-
 import { saveNotificationPreferences } from '@api';
 
 import { PermissionManager } from './types';
@@ -11,6 +9,7 @@ import { PermissionManager } from './types';
 interface NotificationPermissionManager extends PermissionManager {
   updatePreferencesOnServer: (params: {
     isNotificationEnabled: boolean;
+    authToken: string;
   }) => Promise<{ isUpdated: boolean }>;
 }
 
@@ -48,16 +47,8 @@ const NotificationManager: NotificationPermissionManager = {
     }
   },
 
-  updatePreferencesOnServer: async ({ isNotificationEnabled }) => {
-    const authToken = useAuth.getState().token;
-    if (!authToken) {
-      throw new Error(
-        'Updating notification preference: user not authenticated'
-      );
-    }
-
+  updatePreferencesOnServer: async ({ isNotificationEnabled, authToken }) => {
     const token = await messaging().getToken();
-
     const { isSaved } = await saveNotificationPreferences({
       authToken,
       data: {

@@ -1,17 +1,35 @@
 import { Linking } from 'react-native';
 import * as Contacts from 'expo-contacts';
 
-import { useAuth } from '@hooks';
-
 import { syncAllContacts as syncAllContactsWithServer } from '@api';
 
 import type { PermissionManager } from './types';
 
+type Contact = Contacts.Contact;
 interface ContactsPermissionManager extends PermissionManager {
-  syncAllContacts: () => Promise<void>;
+  getContacts: (args: {
+    pageNo: number;
+    pageSize: number;
+  }) => Promise<Contacts.Contact[]>;
+  syncAllContacts: (authToken: string) => Promise<void>;
 }
 
 const ContactsManager: ContactsPermissionManager = {
+  getContacts: async ({ pageNo, pageSize }) => {
+    const { data: contactList } = await Contacts.getContactsAsync({
+      pageSize,
+      pageOffset: pageNo * pageSize,
+      fields: [
+        Contacts.Fields.Name,
+        Contacts.Fields.FirstName,
+        Contacts.Fields.LastName,
+        Contacts.Fields.PhoneNumbers,
+        Contacts.Fields.ID,
+      ],
+    });
+
+    return contactList;
+  },
   getPermissionStatus: async () => {
     const { status, canAskAgain } = await Contacts.getPermissionsAsync();
     if (status !== Contacts.PermissionStatus.GRANTED && canAskAgain) {
@@ -55,12 +73,7 @@ const ContactsManager: ContactsPermissionManager = {
         return 'NOT_PROMPTED';
     }
   },
-  syncAllContacts: async () => {
-    const authToken = useAuth.getState().token;
-    if (!authToken) {
-      throw new Error('User not authenticated');
-    }
-
+  syncAllContacts: async (authToken) => {
     const { status } = await Contacts.getPermissionsAsync();
     if (status === Contacts.PermissionStatus.GRANTED) {
       const { data } = await Contacts.getContactsAsync({
@@ -94,3 +107,4 @@ const ContactsManager: ContactsPermissionManager = {
 };
 
 export default ContactsManager;
+export type { Contact };

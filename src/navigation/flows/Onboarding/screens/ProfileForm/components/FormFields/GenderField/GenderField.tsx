@@ -105,7 +105,7 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props<'GENDER'>>(
             </Show>
             <RawField
               isFocused
-              invalidFeedbackText="Gender cannot be empty"
+              invalidFeedbackText="Please select your gender"
               isInvalid={isInvalid}
               label="My gender is"
               placeholder="Select gender"

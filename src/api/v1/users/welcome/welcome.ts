@@ -1,0 +1,40 @@
+import { fetcher, getHeaders } from '../../../utils';
+
+import type {
+  GetCountryCodePayload,
+  GetCountryCodeRawPayload,
+  GetCountryCodeRawResponse,
+} from './types';
+
+const PATH_PREFIX = `/v1/users/welcome`;
+
+const getCountryCode = async ({
+  abortSignal,
+  deviceKey,
+  platformName,
+  phoneNumber,
+}: GetCountryCodePayload) => {
+  const rawPayload: GetCountryCodeRawPayload = {
+    device_key: deviceKey,
+    phone_no: phoneNumber,
+    platform: platformName,
+  };
+
+  const { data, success } = await fetcher<GetCountryCodeRawResponse>(
+    `${PATH_PREFIX}`,
+    {
+      method: 'POST',
+      body: JSON.stringify(rawPayload),
+      headers: getHeaders(),
+      signal: abortSignal,
+    }
+  );
+
+  if (!success) {
+    throw new Error('Failed to fetch country code.');
+  }
+
+  return { countryCode: data.country_code };
+};
+
+export { getCountryCode };

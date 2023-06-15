@@ -66,8 +66,8 @@ const config: ExpoConfig = {
   assetBundlePatterns: ['**/*'],
   splash: {
     image: './assets/splash.png',
-    resizeMode: 'contain',
-    backgroundColor: '#ffffff',
+    resizeMode: 'cover',
+    backgroundColor: '#CDE7F9',
   },
   web: { favicon: './assets/favicon.png' },
 
@@ -87,6 +87,20 @@ const config: ExpoConfig = {
     usesAppleSignIn: true,
     infoPlist: {
       CADisableMinimumFrameDurationOnPhone: true,
+      LSApplicationQueriesSchemes: [
+        'facebook',
+        'fb',
+        'fb-messenger',
+        'fbshareextension',
+        'instagram',
+        'instagram-stories',
+        'mailto',
+        'sms',
+        'snapchat',
+        'twitter',
+        'whatsapp',
+      ],
+      SCSDKClientId: '6faa09bb-1528-49d6-9826-9374a804e4f4',
       UIBackgroundModes: ['fetch', 'remote-notification'],
     },
   },
@@ -159,6 +173,14 @@ const config: ExpoConfig = {
       },
     ],
     [
+      'expo-media-library',
+      {
+        photosPermission: `Allow ${APP_NAME} to access your photos.`,
+        savePhotosPermission: `Allow ${APP_NAME} to save photos.`,
+        isAccessMediaLocationEnabled: true,
+      },
+    ],
+    [
       'with-rn-image-crop-picker',
       {
         // TODO: Decide permissions text.
@@ -173,7 +195,7 @@ const config: ExpoConfig = {
 
   // Data and Keys
   extra: {
-    appsFlyerInit: {
+    appsflyerKeys: {
       appId: '1551217274',
       devKey: 'sgS8abVHhAeHMXafzVAzXT',
       oneLinkId: 'q0DU',
@@ -187,8 +209,10 @@ const config: ExpoConfig = {
     gSignInWebClientId: IS_STAGING
       ? '875669912739-0lcv3j6sv1ajmbvqhq79c4oc1e0sihvv.apps.googleusercontent.com'
       : '748286713278-8eudsui7fjihndprg1tf7d0p3bga4rm8.apps.googleusercontent.com',
+    instagramAppId: '706012913741273',
     storageEncryptionKey: IS_STAGING ? '8212F8EC59373' : 'FF5FD4295938E',
     tmdbApiKey: 'd3939a86734a22b768c09cbbda9edfda',
+    uxCamAppKey: 'p7eufd3xbj3y4cf',
 
     // Data variables
     apiOrigin: IS_STAGING
@@ -210,8 +234,8 @@ const config: ExpoConfig = {
         ? 'lcfnksw5-staging-user-memes'
         : 'jgppk1fx-user-memes',
     },
-    countryCode: '+1',
-    countryName: 'US',
+    countryCode: '+91',
+    countryName: 'IN',
     deleteReasonsMap: {
       'Found someone on schmooze?': false,
       'Did not like the memes?': false,
@@ -236,7 +260,7 @@ const config: ExpoConfig = {
     userMaxAge: 45,
     userMaxMatchDistance: 120,
     userMemesMaxCount: 4,
-    userMemeVibeMaxCount: 10,
+    userMemeVibeMinCount: 2,
     userMinAge: 18,
     userMinMatchDistance: 5,
     userPhotoDumpMaxCount: 4,

@@ -1,0 +1,72 @@
+import { useRef } from 'react';
+import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { CategorySection, LanguageSection } from './components';
+import { ProfileProgressBar } from '../../components';
+import { Experimental_Button, ScreenFrame, StyledText } from '@components';
+
+import { useUserDetailsMutation } from '@hooks';
+
+import styles from './styles';
+import { dimensions } from '@foundation';
+
+import type { Props, SectionRef } from './types';
+
+const MemeLanguageScreen = ({ navigation }: Props) => {
+  const { bottom, top } = useSafeAreaInsets();
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
+  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
+
+  const { isLoading: isSavingSeeds, mutate } = useUserDetailsMutation({
+    onSuccess: () => navigation.navigate('MemePreferenceResults'),
+  });
+
+  const categorySectionRef = useRef<SectionRef>(null);
+  const languageSectionRef = useRef<SectionRef>(null);
+  const saveMemeSeeds = () => {
+    const selectedCategorySeeds =
+      categorySectionRef.current?.getSelectedSeeds();
+    const selectedLanguageSeeds =
+      languageSectionRef.current?.getSelectedSeeds();
+
+    if (selectedCategorySeeds || selectedLanguageSeeds) {
+      mutate({
+        memeCategoryItems: selectedCategorySeeds ?? undefined,
+        memeLanguageItems: selectedLanguageSeeds ?? undefined,
+      });
+    }
+  };
+
+  return (
+    <ScreenFrame>
+      <View style={[styles.wrapper, wrapperStyle]}>
+        <View style={styles.headerWrapper}>
+          <ProfileProgressBar />
+
+          <View style={styles.header}>
+            <StyledText variant="h3">🌐 Select your meme language</StyledText>
+            <StyledText style={styles.headerDescription} variant="b2-m">
+              Help us curate meme library beyond english
+            </StyledText>
+          </View>
+        </View>
+
+        <ScrollView contentContainerStyle={styles.list}>
+          <LanguageSection ref={languageSectionRef} />
+          <CategorySection ref={categorySectionRef} />
+        </ScrollView>
+
+        <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
+          <Experimental_Button
+            isLoading={isSavingSeeds}
+            label="Continue"
+            onPress={saveMemeSeeds}
+          />
+        </View>
+      </View>
+    </ScreenFrame>
+  );
+};
+
+export default MemeLanguageScreen;

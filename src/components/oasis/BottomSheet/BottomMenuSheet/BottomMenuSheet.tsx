@@ -15,35 +15,39 @@ import type { Props, Ref } from './types';
 
 const MENU_SNAP_POINTS = ['CONTENT_HEIGHT'];
 
-const BottomMenuSheet = forwardRef<Ref, Props>(({ children }, ref) => {
-  const {
-    animatedContentHeight,
-    animatedHandleHeight,
-    animatedSnapPoints,
-    handleContentLayout,
-  } = useBottomSheetDynamicSnapPoints(MENU_SNAP_POINTS);
+const BottomMenuSheet = forwardRef<Ref, Props>(
+  ({ backdropOpacity, children }, ref) => {
+    const {
+      animatedContentHeight,
+      animatedHandleHeight,
+      animatedSnapPoints,
+      handleContentLayout,
+    } = useBottomSheetDynamicSnapPoints(MENU_SNAP_POINTS);
 
-  const { bottom } = useSafeAreaInsets();
-  const bottomGap = Math.max(bottom, dimensions[8]);
+    const { bottom } = useSafeAreaInsets();
+    const bottomGap = Math.max(bottom, dimensions[8]);
 
-  return (
-    <BottomSheetModal
-      ref={ref}
-      detached
-      backdropComponent={Backdrop}
-      backgroundStyle={styles.sheetWrapperBackground}
-      bottomInset={bottomGap}
-      contentHeight={animatedContentHeight}
-      handleComponent={null}
-      handleHeight={animatedHandleHeight}
-      snapPoints={animatedSnapPoints}
-      style={styles.sheet}
-    >
-      <BottomSheetView onLayout={handleContentLayout}>
-        {children}
-      </BottomSheetView>
-    </BottomSheetModal>
-  );
-});
+    return (
+      <BottomSheetModal
+        ref={ref}
+        detached
+        backgroundStyle={styles.sheetWrapperBackground}
+        bottomInset={bottomGap}
+        contentHeight={animatedContentHeight}
+        handleComponent={null}
+        handleHeight={animatedHandleHeight}
+        snapPoints={animatedSnapPoints}
+        style={styles.sheet}
+        backdropComponent={(props) => (
+          <Backdrop {...props} opacity={backdropOpacity} />
+        )}
+      >
+        <BottomSheetView onLayout={handleContentLayout}>
+          {children}
+        </BottomSheetView>
+      </BottomSheetModal>
+    );
+  }
+);
 
 export default BottomMenuSheet;

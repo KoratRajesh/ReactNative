@@ -1,0 +1,64 @@
+import { Image, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+
+import { ScreenFrame, StyledText } from '@components';
+import { AppleSignInButton, Form, GSignInButton } from './components';
+
+import styles from './styles';
+import { dimensions } from '@foundation';
+
+import type { Props } from './types';
+
+const HEADER_GRADIENT = ['#0D476E', '#042337'];
+
+const PhoneNumberScreen = ({ navigation }: Props) => {
+  const { top } = useSafeAreaInsets();
+  const headerStyle = { paddingTop: Math.max(top, dimensions[14]) };
+  const navigateToOTPScreen = (phoneNumber: string) => {
+    navigation.navigate('OTP', { phoneNumber });
+  };
+
+  return (
+    <ScreenFrame>
+      <LinearGradient
+        colors={HEADER_GRADIENT}
+        style={[styles.header, headerStyle]}
+      >
+        <Image
+          resizeMode="repeat"
+          source={require('@images/common/background.webp')}
+          style={styles.headerDoodle}
+        />
+        <Image
+          source={require('@images/phone-number-screen/doge.webp')}
+          style={styles.doge}
+        />
+        <View>
+          <StyledText style={styles.title} variant="h-ultra">
+            swipe memes
+          </StyledText>
+          <StyledText style={styles.title} variant="h-ultra">
+            not people
+          </StyledText>
+        </View>
+      </LinearGradient>
+      <ScrollView contentContainerStyle={styles.contentWrapper}>
+        <Form onSubmit={navigateToOTPScreen} />
+        <View style={styles.dividerWrapper}>
+          <View style={styles.dividerLine} />
+          <StyledText style={styles.dividerText} variant="b2-m">
+            Or continue with
+          </StyledText>
+          <View style={styles.dividerLine} />
+        </View>
+        <View style={styles.socialButtonsWrapper}>
+          <GSignInButton />
+          <AppleSignInButton />
+        </View>
+      </ScrollView>
+    </ScreenFrame>
+  );
+};
+
+export default PhoneNumberScreen;

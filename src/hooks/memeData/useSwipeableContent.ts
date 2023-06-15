@@ -42,6 +42,7 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
         authToken,
         abortSignal: signal,
       });
+
       const previousData = queryClient.getQueryData<QueryData>(queryKey);
 
       // TODO: Handle de-duplication.
@@ -54,7 +55,7 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
         }
 
         return {
-          list: list.push(...oldList),
+          list: [...oldList, ...list],
           isFinalSuggestion: isLastBatch,
         };
       } else {

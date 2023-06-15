@@ -11,14 +11,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[4],
-    justifyContent: 'space-between',
     width: '100%',
   },
-  headingWrapper: {
-    alignItems: 'center',
-    flex: 1,
-    flexDirection: 'row',
+  headerIcon: {
+    aspectRatio: 1 / 1,
+    height: dimensions[4],
   },
+  headerText: { flex: 1 },
   logo: {
     aspectRatio: 172 / 48,
     width: dimensions[36],

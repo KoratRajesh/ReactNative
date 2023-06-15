@@ -1,8 +1,9 @@
 // Domains
 export * from './auth';
 export * from './chatData';
-export * from './matchSuggestion';
+export * from './matchData';
 export * from './memeData';
+export * from './metaData';
 export * from './userDetails';
 
 // Individual hooks

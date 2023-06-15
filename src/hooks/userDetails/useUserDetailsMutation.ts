@@ -7,7 +7,7 @@ import { useAuth } from '../auth';
 import { saveUserProfile } from '@api';
 import { QueryKeyGenerator } from '@utils';
 
-import { UserProfile } from '@types';
+import type { UserProfile } from '@types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -84,6 +84,17 @@ const useUserDetailsMutation = ({
           };
         }
       );
+
+      if (
+        userData.memeCategoryItems ||
+        userData.memeLanguageItems ||
+        userData.memeSeedItems
+      ) {
+        queryClient.invalidateQueries({
+          queryKey: QueryKeyGenerator.SelfUserMemeSeeds(),
+          exact: true,
+        });
+      }
 
       if (onMutate) {
         onMutate(userData);

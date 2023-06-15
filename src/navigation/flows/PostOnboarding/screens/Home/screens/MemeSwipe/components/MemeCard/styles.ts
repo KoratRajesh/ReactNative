@@ -4,25 +4,14 @@ import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   actionBar: {
-    backgroundColor: colors.neumGrey1,
+    backgroundColor: colors.transparent,
+    bottom: dimensions[4],
     flexDirection: 'row',
-    gap: dimensions[4],
-    padding: dimensions[4],
-  },
-  buttonContent: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: dimensions[2],
-    height: '100%',
-    justifyContent: 'center',
-    width: '100%',
-  },
-  iconButtonWrapper: { aspectRatio: 1 / 1 },
-  iconWrapper: {
-    alignItems: 'center',
-    height: '100%',
-    justifyContent: 'center',
-    width: '100%',
+    gap: dimensions[5],
+    justifyContent: 'flex-end',
+    left: dimensions[4],
+    position: 'absolute',
+    zIndex: 1,
   },
 });
 

@@ -26,12 +26,14 @@ const Navigator = () => {
     <DeepLinking>
       <Show fallback={<LoginFlow />} when={isSignedIn}>
         <Show
-          fallback={<OnboardingFlow onComplete={finishOnboarding} />}
-          when={isOnboardingComplete}
+          when={!isOnboardingComplete}
+          fallback={
+            <BlockersFlow>
+              <PostOnboardingFlow />
+            </BlockersFlow>
+          }
         >
-          <BlockersFlow>
-            <PostOnboardingFlow />
-          </BlockersFlow>
+          <OnboardingFlow onComplete={finishOnboarding} />
         </Show>
       </Show>
     </DeepLinking>

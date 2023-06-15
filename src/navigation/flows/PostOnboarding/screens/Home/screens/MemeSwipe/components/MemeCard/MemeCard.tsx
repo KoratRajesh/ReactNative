@@ -1,16 +1,9 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import {
-  BookmarkIcon,
-  MenuHorizontalIcon,
-  NeumorphicButton,
-  NeumorphicColoredButton,
-  ShareIcon,
-  StyledText,
-} from '@components';
 import CardFrame from '../CardFrame';
 import CardContent from '../CardContent';
 import CardContentOverlay from '../CardContentOverlay';
+import { BookmarkIcon, ShareIcon } from '@components';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
@@ -22,46 +15,14 @@ import type { Props } from './types';
  * the parent directory). Because the `CardContentOverlay` component is used in this
  * component which uses `CardOffsetProvider` provided by the `Swipeable` component.
  */
-const MemeCard = ({ data, isFirst, swipeCutoffX, swipeCutoffY }: Props) => {
-  const isUserShareableMeme = 'shareWith' in data && !!data.shareWith;
+const MemeCard = ({
+  data,
+  isFirst,
+  swipeCutoffX,
+  swipeCutoffY,
+  onSharePress,
+}: Props) => {
   const isVideo = data.type === 'video';
-
-  // TODO: Attach press handler
-  const renderedFirstButton = isUserShareableMeme ? (
-    <NeumorphicColoredButton color={colors.bluePurple}>
-      <View style={styles.buttonContent}>
-        {/* TODO: Add photo and icon */}
-        <StyledText variant="b2-m">
-          Share with {data.shareWith!.firstName}
-        </StyledText>
-      </View>
-    </NeumorphicColoredButton>
-  ) : (
-    <NeumorphicButton>
-      <View style={styles.buttonContent}>
-        <BookmarkIcon color={colors.black} />
-        <StyledText variant="b2-m">Bookmark</StyledText>
-      </View>
-    </NeumorphicButton>
-  );
-
-  // TODO: Attach press handler
-  const renderedSecondButton = isUserShareableMeme ? (
-    <View style={styles.iconButtonWrapper}>
-      <NeumorphicColoredButton color={colors.bluePurple}>
-        <View style={styles.iconWrapper}>
-          <MenuHorizontalIcon color={colors.white} size={dimensions[5]} />
-        </View>
-      </NeumorphicColoredButton>
-    </View>
-  ) : (
-    <NeumorphicButton>
-      <View style={styles.buttonContent}>
-        <ShareIcon color={colors.black} />
-        <StyledText variant="b2-m">Share</StyledText>
-      </View>
-    </NeumorphicButton>
-  );
 
   return (
     <CardFrame>
@@ -71,16 +32,29 @@ const MemeCard = ({ data, isFirst, swipeCutoffX, swipeCutoffY }: Props) => {
       >
         {/* TODO: Replace hardcoded blurhash value with actual value. */}
         <CardContent
-          blurhash="9JCZRy01"
+          blurhash={data.blurhash}
           contentUrl={data.contentUrl}
           isVideo={isVideo}
           shouldPlayVideo={isFirst}
         />
+        <View style={styles.actionBar}>
+          {/* TODO: Add bookmark functionality. */}
+          <Pressable>
+            <BookmarkIcon
+              color={colors.white}
+              fillColor={colors.transparent}
+              size={dimensions[5]}
+            />
+          </Pressable>
+          <Pressable onPress={onSharePress}>
+            <ShareIcon
+              color={colors.white}
+              fillColor={colors.transparent}
+              size={dimensions[5]}
+            />
+          </Pressable>
+        </View>
       </CardContentOverlay>
-      <View style={styles.actionBar}>
-        {renderedFirstButton}
-        {renderedSecondButton}
-      </View>
     </CardFrame>
   );
 };

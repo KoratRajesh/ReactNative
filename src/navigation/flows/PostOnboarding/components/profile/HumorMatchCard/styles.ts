@@ -1,4 +1,6 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
+
+import { convertBase100ToHex } from '@utils';
 
 import {
   borderRadii,
@@ -10,6 +12,9 @@ import {
 
 const BORDER_RADIUS = borderRadii['2xs'];
 const BORDER_WIDTH = borderWidths['normal'];
+const CHIP_BORDER_COLOR = '#CDE090';
+const CHIP_TEXT_COLOR = '#718633';
+const HUMOR_SCORE_TILE_COLOR = '#C8E6F9';
 
 const styles = StyleSheet.create({
   avatar: {
@@ -24,8 +29,10 @@ const styles = StyleSheet.create({
     width: dimensions[19],
   },
   chip: {
-    backgroundColor: colors.titanPurple,
+    backgroundColor: colors.tidalGreen,
+    borderColor: CHIP_BORDER_COLOR,
     borderRadius: borderRadii['lg'],
+    borderWidth: borderWidths['normal'],
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1],
   },
@@ -35,11 +42,11 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     overflow: 'visible',
   },
-  chipRowWrapper: { height: dimensions[5.5] },
-  chipText: { color: colors.trexPurple },
+  chipRowWrapper: { height: dimensions[6] },
+  chipText: { color: CHIP_TEXT_COLOR },
   compatibilityRow: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: HUMOR_SCORE_TILE_COLOR,
     borderRadius: borderRadii['3xl'],
     flexDirection: 'row',
     gap: dimensions[2],
@@ -107,6 +114,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
+  parentWrapper: {
+    borderRadius: borderRadii['lg'],
+    shadowColor: Platform.select({
+      ios: colors.black + convertBase100ToHex(25),
+      android: colors.black + convertBase100ToHex(70),
+    }),
+    shadowOffset: {
+      height: 0,
+      width: 0,
+    },
+    shadowOpacity: 1,
+    shadowRadius: 4,
+  },
   rightAvatar: { transform: [{ translateX: -dimensions[3] }] },
   seal: {
     aspectRatio: 1 / 1,
@@ -128,8 +148,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   wrapper: {
-    backgroundColor: colors.chalkPurple,
-    borderColor: colors.melrosePurple,
+    borderRadius: borderRadii['lg'],
     paddingBottom: dimensions[6],
     paddingHorizontal: dimensions[4],
     paddingTop: dimensions[4],

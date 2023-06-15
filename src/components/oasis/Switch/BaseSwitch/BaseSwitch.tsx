@@ -18,6 +18,8 @@ const THUMB_WIDTH = dimensions[5];
 const TRACK_WIDTH = SWITCH_WIDTH - 2 * dimensions[1.5];
 const MAX_THUMB_TRANSLATION = TRACK_WIDTH - THUMB_WIDTH;
 
+const EXPERIMENTAL_SELECTED_COLOR = '#1576B8';
+
 /**
  * @description
  * Meant for creating other switch components by composing this component. Not meant to
@@ -25,7 +27,14 @@ const MAX_THUMB_TRANSLATION = TRACK_WIDTH - THUMB_WIDTH;
  *
  * @internal
  */
-const BaseSwitch = ({ isSelected, thumb, translateX, onChange }: Props) => {
+const BaseSwitch = ({
+  isSelected,
+  thumb,
+  translateX,
+  onChange,
+  variant = 'v1',
+}: Props) => {
+  const isExperimentalVariant = variant === 'experimental';
   useEffect(() => {
     translateX.value = withSpring(isSelected ? MAX_THUMB_TRANSLATION : 0, {
       overshootClamping: true,
@@ -33,11 +42,18 @@ const BaseSwitch = ({ isSelected, thumb, translateX, onChange }: Props) => {
   }, [isSelected, translateX]);
 
   const wrapperStyle = useAnimatedStyle(() => {
+    const unselectedColor = isExperimentalVariant
+      ? colors.white
+      : colors.flashWhiteExtraLight;
+    const selectedColor = isExperimentalVariant
+      ? EXPERIMENTAL_SELECTED_COLOR
+      : colors.aquamarineGreen;
+
     return {
       backgroundColor: interpolateColor(
         translateX.value,
         [0, MAX_THUMB_TRANSLATION],
-        [colors.flashWhiteExtraLight, colors.aquamarineGreen]
+        [unselectedColor, selectedColor]
       ),
     };
   });
@@ -98,7 +114,13 @@ const BaseSwitch = ({ isSelected, thumb, translateX, onChange }: Props) => {
 
   return (
     <GestureDetector gesture={gesture}>
-      <Animated.View style={[styles.wrapper, wrapperStyle]}>
+      <Animated.View
+        style={[
+          styles.wrapper,
+          isExperimentalVariant ? styles.experimentalWrapper : null,
+          wrapperStyle,
+        ]}
+      >
         <Animated.View style={[styles.thumbWrapper, thumbWrapperStyle]}>
           {thumb}
         </Animated.View>
