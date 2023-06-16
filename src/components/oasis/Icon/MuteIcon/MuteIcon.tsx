@@ -136,7 +136,7 @@ const AnimatedIconPath = () => {
       />
       <AnimatedPath
         animatedProps={animatedProps}
-        d="M16.244 7.338c2.447 3.715 2.39 5.785 0 9.48"
+        d="M16.663 8c1.879 3.092 1.84 5.072 0 8.145"
         strokeLinecap="round"
         strokeWidth={1.2}
       />
