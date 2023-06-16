@@ -14,7 +14,7 @@ import { HeaderProfileButton } from '../../components';
 import MemeShareSheet from '../../../MemeShare/MemeShareSheet';
 import { MemeSheetContext } from '../../../MemeShare/providers/ShareProvider';
 import MemeVibeIcon from './components/MemeVibeIcon';
-import { InviteCard } from './components/InviteCard';
+import { InviteCard } from './components';
 
 import {
   useAppAvailabilityStatusQuery,
