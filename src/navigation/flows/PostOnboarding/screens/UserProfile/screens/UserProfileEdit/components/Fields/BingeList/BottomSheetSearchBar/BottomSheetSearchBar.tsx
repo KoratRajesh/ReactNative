@@ -2,8 +2,8 @@ import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Portal } from '@gorhom/portal';
-import { FlashList } from '@shopify/flash-list';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+import { FlatList } from 'react-native-gesture-handler';
 
 import {
   InnerShadowView,
@@ -70,11 +70,10 @@ const BottomSheetSearchBar = ({ selectedItems, onAdd }: Props) => {
               boxStyle={styles.searchMenu}
               wrapperStyle={styles.searchMenuContainer}
             >
-              <FlashList
+              <FlatList
                 ItemSeparatorComponent={Divider}
                 contentContainerStyle={styles.searchMenuList}
                 data={mediaList}
-                estimatedItemSize={dimensions[16]}
                 keyboardShouldPersistTaps="handled"
                 renderItem={({ item }) => {
                   const addMediaItemAndCloseMenu = () => {
