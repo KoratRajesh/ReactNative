@@ -6,14 +6,16 @@ import Constants from 'expo-constants';
 import { loadAsync as loadFontsAsync } from 'expo-font';
 import appsFlyer from 'react-native-appsflyer';
 import { GiphySDK } from '@giphy/react-native-sdk';
+import UxCam from 'react-native-ux-cam';
 
 import { useAuth } from './auth';
 
-import { primitiveStorage, StorageKeys } from '@storage';
+import { primitiveStorage, StorageKeys, UserInfoStorageKeys } from '@storage';
 
+const APPSFLYER_KEYS: Record<string, string> =
+  Constants.expoConfig?.extra?.appsflyerKeys;
 const GIPHY_API_KEY: string = Constants.expoConfig?.extra?.giphyApiKey;
-const appsFlyerInit: Record<string, string> =
-  Constants.expoConfig?.extra?.appsFlyerInit;
+const UXCAM_APP_KEY: string = Constants.expoConfig?.extra?.uxCamAppKey;
 
 /** Sets up initial resources such as fonts, previously-saved auth token, etc. */
 const useInit = () => {
@@ -93,19 +95,41 @@ const useInit = () => {
       }
     );
 
-    // SDK configurations
-    GiphySDK.configure({ apiKey: GIPHY_API_KEY });
-    appsFlyer.initSdk({
-      devKey: appsFlyerInit.devKey,
-      isDebug: false,
-      appId: appsFlyerInit.appId,
-      timeToWaitForATTUserAuthorization: 10, //for iOS 14.5
-    });
-    appsFlyer.setAppInviteOneLinkID(appsFlyerInit.oneLinkId);
+    // SDK Configurations
+    if (!__DEV__) {
+      // Giphy SDK configuration
+      GiphySDK.configure({ apiKey: GIPHY_API_KEY });
+
+      // Appsflyer SDK configuration
+      appsFlyer.initSdk({
+        devKey: APPSFLYER_KEYS.devKey,
+        isDebug: false,
+        appId: APPSFLYER_KEYS.appId,
+        timeToWaitForATTUserAuthorization: 10, //for iOS 14.5
+      });
+      appsFlyer.setAppInviteOneLinkID(APPSFLYER_KEYS.oneLinkId);
+
+      // UXCam SDK configuration
+      // {UxCam.optIntoSchematicRecordings} - Add this to enable iOS screen recordings.
+      UxCam.optIntoSchematicRecordings();
+      UxCam.enableAdvancedGestureRecognizers(false);
+      UxCam.startWithConfiguration({
+        userAppKey: UXCAM_APP_KEY,
+        enableAutomaticScreenNameTagging: false,
+      });
+
+      const userId = primitiveStorage.getNumber(UserInfoStorageKeys.UserId);
+      if (userId) {
+        UxCam.setUserIdentity(userId.toString());
+      }
+    }
 
     const unsubscribeEverything = () => {
       unsubscribeTokenChange();
-      appStateSubscription.remove();
+      if (!__DEV__) {
+        appStateSubscription.remove();
+        UxCam.stopSessionAndUploadData();
+      }
     };
 
     return unsubscribeEverything;

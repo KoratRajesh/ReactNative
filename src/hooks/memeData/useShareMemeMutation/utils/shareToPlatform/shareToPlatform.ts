@@ -1,0 +1,162 @@
+import { Platform } from 'react-native';
+import Share from 'react-native-share';
+import RNFetchBlob from 'rn-fetch-blob';
+import Constants from 'expo-constants';
+import { getContentUriAsync } from 'expo-file-system';
+import { sendSMSAsync } from 'expo-sms';
+
+import { getLocalMediaData } from '@utils';
+
+import { SMSShareMethodArgs, ShareMethodArgs } from './types';
+
+const INSTAGRAM_APP_ID: string = Constants.expoConfig?.extra?.instagramAppId;
+
+const openNativeShareSheet = async ({ url, type }: ShareMethodArgs) => {
+  const { base64 } = await getLocalMediaData({
+    url,
+    type,
+    includeBase64: true,
+  });
+  await Share.open({
+    type: type === 'image' ? 'image/png' : 'video/mp4',
+    url: base64,
+  });
+};
+
+const shareAsSMS = async ({ url, type, contacts }: SMSShareMethodArgs) => {
+  const { filePath } = await getLocalMediaData({
+    type,
+    url,
+    includeBase64: false,
+  });
+
+  const contentUri = await getContentUriAsync(filePath);
+  await sendSMSAsync(contacts, 'Hey, checkout this meme I found on Schmooze!', {
+    attachments: {
+      uri: contentUri,
+      mimeType: type === 'image' ? 'image/png' : 'video/mp4',
+      filename: type === 'image' ? 'SomeFileName.png' : 'SomeFileName.mp4',
+    },
+  });
+};
+
+const shareToFacebookStory = async ({ url, type }: ShareMethodArgs) => {
+  const { base64 } = await getLocalMediaData({
+    url,
+    type,
+    includeBase64: true,
+  });
+  await Share.shareSingle({
+    social: Share.Social.FACEBOOK,
+    forceDialog: true,
+    type: type === 'image' ? 'image/png' : 'video/mp4',
+    url: base64,
+  });
+};
+
+const shareToInstagramDirect = async ({ url, type }: ShareMethodArgs) => {
+  const { base64 } = await getLocalMediaData({
+    url,
+    type,
+    includeBase64: true,
+  });
+  await Share.shareSingle({
+    social: Share.Social.INSTAGRAM,
+    forceDialog: true,
+    type: type === 'image' ? 'image/png' : 'video/mp4',
+    url: base64,
+  });
+};
+
+const shareToInstagramStory = async ({ url, type }: ShareMethodArgs) => {
+  if (type === 'video') {
+    const cache = await RNFetchBlob.config({
+      fileCache: true,
+      appendExt: 'mp4',
+    }).fetch('GET', url);
+
+    await Share.shareSingle({
+      social: Share.Social.INSTAGRAM_STORIES,
+      appId: INSTAGRAM_APP_ID,
+      forceDialog: true,
+      backgroundVideo: 'file://' + cache.path(),
+    });
+  } else {
+    const { base64 } = await getLocalMediaData({
+      url,
+      type,
+      includeBase64: true,
+    });
+    await Share.shareSingle({
+      social: Share.Social.INSTAGRAM_STORIES,
+      appId: INSTAGRAM_APP_ID,
+      forceDialog: true,
+      type: 'image/png',
+      backgroundImage: base64,
+    });
+  }
+};
+
+const shareToSnapchat = Platform.select({
+  android: async ({ url, type }: ShareMethodArgs) => {
+    const { base64 } = await getLocalMediaData({
+      url,
+      type,
+      includeBase64: true,
+    });
+
+    await Share.shareSingle({
+      social: Share.Social.SNAPCHAT,
+      forceDialog: true,
+      type: type === 'image' ? 'image/png' : 'video/mp4',
+      url: base64,
+    });
+  },
+  default: async ({ url, type }: ShareMethodArgs) => {
+    throw new Error(`
+    Sharing to Snapchat isn't supported on the platform: ${Platform.OS}.
+    Data:
+    - url: ${url}
+    - type: ${type}
+    `);
+  },
+});
+
+const shareToTwitter = async ({ url, type }: ShareMethodArgs) => {
+  const { base64 } = await getLocalMediaData({
+    url,
+    type,
+    includeBase64: true,
+  });
+  await Share.shareSingle({
+    social: Share.Social.TWITTER,
+    forceDialog: true,
+    type: type === 'image' ? 'image/png' : 'video/mp4',
+    url: base64,
+  });
+};
+
+const shareToWhatsapp = async ({ url, type }: ShareMethodArgs) => {
+  const { base64 } = await getLocalMediaData({
+    url,
+    type,
+    includeBase64: true,
+  });
+  await Share.shareSingle({
+    social: Share.Social.WHATSAPP,
+    forceDialog: true,
+    type: type === 'image' ? 'image/png' : 'video/mp4',
+    url: base64,
+  });
+};
+
+export {
+  openNativeShareSheet,
+  shareAsSMS,
+  shareToFacebookStory,
+  shareToInstagramDirect,
+  shareToInstagramStory,
+  shareToSnapchat,
+  shareToTwitter,
+  shareToWhatsapp,
+};

@@ -8,11 +8,11 @@ import {
   View,
 } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import {
   BlurView,
   InfoIcon,
-  InnerShadowView,
   OutlinedText,
   PageCarousel,
   Show,
@@ -23,7 +23,7 @@ import {
 import { useModalDisclosure } from '@hooks';
 
 import styles from './styles';
-import { colors, dimensions, gridSystem, innerShadows } from '@foundation';
+import { colors, dimensions, gridSystem } from '@foundation';
 
 import type {
   ChipProps,
@@ -35,6 +35,7 @@ import type {
 
 const MAX_VISIBLE_TILES = 3;
 const SCREEN_WIDTH = Dimensions.get('screen').width;
+const GRADIENT_BACKGROUND = [colors.white, '#EDF6FD'];
 
 const HumorMatchCard = ({
   matchPicUrl,
@@ -67,96 +68,98 @@ const HumorMatchCard = ({
 
   return (
     <>
-      <InnerShadowView
-        shadowOffset={innerShadows['xs']}
-        style={{ ...styles.wrapper, ...style }}
-      >
-        <View style={styles.contentWrapper}>
-          {/* Score Row */}
-          <Pressable style={styles.compatibilityRow} onPress={onInfoIconPress}>
-            <View style={styles.avatarRow}>
-              <ExpoImage source={selfPicUrl} style={styles.avatar} />
-              <ExpoImage
-                source={matchPicUrl}
-                style={[styles.avatar, styles.rightAvatar]}
-              />
-            </View>
+      <View style={[styles.parentWrapper, style]}>
+        <LinearGradient colors={GRADIENT_BACKGROUND} style={styles.wrapper}>
+          <View style={styles.contentWrapper}>
+            {/* Score Row */}
+            <Pressable
+              style={styles.compatibilityRow}
+              onPress={onInfoIconPress}
+            >
+              <View style={styles.avatarRow}>
+                <ExpoImage source={selfPicUrl} style={styles.avatar} />
+                <ExpoImage
+                  source={matchPicUrl}
+                  style={[styles.avatar, styles.rightAvatar]}
+                />
+              </View>
 
-            <View style={styles.humorScoreWrapper}>
-              <View style={styles.titleWrapper}>
-                <StyledText variant="b2-m">Humor score</StyledText>
-                <View style={styles.infoIconWrapper}>
-                  <InfoIcon color={colors.black} size={dimensions[2.5]} />
+              <View style={styles.humorScoreWrapper}>
+                <View style={styles.titleWrapper}>
+                  <StyledText variant="b2-m">Humor score</StyledText>
+                  <View style={styles.infoIconWrapper}>
+                    <InfoIcon color={colors.black} size={dimensions[2.5]} />
+                  </View>
                 </View>
+                <OutlinedText shadowVariant="sm" variant="h3">
+                  {percent}%
+                </OutlinedText>
               </View>
-              <OutlinedText shadowVariant="sm" variant="h3">
-                {percent}%
-              </OutlinedText>
-            </View>
 
-            <Image
-              source={require('@images/schmoozed-you-matches-screen/humor-score-seal.webp')}
-              style={styles.seal}
-            />
-          </Pressable>
+              <Image
+                source={require('@images/schmoozed-you-matches-screen/humor-score-seal.webp')}
+                style={styles.seal}
+              />
+            </Pressable>
 
-          {/* Vibe Badges */}
-          <Show when={seedList.length > 0}>
-            <View style={styles.vibeSection}>
-              <StyledText style={styles.sectionText} variant="b2-b">
-                You both vibe on
-              </StyledText>
-
-              <View style={styles.chipRowWrapper}>
-                <ScrollView
-                  horizontal
-                  contentContainerStyle={styles.chipRow}
-                  showsHorizontalScrollIndicator={false}
-                  style={styles.chipList}
-                >
-                  {renderedSeeds}
-                </ScrollView>
-              </View>
-            </View>
-          </Show>
-
-          {/* Common Memes */}
-          <Show when={matchReasons.length > 0}>
-            <View style={styles.vibeSection}>
-              <View style={styles.sectionTextWrapper}>
-                <Show when={hasIceBreaker}>
-                  <ThunderBoltIcon
-                    color={colors.black}
-                    fillColor={colors.tidalGreen}
-                    size={dimensions[3]}
-                  />
-                </Show>
+            {/* Vibe Badges */}
+            <Show when={seedList.length > 0}>
+              <View style={styles.vibeSection}>
                 <StyledText style={styles.sectionText} variant="b2-b">
-                  You both swiped these memes
+                  You both vibe on
                 </StyledText>
-              </View>
 
-              <Show
-                when={matchReasons.length > MAX_VISIBLE_TILES}
-                fallback={
-                  <FitTilesList list={matchReasons} onTilePress={openModal} />
-                }
-              >
-                <View style={styles.imageTileListWrapper}>
+                <View style={styles.chipRowWrapper}>
                   <ScrollView
                     horizontal
                     contentContainerStyle={styles.chipRow}
                     showsHorizontalScrollIndicator={false}
                     style={styles.chipList}
                   >
-                    {renderedTiles}
+                    {renderedSeeds}
                   </ScrollView>
                 </View>
-              </Show>
-            </View>
-          </Show>
-        </View>
-      </InnerShadowView>
+              </View>
+            </Show>
+
+            {/* Common Memes */}
+            <Show when={matchReasons.length > 0}>
+              <View style={styles.vibeSection}>
+                <View style={styles.sectionTextWrapper}>
+                  <Show when={hasIceBreaker}>
+                    <ThunderBoltIcon
+                      color={colors.black}
+                      fillColor={colors.tidalGreen}
+                      size={dimensions[3]}
+                    />
+                  </Show>
+                  <StyledText style={styles.sectionText} variant="b2-b">
+                    You both swiped these memes
+                  </StyledText>
+                </View>
+
+                <Show
+                  when={matchReasons.length > MAX_VISIBLE_TILES}
+                  fallback={
+                    <FitTilesList list={matchReasons} onTilePress={openModal} />
+                  }
+                >
+                  <View style={styles.imageTileListWrapper}>
+                    <ScrollView
+                      horizontal
+                      contentContainerStyle={styles.chipRow}
+                      showsHorizontalScrollIndicator={false}
+                      style={styles.chipList}
+                    >
+                      {renderedTiles}
+                    </ScrollView>
+                  </View>
+                </Show>
+              </View>
+            </Show>
+          </View>
+        </LinearGradient>
+      </View>
       <ImageModal
         imageList={matchReasons}
         isVisible={isModalOpen}

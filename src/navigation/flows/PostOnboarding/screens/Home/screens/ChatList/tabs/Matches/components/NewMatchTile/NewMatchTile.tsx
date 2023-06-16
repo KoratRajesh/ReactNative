@@ -71,8 +71,8 @@ const Ring = ({ percent }: RingProps) => {
           y1={2}
           y2={92}
         >
-          <Stop stopColor="#FD5EBA" />
-          <Stop offset={1} stopColor="#7642FB" />
+          <Stop stopColor="#1883E5" />
+          <Stop offset={1} stopColor="#1BC6DE" />
         </LinearGradient>
       </Defs>
     </Svg>

@@ -1,0 +1,61 @@
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Form } from './components';
+import {
+  BackWithShaftIcon,
+  IconButton,
+  ScreenFrame,
+  StyledText,
+} from '@components';
+
+import { useCountryCodeQuery } from '@hooks';
+
+import styles from './styles';
+import { dimensions } from '@foundation';
+
+import type { Props } from './types';
+
+const OTPScreen = ({ navigation, route }: Props) => {
+  const { top } = useSafeAreaInsets();
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
+
+  const { data: countryCode = '' } = useCountryCodeQuery({
+    notifyOnChangeProps: ['data'],
+  });
+  const phoneNumber = route.params.phoneNumber;
+  const navigateToPreviousScreen = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
+
+  return (
+    <ScreenFrame>
+      <View style={[styles.wrapper, wrapperStyle]}>
+        <View style={styles.header}>
+          <IconButton
+            icon={<BackWithShaftIcon size={dimensions[4]} />}
+            size="md"
+            onPress={navigateToPreviousScreen}
+          />
+          <StyledText variant="h2">OTP verification</StyledText>
+        </View>
+        <View style={styles.contentWrapper}>
+          <View style={styles.messageWrapper}>
+            <StyledText variant="b1-m">
+              We have sent a verification code to{' '}
+            </StyledText>
+            <StyledText variant="h4">
+              {countryCode} {phoneNumber}
+            </StyledText>
+          </View>
+
+          <Form countryCode={countryCode} phoneNumber={phoneNumber} />
+        </View>
+      </View>
+    </ScreenFrame>
+  );
+};
+
+export default OTPScreen;

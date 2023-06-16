@@ -1,15 +1,17 @@
 import { fetcher, getHeaders } from '../../utils';
 
-import {
+import type {
   MemeSwipeableItem,
   PromoSwipeableItem,
   SwipeableItemBase,
 } from '@types';
-import {
+import type {
+  SaveDownloadMemeInteractionAPIPayload,
+  SaveDownloadMemeInteractionAPIResponse,
   SaveMemeStatusAPIPayload,
   SaveMemeStatusAPIRawResponse,
-  ShareMemeAPIPayload,
-  DownloadMemeAPIPayload,
+  SaveShareMemeInteractionAPIPayload,
+  SaveShareMemeInteractionRequestBody,
   SwipeableContentAPIPayload,
   SwipeableContentAPIRawResponse,
 } from './types';
@@ -26,7 +28,7 @@ const PATH_PREFIX = '/v1/posts';
  * @param {boolean} data.hasVideo
  * Whether the content should also have videos apart from photos.
  */
-export const getSwipeableContent = async ({
+const getSwipeableContent = async ({
   abortSignal,
   authToken,
   hasVideo = true,
@@ -42,7 +44,7 @@ export const getSwipeableContent = async ({
   let isLastBatch = false;
   const parsedData = data.map((item) => {
     const commonAttributes = {
-      blurhash: item.blur_hash,
+      blurhash: item.content_blurhash ?? '9JCZRy01',
       bucket: item.bucket,
       contentUrl: item.content_url,
       id: item.id,
@@ -116,7 +118,7 @@ export const getSwipeableContent = async ({
  * @param {number} data.meta - Metadata provided with the meme.
  * @param {number} data.shownAt - Time at which the meme was displayed to the user.
  */
-export const saveMemeStatus = async ({
+const saveMemeStatus = async ({
   abortSignal,
   action,
   authToken,
@@ -149,35 +151,55 @@ export const saveMemeStatus = async ({
   }
 };
 
-export const memeShare = async (payload: ShareMemeAPIPayload) => {
-  const { abortSignal, authToken, ...data } = payload;
+const saveShareMemeInteraction = async ({
+  abortSignal,
+  authToken,
+  ...data
+}: SaveShareMemeInteractionAPIPayload) => {
+  const requestBody: SaveShareMemeInteractionRequestBody = {
+    type: data.type,
+  };
+
+  if (data.platformName) {
+    requestBody.share_platform_name = data.platformName;
+  }
+
+  if (data.platformId) {
+    requestBody.platformId = data.platformId;
+  }
+
+  if (data.contactList) {
+    requestBody.contact_list = data.contactList.map((contact) => {
+      return {
+        contact_name: contact.contactName,
+        contact_no: contact.contactNo,
+      };
+    });
+  }
+
+  if (data.chatroomList) {
+    requestBody.chatroom_list = data.chatroomList;
+  }
+
   const response = await fetcher<SaveMemeStatusAPIRawResponse>(
     `${PATH_PREFIX}/interact/share/${data.memeId}`,
     {
       method: 'POST',
       headers: getHeaders({ authToken }),
-      body: JSON.stringify({
-        ...(data.sharePlatformName && {
-          share_platform_name: data.sharePlatformName,
-        }),
-        ...(data.platformId && { platformId: data.platformId }),
-        ...(data.contactList && {
-          contact_list: data.contactList,
-        }),
-        type: data.type,
-        ...(data.chatroomList && { chatroom_list: data.chatroomList }),
-      }),
+      body: JSON.stringify(requestBody),
       signal: abortSignal,
     }
   );
   if (!response.success) {
-    throw new Error(`Failed to record meme share`);
+    throw new Error('Failed to share meme');
   }
 };
 
-export const memeDownload = async (payload: DownloadMemeAPIPayload) => {
-  const { authToken, memeId } = payload;
-  const { success } = await fetcher<SaveMemeStatusAPIRawResponse>(
+const saveDownloadMemeInteraction = async ({
+  authToken,
+  memeId,
+}: SaveDownloadMemeInteractionAPIPayload) => {
+  const { success } = await fetcher<SaveDownloadMemeInteractionAPIResponse>(
     `${PATH_PREFIX}/interact/${memeId}/save`,
     {
       method: 'POST',
@@ -185,6 +207,13 @@ export const memeDownload = async (payload: DownloadMemeAPIPayload) => {
     }
   );
   if (!success) {
-    throw new Error(`Failed to record meme share`);
+    throw new Error('Failed to download meme');
   }
+};
+
+export {
+  getSwipeableContent,
+  saveMemeStatus,
+  saveShareMemeInteraction,
+  saveDownloadMemeInteraction,
 };

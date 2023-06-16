@@ -3,23 +3,26 @@ import { AppState, Linking } from 'react-native';
 
 import Tile from './Tile';
 
+import { useAuth } from '@hooks';
+
 import { ContactsManager } from '@managers';
 import { Logger } from '@utils';
 
 const ContactsTile = () => {
   const [isEnabled, setIsEnabled] = useState(false);
+  const authToken = useAuth((auth) => auth.token);
   const enableContacts = async (isEnabled: boolean) => {
     setIsEnabled(isEnabled);
 
     try {
       // Only perform the work (requesting permissions) if the switch is enabled.
-      if (isEnabled) {
+      if (isEnabled && authToken) {
         const status = await ContactsManager.requestPermission();
         if (status !== 'GRANTED') {
           throw new Error('Contacts permission denied.');
         }
 
-        await ContactsManager.syncAllContacts();
+        await ContactsManager.syncAllContacts(authToken);
       } else {
         await Linking.openSettings();
       }
@@ -39,8 +42,8 @@ const ContactsTile = () => {
       try {
         const status = await ContactsManager.getPermissionStatus();
         setIsEnabled(status === 'GRANTED');
-        if (status === 'GRANTED') {
-          await ContactsManager.syncAllContacts();
+        if (status === 'GRANTED' && authToken) {
+          await ContactsManager.syncAllContacts(authToken);
         }
       } catch (error) {
         Logger.error({ error });
@@ -55,7 +58,7 @@ const ContactsTile = () => {
     });
 
     return subscription.remove;
-  }, []);
+  }, [authToken]);
 
   return (
     <Tile

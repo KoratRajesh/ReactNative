@@ -23,6 +23,7 @@ export { default as RestoreIcon } from './Restore';
 export { default as SearchIcon } from './Search';
 export { default as SendIcon } from './Send';
 export { default as ShareIcon } from './Share';
+export { default as SoundIcon } from './Sound';
 export { default as ThunderBoltIcon } from './ThunderBolt';
 export { default as TickIcon } from './Tick';
 export { default as UploadIcon } from './Upload';

@@ -4,14 +4,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FriendsTab, MatchesTab } from './tabs';
 
+import { TabBar } from './components';
 import { HeaderProfileButton } from '../../components';
-import {
-  ArchiveIcon,
-  BinaryNavChips,
-  IconButton,
-  OutlinedText,
-  Show,
-} from '@components';
+import { ArchiveIcon, IconButton, OutlinedText, Show } from '@components';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -63,16 +58,18 @@ const ChatListScreen = ({ navigation }: Props) => {
 
       <View style={styles.card}>
         <View style={styles.tabSwitcherWrapper}>
-          <BinaryNavChips options={TABS} onChange={changeSelectedTab} />
+          <TabBar options={TABS} onChange={changeSelectedTab} />
         </View>
-        <Show
-          when={selectedTab === 'Matches'}
-          fallback={
-            <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
-          }
-        >
-          <MatchesTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
-        </Show>
+        <View style={styles.cardContentWrapper}>
+          <Show
+            when={selectedTab === 'Matches'}
+            fallback={
+              <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
+            }
+          >
+            <MatchesTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
+          </Show>
+        </View>
 
         <Pressable style={styles.csButton} onPress={navigateToCSChatRoom}>
           <Image

@@ -1,6 +1,8 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { FUEScreen, LoginScreen } from './screens';
+import { OTPScreen, PhoneNumberScreen } from './screens';
+
+import { OTPConfirmationProvider } from './providers';
 
 import navigatorOptions from '../navigatorOptions';
 
@@ -10,13 +12,18 @@ const LoginFlowStack = createNativeStackNavigator<LoginFlowStackParamList>();
 
 const LoginFlow = () => {
   return (
-    <LoginFlowStack.Navigator
-      initialRouteName="FUE"
-      screenOptions={navigatorOptions}
-    >
-      <LoginFlowStack.Screen component={FUEScreen} name="FUE" />
-      <LoginFlowStack.Screen component={LoginScreen} name="Login" />
-    </LoginFlowStack.Navigator>
+    <OTPConfirmationProvider>
+      <LoginFlowStack.Navigator
+        initialRouteName="PhoneNumber"
+        screenOptions={navigatorOptions}
+      >
+        <LoginFlowStack.Screen component={OTPScreen} name="OTP" />
+        <LoginFlowStack.Screen
+          component={PhoneNumberScreen}
+          name="PhoneNumber"
+        />
+      </LoginFlowStack.Navigator>
+    </OTPConfirmationProvider>
   );
 };
 

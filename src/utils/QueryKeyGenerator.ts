@@ -42,8 +42,15 @@ const QueryKeyGenerator = {
   // Meme data
   AllMemes: () => ['memes'],
   SwipeableMemes: () => ['memes', 'swipeable'],
-  AppInitData: () => ['app', 'init', 'data'],
-  ContactSearch: (searchTerm: string) => ['contact', 'search', searchTerm],
+
+  // Metadata
+  AppAvailabilityStatus: () => ['meta', 'availabilityStatus'],
+  CountryCode: () => ['meta', 'countryCode'],
+  MatchEquation: () => ['meta', 'matchEquation'],
+
+  // Misc
+  ContactList: () => ['misc', 'contactList'],
+  ContactSearch: (searchTerm: string) => ['misc', 'contactList', searchTerm],
 } as const;
 
 export default QueryKeyGenerator;

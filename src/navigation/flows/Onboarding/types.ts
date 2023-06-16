@@ -6,6 +6,8 @@ export interface Props {
 
 export const OnboardingFlowRoutes = [
   'MatchPreferences',
+  'MemeLanguage',
+  'MemePreferenceResults',
   'MemeVibe',
   'Permissions',
   'ProfileForm',
@@ -14,6 +16,8 @@ export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 
 export type OnboardingFlowStackParamList = {
   MatchPreferences: undefined;
+  MemeLanguage: undefined;
+  MemePreferenceResults: undefined;
   MemeVibe: undefined;
   Permissions: undefined;
   ProfileForm: { formFields: UserDetailsFormFieldAttributes[] };

@@ -1,11 +1,10 @@
 // Domains
 export * from './auth';
 export * from './chatData';
-export * from './matchSuggestion';
+export * from './matchData';
 export * from './memeData';
-export * from './shareData';
+export * from './metaData';
 export * from './userDetails';
-export * from './useBackHandler';
 
 // Individual hooks
 export { default as useFireAndForgetMutation } from './useFireAndForgetMutation';
@@ -14,6 +13,3 @@ export { default as useKeyboardInsets } from './useKeyboardInsets';
 export { default as useModalDisclosure } from './useModalDisclosure';
 export { default as useRefreshOnScreenFocus } from './useRefreshOnScreenFocus';
 export { default as useScrollPercent } from './useScrollPercent';
-export { default as useAppInitQuery } from './useAppInitData';
-export { default as useBottomSheetBackHandler } from './useBottomSheetBackHandler';
-export { default as useBackHandler } from './useBackHandler';

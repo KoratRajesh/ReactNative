@@ -135,7 +135,24 @@ const convertProfileDataToPayload = (
     match_with_min_age: userData.matchWithMinAge,
     max_match_distance: userData.maxMatchDistance,
     memes: userData.memes,
-    meme_seed_items: userData.memeSeedItems,
+    meme_category: userData.memeCategoryItems?.map((item) => {
+      return {
+        id: item.id,
+        name: item.serverName,
+      };
+    }),
+    meme_language: userData.memeLanguageItems?.map((item) => {
+      return {
+        id: item.id,
+        name: item.serverName,
+      };
+    }),
+    meme_seed_items: userData.memeSeedItems?.map((item) => {
+      return {
+        id: item.id,
+        name: item.serverName,
+      };
+    }),
     profile_photo: userData.profilePhoto,
     prompt: userData.prompt,
     pronouns: userData.pronouns,

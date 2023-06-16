@@ -8,17 +8,19 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Navigator } from '@navigation';
-import { Show } from '@components';
+import { Show, Toast } from '@components';
 
-import { QueryProvider } from '@providers';
+import { QueryProvider, ToastProvider } from '@providers';
 
-import { useAppInitQuery, useInit } from '@hooks';
+import { useInit } from '@hooks';
 
 import { colors } from '@foundation';
 import { useUxCam } from '@utils/UxCam';
 import { NotificationHandler } from '@utils/notifications/helper';
 
-// TODO: Remove this in production.
+// Keep the splash screen visible till we hide it.
+SplashScreen.preventAutoHideAsync();
+
 if (__DEV__) {
   import('../reactotron.config').then(() =>
     console.log('Reactotron Configured')
@@ -32,13 +34,10 @@ if (__DEV__) {
   ]);
 }
 
-// Keep the splash screen visible till we hide it.
-SplashScreen.preventAutoHideAsync();
-
 const App = () => {
   useUxCam(); // comment this line if you are working on a simulator.
   const isInitComplete = useInit();
-  useAppInitQuery();
+
   // Hide the splash screen after the initialization completes.
   useEffect(() => {
     if (isInitComplete) {
@@ -67,7 +66,9 @@ const AppWithProviders = () => {
           <PortalProvider>
             <GestureHandlerRootView style={{ flex: 1 }}>
               <StrictMode>
-                <App />
+                <ToastProvider toastComponent={Toast}>
+                  <App />
+                </ToastProvider>
               </StrictMode>
             </GestureHandlerRootView>
           </PortalProvider>

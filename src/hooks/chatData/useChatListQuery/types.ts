@@ -27,11 +27,6 @@ type MnOQueryArgs = BaseArgs<FriendChatRoom> & {
 };
 type MnOQueryResult = UseQueryResult<MnOChatRoom[]>;
 
-type AllChatRoom = FriendChatRoom | MnOChatRoom;
-
-type AllQueryArgs = { chatListType: 'both' } & BaseArgs<AllChatRoom>;
-
-type AllChatroomQueryResult = UseQueryResult<AllChatRoom[]>;
 export type {
   ArchivedQueryArgs,
   ArchivedQueryResult,
@@ -40,7 +35,4 @@ export type {
   MnOChatRoom,
   MnOQueryArgs,
   MnOQueryResult,
-  AllChatRoom,
-  AllQueryArgs,
-  AllChatroomQueryResult,
 };

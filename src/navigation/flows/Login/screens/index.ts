@@ -1,2 +1,2 @@
-export { default as FUEScreen } from './FUE';
-export { default as LoginScreen } from './Login';
+export { default as OTPScreen } from './OTP';
+export { default as PhoneNumberScreen } from './PhoneNumber';

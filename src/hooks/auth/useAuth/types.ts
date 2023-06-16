@@ -42,7 +42,7 @@ export interface Auth {
     countryCode: string;
     number: string;
     isResendAttempt?: boolean;
-  }) => Promise<FirebaseAuthTypes.ConfirmationResult | Error>;
+  }) => Promise<FirebaseAuthTypes.ConfirmationResult>;
 
   /**
    * Signs in to Firebase using phone number by confirming the given OTP. Post

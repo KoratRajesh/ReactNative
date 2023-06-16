@@ -4,11 +4,11 @@ import type { MemeSwipeAction } from '../../types';
 export interface Props {
   list: Array<MemeSwipeableItem | PromoSwipeableItem>;
   onSwipe: (args: SwipeHandlerArgs) => void;
-  onPressShare: (item: MemeSwipeableItem) => void;
+  onSharePress: (item: MemeSwipeableItem) => void;
 }
 
 interface SwipeHandlerArgs {
   action: MemeSwipeAction;
-  memeId: number;
+  data: MemeSwipeableItem | PromoSwipeableItem;
   shownAt: Date;
 }

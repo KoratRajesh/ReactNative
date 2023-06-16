@@ -112,6 +112,11 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   user_schmooze_region: string;
 }
 
+interface SeedRaw {
+  id: number;
+  name: string;
+}
+
 type UserProfilePayloadData = Partial<{
   artists: ArtistsPayloadData;
   bio: string;
@@ -126,7 +131,9 @@ type UserProfilePayloadData = Partial<{
   match_with_max_age: number;
   match_with_min_age: number;
   max_match_distance: number;
-  meme_seed_items: MemeSeed[];
+  meme_category: SeedRaw[];
+  meme_language: SeedRaw[];
+  meme_seed_items: SeedRaw[];
   memes: string[];
   profile_photo: string;
   prompt: string;
@@ -163,6 +170,8 @@ type SaveUserProfileAPIInputData = Nullable<
     matchWithMaxAge: number;
     matchWithMinAge: number;
     maxMatchDistance: number;
+    memeCategoryItems: MemeSeed[];
+    memeLanguageItems: MemeSeed[];
     memeSeedItems: MemeSeed[];
     memes: string[];
     profilePhoto: string;

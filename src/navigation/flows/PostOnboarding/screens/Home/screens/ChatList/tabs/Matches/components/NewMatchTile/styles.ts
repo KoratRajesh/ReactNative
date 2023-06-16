@@ -8,11 +8,14 @@ import {
   gridSystem,
 } from '@foundation';
 
+const CHIP_COLOR = '#C8E6F9';
+const DURATION_COLOR = '#1576B8';
+
 const styles = StyleSheet.create({
-  duration: { color: colors.white },
+  duration: { color: DURATION_COLOR },
   durationWrapper: {
     alignSelf: 'center',
-    backgroundColor: colors.bluePurple,
+    backgroundColor: CHIP_COLOR,
     borderColor: colors.white,
     borderRadius: borderRadii['sm'],
     borderWidth: borderWidths['thicker'],

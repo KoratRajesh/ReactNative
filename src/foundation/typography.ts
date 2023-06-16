@@ -15,6 +15,12 @@ interface Typeface {
 }
 
 const textVariants = {
+  'h-ultra': {
+    fontSize: 32,
+    fontFamily: GTMaruFont.Black,
+    letterSpacing: 0.26,
+    lineHeight: 40,
+  },
   h1: {
     fontSize: 24,
     fontFamily: GTMaruFont.Bold,

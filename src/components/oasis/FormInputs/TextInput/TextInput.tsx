@@ -11,12 +11,12 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import states from '../states';
+import variants, { State } from '../variants';
 
 import styles from './styles';
+import { borderWidths } from '@foundation';
 
 import type { Props } from './types';
-import { TouchableOpacity } from 'react-native-gesture-handler';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 const AnimatedTextInput = Animated.createAnimatedComponent(RNTextInput);
@@ -35,9 +35,9 @@ const TextInput = forwardRef<RNTextInput, Props>(
       iconPosition = 'left',
       isDisabled = false,
       isInvalid = false,
+      variant = 'v1',
       onFocus,
       onBlur,
-      onIconPress,
       ...props
     },
     ref
@@ -67,7 +67,7 @@ const TextInput = forwardRef<RNTextInput, Props>(
       }
     };
 
-    let inputState: keyof typeof states = 'default';
+    let inputState: State = 'default';
     if (isDisabled) {
       inputState = 'disabled';
     } else if (isInvalid) {
@@ -81,10 +81,16 @@ const TextInput = forwardRef<RNTextInput, Props>(
       borderColor,
       placeholderColor,
       color: textColor,
-    } = states[inputState];
+    } = variants[variant][inputState];
 
     const wrapperStyle = useAnimatedStyle(() => {
+      let borderWidth: number = borderWidths['zero'];
+      if (variant === 'v1' || isInvalid || isFocused) {
+        borderWidth = borderWidths['thick'];
+      }
+
       return {
+        borderWidth: withTiming(borderWidth, TIMING_CONFIG),
         backgroundColor: withTiming(backgroundColor, TIMING_CONFIG),
         borderColor: withTiming(borderColor, TIMING_CONFIG),
         flexDirection: iconPosition === 'right' ? 'row-reverse' : 'row',
@@ -97,11 +103,15 @@ const TextInput = forwardRef<RNTextInput, Props>(
 
     return (
       <AnimatedPressable
-        style={[styles.wrapper, wrapperStyle, style]}
+        style={[
+          styles.wrapper,
+          variant === 'experimental' ? styles.experimentalWrapper : null,
+          wrapperStyle,
+          style,
+        ]}
         onPress={focusInput}
       >
-        <TouchableOpacity onPress={onIconPress}>{icon}</TouchableOpacity>
-
+        {icon}
         <AnimatedTextInput
           ref={ref ?? inputRef}
           cursorColor={borderColor}

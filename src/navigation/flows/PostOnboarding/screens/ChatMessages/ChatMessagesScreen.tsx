@@ -8,9 +8,6 @@ import {
 } from './screens';
 
 import { ReplyProvider } from './providers';
-import { ToastProvider } from '@providers';
-
-import { Toast } from '@components';
 
 import navigatorOptions from '../../../navigatorOptions';
 
@@ -22,30 +19,28 @@ const ChatMessagesScreenStack =
 const ChatMessagesScreen = () => {
   return (
     <ReplyProvider>
-      <ToastProvider toastComponent={Toast}>
-        <ChatMessagesScreenStack.Navigator
-          initialRouteName="NonCSChatMessagesList"
-          screenOptions={navigatorOptions}
-        >
-          <ChatMessagesScreenStack.Screen
-            component={CSChatMessagesListScreen}
-            name="CSChatMessagesList"
-          />
-          <ChatMessagesScreenStack.Screen
-            component={NonCSChatMessagesListScreen}
-            name="NonCSChatMessagesList"
-          />
-          <ChatMessagesScreenStack.Screen
-            component={MessageMediaScreen}
-            name="MessageMedia"
-          />
-          <ChatMessagesScreenStack.Screen
-            component={SelectedChatMessageScreen}
-            name="SelectedChatMessage"
-            options={{ presentation: 'transparentModal' }}
-          />
-        </ChatMessagesScreenStack.Navigator>
-      </ToastProvider>
+      <ChatMessagesScreenStack.Navigator
+        initialRouteName="NonCSChatMessagesList"
+        screenOptions={navigatorOptions}
+      >
+        <ChatMessagesScreenStack.Screen
+          component={CSChatMessagesListScreen}
+          name="CSChatMessagesList"
+        />
+        <ChatMessagesScreenStack.Screen
+          component={NonCSChatMessagesListScreen}
+          name="NonCSChatMessagesList"
+        />
+        <ChatMessagesScreenStack.Screen
+          component={MessageMediaScreen}
+          name="MessageMedia"
+        />
+        <ChatMessagesScreenStack.Screen
+          component={SelectedChatMessageScreen}
+          name="SelectedChatMessage"
+          options={{ presentation: 'transparentModal' }}
+        />
+      </ChatMessagesScreenStack.Navigator>
     </ReplyProvider>
   );
 };

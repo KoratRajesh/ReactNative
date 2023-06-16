@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
+  experimentalWrapper: { borderWidth: borderWidths['zero'] },
   thumbWrapper: {
     aspectRatio: 1 / 1,
     width: dimensions[5],

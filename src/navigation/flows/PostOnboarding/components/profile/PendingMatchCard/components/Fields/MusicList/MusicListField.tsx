@@ -24,7 +24,11 @@ const MusicListField = ({ data, ownerName }: Props) => {
 
     return (
       <Pressable key={artist.externalId} onPress={showModal}>
-        <TileChip imageUrl={artist.thumbnailUrl} label={artist.name} />
+        <TileChip
+          imageUrl={artist.thumbnailUrl}
+          label={artist.name}
+          variant="experimental"
+        />
       </Pressable>
     );
   });

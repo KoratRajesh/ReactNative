@@ -7,7 +7,11 @@ import { colors } from '@foundation';
 
 import type { Props } from './types';
 
-const ProgressBar = ({ progress, color = colors.lilacPurple }: Props) => {
+const ProgressBar = ({
+  progress,
+  borderColor = colors.black,
+  color = colors.lilacPurple,
+}: Props) => {
   const progressAnimation = useSharedValue(0);
   useEffect(() => {
     progressAnimation.value = withSpring(Math.min(progress, 100), {
@@ -15,7 +19,13 @@ const ProgressBar = ({ progress, color = colors.lilacPurple }: Props) => {
     });
   }, [progress, progressAnimation]);
 
-  return <ProgressBarBase color={color} progress={progressAnimation} />;
+  return (
+    <ProgressBarBase
+      borderColor={borderColor}
+      color={color}
+      progress={progressAnimation}
+    />
+  );
 };
 
 export default ProgressBar;

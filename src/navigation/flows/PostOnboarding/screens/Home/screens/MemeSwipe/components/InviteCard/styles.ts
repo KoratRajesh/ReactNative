@@ -1,41 +1,48 @@
-import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
-export const styles = StyleSheet.create({
-  buttonView: { marginHorizontal: dimensions[5], marginTop: dimensions[3] },
-  extraText: {
-    marginBottom: dimensions[8],
-    textAlign: 'center',
-  },
-  helpText: {
-    marginTop: dimensions[15],
-    textAlign: 'center',
-  },
-  image: {
-    borderRadius: 320,
-    height: 184,
-    marginHorizontal: 74,
-    marginTop: dimensions[6],
-    width: 184,
-  },
+import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 
-  moreFunText: {
-    paddingHorizontal: dimensions[4.5],
-    paddingVertical: dimensions[2],
-    textAlign: 'center',
+export const styles = StyleSheet.create({
+  buttonWrapper: {
+    alignItems: 'center',
+    gap: dimensions[3],
   },
-  moreFunView: {
+  buttonWrapperText: { color: colors.onyx },
+  contentWrapper: {
+    alignItems: 'center',
+    gap: dimensions[8],
+  },
+  descriptionContentWrapper: {
+    gap: dimensions[2],
+    width: '100%',
+  },
+  header: {
+    alignItems: 'center',
+    gap: dimensions[3],
+    justifyContent: 'center',
+  },
+  headerDescription: { textAlign: 'center' },
+  image: {
+    aspectRatio: 1 / 1,
+    borderRadius: borderRadii['full'],
+    height: dimensions[48],
+  },
+  moreFunText: { textAlign: 'center' },
+  moreFunWrapper: {
     backgroundColor: colors.coolMint4,
     borderRadius: dimensions[3],
-    marginBottom: dimensions[2],
-    marginHorizontal: 14,
+    paddingVertical: dimensions[2],
+    width: '100%',
   },
   notifyText: {
+    color: colors.onyx,
     textAlign: 'center',
   },
-  waitingListText: {
-    marginBottom: dimensions[3],
-    marginTop: dimensions[8],
-    textAlign: 'center',
+  wrapper: {
+    flexDirection: 'column',
+    flexGrow: 1,
+    justifyContent: 'space-between',
+    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    paddingVertical: dimensions[6.5],
   },
 });
