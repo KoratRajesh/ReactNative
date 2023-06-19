@@ -5,10 +5,3 @@ export interface Props {
   swipeCutoffX: number;
   swipeCutoffY: number;
 }
-
-export interface GradientOverlayProps {
-  children: ReactNode;
-  colors: string[];
-  end: number;
-  start: number;
-}

@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
   thumb: {
     aspectRatio: 1 / 1,
     backgroundColor: colors.flashWhite,
-    borderColor: colors.black,
+    borderColor: colors.deepDarkBlue,
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.thicker,
     height: THUMB_SIZE,
@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
   },
   thumbLabelWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.titanPurple,
+    backgroundColor: colors.paleBlue,
     borderRadius: borderRadii['2xs'],
     height: THUMB_LABEL_HEIGHT,
     justifyContent: 'center',

@@ -24,6 +24,10 @@ const RangeSlider = ({
   min,
   onChange,
 }: Props) => {
+  const initialValuesRef = useRef({
+    end: initialEnd,
+    start: initialStart,
+  });
   const [width, setWidth] = useState(() =>
     gridSystem.nestedGrid.getWidthByColumns(6)
   );
@@ -34,10 +38,6 @@ const RangeSlider = ({
   const firstThumbTranslationX = useSharedValue(0);
   const secondThumbTranslationX = useSharedValue(width - THUMB_SIZE);
 
-  const initialValuesRef = useRef({
-    start: initialStart ?? min,
-    end: initialEnd ?? max,
-  });
   useEffect(() => {
     const initialStartValue = initialValuesRef.current.start;
     const firstThumbProportion = (initialStartValue - min) / (max - min);

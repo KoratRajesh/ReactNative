@@ -132,6 +132,7 @@ type UserProfilePayloadData = Partial<{
   match_with_min_age: number;
   max_match_distance: number;
   meme_category: SeedRaw[];
+  meme_interest: SeedRaw[];
   meme_language: SeedRaw[];
   meme_seed_items: SeedRaw[];
   memes: string[];
@@ -171,6 +172,7 @@ type SaveUserProfileAPIInputData = Nullable<
     matchWithMinAge: number;
     maxMatchDistance: number;
     memeCategoryItems: MemeSeed[];
+    memeInterestItems: MemeSeed[];
     memeLanguageItems: MemeSeed[];
     memeSeedItems: MemeSeed[];
     memes: string[];

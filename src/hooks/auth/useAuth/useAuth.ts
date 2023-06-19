@@ -24,10 +24,16 @@ const useAuth = create<Auth>((set, get) => ({
       };
     });
   },
-  restoreData: () => {
+  restoreData: async () => {
     const authToken = primitiveStorage.getString(StorageKeys.AuthToken) ?? null;
+    if (!authToken) {
+      return;
+    }
     const isOnboardingComplete =
       primitiveStorage.getBoolean(StorageKeys.IsOnboardingComplete) ?? null;
+    // const { isOnboardingComplete } = await getUserProfile({
+    //   authToken: authToken as string,
+    // });
     set({ token: authToken, meta: { isOnboardingComplete } });
   },
   listenToFirebaseAuthState: (callback) => auth().onAuthStateChanged(callback),

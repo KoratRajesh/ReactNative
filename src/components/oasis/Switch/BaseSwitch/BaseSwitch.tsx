@@ -43,7 +43,7 @@ const BaseSwitch = ({
 
   const wrapperStyle = useAnimatedStyle(() => {
     const unselectedColor = isExperimentalVariant
-      ? colors.white
+      ? colors.chillGrey5
       : colors.flashWhiteExtraLight;
     const selectedColor = isExperimentalVariant
       ? EXPERIMENTAL_SELECTED_COLOR

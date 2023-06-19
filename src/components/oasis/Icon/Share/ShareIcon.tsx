@@ -83,18 +83,10 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * In the above example, the `ShareIcon` icon will be `pink` in color irrespective of
  * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
-const ShareIcon = ({
-  color,
-  fillColor = colors.white,
-  size = dimensions[4],
-}: Props) => {
+const ShareIcon = ({ color, size = dimensions[4] }: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
-      <Svg fill="none" height="100%" viewBox="0 0 16 16" width="100%">
-        <Path
-          d="M8.605 5.882c-4.894.576-7.323 1.974-7.84 6.974-.03.288.308.455.524.262 2.764-2.457 4.202-3.283 7.316-3v4.174c0 .29.355.433.556.223l5.929-6.213a.323.323 0 0 0 .002-.443L9.164 1.502a.323.323 0 0 0-.559.22v4.16Z"
-          fill={fillColor}
-        />
+      <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">
         <Show fallback={<AnimatedIconPaths />} when={!!color}>
           <IconPaths color={color} />
         </Show>
@@ -105,19 +97,11 @@ const ShareIcon = ({
 
 const IconPaths = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
   return (
-    <>
-      <Path
-        d="M8.605 5.882c-4.894.576-7.323 1.974-7.84 6.974-.03.288.308.455.524.262 2.764-2.457 4.202-3.283 7.316-3v4.174c0 .29.355.433.556.223l5.929-6.213a.323.323 0 0 0 .002-.443L9.164 1.502a.323.323 0 0 0-.559.22v4.16Z"
-        stroke={color}
-        strokeWidth={1.419}
-      />
-      <Path
-        d="M8.605 5.882c-4.894.576-7.323 1.974-7.84 6.974-.03.288.308.455.524.262 2.764-2.457 4.202-3.283 7.316-3v4.174c0 .29.355.433.556.223l5.929-6.213a.323.323 0 0 0 .002-.443L9.164 1.502a.323.323 0 0 0-.559.22v4.16Z"
-        stroke={color}
-        strokeOpacity={0.2}
-        strokeWidth={1.419}
-      />
-    </>
+    <Path
+      d="M12.908 8.823c-7.342.864-10.985 2.96-11.761 10.461-.045.432.463.682.787.394 4.146-3.686 6.303-4.926 10.974-4.501v6.261c0 .437.533.65.834.334l8.893-9.318a.484.484 0 00.004-.665l-8.893-9.536a.484.484 0 00-.838.33v6.24z"
+      stroke={color}
+      strokeWidth={1.419}
+    />
   );
 };
 
@@ -130,19 +114,11 @@ const AnimatedIconPaths = () => {
   );
 
   return (
-    <>
-      <AnimatedPath
-        animatedProps={animatedProps}
-        d="M8.605 5.882c-4.894.576-7.323 1.974-7.84 6.974-.03.288.308.455.524.262 2.764-2.457 4.202-3.283 7.316-3v4.174c0 .29.355.433.556.223l5.929-6.213a.323.323 0 0 0 .002-.443L9.164 1.502a.323.323 0 0 0-.559.22v4.16Z"
-        strokeWidth={1.419}
-      />
-      <AnimatedPath
-        animatedProps={animatedProps}
-        d="M8.605 5.882c-4.894.576-7.323 1.974-7.84 6.974-.03.288.308.455.524.262 2.764-2.457 4.202-3.283 7.316-3v4.174c0 .29.355.433.556.223l5.929-6.213a.323.323 0 0 0 .002-.443L9.164 1.502a.323.323 0 0 0-.559.22v4.16Z"
-        strokeOpacity={0.2}
-        strokeWidth={1.419}
-      />
-    </>
+    <AnimatedPath
+      animatedProps={animatedProps}
+      d="M12.908 8.823c-7.342.864-10.985 2.96-11.761 10.461-.045.432.463.682.787.394 4.146-3.686 6.303-4.926 10.974-4.501v6.261c0 .437.533.65.834.334l8.893-9.318a.484.484 0 00.004-.665l-8.893-9.536a.484.484 0 00-.838.33v6.24z"
+      strokeWidth={1.419}
+    />
   );
 };
 

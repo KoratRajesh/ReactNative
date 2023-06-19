@@ -28,7 +28,7 @@ const Icon = () => {
 
   return (
     <Show when={!!imageUrl}>
-      <Image source={imageUrl} style={styles.image} />
+      <Image contentFit="cover" source={imageUrl} style={styles.image} />
     </Show>
   );
 };

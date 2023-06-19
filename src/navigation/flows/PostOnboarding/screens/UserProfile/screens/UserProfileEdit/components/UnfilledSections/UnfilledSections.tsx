@@ -1,9 +1,9 @@
 import { Image, Pressable, View } from 'react-native';
 
-import { Show, StyledText, WavyDivider } from '@components';
+import { Show, StyledText } from '@components';
 import SectionHeader from '../SectionHeader';
 
-import { useUnfilledSectionList } from '../../hooks';
+import { useUnfilledSections } from '../../hooks';
 
 import styles from './styles';
 
@@ -30,7 +30,7 @@ const SECTION_DATA = {
     imageSource: require('@images/user-profile-edit-screen/school.webp'),
     label: 'School',
   },
-  WATCHLIST: {
+  SHOWS: {
     imageSource: require('@images/user-profile-edit-screen/tv.webp'),
     label: 'Shows',
   },
@@ -40,8 +40,8 @@ const SECTION_DATA = {
   },
 } satisfies ProfileSectionsDataMap;
 
-const UnfilledSections = ({ pressHandlers }: Props) => {
-  const { list: unfilledSections } = useUnfilledSectionList();
+const UnfilledSections = ({ pressHandler }: Props) => {
+  const { list: unfilledSections } = useUnfilledSections();
   const hasUnfilledSections = unfilledSections.length > 0;
 
   const renderedSections = unfilledSections.map((sectionName) => {
@@ -52,7 +52,7 @@ const UnfilledSections = ({ pressHandlers }: Props) => {
         key={sectionName}
         imageSource={sectionData.imageSource}
         label={sectionData.label}
-        onPress={pressHandlers[sectionName]}
+        onPress={() => pressHandler(sectionData.label)}
       />
     );
   });
@@ -64,7 +64,7 @@ const UnfilledSections = ({ pressHandlers }: Props) => {
   return (
     <Show when={hasUnfilledSections}>
       <View style={styles.wrapper}>
-        <WavyDivider />
+        {/* <WavyDivider /> */}
         <View style={styles.contentWrapper}>
           <SectionHeader
             heading="Profile sections"

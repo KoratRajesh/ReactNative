@@ -77,7 +77,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
           <Show when={!isAppAvailabilityStatusLoading}>
             <Show
               fallback={<InviteCard />}
-              when={!appAvailabilityStatus?.isLaunched}
+              when={!!appAvailabilityStatus?.isLaunched}
             >
               <ContentContainer
                 onMatchWidgetPress={navigateToMatchSuggestionsTab}
@@ -93,7 +93,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 const ContentContainer = ({ onMatchWidgetPress }: ContentContainerProps) => {
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataList = data?.list ?? [];
-
   const queryClient = useQueryClient();
   const { data: matchEquationData } = useMatchEquationQuery();
   const { mutate } = useSwipeContentMutation({

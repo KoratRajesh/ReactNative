@@ -4,4 +4,5 @@ export interface Props {
   min: number;
   max: number;
   onChange?: (value: number) => void;
+  variant?: 'v1' | 'experimental';
 }

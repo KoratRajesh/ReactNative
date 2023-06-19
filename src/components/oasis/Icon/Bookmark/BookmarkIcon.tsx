@@ -10,7 +10,8 @@ import { animatedIconPropAdapter } from '@utils';
 
 import { colors, dimensions } from '@foundation';
 
-import type { AnimatedIconPathProps, IconPathProps, Props } from './types';
+import type { IconPathProps } from './types';
+import type { Props as BaseProps } from '../types';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -83,25 +84,18 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * In the above example, the `BookmarkIcon` icon will be `pink` in color irrespective of
  * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
-const BookmarkIcon = ({
-  color,
-  fillColor = colors.white,
-  size = dimensions[4],
-}: Props) => {
+const BookmarkIcon = ({ color, size = dimensions[4] }: BaseProps) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
-      <Svg fill="none" height="100%" viewBox="0 0 16 16" width="100%">
+      <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">
         <G clipPath="url(#a)">
-          <Show
-            fallback={<AnimatedIconPath fillColor={fillColor} />}
-            when={!!color}
-          >
-            <IconPath color={color} fillColor={fillColor} />
+          <Show fallback={<AnimatedIconPath />} when={!!color}>
+            <IconPath color={color} />
           </Show>
         </G>
         <Defs>
           <ClipPath id="a">
-            <Path d="M0 0h16v16H0z" fill="#fff" />
+            <Path d="M0 0H24V24H0z" />
           </ClipPath>
         </Defs>
       </Svg>
@@ -109,14 +103,11 @@ const BookmarkIcon = ({
   );
 };
 
-const IconPath = ({
-  color = colors.vampireBlack,
-  fillColor = colors.white,
-}: IconPathProps) => {
+const IconPath = ({ color = colors.vampireBlack }: IconPathProps) => {
   return (
     <Path
-      d="M12.97 13.424a.59.59 0 0 1-.993.387l-3.244-3.067a1.067 1.067 0 0 0-1.466 0L4.023 13.81a.59.59 0 0 1-.994-.387 77.655 77.655 0 0 1-.05-10.133c.065-1.108.992-1.958 2.102-1.958h5.838c1.11 0 2.037.85 2.103 1.958.2 3.375.19 6.759-.051 10.133Z"
-      fill={fillColor}
+      d="M19.457 20.136a.885.885 0 01-1.491.58l-4.867-4.6a1.6 1.6 0 00-2.198 0l-4.866 4.6a.885.885 0 01-1.491-.58 116.48 116.48 0 01-.076-15.2C4.566 3.277 5.958 2 7.622 2h8.757c1.664 0 3.055 1.275 3.154 2.937.3 5.062.285 10.138-.076 15.2z"
+      fill={colors.transparent}
       stroke={color}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -125,9 +116,7 @@ const IconPath = ({
   );
 };
 
-const AnimatedIconPath = ({
-  fillColor = colors.white,
-}: AnimatedIconPathProps) => {
+const AnimatedIconPath = () => {
   const animatedColor = useAnimatedIconColor();
   const animatedProps = useAnimatedProps(
     () => ({ stroke: animatedColor.value }),
@@ -138,8 +127,7 @@ const AnimatedIconPath = ({
   return (
     <AnimatedPath
       animatedProps={animatedProps}
-      d="M12.97 13.424a.59.59 0 0 1-.993.387l-3.244-3.067a1.067 1.067 0 0 0-1.466 0L4.023 13.81a.59.59 0 0 1-.994-.387 77.655 77.655 0 0 1-.05-10.133c.065-1.108.992-1.958 2.102-1.958h5.838c1.11 0 2.037.85 2.103 1.958.2 3.375.19 6.759-.051 10.133Z"
-      fill={fillColor}
+      d="M19.457 20.136a.885.885 0 01-1.491.58l-4.867-4.6a1.6 1.6 0 00-2.198 0l-4.866 4.6a.885.885 0 01-1.491-.58 116.48 116.48 0 01-.076-15.2C4.566 3.277 5.958 2 7.622 2h8.757c1.664 0 3.055 1.275 3.154 2.937.3 5.062.285 10.138-.076 15.2z"
       strokeLinecap="round"
       strokeLinejoin="round"
       strokeWidth={1.6}

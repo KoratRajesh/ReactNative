@@ -15,7 +15,7 @@ export const EXTRA_PROFILE_SECTIONS = [
   'PHOTOS',
   'PROMPT',
   'SCHOOL',
-  'WATCHLIST',
+  'SHOWS',
   'WORK',
 ] as const;
 

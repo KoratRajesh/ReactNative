@@ -2,12 +2,18 @@ import { useEffect } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
+  AgeFormScreen,
+  MatchPreferencesInitScreen,
   MatchPreferencesScreen,
   MemeLanguageScreen,
   MemePreferenceResultsScreen,
   MemeVibeScreen,
+  NameGenderFormScreen,
+  OnboardingInitScreen,
   PermissionsScreen,
+  ProfessionScreen,
   ProfileFormScreen,
+  ProfilePicFormScreen,
   UserDetailsFormFieldAttributes,
 } from './screens';
 
@@ -22,10 +28,18 @@ import {
   OnboardingFlowStackParamList,
   Props,
 } from './types';
+import type { AgeRoute, ProfessionRoute } from './screens';
+import { ToastProvider } from '@providers';
+import { Toast } from '@components';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
 
+const initialAgeFormParams: AgeRoute = { gender: null, firstName: '' };
+const initialProfessionParams: ProfessionRoute = {
+  ...initialAgeFormParams,
+  dob: new Date().toISOString(),
+};
 const formFields = [
   {
     name: 'NAME',
@@ -59,39 +73,69 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     initializeProgress(0, stepsCount);
   }, [initializeProgress]);
 
+  // While adding new screens, arrange according to the UX flow
   return (
-    <FinishOnboardingProvider handler={onComplete}>
-      <OnboardingFlowStack.Navigator
-        initialRouteName="ProfileForm"
-        screenOptions={navigatorOptions}
-      >
-        <OnboardingFlowStack.Screen
-          component={ProfileFormScreen}
-          initialParams={{ formFields }}
-          name="ProfileForm"
-        />
-        <OnboardingFlowStack.Screen
-          component={MatchPreferencesScreen}
-          name="MatchPreferences"
-        />
-        <OnboardingFlowStack.Screen
-          component={MemeVibeScreen}
-          name="MemeVibe"
-        />
-        <OnboardingFlowStack.Screen
-          component={MemeLanguageScreen}
-          name="MemeLanguage"
-        />
-        <OnboardingFlowStack.Screen
-          component={MemePreferenceResultsScreen}
-          name="MemePreferenceResults"
-        />
-        <OnboardingFlowStack.Screen
-          component={PermissionsScreen}
-          name="Permissions"
-        />
-      </OnboardingFlowStack.Navigator>
-    </FinishOnboardingProvider>
+    <ToastProvider toastComponent={Toast}>
+      <FinishOnboardingProvider handler={onComplete}>
+        <OnboardingFlowStack.Navigator
+          initialRouteName="OnboardingInit"
+          screenOptions={navigatorOptions}
+        >
+          <OnboardingFlowStack.Screen
+            component={OnboardingInitScreen}
+            name="OnboardingInit"
+          />
+          <OnboardingFlowStack.Screen
+            component={ProfilePicFormScreen}
+            name="ProfilePicForm"
+          />
+          <OnboardingFlowStack.Screen
+            component={NameGenderFormScreen}
+            name="NameGenderForm"
+          />
+          <OnboardingFlowStack.Screen
+            component={AgeFormScreen}
+            initialParams={initialAgeFormParams}
+            name="AgeForm"
+          />
+          <OnboardingFlowStack.Screen
+            component={ProfessionScreen}
+            initialParams={initialProfessionParams}
+            name="Profession"
+          />
+          <OnboardingFlowStack.Screen
+            component={ProfileFormScreen}
+            initialParams={{ formFields }}
+            name="ProfileForm"
+          />
+
+          <OnboardingFlowStack.Screen
+            component={MatchPreferencesInitScreen}
+            name="MatchPreferencesInit"
+          />
+          <OnboardingFlowStack.Screen
+            component={MatchPreferencesScreen}
+            name="MatchPreferences"
+          />
+          <OnboardingFlowStack.Screen
+            component={MemeVibeScreen}
+            name="MemeVibe"
+          />
+          <OnboardingFlowStack.Screen
+            component={MemeLanguageScreen}
+            name="MemeLanguage"
+          />
+          <OnboardingFlowStack.Screen
+            component={MemePreferenceResultsScreen}
+            name="MemePreferenceResults"
+          />
+          <OnboardingFlowStack.Screen
+            component={PermissionsScreen}
+            name="Permissions"
+          />
+        </OnboardingFlowStack.Navigator>
+      </FinishOnboardingProvider>
+    </ToastProvider>
   );
 };
 

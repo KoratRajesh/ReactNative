@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['full'],
     borderWidth: borderWidths['thickest'],
     overflow: 'hidden',
-    width: dimensions[9],
+    width: dimensions[11],
   },
   circleWrapper: {
     alignItems: 'center',

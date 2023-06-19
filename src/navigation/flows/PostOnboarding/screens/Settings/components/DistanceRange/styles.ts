@@ -1,20 +1,33 @@
 import { StyleSheet } from 'react-native';
 
 import { colors, dimensions } from '@foundation';
+const TEXT_COLOR = '#0F5E92';
 
 const styles = StyleSheet.create({
   description: {
     color: colors.onyx,
-    flex: 1,
   },
   distanceHeaderWrapper: {
     alignItems: 'flex-start',
-    flexDirection: 'row',
+    flexDirection: 'column',
     justifyContent: 'space-between',
   },
   distanceRangeWrapper: { gap: dimensions[1.5] },
-  radioTileWrapper: { flexDirection: 'row' },
-  rangeText: { color: colors.lilacPurple },
+  distanceText: { color: TEXT_COLOR },
+  radioTileWrapper: { flexDirection: 'row', flex: 1 },
+  rangeText: { color: colors.black },
+
+  switchView: {
+    alignItems: 'flex-start',
+    backgroundColor: colors.transparent,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  textContainer: {
+    flex: 0.8, // 80% width
+  },
+  title: { color: colors.onyx },
   wrapper: { gap: dimensions[5.5] },
 });
 

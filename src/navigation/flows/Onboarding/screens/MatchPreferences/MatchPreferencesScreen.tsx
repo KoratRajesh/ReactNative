@@ -1,31 +1,20 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  InnerShadowView,
-  OutlinedText,
-  ScreenFrame,
-  WavyBottomSheetHost,
-} from '@components';
+import { OutlinedText, ScreenFrame, WavyBottomSheetHost } from '@components';
 import { ProfileProgressBar } from '../../components';
 import { Form } from './components';
 
 import { useProfileProgress } from '../../hooks';
 
 import styles from './styles';
-import { dimensions, innerShadows } from '@foundation';
+import { dimensions } from '@foundation';
 
 import type { Props } from './types';
 
 const MatchPreferencesScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
-
-  const shadowAttributes = innerShadows['sm'];
-  const shadowOffset = {
-    x: shadowAttributes.x,
-    y: shadowAttributes.y,
-  };
 
   const increaseProgress = useProfileProgress(
     (progress) => progress.increaseProgress
@@ -43,10 +32,7 @@ const MatchPreferencesScreen = ({ navigation }: Props) => {
         </OutlinedText>
         <View style={styles.innerWrapper}>
           <ProfileProgressBar />
-          <InnerShadowView shadowOffset={shadowOffset} style={styles.card}>
-            {/* TODO: Provide initial data after loading it. */}
-            <Form onSubmit={submitHandler} />
-          </InnerShadowView>
+          <Form onSubmit={submitHandler} />
         </View>
         <WavyBottomSheetHost />
       </View>

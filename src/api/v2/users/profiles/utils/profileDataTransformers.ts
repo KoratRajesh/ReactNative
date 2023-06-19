@@ -141,6 +141,12 @@ const convertProfileDataToPayload = (
         name: item.serverName,
       };
     }),
+    meme_interest: userData.memeInterestItems?.map((item) => {
+      return {
+        id: item.id,
+        name: item.serverName,
+      };
+    }),
     meme_language: userData.memeLanguageItems?.map((item) => {
       return {
         id: item.id,

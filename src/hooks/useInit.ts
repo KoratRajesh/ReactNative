@@ -6,16 +6,20 @@ import Constants from 'expo-constants';
 import { loadAsync as loadFontsAsync } from 'expo-font';
 import appsFlyer from 'react-native-appsflyer';
 import { GiphySDK } from '@giphy/react-native-sdk';
-import UxCam from 'react-native-ux-cam';
+import { Audio } from 'expo-av';
+
+// import UxCam from 'react-native-ux-cam';
 
 import { useAuth } from './auth';
 
-import { primitiveStorage, StorageKeys, UserInfoStorageKeys } from '@storage';
+import { primitiveStorage, StorageKeys } from '@storage';
+import { useCountryCodeQuery } from '@hooks';
+import messaging from '@react-native-firebase/messaging';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
 const GIPHY_API_KEY: string = Constants.expoConfig?.extra?.giphyApiKey;
-const UXCAM_APP_KEY: string = Constants.expoConfig?.extra?.uxCamAppKey;
+// const UXCAM_APP_KEY: string = Constants.expoConfig?.extra?.uxCamAppKey;
 
 /** Sets up initial resources such as fonts, previously-saved auth token, etc. */
 const useInit = () => {
@@ -25,7 +29,7 @@ const useInit = () => {
   );
 
   const restoreData = useAuth((auth) => auth.restoreData);
-
+  useCountryCodeQuery();
   // Performs all the critical operations before the user starts interacting with the app.
   useEffect(() => {
     const loadCriticalContent = async () => {
@@ -37,7 +41,7 @@ const useInit = () => {
       });
 
       // Read the saved value of "Auth Token" from storage and load it in memory/store.
-      restoreData();
+      await restoreData();
 
       await fontLoadingPromise;
 
@@ -72,6 +76,25 @@ const useInit = () => {
       }
     );
 
+    messaging().onNotificationOpenedApp((remoteMessage) => {
+      console.log(
+        'Notification caused app to open from background state:',
+        remoteMessage.notification
+      );
+    });
+
+    // Check whether an initial notification is available
+    messaging()
+      .getInitialNotification()
+      .then((remoteMessage) => {
+        if (remoteMessage) {
+          console.log(
+            'Notification caused app to open from quit state:',
+            remoteMessage.notification
+          );
+        }
+      });
+
     /**
      * @desciption Listens to changes in Network state and updates React Query.
      * @refer {@link https://tanstack.com/query/v4/docs/react-native#online-status-management}
@@ -95,41 +118,36 @@ const useInit = () => {
       }
     );
 
-    // SDK Configurations
-    if (!__DEV__) {
-      // Giphy SDK configuration
-      GiphySDK.configure({ apiKey: GIPHY_API_KEY });
+    // Giphy SDK configuration
+    GiphySDK.configure({ apiKey: GIPHY_API_KEY });
 
-      // Appsflyer SDK configuration
-      appsFlyer.initSdk({
-        devKey: APPSFLYER_KEYS.devKey,
-        isDebug: false,
-        appId: APPSFLYER_KEYS.appId,
-        timeToWaitForATTUserAuthorization: 10, //for iOS 14.5
-      });
-      appsFlyer.setAppInviteOneLinkID(APPSFLYER_KEYS.oneLinkId);
+    // Appsflyer SDK configuration
+    appsFlyer.initSdk({
+      devKey: APPSFLYER_KEYS.devKey,
+      isDebug: false,
+      appId: APPSFLYER_KEYS.appId,
+      timeToWaitForATTUserAuthorization: 10, //for iOS 14.5
+    });
+    appsFlyer.setAppInviteOneLinkID(APPSFLYER_KEYS.oneLinkId);
 
-      // UXCam SDK configuration
-      // {UxCam.optIntoSchematicRecordings} - Add this to enable iOS screen recordings.
-      UxCam.optIntoSchematicRecordings();
-      UxCam.enableAdvancedGestureRecognizers(false);
-      UxCam.startWithConfiguration({
-        userAppKey: UXCAM_APP_KEY,
-        enableAutomaticScreenNameTagging: false,
-      });
+    // UXCam SDK configuration
 
-      const userId = primitiveStorage.getNumber(UserInfoStorageKeys.UserId);
-      if (userId) {
-        UxCam.setUserIdentity(userId.toString());
-      }
-    }
+    // UxCam.optIntoSchematicRecordings; // - Add this to enable iOS screen recordings.
+
+    // UxCam.optIntoSchematicRecordings();
+    // UxCam.enableAdvancedGestureRecognizers(false);
+    // UxCam.startWithConfiguration({
+    //   userAppKey: UXCAM_APP_KEY,
+    //   enableAutomaticScreenNameTagging: false,
+    // });
+
+    //Audio enabled in IOS
+    Audio.setAudioModeAsync({ playsInSilentModeIOS: true });
 
     const unsubscribeEverything = () => {
       unsubscribeTokenChange();
-      if (!__DEV__) {
-        appStateSubscription.remove();
-        UxCam.stopSessionAndUploadData();
-      }
+      appStateSubscription.remove();
+      // UxCam.stopSessionAndUploadData();
     };
 
     return unsubscribeEverything;

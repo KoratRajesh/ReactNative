@@ -147,14 +147,17 @@ const PeopleSectionGroup = ({ data, onContactsOpen, onSubmit }: Props) => {
             </DMSection>
           }
         >
-          <Show when={permissionStatus === 'GRANTED'}>
-            <ContactsSection
-              selectedContacts={selectedData.contacts}
-              onSearch={onContactsOpen}
-              onSelect={contactsSelectHandler}
-            >
-              <ContactsPermissionCard onSharePress={onContactsOpen} />
-            </ContactsSection>
+          <Show
+            when={permissionStatus !== 'GRANTED'}
+            fallback={
+              <ContactsSection
+                selectedContacts={selectedData.contacts}
+                onSearch={onContactsOpen}
+                onSelect={contactsSelectHandler}
+              />
+            }
+          >
+            <ContactsPermissionCard onSharePress={onContactsOpen} />
           </Show>
         </Show>
       </View>

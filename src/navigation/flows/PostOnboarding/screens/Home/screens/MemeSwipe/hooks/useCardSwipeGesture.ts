@@ -37,7 +37,7 @@ const useCardSwipeGesture = ({
   const swipeGesture = Gesture.Pan()
     .enabled(isEnabled)
     .onUpdate((e) => {
-      translationX.value = e.translationX;
+      translationX.value = e.translationX * 1.5;
       translationY.value = e.translationY;
     })
     .onEnd(() => {

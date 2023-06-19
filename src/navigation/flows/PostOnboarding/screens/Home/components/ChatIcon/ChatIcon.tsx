@@ -31,7 +31,7 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
         stroke: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.black, colors.vampireBlack]
+          [colors.mossGreen, colors.steelBlue]
         ),
       };
     },

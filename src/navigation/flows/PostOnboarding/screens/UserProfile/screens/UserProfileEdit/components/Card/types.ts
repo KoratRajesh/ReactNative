@@ -1,0 +1,12 @@
+import { RefObject } from 'react';
+import { FieldRef } from '../Fields';
+
+export type RefMap = {
+  Memes: RefObject<FieldRef>;
+  Music: RefObject<FieldRef>;
+  Photos: RefObject<FieldRef>;
+  Prompt: RefObject<FieldRef>;
+  School: RefObject<FieldRef>;
+  Shows: RefObject<FieldRef>;
+  Work: RefObject<FieldRef>;
+};

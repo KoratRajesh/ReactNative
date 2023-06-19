@@ -42,8 +42,8 @@ export type SaveShareMemeInteractionAPIPayload = {
 
 export interface SaveShareMemeInteractionRequestBody {
   chatroom_list?: string[];
-  contact_list?: ContactRaw[];
-  platformId?: number;
+  contact_list?: { contact_name: string; contact_no: string }[];
+  platform_id?: number;
   share_platform_name?: string;
   type: string;
 }

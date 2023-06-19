@@ -1,0 +1,99 @@
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { Image } from 'expo-image';
+import Animated, {
+  FadeIn,
+  FadeInDown,
+  FadeOutUp,
+  useAnimatedStyle,
+  withSpring,
+} from 'react-native-reanimated';
+
+import {
+  AnimatedStyledText,
+  Experimental_Button as ExperimentalButton,
+  ScreenFrame,
+  Show,
+} from '@components';
+
+import { styles } from './styles';
+import { borderRadii, dimensions } from '@foundation';
+
+import type { Props } from './types';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const MatchPreferencesInit = ({ navigation }: Props) => {
+  const onProceed = () => navigation.navigate('MatchPreferences');
+
+  const [isLoading, setIsLoading] = useState(true);
+  const { bottom } = useSafeAreaInsets();
+  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
+
+  const videoWrapperStyle = useAnimatedStyle(() => {
+    const borderRadius = !isLoading ? borderRadii['full'] : borderRadii['2xl'];
+
+    return {
+      borderRadius: withSpring(borderRadius, {
+        damping: 60,
+        mass: 20,
+        stiffness: 42,
+        overshootClamping: false,
+        restDisplacementThreshold: 0.01,
+        restSpeedThreshold: 2,
+      }),
+    };
+  });
+  useEffect(() => {
+    setTimeout(() => {
+      setIsLoading(false);
+    }, 2000);
+  }, []);
+
+  return (
+    <ScreenFrame>
+      <View style={styles.wrapper}>
+        <View style={styles.innerWrapper}>
+          <Show
+            when={isLoading}
+            fallback={
+              <AnimatedStyledText
+                key="ending-text"
+                entering={FadeInDown}
+                variant="h1"
+              >
+                Everyone has a preference. What’s yours?
+              </AnimatedStyledText>
+            }
+          >
+            <AnimatedStyledText
+              key="starting-text"
+              exiting={FadeOutUp}
+              variant="h1"
+            >
+              Everyone has a preference. What’s yours?
+            </AnimatedStyledText>
+          </Show>
+          <Animated.View style={[styles.videoWrapper, videoWrapperStyle]}>
+            <Image
+              contentFit="cover"
+              source={require('@gif/meme-vibe-screen/pepe-love-pepe-universe.gif')}
+              style={styles.gif}
+            />
+          </Animated.View>
+        </View>
+
+        <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
+          <Show when={!isLoading}>
+            <Animated.View entering={FadeIn}>
+              <ExperimentalButton label="Continue" onPress={onProceed} />
+            </Animated.View>
+          </Show>
+        </View>
+      </View>
+    </ScreenFrame>
+  );
+};
+
+export default MatchPreferencesInit;
+
+// export default MatchPreferencesInit;

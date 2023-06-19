@@ -18,7 +18,11 @@ const Tile = ({ description, isEnabled, title, onChange }: Props) => {
         </StyledText>
       </View>
 
-      <Switch isSelected={isEnabled} onChange={onChange} />
+      <Switch
+        isSelected={isEnabled}
+        variant="experimental"
+        onChange={onChange}
+      />
     </View>
   );
 };

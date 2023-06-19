@@ -1,11 +1,26 @@
 import { StyleSheet } from 'react-native';
 
-import { dimensions } from '@foundation';
+import { dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
-  genderSection: { gap: dimensions[5] },
-  title: { alignSelf: 'center' },
-  wrapper: { gap: dimensions[7] },
+  buttonWrapper: {
+    bottom: 24,
+    left: 0,
+    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    position: 'absolute',
+    right: 0,
+  },
+  extraTextSection: {
+    flexDirection: 'column',
+    gap: dimensions[2],
+  },
+  genderSection: { flexDirection: 'column', gap: dimensions[3] },
+  title: {
+    textAlign: 'left',
+  },
+  wrapper: {
+    gap: dimensions[7],
+  },
 });
 
 export default styles;

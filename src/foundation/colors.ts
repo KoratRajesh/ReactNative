@@ -9,6 +9,7 @@ const colors = {
   cyan: '#9be7ff',
   jordyBlue: '#8ebbff',
   darkOliveGreen: '#414F0A',
+  paleBlue: '#D9EEFB',
 
   // Primary colors
   comicYellow: '#fff299',
@@ -20,6 +21,7 @@ const colors = {
   lilacPurple: '#947bd3',
   lilacPurpleLight: '#a894db',
   lilacPurpleExtraLight: '#d8d1ef',
+  fernGreen: '#82A90C',
 
   // Secondary colors
   flashWhite: '#f1f1f1',
@@ -82,6 +84,7 @@ const colors = {
   chillGrey4: '#d6d7d9',
   chillGrey5: '#cacbce',
   blurHashPlaceholder: '#8D8B7A',
+  deepDarkBlue: '#136AA5',
 
   // Bottom tab bar colors - Home/Meme Swipe Screen (not in DS)
   oliveGreen: '#B7C788',
@@ -94,6 +97,9 @@ const colors = {
   steelBlue: '#1576B8',
   babyBlue: '#B6DDF7',
   pastelGreen: '#D1E78F',
+  mossGreen: '#617C0D',
+  widgetColor: '#CDE8F9',
+  widgetShadowColor: '#A5CAE4',
 } as const;
 
 export default colors;

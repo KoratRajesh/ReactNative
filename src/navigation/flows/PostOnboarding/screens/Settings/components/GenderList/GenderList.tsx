@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { View } from 'react-native';
 import Constants from 'expo-constants';
 
-import { Chip } from '@components';
+import { GenderCard } from '@components';
 
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { useSelectedGenders } from '../../hooks';
@@ -41,10 +41,10 @@ const GenderList = () => {
     };
 
     renderedGenders.push(
-      <Chip
+      <GenderCard
         key={genderLabel}
+        gender={genderValue}
         isSelected={selectedGenders.has(genderValue)}
-        label={genderLabel}
         onChange={setToggleGender}
       />
     );

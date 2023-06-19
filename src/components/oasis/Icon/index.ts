@@ -1,5 +1,6 @@
 // TODO: Add single story for all icons.
 export { default as ArchiveIcon } from './Archive';
+export { default as ArrowIcon } from './Arrow';
 export { default as BackIcon } from './Back';
 export { default as BackWithShaftIcon } from './BackWithShaft';
 export { default as BellIcon } from './Bell';

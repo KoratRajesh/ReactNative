@@ -23,6 +23,7 @@ const IconButton = ({
   isDisabled = false,
   isLoading = false,
   size = 'lg',
+  showShadow = false,
   ...props
 }: Props) => {
   const colors = colorSchemes[colorScheme];
@@ -40,6 +41,7 @@ const IconButton = ({
     bounceAnimation,
     isDisabled,
     size,
+    showShadow,
     contentColor: colors.contentColor,
     backgroundColor: colors.backgroundColor,
     disabledBackgroundColor: colors.disabledBackgroundColor,

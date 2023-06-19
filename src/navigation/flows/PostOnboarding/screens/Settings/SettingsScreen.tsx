@@ -22,6 +22,7 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 
 import type { Props } from './types';
+import { useNavigationState } from '@react-navigation/native';
 
 const VERSION: string = Constants.expoConfig?.version ?? '';
 const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
@@ -31,6 +32,9 @@ const SettingsScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(dimensions[12], top) };
   const listStyle = { paddingBottom: Math.max(dimensions[5], bottom) };
+  const navigationState = useNavigationState((state) => state);
+  const previousRouteName =
+    navigationState.routes[navigationState.index - 1]?.name;
 
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
@@ -68,7 +72,9 @@ const SettingsScreen = ({ navigation }: Props) => {
                 Preferences
               </OutlinedText>
             </View>
-            <AccountActionButtons />
+            {previousRouteName === 'UserProfile' ? (
+              <AccountActionButtons />
+            ) : null}
           </View>
           <ScrollView
             contentContainerStyle={[styles.scrollWrapper, listStyle]}

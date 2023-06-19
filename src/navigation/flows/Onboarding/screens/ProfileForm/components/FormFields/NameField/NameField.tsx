@@ -1,7 +1,7 @@
 import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
 import { View } from 'react-native';
 
-import { Show, TextField, WavyTopContainer, WavyDivider } from '@components';
+import { Show, StyledText, TextField, WavyTopContainer } from '@components';
 import KeyboardAccessoryView from '../../KeyboardAccessoryView';
 import InputValue from '../../InputValue';
 
@@ -19,7 +19,6 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
   (
     {
       defaultValue = '',
-      isFirstField = false,
       isInitiallyFocused = false,
       bottomSheetHeader,
       onEdit,
@@ -95,16 +94,14 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
       >
         <>
           <View style={styles.wrapper}>
-            <Show when={!isFirstField}>
-              <WavyDivider />
-            </Show>
+            <StyledText>My name is</StyledText>
             <TextField
-              autoFocus
+              // autoFocus
               invalidFeedbackText={invalidFeedbackText}
               isInvalid={isInvalid}
-              label="My name is"
-              placeholder="Enter name"
+              placeholder="Your first name"
               value={name}
+              variant="experimental"
               onChangeText={changeHandler}
               onSubmitEditing={onSubmit}
             />

@@ -11,7 +11,7 @@ import Thumb from '../Thumb';
 import { convertOffsetToValue, convertValueToOffset } from '../utils';
 
 import styles from './styles';
-import { dimensions, gridSystem } from '@foundation';
+import { colors, dimensions, gridSystem } from '@foundation';
 
 import type { Props } from './types';
 
@@ -24,6 +24,7 @@ const RangeSlider = ({
   min,
   onChange,
   hasLabel = false,
+  variant = 'v1',
 }: Props) => {
   const [width, setWidth] = useState(() =>
     gridSystem.nestedGrid.getWidthByColumns(6)
@@ -67,11 +68,16 @@ const RangeSlider = ({
       onChange(value);
     }
   };
+  const selectedStyles = {
+    ...styles.selectedTrack,
+    backgroundColor:
+      variant === 'experimental' ? colors.steelBlue : colors.lilacPurple,
+  };
 
   return (
     <View style={[styles.wrapper, !hasLabel ? styles.labelLessWrapper : null]}>
       <View style={styles.track} onLayout={setSliderWidth}>
-        <Animated.View style={[styles.selectedTrack, selectedTrackStyle]} />
+        <Animated.View style={[selectedStyles, selectedTrackStyle]} />
       </View>
 
       <Thumb

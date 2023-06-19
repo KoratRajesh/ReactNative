@@ -44,7 +44,7 @@ const getSwipeableContent = async ({
   let isLastBatch = false;
   const parsedData = data.map((item) => {
     const commonAttributes = {
-      blurhash: item.content_blurhash ?? '9JCZRy01',
+      blurhash: item.content_blurhash,
       bucket: item.bucket,
       contentUrl: item.content_url,
       id: item.id,
@@ -137,7 +137,7 @@ const saveMemeStatus = async ({
       headers: getHeaders({ authToken }),
       body: JSON.stringify({
         meta,
-        screenTime,
+        screen_time: screenTime,
         post_bucket: bucket,
       }),
       signal: abortSignal,
@@ -165,7 +165,7 @@ const saveShareMemeInteraction = async ({
   }
 
   if (data.platformId) {
-    requestBody.platformId = data.platformId;
+    requestBody.platform_id = data.platformId;
   }
 
   if (data.contactList) {

@@ -31,7 +31,7 @@ export interface Auth {
    *
    * @public
    */
-  restoreData: () => void;
+  restoreData: () => Promise<void>;
 
   /**
    * Sends an OTP to the phone number received as argument.

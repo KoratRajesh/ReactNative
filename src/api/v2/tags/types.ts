@@ -23,5 +23,6 @@ export type SeedsAPIRawResponse = {
     meme_vibe: SeedRaw[];
     meme_language: SeedRaw[];
     meme_category: SeedRaw[];
+    meme_interest: SeedRaw[];
   };
 };

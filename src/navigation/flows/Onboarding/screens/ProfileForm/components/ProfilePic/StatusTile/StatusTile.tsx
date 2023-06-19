@@ -10,7 +10,6 @@ import Animated, {
   ZoomIn,
   ZoomOut,
 } from 'react-native-reanimated';
-import { useNavigation } from '@react-navigation/native';
 
 import {
   ForwardIcon,
@@ -26,11 +25,8 @@ import styles from './styles';
 import { dimensions, innerShadows } from '@foundation';
 
 import type { AnimatedDetailsProps, AnimatedIconProps, Props } from './types';
-import type { ProfileFormScreenNavigationProp } from '../../../types';
 
 const StatusTile = ({ picState = 'noImage', style }: Props) => {
-  const navigation = useNavigation<ProfileFormScreenNavigationProp>();
-
   const stateData = states[picState];
   const tileStyle = { backgroundColor: stateData.tileColor };
 
@@ -48,7 +44,6 @@ const StatusTile = ({ picState = 'noImage', style }: Props) => {
        * TODO: Remove (redundant) console statement added to avoid ESLint unused variables
        * error.
        */
-      console.log(navigation.canGoBack());
     }
   };
 

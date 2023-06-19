@@ -1,13 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
 import {
-  Button,
-  OutlinedText,
-  WavyBottomSheet,
-  WavyDivider,
+  Experimental_Button as ExperimentalButton,
+  StyledText,
 } from '@components';
 import AgeRange from '../AgeRange';
 import GenderList from '../GenderList';
@@ -19,60 +17,45 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { AgeProp, Props } from './types';
+import { getAge } from '@utils';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
 
-const Form = ({
-  initialMaxAge = MAX_AGE,
-  initialMinAge = MIN_AGE,
-  initialSelectedGenders = [],
-  onSubmit,
-}: Props) => {
+const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
   const { data } = useUserDetailsQuery();
 
-  const calculateAge = useCallback(
-    (birthday: Date) => {
-      const today = new Date();
-      const birthDate = new Date(birthday);
-      let calculatedAge = today.getFullYear() - birthDate.getFullYear();
-      const m = today.getMonth() - birthDate.getMonth();
-      if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-        calculatedAge--;
-      }
+  const calculateAge = useCallback((birthday: Date) => {
+    const calculatedAge = getAge(birthday);
+    // Calculate the new min and max age values
+    let newMinAge = calculatedAge - 2;
+    let newMaxAge = calculatedAge + 2;
 
-      // Calculate the new min and max age values
-      let newMinAge = calculatedAge - 2;
-      let newMaxAge = calculatedAge + 2;
+    // If the new min or max age is outside the initial range, set it to the initial value
+    if (newMinAge < MIN_AGE) {
+      newMinAge = MIN_AGE;
+    }
+    if (newMaxAge > MAX_AGE) {
+      newMaxAge = MAX_AGE;
+    }
 
-      // If the new min or max age is outside the initial range, set it to the initial value
-      if (newMinAge < initialMinAge) {
-        newMinAge = initialMinAge;
-      }
-      if (newMaxAge > initialMaxAge) {
-        newMaxAge = initialMaxAge;
-      }
-
-      // Set the new age object
-      return [newMinAge, newMaxAge] as AgeProp;
-    },
-    [initialMaxAge, initialMinAge]
-  );
+    return [newMinAge, newMaxAge] as AgeProp;
+  }, []);
 
   const { bottom } = useSafeAreaInsets();
-  const bottomSheetStyle = {
-    paddingBottom: Math.max(bottom, dimensions[6]),
-    paddingTop: dimensions[7],
-  };
+  // const bottomSheetStyle = {
+  //   paddingBottom: Math.max(bottom, dimensions[6]),
+  //   paddingTop: dimensions[7],
+  // };
+  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
   const { selectedGenders, toggleGender } = useSelectedGenders(
     initialSelectedGenders
   );
 
-  const [ageRange, setAgeRange] = useState<AgeProp>([
-    initialMinAge,
-    initialMaxAge,
-  ]);
+  const [ageRange, setAgeRange] = useState<AgeProp>(() =>
+    calculateAge(data!.dob)
+  );
   const updateAgeRange = (minAge: number, maxAge: number) => {
     setAgeRange((range) => {
       if (range[0] === minAge && range[1] === maxAge) {
@@ -96,42 +79,33 @@ const Form = ({
     );
   };
   // /*
-  useEffect(() => {
-    if (data) {
-      const calculatedAge = calculateAge(data.dob);
-      setAgeRange(calculatedAge);
-    }
-  }, [calculateAge, data]);
-  // */
 
   return (
     <>
       <View style={styles.wrapper}>
+        <View style={styles.extraTextSection}>
+          <StyledText variant="b-ultra">✍🏼 Tell us your preference</StyledText>
+          {/* <StyledText variant="b2">
+            Which is also important for your profile
+          </StyledText> */}
+        </View>
         <View style={styles.genderSection}>
-          <OutlinedText
-            shadowVariant="sm"
-            style={styles.title}
-            variant="h3-pro"
-          >
+          <StyledText style={styles.title} variant="h4">
             I’m looking for . . .
-          </OutlinedText>
+          </StyledText>
 
           <GenderList value={selectedGenders} onToggle={toggleGender} />
         </View>
-        <WavyDivider />
-        <AgeRange value={ageRange} onChange={updateAgeRange} />
+        <AgeRange onboarding value={ageRange} onChange={updateAgeRange} />
       </View>
-
-      <WavyBottomSheet isVisible style={bottomSheetStyle}>
-        <Button
-          colorScheme="purple"
+      <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
+        <ExperimentalButton
           isDisabled={isButtonDisabled}
           isLoading={isLoading}
-          label="Take me Schmoozing"
-          variant="primary"
+          label="Continue"
           onPress={submitHandler}
         />
-      </WavyBottomSheet>
+      </View>
     </>
   );
 };

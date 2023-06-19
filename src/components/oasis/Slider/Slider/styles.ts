@@ -13,7 +13,6 @@ const styles = StyleSheet.create({
   },
   selectedTrack: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.lilacPurple,
   },
   track: {
     backgroundColor: colors.chillGrey4,

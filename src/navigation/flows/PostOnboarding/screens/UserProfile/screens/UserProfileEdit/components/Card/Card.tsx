@@ -22,8 +22,8 @@ import UnfilledSections from '../UnfilledSections';
 import { useScrollPercent } from '@hooks';
 
 import styles from './styles';
-
-import { ExtraProfileSection } from '../../types';
+import type { RefMap } from './types';
+import type { ExtraProfileSection } from '../../types';
 
 const Card = () => {
   const { scrollPercent, updateScrollPercent } = useScrollPercent();
@@ -36,15 +36,19 @@ const Card = () => {
   const schoolFieldRef = useRef<FieldRef>(null);
   const workFieldRef = useRef<FieldRef>(null);
 
-  const unfilledFieldCardPressHandlers = {
-    MEMES: () => memesFieldRef.current?.onAddField(),
-    MUSIC: () => musicListFieldRef.current?.onAddField(),
-    PHOTOS: () => photoDumpFieldRef.current?.onAddField(),
-    PROMPT: () => promptAnswerFieldRef.current?.onAddField(),
-    SCHOOL: () => schoolFieldRef.current?.onAddField(),
-    WATCHLIST: () => bingeListFieldRef.current?.onAddField(),
-    WORK: () => workFieldRef.current?.onAddField(),
-  } satisfies Record<ExtraProfileSection, () => void>;
+  const refMap = {
+    Memes: memesFieldRef,
+    Music: musicListFieldRef,
+    Photos: photoDumpFieldRef,
+    Prompt: promptAnswerFieldRef,
+    School: schoolFieldRef,
+    Shows: bingeListFieldRef,
+    Work: workFieldRef,
+  } satisfies RefMap;
+  const onPress = (label: ExtraProfileSection) => {
+    const currentRef = refMap[label];
+    currentRef.current?.onAddField();
+  };
 
   return (
     <View style={styles.wrapper}>
@@ -71,7 +75,7 @@ const Card = () => {
           <MusicListField ref={musicListFieldRef} />
           <WorkField ref={workFieldRef} />
 
-          <UnfilledSections pressHandlers={unfilledFieldCardPressHandlers} />
+          <UnfilledSections pressHandler={onPress} />
         </View>
       </Animated.ScrollView>
 

@@ -1,6 +1,7 @@
 import {
   forwardRef,
   ReactNode,
+  useEffect,
   useImperativeHandle,
   useReducer,
   useRef,
@@ -14,7 +15,6 @@ import {
   Carousel,
   Show,
   StyledText,
-  WavyDivider,
 } from '@components';
 import BottomSheetContent from './BottomSheetContent';
 import CarouselAddCard from '../../CarouselAddCard';
@@ -54,13 +54,20 @@ const BingeListField = forwardRef<FieldRef>((_, ref) => {
   const hasData = mediaItems.size > 0;
   const addedItemsCountLabel = `Added ${mediaItems.size} of ${ITEMS_MAX_COUNT} movies/shows`;
 
-  useUserDetailsQuery({
+  const { data: watchList } = useUserDetailsQuery({
     select: (userData) => userData.watchlist ?? [],
     notifyOnChangeProps: ['data'],
-    onSuccess: (watchlist) => {
-      dispatch({ action: 'INITIALIZE', list: watchlist });
-    },
   });
+  const { data: userId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+  });
+
+  console.log(userId);
+  useEffect(() => {
+    if (watchList) {
+      dispatch({ action: 'INITIALIZE', list: watchList });
+    }
+  }, [watchList]);
 
   const showToast = useToast();
   const { mutate } = useUserDetailsMutation({
@@ -135,12 +142,10 @@ const BingeListField = forwardRef<FieldRef>((_, ref) => {
         callback: updateOnServer,
       });
     };
-
     const name =
       item.name.length <= ITEM_NAME_CHAR_LIMIT
         ? item.name
         : `${item.name.substring(0, ITEM_NAME_CHAR_LIMIT)}...`;
-
     renderedTiles.push(
       <View key={item.externalId} style={styles.carouselContentCardWrapper}>
         <View style={styles.carouselContentCard}>
@@ -168,7 +173,6 @@ const BingeListField = forwardRef<FieldRef>((_, ref) => {
     <>
       <Show when={hasData}>
         <View style={styles.wrapper}>
-          <WavyDivider />
           <View style={styles.contentWrapper}>
             <SectionHeader
               heading="My binge list"

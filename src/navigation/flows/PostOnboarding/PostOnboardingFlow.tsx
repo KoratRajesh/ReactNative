@@ -21,13 +21,16 @@ import * as RNUxcam from 'react-native-ux-cam';
 import navigatorOptions from '../navigatorOptions';
 
 import type { PostOnboardingFlowStackParamList } from './types';
-import { useEffect } from 'react';
-import { useUserDetailsQuery } from '@hooks';
+import { useCallback, useEffect } from 'react';
+import { useAuth, useUserDetailsQuery } from '@hooks';
+import { NotificationManager } from '@managers';
 
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 
 const PostOnboardingFlow = () => {
+  const authToken = useAuth((auth) => auth.token);
+
   const { data: userId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
@@ -38,6 +41,22 @@ const PostOnboardingFlow = () => {
       RNUxcam.default.setUserIdentity(userId.toString());
     }
   }, [userId]);
+  const updateFCMToken = useCallback(async () => {
+    const status = await NotificationManager.requestPermission();
+    if (!authToken) {
+      throw new Error('User not authenticated!');
+    }
+
+    await NotificationManager.updatePreferencesOnServer({
+      isNotificationEnabled: status === 'DENIED' ? false : true,
+      authToken,
+    });
+  }, [authToken]);
+
+  useEffect(() => {
+    updateFCMToken();
+  }, [updateFCMToken]);
+
   return (
     <ToastProvider toastComponent={Toast}>
       <PostOnboardingFlowStack.Navigator

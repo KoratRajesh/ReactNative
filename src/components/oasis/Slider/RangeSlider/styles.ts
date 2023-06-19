@@ -9,11 +9,12 @@ const THUMB_SIZE = dimensions[6];
 const styles = StyleSheet.create({
   selectedTrack: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.lilacPurple,
+    backgroundColor: colors.deepDarkBlue,
   },
   track: {
-    backgroundColor: colors.chillGrey4,
+    backgroundColor: colors.chillGrey5,
     borderRadius: borderRadii.lg,
+
     height: dimensions[2],
     overflow: 'hidden',
     width: '100%',

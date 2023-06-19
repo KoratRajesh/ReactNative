@@ -15,11 +15,11 @@ import { QueryProvider, ToastProvider } from '@providers';
 import { useInit } from '@hooks';
 
 import { colors } from '@foundation';
-import { useUxCam } from '@utils/UxCam';
 import { NotificationHandler } from '@utils/notifications/helper';
 
 // Keep the splash screen visible till we hide it.
 SplashScreen.preventAutoHideAsync();
+// import { useUxCam } from '@hooks';
 
 if (__DEV__) {
   import('../reactotron.config').then(() =>
@@ -35,8 +35,8 @@ if (__DEV__) {
 }
 
 const App = () => {
-  useUxCam(); // comment this line if you are working on a simulator.
   const isInitComplete = useInit();
+  // useUxCam();
 
   // Hide the splash screen after the initialization completes.
   useEffect(() => {

@@ -17,6 +17,7 @@
     "web:stag": "yarn start:stag --web",
     "web:prod": "yarn start:prod --web",
     "build": "eas build -e",
+    "build:latest": "eas build:run --latest",
     "submit:staging": "APP_VARIANT=staging eas submit -e staging",
     "submit:production": "APP_VARIANT=production eas submit -e production",
     "format": "yarn run format:check --write",

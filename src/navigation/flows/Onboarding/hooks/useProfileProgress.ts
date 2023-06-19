@@ -5,7 +5,7 @@ interface ProfileProgressStore {
   totalSteps: number;
 
   initialize: (currentStep: number, totalSteps: number) => void;
-  increaseProgress: () => void;
+  increaseProgress: (steps?: number) => void;
 }
 
 const useProfileProgress = create<ProfileProgressStore>((set, get) => ({
@@ -13,10 +13,11 @@ const useProfileProgress = create<ProfileProgressStore>((set, get) => ({
   totalSteps: 1,
 
   initialize: (currentStep, totalSteps) => set({ currentStep, totalSteps }),
-  increaseProgress: () => {
+  increaseProgress: (steps = 1) => {
     const { currentStep, totalSteps } = get();
-    if (currentStep < totalSteps) {
-      set({ currentStep: currentStep + 1 });
+    const newStep = currentStep + steps;
+    if (newStep <= totalSteps) {
+      set({ currentStep: newStep });
     }
   },
 }));

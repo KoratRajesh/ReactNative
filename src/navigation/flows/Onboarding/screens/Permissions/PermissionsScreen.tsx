@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-  Button,
+  Experimental_Button,
   InnerShadowView,
   OutlinedText,
   ScreenFrame,
@@ -42,10 +42,14 @@ const PermissionsScreen = () => {
             <ContactsTile />
           </InnerShadowView>
 
-          <Button
+          {/* <Button
             colorScheme="green"
             label="Start Schmoozing"
             variant="primary"
+            onPress={finishOnboarding}
+          /> */}
+          <Experimental_Button
+            label="Start Schmoozing"
             onPress={finishOnboarding}
           />
         </View>

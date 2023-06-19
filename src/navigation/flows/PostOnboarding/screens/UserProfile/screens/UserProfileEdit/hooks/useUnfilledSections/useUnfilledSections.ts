@@ -1,6 +1,6 @@
 import { useUserDetailsQuery } from '@hooks';
 
-import type { ExtraProfileSection } from '../types';
+import type { ExtraProfileSection } from '../../types';
 
 const useUnfilledSectionList = () => {
   const { data: unfilledSections = [] } = useUserDetailsQuery({
@@ -23,7 +23,7 @@ const useUnfilledSectionList = () => {
         unfilledSectionList.push('SCHOOL');
       }
       if ((userData.watchlist?.length ?? 0) === 0) {
-        unfilledSectionList.push('WATCHLIST');
+        unfilledSectionList.push('SHOWS');
       }
       if ((userData.work?.length ?? 0) === 0) {
         unfilledSectionList.push('WORK');
