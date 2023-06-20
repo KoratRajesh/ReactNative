@@ -11,6 +11,7 @@ import {
   NameGenderFormScreen,
   OnboardingInitScreen,
   PermissionsScreen,
+  PhotoUploadScreen,
   ProfessionScreen,
   ProfileFormScreen,
   ProfilePicFormScreen,
@@ -102,6 +103,11 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             component={ProfessionScreen}
             initialParams={initialProfessionParams}
             name="Profession"
+          />
+          <OnboardingFlowStack.Screen
+            component={PhotoUploadScreen}
+            // initialParams={initialProfessionParams}
+            name="PhotoUpload"
           />
           <OnboardingFlowStack.Screen
             component={ProfileFormScreen}

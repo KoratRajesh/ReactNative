@@ -18,6 +18,7 @@ export const OnboardingFlowRoutes = [
   'NameGenderForm',
   'OnboardingInit',
   'Permissions',
+  'PhotoUpload',
   'Profession',
   'ProfileForm',
   'ProfilePicForm',
@@ -33,6 +34,7 @@ export type OnboardingFlowStackParamList = {
   MemeVibe: undefined;
   NameGenderForm: undefined;
   OnboardingInit: undefined;
+  PhotoUpload: undefined;
   Permissions: undefined;
   Profession: ProfessionRoute;
   ProfileForm: { formFields: UserDetailsFormFieldAttributes[] };
