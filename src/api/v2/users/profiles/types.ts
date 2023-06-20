@@ -145,7 +145,7 @@ type UserProfilePayloadData = Partial<{
   work: string;
 }>;
 
-type GetUserProfileAPI = (payload: BasePayload) => Promise<UserProfile | null>;
+type GetUserProfileAPI = (payload: BasePayload) => Promise<UserProfile>;
 type GetOtherUserProfileAPI = (
   payload: OtherUserPayload
 ) => Promise<MatchProfile>;

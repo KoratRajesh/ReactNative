@@ -31,17 +31,17 @@ const useAuth = create<Auth>((set, get) => ({
     if (!authToken) {
       return;
     }
+    try {
+      const { isOnboardingComplete } = await getUserProfile({
+        authToken: authToken as string,
+      });
 
-    const profile = await getUserProfile({
-      authToken: authToken as string,
-    });
-    if (!profile) {
-      set({ token: authToken, meta: { isOnboardingComplete: false } });
-    } else {
       set({
         token: authToken,
-        meta: { isOnboardingComplete: profile?.isOnboardingComplete ?? false },
+        meta: { isOnboardingComplete: isOnboardingComplete ?? false },
       });
+    } catch (e) {
+      set({ token: authToken, meta: { isOnboardingComplete: false } });
     }
   },
   listenToFirebaseAuthState: (callback) => auth().onAuthStateChanged(callback),
