@@ -32,8 +32,8 @@ const checkIsAppInstalled = async (
       );
       return isInstalled;
     } else {
-      // Snapchat
-      if (platform.id === 5) {
+      // Snapchat and acebook
+      if (platform.id === 5 || platform.id == 2) {
         return false;
       }
 

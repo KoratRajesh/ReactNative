@@ -17,12 +17,12 @@ const PLATFORM_LIST = [
     packageName: 'com.twitter.android',
     iosPackageName: 'twitter',
   },
-  {
-    id: 4,
-    name: 'Instagram',
-    packageName: 'com.instagram.android',
-    iosPackageName: 'instagram',
-  },
+  // {
+  //   id: 4,
+  //   name: 'Instagram',
+  //   packageName: 'com.instagram.android',
+  //   iosPackageName: 'instagram',
+  // },
   {
     id: 5,
     name: 'Snapchat',

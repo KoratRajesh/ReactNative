@@ -1,13 +1,10 @@
 import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import {
-  BottomSheetFlatList,
-  useBottomSheetInternal,
-} from '@gorhom/bottom-sheet';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import SelectablePersonTile from '../SelectablePersonTile';
-import { Button, SearchBar, Show } from '@components';
+import { Button, SearchBar } from '@components';
 
 import {
   ContactListQueryPageItem,
@@ -22,6 +19,7 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { FlatList } from 'react-native-gesture-handler';
 
 const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
   const { bottom } = useSafeAreaInsets();
@@ -119,7 +117,7 @@ const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
         onFocus={focusHandler}
       />
 
-      <BottomSheetFlatList
+      <FlatList
         ListFooterComponent={<ActivityIndicator size="small" />}
         contentContainerStyle={styles.listWrapper}
         data={filteredList}
@@ -167,17 +165,18 @@ const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
         onEndReached={() => fetchNextPage()}
         onEndReachedThreshold={0.1}
       />
+      <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
+        <Button
+          colorScheme="purple"
+          label={submitButtonLabel}
+          variant="primary"
+          onPress={shareMemeWithContacts}
+        />
+      </View>
 
-      <Show when={hasSelectedContacts}>
-        <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
-          <Button
-            colorScheme="purple"
-            label={submitButtonLabel}
-            variant="primary"
-            onPress={shareMemeWithContacts}
-          />
-        </View>
-      </Show>
+      {/* <Show when={hasSelectedContacts}>
+        
+      </Show> */}
     </View>
   );
 };

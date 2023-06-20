@@ -142,12 +142,19 @@ const shareToWhatsapp = async ({ url, type }: ShareMethodArgs) => {
     type,
     includeBase64: true,
   });
-  await Share.shareSingle({
-    social: Share.Social.WHATSAPP,
-    forceDialog: true,
-    type: type === 'image' ? 'image/png' : 'video/mp4',
-    url: base64,
-  });
+  if (Platform.OS === 'ios') {
+    await Share.open({
+      type: type === 'image' ? 'image/png' : 'video/mp4',
+      url: base64,
+    });
+  } else {
+    await Share.shareSingle({
+      social: Share.Social.WHATSAPP,
+      forceDialog: true,
+      type: type === 'image' ? 'image/png' : 'video/mp4',
+      url: base64,
+    });
+  }
 };
 
 export {

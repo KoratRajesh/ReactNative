@@ -8,8 +8,6 @@ import { BottomSheet, BottomSheetRef, Show } from '@components';
 
 import type { Props } from './types';
 
-const SNAP_POINTS = ['90%'];
-
 const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
   ({ data, onDismiss }, ref) => {
     const dismissHandler = () => {
@@ -30,7 +28,6 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
           ref={ref}
           backdropOpacity={0.8}
           name="MemeShareSheet"
-          snapPoints={SNAP_POINTS}
           onDismiss={dismissHandler}
         >
           <Show when={!!data}>
@@ -41,11 +38,7 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
             />
           </Show>
         </BottomSheet>
-        <BottomSheet
-          ref={contactSheetRef}
-          name="MemeShareContactSheet"
-          snapPoints={SNAP_POINTS}
-        >
+        <BottomSheet ref={contactSheetRef} name="MemeShareContactSheet">
           <Show when={!!data}>
             <ShareWithContactsSheetContent
               data={data!}
