@@ -2,10 +2,16 @@ import { View, Pressable } from 'react-native';
 import { Image } from 'expo-image';
 import { StyledText } from '@components';
 import { styles } from './styles';
+import { colors } from '@foundation';
 
-const InstagramSection = () => {
+import type { Props } from './types';
+
+const InstagramSection = ({ fromBottomSheet = false }: Props) => {
+  const extraStyles = {
+    backgroundColor: fromBottomSheet ? colors.chillGrey1 : colors.white,
+  };
   return (
-    <View style={styles.instagram}>
+    <View style={[styles.instagram, extraStyles]}>
       <Image
         source={require('@images/Onboarding/Instagram.webp')}
         style={styles.instagramImage}

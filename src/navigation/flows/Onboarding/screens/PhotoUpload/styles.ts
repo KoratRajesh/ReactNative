@@ -1,6 +1,14 @@
 import { colors, dimensions, gridSystem } from '@foundation';
 import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
+  bottomSheet: {
+    backgroundColor: colors.white,
+    flexDirection: 'column',
+    gap: dimensions[5],
+    paddingBottom: dimensions[10],
+    paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[5],
+  },
   buttonWrapper: {
     bottom: 24,
     left: 0,
