@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import {
   Experimental_Button as ExperimentalButton,
   ScreenFrame,
@@ -9,6 +9,7 @@ import { styles } from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dimensions } from '@foundation';
 import { Image } from 'expo-image';
+import { InstagramSection, PhotoPicker } from './components';
 
 const PhotoUploadScreen = () => {
   const { top, bottom } = useSafeAreaInsets();
@@ -36,38 +37,8 @@ const PhotoUploadScreen = () => {
               Spice up your profile with a killer pic and score more matches!
             </StyledText>
           </View>
-          <View style={styles.photoPickerCards}>
-            <View style={styles.card}>
-              <Image
-                source={require('@images/Onboarding/Camera.webp')}
-                style={styles.cardImage}
-              />
-              <StyledText variant="b2-m">Camera</StyledText>
-            </View>
-            <View style={styles.card}>
-              <Image
-                source={require('@images/Onboarding/Gallery.webp')}
-                style={styles.cardImage}
-              />
-              <StyledText variant="b2-m">Gallery</StyledText>
-            </View>
-          </View>
-          <View style={styles.instagram}>
-            <Image
-              source={require('@images/Onboarding/Instagram.webp')}
-              style={styles.instagramImage}
-            />
-            <View style={styles.instagramText}>
-              <StyledText style={styles.text} variant="b2-m">
-                Select photos from instagram
-              </StyledText>
-              <Pressable>
-                <StyledText style={styles.connect} variant="b2-m">
-                  Connect
-                </StyledText>
-              </Pressable>
-            </View>
-          </View>
+          <PhotoPicker />
+          <InstagramSection />
         </View>
         <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
           <ExperimentalButton
