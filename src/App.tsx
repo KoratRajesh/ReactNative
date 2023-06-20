@@ -16,10 +16,10 @@ import { useInit } from '@hooks';
 
 import { colors } from '@foundation';
 import { NotificationHandler } from '@utils/notifications/helper';
+import { AnalyticsManager } from '@managers';
 
 // Keep the splash screen visible till we hide it.
 SplashScreen.preventAutoHideAsync();
-// import { useUxCam } from '@hooks';
 
 if (__DEV__) {
   import('../reactotron.config').then(() =>
@@ -27,6 +27,7 @@ if (__DEV__) {
   );
 
   LogBox.ignoreLogs([
+    'Warning: findNodeHandle is deprecated in StrictMode.',
     'findNodeHandle is deprecated in StrictMode',
     'findHostInstance_DEPRECATED is deprecated in StrictMode',
     'Using UNSAFE_componentWillReceiveProps in strict mode is not recommended and may indicate bugs in your code',
@@ -36,8 +37,10 @@ if (__DEV__) {
 
 const App = () => {
   const isInitComplete = useInit();
-  // useUxCam();
-
+  useEffect(() => {
+    AnalyticsManager.initialize();
+    AnalyticsManager.startRecording();
+  }, []);
   // Hide the splash screen after the initialization completes.
   useEffect(() => {
     if (isInitComplete) {

@@ -21,15 +21,20 @@ const getUserProfile: GetUserProfileAPI = async ({
   abortSignal,
   authToken,
 }) => {
-  const { data } = await fetcher<{ data: UserProfileRawData }>(
-    `${PATH_PREFIX}/me`,
-    {
-      headers: getHeaders({ authToken }),
-      signal: abortSignal,
-    }
-  );
+  try {
+    const { data } = await fetcher<{ data: UserProfileRawData }>(
+      `${PATH_PREFIX}/me`,
+      {
+        headers: getHeaders({ authToken }),
+        signal: abortSignal,
+      }
+    );
 
-  return convertResToProfileData(data);
+    return convertResToProfileData(data);
+  } catch (error) {
+    console.log('error', error);
+    return null;
+  }
 };
 
 const getOtherUserProfile: GetOtherUserProfileAPI = async ({

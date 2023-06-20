@@ -14,7 +14,7 @@ const signInToServer = async (userDetails: FirebaseAuthTypes.User) => {
   // Obtain user's ID token.
   const idToken = await userDetails.getIdToken();
 
-  const { authToken, isOnboardingComplete } = await signIn({
+  const { authToken, isOnboardingComplete, userId } = await signIn({
     deviceKey,
     idToken,
     platform: Platform.OS,
@@ -22,7 +22,7 @@ const signInToServer = async (userDetails: FirebaseAuthTypes.User) => {
     phoneNumber: userDetails.phoneNumber,
   });
 
-  return { authToken, isOnboardingComplete };
+  return { authToken, isOnboardingComplete, userId };
 };
 
 export default signInToServer;

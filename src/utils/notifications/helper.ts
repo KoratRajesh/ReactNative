@@ -28,7 +28,7 @@ export const NotificationHandler = async () => {
   messaging().onNotificationOpenedApp((remoteMessage) => {
     console.log(
       'Notification caused app to open from background state:',
-      remoteMessage.notification
+      remoteMessage
     );
     //   navigation.navigate(remoteMessage.data.type);
   });

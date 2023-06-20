@@ -6,10 +6,12 @@ import {
   signInFirebaseWithGoogle,
   signInToServer,
 } from './utils';
-import { deleteUser, signOut } from '@api';
+import { deleteUser, getUserProfile, signOut } from '@api';
 import { primitiveStorage, StorageKeys } from '@storage';
 
 import { Auth } from './types';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { AnalyticsManager } from '@managers';
 
 const useAuth = create<Auth>((set, get) => ({
   token: null,
@@ -29,18 +31,25 @@ const useAuth = create<Auth>((set, get) => ({
     if (!authToken) {
       return;
     }
-    const isOnboardingComplete =
-      primitiveStorage.getBoolean(StorageKeys.IsOnboardingComplete) ?? null;
-    // const { isOnboardingComplete } = await getUserProfile({
-    //   authToken: authToken as string,
-    // });
-    set({ token: authToken, meta: { isOnboardingComplete } });
+
+    const profile = await getUserProfile({
+      authToken: authToken as string,
+    });
+    if (!profile) {
+      set({ token: authToken, meta: { isOnboardingComplete: false } });
+    } else {
+      set({
+        token: authToken,
+        meta: { isOnboardingComplete: profile?.isOnboardingComplete ?? false },
+      });
+    }
   },
   listenToFirebaseAuthState: (callback) => auth().onAuthStateChanged(callback),
   signInWithUserDetails: async (userDetails) => {
-    const { authToken, isOnboardingComplete } = await signInToServer(
+    const { authToken, isOnboardingComplete, userId } = await signInToServer(
       userDetails
     );
+    AnalyticsManager.registerUserProperties({ user_id: userId });
     set({ token: authToken, meta: { isOnboardingComplete } });
   },
   sendOtpForNumber: async ({ countryCode, number, isResendAttempt }) => {
@@ -98,10 +107,10 @@ const useAuth = create<Auth>((set, get) => ({
   },
   signInWithApple: async () => {
     const userDetails = await signInFirebaseWithApple();
-    const { authToken, isOnboardingComplete } = await signInToServer(
+    const { authToken, isOnboardingComplete, userId } = await signInToServer(
       userDetails
     );
-
+    AnalyticsManager.registerUserProperties({ user_id: userId });
     set({ token: authToken, meta: { isOnboardingComplete } });
     primitiveStorage.set(StorageKeys.AuthToken, authToken);
     primitiveStorage.set(
@@ -111,10 +120,10 @@ const useAuth = create<Auth>((set, get) => ({
   },
   signInWithGoogle: async () => {
     const userDetails = await signInFirebaseWithGoogle();
-    const { authToken, isOnboardingComplete } = await signInToServer(
+    const { authToken, isOnboardingComplete, userId } = await signInToServer(
       userDetails
     );
-
+    AnalyticsManager.registerUserProperties({ user_id: userId });
     set({ token: authToken, meta: { isOnboardingComplete } });
     primitiveStorage.set(StorageKeys.AuthToken, authToken);
     primitiveStorage.set(
@@ -129,9 +138,10 @@ const useAuth = create<Auth>((set, get) => ({
         throw new Error('Could not obtain credential for the user.');
       }
 
-      const { authToken, isOnboardingComplete } = await signInToServer(
+      const { authToken, isOnboardingComplete, userId } = await signInToServer(
         credential.user
       );
+      AnalyticsManager.registerUserProperties({ user_id: userId });
       set({ token: authToken, meta: { isOnboardingComplete } });
       primitiveStorage.set(StorageKeys.AuthToken, authToken);
       primitiveStorage.set(
@@ -182,7 +192,7 @@ const useAuth = create<Auth>((set, get) => ({
     if (!token) {
       throw new Error('User already signed out!');
     }
-
+    await GoogleSignin.signOut();
     await auth().signOut();
     await signOut({ authToken: token });
     primitiveStorage.clearAll();
@@ -194,7 +204,7 @@ const useAuth = create<Auth>((set, get) => ({
     if (!token) {
       throw new Error('User not authenticated!');
     }
-
+    await GoogleSignin.signOut();
     await auth().signOut();
     await deleteUser({ authToken: token, reason, moreText });
     primitiveStorage.clearAll();
