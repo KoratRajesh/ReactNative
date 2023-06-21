@@ -9,4 +9,5 @@ export { default as LocationManager } from './LocationManager';
 export { default as MemeSwipeCountManager } from './MemeSwipeCountManager';
 export { default as NotificationManager } from './NotificationManager';
 
-export type { PermissionStatus, EventEnum } from './types';
+export type { PermissionStatus } from './types';
+export { EventEnum } from './types';
