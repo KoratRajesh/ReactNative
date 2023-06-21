@@ -3,22 +3,35 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  answer: { color: colors.vampireBlack },
+  answer: {
+    color: colors.vampireBlack,
+    paddingBottom: dimensions[7],
+    paddingHorizontal: dimensions[5],
+  },
   buttonWrapper: { alignSelf: 'flex-start' },
   cardWrapper: {
-    backgroundColor: colors.titanPurple,
+    backgroundColor: colors.coolMint4,
     borderRadius: borderRadii['sm'],
     gap: dimensions[1],
-    paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[4],
+    paddingHorizontal: dimensions[0],
+    paddingVertical: dimensions[0],
   },
   header: {
     alignItems: 'center',
+    backgroundColor: colors.white,
+    borderTopLeftRadius: borderRadii['sm'],
+    borderTopRightRadius: borderRadii['sm'],
     flexDirection: 'row',
+    padding: dimensions[4],
   },
   headerText: {
-    color: colors.onyx,
+    color: colors.onyxBlue,
     flex: 1,
+  },
+  prompt: {
+    color: colors.onyx,
+    paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[4],
   },
   wrapper: { gap: dimensions[7] },
 });

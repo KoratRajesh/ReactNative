@@ -1,13 +1,12 @@
 import { Fragment, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import Constants from 'expo-constants';
 import { useBottomSheetModal } from '@gorhom/bottom-sheet';
 
 import {
   BottomSheet,
   BottomSheetRef,
-  Button,
-  EditIcon,
+  Experimental_Button,
   RadioTile,
   Show,
   StyledText,
@@ -17,10 +16,10 @@ import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
 
 import type { BottomSheetContentProps } from './types';
 import type { Gender } from '@types';
+import { BasicDetailsTile } from '../../BasicDetailsTile';
 
 const GENDERS: string[] = Constants.expoConfig?.extra?.userGenders;
 
@@ -48,12 +47,11 @@ const GenderField = () => {
 
   return (
     <>
-      <Pressable style={styles.wrapper} onPress={openGenderBottomSheet}>
-        <StyledText variant="b1-m">{gender}</StyledText>
-        <View style={styles.iconWrapper}>
-          <EditIcon color={colors.black} size={dimensions[3]} />
-        </View>
-      </Pressable>
+      <BasicDetailsTile
+        field={'Gender'}
+        value={gender}
+        onPress={openGenderBottomSheet}
+      />
 
       <BottomSheet ref={bottomSheetRef} name="genderSheet">
         <BottomSheetContent selectedValue={gender} onSave={changeGender} />
@@ -99,11 +97,12 @@ const BottomSheetContent = ({
 
   return (
     <View style={styles.optionsWrapper}>
+      <StyledText variant="h4">Select your gender</StyledText>
       <View>{renderedOptions}</View>
-      <Button
-        colorScheme="purple"
+      <Experimental_Button
+        // colorScheme="purple"
         label="Save"
-        variant="primary"
+        // variant="primary"
         onPress={saveGenderAndCloseSheet}
       />
     </View>

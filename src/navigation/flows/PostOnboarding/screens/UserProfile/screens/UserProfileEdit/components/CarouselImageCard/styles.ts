@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import { convertBase100ToHex } from '@utils';
 
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const CARD_PADDING = dimensions[1];
 const CARD_CROSS_BUTTON_OFFSET = dimensions[2];
@@ -10,11 +10,11 @@ const CARD_CROSS_BUTTON_OFFSET = dimensions[2];
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.white,
-    borderColor: colors.vampireBlack,
+
     borderRadius: borderRadii['md'],
-    borderWidth: borderWidths.normal,
+
     flex: 1,
-    padding: CARD_PADDING,
+
     position: 'relative',
   },
   cardCrossButton: {
@@ -35,11 +35,11 @@ const styles = StyleSheet.create({
   },
   cardImageBackground: {
     borderRadius: borderRadii['md'] - CARD_PADDING,
-    bottom: CARD_PADDING,
-    left: CARD_PADDING,
+    bottom: 0,
+    left: 0,
     position: 'absolute',
-    right: CARD_PADDING,
-    top: CARD_PADDING,
+    right: 0,
+    top: 0,
   },
 });
 

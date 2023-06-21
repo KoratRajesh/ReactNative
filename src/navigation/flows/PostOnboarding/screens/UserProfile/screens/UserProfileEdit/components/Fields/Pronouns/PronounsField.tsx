@@ -1,14 +1,15 @@
 import { ReactNode, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import Constants from 'expo-constants';
 import { useBottomSheetModal } from '@gorhom/bottom-sheet';
 
 import {
   BottomSheet,
   BottomSheetRef,
-  Button,
   Chip,
+  Experimental_Button,
   InteractiveTag,
+  StyledText,
 } from '@components';
 
 import { useToast } from '@providers';
@@ -17,6 +18,8 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import styles from './styles';
 
 import type { BottomSheetContentProps } from './types';
+
+import { BasicDetailsTile } from '../../BasicDetailsTile';
 
 const PRONOUNS: string[] = Constants.expoConfig?.extra?.userPronouns;
 
@@ -60,10 +63,11 @@ const PronounsField = () => {
       />
     );
   });
-
+  const array = Array.from(pronouns);
+  const joinedString = array.join(', ');
   return (
     <>
-      <Pressable style={styles.wrapper} onPress={openBottomSheetContent}>
+      {/* <Pressable style={styles.wrapper} onPress={openBottomSheetContent}>
         <View style={styles.selectedPronounsWrapper}>
           {renderedPronouns}
           <InteractiveTag
@@ -72,7 +76,12 @@ const PronounsField = () => {
             onPress={openBottomSheetContent}
           />
         </View>
-      </Pressable>
+      </Pressable> */}
+      <BasicDetailsTile
+        field="Pronouns"
+        value={joinedString}
+        onPress={openBottomSheetContent}
+      />
       <BottomSheet ref={bottomSheetRef} name="pronounsSheet">
         <BottomSheetContent selectedValues={pronouns} onSave={updatePronouns} />
       </BottomSheet>
@@ -100,7 +109,7 @@ const BottomSheetContent = ({
     const togglePronoun = (isCurrentPronounSelected: boolean) => {
       setSelectedData((data) => {
         if (isCurrentPronounSelected) {
-          data.pronouns.add(pronoun);
+          if (data.pronouns.size < 2) data.pronouns.add(pronoun);
         } else {
           data.pronouns.delete(pronoun);
         }
@@ -121,6 +130,7 @@ const BottomSheetContent = ({
 
   return (
     <View style={styles.optionsWrapper}>
+      <StyledText variant="h4">Select your pronouns</StyledText>
       <View style={styles.menuWrapper}>
         {renderedOptions}
 
@@ -128,10 +138,10 @@ const BottomSheetContent = ({
         <Chip isSelected={false} label="Prefer Not to Say" />
         <Chip isSelected={false} label="Not Listed" />
       </View>
-      <Button
-        colorScheme="purple"
+      <Experimental_Button
+        //colorScheme="purple"
         label="Save"
-        variant="primary"
+        // variant="primary"
         onPress={savePronounsAndCloseSheet}
       />
     </View>

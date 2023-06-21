@@ -81,6 +81,13 @@ const outerShadows = {
     opacity: 0.36,
     blur: 2,
   },
+  none: {
+    x: 0,
+    y: 0,
+    color: colors.transparent,
+    opacity: 0,
+    blur: 2,
+  },
 } as const;
 
 const typographyShadows = {

@@ -13,11 +13,11 @@ const MenuSheetContent = ({
 }: Props) => {
   return (
     <View style={styles.wrapper}>
-      <View style={styles.questionWrapper}>
+      {/* <View style={styles.questionWrapper}>
         <StyledText style={styles.question} variant="b2-m">
           What would you like to do with your profile prompt?
         </StyledText>
-      </View>
+      </View> */}
 
       <View>
         <Pressable style={styles.optionWrapper} onPress={onChangePromptPress}>

@@ -185,8 +185,8 @@ const BingeListField = forwardRef<FieldRef>((_, ref) => {
               columnsPerTile={4}
               widthDeviation={2 * borderWidths.normal}
             >
-              {renderedTiles}
               {renderedAddShowTile}
+              {renderedTiles}
             </Carousel>
           </View>
         </View>

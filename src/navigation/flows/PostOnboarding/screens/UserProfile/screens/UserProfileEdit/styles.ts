@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { dimensions, gridSystem } from '@foundation';
+import { dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   headerWrapper: {
@@ -8,16 +8,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[5],
     justifyContent: 'space-between',
+    paddingHorizontal: dimensions[5],
     position: 'relative',
   },
   innerWrapper: {
     flex: 1,
-    gap: dimensions[4],
   },
   wrapper: {
     flex: 1,
-    gap: dimensions[5],
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    // gap: dimensions[5],
+    // paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
 });
 

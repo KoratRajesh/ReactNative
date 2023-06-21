@@ -9,7 +9,16 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   searchMenu: { height: '100%' },
-  searchMenuContainer: { flex: 1 },
+  searchMenuContainer: {
+    backgroundColor: colors.white,
+    borderRadius: borderRadii['sm'],
+    flex: 1,
+    shadowColor: colors.black,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
+  },
+
   searchMenuList: {
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[1],

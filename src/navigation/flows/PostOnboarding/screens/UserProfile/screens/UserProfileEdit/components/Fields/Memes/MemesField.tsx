@@ -159,8 +159,8 @@ const MemesField = forwardRef<FieldRef>((_, ref) => {
             columnsPerTile={4}
             widthDeviation={2 * borderWidths.normal}
           >
-            {renderedMemes}
             {renderedAddImageTile}
+            {renderedMemes}
           </Carousel>
         </View>
       </View>

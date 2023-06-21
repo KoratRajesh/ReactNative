@@ -3,7 +3,7 @@ import { Image, Pressable, View } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { PortalHost } from '@gorhom/portal';
 
-import { Button, CrossIcon, OutlinedText, Show, StyledText } from '@components';
+import { Button, CrossIcon, Show, StyledText } from '@components';
 import BottomSheetSearchBar from '../BottomSheetSearchBar';
 
 import { interestReducer } from '../../../../utils';
@@ -48,9 +48,9 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
     <View style={styles.wrapper}>
       <View style={styles.headerWrapper}>
         <View style={styles.header}>
-          <OutlinedText shadowVariant="sm" variant="h2-pro">
+          <StyledText style={{ color: colors.vampireBlack }} variant="h3">
             Add Movies/Shows
-          </OutlinedText>
+          </StyledText>
           <StyledText style={styles.headerSubTitle} variant="b2-m">
             {mediaItems.size} of {maxItemsCount} added
           </StyledText>
@@ -94,15 +94,17 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
           </Show>
         </View>
 
-        <View style={styles.footer}>
-          <Button
-            colorScheme="purple"
-            label="Save"
-            size="sm"
-            variant="primary"
-            onPress={saveData}
-          />
-        </View>
+        {isListNonEmpty ? (
+          <View style={styles.footer}>
+            <Button
+              colorScheme="purple"
+              label="Save"
+              size="sm"
+              variant="primary"
+              onPress={saveData}
+            />
+          </View>
+        ) : null}
 
         <PortalHost name="mediaSearchMenu" />
       </View>
@@ -114,6 +116,7 @@ const NoItemPlaceholder = () => {
   return (
     <View style={styles.emptyBodyContent}>
       <Image
+        resizeMode="contain"
         source={require('@images/user-profile-edit-screen/tv.webp')}
         style={styles.bodyImage}
       />
@@ -145,7 +148,17 @@ const ItemRow = ({ items, maxItemsCount, onRemove }: ItemRowProps) => {
 
   for (let index = 0; index < maxItemsCount - items.size; index++) {
     renderedItems.push(
-      <View key={`empty-${index + items.size}`} style={styles.rowItem} />
+      <View key={`empty-${index + items.size}`} style={styles.emptyRowItem}>
+        <ExpoImage
+          contentFit="contain"
+          source={require('@assets/images/user-profile-edit-screen/empty-movie.webp')}
+          style={{
+            alignSelf: 'center',
+            height: dimensions[4],
+            width: dimensions[8],
+          }}
+        />
+      </View>
     );
   }
 

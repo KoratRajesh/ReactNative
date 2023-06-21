@@ -11,11 +11,9 @@ import {
   BottomSheet,
   BottomSheetRef,
   Button,
-  OutlinedText,
-  Show,
   StyledText,
 } from '@components';
-import EditableLabelText from '../../EditableLabelText';
+
 import TextArea from '../../TextArea';
 
 import { useToast } from '@providers';
@@ -25,6 +23,7 @@ import styles from './styles';
 
 import type { BottomSheetContentProps } from './types';
 import type { FieldRef } from '../types';
+import { BasicDetailsTile } from '../../BasicDetailsTile';
 
 const WorkField = forwardRef<FieldRef>((_, ref) => {
   const { data: workplace = '' } = useUserDetailsQuery({
@@ -67,7 +66,7 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
 
   return (
     <>
-      <Show when={hasData}>
+      {/* <Show when={hasData}>
         <View style={styles.wrapper}>
           <EditableLabelText
             label="I work at"
@@ -75,8 +74,18 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
             onEdit={openMenuSheet}
           />
         </View>
-      </Show>
-
+      </Show> */}
+      <BasicDetailsTile
+        field="Work"
+        value={workplace}
+        onPress={() => {
+          if (hasData) {
+            openMenuSheet();
+          } else {
+            bottomSheetRef.current?.present();
+          }
+        }}
+      />
       <BottomSheet ref={bottomSheetRef} name="workSheet">
         <BottomSheetContent initialValue={workplace} onSave={updateWork} />
       </BottomSheet>
@@ -88,7 +97,7 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
             onPress={closeMenuAndOpenBottomSheet}
           >
             <StyledText style={styles.optionText} variant="b1-m">
-              Change work
+              Update your work
             </StyledText>
           </Pressable>
 
@@ -133,11 +142,12 @@ const BottomSheetContent = ({
   return (
     <View style={styles.bottomSheet}>
       <View style={styles.bottomSheetContent}>
-        <OutlinedText shadowVariant="sm" variant="h2-pro">
-          Add Work
-        </OutlinedText>
+        <StyledText style={{ alignSelf: 'flex-start' }} variant="h4">
+          {initialValue?.length === 0 ? 'Add your work' : 'Update your work'}
+        </StyledText>
         <View style={styles.bottomSheetBodyWrapper}>
           <TextArea
+            isSingleLine
             defaultValue={initialValue}
             label="I work at"
             onBlur={blurHandler}

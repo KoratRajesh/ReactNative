@@ -6,11 +6,9 @@ import {
   BottomMenuSheetRef,
   BottomSheet,
   BottomSheetRef,
-  Show,
   StyledText,
 } from '@components';
 import BottomSheetContent from './BottomSheetContent';
-import EditableLabelText from '../../EditableLabelText';
 
 import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
@@ -18,6 +16,7 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import styles from './styles';
 
 import type { FieldRef } from '../types';
+import { BasicDetailsTile } from '../../BasicDetailsTile';
 
 const SchoolField = forwardRef<FieldRef>((_, ref) => {
   const { data: school = '' } = useUserDetailsQuery({
@@ -62,7 +61,7 @@ const SchoolField = forwardRef<FieldRef>((_, ref) => {
 
   return (
     <>
-      <Show when={hasData}>
+      {/* <Show when={hasData}>
         <View style={styles.wrapper}>
           <EditableLabelText
             label="I go to school at"
@@ -70,10 +69,20 @@ const SchoolField = forwardRef<FieldRef>((_, ref) => {
             onEdit={openMenuSheet}
           />
         </View>
-      </Show>
-
+      </Show> */}
+      <BasicDetailsTile
+        field="College"
+        value={school}
+        onPress={() => {
+          if (hasData) {
+            openMenuSheet();
+          } else {
+            bottomSheetRef.current?.present();
+          }
+        }}
+      />
       <BottomSheet ref={bottomSheetRef} name="schoolSheet">
-        <BottomSheetContent onSave={updateSchool} />
+        <BottomSheetContent initialValue={school} onSave={updateSchool} />
       </BottomSheet>
 
       <BottomMenuSheet ref={menuSheetRef}>
@@ -83,7 +92,7 @@ const SchoolField = forwardRef<FieldRef>((_, ref) => {
             onPress={closeMenuAndOpenBottomSheet}
           >
             <StyledText style={styles.optionText} variant="b1-m">
-              Change school
+              Change College
             </StyledText>
           </Pressable>
 

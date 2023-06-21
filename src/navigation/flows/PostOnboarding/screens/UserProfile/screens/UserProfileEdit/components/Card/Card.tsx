@@ -2,32 +2,27 @@ import { useRef } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { ScrollIndicator } from '@components';
+import { StyledText } from '@components';
 import {
   BingeListField,
   FieldRef,
   GenderField,
   MemesField,
   MusicListField,
-  NameAgeField,
   PhotoDumpField,
   PromptAnswerField,
   PronounsField,
   SchoolField,
   WorkField,
 } from '../Fields';
-import ProfilePic from '../ProfilePic';
-import UnfilledSections from '../UnfilledSections';
 
-import { useScrollPercent } from '@hooks';
+import UnfilledSections from '../UnfilledSections';
 
 import styles from './styles';
 import type { RefMap } from './types';
 import type { ExtraProfileSection } from '../../types';
 
 const Card = () => {
-  const { scrollPercent, updateScrollPercent } = useScrollPercent();
-
   const bingeListFieldRef = useRef<FieldRef>(null);
   const memesFieldRef = useRef<FieldRef>(null);
   const musicListFieldRef = useRef<FieldRef>(null);
@@ -56,32 +51,36 @@ const Card = () => {
         bounces={false}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        onScroll={updateScrollPercent}
       >
-        <ProfilePic />
+        {/* <ProfilePic /> */}
 
         <View style={styles.formWrapper}>
           <View style={styles.primaryDetailsWrapper}>
-            <NameAgeField />
+            {/* <NameAgeField /> */}
             <GenderField />
+            <View style={styles.divider} />
             <PronounsField />
+            <View style={styles.divider} />
+            <SchoolField />
+            <View style={styles.divider} />
+            <WorkField />
           </View>
-
+          <View style={styles.sectionDivider} />
+          <StyledText variant="h4">About you</StyledText>
           <PhotoDumpField ref={photoDumpFieldRef} />
           <PromptAnswerField ref={promptAnswerFieldRef} />
           <MemesField ref={memesFieldRef} />
-          <SchoolField ref={schoolFieldRef} />
+          {/* <SchoolField ref={schoolFieldRef} /> */}
           <BingeListField ref={bingeListFieldRef} />
           <MusicListField ref={musicListFieldRef} />
-          <WorkField ref={workFieldRef} />
 
           <UnfilledSections pressHandler={onPress} />
         </View>
       </Animated.ScrollView>
 
-      <View style={styles.scrollIndicatorWrapper}>
+      {/* <View style={styles.scrollIndicatorWrapper}>
         <ScrollIndicator scrollPercentProgress={scrollPercent} />
-      </View>
+      </View> */}
     </View>
   );
 };
