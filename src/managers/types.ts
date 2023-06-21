@@ -10,6 +10,7 @@ export interface PermissionManager {
 }
 
 export interface MixpanelProperties {
+  eventType: EventEnum;
   eventName: string;
   properties?: Map<string, string | number | boolean>;
 }

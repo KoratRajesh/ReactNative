@@ -47,7 +47,11 @@ class AnalyticsManager {
     }
   };
 
-  static logEvent = async ({ eventName, properties }: MixpanelProperties) => {
+  static logEvent = async ({
+    eventType,
+    eventName,
+    properties,
+  }: MixpanelProperties) => {
     const deviceKey = await getDeviceKey();
     const combinedProperties = {
       session_id: this.sessionId,
@@ -56,7 +60,7 @@ class AnalyticsManager {
       deviceTimestamp: new Date().getTime(),
       ...properties,
     };
-    this.mixpanel.track(eventName, combinedProperties);
+    this.mixpanel.track(`${eventType} : ${eventName}`, combinedProperties);
     if (this.eventCount % 5 == 0) {
       this.mixpanel.flush();
     }
