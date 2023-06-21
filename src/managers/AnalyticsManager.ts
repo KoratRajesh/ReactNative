@@ -1,0 +1,99 @@
+import { AppState, Platform } from 'react-native';
+
+import * as Crypto from 'expo-crypto';
+import { Mixpanel } from 'mixpanel-react-native';
+import * as RNUxcam from 'react-native-ux-cam';
+import crashlytics from '@react-native-firebase/crashlytics';
+
+import { AnalyticsUserProperties, MixpanelProperties } from './types';
+import { getDeviceKey } from '@utils';
+
+const MIXPANEL_TOKEN = 'b80bfe936283f06cd234ed01c99feebf';
+
+class AnalyticsManager {
+  static mixpanel: Mixpanel;
+  static sessionId: string;
+  static dateTime = new Date();
+  static eventCount = 0;
+
+  static initialize = () => {
+    AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, true);
+    AnalyticsManager.mixpanel.init();
+    AnalyticsManager.sessionId = Crypto.randomUUID();
+    AnalyticsManager.mixpanel.setFlushOnBackground(true);
+    AppState.addEventListener('change', (status) => {
+      if (status === 'active') {
+        AnalyticsManager.checkSessionState();
+      }
+    });
+  };
+
+  static registerUserProperties = async ({
+    name,
+    user_id,
+  }: AnalyticsUserProperties) => {
+    this.mixpanel.identify(user_id.toString());
+    RNUxcam.default.setUserIdentity(user_id.toString());
+    crashlytics().setUserId(user_id.toString());
+    if (name) {
+      this.mixpanel.registerSuperProperties({
+        firstName: name,
+      });
+      RNUxcam.default.setUserProperty('name', name);
+      crashlytics().setAttributes({
+        name,
+        sessionURL: (await RNUxcam.default.urlForCurrentSession()) ?? '',
+      });
+    }
+  };
+
+  static logEvent = async ({ eventName, properties }: MixpanelProperties) => {
+    const deviceKey = await getDeviceKey();
+    const combinedProperties = {
+      session_id: this.sessionId,
+      sessionURL: await RNUxcam.default.urlForCurrentSession(),
+      device_key: deviceKey,
+      deviceTimestamp: new Date().getTime(),
+      ...properties,
+    };
+    this.mixpanel.track(eventName, combinedProperties);
+    if (this.eventCount % 5 == 0) {
+      this.mixpanel.flush();
+    }
+  };
+
+  static resetProperties = () => {
+    this.mixpanel.reset();
+  };
+
+  static registerScreen = (screenName: string) => {
+    RNUxcam.default.tagScreenName(screenName);
+  };
+
+  static checkSessionState = () => {
+    const currentDatetime = new Date();
+
+    const differenceInMilliseconds = Math.abs(
+      currentDatetime.getTime() - this.dateTime.getTime()
+    );
+    const differenceInSeconds = differenceInMilliseconds / 1000;
+    if (differenceInSeconds > 2) {
+      this.sessionId = Crypto.randomUUID();
+      this.dateTime = new Date();
+    }
+  };
+
+  static startRecording = () => {
+    RNUxcam.default.optIntoSchematicRecordings(); // Add this line to enable iOS screen recordings
+    const configuration: RNUxcam.UXCamConfiguration = {
+      userAppKey: 'p7eufd3xbj3y4cf',
+      enableAutomaticScreenNameTagging: false,
+    };
+    if (Platform.OS == 'ios') {
+      RNUxcam.default.enableAdvancedGestureRecognizers(false);
+    }
+    RNUxcam.default.startWithConfiguration(configuration);
+  };
+}
+
+export default AnalyticsManager;

@@ -155,6 +155,7 @@ const config: ExpoConfig = {
     '@react-native-firebase/auth',
     '@react-native-google-signin/google-signin',
     'expo-apple-authentication',
+    '@react-native-firebase/crashlytics',
     [
       'expo-build-properties',
       {

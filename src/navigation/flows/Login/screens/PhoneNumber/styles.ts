@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
   },
   doge: {
     aspectRatio: 1 / 1,
-    height: dimensions[12],
+    height: dimensions[13],
   },
   header: {
     gap: dimensions[3],
@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
   },
   headerDoodle: {
     ...StyleSheet.absoluteFillObject,
-    opacity: 0.35,
+    opacity: 0.7,
   },
   socialButtonsWrapper: {
     alignItems: 'center',

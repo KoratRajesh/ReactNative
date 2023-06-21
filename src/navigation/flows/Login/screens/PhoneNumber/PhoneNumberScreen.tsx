@@ -27,7 +27,7 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
       >
         <Image
           resizeMode="repeat"
-          source={require('@images/common/background.webp')}
+          source={require('@images/common/doodle-white.webp')}
           style={styles.headerDoodle}
         />
         <Image

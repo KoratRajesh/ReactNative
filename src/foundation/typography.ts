@@ -117,6 +117,13 @@ const textVariants = {
     letterSpacing: 0,
     lineHeight: 12,
   },
+  'h-ultra': {
+    fontSize: 28,
+    fontFamily: GTMaruFont.Black,
+
+    letterSpacing: 0,
+    lineHeight: 40,
+  },
 } as const satisfies Record<string, Typeface>;
 
 export { textVariants, GTMaruFont, GTMaruFontWeight, Typeface };
