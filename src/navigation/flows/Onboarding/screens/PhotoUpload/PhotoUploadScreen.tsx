@@ -94,6 +94,10 @@ const PhotoUploadScreen = () => {
   };
   const onPressPlusBotton = () => bottomSheetRef.current?.present();
 
+  const onSubmit = () => {
+    console.log(picsList);
+  };
+
   return (
     <BottomSheetProvider>
       <ScreenFrame>
@@ -135,8 +139,8 @@ const PhotoUploadScreen = () => {
             <ExperimentalButton
               // isDisabled
               // isLoading
-              label={`buttonLabel`}
-              onPress={() => console.log('Lol')}
+              label={'Continue'}
+              onPress={onSubmit}
             />
           </View>
         </View>

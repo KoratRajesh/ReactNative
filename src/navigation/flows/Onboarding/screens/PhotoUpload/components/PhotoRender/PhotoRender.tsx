@@ -47,7 +47,7 @@ const PhotoRender = ({ picsList, setPicsList, onPressPlusBotton }: Props) => {
           source={
             !picsList[1]
               ? require('@images/Onboarding/UserPlaceholder.png')
-              : picsList[0]
+              : picsList[1]
           }
         />
         <Show when={!!picsList[1]}>
