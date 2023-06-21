@@ -15,6 +15,7 @@ import { useAuth } from './auth';
 import { primitiveStorage, StorageKeys } from '@storage';
 import { useCountryCodeQuery } from '@hooks';
 import messaging from '@react-native-firebase/messaging';
+import { AnalyticsManager } from '@managers';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -62,6 +63,8 @@ const useInit = () => {
      * latest value of the token is `null`, the last saved value of token in storage is
      * deleted.
      */
+    AnalyticsManager.initialize();
+    AnalyticsManager.startRecording();
     const unsubscribeTokenChange = useAuth.subscribe(
       ({ token }, { token: oldToken }) => {
         if (token === oldToken) {

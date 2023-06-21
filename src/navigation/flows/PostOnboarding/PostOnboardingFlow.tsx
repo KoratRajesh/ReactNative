@@ -48,7 +48,7 @@ const PostOnboardingFlow = () => {
     }
 
     await NotificationManager.updatePreferencesOnServer({
-      isNotificationEnabled: status === 'DENIED' ? false : true,
+      isNotificationEnabled: status === 'GRANTED' ? true : false,
       authToken,
     });
   }, [authToken]);

@@ -8,3 +8,20 @@ export interface PermissionManager {
   readonly getPermissionStatus: () => Promise<PermissionStatus>;
   readonly requestPermission: () => Promise<PermissionStatus>;
 }
+
+export interface MixpanelProperties {
+  eventName: string;
+  properties?: Map<string, string | number | boolean>;
+}
+
+export interface AnalyticsUserProperties {
+  name?: string;
+  user_id: number;
+}
+
+export enum EventEnum {
+  MEME_SWIPE = 'Meme Swipe',
+  LOGIN_SCREEN = 'Login Screen',
+  OTP_SCREEN = 'OTP Screen',
+  ONBOARDING_SCREEN = 'Onboarding Screen',
+}
