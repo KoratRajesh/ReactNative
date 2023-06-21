@@ -45,11 +45,8 @@ const useUserDetailsQuery = <T = UserProfile>({
       }
 
       const data = await getUserProfile({ authToken, abortSignal: signal });
-      if (!data) {
-        console.log('no profile');
-      } else {
-        setTimeout(() => saveUserDataToStorage(data), 0);
-      }
+
+      setTimeout(() => saveUserDataToStorage(data), 0);
 
       return data;
     },

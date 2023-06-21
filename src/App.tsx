@@ -16,7 +16,6 @@ import { useInit } from '@hooks';
 
 import { colors } from '@foundation';
 import { NotificationHandler } from '@utils/notifications/helper';
-import { AnalyticsManager } from '@managers';
 
 // Keep the splash screen visible till we hide it.
 SplashScreen.preventAutoHideAsync();
@@ -37,10 +36,7 @@ if (__DEV__) {
 
 const App = () => {
   const isInitComplete = useInit();
-  useEffect(() => {
-    AnalyticsManager.initialize();
-    AnalyticsManager.startRecording();
-  }, []);
+
   // Hide the splash screen after the initialization completes.
   useEffect(() => {
     if (isInitComplete) {

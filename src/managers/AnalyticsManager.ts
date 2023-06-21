@@ -24,10 +24,8 @@ class AnalyticsManager {
     AppState.addEventListener('change', (status) => {
       if (status === 'active') {
         AnalyticsManager.checkSessionState();
-        console.log('AnalyticsManager session state checked');
       }
     });
-    console.log('AnalyticsManager initialized');
   };
 
   static registerUserProperties = async ({
@@ -86,7 +84,6 @@ class AnalyticsManager {
   };
 
   static startRecording = () => {
-    console.log('startRecording');
     RNUxcam.default.optIntoSchematicRecordings(); // Add this line to enable iOS screen recordings
     const configuration: RNUxcam.UXCamConfiguration = {
       userAppKey: 'p7eufd3xbj3y4cf',
