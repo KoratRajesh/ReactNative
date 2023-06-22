@@ -8,16 +8,25 @@ import { useAuth } from '@hooks';
 import { Logger } from '@utils';
 
 import styles from './styles';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const AppleSignInButton = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const signInWithApple = useAuth((auth) => auth.signInWithApple);
   const signInUserWithApple = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.LoginScreen,
+      eventName: 'Apple Login Button',
+    });
     try {
       setIsLoading(true);
       await signInWithApple();
     } catch (error) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Login,
+        eventName: 'Firebase Auth Failed',
+      });
       Logger.error({
         error: new Error('Failed to sign in with Apple', { cause: error }),
       });

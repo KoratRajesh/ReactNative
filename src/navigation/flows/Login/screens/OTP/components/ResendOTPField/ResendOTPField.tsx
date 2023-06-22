@@ -10,12 +10,17 @@ import { Logger } from '@utils';
 import styles from './styles';
 
 import type { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const ResendOTPField = ({ countryCode, phoneNumber }: Props) => {
   const [countdown, setCountdown] = useState(0);
   const sendOtp = useAuth((auth) => auth.sendOtpForNumber);
 
   const resendOTP = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OTPScreen,
+      eventName: 'Resend Code Button',
+    });
     try {
       setCountdown(30);
       const interval = setInterval(() => {

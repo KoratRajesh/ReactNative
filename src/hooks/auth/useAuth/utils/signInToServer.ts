@@ -3,6 +3,7 @@ import { FirebaseAuthTypes } from '@react-native-firebase/auth';
 
 import { signIn } from '@api';
 import { getDeviceKey } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const signInToServer = async (userDetails: FirebaseAuthTypes.User) => {
   if (!userDetails) {
@@ -13,6 +14,11 @@ const signInToServer = async (userDetails: FirebaseAuthTypes.User) => {
 
   // Obtain user's ID token.
   const idToken = await userDetails.getIdToken();
+
+  AnalyticsManager.logEvent({
+    eventType: EventEnum.Login,
+    eventName: 'BE Login Initiated',
+  });
 
   const { authToken, isOnboardingComplete, userId } = await signIn({
     deviceKey,
