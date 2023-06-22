@@ -37,6 +37,7 @@ import { colors, dimensions } from '@foundation';
 import type { AddArtistChipProps } from './types';
 import type { FieldRef } from '../types';
 import type { UnregisteredArtist } from '@types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
@@ -112,10 +113,25 @@ const MusicListField = forwardRef<FieldRef>((_, ref) => {
       action: 'REPLACE_ALL',
       callback: updateOnServer,
     });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePlaylist,
+      eventName: 'Save Button',
+      properties: {
+        watchlist: Array.from(items.values())
+          .map((item) => item.externalId)
+          .join(','),
+      },
+    });
   };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const openSheet = () => bottomSheetRef.current?.present();
+  const openSheet = () => {
+    bottomSheetRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'Edit Playlist Button',
+    });
+  };
   useImperativeHandle(ref, () => ({ onAddField: openSheet }));
 
   const renderedChips: ReactNode[] = [];

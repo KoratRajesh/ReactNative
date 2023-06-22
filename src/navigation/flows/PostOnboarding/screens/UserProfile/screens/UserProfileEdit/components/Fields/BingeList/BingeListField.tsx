@@ -35,6 +35,7 @@ import { borderWidths } from '@foundation';
 
 import type { UnregisteredWatchlistItem } from '@types';
 import type { FieldRef } from '../types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userBingeListMaxCount;
@@ -119,7 +120,13 @@ const BingeListField = forwardRef<FieldRef>((_, ref) => {
   };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const openSheet = () => bottomSheetRef.current?.present();
+  const openSheet = () => {
+    bottomSheetRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'Edit Movies Button',
+    });
+  };
   useImperativeHandle(ref, () => ({ onAddField: openSheet }));
 
   const replaceItemsAndCloseSheet = (
@@ -130,6 +137,15 @@ const BingeListField = forwardRef<FieldRef>((_, ref) => {
       items,
       action: 'REPLACE_ALL',
       callback: updateOnServer,
+    });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfileBingelist,
+      eventName: 'Save Button',
+      properties: {
+        watchlist: Array.from(items.values())
+          .map((item) => item.externalId)
+          .join(','),
+      },
     });
   };
 

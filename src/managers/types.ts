@@ -21,8 +21,13 @@ export interface AnalyticsUserProperties {
 }
 
 export enum EventEnum {
-  MEME_SWIPE = 'Meme Swipe',
-  LOGIN_SCREEN = 'Login Screen',
-  OTP_SCREEN = 'OTP Screen',
-  ONBOARDING_SCREEN = 'Onboarding Screen',
+  EditProfile = 'Edit Profile',
+  EditProfileGender = 'Edit Profile - Gender',
+  EditProfilePronouns = 'Edit Profile - Pronouns',
+  EditProfilePictures = 'Edit Profile - Pictures',
+  EditProfileWork = 'Edit Profile - Work',
+  EditProfileCollege = 'Edit Profile - College',
+  EditProfilePrompt = 'Edit Profile - Prompt',
+  EditProfileBingelist = 'Edit Profile - Bingelist',
+  EditProfilePlaylist = 'Edit Profile - Playlist',
 }

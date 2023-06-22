@@ -17,6 +17,7 @@ import styles from './styles';
 
 import type { FieldRef } from '../types';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const SchoolField = forwardRef<FieldRef>((_, ref) => {
   const { data: school = '' } = useUserDetailsQuery({
@@ -37,22 +38,39 @@ const SchoolField = forwardRef<FieldRef>((_, ref) => {
   });
   const updateSchool = (newSchool: string) => {
     mutate({ school: newSchool });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfileCollege,
+      eventName: 'Save Button',
+      properties: { school: newSchool },
+    });
   };
 
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
   const openMenuSheet = () => {
     menuSheetRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'Edit College Button',
+    });
   };
 
   const closeMenuAndDeleteSchool = () => {
     menuSheetRef.current?.dismiss();
     mutate({ school: '' });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfileCollege,
+      eventName: 'Remove Button',
+    });
   };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const closeMenuAndOpenBottomSheet = () => {
     menuSheetRef.current?.dismiss();
     bottomSheetRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfileCollege,
+      eventName: 'Update Button',
+    });
   };
 
   useImperativeHandle(ref, () => ({

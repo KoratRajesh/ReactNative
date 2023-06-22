@@ -24,6 +24,7 @@ import styles from './styles';
 import type { BottomSheetContentProps } from './types';
 import type { FieldRef } from '../types';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const WorkField = forwardRef<FieldRef>((_, ref) => {
   const { data: workplace = '' } = useUserDetailsQuery({
@@ -47,17 +48,39 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
   };
 
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
-  const openMenuSheet = () => menuSheetRef.current?.present();
+  const openMenuSheet = () => {
+    menuSheetRef.current?.present();
+  };
 
   const closeMenuAndDeleteWork = () => {
     menuSheetRef.current?.dismiss();
     mutate({ work: '' });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfileWork,
+      eventName: 'Remove Button',
+    });
   };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const closeMenuAndOpenBottomSheet = () => {
     menuSheetRef.current?.dismiss();
     bottomSheetRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfileWork,
+      eventName: 'Update Button',
+    });
+  };
+
+  const onclickEdit = () => {
+    if (hasData) {
+      openMenuSheet();
+    } else {
+      bottomSheetRef.current?.present();
+    }
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'Edit Work Button',
+    });
   };
 
   useImperativeHandle(ref, () => ({
@@ -75,17 +98,7 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
           />
         </View>
       </Show> */}
-      <BasicDetailsTile
-        field="Work"
-        value={workplace}
-        onPress={() => {
-          if (hasData) {
-            openMenuSheet();
-          } else {
-            bottomSheetRef.current?.present();
-          }
-        }}
-      />
+      <BasicDetailsTile field="Work" value={workplace} onPress={onclickEdit} />
       <BottomSheet ref={bottomSheetRef} name="workSheet">
         <BottomSheetContent initialValue={workplace} onSave={updateWork} />
       </BottomSheet>
@@ -125,6 +138,11 @@ const BottomSheetContent = ({
   const saveWorkplaceAndCloseSheet = () => {
     dismiss('workSheet');
     onSave(workplace);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfileWork,
+      eventName: 'Save Button',
+      properties: { work: workplace },
+    });
   };
 
   /**

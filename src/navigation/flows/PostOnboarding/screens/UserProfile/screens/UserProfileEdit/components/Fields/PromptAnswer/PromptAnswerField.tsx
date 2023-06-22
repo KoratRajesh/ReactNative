@@ -11,6 +11,7 @@ import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { FieldRef } from '../types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const PromptAnswerField = forwardRef<FieldRef>((_, ref) => {
   const { data: answer = '' } = useUserDetailsQuery({
@@ -58,6 +59,10 @@ const PromptAnswerField = forwardRef<FieldRef>((_, ref) => {
   const bottomSheetsRef = useRef<BottomSheetsRef>(null);
   const openMenu = () => {
     bottomSheetsRef.current?.openMenu();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'Edit Prompt Button',
+    });
   };
 
   useImperativeHandle(ref, () => ({

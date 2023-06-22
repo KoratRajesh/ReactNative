@@ -20,6 +20,7 @@ import styles from './styles';
 import type { BottomSheetContentProps } from './types';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const PRONOUNS: string[] = Constants.expoConfig?.extra?.userPronouns;
 
@@ -40,11 +41,20 @@ const PronounsField = () => {
   });
   const updatePronouns = (newPronouns: Set<string>) => {
     mutate({ pronouns: [...newPronouns] });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePronouns,
+      eventName: 'Save Button',
+      properties: { pronouns: Array.from(newPronouns).join(', ') },
+    });
   };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const openBottomSheetContent = () => {
     bottomSheetRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'Edit Pronoun Button',
+    });
   };
 
   const renderedPronouns: ReactNode[] = [];

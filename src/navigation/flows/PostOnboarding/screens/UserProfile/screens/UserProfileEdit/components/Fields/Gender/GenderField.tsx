@@ -20,6 +20,7 @@ import styles from './styles';
 import type { BottomSheetContentProps } from './types';
 import type { Gender } from '@types';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const GENDERS: string[] = Constants.expoConfig?.extra?.userGenders;
 
@@ -38,10 +39,21 @@ const GenderField = () => {
       });
     },
   });
-  const changeGender = (newGender: Gender) => mutate({ gender: newGender });
+  const changeGender = (newGender: Gender) => {
+    mutate({ gender: newGender });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfileGender,
+      eventName: 'Save Button',
+      properties: { gender: newGender },
+    });
+  };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const openGenderBottomSheet = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'Edit Gender Button',
+    });
     bottomSheetRef.current?.present();
   };
 

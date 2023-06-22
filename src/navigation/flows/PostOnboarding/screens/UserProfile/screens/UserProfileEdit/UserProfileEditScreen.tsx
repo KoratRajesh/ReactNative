@@ -18,6 +18,7 @@ import styles from './styles';
 import { dimensions, colors } from '@foundation';
 
 import type { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const UserProfileEditScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -28,6 +29,10 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
 
   const navigateToSettingsScreen = () => navigation.navigate('Settings');
   const navigateToPreviousScreen = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'Cross Button',
+    });
     if (navigation.canGoBack()) {
       navigation.goBack();
     }

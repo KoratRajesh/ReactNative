@@ -21,6 +21,7 @@ import UnfilledSections from '../UnfilledSections';
 import styles from './styles';
 import type { RefMap } from './types';
 import type { ExtraProfileSection } from '../../types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const Card = () => {
   const bingeListFieldRef = useRef<FieldRef>(null);
@@ -42,6 +43,33 @@ const Card = () => {
   } satisfies RefMap;
   const onPress = (label: ExtraProfileSection) => {
     const currentRef = refMap[label];
+
+    switch (label) {
+      case 'MEMES':
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.EditProfile,
+          eventName: 'Edit Memes Button',
+        });
+        break;
+      case 'MUSIC':
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.EditProfile,
+          eventName: 'Edit Playlist Button',
+        });
+        break;
+      case 'PROMPT':
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.EditProfile,
+          eventName: 'Edit Prompt Button',
+        });
+        break;
+      case 'SHOWS':
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.EditProfile,
+          eventName: 'Edit Movies Button',
+        });
+    }
+
     currentRef.current?.onAddField();
   };
 
