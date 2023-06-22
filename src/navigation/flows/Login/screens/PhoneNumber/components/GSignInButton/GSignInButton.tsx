@@ -10,16 +10,28 @@ import { Logger } from '@utils';
 import { innerShadows } from '@foundation';
 
 import styles from './styles';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const GSignInButton = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const signInWithGoogle = useAuth((auth) => auth.signInWithGoogle);
   const signInUserWithGoogle = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.LoginScreen,
+      eventName: 'Google Login Button',
+    });
     try {
       setIsLoading(true);
       await signInWithGoogle();
     } catch (error) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Login,
+        eventName: 'Firebase Auth Failed',
+        properties: {
+          error: error.toString(),
+        },
+      });
       Logger.error({
         error: new Error('Failed to sign in with Google', { cause: error }),
       });

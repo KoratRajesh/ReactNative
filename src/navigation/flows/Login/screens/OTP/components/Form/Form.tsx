@@ -14,6 +14,7 @@ import { Logger } from '@utils';
 import styles from './styles';
 
 import type { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const OTP_LENGTH: number = Constants.expoConfig?.extra?.otpLength;
 
@@ -31,6 +32,10 @@ const Form = ({ countryCode, phoneNumber }: Props) => {
   const signInWithOTP = useAuth((auth) => auth.signInWithOtp);
   const verifyOTPAndSignIn = async () => {
     try {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OTPScreen,
+        eventName: 'Verify and Proceed Button',
+      });
       if (confirmationValue && otp.length === OTP_LENGTH) {
         setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
         await signInWithOTP(otp, confirmationValue);
