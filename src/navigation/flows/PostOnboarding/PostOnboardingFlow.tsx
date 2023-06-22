@@ -11,6 +11,7 @@ import {
   MemePreferencesScreen,
   SettingsScreen,
   UserProfileScreen,
+  ProfileVerificationScreen,
 } from './screens';
 
 import { ToastProvider } from '@providers';
@@ -104,6 +105,10 @@ const PostOnboardingFlow = () => {
         <PostOnboardingFlowStack.Screen
           component={UserProfileScreen}
           name="UserProfile"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={ProfileVerificationScreen}
+          name="ProfileVerification"
         />
       </PostOnboardingFlowStack.Navigator>
     </ToastProvider>

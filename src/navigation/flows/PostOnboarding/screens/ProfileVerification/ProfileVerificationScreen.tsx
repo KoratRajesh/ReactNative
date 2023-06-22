@@ -1,0 +1,33 @@
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+import {
+  CameraVerificationScreen,
+  VerificationInstructionsScreen,
+} from './screens';
+
+import navigatorOptions from '../../../navigatorOptions';
+
+import type { ProfileVerificationScreenStackParamList } from './types';
+
+const ProfileVerificationScreenStack =
+  createNativeStackNavigator<ProfileVerificationScreenStackParamList>();
+
+const UserProfileScreen = () => {
+  return (
+    <ProfileVerificationScreenStack.Navigator
+      initialRouteName="VerificationInstructions"
+      screenOptions={navigatorOptions}
+    >
+      <ProfileVerificationScreenStack.Screen
+        component={VerificationInstructionsScreen}
+        name="VerificationInstructions"
+      />
+      <ProfileVerificationScreenStack.Screen
+        component={CameraVerificationScreen}
+        name="CameraVerification"
+      />
+    </ProfileVerificationScreenStack.Navigator>
+  );
+};
+
+export default UserProfileScreen;

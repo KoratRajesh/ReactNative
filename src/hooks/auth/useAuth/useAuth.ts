@@ -32,10 +32,10 @@ const useAuth = create<Auth>((set, get) => ({
       return;
     }
     try {
-      const { isOnboardingComplete } = await getUserProfile({
+      const { isOnboardingComplete, userId } = await getUserProfile({
         authToken: authToken as string,
       });
-
+      AnalyticsManager.registerUserProperties({ user_id: userId });
       set({
         token: authToken,
         meta: { isOnboardingComplete: isOnboardingComplete ?? false },

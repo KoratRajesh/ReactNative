@@ -3,6 +3,7 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 import type {
   ChatMessagesScreenStackParamList,
   HomeScreenTabParamList,
+  ProfileVerificationScreenStackParamList,
   UserProfileScreenStackParamList,
 } from './screens';
 
@@ -19,6 +20,7 @@ const PostOnboardingFlowRoutes = [
   'MemePreferences',
   'Settings',
   'UserProfile',
+  'ProfileVerification',
 ] as const;
 
 type PostOnboardingFlowRoute = typeof PostOnboardingFlowRoutes[number];
@@ -41,6 +43,7 @@ type PostOnboardingFlowStackParamList = {
   MemePreferences: undefined;
   Settings: undefined;
   UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
+  ProfileVerification: NavigatorScreenParams<ProfileVerificationScreenStackParamList>;
 };
 
 export { PostOnboardingFlowRoutes };
