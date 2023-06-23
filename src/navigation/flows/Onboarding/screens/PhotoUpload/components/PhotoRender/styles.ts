@@ -1,13 +1,13 @@
 import { colors, dimensions } from '@foundation';
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.white,
     borderRadius: dimensions[3],
     flex: 1,
-    height: dimensions[31],
+    height: Dimensions.get('window').width / 2.5,
     justifyContent: 'center',
+    minWidth: '33%',
   },
   crossButton: {
     position: 'absolute',
@@ -15,11 +15,18 @@ const styles = StyleSheet.create({
     top: -8,
   },
   image: {
+    borderRadius: dimensions[3],
     flex: 1,
+    padding: 1,
+  },
+  nonEmptyCard: {
+    backgroundColor: colors.white,
   },
   photoPickerCards: {
+    columnGap: dimensions[3],
     flexDirection: 'row',
-    gap: dimensions[3],
+    flexWrap: 'wrap',
+    rowGap: dimensions[4],
   },
   plusButton: {
     alignSelf: 'center',

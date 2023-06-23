@@ -28,21 +28,23 @@ import { PhotoPicker, PhotoRender } from './components';
 
 import { styles } from './styles';
 
+import { useUserDetailsMutation } from '@hooks';
+import useSelectedGalleryPhotos from './useSelectedGalleryPhotos';
+
 const PhotoUploadScreen = () => {
   const { top, bottom } = useSafeAreaInsets();
-  // const { isLoading, mutateAsync } = useUserDetailsMutation();
+  const { isLoading, reset } = useUserDetailsMutation();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-
-  const [showPicker, setShowPicker] = useState(true);
-  const [picsList, setPicsList] = useState<string[]>([]);
+  const { selectedPhotos, addPhoto, removePhoto, getSelectedPhotosArray } =
+    useSelectedGalleryPhotos();
+  const [showUserImages, setShowUserImages] = useState(false);
 
   const galleryPress: () => void = async () => {
     try {
       const profilePic = await getProfilePicFromGallery();
-      setShowPicker(false);
       bottomSheetRef.current?.close();
       await saveImageUriAndUpload(profilePic);
     } catch (error) {
@@ -55,7 +57,6 @@ const PhotoUploadScreen = () => {
   const cameraPress: () => void = async () => {
     try {
       const profilePic = await getProfilePicFromCamera();
-      setShowPicker(false);
       bottomSheetRef.current?.close();
       await saveImageUriAndUpload(profilePic);
     } catch (error) {
@@ -64,38 +65,45 @@ const PhotoUploadScreen = () => {
       });
     }
   };
-  const addToPicsList = (imagePath: string) => {
-    const emptyIndex = picsList.findIndex((item) => item === '');
-
-    if (emptyIndex !== -1) {
-      const updatedItems = [...picsList];
-      updatedItems[emptyIndex] = imagePath;
-      setPicsList(updatedItems);
-    } else {
-      setPicsList((prevItems) => [...prevItems, imagePath]);
-    }
-  };
 
   const saveImageUriAndUpload = async (image: PickerImage) => {
     // Reset mutation before performing it again.
-    // userDetailsMutation.reset();
-
+    reset();
     // Use local image to display it immediately to the user.
-    addToPicsList(image.path);
 
-    // Upload image to cloudinary.
-    const imageUrl = await uploadImageToCloudinary({
-      type: 'USER_PIC',
-      base64: `data:${image.mime};base64,${image.data}`,
+    addPhoto({
+      local: image.path,
+      status: 'loading',
     });
-    console.log(imageUrl);
+    setShowUserImages(true);
+    // Upload image to cloudinary.
+    try {
+      const imageUrl = await uploadImageToCloudinary({
+        type: 'USER_PIC',
+        base64: `data:${image.mime};base64,${image.data}`,
+      });
+      addPhoto({
+        local: image.path,
+        status: 'success',
+        cloudinary: imageUrl,
+      });
+    } catch (error) {
+      addPhoto({ local: '', status: 'failure' });
+    }
 
     // await userDetailsMutation.mutateAsync({ profilePhoto: imageUrl });
   };
   const onPressPlusBotton = () => bottomSheetRef.current?.present();
 
-  const onSubmit = () => {
-    console.log(picsList);
+  const onSubmit = async () => {
+    // const { age, firstName } = route.params;
+    const imagesArray = await getSelectedPhotosArray();
+    console.log(imagesArray);
+    // navigation.navigate('Schmoozer', {
+    //   profilePic: 'picsList[0].local',
+    //   name: firstName,
+    //   age,
+    // });
   };
 
   return (
@@ -115,16 +123,17 @@ const PhotoUploadScreen = () => {
                 source={require('@images/Onboarding/ProfEdit.webp')}
                 style={styles.taglineImage}
               />
-              <StyledText style={styles.text} variant="c1">
-                Spice up your profile with a killer pic and score more matches!
+              <StyledText numberOfLines={2} style={styles.text} variant="c1">
+                Spice up your profile with a killer picture and score more
+                matches!
               </StyledText>
             </View>
             <Show
-              when={showPicker}
+              when={!showUserImages}
               fallback={
                 <PhotoRender
-                  picsList={picsList}
-                  setPicsList={setPicsList}
+                  removePhoto={removePhoto}
+                  selectedPhotos={selectedPhotos}
                   onPressPlusBotton={onPressPlusBotton}
                 />
               }
@@ -137,8 +146,8 @@ const PhotoUploadScreen = () => {
           </View>
           <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
             <ExperimentalButton
-              // isDisabled
-              // isLoading
+              // isDisabled={picsList.length != 2 && isLoading}
+              isLoading={isLoading}
               label={'Continue'}
               onPress={onSubmit}
             />

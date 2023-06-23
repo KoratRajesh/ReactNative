@@ -16,6 +16,7 @@ import { styles } from './styles';
 import type { Props, RenderProfessions } from './types';
 import { useUserDetailsMutation } from '@hooks';
 import { useProfileProgress } from '../../hooks';
+import { getAge } from '@utils';
 
 const renderProfessions: RenderProfessions = [
   { id: 1, name: 'Studying' },
@@ -58,9 +59,13 @@ const ProfessionScreen = ({ navigation, route }: Props) => {
     } else {
       basicDetails['work'] = name;
     }
+    const age = getAge(new Date(dob));
     await mutateAsync(basicDetails);
     increaseProgress();
-    navigation.navigate('MatchPreferencesInit');
+    navigation.navigate('PhotoUpload', {
+      firstName: basicDetails.firstName,
+      age,
+    });
   };
   const isNameEmpty = name.length === 0;
 

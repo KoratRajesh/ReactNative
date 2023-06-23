@@ -58,11 +58,7 @@ const BingeListField = forwardRef<FieldRef>((_, ref) => {
     select: (userData) => userData.watchlist ?? [],
     notifyOnChangeProps: ['data'],
   });
-  const { data: userId } = useUserDetailsQuery({
-    select: (data) => data.userId,
-  });
 
-  console.log(userId);
   useEffect(() => {
     if (watchList) {
       dispatch({ action: 'INITIALIZE', list: watchList });

@@ -11,6 +11,7 @@ export { default as AgeFormScreen } from './AgeForm';
 export { default as ProfilePicFormScreen } from './ProfilePicForm';
 export { default as ProfessionScreen } from './Profession';
 export { default as PhotoUploadScreen } from './PhotoUpload';
+export { default as SchmoozerScreen } from './Schmoozer';
 
 export * from './ProfileForm';
 export * from './NameGenderForm';

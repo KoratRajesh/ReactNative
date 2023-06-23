@@ -1,4 +1,4 @@
-import { colors, dimensions, gridSystem } from '@foundation';
+import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   bottomSheet: {
@@ -24,7 +24,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   innerWrapper: {
-    // backgroundColor: colors.red,
     flexDirection: 'column',
     gap: dimensions[6],
   },
@@ -45,6 +44,14 @@ const styles = StyleSheet.create({
   },
   text: {
     color: colors.onyx,
+  },
+  tile: {
+    flex: 1,
+    position: 'relative',
+  },
+  tileImage: {
+    borderRadius: borderRadii.lg - dimensions[0.5],
+    flex: 1,
   },
 });
 

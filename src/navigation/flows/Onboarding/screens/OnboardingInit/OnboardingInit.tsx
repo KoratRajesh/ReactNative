@@ -16,8 +16,6 @@ const OnboardingInit = ({ navigation }: Props) => {
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[30]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
   const onProceed = () => navigation.navigate('PhotoUpload');
-  // const onProceed = () => navigation.navigate('NameGenderForm')
-  // const onProceed = () => navigation.navigate('ProfileForm', { formFields });
 
   return (
     <ScreenFrame>
