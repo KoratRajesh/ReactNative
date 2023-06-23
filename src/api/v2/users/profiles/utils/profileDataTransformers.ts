@@ -97,7 +97,6 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
 const transformUserMediaToRawData = (
   userMedia: UserMedia[]
 ): UserMediaRawData[] => {
-  console.log(userMedia);
   return userMedia.map((media) => {
     return {
       photo_url: media.photoUrl,
