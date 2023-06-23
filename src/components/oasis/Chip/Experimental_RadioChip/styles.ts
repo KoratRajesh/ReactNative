@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
     width: dimensions[5],
   },
   // TODO: Remove this style after adding the typography style to DS
-  label: { fontSize: 17 },
+  label: { alignSelf: 'center', fontSize: 17, lineHeight: 24 },
   selectedIconWrapper: { backgroundColor: BLUE_SHADE },
   selectedLabel: { color: SELECTED_LABEL_TEXT },
   selectedWrapper: {
@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
     borderWidth: borderWidths['normal'],
     flex: 1,
     flexDirection: 'row',
-    height: dimensions[15],
+    height: dimensions[16],
     justifyContent: 'space-between',
     paddingHorizontal: dimensions[3],
   },
