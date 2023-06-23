@@ -30,17 +30,24 @@ import { styles } from './styles';
 
 import { useUserDetailsMutation } from '@hooks';
 import { useSelectedGalleryPhotos } from './hooks';
+
+import type { Props } from './types';
 import { UserMedia } from '@types';
 
-const PhotoUploadScreen = () => {
+const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const { isLoading, mutateAsync, reset } = useUserDetailsMutation();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const { selectedPhotos, addPhoto, removePhoto, getSelectedPhotosArray } =
-    useSelectedGalleryPhotos();
+  const {
+    selectedPhotos,
+    addPhoto,
+    removePhoto,
+    getSelectedPhotosArray,
+    getStatusArray,
+  } = useSelectedGalleryPhotos();
   const [showUserImages, setShowUserImages] = useState(false);
 
   const galleryPress: () => void = async () => {
@@ -54,6 +61,8 @@ const PhotoUploadScreen = () => {
       });
     }
   };
+
+  const isImageUploadLoading = getStatusArray().includes('loading');
 
   const cameraPress: () => void = async () => {
     try {
@@ -97,18 +106,21 @@ const PhotoUploadScreen = () => {
   const onPressPlusBotton = () => bottomSheetRef.current?.present();
 
   const onSubmit = async () => {
-    // const { age, firstName } = route.params;
+    const { age, firstName } = route.params;
     const imagesArray = await getSelectedPhotosArray();
     const imageMap = imagesArray.map((url) => {
       return { photoUrl: url, userMediaId: 0 };
     }) as UserMedia[];
     await mutateAsync({ userMedia: imageMap });
-    // navigation.navigate('Schmoozer', {
-    //   profilePic: 'picsList[0].local',
-    //   name: firstName,
-    //   age,
-    // });
+    navigation.navigate('Schmoozer', {
+      profilePic: imagesArray[0] as string,
+      name: firstName,
+      age,
+    });
   };
+
+  const isDisabled =
+    selectedPhotos.size < 1 || isLoading || isImageUploadLoading;
 
   return (
     <BottomSheetProvider>
@@ -150,7 +162,7 @@ const PhotoUploadScreen = () => {
           </View>
           <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
             <ExperimentalButton
-              isDisabled={selectedPhotos.size < 1 || isLoading}
+              isDisabled={isDisabled}
               isLoading={isLoading}
               label={'Continue'}
               onPress={onSubmit}

@@ -21,6 +21,13 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData) => {
       data: photoData,
     });
 
+  const getStatusArray = () => {
+    const statusList = Array.from(selectedPhotos.values()).map(
+      (photoData) => photoData.status
+    );
+
+    return statusList;
+  };
   const getSelectedPhotosArray = async () => {
     const cloudinaryList = Array.from(selectedPhotos.values())
       .filter(
@@ -37,17 +44,11 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData) => {
     addPhoto,
     removePhoto,
     getSelectedPhotosArray,
+    getStatusArray,
   };
 };
 
 const createInitialState = (initialState?: TransformedData) => {
-  // imageUrls.forEach((url) => {
-  //   transformedImageData.set(url, {
-  //     local: PLACEHOLDER_IMAGE,
-  //     status: 'initial',
-  //     cloudinary: PLACEHOLDER_IMAGE
-  //   });
-  // });
   const transformedImageData = new Map<string, TransformedData>();
   if (initialState) {
     transformedImageData.set(initialState.local, initialState);
