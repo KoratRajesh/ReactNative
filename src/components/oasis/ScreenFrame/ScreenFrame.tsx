@@ -11,9 +11,12 @@ const DEFAULT_BACKGROUND_GRADIENT = ['#CDE7F9', '#9FD2F4'];
 const ScreenFrame = ({
   children,
   colors = DEFAULT_BACKGROUND_GRADIENT,
+  shouldCloseKeyboard = true,
 }: Props) => {
   const handleSetResponders = () => {
-    Keyboard.dismiss();
+    if (shouldCloseKeyboard) {
+      Keyboard.dismiss();
+    }
     return false;
   };
   return (
