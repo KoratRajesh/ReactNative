@@ -1,10 +1,5 @@
 import { useReducer } from 'react';
-
-export type TransformedData = {
-  cloudinary?: string;
-  local: string;
-  status: 'loading' | 'success' | 'failure' | 'initial';
-};
+import type { TransformedData } from '../../types';
 
 const useSelectedGalleryPhotos = (initialState?: TransformedData) => {
   const [{ selectedPhotos }, togglePhotoSelection] = useReducer(

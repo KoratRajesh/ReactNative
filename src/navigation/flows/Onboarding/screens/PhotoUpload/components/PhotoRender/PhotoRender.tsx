@@ -18,7 +18,7 @@ import type {
   Props,
   RenderCardProps,
 } from './types';
-import { TransformedData } from '../../useSelectedGalleryPhotos';
+import { TransformedData } from '../../types';
 
 const PLACEHOLDER_IMAGE =
   'https://res.cloudinary.com/schmooze/image/upload/v1687418646/app-assets/UserPlaceholder_nx0a90.png';

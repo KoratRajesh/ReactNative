@@ -29,7 +29,7 @@ import { PhotoPicker, PhotoRender } from './components';
 import { styles } from './styles';
 
 import { useUserDetailsMutation } from '@hooks';
-import useSelectedGalleryPhotos from './useSelectedGalleryPhotos';
+import { useSelectedGalleryPhotos } from './hooks';
 
 const PhotoUploadScreen = () => {
   const { top, bottom } = useSafeAreaInsets();

@@ -1,4 +1,4 @@
-import { TransformedData } from '../../useSelectedGalleryPhotos';
+import type { TransformedData } from '../../types';
 
 export type Props = {
   selectedPhotos: Map<string, TransformedData>;
