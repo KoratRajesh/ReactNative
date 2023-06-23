@@ -4,6 +4,7 @@ import {
   Artist,
   Gender,
   MatchProfile,
+  MemeSeed,
   UserProfile,
   WatchlistItem,
 } from '@types';
@@ -230,7 +231,7 @@ const convertResToMatchProfileData = (
         return {
           id: seed.tag_id,
           name: seed.tag_name,
-        };
+        } as MemeSeed;
       }) ?? [],
     profilePhotoUrl: data.profile_photo,
     prompt: data.prompt,

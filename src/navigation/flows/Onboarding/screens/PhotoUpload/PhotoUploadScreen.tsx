@@ -146,7 +146,7 @@ const PhotoUploadScreen = () => {
           </View>
           <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
             <ExperimentalButton
-              // isDisabled={picsList.length != 2 && isLoading}
+              isDisabled={selectedPhotos.size < 1 || isLoading}
               isLoading={isLoading}
               label={'Continue'}
               onPress={onSubmit}
