@@ -30,10 +30,11 @@ import { styles } from './styles';
 
 import { useUserDetailsMutation } from '@hooks';
 import { useSelectedGalleryPhotos } from './hooks';
+import { UserMedia } from '@types';
 
 const PhotoUploadScreen = () => {
   const { top, bottom } = useSafeAreaInsets();
-  const { isLoading, reset } = useUserDetailsMutation();
+  const { isLoading, mutateAsync, reset } = useUserDetailsMutation();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
@@ -98,7 +99,10 @@ const PhotoUploadScreen = () => {
   const onSubmit = async () => {
     // const { age, firstName } = route.params;
     const imagesArray = await getSelectedPhotosArray();
-    console.log(imagesArray);
+    const imageMap = imagesArray.map((url) => {
+      return { photoUrl: url, userMediaId: 0 };
+    }) as UserMedia[];
+    await mutateAsync({ userMedia: imageMap });
     // navigation.navigate('Schmoozer', {
     //   profilePic: 'picsList[0].local',
     //   name: firstName,

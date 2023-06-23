@@ -5,6 +5,7 @@ import {
   Gender,
   MatchProfile,
   MemeSeed,
+  UserMedia,
   UserProfile,
   WatchlistItem,
 } from '@types';
@@ -12,6 +13,7 @@ import {
   ArtistRawData,
   OtherUserProfileRawData,
   SaveUserProfileAPIInputData,
+  UserMediaRawData,
   UserProfilePayloadData,
   UserProfileRawData,
   WatchlistItemRawData,
@@ -45,11 +47,21 @@ function transformRawDataToInterest(
 
   return parsedData as Artist[];
 }
-
+const transformRawDataToUserMedia = (
+  userMediaData: UserMediaRawData[]
+): UserMedia[] => {
+  return userMediaData.map((data) => {
+    return {
+      photoUrl: data.photo_url,
+      userMediaId: data.user_media_id,
+    };
+  });
+};
 const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
   const artists = transformRawDataToInterest(data.artists);
   const watchlist = transformRawDataToInterest(data.watchlist);
   const reviewState = mapValueToReviewState(data.review_state);
+  const userMedia = transformRawDataToUserMedia(data.user_media);
 
   return {
     artists,
@@ -77,10 +89,22 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     pronouns: data.pronouns,
     school: data.school,
     userId: data.user_id,
+    userMedia,
     work: data.work,
   };
 };
 
+const transformUserMediaToRawData = (
+  userMedia: UserMedia[]
+): UserMediaRawData[] => {
+  console.log(userMedia);
+  return userMedia.map((media) => {
+    return {
+      photo_url: media.photoUrl,
+      user_media_id: media.userMediaId,
+    };
+  });
+};
 const transformInterestToRawData = <T extends number | string>(interest: {
   externalIds: T[];
   externalSource?: string;
@@ -187,6 +211,13 @@ const convertProfileDataToPayload = (
     transformedData.dob = dob;
   }
 
+  const userMedia = userData.userMedia
+    ? transformUserMediaToRawData(userData.userMedia)
+    : null;
+  if (userMedia) {
+    transformedData.user_media = userMedia;
+  }
+
   // Only register those entries which hold value or are set null explicitly.
   const filteredPayload = {};
   for (const key in transformedData) {
@@ -203,6 +234,7 @@ const convertResToMatchProfileData = (
 ): MatchProfile => {
   const artists = transformRawDataToInterest(data.artists);
   const watchlist = transformRawDataToInterest(data.watchlist);
+  const userMedia = transformRawDataToUserMedia(data.user_media);
 
   return {
     artists,
@@ -238,6 +270,7 @@ const convertResToMatchProfileData = (
     pronouns: data.pronouns,
     school: data.school,
     userId: data.user_id,
+    userMedia,
     work: data.work,
 
     // TODO: Add match note
