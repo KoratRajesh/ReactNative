@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { StyleProp, ViewStyle } from 'react-native';
 
 export type Props = {
   icon: ReactNode;
@@ -8,6 +9,7 @@ export type Props = {
   variant?: 'gradient' | 'ring';
   disabledBackground?: string;
   onPress?: () => void;
+  wrapperStyles?: StyleProp<ViewStyle>;
 };
 
 export type ButtonBackgroundProps = {
@@ -15,4 +17,5 @@ export type ButtonBackgroundProps = {
   isDisabled: boolean;
   variant?: 'gradient' | 'ring';
   disabledBackground?: string;
+  wrapperStyles?: StyleProp<ViewStyle>;
 };

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import {
@@ -88,34 +88,36 @@ const AgeFormScreen = ({ navigation, route }: Props) => {
   const isDisabled = !hasMaxLengthReached || !showOnCalendar;
 
   return (
-    <ScreenFrame>
-      <View style={[styles.contentWrapper, contentWrapperStyle]}>
-        <ProfileProgressBar />
-        <View style={styles.metaText}>
-          <StyledText variant="h3">🎂 When is your birthday</StyledText>
-          <StyledText variant="b2">We use it to show your age</StyledText>
-        </View>
-        <Calendar ageData={ageData} showOnCalendar={showOnCalendar} />
-        <AgeInput
-          ref={ageRef}
-          ageData={ageData}
-          handleInvalidInput={handleInvalid}
-          setAgeData={setAgeData}
-        />
-        <View style={styles.buttonContainer}>
-          <ExperimentalIconButton
-            disabledBackground={DISABLED_BACKGROUND_COLOR}
-            isDisabled={isDisabled}
-            icon={
-              <ArrowIcon
-                color={isDisabled ? DISABLED_ICON_COLOR : colors.white}
-              />
-            }
-            onPress={onSubmit}
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+      <ScreenFrame shouldCloseKeyboard={false}>
+        <View style={[styles.contentWrapper, contentWrapperStyle]}>
+          <ProfileProgressBar />
+          <View style={styles.metaText}>
+            <StyledText variant="h3">🎂 When is your birthday</StyledText>
+            <StyledText variant="b2">We use it to show your age</StyledText>
+          </View>
+          <Calendar ageData={ageData} showOnCalendar={showOnCalendar} />
+          <AgeInput
+            ref={ageRef}
+            ageData={ageData}
+            handleInvalidInput={handleInvalid}
+            setAgeData={setAgeData}
           />
+          <View style={styles.buttonContainer}>
+            <ExperimentalIconButton
+              disabledBackground={DISABLED_BACKGROUND_COLOR}
+              isDisabled={isDisabled}
+              icon={
+                <ArrowIcon
+                  color={isDisabled ? DISABLED_ICON_COLOR : colors.white}
+                />
+              }
+              onPress={onSubmit}
+            />
+          </View>
         </View>
-      </View>
-    </ScreenFrame>
+      </ScreenFrame>
+    </KeyboardAvoidingView>
   );
 };
 

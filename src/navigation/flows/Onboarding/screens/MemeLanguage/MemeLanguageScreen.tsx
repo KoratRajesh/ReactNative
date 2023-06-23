@@ -49,7 +49,7 @@ const MemeLanguageScreen = ({ navigation }: Props) => {
           <ProfileProgressBar />
 
           <View style={styles.header}>
-            <StyledText variant="h3">🌐 Select your meme language</StyledText>
+            <StyledText variant="h3">🌐 Filter your meme feed</StyledText>
             <StyledText style={styles.headerDescription} variant="b2-m">
               Help us curate meme library beyond english
             </StyledText>
@@ -57,8 +57,8 @@ const MemeLanguageScreen = ({ navigation }: Props) => {
         </View>
 
         <ScrollView contentContainerStyle={styles.list}>
-          <LanguageSection ref={languageSectionRef} />
           <CategorySection ref={categorySectionRef} />
+          <LanguageSection ref={languageSectionRef} />
         </ScrollView>
 
         <View style={[styles.buttonWrapper, buttonWrapperStyle]}>

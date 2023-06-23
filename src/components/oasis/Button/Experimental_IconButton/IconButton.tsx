@@ -21,6 +21,7 @@ const IconButton = ({
   isDisabled = false,
   isLoading = false,
   disabledBackground,
+  wrapperStyles = {},
 }: Props) => {
   const animatedContentColor = useSharedValue(colors.white);
 
@@ -34,6 +35,7 @@ const IconButton = ({
         disabledBackground={disabledBackground}
         isDisabled={isDisabled}
         variant={variant}
+        wrapperStyles={wrapperStyles}
       >
         <AnimatedIconColorProvider colorValue={animatedContentColor}>
           <Show
@@ -53,6 +55,7 @@ const ButtonBackground = ({
   isDisabled,
   variant = 'gradient',
   disabledBackground = colors.dGray,
+  wrapperStyles,
 }: ButtonBackgroundProps) => {
   const isGradientButton = variant === 'gradient';
   const DISABLED_BACKGROUND_GRADIENT = [disabledBackground, disabledBackground];
@@ -61,7 +64,7 @@ const ButtonBackground = ({
     <Show when={isGradientButton}>
       <LinearGradient
         colors={isDisabled ? DISABLED_BACKGROUND_GRADIENT : BACKGROUND_GRADIENT}
-        style={styles.wrapper}
+        style={[styles.wrapper, wrapperStyles]}
       >
         {children}
       </LinearGradient>

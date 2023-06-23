@@ -13,8 +13,8 @@ import { obtainPicFromGallery } from '../../utils';
 import styles from './styles';
 
 const ProfilePic = () => {
-  const { data: picUrl } = useUserDetailsQuery({
-    select: (userData) => userData.profilePhotoUrl,
+  const { data: profilePic } = useUserDetailsQuery({
+    select: (userData) => userData.userMedia[0],
     notifyOnChangeProps: ['data'],
   });
   const [localPicUrl, setLocalPicUrl] = useState<string | null>(null);
@@ -47,7 +47,10 @@ const ProfilePic = () => {
 
   return (
     <View style={styles.wrapper}>
-      <Image source={localPicUrl ?? picUrl} style={styles.image} />
+      <Image
+        source={localPicUrl ?? profilePic?.photoUrl}
+        style={styles.image}
+      />
 
       <View style={styles.buttonWrapper}>
         <IconButton

@@ -5,13 +5,17 @@ import { useUserDetailsQuery } from '@hooks';
 import styles from './styles';
 
 const ProfilePic = () => {
-  const { data: profilePhotoUrl = '' } = useUserDetailsQuery({
-    select: (userData) => userData.profilePhotoUrl,
+  const { data: profilePhoto } = useUserDetailsQuery({
+    select: (userData) => userData.userMedia[0],
     notifyOnChangeProps: ['data'],
   });
 
   return (
-    <Image contentFit="cover" source={profilePhotoUrl} style={styles.image} />
+    <Image
+      contentFit="cover"
+      source={profilePhoto?.photoUrl}
+      style={styles.image}
+    />
   );
 };
 
