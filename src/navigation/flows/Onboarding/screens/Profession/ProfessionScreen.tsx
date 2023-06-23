@@ -69,12 +69,7 @@ const ProfessionScreen = ({ navigation, route }: Props) => {
   };
   const isNameEmpty = name.length === 0;
 
-  const isButtonDisabled =
-    !selectedProfession || (selectedProfession === 'Studying' && isNameEmpty);
-  const buttonLabel =
-    selectedProfession === 'Working' && isNameEmpty
-      ? "I'll do this later"
-      : 'Continue';
+  const buttonLabel = isNameEmpty ? "I'll do this later" : 'Continue';
 
   useEffect(() => {
     setName('');
@@ -97,7 +92,7 @@ const ProfessionScreen = ({ navigation, route }: Props) => {
         />
         <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
           <ExperimentalButton
-            isDisabled={isButtonDisabled}
+            isDisabled={!selectedProfession}
             isLoading={isLoading}
             label={buttonLabel}
             onPress={onSubmit}
