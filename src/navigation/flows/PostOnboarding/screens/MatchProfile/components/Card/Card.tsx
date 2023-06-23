@@ -54,7 +54,7 @@ const CardContent = ({ userData }: Props) => {
         style={styles.card}
         onScroll={updateScrollPercent}
       >
-        <ProfilePicTile url={userData.profilePhotoUrl}>
+        <ProfilePicTile url={userData.userMedia[0].photoUrl}>
           <BasicUserDetails
             age={getAge(userData.dob)}
             name={userData.firstName}

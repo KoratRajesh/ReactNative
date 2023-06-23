@@ -12,3 +12,4 @@ export * from './Gender';
 export type { default as MemeSeed } from './MemeSeed';
 export type { MatchProfile, UserProfile } from './Profile';
 export { default as ReviewState } from './ReviewState';
+export { default as UserMedia } from './UserMedia';

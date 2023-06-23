@@ -107,6 +107,7 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
             <TextField
               ref={dayRef}
               autoFocus
+              blurOnSubmit={false}
               isInvalid={isInvalid}
               keyboardType="numeric"
               maxLength={2}
@@ -121,6 +122,7 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
             <StyledText>Month</StyledText>
             <TextField
               ref={monthRef}
+              blurOnSubmit={false}
               isInvalid={isInvalid}
               keyboardType="numeric"
               maxLength={2}
@@ -137,6 +139,7 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
             <StyledText>Year</StyledText>
             <TextField
               ref={yearRef}
+              blurOnSubmit={false}
               isInvalid={isInvalid}
               keyboardType="numeric"
               maxLength={4}

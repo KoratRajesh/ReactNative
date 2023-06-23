@@ -66,7 +66,7 @@ const SwipeableCard = ({ data, position, onSwipe }: SwipeableCardProps) => {
         chatRoomId: data.chatRoomId ?? '',
         matchId: data.userId,
         matchName: data.firstName,
-        matchProfilePicUrl: data.profilePhotoUrl,
+        matchProfilePicUrl: data.userMedia[0].photoUrl,
       });
     }
   };
