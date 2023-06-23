@@ -19,7 +19,7 @@ interface BaseProfile {
   pronouns?: string[];
   school?: string;
   userId: number;
-  userMedia?: UserMedia[];
+  userMedia: UserMedia[];
   work?: string;
 }
 

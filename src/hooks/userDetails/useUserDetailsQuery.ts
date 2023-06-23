@@ -93,7 +93,10 @@ const saveUserDataToStorage = (data: UserProfile) => {
     UserInfoStorageKeys.MatchWithMinAge,
     data.matchWithMinAge
   );
-  primitiveStorage.set(UserInfoStorageKeys.ProfilePhoto, data.profilePhotoUrl);
+  primitiveStorage.set(
+    UserInfoStorageKeys.ProfilePhoto,
+    data.profilePhotoUrl ?? ''
+  );
   primitiveStorage.set(
     UserInfoStorageKeys.Pronouns,
     JSON.stringify(data.pronouns)
@@ -127,6 +130,7 @@ const getUserDataFromStorage = () => {
     profilePhotoUrl: '',
     reviewState: ReviewState.NA,
     userId: 0,
+    userMedia: [],
   };
 
   if (primitiveStorage.contains(UserInfoStorageKeys.Dob)) {

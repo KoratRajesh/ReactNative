@@ -21,14 +21,18 @@ const HeaderProfileButton = ({ onPress }: Props) => {
 };
 
 const Icon = () => {
-  const { data: imageUrl } = useUserDetailsQuery({
-    select: (userData) => userData.profilePhotoUrl,
+  const { data: profilePic } = useUserDetailsQuery({
+    select: (userData) => userData.userMedia[0],
     suspense: true,
   });
 
   return (
-    <Show when={!!imageUrl}>
-      <Image contentFit="cover" source={imageUrl} style={styles.image} />
+    <Show when={!!profilePic}>
+      <Image
+        contentFit="cover"
+        source={profilePic?.photoUrl}
+        style={styles.image}
+      />
     </Show>
   );
 };

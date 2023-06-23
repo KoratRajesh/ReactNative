@@ -92,7 +92,10 @@ const Avatar = ({ collapseProgress, selfRectRef, onPress }: Props) => {
         <View style={styles.circleWrapper}>
           <Animated.View style={[styles.imageWrapper, imageWrapperStyle]}>
             <ProfileProgressRing />
-            <Image source={data?.profilePhotoUrl ?? ''} style={styles.image} />
+            <Image
+              source={data?.userMedia[0].photoUrl ?? ''}
+              style={styles.image}
+            />
           </Animated.View>
           <Animated.View style={[styles.tagWrapper, tagWrapperStyle]}>
             <ProfilePercentCompleteTag />
