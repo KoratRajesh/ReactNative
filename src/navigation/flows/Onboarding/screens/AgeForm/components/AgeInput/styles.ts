@@ -1,6 +1,7 @@
 import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
+  container: { flexDirection: 'column', gap: dimensions[2] },
   errorStack: {
     alignItems: 'center',
     flexDirection: 'row',

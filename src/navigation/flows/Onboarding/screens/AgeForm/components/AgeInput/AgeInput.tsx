@@ -14,7 +14,6 @@ import Animated, {
   useAnimatedStyle,
   withTiming,
 } from 'react-native-reanimated';
-import { dimensions } from '@foundation';
 import { ErrorInfoIcon } from '@components/oasis/FormInputs/shared';
 import { isValidDate } from '../../utils';
 import { getAge } from '@utils';
@@ -100,14 +99,13 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
     );
 
     return (
-      <View style={{ flexDirection: 'column', gap: dimensions[2] }}>
+      <View style={styles.container}>
         <View style={styles.wrapper}>
           <View style={styles.innerWrapper}>
             <StyledText>Day</StyledText>
             <TextField
               ref={dayRef}
               autoFocus
-              blurOnSubmit={false}
               isInvalid={isInvalid}
               keyboardType="numeric"
               maxLength={2}
@@ -122,7 +120,6 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
             <StyledText>Month</StyledText>
             <TextField
               ref={monthRef}
-              blurOnSubmit={false}
               isInvalid={isInvalid}
               keyboardType="numeric"
               maxLength={2}
@@ -139,7 +136,6 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
             <StyledText>Year</StyledText>
             <TextField
               ref={yearRef}
-              blurOnSubmit={false}
               isInvalid={isInvalid}
               keyboardType="numeric"
               maxLength={4}

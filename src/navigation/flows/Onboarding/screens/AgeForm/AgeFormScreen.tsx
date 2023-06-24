@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, KeyboardAvoidingView, View } from 'react-native';
+import {
+  Alert,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import {
@@ -14,17 +20,21 @@ import { ProfileProgressBar } from '../../components';
 import { styles } from './styles';
 
 import type { AgeData } from './components';
-import type { AgeRefProps, ProfessionRoute, Props } from './types';
+import type { AgeRefProps, Props } from './types';
 import { useProfileProgress } from '../../hooks';
 import { getAge } from '@utils';
 import { formatNumber } from './utils';
+import { useUserDetailsMutation } from '@hooks';
 
 const DISABLED_BACKGROUND_COLOR = '#7FC3F2';
 const DISABLED_ICON_COLOR = '#5993BA';
 
-const AgeFormScreen = ({ navigation, route }: Props) => {
+const AgeFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
+
+  const { isLoading, mutateAsync } = useUserDetailsMutation();
+
   const ageRef = useRef<AgeRefProps>(null);
   const [showOnCalendar, setShowOnCalendar] = useState(true);
   const [ageData, setAgeData] = useState<AgeData>({
@@ -59,13 +69,11 @@ const AgeFormScreen = ({ navigation, route }: Props) => {
   const increaseProgress = useProfileProgress(
     (state) => state.increaseProgress
   );
+
   const onSubmit = () => {
+    Keyboard.dismiss();
     if (ageRef.current) {
       const dob = ageRef.current?.getDob();
-      const routeObj: ProfessionRoute = {
-        ...route.params,
-        dob: dob.toISOString(),
-      };
       const age = getAge(dob);
 
       Alert.alert(
@@ -75,9 +83,10 @@ const AgeFormScreen = ({ navigation, route }: Props) => {
           { text: 'Cancel', style: 'cancel' },
           {
             text: 'Confirm',
-            onPress: () => {
+            onPress: async () => {
               increaseProgress();
-              navigation.navigate('Profession', routeObj);
+              await mutateAsync({ dob });
+              navigation.navigate('Profession');
             },
           },
         ]
@@ -88,7 +97,10 @@ const AgeFormScreen = ({ navigation, route }: Props) => {
   const isDisabled = !hasMaxLengthReached || !showOnCalendar;
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={styles.keyboardAvoidingView}
+    >
       <ScreenFrame shouldCloseKeyboard={false}>
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
           <ProfileProgressBar />
@@ -107,6 +119,7 @@ const AgeFormScreen = ({ navigation, route }: Props) => {
             <ExperimentalIconButton
               disabledBackground={DISABLED_BACKGROUND_COLOR}
               isDisabled={isDisabled}
+              isLoading={isLoading}
               icon={
                 <ArrowIcon
                   color={isDisabled ? DISABLED_ICON_COLOR : colors.white}

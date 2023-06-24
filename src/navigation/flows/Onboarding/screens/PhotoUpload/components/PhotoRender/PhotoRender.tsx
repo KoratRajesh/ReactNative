@@ -1,7 +1,7 @@
 import { ActivityIndicator, View } from 'react-native';
 import { Image } from 'expo-image';
 
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import {
   CrossIcon,
@@ -100,17 +100,17 @@ const CrossButton = ({ onPress }: CrossButtonProps) => {
 const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
   return (
     <View style={styles.plusButton}>
-      <ExperimentalIconButton
-        icon={
-          <Show
-            fallback={<PlusIcon size={dimensions[4]} />}
-            when={picState?.status === 'loading'}
-          >
-            <ActivityIndicator size={'small'} />
-          </Show>
+      <Show
+        when={picState.status === 'loading'}
+        fallback={
+          <ExperimentalIconButton
+            icon={<PlusIcon size={dimensions[4]} />}
+            onPress={onPressPlusBotton}
+          />
         }
-        onPress={onPressPlusBotton}
-      />
+      >
+        <ActivityIndicator color={colors.black} size={'large'} />
+      </Show>
     </View>
   );
 };

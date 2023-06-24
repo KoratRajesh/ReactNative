@@ -16,12 +16,16 @@ import { styles } from './styles';
 
 import type { Props } from './types';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useUserDetailsQuery } from '@hooks';
+import { getAge } from '@utils';
 
 const SchmoozerScreen = ({ navigation, route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
 
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
+
+  const { data } = useUserDetailsQuery();
 
   const onSubmit = () => {
     navigation.navigate('MatchPreferencesInit');
@@ -31,8 +35,8 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
     <ScreenFrame>
       <View style={[styles.contentWrapper, contentWrapperStyle]}>
         <View style={styles.metaText}>
-          <StyledText variant="h3">You are awesome</StyledText>
-          <StyledText variant="b1-m">
+          <StyledText variant="h1-pro">You are awesome</StyledText>
+          <StyledText style={styles.extraMetaText} variant="b1-m">
             Glad to have you in the growing community of schmoozers
           </StyledText>
         </View>
@@ -53,7 +57,7 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
             ]}
           />
           <View style={styles.textView}>
-            <OutlinedText variant="h1-pro">Schmoozer</OutlinedText>
+            <OutlinedText style={styles.title}>Schmoozer</OutlinedText>
           </View>
           <AnimatedLottieView
             autoPlay
@@ -72,10 +76,9 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
               'rgba(0, 0, 0, 0.92)',
             ]}
           />
-          <StyledText
-            style={styles.name}
-            variant="h2"
-          >{`${route.params.name}, ${route.params.age}`}</StyledText>
+          <StyledText style={styles.name} variant="h2">{`${
+            data?.firstName
+          }, ${getAge(data?.dob as Date)}`}</StyledText>
           <Image
             source={require('@images/Onboarding/stamp.webp')}
             style={styles.stamp}

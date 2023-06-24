@@ -16,14 +16,13 @@ import { styles } from './styles';
 import type { Props, RenderProfessions } from './types';
 import { useUserDetailsMutation } from '@hooks';
 import { useProfileProgress } from '../../hooks';
-import { getAge } from '@utils';
 
 const renderProfessions: RenderProfessions = [
   { id: 1, name: 'Studying' },
   { id: 2, name: 'Working' },
 ];
 
-const ProfessionScreen = ({ navigation, route }: Props) => {
+const ProfessionScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const { isLoading, mutateAsync } = useUserDetailsMutation();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
@@ -50,24 +49,21 @@ const ProfessionScreen = ({ navigation, route }: Props) => {
       />
     );
   });
+  const isNameEmpty = name.length === 0;
 
   const onSubmit = async () => {
-    const { dob, ...basicDetails } = route.params;
-    basicDetails['dob'] = new Date(dob);
-    if (selectedProfession === 'Studying') {
-      basicDetails['school'] = name;
-    } else {
-      basicDetails['work'] = name;
+    if (!isNameEmpty) {
+      const basicDetails = {};
+      if (selectedProfession === 'Studying') {
+        basicDetails['school'] = name;
+      } else {
+        basicDetails['work'] = name;
+      }
+      await mutateAsync(basicDetails);
     }
-    const age = getAge(new Date(dob));
-    await mutateAsync(basicDetails);
     increaseProgress();
-    navigation.navigate('PhotoUpload', {
-      firstName: basicDetails.firstName,
-      age,
-    });
+    navigation.navigate('PhotoUpload');
   };
-  const isNameEmpty = name.length === 0;
 
   const buttonLabel = isNameEmpty ? "I'll do this later" : 'Continue';
 

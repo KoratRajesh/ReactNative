@@ -5,8 +5,7 @@ import { RangeSlider, StyledText, Switch } from '@components';
 import styles from './styles';
 
 import type { Props } from './types';
-import { Image } from 'expo-image';
-import { colors } from '@foundation';
+
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
 const AgeRange = ({
@@ -19,22 +18,9 @@ const AgeRange = ({
   return (
     <View style={styles.wrapper}>
       <StyledText variant="b-ultra">Age Range</StyledText>
-      {onboarding ? (
-        <View style={styles.recommendView}>
-          <View style={styles.butterflyView}>
-            <Image
-              source={require('@images/common/butterfly.webp')}
-              style={styles.image}
-            />
-          </View>
-          <StyledText style={styles.recommendText} variant="c1">
-            Our recommend age range️ for you!
-          </StyledText>
-        </View>
-      ) : null}
       <View style={styles.sliderView}>
         <StyledText
-          style={{ color: colors.onyxBlue, marginBottom: 4 }}
+          style={styles.recommendText}
           variant="b1-m"
         >{`Between ${value[0]} and ${value[1]}`}</StyledText>
         <RangeSlider

@@ -34,9 +34,9 @@ import { useSelectedGalleryPhotos } from './hooks';
 import type { Props } from './types';
 import { UserMedia } from '@types';
 
-const PhotoUploadScreen = ({ navigation, route }: Props) => {
+const PhotoUploadScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
-  const { isLoading, mutateAsync, reset } = useUserDetailsMutation();
+  const { isLoading, mutateAsync } = useUserDetailsMutation();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
@@ -77,10 +77,6 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
   };
 
   const saveImageUriAndUpload = async (image: PickerImage) => {
-    // Reset mutation before performing it again.
-    reset();
-    // Use local image to display it immediately to the user.
-
     addPhoto({
       local: image.path,
       status: 'loading',
@@ -100,22 +96,17 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     } catch (error) {
       addPhoto({ local: '', status: 'failure' });
     }
-
-    // await userDetailsMutation.mutateAsync({ profilePhoto: imageUrl });
   };
   const onPressPlusBotton = () => bottomSheetRef.current?.present();
 
   const onSubmit = async () => {
-    const { age, firstName } = route.params;
     const imagesArray = await getSelectedPhotosArray();
     const imageMap = imagesArray.map((url) => {
-      return { photoUrl: url, userMediaId: 0 };
+      return { mediaType: 'gallery', photoUrl: url, userMediaId: 0 };
     }) as UserMedia[];
     await mutateAsync({ userMedia: imageMap });
     navigation.navigate('Schmoozer', {
       profilePic: imagesArray[0] as string,
-      name: firstName,
-      age,
     });
   };
 

@@ -30,18 +30,12 @@ import {
   OnboardingFlowStackParamList,
   Props,
 } from './types';
-import type { AgeRoute, ProfessionRoute } from './screens';
 import { ToastProvider } from '@providers';
 import { Toast } from '@components';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
 
-const initialAgeFormParams: AgeRoute = { gender: null, firstName: '' };
-const initialProfessionParams: ProfessionRoute = {
-  ...initialAgeFormParams,
-  dob: new Date().toISOString(),
-};
 const formFields = [
   {
     name: 'NAME',
@@ -97,12 +91,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
           />
           <OnboardingFlowStack.Screen
             component={AgeFormScreen}
-            initialParams={initialAgeFormParams}
             name="AgeForm"
           />
           <OnboardingFlowStack.Screen
             component={ProfessionScreen}
-            initialParams={initialProfessionParams}
             name="Profession"
           />
           <OnboardingFlowStack.Screen

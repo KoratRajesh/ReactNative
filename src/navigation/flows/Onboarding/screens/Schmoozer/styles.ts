@@ -21,6 +21,9 @@ const styles = StyleSheet.create({
     gap: dimensions[8],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
+  extraMetaText: {
+    color: colors.onyxBlue,
+  },
   image: {
     aspectRatio: 1 / 1.5,
     width: '100%',
@@ -62,6 +65,11 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     position: 'absolute',
     top: dimensions[6],
+  },
+  title: {
+    fontSize: 35,
+    lineHeight: 26,
+    padding: 10,
   },
   upperGradient: {
     height: 400,

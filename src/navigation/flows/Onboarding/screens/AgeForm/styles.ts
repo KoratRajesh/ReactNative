@@ -14,6 +14,9 @@ const styles = StyleSheet.create({
     gap: dimensions[7],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
+  keyboardAvoidingView: {
+    flex: 1,
+  },
   metaText: {
     gap: dimensions[2],
   },
