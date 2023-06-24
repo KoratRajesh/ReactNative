@@ -44,7 +44,9 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   } = useAppAvailabilityStatusQuery({});
 
   const navigateToProfileScreen = () =>
-    navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
+    navigation.navigate('ProfileVerification', {
+      screen: 'VerificationInstructions',
+    });
   const navigateToMemePreferencesScreen = () =>
     navigation.navigate('MemePreferences');
   const navigateToMatchSuggestionsTab = () =>

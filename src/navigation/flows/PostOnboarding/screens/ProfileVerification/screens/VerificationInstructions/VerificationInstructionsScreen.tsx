@@ -1,6 +1,6 @@
 import { FlatList, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
-import { Video } from 'expo-av';
+import { ResizeMode, Video } from 'expo-av';
 import { Image } from 'expo-image';
 
 import {
@@ -15,6 +15,7 @@ import { dimensions } from '@foundation';
 
 import styles from './styles';
 import { Props } from './types';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const VerificationInstructionsScreen = ({ navigation }: Props) => {
   const navigateToPreviousScreen = () => {
@@ -39,10 +40,19 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
       >{`\u2022 ${item}`}</StyledText>
     );
   };
+  const { bottom, top } = useSafeAreaInsets();
+  const wrapperStyle = {
+    paddingBottom: Math.max(dimensions[10], bottom),
+    paddingTop: Math.max(top, dimensions[14]),
+  };
+
+  const onPress = () => {
+    navigation.navigate('CameraVerification');
+  };
 
   return (
     <ScreenFrame>
-      <View style={styles.wrapper}>
+      <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.header}>
           <IconButton
             icon={<BackWithShaftIcon size={dimensions[4]} />}
@@ -52,7 +62,23 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
         </View>
         <StyledText variant="h4">To do</StyledText>
         <View style={styles.videoWrapper}>
-          <Video isLooping shouldPlay={isFocused} />
+          <Image
+            style={styles.videoImageWrapper}
+            source={
+              'https://res.cloudinary.com/schmooze/image/upload/v1687436052/sadfgdfas_e2lsbw.jpg'
+            }
+          >
+            <Video
+              isLooping
+              isMuted
+              resizeMode={ResizeMode.CONTAIN}
+              shouldPlay={isFocused}
+              style={{ flex: 1 }}
+              source={{
+                uri: 'https://res.cloudinary.com/schmooze/video/upload/v1687434955/Face_rec_demo_vyu5o1.mov',
+              }}
+            />
+          </Image>
         </View>
         <View style={styles.instructionWrapper}>
           <Image
@@ -65,8 +91,18 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
             <FlatList data={instructions} renderItem={renderBulletList} />
           </View>
         </View>
-        <View style={{ width: '100%', position: 'absolute', marginBottom: '' }}>
-          <Experimental_Button label="Verify Me" />
+
+        <View
+          style={{
+            width: '100%',
+            // position: 'absolute',
+            // bottom: 0,
+            // alignSelf: 'center',
+            // marginBottom: dimensions[8],
+            marginTop: dimensions[4],
+          }}
+        >
+          <Experimental_Button label="Verify Me" onPress={onPress} />
         </View>
       </View>
     </ScreenFrame>

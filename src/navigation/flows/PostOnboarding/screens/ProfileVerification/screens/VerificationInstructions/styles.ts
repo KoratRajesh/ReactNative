@@ -11,6 +11,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
+    marginTop: dimensions[4],
   },
   instructionImage: {
     borderTopRightRadius: borderRadii['sm'],
@@ -23,19 +24,23 @@ const styles = StyleSheet.create({
   instructionWrapper: {
     backgroundColor: CARD_COLOR,
     borderRadius: borderRadii['sm'],
+    marginTop: dimensions[2],
     padding: dimensions[4],
     width: '100%',
   },
+  videoImageWrapper: { borderRadius: borderRadii['sm'], flex: 1 },
   videoWrapper: {
-    aspectRatio: 1 / 1,
+    alignContent: 'center',
     borderRadius: borderRadii['sm'],
+
+    flex: 1,
     width: '100%',
   },
   wrapper: {
     alignItems: 'flex-start',
     flexDirection: 'column',
     flex: 1,
-    gap: dimensions[4],
+    gap: dimensions[3],
     padding: dimensions[5],
   },
 });

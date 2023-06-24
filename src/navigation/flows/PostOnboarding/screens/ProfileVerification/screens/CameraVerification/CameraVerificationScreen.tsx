@@ -1,8 +1,27 @@
-import { BackWithShaftIcon, IconButton, ScreenFrame } from '@components';
-import { dimensions } from '@foundation';
-import { View } from 'react-native';
+import { Dimensions, View } from 'react-native';
+
+import { Image } from 'expo-image';
+import MaskedView from '@react-native-masked-view/masked-view';
+import AnimatedLottieView from 'lottie-react-native';
+
+import { Camera, CameraType, FaceDetectionResult } from 'expo-camera';
+import {
+  BackWithShaftIcon,
+  IconButton,
+  ScreenFrame,
+  StyledText,
+} from '@components';
+import { borderRadii, colors, dimensions } from '@foundation';
+
 import styles from './styles';
-import { Props } from './types';
+import { Contains, FaceDetection, Props, Rect } from './types';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useEffect, useRef, useReducer, useState } from 'react';
+import {
+  FaceDetectorClassifications,
+  FaceDetectorLandmarks,
+  FaceDetectorMode,
+} from 'expo-face-detector';
 
 const CameraVerificationScreen = ({ navigation }: Props) => {
   const navigateToPreviousScreen = () => {
@@ -10,15 +29,552 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
       navigation.goBack();
     }
   };
+
+  const cameraRef = useRef<Camera>(null);
+
+  const { bottom, top } = useSafeAreaInsets();
+  const wrapperStyle = {
+    paddingBottom: Math.max(dimensions[10], bottom),
+    paddingTop: Math.max(top, dimensions[14]),
+  };
+
+  const { width: windowWidth } = Dimensions.get('window');
+
+  const PREVIEW_SIZE = windowWidth - dimensions[5];
+  const PREVIEW_RECT = {
+    minX: (windowWidth - PREVIEW_SIZE) / 2,
+    minY: 180,
+    width: PREVIEW_SIZE,
+    height: PREVIEW_SIZE,
+  };
+
+  const contains = ({ outside, inside }: Contains) => {
+    const outsideMaxX = outside.minX + outside.width;
+    const insideMaxX = inside.minX + inside.width;
+
+    const outsideMaxY = outside.minY + outside.height;
+    const insideMaxY = inside.minY + inside.height;
+
+    if (inside.minX < outside.minX) {
+      return false;
+    }
+    if (insideMaxX > outsideMaxX) {
+      return false;
+    }
+    if (inside.minY < outside.minY) {
+      return false;
+    }
+    if (insideMaxY > outsideMaxY) {
+      return false;
+    }
+
+    return true;
+  };
+
+  //   const instructionsText = {
+  //     initialPrompt: 'Position your face in the circle',
+  //     performActions: 'Keep the device still and perform the following actions:',
+  //     tooClose: "You're too close. Hold the device further.",
+  //   };
+
+  const detections = {
+    BLINK: { instruction: 'Blink both eyes', minProbability: 0.3 },
+    TURN_HEAD_LEFT: { instruction: 'Turn head left', maxAngle: -30 },
+    TURN_HEAD_RIGHT: { instruction: 'Turn head right', minAngle: 30 },
+    NOD: { instruction: 'Nod', minDiff: 1.5 },
+    SMILE: { instruction: 'Smile', minProbability: 0.7 },
+    LOOK_STRAIGHT: { instruction: 'Look Straight', angle: 5 },
+  };
+
+  type DetectionActions = keyof typeof detections;
+  const detectionsList: DetectionActions[] = [
+    // 'BLINK',
+    'TURN_HEAD_LEFT',
+    'TURN_HEAD_RIGHT',
+
+    'LOOK_STRAIGHT',
+  ];
+
+  const initialState = {
+    faceDetected: 'no' as 'yes' | 'no',
+    faceTooBig: 'no' as 'yes' | 'no',
+    detectionsList,
+    currentDetectionIndex: 0,
+    progressFill: 0,
+    processComplete: false,
+  };
+
+  interface Actions {
+    FACE_DETECTED: 'yes' | 'no';
+    FACE_TOO_BIG: 'yes' | 'no';
+    NEXT_DETECTION: null;
+  }
+
+  interface Action<T extends keyof Actions> {
+    type: T;
+    payload: Actions[T];
+  }
+
+  type PossibleActions = {
+    [K in keyof Actions]: Action<K>;
+  }[keyof Actions];
+
+  const handleNextDetection = (reducerState): typeof initialState => {
+    const nextDetectionIndex = reducerState.currentDetectionIndex + 1;
+
+    // skip 0 index
+    const progressMultiplier = nextDetectionIndex + 1;
+
+    const newProgressFill =
+      (100 / (reducerState.detectionsList.length + 1)) * progressMultiplier;
+
+    if (nextDetectionIndex === reducerState.detectionsList.length) {
+      // success
+
+      return {
+        ...reducerState,
+        processComplete: true,
+        progressFill: newProgressFill,
+      };
+    }
+    // next
+    return {
+      ...reducerState,
+      currentDetectionIndex: nextDetectionIndex,
+      progressFill: newProgressFill,
+    };
+  };
+
+  const detectionReducer = (
+    state: typeof initialState,
+    action: PossibleActions
+  ): typeof initialState => {
+    switch (action.type) {
+      case 'FACE_DETECTED':
+        if (action.payload === 'yes') {
+          return {
+            ...state,
+            faceDetected: action.payload,
+            progressFill: 100 / (state.detectionsList.length + 1),
+          };
+        } else {
+          // Reset
+          return initialState;
+        }
+      case 'FACE_TOO_BIG':
+        console.log('state', state);
+        return {
+          ...state,
+          faceTooBig: action.payload,
+        };
+      case 'NEXT_DETECTION':
+        return handleNextDetection(state);
+        break;
+      // next detection index
+
+      default:
+        throw new Error('Unexpected action type.');
+    }
+  };
+
+  const [hasPermission, setHasPermission] = useState(false);
+  const [state, dispatch] = useReducer(detectionReducer, initialState);
+  //   const rollAngles = useRef<number[]>([]);
+
+  const onFacesDetected = (result: FaceDetectionResult) => {
+    // 1. There is only a single face in the detection results.
+    if (result.faces.length !== 1) {
+      dispatch({ type: 'FACE_DETECTED', payload: 'no' });
+      return;
+    }
+    console.log(hasPermission);
+    const face: FaceDetection = result.faces[0] as FaceDetection;
+    const faceRect: Rect = {
+      minX: face.bounds.origin.x,
+      minY: face.bounds.origin.y,
+      width: face.bounds.size.width,
+      height: face.bounds.size.height,
+    };
+
+    // 2. The face is almost fully contained within the camera preview.
+    const edgeOffset = 50;
+    const faceRectSmaller: Rect = {
+      width: faceRect.width - edgeOffset,
+      height: faceRect.height - edgeOffset,
+      minY: faceRect.minY + edgeOffset / 2,
+      minX: faceRect.minX + edgeOffset / 2,
+    };
+    const previewContainsFace = contains({
+      outside: PREVIEW_RECT,
+      inside: faceRectSmaller,
+    });
+    if (!previewContainsFace) {
+      dispatch({ type: 'FACE_DETECTED', payload: 'no' });
+      return;
+    }
+
+    if (state.faceDetected === 'no') {
+      // 3. The face is not as big as the camera preview.
+      const faceMaxSize = PREVIEW_SIZE;
+      if (faceRect.width >= faceMaxSize && faceRect.height >= faceMaxSize) {
+        dispatch({ type: 'FACE_TOO_BIG', payload: 'yes' });
+        return;
+      }
+
+      if (state.faceTooBig === 'yes') {
+        dispatch({ type: 'FACE_TOO_BIG', payload: 'no' });
+      }
+    }
+
+    if (state.faceDetected === 'no') {
+      dispatch({ type: 'FACE_DETECTED', payload: 'yes' });
+    }
+
+    // const handleBlink = () => {
+    //   const leftEyeClosed =
+    //     face.leftEyeOpenProbability <= detections.BLINK.minProbability;
+    //   const rightEyeClosed =
+    //     face.rightEyeOpenProbability <= detections.BLINK.minProbability;
+    //   if (leftEyeClosed && rightEyeClosed) {
+    //     dispatch({ type: 'NEXT_DETECTION', payload: null });
+    //   }
+    // };
+
+    const handleStraightDetection = () => {
+      console.log('handle face detection');
+      const yawAngle = detections.LOOK_STRAIGHT.angle;
+      if (-yawAngle <= face.yawAngle && face.yawAngle <= yawAngle) {
+        console.log('looking straight');
+        setTimeout(() => {
+          dispatch({ type: 'NEXT_DETECTION', payload: null });
+        }, 2000);
+      }
+    };
+
+    const detectionAction = state.detectionsList[state.currentDetectionIndex];
+
+    switch (detectionAction) {
+      //   case 'BLINK':
+      //     handleBlink();
+      //     return;
+
+      case 'LOOK_STRAIGHT':
+        handleStraightDetection();
+        return;
+      case 'TURN_HEAD_LEFT':
+        // Negative angle is the when the face turns left
+        if (face.yawAngle <= detections.TURN_HEAD_LEFT.maxAngle) {
+          dispatch({ type: 'NEXT_DETECTION', payload: null });
+        }
+        return;
+      case 'TURN_HEAD_RIGHT':
+        // Positive angle is the when the face turns right
+        if (face.yawAngle >= detections.TURN_HEAD_RIGHT.minAngle) {
+          dispatch({ type: 'NEXT_DETECTION', payload: null });
+        }
+        return;
+      case 'SMILE':
+        // Higher probabiltiy is when smiling
+        if (face.smilingProbability >= detections.SMILE.minProbability) {
+          dispatch({ type: 'NEXT_DETECTION', payload: null });
+        }
+        return;
+    }
+  };
+
+  //   const onSnap = async () => {
+  //     let once = false;
+  //     if (cameraRef.current && !once) {
+  //       const options = { quality: 0.7, base64: true };
+  //       const data = await cameraRef.current.takePictureAsync(options);
+  //       const source = data.base64;
+  //       once = true;
+  //       console.log(source);
+  //       // Do something with the captured image (source)
+  //     }
+  //   };
+
+  useEffect(() => {
+    const requestPermissions = async () => {
+      const { status } = await Camera.requestCameraPermissionsAsync();
+      setHasPermission(status === 'granted');
+    };
+    requestPermissions();
+  }, []);
+
+  useEffect(() => {
+    if (state.processComplete) {
+      setTimeout(() => {
+        navigation.goBack();
+      }, 2500);
+    }
+  }, [navigation, state.processComplete]);
+
+  const style = {
+    borderColor: '#E1F5A2',
+    borderWidth: borderRadii['xs'],
+    borderRadius: PREVIEW_SIZE / 2,
+    width: PREVIEW_SIZE,
+    height: PREVIEW_SIZE,
+    marginTop: PREVIEW_RECT.minY,
+    marginLeft: PREVIEW_RECT.minX,
+  };
+
+  const instructionStyle = (index) => {
+    const HIGHLIGHT_COLOR = '#87C0E6';
+    if (state.currentDetectionIndex == index) {
+      return {
+        color: colors.vampireBlack,
+      };
+    } else
+      return {
+        color: HIGHLIGHT_COLOR,
+      };
+  };
+
   return (
     <ScreenFrame>
-      <View>
+      <View style={[wrapperStyle, styles.wrapper]}>
         <View style={styles.header}>
           <IconButton
             icon={<BackWithShaftIcon size={dimensions[4]} />}
             size="md"
             onPress={navigateToPreviousScreen}
           />
+          <StyledText variant="h2">Verify</StyledText>
+        </View>
+        <Image
+          source={require('@assets/images/meme-swipe-screen/profile-pic-icon.webp')}
+          style={styles.faceImage}
+        />
+        <StyledText>Position your face inside circle</StyledText>
+        {state.processComplete ? (
+          <AnimatedLottieView
+            autoPlay
+            loop={false}
+            source={require('@assets/lottie/profile-verification/success.json')}
+            style={{
+              height: windowWidth - dimensions[8],
+              width: windowWidth - dimensions[8],
+            }}
+          />
+        ) : (
+          <MaskedView
+            maskElement={
+              <View
+                style={{
+                  borderRadius: PREVIEW_SIZE / 2,
+                  height: PREVIEW_SIZE,
+                  width: PREVIEW_SIZE,
+                  marginTop: PREVIEW_RECT.minY,
+                  alignSelf: 'center',
+                  backgroundColor: colors.red,
+                  borderColor: colors.aquamarineGreen,
+                  borderWidth: 4,
+                }}
+              />
+            }
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              bottom: 0,
+              right: 0,
+              borderColor: colors.aquamarineGreen,
+            }}
+          >
+            <Camera
+              ref={cameraRef}
+              type={CameraType.front}
+              faceDetectorSettings={{
+                mode: FaceDetectorMode.fast,
+                detectLandmarks: FaceDetectorLandmarks.all,
+                runClassifications: FaceDetectorClassifications.all,
+                minDetectionInterval: 125,
+                tracking: false,
+              }}
+              style={{
+                flex: 1,
+                height: '100%',
+                width: '100%',
+              }}
+              onFacesDetected={onFacesDetected}
+            >
+              <View style={style} />
+              {state.currentDetectionIndex === 0 && (
+                <View
+                  style={{
+                    position: 'absolute',
+                    marginTop: PREVIEW_SIZE - 35,
+                    marginLeft: PREVIEW_RECT.minX + 12,
+                    height: 70,
+                    alignContent: 'center',
+                    alignItems: 'center',
+
+                    width: 70,
+                  }}
+                >
+                  <AnimatedLottieView
+                    autoPlay
+                    loop
+                    source={require('@assets/lottie/profile-verification/arrow.json')}
+                    style={{
+                      height: 70,
+                      width: 70,
+                      transform: [{ rotate: '90deg' }],
+                    }}
+                  />
+                </View>
+              )}
+              {state.currentDetectionIndex === 1 && (
+                <View
+                  style={{
+                    position: 'absolute',
+                    marginTop: PREVIEW_SIZE - 35,
+                    marginRight: PREVIEW_RECT.minX + 12,
+                    height: 70,
+                    width: 70,
+                    right: 0,
+                  }}
+                >
+                  <AnimatedLottieView
+                    autoPlay
+                    loop
+                    source={require('@assets/lottie/profile-verification/arrow.json')}
+                    style={{
+                      height: 70,
+                      width: 70,
+                      transform: [{ rotate: '270deg' }],
+                    }}
+                  />
+                </View>
+              )}
+            </Camera>
+          </MaskedView>
+        )}
+
+        <View
+          style={{
+            alignItems: 'flex-start',
+            position: 'absolute',
+            //flex: 1,
+            paddingHorizontal: dimensions[4],
+            width: windowWidth - dimensions[5],
+            gap: dimensions[4],
+            height: 136,
+            borderRadius: borderRadii['sm'],
+            backgroundColor: colors.cardBG,
+            justifyContent: 'center',
+            marginTop: PREVIEW_RECT.minY + PREVIEW_SIZE + 10,
+          }}
+        >
+          <View style={styles.instructionWrapper}>
+            <StyledText style={instructionStyle(0)} variant="b-ultra">
+              1. Turn your face left
+            </StyledText>
+            {state.currentDetectionIndex === 0 && (
+              <AnimatedLottieView
+                autoPlay
+                loop
+                source={require('@assets/lottie/profile-verification/processing.json')}
+                style={{
+                  height: 50,
+                  width: 50,
+                  position: 'absolute',
+                  right: 0,
+                  //  transform: [{ rotate: '270deg' }],
+                }}
+              />
+            )}
+            {state.currentDetectionIndex > 0 && (
+              <Image
+                source={require('@assets/images/common/circular-checkbox.webp')}
+                style={{
+                  height: 24,
+                  width: 24,
+                  position: 'absolute',
+                  right: 0,
+                }}
+              />
+            )}
+          </View>
+          <View style={styles.instructionWrapper}>
+            <StyledText style={instructionStyle(1)} variant="b-ultra">
+              2. Turn your face right
+            </StyledText>
+            {state.currentDetectionIndex === 1 && (
+              <AnimatedLottieView
+                autoPlay
+                loop
+                source={require('@assets/lottie/profile-verification/processing.json')}
+                style={{
+                  height: 50,
+                  width: 50,
+                  position: 'absolute',
+                  right: 0,
+                }}
+              />
+            )}
+            {state.currentDetectionIndex > 1 && (
+              <Image
+                source={require('@assets/images/common/circular-checkbox.webp')}
+                style={{
+                  height: 24,
+                  width: 24,
+                  position: 'absolute',
+                  right: 0,
+                }}
+              />
+            )}
+          </View>
+
+          <View style={styles.instructionWrapper}>
+            <StyledText style={instructionStyle(2)} variant="b-ultra">
+              3. Look Straight
+            </StyledText>
+            {state.currentDetectionIndex === 2 &&
+              state.processComplete == false && (
+                <AnimatedLottieView
+                  autoPlay
+                  loop
+                  source={require('@assets/lottie/profile-verification/processing.json')}
+                  style={{
+                    height: 50,
+                    width: 50,
+                    position: 'absolute',
+                    right: 0,
+                  }}
+                />
+              )}
+            {state.processComplete === true && (
+              <Image
+                source={require('@assets/images/common/circular-checkbox.webp')}
+                style={{
+                  height: 24,
+                  width: 24,
+                  position: 'absolute',
+                  right: 0,
+                }}
+              />
+            )}
+          </View>
+          {/* <Text style={styles.instructions}>
+            {state.faceDetected === 'no' &&
+              state.faceTooBig === 'no' &&
+              instructionsText.initialPrompt}
+
+            {state.faceTooBig === 'yes' && instructionsText.tooClose}
+
+            {state.faceDetected === 'yes' &&
+              state.faceTooBig === 'no' &&
+              instructionsText.performActions}
+          </Text>
+          <Text style={styles.action}>
+            {state.faceDetected === 'yes' &&
+              state.faceTooBig === 'no' &&
+              detections[state.detectionsList[state.currentDetectionIndex]]
+                .instruction}
+          </Text> */}
         </View>
       </View>
     </ScreenFrame>
