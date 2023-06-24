@@ -5,6 +5,7 @@ export type TransformedData = {
   cloudinary?: string;
   local: string;
   status: 'loading' | 'success' | 'failure' | 'initial';
+  uuid: string;
 };
 
 export type Props = NativeStackScreenProps<

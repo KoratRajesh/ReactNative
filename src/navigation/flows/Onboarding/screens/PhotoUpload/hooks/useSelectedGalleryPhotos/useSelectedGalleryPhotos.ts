@@ -21,6 +21,12 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData) => {
       data: photoData,
     });
 
+  const updatePhoto = (photoData: TransformedData) =>
+    togglePhotoSelection({
+      type: 'UPDATE',
+      data: photoData,
+    });
+
   const getStatusArray = () => {
     const statusList = Array.from(selectedPhotos.values()).map(
       (photoData) => photoData.status
@@ -43,6 +49,7 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData) => {
     selectedPhotos,
     addPhoto,
     removePhoto,
+    updatePhoto,
     getSelectedPhotosArray,
     getStatusArray,
   };
@@ -58,9 +65,9 @@ const createInitialState = (initialState?: TransformedData) => {
 
 const reducer = (
   state: { selectedPhotos: Map<string, TransformedData> },
-  { type, data }: { type: 'ADD' | 'REMOVE'; data: TransformedData }
+  { type, data }: { type: 'ADD' | 'REMOVE' | 'UPDATE'; data: TransformedData }
 ) => {
-  const key = data.local;
+  const key = data.uuid;
 
   switch (type) {
     case 'ADD':
@@ -68,6 +75,9 @@ const reducer = (
       return { ...state };
     case 'REMOVE':
       state.selectedPhotos.delete(key);
+      return { ...state };
+    case 'UPDATE':
+      state.selectedPhotos.set(key, data);
       return { ...state };
   }
 };

@@ -1,4 +1,10 @@
-import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
+import {
+  borderRadii,
+  colors,
+  dimensions,
+  gridSystem,
+  stroke,
+} from '@foundation';
 import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   bottomSheet: {
@@ -23,12 +29,24 @@ const styles = StyleSheet.create({
     gap: dimensions[7],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
+  deleteOption: { color: colors.cinnabarRed },
+  divider: {
+    backgroundColor: colors.chillGrey2,
+    height: stroke['md'],
+
+    marginHorizontal: dimensions[5],
+  },
   innerWrapper: {
     flexDirection: 'column',
     gap: dimensions[6],
   },
   metaText: {
     gap: dimensions[2],
+  },
+  option: { color: colors.vampireBlack },
+  optionWrapper: {
+    alignItems: 'center',
+    paddingVertical: dimensions[5],
   },
   tagline: {
     alignItems: 'center',

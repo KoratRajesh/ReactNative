@@ -3,10 +3,14 @@ import type { TransformedData } from '../../types';
 export type Props = {
   selectedPhotos: Map<string, TransformedData>;
   onPressPlusBotton: () => void;
-  removePhoto: (transformData: TransformedData) => void;
+  updatePhoto: (transformData: TransformedData) => void;
 };
 
 export type CrossButtonProps = {
+  onPress: () => void;
+};
+
+export type EditButtonProps = {
   onPress: () => void;
 };
 
@@ -17,6 +21,6 @@ export type PlusButtonProps = {
 
 export type RenderCardProps = {
   photoData: TransformedData;
-  removePhoto: (transformData: TransformedData) => void;
+  editPhoto: (transformData: TransformedData) => void;
   onPressPlusBotton: () => void;
 };

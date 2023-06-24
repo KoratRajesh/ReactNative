@@ -1,10 +1,10 @@
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 
 import { colors, dimensions } from '@foundation';
 
 import {
-  CrossIcon,
+  EditIcon,
   Experimental_IconButton as ExperimentalIconButton,
   PlusIcon,
   Show,
@@ -13,7 +13,7 @@ import {
 import { styles } from './styles';
 
 import type {
-  CrossButtonProps,
+  EditButtonProps,
   PlusButtonProps,
   Props,
   RenderCardProps,
@@ -24,9 +24,9 @@ const PLACEHOLDER_IMAGE =
   'https://res.cloudinary.com/schmooze/image/upload/v1687418646/app-assets/UserPlaceholder_nx0a90.png';
 
 const PhotoRender = ({
-  removePhoto,
   selectedPhotos,
   onPressPlusBotton,
+  updatePhoto,
 }: Props) => {
   const formatData = () => {
     const selectedPhotosArray = Array.from(selectedPhotos);
@@ -35,6 +35,7 @@ const PhotoRender = ({
         local: PLACEHOLDER_IMAGE,
         status: 'initial',
         cloudinary: PLACEHOLDER_IMAGE,
+        uuid: '',
       };
       const addImageItem = [PLACEHOLDER_IMAGE, transformedDataItem] as [
         string,
@@ -48,9 +49,11 @@ const PhotoRender = ({
     const photoData = photo[1];
     return (
       <RenderCard
-        key={photoData.local}
+        key={photoData.uuid}
         photoData={photoData}
-        removePhoto={removePhoto}
+        editPhoto={() => {
+          updatePhoto(photoData);
+        }}
         onPressPlusBotton={onPressPlusBotton}
       />
     );
@@ -64,16 +67,19 @@ const PhotoRender = ({
 
 const RenderCard = ({
   photoData,
-  removePhoto,
   onPressPlusBotton,
+  editPhoto,
 }: RenderCardProps) => {
-  const deleteImage = () => removePhoto(photoData);
+  const editImage = () => editPhoto(photoData);
 
   return (
-    <View style={[styles.card, styles.nonEmptyCard]}>
+    <Pressable
+      style={[styles.card, styles.nonEmptyCard]}
+      onPress={onPressPlusBotton}
+    >
       <Image source={photoData.local} style={styles.image} />
       <Show when={photoData?.status === 'success'}>
-        <CrossButton onPress={deleteImage} />
+        <EditButton onPress={editImage} />
       </Show>
       <Show when={photoData?.status !== 'success'}>
         <PlusButton
@@ -81,15 +87,15 @@ const RenderCard = ({
           onPressPlusBotton={onPressPlusBotton}
         />
       </Show>
-    </View>
+    </Pressable>
   );
 };
 
-const CrossButton = ({ onPress }: CrossButtonProps) => {
+const EditButton = ({ onPress }: EditButtonProps) => {
   return (
     <View style={styles.crossButton}>
       <ExperimentalIconButton
-        icon={<CrossIcon size={dimensions[3]} />}
+        icon={<EditIcon size={dimensions[3]} />}
         wrapperStyles={{ height: dimensions[5] }}
         onPress={onPress}
       />

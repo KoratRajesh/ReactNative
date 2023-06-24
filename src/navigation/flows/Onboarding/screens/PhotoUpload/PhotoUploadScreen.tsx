@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
+import * as Crypto from 'expo-crypto';
 
 import { dimensions } from '@foundation';
 
@@ -15,6 +16,8 @@ import {
 import { uploadImageToCloudinary } from '@api';
 
 import {
+  BottomMenuSheet,
+  BottomMenuSheetRef,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
@@ -31,7 +34,7 @@ import { styles } from './styles';
 import { useUserDetailsMutation } from '@hooks';
 import { useSelectedGalleryPhotos } from './hooks';
 
-import type { Props } from './types';
+import type { Props, TransformedData } from './types';
 import { UserMedia } from '@types';
 
 const PhotoUploadScreen = ({ navigation }: Props) => {
@@ -41,10 +44,16 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+
+  const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
+  const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
+
   const {
     selectedPhotos,
     addPhoto,
     removePhoto,
+    updatePhoto,
     getSelectedPhotosArray,
     getStatusArray,
   } = useSelectedGalleryPhotos();
@@ -54,7 +63,11 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     try {
       const profilePic = await getProfilePicFromGallery();
       bottomSheetRef.current?.close();
-      await saveImageUriAndUpload(profilePic);
+      if (operation === 'ADD') {
+        await saveImageUriAndUpload(profilePic);
+      } else {
+        await uploadImageAndUpdate(profilePic);
+      }
     } catch (error) {
       Logger.error({
         error: new Error('Failed to obtain profile pic', { cause: error }),
@@ -68,7 +81,11 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     try {
       const profilePic = await getProfilePicFromCamera();
       bottomSheetRef.current?.close();
-      await saveImageUriAndUpload(profilePic);
+      if (operation === 'ADD') {
+        await saveImageUriAndUpload(profilePic);
+      } else {
+        await uploadImageAndUpdate(profilePic);
+      }
     } catch (error) {
       Logger.error({
         error: new Error('Failed to obtain profile pic', { cause: error }),
@@ -76,10 +93,40 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     }
   };
 
+  const uploadImageAndUpdate = async (image: PickerImage) => {
+    updatePhoto({
+      local: image.path,
+      status: 'loading',
+      uuid: selectedPhoto?.uuid ?? '',
+    });
+    setShowUserImages(true);
+    // Upload image to cloudinary.
+    try {
+      const imageUrl = await uploadImageToCloudinary({
+        type: 'USER_PIC',
+        base64: `data:${image.mime};base64,${image.data}`,
+      });
+      updatePhoto({
+        local: image.path,
+        status: 'success',
+        cloudinary: imageUrl,
+        uuid: selectedPhoto?.uuid ?? '',
+      });
+    } catch (error) {
+      addPhoto({
+        local: '',
+        status: 'failure',
+        uuid: selectedPhoto?.uuid ?? '',
+      });
+    }
+  };
+
   const saveImageUriAndUpload = async (image: PickerImage) => {
+    const uuid = Crypto.randomUUID();
     addPhoto({
       local: image.path,
       status: 'loading',
+      uuid,
     });
     setShowUserImages(true);
     // Upload image to cloudinary.
@@ -92,12 +139,20 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
         local: image.path,
         status: 'success',
         cloudinary: imageUrl,
+        uuid,
       });
     } catch (error) {
-      addPhoto({ local: '', status: 'failure' });
+      addPhoto({ local: '', status: 'failure', uuid });
     }
   };
-  const onPressPlusBotton = () => bottomSheetRef.current?.present();
+  const onPressPlusButton = () => {
+    bottomSheetRef.current?.present();
+    setOperation('ADD');
+  };
+  const onPressEditButton = (data) => {
+    setSelectedPhoto(data);
+    menuSheetRef.current?.present();
+  };
 
   const onSubmit = async () => {
     const imagesArray = await getSelectedPhotosArray();
@@ -139,9 +194,9 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
               when={!showUserImages}
               fallback={
                 <PhotoRender
-                  removePhoto={removePhoto}
                   selectedPhotos={selectedPhotos}
-                  onPressPlusBotton={onPressPlusBotton}
+                  updatePhoto={onPressEditButton}
+                  onPressPlusBotton={onPressPlusButton}
                 />
               }
             >
@@ -170,6 +225,38 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
             />
           </View>
         </BottomSheet>
+        <BottomMenuSheet ref={menuSheetRef}>
+          <View>
+            <Pressable
+              style={styles.optionWrapper}
+              onPress={() => {
+                menuSheetRef.current?.dismiss();
+                setOperation('UPDATE');
+                bottomSheetRef.current?.present();
+              }}
+            >
+              <StyledText style={styles.option} variant="b1-m">
+                Update photo
+              </StyledText>
+            </Pressable>
+
+            <View style={styles.divider} />
+
+            {
+              <Pressable
+                style={styles.optionWrapper}
+                onPress={() => {
+                  removePhoto(selectedPhoto!);
+                  menuSheetRef.current?.dismiss();
+                }}
+              >
+                <StyledText style={styles.deleteOption} variant="b1-m">
+                  Remove this photo
+                </StyledText>
+              </Pressable>
+            }
+          </View>
+        </BottomMenuSheet>
       </ScreenFrame>
     </BottomSheetProvider>
   );
