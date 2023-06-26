@@ -25,4 +25,5 @@ export enum EventEnum {
   OTPScreen = 'OTP Screen',
   Login = 'Login',
   OnboardingBasicDetails = 'Onboarding Basic Details',
+  OnboardingProfession = 'Onboarding Work/Study',
 }

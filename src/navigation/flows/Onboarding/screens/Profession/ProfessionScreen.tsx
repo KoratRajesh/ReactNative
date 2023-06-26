@@ -16,6 +16,7 @@ import { styles } from './styles';
 import type { Props, RenderProfessions } from './types';
 import { useUserDetailsMutation } from '@hooks';
 import { useProfileProgress } from '../../hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const renderProfessions: RenderProfessions = [
   { id: 1, name: 'Studying' },
@@ -39,6 +40,10 @@ const ProfessionScreen = ({ navigation }: Props) => {
     const isSelected = selectedProfession === profession.name;
     const selectProfession = () => {
       setSelectedProfession(profession.name);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingProfession,
+        eventName: `${profession.name} Button`,
+      });
     };
     return (
       <ProfessionCard
@@ -52,8 +57,8 @@ const ProfessionScreen = ({ navigation }: Props) => {
   const isNameEmpty = name.length === 0;
 
   const onSubmit = async () => {
+    const basicDetails = {};
     if (!isNameEmpty) {
-      const basicDetails = {};
       if (selectedProfession === 'Studying') {
         basicDetails['school'] = name;
       } else {
@@ -63,6 +68,11 @@ const ProfessionScreen = ({ navigation }: Props) => {
     }
     increaseProgress();
     navigation.navigate('PhotoUpload');
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingProfession,
+      eventName: `Work/Study Continue Button`,
+      properties: basicDetails,
+    });
   };
 
   const buttonLabel = isNameEmpty ? "I'll do this later" : 'Continue';
