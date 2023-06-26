@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 
 import { StyledText } from '@components';
-import InstagramSection from '../InstagramSection';
+// import InstagramSection from '../InstagramSection';
 import { styles } from './styles';
 
 import type { Props } from './types';
@@ -34,7 +34,7 @@ const PhotoPicker = ({
           <StyledText variant="b2-m">Gallery</StyledText>
         </Pressable>
       </View>
-      <InstagramSection fromBottomSheet={fromBottomSheet} />
+      {/* <InstagramSection fromBottomSheet={fromBottomSheet} /> */}
     </>
   );
 };
