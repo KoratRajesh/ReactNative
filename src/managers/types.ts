@@ -27,4 +27,5 @@ export enum EventEnum {
   OnboardingBasicDetails = 'Onboarding Basic Details',
   OnboardingProfession = 'Onboarding Work/Study',
   OnboardingPictures = 'Onboarding Pictures',
+  OnboardingDatingPreferences = 'Onboarding Dating Preferences',
 }

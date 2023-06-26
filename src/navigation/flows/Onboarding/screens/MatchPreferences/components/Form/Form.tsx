@@ -18,6 +18,7 @@ import { dimensions } from '@foundation';
 
 import type { AgeProp, Props } from './types';
 import { getAge } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
@@ -61,10 +62,10 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
       return [minAge, maxAge];
     });
   };
-  console.log(ageRange);
 
   const isButtonDisabled = selectedGenders.size === 0;
   const { mutate, isLoading } = useUserDetailsMutation();
+
   const submitHandler = () => {
     mutate(
       {
@@ -72,7 +73,22 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
         matchWithMaxAge: ageRange[1],
         matchWithMinAge: ageRange[0],
       },
-      { onSuccess: onSubmit }
+      {
+        onSuccess: () => {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.OnboardingDatingPreferences,
+            eventName: 'Dating Preference Continue Button',
+            properties: {
+              genders: JSON.stringify([...selectedGenders]),
+              maxAge: ageRange[1],
+              minAge: ageRange[0],
+            },
+          });
+          if (onSubmit) {
+            onSubmit();
+          }
+        },
+      }
     );
   };
   // /*
