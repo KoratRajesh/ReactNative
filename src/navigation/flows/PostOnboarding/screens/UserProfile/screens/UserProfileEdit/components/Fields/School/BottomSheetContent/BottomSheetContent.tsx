@@ -47,6 +47,7 @@ const BottomSheetContent = ({ initialValue, onSave }: Props) => {
             isSingleLine
             defaultValue={initialValue}
             label="Bangalore University"
+            maxLength={30}
             onBlur={blurHandler}
             onChangeText={setCollege}
             onFocus={focusHandler}

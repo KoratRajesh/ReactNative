@@ -41,6 +41,14 @@ const useAuth = create<Auth>((set, get) => ({
         meta: { isOnboardingComplete: isOnboardingComplete ?? false },
       });
     } catch (e) {
+      if (e.message === 'Unauthorized') {
+        await primitiveStorage.clearAll();
+        set({ token: null, meta: { isOnboardingComplete: null } });
+        if (!auth().currentUser) return;
+        await auth().signOut();
+        await GoogleSignin.signOut();
+        return;
+      }
       set({ token: authToken, meta: { isOnboardingComplete: false } });
     }
   },

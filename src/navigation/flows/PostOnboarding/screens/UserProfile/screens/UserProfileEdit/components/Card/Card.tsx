@@ -85,6 +85,8 @@ const Card = () => {
 
         <View style={styles.formWrapper}>
           <PhotoGallery />
+          <View style={styles.sectionDivider} />
+          <StyledText variant="h4">Basic details</StyledText>
           <View style={styles.primaryDetailsWrapper}>
             {/* <NameAgeField /> */}
 

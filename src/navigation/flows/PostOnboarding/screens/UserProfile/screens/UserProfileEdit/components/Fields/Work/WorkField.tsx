@@ -168,6 +168,7 @@ const BottomSheetContent = ({
             isSingleLine
             defaultValue={initialValue}
             label="I work at"
+            maxLength={30}
             onBlur={blurHandler}
             onChangeText={setWorkplace}
             onFocus={focusHandler}
