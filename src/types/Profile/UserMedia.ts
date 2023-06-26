@@ -1,5 +1,5 @@
 type UserMedia = {
-  mediaType?: string;
+  mediaType: string;
   photoUrl: string;
   userMediaId: number;
 };

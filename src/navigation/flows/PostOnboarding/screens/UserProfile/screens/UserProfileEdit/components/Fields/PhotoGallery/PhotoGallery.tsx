@@ -65,7 +65,8 @@ const PhotoGallery = () => {
 
   useEffect(() => {
     setSelectedPhotos(userMedia);
-  }, [userMedia, setSelectedPhotos]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userMedia]);
 
   const galleryPress: () => void = async () => {
     try {

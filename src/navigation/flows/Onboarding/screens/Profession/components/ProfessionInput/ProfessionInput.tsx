@@ -18,6 +18,7 @@ const ProfessionInput = ({ name, selectedProfession, setName }: Props) => {
       <View style={styles.inputWrapper}>
         <StyledText>{textTitle}</StyledText>
         <TextField
+          maxLength={30}
           placeholder={inputLabel}
           value={name}
           variant="experimental"

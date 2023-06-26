@@ -16,6 +16,7 @@ export enum UserInfoStorageKeys {
   Pronouns = 'user.pronouns',
   ReviewState = 'user.reviewState',
   UserId = 'user.userId',
+  UserMedia = 'user.userMedia',
 }
 
 export enum MetaInfoStorageKeys {

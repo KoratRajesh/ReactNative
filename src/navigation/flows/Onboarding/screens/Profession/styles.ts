@@ -21,8 +21,8 @@ const styles = StyleSheet.create({
   },
   professionWrapper: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: dimensions[3],
+    width: '100%',
   },
 });
 

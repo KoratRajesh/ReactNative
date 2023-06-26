@@ -52,6 +52,7 @@ const transformRawDataToUserMedia = (
 ): UserMedia[] => {
   return userMediaData.map((data) => {
     return {
+      mediaType: data.media_type,
       photoUrl: data.photo_url,
       userMediaId: data.user_media_id,
     };
@@ -99,6 +100,7 @@ const transformUserMediaToRawData = (
 ): UserMediaRawData[] => {
   return userMedia.map((media) => {
     return {
+      media_type: media.mediaType,
       photo_url: media.photoUrl,
       user_media_id: media.userMediaId,
     };

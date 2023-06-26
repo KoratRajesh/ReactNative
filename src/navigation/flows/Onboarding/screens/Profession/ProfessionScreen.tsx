@@ -70,6 +70,13 @@ const ProfessionScreen = ({ navigation }: Props) => {
   useEffect(() => {
     setName('');
   }, [selectedProfession]);
+
+  useEffect(() => {
+    navigation.addListener('beforeRemove', (e) => {
+      e.preventDefault();
+    });
+  }, [navigation]);
+
   return (
     <ScreenFrame>
       <View style={[styles.contentWrapper, contentWrapperStyle]}>

@@ -28,7 +28,7 @@ interface ArtistRawData {
 }
 
 interface UserMediaRawData {
-  media_type?: string;
+  media_type: string;
   photo_url: string;
   user_media_id: number;
 }
