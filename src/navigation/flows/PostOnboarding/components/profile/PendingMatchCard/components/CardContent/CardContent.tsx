@@ -32,8 +32,8 @@ const getHasData = (field?: string | Array<unknown>) => {
 };
 
 const CardContent = ({ data }: Props) => {
-  const { data: selfPhotoUrl = '' } = useUserDetailsQuery({
-    select: (data) => data.profilePhotoUrl,
+  const { data: selfPhoto } = useUserDetailsQuery({
+    select: (data) => data.userMedia[0],
     notifyOnChangeProps: ['data'],
   });
 
@@ -80,7 +80,7 @@ const CardContent = ({ data }: Props) => {
           matchReasons={data.matchReasons}
           percent={data.humorMatchPercent}
           seedList={data.memeSeeds}
-          selfPicUrl={selfPhotoUrl}
+          selfPicUrl={selfPhoto?.photoUrl as string}
           onInfoIconPress={openSheet}
         />
 

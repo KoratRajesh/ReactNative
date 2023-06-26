@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import { fetcher, getHeaders } from '../../utils';
 
 import {
@@ -36,6 +37,18 @@ const signIn = async ({ abortSignal, ...payload }: SignInPayload) => {
     method: 'POST',
     signal: abortSignal,
   });
+
+  if (!data) {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Login,
+      eventName: 'Be Login Failed',
+    });
+  } else {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Login,
+      eventName: 'Be Login Successful',
+    });
+  }
 
   return {
     authToken: data.auth_token,

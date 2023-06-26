@@ -18,7 +18,6 @@ const ProfessionInput = ({ name, selectedProfession, setName }: Props) => {
       <View style={styles.inputWrapper}>
         <StyledText>{textTitle}</StyledText>
         <TextField
-          autoFocus
           placeholder={inputLabel}
           value={name}
           variant="experimental"

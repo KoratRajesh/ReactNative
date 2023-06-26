@@ -10,7 +10,7 @@ import {
   StyledText,
   Toast,
 } from '@components';
-import { Card, ProfileProgressBar } from './components';
+import { Card } from './components';
 
 import { ToastProvider } from '@providers';
 
@@ -67,7 +67,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
             </View>
 
             <View style={styles.innerWrapper}>
-              <ProfileProgressBar />
+              {/* <ProfileProgressBar /> */}
               <Card />
             </View>
           </View>

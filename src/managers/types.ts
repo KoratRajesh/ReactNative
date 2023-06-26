@@ -30,4 +30,7 @@ export enum EventEnum {
   EditProfilePrompt = 'Edit Profile - Prompt',
   EditProfileBingelist = 'Edit Profile - Bingelist',
   EditProfilePlaylist = 'Edit Profile - Playlist',
+  LoginScreen = 'Login Screen',
+  OTPScreen = 'OTP Screen',
+  Login = 'Login',
 }

@@ -15,6 +15,7 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const OTPScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -28,6 +29,10 @@ const OTPScreen = ({ navigation, route }: Props) => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OTPScreen,
+      eventName: 'Back Button',
+    });
   };
 
   return (

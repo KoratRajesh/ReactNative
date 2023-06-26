@@ -5,6 +5,7 @@ import type {
   MemeSeed,
   MemeVibeRaw,
   ReviewState,
+  UserMedia,
   UserProfile,
 } from '@types';
 
@@ -24,6 +25,12 @@ interface ArtistRawData {
   name: string;
   thumbnail_url: string;
   title: string;
+}
+
+interface UserMediaRawData {
+  media_type?: string;
+  photo_url: string;
+  user_media_id: number;
 }
 
 interface ArtistsPayloadData {
@@ -65,6 +72,7 @@ interface BaseUserProfileRawData {
   pronouns: string[];
   school: string;
   user_id: number;
+  user_media: UserMediaRawData[];
   watchlist: WatchlistItemRawData[];
   work: string;
 }
@@ -141,6 +149,7 @@ type UserProfilePayloadData = Partial<{
   pronouns: string[];
   school: string;
   should_expand_match_age_bracket: boolean;
+  user_media: UserMediaRawData[];
   watchlist: WatchlistPayloadData;
   work: string;
 }>;
@@ -180,6 +189,7 @@ type SaveUserProfileAPIInputData = Nullable<
     prompt: string;
     pronouns: string[];
     school: string;
+    userMedia: UserMedia[];
     watchlist: {
       entities: Array<{
         externalId: number;
@@ -215,6 +225,7 @@ export type {
   SaveUserProfileAPI,
   SaveUserProfileAPIInputData,
   SaveUserProfileAPIResponse,
+  UserMediaRawData,
   UserProfileRawData,
   UserProfilePayloadData,
   WatchlistItemRawData,

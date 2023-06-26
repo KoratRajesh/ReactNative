@@ -9,6 +9,7 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const HEADER_GRADIENT = ['#0D476E', '#042337'];
 
@@ -17,6 +18,10 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
   const headerStyle = { paddingTop: Math.max(top, dimensions[14]) };
   const navigateToOTPScreen = (phoneNumber: string) => {
     navigation.navigate('OTP', { phoneNumber });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.LoginScreen,
+      eventName: 'Phone Number Entered',
+    });
   };
 
   return (

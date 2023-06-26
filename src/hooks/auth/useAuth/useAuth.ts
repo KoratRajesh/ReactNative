@@ -11,7 +11,7 @@ import { primitiveStorage, StorageKeys } from '@storage';
 
 import { Auth } from './types';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import { AnalyticsManager } from '@managers';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const useAuth = create<Auth>((set, get) => ({
   token: null,
@@ -60,6 +60,10 @@ const useAuth = create<Auth>((set, get) => ({
       );
       return confirmation;
     } catch (error) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Login,
+        eventName: 'Firebase Auth Failed',
+      });
       switch (error.code) {
         case 'auth/too-many-requests':
           throw new Error(
@@ -107,6 +111,10 @@ const useAuth = create<Auth>((set, get) => ({
   },
   signInWithApple: async () => {
     const userDetails = await signInFirebaseWithApple();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Login,
+      eventName: 'Firebase Auth Successful',
+    });
     const { authToken, isOnboardingComplete, userId } = await signInToServer(
       userDetails
     );
@@ -120,6 +128,10 @@ const useAuth = create<Auth>((set, get) => ({
   },
   signInWithGoogle: async () => {
     const userDetails = await signInFirebaseWithGoogle();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Login,
+      eventName: 'Firebase Auth Successful',
+    });
     const { authToken, isOnboardingComplete, userId } = await signInToServer(
       userDetails
     );

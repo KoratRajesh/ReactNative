@@ -1,0 +1,265 @@
+import { useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Image } from 'expo-image';
+import { Image as PickerImage } from 'react-native-image-crop-picker';
+import * as Crypto from 'expo-crypto';
+
+import { dimensions } from '@foundation';
+
+import {
+  Logger,
+  getProfilePicFromCamera,
+  getProfilePicFromGallery,
+} from '@utils';
+
+import { uploadImageToCloudinary } from '@api';
+
+import {
+  BottomMenuSheet,
+  BottomMenuSheetRef,
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  Experimental_Button as ExperimentalButton,
+  ScreenFrame,
+  Show,
+  StyledText,
+} from '@components';
+import { ProfileProgressBar } from '../../components';
+import { PhotoPicker, PhotoRender } from './components';
+
+import { styles } from './styles';
+
+import { useUserDetailsMutation } from '@hooks';
+import { useSelectedGalleryPhotos } from './hooks';
+
+import type { Props, TransformedData } from './types';
+import { UserMedia } from '@types';
+
+const PhotoUploadScreen = ({ navigation }: Props) => {
+  const { top, bottom } = useSafeAreaInsets();
+  const { isLoading, mutateAsync } = useUserDetailsMutation();
+  const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
+  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
+
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+
+  const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
+  const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
+
+  const {
+    selectedPhotos,
+    addPhoto,
+    removePhoto,
+    updatePhoto,
+    getSelectedPhotosArray,
+    getStatusArray,
+  } = useSelectedGalleryPhotos();
+  const [showUserImages, setShowUserImages] = useState(false);
+
+  const galleryPress: () => void = async () => {
+    try {
+      const profilePic = await getProfilePicFromGallery();
+      bottomSheetRef.current?.close();
+      if (operation === 'ADD') {
+        await saveImageUriAndUpload(profilePic);
+      } else {
+        await uploadImageAndUpdate(profilePic);
+      }
+    } catch (error) {
+      Logger.error({
+        error: new Error('Failed to obtain profile pic', { cause: error }),
+      });
+    }
+  };
+
+  const isImageUploadLoading = getStatusArray().includes('loading');
+
+  const cameraPress: () => void = async () => {
+    try {
+      const profilePic = await getProfilePicFromCamera();
+      bottomSheetRef.current?.close();
+      if (operation === 'ADD') {
+        await saveImageUriAndUpload(profilePic);
+      } else {
+        await uploadImageAndUpdate(profilePic);
+      }
+    } catch (error) {
+      Logger.error({
+        error: new Error('Failed to obtain profile pic', { cause: error }),
+      });
+    }
+  };
+
+  const uploadImageAndUpdate = async (image: PickerImage) => {
+    updatePhoto({
+      local: image.path,
+      status: 'loading',
+      uuid: selectedPhoto?.uuid ?? '',
+    });
+    setShowUserImages(true);
+    // Upload image to cloudinary.
+    try {
+      const imageUrl = await uploadImageToCloudinary({
+        type: 'USER_PIC',
+        base64: `data:${image.mime};base64,${image.data}`,
+      });
+      updatePhoto({
+        local: image.path,
+        status: 'success',
+        cloudinary: imageUrl,
+        uuid: selectedPhoto?.uuid ?? '',
+      });
+    } catch (error) {
+      addPhoto({
+        local: '',
+        status: 'failure',
+        uuid: selectedPhoto?.uuid ?? '',
+      });
+    }
+  };
+
+  const saveImageUriAndUpload = async (image: PickerImage) => {
+    const uuid = Crypto.randomUUID();
+    addPhoto({
+      local: image.path,
+      status: 'loading',
+      uuid,
+    });
+    setShowUserImages(true);
+    // Upload image to cloudinary.
+    try {
+      const imageUrl = await uploadImageToCloudinary({
+        type: 'USER_PIC',
+        base64: `data:${image.mime};base64,${image.data}`,
+      });
+      addPhoto({
+        local: image.path,
+        status: 'success',
+        cloudinary: imageUrl,
+        uuid,
+      });
+    } catch (error) {
+      addPhoto({ local: '', status: 'failure', uuid });
+    }
+  };
+  const onPressPlusButton = () => {
+    bottomSheetRef.current?.present();
+    setOperation('ADD');
+  };
+  const onPressEditButton = (data) => {
+    setSelectedPhoto(data);
+    menuSheetRef.current?.present();
+  };
+
+  const onSubmit = async () => {
+    const imagesArray = await getSelectedPhotosArray();
+    const imageMap = imagesArray.map((url) => {
+      return { mediaType: 'gallery', photoUrl: url, userMediaId: 0 };
+    }) as UserMedia[];
+    await mutateAsync({ userMedia: imageMap });
+    navigation.navigate('Schmoozer', {
+      profilePic: imagesArray[0] as string,
+    });
+  };
+
+  const isDisabled =
+    selectedPhotos.size < 1 || isLoading || isImageUploadLoading;
+
+  return (
+    <BottomSheetProvider>
+      <ScreenFrame>
+        <View style={[styles.contentWrapper, contentWrapperStyle]}>
+          <ProfileProgressBar />
+          <View style={styles.metaText}>
+            <StyledText variant="h3">📷 Add photo with your face</StyledText>
+            <StyledText variant="b2">
+              Add at least 2 photos to continue. You can change these later
+            </StyledText>
+          </View>
+          <View style={styles.innerWrapper}>
+            <View style={styles.tagline}>
+              <Image
+                source={require('@images/Onboarding/ProfEdit.webp')}
+                style={styles.taglineImage}
+              />
+              <StyledText numberOfLines={2} style={styles.text} variant="c1">
+                Spice up your profile with a killer picture and score more
+                matches!
+              </StyledText>
+            </View>
+            <Show
+              when={!showUserImages}
+              fallback={
+                <PhotoRender
+                  selectedPhotos={selectedPhotos}
+                  updatePhoto={onPressEditButton}
+                  onPressPlusBotton={onPressPlusButton}
+                />
+              }
+            >
+              <PhotoPicker
+                cameraPress={cameraPress}
+                galleryPress={galleryPress}
+              />
+            </Show>
+          </View>
+          <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
+            <ExperimentalButton
+              isDisabled={isDisabled}
+              isLoading={isLoading}
+              label={'Continue'}
+              onPress={onSubmit}
+            />
+          </View>
+        </View>
+        <BottomSheet ref={bottomSheetRef}>
+          <View style={styles.bottomSheet}>
+            <StyledText>Add Photos from</StyledText>
+            <PhotoPicker
+              fromBottomSheet
+              cameraPress={cameraPress}
+              galleryPress={galleryPress}
+            />
+          </View>
+        </BottomSheet>
+        <BottomMenuSheet ref={menuSheetRef}>
+          <View>
+            <Pressable
+              style={styles.optionWrapper}
+              onPress={() => {
+                menuSheetRef.current?.dismiss();
+                setOperation('UPDATE');
+                bottomSheetRef.current?.present();
+              }}
+            >
+              <StyledText style={styles.option} variant="b1-m">
+                Update photo
+              </StyledText>
+            </Pressable>
+
+            <View style={styles.divider} />
+
+            {
+              <Pressable
+                style={styles.optionWrapper}
+                onPress={() => {
+                  removePhoto(selectedPhoto!);
+                  menuSheetRef.current?.dismiss();
+                }}
+              >
+                <StyledText style={styles.deleteOption} variant="b1-m">
+                  Remove this photo
+                </StyledText>
+              </Pressable>
+            }
+          </View>
+        </BottomMenuSheet>
+      </ScreenFrame>
+    </BottomSheetProvider>
+  );
+};
+
+export default PhotoUploadScreen;

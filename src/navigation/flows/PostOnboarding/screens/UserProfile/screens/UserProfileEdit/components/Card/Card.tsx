@@ -22,6 +22,7 @@ import styles from './styles';
 import type { RefMap } from './types';
 import type { ExtraProfileSection } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { PhotoGallery } from '../Fields/PhotoGallery';
 
 const Card = () => {
   const bingeListFieldRef = useRef<FieldRef>(null);
@@ -83,8 +84,10 @@ const Card = () => {
         {/* <ProfilePic /> */}
 
         <View style={styles.formWrapper}>
+          <PhotoGallery />
           <View style={styles.primaryDetailsWrapper}>
             {/* <NameAgeField /> */}
+
             <GenderField />
             <View style={styles.divider} />
             <PronounsField />

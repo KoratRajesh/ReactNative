@@ -3,6 +3,7 @@ import type { Artist, WatchlistItem } from './interests';
 import type MemeSeed from './MemeSeed';
 import type ReviewState from './ReviewState';
 import type { MatchReason } from '../Match';
+import UserMedia from './UserMedia';
 
 interface BaseProfile {
   artists?: Artist[];
@@ -18,6 +19,7 @@ interface BaseProfile {
   pronouns?: string[];
   school?: string;
   userId: number;
+  userMedia: UserMedia[];
   work?: string;
 }
 

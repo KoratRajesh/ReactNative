@@ -22,7 +22,7 @@ const renderProfessions: RenderProfessions = [
   { id: 2, name: 'Working' },
 ];
 
-const ProfessionScreen = ({ navigation, route }: Props) => {
+const ProfessionScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const { isLoading, mutateAsync } = useUserDetailsMutation();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
@@ -49,27 +49,23 @@ const ProfessionScreen = ({ navigation, route }: Props) => {
       />
     );
   });
-
-  const onSubmit = async () => {
-    const { dob, ...basicDetails } = route.params;
-    basicDetails['dob'] = new Date(dob);
-    if (selectedProfession === 'Studying') {
-      basicDetails['school'] = name;
-    } else {
-      basicDetails['work'] = name;
-    }
-    await mutateAsync(basicDetails);
-    increaseProgress();
-    navigation.navigate('MatchPreferencesInit');
-  };
   const isNameEmpty = name.length === 0;
 
-  const isButtonDisabled =
-    !selectedProfession || (selectedProfession === 'Studying' && isNameEmpty);
-  const buttonLabel =
-    selectedProfession === 'Working' && isNameEmpty
-      ? "I'll do this later"
-      : 'Continue';
+  const onSubmit = async () => {
+    if (!isNameEmpty) {
+      const basicDetails = {};
+      if (selectedProfession === 'Studying') {
+        basicDetails['school'] = name;
+      } else {
+        basicDetails['work'] = name;
+      }
+      await mutateAsync(basicDetails);
+    }
+    increaseProgress();
+    navigation.navigate('PhotoUpload');
+  };
+
+  const buttonLabel = isNameEmpty ? "I'll do this later" : 'Continue';
 
   useEffect(() => {
     setName('');
@@ -92,7 +88,7 @@ const ProfessionScreen = ({ navigation, route }: Props) => {
         />
         <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
           <ExperimentalButton
-            isDisabled={isButtonDisabled}
+            isDisabled={!selectedProfession}
             isLoading={isLoading}
             label={buttonLabel}
             onPress={onSubmit}

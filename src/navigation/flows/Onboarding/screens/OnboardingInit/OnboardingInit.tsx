@@ -9,36 +9,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { styles } from './styles';
 import { Image } from 'expo-image';
 import { Props } from './types';
-import { UserDetailsFormFieldAttributes } from '../ProfileForm';
 
 const OnboardingInit = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
 
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[30]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
-  const formFields = [
-    {
-      name: 'NAME',
-      isMandatory: true,
-    },
-    {
-      name: 'AGE',
-      isMandatory: true,
-    },
-    {
-      name: 'GENDER',
-      isMandatory: true,
-    },
-    {
-      name: 'PRONOUNS',
-      isMandatory: false,
-    },
-    {
-      name: 'GALLERY',
-      isMandatory: false,
-    },
-  ] satisfies UserDetailsFormFieldAttributes[];
-  const onProceed = () => navigation.navigate('ProfileForm', { formFields });
+  const onProceed = () => navigation.navigate('NameGenderForm');
 
   return (
     <ScreenFrame>
