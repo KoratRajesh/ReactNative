@@ -176,7 +176,7 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
           <View style={styles.metaText}>
             <StyledText variant="h3">📷 Add photo with your face</StyledText>
             <StyledText variant="b2">
-              Add at least 2 photos to continue. You can change these later
+              Add at least 1 photo to continue. You can change these later
             </StyledText>
           </View>
           <View style={styles.innerWrapper}>

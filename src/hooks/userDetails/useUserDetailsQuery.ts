@@ -104,6 +104,10 @@ const saveUserDataToStorage = (data: UserProfile) => {
   );
   primitiveStorage.set(UserInfoStorageKeys.ReviewState, data.reviewState);
   primitiveStorage.set(UserInfoStorageKeys.UserId, data.userId);
+  primitiveStorage.set(
+    UserInfoStorageKeys.UserMedia,
+    JSON.stringify(data.userMedia)
+  );
 };
 
 /**
@@ -192,6 +196,12 @@ const getUserDataFromStorage = () => {
     userData.userId = primitiveStorage.getNumber(
       UserInfoStorageKeys.UserId
     ) as number;
+  }
+  if (primitiveStorage.contains(UserInfoStorageKeys.UserMedia)) {
+    userData.userMedia = JSON.parse(
+      primitiveStorage.getString(UserInfoStorageKeys.UserMedia) as string
+    );
+    console.log(userData.userMedia);
   }
 
   return userData;

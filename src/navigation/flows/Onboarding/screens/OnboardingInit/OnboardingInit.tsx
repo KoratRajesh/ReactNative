@@ -23,7 +23,7 @@ const OnboardingInit = ({ navigation }: Props) => {
         <View style={styles.innerWrapperStyle}>
           <OutlinedText variant="a1">{'Hi you,\nWe are Schmooze'}</OutlinedText>
           <Image
-            source={require('@images/Onboarding/frozen-olaf.webp')}
+            source={require('@gif/onboarding-screens/frozen-olaf.gif')}
             style={styles.image}
           />
         </View>

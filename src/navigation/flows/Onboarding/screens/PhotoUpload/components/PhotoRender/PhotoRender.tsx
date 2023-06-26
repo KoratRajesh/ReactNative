@@ -111,6 +111,7 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
         fallback={
           <ExperimentalIconButton
             icon={<PlusIcon size={dimensions[4]} />}
+            wrapperStyles={{ height: dimensions[6], width: dimensions[6] }}
             onPress={onPressPlusBotton}
           />
         }

@@ -96,6 +96,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
           <OnboardingFlowStack.Screen
             component={ProfessionScreen}
             name="Profession"
+            options={{ gestureEnabled: false }}
           />
           <OnboardingFlowStack.Screen
             component={PhotoUploadScreen}
