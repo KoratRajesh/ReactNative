@@ -28,6 +28,7 @@ import { UserMedia } from '@types';
 import { styles } from './styles';
 import { SubmitProps } from './types';
 import { PhotoTile } from './Components';
+import SectionHeader from '../../SectionHeader';
 
 const PhotoGallery = () => {
   const { mutateAsync } = useUserDetailsMutation();
@@ -202,6 +203,10 @@ const PhotoGallery = () => {
   return (
     <View>
       <View style={styles.contentWrapper}>
+        <SectionHeader
+          heading="Add Photos"
+          subHeading={'Add at least 1 photo or more'}
+        />
         <View style={styles.innerWrapper}>
           <PhotoTile
             selectedPhotos={selectedPhotos}

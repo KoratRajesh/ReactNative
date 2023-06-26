@@ -28,8 +28,10 @@ const Icon = () => {
     <Show when={!!data?.userMedia}>
       <Image
         contentFit="cover"
-        source={data!.userMedia.length > 0 ? data?.userMedia[0].photoUrl : ''}
         style={styles.image}
+        source={
+          data && data.userMedia.length > 0 ? data?.userMedia[0].photoUrl : ''
+        }
       />
     </Show>
   );

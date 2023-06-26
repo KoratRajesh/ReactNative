@@ -1,4 +1,4 @@
-import { Linking, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import messaging from '@react-native-firebase/messaging';
 import * as Application from 'expo-application';
 
@@ -28,13 +28,6 @@ const NotificationManager: NotificationPermissionManager = {
   },
 
   requestPermission: async () => {
-    const currentStatus = await messaging().hasPermission();
-
-    if (currentStatus === messaging.AuthorizationStatus.DENIED) {
-      await Linking.openSettings();
-      return 'DENIED';
-    }
-
     const updatedStatus = await messaging().requestPermission();
 
     switch (updatedStatus) {
