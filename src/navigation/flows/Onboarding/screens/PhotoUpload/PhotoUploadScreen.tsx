@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
@@ -27,7 +27,7 @@ import {
   StyledText,
 } from '@components';
 import { ProfileProgressBar } from '../../components';
-import { PhotoPicker, PhotoRender } from './components';
+import { MenuSheetContent, PhotoPicker, PhotoRender } from './components';
 
 import { styles } from './styles';
 
@@ -36,6 +36,7 @@ import { useSelectedGalleryPhotos } from './hooks';
 
 import type { Props, TransformedData } from './types';
 import { UserMedia } from '@types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const PhotoUploadScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -57,9 +58,15 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     getSelectedPhotosArray,
     getStatusArray,
   } = useSelectedGalleryPhotos();
+  const isImageUploadLoading = getStatusArray().includes('loading');
+
   const [showUserImages, setShowUserImages] = useState(false);
 
   const galleryPress: () => void = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPictures,
+      eventName: 'Gallery Button',
+    });
     try {
       const profilePic = await getProfilePicFromGallery();
       bottomSheetRef.current?.close();
@@ -75,9 +82,11 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     }
   };
 
-  const isImageUploadLoading = getStatusArray().includes('loading');
-
   const cameraPress: () => void = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPictures,
+      eventName: 'Gallery Button',
+    });
     try {
       const profilePic = await getProfilePicFromCamera();
       bottomSheetRef.current?.close();
@@ -148,10 +157,33 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
   const onPressPlusButton = () => {
     bottomSheetRef.current?.present();
     setOperation('ADD');
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPictures,
+      eventName: 'Add Picture',
+    });
   };
   const onPressEditButton = (data) => {
     setSelectedPhoto(data);
     menuSheetRef.current?.present();
+  };
+
+  const onPressUpdatePhoto = () => {
+    menuSheetRef.current?.dismiss();
+    setOperation('UPDATE');
+    bottomSheetRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPictures,
+      eventName: 'Edit Picture',
+    });
+  };
+
+  const onPressRemovePhoto = () => {
+    removePhoto(selectedPhoto!);
+    menuSheetRef.current?.dismiss();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPictures,
+      eventName: 'Remove Picture',
+    });
   };
 
   const onSubmit = async () => {
@@ -162,6 +194,10 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     await mutateAsync({ userMedia: imageMap });
     navigation.navigate('Schmoozer', {
       profilePic: imagesArray[0] as string,
+    });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPictures,
+      eventName: 'Pictures Continue Button',
     });
   };
 
@@ -226,36 +262,10 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
           </View>
         </BottomSheet>
         <BottomMenuSheet ref={menuSheetRef}>
-          <View>
-            <Pressable
-              style={styles.optionWrapper}
-              onPress={() => {
-                menuSheetRef.current?.dismiss();
-                setOperation('UPDATE');
-                bottomSheetRef.current?.present();
-              }}
-            >
-              <StyledText style={styles.option} variant="b1-m">
-                Update photo
-              </StyledText>
-            </Pressable>
-
-            <View style={styles.divider} />
-
-            {
-              <Pressable
-                style={styles.optionWrapper}
-                onPress={() => {
-                  removePhoto(selectedPhoto!);
-                  menuSheetRef.current?.dismiss();
-                }}
-              >
-                <StyledText style={styles.deleteOption} variant="b1-m">
-                  Remove this photo
-                </StyledText>
-              </Pressable>
-            }
-          </View>
+          <MenuSheetContent
+            onPressRemovePhoto={onPressRemovePhoto}
+            onPressUpdatePhoto={onPressUpdatePhoto}
+          />
         </BottomMenuSheet>
       </ScreenFrame>
     </BottomSheetProvider>
