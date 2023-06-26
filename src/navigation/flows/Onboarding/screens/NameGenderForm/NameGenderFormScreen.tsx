@@ -16,6 +16,7 @@ import { styles } from './styles';
 import { useProfileProgress } from '../../hooks';
 import { GenderField, NameField } from './components';
 import { useUserDetailsMutation } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const NameGenderFormScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -54,6 +55,14 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
     increaseProgress(2);
     await mutateAsync({ firstName: name, gender: gender as GenderFields });
     navigation.navigate('AgeForm');
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingBasicDetails,
+      eventName: 'Name & Gender Continue Button',
+      properties: {
+        name,
+        gender,
+      },
+    });
   };
 
   return (
