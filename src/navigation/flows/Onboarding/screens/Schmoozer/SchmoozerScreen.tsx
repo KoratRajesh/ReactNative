@@ -35,8 +35,8 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
     <ScreenFrame>
       <View style={[styles.contentWrapper, contentWrapperStyle]}>
         <View style={styles.metaText}>
-          <StyledText variant="h1-pro">You are awesome</StyledText>
-          <StyledText style={styles.extraMetaText} variant="b1-m">
+          <StyledText variant="h1">You are awesome</StyledText>
+          <StyledText style={styles.extraMetaText} variant="b2-m">
             Glad to have you in the growing community of schmoozers
           </StyledText>
         </View>
@@ -86,12 +86,7 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
         </View>
 
         <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
-          <ExperimentalButton
-            // isDisabled
-            // isLoading
-            label={'Continue'}
-            onPress={onSubmit}
-          />
+          <ExperimentalButton label={'Yaay!'} onPress={onSubmit} />
         </View>
       </View>
     </ScreenFrame>
