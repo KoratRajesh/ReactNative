@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
     height: '100%',
     position: 'relative',
   },
-  title: { color: colors.onyx },
+  title: { color: colors.vampireBlack },
 });
 
 export default styles;

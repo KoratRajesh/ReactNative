@@ -53,7 +53,7 @@ const BingeListField = ({ data }: Props) => {
 
   return (
     <View style={styles.contentWrapper}>
-      <StyledText style={styles.title} variant="b1-m">
+      <StyledText style={styles.title} variant="h4">
         My binge list
       </StyledText>
       <Carousel

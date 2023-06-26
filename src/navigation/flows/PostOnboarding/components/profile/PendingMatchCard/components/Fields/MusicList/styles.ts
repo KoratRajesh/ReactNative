@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
   },
   contentWrapper: { gap: dimensions[3] },
-  title: { color: colors.onyx },
+  title: { color: colors.vampireBlack },
 });
 
 export default styles;

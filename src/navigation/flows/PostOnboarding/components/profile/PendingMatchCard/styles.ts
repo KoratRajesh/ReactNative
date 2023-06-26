@@ -60,7 +60,6 @@ const styles = StyleSheet.create({
     }),
   },
   wrapper: {
-    backgroundColor: colors.white,
     borderColor: colors.philippineGray,
     borderRadius: CARD_RADIUS,
     borderWidth: CARD_WIDTH,

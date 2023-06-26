@@ -34,7 +34,7 @@ const MemesField = ({ data }: Props) => {
 
   return (
     <View style={styles.contentWrapper}>
-      <StyledText style={styles.title} variant="b1-m">
+      <StyledText style={styles.title} variant="h4">
         My life in memes
       </StyledText>
       <Carousel
