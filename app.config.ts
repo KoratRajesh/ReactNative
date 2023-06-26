@@ -259,7 +259,7 @@ const config: ExpoConfig = {
       Women: 'Female',
       'Non-Binary': 'Non-Binary',
     },
-    userMaxAge: 45,
+    userMaxAge: 60,
     userMaxMatchDistance: 120,
     userMemesMaxCount: 4,
     userMemeVibeMinCount: 2,
