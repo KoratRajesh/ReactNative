@@ -21,9 +21,7 @@ const HeaderProfileButton = ({ onPress }: Props) => {
 };
 
 const Icon = () => {
-  const { data } = useUserDetailsQuery({
-    // suspense: true,
-  });
+  const { data } = useUserDetailsQuery();
   return (
     <Show when={!!data?.userMedia}>
       <Image

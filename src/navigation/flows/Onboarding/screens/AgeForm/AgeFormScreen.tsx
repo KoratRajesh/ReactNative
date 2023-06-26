@@ -25,6 +25,7 @@ import { useProfileProgress } from '../../hooks';
 import { getAge } from '@utils';
 import { formatNumber } from './utils';
 import { useUserDetailsMutation } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const DISABLED_BACKGROUND_COLOR = '#7FC3F2';
 const DISABLED_ICON_COLOR = '#5993BA';
@@ -80,17 +81,35 @@ const AgeFormScreen = ({ navigation }: Props) => {
         `Your age is ${age}`,
         'Make sure this is your correct age as you can’t change this later',
         [
-          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'Cancel',
+            style: 'cancel',
+            onPress: () => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.OnboardingBasicDetails,
+                eventName: 'Age Pop-Up Cancel Button',
+              });
+            },
+          },
           {
             text: 'Confirm',
             onPress: async () => {
               increaseProgress();
               await mutateAsync({ dob });
               navigation.navigate('Profession');
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.OnboardingBasicDetails,
+                eventName: 'Age Pop-Up Confirm Button',
+              });
             },
           },
         ]
       );
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingBasicDetails,
+        eventName: 'DOB Next Button',
+        properties: { dob: dob.toString() },
+      });
     }
   };
 

@@ -201,7 +201,6 @@ const getUserDataFromStorage = () => {
     userData.userMedia = JSON.parse(
       primitiveStorage.getString(UserInfoStorageKeys.UserMedia) as string
     );
-    console.log(userData.userMedia);
   }
 
   return userData;

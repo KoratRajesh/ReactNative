@@ -79,7 +79,7 @@ const signOut = async ({ abortSignal, authToken }: SignOutPayload) => {
  * @description
  * Deletes user's account from the server.
  *
- * @endpoint `/v1/auth/logout`
+ * @endpoint `/v1/auth/delete`
  */
 const deleteUser = async ({
   abortSignal,

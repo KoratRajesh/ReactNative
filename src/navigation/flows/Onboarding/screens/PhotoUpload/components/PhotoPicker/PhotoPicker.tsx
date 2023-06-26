@@ -20,18 +20,22 @@ const PhotoPicker = ({
     <>
       <View style={styles.photoPickerCards}>
         <Pressable style={[styles.card, extraStyles]} onPress={cameraPress}>
-          <Image
-            source={require('@images/Onboarding/Camera.webp')}
-            style={styles.cardImage}
-          />
-          <StyledText variant="b2-m">Camera</StyledText>
+          <View style={styles.cardInnerWrapper}>
+            <Image
+              source={require('@images/Onboarding/Camera.webp')}
+              style={styles.camera}
+            />
+            <StyledText variant="b2-m">Camera</StyledText>
+          </View>
         </Pressable>
         <Pressable style={[styles.card, extraStyles]} onPress={galleryPress}>
-          <Image
-            source={require('@images/Onboarding/Gallery.webp')}
-            style={styles.cardImage}
-          />
-          <StyledText variant="b2-m">Gallery</StyledText>
+          <View style={styles.cardInnerWrapper}>
+            <Image
+              source={require('@images/Onboarding/Gallery.webp')}
+              style={styles.gallery}
+            />
+            <StyledText variant="b2-m">Gallery</StyledText>
+          </View>
         </Pressable>
       </View>
       {/* <InstagramSection fromBottomSheet={fromBottomSheet} /> */}

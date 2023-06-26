@@ -1,23 +1,30 @@
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  camera: {
+    aspectRatio: 13 / 9,
+    flexShrink: 0,
+    width: dimensions[14],
+  },
   card: {
+    aspectRatio: 162 / 123,
+    borderRadius: dimensions[3],
+    flex: 1,
+    paddingVertical: dimensions[3],
+  },
+  cardInnerWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
-    borderRadius: 12,
     flex: 1,
     flexDirection: 'column',
     gap: dimensions[2],
-    height: dimensions[31],
     justifyContent: 'center',
-    minWidth: '33%',
   },
-  cardImage: {
-    height: dimensions[9],
+  gallery: {
+    aspectRatio: 1 / 1,
+    flexShrink: 0,
     width: dimensions[14],
   },
-
   photoPickerCards: {
     flexDirection: 'row',
     gap: dimensions[3],

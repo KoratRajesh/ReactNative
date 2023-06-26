@@ -18,6 +18,7 @@ import { dimensions } from '@foundation';
 
 import type { AgeProp, Props } from './types';
 import { getAge } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
@@ -43,10 +44,6 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
   }, []);
 
   const { bottom } = useSafeAreaInsets();
-  // const bottomSheetStyle = {
-  //   paddingBottom: Math.max(bottom, dimensions[6]),
-  //   paddingTop: dimensions[7],
-  // };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
   const { selectedGenders, toggleGender } = useSelectedGenders(
@@ -68,6 +65,7 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
 
   const isButtonDisabled = selectedGenders.size === 0;
   const { mutate, isLoading } = useUserDetailsMutation();
+
   const submitHandler = () => {
     mutate(
       {
@@ -75,7 +73,22 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
         matchWithMaxAge: ageRange[1],
         matchWithMinAge: ageRange[0],
       },
-      { onSuccess: onSubmit }
+      {
+        onSuccess: () => {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.OnboardingDatingPreferences,
+            eventName: 'Dating Preference Continue Button',
+            properties: {
+              genders: JSON.stringify([...selectedGenders]),
+              maxAge: ageRange[1],
+              minAge: ageRange[0],
+            },
+          });
+          if (onSubmit) {
+            onSubmit();
+          }
+        },
+      }
     );
   };
   // /*
@@ -85,9 +98,6 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
       <View style={styles.wrapper}>
         <View style={styles.extraTextSection}>
           <StyledText variant="b-ultra">✍🏼 Tell us your preference</StyledText>
-          {/* <StyledText variant="b2">
-            Which is also important for your profile
-          </StyledText> */}
         </View>
         <View style={styles.genderSection}>
           <StyledText style={styles.title} variant="h4">
