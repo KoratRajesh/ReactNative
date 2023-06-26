@@ -64,9 +64,12 @@ const ProfessionScreen = ({ navigation }: Props) => {
       } else {
         basicDetails['work'] = name;
       }
-      await mutateAsync(basicDetails);
     }
     increaseProgress();
+    await mutateAsync({
+      occupationalStatus: selectedProfession.toLowerCase(),
+      ...basicDetails,
+    });
     navigation.navigate('PhotoUpload');
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingProfession,

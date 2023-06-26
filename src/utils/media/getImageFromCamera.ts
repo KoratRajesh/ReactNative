@@ -11,6 +11,7 @@ const getImageFromCamera = async ({ pickerOptions }: Args = {}) => {
   const croppedImage = await ImagePicker.openCamera({
     mediaType: 'photo',
     compressImageQuality: 1,
+    useFrontCamera: true,
     ...pickerOptions,
   });
 

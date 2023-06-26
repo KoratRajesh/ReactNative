@@ -44,14 +44,19 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData) => {
 
     return cloudinaryList;
   };
+  const getProfilePhoto = () => {
+    const localProfilePhoto = Array.from(selectedPhotos.values())[0].local;
+    return localProfilePhoto;
+  };
 
   return {
-    selectedPhotos,
     addPhoto,
-    removePhoto,
-    updatePhoto,
+    getProfilePhoto,
     getSelectedPhotosArray,
     getStatusArray,
+    removePhoto,
+    selectedPhotos,
+    updatePhoto,
   };
 };
 

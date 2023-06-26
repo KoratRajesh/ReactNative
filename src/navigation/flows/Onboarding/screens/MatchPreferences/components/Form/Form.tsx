@@ -43,10 +43,6 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
   }, []);
 
   const { bottom } = useSafeAreaInsets();
-  // const bottomSheetStyle = {
-  //   paddingBottom: Math.max(bottom, dimensions[6]),
-  //   paddingTop: dimensions[7],
-  // };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
   const { selectedGenders, toggleGender } = useSelectedGenders(
@@ -65,6 +61,7 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
       return [minAge, maxAge];
     });
   };
+  console.log(ageRange);
 
   const isButtonDisabled = selectedGenders.size === 0;
   const { mutate, isLoading } = useUserDetailsMutation();
@@ -85,9 +82,6 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
       <View style={styles.wrapper}>
         <View style={styles.extraTextSection}>
           <StyledText variant="b-ultra">✍🏼 Tell us your preference</StyledText>
-          {/* <StyledText variant="b2">
-            Which is also important for your profile
-          </StyledText> */}
         </View>
         <View style={styles.genderSection}>
           <StyledText style={styles.title} variant="h4">

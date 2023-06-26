@@ -14,6 +14,7 @@ interface BaseProfile {
   gender: Gender;
   location?: string;
   memes?: string[];
+  occupationalStatus: string;
   profilePhotoUrl: string;
   prompt?: string;
   pronouns?: string[];

@@ -67,6 +67,7 @@ interface BaseUserProfileRawData {
   location_lon: number;
   location_text?: string;
   memes: string[];
+  occupational_status: string;
   profile_photo: string;
   prompt: string;
   pronouns: string[];
@@ -111,6 +112,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   match_with_max_age: number;
   match_with_min_age: number;
   max_match_distance: number;
+  occupational_status: string;
   referred_profile_count: string;
   review_state: string;
   should_expand_match_age_bracket: boolean;
@@ -144,6 +146,7 @@ type UserProfilePayloadData = Partial<{
   meme_language: SeedRaw[];
   meme_seed_items: SeedRaw[];
   memes: string[];
+  occupational_status: string;
   profile_photo: string;
   prompt: string;
   pronouns: string[];
@@ -185,6 +188,7 @@ type SaveUserProfileAPIInputData = Nullable<
     memeLanguageItems: MemeSeed[];
     memeSeedItems: MemeSeed[];
     memes: string[];
+    occupationalStatus: string;
     profilePhoto: string;
     prompt: string;
     pronouns: string[];

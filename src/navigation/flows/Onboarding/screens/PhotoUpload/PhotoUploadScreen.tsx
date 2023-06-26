@@ -51,12 +51,13 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
 
   const {
-    selectedPhotos,
     addPhoto,
-    removePhoto,
-    updatePhoto,
+    getProfilePhoto,
     getSelectedPhotosArray,
     getStatusArray,
+    removePhoto,
+    selectedPhotos,
+    updatePhoto,
   } = useSelectedGalleryPhotos();
   const isImageUploadLoading = getStatusArray().includes('loading');
 
@@ -192,8 +193,9 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
       return { mediaType: 'gallery', photoUrl: url, userMediaId: 0 };
     }) as UserMedia[];
     await mutateAsync({ userMedia: imageMap });
+    const profileImage = getProfilePhoto();
     navigation.navigate('Schmoozer', {
-      profilePic: imagesArray[0] as string,
+      profilePic: profileImage,
     });
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPictures,

@@ -85,6 +85,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     matchWithMinAge: data.match_with_min_age,
     maxMatchDistance: data.max_match_distance,
     memes: data.memes,
+    occupationalStatus: data.occupational_status,
     profilePhotoUrl: data.profile_photo,
     prompt: data.prompt,
     pronouns: data.pronouns,
@@ -185,6 +186,7 @@ const convertProfileDataToPayload = (
         name: item.serverName,
       };
     }),
+    occupational_status: userData.occupationalStatus,
     profile_photo: userData.profilePhoto,
     prompt: userData.prompt,
     pronouns: userData.pronouns,
@@ -266,6 +268,7 @@ const convertResToMatchProfileData = (
           name: seed.tag_name,
         } as MemeSeed;
       }) ?? [],
+    occupationalStatus: data.occupational_status,
     profilePhotoUrl: data.profile_photo,
     prompt: data.prompt,
     pronouns: data.pronouns,
