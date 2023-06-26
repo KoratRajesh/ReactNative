@@ -2,32 +2,37 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-  BackWithShaftIcon,
   BottomSheetProvider,
+  CrossIcon,
   IconButton,
-  OutlinedText,
   PreferenceIcon,
   ScreenFrame,
+  StyledText,
   Toast,
 } from '@components';
-import { Card, ProfileProgressBar } from './components';
+import { Card } from './components';
 
 import { ToastProvider } from '@providers';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { dimensions, colors } from '@foundation';
 
 import type { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const UserProfileEditScreen = ({ navigation }: Props) => {
-  const { bottom, top } = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   const wrapperStyle = {
-    paddingBottom: Math.max(dimensions[10], bottom),
+    paddingBottom: 0,
     paddingTop: Math.max(top, dimensions[14]),
   };
 
   const navigateToSettingsScreen = () => navigation.navigate('Settings');
   const navigateToPreviousScreen = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'Cross Button',
+    });
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
@@ -41,23 +46,28 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
           <View style={[styles.wrapper, wrapperStyle]}>
             <View style={styles.headerWrapper}>
               <IconButton
-                icon={<BackWithShaftIcon size={dimensions[4]} />}
                 size="md"
+                icon={
+                  <CrossIcon color={colors.blueTypo} size={dimensions[4]} />
+                }
                 onPress={navigateToPreviousScreen}
               />
-              <OutlinedText shadowVariant="sm" variant="h2-pro">
-                Edit Profile
-              </OutlinedText>
+              <StyledText variant="h2">Edit Profile</StyledText>
 
               <IconButton
-                icon={<PreferenceIcon size={dimensions[3.5]} />}
                 size="md"
+                icon={
+                  <PreferenceIcon
+                    color={colors.blueTypo}
+                    size={dimensions[3.5]}
+                  />
+                }
                 onPress={navigateToSettingsScreen}
               />
             </View>
 
             <View style={styles.innerWrapper}>
-              <ProfileProgressBar />
+              {/* <ProfileProgressBar /> */}
               <Card />
             </View>
           </View>

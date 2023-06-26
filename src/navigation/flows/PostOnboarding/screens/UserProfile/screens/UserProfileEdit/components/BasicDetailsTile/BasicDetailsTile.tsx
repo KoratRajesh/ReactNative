@@ -1,0 +1,42 @@
+import { Pressable, View } from 'react-native';
+import { Image } from 'expo-image';
+
+import { ArrowIcon, StyledText } from '@components';
+
+import styles from './styles';
+import { Props } from './types';
+import { dimensions } from '@foundation';
+const ICON_COLOR = '#0F5E92';
+const BasicDetailsTile = ({ onPress, field, value }: Props) => {
+  const assetMapping = {
+    Gender: require('@assets/images/common/gender.webp'),
+    Pronouns: require('@assets/images/common/pronouns.webp'),
+    College: require('@assets/images/common/school.webp'),
+    Work: require('@assets/images/common/briefcase.webp'),
+  };
+  const isValidValue = value != null && value.length > 0;
+  const displayValue = isValidValue ? value : 'Add';
+  return (
+    <Pressable style={styles.wrapper} onPress={onPress}>
+      <View style={styles.headingWrapper}>
+        <Image
+          contentFit="contain"
+          source={assetMapping[field]}
+          style={{ height: dimensions[4.5], width: dimensions[4.5] }}
+        />
+        <StyledText numberOfLines={1} style={styles.headingText} variant="b1-m">
+          {field}
+        </StyledText>
+      </View>
+      <StyledText
+        style={isValidValue ? styles.text : styles.placeholderText}
+        variant="b1-m"
+      >
+        {displayValue}
+      </StyledText>
+      <ArrowIcon color={ICON_COLOR} />
+    </Pressable>
+  );
+};
+
+export default BasicDetailsTile;

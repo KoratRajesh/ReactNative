@@ -13,6 +13,11 @@ const colorSchemes = {
     borderColor: colors.brightYellow,
     contentColor: colors.black,
   },
+  green: {
+    backgroundColor: colors.tidalGreen,
+    borderColor: '#CCDC9C',
+    contentColor: colors.black,
+  },
 } as const satisfies Record<string, ColorValues>;
 
 export default colorSchemes;

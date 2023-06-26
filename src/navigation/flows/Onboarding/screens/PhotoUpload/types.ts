@@ -6,6 +6,7 @@ export type TransformedData = {
   local: string;
   status: 'loading' | 'success' | 'failure' | 'initial';
   uuid: string;
+  id?: number;
 };
 
 export type Props = NativeStackScreenProps<

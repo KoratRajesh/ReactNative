@@ -30,6 +30,7 @@ import styles from './styles';
 import { borderWidths, dimensions } from '@foundation';
 
 import type { FieldRef } from '../types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MAX_IMAGES_COUNT: number = Constants.expoConfig?.extra?.userMemesMaxCount;
 
@@ -134,6 +135,10 @@ const MemesField = forwardRef<FieldRef>((_, ref) => {
 
   const selectImageAndUpload = () => {
     obtainPicFromGallery({ onImageSelect: saveImageAndUpload });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'Edit Memes Button',
+    });
   };
   useImperativeHandle(ref, () => ({ onAddField: selectImageAndUpload }));
 
@@ -159,8 +164,8 @@ const MemesField = forwardRef<FieldRef>((_, ref) => {
             columnsPerTile={4}
             widthDeviation={2 * borderWidths.normal}
           >
-            {renderedMemes}
             {renderedAddImageTile}
+            {renderedMemes}
           </Carousel>
         </View>
       </View>

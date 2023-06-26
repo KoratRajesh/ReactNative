@@ -21,6 +21,7 @@ const borderWidths = {
   thinner: 0.4,
   thin: 0.8,
   normal: 1.2,
+  medium: 1.4,
   thick: 1.6,
   thicker: 2,
   thickest: 2.4,

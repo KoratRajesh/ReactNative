@@ -1,13 +1,12 @@
 import { Fragment, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import Constants from 'expo-constants';
 import { useBottomSheetModal } from '@gorhom/bottom-sheet';
 
 import {
   BottomSheet,
   BottomSheetRef,
-  Button,
-  EditIcon,
+  Experimental_Button,
   RadioTile,
   Show,
   StyledText,
@@ -17,10 +16,11 @@ import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
 
 import type { BottomSheetContentProps } from './types';
 import type { Gender } from '@types';
+import { BasicDetailsTile } from '../../BasicDetailsTile';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const GENDERS: string[] = Constants.expoConfig?.extra?.userGenders;
 
@@ -39,21 +39,31 @@ const GenderField = () => {
       });
     },
   });
-  const changeGender = (newGender: Gender) => mutate({ gender: newGender });
+  const changeGender = (newGender: Gender) => {
+    mutate({ gender: newGender });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfileGender,
+      eventName: 'Save Button',
+      properties: { gender: newGender },
+    });
+  };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const openGenderBottomSheet = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'Edit Gender Button',
+    });
     bottomSheetRef.current?.present();
   };
 
   return (
     <>
-      <Pressable style={styles.wrapper} onPress={openGenderBottomSheet}>
-        <StyledText variant="b1-m">{gender}</StyledText>
-        <View style={styles.iconWrapper}>
-          <EditIcon color={colors.black} size={dimensions[3]} />
-        </View>
-      </Pressable>
+      <BasicDetailsTile
+        field={'Gender'}
+        value={gender}
+        onPress={openGenderBottomSheet}
+      />
 
       <BottomSheet ref={bottomSheetRef} name="genderSheet">
         <BottomSheetContent selectedValue={gender} onSave={changeGender} />
@@ -99,11 +109,12 @@ const BottomSheetContent = ({
 
   return (
     <View style={styles.optionsWrapper}>
+      <StyledText variant="h4">Select your gender</StyledText>
       <View>{renderedOptions}</View>
-      <Button
-        colorScheme="purple"
+      <Experimental_Button
+        // colorScheme="purple"
         label="Save"
-        variant="primary"
+        // variant="primary"
         onPress={saveGenderAndCloseSheet}
       />
     </View>

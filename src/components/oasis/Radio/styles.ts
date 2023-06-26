@@ -4,14 +4,14 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   dot: {
-    backgroundColor: colors.trexPurple,
+    backgroundColor: colors.blueTypo,
     borderRadius: borderRadii.full,
     height: dimensions[2.5],
     width: dimensions[2.5],
   },
   wrapper: {
     alignItems: 'center',
-    borderColor: colors.lilacPurple,
+    borderColor: colors.blueTypo,
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.thicker,
     height: dimensions[5],

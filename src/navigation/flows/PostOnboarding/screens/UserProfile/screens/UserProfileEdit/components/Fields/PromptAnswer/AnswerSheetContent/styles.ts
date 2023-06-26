@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: dimensions[2],
   },
-  headerSubtitle: { color: colors.onyx },
+  headerSubtitle: { color: colors.vampireBlack },
   headerWrapper: {
     marginBottom: dimensions[7],
     marginTop: dimensions[2],

@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
   button: { position: 'relative' },
   contentWrapper: {
     alignItems: 'center',
-    borderRadius: borderRadii.sm,
+    borderRadius: borderRadii.lg,
     gap: dimensions[1],
     height: dimensions[9],
     justifyContent: 'center',
@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
   shadow: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: colors.black,
-    borderRadius: borderRadii.sm,
+    borderRadius: borderRadii.lg,
   },
 });
 

@@ -11,11 +11,9 @@ import {
   BottomSheet,
   BottomSheetRef,
   Button,
-  OutlinedText,
-  Show,
   StyledText,
 } from '@components';
-import EditableLabelText from '../../EditableLabelText';
+
 import TextArea from '../../TextArea';
 
 import { useToast } from '@providers';
@@ -25,6 +23,8 @@ import styles from './styles';
 
 import type { BottomSheetContentProps } from './types';
 import type { FieldRef } from '../types';
+import { BasicDetailsTile } from '../../BasicDetailsTile';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const WorkField = forwardRef<FieldRef>((_, ref) => {
   const { data: workplace = '' } = useUserDetailsQuery({
@@ -48,17 +48,39 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
   };
 
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
-  const openMenuSheet = () => menuSheetRef.current?.present();
+  const openMenuSheet = () => {
+    menuSheetRef.current?.present();
+  };
 
   const closeMenuAndDeleteWork = () => {
     menuSheetRef.current?.dismiss();
     mutate({ work: '' });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfileWork,
+      eventName: 'Remove Button',
+    });
   };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const closeMenuAndOpenBottomSheet = () => {
     menuSheetRef.current?.dismiss();
     bottomSheetRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfileWork,
+      eventName: 'Update Button',
+    });
+  };
+
+  const onclickEdit = () => {
+    if (hasData) {
+      openMenuSheet();
+    } else {
+      bottomSheetRef.current?.present();
+    }
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'Edit Work Button',
+    });
   };
 
   useImperativeHandle(ref, () => ({
@@ -67,7 +89,7 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
 
   return (
     <>
-      <Show when={hasData}>
+      {/* <Show when={hasData}>
         <View style={styles.wrapper}>
           <EditableLabelText
             label="I work at"
@@ -75,8 +97,8 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
             onEdit={openMenuSheet}
           />
         </View>
-      </Show>
-
+      </Show> */}
+      <BasicDetailsTile field="Work" value={workplace} onPress={onclickEdit} />
       <BottomSheet ref={bottomSheetRef} name="workSheet">
         <BottomSheetContent initialValue={workplace} onSave={updateWork} />
       </BottomSheet>
@@ -88,7 +110,7 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
             onPress={closeMenuAndOpenBottomSheet}
           >
             <StyledText style={styles.optionText} variant="b1-m">
-              Change work
+              Update your work
             </StyledText>
           </Pressable>
 
@@ -116,6 +138,11 @@ const BottomSheetContent = ({
   const saveWorkplaceAndCloseSheet = () => {
     dismiss('workSheet');
     onSave(workplace);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfileWork,
+      eventName: 'Save Button',
+      properties: { work: workplace },
+    });
   };
 
   /**
@@ -133,11 +160,12 @@ const BottomSheetContent = ({
   return (
     <View style={styles.bottomSheet}>
       <View style={styles.bottomSheetContent}>
-        <OutlinedText shadowVariant="sm" variant="h2-pro">
-          Add Work
-        </OutlinedText>
+        <StyledText style={{ alignSelf: 'flex-start' }} variant="h4">
+          {initialValue?.length === 0 ? 'Add your work' : 'Update your work'}
+        </StyledText>
         <View style={styles.bottomSheetBodyWrapper}>
           <TextArea
+            isSingleLine
             defaultValue={initialValue}
             label="I work at"
             onBlur={blurHandler}

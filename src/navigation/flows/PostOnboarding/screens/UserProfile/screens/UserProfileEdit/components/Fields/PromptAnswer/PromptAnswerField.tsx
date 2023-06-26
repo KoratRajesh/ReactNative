@@ -1,16 +1,17 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react';
-import { View } from 'react-native';
-
-import { EditIcon, IconButton, Show, StyledText } from '@components';
+import { Pressable, View } from 'react-native';
+import { Image } from 'expo-image';
+import { ArrowIcon, Show, StyledText } from '@components';
 import BottomSheets, { BottomSheetsRef } from './BottomSheets';
 
 import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { FieldRef } from '../types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const PromptAnswerField = forwardRef<FieldRef>((_, ref) => {
   const { data: answer = '' } = useUserDetailsQuery({
@@ -58,6 +59,10 @@ const PromptAnswerField = forwardRef<FieldRef>((_, ref) => {
   const bottomSheetsRef = useRef<BottomSheetsRef>(null);
   const openMenu = () => {
     bottomSheetsRef.current?.openMenu();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'Edit Prompt Button',
+    });
   };
 
   useImperativeHandle(ref, () => ({
@@ -71,22 +76,34 @@ const PromptAnswerField = forwardRef<FieldRef>((_, ref) => {
       <Show when={hasData}>
         <View style={styles.wrapper}>
           <View style={styles.cardWrapper}>
-            <View style={styles.header}>
-              <StyledText style={styles.headerText} variant="b2-m">
-                {prompt}
+            <Pressable style={styles.header} onPress={openMenu}>
+              <Image
+                source={require('@assets/images/user-profile-edit-screen/prompt.webp')}
+                style={{ width: 24, height: 19.2, marginRight: 8 }}
+              />
+              <StyledText style={styles.headerText} variant="b1-m">
+                Prompt
               </StyledText>
-
-              <View style={styles.buttonWrapper}>
+              <StyledText
+                style={{ color: colors.blueTypo, marginRight: dimensions[1] }}
+                variant="b1-m"
+              >
+                Edit
+              </StyledText>
+              <ArrowIcon color={colors.blueTypo} size={12} />
+              {/* <View style={styles.buttonWrapper}>
                 <IconButton
                   colorScheme="yellow"
                   icon={<EditIcon size={dimensions[3]} />}
                   size="sm"
                   onPress={openMenu}
                 />
-              </View>
-            </View>
-
-            <StyledText style={styles.answer} variant="h4">
+              </View> */}
+            </Pressable>
+            <StyledText style={styles.prompt} variant="b2-m">
+              {prompt}
+            </StyledText>
+            <StyledText style={styles.answer} variant="b1-m">
               {answer}
             </StyledText>
           </View>

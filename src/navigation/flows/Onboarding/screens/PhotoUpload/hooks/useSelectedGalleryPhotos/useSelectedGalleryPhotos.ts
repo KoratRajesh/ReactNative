@@ -1,7 +1,8 @@
+import { UserMedia } from '@types';
 import { useReducer } from 'react';
 import type { TransformedData } from '../../types';
 
-const useSelectedGalleryPhotos = (initialState?: TransformedData) => {
+const useSelectedGalleryPhotos = (initialState?: TransformedData[]) => {
   const [{ selectedPhotos }, togglePhotoSelection] = useReducer(
     reducer,
     [],
@@ -20,6 +21,22 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData) => {
       type: 'REMOVE',
       data: photoData,
     });
+
+  const setSelectedPhotos = (data: UserMedia[]) => {
+    selectedPhotos.clear();
+    data.map((item) => {
+      togglePhotoSelection({
+        type: 'ADD',
+        data: {
+          cloudinary: item.photoUrl,
+          local: item.photoUrl,
+          status: 'success',
+          uuid: item.userMediaId.toString(),
+          id: item.userMediaId,
+        } as TransformedData,
+      });
+    });
+  };
 
   const updatePhoto = (photoData: TransformedData) =>
     togglePhotoSelection({
@@ -45,6 +62,17 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData) => {
     return cloudinaryList;
   };
 
+  const getEditSelectedPhotosArray = () => {
+    const cloudinaryList = Array.from(selectedPhotos.values())
+      .filter(
+        (photoData) =>
+          'cloudinary' in photoData && photoData.status === 'success'
+      )
+      .map((photoData) => photoData);
+
+    return cloudinaryList;
+  };
+
   return {
     selectedPhotos,
     addPhoto,
@@ -52,29 +80,39 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData) => {
     updatePhoto,
     getSelectedPhotosArray,
     getStatusArray,
+    getEditSelectedPhotosArray,
+    setSelectedPhotos,
   };
 };
 
-const createInitialState = (initialState?: TransformedData) => {
+const createInitialState = (initialState?: TransformedData[]) => {
   const transformedImageData = new Map<string, TransformedData>();
   if (initialState) {
-    transformedImageData.set(initialState.local, initialState);
+    initialState.map((item) => transformedImageData.set(item.uuid, item));
   }
   return { selectedPhotos: transformedImageData };
 };
 
 const reducer = (
   state: { selectedPhotos: Map<string, TransformedData> },
-  { type, data }: { type: 'ADD' | 'REMOVE' | 'UPDATE'; data: TransformedData }
+  {
+    type,
+    data,
+  }: {
+    type: 'ADD' | 'REMOVE' | 'UPDATE';
+    data: TransformedData | TransformedData;
+  }
 ) => {
   const key = data.uuid;
 
   switch (type) {
     case 'ADD':
       state.selectedPhotos.set(key, data);
+
       return { ...state };
     case 'REMOVE':
       state.selectedPhotos.delete(key);
+
       return { ...state };
     case 'UPDATE':
       state.selectedPhotos.set(key, data);

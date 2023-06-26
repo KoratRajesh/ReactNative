@@ -13,20 +13,13 @@ const useUnfilledSectionList = () => {
       if ((userData.artists?.length ?? 0) === 0) {
         unfilledSectionList.push('MUSIC');
       }
-      if ((userData.gallery?.length ?? 0) === 0) {
-        unfilledSectionList.push('PHOTOS');
-      }
+
       if ((userData.prompt?.length ?? 0) === 0) {
         unfilledSectionList.push('PROMPT');
       }
-      if ((userData.school?.length ?? 0) === 0) {
-        unfilledSectionList.push('SCHOOL');
-      }
+
       if ((userData.watchlist?.length ?? 0) === 0) {
         unfilledSectionList.push('SHOWS');
-      }
-      if ((userData.work?.length ?? 0) === 0) {
-        unfilledSectionList.push('WORK');
       }
 
       return unfilledSectionList;

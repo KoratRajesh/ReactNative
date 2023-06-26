@@ -85,7 +85,14 @@ const colors = {
   chillGrey5: '#cacbce',
   blurHashPlaceholder: '#8D8B7A',
   deepDarkBlue: '#136AA5',
-
+  blueL5: '#EDF6FD',
+  blueL2: '#B6DDF7',
+  blueB1: '#7FC3F2',
+  blueTypo: '#0F5E92',
+  tfBlue: '#1576B8',
+  handleColor: '#CBE4F5',
+  divider2: '#DEEDF7',
+  divider1: '#87C0E6',
   // Bottom tab bar colors - Home/Meme Swipe Screen (not in DS)
   oliveGreen: '#B7C788',
 
