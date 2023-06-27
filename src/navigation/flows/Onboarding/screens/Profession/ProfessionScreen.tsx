@@ -71,7 +71,7 @@ const ProfessionScreen = ({ navigation }: Props) => {
     });
     increaseProgress();
     await mutateAsync({
-      // occupationalStatus: selectedProfession.toLowerCase(),
+      occupationalStatus: selectedProfession.toLowerCase(),
       ...basicDetails,
     });
     navigation.navigate('PhotoUpload');
