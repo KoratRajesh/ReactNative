@@ -75,13 +75,11 @@ const RenderCard = ({
   return (
     <Pressable
       style={[styles.card, styles.nonEmptyCard]}
-      onPress={photoData.cloudinary != null ? null : onPressPlusBotton}
+      onPress={!photoData.cloudinary ? onPressPlusBotton : null}
     >
       <Image
+        source={photoData.local ?? photoData.cloudinary}
         style={styles.image}
-        source={
-          photoData.local != null ? photoData.local : photoData.cloudinary
-        }
       />
       <Show when={photoData?.status === 'success'}>
         <EditButton onPress={editImage} />
@@ -120,7 +118,7 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
           />
         }
       >
-        <ActivityIndicator color={colors.black} size={'large'} />
+        <ActivityIndicator color={colors.black} size={'small'} />
       </Show>
     </View>
   );

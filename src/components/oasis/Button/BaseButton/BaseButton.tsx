@@ -1,112 +1,133 @@
-import { ActivityIndicator, Pressable } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { ReactNode } from 'react';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import Animated, {
+  interpolateColor,
+  useAnimatedStyle,
+  useDerivedValue,
+} from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
 
-import { AnimatedStyledText } from '../../StyledText';
-import { AnimatedShadowView } from '../shared';
-
+import { Show, StyledText } from '@components';
+import { innerShadows } from '@foundation';
 import { AnimatedIconColorProvider } from '@providers';
 
-import { useBouncyButtonAnimation } from '../shared/hooks';
-import useButtonStyleProps from './useButtonStyleProps';
+import { useBouncyButtonAnimation, useDisabledAnimation } from '../shared';
 
 import styles from './styles';
-import { borderRadii, colors } from '@foundation';
 
 import type { Props } from './types';
+import colorSchemes from './scheme';
 
-const DEFAULT_BACKGROUND_COLOR = colors.flashWhite;
-const DEFAULT_DISABLED_BACKGROUND_COLOR = colors.flashWhiteExtraLight;
-const DEFAULT_PRESSED_BACKGROUND_COLOR = colors.white;
+type ButtonBackgroundProps = {
+  children: ReactNode;
+  gradientColors: string[];
+  disabledColor: string;
+  isDisabled: boolean;
+  size: 'sm' | 'md' | 'lg';
+};
 
 const BaseButton = ({
-  backgroundColor,
-  disabledBackgroundColor,
   icon,
   label,
-  pressedBackgroundColor,
   testID,
   onPress,
-  contentColor = colors.vampireBlack,
   isDisabled = false,
   isLoading = false,
   size = 'lg',
+  variant,
   ...props
 }: Props) => {
   const { bounceAnimation, extrudeButton, flattenButton } =
     useBouncyButtonAnimation({ isDisabled });
 
-  const appliedBackgroundColor = backgroundColor ?? DEFAULT_BACKGROUND_COLOR;
-  const appliedDisabledBackgroundColor =
-    disabledBackgroundColor ?? DEFAULT_DISABLED_BACKGROUND_COLOR;
-  const appliedPressedBackgroundColor =
-    pressedBackgroundColor ?? DEFAULT_PRESSED_BACKGROUND_COLOR;
+  const disabledAnimation = useDisabledAnimation(isDisabled);
 
-  let borderRadius: number = borderRadii.md;
-  switch (size) {
-    case 'md':
-      borderRadius = borderRadii.sm;
-      break;
-    case 'sm':
-      borderRadius = borderRadii.lg;
-      break;
-  }
+  const shadow = innerShadows[size === 'lg' ? 'md' : 'sm'];
 
-  const {
-    animatedBackgroundColor,
-    animatedBorderColor,
-    animatedContentColor,
-    animatedShadowOffset,
-    animatedTextStyle,
-    contentWrapperStyle,
-  } = useButtonStyleProps({
-    bounceAnimation,
-    contentColor,
-    isDisabled,
-    size,
-    backgroundColor: appliedBackgroundColor,
-    disabledBackgroundColor: appliedDisabledBackgroundColor,
-    pressedBackgroundColor: appliedPressedBackgroundColor,
+  const textVariant = size === 'sm' ? 'b1-m' : 'h4';
+  const colors = colorSchemes[variant];
+
+  const contentWrapperStyle = useAnimatedStyle(() => {
+    const bounceFactor = (1 - bounceAnimation.value) / 4;
+
+    return {
+      transform: [
+        { translateX: bounceFactor * shadow.x },
+        { translateY: bounceFactor * shadow.y },
+      ],
+    };
   });
 
+  const animatedContentColor = useDerivedValue(() => {
+    return interpolateColor(
+      disabledAnimation.value,
+      [0, 1],
+      [colors['contentColor'], colors['disabledContentColor']]
+    );
+  });
+
+  const labelStyle = {
+    color: isDisabled ? colors['disabledContentColor'] : colors['contentColor'],
+  };
   // TODO: Add design-accurate spinner
   const renderedIcon = isLoading ? (
-    <ActivityIndicator color={contentColor} />
+    <ActivityIndicator color={colors['contentColor']} />
   ) : (
     icon
   );
-
-  const textVariant = size === 'sm' ? 'b1-m' : 'h4';
 
   return (
     <Pressable
       accessible
       accessibilityRole="button"
       disabled={isDisabled || isLoading}
-      style={styles[`${size}Wrapper`]}
       testID={testID}
       onPress={onPress}
       onPressIn={flattenButton}
       onPressOut={extrudeButton}
       {...props}
     >
-      <AnimatedShadowView
-        backgroundColor={animatedBackgroundColor}
-        borderColor={animatedBorderColor}
-        borderRadius={borderRadius}
-        shadowOffset={animatedShadowOffset}
-        style={styles[`${size}ShadowView`]}
+      <ButtonBackground
+        disabledColor={colors['disabledBackgroundColor']}
+        gradientColors={colors['backgroundGradientColor']}
+        isDisabled={isDisabled}
+        size={size}
       >
-        {/* Button contents */}
         <Animated.View style={[styles.row, contentWrapperStyle]}>
           <AnimatedIconColorProvider colorValue={animatedContentColor}>
             {renderedIcon}
           </AnimatedIconColorProvider>
-          <AnimatedStyledText style={animatedTextStyle} variant={textVariant}>
+          <StyledText style={labelStyle} variant={textVariant}>
             {label}
-          </AnimatedStyledText>
+          </StyledText>
         </Animated.View>
-      </AnimatedShadowView>
+      </ButtonBackground>
     </Pressable>
+  );
+};
+
+const ButtonBackground = ({
+  children,
+  disabledColor,
+  gradientColors,
+  isDisabled,
+  size,
+}: ButtonBackgroundProps) => {
+  const disabledWrapperStyle = { backgroundColor: disabledColor };
+
+  return (
+    <Show
+      when={!isDisabled}
+      fallback={
+        <View style={[styles[`${size}Wrapper`], disabledWrapperStyle]}>
+          {children}
+        </View>
+      }
+    >
+      <LinearGradient colors={gradientColors} style={styles[`${size}Wrapper`]}>
+        {children}
+      </LinearGradient>
+    </Show>
   );
 };
 

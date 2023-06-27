@@ -4,7 +4,7 @@ import Constants from 'expo-constants';
 
 import OTPInput from '../OTPInput';
 import ResendOTPField from '../ResendOTPField';
-import { Experimental_Button } from '@components';
+import { Button } from '@components';
 
 import { useOTPConfirmationValue } from '../../../../providers';
 import { useAuth } from '@hooks';
@@ -68,10 +68,11 @@ const Form = ({ countryCode, phoneNumber }: Props) => {
         />
         <ResendOTPField countryCode={countryCode} phoneNumber={phoneNumber} />
       </View>
-      <Experimental_Button
+      <Button
         isDisabled={otp.length !== OTP_LENGTH}
-        isLoading={signingInData.isSigningIn}
-        label="Verify & proceed"
+        isLoading={!signingInData.isSigningIn}
+        label="Verify & Proceed"
+        size="lg"
         onPress={verifyOTPAndSignIn}
       />
     </View>
