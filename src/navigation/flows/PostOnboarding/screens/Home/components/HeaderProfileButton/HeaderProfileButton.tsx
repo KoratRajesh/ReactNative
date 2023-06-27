@@ -28,7 +28,7 @@ const Icon = () => {
     <Show when={!!userMedia}>
       <Image
         contentFit="cover"
-        source={userMedia ? userMedia![0].photoUrl : ''}
+        source={userMedia && userMedia.length > 0 ? userMedia![0].photoUrl : ''}
         style={styles.image}
       />
     </Show>
