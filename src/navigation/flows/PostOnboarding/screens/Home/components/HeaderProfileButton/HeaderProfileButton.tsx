@@ -24,7 +24,6 @@ const Icon = () => {
   const { data: userMedia } = useUserDetailsQuery({
     select: (data) => data.userMedia,
   });
-  console.log(userMedia);
   return (
     <Show when={!!userMedia}>
       <Image

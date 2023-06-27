@@ -65,10 +65,6 @@ const ProfessionScreen = ({ navigation }: Props) => {
         basicDetails['work'] = name;
       }
     }
-    console.log({
-      occupationalStatus: selectedProfession.toLowerCase(),
-      ...basicDetails,
-    });
     increaseProgress();
     await mutateAsync({
       occupationalStatus: selectedProfession.toLowerCase(),
