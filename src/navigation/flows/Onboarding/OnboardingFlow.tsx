@@ -13,10 +13,7 @@ import {
   PermissionsScreen,
   PhotoUploadScreen,
   ProfessionScreen,
-  ProfileFormScreen,
-  ProfilePicFormScreen,
   SchmoozerScreen,
-  UserDetailsFormFieldAttributes,
 } from './screens';
 
 import { FinishOnboardingProvider } from './providers';
@@ -57,7 +54,7 @@ const formFields = [
     name: 'GALLERY',
     isMandatory: false,
   },
-] satisfies UserDetailsFormFieldAttributes[];
+];
 
 const OnboardingFlow = ({ onComplete }: Props) => {
   const initializeProgress = useProfileProgress((state) => state.initialize);
@@ -81,10 +78,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             component={OnboardingInitScreen}
             name="OnboardingInit"
           />
-          <OnboardingFlowStack.Screen
-            component={ProfilePicFormScreen}
-            name="ProfilePicForm"
-          />
+
           <OnboardingFlowStack.Screen
             component={NameGenderFormScreen}
             name="NameGenderForm"
@@ -106,12 +100,6 @@ const OnboardingFlow = ({ onComplete }: Props) => {
           <OnboardingFlowStack.Screen
             component={SchmoozerScreen}
             name="Schmoozer"
-          />
-
-          <OnboardingFlowStack.Screen
-            component={ProfileFormScreen}
-            initialParams={{ formFields }}
-            name="ProfileForm"
           />
 
           <OnboardingFlowStack.Screen
