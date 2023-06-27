@@ -34,7 +34,7 @@ const BaseButton = ({
   isDisabled = false,
   isLoading = false,
   size = 'lg',
-  variant,
+  variant = 'blue',
   ...props
 }: Props) => {
   const { bounceAnimation, extrudeButton, flattenButton } =

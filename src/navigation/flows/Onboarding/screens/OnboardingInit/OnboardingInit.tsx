@@ -1,8 +1,4 @@
-import {
-  ScreenFrame,
-  OutlinedText,
-  Experimental_Button as ExperimentalButton,
-} from '@components';
+import { ScreenFrame, OutlinedText, BaseButton } from '@components';
 import { dimensions } from '@foundation';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,7 +24,7 @@ const OnboardingInit = ({ navigation }: Props) => {
           />
         </View>
         <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
-          <ExperimentalButton label="Continue" onPress={onProceed} />
+          <BaseButton label="Continue" onPress={onProceed} />
         </View>
       </View>
     </ScreenFrame>

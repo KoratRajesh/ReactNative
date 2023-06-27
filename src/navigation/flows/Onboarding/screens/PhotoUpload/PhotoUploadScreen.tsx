@@ -16,12 +16,12 @@ import {
 import { uploadImageToCloudinary } from '@api';
 
 import {
+  BaseButton,
   BottomMenuSheet,
   BottomMenuSheetRef,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
-  Experimental_Button as ExperimentalButton,
   ScreenFrame,
   Show,
   StyledText,
@@ -245,7 +245,7 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
             </Show>
           </View>
           <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
-            <ExperimentalButton
+            <BaseButton
               isDisabled={isDisabled}
               isLoading={isLoading}
               label={'Continue'}

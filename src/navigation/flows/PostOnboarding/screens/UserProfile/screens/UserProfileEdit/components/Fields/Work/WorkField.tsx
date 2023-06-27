@@ -6,11 +6,11 @@ import {
 } from '@gorhom/bottom-sheet';
 
 import {
+  BaseButton,
   BottomMenuSheet,
   BottomMenuSheetRef,
   BottomSheet,
   BottomSheetRef,
-  Button,
   StyledText,
 } from '@components';
 
@@ -177,12 +177,10 @@ const BottomSheetContent = ({
       </View>
 
       <View style={styles.bottomSheetFooter}>
-        <Button
-          colorScheme="purple"
+        <BaseButton
           isDisabled={isWorkplaceEmpty}
           label="Save"
           size="sm"
-          variant="primary"
           onPress={saveWorkplaceAndCloseSheet}
         />
       </View>

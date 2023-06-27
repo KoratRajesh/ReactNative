@@ -9,7 +9,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
-import { AnimatedStyledText, Experimental_Button, Show } from '@components';
+import { AnimatedStyledText, BaseButton, Show } from '@components';
 
 import { useMemeSeedsQuery } from '@hooks';
 
@@ -86,7 +86,7 @@ const LoadingFallback = ({ onProceed }: Props) => {
       <View style={styles.buttonWrapper}>
         <Show when={hasDataLoaded}>
           <Animated.View entering={FadeIn}>
-            <Experimental_Button label="Continue" onPress={onProceed} />
+            <BaseButton label="Continue" onPress={onProceed} />
           </Animated.View>
         </Show>
       </View>

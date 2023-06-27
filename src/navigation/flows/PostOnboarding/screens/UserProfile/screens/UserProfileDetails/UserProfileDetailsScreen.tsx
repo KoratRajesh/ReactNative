@@ -1,7 +1,13 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BlurView, Button, CrossIcon, EditIcon, IconButton } from '@components';
+import {
+  BaseButton,
+  BlurView,
+  CrossIcon,
+  EditIcon,
+  IconButton,
+} from '@components';
 import { Card, ProfileProgressBar } from './components';
 
 import styles from './styles';
@@ -41,11 +47,9 @@ const UserProfileDetailsScreen = ({ navigation }: Props) => {
           <Card />
         </View>
 
-        <Button
-          colorScheme="yellow"
+        <BaseButton
           icon={<EditIcon size={dimensions[4]} />}
           label="Edit profile"
-          variant="primary"
           onPress={navigateToProfileEditScreen}
         />
       </View>

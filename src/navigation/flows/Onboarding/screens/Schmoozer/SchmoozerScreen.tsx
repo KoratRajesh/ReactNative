@@ -6,12 +6,7 @@ import AnimatedLottieView from 'lottie-react-native';
 
 import { dimensions } from '@foundation';
 
-import {
-  Experimental_Button as ExperimentalButton,
-  OutlinedText,
-  ScreenFrame,
-  StyledText,
-} from '@components';
+import { BaseButton, OutlinedText, ScreenFrame, StyledText } from '@components';
 import { styles } from './styles';
 
 import type { Props } from './types';
@@ -86,7 +81,7 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
         </View>
 
         <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
-          <ExperimentalButton label={'Yaay!'} onPress={onSubmit} />
+          <BaseButton label={'Yaay!'} onPress={onSubmit} />
         </View>
       </View>
     </ScreenFrame>

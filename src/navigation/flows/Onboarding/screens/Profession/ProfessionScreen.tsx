@@ -4,11 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dimensions } from '@foundation';
 
-import {
-  Experimental_Button as ExperimentalButton,
-  ScreenFrame,
-  StyledText,
-} from '@components';
+import { BaseButton, ScreenFrame, StyledText } from '@components';
 import { ProfessionCard, ProfessionInput } from './components';
 import { ProfileProgressBar } from '../../components';
 
@@ -107,7 +103,7 @@ const ProfessionScreen = ({ navigation }: Props) => {
           setName={setName}
         />
         <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
-          <ExperimentalButton
+          <BaseButton
             isDisabled={!selectedProfession}
             isLoading={isLoading}
             label={buttonLabel}

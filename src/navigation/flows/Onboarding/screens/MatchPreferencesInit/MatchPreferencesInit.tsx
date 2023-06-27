@@ -9,12 +9,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
-import {
-  AnimatedStyledText,
-  Experimental_Button as ExperimentalButton,
-  ScreenFrame,
-  Show,
-} from '@components';
+import { AnimatedStyledText, BaseButton, ScreenFrame, Show } from '@components';
 
 import { styles } from './styles';
 import { borderRadii, dimensions } from '@foundation';
@@ -85,7 +80,7 @@ const MatchPreferencesInit = ({ navigation }: Props) => {
         <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
           <Show when={!isLoading}>
             <Animated.View entering={FadeIn}>
-              <ExperimentalButton label="Continue" onPress={onProceed} />
+              <BaseButton label="Continue" onPress={onProceed} />
             </Animated.View>
           </Show>
         </View>

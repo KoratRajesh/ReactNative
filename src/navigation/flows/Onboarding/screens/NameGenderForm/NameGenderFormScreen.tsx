@@ -4,11 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dimensions } from '@foundation';
 
-import {
-  ScreenFrame,
-  StyledText,
-  Experimental_Button as ExperimentalButton,
-} from '@components';
+import { BaseButton, ScreenFrame, StyledText } from '@components';
 import { ProfileProgressBar } from '../../components';
 
 import type { FieldRef, FormFieldRef, GenderFields, Props } from './types';
@@ -85,7 +81,7 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
         </View>
 
         <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
-          <ExperimentalButton
+          <BaseButton
             isDisabled={isLoading}
             isLoading={isLoading}
             label="Continue"

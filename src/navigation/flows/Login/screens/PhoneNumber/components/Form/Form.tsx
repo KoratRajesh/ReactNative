@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Experimental_Button, StyledText, TextField } from '@components';
+import { BaseButton, StyledText, TextField } from '@components';
 import CountryCodeText from '../CountryCodeText';
 
 import { useOTPConfirmationSetter } from '../../../../providers';
@@ -92,7 +92,7 @@ const Form = ({ onSubmit }: Props) => {
         />
       </View>
 
-      <Experimental_Button
+      <BaseButton
         isDisabled={number.length !== NUMBER_LENGTH}
         isLoading={signingInData.isSavingNumber}
         label="Continue"

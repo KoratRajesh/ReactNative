@@ -6,7 +6,7 @@ import ContactsPermissionCard from '../ContactsPermissionCard';
 import ContactsSection from '../ContactsSection';
 import DMSection from '../DMSection';
 import RecentlySharedUsersSection from '../RecentlySharedUsersSection';
-import { Button, Show } from '@components';
+import { BaseButton, Show } from '@components';
 
 import {
   ContactListQueryPageItem,
@@ -164,10 +164,8 @@ const PeopleSectionGroup = ({ data, onContactsOpen, onSubmit }: Props) => {
 
       <Show when={hasSelectedContacts}>
         <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
-          <Button
-            colorScheme="purple"
+          <BaseButton
             label={submitButtonLabel}
-            variant="primary"
             onPress={shareMemeWithSelectedUsers}
           />
         </View>

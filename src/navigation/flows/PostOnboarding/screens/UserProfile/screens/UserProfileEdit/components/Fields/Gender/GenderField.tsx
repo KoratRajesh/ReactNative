@@ -4,9 +4,9 @@ import Constants from 'expo-constants';
 import { useBottomSheetModal } from '@gorhom/bottom-sheet';
 
 import {
+  BaseButton,
   BottomSheet,
   BottomSheetRef,
-  Experimental_Button,
   RadioTile,
   Show,
   StyledText,
@@ -111,12 +111,7 @@ const BottomSheetContent = ({
     <View style={styles.optionsWrapper}>
       <StyledText variant="h4">Select your gender</StyledText>
       <View>{renderedOptions}</View>
-      <Experimental_Button
-        // colorScheme="purple"
-        label="Save"
-        // variant="primary"
-        onPress={saveGenderAndCloseSheet}
-      />
+      <BaseButton label="Save" onPress={saveGenderAndCloseSheet} />
     </View>
   );
 };

@@ -3,7 +3,7 @@ import { Image, Pressable, View } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { PortalHost } from '@gorhom/portal';
 
-import { Button, CrossIcon, Show, StyledText } from '@components';
+import { BaseButton, CrossIcon, Show, StyledText } from '@components';
 import BottomSheetSearchBar from '../BottomSheetSearchBar';
 
 import { interestReducer } from '../../../../utils';
@@ -96,13 +96,7 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
 
         {isListNonEmpty ? (
           <View style={styles.footer}>
-            <Button
-              colorScheme="purple"
-              label="Save"
-              size="sm"
-              variant="primary"
-              onPress={saveData}
-            />
+            <BaseButton label="Save" size="sm" onPress={saveData} />
           </View>
         ) : null}
 

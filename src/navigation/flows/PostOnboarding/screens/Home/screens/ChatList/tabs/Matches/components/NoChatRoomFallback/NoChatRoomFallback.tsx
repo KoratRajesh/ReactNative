@@ -1,7 +1,7 @@
 import { Image, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
-import { Button, StyledText } from '@components';
+import { BaseButton, StyledText } from '@components';
 
 import styles from './styles';
 
@@ -24,12 +24,7 @@ const NoChatRoomFallback = () => {
         </StyledText>
       </View>
 
-      <Button
-        colorScheme="yellow"
-        label="Swipe Memes"
-        variant="primary"
-        onPress={navigateToMemesTab}
-      />
+      <BaseButton label="Swipe Memes" onPress={navigateToMemesTab} />
     </View>
   );
 };
