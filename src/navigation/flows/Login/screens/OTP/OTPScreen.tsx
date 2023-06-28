@@ -40,9 +40,7 @@ const OTPScreen = ({ navigation, route }: Props) => {
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.header}>
           <TopNavIconButton
-            showShadow
             icon={<BackWithShaftIcon size={dimensions[4]} />}
-            size="md"
             onPress={navigateToPreviousScreen}
           />
           <StyledText variant="h2">OTP verification</StyledText>
