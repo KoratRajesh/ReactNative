@@ -10,8 +10,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   tile: {
-    backgroundColor: colors.white,
-    flex: 1,
+    aspectRatio: 7 / 10,
   },
   tileName: { color: colors.onyx },
   tileWrapper: {

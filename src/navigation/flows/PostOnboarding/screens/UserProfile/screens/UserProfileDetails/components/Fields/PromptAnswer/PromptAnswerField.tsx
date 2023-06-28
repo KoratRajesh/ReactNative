@@ -27,7 +27,7 @@ const PromptAnswerField = () => {
           <Image
             resizeMethod="scale"
             resizeMode="contain"
-            source={require('@images/common/ending-quotes.webp')}
+            source={require('@images/common/quoteBlue.webp')}
             style={styles.quoteImage}
           />
 

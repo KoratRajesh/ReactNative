@@ -39,7 +39,7 @@ const BingeListField = ({ data, ownerName }: Props) => {
           />
         </View>
         <StyledText style={styles.tileName} variant="c1-m">
-          {item.name}
+          {item.name.length > 18 ? item.name.slice(0, 18) + '...' : item.name}
         </StyledText>
       </Pressable>
     );
@@ -51,12 +51,7 @@ const BingeListField = ({ data, ownerName }: Props) => {
         <StyledText style={styles.title} variant="h4">
           My binge list
         </StyledText>
-        <Carousel
-          hasBullets
-          isNested
-          aspectRatio={ASPECT_RATIO}
-          columnsPerTile={4}
-        >
+        <Carousel isNested aspectRatio={ASPECT_RATIO} columnsPerTile={4}>
           {renderedTiles}
         </Carousel>
       </View>

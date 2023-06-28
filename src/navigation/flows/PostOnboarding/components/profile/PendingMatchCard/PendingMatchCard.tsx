@@ -5,23 +5,19 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { ScrollView } from 'react-native-gesture-handler';
-import { LinearGradient } from 'expo-linear-gradient';
 
-import { ActionSection, CardContent } from './components';
-import { FloatingButton, ScrollIndicator, Show } from '@components';
+import { CardContent } from './components';
+import { FloatingButton, ScrollIndicator } from '@components';
 
 import { useScrollPercent } from '@hooks';
 
-import { convertBase100ToHex } from '@utils';
-
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 
 import type { Props } from './types';
 
-const GRADIENT_COLORS = [colors.white + convertBase100ToHex(10), colors.white];
-
 const PendingMatchCard = ({ isOnTop = false, data, onAction }: Props) => {
+  console.log({ data: typeof data.location });
   const floatingButtonOpacity = useSharedValue(1);
   const floatingButtonStyle = useAnimatedStyle(() => {
     return {
@@ -39,7 +35,7 @@ const PendingMatchCard = ({ isOnTop = false, data, onAction }: Props) => {
     },
   });
   const schmoozeMatch = () => onAction('schmooze');
-  const snoozeMatch = () => onAction('snooze');
+  // const snoozeMatch = () => onAction('snooze');
 
   const wrapperStyle = useAnimatedStyle(() => {
     return {
@@ -54,20 +50,18 @@ const PendingMatchCard = ({ isOnTop = false, data, onAction }: Props) => {
     <Animated.View
       style={[
         styles.wrapper,
-        isOnTop ? styles.shadowWrapper : null,
+        // isOnTop ? styles.shadowWrapper : null,
         wrapperStyle,
       ]}
     >
       <ScrollView
         bounces={false}
-        contentContainerStyle={styles.imageWrapper}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        style={styles.list}
         onScroll={updateScrollPercent}
       >
         <CardContent data={data} />
-        <ActionSection onSchmooze={schmoozeMatch} onSnooze={snoozeMatch} />
+        {/* <ActionSection onSchmooze={schmoozeMatch} onSnooze={snoozeMatch} /> */}
       </ScrollView>
 
       <View style={styles.scrollIndicatorWrapper}>
@@ -85,13 +79,6 @@ const PendingMatchCard = ({ isOnTop = false, data, onAction }: Props) => {
           onPress={schmoozeMatch}
         />
       </Animated.View>
-
-      <Show when={!isOnTop}>
-        <LinearGradient
-          colors={GRADIENT_COLORS}
-          style={styles.gradientFooter}
-        />
-      </Show>
     </Animated.View>
   );
 };

@@ -12,14 +12,14 @@ const PromptAnswerField = ({ answer, prompt }: Props) => {
       <Image
         resizeMethod="scale"
         resizeMode="contain"
-        source={require('@images/common/ending-quotes.webp')}
+        source={require('@images/common/quoteBlue.webp')}
         style={styles.quoteImage}
       />
 
       <StyledText style={styles.prompt} variant="b2-m">
         {prompt}
       </StyledText>
-      <StyledText style={styles.answer} variant="b1-m">
+      <StyledText style={styles.answer} variant="h4">
         {answer}
       </StyledText>
     </View>
