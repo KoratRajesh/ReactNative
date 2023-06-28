@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
     padding: PADDING,
     position: 'relative',
   },
-  title: { color: colors.onyx },
+  title: { color: colors.vampireBlack },
 });
 
 export default styles;

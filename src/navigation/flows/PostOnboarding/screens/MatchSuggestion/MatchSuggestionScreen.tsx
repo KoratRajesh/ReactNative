@@ -1,6 +1,6 @@
-import { Image, useWindowDimensions, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+// import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LoadingMatchCard, PendingMatchCard } from '../../components';
 import {
@@ -16,7 +16,7 @@ import { useMatchSuggestionsQuery, useReactToMatchMutation } from '@hooks';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 
 import type { MatchSuggestionScreenNavigationProp } from './types';
 import type { MatchReaction } from '@types';
@@ -25,11 +25,7 @@ const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
 const MatchSuggestionsScreen = () => {
   const { height, width } = useWindowDimensions();
-  const { bottom, top } = useSafeAreaInsets();
-  const wrapperStyle = {
-    paddingBottom: Math.max(dimensions[5], bottom),
-    paddingTop: Math.max(dimensions[14], top),
-  };
+  // const { bottom, top } = useSafeAreaInsets();
 
   const { data: matchList = [], isLoading } = useMatchSuggestionsQuery({
     select: (data) => data.pendingMatchList,
@@ -61,13 +57,7 @@ const MatchSuggestionsScreen = () => {
           particleImageSource={require('@images/match-recommendation-screen/green-heart.webp')}
           width={width}
         >
-          <View style={styles.rainbowWrapper}>
-            <Image
-              source={require('@images/match-recommendation-screen/rainbow.webp')}
-            />
-          </View>
-
-          <View style={[styles.wrapper, wrapperStyle]}>
+          <View style={styles.wrapper}>
             <View style={styles.headerWrapper}>
               <OutlinedText shadowVariant="sm" variant="h2-pro">
                 #GottaMatch
