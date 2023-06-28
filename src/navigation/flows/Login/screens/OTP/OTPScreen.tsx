@@ -4,9 +4,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Form } from './components';
 import {
   BackWithShaftIcon,
-  IconButton,
   ScreenFrame,
   StyledText,
+  TopNavIconButton,
 } from '@components';
 
 import { useCountryCodeQuery } from '@hooks';
@@ -39,7 +39,7 @@ const OTPScreen = ({ navigation, route }: Props) => {
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.header}>
-          <IconButton
+          <TopNavIconButton
             showShadow
             icon={<BackWithShaftIcon size={dimensions[4]} />}
             size="md"
