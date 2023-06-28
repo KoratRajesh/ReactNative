@@ -59,7 +59,6 @@ const ReasonsBottomSheetContent = ({
       <View style={styles.reasonsContainer}>{renderedReasons}</View>
       <View style={styles.deleteButton}>
         <BaseButton
-          contentColor={colors.cinnabarRed}
           isDisabled={isDisabled}
           label="Delete my account"
           icon={

@@ -5,7 +5,7 @@ import Constants from 'expo-constants';
 import {
   BackWithShaftIcon,
   BottomSheetProvider,
-  IconButton,
+  TopNavIconButton,
   OutlinedText,
   ScreenFrame,
   StyledText,
@@ -63,7 +63,7 @@ const SettingsScreen = ({ navigation }: Props) => {
           {/* Header Row */}
           <View style={styles.headerRow}>
             <View style={styles.titleAlign}>
-              <IconButton
+              <TopNavIconButton
                 icon={<BackWithShaftIcon size={dimensions[4]} />}
                 size="md"
                 onPress={navigateToPreviousScreen}

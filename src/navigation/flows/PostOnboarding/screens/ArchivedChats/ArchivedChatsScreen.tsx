@@ -6,12 +6,12 @@ import { FlashList } from '@shopify/flash-list';
 import {
   BackWithShaftIcon,
   BaseButton,
-  IconButton,
   OutlinedText,
   RestoreIcon,
   ScreenFrame,
   Show,
   StyledText,
+  TopNavIconButton,
 } from '@components';
 import { ChatRoomTile, ChatRoomTileDivider } from '../../components';
 
@@ -67,9 +67,8 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.header}>
-          <IconButton
+          <TopNavIconButton
             icon={<BackWithShaftIcon />}
-            size="md"
             onPress={navigateToPrevScreen}
           />
           <View style={styles.headingWrapper}>

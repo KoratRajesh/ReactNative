@@ -6,7 +6,7 @@ import {
   BlurView,
   CrossIcon,
   EditIcon,
-  IconButton,
+  TopNavIconButton,
 } from '@components';
 import { Card, ProfileProgressBar } from './components';
 
@@ -35,7 +35,7 @@ const UserProfileDetailsScreen = ({ navigation }: Props) => {
   return (
     <BlurView style={[styles.wrapper, wrapperStyle]}>
       <View style={styles.closeButtonWrapper}>
-        <IconButton
+        <TopNavIconButton
           icon={<CrossIcon size={dimensions[5]} />}
           onPress={navigateToPreviousScreen}
         />

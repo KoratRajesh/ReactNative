@@ -4,7 +4,7 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import {
   CrossIcon,
-  IconButton,
+  TopNavIconButton,
   OutlinedText,
   ScreenFrame,
   StyledText,
@@ -42,7 +42,7 @@ const MatchSuccessScreen = ({ navigation, route }: Props) => {
     <ScreenFrame colors={BACKGROUND_GRADIENT}>
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.headerWrapper}>
-          <IconButton
+          <TopNavIconButton
             icon={<CrossIcon size={dimensions[4]} />}
             size="md"
             onPress={navigateToPrevScreen}

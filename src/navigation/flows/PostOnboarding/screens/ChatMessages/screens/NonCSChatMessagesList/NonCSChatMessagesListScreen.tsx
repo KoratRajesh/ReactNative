@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { IconButton, MenuHorizontalIcon, ScreenFrame } from '@components';
+import { MenuHorizontalIcon, ScreenFrame, TopNavIconButton } from '@components';
 import { InputBox, MessageList } from './components';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
 
@@ -53,7 +53,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             avatarUrl={avatarUrl}
             name={name}
             rightButton={
-              <IconButton
+              <TopNavIconButton
                 icon={<MenuHorizontalIcon size={dimensions[4]} />}
                 size="md"
               />

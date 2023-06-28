@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   BottomSheetProvider,
   CrossIcon,
-  IconButton,
+  TopNavIconButton,
   PreferenceIcon,
   ScreenFrame,
   StyledText,
@@ -45,7 +45,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
         <ScreenFrame>
           <View style={[styles.wrapper, wrapperStyle]}>
             <View style={styles.headerWrapper}>
-              <IconButton
+              <TopNavIconButton
                 size="md"
                 icon={
                   <CrossIcon color={colors.blueTypo} size={dimensions[4]} />
@@ -54,7 +54,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
               />
               <StyledText variant="h2">Edit Profile</StyledText>
 
-              <IconButton
+              <TopNavIconButton
                 size="md"
                 icon={
                   <PreferenceIcon

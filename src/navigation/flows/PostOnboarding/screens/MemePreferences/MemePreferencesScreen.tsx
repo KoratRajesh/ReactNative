@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   CrossIcon,
-  IconButton,
+  TopNavIconButton,
   OutlinedText,
   ScreenFrame,
   Toast,
@@ -49,7 +49,7 @@ const MemeVibeScreen = ({ navigation }: Props) => {
         <View style={[styles.wrapper, wrapperStyle]}>
           <View style={styles.headerRow}>
             <View style={styles.title}>
-              <IconButton
+              <TopNavIconButton
                 icon={<CrossIcon size={dimensions[4]} />}
                 size="md"
                 onPress={navigateToPreviousScreen}

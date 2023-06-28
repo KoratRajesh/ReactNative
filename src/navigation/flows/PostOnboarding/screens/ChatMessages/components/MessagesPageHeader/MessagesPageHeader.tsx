@@ -1,7 +1,12 @@
 import { View } from 'react-native';
 import { Image } from 'expo-image';
 
-import { BackWithShaftIcon, IconButton, OutlinedText } from '@components';
+import {
+  BackWithShaftIcon,
+  IconButton,
+  OutlinedText,
+  TopNavIconButton,
+} from '@components';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -15,14 +20,16 @@ const MessagesPageHeader = ({
   onBackPress,
   onProfilePress,
 }: Props) => {
+  console.log({ avatarUrl });
   return (
     <View style={styles.header}>
-      <IconButton
+      <TopNavIconButton
         icon={<BackWithShaftIcon size={dimensions[4]} />}
         size="md"
         onPress={onBackPress}
       />
       <View style={styles.headingWrapper}>
+        {/* TODO: Use image icon component here */}
         <IconButton
           icon={<Image source={avatarUrl} style={styles.image} />}
           size="md"

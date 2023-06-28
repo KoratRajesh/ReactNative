@@ -3,10 +3,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   BackWithShaftIcon,
-  IconButton,
   OutlinedText,
   ScreenFrame,
   Show,
+  TopNavIconButton,
 } from '@components';
 import { FriendsList, MatchesList } from './components';
 
@@ -45,9 +45,8 @@ const AllChatsScreen = ({ navigation, route }: Props) => {
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.header}>
-          <IconButton
+          <TopNavIconButton
             icon={<BackWithShaftIcon />}
-            size="md"
             onPress={navigateToPrevScreen}
           />
           <View style={styles.headingWrapper}>

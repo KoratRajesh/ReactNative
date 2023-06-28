@@ -40,6 +40,7 @@ const OTPScreen = ({ navigation, route }: Props) => {
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.header}>
           <IconButton
+            showShadow
             icon={<BackWithShaftIcon size={dimensions[4]} />}
             size="md"
             onPress={navigateToPreviousScreen}

@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { IconButton, OutlinedText, PreferenceIcon } from '@components';
+import { TopNavIconButton, OutlinedText, PreferenceIcon } from '@components';
 import { ContentLayer } from './components';
 import { HeaderProfileButton } from '../../components';
 
@@ -31,7 +31,7 @@ const SchmoozedYouMatchesScreen = ({ navigation }: Props) => {
             Schmoozed you
           </OutlinedText>
         </View>
-        <IconButton
+        <TopNavIconButton
           icon={<PreferenceIcon size={dimensions[3.5]} />}
           size="md"
           onPress={goToSettingsScreen}

@@ -6,7 +6,7 @@ import { FriendsTab, MatchesTab } from './tabs';
 
 import { TabBar } from './components';
 import { HeaderProfileButton } from '../../components';
-import { ArchiveIcon, IconButton, OutlinedText, Show } from '@components';
+import { ArchiveIcon, TopNavIconButton, OutlinedText, Show } from '@components';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -49,7 +49,7 @@ const ChatListScreen = ({ navigation }: Props) => {
             Chats
           </OutlinedText>
         </View>
-        <IconButton
+        <TopNavIconButton
           icon={<ArchiveIcon size={dimensions[4]} />}
           size="md"
           onPress={navigateToArchiveScreen}
