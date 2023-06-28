@@ -1,4 +1,3 @@
-import { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import Animated, {
   interpolateColor,
@@ -15,16 +14,8 @@ import { useBouncyButtonAnimation, useDisabledAnimation } from '../shared';
 
 import styles from './styles';
 
-import type { Props } from './types';
+import type { ButtonBackgroundProps, Props } from './types';
 import colorSchemes from './scheme';
-
-type ButtonBackgroundProps = {
-  children: ReactNode;
-  gradientColors: string[];
-  disabledColor: string;
-  isDisabled: boolean;
-  size: 'sm' | 'md' | 'lg';
-};
 
 const BaseButton = ({
   icon,

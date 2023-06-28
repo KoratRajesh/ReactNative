@@ -26,4 +26,12 @@ interface CustomColorButtonProps extends BaseProps {
   pressedBackgroundColor: ColorValue;
 }
 
+export type ButtonBackgroundProps = {
+  children: ReactNode;
+  gradientColors: string[];
+  disabledColor: string;
+  isDisabled: boolean;
+  size: 'sm' | 'md' | 'lg';
+};
+
 export type Props = NoCustomColorButtonProps | CustomColorButtonProps;

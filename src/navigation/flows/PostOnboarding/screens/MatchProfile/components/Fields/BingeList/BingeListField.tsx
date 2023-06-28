@@ -37,9 +37,8 @@ const BingeListField = ({ data }: Props) => {
           />
           <View style={styles.iceBreakerWrapper}>
             <IconButton
-              colorScheme="yellow"
+              colorScheme="green"
               icon={<ThunderBoltIcon size={dimensions[3.5]} />}
-              size="sm"
               onPress={openSheet}
             />
           </View>

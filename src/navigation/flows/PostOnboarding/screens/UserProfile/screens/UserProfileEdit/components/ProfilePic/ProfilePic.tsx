@@ -54,7 +54,7 @@ const ProfilePic = () => {
 
       <View style={styles.buttonWrapper}>
         <IconButton
-          colorScheme="yellow"
+          colorScheme="green"
           icon={<EditIcon />}
           size="md"
           onPress={updatePic}
