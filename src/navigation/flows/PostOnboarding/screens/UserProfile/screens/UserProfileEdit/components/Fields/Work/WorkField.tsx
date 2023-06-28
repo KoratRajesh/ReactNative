@@ -89,15 +89,6 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
 
   return (
     <>
-      {/* <Show when={hasData}>
-        <View style={styles.wrapper}>
-          <EditableLabelText
-            label="I work at"
-            value={workplace}
-            onEdit={openMenuSheet}
-          />
-        </View>
-      </Show> */}
       <BasicDetailsTile field="Work" value={workplace} onPress={onclickEdit} />
       <BottomSheet ref={bottomSheetRef} name="workSheet">
         <BottomSheetContent initialValue={workplace} onSave={updateWork} />

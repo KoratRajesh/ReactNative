@@ -91,14 +91,6 @@ const PromptAnswerField = forwardRef<FieldRef>((_, ref) => {
                 Edit
               </StyledText>
               <ArrowIcon color={colors.blueTypo} size={12} />
-              {/* <View style={styles.buttonWrapper}>
-                <IconButton
-                  colorScheme="yellow"
-                  icon={<EditIcon size={dimensions[3]} />}
-                  size="sm"
-                  onPress={openMenu}
-                />
-              </View> */}
             </Pressable>
             <StyledText style={styles.prompt} variant="b2-m">
               {prompt}

@@ -79,15 +79,6 @@ const SchoolField = forwardRef<FieldRef>((_, ref) => {
 
   return (
     <>
-      {/* <Show when={hasData}>
-        <View style={styles.wrapper}>
-          <EditableLabelText
-            label="I go to school at"
-            value={school}
-            onEdit={openMenuSheet}
-          />
-        </View>
-      </Show> */}
       <BasicDetailsTile
         field="College"
         value={school}
