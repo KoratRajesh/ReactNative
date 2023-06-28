@@ -22,7 +22,7 @@ const MIN_BOTTOM_PADDING = dimensions[5];
 const BACKGROUND_GRADIENT = [colors.tidalGreen, colors.tidalGreen];
 
 const MatchSuccessScreen = ({ navigation, route }: Props) => {
-  const title = "IT'SAMATCH";
+  const title = "IT'S A MATCH";
 
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
