@@ -8,7 +8,10 @@ import {
   StyledText,
   BottomSheetProvider,
 } from '@components';
-import { CardStack, MemeLoadingFallback } from '../../../MemeSwipe/components';
+import {
+  CardStack,
+  MemeLoadingFallback,
+} from '../../../Home/screens/MemeSwipe/components';
 
 import { useQueryClient } from '@providers';
 

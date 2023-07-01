@@ -31,8 +31,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
 import { captureRef } from 'react-native-view-shot';
-import { PlatformTile } from '../../../MemeSwipe/components/MemeShareSheet/components';
-import { PlatformList } from '../../../MemeSwipe/components/MemeShareSheet/components/PlatformSection/types';
+import { PlatformTile } from '../../../Home/screens/MemeSwipe/components/MemeShareSheet/components';
+import { PlatformList } from '../../../Home/screens/MemeSwipe/components/MemeShareSheet/components/PlatformSection/types';
 import {
   SHAREABLE_PLATFORM_LIST,
   useInviteResultQuery,

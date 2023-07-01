@@ -11,7 +11,7 @@ import {
   MemeLoadingFallback,
   MemeShareSheet,
 } from './components';
-import { HeaderProfileButton } from '../Home/components';
+import { HeaderProfileButton } from '../../components';
 
 import { MemeShareSheetProvider, useMemeShareSheet } from './providers';
 import { useQueryClient } from '@providers';
