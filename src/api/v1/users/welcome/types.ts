@@ -5,12 +5,14 @@ export type GetCountryCodePayload = {
   deviceKey: string;
   phoneNumber?: string;
   platformName: PlatformOSType;
+  trackingData?: Record<string, unknown>;
 };
 
 export type GetCountryCodeRawPayload = {
   device_key: string;
   phone_no?: string;
   platform: string;
+  tracking_data?: Record<string, unknown>;
 };
 
 export type GetCountryCodeRawResponse = {

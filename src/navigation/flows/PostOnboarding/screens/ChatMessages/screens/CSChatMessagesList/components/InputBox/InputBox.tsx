@@ -37,6 +37,7 @@ const InputBox = ({ chatRoomId }: Props) => {
         'Cannot send message since CS chat room ID is not available.'
       );
       Logger.error({ error });
+
       throw error;
     }
 

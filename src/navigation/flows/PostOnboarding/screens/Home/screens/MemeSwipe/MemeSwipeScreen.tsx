@@ -103,7 +103,7 @@ const ContentContainer = ({ onMatchWidgetPress }: ContentContainerProps) => {
       if (
         getCanFetchMoreMatches(
           MemeSwipeCountManager.swipeCount + 1,
-          matchEquationData?.equation ?? '5+7x'
+          matchEquationData?.equation ?? [15, 10]
         )
       ) {
         queryClient.invalidateQueries({
@@ -135,6 +135,7 @@ const ContentContainer = ({ onMatchWidgetPress }: ContentContainerProps) => {
           memeId: args.data.id,
           meta: args.data.meta,
           shownAt: args.shownAt,
+          tags: args.data.tags,
         });
         break;
       case 'SHARE':

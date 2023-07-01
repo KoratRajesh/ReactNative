@@ -9,7 +9,7 @@ import {
   TopNavIconButton,
 } from '@components';
 
-import { useCountryCodeQuery } from '@hooks';
+import { useWelcomeApiQuery } from '@hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -21,7 +21,7 @@ const OTPScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
 
-  const { data: countryCode = '' } = useCountryCodeQuery({
+  const { data: countryCode = '' } = useWelcomeApiQuery({
     notifyOnChangeProps: ['data'],
   });
   const phoneNumber = route.params.phoneNumber;

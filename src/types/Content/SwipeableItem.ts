@@ -8,7 +8,15 @@ export type SwipeableItemBase = {
   isLastItem: false;
   meta: string;
   shareUrl: string;
+  score: number;
   type: 'image' | 'video';
+  tags: Tag[];
+};
+
+export type Tag = {
+  id: number;
+  name: string;
+  tag_type_id: string | null;
 };
 
 export type PromoSwipeableItem = SwipeableItemBase & {

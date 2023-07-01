@@ -19,7 +19,7 @@ type BaseOptions = Omit<
   'queryKey' | 'queryFn' | 'select'
 >;
 
-const useCountryCodeQuery = ({ onError, ...options }: BaseOptions = {}) => {
+const useWelcomeApiQuery = ({ onError, ...options }: BaseOptions = {}) => {
   const countryCodeQuery = useQuery({
     queryKey: QueryKeyGenerator.CountryCode(),
     queryFn: async ({ signal }) => {
@@ -49,4 +49,4 @@ const useCountryCodeQuery = ({ onError, ...options }: BaseOptions = {}) => {
   return countryCodeQuery;
 };
 
-export default useCountryCodeQuery;
+export default useWelcomeApiQuery;

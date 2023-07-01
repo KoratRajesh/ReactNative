@@ -18,7 +18,7 @@ const Y_CUTOFF = Math.min(SCREEN_HEIGHT / 3, 60);
 
 const MAX_RENDERED_MEMES = 3;
 
-const CardStack = ({ list, onSwipe, onSharePress }: Props) => {
+const CardStack = ({ list, onSwipe, onSharePress, hideButtons }: Props) => {
   const renderedCards: JSX.Element[] = [];
   const maxRenderedCardsCount = Math.min(list.length, MAX_RENDERED_MEMES);
 
@@ -37,6 +37,7 @@ const CardStack = ({ list, onSwipe, onSharePress }: Props) => {
     ) : (
       <MemeCard
         data={itemData as MemeSwipeableItem}
+        hideButtons={hideButtons}
         isFirst={isFirstCard}
         swipeCutoffX={X_CUTOFF}
         swipeCutoffY={Y_CUTOFF}

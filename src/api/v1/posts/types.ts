@@ -18,6 +18,7 @@ export type SaveMemeStatusAPIPayload = {
   memeId: number;
   meta: string;
   shownAt: Date;
+  tags: Tag[];
 };
 
 export type SaveMemeStatusAPIRawResponse = {
@@ -57,6 +58,14 @@ export type SwipeableContentAPIItemBase = {
   meta: string;
   share_url: string;
   type: 'image' | 'video';
+  tags: Tag[];
+  score: number;
+};
+
+export type Tag = {
+  id: number;
+  name: string;
+  tag_type_id: string | null;
 };
 
 export type SwipeableContentAPIPayload = {
@@ -90,4 +99,60 @@ export type MemeRawItem = SwipeableContentAPIItemBase & {
     show_tooltip: boolean;
     user_id: number;
   }> | null;
+};
+
+export type InviteSwipeableContentAPIRawResponse = {
+  success: boolean;
+  data: {
+    session_id: string;
+    posts: SwipeableContentAPIRawResponseItem[];
+    last_status?: {
+      personality_text: string;
+      personality_header: string;
+      share_count: string;
+      launches_in: number;
+      session_id: string;
+      vibing_with_count: number;
+    };
+  };
+};
+
+export type InviteMemeInteractionResponse = {
+  success: boolean;
+  data: {
+    session_id: string;
+    personality_text: string;
+    personality_header: string;
+    share_count: string;
+    launches_in: number;
+    vibing_with_count: number;
+  };
+};
+
+export type InviteMemeInteractionProps = {
+  authToken: string;
+  posts: InviteMemeInteraction[];
+  sessionId: string;
+};
+
+export type InviteSharePayload = {
+  authToken: string;
+  platformId: number;
+  sessionId: string;
+};
+
+export type InviteMemeInteraction = {
+  content_blurhash: string;
+  content_url: string;
+  has_audio: true;
+  id: number;
+  score: 0;
+  status: string;
+  tags: [
+    {
+      id: number;
+      name: string;
+    }
+  ];
+  type: string;
 };

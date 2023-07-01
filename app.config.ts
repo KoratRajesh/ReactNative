@@ -20,7 +20,7 @@ const minute =
     : `0${currentDate.getUTCMinutes()}`;
 
 const IS_STAGING = process.env.APP_VARIANT === 'staging';
-const APP_VERSION = '3.1.10';
+const APP_VERSION = '3.1.11';
 const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
@@ -249,7 +249,7 @@ const config: ExpoConfig = {
     matchCardsMaxCount: 3,
     otpLength: 6,
     privacyPolicyUrl: 'https://privacy-policy.schmooze.tech/',
-    renderedSwipeableMemesCount: 5,
+    renderedSwipeableMemesCount: 3,
     requestRetryCount: 3,
     termsAndConditionsUrl: 'https://terms-of-use.schmooze.tech/',
     userBingeListMaxCount: 4,

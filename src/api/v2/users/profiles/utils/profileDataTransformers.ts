@@ -93,6 +93,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     userId: data.user_id,
     userMedia,
     work: data.work,
+    isWhitelistedUser: data.is_whitelisted_user,
   };
 };
 

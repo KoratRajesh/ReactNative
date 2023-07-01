@@ -8735,6 +8735,11 @@ react-native-ux-cam@^5.4.6:
   resolved "https://registry.yarnpkg.com/react-native-ux-cam/-/react-native-ux-cam-5.4.6.tgz#9e34e723bb7e1fbc8fd881b16a05a5a70b9bf6a4"
   integrity sha512-qtAhT5utIye50TDvdduA9D+cD3hkxBOgrbzGuwGbLbvWRNyih084Ij1iJ+EWlx3OdmY20xoNXKeNXkAEiGisFQ==
 
+react-native-view-shot@3.5.0:
+  version "3.5.0"
+  resolved "https://registry.yarnpkg.com/react-native-view-shot/-/react-native-view-shot-3.5.0.tgz#129e92b893aca25918c6ecddc08ff44f29d70c27"
+  integrity sha512-+/a0zcEcCzAwuzQTU7CmwR1/bDcuy3Yj7093xI3Dhcjccb3FwxNiRyIBonsMSj3fQMmBcqV5d8DGCAeOJ5Ij3A==
+
 react-native@0.71.7:
   version "0.71.7"
   resolved "https://registry.yarnpkg.com/react-native/-/react-native-0.71.7.tgz#d0ae409f6ee4fc7e7a876b4ca9d8d28934133228"

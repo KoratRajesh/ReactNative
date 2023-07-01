@@ -1,0 +1,567 @@
+import {
+  View,
+  Text,
+  Pressable,
+  FlatList,
+  Linking,
+  Platform,
+  ScrollView,
+  Modal,
+  TouchableWithoutFeedback,
+} from 'react-native';
+
+import { Image } from 'expo-image';
+
+import {
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  CrossIcon,
+  BaseButton,
+  IconButton,
+  OutlinedText,
+  ShareIcon,
+  StyledText,
+} from '@components';
+import Share from 'react-native-share';
+import styles from './styles';
+import { Props } from './types';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect, useRef, useState } from 'react';
+import { captureRef } from 'react-native-view-shot';
+import { PlatformTile } from '../../../Home/screens/MemeSwipe/components/MemeShareSheet/components';
+import { PlatformList } from '../../../Home/screens/MemeSwipe/components/MemeShareSheet/components/PlatformSection/types';
+import {
+  SHAREABLE_PLATFORM_LIST,
+  useInviteResultQuery,
+  useInviteShareContentMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+
+import { saveToLibraryAsync } from 'expo-media-library';
+import {
+  openNativeShareSheet,
+  shareAsSMS,
+  shareToInstagramDirect,
+  shareToInstagramStory,
+  shareToSnapchat,
+  shareToTwitter,
+  shareToWhatsapp,
+} from '@hooks/memeData/useShareMemeMutation/utils';
+import { ResizeMode, Video } from 'expo-av';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
+
+const SwipeResultScreen = ({ navigation }: Props) => {
+  const gradientColors = [
+    'rgba(215, 235, 155, 1)',
+    'rgba(215, 235, 155, 0.94)',
+    'rgba(215, 235, 155, 0.8)',
+    'rgba(215, 235, 155, 0.0)',
+  ];
+  const { data } = useInviteResultQuery();
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const queryClient = useQueryClient();
+  const onPressShare = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PreLaunch,
+      eventName: 'Share Button',
+    });
+    bottomSheetRef.current?.present();
+  };
+
+  const onPressCancel = () => {
+    // if (navigation.canGoBack()) {
+    //   navigation.goBack();
+    // }
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PreLaunch,
+      eventName: 'Cross Button',
+    });
+    setShowModal(true);
+  };
+
+  const closeModal = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PreLaunch,
+      eventName: 'Cancel Button',
+    });
+    setShowModal(false);
+  };
+
+  const onClickPlayAgain = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PreLaunch,
+      eventName: 'Play Again Button',
+    });
+    queryClient.invalidateQueries({
+      exact: true,
+      queryKey: QueryKeyGenerator.InviteSwipeableMemes(),
+    });
+    navigation.reset({
+      index: 0,
+      routes: [
+        {
+          name: 'MemeSwipe',
+          params: {
+            resetGame: true,
+          },
+        },
+      ],
+    });
+  };
+
+  const { top } = useSafeAreaInsets();
+
+  const [showModal, setShowModal] = useState(false);
+
+  const { data: matchWithGender } = useUserDetailsQuery({
+    select: (data) => data.matchWithGenders,
+    notifyOnChangeProps: ['data'],
+  });
+  const imageSources = {
+    Female: require('@assets/images/invite-flow/women-grid.webp'),
+    Male: require('@assets/images/invite-flow/men-grid.webp'),
+    'Non-Binary': require('@assets/images/invite-flow/non-binary-grid.webp'),
+  };
+
+  const onPressVideo = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PreLaunch,
+      eventName: 'How Schmooze Works',
+    });
+    navigation.navigate('VideoFullScreen');
+  };
+
+  const [asset, setAsset] = useState(null);
+
+  if (matchWithGender?.filter((data) => data === 'Non-Binary')) {
+    if (asset === null) setAsset(imageSources['Non-Binary']);
+  } else if (matchWithGender?.filter((data) => data === 'Male')) {
+    if (asset === null) setAsset(imageSources['Male']);
+  } else if (matchWithGender?.filter((data) => data === 'Female')) {
+    if (asset === null) setAsset(imageSources['Female']);
+  }
+
+  return (
+    <BottomSheetProvider>
+      <View style={[styles.wrapper, { paddingTop: top }]}>
+        <View style={styles.headerWrapper}>
+          <IconButton icon={<CrossIcon />} onPress={onPressCancel} />
+        </View>
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <View style={styles.resultWrapper}>
+            <View style={{ flexDirection: 'row', gap: dimensions[1] }}>
+              <Image
+                source={require('@assets/images/invite-flow/result-star.webp')}
+                style={{
+                  height: dimensions[6],
+                  width: dimensions[6],
+                }}
+              />
+              <StyledText variant="h4">Schmooze thinks you are</StyledText>
+            </View>
+            <View style={styles.innerWrapper}>
+              <Text style={styles.resultHeader}>{data?.personalityHeader}</Text>
+              <Text style={styles.resultText}>{data?.personalityText}</Text>
+            </View>
+            <StyledText style={{ alignSelf: 'center' }} variant="c1-m">
+              🥳 {data?.shareCount} people shared with there friends
+            </StyledText>
+            <View style={styles.shareWrapper}>
+              <View style={{ flex: 1 }}>
+                <BaseButton
+                  icon={<ShareIcon color={colors.white} />}
+                  label="Share Result"
+                  onPress={onPressShare}
+                />
+              </View>
+            </View>
+            <Image
+              source={require('@assets/images/invite-flow/result-doge.webp')}
+              style={styles.dogeImage}
+            />
+          </View>
+          <View style={styles.matchesWrapper}>
+            <Image source={asset} style={styles.gridImageWrapper} />
+            <View style={styles.countdownWrapper}>
+              <StyledText>
+                Schmooze officially launching in{'\n'}India in
+              </StyledText>
+              <View style={{ flex: 1 }} />
+              <Image
+                contentFit="contain"
+                source={require('@assets/images/invite-flow/calendar-countdown.webp')}
+                style={{ height: 45, width: 45 }}
+              />
+              <StyledText style={styles.countdownText} variant="b-ultra">
+                {data?.launchesIn}
+              </StyledText>
+            </View>
+            <LinearGradient
+              colors={gradientColors}
+              style={styles.gradientWrapper}
+            >
+              <StyledText
+                style={{ alignSelf: 'center', marginTop: 20 }}
+                variant="b2-m"
+              >
+                {data?.vibingWithCount} people in your region match your vibe
+              </StyledText>
+            </LinearGradient>
+          </View>
+          <View style={styles.videoWrapper}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignContent: 'center',
+                alignItems: 'center',
+                gap: dimensions[2],
+              }}
+            >
+              <Image
+                source={require('@assets/images/phone-number-screen/doge.webp')}
+                style={{ height: dimensions[8], aspectRatio: 1 / 1 }}
+              />
+              <StyledText variant="h4">
+                Still wondering how schmooze {'\n'} works
+              </StyledText>
+            </View>
+            <Pressable onPress={onPressVideo}>
+              <Video
+                resizeMode={ResizeMode.COVER}
+                source={{
+                  uri: 'https://res.cloudinary.com/schmooze/video/upload/v1688131703/app-assets/syd_video_tlo3li.mp4',
+                }}
+                style={{
+                  marginTop: dimensions[4],
+                  backgroundColor: colors.red,
+                  width: '100%',
+                  flex: 1,
+                  flexDirection: 'column',
+                  alignContent: 'center',
+                  alignItems: 'center',
+                  aspectRatio: 3 / 4,
+                  borderRadius: borderRadii['sm'],
+                }}
+              />
+
+              <Image
+                source={require('@assets/images/invite-flow/play-large.webp')}
+                style={styles.playButton}
+              />
+            </Pressable>
+          </View>
+        </ScrollView>
+        <BottomSheet ref={bottomSheetRef}>
+          <BottomSheetContent />
+        </BottomSheet>
+      </View>
+      <Modal transparent visible={showModal} onRequestClose={closeModal}>
+        <TouchableWithoutFeedback onPress={closeModal}>
+          <View style={styles.modal}>
+            <View
+              style={{
+                backgroundColor: colors.white,
+                padding: dimensions[4],
+                borderRadius: borderRadii['sm'],
+              }}
+            >
+              <View
+                style={{
+                  flexDirection: 'row',
+                  gap: dimensions[2],
+                  margin: dimensions[1],
+                  alignContent: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Image
+                  source={require('@assets/images/phone-number-screen/doge.webp')}
+                  style={{ height: dimensions[10], width: dimensions[10] }}
+                />
+                <StyledText variant="b1-m">
+                  Are you sure you want to go back and play again? It will erase
+                  the current insight
+                </StyledText>
+              </View>
+              <View style={styles.modalButtonWrapper}>
+                <Pressable onPress={closeModal}>
+                  <StyledText style={styles.modalButton} variant="b1-m">
+                    Cancel
+                  </StyledText>
+                </Pressable>
+                <Pressable onPress={onClickPlayAgain}>
+                  <StyledText style={styles.modalButton} variant="b1-m">
+                    Play Again
+                  </StyledText>
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
+    </BottomSheetProvider>
+  );
+};
+
+const BottomSheetContent = () => {
+  const { data } = useInviteResultQuery();
+
+  const { mutate } = useInviteShareContentMutation({});
+
+  const checkIsAppInstalled = async (
+    platform: typeof SHAREABLE_PLATFORM_LIST[number],
+    isVideo: boolean
+  ) => {
+    if (platform.name === 'Text') {
+      return false;
+    }
+
+    if (platform.name === 'Others') {
+      return true;
+    }
+
+    // Sharing videos does not work with Twitter.
+    if (platform.name === 'Twitter' && isVideo) {
+      return false;
+    }
+
+    const isValidPackage = platform.packageName.startsWith('com.');
+    if (!isValidPackage) {
+      return false;
+    }
+
+    try {
+      if (Platform.OS === 'android') {
+        const { isInstalled } = await Share.isPackageInstalled(
+          platform.packageName
+        );
+        return isInstalled;
+      } else {
+        // Snapchat and acebook
+        if (platform.id === 5 || platform.id == 2) {
+          return false;
+        }
+
+        const appUrlScheme = `${platform.iosPackageName}://`;
+        const isSchemeSupported̉ = await Linking.canOpenURL(appUrlScheme);
+        return isSchemeSupported̉;
+      }
+    } catch (e) {
+      return false;
+    }
+  };
+  const [installedPlatformsData, setInstalledPlatformsData] = useState<{
+    list: PlatformList;
+    isInitialized: boolean;
+  }>({
+    list: [
+      {
+        id: null,
+        iosPackageName: null,
+        packageName: null,
+        name: 'Download',
+      },
+    ],
+    isInitialized: false,
+  });
+  useEffect(() => {
+    const checkAllPlatforms = async () => {
+      const installedPlatformList: PlatformList = [];
+
+      for (const platform of SHAREABLE_PLATFORM_LIST) {
+        const isInstalled = await checkIsAppInstalled(platform, false);
+        if (isInstalled) {
+          installedPlatformList.push(platform);
+        }
+      }
+
+      setInstalledPlatformsData((data) => {
+        installedPlatformList.push(...data.list);
+
+        return {
+          isInitialized: true,
+          list: installedPlatformList,
+        };
+      });
+    };
+
+    checkAllPlatforms();
+  }, []);
+
+  const captureAndShareScreenshot = async () => {
+    try {
+      const localUri = await captureRef(imageRef, {
+        quality: 1,
+        format: 'png',
+      });
+
+      if (localUri) {
+        return localUri;
+      }
+    } catch (e) {
+      //console.log(e);
+    }
+  };
+
+  const imageRef = useRef(null);
+
+  return (
+    <View>
+      <View ref={imageRef} style={styles.shareCardWrapper}>
+        <Image
+          source={require('@assets/images/invite-flow/background-rays.webp')}
+          style={styles.backgroundRays}
+        />
+        <View>
+          <View
+            style={{
+              flexDirection: 'row',
+              gap: dimensions[1],
+              marginHorizontal: dimensions[4],
+            }}
+          >
+            <Image
+              source={require('@assets/images/invite-flow/result-star.webp')}
+              style={{
+                height: dimensions[6],
+                width: dimensions[6],
+              }}
+            />
+            <StyledText
+              variant="h4"
+              style={{
+                color: colors.tfBlue,
+              }}
+            >
+              Schmooze thinks you are
+            </StyledText>
+          </View>
+          <View style={styles.shareInnerWrapper}>
+            <Text style={styles.resultHeader}>{data?.personalityHeader}</Text>
+            <Text style={styles.resultText}>{data?.personalityText}</Text>
+            <Image
+              source={require('@assets/images/invite-flow/result-doge.webp')}
+              style={styles.dogeShareImage}
+            />
+          </View>
+        </View>
+        <Image
+          source={require('@assets/images/invite-flow/watermark-doge.webp')}
+          style={styles.doodleImageWrapper}
+        >
+          <OutlinedText
+            shadowVariant="sm"
+            variant="h2-pro"
+            style={{
+              fontSize: 14,
+              marginLeft: dimensions[10],
+              marginTop: dimensions[2],
+            }}
+          >
+            SCHMOOZE
+          </OutlinedText>
+        </Image>
+      </View>
+
+      <View style={styles.shareRowWrapper}>
+        <StyledText>Share to</StyledText>
+        <FlatList
+          horizontal
+          scrollEnabled
+          data={installedPlatformsData.list}
+          keyExtractor={(_, i) => i.toString()}
+          showsHorizontalScrollIndicator={false}
+          renderItem={({ item }) => {
+            const nameFragments = item.name.split('_');
+            const pressHandler = async () => {
+              const url = await captureAndShareScreenshot();
+              console.log(url);
+              if (url) {
+                switch (item.name) {
+                  case 'Download':
+                    saveToLibraryAsync(url ?? '');
+                    break;
+                  case 'Instagram_Direct':
+                    shareToInstagramDirect({
+                      url,
+                      type: 'image',
+                      isLocal: true,
+                    });
+                    break;
+                  case 'WhatsApp':
+                    shareToWhatsapp({ url, type: 'image', isLocal: true });
+                    break;
+                  case 'Instagram_Stories':
+                    shareToInstagramStory({
+                      url,
+                      type: 'image',
+                      isLocal: true,
+                    });
+                    break;
+                  case 'Text':
+                    shareAsSMS({
+                      url,
+                      type: 'image',
+                      isLocal: true,
+                      contacts: [],
+                    });
+                    break;
+                  case 'Twitter':
+                    shareToTwitter({ url, type: 'image', isLocal: true });
+                    break;
+                  case 'Snapchat':
+                    shareToSnapchat({ url, type: 'image', isLocal: true });
+                    break;
+                  case 'Others':
+                    openNativeShareSheet({ url, type: 'image', isLocal: true });
+                    break;
+                }
+                mutate({
+                  authToken: '',
+                  platformId: item.id ?? 0,
+                  sessionId: data?.sessionId ?? '',
+                });
+              }
+              /**
+               * id for "download" is 11. Wherever possible, number comparision should be
+               * preferred over string comparision. The data is in platformList.ts for now
+               * but later on it has to be fetched from backend.
+               */
+              // if (item.name === 'Download') {
+              //   downloadMutation.mutate({
+              //     contentType,
+              //     contentUrl,
+              //     memeId: contentId,
+              //   });
+              // } else {
+              //   shareMutation.mutate({
+              //     contentType,
+              //     contentUrl,
+              //     memeId: contentId,
+              //     type: 'external',
+              //     platformId: item.id,
+              //     platformName: item.name,
+              //   });
+              // }
+              // onPlatformPress();
+            };
+
+            return (
+              <PlatformTile
+                title={nameFragments[1] ?? nameFragments[0]}
+                onPress={pressHandler}
+              />
+            );
+          }}
+        />
+      </View>
+    </View>
+  );
+};
+
+export default SwipeResultScreen;

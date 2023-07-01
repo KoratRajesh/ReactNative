@@ -42,7 +42,8 @@ const QueryKeyGenerator = {
   // Meme data
   AllMemes: () => ['memes'],
   SwipeableMemes: () => ['memes', 'swipeable'],
-
+  InviteSwipeableMemes: () => ['invite', 'memes', 'swipeable'],
+  InviteSwipeResult: () => ['invite', 'swipe', 'result'],
   // Metadata
   AppAvailabilityStatus: () => ['meta', 'availabilityStatus'],
   CountryCode: () => ['meta', 'countryCode'],
