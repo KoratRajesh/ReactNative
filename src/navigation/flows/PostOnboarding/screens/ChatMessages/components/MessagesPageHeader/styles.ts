@@ -19,6 +19,7 @@ const styles = StyleSheet.create({
   image: {
     aspectRatio: 1 / 1,
     borderRadius: borderRadii.full,
+    flex: 1,
     height: dimensions[6],
   },
 });

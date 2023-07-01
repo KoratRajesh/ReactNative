@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import Constants from 'expo-constants';
 
-import { Button, Show, StyledText } from '@components';
+import { BaseButton, Show, StyledText } from '@components';
 import TextArea from '../../../TextArea';
 
 import styles from './styles';
@@ -74,12 +74,10 @@ const AnswerForm = ({ onSubmit, initialAnswer = '' }: AnswerFormProps) => {
           </StyledText>
         </Show>
 
-        <Button
-          colorScheme="purple"
+        <BaseButton
           isDisabled={isEmpty}
           label="Save"
           size="sm"
-          variant="primary"
           onPress={saveAnswer}
         />
       </View>

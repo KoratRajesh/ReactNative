@@ -15,9 +15,8 @@ const PhotoDumpField = ({ data }: Props) => {
         <Image source={imageUrl} style={styles.image} />
         <View style={styles.iceBreakerWrapper}>
           <IconButton
-            colorScheme="yellow"
+            colorScheme="green"
             icon={<ThunderBoltIcon size={dimensions[3.5]} />}
-            size="sm"
           />
         </View>
       </View>

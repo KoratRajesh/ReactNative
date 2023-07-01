@@ -1,0 +1,82 @@
+import { CamelCasedPropertiesDeep } from 'type-fest';
+import { MatchRaw } from '../typess';
+type MatchProfile = CamelCasedPropertiesDeep<MatchRaw>;
+
+const transformMatchLists = (rawList: MatchRaw[]) => {
+  const transformedList: MatchProfile[] = [];
+  rawList.forEach((rawItem) => {
+    const { match_compatibility, match_details, other_user_profile } = rawItem;
+    transformedList.push({
+      matchCompatibility: {
+        pov: match_compatibility.pov.map((p) => {
+          return {
+            contentUrl: p.content_url,
+            postId: p.post_id,
+            prompt: p.prompt,
+          };
+        }),
+      },
+      matchDetails: {
+        chatroomId: match_details.chatroom_id,
+        humorMatchPercentage: match_details.humor_match_percentage,
+        locationText: match_details.location_text,
+        otherUserMeta: {
+          noteText: match_details.other_user_meta.note_text,
+        },
+        otherUserStatus: match_details.other_user_status,
+      },
+      otherUserProfile: {
+        artists: other_user_profile.artists?.map((artistRaw) => {
+          return {
+            externalId: artistRaw.external_id,
+            externalSource: artistRaw.external_source,
+            id: artistRaw.id,
+            name: artistRaw.name,
+            thumbnailUrl: artistRaw.thumbnail_url,
+            title: artistRaw.title,
+          };
+        }),
+        bio: other_user_profile.bio,
+        dob: other_user_profile.dob,
+        firstName: other_user_profile.first_name,
+        gender: other_user_profile.gender,
+        isProfileVerified: other_user_profile.is_profile_verified,
+        memes: other_user_profile.memes,
+        occupationalStatus: other_user_profile.occupational_status,
+        prompt: other_user_profile.prompt,
+        pronouns: other_user_profile.pronouns,
+        school: other_user_profile.school,
+        ugcUserData: {
+          badgeUrl: other_user_profile.ugc_user_data.badge_url,
+          rank: other_user_profile.ugc_user_data.rank,
+          rightSwipes: other_user_profile.ugc_user_data.right_swipes,
+          state: other_user_profile.ugc_user_data.state,
+          totalMemes: other_user_profile.ugc_user_data.total_memes,
+        },
+        userId: other_user_profile.user_id,
+        userMedia: other_user_profile.user_media.map((media) => {
+          return {
+            mediaType: media.media_type,
+            photoUrl: media.photo_url,
+            userMediaId: media.user_media_id,
+          };
+        }),
+        watchlist: other_user_profile.watchlist?.map((watchlistRaw) => {
+          return {
+            externalId: watchlistRaw.external_id,
+            externalSource: watchlistRaw.external_source,
+            id: watchlistRaw.id,
+            name: watchlistRaw.name,
+            thumbnailUrl: watchlistRaw.thumbnail_url,
+            title: watchlistRaw.title,
+            type: watchlistRaw.type,
+          };
+        }),
+        work: other_user_profile.work,
+      },
+    });
+  });
+  return transformedList;
+};
+
+export default transformMatchLists;

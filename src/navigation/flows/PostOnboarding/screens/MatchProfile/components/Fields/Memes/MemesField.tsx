@@ -23,9 +23,8 @@ const MemesField = ({ data }: Props) => {
         <Image contentFit="contain" source={imageUrl} style={styles.image} />
         <View style={styles.iceBreakerWrapper}>
           <IconButton
-            colorScheme="yellow"
+            colorScheme="green"
             icon={<ThunderBoltIcon size={dimensions[3.5]} />}
-            size="sm"
           />
         </View>
       </View>
@@ -34,7 +33,7 @@ const MemesField = ({ data }: Props) => {
 
   return (
     <View style={styles.contentWrapper}>
-      <StyledText style={styles.title} variant="b1-m">
+      <StyledText style={styles.title} variant="h4">
         My life in memes
       </StyledText>
       <Carousel

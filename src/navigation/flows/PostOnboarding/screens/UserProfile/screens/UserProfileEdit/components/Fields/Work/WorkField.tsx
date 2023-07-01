@@ -6,11 +6,11 @@ import {
 } from '@gorhom/bottom-sheet';
 
 import {
+  BaseButton,
   BottomMenuSheet,
   BottomMenuSheetRef,
   BottomSheet,
   BottomSheetRef,
-  Button,
   StyledText,
 } from '@components';
 
@@ -89,15 +89,6 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
 
   return (
     <>
-      {/* <Show when={hasData}>
-        <View style={styles.wrapper}>
-          <EditableLabelText
-            label="I work at"
-            value={workplace}
-            onEdit={openMenuSheet}
-          />
-        </View>
-      </Show> */}
       <BasicDetailsTile field="Work" value={workplace} onPress={onclickEdit} />
       <BottomSheet ref={bottomSheetRef} name="workSheet">
         <BottomSheetContent initialValue={workplace} onSave={updateWork} />
@@ -177,12 +168,10 @@ const BottomSheetContent = ({
       </View>
 
       <View style={styles.bottomSheetFooter}>
-        <Button
-          colorScheme="purple"
+        <BaseButton
           isDisabled={isWorkplaceEmpty}
           label="Save"
           size="sm"
-          variant="primary"
           onPress={saveWorkplaceAndCloseSheet}
         />
       </View>

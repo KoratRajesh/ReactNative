@@ -2,63 +2,60 @@ import { Pressable, View } from 'react-native';
 
 import ImageWithSkeleton from '../../../../ImageWithSkeleton';
 import InterestListModal from '../../../../InterestListModal';
-import { Carousel, StyledText } from '@components';
+import { StyledText } from '@components';
 
 import { useModalDisclosure } from '@hooks';
 
 import styles from './styles';
 
 import type { Props } from './types';
-
-const ASPECT_RATIO = 193 / 295;
+import { FlatList } from 'react-native-gesture-handler';
 
 const BingeListField = ({ data, ownerName }: Props) => {
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
     useModalDisclosure();
   const modalTitle = `${ownerName}'s binge list`;
-  const interestList: Array<{ contentUrl: string; title: string }> = [];
-
-  const renderedTiles = data.map((item, index) => {
-    const showModal = () => openModal(index);
-
-    interestList.push({
-      contentUrl: item.thumbnailUrl,
-      title: item.name,
-    });
-
-    return (
-      <Pressable
-        key={item.externalId}
-        style={styles.tileWrapper}
-        onPress={showModal}
-      >
-        <View style={styles.tile}>
-          <ImageWithSkeleton
-            imageStyle={styles.image}
-            source={item.thumbnailUrl}
-          />
-        </View>
-        <StyledText style={styles.tileName} variant="c1-m">
-          {item.name}
-        </StyledText>
-      </Pressable>
-    );
-  });
-
+  const interestList: Array<{ contentUrl: string; title: string }> = data.map(
+    (list) => {
+      return {
+        contentUrl: list.thumbnailUrl,
+        title: list.name,
+      };
+    }
+  );
   return (
     <>
       <View style={styles.contentWrapper}>
-        <StyledText style={styles.title} variant="b1-m">
+        <StyledText style={styles.title} variant="h4">
           My binge list
         </StyledText>
-        <Carousel
-          hasBullets
-          isNested
-          aspectRatio={ASPECT_RATIO}
-          columnsPerTile={4}
-        >
-          {renderedTiles}
-        </Carousel>
+        <FlatList
+          horizontal
+          data={data}
+          renderItem={({ item, index }) => {
+            const showModal = () => openModal(index);
+
+            return (
+              <Pressable
+                key={item.externalId}
+                style={styles.tileWrapper}
+                onPress={showModal}
+              >
+                <View style={styles.tile}>
+                  <ImageWithSkeleton
+                    imageStyle={styles.image}
+                    source={item.thumbnailUrl}
+                  />
+                </View>
+                <StyledText style={styles.tileName} variant="c1-m">
+                  {item.name.length > 18
+                    ? item.name.slice(0, 18) + '...'
+                    : item.name}
+                </StyledText>
+              </Pressable>
+            );
+          }}
+        />
       </View>
       <InterestListModal
         isVisible={isModalOpen}

@@ -1,23 +1,26 @@
 import { StyleSheet } from 'react-native';
 
-import { dimensions } from '@foundation';
+import { dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   headerWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[5],
     justifyContent: 'space-between',
-    paddingHorizontal: dimensions[5],
+    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
     position: 'relative',
   },
   innerWrapper: {
     flex: 1,
   },
+  titleWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[3],
+  },
   wrapper: {
     flex: 1,
-    // gap: dimensions[5],
-    // paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    gap: dimensions[3],
   },
 });
 

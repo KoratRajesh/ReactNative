@@ -1,141 +1,113 @@
-import { useRef } from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 
 import {
   BingeListField,
+  HumorMatchCard,
+  LocationField,
   MemesField,
   MusicListField,
   PhotoDumpField,
+  ProfessionField,
   PromptAnswerField,
 } from '../Fields';
 import ProfilePicTile from '../../../ProfilePicTile';
 import BasicUserDetails from '../../../BasicUserDetails';
-import HumorMatchLabel from '../../../HumorMatchLabel';
-import ProfileLabelValueField from '../../../ProfileLabelValueField';
-import HumorMatchCard from '../../../HumorMatchCard';
-import HumorMatchInfoSheet from '../../../HumorMatchInfoSheet';
-import { BottomSheetRef, LocationIcon, Show } from '@components';
-
-import { useUserDetailsQuery } from '@hooks';
+import { Show } from '@components';
 
 import { getAge } from '@utils';
 
 import styles from './styles';
 
 import type { Props } from './types';
-
-const ICON_COLOR = '#1576B8';
-const ICON_FILL_COLOR = '#C8E6F9';
+import ActionSection from '../ActionSection';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
 };
 
-const CardContent = ({ data }: Props) => {
-  const { data: selfPhoto } = useUserDetailsQuery({
-    select: (data) => data.userMedia[0],
-    notifyOnChangeProps: ['data'],
-  });
+const CardContent = ({ data, variant, schmoozeMatch, snoozeMatch }: Props) => {
+  const { matchDetails, otherUserProfile, matchCompatibility } = data;
 
-  const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const openSheet = () => {
-    if (bottomSheetRef.current) {
-      bottomSheetRef.current.present();
-    }
+  const profession = {
+    Work: otherUserProfile.work,
+    College: otherUserProfile.school,
   };
 
   return (
-    <View>
-      <View>
-        <ProfilePicTile url={data.profilePhotoUrl}>
-          <BasicUserDetails
-            age={getAge(data.dob)}
-            name={data.firstName}
-            pronouns={data.pronouns}
-          >
-            <HumorMatchLabel matchPercent={data.humorMatchPercent} />
-          </BasicUserDetails>
-        </ProfilePicTile>
-      </View>
-
-      <View style={styles.fieldsWrapper}>
-        {/* Work */}
-        <Show when={!!data.work}>
-          <ProfileLabelValueField
-            title={data.work!}
-            icon={
-              <Image
-                source={require('@images/common/briefcase.webp')}
-                style={styles.fieldIcon}
-              />
-            }
-          />
-        </Show>
-
-        {/* TODO: Add "match note" card */}
-
-        {/* Humor Match */}
-        <HumorMatchCard
-          matchPicUrl={data.profilePhotoUrl}
-          matchReasons={data.matchReasons}
-          percent={data.humorMatchPercent}
-          seedList={data.memeSeeds}
-          selfPicUrl={selfPhoto?.photoUrl as string}
-          onInfoIconPress={openSheet}
+    <View style={styles.wrapper}>
+      <ProfilePicTile url={otherUserProfile.userMedia[0].photoUrl ?? ''}>
+        <BasicUserDetails
+          age={getAge(new Date(otherUserProfile.dob))}
+          name={otherUserProfile.firstName}
+          pronouns={otherUserProfile.pronouns}
         />
+      </ProfilePicTile>
 
-        {/* Photo Dump */}
-        <Show when={getHasData(data.gallery)}>
-          <PhotoDumpField data={data.gallery!} ownerName={data.firstName} />
-        </Show>
+      {/* TODO: Add "X factor card" card */}
+      <HumorMatchCard
+        humorScore={matchDetails.humorMatchPercentage}
+        matchName={otherUserProfile.firstName}
+        matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+        povDetails={matchCompatibility.pov}
+        variant={variant}
+      />
 
-        {/* Bio & Prompt */}
-        <Show when={getHasData(data.bio) && getHasData(data.prompt)}>
-          <PromptAnswerField answer={data.bio!} prompt={data.prompt!} />
-        </Show>
+      <Show when={!!profession.Work || !!profession.College}>
+        <ProfessionField profession={profession} variant={variant} />
+      </Show>
 
-        {/* Memes */}
-        <Show when={getHasData(data.memes)}>
-          <MemesField data={data.memes!} ownerName={data.firstName} />
-        </Show>
+      {/* Profession Section  */}
 
-        {/* Watchlist */}
-        <Show when={getHasData(data.watchlist)}>
-          <BingeListField data={data.watchlist!} ownerName={data.firstName} />
-        </Show>
+      {/* Photo Dump */}
+      <Show when={getHasData(otherUserProfile.userMedia)}>
+        <PhotoDumpField
+          data={otherUserProfile.userMedia}
+          ownerName={otherUserProfile.firstName}
+        />
+      </Show>
 
-        {/* Music List */}
-        <Show when={getHasData(data.artists)}>
-          <MusicListField data={data.artists!} ownerName={data.firstName} />
-        </Show>
+      {/* Bio & Prompt */}
+      <Show
+        when={
+          getHasData(otherUserProfile.bio) &&
+          getHasData(otherUserProfile.prompt)
+        }
+      >
+        <PromptAnswerField
+          answer={otherUserProfile.bio!}
+          prompt={otherUserProfile.prompt!}
+          variant={variant}
+        />
+      </Show>
 
-        {/* School */}
-        <Show when={getHasData(data.school)}>
-          {/* TODO: Add degree. */}
-          <ProfileLabelValueField
-            title={data.school!}
-            icon={
-              <Image
-                source={require('@images/common/school.webp')}
-                style={styles.fieldIcon}
-              />
-            }
-          />
-        </Show>
+      {/* Memes */}
+      <Show when={getHasData(otherUserProfile.memes)}>
+        <MemesField
+          data={otherUserProfile.memes}
+          ownerName={otherUserProfile.firstName}
+        />
+      </Show>
 
-        {/* Location */}
-        <Show when={getHasData(data.location)}>
-          <ProfileLabelValueField
-            title={data.location!}
-            icon={
-              <LocationIcon color={ICON_COLOR} fillColor={ICON_FILL_COLOR} />
-            }
-          />
-        </Show>
+      {/* Watchlist */}
+      <Show when={getHasData(otherUserProfile.watchlist)}>
+        <BingeListField
+          data={otherUserProfile.watchlist}
+          ownerName={otherUserProfile.firstName}
+        />
+      </Show>
 
-        {/* Humor Match Info Sheet */}
-        <HumorMatchInfoSheet ref={bottomSheetRef} />
-      </View>
+      {/* Music List */}
+      <Show when={getHasData(otherUserProfile.artists)}>
+        <MusicListField
+          data={otherUserProfile.artists}
+          ownerName={otherUserProfile.firstName}
+          variant={variant}
+        />
+      </Show>
+
+      {/* Location */}
+      <LocationField location={matchDetails.locationText} variant={variant} />
+      <ActionSection onSchmooze={schmoozeMatch} onSnooze={snoozeMatch} />
     </View>
   );
 };

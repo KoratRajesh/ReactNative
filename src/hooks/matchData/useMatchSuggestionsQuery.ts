@@ -57,9 +57,11 @@ const useMatchSuggestionsQuery = <T = QueryData>({
 
       const updatedPendingMatchList = [...(oldData?.pendingMatchList ?? [])];
       pendingMatchList.forEach((matchData) => {
-        if (!pendingMatchIdsRef.current.has(matchData.userId)) {
+        if (
+          !pendingMatchIdsRef.current.has(matchData.otherUserProfile.userId)
+        ) {
           updatedPendingMatchList.push(matchData);
-          pendingMatchIdsRef.current.add(matchData.userId);
+          pendingMatchIdsRef.current.add(matchData.otherUserProfile.userId);
         }
       });
 
@@ -67,9 +69,15 @@ const useMatchSuggestionsQuery = <T = QueryData>({
         ...(oldData?.schmoozedYouMatchList ?? []),
       ];
       schmoozedYouMatchList.forEach((matchData) => {
-        if (!schmoozedYouMatchIdsRef.current.has(matchData.userId)) {
+        if (
+          !schmoozedYouMatchIdsRef.current.has(
+            matchData.otherUserProfile.userId
+          )
+        ) {
           updatedSchmoozedYouMatchList.push(matchData);
-          schmoozedYouMatchIdsRef.current.add(matchData.userId);
+          schmoozedYouMatchIdsRef.current.add(
+            matchData.otherUserProfile.userId
+          );
         }
       });
 

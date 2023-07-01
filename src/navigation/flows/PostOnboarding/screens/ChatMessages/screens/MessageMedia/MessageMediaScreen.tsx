@@ -4,7 +4,12 @@ import { AVPlaybackStatus, ResizeMode, Video } from 'expo-av';
 import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CrossIcon, IconButton, ProgressBarBase, Show } from '@components';
+import {
+  CrossIcon,
+  ProgressBarBase,
+  Show,
+  TopNavIconButton,
+} from '@components';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
@@ -58,9 +63,8 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
       </View>
 
       <View style={[styles.headerWrapper, headerStyle]}>
-        <IconButton
+        <TopNavIconButton
           icon={<CrossIcon color={colors.vampireBlack} size={dimensions[4]} />}
-          size="md"
           onPress={dismissScreen}
         />
 

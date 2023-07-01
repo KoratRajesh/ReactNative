@@ -4,9 +4,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Form } from './components';
 import {
   BackWithShaftIcon,
-  IconButton,
   ScreenFrame,
   StyledText,
+  TopNavIconButton,
 } from '@components';
 
 import { useWelcomeApiQuery } from '@hooks';
@@ -39,9 +39,8 @@ const OTPScreen = ({ navigation, route }: Props) => {
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.header}>
-          <IconButton
+          <TopNavIconButton
             icon={<BackWithShaftIcon size={dimensions[4]} />}
-            size="md"
             onPress={navigateToPreviousScreen}
           />
           <StyledText variant="h2">OTP verification</StyledText>

@@ -74,7 +74,7 @@ const BaseTextInputBox = ({
     <ChatInputBox
       leftSlot={
         <IconButton
-          colorScheme="yellow"
+          colorScheme="green"
           icon={<ThunderBoltIcon size={dimensions[4]} />}
           size="md"
         />

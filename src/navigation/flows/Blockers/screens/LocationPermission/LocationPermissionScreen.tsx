@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, OutlinedText, ScreenFrame, StyledText } from '@components';
+import { BaseButton, OutlinedText, ScreenFrame, StyledText } from '@components';
 
 import { Logger } from '@utils';
 
@@ -78,11 +78,9 @@ const LocationPermissionButton = ({
   };
 
   return (
-    <Button
-      colorScheme="white"
+    <BaseButton
       isLoading={isLoading}
       label="Allow Location"
-      variant="secondary"
       onPress={enableLocation}
     />
   );

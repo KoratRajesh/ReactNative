@@ -10,7 +10,7 @@ import Bullets from '../Bullets';
 import Show from '../../Show';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 
 import type { Props } from './types';
 
@@ -23,7 +23,7 @@ const PageCarousel = ({
   testID,
   width,
   bulletColor = colors.black,
-  gap = dimensions[5],
+  // gap = dimensions[5],
   initialScrollIndex = 0,
   keyExtractor = (index) => index,
   ...props
@@ -68,7 +68,7 @@ const PageCarousel = ({
         <View
           key={keyExtractor(index)}
           style={{
-            paddingHorizontal: gap / 2,
+            // paddingHorizontal: gap / 2,
             width,
           }}
         >

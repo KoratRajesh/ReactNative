@@ -1,5 +1,3 @@
-import type { UserDetailsFormFieldAttributes } from './screens';
-
 export interface Props {
   onComplete: () => void;
 }
@@ -16,8 +14,6 @@ export const OnboardingFlowRoutes = [
   'Permissions',
   'PhotoUpload',
   'Profession',
-  'ProfileForm',
-  'ProfilePicForm',
   'Schmoozer',
 ] as const;
 export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
@@ -34,7 +30,5 @@ export type OnboardingFlowStackParamList = {
   PhotoUpload: undefined;
   Permissions: undefined;
   Profession: undefined;
-  ProfileForm: { formFields: UserDetailsFormFieldAttributes[] };
-  ProfilePicForm: undefined;
   Schmoozer: { profilePic: string };
 };

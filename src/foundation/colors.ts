@@ -10,6 +10,7 @@ const colors = {
   jordyBlue: '#8ebbff',
   darkOliveGreen: '#414F0A',
   paleBlue: '#D9EEFB',
+  darkGreen: '#D7EB9B',
 
   // Primary colors
   comicYellow: '#fff299',
@@ -93,6 +94,7 @@ const colors = {
   handleColor: '#CBE4F5',
   divider2: '#DEEDF7',
   divider1: '#87C0E6',
+  disabledContentColor: '#5993BA',
   // Bottom tab bar colors - Home/Meme Swipe Screen (not in DS)
   oliveGreen: '#B7C788',
 

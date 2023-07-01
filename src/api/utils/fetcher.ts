@@ -3,7 +3,9 @@ import Constants from 'expo-constants';
 const API_ORIGIN: string = Constants.expoConfig?.extra?.apiOrigin;
 
 const fetcher = async <TResponse>(path: RequestInfo, config?: RequestInit) => {
-  const response = await fetch(`${API_ORIGIN}${path}`, config);
+  const apiPath = `${API_ORIGIN}${path}`;
+  console.log({ apiPath });
+  const response = await fetch(apiPath, config);
   const parsedResponse = await response.json();
 
   if (response.status === 401 || response.status === 403) {

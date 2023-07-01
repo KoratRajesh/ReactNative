@@ -5,13 +5,13 @@ import { FlashList } from '@shopify/flash-list';
 
 import {
   BackWithShaftIcon,
-  Button,
-  IconButton,
+  BaseButton,
   OutlinedText,
   RestoreIcon,
   ScreenFrame,
   Show,
   StyledText,
+  TopNavIconButton,
 } from '@components';
 import { ChatRoomTile, ChatRoomTileDivider } from '../../components';
 
@@ -67,9 +67,8 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.header}>
-          <IconButton
+          <TopNavIconButton
             icon={<BackWithShaftIcon />}
-            size="md"
             onPress={navigateToPrevScreen}
           />
           <View style={styles.headingWrapper}>
@@ -103,12 +102,7 @@ const EmptyChatsCard = ({ onButtonPress }: EmptyChatsCardProps) => {
       <StyledText style={styles.emptyCardText} variant="b1-m">
         No chats archived
       </StyledText>
-      <Button
-        colorScheme="yellow"
-        label="Go to chats"
-        variant="primary"
-        onPress={onButtonPress}
-      />
+      <BaseButton label="Go to chats" onPress={onButtonPress} />
     </View>
   );
 };

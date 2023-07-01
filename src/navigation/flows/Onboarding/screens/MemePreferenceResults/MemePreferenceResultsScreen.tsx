@@ -3,12 +3,7 @@ import { View } from 'react-native';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  Experimental_Button,
-  ScreenFrame,
-  Show,
-  StyledText,
-} from '@components';
+import { BaseButton, ScreenFrame, Show, StyledText } from '@components';
 import { LoadingFallback } from './components';
 
 import styles from './styles';
@@ -49,7 +44,7 @@ const MemePreferenceResultsScreen = ({ navigation }: Props) => {
             </StyledText>
           </View>
           <View style={[styles.menuWrapper, menuWrapperStyle]}>
-            <Experimental_Button
+            <BaseButton
               label="Continue"
               onPress={navigateToPremissionsScreen}
             />

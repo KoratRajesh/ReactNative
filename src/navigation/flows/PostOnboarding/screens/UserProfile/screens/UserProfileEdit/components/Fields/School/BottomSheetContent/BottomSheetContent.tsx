@@ -5,7 +5,7 @@ import {
   useBottomSheetModal,
 } from '@gorhom/bottom-sheet';
 
-import { Button, StyledText } from '@components';
+import { BaseButton, StyledText } from '@components';
 
 import styles from './styles';
 
@@ -56,12 +56,10 @@ const BottomSheetContent = ({ initialValue, onSave }: Props) => {
       </View>
 
       <View style={styles.bottomSheetFooter}>
-        <Button
-          colorScheme="purple"
+        <BaseButton
           isDisabled={isCollegeEmpty}
           label="Save"
           size="sm"
-          variant="primary"
           onPress={saveCollegeAndCloseSheet}
         />
       </View>

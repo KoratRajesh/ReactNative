@@ -1,6 +1,6 @@
 import { Image, View } from 'react-native';
 
-import { Button, StyledText } from '@components';
+import { BaseButton, StyledText } from '@components';
 
 import styles from './styles';
 
@@ -20,12 +20,7 @@ const ErrorFallback = ({ onRetryPress }: Props) => {
       </View>
 
       {/* TODO: Add press handler. */}
-      <Button
-        colorScheme="yellow"
-        label="Retry"
-        variant="primary"
-        onPress={onRetryPress}
-      />
+      <BaseButton label="Retry" onPress={onRetryPress} />
     </View>
   );
 };

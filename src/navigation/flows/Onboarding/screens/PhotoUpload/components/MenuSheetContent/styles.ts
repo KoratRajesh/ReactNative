@@ -6,7 +6,6 @@ const styles = StyleSheet.create({
   divider: {
     backgroundColor: colors.chillGrey2,
     height: stroke['md'],
-
     marginHorizontal: dimensions[5],
   },
   option: { color: colors.vampireBlack },

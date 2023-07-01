@@ -37,9 +37,8 @@ const BingeListField = ({ data }: Props) => {
           />
           <View style={styles.iceBreakerWrapper}>
             <IconButton
-              colorScheme="yellow"
+              colorScheme="green"
               icon={<ThunderBoltIcon size={dimensions[3.5]} />}
-              size="sm"
               onPress={openSheet}
             />
           </View>
@@ -53,7 +52,7 @@ const BingeListField = ({ data }: Props) => {
 
   return (
     <View style={styles.contentWrapper}>
-      <StyledText style={styles.title} variant="b1-m">
+      <StyledText style={styles.title} variant="h4">
         My binge list
       </StyledText>
       <Carousel

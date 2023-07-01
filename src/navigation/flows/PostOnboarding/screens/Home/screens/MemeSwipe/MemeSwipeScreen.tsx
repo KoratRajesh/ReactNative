@@ -2,7 +2,7 @@ import { Image, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import { Show, OutlinedText, IconButton } from '@components';
+import { Show, OutlinedText, TopNavIconButton } from '@components';
 import {
   CardStack,
   InviteCard,
@@ -61,11 +61,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             </OutlinedText>
           </View>
 
-          <IconButton
-            size="md"
+          <TopNavIconButton
             icon={
               <Image
-                source={require('@assets/images/meme-swipe-screen/vibe.webp')}
+                source={require('@assets/images/meme-swipe-screen/sparkles.webp')}
                 style={styles.headerIcon}
               />
             }

@@ -1,14 +1,9 @@
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { Image } from 'expo-image';
 
 import { colors, dimensions } from '@foundation';
 
-import {
-  EditIcon,
-  Experimental_IconButton as ExperimentalIconButton,
-  PlusIcon,
-  Show,
-} from '@components';
+import { EditIcon, IconButton, PlusIcon, Show } from '@components';
 
 import { styles } from './styles';
 
@@ -73,10 +68,7 @@ const RenderCard = ({
   const editImage = () => editPhoto(photoData);
 
   return (
-    <Pressable
-      style={[styles.card, styles.nonEmptyCard]}
-      onPress={onPressPlusBotton}
-    >
+    <View style={[styles.card, styles.nonEmptyCard]}>
       <Image source={photoData.local} style={styles.image} />
       <Show when={photoData?.status === 'success'}>
         <EditButton onPress={editImage} />
@@ -87,16 +79,16 @@ const RenderCard = ({
           onPressPlusBotton={onPressPlusBotton}
         />
       </Show>
-    </Pressable>
+    </View>
   );
 };
 
 const EditButton = ({ onPress }: EditButtonProps) => {
   return (
     <View style={styles.crossButton}>
-      <ExperimentalIconButton
+      <IconButton
         icon={<EditIcon size={dimensions[3]} />}
-        wrapperStyles={{ height: dimensions[5] }}
+        size="sm"
         onPress={onPress}
       />
     </View>
@@ -109,9 +101,9 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
       <Show
         when={picState.status === 'loading'}
         fallback={
-          <ExperimentalIconButton
+          <IconButton
             icon={<PlusIcon size={dimensions[4]} />}
-            wrapperStyles={{ height: dimensions[6], width: dimensions[6] }}
+            size="md"
             onPress={onPressPlusBotton}
           />
         }

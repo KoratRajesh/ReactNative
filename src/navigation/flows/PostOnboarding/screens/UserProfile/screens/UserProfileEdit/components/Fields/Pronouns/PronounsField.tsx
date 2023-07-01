@@ -4,10 +4,10 @@ import Constants from 'expo-constants';
 import { useBottomSheetModal } from '@gorhom/bottom-sheet';
 
 import {
+  BaseButton,
   BottomSheet,
   BottomSheetRef,
   Chip,
-  Experimental_Button,
   InteractiveTag,
   StyledText,
 } from '@components';
@@ -148,12 +148,7 @@ const BottomSheetContent = ({
         <Chip isSelected={false} label="Prefer Not to Say" />
         <Chip isSelected={false} label="Not Listed" />
       </View>
-      <Experimental_Button
-        //colorScheme="purple"
-        label="Save"
-        // variant="primary"
-        onPress={savePronounsAndCloseSheet}
-      />
+      <BaseButton label="Save" onPress={savePronounsAndCloseSheet} />
     </View>
   );
 };

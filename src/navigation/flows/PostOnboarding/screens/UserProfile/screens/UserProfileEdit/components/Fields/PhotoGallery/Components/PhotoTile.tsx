@@ -3,12 +3,7 @@ import { Image } from 'expo-image';
 
 import { colors, dimensions } from '@foundation';
 
-import {
-  EditIcon,
-  Experimental_IconButton as ExperimentalIconButton,
-  PlusIcon,
-  Show,
-} from '@components';
+import { EditIcon, IconButton, PlusIcon, Show } from '@components';
 
 import { styles } from './styles';
 
@@ -75,13 +70,11 @@ const RenderCard = ({
   return (
     <Pressable
       style={[styles.card, styles.nonEmptyCard]}
-      onPress={photoData.cloudinary != null ? null : onPressPlusBotton}
+      onPress={!photoData.cloudinary ? onPressPlusBotton : null}
     >
       <Image
+        source={photoData.local ?? photoData.cloudinary}
         style={styles.image}
-        source={
-          photoData.local != null ? photoData.local : photoData.cloudinary
-        }
       />
       <Show when={photoData?.status === 'success'}>
         <EditButton onPress={editImage} />
@@ -99,9 +92,9 @@ const RenderCard = ({
 const EditButton = ({ onPress }: EditButtonProps) => {
   return (
     <View style={styles.crossButton}>
-      <ExperimentalIconButton
+      <IconButton
         icon={<EditIcon size={dimensions[3]} />}
-        wrapperStyles={{ height: dimensions[5] }}
+        size="sm"
         onPress={onPress}
       />
     </View>
@@ -114,13 +107,13 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
       <Show
         when={picState.status === 'loading'}
         fallback={
-          <ExperimentalIconButton
+          <IconButton
             icon={<PlusIcon size={dimensions[4]} />}
             onPress={onPressPlusBotton}
           />
         }
       >
-        <ActivityIndicator color={colors.black} size={'large'} />
+        <ActivityIndicator color={colors.black} size={'small'} />
       </Show>
     </View>
   );

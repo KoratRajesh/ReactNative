@@ -17,7 +17,7 @@ import {
   BottomSheetProvider,
   BottomSheetRef,
   CrossIcon,
-  Experimental_Button as ExperimentalButton,
+  BaseButton,
   IconButton,
   OutlinedText,
   ShareIcon,
@@ -173,7 +173,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
             </StyledText>
             <View style={styles.shareWrapper}>
               <View style={{ flex: 1 }}>
-                <ExperimentalButton
+                <BaseButton
                   icon={<ShareIcon color={colors.white} />}
                   label="Share Result"
                   onPress={onPressShare}

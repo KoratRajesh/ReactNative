@@ -4,11 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CategorySection, LanguageSection } from './components';
 import { ProfileProgressBar } from '../../components';
-import {
-  Experimental_Button as ExperimentalButton,
-  ScreenFrame,
-  StyledText,
-} from '@components';
+import { BaseButton, ScreenFrame, StyledText } from '@components';
 
 import { useUserDetailsMutation } from '@hooks';
 
@@ -62,7 +58,7 @@ const MemeLanguageScreen = ({ navigation }: Props) => {
         </ScrollView>
 
         <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
-          <ExperimentalButton
+          <BaseButton
             isLoading={isSavingSeeds}
             label="Continue"
             onPress={saveMemeSeeds}

@@ -37,14 +37,15 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
     profileReviewState === ReviewState.UnderReview;
 
   const { data: matchEquationData } = useMatchEquationQuery();
-  const { data: widgetDetails, isFetching } = useMatchSuggestionsQuery({
-    select: (data) => data.widgetDetails,
-    onSuccess: ({ isProgressBarVisible, progressBarDetails }) => {
+  const { data: widgetState, isFetching } = useMatchSuggestionsQuery({
+    select: (data) => data.matchWidget,
+    onSuccess: ({ widgetDetails }) => {
+      const { showProgressBar, progressBarState } = widgetDetails;
       if (
-        isProgressBarVisible &&
-        progressBarDetails.memeSwipeCount > MemeSwipeCountManager.swipeCount
+        showProgressBar &&
+        progressBarState.memeSwipes > MemeSwipeCountManager.swipeCount
       ) {
-        MemeSwipeCountManager.initialize(progressBarDetails.memeSwipeCount);
+        MemeSwipeCountManager.initialize(progressBarState.memeSwipes);
       }
     },
   });
@@ -68,8 +69,8 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
 
   const matchData =
     latestReactionOnMatchRec === 'schmooze'
-      ? widgetDetails?.schmoozeDetails
-      : widgetDetails?.snoozeDetails;
+      ? widgetState?.widgetDetails.reactedSchmooze
+      : widgetState?.widgetDetails.reactedSnooze;
 
   return (
     <View style={styles.wrapper}>
@@ -79,11 +80,11 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
       >
         <Show fallback={<LoadingState />} when={!isFetching}>
           <Show
-            when={widgetDetails?.isProgressBarVisible ?? true}
+            when={widgetState?.widgetDetails.showProgressBar ?? true}
             fallback={
               <PostMatchReactionState
-                profilePicList={matchData?.picUrlList ?? []}
-                title={matchData?.label ?? ''}
+                profilePicList={matchData?.widgetUserPhotos ?? []}
+                title={matchData?.widgetText ?? ''}
               />
             }
           >
@@ -93,7 +94,8 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
                 matchEquationData?.equation ?? [15, 10]
               )}
               profilePicList={
-                widgetDetails?.progressBarDetails.picUrlList ?? []
+                widgetState?.widgetDetails.progressBarState.widgetUserPhotos ??
+                []
               }
             />
           </Show>

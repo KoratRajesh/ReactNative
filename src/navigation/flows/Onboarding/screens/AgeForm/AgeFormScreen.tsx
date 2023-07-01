@@ -7,13 +7,8 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, dimensions } from '@foundation';
-import {
-  ArrowIcon,
-  Experimental_IconButton as ExperimentalIconButton,
-  ScreenFrame,
-  StyledText,
-} from '@components';
+import { dimensions } from '@foundation';
+import { ArrowIcon, IconButton, ScreenFrame, StyledText } from '@components';
 import { AgeInput, Calendar } from './components';
 import { ProfileProgressBar } from '../../components';
 
@@ -26,9 +21,6 @@ import { getAge } from '@utils';
 import { formatNumber } from './utils';
 import { useOnboardingStatus, useUserDetailsMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-
-const DISABLED_BACKGROUND_COLOR = '#7FC3F2';
-const DISABLED_ICON_COLOR = '#5993BA';
 
 const AgeFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -139,15 +131,11 @@ const AgeFormScreen = ({ navigation }: Props) => {
             setAgeData={setAgeData}
           />
           <View style={styles.buttonContainer}>
-            <ExperimentalIconButton
-              disabledBackground={DISABLED_BACKGROUND_COLOR}
-              isDisabled={isDisabled}
+            <IconButton
+              showShadow
+              icon={<ArrowIcon />}
+              isDisabled={!!isDisabled}
               isLoading={isLoading}
-              icon={
-                <ArrowIcon
-                  color={isDisabled ? DISABLED_ICON_COLOR : colors.white}
-                />
-              }
               onPress={onSubmit}
             />
           </View>

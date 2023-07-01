@@ -9,7 +9,7 @@ import {
   BottomMenuSheetRef,
   BottomSheet,
   BottomSheetRef,
-  IconButton,
+  TopNavIconButton,
   MenuHorizontalIcon,
   Show,
   StyledText,
@@ -36,7 +36,7 @@ const AccountActionButtons = () => {
 
   return (
     <>
-      <IconButton
+      <TopNavIconButton
         icon={<MenuHorizontalIcon size={dimensions[4]} />}
         size="md"
         onPress={openMenuSheet}

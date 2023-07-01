@@ -3,10 +3,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import {
-  Experimental_Button as ExperimentalButton,
-  StyledText,
-} from '@components';
+import { BaseButton, StyledText } from '@components';
 import AgeRange from '../AgeRange';
 import GenderList from '../GenderList';
 
@@ -109,7 +106,7 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
         <AgeRange onboarding value={ageRange} onChange={updateAgeRange} />
       </View>
       <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
-        <ExperimentalButton
+        <BaseButton
           isDisabled={isButtonDisabled}
           isLoading={isLoading}
           label="Continue"

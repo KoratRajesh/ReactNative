@@ -1,6 +1,6 @@
 import { Image, View } from 'react-native';
 
-import { Button, InnerShadowView, PlusIcon, StyledText } from '@components';
+import { BaseButton, InnerShadowView, PlusIcon, StyledText } from '@components';
 
 import styles from './styles';
 import { dimensions, innerShadows } from '@foundation';
@@ -34,11 +34,9 @@ const InviteFriendsCard = () => {
         </View>
       </View>
 
-      <Button
-        colorScheme="yellow"
+      <BaseButton
         icon={<PlusIcon size={dimensions[4]} />}
         label="Add friends"
-        variant="primary"
       />
     </InnerShadowView>
   );

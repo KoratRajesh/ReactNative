@@ -1,5 +1,10 @@
-import type { MatchProfile } from '@types';
+import { MatchRaw } from '@api/v3/matches/typess';
+import { CamelCasedPropertiesDeep } from 'type-fest';
 
+type MatchData = CamelCasedPropertiesDeep<MatchRaw>;
 export interface Props {
-  data: MatchProfile;
+  data: MatchData;
+  variant: 'blue' | 'green';
+  schmoozeMatch: () => void;
+  snoozeMatch: () => void;
 }

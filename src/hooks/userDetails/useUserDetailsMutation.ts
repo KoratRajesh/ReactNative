@@ -80,6 +80,7 @@ const useUserDetailsMutation = ({
             prompt: userData.prompt ?? prevData.prompt,
             pronouns: userData.pronouns ?? prevData.pronouns,
             school: userData.school ?? prevData.school,
+            userMedia: userData.userMedia ?? prevData.userMedia,
             work: userData.work ?? prevData.work,
           };
         }

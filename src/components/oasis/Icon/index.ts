@@ -11,6 +11,7 @@ export { default as DeleteIcon } from './Delete';
 export { default as EditIcon } from './Edit';
 export { default as ExpandIcon } from './Expand';
 export { default as ForwardIcon } from './Forward';
+export { default as FullScreenIcon } from './FullScreen';
 export { default as HeartIcon } from './Heart';
 export { default as IdeaIcon } from './Idea';
 export { default as InfoIcon } from './Info';

@@ -21,6 +21,8 @@ const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
     backgroundColor: colors.pompeiiGrey,
+    borderRadius: 12,
+    marginBottom: 20,
     paddingBottom: dimensions[11],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingTop: dimensions[8],

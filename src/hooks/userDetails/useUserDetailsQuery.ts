@@ -120,6 +120,7 @@ const getUserDataFromStorage = () => {
     activeChatroomCount: 0,
     activeMatchesCount: 0,
     isDeleted: false,
+    occupationalStatus: '',
 
     // Fields saved in storage
     dob: new Date(),

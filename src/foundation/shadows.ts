@@ -13,7 +13,7 @@ const innerShadows = {
   },
   sm: {
     x: 3,
-    y: 6,
+    y: 5,
     color: colors.vampireBlack,
   },
   md: {
