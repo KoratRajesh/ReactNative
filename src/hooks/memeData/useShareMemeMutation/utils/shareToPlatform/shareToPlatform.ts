@@ -4,14 +4,28 @@ import RNFetchBlob from 'rn-fetch-blob';
 import Constants from 'expo-constants';
 import { getContentUriAsync } from 'expo-file-system';
 import { sendSMSAsync } from 'expo-sms';
-
+import * as FileSystem from 'expo-file-system';
 import { getLocalMediaData } from '@utils';
 
 import { SMSShareMethodArgs, ShareMethodArgs } from './types';
 
 const INSTAGRAM_APP_ID: string = Constants.expoConfig?.extra?.instagramAppId;
 
-const openNativeShareSheet = async ({ url, type }: ShareMethodArgs) => {
+const openNativeShareSheet = async ({
+  url,
+  type,
+  isLocal,
+}: ShareMethodArgs) => {
+  if (isLocal) {
+    console.log('is Local');
+
+    await Share.open({
+      type: type === 'image' ? 'image/png' : 'video/mp4',
+      url: 'file://' + url,
+    });
+
+    return;
+  }
   const { base64 } = await getLocalMediaData({
     url,
     type,
@@ -23,7 +37,28 @@ const openNativeShareSheet = async ({ url, type }: ShareMethodArgs) => {
   });
 };
 
-const shareAsSMS = async ({ url, type, contacts }: SMSShareMethodArgs) => {
+const shareAsSMS = async ({
+  url,
+  type,
+  contacts,
+  isLocal,
+}: SMSShareMethodArgs) => {
+  if (isLocal) {
+    const contentUri = await getContentUriAsync(url);
+    await sendSMSAsync(
+      contacts,
+      'Hey, checkout this meme I found on Schmooze!',
+      {
+        attachments: {
+          uri: contentUri,
+          mimeType: type === 'image' ? 'image/png' : 'video/mp4',
+          filename: type === 'image' ? 'SomeFileName.png' : 'SomeFileName.mp4',
+        },
+      }
+    );
+    return;
+  }
+
   const { filePath } = await getLocalMediaData({
     type,
     url,
@@ -40,7 +75,27 @@ const shareAsSMS = async ({ url, type, contacts }: SMSShareMethodArgs) => {
   });
 };
 
-const shareToFacebookStory = async ({ url, type }: ShareMethodArgs) => {
+const shareToFacebookStory = async ({
+  url,
+  type,
+  isLocal,
+}: ShareMethodArgs) => {
+  if (isLocal) {
+    const base64 = await FileSystem.readAsStringAsync(url, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
+    await Share.shareSingle({
+      social: Share.Social.FACEBOOK,
+      forceDialog: true,
+      type: type === 'image' ? 'image/png' : 'video/mp4',
+      url:
+        type === 'image'
+          ? 'data:image/png;base64,' + base64
+          : 'data:video/mp4;base64,' + base64,
+    });
+    return;
+  }
+
   const { base64 } = await getLocalMediaData({
     url,
     type,
@@ -54,7 +109,28 @@ const shareToFacebookStory = async ({ url, type }: ShareMethodArgs) => {
   });
 };
 
-const shareToInstagramDirect = async ({ url, type }: ShareMethodArgs) => {
+const shareToInstagramDirect = async ({
+  url,
+  type,
+  isLocal,
+}: ShareMethodArgs) => {
+  if (isLocal) {
+    const base64 = await FileSystem.readAsStringAsync(url, {
+      encoding: 'base64',
+    });
+    await Share.shareSingle({
+      social: Share.Social.INSTAGRAM,
+      forceDialog: true,
+      type: type === 'image' ? 'image/png' : 'video/mp4',
+
+      url:
+        type === 'image'
+          ? 'data:image/png;base64,' + base64
+          : 'data:video/mp4;base64,' + base64,
+    });
+    return;
+  }
+
   const { base64 } = await getLocalMediaData({
     url,
     type,
@@ -68,7 +144,21 @@ const shareToInstagramDirect = async ({ url, type }: ShareMethodArgs) => {
   });
 };
 
-const shareToInstagramStory = async ({ url, type }: ShareMethodArgs) => {
+const shareToInstagramStory = async ({
+  url,
+  type,
+  isLocal,
+}: ShareMethodArgs) => {
+  if (isLocal) {
+    await Share.shareSingle({
+      social: Share.Social.INSTAGRAM_STORIES,
+      appId: INSTAGRAM_APP_ID,
+      forceDialog: true,
+      type: 'image/png',
+      backgroundImage: 'file://' + url,
+    });
+    return;
+  }
   if (type === 'video') {
     const cache = await RNFetchBlob.config({
       fileCache: true,
@@ -98,7 +188,23 @@ const shareToInstagramStory = async ({ url, type }: ShareMethodArgs) => {
 };
 
 const shareToSnapchat = Platform.select({
-  android: async ({ url, type }: ShareMethodArgs) => {
+  android: async ({ url, type, isLocal }: ShareMethodArgs) => {
+    if (isLocal) {
+      const base64 = await FileSystem.readAsStringAsync(url, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+      await Share.shareSingle({
+        social: Share.Social.SNAPCHAT,
+        forceDialog: true,
+        type: type === 'image' ? 'image/png' : 'video/mp4',
+        url:
+          type === 'image'
+            ? 'data:image/png;base64,' + base64
+            : 'data:video/mp4;base64,' + base64,
+      });
+      return;
+    }
+
     const { base64 } = await getLocalMediaData({
       url,
       type,
@@ -122,7 +228,23 @@ const shareToSnapchat = Platform.select({
   },
 });
 
-const shareToTwitter = async ({ url, type }: ShareMethodArgs) => {
+const shareToTwitter = async ({ url, type, isLocal }: ShareMethodArgs) => {
+  if (isLocal) {
+    const base64 = await FileSystem.readAsStringAsync(url, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
+    await Share.shareSingle({
+      social: Share.Social.TWITTER,
+      forceDialog: true,
+      type: type === 'image' ? 'image/png' : 'video/mp4',
+      url:
+        type === 'image'
+          ? 'data:image/png;base64,' + base64
+          : 'data:video/mp4;base64,' + base64,
+    });
+    return;
+  }
+
   const { base64 } = await getLocalMediaData({
     url,
     type,
@@ -136,7 +258,24 @@ const shareToTwitter = async ({ url, type }: ShareMethodArgs) => {
   });
 };
 
-const shareToWhatsapp = async ({ url, type }: ShareMethodArgs) => {
+const shareToWhatsapp = async ({ url, type, isLocal }: ShareMethodArgs) => {
+  if (isLocal) {
+    if (Platform.OS === 'ios') {
+      await Share.open({
+        type: type === 'image' ? 'image/png' : 'video/mp4',
+        url: 'file://' + url,
+      });
+    } else {
+      await Share.shareSingle({
+        social: Share.Social.WHATSAPP,
+        forceDialog: true,
+        type: type === 'image' ? 'image/png' : 'video/mp4',
+        url: 'file://' + url,
+      });
+    }
+    return;
+  }
+
   const { base64 } = await getLocalMediaData({
     url,
     type,

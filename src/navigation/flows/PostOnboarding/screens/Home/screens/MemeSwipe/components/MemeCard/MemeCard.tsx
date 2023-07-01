@@ -24,9 +24,11 @@ const MemeCard = ({
   swipeCutoffX,
   swipeCutoffY,
   onSharePress,
+  hideButtons,
 }: Props) => {
   const [isMuted, setIsMuted] = useState(false);
   const isVideo = data.type === 'video';
+  const showButtons = !hideButtons;
   const onPressMute = () => {
     setIsMuted(!isMuted);
   };
@@ -46,29 +48,32 @@ const MemeCard = ({
           shouldPlayVideo={isFirst}
           onPressShare={onSharePress}
         />
-        <View style={styles.actionBar}>
-          <View style={styles.actionButtons}>
-            <Pressable onPress={onSharePress}>
-              <ShareIcon color={colors.white} size={dimensions[5]} />
-            </Pressable>
-            {/* TODO: Add bookmark functionality. */}
-            <Pressable onPress={() => console.log('hey there')}>
-              <BookmarkIcon color={colors.white} size={dimensions[5]} />
-            </Pressable>
+
+        {!!showButtons && (
+          <View style={styles.actionBar}>
+            <View style={styles.actionButtons}>
+              <Pressable onPress={onSharePress}>
+                <ShareIcon color={colors.white} size={dimensions[5]} />
+              </Pressable>
+              {/* TODO: Add bookmark functionality. */}
+              <Pressable onPress={() => console.log('hey there')}>
+                <BookmarkIcon color={colors.white} size={dimensions[5]} />
+              </Pressable>
+            </View>
+            {isVideo ? (
+              <Pressable
+                style={{ backgroundColor: colors.transparent, padding: 8 }}
+                onPress={onPressMute}
+              >
+                {isMuted ? (
+                  <UnMuteIcon color={colors.white} size={dimensions[5]} />
+                ) : (
+                  <MuteIcon color={colors.white} size={dimensions[5]} />
+                )}
+              </Pressable>
+            ) : null}
           </View>
-          {isVideo ? (
-            <Pressable
-              style={{ backgroundColor: colors.transparent, padding: 8 }}
-              onPress={onPressMute}
-            >
-              {isMuted ? (
-                <UnMuteIcon color={colors.white} size={dimensions[5]} />
-              ) : (
-                <MuteIcon color={colors.white} size={dimensions[5]} />
-              )}
-            </Pressable>
-          ) : null}
-        </View>
+        )}
         <LinearGradient
           end={{ x: 0, y: 1 }}
           start={{ x: 0, y: 0.75 }}

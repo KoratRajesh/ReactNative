@@ -5,7 +5,7 @@ import { Experimental_Button, StyledText, TextField } from '@components';
 import CountryCodeText from '../CountryCodeText';
 
 import { useOTPConfirmationSetter } from '../../../../providers';
-import { useAuth, useCountryCodeQuery } from '@hooks';
+import { useAuth, useWelcomeApiQuery } from '@hooks';
 
 import { Logger } from '@utils';
 
@@ -17,7 +17,7 @@ const NUMBER_LENGTH = 10;
 
 const Form = ({ onSubmit }: Props) => {
   const [number, setNumber] = useState('');
-  const { data: countryCode = '' } = useCountryCodeQuery({
+  const { data: countryCode = '' } = useWelcomeApiQuery({
     notifyOnChangeProps: ['data'],
   });
   const [signingInData, setSigningInData] = useState<{

@@ -1,0 +1,39 @@
+import { View } from 'react-native';
+
+import { Image } from 'expo-image';
+import styles from './styles';
+import { borderRadii, dimensions } from '@foundation';
+import { StyledText } from '@components';
+import { useInviteResultQuery } from '@hooks';
+import { Props } from './types';
+
+const ResultLoaderScreen = ({ navigation }: Props) => {
+  const { data } = useInviteResultQuery();
+
+  if (data) {
+    setTimeout(() => {
+      navigation.navigate('SwipeResult');
+    }, 2000);
+  }
+
+  return (
+    <View style={styles.wrapper}>
+      <Image
+        source={require('@assets/images/invite-flow/loading.gif')}
+        style={{
+          marginHorizontal: dimensions[5],
+          borderRadius: borderRadii['sm'],
+          width: 300,
+          height: 300,
+          alignSelf: 'center',
+          resizeMode: 'contain',
+        }}
+      />
+      <StyledText style={{ marginTop: dimensions[2] }} variant="b1-m">
+        Calculating your vibe...
+      </StyledText>
+    </View>
+  );
+};
+
+export default ResultLoaderScreen;

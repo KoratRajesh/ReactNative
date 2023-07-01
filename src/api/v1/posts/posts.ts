@@ -6,6 +6,10 @@ import type {
   SwipeableItemBase,
 } from '@types';
 import type {
+  InviteMemeInteractionProps,
+  InviteMemeInteractionResponse,
+  InviteSharePayload,
+  InviteSwipeableContentAPIRawResponse,
   SaveDownloadMemeInteractionAPIPayload,
   SaveDownloadMemeInteractionAPIResponse,
   SaveMemeStatusAPIPayload,
@@ -52,6 +56,8 @@ const getSwipeableContent = async ({
       meta: item.meta,
       shareUrl: item.share_url,
       type: item.type,
+      tags: item.tags,
+      score: item.score,
     } satisfies SwipeableItemBase;
 
     if ('is_promo' in item && item.is_promo) {
@@ -126,6 +132,7 @@ const saveMemeStatus = async ({
   memeId,
   meta,
   shownAt,
+  tags,
 }: SaveMemeStatusAPIPayload) => {
   // Time for which the meme was displayed to the user (in seconds).
   const screenTime = (new Date().getTime() - shownAt.getTime()) / 1000;
@@ -139,6 +146,7 @@ const saveMemeStatus = async ({
         meta,
         screen_time: screenTime,
         post_bucket: bucket,
+        tags: tags,
       }),
       signal: abortSignal,
     }
@@ -211,9 +219,119 @@ const saveDownloadMemeInteraction = async ({
   }
 };
 
+const getInviteSwipeableContent = async ({ abortSignal, authToken }) => {
+  const { data } = await fetcher<InviteSwipeableContentAPIRawResponse>(
+    `${PATH_PREFIX}/pre-launch/fetch`,
+    {
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+    }
+  );
+
+  const parsedData = data.posts.map((item) => {
+    const commonAttributes = {
+      blurhash: item.content_blurhash,
+      bucket: item.bucket,
+      contentUrl: item.content_url,
+      id: item.id,
+      isLastItem: item.is_last_post,
+      meta: item.meta,
+      shareUrl: item.share_url,
+      type: item.type,
+      score: item.score,
+      tags: item.tags.map((item) => {
+        return { name: item.name, id: item.id, tag_type_id: item.tag_type_id };
+      }),
+    } satisfies SwipeableItemBase;
+
+    if ('is_promo' in item && item.is_promo) {
+      const parsedPromoItem: PromoSwipeableItem = {
+        ...commonAttributes,
+        isPromo: true,
+        promoData: {
+          actionUrl: item.promo_meta.cta_uri,
+          iconUrl: item.promo_meta.cta_icon,
+          label: item.promo_meta.cta_text,
+        },
+      };
+
+      return parsedPromoItem;
+    }
+
+    const parsedMemeItem: MemeSwipeableItem = {
+      ...commonAttributes,
+      isPromo: false,
+      hasAudio: 'has_audio' in item && !!item.has_audio,
+    };
+
+    if ('share_with' in item && item.share_with && item.share_with.length > 0) {
+      /**
+       * At the time of writing this, the `share_with` field if not null and empty, there
+       * will be only 1 item in the array. To cut off unnecessary depth in this data, the
+       * data is flattened in the form of an object and not array of single object.
+       */
+      const shareWithDetails = item.share_with[0];
+
+      parsedMemeItem.shareWith = {
+        chatRoomId: shareWithDetails.chatroom_id,
+        firstName: shareWithDetails.first_name,
+        hasTooltip: shareWithDetails.show_tooltip,
+        profilePhotoUrl: shareWithDetails.profile_photo,
+        userId: shareWithDetails.user_id,
+      };
+    }
+
+    return parsedMemeItem;
+  });
+
+  return {
+    list: parsedData,
+    sessionId: data.session_id,
+    lastStatus: data.last_status,
+  };
+};
+
+const saveInviteMemeInteraction = async ({
+  authToken,
+  posts,
+  sessionId,
+}: InviteMemeInteractionProps) => {
+  const { data } = await fetcher<InviteMemeInteractionResponse>(
+    `${PATH_PREFIX}/pre-launch/interactions`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify({
+        posts: posts,
+        session_id: sessionId,
+      }),
+    }
+  );
+  return data;
+};
+
+const saveInviteShareInteraction = async ({
+  authToken,
+  platformId,
+  sessionId,
+}: InviteSharePayload) => {
+  const data = await fetcher<{ success: boolean }>(
+    `${PATH_PREFIX}/pre-launch/${sessionId}/share/${platformId}`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify({}),
+    }
+  );
+  return data;
+};
+
 export {
   getSwipeableContent,
+  getInviteSwipeableContent,
   saveMemeStatus,
+  saveInviteMemeInteraction,
   saveShareMemeInteraction,
   saveDownloadMemeInteraction,
+  saveInviteShareInteraction,
 };

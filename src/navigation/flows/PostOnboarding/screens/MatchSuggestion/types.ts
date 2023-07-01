@@ -4,6 +4,6 @@ import type { PostOnboardingFlowStackParamList } from '../../types';
 
 type Props = NativeStackScreenProps<
   PostOnboardingFlowStackParamList,
-  'MatchSuggestions'
+  'MatchSuggestion'
 >;
 export type MatchSuggestionScreenNavigationProp = Props['navigation'];

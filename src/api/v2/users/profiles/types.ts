@@ -120,6 +120,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   successful_matches: number;
   unlock_dating_switch: boolean;
   user_schmooze_region: string;
+  is_whitelisted_user?: boolean;
 }
 
 interface SeedRaw {
@@ -155,6 +156,7 @@ type UserProfilePayloadData = Partial<{
   user_media: UserMediaRawData[];
   watchlist: WatchlistPayloadData;
   work: string;
+  is_whitelisted_user?: boolean;
 }>;
 
 type GetUserProfileAPI = (payload: BasePayload) => Promise<UserProfile>;

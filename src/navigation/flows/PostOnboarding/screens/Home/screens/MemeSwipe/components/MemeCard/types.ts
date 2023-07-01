@@ -9,4 +9,5 @@ export interface Props {
   swipeCutoffX: number;
   swipeCutoffY: number;
   onSharePress: () => void;
+  hideButtons?: boolean;
 }

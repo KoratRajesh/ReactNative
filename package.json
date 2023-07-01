@@ -82,6 +82,7 @@
     "react-native-shimmer-placeholder": "^2.0.9",
     "react-native-svg": "13.7.0",
     "react-native-ux-cam": "^5.4.6",
+    "react-native-view-shot": "3.5.0",
     "rive-react-native": "^3.0.41",
     "rn-fetch-blob": "^0.12.0",
     "zustand": "^4.1.4"

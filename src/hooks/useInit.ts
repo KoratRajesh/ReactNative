@@ -13,9 +13,11 @@ import { Audio } from 'expo-av';
 import { useAuth } from './auth';
 
 import { primitiveStorage, StorageKeys } from '@storage';
-import { useCountryCodeQuery } from '@hooks';
+import { useWelcomeApiQuery } from '@hooks';
 import messaging from '@react-native-firebase/messaging';
 import { AnalyticsManager } from '@managers';
+import useWelcomeApiMutation from './metaData/useWelcomeApiMutation';
+import { getDeviceKey } from '@utils';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -30,7 +32,8 @@ const useInit = () => {
   );
 
   const restoreData = useAuth((auth) => auth.restoreData);
-  useCountryCodeQuery();
+  const { mutate } = useWelcomeApiMutation({});
+  useWelcomeApiQuery();
   // Performs all the critical operations before the user starts interacting with the app.
   useEffect(() => {
     const loadCriticalContent = async () => {
@@ -39,6 +42,8 @@ const useInit = () => {
         'GT-Maru-Medium': require('@assets/fonts/GTMaru-Medium.otf'),
         'GT-Maru-Bold': require('@assets/fonts/GTMaru-Bold.otf'),
         'GT-Maru-Black': require('@assets/fonts/GTMaru-Black.otf'),
+        'BonaNova-Regular': require('@assets/fonts/BonaNova-Regular.ttf'),
+        'BonaNova-Bold': require('@assets/fonts/BonaNova-Bold.ttf'),
       });
 
       // Read the saved value of "Auth Token" from storage and load it in memory/store.
@@ -127,12 +132,19 @@ const useInit = () => {
     // Appsflyer SDK configuration
     appsFlyer.initSdk({
       devKey: APPSFLYER_KEYS.devKey,
-      isDebug: false,
+      isDebug: true,
       appId: APPSFLYER_KEYS.appId,
-      timeToWaitForATTUserAuthorization: 10, //for iOS 14.5
+      timeToWaitForATTUserAuthorization: 0, //for iOS 14.5
     });
     appsFlyer.setAppInviteOneLinkID(APPSFLYER_KEYS.oneLinkId);
+    appsFlyer.onInstallConversionData(async (data) => {
+      mutate({
+        trackingData: data.data as Record<string, unknown>,
+        deviceKey: await getDeviceKey(),
 
+        platformName: Platform.OS,
+      });
+    });
     // UXCam SDK configuration
 
     // UxCam.optIntoSchematicRecordings; // - Add this to enable iOS screen recordings.
@@ -154,7 +166,7 @@ const useInit = () => {
     };
 
     return unsubscribeEverything;
-  }, []);
+  }, [mutate]);
 
   return isCriticalInitCompleted;
 };

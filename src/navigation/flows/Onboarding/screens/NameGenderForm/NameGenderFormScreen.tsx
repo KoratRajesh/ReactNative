@@ -54,6 +54,8 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
     }
     increaseProgress(2);
     await mutateAsync({ firstName: name, gender: gender as GenderFields });
+
+    //TODO add conditional onboarding based on invite flow
     navigation.navigate('AgeForm');
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingBasicDetails,

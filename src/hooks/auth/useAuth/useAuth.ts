@@ -32,13 +32,16 @@ const useAuth = create<Auth>((set, get) => ({
       return;
     }
     try {
-      const { isOnboardingComplete } = await getUserProfile({
+      const { isOnboardingComplete, isWhitelistedUser } = await getUserProfile({
         authToken: authToken as string,
       });
 
       set({
         token: authToken,
-        meta: { isOnboardingComplete: isOnboardingComplete ?? false },
+        meta: {
+          isOnboardingComplete: isOnboardingComplete ?? false,
+          isWhitelistedUser: isWhitelistedUser ?? true,
+        },
       });
     } catch (e) {
       if (e.message === 'Unauthorized') {
@@ -54,11 +57,13 @@ const useAuth = create<Auth>((set, get) => ({
   },
   listenToFirebaseAuthState: (callback) => auth().onAuthStateChanged(callback),
   signInWithUserDetails: async (userDetails) => {
-    const { authToken, isOnboardingComplete, userId } = await signInToServer(
-      userDetails
-    );
+    const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
+      await signInToServer(userDetails);
     AnalyticsManager.registerUserProperties({ user_id: userId });
-    set({ token: authToken, meta: { isOnboardingComplete } });
+    set({
+      token: authToken,
+      meta: { isOnboardingComplete, isWhitelistedUser },
+    });
   },
   sendOtpForNumber: async ({ countryCode, number, isResendAttempt }) => {
     try {
@@ -123,11 +128,13 @@ const useAuth = create<Auth>((set, get) => ({
       eventType: EventEnum.Login,
       eventName: 'Firebase Auth Successful',
     });
-    const { authToken, isOnboardingComplete, userId } = await signInToServer(
-      userDetails
-    );
+    const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
+      await signInToServer(userDetails);
     AnalyticsManager.registerUserProperties({ user_id: userId });
-    set({ token: authToken, meta: { isOnboardingComplete } });
+    set({
+      token: authToken,
+      meta: { isOnboardingComplete, isWhitelistedUser },
+    });
     primitiveStorage.set(StorageKeys.AuthToken, authToken);
     primitiveStorage.set(
       StorageKeys.IsOnboardingComplete,
@@ -140,11 +147,13 @@ const useAuth = create<Auth>((set, get) => ({
       eventType: EventEnum.Login,
       eventName: 'Firebase Auth Successful',
     });
-    const { authToken, isOnboardingComplete, userId } = await signInToServer(
-      userDetails
-    );
+    const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
+      await signInToServer(userDetails);
     AnalyticsManager.registerUserProperties({ user_id: userId });
-    set({ token: authToken, meta: { isOnboardingComplete } });
+    set({
+      token: authToken,
+      meta: { isOnboardingComplete, isWhitelistedUser },
+    });
     primitiveStorage.set(StorageKeys.AuthToken, authToken);
     primitiveStorage.set(
       StorageKeys.IsOnboardingComplete,
@@ -158,11 +167,13 @@ const useAuth = create<Auth>((set, get) => ({
         throw new Error('Could not obtain credential for the user.');
       }
 
-      const { authToken, isOnboardingComplete, userId } = await signInToServer(
-        credential.user
-      );
+      const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
+        await signInToServer(credential.user);
       AnalyticsManager.registerUserProperties({ user_id: userId });
-      set({ token: authToken, meta: { isOnboardingComplete } });
+      set({
+        token: authToken,
+        meta: { isOnboardingComplete, isWhitelistedUser },
+      });
       primitiveStorage.set(StorageKeys.AuthToken, authToken);
       primitiveStorage.set(
         StorageKeys.IsOnboardingComplete,
