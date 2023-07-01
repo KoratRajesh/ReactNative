@@ -2,13 +2,17 @@ import { LocationIcon, Show, StyledText } from '@components';
 import { View } from 'react-native';
 import { styles } from './styles';
 import type { Props } from './types';
+import { colors } from '@foundation';
 
 const ICON_COLOR = '#1576B8';
 const ICON_FILL_COLOR = '#C8E6F9';
 
-const ProfessionField = ({ location }: Props) => {
+const ProfessionField = ({ location, variant }: Props) => {
+  const backgroundStyles = {
+    backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
+  };
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, backgroundStyles]}>
       <Show when={!!location}>
         <View style={styles.profession}>
           <LocationIcon color={ICON_COLOR} fillColor={ICON_FILL_COLOR} />

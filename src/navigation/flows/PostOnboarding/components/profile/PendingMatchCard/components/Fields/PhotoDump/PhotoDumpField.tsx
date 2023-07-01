@@ -1,48 +1,29 @@
-import { Pressable, View } from 'react-native';
-
-import ImageListModal from '../../../../ImageListModal';
-import ImageWithSkeleton from '../../../../ImageWithSkeleton';
-import { Carousel, StyledText } from '@components';
-
-import { useModalDisclosure } from '@hooks';
+import { Dimensions, View } from 'react-native';
+import { InteractiveCarousel, StyledText } from '@components';
 
 import styles from './styles';
 
 import type { Props } from './types';
+import { dimensions } from '@foundation';
 
 const PhotoDumpField = ({ data, ownerName }: Props) => {
   const modalTitle = `${ownerName}'s photo dump`;
-  const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
-    useModalDisclosure();
-
-  const renderedImages = data.map((imageUrl, index) => {
-    const showModal = () => openModal(index);
-
-    return (
-      <Pressable key={imageUrl} style={styles.tile} onPress={showModal}>
-        <ImageWithSkeleton source={imageUrl} style={styles.image} />
-      </Pressable>
-    );
-  });
-
+  const imageWidth = Dimensions.get('screen').width - dimensions[10];
+  const photos = data.map((pic) => pic.photoUrl).slice(1);
   return (
-    <>
-      <View style={styles.contentWrapper}>
-        <StyledText style={styles.title} variant="b1-m">
-          My photo dump
-        </StyledText>
-        <Carousel hasBullets isNested columnsPerTile={4}>
-          {renderedImages}
-        </Carousel>
-      </View>
-      <ImageListModal
-        imageList={data}
-        isVisible={isModalOpen}
-        title={modalTitle}
-        visibleTileIndex={initialVisibleIndex}
-        onClose={closeModal}
+    <View style={styles.contentWrapper}>
+      <StyledText style={styles.title} variant="b1-m">
+        My photo dump
+      </StyledText>
+      <InteractiveCarousel
+        loop
+        paginationEnabled
+        data={photos}
+        imageHeight={400}
+        imageWidth={imageWidth}
+        modalTitle={modalTitle}
       />
-    </>
+    </View>
   );
 };
 

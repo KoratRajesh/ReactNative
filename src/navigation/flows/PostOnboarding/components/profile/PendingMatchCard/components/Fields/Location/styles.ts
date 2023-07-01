@@ -27,7 +27,6 @@ const styles = StyleSheet.create({
     color: colors.onyxBlue,
   },
   wrapper: {
-    backgroundColor: colors.paleBlue,
     borderRadius: dimensions[3],
     gap: dimensions[4],
     padding: dimensions[4],

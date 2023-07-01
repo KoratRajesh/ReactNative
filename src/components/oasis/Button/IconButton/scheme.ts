@@ -20,7 +20,7 @@ const colorSchemes = {
     disabledBackgroundColor: '#7FC3F2',
   },
   white: {
-    backgroundGradientColor: ['#0D476E', '#042337'] as string[],
+    backgroundGradientColor: [colors.white, colors.white] as string[],
     contentColor: colors.white,
     disabledContentColor: '#D6DCE1',
     disabledBackgroundColor: colors.dGray,

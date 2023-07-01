@@ -29,6 +29,7 @@ const Carousel = ({
   columnsPerTile = 3,
   hasBullets = false,
   isNested = false,
+  totalColumns = 6,
   widthDeviation = 0,
   keyExtractor = (index) => index,
   ...props
@@ -55,6 +56,7 @@ const Carousel = ({
       android: isNested ? dimensions[3.5] : dimensions[4],
       default: isNested ? dimensions[3.5] : dimensions[4],
     }),
+    totalColumns,
   });
 
   const tileWidth = gridLayout.getWidthByColumns(columnsPerTile);

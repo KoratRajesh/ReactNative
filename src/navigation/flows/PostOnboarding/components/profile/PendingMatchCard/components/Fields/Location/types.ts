@@ -1,1 +1,1 @@
-export type Props = { location: string };
+export type Props = { location: string; variant: 'blue' | 'green' };

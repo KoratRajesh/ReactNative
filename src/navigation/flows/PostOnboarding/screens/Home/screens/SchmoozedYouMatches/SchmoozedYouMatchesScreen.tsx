@@ -1,12 +1,12 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { TopNavIconButton, OutlinedText, PreferenceIcon } from '@components';
+import { TopNavIconButton, PreferenceIcon, StyledText } from '@components';
 import { ContentLayer } from './components';
 import { HeaderProfileButton } from '../../components';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 
@@ -27,13 +27,13 @@ const SchmoozedYouMatchesScreen = ({ navigation }: Props) => {
       <View style={styles.header}>
         <HeaderProfileButton onPress={goToProfileScreen} />
         <View style={styles.headingWrapper}>
-          <OutlinedText shadowVariant="sm" variant="h2-pro">
-            Schmoozed you
-          </OutlinedText>
+          <StyledText variant="h2">Schmoozed you</StyledText>
         </View>
         <TopNavIconButton
-          icon={<PreferenceIcon size={dimensions[3.5]} />}
           size="md"
+          icon={
+            <PreferenceIcon color={colors.steelBlue} size={dimensions[4]} />
+          }
           onPress={goToSettingsScreen}
         />
       </View>

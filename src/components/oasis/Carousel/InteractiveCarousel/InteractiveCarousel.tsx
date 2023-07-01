@@ -1,0 +1,151 @@
+import { FullScreenIcon, IconButton, Show } from '@components';
+import { Image } from 'expo-image';
+import * as React from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
+import type { ICarouselInstance } from 'react-native-reanimated-carousel';
+import Carousel from 'react-native-reanimated-carousel';
+
+import Pagination from '../Pagination';
+import type { Props } from './types';
+import { styles } from './styles';
+import { colors, dimensions } from '@foundation';
+import { useModalDisclosure } from '@hooks';
+import {
+  ImageListModal,
+  ImageWithSkeleton,
+} from '@navigation/flows/PostOnboarding/components';
+import { LinearGradient } from 'expo-linear-gradient';
+
+const InteractiveCarousel = ({
+  data,
+  imageHeight,
+  imageWidth,
+  loop = false,
+  modalTitle,
+  paginationEnabled = true,
+  variant = 'normal',
+}: Props) => {
+  const condition = paginationEnabled && data.length > 1;
+  const [borderRadius, setBorderRadius] = React.useState(12);
+  console.log(borderRadius);
+  const ref = React.useRef<ICarouselInstance>(null);
+
+  const onPressNext = () => {
+    ref.current?.scrollTo({ count: 1, animated: true });
+  };
+  const onPressPrev = () => {
+    ref.current?.scrollTo({ count: -1, animated: true });
+  };
+  const progressValue = useSharedValue<number>(0);
+
+  const containerStyles = {
+    width: imageWidth,
+    height: imageHeight,
+    borderRadius: 12,
+  };
+
+  const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
+    useModalDisclosure();
+
+  return (
+    <View style={[styles.container, containerStyles]}>
+      <Carousel
+        ref={ref}
+        pagingEnabled
+        data={data}
+        loop={data.length > 1 && loop}
+        style={{ width: '100%' }}
+        testID={'xxx'}
+        width={imageWidth}
+        panGestureHandlerProps={{
+          activeOffsetX: [-10, 10],
+        }}
+        renderItem={({ item, index }) => {
+          const showModal = () => openModal(index);
+
+          return (
+            <View key={item} style={styles.renderItemContainer}>
+              <Show
+                when={variant === 'normal'}
+                fallback={
+                  <>
+                    <Image
+                      blurRadius={50}
+                      contentFit="cover"
+                      source={item}
+                      style={[containerStyles, styles.coverImage]}
+                    />
+                    <ImageWithSkeleton
+                      contentFit="contain"
+                      source={item}
+                      style={containerStyles}
+                    />
+                  </>
+                }
+              >
+                <Image
+                  contentFit="fill"
+                  source={item ?? ''}
+                  style={containerStyles}
+                />
+              </Show>
+              <Pressable style={styles.previousButton} onPress={onPressPrev} />
+              <Pressable style={styles.nextButton} onPress={onPressNext} />
+              <View style={styles.fullScreenIcon}>
+                <IconButton
+                  colorScheme="white"
+                  size="sm"
+                  icon={
+                    <FullScreenIcon color={colors.black} size={dimensions[4]} />
+                  }
+                  onPress={showModal}
+                />
+              </View>
+              <LinearGradient
+                end={[0, 1]}
+                locations={[0, 0.0727, 0.1197, 0.1627]}
+                start={[0, 0]}
+                style={{ ...StyleSheet.absoluteFillObject, borderRadius: 12 }}
+                colors={[
+                  'rgba(0, 0, 0, 0.40)',
+                  'rgba(0, 0, 0, 0.08)',
+                  'rgba(0, 0, 0, 0.02)',
+                  'rgba(0, 0, 0, 0.00)',
+                ]}
+              />
+            </View>
+          );
+        }}
+        onScrollBegin={() => setBorderRadius((prev) => prev - 12)}
+        onScrollEnd={() => setBorderRadius(12)}
+        onProgressChange={(_, absoluteProgress) =>
+          (progressValue.value = absoluteProgress)
+        }
+      />
+      <Show when={condition}>
+        <View style={styles.paginationContainer}>
+          {data.map((img, index) => {
+            return (
+              <Pagination
+                key={img}
+                animValue={progressValue}
+                index={index}
+                length={data.length}
+              />
+            );
+          })}
+        </View>
+      </Show>
+      <ImageListModal
+        imageList={data}
+        isVisible={isModalOpen}
+        title={modalTitle ?? ''}
+        visibleTileIndex={initialVisibleIndex}
+        onClose={closeModal}
+      />
+    </View>
+  );
+};
+
+export default InteractiveCarousel;

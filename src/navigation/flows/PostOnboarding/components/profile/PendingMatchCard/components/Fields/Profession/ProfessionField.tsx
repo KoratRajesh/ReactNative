@@ -3,10 +3,15 @@ import { View } from 'react-native';
 import { styles } from './styles';
 import type { Props } from './types';
 import { Image } from 'expo-image';
+import { colors } from '@foundation';
 
-const ProfessionField = ({ profession }: Props) => {
+const ProfessionField = ({ profession, variant }: Props) => {
+  const backgroundStyles = {
+    backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
+  };
+
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, backgroundStyles]}>
       <Show when={!!profession.Work}>
         <>
           <View style={styles.profession}>

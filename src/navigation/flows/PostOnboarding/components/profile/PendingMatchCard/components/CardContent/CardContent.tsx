@@ -2,6 +2,7 @@ import { View } from 'react-native';
 
 import {
   BingeListField,
+  HumorMatchCard,
   LocationField,
   MemesField,
   MusicListField,
@@ -13,71 +14,100 @@ import ProfilePicTile from '../../../ProfilePicTile';
 import BasicUserDetails from '../../../BasicUserDetails';
 import { Show } from '@components';
 
-import { useUserDetailsQuery } from '@hooks';
-
 import { getAge } from '@utils';
 
 import styles from './styles';
 
 import type { Props } from './types';
+import ActionSection from '../ActionSection';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
 };
 
-const CardContent = ({ data }: Props) => {
-  const { data: selfPhoto } = useUserDetailsQuery({
-    select: (data) => data.userMedia[0],
-    notifyOnChangeProps: ['data'],
-  });
+const CardContent = ({ data, variant, schmoozeMatch, snoozeMatch }: Props) => {
+  const { matchDetails, otherUserProfile, matchCompatibility } = data;
 
-  const profession = { Work: data.work, College: data.school };
-  console.log(selfPhoto);
+  const profession = {
+    Work: otherUserProfile.work,
+    College: otherUserProfile.school,
+  };
 
   return (
     <View style={styles.wrapper}>
-      <ProfilePicTile url={data.profilePhotoUrl}>
+      <ProfilePicTile url={otherUserProfile.userMedia[0].photoUrl ?? ''}>
         <BasicUserDetails
-          age={getAge(data.dob)}
-          name={data.firstName}
-          pronouns={data.pronouns}
+          age={getAge(new Date(otherUserProfile.dob))}
+          name={otherUserProfile.firstName}
+          pronouns={otherUserProfile.pronouns}
         />
       </ProfilePicTile>
 
       {/* TODO: Add "X factor card" card */}
+      <HumorMatchCard
+        humorScore={matchDetails.humorMatchPercentage}
+        matchName={otherUserProfile.firstName}
+        matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+        povDetails={matchCompatibility.pov}
+        variant={variant}
+      />
+
       <Show when={!!profession.Work || !!profession.College}>
-        <ProfessionField profession={profession} />
+        <ProfessionField profession={profession} variant={variant} />
       </Show>
 
       {/* Profession Section  */}
 
       {/* Photo Dump */}
-      <Show when={getHasData(data.gallery)}>
-        <PhotoDumpField data={data.gallery!} ownerName={data.firstName} />
+      <Show when={getHasData(otherUserProfile.userMedia)}>
+        <PhotoDumpField
+          data={otherUserProfile.userMedia}
+          ownerName={otherUserProfile.firstName}
+        />
       </Show>
 
       {/* Bio & Prompt */}
-      <Show when={getHasData(data.bio) && getHasData(data.prompt)}>
-        <PromptAnswerField answer={data.bio!} prompt={data.prompt!} />
+      <Show
+        when={
+          getHasData(otherUserProfile.bio) &&
+          getHasData(otherUserProfile.prompt)
+        }
+      >
+        <PromptAnswerField
+          answer={otherUserProfile.bio!}
+          prompt={otherUserProfile.prompt!}
+          variant={variant}
+        />
       </Show>
 
       {/* Memes */}
-      <Show when={getHasData(data.memes)}>
-        <MemesField data={data.memes!} ownerName={data.firstName} />
+      <Show when={getHasData(otherUserProfile.memes)}>
+        <MemesField
+          data={otherUserProfile.memes}
+          ownerName={otherUserProfile.firstName}
+        />
       </Show>
 
       {/* Watchlist */}
-      <Show when={getHasData(data.watchlist)}>
-        <BingeListField data={data.watchlist!} ownerName={data.firstName} />
+      <Show when={getHasData(otherUserProfile.watchlist)}>
+        <BingeListField
+          data={otherUserProfile.watchlist}
+          ownerName={otherUserProfile.firstName}
+        />
       </Show>
 
       {/* Music List */}
-      <Show when={getHasData(data.artists)}>
-        <MusicListField data={data.artists!} ownerName={data.firstName} />
+      <Show when={getHasData(otherUserProfile.artists)}>
+        <MusicListField
+          data={otherUserProfile.artists}
+          ownerName={otherUserProfile.firstName}
+          variant={variant}
+        />
       </Show>
 
       {/* Location */}
-      <LocationField location={data.location!} />
+      <LocationField location={matchDetails.locationText} variant={variant} />
+      <ActionSection onSchmooze={schmoozeMatch} onSnooze={snoozeMatch} />
     </View>
   );
 };

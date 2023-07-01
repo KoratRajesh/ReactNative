@@ -2,22 +2,23 @@ import { Dimensions, Platform } from 'react-native';
 
 import dimensions from './dimensions';
 
-const TOTAL_COLUMNS = 6;
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 
 const getGridLayout = ({
   horizontalPadding,
   gutterGap,
+  totalColumns = 6,
   width,
 }: {
   horizontalPadding: number;
   gutterGap: number;
+  totalColumns?: number;
   width: number;
 }) => {
-  const totalGutterSpace = (TOTAL_COLUMNS - 1) * gutterGap;
+  const totalGutterSpace = (totalColumns - 1) * gutterGap;
   const totalHorizontalPaddingSpace = 2 * horizontalPadding;
   const columnWidth =
-    (width - totalHorizontalPaddingSpace - totalGutterSpace) / TOTAL_COLUMNS;
+    (width - totalHorizontalPaddingSpace - totalGutterSpace) / totalColumns;
 
   return {
     horizontalPadding,

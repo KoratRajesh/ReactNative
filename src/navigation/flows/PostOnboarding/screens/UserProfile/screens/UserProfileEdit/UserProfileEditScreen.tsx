@@ -24,7 +24,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: 0,
-    paddingTop: Math.max(top, dimensions[14]),
+    paddingTop: Math.max(top, dimensions[12]),
   };
 
   const navigateToSettingsScreen = () => navigation.navigate('Settings');
@@ -45,21 +45,23 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
         <ScreenFrame>
           <View style={[styles.wrapper, wrapperStyle]}>
             <View style={styles.headerWrapper}>
-              <TopNavIconButton
-                size="md"
-                icon={
-                  <CrossIcon color={colors.blueTypo} size={dimensions[4]} />
-                }
-                onPress={navigateToPreviousScreen}
-              />
-              <StyledText variant="h2">Edit Profile</StyledText>
+              <View style={styles.titleWrapper}>
+                <TopNavIconButton
+                  size="md"
+                  icon={
+                    <CrossIcon color={colors.blueTypo} size={dimensions[4.5]} />
+                  }
+                  onPress={navigateToPreviousScreen}
+                />
+                <StyledText variant="h2">Edit Profile</StyledText>
+              </View>
 
               <TopNavIconButton
                 size="md"
                 icon={
                   <PreferenceIcon
-                    color={colors.blueTypo}
-                    size={dimensions[3.5]}
+                    color={colors.steelBlue}
+                    size={dimensions[4]}
                   />
                 }
                 onPress={navigateToSettingsScreen}

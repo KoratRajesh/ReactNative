@@ -5,14 +5,22 @@ import { StyledText } from '@components';
 import styles from './styles';
 
 import type { Props } from './types';
+import { colors } from '@foundation';
 
-const PromptAnswerField = ({ answer, prompt }: Props) => {
+const PromptAnswerField = ({ answer, prompt, variant }: Props) => {
+  const backgroundStyles = {
+    backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
+  };
+  const source =
+    variant === 'blue'
+      ? require('@images/common/quoteBlue.webp')
+      : require('@images/common/quoteGreen.webp');
   return (
-    <View style={styles.innerWrapper}>
+    <View style={[styles.innerWrapper, backgroundStyles]}>
       <Image
         resizeMethod="scale"
         resizeMode="contain"
-        source={require('@images/common/quoteBlue.webp')}
+        source={source}
         style={styles.quoteImage}
       />
 

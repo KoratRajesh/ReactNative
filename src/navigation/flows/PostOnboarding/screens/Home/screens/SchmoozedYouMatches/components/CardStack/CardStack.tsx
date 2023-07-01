@@ -76,6 +76,7 @@ const SwipeableCard = ({ data, position, onSwipe }: SwipeableCardProps) => {
       <PendingMatchCard
         data={data}
         isOnTop={position === 0}
+        variant="blue"
         onAction={reactToMatch}
       />
     </AutoSwipeable>

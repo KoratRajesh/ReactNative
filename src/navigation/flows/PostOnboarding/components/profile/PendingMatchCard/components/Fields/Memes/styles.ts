@@ -1,12 +1,12 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   contentWrapper: { gap: dimensions[3] },
   coverImage: { ...StyleSheet.absoluteFillObject },
   image: {
-    borderRadius: borderRadii['md'],
+    borderRadius: 12,
     flex: 1,
     overflow: 'hidden',
   },

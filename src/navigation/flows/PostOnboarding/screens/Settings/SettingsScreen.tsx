@@ -6,7 +6,6 @@ import {
   BackWithShaftIcon,
   BottomSheetProvider,
   TopNavIconButton,
-  OutlinedText,
   ScreenFrame,
   StyledText,
   TextButton,
@@ -68,9 +67,7 @@ const SettingsScreen = ({ navigation }: Props) => {
                 size="md"
                 onPress={navigateToPreviousScreen}
               />
-              <OutlinedText shadowVariant="sm" variant="h2-pro">
-                Preferences
-              </OutlinedText>
+              <StyledText variant="h2">Preferences</StyledText>
             </View>
             {previousRouteName === 'UserProfile' ? (
               <AccountActionButtons />

@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[4],
+    gap: dimensions[3],
     justifyContent: 'space-between',
     width: '100%',
   },
@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
     gap: dimensions[3],
-    paddingBottom: dimensions[5.5],
+    // paddingBottom: 10,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
 });

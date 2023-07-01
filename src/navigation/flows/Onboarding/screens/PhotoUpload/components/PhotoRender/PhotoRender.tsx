@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { Image } from 'expo-image';
 
 import { colors, dimensions } from '@foundation';
@@ -68,10 +68,7 @@ const RenderCard = ({
   const editImage = () => editPhoto(photoData);
 
   return (
-    <Pressable
-      style={[styles.card, styles.nonEmptyCard]}
-      onPress={onPressPlusBotton}
-    >
+    <View style={[styles.card, styles.nonEmptyCard]}>
       <Image source={photoData.local} style={styles.image} />
       <Show when={photoData?.status === 'success'}>
         <EditButton onPress={editImage} />
@@ -82,7 +79,7 @@ const RenderCard = ({
           onPressPlusBotton={onPressPlusBotton}
         />
       </Show>
-    </Pressable>
+    </View>
   );
 };
 

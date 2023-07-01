@@ -65,7 +65,6 @@ const useButtonStyleProps = ({
   const shadow = size === 'lg' ? innerShadows.md : innerShadows.sm;
   const animatedShadowOffset = useDerivedValue(() => {
     const factor = bounceAnimation.value;
-
     return {
       x: showShadow ? factor * shadow.x : 0,
       y: showShadow ? factor * shadow.y : 0,

@@ -20,7 +20,6 @@ const MessagesPageHeader = ({
   onBackPress,
   onProfilePress,
 }: Props) => {
-  console.log({ avatarUrl });
   return (
     <View style={styles.header}>
       <TopNavIconButton

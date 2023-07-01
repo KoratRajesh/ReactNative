@@ -23,7 +23,7 @@ const IconButton = ({
   isDisabled = false,
   isLoading = false,
   size = 'md',
-  showShadow = false,
+  showShadow = true,
   ...props
 }: Props) => {
   const colors = colorSchemes[colorScheme];

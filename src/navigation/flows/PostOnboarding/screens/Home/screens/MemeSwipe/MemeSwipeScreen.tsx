@@ -64,7 +64,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
           <TopNavIconButton
             icon={
               <Image
-                source={require('@assets/images/meme-swipe-screen/vibe.webp')}
+                source={require('@assets/images/meme-swipe-screen/sparkles.webp')}
                 style={styles.headerIcon}
               />
             }

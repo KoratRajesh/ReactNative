@@ -9,7 +9,7 @@ import styles from './styles';
 
 import type { Props } from './types';
 
-const MusicListField = ({ data, ownerName }: Props) => {
+const MusicListField = ({ data, ownerName, variant }: Props) => {
   const modalTitle = `${ownerName}'s artists`;
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
     useModalDisclosure();
@@ -27,7 +27,7 @@ const MusicListField = ({ data, ownerName }: Props) => {
         <TileChip
           imageUrl={artist.thumbnailUrl}
           label={artist.name}
-          variant="experimental"
+          variant={variant === 'blue' ? 'experimental' : 'pending-match'}
         />
       </Pressable>
     );

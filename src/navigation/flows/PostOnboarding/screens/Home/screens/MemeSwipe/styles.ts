@@ -10,12 +10,12 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[4],
+    gap: dimensions[3],
     width: '100%',
   },
   headerIcon: {
     aspectRatio: 1 / 1,
-    height: dimensions[4],
+    height: dimensions[4.5],
   },
   headerText: { flex: 1 },
   logo: {

@@ -15,9 +15,14 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { useRef } from 'react';
 
-const PendingMatchCard = ({ isOnTop = false, data, onAction }: Props) => {
-  console.log({ data: typeof data.location });
+const PendingMatchCard = ({
+  isOnTop = false,
+  data,
+  variant,
+  onAction,
+}: Props) => {
   const floatingButtonOpacity = useSharedValue(1);
   const floatingButtonStyle = useAnimatedStyle(() => {
     return {
@@ -28,14 +33,14 @@ const PendingMatchCard = ({ isOnTop = false, data, onAction }: Props) => {
 
   const { scrollPercent, updateScrollPercent } = useScrollPercent({
     onUpdate: (percent) => {
-      const isVisible = percent < 90;
+      const isVisible = percent < 85;
       floatingButtonOpacity.value = withTiming(isVisible ? 1 : 0, {
         duration: 100,
       });
     },
   });
   const schmoozeMatch = () => onAction('schmooze');
-  // const snoozeMatch = () => onAction('snooze');
+  const snoozeMatch = () => onAction('snooze');
 
   const wrapperStyle = useAnimatedStyle(() => {
     return {
@@ -46,6 +51,9 @@ const PendingMatchCard = ({ isOnTop = false, data, onAction }: Props) => {
     };
   });
 
+  const scrollRef = useRef<ScrollView>(null);
+  console.log({ scrollPercent: scrollPercent.value });
+
   return (
     <Animated.View
       style={[
@@ -55,13 +63,18 @@ const PendingMatchCard = ({ isOnTop = false, data, onAction }: Props) => {
       ]}
     >
       <ScrollView
+        ref={scrollRef}
         bounces={false}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         onScroll={updateScrollPercent}
       >
-        <CardContent data={data} />
-        {/* <ActionSection onSchmooze={schmoozeMatch} onSnooze={snoozeMatch} /> */}
+        <CardContent
+          data={data}
+          schmoozeMatch={schmoozeMatch}
+          snoozeMatch={snoozeMatch}
+          variant={variant}
+        />
       </ScrollView>
 
       <View style={styles.scrollIndicatorWrapper}>

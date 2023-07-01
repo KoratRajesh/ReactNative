@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
     height: WAVE_HEIGHT,
     position: 'relative',
     width: '100%',
-    zIndex: 0,
+    zIndex: 1,
   },
 });
 

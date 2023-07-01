@@ -83,7 +83,10 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * In the above example, the `BackWithShaftIcon` icon will be `pink` in color irrespective
  * of the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
-const BackWithShaftIcon = ({ color, size = dimensions[4] }: Props) => {
+const BackWithShaftIcon = ({
+  color = colors.steelBlue,
+  size = dimensions[4],
+}: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 16 16" width="100%">

@@ -28,7 +28,6 @@ const getUserProfile: GetUserProfileAPI = async ({
       signal: abortSignal,
     }
   );
-
   return convertResToProfileData(data);
 };
 

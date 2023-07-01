@@ -6,6 +6,7 @@ import StyledText from '../../StyledText';
 import styles from './styles';
 
 import type { Props } from './types';
+import { colors } from '@foundation';
 
 const TileChip = ({ icon, imageUrl, label, variant = 'v1' }: Props) => {
   const isExperimental = variant === 'experimental';
@@ -14,7 +15,9 @@ const TileChip = ({ icon, imageUrl, label, variant = 'v1' }: Props) => {
     <View
       style={[
         styles.wrapper,
-        isExperimental ? styles.experimentalWrapper : null,
+        isExperimental
+          ? styles.experimentalWrapper
+          : { backgroundColor: colors.darkGreen },
       ]}
     >
       <View style={styles.contentWrapper}>
