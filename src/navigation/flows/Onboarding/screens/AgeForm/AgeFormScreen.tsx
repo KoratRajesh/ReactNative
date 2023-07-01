@@ -24,7 +24,7 @@ import type { AgeRefProps, Props } from './types';
 import { useProfileProgress } from '../../hooks';
 import { getAge } from '@utils';
 import { formatNumber } from './utils';
-import { useUserDetailsMutation } from '@hooks';
+import { useOnboardingStatus, useUserDetailsMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const DISABLED_BACKGROUND_COLOR = '#7FC3F2';
@@ -33,7 +33,7 @@ const DISABLED_ICON_COLOR = '#5993BA';
 const AgeFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
-
+  const { isWhitelistedUser } = useOnboardingStatus();
   const { isLoading, mutateAsync } = useUserDetailsMutation();
 
   const ageRef = useRef<AgeRefProps>(null);
@@ -96,7 +96,11 @@ const AgeFormScreen = ({ navigation }: Props) => {
             onPress: async () => {
               increaseProgress();
               await mutateAsync({ dob });
-              navigation.navigate('Profession');
+              if (isWhitelistedUser) {
+                navigation.navigate('Profession');
+              } else {
+                navigation.navigate('MatchPreferences');
+              }
               AnalyticsManager.logEvent({
                 eventType: EventEnum.OnboardingBasicDetails,
                 eventName: 'Age Pop-Up Confirm Button',

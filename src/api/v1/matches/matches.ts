@@ -25,7 +25,7 @@ const getMatchEquation = async ({
   if (!success) {
     throw new Error('Failed to get match equation');
   }
-
+  console.log('match', data);
   return { equation: data.match_equation };
 };
 

@@ -8,7 +8,7 @@ export { default as MatchSuggestionScreen } from './MatchSuggestion';
 export { default as MemePreferencesScreen } from './MemePreferences';
 export { default as SettingsScreen } from './Settings';
 export { default as UserProfileScreen } from './UserProfile';
-
+export { default as InviteFlowScreen } from './InviteFlow';
 export * from './AllChats';
 export * from './ArchivedChats';
 export * from './ChatMessages';
@@ -19,3 +19,4 @@ export * from './MatchSuggestion';
 export * from './MemePreferences';
 export * from './Settings';
 export * from './UserProfile';
+export * from './InviteFlow';

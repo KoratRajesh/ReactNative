@@ -36,6 +36,9 @@ export interface SignInResponse {
     auth_token: string;
     is_complete: boolean;
     user_id: number;
+    profile?: {
+      is_whitelisted_user?: boolean;
+    };
   };
 }
 

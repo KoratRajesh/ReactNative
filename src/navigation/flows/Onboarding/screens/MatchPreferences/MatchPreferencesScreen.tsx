@@ -11,17 +11,25 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { useOnboardingStatus } from '@hooks';
+import { useFinishOnboardingHandler } from '../../providers';
 
 const MatchPreferencesScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
-
+  const { isWhitelistedUser } = useOnboardingStatus();
+  const finishOnboarding = useFinishOnboardingHandler();
   const increaseProgress = useProfileProgress(
     (progress) => progress.increaseProgress
   );
   const submitHandler = () => {
     increaseProgress();
-    navigation.navigate('MemeVibe');
+    //TODO add conditional onboarding
+    if (isWhitelistedUser) {
+      navigation.navigate('MemeVibe');
+    } else {
+      finishOnboarding();
+    }
   };
 
   return (

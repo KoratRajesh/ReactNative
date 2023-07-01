@@ -47,6 +47,7 @@ interface UserProfile extends BaseProfile {
   maxMatchDistance: number;
   reviewState: ReviewState;
   watchlist?: WatchlistItem[];
+  isWhitelistedUser?: boolean;
 }
 
 export type { MatchProfile, UserProfile };

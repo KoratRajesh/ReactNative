@@ -7,6 +7,7 @@ import type {
 } from './screens';
 
 import type { ChatRoom } from '@types';
+import { InviteFlowStackParamList } from './screens/InviteFlow';
 
 const PostOnboardingFlowRoutes = [
   'AllChats',
@@ -19,6 +20,7 @@ const PostOnboardingFlowRoutes = [
   'MemePreferences',
   'Settings',
   'UserProfile',
+  'Invite',
 ] as const;
 
 type PostOnboardingFlowRoute = typeof PostOnboardingFlowRoutes[number];
@@ -40,6 +42,7 @@ type PostOnboardingFlowStackParamList = {
   MatchSuggestion: undefined;
   MemePreferences: undefined;
   Settings: undefined;
+  Invite: NavigatorScreenParams<InviteFlowStackParamList>;
   UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
 };
 

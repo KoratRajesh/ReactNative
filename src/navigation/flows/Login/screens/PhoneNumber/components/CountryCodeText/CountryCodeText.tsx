@@ -1,34 +1,27 @@
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { Show, StyledText } from '@components';
-
-import { useToast } from '@providers';
-import { useCountryCodeQuery } from '@hooks';
+import { StyledText } from '@components';
 
 import styles from './styles';
-import { colors } from '@foundation';
+
+import { useToast } from '@providers';
 
 const CountryCodeText = () => {
-  const { data: countryCode = '', isLoading } = useCountryCodeQuery();
+  // const { data: countryCode = '', isLoading } = useWelcomeApiQuery();
 
   const showToast = useToast();
   const codePressHandler = () => {
     showToast({
-      label: 'We are available in India, USA and Canada only',
+      label: 'We are available in India only',
       type: 'warning',
     });
   };
 
   return (
     <View style={styles.wrapper}>
-      <Show
-        fallback={<ActivityIndicator color={colors.vampireBlack} />}
-        when={!isLoading}
-      >
-        <Pressable onPress={codePressHandler}>
-          <StyledText variant="b1">{countryCode}</StyledText>
-        </Pressable>
-      </Show>
+      <Pressable onPress={codePressHandler}>
+        <StyledText variant="b1">+91</StyledText>
+      </Pressable>
     </View>
   );
 };
