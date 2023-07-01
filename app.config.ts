@@ -20,7 +20,7 @@ const minute =
     : `0${currentDate.getUTCMinutes()}`;
 
 const IS_STAGING = process.env.APP_VARIANT === 'staging';
-const APP_VERSION = '3.1.11';
+const APP_VERSION = '3.1.13';
 const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
@@ -41,9 +41,9 @@ const ICON_PATH = IS_STAGING
   ? './assets/icon/staging.png'
   : './assets/icon/production.png';
 
-const ADAPTIVE_ICON_PATH = IS_STAGING
-  ? './assets/adaptive-icon/staging.png'
-  : './assets/adaptive-icon/production.png';
+// const ADAPTIVE_ICON_PATH = IS_STAGING
+//   ? './assets/adaptive-icon/staging.png'
+//   : './assets/adaptive-icon/production.png';
 
 const CLOUDINARY_CLOUD_NAME = 'schmooze';
 
@@ -107,11 +107,11 @@ const config: ExpoConfig = {
 
   // Android Config
   android: {
-    adaptiveIcon: {
-      foregroundImage: ADAPTIVE_ICON_PATH,
-      backgroundColor: '#00000000',
-    },
-    versionCode: 85,
+    // adaptiveIcon: {
+    //   foregroundImage: ADAPTIVE_ICON_PATH,
+    //   backgroundColor: '#00000000',
+    // },
+    versionCode: 89,
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/google-services.json`,
     icon: ICON_PATH,
     package: ANDROID_BUNDLE_IDENTIFIER,
