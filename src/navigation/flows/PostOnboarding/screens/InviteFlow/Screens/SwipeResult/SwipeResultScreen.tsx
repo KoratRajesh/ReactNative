@@ -480,7 +480,6 @@ const BottomSheetContent = () => {
             const nameFragments = item.name.split('_');
             const pressHandler = async () => {
               const url = await captureAndShareScreenshot();
-              console.log(url);
               if (url) {
                 switch (item.name) {
                   case 'Download':

@@ -21,6 +21,7 @@ const styles = StyleSheet.create({
   },
   experimentalChipImage: { borderColor: EXPERIMENTAL_TILE_BORDER_COLOR },
   experimentalWrapper: { backgroundColor: EXPERIMENTAL_BACKGROUND_COLOR },
+  pendingMatchWrapper: { backgroundColor: colors.darkGreen },
   wrapper: {
     alignItems: 'center',
     backgroundColor: colors.white,

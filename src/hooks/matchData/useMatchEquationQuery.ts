@@ -37,7 +37,6 @@ const useMatchEquationQuery = <T = QueryData>({
         authToken,
         abortSignal: signal,
       });
-      console.log('equation', equation);
       return { equation };
     },
     enabled: isSignedIn,

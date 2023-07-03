@@ -9,7 +9,6 @@ import { Image } from 'expo-image';
 
 const PhotoCarousel = ({ data }: Props) => {
   const screenWidth = Dimensions.get('screen').width;
-  console.log(data);
 
   const imageWidth = screenWidth - dimensions[10];
   const ref = useRef<ICarouselInstance>(null);
