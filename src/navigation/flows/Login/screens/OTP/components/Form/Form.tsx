@@ -18,7 +18,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 
 const OTP_LENGTH: number = Constants.expoConfig?.extra?.otpLength;
 
-const Form = ({ countryCode, phoneNumber }: Props) => {
+const Form = ({ phoneNumber }: Props) => {
   const [otp, setOtp] = useState('');
   const [signingInData, setSigningInData] = useState<{
     isSigningIn: boolean;
@@ -66,7 +66,7 @@ const Form = ({ countryCode, phoneNumber }: Props) => {
           onChangeText={setOtp}
           onSubmitEditing={verifyOTPAndSignIn}
         />
-        <ResendOTPField countryCode={countryCode} phoneNumber={phoneNumber} />
+        <ResendOTPField countryCode={'+91'} phoneNumber={phoneNumber} />
       </View>
       <BaseButton
         isDisabled={otp.length !== OTP_LENGTH}
