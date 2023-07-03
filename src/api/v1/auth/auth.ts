@@ -28,8 +28,6 @@ const signIn = async ({ abortSignal, ...payload }: SignInPayload) => {
     platform: payload.platform,
   };
 
-  console.log(rawPayload);
-
   if (payload.phoneNumber) {
     rawPayload['phone_no'] = payload.phoneNumber;
   }
@@ -39,8 +37,6 @@ const signIn = async ({ abortSignal, ...payload }: SignInPayload) => {
     method: 'POST',
     signal: abortSignal,
   });
-
-  console.log('is Whitelisted User', data);
 
   if (!data) {
     AnalyticsManager.logEvent({

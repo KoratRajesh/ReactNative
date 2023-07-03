@@ -50,8 +50,6 @@ const useInviteSwipeContent = <T = QueryData>(options?: Options<T>) => {
         authToken,
         abortSignal: signal,
       });
-      console.log('sessionId', sessionId);
-      console.log('last status', lastStatus);
 
       const previousData = queryClient.getQueryData<QueryData>(queryKey);
 

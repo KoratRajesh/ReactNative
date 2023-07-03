@@ -27,7 +27,6 @@ const getAllMatches = async ({
       signal: abortSignal,
     }
   );
-  console.log(pending_matches.length, schmoozed_you_matches.length);
   return {
     matchWidget: transformWidgetStates(match_widget),
     pendingMatchList: transformMatchLists(pending_matches),

@@ -45,7 +45,6 @@ const useUserDetailsQuery = <T = UserProfile>({
       }
 
       const data = await getUserProfile({ authToken, abortSignal: signal });
-      console.log(data);
       setTimeout(() => saveUserDataToStorage(data), 0);
 
       return data;
@@ -136,7 +135,6 @@ const getUserDataFromStorage = () => {
     profilePhotoUrl: '',
     reviewState: ReviewState.NA,
     userId: 0,
-    occupationalStatus: 'NA',
     userMedia: [],
   };
 

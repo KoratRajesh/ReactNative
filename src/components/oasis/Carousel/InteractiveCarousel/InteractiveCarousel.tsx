@@ -27,8 +27,6 @@ const InteractiveCarousel = ({
   variant = 'normal',
 }: Props) => {
   const condition = paginationEnabled && data.length > 1;
-  const [borderRadius, setBorderRadius] = React.useState(12);
-  console.log(borderRadius);
   const ref = React.useRef<ICarouselInstance>(null);
 
   const onPressNext = () => {
@@ -117,8 +115,6 @@ const InteractiveCarousel = ({
             </View>
           );
         }}
-        onScrollBegin={() => setBorderRadius((prev) => prev - 12)}
-        onScrollEnd={() => setBorderRadius(12)}
         onProgressChange={(_, absoluteProgress) =>
           (progressValue.value = absoluteProgress)
         }
