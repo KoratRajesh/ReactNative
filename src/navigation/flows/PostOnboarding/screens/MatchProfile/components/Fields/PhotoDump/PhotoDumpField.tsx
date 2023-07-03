@@ -1,36 +1,28 @@
-import { View } from 'react-native';
-import { Image } from 'expo-image';
-
-import { Carousel, IconButton, StyledText, ThunderBoltIcon } from '@components';
+import { Dimensions, View } from 'react-native';
+import { InteractiveCarousel, StyledText } from '@components';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { dimensions } from '@foundation';
 
-const PhotoDumpField = ({ data }: Props) => {
-  const renderedImages = data.map((imageUrl) => {
-    return (
-      <View key={imageUrl} style={styles.tile}>
-        <Image source={imageUrl} style={styles.image} />
-        <View style={styles.iceBreakerWrapper}>
-          <IconButton
-            colorScheme="green"
-            icon={<ThunderBoltIcon size={dimensions[3.5]} />}
-          />
-        </View>
-      </View>
-    );
-  });
-
+const PhotoDumpField = ({ data, ownerName }: Props) => {
+  const modalTitle = `${ownerName}'s photo dump`;
+  const imageWidth = Dimensions.get('screen').width - dimensions[10];
+  const photos = data.map((pic) => pic.photoUrl);
   return (
     <View style={styles.contentWrapper}>
-      <StyledText style={styles.title} variant="b1-m">
+      <StyledText style={styles.title} variant="h4">
         My photo dump
       </StyledText>
-      <Carousel hasBullets isNested columnsPerTile={4}>
-        {renderedImages}
-      </Carousel>
+      <InteractiveCarousel
+        loop
+        paginationEnabled
+        data={photos}
+        imageHeight={400}
+        imageWidth={imageWidth}
+        modalTitle={modalTitle}
+      />
     </View>
   );
 };

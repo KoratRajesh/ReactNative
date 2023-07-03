@@ -1,0 +1,83 @@
+import { CamelCasedPropertiesDeep } from 'type-fest';
+import { Gender } from './Gender';
+
+interface MatchCompatibilityRaw {
+  pov: PovRaw[];
+}
+
+interface PovRaw {
+  post_id: number;
+  content_url: string;
+  prompt: string;
+}
+
+interface MatchDetailsRaw {
+  humor_match_percentage: number;
+  chatroom_id: string;
+  other_user_status: boolean;
+  other_user_meta: OtherUserMetaRaw;
+  location_text: string;
+}
+
+interface OtherUserMetaRaw {
+  note_text: string;
+}
+
+interface OtherUserProfileRaw {
+  prompt: string;
+  pronouns: string[];
+  user_media: UserMediaRaw[];
+  dob: Date;
+  user_id: number;
+  bio: string;
+  first_name: string;
+  gender: Gender;
+  ugc_user_data: UgcUserDataRaw;
+  watchlist: WatchlistRaw[];
+  artists: ArtistRaw[];
+  memes: string[];
+  is_profile_verified: boolean;
+  occupational_status: string;
+  work: string;
+  school: string;
+}
+
+interface ArtistRaw {
+  id: number;
+  external_id: string;
+  external_source: string;
+  title: string;
+  name: string;
+  thumbnail_url: string;
+}
+
+interface UgcUserDataRaw {
+  right_swipes: string;
+  badge_url: string;
+  total_memes: string;
+  rank: number;
+  state: string;
+}
+
+interface UserMediaRaw {
+  photo_url: string;
+  user_media_id: number;
+  media_type: string;
+}
+
+interface WatchlistRaw {
+  id: number;
+  external_id: number;
+  external_source: string;
+  title: string;
+  name: string;
+  thumbnail_url: string;
+  type: string;
+}
+
+export interface OtherProfileRaw {
+  other_user_profile: OtherUserProfileRaw;
+  match_details: MatchDetailsRaw;
+  match_compatibility: MatchCompatibilityRaw;
+}
+export type OtherProfile = CamelCasedPropertiesDeep<OtherProfileRaw>;

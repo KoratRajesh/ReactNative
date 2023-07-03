@@ -1,26 +1,18 @@
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import {
   BingeListField,
+  HumorMatchCard,
+  LocationField,
   MemesField,
   MusicListField,
   PhotoDumpField,
+  ProfessionField,
   PromptAnswerField,
 } from '../Fields';
-import {
-  ForwardIcon,
-  LocationIcon,
-  ScrollIndicator,
-  Show,
-  TextButton,
-} from '@components';
-import {
-  BasicUserDetails,
-  HumorMatchLabel,
-  ProfileLabelValueField,
-  ProfilePicTile,
-} from '../../../../components';
+import { ScrollIndicator, Show } from '@components';
+import { BasicUserDetails, ProfilePicTile } from '../../../../components';
 
 import { useOtherUserDetailsQuery, useScrollPercent } from '@hooks';
 
@@ -28,7 +20,7 @@ import { getAge } from '@utils';
 import { getHasData } from '../../utils';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 
 import type { CardWithDataProps, Props } from './types';
 
@@ -44,101 +36,96 @@ const Card = ({ userId }: CardWithDataProps) => {
 };
 
 const CardContent = ({ userData }: Props) => {
+  const { matchDetails, otherUserProfile, matchCompatibility } = userData;
   const { scrollPercent, updateScrollPercent } = useScrollPercent();
+  const variant = 'blue';
+  const profession = {
+    Work: otherUserProfile.work,
+    College: otherUserProfile.school,
+  };
 
   return (
     <View style={styles.wrapper}>
       <Animated.ScrollView
+        contentContainerStyle={{ gap: dimensions[4] }}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         style={styles.card}
         onScroll={updateScrollPercent}
       >
-        <ProfilePicTile url={userData.userMedia[0].photoUrl}>
+        <ProfilePicTile url={otherUserProfile.userMedia[0].photoUrl ?? ''}>
           <BasicUserDetails
-            age={getAge(userData.dob)}
-            name={userData.firstName}
-            pronouns={userData.pronouns}
-          >
-            <HumorMatchLabel matchPercent={81.2} />
-          </BasicUserDetails>
+            age={getAge(new Date(otherUserProfile.dob))}
+            name={otherUserProfile.firstName}
+            pronouns={otherUserProfile.pronouns}
+          />
         </ProfilePicTile>
 
-        <View style={styles.detailsWrapper}>
-          {/* Work */}
-          <Show when={!!userData.work}>
-            <ProfileLabelValueField
-              title={userData.work!}
-              icon={
-                <Image
-                  source={require('@images/common/briefcase.webp')}
-                  style={styles.fieldIcon}
-                />
-              }
-            />
-          </Show>
+        {/* TODO: Add "X factor card" card */}
+        <HumorMatchCard
+          humorScore={matchDetails.humorMatchPercentage}
+          matchName={otherUserProfile.firstName}
+          matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+          povDetails={matchCompatibility.pov}
+          // scrollPercent={scrollPercent}
+          variant={variant}
+        />
 
-          {/* Gallery */}
-          <Show when={getHasData(userData.gallery)}>
-            <PhotoDumpField data={userData.gallery!} />
-          </Show>
+        <Show when={!!profession.Work || !!profession.College}>
+          <ProfessionField profession={profession} variant={variant} />
+        </Show>
 
-          {/* Prompt-Answer */}
-          <Show when={getHasData(userData.bio) && getHasData(userData.prompt)}>
-            <PromptAnswerField
-              answer={userData.bio!}
-              prompt={userData.prompt!}
-            />
-          </Show>
+        {/* Profession Section  */}
 
-          {/* Memes */}
-          <Show when={getHasData(userData.memes)}>
-            <MemesField data={userData.memes!} />
-          </Show>
+        {/* Photo Dump */}
+        <Show when={otherUserProfile.userMedia.length > 1}>
+          <PhotoDumpField
+            data={otherUserProfile.userMedia.slice(1)}
+            ownerName={otherUserProfile.firstName}
+          />
+        </Show>
 
-          {/* Watchlist / TV Shows / Movies */}
-          <Show when={getHasData(userData.watchlist)}>
-            <BingeListField data={userData.watchlist!} />
-          </Show>
+        {/* Bio & Prompt */}
+        <Show
+          when={
+            getHasData(otherUserProfile.bio) &&
+            getHasData(otherUserProfile.prompt)
+          }
+        >
+          <PromptAnswerField
+            answer={otherUserProfile.bio!}
+            prompt={otherUserProfile.prompt!}
+            variant={variant}
+          />
+        </Show>
 
-          {/* Artists / Music List */}
-          <Show when={getHasData(userData.artists)}>
-            <MusicListField data={userData.artists!} />
-          </Show>
+        {/* Memes */}
+        <Show when={getHasData(otherUserProfile.memes)}>
+          <MemesField
+            data={otherUserProfile.memes}
+            ownerName={otherUserProfile.firstName}
+          />
+        </Show>
 
-          {/* School */}
-          <Show when={getHasData(userData.school)}>
-            {/* TODO: Add degree. */}
-            <ProfileLabelValueField
-              title={userData.school!}
-              icon={
-                <Image
-                  source={require('@images/common/school.webp')}
-                  style={styles.fieldIcon}
-                />
-              }
-            />
-          </Show>
+        {/* Watchlist */}
+        <Show when={getHasData(otherUserProfile.watchlist)}>
+          <BingeListField
+            data={otherUserProfile.watchlist}
+            ownerName={otherUserProfile.firstName}
+          />
+        </Show>
 
-          {/* Location */}
-          <Show when={getHasData(userData.location)}>
-            <ProfileLabelValueField
-              icon={<LocationIcon color={colors.trexPurple} />}
-              title={userData.location!}
-            />
-          </Show>
-        </View>
+        {/* Music List */}
+        <Show when={getHasData(otherUserProfile.artists)}>
+          <MusicListField
+            data={otherUserProfile.artists}
+            ownerName={otherUserProfile.firstName}
+            variant={variant}
+          />
+        </Show>
 
-        <View style={styles.footer}>
-          <View>
-            {/* TODO: Attach press handler. */}
-            <TextButton
-              colorScheme="red"
-              icon={<ForwardIcon size={dimensions[3]} />}
-              label="Hide & report profile"
-            />
-          </View>
-        </View>
+        {/* Location */}
+        <LocationField location={matchDetails.locationText} variant={variant} />
       </Animated.ScrollView>
 
       <View style={styles.indicatorWrapper}>

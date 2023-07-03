@@ -5,22 +5,21 @@ import { useAuth, useSignInStatus } from '../auth';
 
 import { getOtherUserProfile } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
-
-import type { MatchProfile } from '@types';
+import { OtherProfile } from '@types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
 interface Options<TData>
   extends Omit<
-    UseQueryOptions<MatchProfile, unknown, TData, string[]>,
+    UseQueryOptions<OtherProfile, unknown, TData, string[]>,
     'queryKey' | 'queryFn' | 'cacheTime' | 'select'
   > {
-  select?: (data: MatchProfile) => TData;
+  select?: (data: OtherProfile) => TData;
   userId: number;
 }
 
-const useOtherUserDetailsQuery = <T = MatchProfile>({
+const useOtherUserDetailsQuery = <T = OtherProfile>({
   userId,
   onError,
   ...options

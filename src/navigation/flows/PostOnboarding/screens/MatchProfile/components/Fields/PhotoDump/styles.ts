@@ -1,30 +1,32 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
-
-const BORDER_RADIUS = borderRadii['md'];
-const PADDING = dimensions[1];
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  contentWrapper: { gap: dimensions[3] },
-  iceBreakerWrapper: {
-    bottom: dimensions[2],
-    position: 'absolute',
-    right: dimensions[2],
+  container: {
+    alignSelf: 'center',
+    backgroundColor: colors.red,
+    borderRadius: dimensions[3],
+    height: 400,
   },
+  contentWrapper: { gap: dimensions[3] },
   image: {
     aspectRatio: 1 / 1,
-    borderRadius: BORDER_RADIUS - PADDING,
+    borderRadius: borderRadii['md'],
     overflow: 'hidden',
+  },
+  paginationStyles: {
+    alignSelf: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    position: 'absolute',
+    top: 12,
   },
   tile: {
     backgroundColor: colors.white,
-    borderColor: colors.vampireBlack,
-    borderRadius: BORDER_RADIUS,
-    borderWidth: borderWidths['normal'],
-    padding: PADDING,
+    flex: 1,
   },
-  title: { color: colors.onyx },
+  title: { color: colors.vampireBlack },
 });
 
 export default styles;

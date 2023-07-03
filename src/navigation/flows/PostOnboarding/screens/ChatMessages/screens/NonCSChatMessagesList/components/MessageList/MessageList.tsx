@@ -18,7 +18,7 @@ const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 const MessageList = ({
   chatRoomId,
   lastMessage,
-  otherUserDetails,
+  otherUserName,
   selfId,
 }: Props) => {
   const { data, fetchNextPage, isFetching } = useChatMessagesQuery({
@@ -54,7 +54,7 @@ const MessageList = ({
                 <Message
                   chatRoomId={chatRoomId}
                   data={lastMessage!}
-                  otherUserName={otherUserDetails?.firstName ?? ''}
+                  otherUserName={otherUserName ?? ''}
                   selfUserId={selfId}
                 />
               </Show>
@@ -67,7 +67,7 @@ const MessageList = ({
           <Message
             chatRoomId={chatRoomId}
             data={item}
-            otherUserName={otherUserDetails?.firstName ?? ''}
+            otherUserName={otherUserName ?? ''}
             selfUserId={selfId}
           />
         );

@@ -1,9 +1,9 @@
 import type {
   Gender,
-  MatchProfile,
   MatchReasonRaw,
   MemeSeed,
   MemeVibeRaw,
+  OtherProfile,
   ReviewState,
   UserMedia,
   UserProfile,
@@ -162,7 +162,7 @@ type UserProfilePayloadData = Partial<{
 type GetUserProfileAPI = (payload: BasePayload) => Promise<UserProfile>;
 type GetOtherUserProfileAPI = (
   payload: OtherUserPayload
-) => Promise<MatchProfile>;
+) => Promise<OtherProfile>;
 
 type SaveUserProfileAPIInputData = Nullable<
   Partial<{
