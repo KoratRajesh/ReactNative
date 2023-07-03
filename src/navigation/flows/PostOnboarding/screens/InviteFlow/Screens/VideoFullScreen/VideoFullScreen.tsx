@@ -1,6 +1,6 @@
 import { CrossIcon, IconButton } from '@components';
 import { colors, dimensions, gridSystem } from '@foundation';
-import { Video } from 'expo-av';
+import { ResizeMode, Video } from 'expo-av';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Dimensions, Pressable, View } from 'react-native';
@@ -29,6 +29,7 @@ const VideoFullScreen = ({ navigation }: Props) => {
       >
         <Video
           isLooping
+          resizeMode={ResizeMode.CONTAIN}
           shouldPlay={play}
           style={{ flex: 1, height: '100%', width: '100%' }}
           source={{

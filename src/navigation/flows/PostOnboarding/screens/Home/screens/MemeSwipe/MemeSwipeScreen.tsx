@@ -42,6 +42,18 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     data: appAvailabilityStatus,
     isLoading: isAppAvailabilityStatusLoading,
   } = useAppAvailabilityStatusQuery({});
+  // const { data: forceUpdate } = useForceUpdateQuery();
+
+  // useEffect(() => {
+  //   if (forceUpdate ?? false) {
+  //     Alert.alert(
+  //       'Alert Title',
+  //       'My Alert Msg',
+  //       [{ text: 'Update', onPress: () => console.log('OK Pressed') }],
+  //       { cancelable: false, onDismiss: () => console.log('dismissed'), }
+  //     );
+  //   }
+  // }, [forceUpdate]);
 
   const navigateToProfileScreen = () =>
     navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });

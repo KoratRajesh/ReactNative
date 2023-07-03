@@ -54,12 +54,12 @@ const HumorMatchCard = ({
   const onPressPrev = () => {
     ref.current?.scrollTo({ count: -1, animated: true });
   };
-  const carouselArray = Array.from({ length: 4 }, (_, i) => `String ${i + 1}`);
+
   return (
     <DynamicCarousel
       ref={ref}
       loop
-      data={carouselArray}
+      data={['1', ...povDetails.map((p) => p.prompt)]}
       imageHeight={imageHeight}
       imageWidth={imageWidth}
       renderItem={({ index }) => {

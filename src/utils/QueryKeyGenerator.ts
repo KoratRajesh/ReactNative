@@ -48,7 +48,7 @@ const QueryKeyGenerator = {
   AppAvailabilityStatus: () => ['meta', 'availabilityStatus'],
   CountryCode: () => ['meta', 'countryCode'],
   MatchEquation: () => ['meta', 'matchEquation'],
-
+  ForceUpdate: () => ['meta', 'forceUpdate'],
   // Misc
   ContactList: () => ['misc', 'contactList'],
   ContactSearch: (searchTerm: string) => ['misc', 'contactList', searchTerm],
