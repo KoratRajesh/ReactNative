@@ -54,12 +54,12 @@ const HumorMatchCard = ({
   const onPressPrev = () => {
     ref.current?.scrollTo({ count: -1, animated: true });
   };
-
+  const carouselArray = Array.from({ length: 4 }, (_, i) => `String ${i + 1}`);
   return (
     <DynamicCarousel
       ref={ref}
       loop
-      data={['1', '2', '3', '4']}
+      data={carouselArray}
       imageHeight={imageHeight}
       imageWidth={imageWidth}
       renderItem={({ index }) => {
@@ -67,25 +67,8 @@ const HumorMatchCard = ({
 
         if (index != 0) {
           return (
-            <View
-              style={{
-                flex: 1,
-                backgroundColor: colors.black,
-                borderRadius: 12,
-              }}
-            >
-              <View
-                style={[
-                  styles.upperDodgeContainer,
-                  {
-                    paddingTop: 40,
-                    paddingBottom: 12,
-                    alignItems: 'center',
-                    // justifyContent: 'center',
-                    paddingHorizontal: 20,
-                  },
-                ]}
-              >
+            <View style={styles.povContainer}>
+              <View style={styles.upperDodgeContainer}>
                 <StyledText style={styles.dodgeText} variant="h4">
                   {povDetails[index - 1].prompt}
                 </StyledText>
@@ -105,7 +88,7 @@ const HumorMatchCard = ({
               <Image
                 contentFit="contain"
                 source={povDetails[index - 1].contentUrl}
-                style={{ flex: 1, borderRadius: 12 }}
+                style={styles.povMeme}
               />
             </View>
           );
@@ -118,7 +101,6 @@ const HumorMatchCard = ({
               style={styles.backgroundContainer}
             >
               <View style={styles.container}>
-                {/* <Pagination  /> */}
                 <View style={styles.imageContainer}>
                   <RotatingImages
                     matchPhoto={matchProfilePhoto}

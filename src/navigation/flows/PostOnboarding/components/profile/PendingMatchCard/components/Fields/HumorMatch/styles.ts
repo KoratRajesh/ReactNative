@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   background: { ...StyleSheet.absoluteFillObject },
-  backgroundContainer: { aspectRatio: 3 / 4, borderRadius: 12 },
+  backgroundContainer: { aspectRatio: 3 / 4, borderRadius: dimensions[3] },
   backgroundImageContainer: { borderRadius: dimensions[3] },
   compatibilityContainer: {
     alignItems: 'center',
@@ -15,16 +15,16 @@ const styles = StyleSheet.create({
   dodgeImage: { height: 42, width: 50 },
   dodgeText: { alignSelf: 'center', color: colors.white, flexWrap: 'wrap' },
   fullScreenIcon: {
-    bottom: 10,
+    bottom: dimensions[2.5],
     position: 'absolute',
-    right: 10,
+    right: dimensions[2.5],
     zIndex: 3,
   },
   imageContainer: { alignSelf: 'center', marginTop: dimensions[11] },
   lowerDodgeContainer: {
     flexDirection: 'row',
     gap: 8,
-    marginHorizontal: 20,
+    marginHorizontal: dimensions[5],
   },
   nextButton: {
     aspectRatio: 1 / 5,
@@ -36,10 +36,16 @@ const styles = StyleSheet.create({
   paginationContainer: {
     alignSelf: 'center',
     flexDirection: 'row',
-    gap: 8,
+    gap: dimensions[2],
     position: 'absolute',
-    top: 12,
+    top: dimensions[3],
   },
+  povContainer: {
+    backgroundColor: colors.black,
+    borderRadius: dimensions[3],
+    flex: 1,
+  },
+  povMeme: { borderRadius: dimensions[3], flex: 1 },
   previousButton: {
     aspectRatio: 1 / 5,
     height: '100%',
@@ -52,17 +58,21 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   upperDodgeContainer: {
+    alignItems: 'center',
     flexDirection: 'row',
-    gap: 8,
+    gap: dimensions[2],
+    paddingBottom: dimensions[3],
+    paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[10],
   },
   vectorContainer: {
     alignSelf: 'center',
-    borderRadius: 12,
-    height: 100,
+    borderRadius: dimensions[3],
+    height: dimensions[25],
     justifyContent: 'center',
     width: '100%',
   },
-  vectorImageContainer: { borderRadius: 12 },
+  vectorImageContainer: { borderRadius: dimensions[3] },
 });
 
 export { styles };
