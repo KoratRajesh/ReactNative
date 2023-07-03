@@ -25,7 +25,13 @@ const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
 };
 
-const CardContent = ({ data, variant, schmoozeMatch, snoozeMatch }: Props) => {
+const CardContent = ({
+  data,
+  variant,
+  schmoozeMatch,
+  snoozeMatch,
+  scrollPercent,
+}: Props) => {
   const { matchDetails, otherUserProfile, matchCompatibility } = data;
 
   const profession = {
@@ -49,6 +55,7 @@ const CardContent = ({ data, variant, schmoozeMatch, snoozeMatch }: Props) => {
         matchName={otherUserProfile.firstName}
         matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
         povDetails={matchCompatibility.pov}
+        scrollPercent={scrollPercent}
         variant={variant}
       />
 
@@ -59,9 +66,9 @@ const CardContent = ({ data, variant, schmoozeMatch, snoozeMatch }: Props) => {
       {/* Profession Section  */}
 
       {/* Photo Dump */}
-      <Show when={getHasData(otherUserProfile.userMedia)}>
+      <Show when={otherUserProfile.userMedia.length > 1}>
         <PhotoDumpField
-          data={otherUserProfile.userMedia}
+          data={otherUserProfile.userMedia.slice(1)}
           ownerName={otherUserProfile.firstName}
         />
       </Show>
