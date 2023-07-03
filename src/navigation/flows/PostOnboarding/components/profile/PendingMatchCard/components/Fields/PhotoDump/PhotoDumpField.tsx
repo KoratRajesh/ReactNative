@@ -9,7 +9,7 @@ import { dimensions } from '@foundation';
 const PhotoDumpField = ({ data, ownerName }: Props) => {
   const modalTitle = `${ownerName}'s photo dump`;
   const imageWidth = Dimensions.get('screen').width - dimensions[10];
-  const photos = data.map((pic) => pic.photoUrl).slice(1);
+  const photos = data.map((pic) => pic.photoUrl);
   return (
     <View style={styles.contentWrapper}>
       <StyledText style={styles.title} variant="b1-m">

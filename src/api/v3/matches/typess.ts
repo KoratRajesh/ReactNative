@@ -24,21 +24,21 @@ interface MatchWidgetRaw {
 }
 
 interface WidgetDetailsRaw {
-  show_progress_bar: boolean;
-  progress_bar_state: ProgressBarStateRaw;
-  reacted_schmooze: ReactedSoozeRaw;
-  reacted_snooze: ReactedSoozeRaw;
+  show_progress_bar?: boolean;
+  progress_bar_state?: ProgressBarStateRaw;
+  reacted_schmooze?: ReactedSoozeRaw;
+  reacted_snooze?: ReactedSoozeRaw;
 }
 
 interface ProgressBarStateRaw {
-  widget_text: string;
-  meme_swipes: number;
-  widget_user_photos: string[];
+  widget_text?: string;
+  meme_swipes?: number;
+  widget_user_photos?: string[];
 }
 
 interface ReactedSoozeRaw {
-  widget_text: string;
-  widget_user_photos: string[];
+  widget_text?: string;
+  widget_user_photos?: string[];
 }
 
 interface MatchRaw {

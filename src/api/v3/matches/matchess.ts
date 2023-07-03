@@ -27,6 +27,7 @@ const getAllMatches = async ({
       signal: abortSignal,
     }
   );
+  console.log(match_widget);
   return {
     matchWidget: transformWidgetStates(match_widget),
     pendingMatchList: transformMatchLists(pending_matches),

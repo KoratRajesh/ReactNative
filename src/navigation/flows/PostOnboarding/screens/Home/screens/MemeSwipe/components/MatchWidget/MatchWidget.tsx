@@ -43,9 +43,9 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
       const { showProgressBar, progressBarState } = widgetDetails;
       if (
         showProgressBar &&
-        progressBarState.memeSwipes > MemeSwipeCountManager.swipeCount
+        (progressBarState?.memeSwipes ?? 0) > MemeSwipeCountManager.swipeCount
       ) {
-        MemeSwipeCountManager.initialize(progressBarState.memeSwipes);
+        MemeSwipeCountManager.initialize(progressBarState?.memeSwipes ?? 0);
       }
     },
   });
@@ -80,7 +80,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
       >
         <Show fallback={<LoadingState />} when={!isFetching}>
           <Show
-            when={widgetState?.widgetDetails.showProgressBar ?? true}
+            when={widgetState?.widgetDetails.showProgressBar ?? false}
             fallback={
               <PostMatchReactionState
                 profilePicList={matchData?.widgetUserPhotos ?? []}
@@ -94,7 +94,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
                 matchEquationData?.equation ?? [15, 10]
               )}
               profilePicList={
-                widgetState?.widgetDetails.progressBarState.widgetUserPhotos ??
+                widgetState?.widgetDetails.progressBarState?.widgetUserPhotos ??
                 []
               }
             />

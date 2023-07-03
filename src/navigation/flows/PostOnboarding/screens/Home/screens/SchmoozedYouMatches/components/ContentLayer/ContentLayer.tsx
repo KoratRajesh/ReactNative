@@ -24,6 +24,7 @@ const ContentLayer = () => {
     select: (data) => data.schmoozedYouMatchList,
   });
 
+  console.log('schmoozed you match list', matchList);
   const isLoadingMatches =
     isFetching && (matchList ? matchList.length === 0 : true);
   const hasMatches = !!matchList && matchList.length > 0;
