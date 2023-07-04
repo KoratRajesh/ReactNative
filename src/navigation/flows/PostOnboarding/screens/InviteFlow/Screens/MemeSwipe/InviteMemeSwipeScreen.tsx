@@ -48,7 +48,6 @@ const InviteMemeSwipeScreen = ({ navigation, route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const resetGame = route.params?.resetGame;
   const routeToResults = () => {
-    if (!resetGame) return;
     if (resetGame !== true) {
       console.log(resetGame);
       setTimeout(() => {

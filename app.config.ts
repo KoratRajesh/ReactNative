@@ -55,8 +55,13 @@ const config: ExpoConfig = {
   version: APP_VERSION,
 
   // OTA Update
-  updates: { fallbackToCacheTimeout: 0 },
-
+  updates: {
+    fallbackToCacheTimeout: 30000,
+    url: 'https://u.expo.dev/06d4d554-1fe8-4c25-85fd-59d09938130c',
+  },
+  runtimeVersion: {
+    policy: 'sdkVersion',
+  },
   // Device Properties
   orientation: 'portrait',
   userInterfaceStyle: 'light',

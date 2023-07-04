@@ -162,7 +162,9 @@ const SwipeResultScreen = ({ navigation }: Props) => {
                   width: dimensions[6],
                 }}
               />
-              <StyledText variant="h4">Schmooze thinks you are</StyledText>
+              <StyledText variant="h4">
+                Schmooze thinks you are updating to the new app
+              </StyledText>
             </View>
             <View style={styles.innerWrapper}>
               <Text style={styles.resultHeader}>{data?.personalityHeader}</Text>
@@ -438,7 +440,7 @@ const BottomSheetContent = () => {
                 color: colors.tfBlue,
               }}
             >
-              Schmooze thinks you are
+              Schmooze thinks you are updating to the new app
             </StyledText>
           </View>
           <View style={styles.shareInnerWrapper}>
@@ -483,7 +485,9 @@ const BottomSheetContent = () => {
               if (url) {
                 switch (item.name) {
                   case 'Download':
-                    saveToLibraryAsync(url ?? '');
+                    saveToLibraryAsync(
+                      Platform.OS === 'android' ? `file:///${url}` : url ?? ''
+                    );
                     break;
                   case 'Instagram_Direct':
                     shareToInstagramDirect({
