@@ -22,6 +22,8 @@ import type {
   SwipeableContentAPIRawResponse,
   DeleteBookmarkPayload,
   DeleteBookmarkResponse,
+  FetchBookmarkPayload,
+  FetchBookmarkResponse,
 } from './types';
 
 const PATH_PREFIX = '/v1/posts';
@@ -332,13 +334,49 @@ const saveInviteShareInteraction = async ({
 
 /**
  * @description
+ * Used to fetch bookmarks for the user.
+ *
+ * @endpoint `/v1/posts/bookmarks/me?offset={offset}&limit={limit}`
+ *
+ * @param {string} data.authToken - Auth token provided at the time of signing in.
+ */
+
+const fetchBookmarks = async ({
+  authToken,
+  offset,
+  limit,
+  abortSignal,
+}: FetchBookmarkPayload) => {
+  const data = await fetcher<FetchBookmarkResponse>(
+    `${PATH_PREFIX}/bookmarks/me?offset=${offset}&limit=${limit}`,
+    {
+      method: 'GET',
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+    }
+  );
+  return {
+    success: data.success,
+    bookmarks: data.data.map((bookmark) => {
+      return {
+        bookmarkId: bookmark.bookmark_id,
+        postId: bookmark.post_id,
+        type: bookmark.type,
+        contentUrl: bookmark.content_url,
+        shareUrl: bookmark.share_url,
+      };
+    }),
+  };
+};
+
+/**
+ * @description
  * Used to post bookmarks for the user.
  *
  * @endpoint `/v1/posts/interact/${postId}/bookmark`
  *
  * @param {string} data.authToken - Auth token provided at the time of signing in.
  * @param {string} data.postId - PostId that is to be bookmarked.
- * Whether the content should also have videos apart from photos.
  */
 
 const saveBookMarkInteraction = async ({
@@ -368,7 +406,6 @@ const saveBookMarkInteraction = async ({
  *
  * @param {string} data.authToken - Auth token provided at the time of signing in.
  * @param {string} data.bookmarkId - BookmarkId that is to be removed from bookmarks.
- * Whether the content should also have videos apart from photos.
  */
 
 const deleteBookMarkInteraction = async ({
@@ -389,6 +426,7 @@ const deleteBookMarkInteraction = async ({
 
 export {
   deleteBookMarkInteraction,
+  fetchBookmarks,
   getSwipeableContent,
   getInviteSwipeableContent,
   saveBookMarkInteraction,

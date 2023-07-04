@@ -9,6 +9,7 @@ import {
   ScreenFrame,
   StyledText,
   Toast,
+  BookmarkIcon,
 } from '@components';
 import { Card } from './components';
 
@@ -28,6 +29,8 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
   };
 
   const navigateToSettingsScreen = () => navigation.navigate('Settings');
+  const navigateToBookmarksScreen = () =>
+    navigation.navigate('UserProfile', { screen: 'UserProfileBookmarks' });
   const navigateToPreviousScreen = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfile,
@@ -55,17 +58,29 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
                 />
                 <StyledText variant="h2">Edit Profile</StyledText>
               </View>
+              <View style={styles.titleWrapper}>
+                <TopNavIconButton
+                  size="md"
+                  icon={
+                    <BookmarkIcon
+                      color={colors.steelBlue}
+                      size={dimensions[4]}
+                    />
+                  }
+                  onPress={navigateToBookmarksScreen}
+                />
 
-              <TopNavIconButton
-                size="md"
-                icon={
-                  <PreferenceIcon
-                    color={colors.steelBlue}
-                    size={dimensions[4]}
-                  />
-                }
-                onPress={navigateToSettingsScreen}
-              />
+                <TopNavIconButton
+                  size="md"
+                  icon={
+                    <PreferenceIcon
+                      color={colors.steelBlue}
+                      size={dimensions[4]}
+                    />
+                  }
+                  onPress={navigateToSettingsScreen}
+                />
+              </View>
             </View>
 
             <View style={styles.innerWrapper}>

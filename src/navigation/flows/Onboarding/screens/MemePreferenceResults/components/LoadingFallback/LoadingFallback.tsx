@@ -14,8 +14,8 @@ const LoadingFallback = () => {
       <StyledText style={styles.text} variant="h1">
         Great! We{`'`}re analysing your meme taste...
       </StyledText>
-      <Show when={!!animationUrl}>
-        <View>
+      <View>
+        <Show when={!!animationUrl}>
           <Rive
             autoplay
             alignment={Alignment.Center}
@@ -23,8 +23,8 @@ const LoadingFallback = () => {
             style={styles.lottie}
             url={animationUrl}
           />
-        </View>
-      </Show>
+        </Show>
+      </View>
     </View>
   );
 };
