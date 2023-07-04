@@ -10,3 +10,4 @@ export { default as useInviteSwipeContentMutation } from './useInviteSwipeConten
 export { default as useInviteResultQuery } from './useInviteResultQuery';
 export { default as useInviteShareContentMutation } from './useInviteShareContentMutation';
 export { default as useBookmarkMemeMutation } from './useBookmarkMemeMutation';
+export { default as useDeleteBookmarkMutation } from './useDeleteBookmarkMutation';

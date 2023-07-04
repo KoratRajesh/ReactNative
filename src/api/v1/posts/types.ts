@@ -172,7 +172,7 @@ export type SaveBookmarkResponse = {
 export type DeleteBookmarkPayload = {
   abortSignal?: AbortSignal;
   authToken: string;
-  postId: number;
+  bookmarkId: number;
 };
 export type DeleteBookmarkResponse = {
   success: boolean;

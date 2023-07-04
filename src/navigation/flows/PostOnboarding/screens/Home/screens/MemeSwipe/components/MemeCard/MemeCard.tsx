@@ -12,7 +12,7 @@ import UnMuteIcon from '@components/oasis/Icon/UnMuteIcon';
 import { useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, dimensions } from '@foundation';
-import { useBookmarkMemeMutation } from '@hooks';
+import { useBookmarkMemeMutation, useDeleteBookmarkMutation } from '@hooks';
 
 /**
  * This card is meant to be used in the sub-tree of `Swipeable` component (available in
@@ -35,6 +35,7 @@ const MemeCard = ({
   };
   const [bookmarkId, setBookmarkId] = useState(-1);
   const saveBookmarkMutation = useBookmarkMemeMutation({});
+  const deleteBookmarkMutation = useDeleteBookmarkMutation({});
   console.log(bookmarkId);
   const onBookmarkPress = async () => {
     if (bookmarkId < 0) {
@@ -42,8 +43,8 @@ const MemeCard = ({
       const { bookmarkId } = await saveBookmarkMutation.mutateAsync({ postId });
       setBookmarkId(bookmarkId);
     } else {
-      //
-      console.log({ bookmarkId });
+      await deleteBookmarkMutation.mutateAsync({ bookmarkId });
+      setBookmarkId(-1);
     }
   };
 

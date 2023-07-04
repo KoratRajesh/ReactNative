@@ -364,7 +364,7 @@ const saveBookMarkInteraction = async ({
  * @description
  * Used to post bookmarks for the user.
  *
- * @endpoint `/v1/posts/interact/${bookmarkId}/bookmark`
+ * @endpoint `/v1/posts/interact/bookmark/${bookmarkId}`
  *
  * @param {string} data.authToken - Auth token provided at the time of signing in.
  * @param {string} data.bookmarkId - BookmarkId that is to be removed from bookmarks.
@@ -373,13 +373,13 @@ const saveBookMarkInteraction = async ({
 
 const deleteBookMarkInteraction = async ({
   authToken,
-  postId,
   abortSignal,
+  bookmarkId,
 }: DeleteBookmarkPayload) => {
   const data = await fetcher<DeleteBookmarkResponse>(
-    `${PATH_PREFIX}/interact/${postId}/bookmark`,
+    `${PATH_PREFIX}/interact/bookmark/${bookmarkId}`,
     {
-      method: 'POST',
+      method: 'DELETE',
       headers: getHeaders({ authToken }),
       signal: abortSignal,
     }
