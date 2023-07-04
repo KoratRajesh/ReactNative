@@ -15,29 +15,36 @@ import {
   VibeSeedsSection,
 } from './components';
 
-import { ToastProvider } from '@providers';
+import { ToastProvider, useQueryClient } from '@providers';
 
 import { dimensions } from '@foundation';
 import styles from './styles';
 
 import type { Props } from './types';
 import { useState } from 'react';
-import { useSwipeableContent } from '@hooks';
+
+import { QueryKeyGenerator } from '@utils';
 
 const MemeVibeScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(dimensions[12], top) };
   const listStyle = { paddingBottom: Math.max(dimensions[20], bottom) };
   const [isPreferenceChanged, setIsPreferenceChanged] = useState(false);
-  const { refetch } = useSwipeableContent({
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
-  });
+
+  const queryClient = useQueryClient();
+  // const { refetch } = useSwipeableContent({
+  //   refetchOnWindowFocus: false,
+  //   refetchOnMount: false,
+  // });
 
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
       if (isPreferenceChanged) {
-        refetch();
+        queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
+        queryClient.invalidateQueries({
+          queryKey: QueryKeyGenerator.SwipeableMemes(),
+        });
+        // refetch();
       }
       navigation.goBack();
     }

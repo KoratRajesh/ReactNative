@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
     color: colors.onyxBlue,
   },
   image: {
-    aspectRatio: 1 / 1.5,
+    aspectRatio: 3 / 4,
     width: '100%',
   },
   innerWrapper: {

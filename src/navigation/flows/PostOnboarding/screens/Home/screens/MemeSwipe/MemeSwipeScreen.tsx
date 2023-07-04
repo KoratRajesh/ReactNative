@@ -1,4 +1,4 @@
-import { Image, Pressable, View } from 'react-native';
+import { Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
@@ -29,7 +29,7 @@ import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
 import { dimensions } from '@foundation';
 import styles from './styles';
 
-import type { ContentContainerProps, MemeSwipeAction, Props } from './types';
+import type { MemeSwipeAction, Props } from './types';
 import type { MemeSwipeableItem, PromoSwipeableItem } from '@types';
 
 const MIN_MEMES_COUNT: number =
@@ -59,8 +59,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
   const navigateToMemePreferencesScreen = () =>
     navigation.navigate('MemePreferences');
-  const navigateToMatchSuggestionsTab = () =>
-    navigation.navigate('SchmoozedYouMatches');
 
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
@@ -90,9 +88,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
               fallback={<InviteCard />}
               when={!!appAvailabilityStatus?.isLaunched}
             >
-              <ContentContainer
-                onMatchWidgetPress={navigateToMatchSuggestionsTab}
-              />
+              <ContentContainer />
             </Show>
           </Show>
         </View>
@@ -101,7 +97,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   );
 };
 
-const ContentContainer = ({ onMatchWidgetPress }: ContentContainerProps) => {
+const ContentContainer = () => {
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataList = data?.list ?? [];
   const queryClient = useQueryClient();
@@ -162,9 +158,7 @@ const ContentContainer = ({ onMatchWidgetPress }: ContentContainerProps) => {
   return (
     <>
       <MatchWidgetVisibilityDetector>
-        <Pressable onPress={onMatchWidgetPress}>
-          <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
-        </Pressable>
+        <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
       </MatchWidgetVisibilityDetector>
       <Show when={!isError}>
         <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>

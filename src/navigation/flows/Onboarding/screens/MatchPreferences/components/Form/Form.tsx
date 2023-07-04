@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
@@ -39,6 +39,16 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
 
     return [newMinAge, newMaxAge] as AgeProp;
   }, []);
+
+  useEffect(() => {
+    if (!data) {
+      return;
+    }
+
+    const { dob } = data;
+    const ageRange = calculateAge(dob);
+    if (data.firstName.length > 0) setAgeRange(ageRange);
+  }, [data, calculateAge]);
 
   const { bottom } = useSafeAreaInsets();
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };

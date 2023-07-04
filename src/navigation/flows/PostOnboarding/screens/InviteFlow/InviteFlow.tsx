@@ -5,7 +5,7 @@ import {
   ResultLoaderScreen,
   SwipeResultScreen,
   VideoFullScreen,
-} from './Screens';
+} from './screens';
 
 import { InviteFlowStackParamList } from './types';
 

@@ -17,12 +17,13 @@ import {
 
 import { useAuth } from '@hooks';
 
-import { Logger } from '@utils';
+import { Logger, QueryKeyGenerator } from '@utils';
 
 import { dimensions } from '@foundation';
 import styles from './styles';
 
 import type { DeleteSheetsRef } from './types';
+import { useQueryClient } from '@providers';
 
 const AccountActionButtons = () => {
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
@@ -90,6 +91,7 @@ const SignOutButton = () => {
 };
 
 const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
+  const queryClient = useQueryClient();
   const selectedDeleteReasonRef = useRef<string | null>(null);
 
   const deleteReasonsSheetRef = useRef<BottomSheetRef>(null);
@@ -114,11 +116,18 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
   };
 
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
+
+  const deleteAccount = async (reason) => {
+    deleteAccountFromServer(reason);
+    queryClient.invalidateQueries(QueryKeyGenerator.SelfUser());
+  };
+
   const submitFeedbackAndDeleteAccount = async (feedbackText: string) => {
     await deleteAccountFromServer(
       selectedDeleteReasonRef.current!,
       feedbackText
     );
+    queryClient.invalidateQueries(QueryKeyGenerator.SelfUser());
   };
 
   return (
@@ -127,7 +136,7 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
       <BottomSheet ref={deleteReasonsSheetRef}>
         <ReasonsBottomSheetContent
           onExceptionalReasonSelect={saveReasonAndOpenFeedbackSheet}
-          onSubmit={deleteAccountFromServer}
+          onSubmit={deleteAccount}
         />
       </BottomSheet>
 

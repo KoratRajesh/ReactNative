@@ -19,7 +19,11 @@ import type { AgeRefProps, Props } from './types';
 import { useProfileProgress } from '../../hooks';
 import { getAge } from '@utils';
 import { formatNumber } from './utils';
-import { useOnboardingStatus, useUserDetailsMutation } from '@hooks';
+import {
+  useOnboardingStatus,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const AgeFormScreen = ({ navigation }: Props) => {
@@ -28,8 +32,11 @@ const AgeFormScreen = ({ navigation }: Props) => {
   const { isWhitelistedUser } = useOnboardingStatus();
   const { isLoading, mutateAsync } = useUserDetailsMutation();
 
+  const { data: userData } = useUserDetailsQuery();
+
   const ageRef = useRef<AgeRefProps>(null);
   const [showOnCalendar, setShowOnCalendar] = useState(true);
+
   const [ageData, setAgeData] = useState<AgeData>({
     day: '',
     month: '',
@@ -41,6 +48,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
   };
 
   const { day, month, year } = ageData;
+
   const hasMaxLengthReached =
     formatNumber(day).length === 2 &&
     parseInt(month) <= 12 &&
@@ -58,6 +66,18 @@ const AgeFormScreen = ({ navigation }: Props) => {
       }
     }
   }, [ageData]);
+
+  useEffect(() => {
+    if (userData && userData.firstName.length > 0 && userData.dob) {
+      const dob = userData.dob;
+      const [day, month, year] = dob
+        .toISOString()
+        .split('T')[0]
+        .split('-')
+        .reverse();
+      setAgeData({ day, month, year });
+    }
+  }, [userData]);
 
   const increaseProgress = useProfileProgress(
     (state) => state.increaseProgress

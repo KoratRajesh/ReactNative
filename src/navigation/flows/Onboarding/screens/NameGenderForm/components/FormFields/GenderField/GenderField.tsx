@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 import { View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -13,6 +13,7 @@ import { RenderGender, Props } from './types';
 
 import { ErrorInfoIcon } from '@components/oasis/FormInputs/shared';
 import type { FormFieldRef } from '../../../types';
+import { useUserDetailsQuery } from '@hooks';
 
 const renderGenders: RenderGender = [
   { id: 1, name: 'Male' },
@@ -26,6 +27,17 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props>(
     const feedbackStyle = useAnimatedStyle(() => {
       return { opacity: withTiming(isInvalid ? 1 : 0) };
     });
+    const { data: userDetails } = useUserDetailsQuery();
+
+    useEffect(() => {
+      if (
+        userDetails &&
+        userDetails.firstName.length > 0 &&
+        userDetails.gender
+      ) {
+        setSelectedGender(userDetails.gender);
+      }
+    }, [userDetails]);
 
     useImperativeHandle(
       ref,
