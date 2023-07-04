@@ -507,7 +507,9 @@ const BottomSheetContent = () => {
               if (url) {
                 switch (item.name) {
                   case 'Download':
-                    saveToLibraryAsync(url ?? '');
+                    saveToLibraryAsync(
+                      Platform.OS === 'android' ? `file:///${url}` : url ?? ''
+                    );
                     break;
                   case 'Instagram_Direct':
                     shareToInstagramDirect({

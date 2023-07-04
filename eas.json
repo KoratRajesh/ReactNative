@@ -4,6 +4,7 @@
   },
   "build": {
     "staging": {
+      "channel": "staging",
       "env": { "APP_VARIANT": "staging" },
       "android": { "buildType": "apk" }
     },
@@ -22,11 +23,14 @@
       "ios": { "simulator": true }
     },
     "production": {
+      "channel": "production",
       "env": { "APP_VARIANT": "production" }
     },
     "production:preview": {
       "extends": "production",
-      "android": { "buildType": "apk" }
+      "channel": "preview",
+      "android": { "buildType": "apk" },
+      "ios": { "buildConfiguration": "Release" }
     },
     "production:simulator": {
       "extends": "production:preview",
