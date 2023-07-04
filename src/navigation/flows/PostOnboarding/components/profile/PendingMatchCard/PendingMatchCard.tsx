@@ -47,6 +47,12 @@ const PendingMatchCard = ({
         eventName: 'Schmooze Button Top',
         properties: { otherUserId: data.otherUserProfile.userId },
       });
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Schmooze Button',
+        properties: { otherUserId: data.otherUserProfile.userId },
+      });
     }
     onAction('schmooze');
   };
