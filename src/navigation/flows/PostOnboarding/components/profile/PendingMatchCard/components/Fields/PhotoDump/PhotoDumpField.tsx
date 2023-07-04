@@ -11,12 +11,20 @@ const PhotoDumpField = ({ data, ownerName, otherUserId }: Props) => {
   const modalTitle = `${ownerName}'s photo dump`;
   const imageWidth = Dimensions.get('screen').width - dimensions[10];
   const photos = data.map((pic) => pic.photoUrl);
-  const analyticsFn = (index: number) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchRecCard,
-      eventName: 'Tap on Pictures',
-      properties: { otherUserId, index: index + 1 },
-    });
+  const analyticsFn = (index: number, showModalFn = false) => {
+    if (showModalFn) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Expand Pictures',
+        properties: { otherUserId, index: index + 1 },
+      });
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Tap on Pictures',
+        properties: { otherUserId, index: index + 1 },
+      });
+    }
   };
   return (
     <View style={styles.contentWrapper}>

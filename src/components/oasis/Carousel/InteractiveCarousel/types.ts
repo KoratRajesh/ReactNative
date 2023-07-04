@@ -6,5 +6,5 @@ export type Props = {
   data: string[];
   modalTitle?: string;
   variant?: 'shadow' | 'normal';
-  analyticsFn?: (index: number) => void;
+  analyticsFn?: (index: number, showModalFn?: boolean) => void;
 };

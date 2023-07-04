@@ -64,7 +64,12 @@ const InteractiveCarousel = ({
           activeOffsetX: [-10, 10],
         }}
         renderItem={({ item, index }) => {
-          const showModal = () => openModal(index);
+          const showModal = () => {
+            if (analyticsFn) {
+              analyticsFn(index, true);
+            }
+            openModal(index);
+          };
 
           return (
             <View key={item} style={styles.renderItemContainer}>

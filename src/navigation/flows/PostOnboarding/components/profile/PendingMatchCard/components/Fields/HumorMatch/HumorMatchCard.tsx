@@ -70,7 +70,14 @@ const HumorMatchCard = ({
       imageHeight={imageHeight}
       imageWidth={imageWidth}
       renderItem={({ index }) => {
-        const showModal = () => openModal(index - 1);
+        const showModal = () => {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.MatchRecCard,
+            eventName: 'Expand X-Factor',
+            properties: { otherUserId: matchID, index: index + 1 },
+          });
+          openModal(index - 1);
+        };
 
         if (index != 0) {
           return (
