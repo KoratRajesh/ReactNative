@@ -3,6 +3,7 @@ export type Props = {
   humorScore: number;
   matchProfilePhoto: string;
   matchName: string;
+  matchID: number;
   povDetails: {
     postId: number;
     contentUrl: string;

@@ -21,6 +21,7 @@ export interface AnalyticsUserProperties {
 }
 
 export enum EventEnum {
+  Chatroom = 'Chatroom',
   EditProfile = 'Edit Profile',
   EditProfileGender = 'Edit Profile - Gender',
   EditProfilePronouns = 'Edit Profile - Pronouns',
@@ -33,6 +34,7 @@ export enum EventEnum {
   LoginScreen = 'Login Screen',
   OTPScreen = 'OTP Screen',
   Login = 'Login',
+  MatchRecCard = 'Match Rec Card',
   OnboardingBasicDetails = 'Onboarding Basic Details',
   OnboardingProfession = 'Onboarding Work/Study',
   OnboardingPictures = 'Onboarding Pictures',

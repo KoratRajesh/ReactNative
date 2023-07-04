@@ -4,6 +4,7 @@ import Animated from 'react-native-reanimated';
 export interface Props {
   data: UserMedia[];
   ownerName: string;
+  otherUserId: number;
 }
 
 export type PaginationProps = {

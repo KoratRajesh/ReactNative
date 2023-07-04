@@ -10,8 +10,7 @@ import { animatedIconPropAdapter } from '@utils';
 
 import { colors, dimensions } from '@foundation';
 
-import type { IconPathProps } from './types';
-import type { Props as BaseProps } from '../types';
+import type { AnimatedIconPathProps, IconPathProps, Props } from './types';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -84,13 +83,13 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * In the above example, the `BookmarkIcon` icon will be `pink` in color irrespective of
  * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
-const BookmarkIcon = ({ color, size = dimensions[4] }: BaseProps) => {
+const BookmarkIcon = ({ color, size = dimensions[4], fillColor }: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">
         <G clipPath="url(#a)">
           <Show fallback={<AnimatedIconPath />} when={!!color}>
-            <IconPath color={color} />
+            <IconPath color={color} fillColor={fillColor} />
           </Show>
         </G>
         <Defs>
@@ -103,11 +102,14 @@ const BookmarkIcon = ({ color, size = dimensions[4] }: BaseProps) => {
   );
 };
 
-const IconPath = ({ color = colors.vampireBlack }: IconPathProps) => {
+const IconPath = ({
+  color = colors.vampireBlack,
+  fillColor = colors.transparent,
+}: IconPathProps) => {
   return (
     <Path
       d="M19.457 20.136a.885.885 0 01-1.491.58l-4.867-4.6a1.6 1.6 0 00-2.198 0l-4.866 4.6a.885.885 0 01-1.491-.58 116.48 116.48 0 01-.076-15.2C4.566 3.277 5.958 2 7.622 2h8.757c1.664 0 3.055 1.275 3.154 2.937.3 5.062.285 10.138-.076 15.2z"
-      fill={colors.transparent}
+      fill={fillColor}
       stroke={color}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -116,7 +118,9 @@ const IconPath = ({ color = colors.vampireBlack }: IconPathProps) => {
   );
 };
 
-const AnimatedIconPath = () => {
+const AnimatedIconPath = ({
+  fillColor = colors.transparent,
+}: AnimatedIconPathProps) => {
   const animatedColor = useAnimatedIconColor();
   const animatedProps = useAnimatedProps(
     () => ({ stroke: animatedColor.value }),
@@ -128,6 +132,7 @@ const AnimatedIconPath = () => {
     <AnimatedPath
       animatedProps={animatedProps}
       d="M19.457 20.136a.885.885 0 01-1.491.58l-4.867-4.6a1.6 1.6 0 00-2.198 0l-4.866 4.6a.885.885 0 01-1.491-.58 116.48 116.48 0 01-.076-15.2C4.566 3.277 5.958 2 7.622 2h8.757c1.664 0 3.055 1.275 3.154 2.937.3 5.062.285 10.138-.076 15.2z"
+      fill={fillColor}
       strokeLinecap="round"
       strokeLinejoin="round"
       strokeWidth={1.6}

@@ -37,7 +37,7 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
         </View>
         <View style={styles.card}>
           <Image
-            contentFit="fill"
+            contentFit="contain"
             source={route.params.profilePic}
             style={styles.image}
           />

@@ -235,6 +235,7 @@ const useAuth = create<Auth>((set, get) => ({
     if (!token) {
       throw new Error('User not authenticated!');
     }
+
     await GoogleSignin.signOut();
     await auth().signOut();
     await deleteUser({ authToken: token, reason, moreText });

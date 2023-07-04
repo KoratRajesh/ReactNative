@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: dimensions[3],
     flex: 1,
-    height: Dimensions.get('window').width / 2.5,
+    height: Dimensions.get('window').width / 2,
     justifyContent: 'center',
     minWidth: '33%',
   },

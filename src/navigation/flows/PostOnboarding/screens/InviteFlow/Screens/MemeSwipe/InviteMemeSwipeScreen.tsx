@@ -47,9 +47,15 @@ import { QueryData } from '@hooks/memeData/useInviteResultQuery';
 const InviteMemeSwipeScreen = ({ navigation, route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const resetGame = route.params?.resetGame;
+
+  const { data } = useInviteSwipeContent();
+
+  const lastStatus = data?.lastStatus ?? null;
+
   const routeToResults = () => {
-    if (resetGame !== true) {
-      console.log(resetGame);
+    // if (!resetGame) return;
+
+    if (resetGame !== true && !!lastStatus?.personality_text) {
       setTimeout(() => {
         navigation.navigate('SwipeResult');
       }, 0);

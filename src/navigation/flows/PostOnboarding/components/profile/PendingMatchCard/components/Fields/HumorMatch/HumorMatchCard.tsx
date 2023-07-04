@@ -15,6 +15,7 @@ import { useModalDisclosure, useUserDetailsQuery } from '@hooks';
 import { useRef } from 'react';
 import { ICarouselInstance } from 'react-native-reanimated-carousel';
 import ImageListModal from '../../../../ImageListModal/ImageListModal';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const HumorMatchCard = ({
   variant,
@@ -22,6 +23,7 @@ const HumorMatchCard = ({
   matchName,
   matchProfilePhoto,
   povDetails,
+  matchID,
 }: Props) => {
   const { data: selfPhoto } = useUserDetailsQuery({
     select: (data) => data.userMedia,
@@ -48,7 +50,12 @@ const HumorMatchCard = ({
 
   const ref = useRef<ICarouselInstance>(null);
 
-  const onPressNext = () => {
+  const onPressNext = (index: number) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Tap on X-Factor',
+      properties: { otherUserId: matchID, index: index + 1 },
+    });
     ref.current?.scrollTo({ count: 1, animated: true });
   };
   const onPressPrev = () => {
@@ -63,7 +70,14 @@ const HumorMatchCard = ({
       imageHeight={imageHeight}
       imageWidth={imageWidth}
       renderItem={({ index }) => {
-        const showModal = () => openModal(index - 1);
+        const showModal = () => {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.MatchRecCard,
+            eventName: 'Expand X-Factor',
+            properties: { otherUserId: matchID, index: index + 1 },
+          });
+          openModal(index - 1);
+        };
 
         if (index != 0) {
           return (
@@ -74,7 +88,10 @@ const HumorMatchCard = ({
                 </StyledText>
               </View>
               <Pressable style={styles.previousButton} onPress={onPressPrev} />
-              <Pressable style={styles.nextButton} onPress={onPressNext} />
+              <Pressable
+                style={styles.nextButton}
+                onPress={() => onPressNext(index)}
+              />
               <View style={styles.fullScreenIcon}>
                 <IconButton
                   colorScheme="white"
@@ -112,7 +129,10 @@ const HumorMatchCard = ({
                   style={styles.previousButton}
                   onPress={onPressPrev}
                 />
-                <Pressable style={styles.nextButton} onPress={onPressNext} />
+                <Pressable
+                  style={styles.nextButton}
+                  onPress={() => onPressNext(index)}
+                />
 
                 <View style={styles.compatibilityContainer}>
                   <StyledText style={compatibilityTextStyles} variant="h4">

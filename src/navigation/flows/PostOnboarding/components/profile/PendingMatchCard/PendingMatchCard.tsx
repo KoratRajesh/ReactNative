@@ -16,6 +16,7 @@ import { dimensions } from '@foundation';
 
 import type { Props } from './types';
 import { useRef } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const PendingMatchCard = ({
   isOnTop = false,
@@ -39,7 +40,22 @@ const PendingMatchCard = ({
       });
     },
   });
-  const schmoozeMatch = () => onAction('schmooze');
+  const schmoozeMatch = (floatingButton = false) => {
+    if (floatingButton) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Schmooze Button Top',
+        properties: { otherUserId: data.otherUserProfile.userId },
+      });
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Schmooze Button',
+        properties: { otherUserId: data.otherUserProfile.userId },
+      });
+    }
+    onAction('schmooze');
+  };
   const snoozeMatch = () => onAction('snooze');
 
   const wrapperStyle = useAnimatedStyle(() => {
@@ -89,7 +105,7 @@ const PendingMatchCard = ({
               style={styles.floatingButtonIcon}
             />
           }
-          onPress={schmoozeMatch}
+          onPress={() => schmoozeMatch(true)}
         />
       </Animated.View>
     </Animated.View>

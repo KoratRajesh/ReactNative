@@ -16,8 +16,12 @@ import type {
   SaveMemeStatusAPIRawResponse,
   SaveShareMemeInteractionAPIPayload,
   SaveShareMemeInteractionRequestBody,
+  SaveBookmarkPayload,
+  SaveBookmarkResponse,
   SwipeableContentAPIPayload,
   SwipeableContentAPIRawResponse,
+  DeleteBookmarkPayload,
+  DeleteBookmarkResponse,
 } from './types';
 
 const PATH_PREFIX = '/v1/posts';
@@ -326,9 +330,68 @@ const saveInviteShareInteraction = async ({
   return data;
 };
 
+/**
+ * @description
+ * Used to post bookmarks for the user.
+ *
+ * @endpoint `/v1/posts/interact/${postId}/bookmark`
+ *
+ * @param {string} data.authToken - Auth token provided at the time of signing in.
+ * @param {string} data.postId - PostId that is to be bookmarked.
+ * Whether the content should also have videos apart from photos.
+ */
+
+const saveBookMarkInteraction = async ({
+  authToken,
+  postId,
+  abortSignal,
+}: SaveBookmarkPayload) => {
+  const data = await fetcher<SaveBookmarkResponse>(
+    `${PATH_PREFIX}/interact/${postId}/bookmark`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+    }
+  );
+  return {
+    success: data.success,
+    bookmarkId: data.data.bookmark_id,
+  };
+};
+
+/**
+ * @description
+ * Used to post bookmarks for the user.
+ *
+ * @endpoint `/v1/posts/interact/bookmark/${bookmarkId}`
+ *
+ * @param {string} data.authToken - Auth token provided at the time of signing in.
+ * @param {string} data.bookmarkId - BookmarkId that is to be removed from bookmarks.
+ * Whether the content should also have videos apart from photos.
+ */
+
+const deleteBookMarkInteraction = async ({
+  authToken,
+  abortSignal,
+  bookmarkId,
+}: DeleteBookmarkPayload) => {
+  const data = await fetcher<DeleteBookmarkResponse>(
+    `${PATH_PREFIX}/interact/bookmark/${bookmarkId}`,
+    {
+      method: 'DELETE',
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+    }
+  );
+  return data;
+};
+
 export {
+  deleteBookMarkInteraction,
   getSwipeableContent,
   getInviteSwipeableContent,
+  saveBookMarkInteraction,
   saveMemeStatus,
   saveInviteMemeInteraction,
   saveShareMemeInteraction,

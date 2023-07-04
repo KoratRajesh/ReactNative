@@ -55,7 +55,7 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
         }
 
         return {
-          list: [...list, ...oldList],
+          list: [...oldList, ...list],
           isFinalSuggestion: isLastBatch,
         };
       } else {

@@ -77,12 +77,23 @@ const SwipeResultScreen = ({ navigation }: Props) => {
     // if (navigation.canGoBack()) {
     //   navigation.goBack();
     // }
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.PreLaunch,
-      eventName: 'Cross Button',
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.PreLaunch,
+    //   eventName: 'Cross Button',
+    // });
     setShowModal(true);
   };
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PreLaunch,
+      eventName: 'Result Appeared',
+      properties: {
+        sessionId: data?.sessionId ?? '',
+        personality: data?.personalityHeader ?? '',
+      },
+    });
+  }, [data]);
 
   const closeModal = () => {
     AnalyticsManager.logEvent({
@@ -146,6 +157,19 @@ const SwipeResultScreen = ({ navigation }: Props) => {
     if (asset === null) setAsset(imageSources['Female']);
   }
 
+  useEffect(
+    () =>
+      navigation.addListener('beforeRemove', (e) => {
+        // Prevent default behavior of leaving the screen
+
+        if (e.data.action.type === 'GO_BACK') e.preventDefault();
+
+        // Prompt the user before leaving the screen
+        setShowModal(true);
+      }),
+    [navigation]
+  );
+
   return (
     <BottomSheetProvider>
       <View style={[styles.wrapper, { paddingTop: top }]}>
@@ -169,7 +193,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
               <Text style={styles.resultText}>{data?.personalityText}</Text>
             </View>
             <StyledText style={{ alignSelf: 'center' }} variant="c1-m">
-              🥳 {data?.shareCount} people shared with there friends
+              🥳 {data?.shareCount} people shared with their friends
             </StyledText>
             <View style={styles.shareWrapper}>
               <View style={{ flex: 1 }}>
@@ -227,7 +251,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
                 style={{ height: dimensions[8], aspectRatio: 1 / 1 }}
               />
               <StyledText variant="h4">
-                Still wondering how schmooze {'\n'} works
+                Still wondering how schmooze {'\n'} works?
               </StyledText>
             </View>
             <Pressable onPress={onPressVideo}>

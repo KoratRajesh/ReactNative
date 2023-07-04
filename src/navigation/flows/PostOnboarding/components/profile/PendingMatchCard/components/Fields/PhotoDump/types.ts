@@ -3,6 +3,7 @@ import Animated from 'react-native-reanimated';
 
 export interface Props {
   data: UserMedia[];
+  otherUserId: number;
   ownerName: string;
 }
 
