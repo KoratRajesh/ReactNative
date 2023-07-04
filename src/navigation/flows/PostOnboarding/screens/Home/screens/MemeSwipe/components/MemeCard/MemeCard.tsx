@@ -12,6 +12,7 @@ import UnMuteIcon from '@components/oasis/Icon/UnMuteIcon';
 import { useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, dimensions } from '@foundation';
+import { useBookmarkMemeMutation, useDeleteBookmarkMutation } from '@hooks';
 
 /**
  * This card is meant to be used in the sub-tree of `Swipeable` component (available in
@@ -31,6 +32,20 @@ const MemeCard = ({
   const showButtons = !hideButtons;
   const onPressMute = () => {
     setIsMuted(!isMuted);
+  };
+  const [bookmarkId, setBookmarkId] = useState(-1);
+  const saveBookmarkMutation = useBookmarkMemeMutation({});
+  const deleteBookmarkMutation = useDeleteBookmarkMutation({});
+  console.log(bookmarkId);
+  const onBookmarkPress = async () => {
+    if (bookmarkId < 0) {
+      const postId = data.id;
+      const { bookmarkId } = await saveBookmarkMutation.mutateAsync({ postId });
+      setBookmarkId(bookmarkId);
+    } else {
+      await deleteBookmarkMutation.mutateAsync({ bookmarkId });
+      setBookmarkId(-1);
+    }
   };
 
   return (
@@ -56,8 +71,14 @@ const MemeCard = ({
                 <ShareIcon color={colors.white} size={dimensions[5]} />
               </Pressable>
               {/* TODO: Add bookmark functionality. */}
-              <Pressable onPress={() => console.log('hey there')}>
-                <BookmarkIcon color={colors.white} size={dimensions[5]} />
+              <Pressable onPress={onBookmarkPress}>
+                <BookmarkIcon
+                  color={colors.white}
+                  size={dimensions[5]}
+                  fillColor={
+                    bookmarkId < 0 ? colors.transparent : colors.steelBlue
+                  }
+                />
               </Pressable>
             </View>
             {isVideo ? (
