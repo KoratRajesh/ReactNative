@@ -32,6 +32,7 @@ const BingeListField = ({ data, ownerName }: Props) => {
         <FlatList
           horizontal
           data={data}
+          showsHorizontalScrollIndicator={false}
           renderItem={({ item, index }) => {
             const showModal = () => openModal(index);
 

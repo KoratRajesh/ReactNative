@@ -52,6 +52,7 @@ Props) => {
       {/* TODO: Add "X factor card" card */}
       <HumorMatchCard
         humorScore={matchDetails.humorMatchPercentage}
+        matchID={otherUserProfile.userId}
         matchName={otherUserProfile.firstName}
         matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
         povDetails={matchCompatibility.pov}
@@ -69,6 +70,7 @@ Props) => {
       <Show when={otherUserProfile.userMedia.length > 1}>
         <PhotoDumpField
           data={otherUserProfile.userMedia.slice(1)}
+          otherUserId={otherUserProfile.userId}
           ownerName={otherUserProfile.firstName}
         />
       </Show>
@@ -91,6 +93,7 @@ Props) => {
       <Show when={getHasData(otherUserProfile.memes)}>
         <MemesField
           data={otherUserProfile.memes}
+          otherUserId={otherUserProfile.userId}
           ownerName={otherUserProfile.firstName}
         />
       </Show>

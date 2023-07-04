@@ -12,6 +12,7 @@ import { dimensions } from '@foundation';
 
 import type { Props } from './types';
 import { ChatRoomUser } from '@types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -43,6 +44,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const navigateToMatchProfileScreen = () => {
     if (otherUserData) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Chatroom,
+        eventName: 'Tap on Profile',
+        properties: { otherUserId: otherUserData.userId },
+      });
       navigation.navigate('MatchProfile', {
         chatRoomId,
         userId: otherUserData.userId,

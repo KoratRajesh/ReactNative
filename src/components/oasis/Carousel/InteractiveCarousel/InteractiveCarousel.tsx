@@ -18,6 +18,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 
 const InteractiveCarousel = ({
+  analyticsFn,
   data,
   imageHeight,
   imageWidth,
@@ -29,7 +30,10 @@ const InteractiveCarousel = ({
   const condition = paginationEnabled && data.length > 1;
   const ref = React.useRef<ICarouselInstance>(null);
 
-  const onPressNext = () => {
+  const onPressNext = (index: number) => {
+    if (analyticsFn) {
+      analyticsFn(index);
+    }
     ref.current?.scrollTo({ count: 1, animated: true });
   };
   const onPressPrev = () => {
@@ -89,7 +93,10 @@ const InteractiveCarousel = ({
                 />
               </Show>
               <Pressable style={styles.previousButton} onPress={onPressPrev} />
-              <Pressable style={styles.nextButton} onPress={onPressNext} />
+              <Pressable
+                style={styles.nextButton}
+                onPress={() => onPressNext(index)}
+              />
               <View style={styles.fullScreenIcon}>
                 <IconButton
                   colorScheme="white"

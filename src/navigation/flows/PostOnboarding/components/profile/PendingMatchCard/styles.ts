@@ -50,8 +50,6 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     borderColor: colors.philippineGray,
-    // borderRadius: CARD_RADIUS,
-    // borderWidth: CARD_WIDTH,
     flex: 1,
   },
 });

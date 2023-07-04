@@ -6,10 +6,18 @@ import styles from './styles';
 
 import type { Props } from './types';
 import { dimensions } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 
-const MemesField = ({ data, ownerName }: Props) => {
+const MemesField = ({ data, ownerName, otherUserId }: Props) => {
   const modalTitle = `${ownerName}'s Memes`;
   const imageWidth = Dimensions.get('screen').width - dimensions[10];
+  const analyticsFn = (index: number) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'Tap on Memes',
+      properties: { otherUserId, index: index + 1 },
+    });
+  };
 
   return (
     <View style={styles.contentWrapper}>
@@ -19,6 +27,7 @@ const MemesField = ({ data, ownerName }: Props) => {
       <InteractiveCarousel
         loop
         paginationEnabled
+        analyticsFn={analyticsFn}
         data={data}
         imageHeight={400}
         imageWidth={imageWidth}

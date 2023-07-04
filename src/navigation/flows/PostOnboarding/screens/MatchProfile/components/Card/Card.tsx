@@ -64,10 +64,10 @@ const CardContent = ({ userData }: Props) => {
         {/* TODO: Add "X factor card" card */}
         <HumorMatchCard
           humorScore={matchDetails.humorMatchPercentage}
+          matchID={otherUserProfile.userId}
           matchName={otherUserProfile.firstName}
           matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
           povDetails={matchCompatibility.pov}
-          // scrollPercent={scrollPercent}
           variant={variant}
         />
 
@@ -81,6 +81,7 @@ const CardContent = ({ userData }: Props) => {
         <Show when={otherUserProfile.userMedia.length > 1}>
           <PhotoDumpField
             data={otherUserProfile.userMedia.slice(1)}
+            otherUserId={otherUserProfile.userId}
             ownerName={otherUserProfile.firstName}
           />
         </Show>
@@ -93,8 +94,8 @@ const CardContent = ({ userData }: Props) => {
           }
         >
           <PromptAnswerField
-            answer={otherUserProfile.bio!}
-            prompt={otherUserProfile.prompt!}
+            answer={otherUserProfile.bio}
+            prompt={otherUserProfile.prompt}
             variant={variant}
           />
         </Show>
@@ -103,6 +104,7 @@ const CardContent = ({ userData }: Props) => {
         <Show when={getHasData(otherUserProfile.memes)}>
           <MemesField
             data={otherUserProfile.memes}
+            otherUserId={otherUserProfile.userId}
             ownerName={otherUserProfile.firstName}
           />
         </Show>
