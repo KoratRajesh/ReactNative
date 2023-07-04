@@ -162,9 +162,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
                   width: dimensions[6],
                 }}
               />
-              <StyledText variant="h4">
-                Schmooze thinks you are updating to the new app
-              </StyledText>
+              <StyledText variant="h4">Schmooze thinks you are</StyledText>
             </View>
             <View style={styles.innerWrapper}>
               <Text style={styles.resultHeader}>{data?.personalityHeader}</Text>
@@ -440,7 +438,7 @@ const BottomSheetContent = () => {
                 color: colors.tfBlue,
               }}
             >
-              Schmooze thinks you are updating to the new app
+              Schmooze thinks you are
             </StyledText>
           </View>
           <View style={styles.shareInnerWrapper}>

@@ -60,7 +60,7 @@ const config: ExpoConfig = {
     url: 'https://u.expo.dev/06d4d554-1fe8-4c25-85fd-59d09938130c',
   },
   runtimeVersion: {
-    policy: 'sdkVersion',
+    policy: 'appVersion',
   },
   // Device Properties
   orientation: 'portrait',
