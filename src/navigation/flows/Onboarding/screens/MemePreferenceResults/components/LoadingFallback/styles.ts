@@ -1,20 +1,19 @@
 import { StyleSheet } from 'react-native';
 
-import { dimensions, gridSystem } from '@foundation';
+import { gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
+  background: {
+    ...StyleSheet.absoluteFillObject,
+  },
   lottie: {
-    aspectRatio: 1 / 1,
-    width: '100%',
+    aspectRatio: 1,
   },
   text: { textAlign: 'center' },
   wrapper: {
-    alignItems: 'center',
     flex: 1,
-    gap: dimensions[2],
     justifyContent: 'center',
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
-    position: 'relative',
   },
 });
 
