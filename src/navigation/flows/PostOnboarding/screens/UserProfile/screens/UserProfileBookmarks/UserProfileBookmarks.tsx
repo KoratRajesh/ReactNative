@@ -10,25 +10,29 @@ import {
 import { colors, dimensions } from '@foundation';
 
 import { styles } from './styles';
-import type { Props } from './types';
-import { FlatList } from 'react-native-gesture-handler';
+import type { Bookmark, Props } from './types';
+import { FlatList, RefreshControl } from 'react-native-gesture-handler';
 import { Image } from 'expo-image';
 import { useBookmarkQuery, useModalDisclosure } from '@hooks';
 import { useState } from 'react';
+import { MemeCard } from './components';
 
 const UserProfileBookmarks = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
-  const { data } = useBookmarkQuery();
-  const bookmarks = data?.pages.flatMap((page) => page.bookmarks) || [];
-  const [currentUrl, setCurrentUrl] = useState('');
-
+  const [currentBookmark, setCurrentBookmark] = useState<Bookmark>();
   const { isModalOpen, closeModal, openModal } = useModalDisclosure();
+  const [offset, setOffset] = useState(0);
+  const { data, isFetching, refetch } = useBookmarkQuery({ offset });
 
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
+  };
+
+  const removeBookmark = () => {
+    closeModal();
   };
 
   return (
@@ -49,25 +53,41 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
         </View>
         <View style={styles.innerWrapper}>
           <FlatList
-            data={bookmarks}
+            contentContainerStyle={{ height: '100%' }}
+            data={data?.bookmarks}
             numColumns={2}
+            refreshControl={
+              <RefreshControl refreshing={isFetching} onRefresh={refetch} />
+            }
             renderItem={({ item }) => {
+              if (item.postId == 0) {
+                return (
+                  <View
+                    style={[
+                      styles.mediaStyles,
+                      { backgroundColor: colors.transparent },
+                    ]}
+                  />
+                );
+              }
               return (
                 <Pressable
                   style={styles.mediaStyles}
                   onPress={() => {
                     openModal();
-                    setCurrentUrl(item.contentUrl);
+                    setCurrentBookmark(item);
                   }}
                 >
                   <Image
-                    contentFit="cover"
+                    contentFit="fill"
                     source={item.contentUrl}
                     style={styles.imageStyle}
                   />
                 </Pressable>
               );
             }}
+            onEndReached={() => setOffset((prev) => prev + 1)}
+            onEndReachedThreshold={0.9}
           />
         </View>
       </View>
@@ -77,10 +97,10 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
             <BlurView style={styles.background} />
           </Pressable>
           <View style={styles.carouselWrapper}>
-            <Image
-              contentFit="contain"
-              source={currentUrl}
-              style={styles.imageStyle}
+            <MemeCard
+              data={currentBookmark!}
+              removeBookmark={removeBookmark}
+              onSharePress={() => console.log('hey there')}
             />
           </View>
         </View>

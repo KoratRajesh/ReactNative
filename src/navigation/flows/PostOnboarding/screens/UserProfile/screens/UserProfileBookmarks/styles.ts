@@ -1,11 +1,12 @@
 import { dimensions, gridSystem } from '@foundation';
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   background: { flex: 1 },
   backgroundWrapper: { ...StyleSheet.absoluteFillObject },
   carouselWrapper: {
     aspectRatio: 4 / 5,
+    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
     width: '100%',
   },
   headerWrapper: {
@@ -20,10 +21,11 @@ const styles = StyleSheet.create({
   },
   innerWrapper: {},
   mediaStyles: {
+    alignSelf: 'center',
     borderRadius: dimensions[3],
-    flex: 1,
     height: dimensions[45],
     margin: dimensions[1],
+    width: (Dimensions.get('screen').width - 16) / 2,
   },
   modalWrapper: {
     flex: 1,

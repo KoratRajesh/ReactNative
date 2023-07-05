@@ -9,8 +9,7 @@ const transformWidgetState = (rawWidget: MatchWidgetRaw) => {
     reacted_snooze,
     show_progress_bar,
   } = widget_details;
-  console.log('show_widget', show_widget);
-  console.log('widget_details', widget_details);
+
   const widgetState: MatchWidget = {
     showWidget: show_widget,
     widgetDetails: {

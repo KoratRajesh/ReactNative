@@ -5,3 +5,4 @@ export { default as ScrollIndicator } from './ScrollIndicator';
 export * from './Experimental_ImageWithDetailTile';
 export * from './RadioTile';
 export * from './ScrollIndicator';
+export * from './Card';

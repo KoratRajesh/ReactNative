@@ -26,7 +26,7 @@ const QueryKeyGenerator = {
   OtherUser: (userId: number) => ['users', userId],
   SelfUser: () => ['users', 'self'],
   SelfUserMemeSeeds: () => ['users', 'self', 'seeds'],
-  BookmardData: () => ['bookmark', 'users'],
+  BookmarkData: () => ['bookmark', 'users'],
 
   // User profile data sources
   ArtistSearch: (searchTerm: string) => ['profile', 'artistList', searchTerm],
