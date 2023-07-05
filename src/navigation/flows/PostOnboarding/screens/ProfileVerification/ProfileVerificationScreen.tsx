@@ -12,7 +12,7 @@ import type { ProfileVerificationScreenStackParamList } from './types';
 const ProfileVerificationScreenStack =
   createNativeStackNavigator<ProfileVerificationScreenStackParamList>();
 
-const UserProfileScreen = () => {
+const ProfileVerificationScreen = () => {
   return (
     <ProfileVerificationScreenStack.Navigator
       initialRouteName="VerificationInstructions"
@@ -30,4 +30,4 @@ const UserProfileScreen = () => {
   );
 };
 
-export default UserProfileScreen;
+export default ProfileVerificationScreen;

@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 
 import {
   BackWithShaftIcon,
-  Experimental_Button,
+  BaseButton,
   IconButton,
   ScreenFrame,
   StyledText,
@@ -102,7 +102,7 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
             marginTop: dimensions[4],
           }}
         >
-          <Experimental_Button label="Verify Me" onPress={onPress} />
+          <BaseButton label="Verify Me" onPress={onPress} />
         </View>
       </View>
     </ScreenFrame>

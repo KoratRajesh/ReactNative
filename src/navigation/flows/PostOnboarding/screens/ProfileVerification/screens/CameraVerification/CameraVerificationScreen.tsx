@@ -22,6 +22,7 @@ import {
   FaceDetectorLandmarks,
   FaceDetectorMode,
 } from 'expo-face-detector';
+import { uploadImageToCloudinary } from '@api';
 
 const CameraVerificationScreen = ({ navigation }: Props) => {
   const navigateToPreviousScreen = () => {
@@ -301,14 +302,35 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
     };
     requestPermissions();
   }, []);
-
+  const [isCameraVisible, setIsCameraVisible] = useState(true);
   useEffect(() => {
     if (state.processComplete) {
-      setTimeout(() => {
-        navigation.goBack();
-      }, 2500);
+      const takePhoto = async () => {
+        if (cameraRef.current && isCameraVisible) {
+          console.log('taking photo');
+
+          const picture = await cameraRef.current.takePictureAsync({
+            base64: true,
+          });
+          setTimeout(() => {
+            setIsCameraVisible(false);
+          }, 2500);
+          try {
+            const url = await uploadImageToCloudinary({
+              base64: `data:image/png;base64,${picture.base64 ?? ''}`,
+              type: 'USER_PIC',
+            });
+            console.log('url', url);
+          } catch (e) {
+            console.log(e);
+          }
+        } else {
+          navigation.goBack();
+        }
+      };
+      takePhoto();
     }
-  }, [navigation, state.processComplete]);
+  }, [navigation, state.processComplete, isCameraVisible]);
 
   const style = {
     borderColor: '#E1F5A2',
@@ -348,7 +370,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
           style={styles.faceImage}
         />
         <StyledText>Position your face inside circle</StyledText>
-        {state.processComplete ? (
+        {!isCameraVisible ? (
           <AnimatedLottieView
             autoPlay
             loop={false}

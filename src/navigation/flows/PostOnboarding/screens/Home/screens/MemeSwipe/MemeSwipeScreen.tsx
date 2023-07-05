@@ -56,7 +56,9 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   // }, [forceUpdate]);
 
   const navigateToProfileScreen = () =>
-    navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
+    navigation.navigate('ProfileVerification', {
+      screen: 'VerificationInstructions',
+    });
   const navigateToMemePreferencesScreen = () =>
     navigation.navigate('MemePreferences');
 
