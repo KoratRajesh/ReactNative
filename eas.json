@@ -29,8 +29,7 @@
     "production:preview": {
       "extends": "production",
       "channel": "preview",
-      "android": { "buildType": "apk" },
-      "ios": { "buildConfiguration": "Release" }
+      "android": { "buildType": "apk" }
     },
     "production:simulator": {
       "extends": "production:preview",
