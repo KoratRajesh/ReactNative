@@ -1,9 +1,10 @@
-import { Modal, Pressable, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   BackWithShaftIcon,
   BlurView,
   ScreenFrame,
+  Show,
   StyledText,
   TopNavIconButton,
 } from '@components';
@@ -11,11 +12,11 @@ import { colors, dimensions } from '@foundation';
 
 import { styles } from './styles';
 import type { Bookmark, Props } from './types';
-import { FlatList, RefreshControl } from 'react-native-gesture-handler';
+import { FlatList } from 'react-native-gesture-handler';
 import { Image } from 'expo-image';
 import { useBookmarkQuery, useModalDisclosure } from '@hooks';
 import { useState } from 'react';
-import { MemeCard } from './components';
+import { BookmarkFallback, MemeCard } from './components';
 
 const UserProfileBookmarks = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -23,7 +24,7 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
   const [currentBookmark, setCurrentBookmark] = useState<Bookmark>();
   const { isModalOpen, closeModal, openModal } = useModalDisclosure();
   const [offset, setOffset] = useState(0);
-  const { data, isFetching, refetch } = useBookmarkQuery({ offset });
+  const { data } = useBookmarkQuery({ offset });
 
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
@@ -34,7 +35,9 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
   const removeBookmark = () => {
     closeModal();
   };
-
+  const navigateToHomeScreen = () =>
+    navigation.navigate('Home', { screen: 'MemeSwipe' });
+  console.log(data);
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyles]}>
@@ -52,43 +55,56 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
           <StyledText variant="h2">Bookmarks</StyledText>
         </View>
         <View style={styles.innerWrapper}>
-          <FlatList
-            contentContainerStyle={{ height: '100%' }}
-            data={data?.bookmarks}
-            numColumns={2}
-            refreshControl={
-              <RefreshControl refreshing={isFetching} onRefresh={refetch} />
+          <Show
+            when={data!.length > 0}
+            fallback={
+              <BookmarkFallback navigateToHomeScreen={navigateToHomeScreen} />
             }
-            renderItem={({ item }) => {
-              if (item.postId == 0) {
-                return (
-                  <View
-                    style={[
-                      styles.mediaStyles,
-                      { backgroundColor: colors.transparent },
-                    ]}
-                  />
-                );
+          >
+            <Show
+              when={!!data}
+              fallback={
+                <View style={styles.loadingStyles}>
+                  <ActivityIndicator size={'large'} />
+                </View>
               }
-              return (
-                <Pressable
-                  style={styles.mediaStyles}
-                  onPress={() => {
-                    openModal();
-                    setCurrentBookmark(item);
-                  }}
-                >
-                  <Image
-                    contentFit="fill"
-                    source={item.contentUrl}
-                    style={styles.imageStyle}
-                  />
-                </Pressable>
-              );
-            }}
-            onEndReached={() => setOffset((prev) => prev + 1)}
-            onEndReachedThreshold={0.9}
-          />
+            >
+              <FlatList
+                data={data}
+                numColumns={2}
+                showsVerticalScrollIndicator={false}
+                renderItem={({ item }) => {
+                  if (item.postId == 0) {
+                    return (
+                      <View
+                        style={[
+                          styles.mediaStyles,
+                          { backgroundColor: colors.transparent },
+                        ]}
+                      />
+                    );
+                  }
+                  return (
+                    <Pressable
+                      style={styles.mediaStyles}
+                      onPress={() => {
+                        openModal();
+                        setCurrentBookmark(item);
+                      }}
+                    >
+                      <Image
+                        contentFit="fill"
+                        source={item.contentUrl}
+                        style={styles.imageStyle}
+                      />
+                    </Pressable>
+                  );
+                }}
+                onEndReached={() => setOffset((prev) => prev + 1)}
+                onEndReachedThreshold={0.9}
+              />
+            </Show>
+          </Show>
         </View>
       </View>
       <Modal transparent visible={isModalOpen} onRequestClose={closeModal}>

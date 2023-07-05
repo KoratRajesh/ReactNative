@@ -37,7 +37,9 @@ const useBookmarkQuery = (args: { offset: number }) => {
       });
 
       const previousData = queryClient.getQueryData<QueryData>(queryKey);
-
+      if (args.offset == 0) {
+        return bookmarks;
+      }
       // TODO: Handle de-duplication.
       if (previousData) {
         const oldList = previousData.bookmarks;
@@ -47,13 +49,9 @@ const useBookmarkQuery = (args: { offset: number }) => {
           );
         }
 
-        return {
-          bookmarks: [...oldList, ...bookmarks],
-        };
+        return [...oldList, ...bookmarks];
       } else {
-        return {
-          bookmarks,
-        };
+        return bookmarks;
       }
     },
     keepPreviousData: true,

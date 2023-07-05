@@ -20,6 +20,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   innerWrapper: {},
+  loadingStyles: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
+  },
   mediaStyles: {
     alignSelf: 'center',
     borderRadius: dimensions[3],

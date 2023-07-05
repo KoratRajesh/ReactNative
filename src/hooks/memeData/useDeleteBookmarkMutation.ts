@@ -60,16 +60,12 @@ const useBookmarkMemeMutation = ({ onError, ...options }: Options) => {
       Logger.error({ error: error as Error });
     },
     onSuccess: (_, { bookmarkId }) => {
-      queryClient.setQueryData<{ bookmarks: Bookmark[] }>(
+      queryClient.setQueryData<Bookmark[]>(
         QueryKeyGenerator.BookmarkData(),
         (prev) => {
-          return {
-            bookmarks: prev
-              ? prev.bookmarks.filter(
-                  (bookmark) => bookmark.bookmarkId !== bookmarkId
-                )
-              : ([] as Bookmark[]),
-          };
+          return prev
+            ? prev.filter((bookmark) => bookmark.bookmarkId !== bookmarkId)
+            : ([] as Bookmark[]);
         }
       );
     },
