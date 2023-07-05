@@ -48,6 +48,7 @@ const transformMatchList = (rawList: MatchRaw[]) => {
       pronouns: matchItemRaw.pronouns,
       school: matchItemRaw.school,
       userId: matchItemRaw.user_id,
+      // userMedia: matchItemRaw.user
       watchlist: matchItemRaw.watchlist?.map((watchlistRaw) => {
         return {
           externalId: watchlistRaw.external_id,

@@ -1,8 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { borderWidths, colors, dimensions } from '@foundation';
-
-const CARD_BORDER = borderWidths['normal'];
+import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   gradient: {
@@ -15,14 +13,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
   },
-  image: { aspectRatio: 4 / 5 },
+  image: { aspectRatio: 3 / 4, borderRadius: dimensions[3] },
   imageFallback: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: colors.darkBlueExtraLight,
   },
   wrapper: {
-    borderBottomWidth: CARD_BORDER,
-    borderColor: colors.black,
+    borderRadius: dimensions[3],
     overflow: 'hidden',
     width: '100%',
   },

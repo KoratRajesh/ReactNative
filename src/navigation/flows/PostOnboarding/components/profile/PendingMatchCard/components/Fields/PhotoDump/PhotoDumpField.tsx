@@ -1,48 +1,46 @@
-import { Pressable, View } from 'react-native';
-
-import ImageListModal from '../../../../ImageListModal';
-import ImageWithSkeleton from '../../../../ImageWithSkeleton';
-import { Carousel, StyledText } from '@components';
-
-import { useModalDisclosure } from '@hooks';
+import { Dimensions, View } from 'react-native';
+import { InteractiveCarousel, StyledText } from '@components';
 
 import styles from './styles';
 
 import type { Props } from './types';
+import { dimensions } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 
-const PhotoDumpField = ({ data, ownerName }: Props) => {
+const PhotoDumpField = ({ data, ownerName, otherUserId }: Props) => {
   const modalTitle = `${ownerName}'s photo dump`;
-  const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
-    useModalDisclosure();
-
-  const renderedImages = data.map((imageUrl, index) => {
-    const showModal = () => openModal(index);
-
-    return (
-      <Pressable key={imageUrl} style={styles.tile} onPress={showModal}>
-        <ImageWithSkeleton source={imageUrl} style={styles.image} />
-      </Pressable>
-    );
-  });
-
+  const imageWidth = Dimensions.get('screen').width - dimensions[10];
+  const photos = data.map((pic) => pic.photoUrl);
+  const analyticsFn = (index: number, showModalFn = false) => {
+    if (showModalFn) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Expand Pictures',
+        properties: { otherUserId, index: index + 1 },
+      });
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Tap on Pictures',
+        properties: { otherUserId, index: index + 1 },
+      });
+    }
+  };
   return (
-    <>
-      <View style={styles.contentWrapper}>
-        <StyledText style={styles.title} variant="b1-m">
-          My photo dump
-        </StyledText>
-        <Carousel hasBullets isNested columnsPerTile={4}>
-          {renderedImages}
-        </Carousel>
-      </View>
-      <ImageListModal
-        imageList={data}
-        isVisible={isModalOpen}
-        title={modalTitle}
-        visibleTileIndex={initialVisibleIndex}
-        onClose={closeModal}
+    <View style={styles.contentWrapper}>
+      <StyledText style={styles.title} variant="b1-m">
+        My photo dump
+      </StyledText>
+      <InteractiveCarousel
+        loop
+        paginationEnabled
+        analyticsFn={analyticsFn}
+        data={photos}
+        imageHeight={400}
+        imageWidth={imageWidth}
+        modalTitle={modalTitle}
       />
-    </>
+    </View>
   );
 };
 

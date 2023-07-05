@@ -1,8 +1,8 @@
-import type { ChatRoom, DateStampMessage, MatchProfile, Message } from '@types';
+import type { ChatRoom, DateStampMessage, Message } from '@types';
 
 export interface Props {
   chatRoomId: ChatRoom['chatRoomId'];
   lastMessage?: Exclude<Message, DateStampMessage> | null;
-  otherUserDetails?: MatchProfile;
+  otherUserName?: string;
   selfId: number;
 }

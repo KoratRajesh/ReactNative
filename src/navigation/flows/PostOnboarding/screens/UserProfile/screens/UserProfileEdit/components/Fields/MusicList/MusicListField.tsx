@@ -18,7 +18,8 @@ import {
   TileChip,
 } from '@components';
 import BottomSheetContent from './BottomSheetContent';
-import PlusIcon from './PlusIcon';
+
+import { Image } from 'expo-image';
 import SectionHeader from '../../SectionHeader';
 
 import { useToast } from '@providers';
@@ -36,6 +37,7 @@ import { colors, dimensions } from '@foundation';
 import type { AddArtistChipProps } from './types';
 import type { FieldRef } from '../types';
 import type { UnregisteredArtist } from '@types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
@@ -111,10 +113,25 @@ const MusicListField = forwardRef<FieldRef>((_, ref) => {
       action: 'REPLACE_ALL',
       callback: updateOnServer,
     });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePlaylist,
+      eventName: 'Save Button',
+      properties: {
+        watchlist: Array.from(items.values())
+          .map((item) => item.externalId)
+          .join(','),
+      },
+    });
   };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const openSheet = () => bottomSheetRef.current?.present();
+  const openSheet = () => {
+    bottomSheetRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'Edit Playlist Button',
+    });
+  };
   useImperativeHandle(ref, () => ({ onAddField: openSheet }));
 
   const renderedChips: ReactNode[] = [];
@@ -133,7 +150,7 @@ const MusicListField = forwardRef<FieldRef>((_, ref) => {
         imageUrl={item.thumbnailUrl}
         label={item.name}
         icon={
-          <Pressable onPress={removeItem}>
+          <Pressable style={{ marginLeft: dimensions[2] }} onPress={removeItem}>
             <CrossIcon color={colors.onyx} size={dimensions[4]} />
           </Pressable>
         }
@@ -177,7 +194,10 @@ const MusicListField = forwardRef<FieldRef>((_, ref) => {
 const AddArtistChip = ({ onPress }: AddArtistChipProps) => {
   return (
     <Pressable style={[styles.chip, styles.addChip]} onPress={onPress}>
-      <PlusIcon size={dimensions[4]} />
+      <Image
+        source={require('@assets/images/common/add-button-icon.webp')}
+        style={{ height: dimensions[4], width: dimensions[4] }}
+      />
 
       <StyledText style={styles.addChipText} variant="b2-m">
         Add artist

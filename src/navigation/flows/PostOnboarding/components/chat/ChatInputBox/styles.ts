@@ -49,6 +49,7 @@ const styles = StyleSheet.create({
   inputWrapper: {
     flex: 1,
     justifyContent: 'center',
+    marginLeft: dimensions[2],
   },
   lessRoundedBox: {
     borderRadius: NON_EMPTY_BOX_RADIUS,

@@ -23,7 +23,7 @@ const CardStack = ({ list, onSwipe }: Props) => {
 
     renderedCards.push(
       <View
-        key={matchData.userId}
+        key={matchData.otherUserProfile.userId}
         style={{
           zIndex: MAX_CARD_COUNT - index,
           ...StyleSheet.absoluteFillObject,
@@ -36,6 +36,7 @@ const CardStack = ({ list, onSwipe }: Props) => {
 
   return <View style={styles.wrapper}>{renderedCards}</View>;
 };
+// <CountBadge count={matchList?.length ?? 0} />
 
 const SwipeableCard = ({ data, position, onSwipe }: SwipeableCardProps) => {
   const swipeableRef = useRef<AutoSwipeableRef>(null);
@@ -56,17 +57,18 @@ const SwipeableCard = ({ data, position, onSwipe }: SwipeableCardProps) => {
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
   const reactToMatch = (type: MatchReaction) => {
     mutate({
-      matchId: data.userId,
+      matchId: data.otherUserProfile.userId,
       status: type,
       // TODO: Add note
     });
 
-    if (data.hasSchmoozed && type === 'schmooze') {
+    if (!!data.otherUserProfile && type === 'schmooze') {
       navigation.navigate('MatchSuccess', {
-        chatRoomId: data.chatRoomId ?? '',
-        matchId: data.userId,
-        matchName: data.firstName,
-        matchProfilePicUrl: data.profilePhotoUrl,
+        chatRoomId: data.matchDetails.chatroomId ?? '',
+        matchId: data.otherUserProfile.userId,
+        matchName: data.otherUserProfile.firstName,
+        matchProfilePicUrl:
+          data?.otherUserProfile.userMedia?.[0]?.photoUrl ?? '',
       });
     }
   };
@@ -76,6 +78,7 @@ const SwipeableCard = ({ data, position, onSwipe }: SwipeableCardProps) => {
       <PendingMatchCard
         data={data}
         isOnTop={position === 0}
+        variant="blue"
         onAction={reactToMatch}
       />
     </AutoSwipeable>

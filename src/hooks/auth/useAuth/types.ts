@@ -1,7 +1,10 @@
 import type { FirebaseAuthTypes } from '@react-native-firebase/auth';
 
 export type AuthToken = string;
-export type AuthMeta = { isOnboardingComplete: boolean | null };
+export type AuthMeta = {
+  isOnboardingComplete: boolean | null;
+  isWhitelistedUser?: boolean | null;
+};
 
 export interface Auth {
   /**

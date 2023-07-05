@@ -6,18 +6,21 @@ const styles = StyleSheet.create({
   headerWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[5],
     justifyContent: 'space-between',
+    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
     position: 'relative',
   },
   innerWrapper: {
     flex: 1,
-    gap: dimensions[4],
+  },
+  titleWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[3],
   },
   wrapper: {
     flex: 1,
-    gap: dimensions[5],
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    gap: dimensions[3],
   },
 });
 

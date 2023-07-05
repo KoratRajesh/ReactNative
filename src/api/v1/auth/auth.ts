@@ -54,6 +54,7 @@ const signIn = async ({ abortSignal, ...payload }: SignInPayload) => {
     authToken: data.auth_token,
     userId: data.user_id,
     isOnboardingComplete: data.is_complete,
+    isWhitelistedUser: data.profile?.is_whitelisted_user ?? false,
   };
 };
 
@@ -79,7 +80,7 @@ const signOut = async ({ abortSignal, authToken }: SignOutPayload) => {
  * @description
  * Deletes user's account from the server.
  *
- * @endpoint `/v1/auth/logout`
+ * @endpoint `/v1/auth/delete`
  */
 const deleteUser = async ({
   abortSignal,

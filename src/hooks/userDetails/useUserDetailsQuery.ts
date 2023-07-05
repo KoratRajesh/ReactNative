@@ -45,7 +45,6 @@ const useUserDetailsQuery = <T = UserProfile>({
       }
 
       const data = await getUserProfile({ authToken, abortSignal: signal });
-
       setTimeout(() => saveUserDataToStorage(data), 0);
 
       return data;
@@ -94,13 +93,20 @@ const saveUserDataToStorage = (data: UserProfile) => {
     UserInfoStorageKeys.MatchWithMinAge,
     data.matchWithMinAge
   );
-  primitiveStorage.set(UserInfoStorageKeys.ProfilePhoto, data.profilePhotoUrl);
+  primitiveStorage.set(
+    UserInfoStorageKeys.ProfilePhoto,
+    data.profilePhotoUrl ?? ''
+  );
   primitiveStorage.set(
     UserInfoStorageKeys.Pronouns,
     JSON.stringify(data.pronouns)
   );
   primitiveStorage.set(UserInfoStorageKeys.ReviewState, data.reviewState);
   primitiveStorage.set(UserInfoStorageKeys.UserId, data.userId);
+  primitiveStorage.set(
+    UserInfoStorageKeys.UserMedia,
+    JSON.stringify(data.userMedia)
+  );
 };
 
 /**
@@ -113,6 +119,7 @@ const getUserDataFromStorage = () => {
     activeChatroomCount: 0,
     activeMatchesCount: 0,
     isDeleted: false,
+    occupationalStatus: '',
 
     // Fields saved in storage
     dob: new Date(),
@@ -128,6 +135,7 @@ const getUserDataFromStorage = () => {
     profilePhotoUrl: '',
     reviewState: ReviewState.NA,
     userId: 0,
+    userMedia: [],
   };
 
   if (primitiveStorage.contains(UserInfoStorageKeys.Dob)) {
@@ -188,6 +196,11 @@ const getUserDataFromStorage = () => {
     userData.userId = primitiveStorage.getNumber(
       UserInfoStorageKeys.UserId
     ) as number;
+  }
+  if (primitiveStorage.contains(UserInfoStorageKeys.UserMedia)) {
+    userData.userMedia = JSON.parse(
+      primitiveStorage.getString(UserInfoStorageKeys.UserMedia) as string
+    );
   }
 
   return userData;

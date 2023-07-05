@@ -25,7 +25,7 @@ type ReactToMatchAPIResponse = BaseAPIResponse;
 type GetMatchEquationAPIPayload = BaseAPIPayload;
 
 interface GetMatchEquationAPIResponse extends BaseAPIResponse {
-  data: { match_equation: string };
+  data: { match_equation: number[] };
 }
 
 export type {

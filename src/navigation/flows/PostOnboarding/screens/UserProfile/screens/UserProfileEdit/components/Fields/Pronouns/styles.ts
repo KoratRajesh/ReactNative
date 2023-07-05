@@ -7,7 +7,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: dimensions[4],
-    paddingTop: dimensions[4],
   },
   optionsWrapper: {
     gap: dimensions[7],

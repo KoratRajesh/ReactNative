@@ -86,7 +86,7 @@ const ChatInputBox = ({
         style={[styles.boxContent, isFocused ? styles.focusedBoxContent : null]}
       >
         {/* Icebreaker button */}
-        <Show when={isLeftSlotVisible}>{leftSlot!}</Show>
+        {/* <Show when={isLeftSlotVisible}>{leftSlot!}</Show> */}
 
         {/* Text input */}
         <View

@@ -1,7 +1,6 @@
-import { useEffect, useReducer } from 'react';
 import { View } from 'react-native';
 
-import { IconButton, Show, ThunderBoltIcon, Tooltip } from '@components';
+import { IconButton, ThunderBoltIcon } from '@components';
 import { ChatInputBox } from '../../../../components';
 
 import { useToast } from '@providers';
@@ -15,18 +14,11 @@ import { dimensions } from '@foundation';
 import type { BaseTextInputBoxProps, Props } from './types';
 
 const TextInputBox = ({ chatRoomId, matchName, onSendSuccess }: Props) => {
-  const [isTooltipVisible, showTooltip] = useReducer(() => true, false);
-  useEffect(() => {
-    const timeoutId = setTimeout(showTooltip, 2000);
-    return () => clearTimeout(timeoutId);
-  }, []);
-
   const { data: selfUserId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
 
-  const [isInputFocusedOnce, turnOnFocusState] = useReducer(() => true, false);
   const showToast = useToast();
   const messageSentHandler = () => {
     onSendSuccess();
@@ -38,13 +30,9 @@ const TextInputBox = ({ chatRoomId, matchName, onSendSuccess }: Props) => {
 
   return (
     <View style={styles.wrapper}>
-      <Show when={!isInputFocusedOnce && isTooltipVisible}>
-        <Tooltip colorScheme="yellow" label="Not sure what to say first?" />
-      </Show>
       <BaseTextInputBox
         chatRoomId={chatRoomId}
         selfUserId={selfUserId ?? -1}
-        onFocus={turnOnFocusState}
         onSendSuccess={messageSentHandler}
       />
     </View>
@@ -74,7 +62,7 @@ const BaseTextInputBox = ({
     <ChatInputBox
       leftSlot={
         <IconButton
-          colorScheme="yellow"
+          colorScheme="green"
           icon={<ThunderBoltIcon size={dimensions[4]} />}
           size="md"
         />

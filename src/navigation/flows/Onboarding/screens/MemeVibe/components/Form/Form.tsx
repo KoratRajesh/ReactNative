@@ -5,9 +5,9 @@ import { FlashList } from '@shopify/flash-list';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-  Experimental_IconButton,
   Experimental_ImageWithDetailTile,
   ForwardIcon,
+  IconButton,
   Show,
   StyledText,
 } from '@components';
@@ -121,7 +121,7 @@ const Form = ({ onSubmit }: Props) => {
           <View style={[styles.bottomMenu, bottomMenuStyle]}>
             <View style={styles.bottomMenuLeftPlaceholder} />
             <StyledText>{selectedSeeds.size} Selected</StyledText>
-            <Experimental_IconButton
+            <IconButton
               icon={<ForwardIcon />}
               isLoading={isSavingSeeds}
               onPress={saveMemeSeeds}

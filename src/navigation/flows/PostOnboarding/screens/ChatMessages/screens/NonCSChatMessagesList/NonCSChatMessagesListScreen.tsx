@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { IconButton, MenuHorizontalIcon, ScreenFrame } from '@components';
+import { MenuHorizontalIcon, ScreenFrame, TopNavIconButton } from '@components';
 import { InputBox, MessageList } from './components';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
 
@@ -11,6 +11,8 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { ChatRoomUser } from '@types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -25,10 +27,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const chatRoomId = route.params.chatRoomId;
   const lastMessage = route.params.lastMessage;
 
-  const { selfData, otherUserData } = useBothUserDetails(chatRoomId);
+  const { selfData, userList } = useBothUserDetails(chatRoomId);
+  const otherChatroomUser = userList?.filter(
+    (user) => user.userId !== selfData?.userId
+  ) as ChatRoomUser[];
+  const otherUserData = otherChatroomUser[0];
   const selfUserId = selfData?.userId ?? -1;
   const name = otherUserData?.firstName ?? '';
-  const avatarUrl = otherUserData?.profilePhotoUrl ?? '';
+  const avatarUrl = otherUserData?.profilePicUrl ?? '';
 
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
@@ -38,6 +44,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const navigateToMatchProfileScreen = () => {
     if (otherUserData) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Chatroom,
+        eventName: 'Tap on Profile',
+        properties: { otherUserId: otherUserData.userId },
+      });
       navigation.navigate('MatchProfile', {
         chatRoomId,
         userId: otherUserData.userId,
@@ -53,7 +64,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             avatarUrl={avatarUrl}
             name={name}
             rightButton={
-              <IconButton
+              <TopNavIconButton
                 icon={<MenuHorizontalIcon size={dimensions[4]} />}
                 size="md"
               />
@@ -66,7 +77,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           <MessageList
             chatRoomId={chatRoomId}
             lastMessage={lastMessage}
-            otherUserDetails={otherUserData}
+            otherUserName={otherUserData.firstName}
             selfId={selfUserId}
           />
           <InputBox chatRoomId={chatRoomId} selfUserId={selfUserId} />

@@ -1,23 +1,22 @@
 import { TextInput, View } from 'react-native';
 
-import { StyledText } from '@components';
-
 import styles from './styles';
 
 import type { Props } from './types';
 
-const TextArea = ({ label, ...props }: Props) => {
+const TextArea = ({ ...props }: Props) => {
+  const { isSingleLine } = props;
   return (
     <View style={styles.wrapper}>
-      <View style={styles.labelWrapper}>
+      {/* <View style={styles.labelWrapper}>
         <StyledText style={styles.label} variant="b1-m">
           {label}
         </StyledText>
-      </View>
+      </View> */}
 
       <TextInput
         multiline
-        style={styles.input}
+        style={[styles.input, isSingleLine ? { minHeight: 20 } : null]}
         textAlignVertical="top"
         {...props}
       />

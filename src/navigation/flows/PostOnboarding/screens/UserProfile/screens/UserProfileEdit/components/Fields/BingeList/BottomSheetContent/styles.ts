@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   bodyImage: {
-    aspectRatio: 1 / 1,
+    // aspectRatio: 1 / 1,
     height: dimensions[20],
   },
   emptyBodyContent: {
@@ -32,6 +32,18 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[3],
   },
   emptyBodyText: { color: colors.vampireBlack },
+  emptyRowItem: {
+    alignItems: 'center',
+    aspectRatio: 75 / 104,
+    backgroundColor: colors.paleBlue,
+    borderColor: colors.blueB1,
+    borderRadius: ROW_ITEM_CARD_RADIUS,
+    borderStyle: 'dashed',
+    borderWidth: borderWidths.normal,
+    flex: 1,
+    justifyContent: 'center',
+    position: 'relative',
+  },
   footer: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
@@ -74,9 +86,9 @@ const styles = StyleSheet.create({
   rowItem: {
     aspectRatio: 75 / 104,
     borderRadius: ROW_ITEM_CARD_RADIUS,
-    borderWidth: borderWidths.thin,
+    //borderWidth: borderWidths.thin,
     flex: 1,
-    padding: ROW_ITEM_CARD_PADDING,
+    // padding: ROW_ITEM_CARD_PADDING,
     position: 'relative',
   },
   rowItemIconButton: {

@@ -1,50 +1,39 @@
-import { View } from 'react-native';
-import { Image } from 'expo-image';
+import { Dimensions, View } from 'react-native';
 
-import { Carousel, IconButton, StyledText, ThunderBoltIcon } from '@components';
+import { InteractiveCarousel, StyledText } from '@components';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { dimensions } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 
-const ASPECT_RATIO = 193 / 220;
-
-const MemesField = ({ data }: Props) => {
-  const renderedImages = data.map((imageUrl) => {
-    return (
-      <View key={imageUrl} style={styles.tile}>
-        <Image
-          blurRadius={50}
-          contentFit="cover"
-          source={imageUrl}
-          style={[styles.image, styles.coverImage]}
-        />
-        <Image contentFit="contain" source={imageUrl} style={styles.image} />
-        <View style={styles.iceBreakerWrapper}>
-          <IconButton
-            colorScheme="yellow"
-            icon={<ThunderBoltIcon size={dimensions[3.5]} />}
-            size="sm"
-          />
-        </View>
-      </View>
-    );
-  });
+const MemesField = ({ data, ownerName, otherUserId }: Props) => {
+  const modalTitle = `${ownerName}'s Memes`;
+  const imageWidth = Dimensions.get('screen').width - dimensions[10];
+  const analyticsFn = (index: number) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'Tap on Memes',
+      properties: { otherUserId, index: index + 1 },
+    });
+  };
 
   return (
     <View style={styles.contentWrapper}>
-      <StyledText style={styles.title} variant="b1-m">
+      <StyledText style={styles.title} variant="h4">
         My life in memes
       </StyledText>
-      <Carousel
-        hasBullets
-        isNested
-        aspectRatio={ASPECT_RATIO}
-        columnsPerTile={4}
-      >
-        {renderedImages}
-      </Carousel>
+      <InteractiveCarousel
+        loop
+        paginationEnabled
+        analyticsFn={analyticsFn}
+        data={data}
+        imageHeight={400}
+        imageWidth={imageWidth}
+        modalTitle={modalTitle}
+        variant="shadow"
+      />
     </View>
   );
 };

@@ -1,32 +1,42 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, dimensions } from '@foundation';
 import {
-  ArrowIcon,
-  Experimental_IconButton as ExperimentalIconButton,
-  ScreenFrame,
-  StyledText,
-} from '@components';
+  Alert,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { dimensions } from '@foundation';
+import { ArrowIcon, IconButton, ScreenFrame, StyledText } from '@components';
 import { AgeInput, Calendar } from './components';
 import { ProfileProgressBar } from '../../components';
 
 import { styles } from './styles';
 
 import type { AgeData } from './components';
-import type { AgeRefProps, ProfessionRoute, Props } from './types';
+import type { AgeRefProps, Props } from './types';
 import { useProfileProgress } from '../../hooks';
 import { getAge } from '@utils';
 import { formatNumber } from './utils';
+import {
+  useOnboardingStatus,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
-const DISABLED_BACKGROUND_COLOR = '#7FC3F2';
-const DISABLED_ICON_COLOR = '#5993BA';
-
-const AgeFormScreen = ({ navigation, route }: Props) => {
+const AgeFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
+  const { isWhitelistedUser } = useOnboardingStatus();
+  const { isLoading, mutateAsync } = useUserDetailsMutation();
+
+  const { data: userData } = useUserDetailsQuery();
+
   const ageRef = useRef<AgeRefProps>(null);
   const [showOnCalendar, setShowOnCalendar] = useState(true);
+
   const [ageData, setAgeData] = useState<AgeData>({
     day: '',
     month: '',
@@ -38,6 +48,7 @@ const AgeFormScreen = ({ navigation, route }: Props) => {
   };
 
   const { day, month, year } = ageData;
+
   const hasMaxLengthReached =
     formatNumber(day).length === 2 &&
     parseInt(month) <= 12 &&
@@ -56,66 +67,106 @@ const AgeFormScreen = ({ navigation, route }: Props) => {
     }
   }, [ageData]);
 
+  useEffect(() => {
+    if (
+      userData &&
+      userData.firstName &&
+      userData.firstName.length > 0 &&
+      userData.dob
+    ) {
+      const dob = userData.dob;
+      const [day, month, year] = dob
+        .toISOString()
+        .split('T')[0]
+        .split('-')
+        .reverse();
+      setAgeData({ day, month, year });
+    }
+  }, [userData]);
+
   const increaseProgress = useProfileProgress(
     (state) => state.increaseProgress
   );
+
   const onSubmit = () => {
+    Keyboard.dismiss();
     if (ageRef.current) {
       const dob = ageRef.current?.getDob();
-      const routeObj: ProfessionRoute = {
-        ...route.params,
-        dob: dob.toISOString(),
-      };
       const age = getAge(dob);
 
       Alert.alert(
         `Your age is ${age}`,
         'Make sure this is your correct age as you can’t change this later',
         [
-          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'Cancel',
+            style: 'cancel',
+            onPress: () => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.OnboardingBasicDetails,
+                eventName: 'Age Pop-Up Cancel Button',
+              });
+            },
+          },
           {
             text: 'Confirm',
-            onPress: () => {
+            onPress: async () => {
               increaseProgress();
-              navigation.navigate('Profession', routeObj);
+              await mutateAsync({ dob });
+              if (isWhitelistedUser) {
+                navigation.navigate('Profession');
+              } else {
+                navigation.navigate('MatchPreferences');
+              }
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.OnboardingBasicDetails,
+                eventName: 'Age Pop-Up Confirm Button',
+              });
             },
           },
         ]
       );
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingBasicDetails,
+        eventName: 'DOB Next Button',
+        properties: { dob: dob.toString() },
+      });
     }
   };
 
   const isDisabled = !hasMaxLengthReached || !showOnCalendar;
 
   return (
-    <ScreenFrame>
-      <View style={[styles.contentWrapper, contentWrapperStyle]}>
-        <ProfileProgressBar />
-        <View style={styles.metaText}>
-          <StyledText variant="h3">🎂 When is your birthday</StyledText>
-          <StyledText variant="b2">We use it to show your age</StyledText>
-        </View>
-        <Calendar ageData={ageData} showOnCalendar={showOnCalendar} />
-        <AgeInput
-          ref={ageRef}
-          ageData={ageData}
-          handleInvalidInput={handleInvalid}
-          setAgeData={setAgeData}
-        />
-        <View style={styles.buttonContainer}>
-          <ExperimentalIconButton
-            disabledBackground={DISABLED_BACKGROUND_COLOR}
-            isDisabled={isDisabled}
-            icon={
-              <ArrowIcon
-                color={isDisabled ? DISABLED_ICON_COLOR : colors.white}
-              />
-            }
-            onPress={onSubmit}
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={styles.keyboardAvoidingView}
+    >
+      <ScreenFrame shouldCloseKeyboard={false}>
+        <View style={[styles.contentWrapper, contentWrapperStyle]}>
+          <ProfileProgressBar />
+          <View style={styles.metaText}>
+            <StyledText variant="h3">🎂 When is your birthday</StyledText>
+            <StyledText variant="b2">We use it to show your age</StyledText>
+          </View>
+          <Calendar ageData={ageData} showOnCalendar={showOnCalendar} />
+          <AgeInput
+            ref={ageRef}
+            ageData={ageData}
+            handleInvalidInput={handleInvalid}
+            setAgeData={setAgeData}
           />
+          <View style={styles.buttonContainer}>
+            <IconButton
+              showShadow
+              icon={<ArrowIcon />}
+              isDisabled={!!isDisabled}
+              isLoading={isLoading}
+              onPress={onSubmit}
+            />
+          </View>
         </View>
-      </View>
-    </ScreenFrame>
+      </ScreenFrame>
+    </KeyboardAvoidingView>
   );
 };
 

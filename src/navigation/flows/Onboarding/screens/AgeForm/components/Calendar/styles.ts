@@ -1,5 +1,6 @@
 import { colors, dimensions } from '@foundation';
-import { StyleSheet } from 'react-native';
+import { convertBase100ToHex } from '@utils';
+import { Platform, StyleSheet } from 'react-native';
 const headerColor = '#A1D4F5';
 const BG_COLOR = '#C8E6F9';
 const borderColor = '#6ABCF4';
@@ -18,8 +19,19 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: BG_COLOR,
     borderRadius: dimensions[3],
+    elevation: 5,
     flexDirection: 'column',
     maxWidth: dimensions[36],
+    shadowColor: Platform.select({
+      ios: colors.black + convertBase100ToHex(12),
+      android: colors.black + convertBase100ToHex(50),
+    }),
+    shadowOffset: {
+      height: 0,
+      width: 0,
+    },
+    shadowOpacity: 1,
+    shadowRadius: 4,
   },
   contentWrapper: {
     flexDirection: 'column',

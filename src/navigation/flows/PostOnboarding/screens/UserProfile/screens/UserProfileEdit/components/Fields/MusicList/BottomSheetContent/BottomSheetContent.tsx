@@ -3,7 +3,7 @@ import { Image, Pressable, View } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { PortalHost } from '@gorhom/portal';
 
-import { Button, CrossIcon, OutlinedText, Show, StyledText } from '@components';
+import { BaseButton, CrossIcon, Show, StyledText } from '@components';
 import BottomSheetSearchBar from '../BottomSheetSearchBar';
 
 import { interestReducer } from '../../../../utils';
@@ -45,9 +45,7 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
     <View style={styles.wrapper}>
       <View style={styles.headerWrapper}>
         <View style={styles.header}>
-          <OutlinedText shadowVariant="sm" variant="h2-pro">
-            Add Music Artists
-          </OutlinedText>
+          <StyledText variant="h3">Add Music Artists</StyledText>
           <StyledText style={styles.headerSubTitle} variant="b2-m">
             {musicItems.size} of {maxItemsCount} added
           </StyledText>
@@ -88,15 +86,11 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
           </Show>
         </View>
 
-        <View style={styles.footer}>
-          <Button
-            colorScheme="purple"
-            label="Save"
-            size="sm"
-            variant="primary"
-            onPress={saveData}
-          />
-        </View>
+        {isListNonEmpty ? (
+          <View style={styles.footer}>
+            <BaseButton label="Save" size="sm" onPress={saveData} />
+          </View>
+        ) : null}
 
         <PortalHost name="artistSearchMenu" />
       </View>
@@ -139,7 +133,12 @@ const ItemRow = ({ items, maxItemsCount, onRemove }: ItemRowProps) => {
 
   for (let index = 0; index < maxItemsCount - items.size; index++) {
     renderedItems.push(
-      <View key={`empty-${index + items.size}`} style={styles.rowItem} />
+      <View key={`empty-${index + items.size}`} style={styles.emptyRowItem}>
+        <ExpoImage
+          source={require('@assets/images/user-profile-edit-screen/empty-music.webp')}
+          style={{ height: dimensions[4], width: dimensions[4] }}
+        />
+      </View>
     );
   }
 

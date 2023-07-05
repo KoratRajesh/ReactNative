@@ -5,6 +5,7 @@ export interface Props {
   list: Array<MemeSwipeableItem | PromoSwipeableItem>;
   onSwipe: (args: SwipeHandlerArgs) => void;
   onSharePress: (item: MemeSwipeableItem) => void;
+  hideButtons?: boolean;
 }
 
 interface SwipeHandlerArgs {

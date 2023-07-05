@@ -9,4 +9,5 @@ export interface Props {
   children?: ReactNode;
   shadowVariant?: keyof typeof outerShadows;
   wrapperStyle?: Omit<ViewStyle, 'borderRadius'>;
+  borderWidth?: number;
 }

@@ -4,7 +4,7 @@ import Constants from 'expo-constants';
 
 import OTPInput from '../OTPInput';
 import ResendOTPField from '../ResendOTPField';
-import { Experimental_Button } from '@components';
+import { BaseButton } from '@components';
 
 import { useOTPConfirmationValue } from '../../../../providers';
 import { useAuth } from '@hooks';
@@ -15,10 +15,11 @@ import styles from './styles';
 
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useIsFocused } from '@react-navigation/native';
 
 const OTP_LENGTH: number = Constants.expoConfig?.extra?.otpLength;
 
-const Form = ({ countryCode, phoneNumber }: Props) => {
+const Form = ({ phoneNumber }: Props) => {
   const [otp, setOtp] = useState('');
   const [signingInData, setSigningInData] = useState<{
     isSigningIn: boolean;
@@ -28,6 +29,24 @@ const Form = ({ countryCode, phoneNumber }: Props) => {
     errorMessage: null,
   });
 
+  const listenToFirebaseAuthState = useAuth(
+    (auth) => auth.listenToFirebaseAuthState
+  );
+
+  const signInWithUserDetails = useAuth((auth) => auth.signInWithUserDetails);
+
+  const isFocused = useIsFocused();
+
+  listenToFirebaseAuthState(async (user) => {
+    if (user && isFocused) {
+      try {
+        // setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
+        await signInWithUserDetails(user);
+      } catch (error) {
+        console.log(error);
+      }
+    }
+  });
   const confirmationValue = useOTPConfirmationValue();
   const signInWithOTP = useAuth((auth) => auth.signInWithOtp);
   const verifyOTPAndSignIn = async () => {
@@ -66,12 +85,13 @@ const Form = ({ countryCode, phoneNumber }: Props) => {
           onChangeText={setOtp}
           onSubmitEditing={verifyOTPAndSignIn}
         />
-        <ResendOTPField countryCode={countryCode} phoneNumber={phoneNumber} />
+        <ResendOTPField countryCode={'+91'} phoneNumber={phoneNumber} />
       </View>
-      <Experimental_Button
+      <BaseButton
         isDisabled={otp.length !== OTP_LENGTH}
         isLoading={signingInData.isSigningIn}
-        label="Verify & proceed"
+        label="Verify & Proceed"
+        size="lg"
         onPress={verifyOTPAndSignIn}
       />
     </View>

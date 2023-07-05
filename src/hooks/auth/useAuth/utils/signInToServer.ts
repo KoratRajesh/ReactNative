@@ -20,15 +20,16 @@ const signInToServer = async (userDetails: FirebaseAuthTypes.User) => {
     eventName: 'BE Login Initiated',
   });
 
-  const { authToken, isOnboardingComplete, userId } = await signIn({
-    deviceKey,
-    idToken,
-    platform: Platform.OS,
-    firebaseId: userDetails.uid,
-    phoneNumber: userDetails.phoneNumber,
-  });
+  const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
+    await signIn({
+      deviceKey,
+      idToken,
+      platform: Platform.OS,
+      firebaseId: userDetails.uid,
+      phoneNumber: userDetails.phoneNumber,
+    });
 
-  return { authToken, isOnboardingComplete, userId };
+  return { authToken, isOnboardingComplete, userId, isWhitelistedUser };
 };
 
 export default signInToServer;

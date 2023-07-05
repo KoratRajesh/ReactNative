@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
   },
-  image: { height: 188, width: 335 },
+  image: { aspectRatio: 335 / 188, borderRadius: dimensions[3] },
   innerWrapperStyle: {
     gap: dimensions[10],
   },

@@ -1,0 +1,288 @@
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import {
+  Show,
+  OutlinedText,
+  ScreenFrame,
+  StyledText,
+  BottomSheetProvider,
+} from '@components';
+import {
+  CardStack,
+  MemeLoadingFallback,
+} from '../../../Home/screens/MemeSwipe/components';
+
+import { useQueryClient } from '@providers';
+
+import {
+  useAuth,
+  useInviteSwipeContent,
+  useInviteSwipeContentMutation,
+} from '@hooks';
+
+import { dimensions, gridSystem } from '@foundation';
+import styles from './styles';
+
+import type {
+  MemeSwipeAction,
+  Props,
+  MemeInteractionPayload,
+  ContentContainerProps,
+} from './types';
+import type { MemeSwipeableItem, PromoSwipeableItem } from '@types';
+
+import { useEffect, useState } from 'react';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { QueryKeyGenerator } from '@utils';
+import { AccountActionButtons } from '../../../Settings/components';
+import { InviteMemeInteraction } from '@api/v1/posts/types';
+import { QueryData } from '@hooks/memeData/useInviteResultQuery';
+
+const InviteMemeSwipeScreen = ({ navigation, route }: Props) => {
+  const { top, bottom } = useSafeAreaInsets();
+  const resetGame = route.params?.resetGame;
+
+  const { data } = useInviteSwipeContent();
+
+  const lastStatus = data?.lastStatus ?? null;
+
+  const routeToResults = () => {
+    // if (!resetGame) return;
+
+    if (resetGame !== true && !!lastStatus?.personality_text) {
+      setTimeout(() => {
+        navigation.navigate('SwipeResult');
+      }, 0);
+    }
+  };
+
+  return (
+    <BottomSheetProvider>
+      <ScreenFrame>
+        <View
+          style={{
+            flex: 1,
+            gap: dimensions[5],
+            paddingBottom: dimensions[5.5] + bottom,
+            paddingTop: top,
+            paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+          }}
+        >
+          <View style={styles.inviteHeader}>
+            <View style={styles.headerText}>
+              <OutlinedText shadowVariant="sm" variant="h2-pro">
+                Schmooze
+              </OutlinedText>
+            </View>
+            <AccountActionButtons />
+          </View>
+          <ContentContainer
+            routeToResults={routeToResults}
+            onCompleteSwipe={() => {
+              navigation.navigate('ResultLoader');
+            }}
+          />
+        </View>
+      </ScreenFrame>
+    </BottomSheetProvider>
+  );
+};
+
+const ContentContainer = ({
+  onCompleteSwipe,
+  routeToResults,
+}: ContentContainerProps) => {
+  const [memeInteractions, setMemeInteractions] = useState(
+    [] as MemeInteractionPayload[]
+  );
+
+  const { data, isError, isFetching } = useInviteSwipeContent();
+  const dataList = data?.list ?? [];
+  const lastStatus = data?.lastStatus ?? null;
+
+  const queryClient = useQueryClient();
+
+  if (lastStatus) {
+    queryClient.setQueryData<QueryData>(
+      QueryKeyGenerator.InviteSwipeResult(),
+      () => {
+        console.log('setting data');
+        return {
+          personalityHeader: lastStatus?.personality_header,
+          personalityText: lastStatus?.personality_text,
+          launchesIn: lastStatus.launches_in,
+          shareCount: lastStatus.share_count,
+          vibingWithCount: lastStatus.vibing_with_count,
+          sessionId: lastStatus.session_id,
+        };
+      }
+    );
+    routeToResults();
+  }
+
+  setTimeout(() => {
+    if (data && dataList.length === 0 && !isFetching) {
+      mutate({
+        posts: memeInteractions as InviteMemeInteraction[],
+        sessionId: data.sessionId,
+        authToken: authToken ?? '',
+      });
+      onCompleteSwipe();
+    }
+  }, 0);
+
+  const authToken = useAuth((auth) => auth.token);
+  const { mutate } = useInviteSwipeContentMutation({});
+
+  // const { mutate } = useSwipeContentMutation({
+  //   onMutate: () => {
+  //     if (dataList.length <= MIN_MEMES_COUNT && !isFetching) {
+  //       refetch();
+  //     }
+
+  //     if (
+  //       getCanFetchMoreMatches(
+  //         MemeSwipeCountManager.swipeCount + 1,
+  //         matchEquationData?.equation ?? '5+7x'
+  //       )
+  //     ) {
+  //       queryClient.invalidateQueries({
+  //         exact: true,
+  //         queryKey: QueryKeyGenerator.MatchUsers(),
+  //       });
+  //     }
+
+  //     MemeSwipeCountManager.increment();
+  //   },
+  // });
+
+  const isEmptyAndLoading = (dataList?.length ?? 0) === 0 && isFetching;
+
+  const swipeHandler = (args: {
+    action: MemeSwipeAction;
+    data: MemeSwipeableItem | PromoSwipeableItem;
+    shownAt: Date;
+  }) => {
+    switch (args.action) {
+      // TODO: Handle bookmark case.
+      case 'SCHMOOZE':
+      case 'SNOOZE':
+        setMemeInteractions((state) => {
+          return [
+            ...state,
+            {
+              action: args.action === 'SCHMOOZE' ? 'right' : 'left',
+              content_blurhash: args.data.blurhash,
+              tags: args.data.tags,
+              id: args.data.id,
+              meta: args.data.meta,
+              score: args.data.score,
+              shownAt: args.shownAt,
+              content_url: args.data.contentUrl,
+              has_audio: false,
+              status: args.action === 'SCHMOOZE' ? 'right' : 'left',
+              type: 'image',
+            },
+          ];
+        });
+
+        queryClient.setQueryData<SwipeableContentQueryData>(
+          QueryKeyGenerator.InviteSwipeableMemes(),
+          (oldData) => {
+            if (oldData) {
+              const contentList = oldData.list;
+
+              if (contentList.length > 0) {
+                return {
+                  ...oldData,
+                  list: contentList.slice(1),
+                };
+              }
+            }
+          }
+        );
+
+        // mutate({
+        //   action: args.action === 'SCHMOOZE' ? 'right' : 'left',
+        //   bucket: args.data.bucket,
+        //   isPromoItem: args.data.isPromo,
+        //   memeId: args.data.id,
+        //   meta: args.data.meta,
+        //   shownAt: args.shownAt,
+        // });
+        break;
+      case 'SHARE':
+        break;
+    }
+  };
+  const progress = memeInteractions.length / 12;
+  // TODO: Add error fallback
+  return (
+    <>
+      {/* <MatchWidgetVisibilityDetector>
+        <Pressable onPress={onMatchWidgetPress}>
+          <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
+        </Pressable>
+      </MatchWidgetVisibilityDetector> */}
+      <View style={styles.inviteProgressWrapper}>
+        <StyledText variant="b2-m">
+          Swipe memes to identify your vibe
+        </StyledText>
+        <View
+          style={{
+            flex: 1,
+            width: '90%',
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: dimensions[1.5],
+          }}
+        >
+          <ProgressBar progress={progress * 100} />
+          <StyledText variant="c1-m">💗</StyledText>
+        </View>
+      </View>
+      <Show when={!isError}>
+        <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
+          <CardStack
+            hideButtons
+            list={dataList}
+            onSwipe={swipeHandler}
+            onSharePress={() => {
+              //
+            }}
+          />
+        </Show>
+      </Show>
+    </>
+  );
+};
+
+const ProgressBar = ({ progress }) => {
+  const progressAnimation = useSharedValue(0);
+  useEffect(() => {
+    progressAnimation.value = withSpring(Math.min(progress, 100), {
+      damping: 15,
+    });
+  }, [progress, progressAnimation]);
+
+  const progressBarStyle = useAnimatedStyle(() => {
+    return {
+      opacity: progressAnimation.value === 0 ? 0 : 1,
+      width: `${progressAnimation.value}%`,
+    };
+  });
+
+  return (
+    <View style={styles.progressWrapper}>
+      <View style={styles.emptyBar} />
+      <Animated.View style={[styles.bar, progressBarStyle]} />
+    </View>
+  );
+};
+export default InviteMemeSwipeScreen;

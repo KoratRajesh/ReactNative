@@ -12,6 +12,7 @@ import UnMuteIcon from '@components/oasis/Icon/UnMuteIcon';
 import { useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, dimensions } from '@foundation';
+import { useBookmarkMemeMutation, useDeleteBookmarkMutation } from '@hooks';
 
 /**
  * This card is meant to be used in the sub-tree of `Swipeable` component (available in
@@ -24,11 +25,27 @@ const MemeCard = ({
   swipeCutoffX,
   swipeCutoffY,
   onSharePress,
+  hideButtons,
 }: Props) => {
   const [isMuted, setIsMuted] = useState(false);
   const isVideo = data.type === 'video';
+  const showButtons = !hideButtons;
   const onPressMute = () => {
     setIsMuted(!isMuted);
+  };
+  const [bookmarkId, setBookmarkId] = useState(-1);
+  const saveBookmarkMutation = useBookmarkMemeMutation({});
+  const deleteBookmarkMutation = useDeleteBookmarkMutation({});
+  console.log(bookmarkId);
+  const onBookmarkPress = async () => {
+    if (bookmarkId < 0) {
+      const postId = data.id;
+      const { bookmarkId } = await saveBookmarkMutation.mutateAsync({ postId });
+      setBookmarkId(bookmarkId);
+    } else {
+      await deleteBookmarkMutation.mutateAsync({ bookmarkId });
+      setBookmarkId(-1);
+    }
   };
 
   return (
@@ -46,29 +63,38 @@ const MemeCard = ({
           shouldPlayVideo={isFirst}
           onPressShare={onSharePress}
         />
-        <View style={styles.actionBar}>
-          <View style={styles.actionButtons}>
-            <Pressable onPress={onSharePress}>
-              <ShareIcon color={colors.white} size={dimensions[5]} />
-            </Pressable>
-            {/* TODO: Add bookmark functionality. */}
-            <Pressable onPress={() => console.log('hey there')}>
-              <BookmarkIcon color={colors.white} size={dimensions[5]} />
-            </Pressable>
+
+        {!!showButtons && (
+          <View style={styles.actionBar}>
+            <View style={styles.actionButtons}>
+              <Pressable onPress={onSharePress}>
+                <ShareIcon color={colors.white} size={dimensions[5]} />
+              </Pressable>
+              {/* TODO: Add bookmark functionality. */}
+              <Pressable onPress={onBookmarkPress}>
+                <BookmarkIcon
+                  color={colors.white}
+                  size={dimensions[5]}
+                  fillColor={
+                    bookmarkId < 0 ? colors.transparent : colors.steelBlue
+                  }
+                />
+              </Pressable>
+            </View>
+            {isVideo ? (
+              <Pressable
+                style={{ backgroundColor: colors.transparent, padding: 8 }}
+                onPress={onPressMute}
+              >
+                {isMuted ? (
+                  <UnMuteIcon color={colors.white} size={dimensions[5]} />
+                ) : (
+                  <MuteIcon color={colors.white} size={dimensions[5]} />
+                )}
+              </Pressable>
+            ) : null}
           </View>
-          {isVideo ? (
-            <Pressable
-              style={{ backgroundColor: colors.transparent, padding: 8 }}
-              onPress={onPressMute}
-            >
-              {isMuted ? (
-                <UnMuteIcon color={colors.white} size={dimensions[5]} />
-              ) : (
-                <MuteIcon color={colors.white} size={dimensions[5]} />
-              )}
-            </Pressable>
-          ) : null}
-        </View>
+        )}
         <LinearGradient
           end={{ x: 0, y: 1 }}
           start={{ x: 0, y: 0.75 }}

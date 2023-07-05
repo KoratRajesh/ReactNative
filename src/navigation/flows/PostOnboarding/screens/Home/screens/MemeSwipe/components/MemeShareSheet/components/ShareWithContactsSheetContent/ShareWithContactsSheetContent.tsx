@@ -4,7 +4,7 @@ import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import SelectablePersonTile from '../SelectablePersonTile';
-import { Button, SearchBar } from '@components';
+import { BaseButton, SearchBar } from '@components';
 
 import {
   ContactListQueryPageItem,
@@ -166,12 +166,7 @@ const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
         onEndReachedThreshold={0.1}
       />
       <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
-        <Button
-          colorScheme="purple"
-          label={submitButtonLabel}
-          variant="primary"
-          onPress={shareMemeWithContacts}
-        />
+        <BaseButton label={submitButtonLabel} onPress={shareMemeWithContacts} />
       </View>
 
       {/* <Show when={hasSelectedContacts}>

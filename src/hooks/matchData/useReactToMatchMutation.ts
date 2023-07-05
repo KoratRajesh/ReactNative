@@ -58,7 +58,7 @@ const useReactToMatchMutation = ({ onError, onMutate }: Args = {}) => {
           if (data) {
             const updatedSchmoozedYouMatchList =
               data.schmoozedYouMatchList.filter((matchData) => {
-                return matchData.userId !== variables.matchId;
+                return matchData.otherUserProfile.userId !== variables.matchId;
               });
 
             if (
@@ -73,7 +73,7 @@ const useReactToMatchMutation = ({ onError, onMutate }: Args = {}) => {
 
             const updatedPendingMatchList = data.pendingMatchList.filter(
               (matchData) => {
-                return matchData.userId !== variables.matchId;
+                return matchData.otherUserProfile.userId !== variables.matchId;
               }
             );
 

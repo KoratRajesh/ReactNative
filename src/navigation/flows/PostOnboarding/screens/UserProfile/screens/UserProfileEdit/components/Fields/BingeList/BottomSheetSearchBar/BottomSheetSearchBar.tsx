@@ -7,7 +7,6 @@ import { FlatList } from 'react-native-gesture-handler';
 
 import {
   InnerShadowView,
-  OuterShadowView,
   PlusIcon,
   SearchBar,
   SearchBarRef,
@@ -66,10 +65,7 @@ const BottomSheetSearchBar = ({ selectedItems, onAdd }: Props) => {
       <Show when={isSearchResultsVisible}>
         <Portal hostName="mediaSearchMenu">
           <View style={styles.searchMenuWrapper}>
-            <OuterShadowView
-              boxStyle={styles.searchMenu}
-              wrapperStyle={styles.searchMenuContainer}
-            >
+            <View style={[styles.searchMenu, styles.searchMenuContainer]}>
               <FlatList
                 ItemSeparatorComponent={Divider}
                 contentContainerStyle={styles.searchMenuList}
@@ -92,7 +88,7 @@ const BottomSheetSearchBar = ({ selectedItems, onAdd }: Props) => {
                   );
                 }}
               />
-            </OuterShadowView>
+            </View>
           </View>
         </Portal>
       </Show>

@@ -1,19 +1,16 @@
 import { fetcher, getHeaders } from '../../../utils';
-import {
-  convertProfileDataToPayload,
-  convertResToMatchProfileData,
-  convertResToProfileData,
-} from './utils';
+import { convertProfileDataToPayload, convertResToProfileData } from './utils';
 import { mapValueToReviewState } from '@utils';
 
 import {
   GetOtherUserProfileAPI,
   GetUserProfileAPI,
-  OtherUserProfileRawData,
   SaveUserProfileAPI,
   SaveUserProfileAPIResponse,
   UserProfileRawData,
 } from './types';
+import { OtherProfileRaw } from '@types';
+import transformOtherProfile from './utils/otherProfileTransformer';
 
 const PATH_PREFIX = '/v2/users/profiles';
 
@@ -28,7 +25,6 @@ const getUserProfile: GetUserProfileAPI = async ({
       signal: abortSignal,
     }
   );
-
   return convertResToProfileData(data);
 };
 
@@ -37,7 +33,7 @@ const getOtherUserProfile: GetOtherUserProfileAPI = async ({
   authToken,
   userId,
 }) => {
-  const { data } = await fetcher<{ data: OtherUserProfileRawData }>(
+  const { data } = await fetcher<{ data: OtherProfileRaw }>(
     `${PATH_PREFIX}/${userId}`,
     {
       headers: getHeaders({ authToken }),
@@ -45,7 +41,7 @@ const getOtherUserProfile: GetOtherUserProfileAPI = async ({
     }
   );
 
-  return convertResToMatchProfileData(data);
+  return transformOtherProfile(data);
 };
 
 const saveUserProfile: SaveUserProfileAPI = async ({

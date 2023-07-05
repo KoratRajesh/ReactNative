@@ -20,7 +20,7 @@ const Chip = ({
   isSelected,
   label,
   testID,
-  colorScheme = 'purple',
+  colorScheme = 'green',
   isDisabled = false,
   onChange,
   ...props
@@ -35,13 +35,13 @@ const Chip = ({
   };
 
   const contentWrapperStyle = useAnimatedStyle(() => {
-    const { x, y } = outerShadows.sm;
+    const { x, y } = outerShadows.none;
     let xOffset = -x;
     let yOffset = -y;
     let borderWidth: number = borderWidths.thick;
 
-    let backgroundColor: ColorValue = colors.white;
-    let borderColor: ColorValue = colors.black;
+    let backgroundColor: ColorValue = colors.chillGrey1;
+    let borderColor: ColorValue = colors.chillGrey2;
 
     if (isPressed) {
       xOffset = 0;

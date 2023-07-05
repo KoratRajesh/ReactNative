@@ -7,6 +7,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: dimensions[8],
+    position: 'relative',
   },
   rainbow: {
     aspectRatio: 375 / 449,

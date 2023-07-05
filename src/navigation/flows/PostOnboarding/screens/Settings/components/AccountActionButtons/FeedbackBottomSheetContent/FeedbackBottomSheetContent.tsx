@@ -3,11 +3,11 @@ import { useRef, useState } from 'react';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 
 import {
-  BackIcon,
+  BackWithShaftIcon,
   BaseButton,
   DeleteIcon,
   DescriptionInput,
-  IconButton,
+  TopNavIconButton,
   Show,
   StyledText,
 } from '@components';
@@ -51,9 +51,9 @@ const FeedbackBottomSheetContent = ({ onBackPress, onSubmit }: Props) => {
   return (
     <View style={styles.wrapper}>
       <View style={styles.header}>
-        <IconButton
-          icon={<BackIcon size={dimensions[3]} />}
-          size="sm"
+        <TopNavIconButton
+          icon={<BackWithShaftIcon size={dimensions[3]} />}
+          size="md"
           onPress={onBackPress}
         />
         <StyledText variant="h4">Why are you deleting your account?</StyledText>
@@ -75,7 +75,6 @@ const FeedbackBottomSheetContent = ({ onBackPress, onSubmit }: Props) => {
 
       <BaseButton
         backgroundColor={colors.flashWhite}
-        contentColor={colors.cinnabarRed}
         disabledBackgroundColor={colors.flashWhiteExtraLight}
         isDisabled={isDisabled}
         label="Delete my account"

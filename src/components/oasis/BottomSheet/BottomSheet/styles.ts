@@ -4,7 +4,7 @@ import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   handle: {
-    backgroundColor: colors.lilacPurpleExtraLight,
+    backgroundColor: colors.handleColor,
     height: dimensions[1.5],
     marginTop: dimensions[2],
     width: dimensions[15],

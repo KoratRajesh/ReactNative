@@ -10,6 +10,7 @@ export { default as SettingsScreen } from './Settings';
 export { default as UserProfileScreen } from './UserProfile';
 export { default as ProfileVerificationScreen } from './ProfileVerification';
 
+export { default as InviteFlowScreen } from './InviteFlow';
 export * from './AllChats';
 export * from './ArchivedChats';
 export * from './ChatMessages';
@@ -21,3 +22,4 @@ export * from './MemePreferences';
 export * from './Settings';
 export * from './UserProfile';
 export * from './ProfileVerification';
+export * from './InviteFlow';

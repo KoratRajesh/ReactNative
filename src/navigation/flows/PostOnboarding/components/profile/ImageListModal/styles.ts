@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, dimensions, gridSystem } from '@foundation';
+import { dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   background: { flex: 1 },
@@ -12,16 +12,13 @@ const styles = StyleSheet.create({
   tileCover: { ...StyleSheet.absoluteFillObject },
   tileImage: { flex: 1 },
   tileWrapper: {
-    borderRadius: borderRadii['lg'],
     flex: 1,
     overflow: 'hidden',
   },
   wrapper: {
-    alignItems: 'center',
     flex: 1,
     gap: dimensions[5],
     justifyContent: 'center',
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
 });
 

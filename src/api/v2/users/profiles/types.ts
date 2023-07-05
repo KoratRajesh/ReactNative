@@ -1,10 +1,11 @@
 import type {
   Gender,
-  MatchProfile,
   MatchReasonRaw,
   MemeSeed,
   MemeVibeRaw,
+  OtherProfile,
   ReviewState,
+  UserMedia,
   UserProfile,
 } from '@types';
 
@@ -24,6 +25,12 @@ interface ArtistRawData {
   name: string;
   thumbnail_url: string;
   title: string;
+}
+
+interface UserMediaRawData {
+  media_type: string;
+  photo_url: string;
+  user_media_id: number;
 }
 
 interface ArtistsPayloadData {
@@ -60,11 +67,13 @@ interface BaseUserProfileRawData {
   location_lon: number;
   location_text?: string;
   memes: string[];
+  occupational_status: string;
   profile_photo: string;
   prompt: string;
   pronouns: string[];
   school: string;
   user_id: number;
+  user_media: UserMediaRawData[];
   watchlist: WatchlistItemRawData[];
   work: string;
 }
@@ -103,6 +112,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   match_with_max_age: number;
   match_with_min_age: number;
   max_match_distance: number;
+  occupational_status: string;
   referred_profile_count: string;
   review_state: string;
   should_expand_match_age_bracket: boolean;
@@ -110,6 +120,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   successful_matches: number;
   unlock_dating_switch: boolean;
   user_schmooze_region: string;
+  is_whitelisted_user?: boolean;
 }
 
 interface SeedRaw {
@@ -136,19 +147,22 @@ type UserProfilePayloadData = Partial<{
   meme_language: SeedRaw[];
   meme_seed_items: SeedRaw[];
   memes: string[];
+  occupational_status: string;
   profile_photo: string;
   prompt: string;
   pronouns: string[];
   school: string;
   should_expand_match_age_bracket: boolean;
+  user_media: UserMediaRawData[];
   watchlist: WatchlistPayloadData;
   work: string;
+  is_whitelisted_user?: boolean;
 }>;
 
 type GetUserProfileAPI = (payload: BasePayload) => Promise<UserProfile>;
 type GetOtherUserProfileAPI = (
   payload: OtherUserPayload
-) => Promise<MatchProfile>;
+) => Promise<OtherProfile>;
 
 type SaveUserProfileAPIInputData = Nullable<
   Partial<{
@@ -176,10 +190,12 @@ type SaveUserProfileAPIInputData = Nullable<
     memeLanguageItems: MemeSeed[];
     memeSeedItems: MemeSeed[];
     memes: string[];
+    occupationalStatus: string;
     profilePhoto: string;
     prompt: string;
     pronouns: string[];
     school: string;
+    userMedia: UserMedia[];
     watchlist: {
       entities: Array<{
         externalId: number;
@@ -215,6 +231,7 @@ export type {
   SaveUserProfileAPI,
   SaveUserProfileAPIInputData,
   SaveUserProfileAPIResponse,
+  UserMediaRawData,
   UserProfileRawData,
   UserProfilePayloadData,
   WatchlistItemRawData,

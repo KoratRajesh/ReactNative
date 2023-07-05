@@ -2,8 +2,7 @@ import { Suspense } from 'react';
 import { ActivityIndicator } from 'react-native';
 import { Image } from 'expo-image';
 
-import { IconButton, Show } from '@components';
-
+import { Show, TopNavIconButton } from '@components';
 import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
@@ -17,18 +16,20 @@ const HeaderProfileButton = ({ onPress }: Props) => {
     </Suspense>
   );
 
-  return <IconButton icon={renderedIcon} size="md" onPress={onPress} />;
+  return <TopNavIconButton icon={renderedIcon} size="md" onPress={onPress} />;
 };
 
 const Icon = () => {
-  const { data: imageUrl } = useUserDetailsQuery({
-    select: (userData) => userData.profilePhotoUrl,
-    suspense: true,
+  const { data: userMedia } = useUserDetailsQuery({
+    select: (data) => data.userMedia,
   });
-
   return (
-    <Show when={!!imageUrl}>
-      <Image contentFit="cover" source={imageUrl} style={styles.image} />
+    <Show when={!!userMedia}>
+      <Image
+        contentFit="cover"
+        source={userMedia?.[0]?.photoUrl ?? ''}
+        style={styles.image}
+      />
     </Show>
   );
 };

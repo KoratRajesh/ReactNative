@@ -2,12 +2,7 @@ import { Pressable, View } from 'react-native';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import Constants from 'expo-constants';
 
-import {
-  ForwardIcon,
-  OuterShadowView,
-  OutlinedText,
-  StyledText,
-} from '@components';
+import { ForwardIcon, OuterShadowView, StyledText } from '@components';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
@@ -38,13 +33,16 @@ const PromptSheetContent = ({ initialValue, onSelect }: Props) => {
           <Pressable onPress={selectPrompt}>
             <OuterShadowView
               boxStyle={tileStyle}
-              shadowVariant="lg"
+              shadowVariant="none"
               wrapperStyle={styles.tileWrapper}
             >
               <StyledText style={styles.tileText} variant="b1-m">
                 {item}
               </StyledText>
-              <ForwardIcon color={colors.black} size={dimensions[4]} />
+              <ForwardIcon
+                color={item === initialValue ? colors.fernGreen : colors.tfBlue}
+                size={dimensions[4]}
+              />
             </OuterShadowView>
           </Pressable>
         );
@@ -56,10 +54,7 @@ const PromptSheetContent = ({ initialValue, onSelect }: Props) => {
 const Header = () => {
   return (
     <View style={styles.header}>
-      <OutlinedText shadowVariant="sm" variant="h2-pro">
-        Add Prompt
-      </OutlinedText>
-      <StyledText style={styles.headerSubtitle} variant="b2-m">
+      <StyledText style={styles.headerSubtitle} variant="h3">
         Select a prompt
       </StyledText>
     </View>

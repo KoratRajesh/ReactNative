@@ -5,8 +5,7 @@ import Constants from 'expo-constants';
 import {
   BackWithShaftIcon,
   BottomSheetProvider,
-  IconButton,
-  OutlinedText,
+  TopNavIconButton,
   ScreenFrame,
   StyledText,
   TextButton,
@@ -63,14 +62,12 @@ const SettingsScreen = ({ navigation }: Props) => {
           {/* Header Row */}
           <View style={styles.headerRow}>
             <View style={styles.titleAlign}>
-              <IconButton
+              <TopNavIconButton
                 icon={<BackWithShaftIcon size={dimensions[4]} />}
                 size="md"
                 onPress={navigateToPreviousScreen}
               />
-              <OutlinedText shadowVariant="sm" variant="h2-pro">
-                Preferences
-              </OutlinedText>
+              <StyledText variant="h2">Preferences</StyledText>
             </View>
             {previousRouteName === 'UserProfile' ? (
               <AccountActionButtons />

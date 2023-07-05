@@ -1,36 +1,26 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
-
-const BORDER_RADIUS = borderRadii['md'];
-const PADDING = dimensions[1];
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  contentWrapper: { gap: dimensions[3] },
-  iceBreakerWrapper: {
-    bottom: dimensions[2],
-    position: 'absolute',
-    right: dimensions[2],
-  },
+  contentWrapper: { flex: 1, gap: dimensions[3] },
   image: {
-    borderRadius: BORDER_RADIUS - PADDING,
+    borderRadius: borderRadii['md'],
     flex: 1,
     overflow: 'hidden',
   },
   tile: {
-    backgroundColor: colors.white,
-    borderColor: colors.vampireBlack,
-    borderRadius: BORDER_RADIUS,
-    borderWidth: borderWidths['normal'],
-    flex: 1,
-    padding: PADDING,
+    height: dimensions[40],
+    marginRight: dimensions[3],
+    width: 115,
   },
   tileName: { color: colors.onyx },
   tileWrapper: {
     flex: 1,
     gap: dimensions[2],
   },
-  title: { color: colors.onyx },
+  title: { color: colors.vampireBlack },
+  wrapperStyles: { height: dimensions[40] },
 });
 
 export default styles;

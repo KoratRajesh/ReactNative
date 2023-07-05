@@ -1,36 +1,35 @@
 import { Image, View } from 'react-native';
 
-import { IconButton, StyledText, ThunderBoltIcon } from '@components';
+import { StyledText } from '@components';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { colors } from '@foundation';
 
-const PromptAnswerField = ({ answer, prompt }: Props) => {
+const PromptAnswerField = ({ answer, prompt, variant }: Props) => {
+  const backgroundStyles = {
+    backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
+  };
+  const source =
+    variant === 'blue'
+      ? require('@images/common/quoteBlue.webp')
+      : require('@images/common/quoteGreen.webp');
   return (
-    <View style={styles.innerWrapper}>
+    <View style={[styles.innerWrapper, backgroundStyles]}>
       <Image
         resizeMethod="scale"
         resizeMode="contain"
-        source={require('@images/common/ending-quotes.webp')}
+        source={source}
         style={styles.quoteImage}
       />
 
       <StyledText style={styles.prompt} variant="b2-m">
         {prompt}
       </StyledText>
-      <StyledText style={styles.answer} variant="b1-m">
+      <StyledText style={styles.answer} variant="h4">
         {answer}
       </StyledText>
-
-      <View style={styles.iceBreakerWrapper}>
-        <IconButton
-          colorScheme="yellow"
-          icon={<ThunderBoltIcon size={dimensions[3.5]} />}
-          size="sm"
-        />
-      </View>
     </View>
   );
 };

@@ -5,23 +5,25 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { ScrollView } from 'react-native-gesture-handler';
-import { LinearGradient } from 'expo-linear-gradient';
 
-import { ActionSection, CardContent } from './components';
-import { FloatingButton, ScrollIndicator, Show } from '@components';
+import { CardContent } from './components';
+import { FloatingButton, ScrollIndicator } from '@components';
 
 import { useScrollPercent } from '@hooks';
 
-import { convertBase100ToHex } from '@utils';
-
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { useRef } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
-const GRADIENT_COLORS = [colors.white + convertBase100ToHex(10), colors.white];
-
-const PendingMatchCard = ({ isOnTop = false, data, onAction }: Props) => {
+const PendingMatchCard = ({
+  isOnTop = false,
+  data,
+  variant,
+  onAction,
+}: Props) => {
   const floatingButtonOpacity = useSharedValue(1);
   const floatingButtonStyle = useAnimatedStyle(() => {
     return {
@@ -32,13 +34,28 @@ const PendingMatchCard = ({ isOnTop = false, data, onAction }: Props) => {
 
   const { scrollPercent, updateScrollPercent } = useScrollPercent({
     onUpdate: (percent) => {
-      const isVisible = percent < 90;
+      const isVisible = percent < 85;
       floatingButtonOpacity.value = withTiming(isVisible ? 1 : 0, {
         duration: 100,
       });
     },
   });
-  const schmoozeMatch = () => onAction('schmooze');
+  const schmoozeMatch = (floatingButton = false) => {
+    if (floatingButton) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Schmooze Button Top',
+        properties: { otherUserId: data.otherUserProfile.userId },
+      });
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Schmooze Button',
+        properties: { otherUserId: data.otherUserProfile.userId },
+      });
+    }
+    onAction('schmooze');
+  };
   const snoozeMatch = () => onAction('snooze');
 
   const wrapperStyle = useAnimatedStyle(() => {
@@ -50,24 +67,30 @@ const PendingMatchCard = ({ isOnTop = false, data, onAction }: Props) => {
     };
   });
 
+  const scrollRef = useRef<ScrollView>(null);
+  console.log({ scrollPercent: scrollPercent.value });
+
   return (
     <Animated.View
       style={[
         styles.wrapper,
-        isOnTop ? styles.shadowWrapper : null,
+        // isOnTop ? styles.shadowWrapper : null,
         wrapperStyle,
       ]}
     >
       <ScrollView
+        ref={scrollRef}
         bounces={false}
-        contentContainerStyle={styles.imageWrapper}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        style={styles.list}
         onScroll={updateScrollPercent}
       >
-        <CardContent data={data} />
-        <ActionSection onSchmooze={schmoozeMatch} onSnooze={snoozeMatch} />
+        <CardContent
+          data={data}
+          schmoozeMatch={schmoozeMatch}
+          snoozeMatch={snoozeMatch}
+          variant={variant}
+        />
       </ScrollView>
 
       <View style={styles.scrollIndicatorWrapper}>
@@ -82,16 +105,9 @@ const PendingMatchCard = ({ isOnTop = false, data, onAction }: Props) => {
               style={styles.floatingButtonIcon}
             />
           }
-          onPress={schmoozeMatch}
+          onPress={() => schmoozeMatch(true)}
         />
       </Animated.View>
-
-      <Show when={!isOnTop}>
-        <LinearGradient
-          colors={GRADIENT_COLORS}
-          style={styles.gradientFooter}
-        />
-      </Show>
     </Animated.View>
   );
 };

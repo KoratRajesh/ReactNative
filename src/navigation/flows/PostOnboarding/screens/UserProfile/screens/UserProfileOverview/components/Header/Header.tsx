@@ -22,6 +22,7 @@ import {
   IconButton,
   PreferenceIcon,
   Show,
+  TopNavIconButton,
 } from '@components';
 import Avatar from '../Avatar';
 
@@ -98,7 +99,7 @@ const Header = ({ scrollOffset }: Props) => {
       <Background />
 
       <View style={styles.row} onLayout={barLayoutHandler}>
-        <IconButton
+        <TopNavIconButton
           icon={<BackWithShaftIcon size={dimensions[4]} />}
           size="md"
           onPress={navigateToPreviousScreen}

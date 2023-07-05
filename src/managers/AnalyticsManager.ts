@@ -103,6 +103,10 @@ class AnalyticsManager {
     }
     RNUxcam.default.startWithConfiguration(configuration);
   };
+
+  static stopRecording = () => {
+    RNUxcam.default.stopSessionAndUploadData();
+  };
 }
 
 export default AnalyticsManager;

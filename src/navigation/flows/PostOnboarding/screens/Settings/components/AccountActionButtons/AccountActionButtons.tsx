@@ -9,20 +9,21 @@ import {
   BottomMenuSheetRef,
   BottomSheet,
   BottomSheetRef,
-  IconButton,
+  TopNavIconButton,
   MenuHorizontalIcon,
   Show,
   StyledText,
 } from '@components';
 
 import { useAuth } from '@hooks';
-
+import auth from '@react-native-firebase/auth';
 import { Logger } from '@utils';
 
 import { dimensions } from '@foundation';
 import styles from './styles';
 
 import type { DeleteSheetsRef } from './types';
+import { useQueryClient } from '@providers';
 
 const AccountActionButtons = () => {
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
@@ -33,10 +34,16 @@ const AccountActionButtons = () => {
     menuSheetRef.current?.dismiss();
     deleteSheetsRef.current?.present();
   };
+  const queryClient = useQueryClient();
+  auth().onAuthStateChanged((user) => {
+    if (!user) {
+      queryClient.clear();
+    }
+  });
 
   return (
     <>
-      <IconButton
+      <TopNavIconButton
         icon={<MenuHorizontalIcon size={dimensions[4]} />}
         size="md"
         onPress={openMenuSheet}
@@ -65,6 +72,7 @@ const AccountActionButtons = () => {
 const SignOutButton = () => {
   const [isSigningOut, setIsSigningOut] = useState(false);
   const signOutFromServer = useAuth((auth) => auth.signOut);
+
   const signOut = async () => {
     try {
       setIsSigningOut(true);
@@ -114,6 +122,11 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
   };
 
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
+
+  const deleteAccount = async (reason) => {
+    await deleteAccountFromServer(reason);
+  };
+
   const submitFeedbackAndDeleteAccount = async (feedbackText: string) => {
     await deleteAccountFromServer(
       selectedDeleteReasonRef.current!,
@@ -127,7 +140,7 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
       <BottomSheet ref={deleteReasonsSheetRef}>
         <ReasonsBottomSheetContent
           onExceptionalReasonSelect={saveReasonAndOpenFeedbackSheet}
-          onSubmit={deleteAccountFromServer}
+          onSubmit={deleteAccount}
         />
       </BottomSheet>
 

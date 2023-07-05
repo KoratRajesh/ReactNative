@@ -3,6 +3,7 @@ import type { Artist, WatchlistItem } from './interests';
 import type MemeSeed from './MemeSeed';
 import type ReviewState from './ReviewState';
 import type { MatchReason } from '../Match';
+import UserMedia from './UserMedia';
 
 interface BaseProfile {
   artists?: Artist[];
@@ -13,11 +14,13 @@ interface BaseProfile {
   gender: Gender;
   location?: string;
   memes?: string[];
+  occupationalStatus: string;
   profilePhotoUrl: string;
   prompt?: string;
   pronouns?: string[];
   school?: string;
   userId: number;
+  userMedia: UserMedia[];
   work?: string;
 }
 
@@ -44,6 +47,7 @@ interface UserProfile extends BaseProfile {
   maxMatchDistance: number;
   reviewState: ReviewState;
   watchlist?: WatchlistItem[];
+  isWhitelistedUser?: boolean;
 }
 
 export type { MatchProfile, UserProfile };

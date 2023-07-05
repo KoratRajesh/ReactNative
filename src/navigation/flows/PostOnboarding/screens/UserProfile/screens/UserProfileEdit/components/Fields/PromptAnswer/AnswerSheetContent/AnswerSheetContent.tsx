@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import Constants from 'expo-constants';
 
-import { Button, OutlinedText, Show, StyledText } from '@components';
+import { BaseButton, Show, StyledText } from '@components';
 import TextArea from '../../../TextArea';
 
 import styles from './styles';
@@ -14,14 +14,12 @@ const ANSWER_MAX_LENGTH: number =
   Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
 
 const AnswerSheetContent = (props: Props) => {
+  const { selectedPrompt } = props;
   return (
     <View style={styles.wrapper}>
       <View style={styles.header}>
-        <OutlinedText shadowVariant="sm" variant="h2-pro">
-          Answer
-        </OutlinedText>
-        <StyledText style={styles.headerSubtitle} variant="b2-m">
-          Add answer to the prompt
+        <StyledText style={styles.headerSubtitle} variant="h3">
+          {selectedPrompt}
         </StyledText>
       </View>
 
@@ -30,12 +28,7 @@ const AnswerSheetContent = (props: Props) => {
   );
 };
 
-const AnswerForm = ({
-  selectedPrompt,
-  onBackPress,
-  onSubmit,
-  initialAnswer = '',
-}: AnswerFormProps) => {
+const AnswerForm = ({ onSubmit, initialAnswer = '' }: AnswerFormProps) => {
   /**
    * Based on Bottom sheet keyboard handling guide for custom text inputs.
    * @see {@link https://gorhom.github.io/react-native-bottom-sheet/keyboard-handling}
@@ -63,42 +56,28 @@ const AnswerForm = ({
         <TextArea
           blurOnSubmit
           defaultValue={initialAnswer}
-          label={selectedPrompt}
           maxLength={ANSWER_MAX_LENGTH}
+          placeholder={`Type your answer..`}
           onBlur={blurHandler}
           onChangeText={setAnswer}
           onFocus={focusHandler}
           onSubmitEditing={saveAnswer}
         />
-        <Image
-          resizeMethod="scale"
-          resizeMode="contain"
-          source={require('@images/common/ending-quotes.webp')}
-          style={styles.quoteImage}
-        />
       </View>
 
       <View style={styles.footer}>
-        <Button
-          colorScheme="white"
-          label="Back"
-          size="sm"
-          variant="secondary"
-          onPress={onBackPress}
-        />
-
-        <Show when={isRemainingCharNotMoreThan50}>
+        <Show fallback={<View />} when={isRemainingCharNotMoreThan50}>
           <StyledText style={styles.remainingCharacters} variant="b1-m">
-            {remainingCharacters}
+            {remainingCharacters == 0
+              ? 'Great! Looks good'
+              : `${remainingCharacters} characters left`}
           </StyledText>
         </Show>
 
-        <Button
-          colorScheme="purple"
+        <BaseButton
           isDisabled={isEmpty}
           label="Save"
           size="sm"
-          variant="primary"
           onPress={saveAnswer}
         />
       </View>

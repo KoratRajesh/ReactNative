@@ -18,6 +18,25 @@ const styles = StyleSheet.create({
     position: 'relative',
     width: '100%',
   },
+  bottomSheet: {
+    gap: dimensions[7],
+    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    paddingTop: dimensions[2.5],
+  },
+  bottomSheetBodyWrapper: {
+    position: 'relative',
+    width: '100%',
+  },
+  bottomSheetContent: {
+    alignItems: 'center',
+    gap: dimensions[6],
+    width: '100%',
+  },
+  bottomSheetFooter: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    width: '100%',
+  },
   footer: {
     flexDirection: 'row',
     justifyContent: 'space-between',

@@ -44,7 +44,7 @@ const useMatchSuggestionsQuery = <T = QueryData>({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-
+      console.log('authToken', authToken);
       const { pendingMatchList, schmoozedYouMatchList, ...data } =
         await getAllMatches({
           authToken,
@@ -52,14 +52,18 @@ const useMatchSuggestionsQuery = <T = QueryData>({
           appState: appStateRef.current,
         });
 
+      console.log('schmoozedYouMatchList', schmoozedYouMatchList);
+
       primitiveStorage.set(MetaInfoStorageKeys.MatchFetchTimeStamp, Date.now());
       const oldData = queryClient.getQueryData<QueryData>(queryKey);
 
       const updatedPendingMatchList = [...(oldData?.pendingMatchList ?? [])];
       pendingMatchList.forEach((matchData) => {
-        if (!pendingMatchIdsRef.current.has(matchData.userId)) {
+        if (
+          !pendingMatchIdsRef.current.has(matchData.otherUserProfile.userId)
+        ) {
           updatedPendingMatchList.push(matchData);
-          pendingMatchIdsRef.current.add(matchData.userId);
+          pendingMatchIdsRef.current.add(matchData.otherUserProfile.userId);
         }
       });
 
@@ -67,9 +71,15 @@ const useMatchSuggestionsQuery = <T = QueryData>({
         ...(oldData?.schmoozedYouMatchList ?? []),
       ];
       schmoozedYouMatchList.forEach((matchData) => {
-        if (!schmoozedYouMatchIdsRef.current.has(matchData.userId)) {
+        if (
+          !schmoozedYouMatchIdsRef.current.has(
+            matchData.otherUserProfile.userId
+          )
+        ) {
           updatedSchmoozedYouMatchList.push(matchData);
-          schmoozedYouMatchIdsRef.current.add(matchData.userId);
+          schmoozedYouMatchIdsRef.current.add(
+            matchData.otherUserProfile.userId
+          );
         }
       });
 
@@ -88,7 +98,7 @@ const useMatchSuggestionsQuery = <T = QueryData>({
       if (onError) {
         onError(error);
       }
-
+      console.log('error', error);
       Logger.error({ error: error as Error });
     },
     onSuccess: (data) => {

@@ -16,6 +16,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: CARD_RADIUS - CARD_BORDER,
     borderBottomRightRadius: CARD_RADIUS - CARD_BORDER,
     flex: 1,
+    gap: dimensions[4],
   },
   detailsWrapper: {
     gap: dimensions[8],
@@ -39,11 +40,8 @@ const styles = StyleSheet.create({
     top: dimensions[3],
   },
   wrapper: {
-    backgroundColor: colors.white,
-    borderColor: colors.black,
-    borderRadius: CARD_RADIUS,
-    borderWidth: CARD_BORDER,
     flex: 1,
+    gap: dimensions[9],
     overflow: 'hidden',
   },
 });

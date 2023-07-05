@@ -32,25 +32,39 @@ const useAuth = create<Auth>((set, get) => ({
       return;
     }
     try {
-      const { isOnboardingComplete, userId } = await getUserProfile({
-        authToken: authToken as string,
-      });
+      const { isOnboardingComplete, isWhitelistedUser, userId } =
+        await getUserProfile({
+          authToken: authToken as string,
+        });
       AnalyticsManager.registerUserProperties({ user_id: userId });
       set({
         token: authToken,
-        meta: { isOnboardingComplete: isOnboardingComplete ?? false },
+        meta: {
+          isOnboardingComplete: isOnboardingComplete ?? false,
+          isWhitelistedUser: isWhitelistedUser ?? true,
+        },
       });
     } catch (e) {
+      if (e.message === 'Unauthorized') {
+        await primitiveStorage.clearAll();
+        set({ token: null, meta: { isOnboardingComplete: null } });
+        if (!auth().currentUser) return;
+        await auth().signOut();
+        await GoogleSignin.signOut();
+        return;
+      }
       set({ token: authToken, meta: { isOnboardingComplete: false } });
     }
   },
   listenToFirebaseAuthState: (callback) => auth().onAuthStateChanged(callback),
   signInWithUserDetails: async (userDetails) => {
-    const { authToken, isOnboardingComplete, userId } = await signInToServer(
-      userDetails
-    );
+    const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
+      await signInToServer(userDetails);
     AnalyticsManager.registerUserProperties({ user_id: userId });
-    set({ token: authToken, meta: { isOnboardingComplete } });
+    set({
+      token: authToken,
+      meta: { isOnboardingComplete, isWhitelistedUser },
+    });
   },
   sendOtpForNumber: async ({ countryCode, number, isResendAttempt }) => {
     try {
@@ -115,16 +129,18 @@ const useAuth = create<Auth>((set, get) => ({
       eventType: EventEnum.Login,
       eventName: 'Firebase Auth Successful',
     });
-    const { authToken, isOnboardingComplete, userId } = await signInToServer(
-      userDetails
-    );
+    const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
+      await signInToServer(userDetails);
     AnalyticsManager.registerUserProperties({ user_id: userId });
-    set({ token: authToken, meta: { isOnboardingComplete } });
     primitiveStorage.set(StorageKeys.AuthToken, authToken);
     primitiveStorage.set(
       StorageKeys.IsOnboardingComplete,
       isOnboardingComplete
     );
+    set({
+      token: authToken,
+      meta: { isOnboardingComplete, isWhitelistedUser },
+    });
   },
   signInWithGoogle: async () => {
     const userDetails = await signInFirebaseWithGoogle();
@@ -132,16 +148,18 @@ const useAuth = create<Auth>((set, get) => ({
       eventType: EventEnum.Login,
       eventName: 'Firebase Auth Successful',
     });
-    const { authToken, isOnboardingComplete, userId } = await signInToServer(
-      userDetails
-    );
+    const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
+      await signInToServer(userDetails);
     AnalyticsManager.registerUserProperties({ user_id: userId });
-    set({ token: authToken, meta: { isOnboardingComplete } });
     primitiveStorage.set(StorageKeys.AuthToken, authToken);
     primitiveStorage.set(
       StorageKeys.IsOnboardingComplete,
       isOnboardingComplete
     );
+    set({
+      token: authToken,
+      meta: { isOnboardingComplete, isWhitelistedUser },
+    });
   },
   signInWithOtp: async (otp, confirmationResult) => {
     try {
@@ -150,16 +168,18 @@ const useAuth = create<Auth>((set, get) => ({
         throw new Error('Could not obtain credential for the user.');
       }
 
-      const { authToken, isOnboardingComplete, userId } = await signInToServer(
-        credential.user
-      );
+      const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
+        await signInToServer(credential.user);
       AnalyticsManager.registerUserProperties({ user_id: userId });
-      set({ token: authToken, meta: { isOnboardingComplete } });
       primitiveStorage.set(StorageKeys.AuthToken, authToken);
       primitiveStorage.set(
         StorageKeys.IsOnboardingComplete,
         isOnboardingComplete
       );
+      set({
+        token: authToken,
+        meta: { isOnboardingComplete, isWhitelistedUser },
+      });
     } catch (error) {
       switch (error.code) {
         case 'auth/too-many-requests':
@@ -204,8 +224,10 @@ const useAuth = create<Auth>((set, get) => ({
     if (!token) {
       throw new Error('User already signed out!');
     }
-    await GoogleSignin.signOut();
-    await auth().signOut();
+    if (auth().currentUser) {
+      await GoogleSignin.signOut();
+      await auth().signOut();
+    }
     await signOut({ authToken: token });
     primitiveStorage.clearAll();
 
@@ -216,6 +238,7 @@ const useAuth = create<Auth>((set, get) => ({
     if (!token) {
       throw new Error('User not authenticated!');
     }
+
     await GoogleSignin.signOut();
     await auth().signOut();
     await deleteUser({ authToken: token, reason, moreText });

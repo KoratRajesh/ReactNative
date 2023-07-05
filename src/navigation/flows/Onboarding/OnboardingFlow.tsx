@@ -11,10 +11,9 @@ import {
   NameGenderFormScreen,
   OnboardingInitScreen,
   PermissionsScreen,
+  PhotoUploadScreen,
   ProfessionScreen,
-  ProfileFormScreen,
-  ProfilePicFormScreen,
-  UserDetailsFormFieldAttributes,
+  SchmoozerScreen,
 } from './screens';
 
 import { FinishOnboardingProvider } from './providers';
@@ -28,18 +27,12 @@ import {
   OnboardingFlowStackParamList,
   Props,
 } from './types';
-import type { AgeRoute, ProfessionRoute } from './screens';
 import { ToastProvider } from '@providers';
 import { Toast } from '@components';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
 
-const initialAgeFormParams: AgeRoute = { gender: null, firstName: '' };
-const initialProfessionParams: ProfessionRoute = {
-  ...initialAgeFormParams,
-  dob: new Date().toISOString(),
-};
 const formFields = [
   {
     name: 'NAME',
@@ -61,7 +54,7 @@ const formFields = [
     name: 'GALLERY',
     isMandatory: false,
   },
-] satisfies UserDetailsFormFieldAttributes[];
+];
 
 const OnboardingFlow = ({ onComplete }: Props) => {
   const initializeProgress = useProfileProgress((state) => state.initialize);
@@ -85,28 +78,28 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             component={OnboardingInitScreen}
             name="OnboardingInit"
           />
-          <OnboardingFlowStack.Screen
-            component={ProfilePicFormScreen}
-            name="ProfilePicForm"
-          />
+
           <OnboardingFlowStack.Screen
             component={NameGenderFormScreen}
             name="NameGenderForm"
           />
           <OnboardingFlowStack.Screen
             component={AgeFormScreen}
-            initialParams={initialAgeFormParams}
             name="AgeForm"
           />
           <OnboardingFlowStack.Screen
             component={ProfessionScreen}
-            initialParams={initialProfessionParams}
             name="Profession"
+            options={{ gestureEnabled: false }}
           />
           <OnboardingFlowStack.Screen
-            component={ProfileFormScreen}
-            initialParams={{ formFields }}
-            name="ProfileForm"
+            component={PhotoUploadScreen}
+            name="PhotoUpload"
+          />
+
+          <OnboardingFlowStack.Screen
+            component={SchmoozerScreen}
+            name="Schmoozer"
           />
 
           <OnboardingFlowStack.Screen

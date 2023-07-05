@@ -85,7 +85,7 @@ const InputBox = ({ chatRoomId, selfUserId }: Props) => {
       <ChatInputBox
         leftSlot={
           <IconButton
-            colorScheme="yellow"
+            colorScheme="green"
             icon={<ThunderBoltIcon size={dimensions[4]} />}
             size="md"
           />

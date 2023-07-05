@@ -1,42 +1,32 @@
 import { Image, Pressable, View } from 'react-native';
 
 import { Show, StyledText } from '@components';
-import SectionHeader from '../SectionHeader';
 
 import { useUnfilledSections } from '../../hooks';
 
 import styles from './styles';
 
 import type { ProfileSectionsDataMap, Props, TileProps } from './types';
+import { dimensions } from '@foundation';
 
 const SECTION_DATA = {
   MEMES: {
-    imageSource: require('@images/common/memes.webp'),
+    imageSource: require('@images/user-profile-edit-screen/memes.webp'),
     label: 'Memes',
   },
   MUSIC: {
     imageSource: require('@images/user-profile-edit-screen/music.webp'),
     label: 'Music',
   },
-  PHOTOS: {
-    imageSource: require('@images/user-profile-edit-screen/camera.webp'),
-    label: 'Photos',
-  },
+
   PROMPT: {
     imageSource: require('@images/user-profile-edit-screen/prompt.webp'),
     label: 'Prompt',
   },
-  SCHOOL: {
-    imageSource: require('@images/user-profile-edit-screen/school.webp'),
-    label: 'School',
-  },
+
   SHOWS: {
     imageSource: require('@images/user-profile-edit-screen/tv.webp'),
     label: 'Shows',
-  },
-  WORK: {
-    imageSource: require('@images/user-profile-edit-screen/work.webp'),
-    label: 'Work',
   },
 } satisfies ProfileSectionsDataMap;
 
@@ -66,10 +56,6 @@ const UnfilledSections = ({ pressHandler }: Props) => {
       <View style={styles.wrapper}>
         {/* <WavyDivider /> */}
         <View style={styles.contentWrapper}>
-          <SectionHeader
-            heading="Profile sections"
-            subHeading="Add flavour to your profile"
-          />
           <View style={styles.listWrapper}>{renderedSections}</View>
         </View>
       </View>
@@ -85,7 +71,19 @@ const Tile = ({ label, imageSource, onPress }: TileProps) => {
         source={imageSource}
         style={styles.tileImage}
       />
-      <StyledText variant="b2-m">+ Add {label}</StyledText>
+
+      <View style={styles.ctaWrapper}>
+        <Image
+          resizeMode="contain"
+          source={require('@assets/images/common/add-button-icon.webp')}
+          style={{
+            height: dimensions[5],
+            aspectRatio: 1 / 1,
+            width: dimensions[5],
+          }}
+        />
+        <StyledText variant="b1-m">Add {label}</StyledText>
+      </View>
     </Pressable>
   );
 };

@@ -4,28 +4,22 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dimensions } from '@foundation';
 
-import {
-  ScreenFrame,
-  StyledText,
-  Experimental_Button as ExperimentalButton,
-} from '@components';
+import { BaseButton, ScreenFrame, StyledText } from '@components';
 import { ProfileProgressBar } from '../../components';
 
-import type {
-  AgeRoute,
-  FieldRef,
-  FormFieldRef,
-  GenderFields,
-  Props,
-} from './types';
+import type { FieldRef, FormFieldRef, GenderFields, Props } from './types';
 import { styles } from './styles';
 import { useProfileProgress } from '../../hooks';
 import { GenderField, NameField } from './components';
+import { useUserDetailsMutation } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const NameGenderFormScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
+
+  const { isLoading, mutateAsync } = useUserDetailsMutation();
 
   const genderFieldRef = useRef<FormFieldRef<'GENDER'>>(null);
   const nameFieldRef = useRef<FormFieldRef<'NAME'>>(null);
@@ -55,11 +49,18 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
       return;
     }
     increaseProgress(2);
-    const routeObj: AgeRoute = {
-      firstName: name,
-      gender: gender as GenderFields,
-    };
-    navigation.navigate('AgeForm', routeObj);
+    await mutateAsync({ firstName: name, gender: gender as GenderFields });
+
+    //TODO add conditional onboarding based on invite flow
+    navigation.navigate('AgeForm');
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingBasicDetails,
+      eventName: 'Name & Gender Continue Button',
+      properties: {
+        name,
+        gender,
+      },
+    });
   };
 
   return (
@@ -82,7 +83,12 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
         </View>
 
         <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
-          <ExperimentalButton label="Continue" onPress={onProceed} />
+          <BaseButton
+            isDisabled={isLoading}
+            isLoading={isLoading}
+            label="Continue"
+            onPress={onProceed}
+          />
         </View>
       </View>
     </ScreenFrame>

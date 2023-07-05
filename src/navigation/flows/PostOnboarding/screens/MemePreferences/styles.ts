@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
   title: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[4],
+    gap: dimensions[3],
   },
   wrapper: {
     flex: 1,

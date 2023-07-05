@@ -9,12 +9,17 @@ import type { Props } from './types';
 
 const TileChip = ({ icon, imageUrl, label, variant = 'v1' }: Props) => {
   const isExperimental = variant === 'experimental';
+  const pendingMatchVariant = variant === 'pending-match';
 
   return (
     <View
       style={[
         styles.wrapper,
-        isExperimental ? styles.experimentalWrapper : null,
+        isExperimental
+          ? styles.experimentalWrapper
+          : pendingMatchVariant
+          ? styles.pendingMatchWrapper
+          : null,
       ]}
     >
       <View style={styles.contentWrapper}>

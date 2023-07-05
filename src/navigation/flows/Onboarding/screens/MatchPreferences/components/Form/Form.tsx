@@ -1,12 +1,9 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import {
-  Experimental_Button as ExperimentalButton,
-  StyledText,
-} from '@components';
+import { BaseButton, StyledText } from '@components';
 import AgeRange from '../AgeRange';
 import GenderList from '../GenderList';
 
@@ -18,6 +15,7 @@ import { dimensions } from '@foundation';
 
 import type { AgeProp, Props } from './types';
 import { getAge } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
@@ -42,11 +40,17 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
     return [newMinAge, newMaxAge] as AgeProp;
   }, []);
 
+  useEffect(() => {
+    if (!data) {
+      return;
+    }
+
+    const { dob } = data;
+    const ageRange = calculateAge(dob);
+    if (data.firstName && data.firstName.length > 0) setAgeRange(ageRange);
+  }, [data, calculateAge]);
+
   const { bottom } = useSafeAreaInsets();
-  // const bottomSheetStyle = {
-  //   paddingBottom: Math.max(bottom, dimensions[6]),
-  //   paddingTop: dimensions[7],
-  // };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
   const { selectedGenders, toggleGender } = useSelectedGenders(
@@ -68,6 +72,7 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
 
   const isButtonDisabled = selectedGenders.size === 0;
   const { mutate, isLoading } = useUserDetailsMutation();
+
   const submitHandler = () => {
     mutate(
       {
@@ -75,7 +80,22 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
         matchWithMaxAge: ageRange[1],
         matchWithMinAge: ageRange[0],
       },
-      { onSuccess: onSubmit }
+      {
+        onSuccess: () => {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.OnboardingDatingPreferences,
+            eventName: 'Dating Preference Continue Button',
+            properties: {
+              genders: JSON.stringify([...selectedGenders]),
+              maxAge: ageRange[1],
+              minAge: ageRange[0],
+            },
+          });
+          if (onSubmit) {
+            onSubmit();
+          }
+        },
+      }
     );
   };
   // /*
@@ -85,9 +105,6 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
       <View style={styles.wrapper}>
         <View style={styles.extraTextSection}>
           <StyledText variant="b-ultra">✍🏼 Tell us your preference</StyledText>
-          {/* <StyledText variant="b2">
-            Which is also important for your profile
-          </StyledText> */}
         </View>
         <View style={styles.genderSection}>
           <StyledText style={styles.title} variant="h4">
@@ -99,7 +116,7 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
         <AgeRange onboarding value={ageRange} onChange={updateAgeRange} />
       </View>
       <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
-        <ExperimentalButton
+        <BaseButton
           isDisabled={isButtonDisabled}
           isLoading={isLoading}
           label="Continue"

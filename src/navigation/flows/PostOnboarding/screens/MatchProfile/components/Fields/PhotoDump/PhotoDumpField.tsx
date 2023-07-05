@@ -1,37 +1,37 @@
-import { View } from 'react-native';
-import { Image } from 'expo-image';
-
-import { Carousel, IconButton, StyledText, ThunderBoltIcon } from '@components';
+import { Dimensions, View } from 'react-native';
+import { InteractiveCarousel, StyledText } from '@components';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { dimensions } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 
-const PhotoDumpField = ({ data }: Props) => {
-  const renderedImages = data.map((imageUrl) => {
-    return (
-      <View key={imageUrl} style={styles.tile}>
-        <Image source={imageUrl} style={styles.image} />
-        <View style={styles.iceBreakerWrapper}>
-          <IconButton
-            colorScheme="yellow"
-            icon={<ThunderBoltIcon size={dimensions[3.5]} />}
-            size="sm"
-          />
-        </View>
-      </View>
-    );
-  });
-
+const PhotoDumpField = ({ data, ownerName, otherUserId }: Props) => {
+  const modalTitle = `${ownerName}'s photo dump`;
+  const imageWidth = Dimensions.get('screen').width - dimensions[10];
+  const photos = data.map((pic) => pic.photoUrl);
+  const analyticsFn = (index: number) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'Tap on Pictures',
+      properties: { otherUserId, index: index + 1 },
+    });
+  };
   return (
     <View style={styles.contentWrapper}>
-      <StyledText style={styles.title} variant="b1-m">
+      <StyledText style={styles.title} variant="h4">
         My photo dump
       </StyledText>
-      <Carousel hasBullets isNested columnsPerTile={4}>
-        {renderedImages}
-      </Carousel>
+      <InteractiveCarousel
+        loop
+        paginationEnabled
+        analyticsFn={analyticsFn}
+        data={photos}
+        imageHeight={400}
+        imageWidth={imageWidth}
+        modalTitle={modalTitle}
+      />
     </View>
   );
 };

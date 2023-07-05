@@ -13,6 +13,7 @@ export interface Props extends AccessibilityProps {
   keyExtractor?: (index: number) => Key;
   scrollOffset?: SharedValue<number>;
   testID?: string;
+  totalColumns?: 6 | 8;
   widthDeviation?: number;
   wrapperStyle?: ViewStyle;
 }

@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import {
   borderRadii,
+  borderWidths,
   colors,
   dimensions,
   gridSystem,
@@ -27,8 +28,10 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[2],
   },
   wrapper: {
-    backgroundColor: colors.titanPurple,
-    borderRadius: borderRadii['lg'],
+    backgroundColor: colors.coolMint4,
+    borderColor: colors.tfBlue,
+    borderRadius: borderRadii['xs'],
+    borderWidth: borderWidths['thick'],
     gap: dimensions[4],
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
     paddingVertical: dimensions[5],

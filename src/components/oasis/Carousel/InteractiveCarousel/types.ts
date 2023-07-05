@@ -1,0 +1,10 @@
+export type Props = {
+  paginationEnabled?: boolean;
+  imageHeight: number;
+  imageWidth: number;
+  loop?: boolean;
+  data: string[];
+  modalTitle?: string;
+  variant?: 'shadow' | 'normal';
+  analyticsFn?: (index: number, showModalFn?: boolean) => void;
+};

@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Experimental_Button, StyledText, TextField } from '@components';
+import { BaseButton, StyledText, TextField } from '@components';
 import CountryCodeText from '../CountryCodeText';
 
 import { useOTPConfirmationSetter } from '../../../../providers';
-import { useAuth, useCountryCodeQuery } from '@hooks';
+import { useAuth } from '@hooks';
 
 import { Logger } from '@utils';
 
@@ -17,9 +17,7 @@ const NUMBER_LENGTH = 10;
 
 const Form = ({ onSubmit }: Props) => {
   const [number, setNumber] = useState('');
-  const { data: countryCode = '' } = useCountryCodeQuery({
-    notifyOnChangeProps: ['data'],
-  });
+
   const [signingInData, setSigningInData] = useState<{
     isSavingNumber: boolean;
     errorMessage: string | null;
@@ -37,7 +35,7 @@ const Form = ({ onSubmit }: Props) => {
         setSigningInData((oldData) => ({ ...oldData, isSavingNumber: true }));
         const confirmation = await sendOtp({
           number,
-          countryCode,
+          countryCode: '+91',
           isResendAttempt: false,
         });
         setOtpConfirmation(confirmation);
@@ -48,10 +46,9 @@ const Form = ({ onSubmit }: Props) => {
           errorMessage: error.message,
         }));
         Logger.error({
-          error: new Error(
-            `Failed to send OTP to number ${countryCode}-${number}`,
-            { cause: error }
-          ),
+          error: new Error(`Failed to send OTP to number ${+91}-${number}`, {
+            cause: error,
+          }),
         });
       } finally {
         setSigningInData((oldData) => ({ ...oldData, isSavingNumber: false }));
@@ -92,7 +89,7 @@ const Form = ({ onSubmit }: Props) => {
         />
       </View>
 
-      <Experimental_Button
+      <BaseButton
         isDisabled={number.length !== NUMBER_LENGTH}
         isLoading={signingInData.isSavingNumber}
         label="Continue"

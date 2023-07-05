@@ -12,6 +12,7 @@ import {
   SettingsScreen,
   UserProfileScreen,
   ProfileVerificationScreen,
+  InviteFlowScreen,
 } from './screens';
 
 import { ToastProvider } from '@providers';
@@ -23,7 +24,7 @@ import navigatorOptions from '../navigatorOptions';
 
 import type { PostOnboardingFlowStackParamList } from './types';
 import { useCallback, useEffect } from 'react';
-import { useAuth, useUserDetailsQuery } from '@hooks';
+import { useAuth, useOnboardingStatus, useUserDetailsQuery } from '@hooks';
 import { NotificationManager } from '@managers';
 
 const PostOnboardingFlowStack =
@@ -31,6 +32,7 @@ const PostOnboardingFlowStack =
 
 const PostOnboardingFlow = () => {
   const authToken = useAuth((auth) => auth.token);
+  const { isWhitelistedUser } = useOnboardingStatus();
 
   const { data: userId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
@@ -61,7 +63,7 @@ const PostOnboardingFlow = () => {
   return (
     <ToastProvider toastComponent={Toast}>
       <PostOnboardingFlowStack.Navigator
-        initialRouteName="Home"
+        initialRouteName={isWhitelistedUser ? 'Home' : 'Invite'}
         screenOptions={navigatorOptions}
       >
         <PostOnboardingFlowStack.Screen
@@ -105,6 +107,10 @@ const PostOnboardingFlow = () => {
         <PostOnboardingFlowStack.Screen
           component={UserProfileScreen}
           name="UserProfile"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={InviteFlowScreen}
+          name="Invite"
         />
         <PostOnboardingFlowStack.Screen
           component={ProfileVerificationScreen}

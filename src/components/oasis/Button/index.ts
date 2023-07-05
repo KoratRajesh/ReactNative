@@ -19,8 +19,8 @@ export * from './TextButton';
 export { default as TrapezoidButton } from './TrapezoidButton';
 export * from './TrapezoidButton';
 
-export { default as Experimental_Button } from './Experimental_Button';
-export * from './Experimental_Button';
-
 export { default as Experimental_IconButton } from './Experimental_IconButton';
 export * from './Experimental_IconButton';
+
+export { default as TopNavIconButton } from './TopNavIconButton';
+export * from './TopNavIconButton';

@@ -11,7 +11,12 @@ const StyledText = forwardRef<Text, Props>(
     const fontStyle = textVariants[variant];
 
     return (
-      <Text ref={ref} style={[styles.text, fontStyle, style]} {...props}>
+      <Text
+        ref={ref}
+        style={[styles.text, fontStyle, style]}
+        {...props}
+        allowFontScaling={false}
+      >
         {children}
       </Text>
     );

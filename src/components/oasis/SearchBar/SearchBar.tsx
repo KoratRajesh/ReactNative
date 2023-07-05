@@ -35,8 +35,9 @@ const SearchBar = forwardRef<SearchBarRef, Props>(
         backgroundColor: interpolateColor(
           focusAnimation.value,
           [0, 1],
-          [colors.flashWhite, colors.titanWhite]
+          [colors.coolMint4, colors.coolMint4]
         ),
+        borderColor: colors.tfBlue,
       };
     });
 
@@ -138,8 +139,8 @@ const TextInputWithCross = forwardRef<TextInputRef, TextInputWithCrossProps>(
     const renderedCrossIcon = isNotEmpty ? (
       <Pressable onPress={crossPressHandler}>
         <CrossCircleIcon
-          backgroundColor={colors.comicYellowLight}
-          color={colors.vampireBlack}
+          backgroundColor={colors.onyx}
+          color={colors.white}
           size={dimensions[5]}
         />
       </Pressable>

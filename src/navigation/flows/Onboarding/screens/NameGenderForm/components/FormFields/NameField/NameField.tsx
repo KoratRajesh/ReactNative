@@ -1,4 +1,10 @@
-import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useState,
+} from 'react';
 import { View } from 'react-native';
 
 import { StyledText, TextField } from '@components';
@@ -7,6 +13,7 @@ import styles from './styles';
 
 import type { FormFieldRef, UserDetailsFormFieldType } from '../../../types';
 import type { Props } from './types';
+import { useUserDetailsQuery } from '@hooks';
 
 interface NameFieldProps extends Props {
   onSubmit?: () => void;
@@ -15,9 +22,15 @@ interface NameFieldProps extends Props {
 const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
   ({ defaultValue = '', onSubmit }, ref) => {
     const [name, setName] = useState(defaultValue);
-
+    const { data: userDetails } = useUserDetailsQuery();
     const [isInvalid, setIsInvalid] = useState(false);
     const [invalidFeedbackText, setInvalidFeedbackText] = useState('');
+
+    useEffect(() => {
+      if (userDetails) {
+        setName(userDetails.firstName);
+      }
+    }, [userDetails]);
 
     const isValidName = useCallback(() => {
       const regex = /^[a-zA-Z]+(([',.-][a-zA-Z])?[a-zA-Z]*)*$/;

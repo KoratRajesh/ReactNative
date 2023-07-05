@@ -4,7 +4,7 @@ import Share, { ShareOptions } from 'react-native-share';
 import Constants from 'expo-constants';
 
 import CardFrame from '../CardFrame';
-import { Button, StyledText } from '@components';
+import { BaseButton, StyledText } from '@components';
 
 import { useUserDetailsQuery } from '@hooks';
 
@@ -74,12 +74,7 @@ const InviteCard = () => {
           <StyledText style={styles.buttonWrapperText} variant="b2-m">
             Help us open sooner 💚
           </StyledText>
-          <Button
-            colorScheme="purple"
-            label="Invite Friends"
-            variant="primary"
-            onPress={pressHandler}
-          />
+          <BaseButton label="Invite Friends" onPress={pressHandler} />
         </View>
       </View>
     </CardFrame>

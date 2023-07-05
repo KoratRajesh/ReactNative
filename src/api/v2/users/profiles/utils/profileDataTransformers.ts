@@ -4,6 +4,8 @@ import {
   Artist,
   Gender,
   MatchProfile,
+  MemeSeed,
+  UserMedia,
   UserProfile,
   WatchlistItem,
 } from '@types';
@@ -11,6 +13,7 @@ import {
   ArtistRawData,
   OtherUserProfileRawData,
   SaveUserProfileAPIInputData,
+  UserMediaRawData,
   UserProfilePayloadData,
   UserProfileRawData,
   WatchlistItemRawData,
@@ -44,11 +47,22 @@ function transformRawDataToInterest(
 
   return parsedData as Artist[];
 }
-
+const transformRawDataToUserMedia = (
+  userMediaData: UserMediaRawData[]
+): UserMedia[] => {
+  return userMediaData.map((data) => {
+    return {
+      mediaType: data.media_type,
+      photoUrl: data.photo_url,
+      userMediaId: data.user_media_id,
+    };
+  });
+};
 const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
   const artists = transformRawDataToInterest(data.artists);
   const watchlist = transformRawDataToInterest(data.watchlist);
   const reviewState = mapValueToReviewState(data.review_state);
+  const userMedia = transformRawDataToUserMedia(data.user_media);
 
   return {
     artists,
@@ -71,15 +85,29 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     matchWithMinAge: data.match_with_min_age,
     maxMatchDistance: data.max_match_distance,
     memes: data.memes,
+    occupationalStatus: data.occupational_status,
     profilePhotoUrl: data.profile_photo,
     prompt: data.prompt,
     pronouns: data.pronouns,
     school: data.school,
     userId: data.user_id,
+    userMedia,
     work: data.work,
+    isWhitelistedUser: data.is_whitelisted_user,
   };
 };
 
+const transformUserMediaToRawData = (
+  userMedia: UserMedia[]
+): UserMediaRawData[] => {
+  return userMedia.map((media) => {
+    return {
+      media_type: media.mediaType,
+      photo_url: media.photoUrl,
+      user_media_id: media.userMediaId,
+    };
+  });
+};
 const transformInterestToRawData = <T extends number | string>(interest: {
   externalIds: T[];
   externalSource?: string;
@@ -159,6 +187,7 @@ const convertProfileDataToPayload = (
         name: item.serverName,
       };
     }),
+    occupational_status: userData.occupationalStatus,
     profile_photo: userData.profilePhoto,
     prompt: userData.prompt,
     pronouns: userData.pronouns,
@@ -186,6 +215,13 @@ const convertProfileDataToPayload = (
     transformedData.dob = dob;
   }
 
+  const userMedia = userData.userMedia
+    ? transformUserMediaToRawData(userData.userMedia)
+    : null;
+  if (userMedia) {
+    transformedData.user_media = userMedia;
+  }
+
   // Only register those entries which hold value or are set null explicitly.
   const filteredPayload = {};
   for (const key in transformedData) {
@@ -202,6 +238,7 @@ const convertResToMatchProfileData = (
 ): MatchProfile => {
   const artists = transformRawDataToInterest(data.artists);
   const watchlist = transformRawDataToInterest(data.watchlist);
+  const userMedia = transformRawDataToUserMedia(data.user_media);
 
   return {
     artists,
@@ -230,13 +267,15 @@ const convertResToMatchProfileData = (
         return {
           id: seed.tag_id,
           name: seed.tag_name,
-        };
+        } as MemeSeed;
       }) ?? [],
+    occupationalStatus: data.occupational_status,
     profilePhotoUrl: data.profile_photo,
     prompt: data.prompt,
     pronouns: data.pronouns,
     school: data.school,
     userId: data.user_id,
+    userMedia,
     work: data.work,
 
     // TODO: Add match note

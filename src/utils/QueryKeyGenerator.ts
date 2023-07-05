@@ -42,12 +42,13 @@ const QueryKeyGenerator = {
   // Meme data
   AllMemes: () => ['memes'],
   SwipeableMemes: () => ['memes', 'swipeable'],
-
+  InviteSwipeableMemes: () => ['invite', 'memes', 'swipeable'],
+  InviteSwipeResult: () => ['invite', 'swipe', 'result'],
   // Metadata
   AppAvailabilityStatus: () => ['meta', 'availabilityStatus'],
   CountryCode: () => ['meta', 'countryCode'],
   MatchEquation: () => ['meta', 'matchEquation'],
-
+  ForceUpdate: () => ['meta', 'forceUpdate'],
   // Misc
   ContactList: () => ['misc', 'contactList'],
   ContactSearch: (searchTerm: string) => ['misc', 'contactList', searchTerm],

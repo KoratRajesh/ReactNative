@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { CrossIcon, IconButton, OutlinedText } from '@components';
+import { CrossIcon, TopNavIconButton, OutlinedText } from '@components';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -10,7 +10,7 @@ import type { Props } from './types';
 const Header = ({ onBackPress }: Props) => {
   return (
     <View style={styles.wrapper}>
-      <IconButton
+      <TopNavIconButton
         icon={<CrossIcon size={dimensions[4]} />}
         size="md"
         onPress={onBackPress}

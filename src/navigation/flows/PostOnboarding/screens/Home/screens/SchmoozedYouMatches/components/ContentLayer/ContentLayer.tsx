@@ -5,7 +5,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import CardStack from '../CardStack';
 import CountBadge from '../CountBadge';
 import { LoadingMatchCard } from '../../../../../../components';
-import { Button, IdeaIcon, Show, StyledText } from '@components';
+import { BaseButton, IdeaIcon, Show, StyledText } from '@components';
 
 import { useMatchSuggestionsQuery } from '@hooks';
 import { useQueryClient } from '@providers';
@@ -24,6 +24,7 @@ const ContentLayer = () => {
     select: (data) => data.schmoozedYouMatchList,
   });
 
+  console.log('schmoozed you match list', matchList);
   const isLoadingMatches =
     isFetching && (matchList ? matchList.length === 0 : true);
   const hasMatches = !!matchList && matchList.length > 0;
@@ -121,11 +122,9 @@ const NoSchmoozedYouMatchesLayer = () => {
             </View>
 
             <View>
-              <Button
-                colorScheme="white"
+              <BaseButton
                 label={buttonLabel}
                 size="sm"
-                variant="secondary"
                 onPress={openProfileEditOrMemeVibe}
               />
             </View>
