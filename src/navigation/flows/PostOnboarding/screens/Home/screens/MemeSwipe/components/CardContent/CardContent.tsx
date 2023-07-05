@@ -1,11 +1,11 @@
 import { Image, StyleSheet, View } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { ResizeMode } from 'expo-av';
-import VideoContent from '../VideoContent';
 
 import styles from './styles';
 
 import type { Props } from './types';
+import { VideoContent } from '@components';
 
 const CardContent = ({
   blurhash,

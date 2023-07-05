@@ -14,6 +14,7 @@ export { default as StyledText } from './StyledText';
 export { default as Toast } from './Toast';
 export { default as Tooltip } from './Tooltip';
 export { default as WavyTopContainer } from './WavyTopContainer';
+export { default as VideoContent } from './VideoContent';
 
 // Named exports
 export * from './BlurView';
