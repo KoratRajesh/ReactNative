@@ -9,6 +9,7 @@ import DeepLinking from './DeepLinking';
 import { Show } from '@components';
 
 import {
+  useAuth,
   useOnboardingStatus,
   useSignInStatus,
   useUpdateUserOnboardedStatus,
@@ -19,10 +20,11 @@ const Navigator = () => {
   const { isSignedIn } = useSignInStatus();
   const { isOnboardingComplete } = useOnboardingStatus();
   const { refetch } = useUserDetailsQuery();
+  const authToken = useAuth((auth) => auth.token);
   // The onboarding status provided by the server.
   const updateOnboardingStatus = useUpdateUserOnboardedStatus();
   const finishOnboarding = () => updateOnboardingStatus(true);
-  if (isOnboardingComplete) {
+  if (isOnboardingComplete && authToken) {
     refetch();
   }
   return (
