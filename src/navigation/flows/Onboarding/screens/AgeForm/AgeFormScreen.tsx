@@ -68,7 +68,12 @@ const AgeFormScreen = ({ navigation }: Props) => {
   }, [ageData]);
 
   useEffect(() => {
-    if (userData && userData.firstName.length > 0 && userData.dob) {
+    if (
+      userData &&
+      userData.firstName &&
+      userData.firstName.length > 0 &&
+      userData.dob
+    ) {
       const dob = userData.dob;
       const [day, month, year] = dob
         .toISOString()

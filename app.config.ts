@@ -55,10 +55,10 @@ const config: ExpoConfig = {
   version: APP_VERSION,
 
   // OTA Update
-  updates: {
-    fallbackToCacheTimeout: 30000,
-    url: 'https://u.expo.dev/06d4d554-1fe8-4c25-85fd-59d09938130c',
-  },
+  // updates: {
+  //   fallbackToCacheTimeout: 30000,
+  //   url: 'https://u.expo.dev/06d4d554-1fe8-4c25-85fd-59d09938130c',
+  // },
   runtimeVersion: {
     policy: 'appVersion',
   },
@@ -116,7 +116,7 @@ const config: ExpoConfig = {
     //   foregroundImage: ADAPTIVE_ICON_PATH,
     //   backgroundColor: '#00000000',
     // },
-    versionCode: 91,
+    versionCode: 92,
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/google-services.json`,
     icon: ICON_PATH,
     package: ANDROID_BUNDLE_IDENTIFIER,

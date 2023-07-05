@@ -16,8 +16,8 @@ import {
 } from '@components';
 
 import { useAuth } from '@hooks';
-
-import { Logger, QueryKeyGenerator } from '@utils';
+import auth from '@react-native-firebase/auth';
+import { Logger } from '@utils';
 
 import { dimensions } from '@foundation';
 import styles from './styles';
@@ -34,6 +34,12 @@ const AccountActionButtons = () => {
     menuSheetRef.current?.dismiss();
     deleteSheetsRef.current?.present();
   };
+  const queryClient = useQueryClient();
+  auth().onAuthStateChanged((user) => {
+    if (!user) {
+      queryClient.clear();
+    }
+  });
 
   return (
     <>
@@ -66,6 +72,7 @@ const AccountActionButtons = () => {
 const SignOutButton = () => {
   const [isSigningOut, setIsSigningOut] = useState(false);
   const signOutFromServer = useAuth((auth) => auth.signOut);
+
   const signOut = async () => {
     try {
       setIsSigningOut(true);
@@ -91,7 +98,6 @@ const SignOutButton = () => {
 };
 
 const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
-  const queryClient = useQueryClient();
   const selectedDeleteReasonRef = useRef<string | null>(null);
 
   const deleteReasonsSheetRef = useRef<BottomSheetRef>(null);
@@ -118,8 +124,7 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
 
   const deleteAccount = async (reason) => {
-    deleteAccountFromServer(reason);
-    queryClient.invalidateQueries(QueryKeyGenerator.SelfUser());
+    await deleteAccountFromServer(reason);
   };
 
   const submitFeedbackAndDeleteAccount = async (feedbackText: string) => {
@@ -127,7 +132,6 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
       selectedDeleteReasonRef.current!,
       feedbackText
     );
-    queryClient.invalidateQueries(QueryKeyGenerator.SelfUser());
   };
 
   return (

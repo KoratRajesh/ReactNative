@@ -162,7 +162,7 @@ const useInit = () => {
     const unsubscribeEverything = () => {
       unsubscribeTokenChange();
       appStateSubscription.remove();
-      // UxCam.stopSessionAndUploadData();
+      AnalyticsManager.stopRecording();
     };
 
     return unsubscribeEverything;

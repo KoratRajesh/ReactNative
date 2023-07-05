@@ -32,6 +32,7 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props>(
     useEffect(() => {
       if (
         userDetails &&
+        userDetails.firstName &&
         userDetails.firstName.length > 0 &&
         userDetails.gender
       ) {

@@ -15,6 +15,7 @@ import styles from './styles';
 
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useIsFocused } from '@react-navigation/native';
 
 const OTP_LENGTH: number = Constants.expoConfig?.extra?.otpLength;
 
@@ -28,6 +29,24 @@ const Form = ({ phoneNumber }: Props) => {
     errorMessage: null,
   });
 
+  const listenToFirebaseAuthState = useAuth(
+    (auth) => auth.listenToFirebaseAuthState
+  );
+
+  const signInWithUserDetails = useAuth((auth) => auth.signInWithUserDetails);
+
+  const isFocused = useIsFocused();
+
+  listenToFirebaseAuthState(async (user) => {
+    if (user && isFocused) {
+      try {
+        // setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
+        await signInWithUserDetails(user);
+      } catch (error) {
+        console.log(error);
+      }
+    }
+  });
   const confirmationValue = useOTPConfirmationValue();
   const signInWithOTP = useAuth((auth) => auth.signInWithOtp);
   const verifyOTPAndSignIn = async () => {

@@ -47,7 +47,7 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
 
     const { dob } = data;
     const ageRange = calculateAge(dob);
-    if (data.firstName.length > 0) setAgeRange(ageRange);
+    if (data.firstName && data.firstName.length > 0) setAgeRange(ageRange);
   }, [data, calculateAge]);
 
   const { bottom } = useSafeAreaInsets();

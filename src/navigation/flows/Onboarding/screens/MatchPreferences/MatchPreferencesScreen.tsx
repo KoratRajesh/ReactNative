@@ -43,7 +43,10 @@ const MatchPreferencesScreen = ({ navigation }: Props) => {
           <ProfileProgressBar />
           <Form
             initialSelectedGenders={
-              data && data.firstName.length > 0 && data.matchWithGenders
+              data &&
+              data.firstName &&
+              data.firstName.length > 0 &&
+              data.matchWithGenders
                 ? data.matchWithGenders
                 : []
             }
