@@ -26,11 +26,7 @@ const useBookmarkMemeMutation = ({ onError, ...options }: Options) => {
         postId,
       });
     },
-    onSuccess() {
-      console.log('bookmark success');
-    },
     onError(error, variables, context) {
-      console.log('bookmark fail');
       if (onError) {
         onError(error, variables, context);
       }

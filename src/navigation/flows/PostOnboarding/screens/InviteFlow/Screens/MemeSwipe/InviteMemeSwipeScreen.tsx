@@ -112,7 +112,6 @@ const ContentContainer = ({
     queryClient.setQueryData<QueryData>(
       QueryKeyGenerator.InviteSwipeResult(),
       () => {
-        console.log('setting data');
         return {
           personalityHeader: lastStatus?.personality_header,
           personalityText: lastStatus?.personality_text,

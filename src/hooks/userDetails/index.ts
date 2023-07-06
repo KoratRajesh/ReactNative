@@ -3,6 +3,7 @@ export {
   default as useMemeSeedsQuery,
   SeedCollectionData,
 } from './useMemeSeedsQuery';
+export { default as useBookmarkQuery } from './useBookmarkQuery';
 export { default as useMediaSearchQuery } from './useMediaSearchQuery';
 export { default as useOtherUserDetailsQuery } from './useOtherUserDetailsQuery';
 export {

@@ -157,6 +157,24 @@ export type InviteMemeInteraction = {
   type: string;
 };
 
+export type FetchBookmarkPayload = {
+  abortSignal?: AbortSignal;
+  authToken: string;
+  offset: number;
+  limit: number;
+};
+
+export type FetchBookmarkResponse = {
+  success: boolean;
+  data: {
+    bookmark_id: number;
+    post_id: number;
+    type: string;
+    content_url: string;
+    share_url: string;
+  }[];
+};
+
 export type SaveBookmarkPayload = {
   abortSignal?: AbortSignal;
   authToken: string;

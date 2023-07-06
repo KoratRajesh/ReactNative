@@ -1,16 +1,11 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import Constants from 'expo-constants';
 
 import { Contact, ContactsManager } from '@managers';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 const PAGE_SIZE = 10;
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
 
-const useContactListQuery = (
-  args: { pageSize: number } = { pageSize: PAGE_SIZE }
-) => {
+const useContactListQuery = () => {
   const contactListQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.ContactList(),
     queryFn: async ({ pageParam = 0 }) => {
@@ -18,7 +13,7 @@ const useContactListQuery = (
       if (status === 'GRANTED') {
         const contactList = await ContactsManager.getContacts({
           pageNo: pageParam,
-          pageSize: args.pageSize,
+          pageSize: PAGE_SIZE,
         });
 
         return contactList;
@@ -35,7 +30,6 @@ const useContactListQuery = (
     },
     refetchOnReconnect: false,
     refetchOnWindowFocus: true,
-    retry: REQUEST_RETRY_COUNT,
     staleTime: 30000,
     cacheTime: 0,
     onError: (error) => {

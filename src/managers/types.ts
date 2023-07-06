@@ -41,4 +41,5 @@ export enum EventEnum {
   OnboardingDatingPreferences = 'Onboarding Dating Preferences',
   OnboardingMemeVibe = 'OOnboarding Meme Vibe',
   PreLaunch = 'Pre-Launch',
+  Bookmark = 'Bookmark',
 }
