@@ -56,7 +56,7 @@ const ChatInputBoxReplyTag = ({ reply, senderName, onClear }: Props) => {
             fallback={
               <View style={styles.media}>
                 <GiphyMediaView
-                  autoPlay={false}
+                  autoPlay
                   media={{ id: gifId! }}
                   renditionType={GiphyRendition.FixedWidthSmall}
                   style={styles.gif}

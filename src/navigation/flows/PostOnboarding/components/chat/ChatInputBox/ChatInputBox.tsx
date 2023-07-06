@@ -65,7 +65,8 @@ const ChatInputBox = ({
 
   const sendTextMessage = () => {
     if (textInputRef.current && textValueRef.current.length > 0) {
-      textInputRef.current.blur();
+      // textInputRef.current.blur();
+      setIsTextEmpty(true);
       textInputRef.current.clear();
       onSend(textValueRef.current);
     }
