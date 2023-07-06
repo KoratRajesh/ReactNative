@@ -2,7 +2,7 @@ import { Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import { Show, OutlinedText, TopNavIconButton } from '@components';
+import { Show, OutlinedText, TopNavIconButton, PlusIcon } from '@components';
 import {
   CardStack,
   InviteCard,
@@ -26,7 +26,7 @@ import {
 import { MemeSwipeCountManager } from '@managers';
 import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
 
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import styles from './styles';
 
 import type { MemeSwipeAction, Props } from './types';
@@ -70,6 +70,11 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
               Schmooze
             </OutlinedText>
           </View>
+
+          <TopNavIconButton
+            icon={<PlusIcon color={colors.steelBlue} size={dimensions[4]} />}
+            onPress={navigateToMemePreferencesScreen}
+          />
 
           <TopNavIconButton
             icon={
