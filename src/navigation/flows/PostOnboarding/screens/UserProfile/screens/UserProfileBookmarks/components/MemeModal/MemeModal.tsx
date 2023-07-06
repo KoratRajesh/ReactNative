@@ -4,10 +4,15 @@ import MemeCard from '../MemeCard';
 import type { Props } from './types';
 import { styles } from './styles';
 import { useMemeShareSheet } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/providers';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MemeModal = ({ currentBookmark, isModalOpen, closeModal }: Props) => {
   const { showSheet } = useMemeShareSheet();
   const openSheet = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Bookmark,
+      eventName: 'Share Post',
+    });
     closeModal();
     showSheet(currentBookmark);
   };

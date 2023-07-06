@@ -19,6 +19,7 @@ import { useState } from 'react';
 import { BookmarkFallback, MemeModal } from './components';
 import { MemeShareSheet } from '../../../Home/screens/MemeSwipe/components';
 import { MemeShareSheetProvider } from '../../../Home/screens/MemeSwipe/providers';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const UserProfileBookmarks = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -33,6 +34,15 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
+  };
+
+  const expandMeme = (item: Bookmark) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Bookmark,
+      eventName: 'Expand Post',
+    });
+    openModal();
+    setCurrentBookmark(item);
   };
 
   const navigateToHomeScreen = () =>
@@ -91,10 +101,7 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
                       return (
                         <Pressable
                           style={styles.mediaStyles}
-                          onPress={() => {
-                            openModal();
-                            setCurrentBookmark(item);
-                          }}
+                          onPress={() => expandMeme(item)}
                         >
                           <Image
                             contentFit="fill"
