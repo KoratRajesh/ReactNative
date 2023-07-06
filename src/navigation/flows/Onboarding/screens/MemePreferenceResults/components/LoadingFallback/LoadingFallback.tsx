@@ -7,7 +7,7 @@ import { useAssets } from 'expo-asset';
 import Rive, { Alignment, Fit } from 'rive-react-native';
 
 const REMOTE_URL =
-  'https://asset.cloudinary.com/schmooze/77ff4cb6b9795dbc0bf6d028fc4238f3';
+  'https://storage.googleapis.com/staging.kings-landing-367111.appspot.com/dodge%20(3).riv';
 
 const LoadingFallback = () => {
   const [assets] = useAssets([require('@rive/onboarding/dodge.riv')]);
