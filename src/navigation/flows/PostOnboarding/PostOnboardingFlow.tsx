@@ -12,6 +12,7 @@ import {
   SettingsScreen,
   UserProfileScreen,
   InviteFlowScreen,
+  UGCScreen,
 } from './screens';
 
 import { ToastProvider } from '@providers';
@@ -112,6 +113,7 @@ const PostOnboardingFlow = () => {
           component={InviteFlowScreen}
           name="Invite"
         />
+        <PostOnboardingFlowStack.Screen component={UGCScreen} name="UGC" />
       </PostOnboardingFlowStack.Navigator>
     </ToastProvider>
   );

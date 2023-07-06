@@ -3,6 +3,7 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 import type {
   ChatMessagesScreenStackParamList,
   HomeScreenTabParamList,
+  UGCScreenStackParamList,
   UserProfileScreenStackParamList,
 } from './screens';
 
@@ -21,6 +22,7 @@ const PostOnboardingFlowRoutes = [
   'Settings',
   'UserProfile',
   'Invite',
+  'UGC',
 ] as const;
 
 type PostOnboardingFlowRoute = typeof PostOnboardingFlowRoutes[number];
@@ -44,6 +46,7 @@ type PostOnboardingFlowStackParamList = {
   Settings: undefined;
   Invite: NavigatorScreenParams<InviteFlowStackParamList>;
   UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
+  UGC: NavigatorScreenParams<UGCScreenStackParamList>;
 };
 
 export { PostOnboardingFlowRoutes };

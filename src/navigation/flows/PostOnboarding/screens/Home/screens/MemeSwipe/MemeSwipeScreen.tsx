@@ -59,6 +59,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
   const navigateToMemePreferencesScreen = () =>
     navigation.navigate('MemePreferences');
+  const navigateToUGC = () => navigation.navigate('UGC', { screen: 'TnC' });
 
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
@@ -73,7 +74,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
           <TopNavIconButton
             icon={<PlusIcon color={colors.steelBlue} size={dimensions[4]} />}
-            onPress={navigateToMemePreferencesScreen}
+            onPress={navigateToUGC}
           />
 
           <TopNavIconButton
