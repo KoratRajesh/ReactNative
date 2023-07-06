@@ -6,7 +6,7 @@ import type {
   GetAllMatchesAPIResponse,
 } from './types';
 
-const PATH_PREFIX = '/v3/matches';
+const PATH_PREFIX = '/v4/matches';
 
 const getAllMatches = async ({
   abortSignal,
@@ -15,10 +15,10 @@ const getAllMatches = async ({
 }: GetAllMatchesAPIPayload) => {
   const {
     data: {
+      match_widget,
       pending_matches,
       schmoozed_you_matches,
-      show_widget,
-      widget_details,
+      successful_matches,
     },
   } = await fetcher<GetAllMatchesAPIResponse>(
     `${PATH_PREFIX}/all?user_app_state=${appState}`,
@@ -27,20 +27,11 @@ const getAllMatches = async ({
       signal: abortSignal,
     }
   );
-
   return {
+    matchWidget: transformWidgetState(match_widget),
     pendingMatchList: transformMatchList(pending_matches),
     schmoozedYouMatchList: transformMatchList(schmoozed_you_matches),
-    isWidgetVisible: show_widget,
-    widgetDetails: {
-      schmoozeDetails: transformWidgetState(widget_details.reacted_schmooze),
-      snoozeDetails: transformWidgetState(widget_details.reacted_snooze),
-      isProgressBarVisible: widget_details.show_progress_bar,
-      progressBarDetails: {
-        ...transformWidgetState(widget_details.progress_bar_state),
-        memeSwipeCount: widget_details.progress_bar_state.meme_swipes,
-      },
-    },
+    successfulMatchList: transformMatchList(successful_matches),
   };
 };
 

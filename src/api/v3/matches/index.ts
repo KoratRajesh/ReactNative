@@ -1,1 +1,1 @@
-export * from './matchess';
+export * from './matches';
