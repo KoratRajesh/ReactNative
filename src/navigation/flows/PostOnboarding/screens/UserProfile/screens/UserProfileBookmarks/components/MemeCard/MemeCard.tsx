@@ -54,7 +54,7 @@ const MemeCard = ({ data, onSharePress, removeBookmark }: Props) => {
       {
         <View style={styles.actionBar}>
           <View style={styles.actionButtons}>
-            <Pressable onPress={onSharePress}>
+            <Pressable onPress={() => onSharePress(data)}>
               <ShareIcon color={colors.white} size={dimensions[5]} />
             </Pressable>
             {/* TODO: Add bookmark functionality. */}

@@ -4,14 +4,14 @@ import type {
   RefAttributes,
 } from 'react';
 
-import type { MemeSwipeableItem } from '@types';
+import type { Bookmark, MemeSwipeableItem } from '@types';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 
 export interface Props {
   children: ReactNode;
   SheetComponent: ForwardRefExoticComponent<
     {
-      data?: MemeSwipeableItem | null;
+      data?: MemeSwipeableItem | Bookmark | null;
       onDismiss: () => void;
     } & RefAttributes<BottomSheetModalMethods>
   >;

@@ -8,6 +8,7 @@ export type {
   WatchlistItem,
 } from './interests';
 
+export * from './Bookmark';
 export * from './Gender';
 export type { default as MemeSeed } from './MemeSeed';
 export type { MatchProfile, UserProfile } from './Profile';
