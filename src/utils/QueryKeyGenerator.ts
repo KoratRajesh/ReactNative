@@ -52,6 +52,7 @@ const QueryKeyGenerator = {
   ForceUpdate: () => ['meta', 'forceUpdate'],
   // Misc
   ContactList: () => ['misc', 'contactList'],
+  InitData: () => ['misc', 'init'],
   ContactSearch: (searchTerm: string) => ['misc', 'contactList', searchTerm],
 } as const;
 

@@ -13,3 +13,4 @@ export { default as useKeyboardInsets } from './useKeyboardInsets';
 export { default as useModalDisclosure } from './useModalDisclosure';
 export { default as useRefreshOnScreenFocus } from './useRefreshOnScreenFocus';
 export { default as useScrollPercent } from './useScrollPercent';
+export { default as useFetchInitData } from './useFetchInitData';

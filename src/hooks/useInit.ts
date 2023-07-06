@@ -13,7 +13,7 @@ import { Audio } from 'expo-av';
 import { useAuth } from './auth';
 
 import { primitiveStorage, StorageKeys } from '@storage';
-import { useWelcomeApiQuery } from '@hooks';
+import { useWelcomeApiQuery, useFetchInitData } from '@hooks';
 import messaging from '@react-native-firebase/messaging';
 import { AnalyticsManager } from '@managers';
 import useWelcomeApiMutation from './metaData/useWelcomeApiMutation';
@@ -34,6 +34,7 @@ const useInit = () => {
   const restoreData = useAuth((auth) => auth.restoreData);
   const { mutate } = useWelcomeApiMutation({});
   useWelcomeApiQuery();
+  useFetchInitData();
   // Performs all the critical operations before the user starts interacting with the app.
   useEffect(() => {
     const loadCriticalContent = async () => {

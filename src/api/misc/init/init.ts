@@ -7,9 +7,7 @@ const PATH_PREFIX = '/app/init';
 
 const getInitData = async () => {
   const { data } = await fetcher<InitResponseRayload>(PATH_PREFIX);
-  return {
-    data: transformData(data),
-  };
+  return transformData(data);
 };
 
 export { getInitData };
