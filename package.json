@@ -45,6 +45,7 @@
     "@react-navigation/bottom-tabs": "^6.5.3",
     "@react-navigation/native": "^6.0.13",
     "@react-navigation/native-stack": "^6.9.1",
+    "@realm/react": "^0.5.1",
     "@shopify/flash-list": "1.4.3",
     "@tanstack/react-query": "^4.16.1",
     "expo": "48.0.16",
@@ -68,7 +69,6 @@
     "expo-sms": "^11.2.1",
     "expo-splash-screen": "~0.18.2",
     "expo-status-bar": "~1.4.4",
-
     "lottie-react-native": "^6.0.0-rc.6",
     "mixpanel-react-native": "^2.3.0",
     "patch-package": "^7.0.0",
@@ -89,6 +89,7 @@
     "react-native-svg": "13.7.0",
     "react-native-ux-cam": "^5.4.6",
     "react-native-view-shot": "3.5.0",
+    "realm": "^11.10.1",
     "rive-react-native": "^3.0.41",
     "rn-fetch-blob": "^0.12.0",
     "zustand": "^4.1.4"

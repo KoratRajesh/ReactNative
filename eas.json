@@ -24,7 +24,7 @@
     },
     "production": {
       "channel": "production",
-      "env": { "APP_VARIANT": "production","ENTRY_FILE":"src/App.tsx" }
+      "env": { "APP_VARIANT": "production" }
     },
     "production:preview": {
       "extends": "production",
