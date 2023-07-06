@@ -1,9 +1,18 @@
-import { View, Text } from 'react-native';
+import { Image } from 'expo-image';
+import { View } from 'react-native';
 
-const TncItem = () => {
+import { StyledText } from '@components';
+
+import type { Props } from './types';
+import { styles } from './styles';
+
+const TncItem = ({ item }: Props) => {
   return (
-    <View>
-      <Text>TncItem</Text>
+    <View style={styles.wrapper}>
+      <View style={styles.imageWrapper}>
+        <Image source={item.iconUrl} style={styles.image} />
+      </View>
+      <StyledText>{item.text}</StyledText>
     </View>
   );
 };
