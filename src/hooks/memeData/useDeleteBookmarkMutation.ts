@@ -30,30 +30,7 @@ const useBookmarkMemeMutation = ({ onError, ...options }: Options) => {
         bookmarkId,
       });
     },
-    /**
-     * onMutate: ({ bookmarkId }) => {
-      // Get the current bookmarks data from the query cache
-      const previousData = queryClient.getQueryData<BookmarksData>(QueryKeyGenerator.BookmarkData());
-
-      // Filter out the deleted bookmark from the bookmarks list
-      const newData = previousData?.pages.flatMap((page) =>
-        page.bookmarks.filter((bookmark) => bookmark.bookmarkId !== bookmarkId)
-      );
-
-      // Update the bookmarks list in the query cache
-      queryClient.setQueryData(BookmarksData, newData);
-
-      // Return the previous data to be used for potential rollback
-      return { previousData };
-    },
-    // ...
-  });
-     * @param error 
-     * @param variables 
-     * @param context 
-     */
     onError(error, variables, context) {
-      console.log('bookmark delete fail');
       if (onError) {
         onError(error, variables, context);
       }

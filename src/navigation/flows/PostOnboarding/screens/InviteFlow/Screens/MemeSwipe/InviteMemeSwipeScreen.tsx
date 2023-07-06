@@ -50,7 +50,6 @@ const InviteMemeSwipeScreen = ({ navigation, route }: Props) => {
   const routeToResults = () => {
     if (!resetGame) return;
     if (resetGame !== true) {
-      console.log(resetGame);
       setTimeout(() => {
         navigation.navigate('SwipeResult');
       }, 0);
@@ -107,7 +106,6 @@ const ContentContainer = ({
     queryClient.setQueryData<QueryData>(
       QueryKeyGenerator.InviteSwipeResult(),
       () => {
-        console.log('setting data');
         return {
           personalityHeader: lastStatus?.personality_header,
           personalityText: lastStatus?.personality_text,

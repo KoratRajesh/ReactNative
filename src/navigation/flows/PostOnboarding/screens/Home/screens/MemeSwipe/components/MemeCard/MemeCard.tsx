@@ -36,7 +36,7 @@ const MemeCard = ({
   const [bookmarkId, setBookmarkId] = useState(-1);
   const saveBookmarkMutation = useBookmarkMemeMutation({});
   const deleteBookmarkMutation = useDeleteBookmarkMutation({});
-  console.log(bookmarkId);
+
   const onBookmarkPress = async () => {
     if (bookmarkId < 0) {
       const postId = data.id;

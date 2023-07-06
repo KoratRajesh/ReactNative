@@ -68,7 +68,6 @@ const PendingMatchCard = ({
   });
 
   const scrollRef = useRef<ScrollView>(null);
-  console.log({ scrollPercent: scrollPercent.value });
 
   return (
     <Animated.View

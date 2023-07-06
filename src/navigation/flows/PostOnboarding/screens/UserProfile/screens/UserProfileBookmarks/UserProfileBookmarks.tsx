@@ -37,7 +37,7 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
 
   const navigateToHomeScreen = () =>
     navigation.navigate('Home', { screen: 'MemeSwipe' });
-  console.log(data);
+
   return (
     <BottomSheetProvider>
       <MemeShareSheetProvider SheetComponent={MemeShareSheet}>

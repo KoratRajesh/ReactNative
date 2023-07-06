@@ -30,11 +30,7 @@ const useInviteShareContentMutation = ({ onError, ...options }: Options) => {
         sessionId,
       });
     },
-    onSuccess() {
-      console.log('share success');
-    },
     onError(error, variables, context) {
-      console.log('share fail');
       if (onError) {
         onError(error, variables, context);
       }

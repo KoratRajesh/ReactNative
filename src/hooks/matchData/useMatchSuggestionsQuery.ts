@@ -44,15 +44,12 @@ const useMatchSuggestionsQuery = <T = QueryData>({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-      console.log('authToken', authToken);
       const { pendingMatchList, schmoozedYouMatchList, ...data } =
         await getAllMatches({
           authToken,
           abortSignal: signal,
           appState: appStateRef.current,
         });
-
-      console.log('schmoozedYouMatchList', schmoozedYouMatchList);
 
       primitiveStorage.set(MetaInfoStorageKeys.MatchFetchTimeStamp, Date.now());
       const oldData = queryClient.getQueryData<QueryData>(queryKey);
