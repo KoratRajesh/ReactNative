@@ -3,18 +3,17 @@ import { colors, dimensions } from '@foundation';
 import {
   BackWithShaftIcon,
   BaseButton,
-  CrossIcon,
-  IconButton,
   PlusIcon,
   ScreenFrame,
   StyledText,
   TopNavIconButton,
 } from '@components';
 
-import type { CrossButtonProps, Props } from './types';
+import type { Props } from './types';
 import { styles } from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
+import { TopMeme } from './components';
 
 const AddTag = ({ route }: Props) => {
   console.log(route.params.images[0].path);
@@ -59,16 +58,7 @@ const AddTag = ({ route }: Props) => {
           <StyledText style={styles.metaText} variant="b2-m">
             Tap to give the best experience to fellow users
           </StyledText>
-          <View style={styles.memeContainer}>
-            <View>
-              <Image
-                source={route.params.images[0].path}
-                style={styles.topMeme}
-              />
-              <CrossButton onPress={() => console.log('hey there')} />
-            </View>
-            <StyledText style={styles.metaText}>Meme 1 of 3</StyledText>
-          </View>
+          <TopMeme imageURI={route.params.images[0].path} />
           <View style={styles.addTagSection}>
             <StyledText variant="h4">What is this meme about?</StyledText>
             <StyledText style={styles.addTagMetaText} variant="b2-m">
@@ -114,18 +104,6 @@ const AddTag = ({ route }: Props) => {
         <BaseButton icon={<PlusIcon />} label="Add tag" />
       </View>
     </ScreenFrame>
-  );
-};
-
-const CrossButton = ({ onPress }: CrossButtonProps) => {
-  return (
-    <View style={styles.crossButton}>
-      <IconButton
-        icon={<CrossIcon color={colors.white} size={dimensions[3]} />}
-        size="sm"
-        onPress={onPress}
-      />
-    </View>
   );
 };
 

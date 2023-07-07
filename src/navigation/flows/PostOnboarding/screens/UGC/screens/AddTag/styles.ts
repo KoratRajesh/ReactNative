@@ -12,11 +12,6 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
   },
-  crossButton: {
-    position: 'absolute',
-    right: -5,
-    top: -8,
-  },
   footer: {
     backgroundColor: colors.cardColor,
     gap: dimensions[2],
@@ -37,11 +32,6 @@ const styles = StyleSheet.create({
   },
   innerWrapper: {
     flex: 1,
-  },
-  memeContainer: {
-    flexDirection: 'column',
-    gap: dimensions[2],
-    paddingHorizontal: dimensions[11],
   },
   metaText: {
     color: colors.onyx,
