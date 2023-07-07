@@ -2,8 +2,8 @@ import ImagePicker, { Options } from 'react-native-image-crop-picker';
 
 interface Args {
   pickerOptions?: Omit<
-    Options & { mediaType: 'photo' },
-    'mediaType' | 'cropping'
+    Options & { mediaType: 'photo' | 'video' | 'any' },
+    'cropping'
   >;
   cropperOptions?: Omit<Options & { mediaType: 'photo' }, 'mediaType' | 'path'>;
 }
@@ -15,6 +15,7 @@ const getImageFromGallery = async ({
   const uncroppedImage = await ImagePicker.openPicker({
     mediaType: 'photo',
     compressImageQuality: 1,
+    includeBase64: true,
     ...pickerOptions,
   });
 
