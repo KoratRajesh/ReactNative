@@ -54,6 +54,9 @@ const QueryKeyGenerator = {
   ContactList: () => ['misc', 'contactList'],
   InitData: () => ['misc', 'init'],
   ContactSearch: (searchTerm: string) => ['misc', 'contactList', searchTerm],
+
+  // UGC
+  UgcTags: () => ['ugc', 'tags'],
 } as const;
 
 export default QueryKeyGenerator;

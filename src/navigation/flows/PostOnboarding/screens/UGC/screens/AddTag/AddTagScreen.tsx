@@ -12,10 +12,11 @@ import { AddTagSection, ExtraMemes, Footer, TopMeme } from './components';
 
 import { styles } from './styles';
 import type { Props } from './types';
+import { useFetchUgcTags } from '@hooks';
 
 const AddTag = ({ route }: Props) => {
-  console.log(route.params.images[0].path);
-
+  const { data } = useFetchUgcTags();
+  console.log(data);
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };

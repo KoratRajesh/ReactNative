@@ -10,7 +10,7 @@ const REQUEST_RETRY_COUNT: number =
 
 interface Options<TData>
   extends Omit<
-    UseQueryOptions<InitData, unknown, TData, string[]>,
+    UseQueryOptions<InitData, unknown, TData>,
     'queryKey' | 'queryFn' | 'cacheTime' | 'select'
   > {
   select?: (data: InitData) => TData;
