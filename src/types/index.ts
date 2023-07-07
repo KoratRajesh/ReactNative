@@ -8,3 +8,4 @@ export * from './Content';
 export * from './Match';
 export * from './Profile';
 export * from './Misc';
+export * from './UGC';
