@@ -1,16 +1,14 @@
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, dimensions } from '@foundation';
 import {
   BackWithShaftIcon,
-  Chip,
-  PlusIcon,
   ScreenFrame,
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { ExtraMemes, Footer, TopMeme } from './components';
+import { AddTagSection, ExtraMemes, Footer, TopMeme } from './components';
 
 import { styles } from './styles';
 import type { Props } from './types';
@@ -41,21 +39,7 @@ const AddTag = ({ route }: Props) => {
             Tap to give the best experience to fellow users
           </StyledText>
           <TopMeme imageURI={route.params.images[0].path} />
-          <View style={styles.addTagSection}>
-            <StyledText variant="h4">What is this meme about?</StyledText>
-            <StyledText style={styles.addTagMetaText} variant="b2-m">
-              Add upto 3 tags
-            </StyledText>
-            <View style={styles.chipWrapper}>
-              <Chip
-                isSelected
-                colorScheme="steelBlue"
-                icon={<PlusIcon />}
-                label="Add tag"
-                onPress={() => Alert.alert('sadsadas')}
-              />
-            </View>
-          </View>
+          <AddTagSection />
         </View>
       </View>
       <ExtraMemes data={route.params.images} />
