@@ -18,6 +18,11 @@ const colorSchemes = {
     borderColor: '#CCDC9C',
     contentColor: colors.black,
   },
+  steelBlue: {
+    backgroundColor: colors.steelBlue,
+    borderColor: colors.steelBlue,
+    contentColor: colors.white,
+  },
 } as const satisfies Record<string, ColorValues>;
 
 export default colorSchemes;

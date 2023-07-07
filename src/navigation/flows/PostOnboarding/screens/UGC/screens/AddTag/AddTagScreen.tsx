@@ -1,19 +1,20 @@
-import { View } from 'react-native';
+import { Alert, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import {
   BackWithShaftIcon,
   BaseButton,
+  Chip,
   PlusIcon,
   ScreenFrame,
   StyledText,
   TopNavIconButton,
+  UploadIcon,
 } from '@components';
 
 import type { Props } from './types';
 import { styles } from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Image } from 'expo-image';
-import { TopMeme } from './components';
+import { ExtraMemes, TopMeme } from './components';
 
 const AddTag = ({ route }: Props) => {
   console.log(route.params.images[0].path);
@@ -21,24 +22,6 @@ const AddTag = ({ route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
-
-  const renderedExtraMemes = route.params.images.map((item) => {
-    return (
-      <View
-        key={item.path}
-        style={{
-          width: 60,
-          aspectRatio: 1,
-          borderRadius: 8,
-          marginRight: 16,
-          borderWidth: 2,
-          borderColor: colors.steelBlue,
-        }}
-      >
-        <Image source={item.path} style={{ flex: 1, borderRadius: 8 }} />
-      </View>
-    );
-  });
 
   return (
     <ScreenFrame colors={[colors.white, colors.white]}>
@@ -64,44 +47,24 @@ const AddTag = ({ route }: Props) => {
             <StyledText style={styles.addTagMetaText} variant="b2-m">
               Add upto 3 tags
             </StyledText>
-            <BaseButton
-              icon={<PlusIcon />}
-              label="Add tag"
-              size="sm"
-              variant="steelBlue"
-            />
+            <View style={styles.chipWrapper}>
+              <Chip
+                isSelected
+                colorScheme="steelBlue"
+                icon={<PlusIcon />}
+                label="Add tag"
+                onPress={() => Alert.alert('sadsadas')}
+              />
+            </View>
           </View>
         </View>
       </View>
-      <View
-        style={{
-          paddingHorizontal: 20,
-          marginBottom: 8,
-          flexDirection: 'row',
-          gap: 0,
-        }}
-      >
-        {renderedExtraMemes}
-        <View
-          style={{
-            width: 60,
-            aspectRatio: 1,
-            borderRadius: 8,
-            borderWidth: 2,
-            borderColor: colors.steelBlue,
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderStyle: 'dashed',
-          }}
-        >
-          <StyledText>Hey</StyledText>
-        </View>
-      </View>
+      <ExtraMemes data={route.params.images} />
       <View style={styles.footer}>
         <StyledText style={styles.footerText} variant="b2-m">
           Tag Memes to publish
         </StyledText>
-        <BaseButton icon={<PlusIcon />} label="Add tag" />
+        <BaseButton icon={<UploadIcon />} label="Publish memes" />
       </View>
     </ScreenFrame>
   );

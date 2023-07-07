@@ -12,6 +12,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
   },
+  chipWrapper: { maxWidth: dimensions[22] },
   footer: {
     backgroundColor: colors.cardColor,
     gap: dimensions[2],

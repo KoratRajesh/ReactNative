@@ -23,12 +23,16 @@ const Chip = ({
   colorScheme = 'green',
   isDisabled = false,
   onChange,
+  onPress,
   ...props
 }: Props) => {
   const [isPressed, setIsPressed] = useState(false);
   const pressInHandler = () => setIsPressed(true);
   const pressOutHandler = () => setIsPressed(false);
   const pressHandler = () => {
+    if (onPress) {
+      onPress();
+    }
     if (onChange) {
       onChange(!isSelected);
     }

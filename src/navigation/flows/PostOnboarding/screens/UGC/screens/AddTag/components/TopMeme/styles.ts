@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
   memeContainer: {
     flexDirection: 'column',
     gap: dimensions[2],
-    paddingHorizontal: dimensions[11],
+    paddingHorizontal: dimensions[16],
   },
   metaText: {
     color: colors.onyx,

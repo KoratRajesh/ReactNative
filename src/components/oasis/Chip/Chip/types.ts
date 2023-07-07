@@ -13,6 +13,7 @@ export interface Props extends AccessibilityProps {
   label: string;
   testID?: string;
   onChange?: (isSelected: boolean) => void;
+  onPress?: () => void;
 }
 
 export interface ColorValues {
