@@ -1,6 +1,6 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { TnCScreen } from './screens';
+import { AddTagScreen, TnCScreen } from './screens';
 
 import navigatorOptions from '../../../navigatorOptions';
 
@@ -15,6 +15,7 @@ const UGCScreen = () => {
       screenOptions={navigatorOptions}
     >
       <UGCScreenStack.Screen component={TnCScreen} name="TnC" />
+      <UGCScreenStack.Screen component={AddTagScreen} name="AddTag" />
     </UGCScreenStack.Navigator>
   );
 };

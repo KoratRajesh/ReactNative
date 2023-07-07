@@ -14,8 +14,9 @@ import { Image } from 'expo-image';
 import { useFetchInitData } from '@hooks';
 import { FlatList } from 'react-native-gesture-handler';
 import { TnCItem } from './components';
-
-const TnCScreen = () => {
+import type { Props } from './types';
+import ImageCropPicker from 'react-native-image-crop-picker';
+const TnCScreen = ({ navigation }: Props) => {
   const { data } = useFetchInitData({
     select: (data) => data.ugcTermsAndConditions,
   });
@@ -23,13 +24,21 @@ const TnCScreen = () => {
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
-  const onProceed = () => {
-    console.log('Hey there');
+  const onProceed = async () => {
+    const memes = await ImageCropPicker.openPicker({
+      mediaType: 'photo',
+      compressImageQuality: 1,
+      includeBase64: true,
+      multiple: true,
+      maxFiles: 4,
+      minFiles: 1,
+    });
+    navigation.navigate('AddTag', { images: memes });
   };
 
   return (
     <ScreenFrame>
-      <View style={[styles.wrapper, wrapperStyles, buttonWrapperStyle]}>
+      <View style={[styles.wrapper, wrapperStyles]}>
         <View style={styles.header}>
           <TopNavIconButton
             icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
@@ -50,7 +59,9 @@ const TnCScreen = () => {
               showsVerticalScrollIndicator={false}
             />
           </View>
-          <BaseButton label="Continue & Proceed" onPress={onProceed} />
+          <View style={buttonWrapperStyle}>
+            <BaseButton label="Continue & Proceed" onPress={onProceed} />
+          </View>
         </View>
       </View>
     </ScreenFrame>

@@ -3,17 +3,21 @@ import getImageFromGallery from './getImageFromGallery';
 type Props = {
   mediaType: 'photo' | 'video' | 'any';
 };
-const getProfilePicFromGallery = async ({ mediaType }: Props) => {
+
+const getProfilePicFromGallery = async ({ mediaType = 'any' }: Props) => {
   const { height, width } = Dimensions.get('screen');
   const image = await getImageFromGallery({
     pickerOptions: {
-      maxFiles: 4,
       mediaType,
+      showsSelectedCount: true,
+      maxFiles: 4,
       minFiles: 1,
       multiple: true,
-      showsSelectedCount: true,
     },
     cropperOptions: {
+      maxFiles: 4,
+      minFiles: 1,
+      multiple: true,
       compressImageQuality: 0.8,
       height,
       includeBase64: true,
