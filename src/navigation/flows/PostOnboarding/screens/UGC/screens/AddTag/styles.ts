@@ -13,15 +13,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
   },
   chipWrapper: { maxWidth: dimensions[22] },
-  footer: {
-    backgroundColor: colors.cardColor,
-    gap: dimensions[2],
-    paddingBottom: dimensions[7],
-    paddingHorizontal: dimensions[5],
-    paddingTop: dimensions[3],
-  },
-
-  footerText: { textAlign: 'center' },
 
   header: {
     alignItems: 'center',

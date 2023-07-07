@@ -1,20 +1,19 @@
 import { Alert, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import { colors, dimensions } from '@foundation';
 import {
   BackWithShaftIcon,
-  BaseButton,
   Chip,
   PlusIcon,
   ScreenFrame,
   StyledText,
   TopNavIconButton,
-  UploadIcon,
 } from '@components';
+import { ExtraMemes, Footer, TopMeme } from './components';
 
-import type { Props } from './types';
 import { styles } from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ExtraMemes, TopMeme } from './components';
+import type { Props } from './types';
 
 const AddTag = ({ route }: Props) => {
   console.log(route.params.images[0].path);
@@ -60,12 +59,7 @@ const AddTag = ({ route }: Props) => {
         </View>
       </View>
       <ExtraMemes data={route.params.images} />
-      <View style={styles.footer}>
-        <StyledText style={styles.footerText} variant="b2-m">
-          Tag Memes to publish
-        </StyledText>
-        <BaseButton icon={<UploadIcon />} label="Publish memes" />
-      </View>
+      <Footer />
     </ScreenFrame>
   );
 };
