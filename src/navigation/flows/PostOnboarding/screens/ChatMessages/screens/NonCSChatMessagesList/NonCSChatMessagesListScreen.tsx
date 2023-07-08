@@ -57,7 +57,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   return (
-    <ScreenFrame>
+    <ScreenFrame shouldCloseKeyboard={false}>
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.headerWrapper}>
           <MessagesPageHeader

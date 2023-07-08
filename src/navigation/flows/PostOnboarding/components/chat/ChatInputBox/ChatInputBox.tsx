@@ -37,7 +37,7 @@ const ChatInputBox = ({
   const blurHandler = (
     event: NativeSyntheticEvent<TextInputFocusEventData>
   ) => {
-    setIsFocused(false);
+    // setIsFocused(false);
     console.log('blurHandler');
     console.log(event.nativeEvent.text);
     textValueRef.current = event.nativeEvent.text;
