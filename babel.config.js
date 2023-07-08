@@ -1,8 +1,9 @@
 module.exports = function (api) {
   api.cache(true);
   return {
-    presets: ['babel-preset-expo'],
+    presets: ['babel-preset-expo', 'module:metro-react-native-babel-preset'],
     plugins: [
+      ['@babel/plugin-proposal-decorators', { legacy: true }],
       [
         require.resolve('babel-plugin-module-resolver'),
         {
@@ -13,6 +14,7 @@ module.exports = function (api) {
             '@components': './src/components',
             '@foundation': './src/foundation',
             '@gif': './src/assets/gif',
+            '@db': './src/db',
             '@hooks': './src/hooks',
             '@images': './src/assets/images',
             '@lottie': './src/assets/lottie',

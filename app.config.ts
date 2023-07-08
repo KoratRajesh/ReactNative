@@ -162,6 +162,12 @@ const config: ExpoConfig = {
     'expo-apple-authentication',
     '@react-native-firebase/crashlytics',
     [
+      '@morrowdigital/watermelondb-expo-plugin',
+      {
+        databases: ['morrow.db'],
+      },
+    ],
+    [
       'expo-build-properties',
       {
         ios: {
