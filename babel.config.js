@@ -12,6 +12,7 @@ module.exports = function (api) {
             '@assets': './src/assets',
             '@components': './src/components',
             '@foundation': './src/foundation',
+            '@db': './src/db',
             '@gif': './src/assets/gif',
             '@hooks': './src/hooks',
             '@images': './src/assets/images',

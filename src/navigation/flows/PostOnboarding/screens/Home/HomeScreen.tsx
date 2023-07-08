@@ -16,7 +16,7 @@ import {
 import { TabBar, TabBarProps } from './components';
 import { BottomSheetProvider, ScreenFrame } from '@components';
 
-import { useMatchSuggestionsQuery } from '@hooks';
+import { useChatListQuery, useMatchSuggestionsQuery } from '@hooks';
 
 import styles from './styles';
 
@@ -37,6 +37,25 @@ const HomeScreen = ({ navigation }: Props) => {
   const showMatchSuggestionModal = () => {
     navigation.navigate('MatchSuggestion');
   };
+
+  useChatListQuery({
+    chatListType: 'matchesAndOutreach',
+    chatRoomType: 'empty',
+  });
+  useChatListQuery({
+    chatListType: 'friends',
+    chatRoomType: 'both',
+  });
+
+  useChatListQuery({
+    chatListType: 'matchesAndOutreach',
+    chatRoomType: 'nonEmpty',
+  });
+
+  useChatListQuery({
+    chatListType: 'friends',
+    chatRoomType: 'nonEmpty',
+  });
 
   return (
     <>

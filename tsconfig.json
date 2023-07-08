@@ -22,6 +22,8 @@
       "@navigation": ["./navigation/index"],
       "@navigation/*": ["./navigation/*"],
       "@providers": ["./providers/index"],
+      "@db":["./db/index"],
+      "@db/*":["./db/*"],
       "@providers/*": ["./providers/*"],
       "@rive/*": ["./assets/rive/*"],
       "@storage": ["./storage/index"],

@@ -16,6 +16,7 @@ import { useInit } from '@hooks';
 
 import { colors } from '@foundation';
 import { NotificationHandler } from '@utils/notifications/helper';
+// import { RealmContext } from '@db';
 
 // Keep the splash screen visible till we hide it.
 SplashScreen.preventAutoHideAsync();
@@ -33,7 +34,7 @@ if (__DEV__) {
     'Using UNSAFE_componentWillMount in strict mode is not recommended and may indicate bugs in your code',
   ]);
 }
-
+// const { RealmProvider } = RealmContext;
 const App = () => {
   const isInitComplete = useInit();
 
@@ -60,6 +61,7 @@ const App = () => {
 const AppWithProviders = () => {
   return (
     <QueryProvider>
+      {/* <RealmProvider> */}
       <SafeAreaProvider>
         <KeyboardProvider statusBarTranslucent>
           <PortalProvider>
@@ -73,6 +75,7 @@ const AppWithProviders = () => {
           </PortalProvider>
         </KeyboardProvider>
       </SafeAreaProvider>
+      {/* </RealmProvider> */}
     </QueryProvider>
   );
 };
