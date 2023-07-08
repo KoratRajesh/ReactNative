@@ -16,6 +16,7 @@ import { FlatList } from 'react-native-gesture-handler';
 import { TnCItem } from './components';
 import type { Props } from './types';
 import ImageCropPicker from 'react-native-image-crop-picker';
+
 const TnCScreen = ({ navigation }: Props) => {
   const { data } = useFetchInitData({
     select: (data) => data.ugcTermsAndConditions,
@@ -33,7 +34,14 @@ const TnCScreen = ({ navigation }: Props) => {
       maxFiles: 4,
       minFiles: 1,
     });
-    navigation.navigate('AddTag', { images: memes });
+    const images = memes.map((img) => {
+      return {
+        path: img.path,
+        mime: img.mime,
+        data: img.data,
+      };
+    });
+    navigation.navigate('AddTag', { images });
   };
 
   return (

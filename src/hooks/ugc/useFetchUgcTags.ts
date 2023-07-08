@@ -23,7 +23,6 @@ const useFetchUgcTags = <T = Tag[]>({
 }: Options<T> = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
-
   const fetchTagsQuery = useQuery({
     queryKey: QueryKeyGenerator.UgcTags(),
     queryFn: async ({ signal }) => {

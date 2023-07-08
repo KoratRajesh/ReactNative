@@ -20,9 +20,7 @@ const styles = StyleSheet.create({
   image: { borderRadius: dimensions[2], flex: 1 },
   imageView: {
     aspectRatio: 1,
-    borderColor: colors.steelBlue,
     borderRadius: dimensions[2],
-    borderWidth: 2,
     marginRight: dimensions[4],
     width: dimensions[15],
   },

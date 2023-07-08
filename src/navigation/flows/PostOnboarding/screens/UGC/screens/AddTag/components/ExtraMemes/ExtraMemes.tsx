@@ -1,27 +1,41 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
 
 import { styles } from './styles';
 
 import type { Props } from './types';
+import { colors } from '@foundation';
 
-const ExtraMemes = ({ data }: Props) => {
-  const renderedExtraMemes = data.map((item) => {
+const ExtraMemes = ({ data, setCurrentMeme, currentKey }: Props) => {
+  const selectedMemeStyles = {
+    borderColor: colors.steelBlue,
+    borderWidth: 2,
+  };
+  const renderedExtraMemes = data.map((image) => {
     return (
-      <View key={item.path} style={styles.imageView}>
-        <Image source={item.path} style={styles.image} />
-      </View>
+      <Pressable
+        key={image.local}
+        style={[
+          styles.imageView,
+          currentKey === image.uuid ? selectedMemeStyles : null,
+        ]}
+        onPress={() => setCurrentMeme(image)}
+      >
+        <Image source={image.local} style={styles.image} />
+      </Pressable>
     );
   });
 
   return (
     <View style={styles.container}>
       {renderedExtraMemes}
-      <View style={styles.addTile}>
-        <StyledText>Hey</StyledText>
-      </View>
+      <Show when={data.length < 4}>
+        <View style={styles.addTile}>
+          <StyledText>Hey</StyledText>
+        </View>
+      </Show>
     </View>
   );
 };

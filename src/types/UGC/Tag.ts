@@ -1,16 +1,26 @@
-import { CamelCasedPropertiesDeep } from 'type-fest';
-
 export interface Tag_Raw {
   header: string;
-  seeds: Seed[];
+  seeds: Seed_Raw[];
   select_min: number;
   select_max: number;
   section_type: string;
 }
 
-export interface Seed {
+export interface Seed_Raw {
   id: number;
   name: string;
 }
 
-export type Tag = CamelCasedPropertiesDeep<Tag_Raw>;
+export type Seed = {
+  id: number;
+  name: string;
+  isSelected: boolean;
+};
+
+export type Tag = {
+  header: string;
+  seeds: Seed[];
+  selectMin: number;
+  selectMax: number;
+  sectionType: string;
+};

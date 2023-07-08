@@ -1,5 +1,7 @@
-import { Image } from 'react-native-image-crop-picker';
+import { State } from '../../hooks';
 
 export type Props = {
-  data: Image[];
+  data: State[];
+  setCurrentMeme: (meme: State) => void;
+  currentKey: string;
 };

@@ -5,7 +5,13 @@ const transformTagsData = (rawList: Tag_Raw[]) => {
     return {
       header: item.header,
       sectionType: item.section_type,
-      seeds: item.seeds,
+      seeds: item.seeds.map((seed) => {
+        return {
+          id: seed.id,
+          name: seed.name,
+          isSelected: false,
+        };
+      }),
       selectMax: item.select_max,
       selectMin: item.select_min,
     };
