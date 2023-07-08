@@ -65,7 +65,7 @@ const ChatInputBox = ({
 
   const sendTextMessage = () => {
     if (textInputRef.current && textValueRef.current.length > 0) {
-      textInputRef.current.blur();
+      // textInputRef.current.blur();
       textInputRef.current.clear();
       onSend(textValueRef.current);
     }
@@ -101,8 +101,8 @@ const ChatInputBox = ({
             placeholder="Type a message..."
             placeholderTextColor={colors.dGray}
             style={isFocused ? styles.input : styles.inputPlaceholder}
-            onBlur={blurHandler}
             onChangeText={textChangeHandler}
+            onEndEditing={blurHandler}
             onFocus={focusHandler}
             {...Platform.select({
               ios: {
@@ -117,7 +117,7 @@ const ChatInputBox = ({
         {/* Right side icons */}
         <Show fallback={otherRenderedMessageOptions} when={!isTextEmpty}>
           <Pressable style={styles.sendButton} onPress={sendTextMessage}>
-            <SendIcon color={colors.vampireBlack} size={dimensions[6]} />
+            <SendIcon color={colors.vampireBlack} size={dimensions[7]} />
           </Pressable>
         </Show>
       </View>

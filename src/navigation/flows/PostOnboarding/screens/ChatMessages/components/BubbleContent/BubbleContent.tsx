@@ -127,7 +127,7 @@ const Gif = ({ id }: GifProps) => {
     <Pressable style={styles.media} onPress={playGif}>
       <GiphyMediaView
         ref={giphyViewRef}
-        autoPlay={false}
+        autoPlay
         media={{ id }}
         renditionType={GiphyRendition.FixedWidth}
         resizeMode={ResizeMode.Cover}
