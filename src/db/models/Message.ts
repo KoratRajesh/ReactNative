@@ -1,5 +1,5 @@
 import { Model } from '@nozbe/watermelondb';
-import { text, date, json } from '@nozbe/watermelondb/decorators';
+import { text, date, json, field } from '@nozbe/watermelondb/decorators';
 
 const sanitizeMessage = (json) => json;
 export default class Message extends Model {
@@ -10,4 +10,5 @@ export default class Message extends Model {
   @text('doc_id') docId;
   @text('status') status;
   @date('date') date;
+  @field('time') time;
 }

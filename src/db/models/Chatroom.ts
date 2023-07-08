@@ -6,7 +6,7 @@ export default class Chatroom extends Model {
   static table = 'chatrooms';
 
   @text('chatroom_id') chatroomId;
-  @json('chatroom', sanitizeChatroom) chatMessage;
+  @json('chatroom', sanitizeChatroom) chatroom;
   @field('last_message_time') lastMessageTime;
   @field('is_bff_match') isBffMatch;
   @text('type') type;

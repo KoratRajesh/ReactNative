@@ -19,6 +19,7 @@ const schema = appSchema({
       columns: [
         { name: 'chat_message', type: 'string' },
         { name: 'chatroom_id', type: 'string' },
+        { name: 'time', type: 'number' },
         { name: 'doc_id', type: 'string' },
         { name: 'status', type: 'string' },
         { name: 'date', type: 'number' },
