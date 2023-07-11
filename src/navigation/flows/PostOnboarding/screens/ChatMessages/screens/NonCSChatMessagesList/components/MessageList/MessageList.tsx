@@ -1,4 +1,10 @@
-import { ActivityIndicator, View } from 'react-native';
+import {
+  ActivityIndicator,
+  LayoutAnimation,
+  Platform,
+  UIManager,
+  View,
+} from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 
 import { Show } from '@components';
@@ -11,7 +17,7 @@ import { colors, gridSystem } from '@foundation';
 
 import type { Props } from './types';
 import { useDatabase } from '@providers';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Q } from '@nozbe/watermelondb';
 import { Message as DBMessage } from '@db';
 
@@ -35,7 +41,7 @@ const MessageList = ({
   const database = useDatabase();
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-
+  const listRef = useRef<FlashList<ChatMessage> | null>(null);
   useEffect(() => {
     database
       .get('messages')
@@ -86,6 +92,20 @@ const MessageList = ({
 
       parsedMessages.push(JSON.parse(doc.chatMessage) as ChatMessage);
     }
+    if (Platform.OS === 'android') {
+      if (UIManager.setLayoutAnimationEnabledExperimental) {
+        UIManager.setLayoutAnimationEnabledExperimental(true);
+      }
+    }
+    if (parsedMessages.length > 0)
+      listRef.current?.prepareForLayoutAnimationRender();
+    LayoutAnimation.configureNext({
+      duration: 200,
+      create: {
+        type: LayoutAnimation.Types.easeInEaseOut,
+        property: 'opacity',
+      },
+    });
     setMessages(parsedMessages);
   };
   /**
@@ -94,12 +114,10 @@ const MessageList = ({
    */
   return (
     <FlashList
+      ref={listRef}
       inverted
       contentContainerStyle={styles.list}
       data={messages}
-      estimatedItemSize={40}
-      // getItemType={getMessageType}
-      initialScrollIndex={0}
       showsVerticalScrollIndicator={false}
       ListFooterComponent={() => {
         const isLastMessageVisible = messagesList.length === 0 && !!lastMessage;
@@ -123,6 +141,9 @@ const MessageList = ({
           </Show>
         );
       }}
+      keyExtractor={(item) =>
+        item.type === 'dateStamp' ? item.time.toString() : item.messageId
+      }
       renderItem={({ item }) => {
         return (
           <Message
@@ -133,7 +154,11 @@ const MessageList = ({
           />
         );
       }}
+      // eslint-disable-next-line react/jsx-sort-props
       onEndReached={fetchNextPage}
+      estimatedItemSize={40}
+      // getItemType={getMessageType}
+      initialScrollIndex={0}
     />
   );
 };

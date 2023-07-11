@@ -77,7 +77,9 @@ const SignOutButton = () => {
     try {
       setIsSigningOut(true);
       await signOutFromServer();
-      database.unsafeResetDatabase();
+      await database.write(async () => {
+        database.unsafeResetDatabase();
+      });
     } catch (error) {
       Logger.error({
         error: new Error('Failed to sign out', { cause: error }),
@@ -126,7 +128,6 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
 
   const deleteAccount = async (reason) => {
     await deleteAccountFromServer(reason);
-    database.unsafeResetDatabase();
   };
 
   const submitFeedbackAndDeleteAccount = async (feedbackText: string) => {
@@ -134,7 +135,9 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
       selectedDeleteReasonRef.current!,
       feedbackText
     );
-    database.unsafeResetDatabase();
+    await database.write(async () => {
+      database.unsafeResetDatabase();
+    });
   };
 
   return (

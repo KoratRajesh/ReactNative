@@ -46,7 +46,7 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
 
-  const { data: chatRoomList = [] } = useChatListQuery({
+  useChatListQuery({
     chatListType: 'archived',
     chatRoomType: 'nonEmpty',
   });
@@ -72,7 +72,7 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
       .then((chatrooms) => {
         setChatList(chatrooms as Chatroom[]);
       });
-  }, [database, chatRoomList]);
+  }, [database]);
 
   const navigateToChatScreen = (data: {
     chatRoomId: ChatRoom['chatRoomId'];

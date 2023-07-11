@@ -8,5 +8,6 @@ export {
   archiveChatroomInDB,
   addMessagesToDB,
   addMessageToDB,
+  updateLastMessageForChatroom,
   deleteMessageFromDB,
 } from './dbUtils';

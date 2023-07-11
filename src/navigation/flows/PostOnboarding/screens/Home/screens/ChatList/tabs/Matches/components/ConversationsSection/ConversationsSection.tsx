@@ -50,8 +50,6 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
     chatRoomType: 'nonEmpty',
   });
 
-  console.log(data);
-
   const [isChatAvailable, setIsChatAvailable] = useState(false);
 
   const database = useDatabase();
@@ -69,6 +67,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       )
       .then((chatrooms) => {
         setChatList(chatrooms as Chatroom[]);
+
         setIsChatAvailable(true);
       });
   }, [database, data]);

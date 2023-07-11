@@ -7,4 +7,5 @@ export {
   addMessageToDB,
   deleteMessageFromDB,
   addMessagesToDB,
+  updateLastMessageForChatroom,
 } from './utils';

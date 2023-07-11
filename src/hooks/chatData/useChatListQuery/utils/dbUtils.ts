@@ -8,6 +8,7 @@ interface Props {
   chatrooms: ChatRoom[];
   chatListType: 'archived' | 'friends' | 'matchesAndOutreach';
   queryType: 'empty' | 'nonEmpty' | 'both';
+  userId: number;
 }
 
 const writeChatroomsToDb = async ({
@@ -238,6 +239,36 @@ const deleteMessageFromDB = async ({ database, messageId }) => {
   });
 };
 
+const updateLastMessageForChatroom = async ({
+  database,
+  chatroomId,
+  message,
+}: {
+  database: Database;
+  chatroomId: string;
+  message: Message;
+}) => {
+  if (message.type === 'dateStamp') return;
+  await database.write(async () => {
+    try {
+      const chatroomList = await database
+        .get('chatrooms')
+        .query(Q.where('chatroom_id', chatroomId))
+        .fetch();
+      if (chatroomList.length > 0) {
+        const chatroom = chatroomList[0] as Chatroom;
+        await chatroom.update(() => {
+          chatroom.lastMessageDetails = JSON.stringify(message);
+          chatroom.lastMessageTime = message.createdAt;
+        });
+      }
+    } catch (err) {
+      console.log('error updating last message for chatroom');
+      console.log(err);
+    }
+  });
+};
+
 export {
   writeChatroomsToDb,
   removeChatroomFromDb,
@@ -245,4 +276,5 @@ export {
   addMessagesToDB,
   addMessageToDB,
   deleteMessageFromDB,
+  updateLastMessageForChatroom,
 };

@@ -86,6 +86,7 @@ function useChatListQuery({
         chatrooms: sortedChatRoomList,
         chatListType: chatListType,
         queryType: chatRoomTypeValue,
+        userId: userId,
       });
       return sortedChatRoomList;
     },
@@ -96,6 +97,7 @@ function useChatListQuery({
     // ),
     enabled: isSignedIn && !!userId,
     retry: REQUEST_RETRY_COUNT,
+
     onError: (error) => {
       if (onError) {
         onError(error);
@@ -182,6 +184,7 @@ function useChatListQuery({
                       chatrooms: reorderedList,
                       chatListType: chatListType,
                       queryType: chatRoomTypeValue,
+                      userId: userId,
                     });
 
                     return reorderedList;
@@ -213,6 +216,7 @@ function useChatListQuery({
                         chatrooms: reorderedList,
                         chatListType: chatListType,
                         queryType: chatRoomTypeValue,
+                        userId: userId,
                       });
                       return reorderedList;
                     }
@@ -240,6 +244,7 @@ function useChatListQuery({
                         chatrooms: reorderedList,
                         chatListType: chatListType,
                         queryType: chatRoomTypeValue,
+                        userId: userId,
                       });
                       return reorderedList;
                     }

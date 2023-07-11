@@ -10,7 +10,7 @@ import { Logger, QueryKeyGenerator } from '@utils';
 import { reorderChatRoom } from './utils';
 
 import type { ChatRoom } from '@types';
-import { archiveChatroomInDB } from './useChatListQuery';
+import { archiveChatroomInDB, writeChatroomsToDb } from './useChatListQuery';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -65,12 +65,12 @@ const useArchiveChatRoomMutation = ({
             { archived: updatedArchivedIds },
             { merge: true }
           );
+          archiveChatroomInDB({
+            archive: false,
+            chatroomId: chatRoomId,
+            database,
+          });
         }
-        archiveChatroomInDB({
-          archive: false,
-          chatroomId: chatRoomId,
-          database,
-        });
       } else {
         if ('archived' in roomData && Array.isArray(roomData['archived'])) {
           if (!roomData['archived'].includes(userId)) {
@@ -109,6 +109,13 @@ const useArchiveChatRoomMutation = ({
         });
 
         if (chatRoomList?.length !== filteredChatRooms?.length) {
+          writeChatroomsToDb({
+            database,
+            chatrooms: filteredChatRooms ?? [],
+            chatListType: chatRoomType,
+            queryType: 'nonEmpty',
+            userId: userId,
+          });
           return filteredChatRooms;
         }
       });

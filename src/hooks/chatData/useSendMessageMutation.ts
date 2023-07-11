@@ -14,7 +14,10 @@ import { addNewMessageToPages } from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { Message } from '@types';
-import { addMessageToDB } from './useChatListQuery/utils';
+import {
+  addMessageToDB,
+  updateLastMessageForChatroom,
+} from './useChatListQuery/utils';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -102,6 +105,11 @@ const useSendMessageMutation = ({
           database,
           message: message,
           chatroomId: chatRoomId,
+        });
+        updateLastMessageForChatroom({
+          database,
+          chatroomId: chatRoomId,
+          message: message,
         });
         return { ...data, pages: updatedPages };
       });
