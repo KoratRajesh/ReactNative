@@ -3,13 +3,14 @@ import Constants from 'expo-constants';
 import firestore from '@react-native-firebase/firestore';
 
 import { useAuth } from '../auth';
-import { useQueryClient } from '@providers';
+import { useDatabase, useQueryClient } from '@providers';
 import { useUserDetailsQuery } from '../userDetails';
 
 import { Logger, QueryKeyGenerator } from '@utils';
 import { reorderChatRoom } from './utils';
 
 import type { ChatRoom } from '@types';
+import { archiveChatroomInDB } from './useChatListQuery';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -30,7 +31,7 @@ const useArchiveChatRoomMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-
+  const database = useDatabase();
   const { data: userId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
@@ -65,6 +66,11 @@ const useArchiveChatRoomMutation = ({
             { merge: true }
           );
         }
+        archiveChatroomInDB({
+          archive: false,
+          chatroomId: chatRoomId,
+          database,
+        });
       } else {
         if ('archived' in roomData && Array.isArray(roomData['archived'])) {
           if (!roomData['archived'].includes(userId)) {
@@ -78,6 +84,11 @@ const useArchiveChatRoomMutation = ({
         } else {
           await chatRoomQuery.set({ archived: [userId] }, { merge: true });
         }
+        archiveChatroomInDB({
+          archive: true,
+          chatroomId: chatRoomId,
+          database,
+        });
       }
     },
     retry: REQUEST_RETRY_COUNT,

@@ -1,0 +1,248 @@
+import { Chatroom, Message as DBMessage } from '@db';
+import { Message } from '@types';
+import { Database, Q } from '@nozbe/watermelondb';
+import { ChatRoom } from '@types';
+
+interface Props {
+  database: Database;
+  chatrooms: ChatRoom[];
+  chatListType: 'archived' | 'friends' | 'matchesAndOutreach';
+  queryType: 'empty' | 'nonEmpty' | 'both';
+}
+
+const writeChatroomsToDb = async ({
+  database,
+  chatrooms,
+  chatListType,
+}: Props) => {
+  await database.write(async () => {
+    for (const room of chatrooms) {
+      try {
+        const chatroom = await database
+          .get('chatrooms')
+          .query(Q.where('chatroom_id', room.chatRoomId))
+          .fetchCount();
+        console.log('chatroom count', chatroom);
+        if (chatroom == 0) {
+          await database.get('chatrooms').create((chatroom: Chatroom) => {
+            chatroom.chatroomId = room.chatRoomId;
+            chatroom.chatroom = JSON.stringify(room);
+            chatroom.lastMessageTime =
+              room.lastMessageDetails?.createdAt ?? null;
+            chatroom.type = room.type;
+            chatroom.isArchived = chatListType === 'archived';
+            if (room.lastMessageDetails) {
+              chatroom.lastMessageDetails = JSON.stringify(
+                room.lastMessageDetails
+              );
+            } else {
+              chatroom.lastMessageDetails = null;
+            }
+          });
+          console.log('new chatroom created');
+        } else {
+          const chatroomList = await database
+            .get('chatrooms')
+            .query(Q.where('chatroom_id', room.chatRoomId))
+            .fetch();
+          const chatroom = chatroomList[0] as Chatroom;
+
+          await chatroom.update(() => {
+            chatroom.chatroom = JSON.stringify(room);
+            chatroom.lastMessageTime =
+              room.lastMessageDetails?.createdAt ?? null;
+            chatroom.type = room.type;
+            chatroom.isArchived = chatListType === 'archived';
+            if (room.lastMessageDetails) {
+              chatroom.lastMessageDetails = JSON.stringify(
+                room.lastMessageDetails
+              );
+            } else {
+              chatroom.lastMessageDetails = null;
+            }
+          });
+          console.log('chatroom modified');
+        }
+      } catch (err) {
+        console.log('error storing to db');
+        console.log(err);
+      }
+    }
+  });
+};
+
+const removeChatroomFromDb = async ({
+  database,
+  chatroomId,
+}: {
+  database: Database;
+  chatroomId: string;
+}) => {
+  await database.write(async () => {
+    const chatroom = await database
+      .get('chatrooms')
+      .query(Q.where('chatroom_id', chatroomId))
+      .fetch();
+    if (chatroom.length > 0) await chatroom[0].destroyPermanently();
+  });
+};
+
+// @text('chatroom_id') chatroomId;
+// @json('chatroom', sanitizeChatroom) chatroom;
+// @field('last_message_time') lastMessageTime;
+// @field('is_bff_match') isBffMatch;
+// @text('type') type;
+// @field('is_archived') date;
+
+// const getInitialDataFromDB = (
+//   database: Database,
+//   chatListType: string,
+//   chatRoomTypeValue: string
+// ): ChatRoom[] => {
+//   database
+//     .get('chatrooms')
+//     .query(Q.where('type', chatListType))
+//     .fetch()
+//     .then((chatrooms) => {
+//       const parsedChatrooms = [] as Chatroom[];
+//       for (const room of chatrooms) {
+//         const chatroom = room as Chatroom;
+//         parsedChatrooms.push(JSON.parse(chatroom.chatroom));
+//       }
+//       return parsedChatrooms;
+//     });
+// };
+
+const archiveChatroomInDB = async ({
+  archive,
+  chatroomId,
+  database,
+}: {
+  archive: boolean;
+  chatroomId: string;
+  database: Database;
+}) => {
+  await database.write(async () => {
+    const chatroom = (await database
+      .get('chatrooms')
+      .query(Q.where('chatroom_id', chatroomId))
+      .fetch()) as Chatroom[];
+
+    if (chatroom.length > 0) {
+      await chatroom[0].update(() => {
+        chatroom[0].isArchived = archive;
+      });
+    }
+  });
+};
+
+const addMessagesToDB = async ({
+  database,
+  messages,
+  chatroomId,
+}: {
+  database: Database;
+  messages: Message[];
+  chatroomId: string;
+}) => {
+  await database.write(async () => {
+    for (const message of messages) {
+      if (message.type === 'dateStamp') continue;
+      try {
+        const messageList = await database
+          .get('messages')
+          .query(Q.where('message_id', message.messageId))
+          .fetch();
+        if (messageList.length === 0) {
+          await database.get('messages').create((msg: DBMessage) => {
+            msg.chatroomId = chatroomId;
+            msg.chatMessage = JSON.stringify(message);
+            msg.messageId = message.messageId;
+            msg.status = message.sendStatus;
+            msg.createdAt = message.createdAt;
+            msg.updatedAt = message.updatedAt;
+            msg.type = message.type;
+          });
+        } else {
+          const msg = messageList[0] as DBMessage;
+
+          if (msg.updatedAt === message.updatedAt) continue;
+          await msg.update(() => {
+            msg.chatMessage = JSON.stringify(message);
+            msg.messageId = message.messageId;
+            msg.status = message.sendStatus;
+            msg.createdAt = message.createdAt;
+            msg.updatedAt = message.updatedAt;
+            msg.type = message.type;
+          });
+        }
+      } catch (err) {
+        console.log('error storing to db');
+        console.log(err);
+      }
+    }
+  });
+};
+
+const addMessageToDB = async ({ database, chatroomId, message }) => {
+  await database.write(async () => {
+    try {
+      const messageList = await database
+        .get('messages')
+        .query(Q.where('message_id', message.messageId))
+        .fetch();
+      if (messageList.length === 0) {
+        await database.get('messages').create((msg: DBMessage) => {
+          msg.chatroomId = chatroomId;
+          msg.chatMessage = JSON.stringify(message);
+          msg.messageId = message.messageId;
+          msg.status = message.sendStatus;
+          msg.createdAt = message.createdAt;
+          msg.updatedAt = message.updatedAt;
+          msg.type = message.type;
+        });
+      } else {
+        const msg = messageList[0] as DBMessage;
+
+        await msg.update(() => {
+          msg.chatMessage = JSON.stringify(message);
+          msg.messageId = message.messageId;
+          msg.status = message.sendStatus;
+          msg.createdAt = message.createdAt;
+          msg.updatedAt = message.updatedAt;
+          msg.type = message.type;
+        });
+      }
+    } catch (err) {
+      console.log('error storing to db');
+      console.log(err);
+    }
+  });
+};
+
+const deleteMessageFromDB = async ({ database, messageId }) => {
+  await database.write(async () => {
+    try {
+      const messageList = await database
+        .get('messages')
+        .query(Q.where('message_id', messageId))
+        .fetch();
+      if (messageList.length > 0) {
+        const msg = messageList[0] as DBMessage;
+        await msg.destroyPermanently();
+      }
+    } catch (err) {
+      console.log('error deleting from db');
+      console.log(err);
+    }
+  });
+};
+
+export {
+  writeChatroomsToDb,
+  removeChatroomFromDb,
+  archiveChatroomInDB,
+  addMessagesToDB,
+  addMessageToDB,
+  deleteMessageFromDB,
+};

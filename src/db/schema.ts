@@ -11,7 +11,7 @@ const schema = appSchema({
         { name: 'chatroom_id', type: 'string' },
         { name: 'type', type: 'string' },
         { name: 'is_archived', type: 'boolean' },
-        { name: 'is_bff_match', type: 'boolean' },
+        { name: 'last_message_details', type: 'string', isOptional: true },
       ],
     }),
     tableSchema({
@@ -19,10 +19,11 @@ const schema = appSchema({
       columns: [
         { name: 'chat_message', type: 'string' },
         { name: 'chatroom_id', type: 'string' },
-        { name: 'time', type: 'number' },
-        { name: 'doc_id', type: 'string' },
+        { name: 'created_at', type: 'number' },
+        { name: 'message_id', type: 'string' },
         { name: 'status', type: 'string' },
-        { name: 'date', type: 'number' },
+        { name: 'updated_at', type: 'number' },
+        { name: 'type', type: 'string' },
       ],
     }),
   ],

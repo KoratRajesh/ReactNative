@@ -6,7 +6,7 @@ import {
 import Constants from 'expo-constants';
 import { readAsStringAsync } from 'expo-file-system';
 
-import { useQueryClient } from '@providers';
+import { useDatabase, useQueryClient } from '@providers';
 import { useAuth } from '../auth';
 
 import { sendMessage, uploadImageToCloudinary } from '@api';
@@ -14,6 +14,7 @@ import { addNewMessageToPages } from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { Message } from '@types';
+import { addMessageToDB } from './useChatListQuery/utils';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -40,7 +41,7 @@ const useSendMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-
+  const database = useDatabase();
   const chatMessageMutation = useMutation({
     mutationFn: async ({ chatRoomId, message }) => {
       if (!authToken) {
@@ -97,6 +98,11 @@ const useSendMessageMutation = ({
           return;
         }
         const updatedPages = addNewMessageToPages(message, data.pages);
+        addMessageToDB({
+          database,
+          message: message,
+          chatroomId: chatRoomId,
+        });
         return { ...data, pages: updatedPages };
       });
 

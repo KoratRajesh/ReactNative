@@ -37,6 +37,10 @@ import type {
   Message,
   UserSentMessage,
 } from '@types';
+import { useEffect, useState } from 'react';
+import { useDatabase } from '@providers';
+import { Chatroom } from '@db';
+import { Q } from '@nozbe/watermelondb';
 
 const ArchivedChatsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -53,13 +57,33 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
     }
   };
 
+  const database = useDatabase();
+  const [chatList, setChatList] = useState<Chatroom[]>([]);
+
+  useEffect(() => {
+    database
+      .get('chatrooms')
+      .query(
+        Q.and(
+          Q.where('is_archived', true),
+          Q.where('last_message_details', Q.notEq(null))
+        )
+      )
+      .then((chatrooms) => {
+        setChatList(chatrooms as Chatroom[]);
+      });
+  }, [database, chatRoomList]);
+
   const navigateToChatScreen = (data: {
     chatRoomId: ChatRoom['chatRoomId'];
     lastMessage?: Exclude<Message, DateStampMessage> | null;
   }) => {
     navigation.navigate('ChatMessages', {
-      chatRoomId: data.chatRoomId,
-      lastMessage: data.lastMessage,
+      screen: 'NonCSChatMessagesList',
+      params: {
+        chatRoomId: data.chatRoomId,
+        lastMessage: data.lastMessage,
+      },
     });
   };
 
@@ -80,11 +104,24 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
 
         <Show
           fallback={<EmptyChatsCard onButtonPress={navigateToPrevScreen} />}
-          when={chatRoomList.length > 0}
+          when={chatList.length > 0}
         >
           <NonEmptyChatsCard
-            list={chatRoomList}
+            list={chatList}
             onTilePress={navigateToChatScreen}
+            onRestoreSuccess={() => {
+              database
+                .get('chatrooms')
+                .query(
+                  Q.and(
+                    Q.where('is_archived', true),
+                    Q.where('last_message_details', Q.notEq(null))
+                  )
+                )
+                .then((chatrooms) => {
+                  setChatList(chatrooms as Chatroom[]);
+                });
+            }}
           />
         </Show>
       </View>
@@ -107,13 +144,21 @@ const EmptyChatsCard = ({ onButtonPress }: EmptyChatsCardProps) => {
   );
 };
 
-const NonEmptyChatsCard = ({ list, onTilePress }: NonEmptyChatsCardProps) => {
+const NonEmptyChatsCard = ({
+  list,
+  onTilePress,
+  onRestoreSuccess,
+}: NonEmptyChatsCardProps) => {
   const { data: userId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
 
-  const { mutate } = useArchiveChatRoomMutation();
+  const { mutate } = useArchiveChatRoomMutation({
+    onSuccess: () => {
+      onRestoreSuccess();
+    },
+  });
 
   return (
     <View style={[styles.card, styles.nonEmptyCard]}>
@@ -123,31 +168,32 @@ const NonEmptyChatsCard = ({ list, onTilePress }: NonEmptyChatsCardProps) => {
         data={list}
         estimatedItemSize={dimensions[21]}
         renderItem={({ item: chatRoomDetails }) => {
-          const otherUser = chatRoomDetails.userList.find((user) => {
+          const chatroom = JSON.parse(chatRoomDetails.chatroom);
+          const otherUser = chatroom.userList.find((user) => {
             return user.userId !== userId;
           });
 
           let lastMessage: UserSentMessage | null = null;
-          if (chatRoomDetails.lastMessageDetails) {
-            switch (chatRoomDetails.lastMessageDetails.type) {
+          if (chatroom.lastMessageDetails) {
+            switch (chatroom.lastMessageDetails.type) {
               case 'media':
               case 'mediaReply':
               case 'text':
               case 'textReply':
-                lastMessage = chatRoomDetails.lastMessageDetails;
+                lastMessage = chatroom.lastMessageDetails;
             }
           }
           const isMessageSentBySelf = lastMessage?.senderId === userId;
           const pressHandler = () => {
             onTilePress({
-              chatRoomId: chatRoomDetails.chatRoomId,
+              chatRoomId: chatRoomDetails.chatroomId,
               lastMessage: chatRoomDetails.lastMessageDetails,
             });
           };
 
           const unarchiveChatRoom = () => {
             mutate({
-              chatRoomId: chatRoomDetails.chatRoomId,
+              chatRoomId: chatRoomDetails.chatroomId,
               chatRoomType: 'archived',
             });
           };
@@ -173,7 +219,7 @@ const NonEmptyChatsCard = ({ list, onTilePress }: NonEmptyChatsCardProps) => {
             >
               <Pressable onPress={pressHandler}>
                 <ChatRoomTile
-                  createdAtTimestamp={chatRoomDetails.createdOn}
+                  createdAtTimestamp={chatroom.createdOn}
                   isMessageSentBySelf={isMessageSentBySelf}
                   lastMessageDetails={lastMessage}
                   name={otherUser?.firstName ?? ''}

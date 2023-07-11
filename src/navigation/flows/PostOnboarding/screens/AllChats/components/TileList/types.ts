@@ -1,9 +1,9 @@
-import type { MnOChatRoom } from '@hooks';
+import { Chatroom } from '@db';
 
-import type { ChatRoom, FriendChatRoom, Message } from '@types';
+import type { ChatRoom, Message } from '@types';
 
 export interface Props {
-  data: Omit<FriendChatRoom, 'type'>[] | Omit<MnOChatRoom, 'type'>[];
+  data: Chatroom[];
   onTilePress: (args: {
     chatRoomId: ChatRoom['chatRoomId'];
     lastMessage?: Message | null;

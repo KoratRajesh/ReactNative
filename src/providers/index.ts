@@ -6,3 +6,4 @@ export { default as DatabaseProvider } from './DatabaseProvider';
 export * from './AnimatedIconColorProvider';
 export * from './QueryProvider';
 export * from './ToastProvider';
+export * from './DatabaseProvider';

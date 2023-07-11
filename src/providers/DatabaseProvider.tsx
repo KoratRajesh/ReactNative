@@ -14,22 +14,30 @@ const adapter = new SQLiteAdapter({
   },
 });
 
-export const DatabaseContext = createContext<Database | null>(null);
 const database = new Database({
   adapter,
   modelClasses: [Message, Chatroom],
 });
+
+export const DatabaseContext = createContext<Database | null>(null);
+
+export const useDatabase = () => {
+  const database = useContext(DatabaseContext);
+  if (!database) {
+    throw new Error('useDatabase must be used within a DatabaseProvider');
+  }
+  return database;
+};
+
 interface Props {
   children?: ReactNode;
 }
 export const DatabaseProvider = ({ children }: Props) => {
   return (
-    <DatabaseContext.Provider value={database!}>
+    <DatabaseContext.Provider value={database}>
       {children}
     </DatabaseContext.Provider>
   );
 };
 
-const useDatabase = () => useContext(DatabaseContext);
-
-export default useDatabase;
+export default DatabaseProvider;

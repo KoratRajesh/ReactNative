@@ -57,7 +57,11 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const hasMoreThan10Rooms = data ? data.length > 10 : false;
 
   const navigation = useNavigation<ChatListScreenNavigationProp>();
-  const { mutate } = useArchiveChatRoomMutation();
+  const { mutate } = useArchiveChatRoomMutation({
+    onSuccess: () => {
+      refetchChatList();
+    },
+  });
 
   const renderedList: ReactNode[] = [];
   if (isDataAvailable && userId) {

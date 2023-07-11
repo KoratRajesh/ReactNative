@@ -1,5 +1,5 @@
 import { Model } from '@nozbe/watermelondb';
-import { text, date, json, field } from '@nozbe/watermelondb/decorators';
+import { text, json, field } from '@nozbe/watermelondb/decorators';
 
 const sanitizeMessage = (json) => json;
 export default class Message extends Model {
@@ -7,8 +7,9 @@ export default class Message extends Model {
 
   @text('chatroom_id') chatroomId;
   @json('chat_message', sanitizeMessage) chatMessage;
-  @text('doc_id') docId;
+  @text('message_id') messageId;
   @text('status') status;
-  @date('date') date;
-  @field('time') time;
+  @field('created_at') createdAt;
+  @field('updated_at') updatedAt;
+  @text('type') type;
 }

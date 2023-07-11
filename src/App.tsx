@@ -10,7 +10,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Navigator } from '@navigation';
 import { Show, Toast } from '@components';
 
-import { QueryProvider, ToastProvider } from '@providers';
+import { DatabaseProvider, QueryProvider, ToastProvider } from '@providers';
 
 import { useInit } from '@hooks';
 
@@ -91,19 +91,21 @@ const App = () => {
 const AppWithProviders = () => {
   return (
     <QueryProvider>
-      <SafeAreaProvider>
-        <KeyboardProvider statusBarTranslucent>
-          <PortalProvider>
-            <GestureHandlerRootView style={{ flex: 1 }}>
-              <StrictMode>
-                <ToastProvider toastComponent={Toast}>
-                  <App />
-                </ToastProvider>
-              </StrictMode>
-            </GestureHandlerRootView>
-          </PortalProvider>
-        </KeyboardProvider>
-      </SafeAreaProvider>
+      <DatabaseProvider>
+        <SafeAreaProvider>
+          <KeyboardProvider statusBarTranslucent>
+            <PortalProvider>
+              <GestureHandlerRootView style={{ flex: 1 }}>
+                <StrictMode>
+                  <ToastProvider toastComponent={Toast}>
+                    <App />
+                  </ToastProvider>
+                </StrictMode>
+              </GestureHandlerRootView>
+            </PortalProvider>
+          </KeyboardProvider>
+        </SafeAreaProvider>
+      </DatabaseProvider>
     </QueryProvider>
   );
 };

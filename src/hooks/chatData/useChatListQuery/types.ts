@@ -14,7 +14,7 @@ type BaseArgs<T> = Omit<
 
 type ArchivedQueryArgs = BaseArgs<FriendChatRoom> & {
   chatListType: 'archived';
-  chatRoomType: 'nonEmpty';
+  chatRoomType: 'nonEmpty' | 'empty' | 'both';
 };
 type ArchivedQueryResult = UseQueryResult<(FriendChatRoom | MnOChatRoom)[]>;
 

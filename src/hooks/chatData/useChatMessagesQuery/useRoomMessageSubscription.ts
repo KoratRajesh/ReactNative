@@ -3,7 +3,7 @@ import firestore from '@react-native-firebase/firestore';
 import { InfiniteData } from '@tanstack/react-query';
 
 import { useSignInStatus } from '../../auth';
-import { useQueryClient } from '@providers';
+import { useDatabase, useQueryClient } from '@providers';
 
 import {
   addNewMessageToPages,
@@ -14,6 +14,7 @@ import {
 import { QueryKeyGenerator } from '@utils';
 
 import type { Message, MessageRaw } from '@types';
+import { addMessagesToDB } from '../useChatListQuery/utils';
 
 /**
  * @description
@@ -26,7 +27,7 @@ const useRoomMessageSubscription = (
 ) => {
   const { isSignedIn } = useSignInStatus();
   const queryClient = useQueryClient();
-
+  const database = useDatabase();
   useEffect(() => {
     if (isSignedIn) {
       const query = firestore()
@@ -81,13 +82,22 @@ const useRoomMessageSubscription = (
               ...currentQueryData,
               pages: updatedPages,
             });
+
+            const data =
+              queryClient.getQueryData<InfiniteData<Message[]>>(queryKey);
+
+            addMessagesToDB({
+              database,
+              messages: data?.pages.flat(1) ?? [],
+              chatroomId: chatRoomId,
+            });
           }
         });
       });
 
       return unsubscribe;
     }
-  }, [chatRoomId, isSignedIn, queryClient, mediaPreviewWidth]);
+  }, [chatRoomId, isSignedIn, queryClient, mediaPreviewWidth, database]);
 };
 
 export default useRoomMessageSubscription;

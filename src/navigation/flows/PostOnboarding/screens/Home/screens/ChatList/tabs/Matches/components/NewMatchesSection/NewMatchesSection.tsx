@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useReducer } from 'react';
+import { ReactNode, useEffect, useReducer, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 
@@ -11,6 +11,9 @@ import { useChatListQuery, useUserDetailsQuery } from '@hooks';
 import styles from './styles';
 
 import type { ChatListScreenNavigationProp } from '../../../../types';
+import { useDatabase } from '@providers';
+import { Chatroom } from '@db';
+import { Q } from '@nozbe/watermelondb';
 
 const NewMatchesSection = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
@@ -24,13 +27,37 @@ const NewMatchesSection = () => {
     notifyOnChangeProps: ['data'],
   });
 
-  const isEmpty = data ? data.length === 0 : true;
+  const [isChatAvailable, setIsChatAvailable] = useState(false);
+
+  const database = useDatabase();
+  const [chatList, setChatList] = useState<Chatroom[] | null>(null);
+
+  useEffect(() => {
+    database
+      .get('chatrooms')
+      .query(
+        Q.and(
+          Q.where('type', Q.oneOf(['MATCH', 'OUTREACH'])),
+          Q.where('is_archived', false),
+          Q.where('last_message_details', Q.eq(null))
+        )
+      )
+      .then((chatrooms) => {
+        setChatList(chatrooms as Chatroom[]);
+        setIsChatAvailable(true);
+      });
+  }, [database, data]);
+
+  const isEmpty = isChatAvailable && chatList ? chatList.length === 0 : true;
+  console.log('isEmpty', isEmpty);
   const renderedTiles: ReactNode[] | null =
-    selfUserId && data
-      ? data.map((chatRoomData) => {
-          const matchDetails = chatRoomData.userList.find(
+    selfUserId && chatList
+      ? chatList.map((chatRoomData) => {
+          const chatRoomDetails = JSON.parse(chatRoomData.chatroom);
+          const matchDetails = chatRoomDetails.userList.find(
             (userData) => userData.userId !== selfUserId
           );
+
           if (!matchDetails) {
             return null;
           }
@@ -39,7 +66,7 @@ const NewMatchesSection = () => {
             navigation.navigate('ChatMessages', {
               screen: 'NonCSChatMessagesList',
               params: {
-                chatRoomId: chatRoomData.chatRoomId,
+                chatRoomId: chatRoomData.chatroomId,
                 lastMessage: chatRoomData.lastMessageDetails,
               },
             });
@@ -48,7 +75,7 @@ const NewMatchesSection = () => {
           return (
             <NewMatchTile
               key={matchDetails.userId}
-              createdAt={chatRoomData.createdOn}
+              createdAt={chatRoomDetails.createdOn}
               name={matchDetails.firstName}
               profilePicUrl={matchDetails.profilePicUrl}
               onPress={navigateToChatScreen}
@@ -74,9 +101,9 @@ const NewMatchesSection = () => {
           <StyledText style={styles.heading} variant="h3">
             New Matches
           </StyledText>
-          <Show when={!!data}>
+          <Show when={isChatAvailable}>
             <View style={styles.countBadge}>
-              <StyledText variant="c1-m">{data?.length}</StyledText>
+              <StyledText variant="c1-m">{chatList?.length}</StyledText>
             </View>
           </Show>
         </View>
