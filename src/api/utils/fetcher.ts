@@ -13,6 +13,7 @@ const fetcher = async <TResponse>(path: RequestInfo, config?: RequestInit) => {
   }
 
   if (!response.ok) {
+    console.log('failed api', parsedResponse);
     throw new Error(JSON.stringify(parsedResponse));
   }
 
