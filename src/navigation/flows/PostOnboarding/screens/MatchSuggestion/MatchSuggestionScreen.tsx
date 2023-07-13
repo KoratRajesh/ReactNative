@@ -54,11 +54,13 @@ const MatchSuggestionsScreen = () => {
       navigation.addListener('beforeRemove', (e) => {
         // Prevent default behavior of leaving the screen
 
-        if (e.data.action.type === 'GO_BACK') e.preventDefault();
+        if (e.data.action.type === 'GO_BACK' && matchList.length > 1) {
+          e.preventDefault();
+        }
 
         // Prompt the user before leaving the screen
       }),
-    [navigation]
+    [navigation, matchList]
   );
   return (
     <BottomSheetProvider>
