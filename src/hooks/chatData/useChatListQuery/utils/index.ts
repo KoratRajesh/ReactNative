@@ -10,4 +10,5 @@ export {
   addMessageToDB,
   updateLastMessageForChatroom,
   deleteMessageFromDB,
+  removeMessageFromDB,
 } from './dbUtils';

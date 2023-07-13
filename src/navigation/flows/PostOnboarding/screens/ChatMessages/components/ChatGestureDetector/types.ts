@@ -5,5 +5,5 @@ export interface Props {
   children: ReactNode;
   style?: ViewStyle;
   onLongPress?: () => void;
-  onSwipe: () => void;
+  onSwipe?: () => void;
 }

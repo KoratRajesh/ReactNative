@@ -79,8 +79,7 @@ function useChatListQuery({
           room.archived?.includes(userId) ?? false,
       });
       const sortedChatRoomList = sortChatRoomList(chatRoomList);
-      console.log('sorted chatroom list');
-      console.log('writing for', chatListType, chatRoomTypeValue);
+
       writeChatroomsToDb({
         database,
         chatrooms: sortedChatRoomList,
@@ -97,7 +96,7 @@ function useChatListQuery({
     // ),
     enabled: isSignedIn && !!userId,
     retry: REQUEST_RETRY_COUNT,
-
+    refetchOnWindowFocus: 'always',
     onError: (error) => {
       if (onError) {
         onError(error);
@@ -138,7 +137,7 @@ function useChatListQuery({
           chatListType,
           chatRoomTypeValue
         );
-        console.log('snapshot received for', chatListType, chatRoomTypeValue);
+
         // TODO: Handle cases of archived/deleted chatrooms.
         snapshot.docChanges().forEach((changedSnapshot) => {
           const updatedRoomRaw = changedSnapshot.doc.data() as ChatRoomRaw;

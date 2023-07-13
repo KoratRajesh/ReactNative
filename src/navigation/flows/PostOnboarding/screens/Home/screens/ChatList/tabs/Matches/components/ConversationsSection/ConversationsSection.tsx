@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated as RNAnimated, Pressable, View } from 'react-native';
 import Animated, { Layout } from 'react-native-reanimated';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
@@ -21,6 +21,7 @@ import {
 import {
   useArchiveChatRoomMutation,
   useChatListQuery,
+  useRefreshOnScreenFocus,
   useUserDetailsQuery,
 } from '@hooks';
 
@@ -45,12 +46,16 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   });
 
   // TODO: Handle cases of archived/deleted chatrooms.
-  const { data, isError } = useChatListQuery({
+  const { data, isError, refetch } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'nonEmpty',
   });
 
   const [isChatAvailable, setIsChatAvailable] = useState(false);
+
+  const swipeableRef = useRef<Swipeable>(null);
+
+  useRefreshOnScreenFocus(refetch);
 
   const database = useDatabase();
   const [chatList, setChatList] = useState<Chatroom[]>([]);
@@ -66,7 +71,18 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         )
       )
       .then((chatrooms) => {
-        setChatList(chatrooms as Chatroom[]);
+        const list = chatrooms as Chatroom[];
+        const sortedList = list.sort((firstChatRoom, secondChatRoom) => {
+          const first = JSON.parse(firstChatRoom.chatroom);
+          const second = JSON.parse(secondChatRoom.chatroom);
+          const firstRoomTimestamp =
+            first.lastMessageDetails?.updatedAt ?? first.createdOn;
+          const secondRoomTimestamp =
+            second.lastMessageDetails?.updatedAt ?? second.createdOn;
+
+          return secondRoomTimestamp - firstRoomTimestamp;
+        });
+        setChatList(sortedList as Chatroom[]);
 
         setIsChatAvailable(true);
       });
@@ -98,8 +114,18 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         )
       )
       .then((chatrooms) => {
-        console.log(chatrooms);
-        setChatList(chatrooms as Chatroom[]);
+        const list = chatrooms as Chatroom[];
+        const sortedList = list.sort((firstChatRoom, secondChatRoom) => {
+          const first = JSON.parse(firstChatRoom.chatroom);
+          const second = JSON.parse(secondChatRoom.chatroom);
+          const firstRoomTimestamp =
+            first.lastMessageDetails?.updatedAt ?? first.createdOn;
+          const secondRoomTimestamp =
+            second.lastMessageDetails?.updatedAt ?? second.createdOn;
+
+          return secondRoomTimestamp - firstRoomTimestamp;
+        });
+        setChatList(sortedList as Chatroom[]);
         setIsChatAvailable(true);
       });
   };
@@ -143,6 +169,9 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       };
 
       const archiveChatRoom = () => {
+        if (swipeableRef.current) {
+          swipeableRef.current.close();
+        }
         mutate({
           chatRoomId: chatRoomDetails.chatRoomId,
           chatRoomType: 'matchesAndOutreach',
@@ -165,6 +194,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         renderedList.push(
           <AnimatedSwipeable
             key={matchUser.userId}
+            ref={swipeableRef}
             friction={2}
             layout={Layout}
             overshootFriction={3}

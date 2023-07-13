@@ -9,15 +9,16 @@ import { useTabBarIconAnimation } from '../../hooks';
 
 import { animatedIconPropAdapter } from '@utils';
 
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 import type { TabBarIconProps } from '../types';
+import { useMatchSuggestionsQuery } from '@hooks';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const HeartIcon = ({ isActive }: TabBarIconProps) => {
   const activeAnimation = useTabBarIconAnimation({ isActive });
-
+  const { data } = useMatchSuggestionsQuery();
   const shapeProps = useAnimatedProps(
     () => {
       return {
@@ -50,6 +51,19 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
           strokeWidth={1.2}
         />
       </Svg>
+      {(data?.schmoozedYouMatchList.length ?? 0) > 0 && (
+        <View
+          style={{
+            position: 'absolute',
+            backgroundColor: colors.red,
+            height: dimensions[2],
+            width: dimensions[2],
+            borderRadius: borderRadii['full'],
+            top: dimensions[0],
+            right: dimensions[0],
+          }}
+        />
+      )}
     </View>
   );
 };

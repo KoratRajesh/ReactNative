@@ -37,7 +37,7 @@ import type {
   Message,
   UserSentMessage,
 } from '@types';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDatabase } from '@providers';
 import { Chatroom } from '@db';
 import { Q } from '@nozbe/watermelondb';
@@ -159,6 +159,8 @@ const NonEmptyChatsCard = ({
       onRestoreSuccess();
     },
   });
+  const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
+  const swipeableRef = useRef<Swipeable>(null);
 
   return (
     <View style={[styles.card, styles.nonEmptyCard]}>
@@ -192,6 +194,7 @@ const NonEmptyChatsCard = ({
           };
 
           const unarchiveChatRoom = () => {
+            if (swipeableRef.current) swipeableRef.current.close();
             mutate({
               chatRoomId: chatRoomDetails.chatroomId,
               chatRoomType: 'archived',
@@ -212,7 +215,8 @@ const NonEmptyChatsCard = ({
           };
 
           return (
-            <Swipeable
+            <AnimatedSwipeable
+              ref={swipeableRef}
               friction={2}
               overshootFriction={3}
               renderRightActions={renderUnarchiveButton}
@@ -226,7 +230,7 @@ const NonEmptyChatsCard = ({
                   profilePicUrl={otherUser?.profilePicUrl ?? ''}
                 />
               </Pressable>
-            </Swipeable>
+            </AnimatedSwipeable>
           );
         }}
       />

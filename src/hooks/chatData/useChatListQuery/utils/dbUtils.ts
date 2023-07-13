@@ -23,7 +23,7 @@ const writeChatroomsToDb = async ({
           .get('chatrooms')
           .query(Q.where('chatroom_id', room.chatRoomId))
           .fetchCount();
-        console.log('chatroom count', chatroom);
+
         if (chatroom == 0) {
           await database.get('chatrooms').create((chatroom: Chatroom) => {
             chatroom.chatroomId = room.chatRoomId;
@@ -40,7 +40,6 @@ const writeChatroomsToDb = async ({
               chatroom.lastMessageDetails = null;
             }
           });
-          console.log('new chatroom created');
         } else {
           const chatroomList = await database
             .get('chatrooms')
@@ -62,10 +61,8 @@ const writeChatroomsToDb = async ({
               chatroom.lastMessageDetails = null;
             }
           });
-          console.log('chatroom modified');
         }
       } catch (err) {
-        console.log('error storing to db');
         console.log(err);
       }
     }
@@ -130,6 +127,7 @@ const archiveChatroomInDB = async ({
       .fetch()) as Chatroom[];
 
     if (chatroom.length > 0) {
+      console.log('found chatroom', archive);
       await chatroom[0].update(() => {
         chatroom[0].isArchived = archive;
       });
@@ -148,7 +146,7 @@ const addMessagesToDB = async ({
 }) => {
   await database.write(async () => {
     for (const message of messages) {
-      if (message.type === 'dateStamp') continue;
+      if (message.type === 'dateStamp' || message.isDeleted) continue;
       try {
         const messageList = await database
           .get('messages')
@@ -269,6 +267,24 @@ const updateLastMessageForChatroom = async ({
   });
 };
 
+const removeMessageFromDB = async ({ database, messageId }) => {
+  await database.write(async () => {
+    try {
+      const messageList = await database
+        .get('messages')
+        .query(Q.where('message_id', messageId))
+        .fetch();
+      if (messageList.length > 0) {
+        const msg = messageList[0] as DBMessage;
+        await msg.destroyPermanently();
+      }
+    } catch (err) {
+      console.log('error deleting from db');
+      console.log(err);
+    }
+  });
+};
+
 export {
   writeChatroomsToDb,
   removeChatroomFromDb,
@@ -277,4 +293,5 @@ export {
   addMessageToDB,
   deleteMessageFromDB,
   updateLastMessageForChatroom,
+  removeMessageFromDB,
 };

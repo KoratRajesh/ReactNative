@@ -20,6 +20,7 @@ import { colors, dimensions } from '@foundation';
 import type { MatchSuggestionScreenNavigationProp } from './types';
 import type { MatchReaction } from '@types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useEffect } from 'react';
 
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
@@ -48,7 +49,17 @@ const MatchSuggestionsScreen = () => {
     }
   };
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[14]) };
+  useEffect(
+    () =>
+      navigation.addListener('beforeRemove', (e) => {
+        // Prevent default behavior of leaving the screen
 
+        if (e.data.action.type === 'GO_BACK') e.preventDefault();
+
+        // Prompt the user before leaving the screen
+      }),
+    [navigation]
+  );
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={BACKGROUND}>

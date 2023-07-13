@@ -57,24 +57,26 @@ const useArchiveChatRoomMutation = ({
 
       if (chatRoomType === 'archived') {
         if ('archived' in roomData && Array.isArray(roomData['archived'])) {
-          const updatedArchivedIds = roomData['archived'].filter(
-            (roomUserId: number) => roomUserId !== userId
-          );
-
-          await chatRoomQuery.set(
-            { archived: updatedArchivedIds },
-            { merge: true }
-          );
-          archiveChatroomInDB({
+          await archiveChatroomInDB({
             archive: false,
             chatroomId: chatRoomId,
             database,
           });
+          const updatedArchivedIds = roomData['archived'].filter(
+            (roomUserId: number) => roomUserId !== userId
+          );
+
+          chatRoomQuery.set({ archived: updatedArchivedIds }, { merge: true });
         }
       } else {
+        await archiveChatroomInDB({
+          archive: true,
+          chatroomId: chatRoomId,
+          database,
+        });
         if ('archived' in roomData && Array.isArray(roomData['archived'])) {
           if (!roomData['archived'].includes(userId)) {
-            await chatRoomQuery.set(
+            chatRoomQuery.set(
               {
                 archived: [...roomData['archived'], userId],
               },
@@ -82,20 +84,19 @@ const useArchiveChatRoomMutation = ({
             );
           }
         } else {
-          await chatRoomQuery.set({ archived: [userId] }, { merge: true });
+          chatRoomQuery.set({ archived: [userId] }, { merge: true });
         }
-        archiveChatroomInDB({
-          archive: true,
-          chatroomId: chatRoomId,
-          database,
-        });
       }
     },
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
     onMutate: async ({ chatRoomId, chatRoomType }) => {
       const queryKey = QueryKeyGenerator.ChatRoomList(chatRoomType, 'nonEmpty');
-
+      await archiveChatroomInDB({
+        archive: chatRoomType !== 'archived',
+        chatroomId: chatRoomId,
+        database,
+      });
       let deletedChatRoom: ChatRoom | null = null;
       queryClient.setQueryData<ChatRoom[]>(queryKey, (chatRoomList) => {
         const filteredChatRooms = chatRoomList?.filter((chatRoom) => {
@@ -116,6 +117,7 @@ const useArchiveChatRoomMutation = ({
             queryType: 'nonEmpty',
             userId: userId,
           });
+
           return filteredChatRooms;
         }
       });

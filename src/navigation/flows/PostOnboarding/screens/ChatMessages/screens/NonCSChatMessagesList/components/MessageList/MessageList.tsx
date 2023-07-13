@@ -40,8 +40,27 @@ const MessageList = ({
 
   const database = useDatabase();
 
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const listRef = useRef<FlashList<ChatMessage> | null>(null);
+
+  // useEffect(() => {
+  //   DeviceEventEmitter.addListener('sentMessage', (message: ChatMessage) => {
+  //     const newMessage = message as ChatMessage;
+  //     if (newMessage.type === 'dateStamp') return;
+  //     console.log('newMessage', newMessage);
+  //     const contains =
+  //       chatMessages.length === 0
+  //         ? false
+  //         : chatMessages[0].type === 'dateStamp'
+  //         ? false
+  //         : chatMessages[0].messageId === newMessage.messageId;
+  //     if (!contains) {
+  //       setChatMessages((prevMessages) => [newMessage, ...prevMessages]);
+  //       console.log('adding');
+  //     }
+  //   });
+  // }, []);
+
   useEffect(() => {
     database
       .get('messages')
@@ -92,6 +111,7 @@ const MessageList = ({
 
       parsedMessages.push(JSON.parse(doc.chatMessage) as ChatMessage);
     }
+
     if (Platform.OS === 'android') {
       if (UIManager.setLayoutAnimationEnabledExperimental) {
         UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -106,7 +126,8 @@ const MessageList = ({
         property: 'opacity',
       },
     });
-    setMessages(parsedMessages);
+
+    setChatMessages(parsedMessages);
   };
   /**
    * TODO: Evaluate estimated item size. Current value is from list with 2
@@ -117,7 +138,7 @@ const MessageList = ({
       ref={listRef}
       inverted
       contentContainerStyle={styles.list}
-      data={messages}
+      data={chatMessages}
       showsVerticalScrollIndicator={false}
       ListFooterComponent={() => {
         const isLastMessageVisible = messagesList.length === 0 && !!lastMessage;

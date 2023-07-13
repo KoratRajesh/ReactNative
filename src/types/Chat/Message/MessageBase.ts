@@ -18,7 +18,8 @@ interface MessageBase extends BaseAttributes {
     | 'media'
     | 'memeDrop'
     | 'reply'
-    | 'text';
+    | 'text'
+    | 'matchCompatibility';
 }
 
 export type { MessageBase };

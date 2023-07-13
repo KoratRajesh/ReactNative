@@ -6,6 +6,7 @@ export {
   archiveChatroomInDB,
   addMessageToDB,
   deleteMessageFromDB,
+  removeMessageFromDB,
   addMessagesToDB,
   updateLastMessageForChatroom,
 } from './utils';

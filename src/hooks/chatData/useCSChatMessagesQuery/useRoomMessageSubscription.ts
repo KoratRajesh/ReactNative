@@ -49,7 +49,6 @@ const useRoomMessageSubscription = ({
         snapshot.docChanges().forEach((changedSnapshot) => {
           const messageUpdateRaw = changedSnapshot.doc.data() as MessageRaw;
           const messageUpdate = transformRawMessage({
-            mediaPreviewWidth,
             rawMessage: messageUpdateRaw,
           });
 

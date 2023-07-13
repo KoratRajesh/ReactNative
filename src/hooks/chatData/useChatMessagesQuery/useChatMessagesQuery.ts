@@ -75,7 +75,6 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
         nextMessageTime = currentMessageTime;
 
         const parsedMessage = transformRawMessage({
-          mediaPreviewWidth,
           rawMessage: messageRaw,
         });
         if (parsedMessage) {
@@ -90,6 +89,8 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
       });
       return parsedMessages;
     },
+    staleTime: 0,
+
     enabled: isSignedIn,
     refetchOnWindowFocus: false,
     retry: REQUEST_RETRY_COUNT,

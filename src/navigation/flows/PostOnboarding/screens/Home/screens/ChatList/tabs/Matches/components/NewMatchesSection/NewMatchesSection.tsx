@@ -6,7 +6,11 @@ import { Show, StyledText } from '@components';
 import EmptyNewMatchTile from '../EmptyNewMatchTile';
 import NewMatchTile from '../NewMatchTile';
 
-import { useChatListQuery, useUserDetailsQuery } from '@hooks';
+import {
+  useChatListQuery,
+  useRefreshOnScreenFocus,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import styles from './styles';
 
@@ -17,7 +21,7 @@ import { Q } from '@nozbe/watermelondb';
 
 const NewMatchesSection = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
-  const { data } = useChatListQuery({
+  const { data, refetch } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'empty',
   });
@@ -32,6 +36,8 @@ const NewMatchesSection = () => {
   const database = useDatabase();
   const [chatList, setChatList] = useState<Chatroom[] | null>(null);
 
+  useRefreshOnScreenFocus(refetch);
+
   useEffect(() => {
     database
       .get('chatrooms')
@@ -43,7 +49,16 @@ const NewMatchesSection = () => {
         )
       )
       .then((chatrooms) => {
-        setChatList(chatrooms as Chatroom[]);
+        const sortedList = chatrooms.sort((a, b) => {
+          const firstChatroom = a as Chatroom;
+          const secondChatroom = b as Chatroom;
+
+          const firstCreatedOn = JSON.parse(firstChatroom.chatroom).createdOn;
+          const secondCreatedOn = JSON.parse(secondChatroom.chatroom).createdOn;
+
+          return secondCreatedOn - firstCreatedOn;
+        });
+        setChatList(sortedList as Chatroom[]);
         setIsChatAvailable(true);
       });
   }, [database, data]);
