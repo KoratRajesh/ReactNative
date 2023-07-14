@@ -1,3 +1,5 @@
+import { Dispatch, SetStateAction } from 'react';
+
 export type Props = {
   variant: 'blue' | 'green';
   humorScore: number;
@@ -9,4 +11,6 @@ export type Props = {
     contentUrl: string;
     prompt: string;
   }[];
+  showRive: boolean;
+  setShowRive: Dispatch<SetStateAction<boolean>>;
 };

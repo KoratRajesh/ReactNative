@@ -1,10 +1,19 @@
-import { Dimensions, ImageBackground, Pressable, View } from 'react-native';
+import {
+  Animated,
+  Dimensions,
+  Easing,
+  ImageBackground,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 import RotatingImages from './RotatingImages/RotatingImages';
 import {
   DynamicCarousel,
   FullScreenIcon,
   IconButton,
   OutlinedText,
+  Show,
   StyledText,
 } from '@components';
 import { Image } from 'expo-image';
@@ -12,10 +21,12 @@ import { styles } from './styles';
 import { colors, dimensions } from '@foundation';
 import type { Props } from './types';
 import { useModalDisclosure, useUserDetailsQuery } from '@hooks';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { ICarouselInstance } from 'react-native-reanimated-carousel';
 import ImageListModal from '../../../../ImageListModal/ImageListModal';
 import { AnalyticsManager, EventEnum } from '@managers';
+import Rive, { Alignment, Fit, RiveRef } from 'rive-react-native';
+import { useAssets } from 'expo-asset';
 
 const HumorMatchCard = ({
   variant,
@@ -24,13 +35,27 @@ const HumorMatchCard = ({
   matchProfilePhoto,
   povDetails,
   matchID,
+  setShowRive,
+  showRive,
 }: Props) => {
   const { data: selfPhoto } = useUserDetailsQuery({
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],
   });
-  // const [assets] = useAssets([require('@rive/user-profile-screen/UFO.riv')]);
-  // const animationUrl = assets?.[0].localUri ?? '';
+  const [assets] = useAssets([require('@rive/user-profile-screen/UFO.riv')]);
+  const animationUrl = assets?.[0].localUri ?? '';
+  const opacityValue = useMemo(() => new Animated.Value(0.6), []);
+  const riveRef = useRef<RiveRef>(null);
+
+  const onAnimationStart = () => {
+    Animated.timing(opacityValue, {
+      toValue: 0,
+      duration: 2000,
+      easing: Easing.ease,
+      useNativeDriver: false,
+    }).start();
+  };
+
   const backgroundImage =
     variant === 'blue'
       ? require('@images/match-recommendation-screen/bluecard.webp')
@@ -117,6 +142,13 @@ const HumorMatchCard = ({
               source={backgroundImage}
               style={styles.backgroundContainer}
             >
+              <View
+                style={{
+                  backgroundColor: colors.black,
+                  opacity: 0.6,
+                  ...StyleSheet.absoluteFillObject,
+                }}
+              />
               <View style={styles.container}>
                 <View style={styles.imageContainer}>
                   <RotatingImages
@@ -156,14 +188,24 @@ const HumorMatchCard = ({
                   </StyledText>
                 </View>
               </ImageBackground>
-              {/* <Show when={!!animationUrl}>
-         <Rive
-           alignment={Alignment.Center}
-           fit={Fit.Cover}
-           style={styles.background}
-           url={animationUrl}
-         />
-       </Show> */}
+              <Show when={showRive}>
+                <Rive
+                  ref={riveRef}
+                  alignment={Alignment.Center}
+                  fit={Fit.Cover}
+                  style={styles.background}
+                  url={animationUrl}
+                  onPlay={() => {
+                    setTimeout(() => {
+                      setShowRive(false);
+                    }, 4000);
+                    onAnimationStart();
+                  }}
+                  onStateChanged={(machine, state) => {
+                    console.log(machine, state);
+                  }}
+                />
+              </Show>
 
               <ImageListModal
                 imageList={povDetails.map((p) => p.contentUrl)}
@@ -178,10 +220,6 @@ const HumorMatchCard = ({
       }}
     />
   );
-
-  // return (
-  //
-  // );
 };
 
 export default HumorMatchCard;

@@ -1,4 +1,4 @@
-import { Image, View } from 'react-native';
+import { Dimensions, Image, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -15,8 +15,10 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+// import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const PendingMatchCard = ({
   isOnTop = false,
@@ -24,6 +26,23 @@ const PendingMatchCard = ({
   variant,
   onAction,
 }: Props) => {
+  const [scrollStarted, setScrollStarted] = useState(false);
+  console.log(scrollStarted);
+  const [showRive, setShowRive] = useState(false);
+
+  const onTouchStart = () => {
+    // TODO: remove this if check
+    // if(!primitiveStorage.getBoolean(MetaInfoStorageKeys.UfoLaunched)){
+    setScrollStarted(true);
+    scrollRef.current?.scrollTo({
+      animated: true,
+      y: ((Dimensions.get('screen').width - 40) * 4) / 3,
+    });
+    setShowRive(true);
+    // primitiveStorage.set(MetaInfoStorageKeys.UfoLaunched,true)
+    // }
+  };
+
   const floatingButtonOpacity = useSharedValue(1);
   const floatingButtonStyle = useAnimatedStyle(() => {
     return {
@@ -68,7 +87,6 @@ const PendingMatchCard = ({
   });
 
   const scrollRef = useRef<ScrollView>(null);
-
   return (
     <Animated.View
       style={[
@@ -80,13 +98,19 @@ const PendingMatchCard = ({
       <ScrollView
         ref={scrollRef}
         bounces={false}
-        scrollEventThrottle={16}
+        scrollEventThrottle={8}
         showsVerticalScrollIndicator={false}
+        scrollEnabled={
+          !primitiveStorage.getBoolean(MetaInfoStorageKeys.UfoLaunched)
+        }
         onScroll={updateScrollPercent}
+        onTouchStart={onTouchStart}
       >
         <CardContent
           data={data}
           schmoozeMatch={schmoozeMatch}
+          setShowRive={setShowRive}
+          showRive={showRive}
           snoozeMatch={snoozeMatch}
           variant={variant}
         />
