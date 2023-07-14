@@ -249,19 +249,19 @@ const ContentContainer = ({
       </MatchWidgetVisibilityDetector> */}
       <View style={styles.inviteProgressWrapper}>
         <StyledText variant="b2-m">
-          Swipe memes to identify your vibe
+          {`Memes will guide you home. Swipe them as you like it.`}
         </StyledText>
         <View
           style={{
             flex: 1,
-            width: '90%',
+            // width: '90%',
             flexDirection: 'row',
             alignItems: 'center',
             gap: dimensions[1.5],
           }}
         >
           <ProgressBar progress={progress * 100} />
-          <StyledText variant="c1-m">💗</StyledText>
+          <StyledText variant="h3">💗</StyledText>
         </View>
       </View>
       <Show when={!isError}>
