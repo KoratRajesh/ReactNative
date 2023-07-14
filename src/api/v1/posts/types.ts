@@ -169,7 +169,7 @@ export type FetchBookmarkResponse = {
   data: {
     bookmark_id: number;
     post_id: number;
-    type: string;
+    type: 'video' | 'image';
     content_url: string;
     share_url: string;
   }[];

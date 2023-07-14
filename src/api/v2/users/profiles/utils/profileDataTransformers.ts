@@ -94,6 +94,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     userMedia,
     work: data.work,
     isWhitelistedUser: data.is_whitelisted_user,
+    ugcHandleName: data.ugc_handle_name,
   };
 };
 
@@ -194,6 +195,7 @@ const convertProfileDataToPayload = (
     school: userData.school,
     should_expand_match_age_bracket: userData.hasExpandedMatchesBracket,
     work: userData.work,
+    ugc_handle_name: userData.ugcHandleName,
   };
 
   const artists = userData.artists
