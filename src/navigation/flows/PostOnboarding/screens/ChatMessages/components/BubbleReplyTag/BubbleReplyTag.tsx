@@ -88,7 +88,7 @@ const BubbleReplyTag = ({ isSentBySelf, message, senderName }: Props) => {
           fallback={
             <View style={styles.media}>
               <GiphyMediaView
-                autoPlay={false}
+                autoPlay
                 media={{ id: gifId! }}
                 renditionType={GiphyRendition.DownsizedStill}
                 resizeMode={ResizeMode.Cover}

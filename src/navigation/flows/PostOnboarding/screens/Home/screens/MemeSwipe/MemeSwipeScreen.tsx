@@ -1,4 +1,4 @@
-import { Image, View } from 'react-native';
+import { AppState, Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
@@ -37,7 +37,7 @@ const MIN_MEMES_COUNT: number =
 
 const MemeSwipeScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
-  const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[8]) };
   const {
     data: appAvailabilityStatus,
     isLoading: isAppAvailabilityStatusLoading,
@@ -101,6 +101,7 @@ const ContentContainer = () => {
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataList = data?.list ?? [];
   const queryClient = useQueryClient();
+  let backgroundTime = new Date();
   const { data: matchEquationData } = useMatchEquationQuery();
   const { mutate } = useSwipeContentMutation({
     onMutate: () => {
@@ -122,6 +123,20 @@ const ContentContainer = () => {
 
       MemeSwipeCountManager.increment();
     },
+  });
+
+  AppState.addEventListener('change', (status) => {
+    if (status === 'active') {
+      if (new Date().getTime() - backgroundTime.getTime() > 1000 * 60 * 2) {
+        console.log('refetching');
+        queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
+        queryClient.invalidateQueries({
+          queryKey: QueryKeyGenerator.SwipeableMemes(),
+        });
+      }
+    } else {
+      backgroundTime = new Date();
+    }
   });
 
   const isEmptyAndLoading = (dataList?.length ?? 0) === 0 && isFetching;

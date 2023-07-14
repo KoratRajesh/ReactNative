@@ -143,11 +143,16 @@ interface SillyMatchMessageRaw extends MessageBaseRaw {
   type: 'silly_match_card';
 }
 
+interface MatchCompatibilityMessageRaw extends MessageBaseRaw {
+  type: 'match_compatibility_card';
+}
+
 type MessageRaw =
   | HumorMatchMessageRaw
   | PromptMessageRaw
   | SillyMatchMessageRaw
   | NonReplyMessageRaw
-  | ReplyMessageRaw;
+  | ReplyMessageRaw
+  | MatchCompatibilityMessageRaw;
 
 export type { MessageRaw };

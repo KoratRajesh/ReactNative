@@ -20,7 +20,7 @@ const minute =
     : `0${currentDate.getUTCMinutes()}`;
 
 const IS_STAGING = process.env.APP_VARIANT === 'staging';
-const APP_VERSION = '4.0.1';
+const APP_VERSION = '4.0.3';
 const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
@@ -116,7 +116,7 @@ const config: ExpoConfig = {
     //   foregroundImage: ADAPTIVE_ICON_PATH,
     //   backgroundColor: '#00000000',
     // },
-    versionCode: 93,
+    versionCode: 94,
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/google-services.json`,
     icon: ICON_PATH,
     package: ANDROID_BUNDLE_IDENTIFIER,
@@ -161,6 +161,12 @@ const config: ExpoConfig = {
     '@react-native-google-signin/google-signin',
     'expo-apple-authentication',
     '@react-native-firebase/crashlytics',
+    [
+      '@morrowdigital/watermelondb-expo-plugin',
+      {
+        databases: ['morrow.db'],
+      },
+    ],
     [
       'expo-build-properties',
       {

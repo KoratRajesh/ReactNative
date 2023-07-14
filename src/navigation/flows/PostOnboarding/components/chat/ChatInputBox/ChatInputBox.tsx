@@ -4,6 +4,7 @@ import {
   Platform,
   Pressable,
   TextInput,
+  TextInputChangeEventData,
   TextInputFocusEventData,
   View,
 } from 'react-native';
@@ -37,7 +38,8 @@ const ChatInputBox = ({
   const blurHandler = (
     event: NativeSyntheticEvent<TextInputFocusEventData>
   ) => {
-    setIsFocused(false);
+    // setIsFocused(false);
+    setIsTextEmpty(event.nativeEvent.text.length === 0);
     if (onBlur) {
       onBlur(event);
     }
@@ -47,10 +49,17 @@ const ChatInputBox = ({
   const textValueRef = useRef('');
   const textChangeHandler = (text: string) => {
     textValueRef.current = text;
-    setIsTextEmpty(text.length === 0);
+    setIsTextEmpty(text.trim().length === 0);
     if (onChangeText) {
       onChangeText(text);
     }
+  };
+
+  const onChange = (
+    e: NativeSyntheticEvent<TextInputChangeEventData>
+  ): void => {
+    textChangeHandler(e.nativeEvent.text);
+    // Do something with the new value
   };
 
   const hasHeader = isValidElement(children);
@@ -64,10 +73,12 @@ const ChatInputBox = ({
   const textInputRef = useRef<TextInput>(null);
 
   const sendTextMessage = () => {
-    if (textInputRef.current && textValueRef.current.length > 0) {
-      textInputRef.current.blur();
+    if (textInputRef.current && textValueRef.current.trim().length > 0) {
+      // textInputRef.current.blur();
+      setIsTextEmpty(true);
+
       textInputRef.current.clear();
-      onSend(textValueRef.current);
+      onSend(textValueRef.current.trim());
     }
   };
 
@@ -101,8 +112,9 @@ const ChatInputBox = ({
             placeholder="Type a message..."
             placeholderTextColor={colors.dGray}
             style={isFocused ? styles.input : styles.inputPlaceholder}
-            onBlur={blurHandler}
-            onChangeText={textChangeHandler}
+            //  onChangeText={textChangeHandler}
+            onChange={onChange}
+            onEndEditing={blurHandler}
             onFocus={focusHandler}
             {...Platform.select({
               ios: {
@@ -117,7 +129,7 @@ const ChatInputBox = ({
         {/* Right side icons */}
         <Show fallback={otherRenderedMessageOptions} when={!isTextEmpty}>
           <Pressable style={styles.sendButton} onPress={sendTextMessage}>
-            <SendIcon color={colors.vampireBlack} size={dimensions[6]} />
+            <SendIcon color={colors.vampireBlack} size={dimensions[7]} />
           </Pressable>
         </Show>
       </View>

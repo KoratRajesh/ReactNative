@@ -84,7 +84,7 @@ const transformRawMessage = ({
       return {
         ...parsedCommonData,
         type: 'memeDrop',
-        content: transformMedia(rawMessage.meta.meme_drop, mediaPreviewWidth),
+        content: transformMedia(rawMessage.meta.meme_drop),
       } satisfies MemeDropMessage;
     }
 
@@ -93,7 +93,7 @@ const transformRawMessage = ({
         ...parsedCommonData,
         senderId: rawMessage.sender,
         type: 'media',
-        content: transformMedia(rawMessage.content.media, mediaPreviewWidth),
+        content: transformMedia(rawMessage.content.media),
         reactions: rawMessage.meta.reactions
           ? transformReactions(rawMessage.meta.reactions)
           : [],
@@ -129,10 +129,7 @@ const transformRawMessage = ({
             ...parsedCommonData,
             senderId: rawMessage.sender,
             type: 'media',
-            content: transformMedia(
-              rawMessage.content.media,
-              mediaPreviewWidth
-            ),
+            content: transformMedia(rawMessage.content.media),
             reactions: rawMessage.meta.reactions
               ? transformReactions(rawMessage.meta.reactions)
               : [],
@@ -160,7 +157,7 @@ const transformRawMessage = ({
           ...parsedCommonData,
           senderId: rawMessage.sender,
           type: 'mediaReply',
-          content: transformMedia(rawMessage.content.media, mediaPreviewWidth),
+          content: transformMedia(rawMessage.content.media),
           reactions: rawMessage.meta.reactions
             ? transformReactions(rawMessage.meta.reactions)
             : [],
@@ -172,7 +169,11 @@ const transformRawMessage = ({
         } satisfies ReplyMediaMessage;
       }
     }
-
+    case 'match_compatibility_card':
+      return {
+        ...parsedCommonData,
+        type: 'matchCompatibility',
+      };
     default:
       return null;
   }

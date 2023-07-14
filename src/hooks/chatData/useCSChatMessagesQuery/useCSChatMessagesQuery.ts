@@ -77,7 +77,6 @@ const useCSChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
         nextMessageTime = currentMessageTime;
 
         const parsedMessage = transformRawMessage({
-          mediaPreviewWidth,
           rawMessage: messageRaw,
         }) as UserSentMessage;
         if (parsedMessage) {

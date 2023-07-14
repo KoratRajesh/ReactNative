@@ -5,7 +5,7 @@ import {
 } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 
-import { useQueryClient } from '@providers';
+import { useDatabase, useQueryClient } from '@providers';
 import { useAuth } from '../auth';
 
 import { deleteMessage } from '@api';
@@ -13,6 +13,7 @@ import { deleteMessageFromPages } from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { Message } from '@types';
+import { deleteMessageFromDB } from './useChatListQuery';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -35,7 +36,7 @@ const useDeleteMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-
+  const database = useDatabase();
   const chatMessageMutation = useMutation({
     mutationFn: ({ chatRoomId, messageId }) => {
       if (!authToken) {
@@ -62,6 +63,10 @@ const useDeleteMessageMutation = ({
         const { pages: updatedPages, deletedMessages: deletedMessagesList } =
           deleteMessageFromPages(messageId, data.pages);
         deletedMessages = deletedMessagesList;
+        deleteMessageFromDB({
+          database,
+          messageId,
+        });
         return { ...data, pages: updatedPages };
       });
 
