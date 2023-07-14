@@ -7,7 +7,7 @@ import { useAuth } from '../auth';
 import { saveUserProfile } from '@api';
 import { QueryKeyGenerator } from '@utils';
 
-import type { UserProfile } from '@types';
+import type { MemeOfficerCard, UserProfile } from '@types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -41,7 +41,6 @@ const useUserDetailsMutation = ({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-
       return saveUserProfile({
         authToken,
         userData,
@@ -121,6 +120,19 @@ const useUserDetailsMutation = ({
           queryKey: QueryKeyGenerator.SelfUser(),
         });
       }
+
+      queryClient.setQueryData(
+        QueryKeyGenerator.UgcMemeOfficer(),
+        (prevData: MemeOfficerCard) => {
+          return {
+            ...prevData,
+            ugcUser: {
+              ...prevData.ugcUser,
+              handleName: userData.ugcHandleName,
+            },
+          };
+        }
+      );
 
       if (onSuccess) {
         onSuccess(data, userData, context);

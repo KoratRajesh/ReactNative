@@ -21,15 +21,15 @@ const useFetchUgcMemes = (args: { offset: number }) => {
   const { isSignedIn } = useSignInStatus();
 
   const ugcMemeQuery = useQuery({
-    queryKey: QueryKeyGenerator.MyUgcMemesData(args.offset),
+    queryKey: QueryKeyGenerator.MyUgcMemesData(),
     queryFn: async ({ queryKey }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
       const { memes } = await fetchMyMemes({
         authToken,
-        limit: 10,
-        offset: args.offset * 10, // Always start from the first page
+        limit: 50,
+        offset: args.offset * 50, // Always start from the first page
       });
 
       const previousData = queryClient.getQueryData<QueryData>(queryKey);
@@ -50,11 +50,12 @@ const useFetchUgcMemes = (args: { offset: number }) => {
         return memes;
       }
     },
-    keepPreviousData: true,
-
     enabled: isSignedIn,
-    refetchOnReconnect: false,
+    refetchOnReconnect: true,
     refetchOnWindowFocus: true,
+    refetchOnMount: true,
+    staleTime: 0,
+    cacheTime: Infinity,
     retry: REQUEST_RETRY_COUNT,
   });
 
