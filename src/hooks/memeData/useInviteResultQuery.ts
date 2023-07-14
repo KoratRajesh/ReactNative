@@ -16,6 +16,22 @@ export type QueryData = {
   launchesIn: number;
   vibingWithCount: number;
   sessionId: string;
+  inviteForLaunch?: {
+    state?: string;
+    copies: {
+      SELF: {
+        header: string;
+        body: string;
+        rsvpText: string;
+        waMeLink: string;
+      };
+      FRIENDS: {
+        header: string;
+        body: string;
+        rsvpText: string;
+      };
+    };
+  };
 };
 interface Options<TData>
   extends Omit<

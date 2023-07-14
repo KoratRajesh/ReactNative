@@ -113,6 +113,22 @@ export type InviteSwipeableContentAPIRawResponse = {
       launches_in: number;
       session_id: string;
       vibing_with_count: number;
+      invite_for_launch?: {
+        state: string;
+        copies: {
+          SELF: {
+            header: string;
+            body: string;
+            rsvp_text: string;
+            wa_me_link: string;
+          };
+          FRIENDS: {
+            header: string;
+            body: string;
+            rsvp_text: string;
+          };
+        };
+      };
     };
   };
 };
@@ -126,6 +142,22 @@ export type InviteMemeInteractionResponse = {
     share_count: string;
     launches_in: number;
     vibing_with_count: number;
+    invite_for_launch?: {
+      state: string;
+      copies: {
+        SELF: {
+          header: string;
+          body: string;
+          rsvp_text: string;
+          wa_me_link: string;
+        };
+        FRIENDS: {
+          header: string;
+          body: string;
+          rsvp_text: string;
+        };
+      };
+    };
   };
 };
 
