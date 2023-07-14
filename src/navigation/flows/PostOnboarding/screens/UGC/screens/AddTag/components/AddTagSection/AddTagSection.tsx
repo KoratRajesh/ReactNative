@@ -1,8 +1,27 @@
 import { View } from 'react-native';
-import { Chip, PlusIcon, StyledText } from '@components';
+import {
+  Chip,
+  CrossIcon,
+  Divider,
+  PlusIcon,
+  Show,
+  StyledText,
+} from '@components';
 import { styles } from './styles';
+import type { Props } from './types';
 
-const AddTagSection = () => {
+const AddTagSection = ({ navigateToSearchScreen, removeTag, tags }: Props) => {
+  const renderTags = tags?.map((tag) => (
+    <View key={tag.id} style={{ gap: 12 }}>
+      <Chip
+        isSelected
+        icon={<CrossIcon />}
+        label={tag.name}
+        onIconPress={() => removeTag(tag)}
+      />
+    </View>
+  ));
+
   return (
     <View style={styles.addTagSection}>
       <StyledText variant="h4">What is this meme about?</StyledText>
@@ -10,13 +29,21 @@ const AddTagSection = () => {
         Add upto 3 tags
       </StyledText>
       <View style={styles.chipWrapper}>
-        <Chip
-          isSelected
-          colorScheme="steelBlue"
-          icon={<PlusIcon />}
-          label="Add tag"
-          onPress={() => console.log('sadsadas')}
-        />
+        {renderTags}
+        <View style={styles.addChip}>
+          <Show when={tags!.length < 3}>
+            <Chip
+              isSelected
+              colorScheme="steelBlue"
+              icon={<PlusIcon />}
+              label="Add tag"
+              onPress={navigateToSearchScreen}
+            />
+          </Show>
+        </View>
+      </View>
+      <View style={{ paddingBottom: 20, paddingTop: 12 }}>
+        <Divider />
       </View>
     </View>
   );

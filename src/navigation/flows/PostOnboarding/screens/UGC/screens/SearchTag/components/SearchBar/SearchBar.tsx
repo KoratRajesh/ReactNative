@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useRef } from 'react';
 import { View } from 'react-native';
 import { FlatList, TouchableOpacity } from 'react-native-gesture-handler';
 
@@ -13,6 +13,7 @@ import {
 import { dimensions } from '@foundation';
 import styles from './styles';
 import type { Props } from './types';
+import { TextInputRef } from '@components/oasis/SearchBar/types';
 
 const TagSearchBar = ({
   isMenuVisible,
@@ -22,9 +23,11 @@ const TagSearchBar = ({
   removeTag,
   selectedTags,
 }: Props) => {
+  const searchRef = useRef<TextInputRef>(null);
   return (
     <>
       <SearchBar
+        ref={searchRef}
         disabled={selectedTags.size == 3}
         placeholder="Elonmusk, bollywood, students.."
         onChangeText={setLocalQuery}
@@ -42,7 +45,10 @@ const TagSearchBar = ({
                   <Fragment key={item.id}>
                     <TouchableOpacity
                       style={styles.searchMenuOption}
-                      onPress={() => onSelect(item)}
+                      onPress={() => {
+                        onSelect(item);
+                        searchRef.current?.clear();
+                      }}
                     >
                       <StyledText variant="b1-m">{item.name}</StyledText>
                     </TouchableOpacity>

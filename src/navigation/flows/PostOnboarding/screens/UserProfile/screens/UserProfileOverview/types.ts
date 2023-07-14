@@ -1,13 +1,9 @@
-import type { CompositeNavigationProp } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
+import { CompositeScreenProps } from '@react-navigation/native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { UserProfileScreenStackParamList } from '../../types';
 
-import type { UserProfileScreenStackParamList } from '../../types';
-import type { PostOnboardingFlowStackParamList } from '../../../../types';
-
-export type NavigationProp = CompositeNavigationProp<
-  NativeStackNavigationProp<
-    UserProfileScreenStackParamList,
-    'UserProfileOverview'
-  >,
-  NativeStackNavigationProp<PostOnboardingFlowStackParamList>
+export type Props = CompositeScreenProps<
+  NativeStackScreenProps<UserProfileScreenStackParamList, 'UserProfileEdit'>,
+  NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;

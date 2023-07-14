@@ -14,6 +14,8 @@ export interface Seed_Raw {
 export type Seed = {
   id: number;
   name: string;
+  type: number;
+  type_meta: string;
   isSelected: boolean;
 };
 

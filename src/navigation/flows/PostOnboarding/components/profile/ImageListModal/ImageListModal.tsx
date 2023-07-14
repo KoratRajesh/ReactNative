@@ -1,12 +1,29 @@
-import { Dimensions, Modal, Pressable, View } from 'react-native';
+import {
+  Animated,
+  Dimensions,
+  Easing,
+  Modal,
+  Pressable,
+  View,
+} from 'react-native';
 import { Image } from 'expo-image';
 
-import { BlurView, PageCarousel } from '@components';
+import {
+  BlurView,
+  MuteIcon,
+  PageCarousel,
+  Show,
+  TopNavIconButton,
+  UnMuteIcon,
+  VideoContent,
+} from '@components';
 
 import styles from './styles';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { ResizeMode, Video } from 'expo-av';
+import { useMemo, useRef, useState } from 'react';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 
@@ -15,23 +32,123 @@ const ImageListModal = ({
   isVisible,
   visibleTileIndex = 0,
   onClose,
+  type,
 }: Props) => {
+  const playValueHolder = useMemo(() => new Animated.Value(0), []);
+
+  const videoRef = useRef<Video>(null);
+  const [isMuted, setIsMuted] = useState(false);
+
   const carouselWidth = SCREEN_WIDTH;
 
+  const [isPlaying, setIsPlaying] = useState(true);
+
+  const handleOnPress = () => {
+    if (isPlaying) {
+      pauseVideo();
+    } else {
+      playVideo();
+    }
+    setIsPlaying(!isPlaying);
+  };
+
+  const pauseVideo = async () => {
+    if (videoRef.current) {
+      Animated.timing(playValueHolder, {
+        toValue: 1,
+        duration: 100,
+        easing: Easing.ease,
+        useNativeDriver: false,
+      }).start((res) => {
+        if (res.finished) {
+          videoRef.current?.pauseAsync();
+        }
+      });
+    }
+  };
+  const playVideo = () => {
+    Animated.timing(playValueHolder, {
+      toValue: 0,
+      duration: 100,
+      easing: Easing.ease,
+      useNativeDriver: false,
+    }).start((res) => {
+      if (res.finished) {
+        videoRef.current?.playAsync();
+      }
+    });
+  };
+  const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
   const renderedTiles = imageList.map((contentUrl) => {
+    const contentType = contentUrl.slice(-4) === '.mp4' ? 'video' : 'image';
+
     return (
       <View key={contentUrl} style={styles.tileWrapper}>
-        <Image
-          blurRadius={75}
-          contentFit="cover"
-          source={contentUrl}
-          style={styles.tileCover}
-        />
-        <Image
-          contentFit="contain"
-          source={contentUrl}
-          style={styles.tileImage}
-        />
+        <Show
+          when={contentType === 'video'}
+          fallback={
+            <>
+              <Show when={type !== 'image/gif'}>
+                <Image
+                  blurRadius={75}
+                  contentFit="cover"
+                  source={contentUrl}
+                  style={styles.tileCover}
+                />
+              </Show>
+              <Image
+                contentFit="contain"
+                source={contentUrl}
+                style={styles.tileImage}
+              />
+            </>
+          }
+        >
+          <Pressable style={{ flex: 1 }} onPress={handleOnPress}>
+            <VideoContent
+              ref={videoRef}
+              isLooping
+              shouldPlay
+              isMuted={isMuted}
+              resizeMode={ResizeMode.COVER}
+              source={{ uri: contentUrl }}
+            />
+            <AnimatedPressable
+              style={[styles.pressablePlay, { opacity: playValueHolder }]}
+              onPress={handleOnPress}
+            >
+              <Image
+                source={require('@images/UGCFlow/MemePreview.webp')}
+                style={{
+                  flex: 1,
+                }}
+              />
+            </AnimatedPressable>
+          </Pressable>
+        </Show>
+
+        {isPlaying ? (
+          <View
+            style={{
+              position: 'absolute',
+              right: 6,
+              bottom: 12,
+            }}
+          >
+            <TopNavIconButton
+              size="lg"
+              icon={
+                isMuted ? (
+                  <UnMuteIcon color={colors.steelBlue} size={dimensions[4]} />
+                ) : (
+                  <MuteIcon color={colors.steelBlue} size={dimensions[4]} />
+                )
+              }
+              onPress={() => setIsMuted(!isMuted)}
+            />
+          </View>
+        ) : null}
       </View>
     );
   });

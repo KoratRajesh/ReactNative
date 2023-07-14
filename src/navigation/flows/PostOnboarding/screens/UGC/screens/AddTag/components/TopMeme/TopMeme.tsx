@@ -1,18 +1,68 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
-import { CrossIcon, IconButton, StyledText } from '@components';
+import {
+  CrossIcon,
+  IconButton,
+  Show,
+  StyledText,
+  VideoContent,
+} from '@components';
 import { colors, dimensions } from '@foundation';
 import type { CrossButtonProps, Props } from './types';
 import { styles } from './styles';
+import { ResizeMode, Video } from 'expo-av';
+import { useRef } from 'react';
 
-const TopMeme = ({ imageURI }: Props) => {
+const TopMeme = ({
+  currentIndex,
+  currentMeme,
+  onPressRemove,
+  onImagePress,
+  totalMemes,
+}: Props) => {
+  const videoRef = useRef<Video>(null);
+
   return (
     <View style={styles.memeContainer}>
-      <View>
-        <Image source={imageURI} style={styles.topMeme} />
-        <CrossButton onPress={() => console.log('hey there')} />
-      </View>
-      <StyledText style={styles.metaText}>Meme 1 of 3</StyledText>
+      <Pressable onPress={onImagePress}>
+        <Show
+          when={currentMeme.local.mime === 'video/mp4'}
+          fallback={
+            <>
+              <Show when={currentMeme.local.mime !== 'image/gif'}>
+                <Image
+                  blurRadius={75}
+                  contentFit="contain"
+                  source={currentMeme.local.path}
+                  style={[styles.topMeme, { position: 'absolute' }]}
+                />
+              </Show>
+
+              <Image
+                source={currentMeme.local.path}
+                style={styles.topMeme}
+                contentFit={
+                  currentMeme.local.mime !== 'image/gif' ? 'contain' : 'cover'
+                }
+              />
+            </>
+          }
+        >
+          <VideoContent
+            ref={videoRef}
+            isLooping
+            shouldPlay
+            isMuted={!!true}
+            resizeMode={ResizeMode.COVER}
+            source={{ uri: currentMeme.local.path }}
+            style={styles.topMeme}
+          />
+        </Show>
+        <CrossButton onPress={onPressRemove} />
+      </Pressable>
+      <StyledText style={styles.metaText} variant="b2-m">
+        Meme {currentIndex + 1} of {totalMemes}
+      </StyledText>
     </View>
   );
 };

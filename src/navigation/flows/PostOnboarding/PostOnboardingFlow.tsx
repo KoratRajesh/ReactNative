@@ -13,6 +13,7 @@ import {
   UserProfileScreen,
   InviteFlowScreen,
   UGCScreen,
+  SharedScreen,
 } from './screens';
 
 import { ToastProvider } from '@providers';
@@ -111,6 +112,10 @@ const PostOnboardingFlow = () => {
         <PostOnboardingFlowStack.Screen
           component={InviteFlowScreen}
           name="Invite"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={SharedScreen}
+          name="Shared"
         />
         <PostOnboardingFlowStack.Screen component={UGCScreen} name="UGC" />
       </PostOnboardingFlowStack.Navigator>

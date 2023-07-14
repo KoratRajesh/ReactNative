@@ -1,6 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
+  CreateHandleScreen,
   UserProfileBookmarksScreen,
   UserProfileDetailsScreen,
   UserProfileEditScreen,
@@ -38,6 +39,11 @@ const UserProfileScreen = () => {
         component={UserProfileBookmarksScreen}
         name="UserProfileBookmarks"
         options={{ presentation: 'containedModal' }}
+      />
+      <UserProfileScreenStack.Screen
+        component={CreateHandleScreen}
+        name="CreateHandle"
+        options={{ animation: 'fade_from_bottom' }}
       />
     </UserProfileScreenStack.Navigator>
   );

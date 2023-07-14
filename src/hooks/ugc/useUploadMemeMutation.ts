@@ -22,10 +22,11 @@ const useUploadMemeMutation = ({ onError, ...options }: Options) => {
   const mutation = useMutation({
     mutationFn: async ({ payload }) => {
       const user_memes = payload.user_memes.map((meme) => {
-        const updatedTagIds = meme.tag_ids.map((tagId) =>
-          tagId < 0 ? 0 : tagId
-        );
-        return { ...meme, tag_ids: updatedTagIds };
+        const updatedTags = meme.tags.map((tag) => ({
+          ...tag,
+          id: tag.id < 0 ? 0 : tag.id,
+        }));
+        return { ...meme, tags: updatedTags };
       });
       return await uploadMemes({
         authToken,

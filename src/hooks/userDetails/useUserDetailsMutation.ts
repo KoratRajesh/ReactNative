@@ -124,6 +124,9 @@ const useUserDetailsMutation = ({
       queryClient.setQueryData(
         QueryKeyGenerator.UgcMemeOfficer(),
         (prevData: MemeOfficerCard) => {
+          if (!prevData || !userData.ugcHandleName) {
+            return;
+          }
           return {
             ...prevData,
             ugcUser: {

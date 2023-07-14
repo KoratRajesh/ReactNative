@@ -1,23 +1,74 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, View, Animated as Anim } from 'react-native';
 import {
   BlurView,
-  BookmarkIcon,
+  BottomSheetProvider,
   CrossIcon,
   Divider,
-  ShareIcon,
+  MuteIcon,
   Show,
   StyledText,
   TopNavIconButton,
+  UnMuteIcon,
+  VideoContent,
 } from '@components';
 import type { Props } from './types';
 import { styles } from './styles';
 import { colors, dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
-// import { useMemeShareSheet } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/providers';
+import { ResizeMode, Video } from 'expo-av';
+import { MemeShareSheetProvider } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/providers';
+import { useDeleteMemeMutation } from '@hooks';
+import { MemeShareSheet } from '../../../Home/screens/MemeSwipe/components';
+import { Footer } from './components';
+import { useMemo, useRef, useState } from 'react';
+import { Easing } from 'react-native-reanimated';
 
 const SingleMemeScreen = ({ navigation, route }: Props) => {
-  //   const { showSheet } = useMemeShareSheet();
+  const [isMuted, setIsMuted] = useState(false);
+  const videoRef = useRef<Video>(null);
+  const AnimatedPressable = Anim.createAnimatedComponent(Pressable);
+  const playValueHolder = useMemo(() => new Anim.Value(0), []);
+  videoRef.current?.getStatusAsync();
+  const [isPlaying, setIsPlaying] = useState(true);
+
+  const handleOnPress = () => {
+    if (isPlaying) {
+      pauseVideo();
+    } else {
+      playVideo();
+    }
+    setIsPlaying(!isPlaying);
+  };
+
+  const pauseVideo = async () => {
+    if (videoRef.current) {
+      Anim.timing(playValueHolder, {
+        toValue: 1,
+        duration: 400,
+        easing: Easing.ease,
+        useNativeDriver: false,
+      }).start((res) => {
+        if (res.finished) {
+          videoRef.current?.pauseAsync();
+        }
+      });
+    }
+  };
+  const playVideo = () => {
+    Anim.timing(playValueHolder, {
+      toValue: 0,
+      duration: 400,
+      easing: Easing.ease,
+      useNativeDriver: false,
+    }).start((res) => {
+      if (res.finished) {
+        videoRef.current?.playAsync();
+      }
+    });
+  };
+
+  const { bookmark, id, shareUrl, type, url } = route.params.meme;
 
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
@@ -27,53 +78,98 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   };
+  const { mutateAsync } = useDeleteMemeMutation({
+    onSuccess: () => closeModal(),
+  });
+  const deleteMeme = async () => {
+    await mutateAsync({ id: route.params.meme.ugcMemeId as number });
+  };
 
   return (
-    <Pressable style={styles.modalWrapper} onPress={closeModal}>
-      <View style={styles.backgroundWrapper}>
-        <BlurView style={styles.background} />
-      </View>
-      <View style={[styles.wrapper, wrapperStyles]}>
-        <View style={styles.header}>
-          <TopNavIconButton
-            icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
-            onPress={closeModal}
-          />
-          <Show when={!!true}>
-            <StyledText variant="h2">Your Memes</StyledText>
-          </Show>
-        </View>
-        <Image
-          contentFit="contain"
-          source={route.params.meme.url}
-          style={{ flex: 1 }}
-        />
-        <View style={{ alignItems: 'center' }}>
-          <Divider />
-          <View style={styles.footer}>
-            <Pressable
-              style={styles.footerButton}
-              onPress={() => console.log('share press')}
-            >
-              <ShareIcon color={colors.white} size={dimensions[6]} />
-              <StyledText style={styles.footerText} variant="h4">
-                Share
-              </StyledText>
-            </Pressable>
-            <View style={styles.pipe} />
-            <Pressable
-              style={styles.footerButton}
-              onPress={() => console.log('bookmark press')}
-            >
-              <BookmarkIcon color={colors.white} size={dimensions[6]} />
-              <StyledText style={styles.footerText} variant="h4">
-                Bookmark
-              </StyledText>
-            </Pressable>
+    <BottomSheetProvider>
+      <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
+        <Pressable style={styles.modalWrapper} onPress={closeModal}>
+          <View style={styles.backgroundWrapper}>
+            <BlurView style={styles.background} />
           </View>
-        </View>
-      </View>
-    </Pressable>
+          <View style={[styles.wrapper, wrapperStyles]}>
+            <View style={styles.header}>
+              <TopNavIconButton
+                icon={
+                  <CrossIcon color={colors.steelBlue} size={dimensions[4]} />
+                }
+                onPress={closeModal}
+              />
+              <Show when={!!true}>
+                <StyledText variant="h2">Your Memes</StyledText>
+              </Show>
+            </View>
+            <Show
+              when={type === 'image'}
+              fallback={
+                <Pressable style={{ flex: 1 }} onPress={handleOnPress}>
+                  <VideoContent
+                    ref={videoRef}
+                    isLooping
+                    shouldPlay
+                    isMuted={isMuted}
+                    resizeMode={ResizeMode.COVER}
+                    source={{ uri: url }}
+                  />
+                  <AnimatedPressable
+                    style={[styles.pressablePlay, { opacity: playValueHolder }]}
+                    onPress={handleOnPress}
+                  >
+                    <Image
+                      source={require('@images/UGCFlow/MemePreview.webp')}
+                      style={{
+                        flex: 1,
+                      }}
+                    />
+                  </AnimatedPressable>
+                  {isPlaying ? (
+                    <View
+                      style={{
+                        position: 'absolute',
+                        right: 6,
+                        bottom: 12,
+                      }}
+                    >
+                      <TopNavIconButton
+                        size="lg"
+                        icon={
+                          isMuted ? (
+                            <UnMuteIcon
+                              color={colors.steelBlue}
+                              size={dimensions[4]}
+                            />
+                          ) : (
+                            <MuteIcon
+                              color={colors.steelBlue}
+                              size={dimensions[4]}
+                            />
+                          )
+                        }
+                        onPress={() => setIsMuted(!isMuted)}
+                      />
+                    </View>
+                  ) : null}
+                </Pressable>
+              }
+            >
+              <Image contentFit="contain" source={url} style={{ flex: 1 }} />
+            </Show>
+            <View style={{ alignItems: 'center', marginTop: 44 }}>
+              <Divider />
+              <Footer
+                deleteMeme={deleteMeme}
+                meme={{ bookmark, id, shareUrl, type }}
+              />
+            </View>
+          </View>
+        </Pressable>
+      </MemeShareSheetProvider>
+    </BottomSheetProvider>
   );
 };
 

@@ -1,4 +1,9 @@
-export const UGCScreenRoutes = ['TnC', 'AddTag'] as const;
+export const UGCScreenRoutes = [
+  'TnC',
+  'AddTag',
+  'SearchTag',
+  'MemeProfile',
+] as const;
 export type UGCScreenRoute = typeof UGCScreenRoutes[number];
 // import { Image } from "react-native-image-crop-picker";
 export type ImageData = {
@@ -6,7 +11,18 @@ export type ImageData = {
   mime: string;
   data: string | null | undefined;
 };
+export type Tag = {
+  id: number;
+  name: string;
+  type: number;
+  type_meta: string;
+};
 export type UGCScreenStackParamList = {
   TnC: undefined;
-  AddTag: { images: ImageData[] };
+  AddTag: { images?: ImageData[]; searchTags?: Tag[] };
+  SearchTag: {
+    tags: Tag[];
+    onAddCallback: (tags: Tag[]) => void;
+  };
+  MemeProfile: undefined;
 };

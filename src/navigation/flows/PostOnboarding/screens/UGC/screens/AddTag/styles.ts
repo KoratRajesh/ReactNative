@@ -2,21 +2,30 @@ import { colors, dimensions, gridSystem } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  background: { flex: 1 },
+  backgroundWrapper: { ...StyleSheet.absoluteFillObject },
+  carouselWrapper: {
+    aspectRatio: 4 / 5,
+    width: '100%',
+    // flex: 1
+  },
   header: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[4],
     justifyContent: 'flex-start',
-    marginBottom: dimensions[3],
     paddingBottom: dimensions[3],
-  },
-  innerWrapper: {
-    flex: 1,
   },
   metaText: {
     color: colors.onyx,
-    marginBottom: 8,
+    marginBottom: dimensions[4],
     textAlign: 'center',
+  },
+  tileCover: { ...StyleSheet.absoluteFillObject },
+  tileImage: { flex: 1 },
+  tileWrapper: {
+    flex: 1,
+    overflow: 'hidden',
   },
   topMeme: {
     aspectRatio: 1 / 1,

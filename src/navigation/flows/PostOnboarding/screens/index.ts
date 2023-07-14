@@ -10,6 +10,7 @@ export { default as SettingsScreen } from './Settings';
 export { default as UserProfileScreen } from './UserProfile';
 export { default as InviteFlowScreen } from './InviteFlow';
 export { default as UGCScreen } from './UGC';
+export { default as SharedScreen } from './Shared';
 
 export * from './AllChats';
 export * from './ArchivedChats';
@@ -23,3 +24,4 @@ export * from './Settings';
 export * from './UserProfile';
 export * from './InviteFlow';
 export * from './UGC';
+export * from './Shared';

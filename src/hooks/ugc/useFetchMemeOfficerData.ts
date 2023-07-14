@@ -37,7 +37,6 @@ const useFetchMemeOfficerData = <T = MemeOfficerCard>({
         authToken,
         abortSignal: signal,
       });
-      console.log('meme officer', data.ugcUser.handleName);
       return data;
     },
     refetchOnReconnect: true,

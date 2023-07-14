@@ -14,9 +14,9 @@ import { styles } from './styles';
 import type { Bookmark, Props } from './types';
 import { FlatList } from 'react-native-gesture-handler';
 import { Image } from 'expo-image';
-import { useBookmarkQuery, useModalDisclosure } from '@hooks';
+import { useBookmarkQuery } from '@hooks';
 import { useState } from 'react';
-import { BookmarkFallback, MemeModal } from './components';
+import { BookmarkFallback } from './components';
 import { MemeShareSheet } from '../../../Home/screens/MemeSwipe/components';
 import { MemeShareSheetProvider } from '../../../Home/screens/MemeSwipe/providers';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -24,8 +24,6 @@ import { AnalyticsManager, EventEnum } from '@managers';
 const UserProfileBookmarks = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
-  const [currentBookmark, setCurrentBookmark] = useState<Bookmark>();
-  const { closeModal, isModalOpen, openModal } = useModalDisclosure();
   const [offset, setOffset] = useState(0);
   const { data } = useBookmarkQuery({ offset });
   const totalItems = data?.length;
@@ -41,8 +39,14 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
       eventType: EventEnum.Bookmark,
       eventName: 'Expand Post',
     });
-    openModal();
-    setCurrentBookmark(item);
+    const meme = {
+      id: item.postId,
+      shareUrl: item.shareUrl,
+      url: item.contentUrl,
+      type: item.type,
+      bookmark: true,
+    };
+    navigation.navigate('Shared', { screen: 'SingleMeme', params: { meme } });
   };
 
   const navigateToHomeScreen = () =>
@@ -118,11 +122,6 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
               </Show>
             </View>
           </View>
-          <MemeModal
-            closeModal={closeModal}
-            currentBookmark={currentBookmark!}
-            isModalOpen={isModalOpen}
-          />
         </ScreenFrame>
       </MemeShareSheetProvider>
     </BottomSheetProvider>

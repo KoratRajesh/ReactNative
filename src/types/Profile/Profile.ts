@@ -48,6 +48,7 @@ interface UserProfile extends BaseProfile {
   reviewState: ReviewState;
   watchlist?: WatchlistItem[];
   isWhitelistedUser?: boolean;
+  ugcHandleName?: string;
 }
 
 export type { MatchProfile, UserProfile };

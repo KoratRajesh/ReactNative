@@ -9,4 +9,6 @@ export type Props = NativeStackScreenProps<
 export type Tag = {
   id: number;
   name: string;
+  type: number;
+  type_meta: string;
 };

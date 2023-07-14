@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import { gridSystem, dimensions, colors } from '@foundation';
 
 const styles = StyleSheet.create({
@@ -27,6 +27,13 @@ const styles = StyleSheet.create({
     borderColor: colors.white,
     borderWidth: 1,
     height: 16,
+  },
+  pressablePlay: {
+    aspectRatio: 1,
+    height: 64,
+    left: Dimensions.get('screen').width / 2 - 32,
+    position: 'absolute',
+    top: '50%',
   },
   wrapper: {
     flex: 1,

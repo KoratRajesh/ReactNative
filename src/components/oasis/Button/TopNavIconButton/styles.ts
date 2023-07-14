@@ -5,7 +5,7 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   lgShadowView: {
     alignItems: 'center',
-    borderWidth: borderWidths.thicker,
+    // borderWidth: borderWidths.thicker,
     height: '100%',
     justifyContent: 'center',
     width: '100%',

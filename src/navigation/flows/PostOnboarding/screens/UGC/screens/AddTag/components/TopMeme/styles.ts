@@ -11,10 +11,11 @@ const styles = StyleSheet.create({
   memeContainer: {
     flexDirection: 'column',
     gap: dimensions[2],
+    marginBottom: dimensions[3],
     paddingHorizontal: dimensions[16],
   },
   metaText: {
-    color: colors.onyx,
+    color: colors.vampireBlack,
     marginBottom: 8,
     textAlign: 'center',
   },

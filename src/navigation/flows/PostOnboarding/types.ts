@@ -3,6 +3,7 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 import type {
   ChatMessagesScreenStackParamList,
   HomeScreenTabParamList,
+  SharedScreenStackParamList,
   UGCScreenStackParamList,
   UserProfileScreenStackParamList,
 } from './screens';
@@ -15,13 +16,14 @@ const PostOnboardingFlowRoutes = [
   'ArchivedChats',
   'Chat',
   'Home',
+  'Invite',
   'MatchProfile',
   'MatchSuccess',
   'MatchSuggestion',
   'MemePreferences',
   'Settings',
+  'Shared',
   'UserProfile',
-  'Invite',
   'UGC',
 ] as const;
 
@@ -47,6 +49,7 @@ type PostOnboardingFlowStackParamList = {
   Invite: NavigatorScreenParams<InviteFlowStackParamList>;
   UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;
+  Shared: NavigatorScreenParams<SharedScreenStackParamList>;
 };
 
 export { PostOnboardingFlowRoutes };

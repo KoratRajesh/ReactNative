@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as FileSystem from 'expo-file-system';
 
 import {
   BaseButton,
@@ -16,6 +17,7 @@ import { FlatList } from 'react-native-gesture-handler';
 import { TnCItem } from './components';
 import type { Props } from './types';
 import ImageCropPicker from 'react-native-image-crop-picker';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const TnCScreen = ({ navigation }: Props) => {
   const { data } = useFetchInitData({
@@ -27,20 +29,26 @@ const TnCScreen = ({ navigation }: Props) => {
 
   const onProceed = async () => {
     const memes = await ImageCropPicker.openPicker({
-      mediaType: 'photo',
+      mediaType: 'any',
       compressImageQuality: 1,
       includeBase64: true,
       multiple: true,
       maxFiles: 4,
       minFiles: 1,
     });
-    const images = memes.map((img) => {
-      return {
-        path: img.path,
-        mime: img.mime,
-        data: img.data,
-      };
-    });
+    const images = await Promise.all(
+      memes.map(async (img) => {
+        const base64 = await FileSystem.readAsStringAsync(img.path, {
+          encoding: 'base64',
+        });
+        return {
+          path: img.path,
+          mime: img.mime,
+          data: base64,
+        };
+      })
+    );
+    primitiveStorage.set(MetaInfoStorageKeys.UgcTnCAgreed, true);
     navigation.navigate('AddTag', { images });
   };
 

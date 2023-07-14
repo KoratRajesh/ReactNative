@@ -14,7 +14,7 @@ export type Props = CompositeScreenProps<
 export type Bookmark = {
   bookmarkId: number;
   postId: number;
-  type: string;
+  type: 'video' | 'image';
   contentUrl: string;
   shareUrl: string;
 };

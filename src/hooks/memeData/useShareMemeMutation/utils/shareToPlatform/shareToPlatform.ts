@@ -17,8 +17,6 @@ const openNativeShareSheet = async ({
   isLocal,
 }: ShareMethodArgs) => {
   if (isLocal) {
-    console.log('is Local');
-
     await Share.open({
       type: type === 'image' ? 'image/png' : 'video/mp4',
       url: 'file://' + url,

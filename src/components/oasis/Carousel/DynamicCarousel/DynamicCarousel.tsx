@@ -54,7 +54,6 @@ import { styles } from './styles';
                   onPress={showModal}
                 />
               </View>
-              <LinearGradient
                 end={[0, 1]}
                 locations={[0, 0.0727, 0.1197, 0.1627]}
                 start={[0, 0]}

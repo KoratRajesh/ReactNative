@@ -110,7 +110,9 @@ const Chip = ({
       {...props}
     >
       <Animated.View style={[styles.contentWrapper, contentWrapperStyle]}>
-        <Pressable onPress={onIconPress}>{renderedIcon}</Pressable>
+        <Pressable style={{ paddingLeft: 5 }} onPress={onIconPress}>
+          {renderedIcon}
+        </Pressable>
         <StyledText style={textStyle} variant="b2-m">
           {label}
         </StyledText>

@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     aspectRatio: 1,
     borderColor: colors.steelBlue,
-    borderRadius: 8,
+    borderRadius: dimensions[2],
     borderStyle: 'dashed',
     borderWidth: 2,
     justifyContent: 'center',
@@ -15,6 +15,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     marginBottom: dimensions[2],
+    marginTop: 6,
     paddingHorizontal: dimensions[5],
   },
   image: { borderRadius: dimensions[2], flex: 1 },

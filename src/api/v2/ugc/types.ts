@@ -22,6 +22,8 @@ export type SearchTagsResponse = {
   data: {
     name: string;
     id: number;
+    type: number;
+    type_meta: string;
   }[];
 };
 export interface UploadMemePayload {
@@ -30,8 +32,15 @@ export interface UploadMemePayload {
   payload: { user_memes: UserMeme[] };
 }
 
+type Tag = {
+  id: number;
+  name: string;
+  type: number;
+  type_meta: string;
+};
+
 export interface UserMeme {
-  tag_ids: number[];
+  tags: Tag[];
   type: string;
   url: string;
 }

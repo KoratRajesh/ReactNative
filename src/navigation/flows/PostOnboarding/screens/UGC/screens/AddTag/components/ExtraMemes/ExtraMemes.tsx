@@ -1,14 +1,24 @@
 import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 
-import { Show, StyledText } from '@components';
+import { BlurView, PlusIcon, Show, VideoContent } from '@components';
 
 import { styles } from './styles';
 
 import type { Props } from './types';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
+import Animated from 'react-native-reanimated';
+import { ResizeMode, Video } from 'expo-av';
+import { useRef } from 'react';
 
-const ExtraMemes = ({ data, setCurrentMeme, currentKey }: Props) => {
+const ExtraMemes = ({
+  data,
+  setCurrentMeme,
+  currentKey,
+  onAddPress,
+}: Props) => {
+  const videoRef = useRef<Video>(null);
+  const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
   const selectedMemeStyles = {
     borderColor: colors.steelBlue,
     borderWidth: 2,
@@ -16,27 +26,51 @@ const ExtraMemes = ({ data, setCurrentMeme, currentKey }: Props) => {
   const renderedExtraMemes = data.map((image) => {
     return (
       <Pressable
-        key={image.local}
+        key={image.local.path}
         style={[
           styles.imageView,
           currentKey === image.uuid ? selectedMemeStyles : null,
         ]}
         onPress={() => setCurrentMeme(image)}
       >
-        <Image source={image.local} style={styles.image} />
+        <Show
+          when={image.local.mime === 'video/mp4'}
+          fallback={
+            <Image
+              contentFit="cover"
+              source={image.local.path}
+              style={styles.image}
+            />
+          }
+        >
+          <VideoContent
+            ref={videoRef}
+            isLooping
+            isMuted={!!true}
+            resizeMode={ResizeMode.COVER}
+            shouldPlay={false}
+            source={{ uri: image.local.path }}
+            style={styles.image}
+          />
+        </Show>
       </Pressable>
     );
   });
 
   return (
-    <View style={styles.container}>
-      {renderedExtraMemes}
-      <Show when={data.length < 4}>
-        <View style={styles.addTile}>
-          <StyledText>Hey</StyledText>
-        </View>
-      </Show>
-    </View>
+    <>
+      <View style={{ height: 2, opacity: 0.2 }}>
+        <BlurView style={{}} />
+      </View>
+      <View style={styles.container}>
+        {renderedExtraMemes}
+        <Show when={data.length < 4}>
+          <AnimatedPressable style={styles.addTile} onPress={onAddPress}>
+            <PlusIcon color={colors.steelBlue} size={dimensions[6]} />
+          </AnimatedPressable>
+        </Show>
+      </View>
+    </>
   );
 };
 

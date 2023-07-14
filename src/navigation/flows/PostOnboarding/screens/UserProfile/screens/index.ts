@@ -2,3 +2,4 @@ export { default as UserProfileDetailsScreen } from './UserProfileDetails';
 export { default as UserProfileEditScreen } from './UserProfileEdit';
 export { default as UserProfileOverviewScreen } from './UserProfileOverview';
 export { default as UserProfileBookmarksScreen } from './UserProfileBookmarks';
+export { default as CreateHandleScreen } from './CreateHandle';
