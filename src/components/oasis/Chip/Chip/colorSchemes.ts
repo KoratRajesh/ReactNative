@@ -23,6 +23,11 @@ const colorSchemes = {
     borderColor: colors.steelBlue,
     contentColor: colors.white,
   },
+  orange: {
+    backgroundColor: colors.orangeAccent,
+    borderColor: colors.transparent,
+    contentColor: colors.vampireBlack,
+  },
 } as const satisfies Record<string, ColorValues>;
 
 export default colorSchemes;

@@ -1,5 +1,5 @@
 import { cloneElement, isValidElement, useState } from 'react';
-import { ColorValue, Pressable, View } from 'react-native';
+import { ColorValue, Pressable } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   withSpring,
@@ -23,6 +23,7 @@ const Chip = ({
   colorScheme = 'green',
   isDisabled = false,
   onChange,
+  onIconPress,
   onPress,
   ...props
 }: Props) => {
@@ -102,17 +103,14 @@ const Chip = ({
 
   return (
     <Pressable
-      style={styles.button}
       testID={testID}
       onPress={pressHandler}
       onPressIn={pressInHandler}
       onPressOut={pressOutHandler}
       {...props}
     >
-      <View style={styles.shadow} />
-
       <Animated.View style={[styles.contentWrapper, contentWrapperStyle]}>
-        {renderedIcon}
+        <Pressable onPress={onIconPress}>{renderedIcon}</Pressable>
         <StyledText style={textStyle} variant="b2-m">
           {label}
         </StyledText>

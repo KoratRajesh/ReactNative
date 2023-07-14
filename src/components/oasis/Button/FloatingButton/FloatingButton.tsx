@@ -21,6 +21,7 @@ const FloatingButton = ({
   onPress,
   colorScheme = 'green',
   variant = 'default',
+  colorVariant = 'solid',
   ...props
 }: Props) => {
   const buttonColors = colorSchemes[colorScheme];
@@ -37,6 +38,7 @@ const FloatingButton = ({
       bounceAnimation,
       backgroundColor: buttonColors.defaultBackgroundColor,
       pressedBackgroundColor: buttonColors.pressedBackgroundColor,
+      variant: colorVariant,
     });
 
   return (

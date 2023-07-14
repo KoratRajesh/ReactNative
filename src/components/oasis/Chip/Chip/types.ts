@@ -14,6 +14,7 @@ export interface Props extends AccessibilityProps {
   testID?: string;
   onChange?: (isSelected: boolean) => void;
   onPress?: () => void;
+  onIconPress?: () => void;
 }
 
 export interface ColorValues {
