@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Dimensions, View } from 'react-native';
 import { Image } from 'expo-image';
 import { BaseButton, StyledText, UploadIcon } from '@components';
 
@@ -7,17 +7,20 @@ const MemeListFallback = ({ onAddMemes }) => {
     <View
       style={{
         alignItems: 'center',
-        justifyContent: 'center',
+        marginTop: 90,
         flex: 1,
-        gap: 20,
+        gap: 8,
       }}
     >
       <Image
         source={require('@images/UGCFlow/catBox.webp')}
-        style={{ height: 138, width: 166 }}
+        style={{ height: 138, width: Dimensions.get('screen').width / 2 }}
       />
-      <StyledText style={{ textAlign: 'center' }} variant="b1">
-        No memes uploaded yet. We are missing your cat memes{' '}
+      <StyledText
+        style={{ textAlign: 'center', marginBottom: 16 }}
+        variant="b1"
+      >
+        No memes uploaded yet
       </StyledText>
       <BaseButton
         icon={<UploadIcon />}

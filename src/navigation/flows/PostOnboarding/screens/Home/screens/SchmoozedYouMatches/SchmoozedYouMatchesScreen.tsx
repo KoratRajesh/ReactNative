@@ -15,7 +15,7 @@ const SchmoozedYouMatchesScreen = ({ navigation }: Props) => {
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
 
   const goToProfileScreen = () => {
-    navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
+    navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
   };
 
   const goToSettingsScreen = () => {

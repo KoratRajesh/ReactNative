@@ -1,8 +1,8 @@
 import { Pressable, View, Animated as Anim } from 'react-native';
 import {
-  BlurView,
   BottomSheetProvider,
   CrossIcon,
+  DeleteMemeModal,
   Divider,
   MuteIcon,
   Show,
@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { ResizeMode, Video } from 'expo-av';
 import { MemeShareSheetProvider } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/providers';
-import { useDeleteMemeMutation } from '@hooks';
+import { useDeleteMemeMutation, useModalDisclosure } from '@hooks';
 import { MemeShareSheet } from '../../../Home/screens/MemeSwipe/components';
 import { Footer } from './components';
 import { useMemo, useRef, useState } from 'react';
@@ -73,102 +73,105 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
 
-  const closeModal = () => {
+  const closeModala = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
   };
-  const { mutateAsync } = useDeleteMemeMutation({
-    onSuccess: () => closeModal(),
+  const { mutateAsync, isLoading } = useDeleteMemeMutation({
+    onSuccess: () => closeModala(),
   });
+  const { closeModal, isModalOpen, openModal } = useModalDisclosure();
   const deleteMeme = async () => {
     await mutateAsync({ id: route.params.meme.ugcMemeId as number });
   };
-
   return (
     <BottomSheetProvider>
       <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
-        <Pressable style={styles.modalWrapper} onPress={closeModal}>
-          <View style={styles.backgroundWrapper}>
-            <BlurView style={styles.background} />
-          </View>
-          <View style={[styles.wrapper, wrapperStyles]}>
-            <View style={styles.header}>
-              <TopNavIconButton
-                icon={
-                  <CrossIcon color={colors.steelBlue} size={dimensions[4]} />
-                }
-                onPress={closeModal}
-              />
-              <Show when={!!true}>
-                <StyledText variant="h2">Your Memes</StyledText>
-              </Show>
-            </View>
-            <Show
-              when={type === 'image'}
-              fallback={
-                <Pressable style={{ flex: 1 }} onPress={handleOnPress}>
-                  <VideoContent
-                    ref={videoRef}
-                    isLooping
-                    shouldPlay
-                    isMuted={isMuted}
-                    resizeMode={ResizeMode.COVER}
-                    source={{ uri: url }}
-                  />
-                  <AnimatedPressable
-                    style={[styles.pressablePlay, { opacity: playValueHolder }]}
-                    onPress={handleOnPress}
-                  >
-                    <Image
-                      source={require('@images/UGCFlow/MemePreview.webp')}
-                      style={{
-                        flex: 1,
-                      }}
-                    />
-                  </AnimatedPressable>
-                  {isPlaying ? (
-                    <View
-                      style={{
-                        position: 'absolute',
-                        right: 6,
-                        bottom: 12,
-                      }}
-                    >
-                      <TopNavIconButton
-                        size="lg"
-                        icon={
-                          isMuted ? (
-                            <UnMuteIcon
-                              color={colors.steelBlue}
-                              size={dimensions[4]}
-                            />
-                          ) : (
-                            <MuteIcon
-                              color={colors.steelBlue}
-                              size={dimensions[4]}
-                            />
-                          )
-                        }
-                        onPress={() => setIsMuted(!isMuted)}
-                      />
-                    </View>
-                  ) : null}
-                </Pressable>
-              }
-            >
-              <Image contentFit="contain" source={url} style={{ flex: 1 }} />
+        <View style={[styles.wrapper, wrapperStyles]}>
+          <View style={styles.header}>
+            <TopNavIconButton
+              icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
+              onPress={closeModala}
+            />
+            <Show when={!!true}>
+              <StyledText variant="h2">Your Memes</StyledText>
             </Show>
-            <View style={{ alignItems: 'center', marginTop: 44 }}>
-              <Divider />
-              <Footer
-                deleteMeme={deleteMeme}
-                meme={{ bookmark, id, shareUrl, type }}
-              />
-            </View>
           </View>
-        </Pressable>
+          <Show
+            when={type === 'image'}
+            fallback={
+              <Pressable style={{ flex: 1 }} onPress={handleOnPress}>
+                <VideoContent
+                  ref={videoRef}
+                  isLooping
+                  shouldPlay
+                  isMuted={isMuted}
+                  resizeMode={ResizeMode.COVER}
+                  source={{ uri: url }}
+                />
+                <AnimatedPressable
+                  style={[styles.pressablePlay, { opacity: playValueHolder }]}
+                  onPress={handleOnPress}
+                >
+                  <Image
+                    source={require('@images/UGCFlow/MemePreview.webp')}
+                    style={{
+                      flex: 1,
+                    }}
+                  />
+                </AnimatedPressable>
+                {isPlaying ? (
+                  <View
+                    style={{
+                      position: 'absolute',
+                      right: 6,
+                      bottom: 12,
+                    }}
+                  >
+                    <TopNavIconButton
+                      size="lg"
+                      icon={
+                        isMuted ? (
+                          <UnMuteIcon
+                            color={colors.steelBlue}
+                            size={dimensions[4]}
+                          />
+                        ) : (
+                          <MuteIcon
+                            color={colors.steelBlue}
+                            size={dimensions[4]}
+                          />
+                        )
+                      }
+                      onPress={() => setIsMuted(!isMuted)}
+                    />
+                  </View>
+                ) : null}
+              </Pressable>
+            }
+          >
+            <Image contentFit="contain" source={url} style={{ flex: 1 }} />
+          </Show>
+          <View style={{ alignItems: 'center', marginTop: 44 }}>
+            <Show when={id !== 0}>
+              <>
+                <Divider />
+                <Footer
+                  deleteMeme={openModal}
+                  meme={{ bookmark, id, shareUrl, type }}
+                />
+              </>
+            </Show>
+          </View>
+        </View>
       </MemeShareSheetProvider>
+      <DeleteMemeModal
+        deleteMeme={deleteMeme}
+        isLoading={isLoading}
+        isVisible={isModalOpen}
+        onClose={closeModal}
+      />
     </BottomSheetProvider>
   );
 };

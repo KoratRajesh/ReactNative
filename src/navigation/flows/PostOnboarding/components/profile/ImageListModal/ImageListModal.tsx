@@ -127,8 +127,7 @@ const ImageListModal = ({
             </AnimatedPressable>
           </Pressable>
         </Show>
-
-        {isPlaying ? (
+        {contentType === 'video' && isPlaying ? (
           <View
             style={{
               position: 'absolute',

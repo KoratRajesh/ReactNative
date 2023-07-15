@@ -85,7 +85,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   };
 
   const onPressPlusIcon = () => {
-    if (ugcUser?.handleName) {
+    if (ugcUser?.state !== 'NO_UGC_MEME_UPLOADED') {
       navigateToUgc();
     } else {
       ugcSheetRef.current?.present();

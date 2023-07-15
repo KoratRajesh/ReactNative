@@ -36,6 +36,7 @@ const styles = StyleSheet.create({
     top: '50%',
   },
   wrapper: {
+    backgroundColor: colors.black,
     flex: 1,
   },
 });

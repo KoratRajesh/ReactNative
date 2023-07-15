@@ -1,4 +1,5 @@
 export type Props = {
-  totalMemes: number;
   navigateToMemeProfile: () => void;
+  state: string;
+  type: string;
 };

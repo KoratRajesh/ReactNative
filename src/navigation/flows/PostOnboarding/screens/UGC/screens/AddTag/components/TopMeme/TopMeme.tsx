@@ -32,7 +32,7 @@ const TopMeme = ({
               <Show when={currentMeme.local.mime !== 'image/gif'}>
                 <Image
                   blurRadius={75}
-                  contentFit="contain"
+                  contentFit="cover"
                   source={currentMeme.local.path}
                   style={[styles.topMeme, { position: 'absolute' }]}
                 />

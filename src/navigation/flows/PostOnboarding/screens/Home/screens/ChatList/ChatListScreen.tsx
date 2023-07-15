@@ -28,8 +28,7 @@ const ChatListScreen = ({ navigation }: Props) => {
   };
 
   const navigateToProfileScreen = () => {
-    // TODO: Reset to UserProfileOverview
-    navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
+    navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
   };
 
   const navigateToCSChatRoom = () => {

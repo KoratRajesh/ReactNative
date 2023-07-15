@@ -33,7 +33,7 @@ const TagSearchBar = ({
         onChangeText={setLocalQuery}
       />
       <Show when={isMenuVisible}>
-        <OuterShadowView shadowVariant="sm">
+        <OuterShadowView shadowVariant="none">
           <View style={styles.searchMenuList}>
             <FlatList
               scrollEnabled

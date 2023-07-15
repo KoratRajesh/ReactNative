@@ -37,6 +37,7 @@ const ExtraMemes = ({
           when={image.local.mime === 'video/mp4'}
           fallback={
             <Image
+              blurRadius={image.isValid ? 75 : 0}
               contentFit="cover"
               source={image.local.path}
               style={styles.image}
@@ -53,6 +54,12 @@ const ExtraMemes = ({
             style={styles.image}
           />
         </Show>
+        <Show when={image.isValid}>
+          <Image
+            source={require('@images/common/Circular-checkbox.webp')}
+            style={styles.tick}
+          />
+        </Show>
       </Pressable>
     );
   });
@@ -60,7 +67,7 @@ const ExtraMemes = ({
   return (
     <>
       <View style={{ height: 2, opacity: 0.2 }}>
-        <BlurView style={{}} />
+        <BlurView />
       </View>
       <View style={styles.container}>
         {renderedExtraMemes}

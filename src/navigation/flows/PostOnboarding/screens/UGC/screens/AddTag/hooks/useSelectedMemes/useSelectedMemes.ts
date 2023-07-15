@@ -91,9 +91,11 @@ const useSelectedMemes = (initialState: InitialState) => {
         });
       });
       return {
+        ...meme,
         tags: [...tags, ...selectedSeeds],
         url: local,
         type: local.mime.slice(0, 5),
+        id: meme.uuid,
       };
     });
   };

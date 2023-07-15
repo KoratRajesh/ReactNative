@@ -10,7 +10,7 @@ const MenuSheetContent = ({
     <View>
       <Pressable style={styles.optionWrapper} onPress={onPressUpdatePhoto}>
         <StyledText style={styles.option} variant="b1-m">
-          Update photo
+          Change memes
         </StyledText>
       </Pressable>
 
@@ -19,7 +19,7 @@ const MenuSheetContent = ({
       {
         <Pressable style={styles.optionWrapper} onPress={onPressRemovePhoto}>
           <StyledText style={styles.deleteOption} variant="b1-m">
-            Remove this photo
+            Remove this meme
           </StyledText>
         </Pressable>
       }

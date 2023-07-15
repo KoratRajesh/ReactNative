@@ -25,6 +25,10 @@ const colorSchemes = {
     backgroundColor: colors.comicYellow,
     textColor: colors.vampireBlack,
   },
+  white: {
+    backgroundColor: colors.white,
+    textColor: colors.vampireBlack,
+  },
 } satisfies {
   [scheme: string]: {
     backgroundColor: ColorValue;

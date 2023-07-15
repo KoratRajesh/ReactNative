@@ -43,7 +43,9 @@ const AddTagSection = ({ navigateToSearchScreen, removeTag, tags }: Props) => {
         </View>
       </View>
       <View style={{ paddingBottom: 20, paddingTop: 12 }}>
-        <Divider />
+        <Show when={tags!.length > 0}>
+          <Divider />
+        </Show>
       </View>
     </View>
   );

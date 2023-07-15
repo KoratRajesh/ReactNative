@@ -9,6 +9,7 @@ const styles = StyleSheet.create({
   },
   flatlistContainer: {
     flex: 1,
+    gap: dimensions[4],
   },
   header: {
     flexDirection: 'row',

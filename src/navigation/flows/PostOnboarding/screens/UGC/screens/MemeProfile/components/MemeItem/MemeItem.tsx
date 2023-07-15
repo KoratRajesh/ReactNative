@@ -58,7 +58,7 @@ const MetaInfo = ({ item }: { item: UgcMeme }) => {
           marginLeft: 4,
           height: 40,
           position: 'absolute',
-          bottom: 0,
+          bottom: -2,
           alignSelf: 'center',
           width: (Dimensions.get('screen').width - 16) / 2,
         }}

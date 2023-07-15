@@ -12,7 +12,9 @@ const TncItem = ({ item }: Props) => {
       <View style={styles.imageWrapper}>
         <Image source={item.iconUrl} style={styles.image} />
       </View>
-      <StyledText>{item.text}</StyledText>
+      <StyledText style={styles.text} variant="b2">
+        {item.text}
+      </StyledText>
     </View>
   );
 };
