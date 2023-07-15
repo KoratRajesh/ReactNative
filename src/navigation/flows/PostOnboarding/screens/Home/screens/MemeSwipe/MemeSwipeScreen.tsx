@@ -6,7 +6,6 @@ import {
   Show,
   OutlinedText,
   TopNavIconButton,
-  PlusIcon,
   BottomSheetRef,
   BottomSheet,
 } from '@components';
@@ -30,11 +29,11 @@ import {
   useSwipeableContent,
   useSwipeContentMutation,
 } from '@hooks';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+// import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { MemeSwipeCountManager } from '@managers';
 import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
 
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import styles from './styles';
 
 import type { MemeSwipeAction, Props } from './types';
@@ -55,7 +54,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   useFetchMemeOfficerData({});
 
   const navigateToProfileScreen = () =>
-    navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
+    navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
   const navigateToMemePreferencesScreen = () =>
     navigation.navigate('MemePreferences');
   const navigateToMemeProfile = () =>
@@ -69,28 +68,28 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       params: { images },
     });
   };
-  const navigateToUgc = () => {
-    const tncAgreed = primitiveStorage.getBoolean(
-      MetaInfoStorageKeys.UgcTnCAgreed
-    );
-    if (tncAgreed) {
-      navigateToMemeProfile();
-    } else {
-      navigation.navigate('UGC', { screen: 'TnC' });
-    }
-  };
+  // const navigateToUgc = () => {
+  //   const tncAgreed = primitiveStorage.getBoolean(
+  //     MetaInfoStorageKeys.UgcTnCAgreed
+  //   );
+  //   if (tncAgreed) {
+  //     navigateToMemeProfile();
+  //   } else {
+  //     navigation.navigate('UGC', { screen: 'TnC' });
+  //   }
+  // };
 
   const navigateToCreateHandle = () => {
     navigation.navigate('UserProfile', { screen: 'CreateHandle' });
   };
 
-  const onPressPlusIcon = () => {
-    if (ugcUser?.handleName) {
-      navigateToUgc();
-    } else {
-      ugcSheetRef.current?.present();
-    }
-  };
+  // const onPressPlusIcon = () => {
+  //   if (ugcUser?.handleName) {
+  //     navigateToUgc();
+  //   } else {
+  //     ugcSheetRef.current?.present();
+  //   }
+  // };
 
   const ugcSheetRef = useRef<BottomSheetRef>(null);
 
@@ -105,10 +104,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             </OutlinedText>
           </View>
 
-          <TopNavIconButton
+          {/* <TopNavIconButton
             icon={<PlusIcon color={colors.steelBlue} size={dimensions[4]} />}
             onPress={onPressPlusIcon}
-          />
+          /> */}
 
           <TopNavIconButton
             icon={

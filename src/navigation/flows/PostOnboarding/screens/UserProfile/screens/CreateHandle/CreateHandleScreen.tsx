@@ -1,7 +1,7 @@
 import {
   BaseButton,
   CrossIcon,
-  GradientText,
+  // GradientText,
   ProfileIcon,
   ScreenFrame,
   StyledText,
@@ -64,7 +64,7 @@ const CreateHandleScreen = ({ navigation }: Props) => {
               source={require('@images/UGCFlow/leaves.webp')}
               style={[styles.leaves, { transform: [{ scaleX: -1 }] }]}
             />
-            <GradientText variant="h4">Featured Creator</GradientText>
+            <StyledText variant="h4">Featured Creator</StyledText>
             <Image
               source={require('@images/UGCFlow/leaves.webp')}
               style={styles.leaves}

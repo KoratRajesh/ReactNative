@@ -13,4 +13,5 @@ export type Props = {
   }[];
   showRive: boolean;
   setShowRive: Dispatch<SetStateAction<boolean>>;
+  povAnimationComplete?: () => void;
 };

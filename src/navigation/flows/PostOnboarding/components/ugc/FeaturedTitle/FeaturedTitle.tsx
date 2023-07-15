@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
-import { BackWithShaftIcon, GradientText, Show } from '@components';
+import { BackWithShaftIcon, Show, StyledText } from '@components';
 import { styles } from './styles';
 import type { Props } from './types';
 import { dimensions } from '@foundation';
@@ -18,9 +18,9 @@ const FeaturedTitle = ({ totalMemes, navigateToMemeProfile }: Props) => {
           source={require('@images/UGCFlow/leaves.webp')}
           style={[styles.leaves, { transform: [{ scaleX: -1 }] }]}
         />
-        <GradientText style={styles.title} variant="h4">
+        <StyledText style={styles.title} variant="h4">
           Featured Creator
-        </GradientText>
+        </StyledText>
         <Image
           source={require('@images/UGCFlow/leaves.webp')}
           style={styles.leaves}

@@ -32,6 +32,7 @@ const CardContent = ({
   snoozeMatch,
   setShowRive,
   showRive,
+  povAnimationComplete,
 }: // scrollPercent,
 Props) => {
   const { matchDetails, otherUserProfile, matchCompatibility } = data;
@@ -57,6 +58,7 @@ Props) => {
         matchID={otherUserProfile.userId}
         matchName={otherUserProfile.firstName}
         matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+        povAnimationComplete={povAnimationComplete}
         povDetails={matchCompatibility.pov}
         setShowRive={setShowRive}
         showRive={showRive}

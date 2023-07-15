@@ -12,12 +12,13 @@ import { FloatingButton, ScrollIndicator } from '@components';
 import { useScrollPercent } from '@hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 import { useRef, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+
 // import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const PendingMatchCard = ({
@@ -30,17 +31,20 @@ const PendingMatchCard = ({
   console.log(scrollStarted);
   const [showRive, setShowRive] = useState(false);
 
+  const [showBlockingView, setShowBlockingView] = useState(false);
   const onTouchStart = () => {
     // TODO: remove this if check
-    // if(!primitiveStorage.getBoolean(MetaInfoStorageKeys.UfoLaunched)){
-    setScrollStarted(true);
-    scrollRef.current?.scrollTo({
-      animated: true,
-      y: ((Dimensions.get('screen').width - 40) * 4) / 3,
-    });
-    setShowRive(true);
-    // primitiveStorage.set(MetaInfoStorageKeys.UfoLaunched,true)
-    // }
+    if (!primitiveStorage.getBoolean(MetaInfoStorageKeys.UfoLaunched)) {
+      setScrollStarted(true);
+      scrollRef.current?.scrollTo({
+        animated: true,
+        y: ((Dimensions.get('screen').width - 40) * 4) / 3,
+      });
+      setShowRive(true);
+      setShowBlockingView(true);
+
+      primitiveStorage.set(MetaInfoStorageKeys.UfoLaunched, true);
+    }
   };
 
   const floatingButtonOpacity = useSharedValue(1);
@@ -87,6 +91,7 @@ const PendingMatchCard = ({
   });
 
   const scrollRef = useRef<ScrollView>(null);
+
   return (
     <Animated.View
       style={[
@@ -98,11 +103,9 @@ const PendingMatchCard = ({
       <ScrollView
         ref={scrollRef}
         bounces={false}
+        scrollEnabled={!showBlockingView}
         scrollEventThrottle={8}
         showsVerticalScrollIndicator={false}
-        scrollEnabled={
-          !primitiveStorage.getBoolean(MetaInfoStorageKeys.UfoLaunched)
-        }
         onScroll={updateScrollPercent}
         onTouchStart={onTouchStart}
       >
@@ -113,6 +116,9 @@ const PendingMatchCard = ({
           showRive={showRive}
           snoozeMatch={snoozeMatch}
           variant={variant}
+          povAnimationComplete={() => {
+            setShowBlockingView(false);
+          }}
         />
       </ScrollView>
 
@@ -131,6 +137,17 @@ const PendingMatchCard = ({
           onPress={() => schmoozeMatch(true)}
         />
       </Animated.View>
+      {showBlockingView ? (
+        <View
+          style={{
+            position: 'absolute',
+            height: '100%',
+            width: '100%',
+
+            backgroundColor: colors.transparent,
+          }}
+        />
+      ) : null}
     </Animated.View>
   );
 };

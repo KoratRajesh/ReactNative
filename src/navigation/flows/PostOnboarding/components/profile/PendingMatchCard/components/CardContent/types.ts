@@ -10,4 +10,5 @@ export interface Props {
   snoozeMatch: () => void;
   showRive: boolean;
   setShowRive: Dispatch<SetStateAction<boolean>>;
+  povAnimationComplete: () => void;
 }
