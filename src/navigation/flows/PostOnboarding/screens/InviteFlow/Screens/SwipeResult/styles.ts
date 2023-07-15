@@ -47,6 +47,20 @@ const styles = StyleSheet.create({
 
     width: '100%',
   },
+  eventImage: {
+    aspectRatio: 1 / 1,
+    borderRadius: borderRadii['sm'],
+    width: '100%',
+  },
+  eventWrapper: {
+    backgroundColor: CARD_COLOR,
+    borderRadius: borderRadii['sm'],
+    //flexDirection: 'row',
+
+    marginTop: dimensions[6],
+
+    width: '100%',
+  },
   gradientWrapper: {
     borderTopLeftRadius: borderRadii['sm'],
     borderTopRightRadius: borderRadii['sm'],
@@ -76,6 +90,14 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[6],
   },
 
+  inviteGradientWrapper: {
+    borderBottomLeftRadius: borderRadii['sm'],
+    borderBottomRightRadius: borderRadii['sm'],
+
+    bottom: 0,
+    position: 'absolute',
+    width: '100%',
+  },
   matchesWrapper: {
     backgroundColor: CARD_COLOR,
     borderRadius: borderRadii['sm'],
@@ -93,13 +115,13 @@ const styles = StyleSheet.create({
   modalButton: {
     color: colors.blueTypo,
   },
+
   modalButtonWrapper: {
     flexDirection: 'row',
     gap: dimensions[3],
     justifyContent: 'flex-end',
     marginRight: dimensions[2],
   },
-
   playButton: {
     alignSelf: 'center',
     height: dimensions[10],

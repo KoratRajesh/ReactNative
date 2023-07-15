@@ -37,6 +37,7 @@ import {
   SHAREABLE_PLATFORM_LIST,
   useInviteResultQuery,
   useInviteShareContentMutation,
+  useLaunchPartyMutation,
   useUserDetailsQuery,
 } from '@hooks';
 
@@ -52,17 +53,38 @@ import {
 } from '@hooks/memeData/useShareMemeMutation/utils';
 import { ResizeMode, Video } from 'expo-av';
 import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
+import { Logger, QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
+import appsFlyer from 'react-native-appsflyer';
+import Constants from 'expo-constants';
+import { QueryData } from '@hooks/memeData/useInviteResultQuery';
 
 const SwipeResultScreen = ({ navigation }: Props) => {
+  const appsFlyerOptions: Record<string, string> =
+    Constants.expoConfig?.extra?.appsFlyerOptions;
+
   const gradientColors = [
     'rgba(215, 235, 155, 1)',
     'rgba(215, 235, 155, 0.94)',
     'rgba(215, 235, 155, 0.8)',
     'rgba(215, 235, 155, 0.0)',
   ];
+
+  const eventGradientColors = [
+    'rgba(0,0,0, 0.0)',
+    'rgba(0,0,0, 0.4)',
+    'rgba(0,0,0, 0.8)',
+    'rgba(0, 0, 0, 0.94)',
+    'rgba(0, 0, 0, 1)',
+  ];
+
   const { data } = useInviteResultQuery();
+
+  const { data: userId } = useUserDetailsQuery({
+    select: (userDetails) => userDetails.userId,
+    notifyOnChangeProps: ['data'],
+  });
+  const { mutate } = useLaunchPartyMutation({});
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const queryClient = useQueryClient();
   const onPressShare = async () => {
@@ -129,6 +151,12 @@ const SwipeResultScreen = ({ navigation }: Props) => {
 
   const [showModal, setShowModal] = useState(false);
 
+  const [inviteFriends, setInviteFriends] = useState(false);
+
+  useEffect(() => {
+    setInviteFriends(data?.inviteForLaunch?.state !== 'SELF');
+  }, [data?.inviteForLaunch?.state]);
+
   const { data: matchWithGender } = useUserDetailsQuery({
     select: (data) => data.matchWithGenders,
     notifyOnChangeProps: ['data'],
@@ -174,7 +202,10 @@ const SwipeResultScreen = ({ navigation }: Props) => {
     <BottomSheetProvider>
       <View style={[styles.wrapper, { paddingTop: top }]}>
         <View style={styles.headerWrapper}>
-          <IconButton icon={<CrossIcon />} onPress={onPressCancel} />
+          <IconButton
+            icon={<CrossIcon color={colors.white} />}
+            onPress={onPressCancel}
+          />
         </View>
         <ScrollView showsVerticalScrollIndicator={false}>
           <View style={styles.resultWrapper}>
@@ -209,6 +240,145 @@ const SwipeResultScreen = ({ navigation }: Props) => {
               style={styles.dogeImage}
             />
           </View>
+          {data?.inviteForLaunch ? (
+            <View style={styles.eventWrapper}>
+              <Image
+                style={styles.eventImage}
+                source={
+                  'https://media.tenor.com/YS_3Ce0xQZUAAAAC/kid-dance.gif'
+                }
+              />
+
+              <LinearGradient
+                colors={eventGradientColors}
+                style={styles.inviteGradientWrapper}
+              >
+                <StyledText
+                  variant="h2"
+                  style={{
+                    // alignSelf: 'center',
+                    marginTop: 20,
+                    color: colors.white,
+                    marginHorizontal: dimensions[4],
+                  }}
+                >
+                  {
+                    data?.inviteForLaunch?.copies[
+                      data?.inviteForLaunch.state ?? 'SELF'
+                    ].header
+                  }
+                </StyledText>
+                <StyledText
+                  numberOfLines={10}
+                  variant="b1-m"
+                  style={{
+                    color: colors.white,
+                    flexWrap: 'wrap',
+                    flex: 1,
+
+                    marginHorizontal: dimensions[4],
+                    marginBottom: dimensions[4],
+                    marginTop: dimensions[2],
+                  }}
+                >
+                  {
+                    data?.inviteForLaunch?.copies[
+                      data?.inviteForLaunch.state ?? 'SELF'
+                    ].body
+                  }
+                </StyledText>
+                <View
+                  style={{
+                    marginHorizontal: dimensions[2],
+                    marginBottom: dimensions[4],
+                  }}
+                >
+                  <BaseButton
+                    label={inviteFriends ? 'Invite Friends' : 'Interested?'}
+                    size="lg"
+                    onPress={async () => {
+                      if (data?.inviteForLaunch?.state === 'SELF') {
+                        mutate({ hasInvitedFriends: false });
+                        await Linking.openURL(
+                          data.inviteForLaunch.copies.SELF.waMeLink
+                        );
+                        queryClient.setQueryData(
+                          QueryKeyGenerator.InviteSwipeResult(),
+                          (data: QueryData) => {
+                            return {
+                              ...data,
+                              inviteForLaunch: data.inviteForLaunch && {
+                                ...data.inviteForLaunch,
+                                state: 'FRIENDS',
+                              },
+                            };
+                          }
+                        );
+                      } else {
+                        mutate({ hasInvitedFriends: true });
+
+                        if (Platform.OS === 'ios') {
+                          appsFlyer.generateInviteLink(
+                            {
+                              brandDomain: appsFlyerOptions.brandDomain,
+                              channel: '',
+                              campaign: 'launch_party_invites',
+                              customerID: userId ? userId.toString() : '0000',
+                            },
+                            async (link: string) => {
+                              await Share.shareSingle({
+                                social: Share.Social.WHATSAPP,
+                                forceDialog: true,
+                                message:
+                                  data.inviteForLaunch?.copies.FRIENDS
+                                    .rsvpText ?? '',
+                                url: link,
+                              });
+                            },
+                            async (err) => {
+                              Logger.error({
+                                error: new Error(
+                                  'Failed to share invite link',
+                                  { cause: err }
+                                ),
+                              });
+                            }
+                          );
+                        } else {
+                          appsFlyer.generateInviteLink(
+                            {
+                              brandDomain: appsFlyerOptions.brandDomain,
+                              channel: '',
+                              campaign: 'launch_party_invites',
+                              customerID: userId ? userId.toString() : '0000',
+                            },
+                            async (link: string) => {
+                              await Share.shareSingle({
+                                social: Share.Social.WHATSAPP,
+                                forceDialog: true,
+                                message:
+                                  data.inviteForLaunch?.copies.FRIENDS
+                                    .rsvpText ?? '',
+                                url: link,
+                              });
+                            },
+                            async (err) => {
+                              Logger.error({
+                                error: new Error(
+                                  'Failed to share invite link',
+                                  { cause: err }
+                                ),
+                              });
+                            }
+                          );
+                        }
+                      }
+                    }}
+                  />
+                </View>
+              </LinearGradient>
+            </View>
+          ) : null}
           <View style={styles.matchesWrapper}>
             <Image source={asset} style={styles.gridImageWrapper} />
             <View style={styles.countdownWrapper}>
@@ -298,7 +468,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
                 style={{
                   flexDirection: 'row',
                   gap: dimensions[2],
-                  margin: dimensions[1],
+                  margin: dimensions[3],
                   alignContent: 'center',
                   justifyContent: 'center',
                 }}

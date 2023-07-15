@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['md'],
     flexDirection: 'column',
     gap: dimensions[2],
-    minHeight: dimensions[17],
+    minHeight: dimensions[24],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[3],
     shadowColor: colors.widgetShadowColor,

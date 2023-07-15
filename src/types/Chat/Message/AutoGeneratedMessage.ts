@@ -24,9 +24,14 @@ interface MemeDropMessage extends MessageBase {
   type: 'memeDrop';
 }
 
+interface MatchCompatibilityMessage extends MessageBase {
+  type: 'matchCompatibility';
+}
+
 export type {
   AskAQuestionMessage,
   HumorMatchMessage,
   IceBreakerMessage,
   MemeDropMessage,
+  MatchCompatibilityMessage,
 };
