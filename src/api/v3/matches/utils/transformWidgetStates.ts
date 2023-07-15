@@ -1,5 +1,5 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
-import type { MatchWidgetRaw } from '../typess';
+import type { MatchWidgetRaw } from '../types';
 type MatchWidget = CamelCasedPropertiesDeep<MatchWidgetRaw>;
 const transformWidgetState = (rawWidget: MatchWidgetRaw) => {
   const { show_widget, widget_details } = rawWidget;

@@ -38,7 +38,9 @@ const ProfilePic = () => {
         // Upload image to cloudinary.
         const imageUrl = await uploadImageToCloudinary({
           type: 'USER_PIC',
-          base64: `data:${image.mime};base64,${image.data}`,
+          base64: `data:${
+            image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
+          };base64,${image.data}`,
         });
 
         mutate({ profilePhoto: imageUrl });

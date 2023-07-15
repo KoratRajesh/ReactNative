@@ -14,75 +14,6 @@ import type { AnimatedIconPathsProps, IconPathsProps, Props } from './types';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-/**
- * @description - A component that renders the *Back with Shaft* icon.
- *
- * @param props.color - Optional prop for setting the color of displayed icon.
- * @param props.size - Size of the square container for icon. Defaults to `16`.
- *
- * @remarks
- *
- * The icon color transitions can be made smooth by not passing the color value to `color`
- * prop. Instead, wrap the icon component sub-tree with `AnimatedIconColorProvider`
- * component (any level above the icon component), create a Reanimated Shared Value (by
- * using the `useSharedValue` or `useDerivedValue` hook at the time of writing) for the
- * color, and passing the shared value to the `colorValue` prop of
- * `AnimatedIconColorProvider`. For example,
- *
- * ```typescript
- * const SomeComponent = () => {
- *    const animatedColor = useDerivedValue(() => {
- *      const grey = '#969696';
- *      const black = '#000000';
- *
- *      return interpolateColor(
- *        disabledAnimation.value,
- *        [0, 1],
- *        [black, grey]
- *      );
- *    });
- *
- *    // The icon will transition from black to grey when disabled.
- *    return (
- *      <AnimatedIconColorProvider colorValue={animatedColor}>
- *        ...
- *          <DeleteIcon />
- *        ...
- *      </AnimatedIconColorProvider>
- *    );
- * }
- * ```
- *
- * If the `AnimatedIconColorProvider` component is used at the same time with `color`
- * prop, the latter will take precedence over the former's color value. For example,
- *
- * ```typescript
- * const SomeComponent = () => {
- *    const animatedColor = useDerivedValue(() => {
- *      const grey = '#969696';
- *      const black = '#000000';
- *
- *      return interpolateColor(
- *        disabledAnimation.value,
- *        [0, 1],
- *        [black, grey]
- *      );
- *    });
- *
- *    // The icon will transition from black to grey when disabled.
- *    return (
- *      <AnimatedIconColorProvider colorValue={animatedColor}>
- *        ...
- *          <DeleteIcon color="pink" />
- *        ...
- *      </AnimatedIconColorProvider>
- *    );
- * }
- * ```
- *
- * In the above example, the `DeleteIcon` icon will be `pink` in color irrespective of
- * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
- */
 const DeleteIcon = ({
   color,
   size = dimensions[4],
@@ -90,9 +21,13 @@ const DeleteIcon = ({
 }: Props) => {
   return (
     <View style={{ aspectRatio: 20 / 20, width: size }}>
-      <Svg fill="none" height="100%" viewBox="0 0 20 20" width="100%">
-        <G clipPath="url(#a)">
-          {/* <Path d="M2.188 5.932h15.625H2.188Z" fill="#FC8272" /> */}
+      <Svg fill="none" height="100%" viewBox="0 0 25 24" width="100%">
+        <G
+          clipPath="url(#clip0_1454_30059)"
+          stroke="#fff"
+          strokeLinecap="round"
+          strokeWidth={1.6}
+        >
           <Show
             fallback={<AnimatedIconPaths fillColor={fillColor} />}
             when={!!color}
@@ -101,11 +36,11 @@ const DeleteIcon = ({
           </Show>
         </G>
         <Defs>
-          <ClipPath id="a">
+          <ClipPath id="clip0_1454_30059">
             <Path
-              d="M0 0h17.5v17.5H0z"
-              fill={colors.white}
-              transform="translate(1.25 1.25)"
+              d="M0 0H21.0002V21.0002H0z"
+              // fill="#fff"
+              transform="translate(1.75 1.5)"
             />
           </ClipPath>
         </Defs>
@@ -121,13 +56,13 @@ const IconPaths = ({
   return (
     <>
       <Path
-        d="M2.188 5.932h15.625"
+        d="M2.875 7.117h18.75"
         stroke={color}
         strokeLinecap="round"
         strokeWidth={stroke['md']}
       />
       <Path
-        d="M15.613 5.932H4.383l-.08 1.453a40.948 40.948 0 0 0 .39 8.335 2.457 2.457 0 0 0 2.43 2.093h5.752c1.216 0 2.25-.89 2.43-2.092.413-2.758.544-5.55.39-8.336l-.08-1.453h-.002Z"
+        d="M18.985 7.117H5.51l-.096 1.745a49.137 49.137 0 00.468 10.002 2.948 2.948 0 002.916 2.511H15.7c1.46 0 2.7-1.068 2.916-2.511.495-3.309.653-6.66.468-10.002l-.096-1.745h-.003z"
         fill={fillColor}
         stroke={color}
         strokeLinecap="round"
@@ -135,7 +70,7 @@ const IconPaths = ({
         strokeWidth={stroke['md']}
       />
       <Path
-        d="M6.878 5.931v-.623a3.12 3.12 0 0 1 6.24 0v.625M8.125 9.273v5.173M11.869 9.273v5.173"
+        d="M8.503 7.117V6.37a3.744 3.744 0 017.488 0v.75M10 11.128v6.207M14.492 11.128v6.207"
         stroke={color}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -159,13 +94,13 @@ const AnimatedIconPaths = ({
     <>
       <AnimatedPath
         animatedProps={animatedProps}
-        d="M2.188 5.932h15.625"
+        d="M2.875 7.117h18.75"
         strokeLinecap="round"
         strokeWidth={stroke['md']}
       />
       <AnimatedPath
         animatedProps={animatedProps}
-        d="M15.613 5.932H4.383l-.08 1.453a40.948 40.948 0 0 0 .39 8.335 2.457 2.457 0 0 0 2.43 2.093h5.752c1.216 0 2.25-.89 2.43-2.092.413-2.758.544-5.55.39-8.336l-.08-1.453h-.002Z"
+        d="M18.985 7.117H5.51l-.096 1.745a49.137 49.137 0 00.468 10.002 2.948 2.948 0 002.916 2.511H15.7c1.46 0 2.7-1.068 2.916-2.511.495-3.309.653-6.66.468-10.002l-.096-1.745h-.003z"
         fill={fillColor}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -173,7 +108,7 @@ const AnimatedIconPaths = ({
       />
       <AnimatedPath
         animatedProps={animatedProps}
-        d="M6.878 5.931v-.623a3.12 3.12 0 0 1 6.24 0v.625M8.125 9.273v5.173M11.869 9.273v5.173"
+        d="M8.503 7.117V6.37a3.744 3.744 0 017.488 0v.75M10 11.128v6.207M14.492 11.128v6.207"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={stroke['md']}

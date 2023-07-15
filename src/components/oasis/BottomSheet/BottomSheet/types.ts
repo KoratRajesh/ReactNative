@@ -8,6 +8,7 @@ export interface Props extends Omit<BottomSheetModalProps, 'snapPoints'> {
   backdropOpacity?: number;
   children: ReactElement;
   snapPoints?: (number | string)[];
+  pressBehaviour?: 'close' | 'collapse' | 'none';
 }
 
 export type Ref = BottomSheetModal;

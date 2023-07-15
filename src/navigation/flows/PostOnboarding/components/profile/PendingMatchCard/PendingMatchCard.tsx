@@ -1,4 +1,4 @@
-import { Image, View } from 'react-native';
+import { Dimensions, Image, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -12,11 +12,14 @@ import { FloatingButton, ScrollIndicator } from '@components';
 import { useScrollPercent } from '@hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+
+// import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const PendingMatchCard = ({
   isOnTop = false,
@@ -24,6 +27,26 @@ const PendingMatchCard = ({
   variant,
   onAction,
 }: Props) => {
+  const [scrollStarted, setScrollStarted] = useState(false);
+  console.log(scrollStarted);
+  const [showRive, setShowRive] = useState(false);
+
+  const [showBlockingView, setShowBlockingView] = useState(false);
+  const onTouchStart = () => {
+    // TODO: remove this if check
+    if (!primitiveStorage.getBoolean(MetaInfoStorageKeys.UfoLaunched)) {
+      setScrollStarted(true);
+      scrollRef.current?.scrollTo({
+        animated: true,
+        y: ((Dimensions.get('screen').width - 40) * 4) / 3,
+      });
+      setShowRive(true);
+      setShowBlockingView(true);
+
+      primitiveStorage.set(MetaInfoStorageKeys.UfoLaunched, true);
+    }
+  };
+
   const floatingButtonOpacity = useSharedValue(1);
   const floatingButtonStyle = useAnimatedStyle(() => {
     return {
@@ -80,15 +103,22 @@ const PendingMatchCard = ({
       <ScrollView
         ref={scrollRef}
         bounces={false}
-        scrollEventThrottle={16}
+        scrollEnabled={!showBlockingView}
+        scrollEventThrottle={8}
         showsVerticalScrollIndicator={false}
         onScroll={updateScrollPercent}
+        onTouchStart={onTouchStart}
       >
         <CardContent
           data={data}
           schmoozeMatch={schmoozeMatch}
+          setShowRive={setShowRive}
+          showRive={showRive}
           snoozeMatch={snoozeMatch}
           variant={variant}
+          povAnimationComplete={() => {
+            setShowBlockingView(false);
+          }}
         />
       </ScrollView>
 
@@ -107,6 +137,17 @@ const PendingMatchCard = ({
           onPress={() => schmoozeMatch(true)}
         />
       </Animated.View>
+      {showBlockingView ? (
+        <View
+          style={{
+            position: 'absolute',
+            height: '100%',
+            width: '100%',
+
+            backgroundColor: colors.transparent,
+          }}
+        />
+      ) : null}
     </Animated.View>
   );
 };

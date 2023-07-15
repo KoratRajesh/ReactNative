@@ -12,6 +12,8 @@ import {
   SettingsScreen,
   UserProfileScreen,
   InviteFlowScreen,
+  UGCScreen,
+  SharedScreen,
 } from './screens';
 
 import { ToastProvider } from '@providers';
@@ -43,7 +45,6 @@ const PostOnboardingFlow = () => {
       RNUxcam.default.setUserIdentity(userId.toString());
     }
   }, [userId]);
-  console.log(userId);
   const updateFCMToken = useCallback(async () => {
     const status = await NotificationManager.requestPermission();
     if (!authToken) {
@@ -113,6 +114,11 @@ const PostOnboardingFlow = () => {
           component={InviteFlowScreen}
           name="Invite"
         />
+        <PostOnboardingFlowStack.Screen
+          component={SharedScreen}
+          name="Shared"
+        />
+        <PostOnboardingFlowStack.Screen component={UGCScreen} name="UGC" />
       </PostOnboardingFlowStack.Navigator>
     </ToastProvider>
   );

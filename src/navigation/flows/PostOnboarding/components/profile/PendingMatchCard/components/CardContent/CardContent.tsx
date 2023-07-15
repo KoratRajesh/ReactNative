@@ -30,6 +30,9 @@ const CardContent = ({
   variant,
   schmoozeMatch,
   snoozeMatch,
+  setShowRive,
+  showRive,
+  povAnimationComplete,
 }: // scrollPercent,
 Props) => {
   const { matchDetails, otherUserProfile, matchCompatibility } = data;
@@ -55,8 +58,10 @@ Props) => {
         matchID={otherUserProfile.userId}
         matchName={otherUserProfile.firstName}
         matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+        povAnimationComplete={povAnimationComplete}
         povDetails={matchCompatibility.pov}
-        // scrollPercent={scrollPercent}
+        setShowRive={setShowRive}
+        showRive={showRive}
         variant={variant}
       />
 

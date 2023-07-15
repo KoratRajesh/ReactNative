@@ -7,4 +7,5 @@ export type Props = {
   modalTitle?: string;
   variant?: 'shadow' | 'normal';
   renderItem: ({ item, index }) => JSX.Element;
+  onScrollStart?: () => void;
 };

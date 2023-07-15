@@ -90,7 +90,9 @@ const MemesField = forwardRef<FieldRef>((_, ref) => {
 
       const imageUrl = await uploadImageToCloudinary({
         type: 'USER_MEME',
-        base64: `data:${image.mime};base64,${image.data}`,
+        base64: `data:${
+          image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
+        };base64,${image.data}`,
       });
 
       dispatch({

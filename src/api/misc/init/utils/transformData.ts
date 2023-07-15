@@ -1,0 +1,29 @@
+import { InitData, Init_Raw } from '@types';
+
+const transformInitData = (rawData: Init_Raw) => {
+  const { delete_profile, ugc_terms_and_conditions } = rawData;
+  const transformedData: InitData = {
+    askAQuestionPrompts: rawData.ask_a_question_prompts,
+    deleteProfile: {
+      headerText: delete_profile.header_text,
+      options: delete_profile.options,
+      optionsWithTextbox: delete_profile.options_with_textbox,
+    },
+    gender: rawData.gender,
+    matchWithGender: rawData.match_with_gender,
+    prompt: rawData.prompt,
+    pronouns: rawData.pronouns,
+    reportPost: rawData.report_post,
+    reportProfile: rawData.report_profile,
+    sharePlatforms: rawData.share_platforms,
+    ugcTermsAndConditions: ugc_terms_and_conditions.map((tnc) => {
+      return {
+        iconUrl: tnc.icon_url,
+        text: tnc.text,
+      };
+    }),
+  };
+  return transformedData;
+};
+
+export default transformInitData;

@@ -121,6 +121,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   unlock_dating_switch: boolean;
   user_schmooze_region: string;
   is_whitelisted_user?: boolean;
+  ugc_handle_name?: string;
 }
 
 interface SeedRaw {
@@ -157,6 +158,7 @@ type UserProfilePayloadData = Partial<{
   watchlist: WatchlistPayloadData;
   work: string;
   is_whitelisted_user?: boolean;
+  ugc_handle_name?: string;
 }>;
 
 type GetUserProfileAPI = (payload: BasePayload) => Promise<UserProfile>;
@@ -206,6 +208,7 @@ type SaveUserProfileAPIInputData = Nullable<
       externalSource?: string;
     };
     work: string;
+    ugcHandleName?: string;
   }>
 >;
 

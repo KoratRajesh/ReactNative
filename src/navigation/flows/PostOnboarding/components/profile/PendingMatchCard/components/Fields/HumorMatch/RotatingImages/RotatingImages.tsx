@@ -2,10 +2,11 @@ import { styles } from './styles';
 import { useCallback, useEffect, useMemo } from 'react';
 import { Animated, View } from 'react-native';
 import { Easing } from 'react-native-reanimated';
+import { Image } from 'expo-image';
 import { Props } from './types';
 const RotatingImages = ({ selfPhoto, matchPhoto }: Props) => {
-  const x1 = -12;
-  const x2 = 12;
+  // const x1 = -12;
+  // const x2 = 12;
   const rotateValueHolder = useMemo(() => new Animated.Value(0), []);
 
   const startImageRotateFunction = useCallback(() => {
@@ -22,25 +23,25 @@ const RotatingImages = ({ selfPhoto, matchPhoto }: Props) => {
     startImageRotateFunction();
   }, [startImageRotateFunction]);
 
-  const RotateData1 = rotateValueHolder.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', `${x1}deg`],
-  });
+  // const RotateData1 = rotateValueHolder.interpolate({
+  //   inputRange: [0, 1],
+  //   outputRange: ['0deg', `${x1}deg`],
+  // });
 
-  const RotateData2 = rotateValueHolder.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', `${x2}deg`],
-  });
+  // const RotateData2 = rotateValueHolder.interpolate({
+  //   inputRange: [0, 1],
+  //   outputRange: ['0deg', `${x2}deg`],
+  // });
 
   return (
     <View style={{ flexDirection: 'row' }}>
-      <Animated.Image
-        style={[styles.image, { transform: [{ rotate: RotateData1 }] }]}
+      <Image
+        style={[styles.image, { transform: [{ rotate: '-12deg' }] }]}
         source={{
           uri: selfPhoto,
         }}
       />
-      <Animated.Image
+      <Image
         source={{
           uri: matchPhoto,
         }}
@@ -48,7 +49,7 @@ const RotatingImages = ({ selfPhoto, matchPhoto }: Props) => {
           styles.image,
           { position: 'relative', right: 20 },
           {
-            transform: [{ rotate: RotateData2 }],
+            transform: [{ rotate: '12deg' }],
           },
         ]}
       />

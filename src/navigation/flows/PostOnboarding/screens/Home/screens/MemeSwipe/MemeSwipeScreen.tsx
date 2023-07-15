@@ -2,7 +2,13 @@ import { AppState, Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import { Show, OutlinedText, TopNavIconButton } from '@components';
+import {
+  Show,
+  OutlinedText,
+  TopNavIconButton,
+  BottomSheetRef,
+  BottomSheet,
+} from '@components';
 import {
   CardStack,
   InviteCard,
@@ -18,11 +24,12 @@ import { useQueryClient } from '@providers';
 
 import {
   useAppAvailabilityStatusQuery,
+  useFetchMemeOfficerData,
   useMatchEquationQuery,
   useSwipeableContent,
   useSwipeContentMutation,
 } from '@hooks';
-
+// import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { MemeSwipeCountManager } from '@managers';
 import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
 
@@ -31,6 +38,8 @@ import styles from './styles';
 
 import type { MemeSwipeAction, Props } from './types';
 import type { MemeSwipeableItem, PromoSwipeableItem } from '@types';
+import { useRef } from 'react';
+import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -42,23 +51,47 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     data: appAvailabilityStatus,
     isLoading: isAppAvailabilityStatusLoading,
   } = useAppAvailabilityStatusQuery({});
-  // const { data: forceUpdate } = useForceUpdateQuery();
-
-  // useEffect(() => {
-  //   if (forceUpdate ?? false) {
-  //     Alert.alert(
-  //       'Alert Title',
-  //       'My Alert Msg',
-  //       [{ text: 'Update', onPress: () => console.log('OK Pressed') }],
-  //       { cancelable: false, onDismiss: () => console.log('dismissed'), }
-  //     );
-  //   }
-  // }, [forceUpdate]);
+  useFetchMemeOfficerData({});
 
   const navigateToProfileScreen = () =>
     navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
   const navigateToMemePreferencesScreen = () =>
     navigation.navigate('MemePreferences');
+  const navigateToMemeProfile = () =>
+    navigation.navigate('UGC', { screen: 'MemeProfile' });
+  const { data: ugcUser } = useFetchMemeOfficerData({
+    select: (data) => data.ugcUser,
+  });
+  const navigateToAddMemes = (images) => {
+    navigation.navigate('UGC', {
+      screen: 'AddTag',
+      params: { images },
+    });
+  };
+  // const navigateToUgc = () => {
+  //   const tncAgreed = primitiveStorage.getBoolean(
+  //     MetaInfoStorageKeys.UgcTnCAgreed
+  //   );
+  //   if (tncAgreed) {
+  //     navigateToMemeProfile();
+  //   } else {
+  //     navigation.navigate('UGC', { screen: 'TnC' });
+  //   }
+  // };
+
+  const navigateToCreateHandle = () => {
+    navigation.navigate('UserProfile', { screen: 'CreateHandle' });
+  };
+
+  // const onPressPlusIcon = () => {
+  //   if (ugcUser?.handleName) {
+  //     navigateToUgc();
+  //   } else {
+  //     ugcSheetRef.current?.present();
+  //   }
+  // };
+
+  const ugcSheetRef = useRef<BottomSheetRef>(null);
 
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
@@ -70,6 +103,11 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
               Schmooze
             </OutlinedText>
           </View>
+
+          {/* <TopNavIconButton
+            icon={<PlusIcon color={colors.steelBlue} size={dimensions[4]} />}
+            onPress={onPressPlusIcon}
+          /> */}
 
           <TopNavIconButton
             icon={
@@ -93,6 +131,15 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
           </Show>
         </View>
       </View>
+      <BottomSheet ref={ugcSheetRef}>
+        <MemeOfficerCard
+          navigateToAddMemes={navigateToAddMemes}
+          navigateToCreateHandle={navigateToCreateHandle}
+          navigateToMemeProfile={navigateToMemeProfile}
+          parent="meme swipe"
+          user={ugcUser!}
+        />
+      </BottomSheet>
     </MemeShareSheetProvider>
   );
 };
@@ -163,7 +210,11 @@ const ContentContainer = () => {
         break;
       case 'SHARE':
         if (!args.data.isPromo) {
-          showMemeShareSheet(args.data);
+          showMemeShareSheet({
+            id: args.data.id,
+            shareUrl: args.data.shareUrl,
+            type: args.data.type,
+          });
         }
         break;
     }

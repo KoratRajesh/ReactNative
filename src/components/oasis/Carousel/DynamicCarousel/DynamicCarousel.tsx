@@ -54,7 +54,6 @@ import { styles } from './styles';
                   onPress={showModal}
                 />
               </View>
-              <LinearGradient
                 end={[0, 1]}
                 locations={[0, 0.0727, 0.1197, 0.1627]}
                 start={[0, 0]}
@@ -80,6 +79,7 @@ const DynamicCarousel = React.forwardRef<ICarouselInstance, Props>(
       modalTitle,
       paginationEnabled = true,
       renderItem,
+      onScrollStart,
     },
     ref
   ) => {
@@ -111,11 +111,14 @@ const DynamicCarousel = React.forwardRef<ICarouselInstance, Props>(
           panGestureHandlerProps={{
             activeOffsetX: [-10, 10],
           }}
-          onScrollBegin={() => setBorderRadius((prev) => prev - 12)}
           onScrollEnd={() => setBorderRadius(12)}
           onProgressChange={(_, absoluteProgress) =>
             (progressValue.value = absoluteProgress)
           }
+          onScrollBegin={() => {
+            setBorderRadius((prev) => prev - 12);
+            if (onScrollStart) onScrollStart();
+          }}
         />
         <Show when={condition}>
           <View style={styles.paginationContainer}>

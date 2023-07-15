@@ -52,7 +52,14 @@ const QueryKeyGenerator = {
   ForceUpdate: () => ['meta', 'forceUpdate'],
   // Misc
   ContactList: () => ['misc', 'contactList'],
+  InitData: () => ['misc', 'init'],
   ContactSearch: (searchTerm: string) => ['misc', 'contactList', searchTerm],
+
+  // UGC
+  UgcTags: () => ['ugc', 'tags'],
+  UgcMemeOfficer: () => ['ugc', 'meme officer'],
+  UgcTagsSearch: (searchTerm: string) => ['ugc', 'searchTags', searchTerm],
+  MyUgcMemesData: () => ['ugc', 'memes'],
 } as const;
 
 export default QueryKeyGenerator;

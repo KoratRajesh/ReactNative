@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import { dimensions } from '@foundation';
 
@@ -8,6 +8,13 @@ const styles = StyleSheet.create({
   carouselWrapper: {
     aspectRatio: 4 / 5,
     width: '100%',
+  },
+  pressablePlay: {
+    aspectRatio: 1,
+    height: 64,
+    left: Dimensions.get('screen').width / 2 - 32,
+    position: 'absolute',
+    top: '50%',
   },
   tileCover: { ...StyleSheet.absoluteFillObject },
   tileImage: { flex: 1 },

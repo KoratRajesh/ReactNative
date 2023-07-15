@@ -1,4 +1,4 @@
-import type { Gender, MatchReasonRaw, MemeVibeRaw } from '@types';
+import { Gender } from '@types';
 
 interface GetAllMatchesAPIPayload {
   abortSignal?: AbortSignal;
@@ -6,78 +6,124 @@ interface GetAllMatchesAPIPayload {
   appState: 'HAS_OPENED_APP' | 'IS_USING_APP';
 }
 
-interface ArtistRaw {
-  external_id: string;
-  external_source: string;
-  id: number;
-  name: string;
-  thumbnail_url: string;
-  title: string;
+interface GetAllMatchesAPIResponse {
+  success: boolean;
+  data: DataRaw;
 }
 
-interface WatchlistItemRaw {
-  external_id: number;
-  external_source: string;
-  id: number;
-  name: string;
-  thumbnail_url: string;
-  title: string;
+interface DataRaw {
+  successful_matches: MatchRaw[];
+  pending_matches: MatchRaw[];
+  schmoozed_you_matches: MatchRaw[];
+  match_widget: MatchWidgetRaw;
+}
+
+interface MatchWidgetRaw {
+  show_widget: boolean;
+  widget_details: WidgetDetailsRaw;
+}
+
+interface WidgetDetailsRaw {
+  show_progress_bar?: boolean;
+  progress_bar_state?: ProgressBarStateRaw;
+  reacted_schmooze?: ReactedSoozeRaw;
+  reacted_snooze?: ReactedSoozeRaw;
+}
+
+interface ProgressBarStateRaw {
+  widget_text?: string;
+  meme_swipes?: number;
+  widget_user_photos?: string[];
+}
+
+interface ReactedSoozeRaw {
+  widget_text?: string;
+  widget_user_photos?: string[];
 }
 
 interface MatchRaw {
-  artists?: ArtistRaw[];
-  bio?: string;
-  chatroomId?: string;
-  dob: string;
-  first_name: string;
-  gallery?: string[];
-  gender: Gender;
+  other_user_profile: OtherUserProfileRaw;
+  match_details: MatchDetailsRaw;
+  match_compatibility: MatchCompatibilityRaw;
+}
+
+interface MatchCompatibilityRaw {
+  pov: PovRaw[];
+}
+
+interface PovRaw {
+  post_id: number;
+  content_url: string;
+  prompt: string;
+}
+
+interface MatchDetailsRaw {
   humor_match_percentage: number;
-  location_text?: string;
-  match_reasons?: MatchReasonRaw[];
-  match_tags?: MemeVibeRaw[];
-  memes?: string[];
-  other_user_meta?: { note_text: string };
-  other_user_status?: boolean;
-  profile_photo: string;
-  prompt?: string;
-  pronouns?: string[];
-  school?: string;
-  ugc_user_data?: {
-    right_swipes: string;
-    badge_url: string;
-    total_memes: string;
-    rank: number;
-    state: string;
-  };
+  chatroom_id: string;
+  other_user_status: boolean;
+  other_user_meta: OtherUserMetaRaw;
+  location_text: string;
+}
+
+interface OtherUserMetaRaw {
+  note_text: string;
+}
+
+interface OtherUserProfileRaw {
+  prompt: string;
+  pronouns: string[];
+  user_media: UserMediaRaw[];
+  dob: Date;
   user_id: number;
-  watchlist?: WatchlistItemRaw[];
-  work?: string;
+  bio: string;
+  first_name: string;
+  gender: Gender;
+  ugc_user_data: UgcUserDataRaw;
+  watchlist: WatchlistRaw[];
+  artists: ArtistRaw[];
+  memes: string[];
+  is_profile_verified: boolean;
+  occupational_status: string;
+  work: string;
+  school: string;
 }
 
-interface WidgetStateRaw {
-  widget_text: string;
-  widget_user_photos: string[];
+interface ArtistRaw {
+  id: number;
+  external_id: string;
+  external_source: string;
+  title: string;
+  name: string;
+  thumbnail_url: string;
 }
 
-interface GetAllMatchesAPIResponse {
-  success: boolean;
-  data: {
-    pending_matches: MatchRaw[];
-    schmoozed_you_matches: MatchRaw[];
-    show_widget: boolean;
-    widget_details: {
-      show_progress_bar: boolean;
-      progress_bar_state: WidgetStateRaw & { meme_swipes: number };
-      reacted_schmooze: WidgetStateRaw;
-      reacted_snooze: WidgetStateRaw;
-    };
-  };
+interface UgcUserDataRaw {
+  right_swipes: string;
+  badge_url: string;
+  total_memes: string;
+  rank: number;
+  state: string;
 }
 
-export type {
+interface UserMediaRaw {
+  photo_url: string;
+  user_media_id: number;
+  media_type: string;
+}
+
+interface WatchlistRaw {
+  id: number;
+  external_id: number;
+  external_source: string;
+  title: string;
+  name: string;
+  thumbnail_url: string;
+  type: string;
+}
+
+export {
   GetAllMatchesAPIPayload,
   GetAllMatchesAPIResponse,
   MatchRaw,
-  WidgetStateRaw,
+  MatchWidgetRaw,
 };

@@ -3,7 +3,7 @@ import getImageFromGallery from './getImageFromGallery';
 const getProfilePicFromGallery = async () => {
   const { height } = Dimensions.get('screen');
   const image = await getImageFromGallery({
-    pickerOptions: { includeBase64: true },
+    pickerOptions: { mediaType: 'photo' },
     cropperOptions: {
       compressImageQuality: 0.8,
       height,
