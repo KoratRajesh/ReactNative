@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { randomUUID } from 'expo-crypto';
@@ -8,7 +9,9 @@ import {
   BackWithShaftIcon,
   BottomMenuSheet,
   BottomMenuSheetRef,
+  BottomSheet,
   BottomSheetProvider,
+  BottomSheetRef,
   Chip,
   Divider,
   ScreenFrame,
@@ -20,24 +23,19 @@ import {
   AddTagSection,
   ExtraMemes,
   Footer,
+  MemeFailBottomSheet,
   MenuSheetContent,
   TopMeme,
 } from './components';
 
 import { styles } from './styles';
 import type { Props } from './types';
-import {
-  useFetchUgcTags,
-  useModalDisclosure,
-  useUploadMemeMutation,
-} from '@hooks';
+import { useFetchUgcTags, useUploadMemeMutation } from '@hooks';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSelectedMemes } from './hooks';
 import type { State, InitialState } from './hooks';
 import ImageCropPicker from 'react-native-image-crop-picker';
-import { useRef, useState } from 'react';
 import { uploadImageToCloudinary } from '@api';
-import { ImageListModal } from '@navigation/flows/PostOnboarding/components';
 
 const AddTag = ({ navigation, route }: Props) => {
   const { data: tags } = useFetchUgcTags({
@@ -76,14 +74,12 @@ const AddTag = ({ navigation, route }: Props) => {
   } = useSelectedMemes(initialState);
 
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const errorSheetRef = useRef<BottomSheetRef>(null);
   const canPublish = isDataPublishable() && !isLoading;
 
   const filteredMemes = selectedPhotos.filter(
     (meme) => meme.uuid === currentMeme.uuid
   );
-
-  const { closeModal, isModalOpen, openModal, initialVisibleIndex } =
-    useModalDisclosure();
 
   const onAddPress = async (maxFiles: number) => {
     const memes = await ImageCropPicker.openPicker({
@@ -109,7 +105,7 @@ const AddTag = ({ navigation, route }: Props) => {
         } as State;
       })
     );
-    addMeme(data);
+    addMeme(data.slice(0, maxFiles));
   };
 
   const navigateToSearchScreen = () => {
@@ -153,31 +149,33 @@ const AddTag = ({ navigation, route }: Props) => {
 
   const onPressUpload = async () => {
     setIsLoading(true);
+
     const memeData = getMemeData();
     const user_memes = await Promise.all(
       memeData.map(async (meme) => {
+        const localMeme = meme;
+
         const url = await uploadImageToCloudinary({
-          type: 'USER_PIC',
+          type: 'USER_MEME',
           base64: `data:${
-            meme.url.mime.startsWith('image') ? 'image/png' : 'video/mp4'
-          };base64,${meme.url.data}`,
+            localMeme.url.mime.startsWith('image') ? 'image/png' : 'video/mp4'
+          };base64,${localMeme.url.data}`,
         });
+        // setPublishedMemes(prev => [meme as State, ...prev])
         return {
-          tags: meme.tags,
-          type: meme.type,
+          tags: localMeme.tags,
+          type: localMeme.type,
           url,
         };
       })
     );
-    await mutateAsync({ payload: { user_memes } });
     setIsLoading(false);
+    await mutateAsync({ payload: { user_memes } });
   };
 
   const currentIndex = selectedPhotos.findIndex(
     (item) => item.uuid === currentMeme.uuid
   );
-  const imageList = getMemeData()[currentIndex].url.path;
-  const showModal = () => openModal(currentIndex);
 
   const renderSelectableTags = filteredMemes.map((item) =>
     item.tags.map((tag, index) => {
@@ -208,7 +206,9 @@ const AddTag = ({ navigation, route }: Props) => {
       );
     })
   );
-
+  useEffect(() => {
+    // errorSheetRef.current?.present();
+  }, []);
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={[colors.white, colors.white]}>
@@ -231,15 +231,32 @@ const AddTag = ({ navigation, route }: Props) => {
               currentIndex={currentIndex}
               currentMeme={currentMeme}
               totalMemes={selectedPhotos.length}
-              onImagePress={showModal}
               onPressRemove={crossButtonPress}
+              onImagePress={() => {
+                navigation.navigate('Shared', {
+                  screen: 'SingleMeme',
+                  params: {
+                    meme: {
+                      bookmark: true,
+                      id: 0,
+                      shareUrl: currentMeme.local.path,
+                      type:
+                        currentMeme.local.mime.slice(0, 5) === 'image'
+                          ? 'image'
+                          : 'video',
+                      url: currentMeme.local.path,
+                      ugcMemeId: 0,
+                    },
+                  },
+                });
+              }}
             />
             <AddTagSection
               navigateToSearchScreen={navigateToSearchScreen}
               removeTag={(tag) => removeSearchTag(currentMeme.uuid, tag)}
               tags={currentMeme.searchTags}
             />
-            {renderSelectableTags}
+            {currentMeme.searchTags.length > 0 ? renderSelectableTags : null}
           </ScrollView>
         </View>
         <ExtraMemes
@@ -260,14 +277,9 @@ const AddTag = ({ navigation, route }: Props) => {
             onPressUpdatePhoto={onPressUpdatePhoto}
           />
         </BottomMenuSheet>
-        <ImageListModal
-          imageList={[imageList]}
-          isVisible={isModalOpen}
-          title=""
-          type={currentMeme.local.mime}
-          visibleTileIndex={initialVisibleIndex}
-          onClose={closeModal}
-        />
+        <BottomSheet ref={errorSheetRef} snapPoints={['100%']}>
+          <MemeFailBottomSheet />
+        </BottomSheet>
       </ScreenFrame>
     </BottomSheetProvider>
   );

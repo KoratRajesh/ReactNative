@@ -81,7 +81,7 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
         </View>
 
         <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
-          <BaseButton label={'Yaay!'} onPress={onSubmit} />
+          <BaseButton label={"Let's go"} onPress={onSubmit} />
         </View>
       </View>
     </ScreenFrame>

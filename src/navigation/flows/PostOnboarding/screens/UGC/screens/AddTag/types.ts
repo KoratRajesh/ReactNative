@@ -1,4 +1,9 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { UGCScreenStackParamList } from '../../types';
+import { CompositeScreenProps } from '@react-navigation/native';
+import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 
-export type Props = NativeStackScreenProps<UGCScreenStackParamList, 'AddTag'>;
+export type Props = CompositeScreenProps<
+  NativeStackScreenProps<UGCScreenStackParamList, 'AddTag'>,
+  NativeStackScreenProps<PostOnboardingFlowStackParamList>
+>;

@@ -26,6 +26,11 @@ const TnCScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
+  const navigateToPreviousScreen = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
 
   const onProceed = async () => {
     const memes = await ImageCropPicker.openPicker({
@@ -49,7 +54,7 @@ const TnCScreen = ({ navigation }: Props) => {
       })
     );
     primitiveStorage.set(MetaInfoStorageKeys.UgcTnCAgreed, true);
-    navigation.navigate('AddTag', { images });
+    navigation.navigate('AddTag', { images: images.slice(0, 4) });
   };
 
   return (
@@ -58,6 +63,7 @@ const TnCScreen = ({ navigation }: Props) => {
         <View style={styles.header}>
           <TopNavIconButton
             icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
+            onPress={navigateToPreviousScreen}
           />
         </View>
         <View style={styles.innerWrapper}>
@@ -72,11 +78,12 @@ const TnCScreen = ({ navigation }: Props) => {
             <FlatList
               data={data}
               renderItem={TnCItem}
+              scrollEnabled={false}
               showsVerticalScrollIndicator={false}
             />
           </View>
           <View style={buttonWrapperStyle}>
-            <BaseButton label="Continue & Proceed" onPress={onProceed} />
+            <BaseButton label="Accept & Continue" onPress={onProceed} />
           </View>
         </View>
       </View>

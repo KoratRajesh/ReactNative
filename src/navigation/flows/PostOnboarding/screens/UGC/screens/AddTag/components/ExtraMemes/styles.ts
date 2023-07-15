@@ -18,12 +18,23 @@ const styles = StyleSheet.create({
     marginTop: 6,
     paddingHorizontal: dimensions[5],
   },
-  image: { borderRadius: dimensions[2], flex: 1 },
+  image: {
+    backgroundColor: colors.black,
+    borderRadius: dimensions[2],
+    flex: 1, // opacity: 0.5,
+  },
   imageView: {
     aspectRatio: 1,
     borderRadius: dimensions[2],
     marginRight: dimensions[4],
     width: dimensions[15],
+  },
+  tick: {
+    aspectRatio: 1,
+    height: dimensions[5],
+    left: dimensions[5],
+    position: 'absolute',
+    top: dimensions[5],
   },
 });
 

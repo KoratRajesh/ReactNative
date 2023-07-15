@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import { View } from 'react-native';
+import { View, RefreshControl } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FlatList, RefreshControl } from 'react-native-gesture-handler';
+import { FlatList } from 'react-native-gesture-handler';
 import * as FileSystem from 'expo-file-system';
 import Animated from 'react-native-reanimated';
 import ImageCropPicker from 'react-native-image-crop-picker';
@@ -40,17 +40,16 @@ const MemeProfileScreen = ({ navigation }: Props) => {
   const scrollRef = useRef<FlatList>(null);
   const duplicateSheetRef = useRef<BottomSheetRef>(null);
 
-  const { data } = useFetchMemeOfficerData({});
+  const { data, refetch: refetchOfficerData } = useFetchMemeOfficerData({});
   const {
     data: memes,
     refetch,
     isRefetching,
   } = useFetchUgcMemes({ offset: 0 });
+
   useRefreshOnScreenFocus(refetch);
   const navigateToPrevScreen = () => {
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-    }
+    navigation.navigate('Home', { screen: 'MemeSwipe' });
   };
 
   const onAddMemes = async () => {
@@ -74,7 +73,7 @@ const MemeProfileScreen = ({ navigation }: Props) => {
         };
       })
     );
-    navigation.navigate('AddTag', { images });
+    navigation.navigate('AddTag', { images: images.slice(0, 4) });
   };
 
   const onPressDuplicate = () => {
@@ -107,28 +106,45 @@ const MemeProfileScreen = ({ navigation }: Props) => {
                 totalMemes={data.ugcUser.totalMemes}
                 type={data.ugcUser.type}
               />
-              <View style={styles.metrics}>
-                <Animated.View
-                  style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}
-                >
-                  <ProfileIcon color={colors.steelBlue} />
-                  <StyledText variant="b2-m">
-                    @{data.ugcUser.handleName}
-                  </StyledText>
-                  <Image
-                    source={require('@images/UGCFlow/flyingDodge.webp')}
-                    style={styles.dodge}
-                  />
-                </Animated.View>
-                <Animated.View
-                  style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}
-                >
-                  <UptrendIcon color={colors.steelBlue} />
-                  <StyledText variant="b2-m">
-                    {data.ugcUser.engagementMetrics.usersReached} users reached
-                  </StyledText>
-                </Animated.View>
-              </View>
+              <Show when={data.ugcUser.type === 'UGC_FEATURED_CREATOR'}>
+                <View style={styles.metrics}>
+                  <Animated.View
+                    style={{
+                      flexDirection: 'row',
+                      gap: 8,
+                      alignItems: 'center',
+                    }}
+                  >
+                    <ProfileIcon color={colors.steelBlue} />
+                    <StyledText variant="b2-m">
+                      @{data.ugcUser.handleName}
+                    </StyledText>
+                    <Image
+                      source={require('@images/UGCFlow/flyingDodge.webp')}
+                      style={styles.dodge}
+                    />
+                  </Animated.View>
+                  <Animated.View
+                    style={{
+                      flexDirection: 'row',
+                      gap: 8,
+                      alignItems: 'center',
+                    }}
+                  >
+                    <Show
+                      when={data.ugcUser.engagementMetrics.usersReached != '0'}
+                    >
+                      <>
+                        <UptrendIcon color={colors.steelBlue} />
+                        <StyledText variant="b2-m">
+                          {data.ugcUser.engagementMetrics.usersReached} users
+                          reached
+                        </StyledText>
+                      </>
+                    </Show>
+                  </Animated.View>
+                </View>
+              </Show>
             </View>
             <View
               style={{
@@ -143,15 +159,15 @@ const MemeProfileScreen = ({ navigation }: Props) => {
                 source={require('@images/UGCFlow/flashIcon.webp')}
                 style={{ height: 16, width: 12 }}
               />
-              <StyledText>Your recent memes</StyledText>
+              <StyledText variant="h4">Your recent memes</StyledText>
             </View>
             <Show
               fallback={<MemeListFallback onAddMemes={onAddMemes} />}
-              when={!!memes}
+              when={memes.length > 0}
             >
               <FlatList
                 ref={scrollRef}
-                bounces={false}
+                // bounces={false}
                 data={memes}
                 keyExtractor={(_, index) => index.toString()}
                 numColumns={2}
@@ -160,7 +176,10 @@ const MemeProfileScreen = ({ navigation }: Props) => {
                 refreshControl={
                   <RefreshControl
                     refreshing={isRefetching}
-                    onRefresh={refetch}
+                    onRefresh={() => {
+                      refetch();
+                      refetchOfficerData();
+                    }}
                   />
                 }
                 renderItem={({ item }) => {

@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { styles } from './styles';
 import { BaseButton, Show, StyledText, UploadIcon } from '@components';
 import FeaturedTitle from '../FeaturedTitle';
@@ -45,18 +45,20 @@ const MemeOfficerCard = ({
         };
       })
     );
-    navigateToAddMemes(images);
+    navigateToAddMemes(images.slice(0, 4));
   };
 
   return (
-    <View style={[styles.container, backgroundStyles]}>
+    <Pressable
+      style={[styles.container, backgroundStyles]}
+      onPress={navigateToMemeProfile}
+    >
       <View style={styles.innerWrapper}>
-        <Show when={user.type === 'UGC_FEATURED_CREATOR'}>
-          <FeaturedTitle
-            navigateToMemeProfile={navigateToMemeProfile}
-            totalMemes={user.totalMemes}
-          />
-        </Show>
+        <FeaturedTitle
+          navigateToMemeProfile={navigateToMemeProfile}
+          state={user.state}
+          type={user.type}
+        />
         <EngagementCard
           badgeUrl={user.badgeUrl}
           parent={parent}
@@ -64,9 +66,17 @@ const MemeOfficerCard = ({
           totalMemes={user.totalMemes}
           type={user.type}
         />
-        <Show when={user.type === 'UGC_FEATURED_CREATOR'}>
+        <Show
+          when={user.type === 'UGC_FEATURED_CREATOR'}
+          fallback={
+            <StyledText style={styles.metaText} variant="b1-m">
+              Upload the funniest memes every day into our Memeverse
+            </StyledText>
+          }
+        >
           <StyledText style={styles.metaText} variant="b1-m">
-            Uploads memes to help Schmoozes find love!
+            Welcome to Schmooze’s creator program! Get started with your own
+            exclusive creator handle :{`)`}
           </StyledText>
         </Show>
       </View>
@@ -82,7 +92,7 @@ const MemeOfficerCard = ({
       >
         <UploadMemesButton onPressUpload={onPressUpload} />
       </Show>
-    </View>
+    </Pressable>
   );
 };
 

@@ -7,7 +7,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.white,
     borderRadius: dimensions[2],
-    padding: dimensions[1],
+    padding: dimensions[1.5],
+  },
+  text: {
+    flexWrap: 'wrap',
+    flex: 1,
   },
   wrapper: {
     alignItems: 'center',
@@ -16,7 +20,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[3],
     marginBottom: dimensions[2],
-    padding: dimensions[1],
+    padding: dimensions[3],
   },
 });
 

@@ -6,7 +6,7 @@ const Footer = ({ canPublish, isLoading, onPressUpload }: Props) => {
   return (
     <View style={styles.footer}>
       <StyledText style={styles.footerText} variant="b2-m">
-        Tag Memes to publish
+        Tag memes to publish
       </StyledText>
       <BaseButton
         icon={<UploadIcon />}
