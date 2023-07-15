@@ -119,6 +119,24 @@ const ContentContainer = ({
           shareCount: lastStatus.share_count,
           vibingWithCount: lastStatus.vibing_with_count,
           sessionId: lastStatus.session_id,
+          inviteForLaunch: lastStatus.invite_for_launch && {
+            state: lastStatus.invite_for_launch?.state,
+            copies: {
+              SELF: {
+                header: lastStatus.invite_for_launch?.copies?.SELF?.header,
+                body: lastStatus.invite_for_launch?.copies?.SELF?.body,
+                rsvpText: lastStatus.invite_for_launch?.copies?.SELF?.rsvp_text,
+                waMeLink:
+                  lastStatus.invite_for_launch?.copies?.SELF?.wa_me_link,
+              },
+              FRIENDS: {
+                header: lastStatus.invite_for_launch?.copies?.FRIENDS?.header,
+                body: lastStatus.invite_for_launch?.copies?.FRIENDS?.body,
+                rsvpText:
+                  lastStatus.invite_for_launch?.copies?.FRIENDS?.rsvp_text,
+              },
+            },
+          },
         };
       }
     );
@@ -231,19 +249,19 @@ const ContentContainer = ({
       </MatchWidgetVisibilityDetector> */}
       <View style={styles.inviteProgressWrapper}>
         <StyledText variant="b2-m">
-          Swipe memes to identify your vibe
+          {`Memes will guide you home. Swipe them as you like it.`}
         </StyledText>
         <View
           style={{
             flex: 1,
-            width: '90%',
+            // width: '90%',
             flexDirection: 'row',
             alignItems: 'center',
             gap: dimensions[1.5],
           }}
         >
           <ProgressBar progress={progress * 100} />
-          <StyledText variant="c1-m">💗</StyledText>
+          <StyledText variant="h3">💗</StyledText>
         </View>
       </View>
       <Show when={!isError}>

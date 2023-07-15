@@ -1,6 +1,7 @@
 {
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
+    "experimentalDecorators": true,
     "skipLibCheck": true,
     "baseUrl": "./src/",
     "strictNullChecks": true,
@@ -15,6 +16,8 @@
       "@gif/*": ["./assets/gif/*"],
       "@hooks": ["./hooks/index"],
       "@hooks/*": ["./hooks/*"],
+      "@db": ["./db/index"],
+      "@db/*": ["./db/*"],
       "@images/*": ["./assets/images/*"],
       "@lottie/*": ["./assets/lottie/*"],
       "@managers": ["./managers/index"],

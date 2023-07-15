@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { BaseButton, StyledText, TextField } from '@components';
 import CountryCodeText from '../CountryCodeText';
@@ -7,11 +7,12 @@ import CountryCodeText from '../CountryCodeText';
 import { useOTPConfirmationSetter } from '../../../../providers';
 import { useAuth } from '@hooks';
 
-import { Logger } from '@utils';
+import { getDeviceKey, Logger } from '@utils';
 
 import styles from './styles';
 
 import type { Props } from './types';
+import useWelcomeApiMutation from '@hooks/metaData/useWelcomeApiMutation';
 
 const NUMBER_LENGTH = 10;
 
@@ -25,11 +26,16 @@ const Form = ({ onSubmit }: Props) => {
     isSavingNumber: false,
     errorMessage: null,
   });
-
+  const { mutate } = useWelcomeApiMutation({});
   const setOtpConfirmation = useOTPConfirmationSetter();
   const sendOtp = useAuth((auth) => auth.sendOtpForNumber);
 
   const saveNumber = async () => {
+    mutate({
+      phoneNumber: `+91${number}`,
+      deviceKey: await getDeviceKey(),
+      platformName: Platform.OS,
+    });
     if (onSubmit) {
       try {
         setSigningInData((oldData) => ({ ...oldData, isSavingNumber: true }));

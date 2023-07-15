@@ -3,7 +3,7 @@ import firestore from '@react-native-firebase/firestore';
 import { InfiniteData } from '@tanstack/react-query';
 
 import { useSignInStatus } from '../../auth';
-import { useQueryClient } from '@providers';
+import { useDatabase, useQueryClient } from '@providers';
 
 import {
   addNewMessageToPages,
@@ -14,6 +14,10 @@ import {
 import { QueryKeyGenerator } from '@utils';
 
 import type { Message, MessageRaw } from '@types';
+import {
+  addMessagesToDB,
+  removeMessageFromDB,
+} from '../useChatListQuery/utils';
 
 /**
  * @description
@@ -26,17 +30,16 @@ const useRoomMessageSubscription = (
 ) => {
   const { isSignedIn } = useSignInStatus();
   const queryClient = useQueryClient();
-
+  const database = useDatabase();
   useEffect(() => {
     if (isSignedIn) {
       const query = firestore()
         .collection('chatrooms_v2')
         .doc(chatRoomId)
-        .collection('chats')
-        .where('updated_at', '>=', 0);
+        .collection('chats');
 
       // Listens to changes in Firestore document and updates query cache.
-      const unsubscribe = query.onSnapshot((snapshot) => {
+      const unsubscribe = query.onSnapshot(async (snapshot) => {
         const queryKey = QueryKeyGenerator.ChatMessages(chatRoomId);
         const currentQueryData =
           queryClient.getQueryData<InfiniteData<Message[]>>(queryKey);
@@ -47,8 +50,8 @@ const useRoomMessageSubscription = (
         let updatedPages = currentQueryData.pages;
         snapshot.docChanges().forEach((changedSnapshot) => {
           const messageUpdateRaw = changedSnapshot.doc.data() as MessageRaw;
+
           const messageUpdate = transformRawMessage({
-            mediaPreviewWidth,
             rawMessage: messageUpdateRaw,
           });
 
@@ -77,17 +80,28 @@ const useRoomMessageSubscription = (
               updatedPages = updateMessageInPages(messageUpdate, updatedPages);
             }
 
-            queryClient.setQueryData(queryKey, {
-              ...currentQueryData,
-              pages: updatedPages,
-            });
+            if (messageUpdate.isDeleted) {
+              removeMessageFromDB({
+                database,
+                messageId: messageUpdate.messageId,
+              });
+            }
           }
+        });
+        await addMessagesToDB({
+          database,
+          messages: updatedPages.flat(1),
+          chatroomId: chatRoomId,
+        });
+        queryClient.setQueryData(queryKey, {
+          ...currentQueryData,
+          pages: updatedPages,
         });
       });
 
       return unsubscribe;
     }
-  }, [chatRoomId, isSignedIn, queryClient, mediaPreviewWidth]);
+  }, [chatRoomId, isSignedIn, queryClient, mediaPreviewWidth, database]);
 };
 
 export default useRoomMessageSubscription;

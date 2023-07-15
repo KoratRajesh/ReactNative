@@ -1,4 +1,10 @@
-import { ActivityIndicator, View } from 'react-native';
+import {
+  ActivityIndicator,
+  LayoutAnimation,
+  Platform,
+  UIManager,
+  View,
+} from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 
 import { Show } from '@components';
@@ -6,12 +12,17 @@ import Message from '../Message';
 
 import { useChatMessagesQuery } from '@hooks';
 
-import { getMessageType } from '../../../../utils';
-
 import styles from './styles';
 import { colors, gridSystem } from '@foundation';
 
 import type { Props } from './types';
+import { useDatabase } from '@providers';
+import { useEffect, useRef, useState } from 'react';
+import { Q } from '@nozbe/watermelondb';
+import { Message as DBMessage } from '@db';
+
+import { Message as ChatMessage } from '@types';
+import { getIsOnSameDay } from '@utils';
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -27,18 +38,107 @@ const MessageList = ({
   });
   const messagesList = data?.pages.flat(1) ?? [];
 
+  const database = useDatabase();
+
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const listRef = useRef<FlashList<ChatMessage> | null>(null);
+
+  // useEffect(() => {
+  //   DeviceEventEmitter.addListener('sentMessage', (message: ChatMessage) => {
+  //     const newMessage = message as ChatMessage;
+  //     if (newMessage.type === 'dateStamp') return;
+  //     console.log('newMessage', newMessage);
+  //     const contains =
+  //       chatMessages.length === 0
+  //         ? false
+  //         : chatMessages[0].type === 'dateStamp'
+  //         ? false
+  //         : chatMessages[0].messageId === newMessage.messageId;
+  //     if (!contains) {
+  //       setChatMessages((prevMessages) => [newMessage, ...prevMessages]);
+  //       console.log('adding');
+  //     }
+  //   });
+  // }, []);
+
+  useEffect(() => {
+    database
+      .get('messages')
+      .query(
+        Q.where('chatroom_id', Q.eq(chatRoomId)),
+        Q.sortBy('created_at', Q.desc)
+      )
+      .then((messages) => {
+        processMessages(messages as DBMessage[]);
+      });
+  }, [database, chatRoomId, data]);
+
+  const processMessages = (messages: DBMessage[]) => {
+    const parsedMessages: ChatMessage[] = [];
+
+    let nextMessageTime = null;
+    for (let index = 0; index < messages.length; index++) {
+      const doc = messages[index];
+
+      const currentMessageTime = doc.createdAt;
+      const isOnSameDay = nextMessageTime
+        ? getIsOnSameDay(nextMessageTime, currentMessageTime)
+        : false;
+
+      /**
+       * This block appends an extra object representing day breaks in messages if the
+       * current message was the first to be sent on a new day.
+       *
+       * If the current message is "humor match card", it is the first message in the
+       * chatroom. The first exchanged message comes after this message. So, if a
+       * message exists after humor match card, the date of first message also needs to
+       * be displayed.
+       *
+       * The second check ensures that timestamp data is added only if current message
+       * is not last in the chatroom and the current and next message are sent on
+       * different days.
+       */
+      if (
+        nextMessageTime &&
+        (doc.type === 'humorMatchCard' || (index !== 0 && !isOnSameDay))
+      ) {
+        parsedMessages.push({
+          type: 'dateStamp',
+          time: nextMessageTime,
+        });
+      }
+      nextMessageTime = currentMessageTime;
+
+      parsedMessages.push(JSON.parse(doc.chatMessage) as ChatMessage);
+    }
+
+    if (Platform.OS === 'android') {
+      if (UIManager.setLayoutAnimationEnabledExperimental) {
+        UIManager.setLayoutAnimationEnabledExperimental(true);
+      }
+    }
+    if (parsedMessages.length > 0)
+      listRef.current?.prepareForLayoutAnimationRender();
+    LayoutAnimation.configureNext({
+      duration: 200,
+      create: {
+        type: LayoutAnimation.Types.easeInEaseOut,
+        property: 'opacity',
+      },
+    });
+
+    setChatMessages(parsedMessages);
+  };
   /**
    * TODO: Evaluate estimated item size. Current value is from list with 2
    * messages
    */
   return (
     <FlashList
+      ref={listRef}
       inverted
       contentContainerStyle={styles.list}
-      data={messagesList}
-      estimatedItemSize={40}
-      getItemType={getMessageType}
-      initialScrollIndex={0}
+      data={chatMessages}
       showsVerticalScrollIndicator={false}
       ListFooterComponent={() => {
         const isLastMessageVisible = messagesList.length === 0 && !!lastMessage;
@@ -62,6 +162,9 @@ const MessageList = ({
           </Show>
         );
       }}
+      keyExtractor={(item) =>
+        item.type === 'dateStamp' ? item.time.toString() : item.messageId
+      }
       renderItem={({ item }) => {
         return (
           <Message
@@ -72,7 +175,11 @@ const MessageList = ({
           />
         );
       }}
+      // eslint-disable-next-line react/jsx-sort-props
       onEndReached={fetchNextPage}
+      estimatedItemSize={40}
+      // getItemType={getMessageType}
+      initialScrollIndex={0}
     />
   );
 };

@@ -48,6 +48,22 @@ const useInviteSwipeContentMutation = ({
             shareCount: data.share_count,
             vibingWithCount: data.vibing_with_count,
             sessionId: data.session_id,
+            inviteForLaunch: data.invite_for_launch && {
+              state: data.invite_for_launch?.state,
+              copies: {
+                SELF: {
+                  header: data.invite_for_launch?.copies.SELF.header,
+                  body: data.invite_for_launch?.copies.SELF.body,
+                  rsvpText: data.invite_for_launch?.copies.SELF.rsvp_text,
+                  waMeLink: data.invite_for_launch?.copies.SELF.wa_me_link,
+                },
+                FRIENDS: {
+                  header: data.invite_for_launch?.copies.FRIENDS.header,
+                  body: data.invite_for_launch?.copies.FRIENDS.body,
+                  rsvpText: data.invite_for_launch?.copies.FRIENDS.rsvp_text,
+                },
+              },
+            },
           };
         }
       );

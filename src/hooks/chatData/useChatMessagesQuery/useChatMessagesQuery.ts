@@ -10,6 +10,8 @@ import { getIsOnSameDay, Logger, QueryKeyGenerator } from '@utils';
 
 import type { Args } from './types';
 import type { Message, MessageRaw, UserSentMessage } from '@types';
+import { addMessagesToDB } from '../useChatListQuery/utils';
+import { useDatabase } from '@providers';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -18,7 +20,7 @@ const MESSAGES_BATCH_SIZE: number =
 
 const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
   const { isSignedIn } = useSignInStatus();
-
+  const database = useDatabase();
   // TODO: Update stale time and cache time to minimum when storage layer is added.
   const chatMessagesQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.ChatMessages(chatRoomId),
@@ -73,7 +75,6 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
         nextMessageTime = currentMessageTime;
 
         const parsedMessage = transformRawMessage({
-          mediaPreviewWidth,
           rawMessage: messageRaw,
         });
         if (parsedMessage) {
@@ -81,8 +82,15 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
         }
       }
 
+      addMessagesToDB({
+        database,
+        messages: parsedMessages,
+        chatroomId: chatRoomId,
+      });
       return parsedMessages;
     },
+    staleTime: 0,
+
     enabled: isSignedIn,
     refetchOnWindowFocus: false,
     retry: REQUEST_RETRY_COUNT,

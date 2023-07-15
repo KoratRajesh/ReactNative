@@ -52,6 +52,7 @@ const ChatGestureDetector = ({
     .activeOffsetX(0)
     .activeOffsetY(2000)
     .onUpdate((e) => {
+      if (!onSwipe) return;
       translateX.value = interpolate(
         e.translationX,
         [
@@ -75,7 +76,7 @@ const ChatGestureDetector = ({
       translateX.value = withTiming(0);
       if (e.translationX >= CUTOFF_DISTANCE) {
         runOnJS(Haptics.impactAsync)(Haptics.ImpactFeedbackStyle.Light);
-        runOnJS(onSwipe)();
+        if (onSwipe) runOnJS(onSwipe)();
       }
     });
 

@@ -14,7 +14,7 @@ import { useAuth } from './auth';
 
 import { primitiveStorage, StorageKeys } from '@storage';
 import { useWelcomeApiQuery, useFetchInitData, useFetchUgcTags } from '@hooks';
-import messaging from '@react-native-firebase/messaging';
+
 import { AnalyticsManager } from '@managers';
 import useWelcomeApiMutation from './metaData/useWelcomeApiMutation';
 import { getDeviceKey } from '@utils';
@@ -85,25 +85,6 @@ const useInit = () => {
         }
       }
     );
-
-    messaging().onNotificationOpenedApp((remoteMessage) => {
-      console.log(
-        'Notification caused app to open from background state:',
-        remoteMessage.notification
-      );
-    });
-
-    // Check whether an initial notification is available
-    messaging()
-      .getInitialNotification()
-      .then((remoteMessage) => {
-        if (remoteMessage) {
-          console.log(
-            'Notification caused app to open from quit state:',
-            remoteMessage.notification
-          );
-        }
-      });
 
     /**
      * @desciption Listens to changes in Network state and updates React Query.
