@@ -116,7 +116,7 @@ const config: ExpoConfig = {
     //   foregroundImage: ADAPTIVE_ICON_PATH,
     //   backgroundColor: '#00000000',
     // },
-    versionCode: 95,
+    versionCode: 96,
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/google-services.json`,
     icon: ICON_PATH,
     package: ANDROID_BUNDLE_IDENTIFIER,
