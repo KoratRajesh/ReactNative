@@ -10,7 +10,7 @@ export type GetCountryCodePayload = {
 
 export type GetCountryCodeRawPayload = {
   device_key: string;
-  phone_no?: string;
+  phone_number?: string;
   platform: string;
   tracking_data?: Record<string, unknown>;
 };

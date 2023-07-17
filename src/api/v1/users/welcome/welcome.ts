@@ -18,7 +18,7 @@ const getCountryCode = async ({
   const rawPayload: GetCountryCodeRawPayload = {
     device_key: deviceKey,
     tracking_data: trackingData,
-    phone_no: phoneNumber,
+    phone_number: phoneNumber,
     platform: platformName,
   };
 
