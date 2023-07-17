@@ -55,7 +55,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   useFetchMemeOfficerData({});
 
   const navigateToProfileScreen = () =>
-    navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
+    navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
   const navigateToMemePreferencesScreen = () =>
     navigation.navigate('MemePreferences');
   const navigateToMemeProfile = () =>

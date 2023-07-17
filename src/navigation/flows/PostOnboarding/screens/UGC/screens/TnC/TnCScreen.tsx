@@ -33,6 +33,7 @@ const TnCScreen = ({ navigation }: Props) => {
   };
 
   const onProceed = async () => {
+    primitiveStorage.set(MetaInfoStorageKeys.UgcTnCAgreed, true);
     const memes = await ImageCropPicker.openPicker({
       mediaType: 'any',
       compressImageQuality: 1,
@@ -53,7 +54,6 @@ const TnCScreen = ({ navigation }: Props) => {
         };
       })
     );
-    primitiveStorage.set(MetaInfoStorageKeys.UgcTnCAgreed, true);
     navigation.navigate('AddTag', { images: images.slice(0, 4) });
   };
 

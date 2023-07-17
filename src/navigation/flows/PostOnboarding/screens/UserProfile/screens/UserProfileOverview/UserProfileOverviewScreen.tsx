@@ -110,7 +110,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
           }
         >
           <CreateHandleBottomSheet
-            navigateToPrevScreen={() => handleSheetRef.current?.dismiss()}
+            navigateToPrevScreen={onSuccess}
             onSuccess={onSuccess}
           />
         </BottomSheet>

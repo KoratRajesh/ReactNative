@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   TopNavIconButton,
   BaseButton,
@@ -6,16 +7,23 @@ import {
   ProfileIcon,
   StyledText,
   TextField,
+  Show,
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { Animated, Keyboard, View } from 'react-native';
 import { styles } from './styles';
 import { Image } from 'expo-image';
 import { useUserDetailsMutation, useValidateMemeHandle } from '@hooks';
-import { useState } from 'react';
 import { debounce } from '@utils';
 
-const CreateHandleBottomSheet = ({ navigateToPrevScreen, onSuccess }) => {
+import type { Props } from './types';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+
+const CreateHandleBottomSheet = ({
+  handle,
+  navigateToPrevScreen,
+  onSuccess,
+}: Props) => {
   const { isLoading, mutateAsync } = useUserDetailsMutation({
     onSuccess,
   });
@@ -26,6 +34,7 @@ const CreateHandleBottomSheet = ({ navigateToPrevScreen, onSuccess }) => {
 
   const debounceSetName = debounce('createMemeHandle', setName, 500);
   const changeHandler = (username: string) => {
+    console.log('asas', username);
     debounceSetName(username);
   };
 
@@ -35,14 +44,25 @@ const CreateHandleBottomSheet = ({ navigateToPrevScreen, onSuccess }) => {
       await mutateAsync({ ugcHandleName: name });
     }
   };
+
+  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+  const focusHandler = () => {
+    shouldHandleKeyboardEvents.value = true;
+  };
+  const blurHandler = () => {
+    shouldHandleKeyboardEvents.value = false;
+  };
+
   return (
     <View style={[styles.wrapper, wrapperStyles]}>
-      <View style={styles.header}>
-        <TopNavIconButton
-          icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
-          onPress={navigateToPrevScreen}
-        />
-      </View>
+      <Show when={!!navigateToPrevScreen}>
+        <View style={styles.header}>
+          <TopNavIconButton
+            icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
+            onPress={navigateToPrevScreen}
+          />
+        </View>
+      </Show>
       <View style={styles.innerWrapper}>
         <View style={styles.titleView}>
           <Image
@@ -65,21 +85,23 @@ const CreateHandleBottomSheet = ({ navigateToPrevScreen, onSuccess }) => {
           <TextField
             autoFocus
             autoCapitalize="none"
+            defaultValue={handle}
             icon={<StyledText style={styles.textIcon}>@</StyledText>}
             invalidFeedbackText={data?.reason ?? ''}
             isInvalid={!(data?.isValid ?? true)}
-            keyboardType="url"
             maxLength={30}
             placeholder="Your handle"
             variant="experimental"
+            onBlur={blurHandler}
             onChangeText={changeHandler}
+            onFocus={focusHandler}
           />
         </View>
         <View style={styles.buttonWrapper}>
           <BaseButton
             isDisabled={!(data?.isValid ?? false) || isLoading}
             isLoading={isLoading}
-            label="Create"
+            label={handle ? 'Update' : 'Create'}
             size="sm"
             variant="white"
             onPress={createHandle}

@@ -8,6 +8,7 @@ import ImageCropPicker from 'react-native-image-crop-picker';
 import { Image } from 'expo-image';
 
 import {
+  ArrowIcon,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
@@ -18,6 +19,7 @@ import {
   ScreenFrame,
   Show,
   StyledText,
+  TextButton,
   TopNavIconButton,
   UptrendIcon,
 } from '@components';
@@ -32,6 +34,7 @@ import {
 } from '@hooks';
 import { DuplicateMemeSheet, MemeItem, MemeListFallback } from './components';
 import { UgcMeme } from '@types';
+import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 
 const MemeProfileScreen = ({ navigation }: Props) => {
   const [currentMeme, setCurrentMeme] = useState<UgcMeme>();
@@ -39,6 +42,7 @@ const MemeProfileScreen = ({ navigation }: Props) => {
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const scrollRef = useRef<FlatList>(null);
   const duplicateSheetRef = useRef<BottomSheetRef>(null);
+  const editHandleRef = useRef<BottomSheetRef>(null);
 
   const { data, refetch: refetchOfficerData } = useFetchMemeOfficerData({});
   const {
@@ -142,6 +146,12 @@ const MemeProfileScreen = ({ navigation }: Props) => {
                         </StyledText>
                       </>
                     </Show>
+                    <TextButton
+                      colorScheme="blue"
+                      icon={<ArrowIcon size={dimensions[3]} />}
+                      label="Edit Handle"
+                      onPress={() => editHandleRef.current?.present()}
+                    />
                   </Animated.View>
                 </View>
               </Show>
@@ -167,7 +177,6 @@ const MemeProfileScreen = ({ navigation }: Props) => {
             >
               <FlatList
                 ref={scrollRef}
-                // bounces={false}
                 data={memes}
                 keyExtractor={(_, index) => index.toString()}
                 numColumns={2}
@@ -230,6 +239,12 @@ const MemeProfileScreen = ({ navigation }: Props) => {
         <Show when={!!currentMeme}>
           <DuplicateMemeSheet meme={currentMeme!} onPress={onPressDuplicate} />
         </Show>
+      </BottomSheet>
+      <BottomSheet ref={editHandleRef}>
+        <CreateHandleBottomSheet
+          handle={data.ugcUser.handleName}
+          onSuccess={() => editHandleRef.current?.dismiss()}
+        />
       </BottomSheet>
     </BottomSheetProvider>
   );
