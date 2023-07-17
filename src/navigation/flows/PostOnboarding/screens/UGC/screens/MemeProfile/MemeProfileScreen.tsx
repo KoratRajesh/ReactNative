@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
-import { View, RefreshControl } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FlatList } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { Image } from 'expo-image';
 
@@ -35,21 +34,19 @@ import { UgcMeme } from '@types';
 import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { getMemeFromGallery } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { FlashList } from '@shopify/flash-list';
+import { RefreshControl } from 'react-native-gesture-handler';
 
 const MemeProfileScreen = ({ navigation }: Props) => {
   const [currentMeme, setCurrentMeme] = useState<UgcMeme>();
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
-  const scrollRef = useRef<FlatList>(null);
+  const scrollRef = useRef<FlashList<UgcMeme>>(null);
   const duplicateSheetRef = useRef<BottomSheetRef>(null);
   const editHandleRef = useRef<BottomSheetRef>(null);
 
   const { data, refetch: refetchOfficerData } = useFetchMemeOfficerData({});
-  const {
-    data: memes,
-    refetch,
-    isRefetching,
-  } = useFetchUgcMemes({ offset: 0 });
+  const { data: memes, refetch } = useFetchUgcMemes({ offset: 0 });
 
   useRefreshOnScreenFocus(refetch);
   const navigateToPrevScreen = () => {
@@ -182,16 +179,17 @@ const MemeProfileScreen = ({ navigation }: Props) => {
               fallback={<MemeListFallback onAddMemes={onAddMemes} />}
               when={memes.length > 0}
             >
-              <FlatList
+              <FlashList
                 ref={scrollRef}
                 data={memes}
+                estimatedItemSize={182}
                 keyExtractor={(_, index) => index.toString()}
                 numColumns={2}
                 scrollEventThrottle={16}
                 showsVerticalScrollIndicator={false}
                 refreshControl={
                   <RefreshControl
-                    refreshing={isRefetching}
+                    refreshing={false}
                     onRefresh={() => {
                       refetch();
                       refetchOfficerData();

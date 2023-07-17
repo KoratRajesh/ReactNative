@@ -87,6 +87,10 @@ const Header = ({ scrollOffset }: Props) => {
     navigation.navigate('Settings');
   };
 
+  const navigateToBookmark = () => {
+    navigation.navigate('UserProfileBookmarks');
+  };
+
   return (
     <ImageBackground
       resizeMode={'cover'}
@@ -115,6 +119,7 @@ const Header = ({ scrollOffset }: Props) => {
               icon={
                 <BookmarkIcon color={colors.blueTypo} size={dimensions[4]} />
               }
+              onPress={navigateToBookmark}
             />
             <TopNavIconButton
               size="md"
