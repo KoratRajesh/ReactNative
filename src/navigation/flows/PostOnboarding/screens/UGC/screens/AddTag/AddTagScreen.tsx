@@ -37,6 +37,16 @@ import type { State, InitialState } from './hooks';
 import ImageCropPicker from 'react-native-image-crop-picker';
 import { uploadImageToCloudinary } from '@api';
 import { AnalyticsManager, EventEnum } from '@managers';
+type SingleMeme = {
+  tags: {
+    type: number;
+    type_meta: string;
+    id: number;
+    name: string;
+  }[];
+  type: string;
+  url: string;
+};
 
 const AddTag = ({ navigation, route }: Props) => {
   const { data: tags } = useFetchUgcTags({
@@ -169,9 +179,12 @@ const AddTag = ({ navigation, route }: Props) => {
     setIsLoading(true);
 
     const memeData = getMemeData();
-    const user_memes = await Promise.all(
-      memeData.map(async (meme) => {
-        const localMeme = meme;
+    const user_memes: SingleMeme[] = [];
+    let errorEncountered = false;
+
+    try {
+      for (let i = 0; i < memeData.length; i++) {
+        const localMeme = memeData[i];
 
         const url = await uploadImageToCloudinary({
           type: 'USER_MEME',
@@ -179,14 +192,28 @@ const AddTag = ({ navigation, route }: Props) => {
             localMeme.url.mime.startsWith('image') ? 'image/png' : 'video/mp4'
           };base64,${localMeme.url.data}`,
         });
-        // setPublishedMemes(prev => [meme as State, ...prev])
-        return {
+
+        const user_meme = {
           tags: localMeme.tags,
           type: localMeme.type,
           url,
         };
-      })
-    );
+
+        user_memes.push(user_meme);
+
+        // Call handleSuccess for the successful items before encountering an error
+        if (!errorEncountered && i != memeData.length - 1) {
+          removeMeme(localMeme.uuid);
+        }
+      }
+    } catch (error) {
+      // Error encountered, set the flag to true
+      errorEncountered = true;
+
+      // Open the bottom sheet or perform error handling
+      errorSheetRef.current?.present();
+    }
+
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCMemeTagScreen,
       eventName: 'Publish Your memes',
@@ -196,6 +223,7 @@ const AddTag = ({ navigation, route }: Props) => {
         ),
       },
     });
+
     setIsLoading(false);
     await mutateAsync({ payload: { user_memes } });
   };
