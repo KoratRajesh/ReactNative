@@ -27,6 +27,7 @@ import type { Props } from './types';
 import {
   useFetchMemeOfficerData,
   useFetchUgcMemes,
+  useRefreshByUser,
   useRefreshOnScreenFocus,
 } from '@hooks';
 import { DuplicateMemeSheet, MemeItem, MemeListFallback } from './components';
@@ -47,6 +48,11 @@ const MemeProfileScreen = ({ navigation }: Props) => {
 
   const { data, refetch: refetchOfficerData } = useFetchMemeOfficerData({});
   const { data: memes, refetch } = useFetchUgcMemes({ offset: 0 });
+  const refetchData = async () => {
+    refetch();
+    refetchOfficerData();
+  };
+  const { isRefetchingByUser, refetchByUser } = useRefreshByUser(refetchData);
 
   useRefreshOnScreenFocus(refetch);
   const navigateToPrevScreen = () => {
@@ -189,11 +195,8 @@ const MemeProfileScreen = ({ navigation }: Props) => {
                 showsVerticalScrollIndicator={false}
                 refreshControl={
                   <RefreshControl
-                    refreshing={false}
-                    onRefresh={() => {
-                      refetch();
-                      refetchOfficerData();
-                    }}
+                    refreshing={isRefetchingByUser}
+                    onRefresh={refetchByUser}
                   />
                 }
                 renderItem={({ item }) => {
