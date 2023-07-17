@@ -22,6 +22,7 @@ import type { Props } from './types';
 import { CreateHandleBottomSheet } from './components';
 import { useRef } from 'react';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+
 // Duration of each frame if the app is run in 60 FPS.
 const SINGLE_FRAME_DURATION_IN_MS = 16;
 
@@ -56,11 +57,6 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
     navigation.navigate('UGC', { screen: 'MemeProfile' });
   };
 
-  // const navigateToPrevScreen = () => {
-  //   if (navigation.canGoBack()) {
-  //     navigation.goBack();
-  //   }
-  // };
   const onSuccess = () => {
     handleSheetRef.current?.dismiss();
   };

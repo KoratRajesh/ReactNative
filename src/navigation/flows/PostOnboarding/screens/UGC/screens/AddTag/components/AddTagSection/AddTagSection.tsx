@@ -9,8 +9,16 @@ import {
 } from '@components';
 import { styles } from './styles';
 import type { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const AddTagSection = ({ navigateToSearchScreen, removeTag, tags }: Props) => {
+  const onPressAddTag = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCMemeTagScreen,
+      eventName: 'Add Tag Button',
+    });
+    navigateToSearchScreen();
+  };
   const renderTags = tags?.map((tag) => (
     <View key={tag.id} style={{ gap: 12 }}>
       <Chip
@@ -37,7 +45,7 @@ const AddTagSection = ({ navigateToSearchScreen, removeTag, tags }: Props) => {
               colorScheme="steelBlue"
               icon={<PlusIcon />}
               label="Add tag"
-              onPress={navigateToSearchScreen}
+              onPress={onPressAddTag}
             />
           </Show>
         </View>

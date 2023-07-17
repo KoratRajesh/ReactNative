@@ -86,6 +86,7 @@ const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
       <BaseButton label="Delete this meme ☹️" onPress={openModal} />
       <DeleteMemeModal
         deleteMeme={deleteMeme}
+        id={meme.ugcMemeId}
         isLoading={isLoading}
         isVisible={isModalOpen}
         onClose={closeModal}

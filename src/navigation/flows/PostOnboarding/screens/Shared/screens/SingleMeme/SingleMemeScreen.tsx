@@ -159,7 +159,13 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
                 <Divider />
                 <Footer
                   deleteMeme={openModal}
-                  meme={{ bookmark, id, shareUrl, type }}
+                  meme={{
+                    bookmark,
+                    id,
+                    shareUrl,
+                    type,
+                    ugcMemeId: route.params.meme.ugcMemeId,
+                  }}
                 />
               </>
             </Show>
@@ -168,6 +174,7 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
       </MemeShareSheetProvider>
       <DeleteMemeModal
         deleteMeme={deleteMeme}
+        id={route.params.meme.ugcMemeId as number}
         isLoading={isLoading}
         isVisible={isModalOpen}
         onClose={closeModal}

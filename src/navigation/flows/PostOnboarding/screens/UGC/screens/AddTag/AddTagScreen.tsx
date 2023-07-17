@@ -36,6 +36,7 @@ import { useSelectedMemes } from './hooks';
 import type { State, InitialState } from './hooks';
 import ImageCropPicker from 'react-native-image-crop-picker';
 import { uploadImageToCloudinary } from '@api';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const AddTag = ({ navigation, route }: Props) => {
   const { data: tags } = useFetchUgcTags({
@@ -82,6 +83,10 @@ const AddTag = ({ navigation, route }: Props) => {
   );
 
   const onAddPress = async (maxFiles: number) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCPopUp,
+      eventName: 'Uploda a meme',
+    });
     const memes = await ImageCropPicker.openPicker({
       mediaType: 'any',
       compressImageQuality: 1,
@@ -126,6 +131,11 @@ const AddTag = ({ navigation, route }: Props) => {
   const onPressUpdatePhoto = () => {
     menuSheetRef.current?.dismiss();
     const currentUuid = currentMeme.uuid;
+
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCMemeTagScreen,
+      eventName: 'Update this meme Button',
+    });
     onAddPress(4 - selectedPhotos.length + 1).then(() => {
       removeMeme(currentUuid);
     });
@@ -134,12 +144,20 @@ const AddTag = ({ navigation, route }: Props) => {
   const onPressRemovePhoto = () => {
     menuSheetRef.current?.dismiss();
     // navigate to prev screen
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCMemeTagScreen,
+      eventName: 'Remove this meme Button',
+    });
     setTimeout(() => {
       navigateToPrevScreen();
     }, 200);
   };
 
   const crossButtonPress = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCMemeTagScreen,
+      eventName: 'Meme Cross Button',
+    });
     if (selectedPhotos.length > 1) {
       removeMeme(currentMeme.uuid);
     } else {
@@ -169,6 +187,15 @@ const AddTag = ({ navigation, route }: Props) => {
         };
       })
     );
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCMemeTagScreen,
+      eventName: 'Publish Your memes',
+      properties: {
+        tags: user_memes.flatMap((meme) =>
+          meme.tags.map((tag) => ({ id: tag.id, name: tag.name }))
+        ),
+      },
+    });
     setIsLoading(false);
     await mutateAsync({ payload: { user_memes } });
   };

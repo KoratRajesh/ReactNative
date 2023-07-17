@@ -86,7 +86,12 @@ const useSelectedMemes = (initialState: InitialState) => {
       meme.tags.forEach((tag) => {
         tag.seeds.forEach((seed) => {
           if (seed.isSelected) {
-            selectedSeeds.push(seed);
+            selectedSeeds.push({
+              id: seed.id,
+              name: seed.name,
+              type: seed.type,
+              type_meta: seed.type_meta,
+            });
           }
         });
       });

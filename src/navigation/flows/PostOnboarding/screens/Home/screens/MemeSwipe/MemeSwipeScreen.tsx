@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { AppState, Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
@@ -39,13 +40,15 @@ import styles from './styles';
 
 import type { MemeSwipeAction, Props } from './types';
 import type { MemeSwipeableItem, PromoSwipeableItem } from '@types';
-import { useRef } from 'react';
 import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
+import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
 
 const MemeSwipeScreen = ({ navigation }: Props) => {
+  const ugcSheetRef = useRef<BottomSheetRef>(null);
+  const createHandleRef = useRef<BottomSheetRef>(null);
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[8]) };
   const {
@@ -81,7 +84,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   };
 
   const navigateToCreateHandle = () => {
-    navigation.navigate('UserProfile', { screen: 'CreateHandle' });
+    createHandleRef.current?.present();
   };
 
   const onPressPlusIcon = () => {
@@ -91,8 +94,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       ugcSheetRef.current?.present();
     }
   };
-
-  const ugcSheetRef = useRef<BottomSheetRef>(null);
 
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
@@ -139,6 +140,11 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
           navigateToMemeProfile={navigateToMemeProfile}
           parent="meme swipe"
           user={ugcUser!}
+        />
+      </BottomSheet>
+      <BottomSheet ref={createHandleRef} snapPoints={['100%']}>
+        <CreateHandleBottomSheet
+          onSuccess={() => createHandleRef.current?.dismiss()}
         />
       </BottomSheet>
     </MemeShareSheetProvider>

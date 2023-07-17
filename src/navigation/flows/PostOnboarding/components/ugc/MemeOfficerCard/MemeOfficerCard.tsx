@@ -12,6 +12,7 @@ import type {
 import EngagementCard from '../EngagementCard';
 import { colors, dimensions } from '@foundation';
 import { getMemeFromGallery } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MemeOfficerCard = ({
   user,
@@ -20,6 +21,13 @@ const MemeOfficerCard = ({
   navigateToMemeProfile,
   parent = 'user profile',
 }: Props) => {
+  const onCreateHandle = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCPopUp,
+      eventName: 'Create a meme handle',
+    });
+    navigateToCreateHandle();
+  };
   const backgroundStyles = {
     backgroundColor: parent === 'meme swipe' ? colors.white : colors.paleBlue,
   };
@@ -67,7 +75,7 @@ const MemeOfficerCard = ({
         fallback={
           <FeaturedCreatorFlow
             hasHandle={!!user.handleName}
-            navigateToCreateHandle={navigateToCreateHandle}
+            navigateToCreateHandle={onCreateHandle}
             onPressUpload={onPressUpload}
           />
         }

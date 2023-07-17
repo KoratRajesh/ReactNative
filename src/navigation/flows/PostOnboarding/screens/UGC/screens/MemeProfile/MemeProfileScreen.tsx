@@ -34,6 +34,7 @@ import { DuplicateMemeSheet, MemeItem, MemeListFallback } from './components';
 import { UgcMeme } from '@types';
 import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { getMemeFromGallery } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MemeProfileScreen = ({ navigation }: Props) => {
   const [currentMeme, setCurrentMeme] = useState<UgcMeme>();
@@ -62,6 +63,32 @@ const MemeProfileScreen = ({ navigation }: Props) => {
 
   const onPressDuplicate = () => {
     duplicateSheetRef.current?.dismiss();
+  };
+
+  const onPressMeme = (item) => {
+    if (item.state === 'DUPLICATE' || item.state === 'REJECTED') {
+      setCurrentMeme(item);
+      duplicateSheetRef.current?.present();
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.UGC,
+        eventName: 'Expand a meme',
+        properties: { ugcMemeId: item.ugcMemeId },
+      });
+      navigation.navigate('Shared', {
+        screen: 'SingleMeme',
+        params: {
+          meme: {
+            id: item.postId,
+            shareUrl: item.shareUrl,
+            type: item.type,
+            url: item.url,
+            bookmark: false,
+            ugcMemeId: item.ugcMemeId,
+          },
+        },
+      });
+    }
   };
 
   if (!memes || !data) {
@@ -175,29 +202,7 @@ const MemeProfileScreen = ({ navigation }: Props) => {
                   return (
                     <MemeItem
                       item={item}
-                      onPressRejected={(item) => {
-                        if (
-                          item.state === 'DUPLICATE' ||
-                          item.state === 'REJECTED'
-                        ) {
-                          setCurrentMeme(item);
-                          duplicateSheetRef.current?.present();
-                        } else {
-                          navigation.navigate('Shared', {
-                            screen: 'SingleMeme',
-                            params: {
-                              meme: {
-                                id: item.postId,
-                                shareUrl: item.shareUrl,
-                                type: item.type,
-                                url: item.url,
-                                bookmark: false,
-                                ugcMemeId: item.ugcMemeId,
-                              },
-                            },
-                          });
-                        }
-                      }}
+                      onPressRejected={() => onPressMeme(item)}
                     />
                   );
                 }}
@@ -215,7 +220,7 @@ const MemeProfileScreen = ({ navigation }: Props) => {
           </View>
         </Show>
       </ScreenFrame>
-      <BottomSheet ref={duplicateSheetRef} pressBehaviour="none">
+      <BottomSheet ref={duplicateSheetRef}>
         <Show when={!!currentMeme}>
           <DuplicateMemeSheet meme={currentMeme!} onPress={onPressDuplicate} />
         </Show>

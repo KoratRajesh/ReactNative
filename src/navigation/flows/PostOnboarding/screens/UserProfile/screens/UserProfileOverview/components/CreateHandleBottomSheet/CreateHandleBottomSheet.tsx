@@ -18,6 +18,7 @@ import { debounce } from '@utils';
 
 import type { Props } from './types';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const CreateHandleBottomSheet = ({
   handle,
@@ -25,7 +26,13 @@ const CreateHandleBottomSheet = ({
   onSuccess,
 }: Props) => {
   const { isLoading, mutateAsync } = useUserDetailsMutation({
-    onSuccess,
+    onSuccess: () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.UGCCreatorHandle,
+        eventName: `${handle ? 'Update' : 'Create'} Handle`,
+        properties: { handle: name },
+      }).then(() => onSuccess());
+    },
   });
   const [name, setName] = useState('');
   const { data } = useValidateMemeHandle({ query: name });
@@ -52,6 +59,16 @@ const CreateHandleBottomSheet = ({
   const blurHandler = () => {
     shouldHandleKeyboardEvents.value = false;
   };
+  const onPressCross = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCCreatorHandle,
+      eventName: 'Cross Button',
+    }).then(() => {
+      if (navigateToPrevScreen) {
+        navigateToPrevScreen();
+      }
+    });
+  };
 
   return (
     <View style={[styles.wrapper, wrapperStyles]}>
@@ -59,7 +76,7 @@ const CreateHandleBottomSheet = ({
         <View style={styles.header}>
           <TopNavIconButton
             icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
-            onPress={navigateToPrevScreen}
+            onPress={onPressCross}
           />
         </View>
       </Show>
