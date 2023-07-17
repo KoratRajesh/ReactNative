@@ -2,7 +2,6 @@ import { Pressable, View } from 'react-native';
 import { styles } from './styles';
 import { BaseButton, Show, StyledText, UploadIcon } from '@components';
 import FeaturedTitle from '../FeaturedTitle';
-import * as FileSystem from 'expo-file-system';
 
 import type {
   CreateHandleButtonProps,
@@ -12,7 +11,7 @@ import type {
 } from './types';
 import EngagementCard from '../EngagementCard';
 import { colors, dimensions } from '@foundation';
-import ImageCropPicker from 'react-native-image-crop-picker';
+import { getMemeFromGallery } from '@utils';
 
 const MemeOfficerCard = ({
   user,
@@ -25,26 +24,7 @@ const MemeOfficerCard = ({
     backgroundColor: parent === 'meme swipe' ? colors.white : colors.paleBlue,
   };
   const onPressUpload = async () => {
-    const memes = await ImageCropPicker.openPicker({
-      mediaType: 'any',
-      compressImageQuality: 1,
-      includeBase64: true,
-      multiple: true,
-      maxFiles: 4,
-      minFiles: 1,
-    });
-    const images = await Promise.all(
-      memes.map(async (img) => {
-        const base64 = await FileSystem.readAsStringAsync(img.path, {
-          encoding: 'base64',
-        });
-        return {
-          path: img.path,
-          mime: img.mime,
-          data: base64,
-        };
-      })
-    );
+    const images = await getMemeFromGallery({ maxFiles: 4 });
     navigateToAddMemes(images.slice(0, 4));
   };
 
@@ -66,18 +46,20 @@ const MemeOfficerCard = ({
           totalMemes={user.totalMemes}
           type={user.type}
         />
-        <Show
-          when={user.type === 'UGC_FEATURED_CREATOR'}
-          fallback={
+        <Show when={user.totalMemes < 1}>
+          <Show
+            when={user.type === 'UGC_FEATURED_CREATOR'}
+            fallback={
+              <StyledText style={styles.metaText} variant="b1-m">
+                Upload the funniest memes every day into our Memeverse
+              </StyledText>
+            }
+          >
             <StyledText style={styles.metaText} variant="b1-m">
-              Upload the funniest memes every day into our Memeverse
+              Welcome to Schmooze’s creator program! Get started with your own
+              exclusive creator handle :{`)`}
             </StyledText>
-          }
-        >
-          <StyledText style={styles.metaText} variant="b1-m">
-            Welcome to Schmooze’s creator program! Get started with your own
-            exclusive creator handle :{`)`}
-          </StyledText>
+          </Show>
         </Show>
       </View>
       <Show

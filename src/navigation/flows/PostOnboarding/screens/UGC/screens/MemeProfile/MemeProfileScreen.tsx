@@ -2,9 +2,7 @@ import { useRef, useState } from 'react';
 import { View, RefreshControl } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FlatList } from 'react-native-gesture-handler';
-import * as FileSystem from 'expo-file-system';
 import Animated from 'react-native-reanimated';
-import ImageCropPicker from 'react-native-image-crop-picker';
 import { Image } from 'expo-image';
 
 import {
@@ -35,6 +33,7 @@ import {
 import { DuplicateMemeSheet, MemeItem, MemeListFallback } from './components';
 import { UgcMeme } from '@types';
 import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
+import { getMemeFromGallery } from '@utils';
 
 const MemeProfileScreen = ({ navigation }: Props) => {
   const [currentMeme, setCurrentMeme] = useState<UgcMeme>();
@@ -57,26 +56,7 @@ const MemeProfileScreen = ({ navigation }: Props) => {
   };
 
   const onAddMemes = async () => {
-    const memes = await ImageCropPicker.openPicker({
-      mediaType: 'any',
-      compressImageQuality: 1,
-      includeBase64: true,
-      multiple: true,
-      maxFiles: 4,
-      minFiles: 1,
-    });
-    const images = await Promise.all(
-      memes.map(async (img) => {
-        const base64 = await FileSystem.readAsStringAsync(img.path, {
-          encoding: 'base64',
-        });
-        return {
-          path: img.path,
-          mime: img.mime,
-          data: base64,
-        };
-      })
-    );
+    const images = await getMemeFromGallery({ maxFiles: 4 });
     navigation.navigate('AddTag', { images: images.slice(0, 4) });
   };
 
