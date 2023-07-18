@@ -14,12 +14,11 @@ const getInitData = async ({ authToken }: GetInitPayload) => {
   const { data } = await fetcher<InitResponse>(`${PATH_PREFIX}/config`, {
     headers: getHeaders({ authToken }),
   });
-  console.log(data);
+
   return transformData(data);
 };
 
 const updateInitData = async ({ authToken, payload }: UpdateInitPayload) => {
-  console.log('POST', payload);
   const data = await fetcher<PostInitResponse>(`${PATH_PREFIX}/config`, {
     method: 'POST',
     headers: getHeaders({ authToken }),

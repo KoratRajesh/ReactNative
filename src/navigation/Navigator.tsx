@@ -15,6 +15,9 @@ import {
   useUpdateUserOnboardedStatus,
   useUserDetailsQuery,
 } from '@hooks';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { InitData } from '@types';
 
 const Navigator = () => {
   const { isSignedIn } = useSignInStatus();
@@ -27,15 +30,22 @@ const Navigator = () => {
   if (isOnboardingComplete && authToken) {
     refetch();
   }
+  const client = useQueryClient();
+  const data = client.getQueryData<InitData>(QueryKeyGenerator.InitData());
+
   return (
     <DeepLinking>
       <Show fallback={<LoginFlow />} when={isSignedIn}>
         <Show
           when={!isOnboardingComplete}
           fallback={
-            <BlockersFlow>
+            data?.restrictLocation ?? false ? (
+              <BlockersFlow>
+                <PostOnboardingFlow />
+              </BlockersFlow>
+            ) : (
               <PostOnboardingFlow />
-            </BlockersFlow>
+            )
           }
         >
           <OnboardingFlow onComplete={finishOnboarding} />

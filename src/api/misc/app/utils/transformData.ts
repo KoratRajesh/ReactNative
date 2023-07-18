@@ -23,6 +23,7 @@ const transformInitData = (rawData: Init_Raw) => {
         text: tnc.text,
       };
     }),
+    restrictLocation: rawData.restrict_location,
     userAppConfig: {
       test: rawData.user_app_config.test ?? false,
       ufoLaunched: rawData.user_app_config.ufoLaunched ?? false,
