@@ -2,6 +2,7 @@ import { InitData, Init_Raw } from '@types';
 
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
+  console.log(rawData.user_app_config);
   const transformedData: InitData = {
     askAQuestionPrompts: rawData.ask_a_question_prompts,
     deleteProfile: {
@@ -22,6 +23,11 @@ const transformInitData = (rawData: Init_Raw) => {
         text: tnc.text,
       };
     }),
+    userAppConfig: {
+      test: rawData.user_app_config.test ?? false,
+      ufoLaunched: rawData.user_app_config.ufoLaunched ?? false,
+      ugcTncAccepted: rawData.user_app_config.ugcTncAccepted ?? false,
+    },
   };
   return transformedData;
 };

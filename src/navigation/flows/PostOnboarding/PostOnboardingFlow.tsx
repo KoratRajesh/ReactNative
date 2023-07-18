@@ -25,7 +25,12 @@ import navigatorOptions from '../navigatorOptions';
 
 import type { PostOnboardingFlowStackParamList } from './types';
 import { useCallback, useEffect } from 'react';
-import { useAuth, useOnboardingStatus, useUserDetailsQuery } from '@hooks';
+import {
+  useAuth,
+  useFetchInitData,
+  useOnboardingStatus,
+  useUserDetailsQuery,
+} from '@hooks';
 import { NotificationManager } from '@managers';
 import { MemeSwipeFUE } from './screens/MemeSwipeFUE';
 
@@ -62,6 +67,9 @@ const PostOnboardingFlow = () => {
   useEffect(() => {
     updateFCMToken();
   }, [updateFCMToken]);
+
+  // post onboarding init
+  useFetchInitData();
 
   return (
     <ToastProvider toastComponent={Toast}>

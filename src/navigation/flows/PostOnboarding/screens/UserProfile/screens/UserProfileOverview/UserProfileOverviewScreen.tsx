@@ -17,11 +17,12 @@ import {
 import styles from './styles';
 import { dimensions } from '@foundation';
 import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
-import { useFetchMemeOfficerData } from '@hooks';
+import { useFetchInitData, useFetchMemeOfficerData } from '@hooks';
 import type { Props } from './types';
 import { CreateHandleBottomSheet } from './components';
 import { useRef } from 'react';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { AnalyticsManager, EventEnum } from '@managers';
+
 // Duration of each frame if the app is run in 60 FPS.
 const SINGLE_FRAME_DURATION_IN_MS = 16;
 
@@ -34,6 +35,10 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
     notifyOnChangeProps: ['data'],
   });
 
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+
   const scrollViewRef = useAnimatedRef<Animated.ScrollView>();
   const scrollOffset = useScrollViewOffset(scrollViewRef);
 
@@ -41,28 +46,38 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
     handleSheetRef.current?.present();
   };
 
+  const navigateToMemeProfile = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'My Memes',
+    });
+    navigation.navigate('UGC', {
+      screen: 'MemeProfile',
+      params: { canGoBack: true },
+    });
+  };
+
   const navigateToUgc = () => {
-    const tncAgreed = primitiveStorage.getBoolean(
-      MetaInfoStorageKeys.UgcTnCAgreed
-    );
-    if (tncAgreed) {
-      navigateToMemeProfile();
-    } else {
-      navigation.navigate('UGC', { screen: 'TnC' });
+    if (!user) {
+      return;
+    }
+    if (user.type === 'UGC_FEATURED_CREATOR') {
+      if (user.handleName) {
+        navigateToMemeProfile();
+      } else {
+        handleSheetRef.current?.present();
+      }
+    } else if (user.type === 'UGC_NORMAL_CREATOR') {
+      if (!config?.ugcTncAccepted) {
+        navigation.navigate('UGC', { screen: 'TnC' });
+      } else {
+        navigateToMemeProfile();
+      }
     }
   };
 
-  const navigateToMemeProfile = () => {
-    navigation.navigate('UGC', { screen: 'MemeProfile' });
-  };
-
-  // const navigateToPrevScreen = () => {
-  //   if (navigation.canGoBack()) {
-  //     navigation.goBack();
-  //   }
-  // };
   const onSuccess = () => {
-    handleSheetRef.current?.dismiss();
+    navigateToMemeProfile();
   };
 
   return (
@@ -105,12 +120,9 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
           ref={handleSheetRef}
           enablePanDownToClose={false}
           snapPoints={['100%']}
-          onDismiss={() =>
-            navigation.navigate('UGC', { screen: 'MemeProfile' })
-          }
         >
           <CreateHandleBottomSheet
-            navigateToPrevScreen={() => handleSheetRef.current?.dismiss()}
+            closeBottomSheet={() => handleSheetRef.current?.dismiss()}
             onSuccess={onSuccess}
           />
         </BottomSheet>

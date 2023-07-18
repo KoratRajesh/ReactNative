@@ -24,5 +24,5 @@ export type UGCScreenStackParamList = {
     tags: Tag[];
     onAddCallback: (tags: Tag[]) => void;
   };
-  MemeProfile: undefined;
+  MemeProfile: { canGoBack: boolean };
 };

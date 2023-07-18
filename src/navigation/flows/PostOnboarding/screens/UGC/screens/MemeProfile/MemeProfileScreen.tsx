@@ -1,10 +1,7 @@
 import { useRef, useState } from 'react';
-import { View, RefreshControl } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FlatList } from 'react-native-gesture-handler';
-import * as FileSystem from 'expo-file-system';
 import Animated from 'react-native-reanimated';
-import ImageCropPicker from 'react-native-image-crop-picker';
 import { Image } from 'expo-image';
 
 import {
@@ -14,12 +11,10 @@ import {
   CrossIcon,
   FloatingButton,
   PlusIcon,
-  ProfileIcon,
   ScreenFrame,
   Show,
   StyledText,
   TopNavIconButton,
-  UptrendIcon,
 } from '@components';
 import { EngagementCard } from '@navigation/flows/PostOnboarding/components';
 import { colors, dimensions } from '@foundation';
@@ -28,57 +23,96 @@ import type { Props } from './types';
 import {
   useFetchMemeOfficerData,
   useFetchUgcMemes,
+  useRefreshByUser,
   useRefreshOnScreenFocus,
 } from '@hooks';
 import { DuplicateMemeSheet, MemeItem, MemeListFallback } from './components';
 import { UgcMeme } from '@types';
+import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
+import { getMemeFromGallery } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { FlashList } from '@shopify/flash-list';
+import { RefreshControl } from 'react-native-gesture-handler';
+import { CreatorInfo } from '../../components';
 
-const MemeProfileScreen = ({ navigation }: Props) => {
+const MemeProfileScreen = ({ navigation, route }: Props) => {
   const [currentMeme, setCurrentMeme] = useState<UgcMeme>();
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
-  const scrollRef = useRef<FlatList>(null);
+  const scrollRef = useRef<FlashList<UgcMeme>>(null);
   const duplicateSheetRef = useRef<BottomSheetRef>(null);
+  const editHandleRef = useRef<BottomSheetRef>(null);
 
   const { data, refetch: refetchOfficerData } = useFetchMemeOfficerData({});
-  const {
-    data: memes,
-    refetch,
-    isRefetching,
-  } = useFetchUgcMemes({ offset: 0 });
+  const { data: memes, refetch } = useFetchUgcMemes({ offset: 0 });
+  const refetchData = async () => {
+    refetch();
+    refetchOfficerData();
+  };
+  const { isRefetchingByUser, refetchByUser } = useRefreshByUser(refetchData);
 
   useRefreshOnScreenFocus(refetch);
   const navigateToPrevScreen = () => {
-    navigation.navigate('Home', { screen: 'MemeSwipe' });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGC,
+      eventName: 'Back Button',
+    });
+    if (navigation.canGoBack() && route.params.canGoBack) {
+      navigation.goBack();
+    } else {
+      navigation.navigate('Home', { screen: 'MemeSwipe' });
+    }
   };
 
   const onAddMemes = async () => {
-    const memes = await ImageCropPicker.openPicker({
-      mediaType: 'any',
-      compressImageQuality: 1,
-      includeBase64: true,
-      multiple: true,
-      maxFiles: 4,
-      minFiles: 1,
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCMyMemeScreen,
+      eventName: 'Upload a meme',
     });
-    const images = await Promise.all(
-      memes.map(async (img) => {
-        const base64 = await FileSystem.readAsStringAsync(img.path, {
-          encoding: 'base64',
-        });
-        return {
-          path: img.path,
-          mime: img.mime,
-          data: base64,
-        };
-      })
-    );
-    navigation.navigate('AddTag', { images: images.slice(0, 4) });
+    const images = await getMemeFromGallery({
+      maxFiles: 4,
+      canUploadVideo: data?.ugcUser.permissions.uploads.video,
+    });
+    setTimeout(() => {
+      navigation.navigate('AddTag', { images: images.slice(0, 4) });
+    }, 0);
   };
 
   const onPressDuplicate = () => {
     duplicateSheetRef.current?.dismiss();
   };
+
+  const onPressMeme = (item) => {
+    if (item.state === 'DUPLICATE' || item.state === 'REJECTED') {
+      setCurrentMeme(item);
+      duplicateSheetRef.current?.present();
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.UGC,
+        eventName: 'Expand a meme',
+        properties: { ugcMemeId: item.ugcMemeId },
+      });
+      navigation.navigate('Shared', {
+        screen: 'SingleMeme',
+        params: {
+          meme: {
+            id: item.postId,
+            shareUrl: item.shareUrl,
+            type: item.type,
+            url: item.url,
+            bookmark: false,
+            ugcMemeId: item.ugcMemeId,
+          },
+        },
+      });
+    }
+  };
+
+  // useEffect(() => {
+  //   navigation.addListener('beforeRemove', (e) => {
+  //     e.preventDefault();
+  //   });
+  // }, [navigation]);
 
   if (!memes || !data) {
     return <ScreenFrame />;
@@ -106,45 +140,18 @@ const MemeProfileScreen = ({ navigation }: Props) => {
                 totalMemes={data.ugcUser.totalMemes}
                 type={data.ugcUser.type}
               />
-              <Show when={data.ugcUser.type === 'UGC_FEATURED_CREATOR'}>
-                <View style={styles.metrics}>
-                  <Animated.View
-                    style={{
-                      flexDirection: 'row',
-                      gap: 8,
-                      alignItems: 'center',
-                    }}
-                  >
-                    <ProfileIcon color={colors.steelBlue} />
-                    <StyledText variant="b2-m">
-                      @{data.ugcUser.handleName}
-                    </StyledText>
-                    <Image
-                      source={require('@images/UGCFlow/flyingDodge.webp')}
-                      style={styles.dodge}
-                    />
-                  </Animated.View>
-                  <Animated.View
-                    style={{
-                      flexDirection: 'row',
-                      gap: 8,
-                      alignItems: 'center',
-                    }}
-                  >
-                    <Show
-                      when={data.ugcUser.engagementMetrics.usersReached != '0'}
-                    >
-                      <>
-                        <UptrendIcon color={colors.steelBlue} />
-                        <StyledText variant="b2-m">
-                          {data.ugcUser.engagementMetrics.usersReached} users
-                          reached
-                        </StyledText>
-                      </>
-                    </Show>
-                  </Animated.View>
-                </View>
-              </Show>
+              <CreatorInfo
+                handleName={data.ugcUser.handleName}
+                type={data.ugcUser.type}
+                usersReached={data.ugcUser.engagementMetrics.usersReached}
+                onPressHandle={() => {
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.UGCMyMemeScreen,
+                    eventName: 'Edit Handle',
+                  });
+                  editHandleRef.current?.present();
+                }}
+              />
             </View>
             <View
               style={{
@@ -165,71 +172,54 @@ const MemeProfileScreen = ({ navigation }: Props) => {
               fallback={<MemeListFallback onAddMemes={onAddMemes} />}
               when={memes.length > 0}
             >
-              <FlatList
+              <FlashList
                 ref={scrollRef}
-                // bounces={false}
                 data={memes}
+                estimatedItemSize={182}
                 keyExtractor={(_, index) => index.toString()}
                 numColumns={2}
                 scrollEventThrottle={16}
                 showsVerticalScrollIndicator={false}
                 refreshControl={
                   <RefreshControl
-                    refreshing={isRefetching}
-                    onRefresh={() => {
-                      refetch();
-                      refetchOfficerData();
-                    }}
+                    refreshing={isRefetchingByUser}
+                    onRefresh={refetchByUser}
                   />
                 }
-                renderItem={({ item }) => {
+                renderItem={({ item, index }) => {
                   return (
                     <MemeItem
+                      index={index}
                       item={item}
-                      onPressRejected={(item) => {
-                        if (
-                          item.state === 'DUPLICATE' ||
-                          item.state === 'REJECTED'
-                        ) {
-                          setCurrentMeme(item);
-                          duplicateSheetRef.current?.present();
-                        } else {
-                          navigation.navigate('Shared', {
-                            screen: 'SingleMeme',
-                            params: {
-                              meme: {
-                                id: item.postId,
-                                shareUrl: item.shareUrl,
-                                type: item.type,
-                                url: item.url,
-                                bookmark: false,
-                                ugcMemeId: item.ugcMemeId,
-                              },
-                            },
-                          });
-                        }
-                      }}
+                      onPressRejected={() => onPressMeme(item)}
                     />
                   );
                 }}
               />
             </Show>
-
-            <Animated.View style={styles.floatingButton}>
-              <FloatingButton
-                colorScheme="blue"
-                colorVariant="gradient"
-                icon={<PlusIcon color={colors.white} size={dimensions[8]} />}
-                onPress={() => onAddMemes()}
-              />
-            </Animated.View>
+            <Show when={memes.length > 0}>
+              <Animated.View style={styles.floatingButton}>
+                <FloatingButton
+                  colorScheme="blue"
+                  colorVariant="gradient"
+                  icon={<PlusIcon color={colors.white} size={dimensions[8]} />}
+                  onPress={() => onAddMemes()}
+                />
+              </Animated.View>
+            </Show>
           </View>
         </Show>
       </ScreenFrame>
-      <BottomSheet ref={duplicateSheetRef} pressBehaviour="none">
+      <BottomSheet ref={duplicateSheetRef}>
         <Show when={!!currentMeme}>
           <DuplicateMemeSheet meme={currentMeme!} onPress={onPressDuplicate} />
         </Show>
+      </BottomSheet>
+      <BottomSheet ref={editHandleRef}>
+        <CreateHandleBottomSheet
+          handle={data.ugcUser.handleName}
+          onSuccess={() => editHandleRef.current?.dismiss()}
+        />
       </BottomSheet>
     </BottomSheetProvider>
   );

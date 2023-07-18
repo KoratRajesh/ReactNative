@@ -12,7 +12,7 @@ export interface PermissionManager {
 export interface MixpanelProperties {
   eventType: EventEnum;
   eventName: string;
-  properties?: Record<string, string | number | boolean>;
+  properties?: Record<string, any>;
 }
 
 export interface AnalyticsUserProperties {
@@ -21,7 +21,10 @@ export interface AnalyticsUserProperties {
 }
 
 export enum EventEnum {
+  //chat
   Chatroom = 'Chatroom',
+
+  // edit profile
   EditProfile = 'Edit Profile',
   EditProfileGender = 'Edit Profile - Gender',
   EditProfilePronouns = 'Edit Profile - Pronouns',
@@ -31,15 +34,38 @@ export enum EventEnum {
   EditProfilePrompt = 'Edit Profile - Prompt',
   EditProfileBingelist = 'Edit Profile - Bingelist',
   EditProfilePlaylist = 'Edit Profile - Playlist',
+
+  //login flow
   LoginScreen = 'Login Screen',
   OTPScreen = 'OTP Screen',
   Login = 'Login',
+
+  // match rec
   MatchRecCard = 'Match Rec Card',
+
+  // onboarding
   OnboardingBasicDetails = 'Onboarding Basic Details',
   OnboardingProfession = 'Onboarding Work/Study',
   OnboardingPictures = 'Onboarding Pictures',
   OnboardingDatingPreferences = 'Onboarding Dating Preferences',
   OnboardingMemeVibe = 'OOnboarding Meme Vibe',
+
+  //pre launch
   PreLaunch = 'Pre-Launch',
+
+  //bookmark
   Bookmark = 'Bookmark',
+
+  // ugc
+  UGC = 'UGC',
+  UGCPopUp = 'UGC Popup',
+  UGCCreatorHandle = 'UGC creator handle',
+  UGCExpanded = 'UGC Expanded',
+  UGCDeletePopup = 'UGC Delete popup',
+  UGCMemeTagScreen = 'UGC Meme Tag Screen',
+  UGCRemovePopup = 'UGC Remove Popup',
+  UGCMyMemeScreen = 'UGC My Meme Screen',
+  FeedScreen = 'Feed Screen',
+  UGCUploadErrorPopup = 'UGC Uplaod Error Popup',
+  MyProfileScreen = 'My Profile Screen',
 }

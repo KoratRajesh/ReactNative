@@ -2,8 +2,17 @@ import { View } from 'react-native';
 import { styles } from './styles';
 import { BaseButton, StyledText, UploadIcon } from '@components';
 import { Image } from 'expo-image';
+import type { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
-const MemeFailBottomSheet = () => {
+const MemeFailBottomSheet = ({ onPressRetry }: Props) => {
+  const onPress = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCUploadErrorPopup,
+      eventName: 'Retry button',
+    });
+    onPressRetry();
+  };
   return (
     <View style={styles.wrapper}>
       <StyledText variant="h2">Upload Failed</StyledText>
@@ -15,7 +24,12 @@ const MemeFailBottomSheet = () => {
         Your uploaded image has been failed. Please try again later.
       </StyledText>
       <View style={{ width: '100%' }}>
-        <BaseButton icon={<UploadIcon />} label="Re Upload" size="lg" />
+        <BaseButton
+          icon={<UploadIcon />}
+          label="Retry"
+          size="lg"
+          onPress={onPress}
+        />
       </View>
     </View>
   );

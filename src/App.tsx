@@ -6,9 +6,10 @@ import * as SplashScreen from 'expo-splash-screen';
 import { PortalProvider } from '@gorhom/portal';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import Toast from 'react-native-toast-message';
 
 import { Navigator } from '@navigation';
-import { Show, Toast } from '@components';
+import { Show, Toast as LocalToast, toastConfig } from '@components';
 
 import { DatabaseProvider, QueryProvider, ToastProvider } from '@providers';
 
@@ -97,8 +98,9 @@ const AppWithProviders = () => {
             <PortalProvider>
               <GestureHandlerRootView style={{ flex: 1 }}>
                 <StrictMode>
-                  <ToastProvider toastComponent={Toast}>
+                  <ToastProvider toastComponent={LocalToast}>
                     <App />
+                    <Toast config={toastConfig} />
                   </ToastProvider>
                 </StrictMode>
               </GestureHandlerRootView>

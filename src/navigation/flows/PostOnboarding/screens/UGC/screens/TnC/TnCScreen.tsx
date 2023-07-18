@@ -1,6 +1,5 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as FileSystem from 'expo-file-system';
 
 import {
   BaseButton,
@@ -12,17 +11,22 @@ import {
 import { colors, dimensions } from '@foundation';
 import { styles } from './styles';
 import { Image } from 'expo-image';
-import { useFetchInitData } from '@hooks';
+import {
+  useFetchInitData,
+  useFetchMemeOfficerData,
+  useInitDataMutation,
+} from '@hooks';
 import { FlatList } from 'react-native-gesture-handler';
 import { TnCItem } from './components';
 import type { Props } from './types';
-import ImageCropPicker from 'react-native-image-crop-picker';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { getMemeFromGallery } from '@utils';
 
 const TnCScreen = ({ navigation }: Props) => {
   const { data } = useFetchInitData({
     select: (data) => data.ugcTermsAndConditions,
   });
+  const { data: user } = useFetchMemeOfficerData({});
+
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
@@ -31,29 +35,14 @@ const TnCScreen = ({ navigation }: Props) => {
       navigation.goBack();
     }
   };
-
+  const { mutateAsync } = useInitDataMutation();
   const onProceed = async () => {
-    const memes = await ImageCropPicker.openPicker({
-      mediaType: 'any',
-      compressImageQuality: 1,
-      includeBase64: true,
-      multiple: true,
+    await mutateAsync({ ugcTncAccepted: true });
+    const images = await getMemeFromGallery({
       maxFiles: 4,
-      minFiles: 1,
+      canUploadVideo: user?.ugcUser.permissions.uploads.video,
     });
-    const images = await Promise.all(
-      memes.map(async (img) => {
-        const base64 = await FileSystem.readAsStringAsync(img.path, {
-          encoding: 'base64',
-        });
-        return {
-          path: img.path,
-          mime: img.mime,
-          data: base64,
-        };
-      })
-    );
-    primitiveStorage.set(MetaInfoStorageKeys.UgcTnCAgreed, true);
+
     navigation.navigate('AddTag', { images: images.slice(0, 4) });
   };
 

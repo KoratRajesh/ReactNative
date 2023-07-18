@@ -4,13 +4,31 @@ import { BlurView, StyledText, TextButton } from '@components';
 
 import { styles } from './styles';
 import type { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const DeleteMemeModal = ({
+  id,
   isVisible,
   onClose,
   deleteMeme,
   isLoading,
 }: Props) => {
+  const onPressCancel = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCDeletePopup,
+      eventName: 'Cancel Button',
+      properties: { ugcMemeId: id },
+    }).then(() => onClose());
+  };
+
+  const onPressDelete = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCDeletePopup,
+      eventName: 'Delete Button',
+      properties: { ugcMemeId: id },
+    }).then(() => deleteMeme());
+  };
+
   return (
     <Modal transparent visible={isVisible} onRequestClose={onClose}>
       <View style={styles.wrapper}>
@@ -34,13 +52,13 @@ const DeleteMemeModal = ({
               <TextButton
                 colorScheme="black"
                 label="Cancel"
-                onPress={onClose}
+                onPress={onPressCancel}
               />
               <TextButton
                 colorScheme="red"
                 isDisabled={isLoading}
                 label="Delete"
-                onPress={deleteMeme}
+                onPress={onPressDelete}
               />
             </View>
           </View>

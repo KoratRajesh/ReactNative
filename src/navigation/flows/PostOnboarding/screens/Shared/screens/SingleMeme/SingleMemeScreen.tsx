@@ -18,7 +18,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { ResizeMode, Video } from 'expo-av';
 import { MemeShareSheetProvider } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/providers';
-import { useDeleteMemeMutation, useModalDisclosure } from '@hooks';
+import {
+  useDeleteMemeMutation,
+  useFetchMemeOfficerData,
+  useModalDisclosure,
+} from '@hooks';
 import { MemeShareSheet } from '../../../Home/screens/MemeSwipe/components';
 import { Footer } from './components';
 import { useMemo, useRef, useState } from 'react';
@@ -79,8 +83,13 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   };
+  const { refetch } = useFetchMemeOfficerData({});
+
   const { mutateAsync, isLoading } = useDeleteMemeMutation({
-    onSuccess: () => closeModala(),
+    onSuccess: () => {
+      closeModala();
+      refetch();
+    },
   });
   const { closeModal, isModalOpen, openModal } = useModalDisclosure();
   const deleteMeme = async () => {
@@ -165,6 +174,7 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
                     id,
                     shareUrl,
                     type,
+                    ugcMemeId: route.params.meme.ugcMemeId,
                     isFromFeed,
                     bookmarkId,
                   }}
@@ -176,6 +186,7 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
       </MemeShareSheetProvider>
       <DeleteMemeModal
         deleteMeme={deleteMeme}
+        id={route.params.meme.ugcMemeId as number}
         isLoading={isLoading}
         isVisible={isModalOpen}
         onClose={closeModal}

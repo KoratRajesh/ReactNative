@@ -10,6 +10,7 @@ import { colors, dimensions } from '@foundation';
 import Animated from 'react-native-reanimated';
 import { ResizeMode, Video } from 'expo-av';
 import { useRef } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const ExtraMemes = ({
   data,
@@ -17,6 +18,13 @@ const ExtraMemes = ({
   currentKey,
   onAddPress,
 }: Props) => {
+  const onAddTilePress = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCMemeTagScreen,
+      eventName: 'Add more memes Button',
+    });
+    onAddPress();
+  };
   const videoRef = useRef<Video>(null);
   const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
   const selectedMemeStyles = {
@@ -72,7 +80,7 @@ const ExtraMemes = ({
       <View style={styles.container}>
         {renderedExtraMemes}
         <Show when={data.length < 4}>
-          <AnimatedPressable style={styles.addTile} onPress={onAddPress}>
+          <AnimatedPressable style={styles.addTile} onPress={onAddTilePress}>
             <PlusIcon color={colors.steelBlue} size={dimensions[6]} />
           </AnimatedPressable>
         </Show>

@@ -13,14 +13,23 @@ const styles = StyleSheet.create({
   container: { borderRadius: dimensions[3], flex: 1, gap: dimensions[6] },
   coverImage: { ...StyleSheet.absoluteFillObject },
   dodgeImage: { height: 42, width: 50 },
-  dodgeText: { alignSelf: 'center', color: colors.white, flexWrap: 'wrap' },
+  dodgeText: {
+    alignSelf: 'center',
+    color: colors.white,
+    flexWrap: 'wrap',
+    flex: 1,
+  },
   fullScreenIcon: {
     bottom: dimensions[2.5],
     position: 'absolute',
     right: dimensions[2.5],
     zIndex: 3,
   },
-  imageContainer: { alignSelf: 'center', marginTop: dimensions[11] },
+  imageContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: dimensions[20],
+  },
   lowerDodgeContainer: {
     flexDirection: 'row',
     gap: 8,

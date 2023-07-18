@@ -32,6 +32,7 @@ const CardContent = ({
   setShowRive,
   showRive,
   povAnimationComplete,
+  openUgcSheet,
 }: // scrollPercent,
 Props) => {
   const { matchDetails, otherUserProfile, matchCompatibility } = data;
@@ -43,7 +44,10 @@ Props) => {
 
   return (
     <View style={styles.wrapper}>
-      <ProfilePicTile url={otherUserProfile.userMedia[0].photoUrl ?? ''}>
+      <ProfilePicTile
+        openUgcSheet={openUgcSheet}
+        url={otherUserProfile.userMedia[0].photoUrl ?? ''}
+      >
         <BasicUserDetails
           age={getAge(new Date(otherUserProfile.dob))}
           name={otherUserProfile.firstName}
@@ -57,6 +61,7 @@ Props) => {
         matchID={otherUserProfile.userId}
         matchName={otherUserProfile.firstName}
         matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+        openUgcSheet={openUgcSheet}
         povAnimationComplete={povAnimationComplete}
         povDetails={matchCompatibility.pov}
         setShowRive={setShowRive}

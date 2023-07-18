@@ -16,7 +16,7 @@ import type { MatchReaction } from '@types';
 
 const MAX_CARD_COUNT: number = Constants.expoConfig?.extra?.matchCardsMaxCount;
 
-const CardStack = ({ list, onSwipe }: Props) => {
+const CardStack = ({ list, onSwipe, openUgcSheet }: Props) => {
   const renderedCards: ReactNode[] = [];
   for (let index = 0; index < Math.min(MAX_CARD_COUNT, list.length); index++) {
     const matchData = list[index];
@@ -29,7 +29,12 @@ const CardStack = ({ list, onSwipe }: Props) => {
           ...StyleSheet.absoluteFillObject,
         }}
       >
-        <SwipeableCard data={matchData} position={index} onSwipe={onSwipe} />
+        <SwipeableCard
+          data={matchData}
+          openUgcSheet={openUgcSheet}
+          position={index}
+          onSwipe={onSwipe}
+        />
       </View>
     );
   }
@@ -38,7 +43,12 @@ const CardStack = ({ list, onSwipe }: Props) => {
 };
 // <CountBadge count={matchList?.length ?? 0} />
 
-const SwipeableCard = ({ data, position, onSwipe }: SwipeableCardProps) => {
+const SwipeableCard = ({
+  data,
+  position,
+  onSwipe,
+  openUgcSheet,
+}: SwipeableCardProps) => {
   const swipeableRef = useRef<AutoSwipeableRef>(null);
   const { mutate } = useReactToMatchMutation({
     onMutate: ({ status }) => {
@@ -78,6 +88,7 @@ const SwipeableCard = ({ data, position, onSwipe }: SwipeableCardProps) => {
       <PendingMatchCard
         data={data}
         isOnTop={position === 0}
+        openUgcSheet={openUgcSheet}
         variant="blue"
         onAction={reactToMatch}
       />

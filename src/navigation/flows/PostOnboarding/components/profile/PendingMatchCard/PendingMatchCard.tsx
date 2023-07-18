@@ -9,7 +9,11 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { CardContent } from './components';
 import { FloatingButton, ScrollIndicator } from '@components';
 
-import { useScrollPercent } from '@hooks';
+import {
+  useFetchInitData,
+  useInitDataMutation,
+  useScrollPercent,
+} from '@hooks';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
@@ -17,25 +21,24 @@ import { colors, dimensions } from '@foundation';
 import type { Props } from './types';
 import { useRef, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-
-// import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const PendingMatchCard = ({
   isOnTop = false,
   data,
   variant,
   onAction,
+  openUgcSheet,
 }: Props) => {
-  const [scrollStarted, setScrollStarted] = useState(false);
-  console.log(scrollStarted);
   const [showRive, setShowRive] = useState(false);
+  const { mutateAsync } = useInitDataMutation();
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
 
   const [showBlockingView, setShowBlockingView] = useState(false);
-  const onTouchStart = () => {
+  const onTouchStart = async () => {
     // TODO: remove this if check
-    if (!primitiveStorage.getBoolean(MetaInfoStorageKeys.UfoLaunched)) {
-      setScrollStarted(true);
+    if (config && !config.ufoLaunched) {
       scrollRef.current?.scrollTo({
         animated: true,
         y: ((Dimensions.get('screen').width - 40) * 4) / 3,
@@ -43,7 +46,7 @@ const PendingMatchCard = ({
       setShowRive(true);
       setShowBlockingView(true);
 
-      primitiveStorage.set(MetaInfoStorageKeys.UfoLaunched, true);
+      await mutateAsync({ ufoLaunched: true });
     }
   };
 
@@ -111,6 +114,7 @@ const PendingMatchCard = ({
       >
         <CardContent
           data={data}
+          openUgcSheet={openUgcSheet}
           schmoozeMatch={schmoozeMatch}
           setShowRive={setShowRive}
           showRive={showRive}

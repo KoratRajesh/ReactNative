@@ -1,4 +1,4 @@
-import { Dimensions, Pressable, View } from 'react-native';
+import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
 import { ResizeMode, Video } from 'expo-av';
 import { Image } from 'expo-image';
 
@@ -7,11 +7,17 @@ import { Show, StyledText, VideoContent } from '@components';
 import { styles } from './styles';
 import type { Props } from './types';
 import { UgcMeme } from '@types';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 
-const MemeItem = ({ item, onPressRejected }: Props) => {
+const MemeItem = ({ item, onPressRejected, index }: Props) => {
+  const [isVideoReady, setIsVideoReady] = useState(false);
+  console.log({ isVideoReady });
+  const handleVideoReady = () => {
+    console.log('hello ji');
+    setIsVideoReady(true);
+  };
   const videoRef = useRef<Video>(null);
   return (
     <Pressable onPress={() => onPressRejected(item)}>
@@ -19,11 +25,19 @@ const MemeItem = ({ item, onPressRejected }: Props) => {
         when={item.type === 'video'}
         fallback={
           <View>
-            <Image source={item.url} style={styles.media} />
-            <MetaInfo item={item} />
+            <Image
+              source={item.url}
+              style={styles.media}
+              placeholder={
+                index % 2 == 0
+                  ? require('@images/UGCFlow/Meme-loader-left.webp')
+                  : require('@images/UGCFlow/Meme-loader-right.webp')
+              }
+            />
           </View>
         }
       >
+        {/*  */}
         <View>
           <VideoContent
             ref={videoRef}
@@ -31,35 +45,36 @@ const MemeItem = ({ item, onPressRejected }: Props) => {
             resizeMode={ResizeMode.COVER}
             source={{ uri: item.url }}
             style={styles.media}
+            onLoad={handleVideoReady}
           />
-          <MetaInfo item={item} />
         </View>
       </Show>
+      <View style={{ position: 'absolute', bottom: 0 }}>
+        <MetaInfo item={item} />
+      </View>
     </Pressable>
   );
 };
 
 const MetaInfo = ({ item }: { item: UgcMeme }) => {
+  console.log(item.state);
   return (
     <View style={styles.memeinfo}>
       <LinearGradient
-        end={{ x: 0, y: 0 }}
-        start={{ x: 0, y: 1 }}
+        end={{ x: 0, y: 1 }}
+        start={{ x: 0, y: 0 }}
         colors={[
-          'rgba(0, 0, 0, 0.9)',
-          'rgba(0, 0, 0, 0.40)',
           'rgba(0, 0, 0, 0)',
+          'rgba(0, 0, 0, 0.288)',
+          'rgba(0, 0, 0, 0.6264)',
         ]}
         style={{
-          // ...StyleSheet.absoluteFillObject,
-          backgroundColor: colors.black,
+          ...StyleSheet.absoluteFillObject,
           borderBottomLeftRadius: dimensions[3],
           borderBottomRightRadius: dimensions[3],
           marginLeft: 4,
-          height: 40,
-          position: 'absolute',
-          bottom: -2,
-          alignSelf: 'center',
+          bottom: 1,
+          top: -dimensions[3],
           width: (Dimensions.get('screen').width - 16) / 2,
         }}
       />
@@ -88,16 +103,16 @@ const MetaInfo = ({ item }: { item: UgcMeme }) => {
           </View>
         }
       >
-        <Image
-          source={require('@images/UGCFlow/Report.webp')}
-          style={{
-            height: 16,
-            aspectRatio: 1,
-            marginLeft: 'auto',
-            bottom: 5,
-            right: 4,
-          }}
-        />
+        <View style={styles.memeInfoItem}>
+          <Image
+            source={require('@images/UGCFlow/Report.webp')}
+            style={{
+              height: 16,
+              aspectRatio: 1,
+              bottom: 5,
+            }}
+          />
+        </View>
       </Show>
     </View>
   );

@@ -5,7 +5,8 @@ export interface UgcMemeRaw {
   share_url: string;
   type: 'image' | 'video';
   swipes: string;
-  state: string;
+  state: 'DUPLICATE' | 'REJECTED' | 'IN_CONTENT_MODERATION' | 'LIVE';
+
   rejected_reasons: string[];
 }
 
