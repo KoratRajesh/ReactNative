@@ -186,6 +186,14 @@ const config: ExpoConfig = {
       },
     ],
     [
+      'expo-location',
+      {
+        locationAlwaysAndWhenInUsePermission: `Allow ${APP_NAME} to use your location to match with other people in your area.`,
+        locationAlwaysPermission: `Allow ${APP_NAME} to use your location to match with other people in your area.`,
+        locationWhenInUsePermission: `Allow ${APP_NAME} to use your location to match with other people in your area.`,
+      },
+    ],
+    [
       'expo-media-library',
       {
         photosPermission: `Allow ${APP_NAME} to access your photos.`,

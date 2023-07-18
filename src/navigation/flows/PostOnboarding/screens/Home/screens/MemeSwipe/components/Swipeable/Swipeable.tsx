@@ -23,6 +23,7 @@ const Swipeable = ({
   xCutoff,
   yCutoff,
   onSwipe,
+  isRelateDisabled,
 }: Props) => {
   const wrapperStyle = useCardStyle({ position, totalCards });
 
@@ -31,6 +32,7 @@ const Swipeable = ({
     xCutoff,
     yCutoff,
     isEnabled: position === 0,
+    isRelateDisabled,
   });
 
   const cardSwipeStyle = useCardSwipeStyle({

@@ -221,12 +221,16 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
           <MoreOptionsBottomSheet
             item={currentMeme}
             onPressReport={onPressReport}
+            onPresShare={() => {
+              memeOptionsSheetRef.current?.dismiss();
+            }}
           />
         </MemeShareSheetProvider>
       </BottomSheet>
       <BottomSheet ref={reportOptionsSheetRef}>
         <ReportPostBottomSheet
           onReport={(reason) => {
+            reportOptionsSheetRef.current?.dismiss();
             if (!currentMeme) return;
             mutate({
               action: 'report',

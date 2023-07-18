@@ -78,6 +78,7 @@ const CardStack = ({
     renderedCards.push(
       <Swipeable
         key={itemData.id}
+        isRelateDisabled={hideButtons}
         position={index}
         totalCards={maxRenderedCardsCount}
         xCutoff={X_CUTOFF}

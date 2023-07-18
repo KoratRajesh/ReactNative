@@ -135,6 +135,7 @@ const MemeCard = ({
     >
       <CardFrame>
         <CardContentOverlay
+          hideRelate={hideButtons}
           swipeCutoffX={swipeCutoffX}
           swipeCutoffY={swipeCutoffY}
         >
@@ -175,7 +176,7 @@ const MemeCard = ({
                   source={data.platformUrl}
                   style={{ aspectRatio: 1, height: 16 }}
                 />
-                <StyledText style={{ color: colors.white }}>
+                <StyledText style={{ color: colors.white }} variant="c1-m">
                   {data.handleName}
                 </StyledText>
               </View>
@@ -212,16 +213,18 @@ const MemeCard = ({
               ) : null}
             </View>
           )}
-          <LinearGradient
-            end={{ x: 0, y: 1 }}
-            start={{ x: 0, y: 0.75 }}
-            style={styles.gradient}
-            colors={[
-              'rgba(0, 0, 0, 0)',
-              'rgba(0, 0, 0, 0.288)',
-              'rgba(0, 0, 0, 0.6264)',
-            ]}
-          />
+          {!!showButtons && (
+            <LinearGradient
+              end={{ x: 0, y: 1 }}
+              start={{ x: 0, y: 0.75 }}
+              style={styles.gradient}
+              colors={[
+                'rgba(0, 0, 0, 0)',
+                'rgba(0, 0, 0, 0.288)',
+                'rgba(0, 0, 0, 0.6264)',
+              ]}
+            />
+          )}
         </CardContentOverlay>
       </CardFrame>
     </Pressable>

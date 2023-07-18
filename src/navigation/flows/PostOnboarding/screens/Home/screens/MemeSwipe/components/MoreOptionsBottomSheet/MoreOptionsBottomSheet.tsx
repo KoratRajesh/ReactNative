@@ -1,7 +1,7 @@
 import {
   BookmarkIcon,
   Divider,
-  InfoIcon,
+  //   InfoIcon,
   ReportIcon,
   ShareIcon,
   StyledText,
@@ -23,9 +23,11 @@ import styles from './styles';
 const MoreOptionsBottomSheet = ({
   item,
   onPressReport,
+  onPresShare,
 }: {
   item: MemeSwipeableItem | null | undefined;
   onPressReport: () => void;
+  onPresShare: () => void;
 }) => {
   const { data: meme } = useSwipeableContent({
     select: (queryData) => {
@@ -123,6 +125,7 @@ const MoreOptionsBottomSheet = ({
         <Pressable
           style={styles.moreOptionsButton}
           onPress={() => {
+            onPresShare();
             showMemeShareSheet({
               id: meme?.id ?? -1,
               shareUrl: meme?.shareUrl ?? '',
@@ -136,7 +139,7 @@ const MoreOptionsBottomSheet = ({
       </View>
 
       <Divider />
-      <Pressable
+      {/* <Pressable
         style={{ flexDirection: 'row', gap: dimensions[2] }}
         onPress={onPressReport}
       >
@@ -144,7 +147,7 @@ const MoreOptionsBottomSheet = ({
         <StyledText style={{ color: colors.vampireBlack }} variant="b1-m">
           How Schmooze Works?
         </StyledText>
-      </Pressable>
+      </Pressable> */}
       <Pressable
         style={{ flexDirection: 'row', gap: dimensions[2] }}
         onPress={onPressReport}
