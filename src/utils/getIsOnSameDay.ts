@@ -1,4 +1,4 @@
-const DAY_DURATION_IN_MS = 24 * 60 * 60 * 1000;
+const DAY_DURATION_IN_MS = 1 * 60 * 60 * 1000;
 
 const getIsOnSameDay = (time: number, otherTime: number) => {
   const firstDate = new Date(time);

@@ -7,15 +7,16 @@ import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { styles } from './styles';
+import type { Props } from './types';
+
 // import styles from './styles';
 const BG_COLOR = '#031D24';
 
-type Props = {
-  imageSource: string;
-};
 const UgcProfileSheet: React.FC<BottomSheetBackgroundProps & Props> = ({
   style,
   imageSource,
+  ugcData,
+  matchName,
 }) => {
   //#region styles
   const containerStyle = useMemo(() => [style], [style]);
@@ -52,9 +53,7 @@ const UgcProfileSheet: React.FC<BottomSheetBackgroundProps & Props> = ({
             ]}
           />
           <Image
-            source={
-              'https://res.cloudinary.com/schmooze/image/upload/v1689060734/app-assets/ugc_fc_badge_rstznr.png'
-            }
+            source={ugcData.badgeUrl}
             style={{
               alignSelf: 'center',
               width: 102,
@@ -86,7 +85,7 @@ const UgcProfileSheet: React.FC<BottomSheetBackgroundProps & Props> = ({
               marginBottom: 8,
             }}
           >
-            Dewanshi is creating memes for Schmooze as part of our creator
+            {matchName} is creating memes for Schmooze as part of our creator
             program
           </StyledText>
         </View>
@@ -106,17 +105,16 @@ const UgcProfileSheet: React.FC<BottomSheetBackgroundProps & Props> = ({
         <>
           <View style={styles.metricCard}>
             <StyledText style={{ color: colors.white }} variant="h4">
-              {9}
+              {ugcData.totalMemes}
             </StyledText>
             <StyledText style={{ color: colors.white }} variant="c1-m">
               Live Memes
             </StyledText>
           </View>
           <View style={styles.metricCard}>
-            <StyledText
-              style={{ color: colors.white }}
-              variant="h4"
-            >{`999k`}</StyledText>
+            <StyledText style={{ color: colors.white }} variant="h4">
+              {ugcData.rightSwipes}
+            </StyledText>
             <StyledText style={{ color: colors.white }} variant="c1-m">
               Right Swipes
             </StyledText>

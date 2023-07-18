@@ -12,15 +12,24 @@ import { Image } from 'expo-image';
 import { FlatList } from 'react-native-gesture-handler';
 import { styles } from './styles';
 import { ResizeMode } from 'expo-av';
-import { useDeleteMemeMutation, useModalDisclosure } from '@hooks';
+import {
+  useDeleteMemeMutation,
+  useModalDisclosure,
+  useFetchMemeOfficerData,
+} from '@hooks';
 
 const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
   const isRejected = meme.state === 'REJECTED';
   const isVideo = meme.type === 'video';
   const { closeModal, isModalOpen, openModal } = useModalDisclosure();
 
+  const { refetch } = useFetchMemeOfficerData({});
+
   const { mutateAsync, isLoading } = useDeleteMemeMutation({
-    onSuccess: () => onPress(),
+    onSuccess: () => {
+      onPress();
+      refetch();
+    },
   });
   const deleteMeme = async () => {
     await mutateAsync({ id: meme.ugcMemeId });

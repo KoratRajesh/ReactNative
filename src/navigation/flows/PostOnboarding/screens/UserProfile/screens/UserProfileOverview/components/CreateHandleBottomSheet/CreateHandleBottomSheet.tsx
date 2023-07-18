@@ -22,11 +22,14 @@ import { AnalyticsManager, EventEnum } from '@managers';
 
 const CreateHandleBottomSheet = ({
   handle,
-  navigateToPrevScreen,
+  closeBottomSheet,
   onSuccess,
 }: Props) => {
   const { isLoading, mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {
+      if (closeBottomSheet) {
+        closeBottomSheet();
+      }
       AnalyticsManager.logEvent({
         eventType: EventEnum.UGCCreatorHandle,
         eventName: `${handle ? 'Update' : 'Create'} Handle`,
@@ -41,7 +44,6 @@ const CreateHandleBottomSheet = ({
 
   const debounceSetName = debounce('createMemeHandle', setName, 500);
   const changeHandler = (username: string) => {
-    console.log('asas', username);
     debounceSetName(username);
   };
 
@@ -64,15 +66,15 @@ const CreateHandleBottomSheet = ({
       eventType: EventEnum.UGCCreatorHandle,
       eventName: 'Cross Button',
     }).then(() => {
-      if (navigateToPrevScreen) {
-        navigateToPrevScreen();
+      if (closeBottomSheet) {
+        closeBottomSheet();
       }
     });
   };
 
   return (
     <View style={[styles.wrapper, wrapperStyles]}>
-      <Show when={!!navigateToPrevScreen}>
+      <Show when={!!closeBottomSheet}>
         <View style={styles.header}>
           <TopNavIconButton
             icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}

@@ -11,4 +11,5 @@ export interface Props {
   showRive: boolean;
   setShowRive: Dispatch<SetStateAction<boolean>>;
   povAnimationComplete: () => void;
+  openUgcSheet: () => void;
 }

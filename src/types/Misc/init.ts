@@ -11,6 +11,7 @@ interface Init_Raw {
   share_platforms: SharePlatform[];
   ask_a_question_prompts: string[];
   ugc_terms_and_conditions: UgcTermsAndCondition[];
+  user_app_config: UserAppConfig;
 }
 
 interface DeleteProfile {
@@ -22,6 +23,12 @@ interface DeleteProfile {
 interface ReportProfile {
   chat: Chat;
   match: Match;
+}
+
+interface UserAppConfig {
+  test: boolean;
+  ufoLaunched: boolean;
+  ugcTncAccepted: boolean;
 }
 
 interface Chat {
@@ -44,4 +51,4 @@ interface UgcTermsAndCondition {
 
 type InitData = CamelCasedPropertiesDeep<Init_Raw>;
 
-export { InitData, Init_Raw };
+export { InitData, Init_Raw, UserAppConfig };

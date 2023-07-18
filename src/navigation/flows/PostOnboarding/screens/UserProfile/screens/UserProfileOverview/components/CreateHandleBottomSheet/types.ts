@@ -1,5 +1,5 @@
 export type Props = {
-  navigateToPrevScreen?: () => void;
+  closeBottomSheet?: () => void;
   onSuccess: () => void;
   handle?: string;
 };

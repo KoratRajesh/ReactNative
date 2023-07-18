@@ -8,5 +8,6 @@ export interface Props {
   isOnTop?: boolean;
   data: MatchData;
   onAction: (type: MatchReaction) => void;
+  openUgcSheet: () => void;
   variant: 'green' | 'blue';
 }

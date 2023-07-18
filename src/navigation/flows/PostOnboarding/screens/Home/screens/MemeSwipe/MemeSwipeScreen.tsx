@@ -26,13 +26,13 @@ import { useQueryClient } from '@providers';
 
 import {
   useAppAvailabilityStatusQuery,
+  useFetchInitData,
   useFetchMemeOfficerData,
   useMatchEquationQuery,
   useSwipeableContent,
   useSwipeContentMutation,
 } from '@hooks';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { MemeSwipeCountManager } from '@managers';
+import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
 
 import { colors, dimensions } from '@foundation';
@@ -55,14 +55,23 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     data: appAvailabilityStatus,
     isLoading: isAppAvailabilityStatusLoading,
   } = useAppAvailabilityStatusQuery({});
-  useFetchMemeOfficerData({});
-
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
   const navigateToProfileScreen = () =>
     navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
   const navigateToMemePreferencesScreen = () =>
     navigation.navigate('MemePreferences');
-  const navigateToMemeProfile = () =>
-    navigation.navigate('UGC', { screen: 'MemeProfile' });
+  const navigateToMemeProfile = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FeedScreen,
+      eventName: 'Upload A Meme',
+    });
+    navigation.navigate('UGC', {
+      screen: 'MemeProfile',
+      params: { canGoBack: true },
+    });
+  };
   const { data: ugcUser } = useFetchMemeOfficerData({
     select: (data) => data.ugcUser,
   });
@@ -72,26 +81,26 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       params: { images },
     });
   };
-  const navigateToUgc = () => {
-    const tncAgreed = primitiveStorage.getBoolean(
-      MetaInfoStorageKeys.UgcTnCAgreed
-    );
-    if (tncAgreed) {
-      navigateToMemeProfile();
-    } else {
-      navigation.navigate('UGC', { screen: 'TnC' });
-    }
-  };
-
   const navigateToCreateHandle = () => {
     createHandleRef.current?.present();
   };
 
   const onPressPlusIcon = () => {
-    if (ugcUser?.state !== 'NO_UGC_MEME_UPLOADED') {
-      navigateToUgc();
-    } else {
-      ugcSheetRef.current?.present();
+    if (!ugcUser) {
+      return;
+    }
+    if (ugcUser.type === 'UGC_FEATURED_CREATOR') {
+      if (ugcUser.handleName) {
+        navigateToMemeProfile();
+      } else {
+        ugcSheetRef.current?.present();
+      }
+    } else if (ugcUser.type === 'UGC_NORMAL_CREATOR') {
+      if (!config?.ugcTncAccepted) {
+        navigation.navigate('UGC', { screen: 'TnC' });
+      } else {
+        navigateToMemeProfile();
+      }
     }
   };
 
@@ -144,6 +153,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       </BottomSheet>
       <BottomSheet ref={createHandleRef} snapPoints={['100%']}>
         <CreateHandleBottomSheet
+          closeBottomSheet={() => createHandleRef.current?.dismiss()}
           onSuccess={() => createHandleRef.current?.dismiss()}
         />
       </BottomSheet>

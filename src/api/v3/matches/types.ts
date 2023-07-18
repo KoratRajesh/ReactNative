@@ -103,6 +103,7 @@ interface UgcUserDataRaw {
   total_memes: string;
   rank: number;
   state: string;
+  type: 'UGC_FEATURED_CREATOR' | 'UGC_NORMAL_CREATOR';
 }
 
 interface UserMediaRaw {

@@ -5,20 +5,16 @@ import Animated from 'react-native-reanimated';
 import { Image } from 'expo-image';
 
 import {
-  ArrowIcon,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
   CrossIcon,
   FloatingButton,
   PlusIcon,
-  ProfileIcon,
   ScreenFrame,
   Show,
   StyledText,
-  TextButton,
   TopNavIconButton,
-  UptrendIcon,
 } from '@components';
 import { EngagementCard } from '@navigation/flows/PostOnboarding/components';
 import { colors, dimensions } from '@foundation';
@@ -37,8 +33,9 @@ import { getMemeFromGallery } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { FlashList } from '@shopify/flash-list';
 import { RefreshControl } from 'react-native-gesture-handler';
+import { CreatorInfo } from '../../components';
 
-const MemeProfileScreen = ({ navigation }: Props) => {
+const MemeProfileScreen = ({ navigation, route }: Props) => {
   const [currentMeme, setCurrentMeme] = useState<UgcMeme>();
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
@@ -56,12 +53,29 @@ const MemeProfileScreen = ({ navigation }: Props) => {
 
   useRefreshOnScreenFocus(refetch);
   const navigateToPrevScreen = () => {
-    navigation.navigate('Home', { screen: 'MemeSwipe' });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGC,
+      eventName: 'Back Button',
+    });
+    if (navigation.canGoBack() && route.params.canGoBack) {
+      navigation.goBack();
+    } else {
+      navigation.navigate('Home', { screen: 'MemeSwipe' });
+    }
   };
 
   const onAddMemes = async () => {
-    const images = await getMemeFromGallery({ maxFiles: 4 });
-    navigation.navigate('AddTag', { images: images.slice(0, 4) });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCMyMemeScreen,
+      eventName: 'Upload a meme',
+    });
+    const images = await getMemeFromGallery({
+      maxFiles: 4,
+      canUploadVideo: data?.ugcUser.permissions.uploads.video,
+    });
+    setTimeout(() => {
+      navigation.navigate('AddTag', { images: images.slice(0, 4) });
+    }, 0);
   };
 
   const onPressDuplicate = () => {
@@ -94,6 +108,12 @@ const MemeProfileScreen = ({ navigation }: Props) => {
     }
   };
 
+  // useEffect(() => {
+  //   navigation.addListener('beforeRemove', (e) => {
+  //     e.preventDefault();
+  //   });
+  // }, [navigation]);
+
   if (!memes || !data) {
     return <ScreenFrame />;
   }
@@ -120,51 +140,18 @@ const MemeProfileScreen = ({ navigation }: Props) => {
                 totalMemes={data.ugcUser.totalMemes}
                 type={data.ugcUser.type}
               />
-              <Show when={data.ugcUser.type === 'UGC_FEATURED_CREATOR'}>
-                <View style={styles.metrics}>
-                  <Animated.View
-                    style={{
-                      flexDirection: 'row',
-                      gap: 8,
-                      alignItems: 'center',
-                    }}
-                  >
-                    <ProfileIcon color={colors.steelBlue} />
-                    <StyledText variant="b2-m">
-                      @{data.ugcUser.handleName}
-                    </StyledText>
-                    <Image
-                      source={require('@images/UGCFlow/flyingDodge.webp')}
-                      style={styles.dodge}
-                    />
-                  </Animated.View>
-                  <Animated.View
-                    style={{
-                      flexDirection: 'row',
-                      gap: 8,
-                      alignItems: 'center',
-                    }}
-                  >
-                    <Show
-                      when={data.ugcUser.engagementMetrics.usersReached != '0'}
-                    >
-                      <>
-                        <UptrendIcon color={colors.steelBlue} />
-                        <StyledText variant="b2-m">
-                          {data.ugcUser.engagementMetrics.usersReached} users
-                          reached
-                        </StyledText>
-                      </>
-                    </Show>
-                    <TextButton
-                      colorScheme="blue"
-                      icon={<ArrowIcon size={dimensions[3]} />}
-                      label="Edit Handle"
-                      onPress={() => editHandleRef.current?.present()}
-                    />
-                  </Animated.View>
-                </View>
-              </Show>
+              <CreatorInfo
+                handleName={data.ugcUser.handleName}
+                type={data.ugcUser.type}
+                usersReached={data.ugcUser.engagementMetrics.usersReached}
+                onPressHandle={() => {
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.UGCMyMemeScreen,
+                    eventName: 'Edit Handle',
+                  });
+                  editHandleRef.current?.present();
+                }}
+              />
             </View>
             <View
               style={{
@@ -199,9 +186,10 @@ const MemeProfileScreen = ({ navigation }: Props) => {
                     onRefresh={refetchByUser}
                   />
                 }
-                renderItem={({ item }) => {
+                renderItem={({ item, index }) => {
                   return (
                     <MemeItem
+                      index={index}
                       item={item}
                       onPressRejected={() => onPressMeme(item)}
                     />
@@ -209,15 +197,16 @@ const MemeProfileScreen = ({ navigation }: Props) => {
                 }}
               />
             </Show>
-
-            <Animated.View style={styles.floatingButton}>
-              <FloatingButton
-                colorScheme="blue"
-                colorVariant="gradient"
-                icon={<PlusIcon color={colors.white} size={dimensions[8]} />}
-                onPress={() => onAddMemes()}
-              />
-            </Animated.View>
+            <Show when={memes.length > 0}>
+              <Animated.View style={styles.floatingButton}>
+                <FloatingButton
+                  colorScheme="blue"
+                  colorVariant="gradient"
+                  icon={<PlusIcon color={colors.white} size={dimensions[8]} />}
+                  onPress={() => onAddMemes()}
+                />
+              </Animated.View>
+            </Show>
           </View>
         </Show>
       </ScreenFrame>

@@ -24,6 +24,4 @@ export enum MetaInfoStorageKeys {
   LatestReactionOnMatchRec = 'meta.latestReactionOnMatchRec',
   MatchFetchTimeStamp = 'meta.matchFetchTimeStamp',
   MemeSwipes = 'meta.memeSwipes',
-  UgcTnCAgreed = 'meta.ugcTncAgreed',
-  UfoLaunched = 'meta.ufoLaunched',
 }

@@ -26,7 +26,11 @@ const UGCScreen = () => {
         name="SearchTag"
         options={{ animation: 'fade_from_bottom' }}
       />
-      <UGCScreenStack.Screen component={MemeProfileScreen} name="MemeProfile" />
+      <UGCScreenStack.Screen
+        component={MemeProfileScreen}
+        name="MemeProfile"
+        options={{ gestureEnabled: false }}
+      />
     </UGCScreenStack.Navigator>
   );
 };

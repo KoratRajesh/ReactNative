@@ -1,5 +1,5 @@
 import { useReducer } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -19,12 +19,33 @@ const COLORS = [
   colors.black + convertBase100ToHex(88),
 ];
 
-const ProfilePicTile = ({ children, url }: Props) => {
+const ProfilePicTile = ({ children, url, openUgcSheet }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
   const visibleGradient = isImageLoaded ? COLORS : TRANSPARENT_COLORS;
 
   return (
     <View style={styles.wrapper}>
+      <Pressable
+        style={{
+          paddingRight: 45,
+          paddingBottom: 45,
+          position: 'absolute',
+          left: 12,
+          top: 20,
+          zIndex: 4,
+        }}
+        onPress={openUgcSheet}
+      >
+        <Image
+          source={
+            'https://res.cloudinary.com/schmooze/image/upload/v1689060734/app-assets/ugc_fc_badge_rstznr.png'
+          }
+          style={{
+            width: 32,
+            height: 32,
+          }}
+        />
+      </Pressable>
       <Image
         contentFit="cover"
         source={url}

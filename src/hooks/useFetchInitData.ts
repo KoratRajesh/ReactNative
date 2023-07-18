@@ -4,6 +4,7 @@ import { getInitData } from '@api';
 
 import { Logger, QueryKeyGenerator } from '@utils';
 import { InitData } from '@types';
+import { useAuth } from './auth';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -20,10 +21,15 @@ const useFetchInitData = <T = InitData>({
   onError,
   ...options
 }: Options<T> = {}) => {
+  const authToken = useAuth((auth) => auth.token);
+  console.log('auth token', !!authToken);
+  if (!authToken) {
+    throw new Error('User not authenticated');
+  }
   const initQuery = useQuery({
     queryKey: QueryKeyGenerator.InitData(),
     queryFn: async () => {
-      const data = await getInitData();
+      const data = await getInitData({ authToken });
       return data;
     },
     cacheTime: Infinity,

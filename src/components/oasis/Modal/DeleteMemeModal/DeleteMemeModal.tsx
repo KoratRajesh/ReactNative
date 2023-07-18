@@ -24,7 +24,7 @@ const DeleteMemeModal = ({
   const onPressDelete = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCDeletePopup,
-      eventName: 'Cancel Button',
+      eventName: 'Delete Button',
       properties: { ugcMemeId: id },
     }).then(() => deleteMeme());
   };

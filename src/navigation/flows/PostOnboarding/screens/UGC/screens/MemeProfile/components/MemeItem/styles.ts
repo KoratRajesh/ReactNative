@@ -41,8 +41,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     paddingHorizontal: dimensions[2],
-    position: 'relative',
-    top: -dimensions[5],
+    width: '100%',
   },
 });
 

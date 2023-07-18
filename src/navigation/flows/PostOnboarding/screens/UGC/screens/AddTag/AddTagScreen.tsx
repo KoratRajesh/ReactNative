@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { randomUUID } from 'expo-crypto';
@@ -30,7 +30,11 @@ import {
 
 import { styles } from './styles';
 import type { Props } from './types';
-import { useFetchUgcTags, useUploadMemeMutation } from '@hooks';
+import {
+  useFetchMemeOfficerData,
+  useFetchUgcTags,
+  useUploadMemeMutation,
+} from '@hooks';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSelectedMemes } from './hooks';
 import type { State, InitialState } from './hooks';
@@ -53,11 +57,14 @@ const AddTag = ({ navigation, route }: Props) => {
     select: (data) =>
       data.filter((section) => section.sectionType === 'SELECTABLE'),
   });
+
+  const { data: user } = useFetchMemeOfficerData({});
+
   const [isLoading, setIsLoading] = useState(false);
 
   const { top } = useSafeAreaInsets();
   const { mutateAsync } = useUploadMemeMutation({
-    onSuccess: () => navigation.navigate('MemeProfile'),
+    onSuccess: () => navigation.navigate('MemeProfile', { canGoBack: false }),
   });
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const initialState = {
@@ -95,10 +102,10 @@ const AddTag = ({ navigation, route }: Props) => {
   const onAddPress = async (maxFiles: number) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCPopUp,
-      eventName: 'Uploda a meme',
+      eventName: 'Upload A Meme',
     });
     const memes = await ImageCropPicker.openPicker({
-      mediaType: 'any',
+      mediaType: user?.ugcUser.permissions.uploads.video ? 'any' : 'photo',
       compressImageQuality: 1,
       includeBase64: true,
       multiple: true,
@@ -131,7 +138,6 @@ const AddTag = ({ navigation, route }: Props) => {
       },
     });
   };
-
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -209,7 +215,10 @@ const AddTag = ({ navigation, route }: Props) => {
     } catch (error) {
       // Error encountered, set the flag to true
       errorEncountered = true;
-
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.UGCUploadErrorPopup,
+        eventName: 'Error popup appeared',
+      });
       // Open the bottom sheet or perform error handling
       errorSheetRef.current?.present();
     }
@@ -261,9 +270,7 @@ const AddTag = ({ navigation, route }: Props) => {
       );
     })
   );
-  useEffect(() => {
-    // errorSheetRef.current?.present();
-  }, []);
+
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={[colors.white, colors.white]}>
@@ -333,7 +340,7 @@ const AddTag = ({ navigation, route }: Props) => {
           />
         </BottomMenuSheet>
         <BottomSheet ref={errorSheetRef} snapPoints={['100%']}>
-          <MemeFailBottomSheet />
+          <MemeFailBottomSheet onPressRetry={onPressUpload} />
         </BottomSheet>
       </ScreenFrame>
     </BottomSheetProvider>

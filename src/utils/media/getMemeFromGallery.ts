@@ -1,16 +1,15 @@
 import ImageCropPicker from 'react-native-image-crop-picker';
 import * as FileSystem from 'expo-file-system';
-import { AnalyticsManager, EventEnum } from '@managers';
 type Props = {
   maxFiles?: number;
+  canUploadVideo?: boolean;
 };
-const getMemeFromGallery = async ({ maxFiles = 4 }: Props) => {
-  AnalyticsManager.logEvent({
-    eventType: EventEnum.UGCPopUp,
-    eventName: 'Uploda a meme',
-  });
+const getMemeFromGallery = async ({
+  maxFiles = 4,
+  canUploadVideo = false,
+}: Props) => {
   const memes = await ImageCropPicker.openPicker({
-    mediaType: 'any',
+    mediaType: canUploadVideo ? 'any' : 'photo',
     compressImageQuality: 1,
     includeBase64: true,
     multiple: true,

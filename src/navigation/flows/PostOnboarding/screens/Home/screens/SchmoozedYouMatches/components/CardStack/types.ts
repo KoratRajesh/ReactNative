@@ -5,10 +5,12 @@ type MatchData = CamelCasedPropertiesDeep<MatchRaw>;
 export interface Props {
   list: MatchData[];
   onSwipe?: () => void;
+  openUgcSheet: () => void;
 }
 
 export interface SwipeableCardProps {
   data: MatchData;
   position: number;
   onSwipe?: () => void;
+  openUgcSheet: () => void;
 }

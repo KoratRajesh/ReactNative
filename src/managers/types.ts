@@ -64,4 +64,8 @@ export enum EventEnum {
   UGCDeletePopup = 'UGC Delete popup',
   UGCMemeTagScreen = 'UGC Meme Tag Screen',
   UGCRemovePopup = 'UGC Remove Popup',
+  UGCMyMemeScreen = 'UGC My Meme Screen',
+  FeedScreen = 'Feed Screen',
+  UGCUploadErrorPopup = 'UGC Uplaod Error Popup',
+  MyProfileScreen = 'My Profile Screen',
 }

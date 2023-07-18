@@ -1,10 +1,12 @@
-import { View } from 'react-native';
+import { Dimensions, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 // import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LoadingMatchCard, PendingMatchCard } from '../../components';
 import {
+  BottomSheet,
   BottomSheetProvider,
+  BottomSheetRef,
   OutlinedText,
   ScreenFrame,
   Show,
@@ -20,12 +22,15 @@ import { colors, dimensions } from '@foundation';
 import type { MatchSuggestionScreenNavigationProp } from './types';
 import type { MatchReaction } from '@types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { UgcProfileSheet } from './components';
 
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
 const MatchSuggestionsScreen = () => {
   const { top } = useSafeAreaInsets();
+  const { width, height } = Dimensions.get('screen');
+  const snapPercent = ((width + 44 + 65) * 100) / height;
 
   const { data: matchList = [], isLoading } = useMatchSuggestionsQuery({
     select: (data) => data.pendingMatchList,
@@ -34,6 +39,8 @@ const MatchSuggestionsScreen = () => {
 
   const matchProfileData = matchList.length > 0 ? matchList[0] : null;
 
+  const ugcRef = useRef<BottomSheetRef>(null);
+
   const { mutate } = useReactToMatchMutation();
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const reactToMatch = (type: MatchReaction) => {
@@ -41,7 +48,6 @@ const MatchSuggestionsScreen = () => {
       mutate({
         matchId: matchProfileData.otherUserProfile.userId,
         status: type,
-        // TODO: Add note
       });
 
       primitiveStorage.set(MetaInfoStorageKeys.LatestReactionOnMatchRec, type);
@@ -62,6 +68,9 @@ const MatchSuggestionsScreen = () => {
       }),
     [navigation, matchList]
   );
+  const openUgcSheet = () => {
+    ugcRef.current?.present();
+  };
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={BACKGROUND}>
@@ -76,6 +85,7 @@ const MatchSuggestionsScreen = () => {
               <PendingMatchCard
                 isOnTop
                 data={matchProfileData!}
+                openUgcSheet={openUgcSheet}
                 variant="green"
                 onAction={reactToMatch}
               />
@@ -83,6 +93,21 @@ const MatchSuggestionsScreen = () => {
           </Show>
         </View>
       </ScreenFrame>
+      <BottomSheet
+        ref={ugcRef}
+        snapPoints={[`${snapPercent}%`]}
+        backgroundComponent={({ ...props }) => (
+          <UgcProfileSheet
+            imageSource={matchList[0].otherUserProfile.userMedia[0].photoUrl}
+            matchName={matchList[0].otherUserProfile.firstName}
+            ugcData={matchList[0].otherUserProfile.ugcUserData}
+            {...props}
+          />
+        )}
+      >
+        {/* TODO: change it later. We do not want anything here and our bottom sheet should be able to handle it */}
+        <View />
+      </BottomSheet>
     </BottomSheetProvider>
   );
 };

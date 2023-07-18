@@ -13,6 +13,8 @@ import EngagementCard from '../EngagementCard';
 import { colors, dimensions } from '@foundation';
 import { getMemeFromGallery } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { CreatorInfo } from '@navigation/flows/PostOnboarding/screens/UGC/components';
+import { useFetchInitData } from '@hooks';
 
 const MemeOfficerCard = ({
   user,
@@ -21,6 +23,9 @@ const MemeOfficerCard = ({
   navigateToMemeProfile,
   parent = 'user profile',
 }: Props) => {
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
   const onCreateHandle = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCPopUp,
@@ -32,19 +37,49 @@ const MemeOfficerCard = ({
     backgroundColor: parent === 'meme swipe' ? colors.white : colors.paleBlue,
   };
   const onPressUpload = async () => {
-    const images = await getMemeFromGallery({ maxFiles: 4 });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Upload A Meme',
+    });
+    const images = await getMemeFromGallery({
+      maxFiles: 4,
+      canUploadVideo: user.permissions.uploads.video,
+    });
     navigateToAddMemes(images.slice(0, 4));
+  };
+
+  const isEligible = () => {
+    if (user.type === 'UGC_FEATURED_CREATOR') {
+      if (user.handleName) {
+        return true;
+      } else {
+        return false;
+      }
+    } else {
+      if (!config?.ugcTncAccepted) {
+        return false;
+      } else {
+        return true;
+      }
+    }
+  };
+  const showButton = isEligible();
+
+  const onPressCard = () => {
+    if (showButton) {
+      navigateToMemeProfile();
+    }
   };
 
   return (
     <Pressable
       style={[styles.container, backgroundStyles]}
-      onPress={navigateToMemeProfile}
+      onPress={onPressCard}
     >
       <View style={styles.innerWrapper}>
         <FeaturedTitle
           navigateToMemeProfile={navigateToMemeProfile}
-          state={user.state}
+          showButton={showButton}
           type={user.type}
         />
         <EngagementCard
@@ -54,7 +89,14 @@ const MemeOfficerCard = ({
           totalMemes={user.totalMemes}
           type={user.type}
         />
-        <Show when={user.totalMemes < 1}>
+        <Show when={!!user.handleName}>
+          <CreatorInfo
+            handleName={user.handleName}
+            type={user.type}
+            usersReached={user.engagementMetrics.usersReached}
+          />
+        </Show>
+        <Show when={!showButton}>
           <Show
             when={user.type === 'UGC_FEATURED_CREATOR'}
             fallback={
@@ -74,7 +116,7 @@ const MemeOfficerCard = ({
         when={user.type === 'UGC_NORMAL_CREATOR'}
         fallback={
           <FeaturedCreatorFlow
-            hasHandle={!!user.handleName}
+            hasHandle={!user.handleName}
             navigateToCreateHandle={onCreateHandle}
             onPressUpload={onPressUpload}
           />
@@ -94,7 +136,7 @@ const FeaturedCreatorFlow = ({
   return (
     <Show
       fallback={<UploadMemesButton onPressUpload={onPressUpload} />}
-      when={!hasHandle}
+      when={!!hasHandle}
     >
       <CreateHandleButton navigateToCreateHandle={navigateToCreateHandle} />
     </Show>

@@ -21,6 +21,7 @@ import { styles } from './styles';
 import { colors, dimensions } from '@foundation';
 import type { Props } from './types';
 import {
+  useFetchInitData,
   useModalDisclosure,
   useUserDetailsQuery,
   useVideoPlayQuery,
@@ -33,8 +34,6 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { useAssets } from 'expo-asset';
 import { AVPlaybackStatus, ResizeMode, Video } from 'expo-av';
 
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-
 import AnimatedLottieView from 'lottie-react-native';
 
 const HumorMatchCard = ({
@@ -46,12 +45,15 @@ const HumorMatchCard = ({
   matchID,
   setShowRive,
   showRive,
-
   povAnimationComplete,
 }: Props) => {
   const { data: selfPhoto } = useUserDetailsQuery({
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],
+  });
+
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
   });
 
   const opacityValue = useMemo(() => new Animated.Value(0.6), []);
@@ -125,29 +127,17 @@ const HumorMatchCard = ({
   }, [data]);
 
   useEffect(() => {
-    if (!primitiveStorage.getBoolean(MetaInfoStorageKeys.UfoLaunched)) {
+    if (config && !config.ufoLaunched) {
       setShowContent(false);
     }
-  }, []);
+  }, [config]);
 
   useEffect(() => {
     if (showRive) {
       setShowVideo(true);
     }
   }, [showRive]);
-  // const [showComponents, setShowComponents] = useState(false);
 
-  // useEffect(() => {
-  //   if (primitiveStorage.getBoolean(MetaInfoStorageKeys.UfoLaunched)) {
-
-  //   }
-  // },[]);
-
-  // const status = await Video.
-
-  // useEffect(() => {
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, [showRive]);
   let started = 1;
   const updatePlaybackProgress = (status: AVPlaybackStatus) => {
     if (status.isLoaded) {
@@ -206,6 +196,10 @@ const HumorMatchCard = ({
           return (
             <View style={styles.povContainer}>
               <View style={styles.upperDodgeContainer}>
+                <Image
+                  source={require('@images/match-recommendation-screen/Dodge.webp')}
+                  style={styles.dodgeImage}
+                />
                 <StyledText style={styles.dodgeText} variant="h4">
                   {povDetails[index - 1].prompt}
                 </StyledText>
@@ -298,7 +292,7 @@ const HumorMatchCard = ({
                     style={styles.dodgeImage}
                   />
                   <StyledText style={styles.dodgeText} variant="h4">
-                    {`Swipe to see how you vibe with\n${matchName}`}
+                    {`Swipe to see how you vibe with ${matchName}`}
                   </StyledText>
                 </View>
               </ImageBackground>
@@ -321,39 +315,8 @@ const HumorMatchCard = ({
                   onPlaybackStatusUpdate={updatePlaybackProgress}
                   onLoad={() => {
                     console.log('onLoad');
-                    // Animated.timing(playValueHolder, {
-                    //   toValue: 1,
-                    //   duration: 400,
-                    //   easing: Easing.ease,
-                    //   useNativeDriver: false,
-                    // }).start();
                   }}
-                  // }
                 />
-
-                {/* <Rive
-                  ref={riveRef}
-                  alignment={Alignment.Center}
-                  fit={Fit.Cover}
-                  style={styles.background}
-                  url={animationUrl}
-                  onPlay={() => {
-                    setTimeout(() => {
-                      setShowRive(false);
-                      onContentAnimationStart();
-                    }, 4000);
-
-                    setTimeout(() => {
-                      onAnimationStart();
-                    }, 3000);
-                    setTimeout(() => {
-                      if (povAnimationComplete) povAnimationComplete();
-                    }, 7000);
-                  }}
-                  onStateChanged={(machine, state) => {
-                    console.log(machine, state);
-                  }}
-                /> */}
               </Show>
 
               <ImageListModal

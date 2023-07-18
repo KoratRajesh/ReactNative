@@ -6,16 +6,16 @@ import type { Props } from './types';
 import { dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 
-const FeaturedTitle = ({ navigateToMemeProfile, state, type }: Props) => {
+const FeaturedTitle = ({ navigateToMemeProfile, type, showButton }: Props) => {
   const { data: name } = useUserDetailsQuery({
     select: (data) => data.firstName,
   });
-  const noMemesUploaded = state === 'NO_UGC_MEME_UPLOADED';
+  console.log(showButton);
   return (
     <View
       style={{
         flexDirection: 'row',
-        justifyContent: noMemesUploaded ? 'center' : 'space-between',
+        justifyContent: !showButton ? 'center' : 'space-between',
       }}
     >
       <Show
@@ -36,7 +36,7 @@ const FeaturedTitle = ({ navigateToMemeProfile, state, type }: Props) => {
           />
         </View>
       </Show>
-      <Show when={!noMemesUploaded}>
+      <Show when={showButton}>
         <Pressable
           style={[styles.nextButton, { transform: [{ scaleX: -1 }] }]}
           onPress={navigateToMemeProfile}
