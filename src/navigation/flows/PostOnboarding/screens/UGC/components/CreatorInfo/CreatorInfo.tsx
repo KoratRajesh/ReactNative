@@ -1,0 +1,67 @@
+import {
+  ArrowIcon,
+  ProfileIcon,
+  Show,
+  StyledText,
+  TextButton,
+  UptrendIcon,
+} from '@components';
+import { colors, dimensions } from '@foundation';
+import { Image } from 'expo-image';
+import { Animated, View } from 'react-native';
+import { styles } from './styles';
+import type { Props } from './types';
+
+const CreatorInfo = ({
+  type,
+  handleName,
+  usersReached,
+  onPressHandle,
+}: Props) => {
+  return (
+    <Show when={type === 'UGC_FEATURED_CREATOR'}>
+      <View style={styles.metrics}>
+        <Animated.View
+          style={{
+            flexDirection: 'row',
+            gap: 8,
+            alignItems: 'center',
+          }}
+        >
+          <ProfileIcon color={colors.steelBlue} />
+          <StyledText variant="b2-m">@{handleName}</StyledText>
+          <Image
+            source={require('@images/UGCFlow/flyingDodge.webp')}
+            style={styles.dodge}
+          />
+        </Animated.View>
+        <Animated.View
+          style={{
+            flexDirection: 'row',
+            gap: 8,
+            alignItems: 'center',
+          }}
+        >
+          <Show when={usersReached != '0'}>
+            <>
+              <UptrendIcon color={colors.steelBlue} />
+              <StyledText variant="b2-m">
+                {usersReached} users reached
+              </StyledText>
+            </>
+          </Show>
+          <Show when={!!onPressHandle}>
+            <TextButton
+              colorScheme="blue"
+              icon={<ArrowIcon size={dimensions[3]} />}
+              label="Edit Handle"
+              onPress={onPressHandle}
+            />
+          </Show>
+        </Animated.View>
+      </View>
+    </Show>
+  );
+};
+
+export default CreatorInfo;
