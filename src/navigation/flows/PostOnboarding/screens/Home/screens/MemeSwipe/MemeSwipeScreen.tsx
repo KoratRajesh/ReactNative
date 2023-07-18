@@ -17,6 +17,8 @@ import {
   MatchWidgetVisibilityDetector,
   MemeLoadingFallback,
   MemeShareSheet,
+  MoreOptionsBottomSheet,
+  ReportPostBottomSheet,
 } from './components';
 import { HeaderProfileButton } from '../../components';
 
@@ -39,7 +41,7 @@ import styles from './styles';
 
 import type { MemeSwipeAction, Props } from './types';
 import type { MemeSwipeableItem, PromoSwipeableItem } from '@types';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
 
 const MIN_MEMES_COUNT: number =
@@ -92,7 +94,77 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     }
   };
 
+  const [currentMeme, setCurrentMeme] = useState<MemeSwipeableItem | null>();
+
   const ugcSheetRef = useRef<BottomSheetRef>(null);
+
+  const memeOptionsSheetRef = useRef<BottomSheetRef>(null);
+
+  const { data, isFetching, refetch } = useSwipeableContent();
+  const dataList = data?.list ?? [];
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (
+      data &&
+      (data?.list.length ?? 0) > 0 &&
+      !primitiveStorage.getBoolean(MetaInfoStorageKeys.MemeSwipeFUECompleted)
+    ) {
+      navigation.navigate('MemeSwipeFUE', { showRelate: true });
+      primitiveStorage.set(MetaInfoStorageKeys.MemeSwipeFUECompleted, true);
+    }
+  }, [data, navigation]);
+
+  const { data: matchEquationData } = useMatchEquationQuery();
+
+  const { mutate } = useSwipeContentMutation({
+    onMutate: () => {
+      reportOptionsSheetRef.current?.dismiss();
+      if (dataList.length <= MIN_MEMES_COUNT && !isFetching) {
+        refetch();
+      }
+
+      if (
+        getCanFetchMoreMatches(
+          MemeSwipeCountManager.swipeCount + 1,
+          matchEquationData?.equation ?? [15, 10]
+        )
+      ) {
+        queryClient.invalidateQueries({
+          exact: true,
+          queryKey: QueryKeyGenerator.MatchUsers(),
+        });
+      }
+
+      MemeSwipeCountManager.increment();
+    },
+  });
+
+  const reportOptionsSheetRef = useRef<BottomSheetRef>(null);
+
+  const onLongPressMeme = (item: MemeSwipeableItem) => {
+    if (item.isPromo) {
+      return;
+    }
+    setCurrentMeme(item);
+    memeOptionsSheetRef.current?.present();
+  };
+
+  const onPressMeme = (item: MemeSwipeableItem) => {
+    const meme = {
+      id: item.id,
+      shareUrl: item.shareUrl,
+      url: item.contentUrl,
+      type: item.type,
+      bookmark: false,
+      isFromFeed: true,
+    };
+    navigation.navigate('Shared', { screen: 'SingleMeme', params: { meme } });
+  };
+
+  const onPressReport = () => {
+    reportOptionsSheetRef.current?.present();
+  };
 
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
@@ -127,7 +199,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
               fallback={<InviteCard />}
               when={!!appAvailabilityStatus?.isLaunched}
             >
-              <ContentContainer />
+              <ContentContainer
+                onLongPress={onLongPressMeme}
+                onPress={onPressMeme}
+              />
             </Show>
           </Show>
         </View>
@@ -141,11 +216,46 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
           user={ugcUser!}
         />
       </BottomSheet>
+      <BottomSheet ref={memeOptionsSheetRef}>
+        <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
+          <MoreOptionsBottomSheet
+            item={currentMeme}
+            onPressReport={onPressReport}
+            onPresShare={() => {
+              memeOptionsSheetRef.current?.dismiss();
+            }}
+          />
+        </MemeShareSheetProvider>
+      </BottomSheet>
+      <BottomSheet ref={reportOptionsSheetRef}>
+        <ReportPostBottomSheet
+          onReport={(reason) => {
+            reportOptionsSheetRef.current?.dismiss();
+            if (!currentMeme) return;
+            mutate({
+              action: 'report',
+              bucket: currentMeme?.bucket,
+              isPromoItem: currentMeme?.isPromo,
+              memeId: currentMeme?.id,
+              meta: currentMeme?.meta,
+              shownAt: new Date(),
+              tags: currentMeme?.tags,
+              reportReason: reason,
+            });
+          }}
+        />
+      </BottomSheet>
     </MemeShareSheetProvider>
   );
 };
 
-const ContentContainer = () => {
+const ContentContainer = ({
+  onLongPress,
+  onPress,
+}: {
+  onLongPress: (item: MemeSwipeableItem) => void;
+  onPress: (item: MemeSwipeableItem) => void;
+}) => {
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataList = data?.list ?? [];
   const queryClient = useQueryClient();
@@ -176,7 +286,6 @@ const ContentContainer = () => {
   AppState.addEventListener('change', (status) => {
     if (status === 'active') {
       if (new Date().getTime() - backgroundTime.getTime() > 1000 * 60 * 2) {
-        console.log('refetching');
         queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
         queryClient.invalidateQueries({
           queryKey: QueryKeyGenerator.SwipeableMemes(),
@@ -199,8 +308,14 @@ const ContentContainer = () => {
       // TODO: Handle bookmark case.
       case 'SCHMOOZE':
       case 'SNOOZE':
+      case 'RELATE':
         mutate({
-          action: args.action === 'SCHMOOZE' ? 'right' : 'left',
+          action:
+            args.action === 'SCHMOOZE'
+              ? 'right'
+              : args.action === 'RELATE'
+              ? 'relate'
+              : 'left',
           bucket: args.data.bucket,
           isPromoItem: args.data.isPromo,
           memeId: args.data.id,
@@ -209,6 +324,7 @@ const ContentContainer = () => {
           tags: args.data.tags,
         });
         break;
+
       case 'SHARE':
         if (!args.data.isPromo) {
           showMemeShareSheet({
@@ -231,6 +347,8 @@ const ContentContainer = () => {
         <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
           <CardStack
             list={dataList}
+            onLongPress={onLongPress}
+            onPress={onPress}
             onSharePress={showMemeShareSheet}
             onSwipe={swipeHandler}
           />

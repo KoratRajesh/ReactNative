@@ -4,6 +4,8 @@ export type Props = {
     shareUrl: string;
     type: 'image' | 'video';
     bookmark: boolean;
+    isFromFeed?: boolean;
+    bookmarkId?: number;
   };
   deleteMeme: () => void;
 };

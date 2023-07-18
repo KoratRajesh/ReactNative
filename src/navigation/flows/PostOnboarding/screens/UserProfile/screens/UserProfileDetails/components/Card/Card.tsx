@@ -6,7 +6,6 @@ import ProfilePic from '../ProfilePic';
 import {
   BingeListField,
   GenderField,
-  MemesField,
   MusicListField,
   NameAgeField,
   PhotoDumpField,
@@ -42,7 +41,7 @@ const Card = () => {
 
           <PhotoDumpField />
           <PromptAnswerField />
-          <MemesField />
+          {/* <MemesField /> */}
           <SchoolField />
           <BingeListField />
           <MusicListField />

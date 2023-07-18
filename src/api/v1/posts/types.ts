@@ -12,13 +12,14 @@ export type SaveDownloadMemeInteractionAPIResponse = {
 
 export type SaveMemeStatusAPIPayload = {
   abortSignal?: AbortSignal;
-  action: 'right' | 'left';
+  action: 'right' | 'left' | 'relate' | 'report';
   authToken: string;
   bucket: string;
   memeId: number;
   meta: string;
   shownAt: Date;
   tags: Tag[];
+  reportReason?: string;
 };
 
 export type SaveMemeStatusAPIRawResponse = {
@@ -60,6 +61,8 @@ export type SwipeableContentAPIItemBase = {
   type: 'image' | 'video';
   tags: Tag[];
   score: number;
+  platform_url?: string;
+  handle_name?: string;
 };
 
 export type Tag = {

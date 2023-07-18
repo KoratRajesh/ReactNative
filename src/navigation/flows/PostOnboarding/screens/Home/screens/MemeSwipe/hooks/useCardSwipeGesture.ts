@@ -23,6 +23,7 @@ interface Args {
   xCutoff: number;
   yCutoff: number;
   onSwipe?: (action: MemeSwipeAction) => void;
+  isRelateDisabled?: boolean;
 }
 
 const useCardSwipeGesture = ({
@@ -30,6 +31,7 @@ const useCardSwipeGesture = ({
   xCutoff,
   yCutoff,
   onSwipe,
+  isRelateDisabled,
 }: Args) => {
   const translationX = useSharedValue(0);
   const translationY = useSharedValue(0);
@@ -80,13 +82,27 @@ const useCardSwipeGesture = ({
          * For vertical actions ("SHARE" and "BOOKMARK"), invoke the callbacks as soon as
          * possible if card crosses the cutoff.
          */
-        if (isBeyondYCutoff && onSwipe) {
-          runOnJS(onSwipe)(yDirection > 0 ? 'SHARE' : 'BOOKMARK');
+        if (isBeyondYCutoff && onSwipe && !isRelateDisabled) {
+          const animationEndCallback = (hasFinished: boolean) => {
+            if (hasFinished) {
+              runOnJS(onSwipe)(yDirection > 0 ? 'SHARE' : 'RELATE');
+            }
+          };
+          if (yDirection < 0)
+            translationY.value = withTiming(
+              yDirection * SCREEN_WIDTH * 2,
+              { duration: 400 },
+              animationEndCallback
+            );
+          else {
+            translationX.value = withSpring(0, springConfig);
+            translationY.value = withSpring(0, springConfig);
+          }
+        } else {
+          // Restore card back to the center if cutoff is not crossed.
+          translationX.value = withSpring(0, springConfig);
+          translationY.value = withSpring(0, springConfig);
         }
-
-        // Restore card back to the center if cutoff is not crossed.
-        translationX.value = withSpring(0, springConfig);
-        translationY.value = withSpring(0, springConfig);
       }
     });
 

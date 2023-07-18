@@ -11,6 +11,10 @@ export type SwipeableItemBase = {
   score: number;
   type: 'image' | 'video';
   tags: Tag[];
+  isBookmarked?: boolean;
+  bookmarkId?: number;
+  platformUrl?: string;
+  handleName?: string;
 };
 
 export type Tag = {

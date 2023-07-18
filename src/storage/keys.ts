@@ -26,4 +26,6 @@ export enum MetaInfoStorageKeys {
   MemeSwipes = 'meta.memeSwipes',
   UgcTnCAgreed = 'meta.ugcTncAgreed',
   UfoLaunched = 'meta.ufoLaunched',
+  MemeSwipeFUECompleted = 'meta.memeSwipeFUECompleted',
+  InviteMemeSwipeFUECompleted = 'meta.inviteMemeSwipeFUECompleted',
 }
