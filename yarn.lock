@@ -8966,6 +8966,11 @@ react-native-svg@13.7.0:
     css-select "^5.1.0"
     css-tree "^1.1.3"
 
+react-native-toast-message@^2.1.6:
+  version "2.1.6"
+  resolved "https://registry.yarnpkg.com/react-native-toast-message/-/react-native-toast-message-2.1.6.tgz#322827c66901fa22cb3db614c7383cc717f5bbe2"
+  integrity sha512-VctXuq20vmRa9AE13acaNZhrLcS3FaBS2zEevS3+vhBsnVZYG0FIlWIis9tVnpnNxUb3ART+BWtwQjzSttXTng==
+
 react-native-ux-cam@^5.4.6:
   version "5.4.6"
   resolved "https://registry.yarnpkg.com/react-native-ux-cam/-/react-native-ux-cam-5.4.6.tgz#9e34e723bb7e1fbc8fd881b16a05a5a70b9bf6a4"
