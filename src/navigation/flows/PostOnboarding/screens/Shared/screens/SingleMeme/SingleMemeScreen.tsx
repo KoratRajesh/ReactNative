@@ -72,7 +72,8 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
     });
   };
 
-  const { bookmark, id, shareUrl, type, url } = route.params.meme;
+  const { bookmark, id, shareUrl, type, url, isFromFeed, bookmarkId } =
+    route.params.meme;
 
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
@@ -174,6 +175,8 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
                     shareUrl,
                     type,
                     ugcMemeId: route.params.meme.ugcMemeId,
+                    isFromFeed,
+                    bookmarkId,
                   }}
                 />
               </>

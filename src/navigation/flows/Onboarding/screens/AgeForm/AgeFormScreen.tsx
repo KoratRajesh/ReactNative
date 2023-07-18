@@ -116,7 +116,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
               if (isWhitelistedUser) {
                 navigation.navigate('Profession');
               } else {
-                navigation.navigate('MatchPreferences');
+                navigation.navigate('Profession');
               }
               AnalyticsManager.logEvent({
                 eventType: EventEnum.OnboardingBasicDetails,

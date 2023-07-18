@@ -5,3 +5,5 @@ export { default as MatchWidgetVisibilityDetector } from './MatchWidgetVisibilit
 export { default as MemeLoadingFallback } from './MemeLoadingFallback';
 export { default as MemeShareSheet } from './MemeShareSheet';
 export { default as GradientOverlay } from './GradientOverlay';
+export { default as MoreOptionsBottomSheet } from './MoreOptionsBottomSheet';
+export { default as ReportPostBottomSheet } from './ReportPostBottomSheet';

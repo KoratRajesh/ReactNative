@@ -20,7 +20,7 @@ const minute =
     : `0${currentDate.getUTCMinutes()}`;
 
 const IS_STAGING = process.env.APP_VARIANT === 'staging';
-const APP_VERSION = '4.0.4';
+const APP_VERSION = '4.0.5';
 const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
@@ -116,7 +116,7 @@ const config: ExpoConfig = {
     //   foregroundImage: ADAPTIVE_ICON_PATH,
     //   backgroundColor: '#00000000',
     // },
-    versionCode: 97,
+    versionCode: 98,
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/google-services.json`,
     icon: ICON_PATH,
     package: ANDROID_BUNDLE_IDENTIFIER,
@@ -183,6 +183,14 @@ const config: ExpoConfig = {
             '-keep class com.facebook.react.turbomodule.** { *; } ' +
             '-keep class expo.modules.** { *; }',
         },
+      },
+    ],
+    [
+      'expo-location',
+      {
+        locationAlwaysAndWhenInUsePermission: `Allow ${APP_NAME} to use your location to match with other people in your area.`,
+        locationAlwaysPermission: `Allow ${APP_NAME} to use your location to match with other people in your area.`,
+        locationWhenInUsePermission: `Allow ${APP_NAME} to use your location to match with other people in your area.`,
       },
     ],
     [

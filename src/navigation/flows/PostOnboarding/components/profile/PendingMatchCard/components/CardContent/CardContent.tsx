@@ -4,7 +4,6 @@ import {
   BingeListField,
   HumorMatchCard,
   LocationField,
-  MemesField,
   MusicListField,
   PhotoDumpField,
   ProfessionField,
@@ -100,13 +99,13 @@ Props) => {
       </Show>
 
       {/* Memes */}
-      <Show when={getHasData(otherUserProfile.memes)}>
+      {/* <Show when={getHasData(otherUserProfile.memes)}>
         <MemesField
           data={otherUserProfile.memes}
           otherUserId={otherUserProfile.userId}
           ownerName={otherUserProfile.firstName}
         />
-      </Show>
+      </Show> */}
 
       {/* Watchlist */}
       <Show when={getHasData(otherUserProfile.watchlist)}>

@@ -4,11 +4,17 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
-    gap: dimensions[8.5],
+    gap: 0,
     paddingBottom: dimensions[8],
     paddingTop: dimensions[5],
   },
-  footerButton: { flexDirection: 'row', gap: 12 },
+  footerButton: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    flex: 1,
+    gap: 12,
+    justifyContent: 'center',
+  },
   footerText: { color: colors.white },
   pipe: {
     alignSelf: 'center',

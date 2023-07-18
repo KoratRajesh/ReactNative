@@ -19,7 +19,6 @@ import {
   CrossIcon,
   BaseButton,
   IconButton,
-  OutlinedText,
   ShareIcon,
   StyledText,
 } from '@components';
@@ -183,7 +182,11 @@ const SwipeResultScreen = ({ navigation }: Props) => {
     if (asset === null) setAsset(imageSources['Male']);
   } else if (matchWithGender?.filter((data) => data === 'Female')) {
     if (asset === null) setAsset(imageSources['Female']);
+  } else {
+    if (asset === null) setAsset(imageSources['Non-Binary']);
   }
+
+  const [loading, setLoading] = useState(false);
 
   useEffect(
     () =>
@@ -294,14 +297,17 @@ const SwipeResultScreen = ({ navigation }: Props) => {
                   }}
                 >
                   <BaseButton
+                    isLoading={loading}
                     label={inviteFriends ? 'Invite Friends' : 'Interested?'}
                     size="lg"
                     onPress={async () => {
                       if (data?.inviteForLaunch?.state === 'SELF') {
                         mutate({ hasInvitedFriends: false });
+                        setLoading(true);
                         await Linking.openURL(
                           data.inviteForLaunch.copies.SELF.waMeLink
                         );
+                        setLoading(false);
                         queryClient.setQueryData(
                           QueryKeyGenerator.InviteSwipeResult(),
                           (data: QueryData) => {
@@ -316,7 +322,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
                         );
                       } else {
                         mutate({ hasInvitedFriends: true });
-
+                        setLoading(true);
                         if (Platform.OS === 'ios') {
                           appsFlyer.generateInviteLink(
                             {
@@ -326,6 +332,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
                               customerID: userId ? userId.toString() : '0000',
                             },
                             async (link: string) => {
+                              setLoading(false);
                               await Share.shareSingle({
                                 social: Share.Social.WHATSAPP,
                                 forceDialog: true,
@@ -336,6 +343,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
                               });
                             },
                             async (err) => {
+                              setLoading(false);
                               Logger.error({
                                 error: new Error(
                                   'Failed to share invite link',
@@ -353,6 +361,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
                               customerID: userId ? userId.toString() : '0000',
                             },
                             async (link: string) => {
+                              setLoading(false);
                               await Share.shareSingle({
                                 social: Share.Social.WHATSAPP,
                                 forceDialog: true,
@@ -363,6 +372,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
                               });
                             },
                             async (err) => {
+                              setLoading(false);
                               Logger.error({
                                 error: new Error(
                                   'Failed to share invite link',
@@ -645,21 +655,9 @@ const BottomSheetContent = () => {
           </View>
         </View>
         <Image
-          source={require('@assets/images/invite-flow/watermark-doge.webp')}
+          source={require('@assets/images/invite-flow/watermark.webp')}
           style={styles.doodleImageWrapper}
-        >
-          <OutlinedText
-            shadowVariant="sm"
-            variant="h2-pro"
-            style={{
-              fontSize: 14,
-              marginLeft: dimensions[10],
-              marginTop: dimensions[2],
-            }}
-          >
-            SCHMOOZE
-          </OutlinedText>
-        </Image>
+        />
       </View>
 
       <View style={styles.shareRowWrapper}>

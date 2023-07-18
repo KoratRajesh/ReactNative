@@ -32,6 +32,7 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { NotificationManager } from '@managers';
+import { MemeSwipeFUE } from './screens/MemeSwipeFUE';
 
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -105,6 +106,13 @@ const PostOnboardingFlow = () => {
             presentation: 'fullScreenModal',
             animationDuration: 600,
             gestureEnabled: false,
+          }}
+        />
+        <PostOnboardingFlowStack.Screen
+          component={MemeSwipeFUE}
+          name="MemeSwipeFUE"
+          options={{
+            presentation: 'transparentModal',
           }}
         />
         <PostOnboardingFlowStack.Screen

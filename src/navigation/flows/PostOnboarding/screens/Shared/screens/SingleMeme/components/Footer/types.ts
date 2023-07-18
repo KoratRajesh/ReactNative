@@ -5,6 +5,8 @@ export type Props = {
     type: 'image' | 'video';
     bookmark: boolean;
     ugcMemeId?: number;
+    isFromFeed?: boolean;
+    bookmarkId?: number;
   };
   deleteMeme: () => void;
 };

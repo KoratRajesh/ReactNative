@@ -43,6 +43,7 @@ import { QueryKeyGenerator } from '@utils';
 import { AccountActionButtons } from '../../../Settings/components';
 import { InviteMemeInteraction } from '@api/v1/posts/types';
 import { QueryData } from '@hooks/memeData/useInviteResultQuery';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const InviteMemeSwipeScreen = ({ navigation, route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -51,6 +52,20 @@ const InviteMemeSwipeScreen = ({ navigation, route }: Props) => {
   const { data } = useInviteSwipeContent();
 
   const lastStatus = data?.lastStatus ?? null;
+
+  useEffect(() => {
+    if (
+      !primitiveStorage.getBoolean(
+        MetaInfoStorageKeys.InviteMemeSwipeFUECompleted
+      )
+    ) {
+      navigation.navigate('MemeSwipeFUE', { showRelate: false });
+      primitiveStorage.set(
+        MetaInfoStorageKeys.InviteMemeSwipeFUECompleted,
+        true
+      );
+    }
+  }, [data, navigation]);
 
   const routeToResults = () => {
     // if (!resetGame) return;
@@ -105,7 +120,13 @@ const ContentContainer = ({
   const { data, isError, isFetching } = useInviteSwipeContent();
   const dataList = data?.list ?? [];
   const lastStatus = data?.lastStatus ?? null;
+  const [length, setLength] = useState<number | null>(null);
 
+  useEffect(() => {
+    if (data && !length) {
+      setLength(data?.list?.length ?? null);
+    }
+  }, [data, length]);
   const queryClient = useQueryClient();
 
   if (lastStatus) {
@@ -238,7 +259,7 @@ const ContentContainer = ({
         break;
     }
   };
-  const progress = memeInteractions.length / 12;
+  const progress = memeInteractions.length / (length ?? 1);
   // TODO: Add error fallback
   return (
     <>
