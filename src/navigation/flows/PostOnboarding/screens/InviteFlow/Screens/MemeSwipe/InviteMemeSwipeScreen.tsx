@@ -120,7 +120,13 @@ const ContentContainer = ({
   const { data, isError, isFetching } = useInviteSwipeContent();
   const dataList = data?.list ?? [];
   const lastStatus = data?.lastStatus ?? null;
+  const [length, setLength] = useState<number | null>(null);
 
+  useEffect(() => {
+    if (data && !length) {
+      setLength(data?.list?.length ?? null);
+    }
+  }, [data, length]);
   const queryClient = useQueryClient();
 
   if (lastStatus) {
@@ -253,7 +259,7 @@ const ContentContainer = ({
         break;
     }
   };
-  const progress = memeInteractions.length / 12;
+  const progress = memeInteractions.length / (length ?? 1);
   // TODO: Add error fallback
   return (
     <>
