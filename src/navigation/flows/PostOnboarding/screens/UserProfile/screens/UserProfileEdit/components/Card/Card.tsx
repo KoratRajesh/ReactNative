@@ -7,7 +7,6 @@ import {
   BingeListField,
   FieldRef,
   GenderField,
-  MemesField,
   MusicListField,
   PhotoDumpField,
   PromptAnswerField,
@@ -102,7 +101,7 @@ const Card = () => {
           <StyledText variant="h4">About you</StyledText>
           <PhotoDumpField ref={photoDumpFieldRef} />
           <PromptAnswerField ref={promptAnswerFieldRef} />
-          <MemesField ref={memesFieldRef} />
+          {/* <MemesField ref={memesFieldRef} /> */}
           {/* <SchoolField ref={schoolFieldRef} /> */}
           <BingeListField ref={bingeListFieldRef} />
           <MusicListField ref={musicListFieldRef} />

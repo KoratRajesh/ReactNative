@@ -19,7 +19,6 @@ import {
   CrossIcon,
   BaseButton,
   IconButton,
-  OutlinedText,
   ShareIcon,
   StyledText,
 } from '@components';
@@ -656,21 +655,9 @@ const BottomSheetContent = () => {
           </View>
         </View>
         <Image
-          source={require('@assets/images/invite-flow/watermark-doge.webp')}
+          source={require('@assets/images/invite-flow/watermark.webp')}
           style={styles.doodleImageWrapper}
-        >
-          <OutlinedText
-            shadowVariant="sm"
-            variant="h2-pro"
-            style={{
-              fontSize: 14,
-              marginLeft: dimensions[10],
-              marginTop: dimensions[2],
-            }}
-          >
-            SCHMOOZE
-          </OutlinedText>
-        </Image>
+        />
       </View>
 
       <View style={styles.shareRowWrapper}>

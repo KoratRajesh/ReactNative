@@ -14,9 +14,9 @@ import { Props } from './types';
 
 // ...
 
-const MemeSwipeFUE = ({ navigation }: Props) => {
+const MemeSwipeFUE = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
-
+  const showRelate = route.params.showRelate;
   const { data: isWidgetVisible = true } = useMatchSuggestionsQuery({
     select: (data) => data.matchWidget.showWidget,
     notifyOnChangeProps: ['data'],
@@ -82,16 +82,21 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
                   style={{ height: dimensions[20], width: dimensions[20] }}
                 />
                 <StyledText variant="h2">RELATE</StyledText>
-                <AnimatedLottieView
-                  autoPlay
-                  source={require('@assets/lottie/common/swipe-right.json')}
+                <View
                   style={{
-                    height: dimensions[30],
-                    width: dimensions[30],
                     transform: [{ rotate: '-90deg' }],
                     marginBottom: dimensions[25],
                   }}
-                />
+                >
+                  <AnimatedLottieView
+                    autoPlay
+                    source={require('@assets/lottie/common/swipe-right.json')}
+                    style={{
+                      height: dimensions[30],
+                      width: dimensions[30],
+                    }}
+                  />
+                </View>
                 <StyledText
                   style={{
                     justifyContent: 'center',
@@ -220,7 +225,11 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
               label="Ok, got it"
               size="sm"
               onPress={() => {
-                setShowSecondCard(true);
+                if (showRelate) {
+                  setShowSecondCard(true);
+                } else {
+                  navigation.goBack();
+                }
               }}
             />
           </View>

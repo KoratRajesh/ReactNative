@@ -110,7 +110,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       (data?.list.length ?? 0) > 0 &&
       !primitiveStorage.getBoolean(MetaInfoStorageKeys.MemeSwipeFUECompleted)
     ) {
-      navigation.navigate('MemeSwipeFUE');
+      navigation.navigate('MemeSwipeFUE', { showRelate: true });
       primitiveStorage.set(MetaInfoStorageKeys.MemeSwipeFUECompleted, true);
     }
   }, [data, navigation]);
