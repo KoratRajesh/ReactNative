@@ -18,7 +18,14 @@ const Y_CUTOFF = Math.min(SCREEN_HEIGHT / 3, 60);
 
 const MAX_RENDERED_MEMES = 3;
 
-const CardStack = ({ list, onSwipe, onSharePress, hideButtons }: Props) => {
+const CardStack = ({
+  list,
+  onSwipe,
+  onSharePress,
+  hideButtons,
+  onLongPress,
+  onPress,
+}: Props) => {
   const renderedCards: JSX.Element[] = [];
   const maxRenderedCardsCount = Math.min(list.length, MAX_RENDERED_MEMES);
 
@@ -32,6 +39,18 @@ const CardStack = ({ list, onSwipe, onSharePress, hideButtons }: Props) => {
       }
     };
 
+    const longPressHandler = () => {
+      if (onLongPress && !itemData.isPromo) {
+        onLongPress(itemData);
+      }
+    };
+
+    const onPressHandler = () => {
+      if (onPress && !itemData.isPromo) {
+        onPress(itemData);
+      }
+    };
+
     const renderedCardLayer = itemData.isPromo ? (
       <PromoCard data={itemData} isFirst={isFirstCard} />
     ) : (
@@ -41,6 +60,8 @@ const CardStack = ({ list, onSwipe, onSharePress, hideButtons }: Props) => {
         isFirst={isFirstCard}
         swipeCutoffX={X_CUTOFF}
         swipeCutoffY={Y_CUTOFF}
+        onLongPress={longPressHandler}
+        onPress={onPressHandler}
         onSharePress={sharePressHandler}
       />
     );

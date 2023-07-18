@@ -25,6 +25,7 @@ const PostOnboardingFlowRoutes = [
   'Shared',
   'UserProfile',
   'UGC',
+  'MemeSwipeFUE',
 ] as const;
 
 type PostOnboardingFlowRoute = typeof PostOnboardingFlowRoutes[number];
@@ -46,6 +47,7 @@ type PostOnboardingFlowStackParamList = {
   MatchSuggestion: undefined;
   MemePreferences: undefined;
   Settings: undefined;
+  MemeSwipeFUE: undefined;
   Invite: NavigatorScreenParams<InviteFlowStackParamList>;
   UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;

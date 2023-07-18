@@ -68,7 +68,8 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
     });
   };
 
-  const { bookmark, id, shareUrl, type, url } = route.params.meme;
+  const { bookmark, id, shareUrl, type, url, isFromFeed, bookmarkId } =
+    route.params.meme;
 
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
@@ -159,7 +160,14 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
                 <Divider />
                 <Footer
                   deleteMeme={openModal}
-                  meme={{ bookmark, id, shareUrl, type }}
+                  meme={{
+                    bookmark,
+                    id,
+                    shareUrl,
+                    type,
+                    isFromFeed,
+                    bookmarkId,
+                  }}
                 />
               </>
             </Show>

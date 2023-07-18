@@ -81,12 +81,21 @@ const useCardSwipeGesture = ({
          * possible if card crosses the cutoff.
          */
         if (isBeyondYCutoff && onSwipe) {
-          runOnJS(onSwipe)(yDirection > 0 ? 'SHARE' : 'BOOKMARK');
+          const animationEndCallback = (hasFinished: boolean) => {
+            if (hasFinished) {
+              runOnJS(onSwipe)(yDirection > 0 ? 'SHARE' : 'RELATE');
+            }
+          };
+          translationY.value = withTiming(
+            yDirection * SCREEN_WIDTH * 2,
+            { duration: 400 },
+            animationEndCallback
+          );
+        } else {
+          // Restore card back to the center if cutoff is not crossed.
+          translationX.value = withSpring(0, springConfig);
+          translationY.value = withSpring(0, springConfig);
         }
-
-        // Restore card back to the center if cutoff is not crossed.
-        translationX.value = withSpring(0, springConfig);
-        translationY.value = withSpring(0, springConfig);
       }
     });
 

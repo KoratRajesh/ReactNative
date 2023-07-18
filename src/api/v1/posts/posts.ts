@@ -64,6 +64,9 @@ const getSwipeableContent = async ({
       type: item.type,
       tags: item.tags,
       score: item.score,
+      isBookmarked: false,
+      platformUrl: item.platform_url,
+      handleName: item.handle_name,
     } satisfies SwipeableItemBase;
 
     if ('is_promo' in item && item.is_promo) {
@@ -139,9 +142,20 @@ const saveMemeStatus = async ({
   meta,
   shownAt,
   tags,
+  reportReason,
 }: SaveMemeStatusAPIPayload) => {
   // Time for which the meme was displayed to the user (in seconds).
   const screenTime = (new Date().getTime() - shownAt.getTime()) / 1000;
+
+  console.log(
+    JSON.stringify({
+      meta,
+      screen_time: screenTime,
+      post_bucket: bucket,
+      tags: tags,
+      reportReason,
+    })
+  );
 
   const { success } = await fetcher<SaveMemeStatusAPIRawResponse>(
     `${PATH_PREFIX}/interact/${memeId}/${action}`,
@@ -153,6 +167,7 @@ const saveMemeStatus = async ({
         screen_time: screenTime,
         post_bucket: bucket,
         tags: tags,
+        report_reason: reportReason,
       }),
       signal: abortSignal,
     }

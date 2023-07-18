@@ -8,7 +8,7 @@ export const MemeSwipeActions = [
   'SCHMOOZE',
   'SNOOZE',
   'SHARE',
-  'BOOKMARK',
+  'RELATE',
 ] as const;
 
 export type MemeSwipeAction = typeof MemeSwipeActions[number];

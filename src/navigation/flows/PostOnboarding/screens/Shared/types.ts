@@ -9,6 +9,8 @@ type ShareableItem = {
   type: 'image' | 'video';
   ugcMemeId?: number;
   url: string;
+  bookmarkId?: number;
+  isFromFeed?: boolean;
 };
 export type SharedScreenStackParamList = {
   SingleMeme: { meme: ShareableItem };

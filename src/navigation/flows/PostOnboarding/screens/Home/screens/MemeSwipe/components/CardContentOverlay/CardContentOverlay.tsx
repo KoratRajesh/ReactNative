@@ -9,7 +9,7 @@ import GradientOverlay from '../GradientOverlay';
 import { useCardOffset } from '../../providers';
 
 import styles from './styles';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 
@@ -73,14 +73,18 @@ const CardContentOverlay = ({
       {/* Bookmark overlay */}
       <Animated.View style={[styles.overlay, bookmarkOverlayStyle]}>
         <GradientOverlay
-          colors={[colors.white, colors.neumBlue]}
+          colors={['#9AA2EE', colors.white]}
           end={1}
           start={0.0132}
         >
           <Image
-            source={require('@assets/images/meme-swipe-screen/bookmark.webp')}
+            source={require('@assets/images/meme-swipe-screen/relate.webp')}
+            style={{
+              height: dimensions[24],
+              width: dimensions[24],
+            }}
           />
-          <StyledText variant="h2">Bookmark</StyledText>
+          <StyledText variant="h2">Relate</StyledText>
         </GradientOverlay>
       </Animated.View>
 
@@ -107,6 +111,10 @@ const CardContentOverlay = ({
         >
           <Image
             source={require('@assets/images/meme-swipe-screen/snooze.webp')}
+            style={{
+              height: dimensions[24],
+              width: dimensions[24],
+            }}
           />
           <StyledText variant="h2">MEH</StyledText>
         </GradientOverlay>
@@ -121,6 +129,10 @@ const CardContentOverlay = ({
         >
           <Image
             source={require('@assets/images/meme-swipe-screen/schmooze.webp')}
+            style={{
+              height: dimensions[24],
+              width: dimensions[24],
+            }}
           />
           <StyledText variant="h2">LOL</StyledText>
         </GradientOverlay>

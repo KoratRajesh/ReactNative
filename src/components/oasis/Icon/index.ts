@@ -33,4 +33,5 @@ export { default as TickIcon } from './Tick';
 export { default as UploadIcon } from './Upload';
 export { default as UptrendIcon } from './Uptrend';
 export { default as UnMuteIcon } from './UnMuteIcon';
+export { default as ReportIcon } from './Report';
 export type { Props as IconProps } from './types';

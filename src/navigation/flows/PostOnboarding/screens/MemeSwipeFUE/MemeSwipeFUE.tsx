@@ -1,0 +1,233 @@
+import { BaseButton, Show, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
+import { useMatchSuggestionsQuery, useSwipeableContent } from '@hooks';
+
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
+import { useState } from 'react';
+import { Dimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { UXOverlay } from 'react-native-ux-cam/UXCamOcclusion';
+import styles from './styles';
+import { Props } from './types';
+
+// ...
+
+const MemeSwipeFUE = ({ navigation }: Props) => {
+  const { top } = useSafeAreaInsets();
+
+  const { data: isWidgetVisible = true } = useMatchSuggestionsQuery({
+    select: (data) => data.matchWidget.showWidget,
+    notifyOnChangeProps: ['data'],
+  });
+
+  const wrapperStyle = {
+    paddingTop:
+      Math.max(top, dimensions[8]) +
+      dimensions[2] +
+      (isWidgetVisible ? dimensions[16] : 0),
+    paddingBottom: dimensions[12],
+  };
+
+  const [showSecondCard, setShowSecondCard] = useState(false);
+
+  const { data } = useSwipeableContent();
+
+  const firstMeme = data?.list[0];
+
+  const url =
+    firstMeme?.type === 'image'
+      ? firstMeme?.contentUrl
+      : firstMeme?.contentUrl.substring(
+          0,
+          firstMeme?.contentUrl.lastIndexOf('.')
+        ) + '.png';
+
+  console.log(UXOverlay);
+
+  return (
+    <View style={[styles.wrapper, wrapperStyle]}>
+      <Show
+        when={!showSecondCard}
+        fallback={
+          <View style={styles.fueCard}>
+            <Image source={url} style={styles.imageWrapper} />
+            <LinearGradient
+              end={{ x: 0, y: 0.4 }}
+              start={{ x: 0, y: 0 }}
+              colors={[
+                'rgba(251, 251, 255, 0)',
+                'rgba(223, 226, 255, 0.4)',
+                'rgba(223, 226, 255, 1)',
+              ]}
+              style={{
+                width: '100%',
+                height: '100%',
+                position: 'absolute',
+                borderRadius: 12,
+              }}
+            >
+              <View
+                style={{
+                  justifyContent: 'flex-end',
+                  alignContent: 'center',
+                  alignItems: 'center',
+                  flexDirection: 'column',
+                  flex: 1,
+                }}
+              >
+                <Image
+                  source={require('@assets/images/meme-swipe-screen/relate.webp')}
+                  style={{ height: dimensions[20], width: dimensions[20] }}
+                />
+                <StyledText variant="h2">RELATE</StyledText>
+                <AnimatedLottieView
+                  autoPlay
+                  source={require('@assets/lottie/common/swipe-right.json')}
+                  style={{
+                    height: dimensions[30],
+                    width: dimensions[30],
+                    transform: [{ rotate: '-90deg' }],
+                    marginBottom: dimensions[25],
+                  }}
+                />
+                <StyledText
+                  style={{
+                    justifyContent: 'center',
+                    position: 'absolute',
+                    bottom: 80,
+                  }}
+                >
+                  Swipe up if you relate with the meme
+                </StyledText>
+                <View
+                  style={{
+                    justifyContent: 'center',
+                    position: 'absolute',
+                    bottom: 36,
+
+                    left: Dimensions.get('window').width / 2 - 72,
+                  }}
+                >
+                  <BaseButton
+                    label="Ok, got it"
+                    size="sm"
+                    onPress={() => {
+                      navigation.goBack();
+                    }}
+                  />
+                </View>
+              </View>
+            </LinearGradient>
+          </View>
+        }
+      >
+        <View style={styles.fueCard}>
+          <Image source={url} style={styles.imageWrapper} />
+          <LinearGradient
+            end={{ x: 0, y: 0.5 }}
+            start={{ x: 0, y: 0 }}
+            colors={[
+              colors.transparent,
+              'rgba(255, 223, 223, 0)',
+              'rgba(255, 255, 255, 0.96)',
+              'rgba(255, 217, 217, 1)',
+            ]}
+            style={{
+              width: '50%',
+              height: '100%',
+              position: 'absolute',
+              borderBottomLeftRadius: 12,
+              borderTopLeftRadius: 12,
+            }}
+          >
+            <View
+              style={{
+                flexDirection: 'column',
+                flex: 1,
+                alignContent: 'flex-end',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                gap: dimensions[4],
+                marginBottom: dimensions[16],
+              }}
+            >
+              <Image
+                source={require('@assets/images/meme-swipe-screen/snooze.webp')}
+                style={{ height: dimensions[20], width: dimensions[20] }}
+              />
+              <StyledText variant="h2">MEH</StyledText>
+              <AnimatedLottieView
+                autoPlay
+                source={require('@assets/lottie/common/swipe-left.json')}
+                style={{ height: dimensions[30], width: dimensions[30] }}
+              />
+            </View>
+          </LinearGradient>
+          <LinearGradient
+            end={{ x: 0, y: 0.5 }}
+            start={{ x: 0, y: 0 }}
+            colors={[
+              colors.transparent,
+              'rgba(235, 255, 242, 0)',
+              'rgba(243, 255, 247, 0.96)',
+              'rgba(193, 255, 214, 1)',
+            ]}
+            style={{
+              right: 0,
+              width: '50%',
+              height: '100%',
+              position: 'absolute',
+              borderBottomRightRadius: 12,
+              borderTopRightRadius: 12,
+            }}
+          >
+            <View
+              style={{
+                flexDirection: 'column',
+                flex: 1,
+                alignContent: 'flex-end',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                gap: dimensions[4],
+                marginBottom: dimensions[16],
+              }}
+            >
+              <Image
+                source={require('@assets/images/meme-swipe-screen/schmooze.webp')}
+                style={{ height: dimensions[20], width: dimensions[20] }}
+              />
+
+              <StyledText variant="h2">LOL</StyledText>
+              <AnimatedLottieView
+                autoPlay
+                source={require('@assets/lottie/common/swipe-right.json')}
+                style={{ height: dimensions[30], width: dimensions[30] }}
+              />
+            </View>
+          </LinearGradient>
+          <View
+            style={{
+              justifyContent: 'center',
+              position: 'absolute',
+              bottom: 36,
+
+              left: Dimensions.get('window').width / 2 - 72,
+            }}
+          >
+            <BaseButton
+              label="Ok, got it"
+              size="sm"
+              onPress={() => {
+                setShowSecondCard(true);
+              }}
+            />
+          </View>
+        </View>
+      </Show>
+    </View>
+  );
+};
+
+export default MemeSwipeFUE;
