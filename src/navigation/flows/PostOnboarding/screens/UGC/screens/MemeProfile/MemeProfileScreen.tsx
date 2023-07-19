@@ -54,7 +54,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   useRefreshOnScreenFocus(refetch);
   const navigateToPrevScreen = () => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.UGC,
+      eventType: EventEnum.UGCMyMemeScreen,
       eventName: 'Back Button',
     });
     if (navigation.canGoBack() && route.params.canGoBack) {
@@ -88,7 +88,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       duplicateSheetRef.current?.present();
     } else {
       AnalyticsManager.logEvent({
-        eventType: EventEnum.UGC,
+        eventType: EventEnum.UGCMyMemeScreen,
         eventName: 'Expand a meme',
         properties: { ugcMemeId: item.ugcMemeId },
       });
