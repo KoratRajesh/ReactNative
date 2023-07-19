@@ -1,5 +1,5 @@
 export type Props = {
-  gender: 'Male' | 'Non-Binary' | 'Female';
+  gender: string;
   isSelected: boolean;
   onChange?: (isSelected: boolean) => void;
 };

@@ -9,19 +9,17 @@ import { GenderCard, Show, StyledText } from '@components';
 
 import styles from './styles';
 
-import { RenderGender, Props } from './types';
+import { Props } from './types';
 
 import { ErrorInfoIcon } from '@components/oasis/FormInputs/shared';
 import type { FormFieldRef } from '../../../types';
-import { useUserDetailsQuery } from '@hooks';
+import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 
-const renderGenders: RenderGender = [
-  { id: 1, name: 'Male' },
-  { id: 2, name: 'Female' },
-  { id: 3, name: 'Non-Binary' },
-];
 const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props>(
   ({ defaultValue = '' }, ref) => {
+    const { data: genders } = useFetchInitData({
+      select: (data) => data.gender,
+    });
     const [selectedGender, setSelectedGender] = useState(defaultValue);
     const [isInvalid, setIsInvalid] = useState(false);
     const feedbackStyle = useAnimatedStyle(() => {
@@ -49,10 +47,11 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props>(
       }),
       [selectedGender]
     );
-    const renderedGenders = renderGenders.map((gender) => {
-      const isSelected = selectedGender === gender.name;
+
+    const renderedGenders = genders?.map((gender) => {
+      const isSelected = selectedGender === gender;
       const selectGender = () => {
-        setSelectedGender(gender.name);
+        setSelectedGender(gender);
 
         // Remove invalid state if selected value changes.
         if (isInvalid && !isSelected) {
@@ -61,8 +60,8 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props>(
       };
       return (
         <GenderCard
-          key={gender.id}
-          gender={gender.name}
+          key={gender}
+          gender={gender}
           isSelected={isSelected}
           onChange={selectGender}
         />

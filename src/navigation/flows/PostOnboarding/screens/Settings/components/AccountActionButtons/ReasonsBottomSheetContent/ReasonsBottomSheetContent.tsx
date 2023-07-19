@@ -1,6 +1,5 @@
 import { ReactNode, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import Constants from 'expo-constants';
 
 import { BaseButton, DeleteIcon, Radio, Show, StyledText } from '@components';
 
@@ -8,10 +7,7 @@ import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
-
-const DELETE_REASONS_MAP: Record<string, boolean> =
-  Constants.expoConfig?.extra?.deleteReasonsMap;
-const DELETE_REASONS = Object.keys(DELETE_REASONS_MAP);
+import { useFetchInitData } from '@hooks';
 
 const ReasonsBottomSheetContent = ({
   onExceptionalReasonSelect,
@@ -19,11 +15,21 @@ const ReasonsBottomSheetContent = ({
 }: Props) => {
   const [isDisabled, setIsDisabled] = useState(true);
   const [selectedReason, setSelectedReason] = useState('');
+  const { data: deleteReasons } = useFetchInitData({
+    select: (data) => data.deleteProfile,
+  });
 
-  const handleReasonSelect = (reason: string) => {
-    setSelectedReason(reason);
-    if (DELETE_REASONS_MAP[reason]) {
-      onExceptionalReasonSelect(reason);
+  const reasons = deleteReasons?.options.map(
+    (reason) => Object.keys(reason)[0]
+  );
+  console.log(reasons);
+
+  const handleReasonSelect = (reason: Record<string, boolean>) => {
+    console.log(reason);
+    const [key, value] = Object.entries(reason)[0];
+    setSelectedReason(key);
+    if (value) {
+      onExceptionalReasonSelect(key);
     } else {
       setIsDisabled(false);
     }
@@ -38,13 +44,14 @@ const ReasonsBottomSheetContent = ({
     }
   };
 
-  const renderedReasons: ReactNode = DELETE_REASONS.map((reason) => {
+  const renderedReasons: ReactNode = deleteReasons?.options?.map((reason) => {
+    const reasonText = Object.keys(reason)[0];
     const selectReason = () => handleReasonSelect(reason);
-    const isSelected = selectedReason === reason;
+    const isSelected = selectedReason === reasonText;
     return (
-      <Pressable key={reason} style={styles.reasons} onPress={selectReason}>
+      <Pressable key={reasonText} style={styles.reasons} onPress={selectReason}>
         <Radio isSelected={isSelected} />
-        <StyledText variant="b1">{reason}</StyledText>
+        <StyledText variant="b1">{reasonText}</StyledText>
       </Pressable>
     );
   });
