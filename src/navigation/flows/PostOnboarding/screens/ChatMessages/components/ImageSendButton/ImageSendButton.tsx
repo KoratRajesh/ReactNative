@@ -1,4 +1,6 @@
-import { Image, Pressable } from 'react-native';
+import { Pressable } from 'react-native';
+
+import { Image } from 'expo-image';
 
 import { getImageFromGallery, Logger } from '@utils';
 

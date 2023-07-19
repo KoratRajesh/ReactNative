@@ -1,7 +1,9 @@
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 import appsFlyer from 'react-native-appsflyer';
 import Share, { ShareOptions } from 'react-native-share';
 import Constants from 'expo-constants';
+
+import { Image } from 'expo-image';
 
 import CardFrame from '../CardFrame';
 import { BaseButton, StyledText } from '@components';

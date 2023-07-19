@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Image } from 'expo-image';
 
 import { FriendsTab, MatchesTab } from './tabs';
 

@@ -1,4 +1,6 @@
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+
+import { Image } from 'expo-image';
 
 import { OuterShadowView } from '../ShadowView';
 import StyledText from '../StyledText';

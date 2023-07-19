@@ -1,5 +1,8 @@
 import { ReactNode, useEffect } from 'react';
-import { View, Image } from 'react-native';
+import { View } from 'react-native';
+
+import { Image } from 'expo-image';
+
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -108,7 +111,6 @@ const AnimatedParticle = ({
   return (
     <Animated.View style={[styles.particle, animatedStyles]}>
       <Image
-        resizeMethod="resize"
         resizeMode="contain"
         source={imageSource}
         style={{ height: size, width: size }}

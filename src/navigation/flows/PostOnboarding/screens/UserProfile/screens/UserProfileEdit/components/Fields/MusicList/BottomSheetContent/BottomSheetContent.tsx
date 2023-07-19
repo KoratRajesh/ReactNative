@@ -1,5 +1,5 @@
 import { ReactNode, useReducer } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { PortalHost } from '@gorhom/portal';
 
@@ -75,7 +75,7 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
 
           <Show when={hasListReachedLimit}>
             <View style={styles.limitMessage}>
-              <Image
+              <ExpoImage
                 resizeMode="contain"
                 source={require('@images/user-profile-edit-screen/success.webp')}
                 style={styles.limitMessageImage}
@@ -101,7 +101,7 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
 const NoItemPlaceholder = () => {
   return (
     <View style={styles.emptyBodyContent}>
-      <Image
+      <ExpoImage
         source={require('@images/user-profile-edit-screen/music.webp')}
         style={styles.bodyImage}
       />

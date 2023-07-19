@@ -1,9 +1,9 @@
-import { Image, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Show, StyledText } from '@components';
 
 import { useUnfilledSections } from '../../hooks';
-
+import { Image } from 'expo-image';
 import styles from './styles';
 
 import type { ProfileSectionsDataMap, Props, TileProps } from './types';

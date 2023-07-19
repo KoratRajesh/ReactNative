@@ -1,8 +1,10 @@
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, {
   interpolate,
   useAnimatedStyle,
 } from 'react-native-reanimated';
+
+import { Image } from 'expo-image';
 import { StyledText } from '@components';
 import GradientOverlay from '../GradientOverlay';
 

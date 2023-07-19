@@ -1,4 +1,6 @@
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+
+import { Image } from 'expo-image';
 
 import { StyledText } from '@components';
 
@@ -18,7 +20,7 @@ const PromptAnswerField = ({ answer, prompt, variant }: Props) => {
   return (
     <View style={[styles.innerWrapper, backgroundStyles]}>
       <Image
-        resizeMethod="scale"
+        // resizeMethod="scale"
         resizeMode="contain"
         source={source}
         style={styles.quoteImage}
