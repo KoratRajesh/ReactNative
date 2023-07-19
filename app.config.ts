@@ -55,13 +55,13 @@ const config: ExpoConfig = {
   version: APP_VERSION,
 
   // OTA Update
-  // updates: {
-  //   fallbackToCacheTimeout: 30000,
-  //   url: 'https://u.expo.dev/06d4d554-1fe8-4c25-85fd-59d09938130c',
-  // },
-  // runtimeVersion: {
-  //   policy: 'appVersion',
-  // },
+  updates: {
+    fallbackToCacheTimeout: 30000,
+    url: 'https://u.expo.dev/06d4d554-1fe8-4c25-85fd-59d09938130c',
+  },
+  runtimeVersion: {
+    policy: 'appVersion',
+  },
   // Device Properties
   orientation: 'portrait',
   userInterfaceStyle: 'light',
@@ -175,7 +175,7 @@ const config: ExpoConfig = {
           deploymentTarget: '14.0',
         },
         android: {
-          kotlinVersion: '1.6.21',
+          kotlinVersion: '1.8.0',
           enableProguardInReleaseBuilds: true,
           extraProguardRules:
             '-keep public class com.horcrux.svg.** {*;} ' +
