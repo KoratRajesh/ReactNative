@@ -122,6 +122,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   user_schmooze_region: string;
   is_whitelisted_user?: boolean;
   ugc_handle_name?: string;
+  allow_ux_cam_recording: boolean;
 }
 
 interface SeedRaw {
