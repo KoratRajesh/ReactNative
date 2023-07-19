@@ -1,4 +1,6 @@
-import { Dimensions, Image, View } from 'react-native';
+import { Dimensions, View } from 'react-native';
+import { Image } from 'expo-image';
+
 import Animated, {
   useAnimatedStyle,
   useSharedValue,

@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { ActivityIndicator, Image, Pressable } from 'react-native';
+import { ActivityIndicator, Pressable } from 'react-native';
+
+import { Image } from 'expo-image';
 
 import { InnerShadowView, Show } from '@components';
 

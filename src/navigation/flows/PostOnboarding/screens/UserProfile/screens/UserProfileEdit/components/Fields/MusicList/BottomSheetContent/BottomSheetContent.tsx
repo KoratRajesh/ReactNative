@@ -1,6 +1,6 @@
 import { ReactNode, useReducer } from 'react';
-import { Image, Pressable, View } from 'react-native';
-import { Image as ExpoImage } from 'expo-image';
+import { Pressable, View } from 'react-native';
+import { Image } from 'expo-image';
 import { PortalHost } from '@gorhom/portal';
 
 import { BaseButton, CrossIcon, Show, StyledText } from '@components';
@@ -120,7 +120,7 @@ const ItemRow = ({ items, maxItemsCount, onRemove }: ItemRowProps) => {
     };
     renderedItems.push(
       <View key={item.externalId} style={styles.rowItem}>
-        <ExpoImage source={item.thumbnailUrl} style={styles.rowItemImage} />
+        <Image source={item.thumbnailUrl} style={styles.rowItemImage} />
 
         <View style={styles.rowItemIconButton}>
           <Pressable onPress={removeItem}>
@@ -134,7 +134,7 @@ const ItemRow = ({ items, maxItemsCount, onRemove }: ItemRowProps) => {
   for (let index = 0; index < maxItemsCount - items.size; index++) {
     renderedItems.push(
       <View key={`empty-${index + items.size}`} style={styles.emptyRowItem}>
-        <ExpoImage
+        <Image
           source={require('@assets/images/user-profile-edit-screen/empty-music.webp')}
           style={{ height: dimensions[4], width: dimensions[4] }}
         />

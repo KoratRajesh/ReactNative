@@ -1,6 +1,7 @@
-import { AppState, Image, View } from 'react-native';
+import { AppState, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
+import { Image } from 'expo-image';
 
 import {
   Show,

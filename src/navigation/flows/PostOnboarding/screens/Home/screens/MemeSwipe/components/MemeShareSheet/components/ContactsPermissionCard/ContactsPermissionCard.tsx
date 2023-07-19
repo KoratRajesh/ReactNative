@@ -1,5 +1,6 @@
-import { View, Image } from 'react-native';
+import { View } from 'react-native';
 
+import { Image } from 'expo-image';
 import { ForwardIcon, StyledText, TextButton } from '@components';
 
 import { useChatListQuery, useRecentlySharedUserListQuery } from '@hooks';
