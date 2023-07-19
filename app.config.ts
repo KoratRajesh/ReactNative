@@ -196,8 +196,8 @@ const config: ExpoConfig = {
     [
       'expo-media-library',
       {
-        photosPermission: `Allow ${APP_NAME} to access your photos.`,
-        savePhotosPermission: `Allow ${APP_NAME} to save photos.`,
+        photosPermission: `${APP_NAME} needs access to your gallery to upload pictures to showcase on your profile`,
+        savePhotosPermission: `Allow ${APP_NAME} to save memes to your gallery.`,
         isAccessMediaLocationEnabled: true,
       },
     ],
@@ -205,10 +205,9 @@ const config: ExpoConfig = {
       'with-rn-image-crop-picker',
       {
         // TODO: Decide permissions text.
-        PhotoLibraryUsageDescription: `Allow ${APP_NAME} to access your photos`,
-        CameraUsageDescription: `Allow ${APP_NAME} to access your camera`,
-        MicrophoneUsageDescription: `Allow ${APP_NAME} to access your microphone`,
-        NSContactsUsageDescription: `Allow ${APP_NAME} to access your contacts`,
+        PhotoLibraryUsageDescription: `${APP_NAME} needs access to your gallery to upload pictures to showcase on your profile`,
+        CameraUsageDescription: `${APP_NAME} needs access to your camera to capture and upload pictures to showcase on your profile`,
+        NSContactsUsageDescription: `${APP_NAME} needs your contacts permission to share memes with your friends in your contact list and have fun together.`,
       },
     ],
     ['react-native-appsflyer', {}],
