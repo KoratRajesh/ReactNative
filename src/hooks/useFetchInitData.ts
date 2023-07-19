@@ -22,7 +22,7 @@ const useFetchInitData = <T = InitData>({
   ...options
 }: Options<T> = {}) => {
   const authToken = useAuth((auth) => auth.token);
-  console.log('auth token', !!authToken);
+
   if (!authToken) {
     throw new Error('User not authenticated');
   }

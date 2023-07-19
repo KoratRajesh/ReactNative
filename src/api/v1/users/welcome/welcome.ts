@@ -1,3 +1,5 @@
+import * as Application from 'expo-application';
+
 import { fetcher, getHeaders } from '../../../utils';
 
 import type {
@@ -20,6 +22,7 @@ const getCountryCode = async ({
     tracking_data: trackingData,
     phone_number: phoneNumber,
     platform: platformName,
+    app_version: Application.nativeApplicationVersion ?? 'VERSION_UNAVAILABLE',
   };
 
   const { data, success } = await fetcher<GetCountryCodeRawResponse>(

@@ -57,6 +57,7 @@ interface UgcUserDataRaw {
   total_memes: string;
   rank: number;
   state: string;
+  type: string;
 }
 
 interface UserMediaRaw {

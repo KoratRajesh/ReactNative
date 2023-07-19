@@ -47,6 +47,9 @@ Props) => {
       <ProfilePicTile
         openUgcSheet={openUgcSheet}
         url={otherUserProfile.userMedia[0].photoUrl ?? ''}
+        showUGCBadge={
+          otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
+        }
       >
         <BasicUserDetails
           age={getAge(new Date(otherUserProfile.dob))}

@@ -52,7 +52,15 @@ const CardContent = ({ userData }: Props) => {
         style={styles.card}
         onScroll={updateScrollPercent}
       >
-        <ProfilePicTile url={otherUserProfile.userMedia[0].photoUrl ?? ''}>
+        <ProfilePicTile
+          url={otherUserProfile.userMedia[0].photoUrl ?? ''}
+          openUgcSheet={() => {
+            console.log('open ugc sheet');
+          }}
+          showUGCBadge={
+            otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
+          }
+        >
           <BasicUserDetails
             age={getAge(new Date(otherUserProfile.dob))}
             name={otherUserProfile.firstName}

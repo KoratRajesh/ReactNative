@@ -12,6 +12,7 @@ interface Init_Raw {
   ask_a_question_prompts: string[];
   ugc_terms_and_conditions: UgcTermsAndCondition[];
   user_app_config: UserAppConfig;
+  restrict_location: boolean;
 }
 
 interface DeleteProfile {
