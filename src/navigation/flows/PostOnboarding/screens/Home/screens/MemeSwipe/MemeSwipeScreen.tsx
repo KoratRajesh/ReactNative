@@ -67,7 +67,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const navigateToMemeProfile = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.FeedScreen,
-      eventName: 'Upload A Meme',
+      eventName: 'My Memes',
     });
     navigation.navigate('UGC', {
       screen: 'MemeProfile',
