@@ -1,4 +1,4 @@
-import { AppState, View } from 'react-native';
+import { AppState, Dimensions, Linking, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import { Image } from 'expo-image';
@@ -10,6 +10,8 @@ import {
   BottomSheetRef,
   BottomSheet,
   PlusIcon,
+  StyledText,
+  BaseButton,
 } from '@components';
 import {
   CardStack,
@@ -30,6 +32,7 @@ import {
   useAppAvailabilityStatusQuery,
   useFetchInitData,
   useFetchMemeOfficerData,
+  useForceUpdateQuery,
   useMatchEquationQuery,
   useSwipeableContent,
   useSwipeContentMutation,
@@ -47,6 +50,7 @@ import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
 import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
+import AnimatedLottieView from 'lottie-react-native';
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
 
@@ -75,6 +79,18 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       params: { canGoBack: true },
     });
   };
+
+  const { data: forceUpdate } = useForceUpdateQuery();
+
+  const forceUpdateRef = useRef<BottomSheetRef>(null);
+
+  useEffect(() => {
+    if (forceUpdate) {
+      console.log('force update', forceUpdate);
+      forceUpdateRef.current?.present();
+    }
+  }, [forceUpdate]);
+
   const { data: ugcUser } = useFetchMemeOfficerData({
     select: (data) => data.ugcUser,
   });
@@ -264,7 +280,60 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
           }}
         />
       </BottomSheet>
+      <BottomSheet
+        ref={forceUpdateRef}
+        enableDismissOnClose={false}
+        enableHandlePanningGesture={false}
+        enablePanDownToClose={false}
+        pressBehaviour="none"
+      >
+        <ForceUpdateBottomSheetContent />
+      </BottomSheet>
     </MemeShareSheetProvider>
+  );
+};
+
+const ForceUpdateBottomSheetContent = () => {
+  const openStore = () => {
+    Linking.openURL(
+      Platform.OS === 'ios'
+        ? 'https://apps.apple.com/in/app/schmooze/1551217274'
+        : 'https://play.google.com/store/apps/details?id=com.schmooze.schmooze'
+    );
+  };
+
+  return (
+    <View
+      style={{
+        justifyContent: 'center',
+
+        flexDirection: 'column',
+        alignItems: 'center',
+        flex: 1,
+        width: '100%',
+        gap: dimensions[3],
+      }}
+    >
+      <OutlinedText variant="h2-pro">Update Now!</OutlinedText>
+      <AnimatedLottieView
+        autoPlay
+        source={require('@assets/lottie/common/force-update.json')}
+        style={{ height: 200, width: 200 }}
+      />
+      <StyledText variant="h4">We are better than ever</StyledText>
+      <StyledText
+        style={{ textAlign: 'center', color: colors.onyx }}
+        variant="b2-m"
+      >{`Time to level up your schmoozes! Update to the latest version and discover what's new`}</StyledText>
+      <View
+        style={{
+          width: Dimensions.get('screen').width - 40,
+          marginTop: dimensions[4],
+        }}
+      >
+        <BaseButton label={'Update Schmooze'} size="lg" onPress={openStore} />
+      </View>
+    </View>
   );
 };
 
@@ -302,16 +371,23 @@ const ContentContainer = ({
     },
   });
 
+  const appState = useRef(AppState.currentState);
+
   AppState.addEventListener('change', (status) => {
-    if (status === 'active') {
+    console.log(status);
+    if (appState.current.match(/inactive|background/) && status === 'active') {
+      appState.current = status;
+
+      console.log('invalidate');
       if (new Date().getTime() - backgroundTime.getTime() > 1000 * 60 * 2) {
         queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
         queryClient.invalidateQueries({
           queryKey: QueryKeyGenerator.SwipeableMemes(),
         });
       }
-    } else {
+    } else if (appState.current.match(/active/) && status === 'background') {
       backgroundTime = new Date();
+      appState.current = status;
     }
   });
 

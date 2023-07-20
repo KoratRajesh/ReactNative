@@ -88,8 +88,6 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       });
   }, [database, data]);
 
-  // console.log(chatrooms);
-
   const isDataAvailable = isChatAvailable && !isError && !!chatList;
   const isListEmpty = isDataAvailable && chatList.length === 0;
   const isErrorWithNoData = isError && !chatList;

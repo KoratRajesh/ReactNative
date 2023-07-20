@@ -31,6 +31,7 @@ const MoreOptionsBottomSheet = ({
 }) => {
   const { data: meme } = useSwipeableContent({
     select: (queryData) => {
+      if (!queryData) return undefined;
       const list = queryData.list.filter((meme) => meme.id === item?.id);
       if (list.length > 0) {
         return list[0];

@@ -42,7 +42,7 @@ const useFetchMemeOfficerData = <T = MemeOfficerCard>({
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
     cacheTime: 1000 * 60 * 5,
-    // staleTime: Infinity,
+    staleTime: Infinity,
     retry: REQUEST_RETRY_COUNT,
     onError: (error) => {
       if (onError) {
