@@ -95,6 +95,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     work: data.work,
     isWhitelistedUser: data.is_whitelisted_user,
     ugcHandleName: data.ugc_handle_name,
+    allowUxCamRecording: data.allow_ux_cam_recording,
   };
 };
 

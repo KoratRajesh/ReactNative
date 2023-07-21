@@ -49,6 +49,7 @@ interface UserProfile extends BaseProfile {
   watchlist?: WatchlistItem[];
   isWhitelistedUser?: boolean;
   ugcHandleName?: string;
+  allowUxCamRecording: boolean;
 }
 
 export type { MatchProfile, UserProfile };
