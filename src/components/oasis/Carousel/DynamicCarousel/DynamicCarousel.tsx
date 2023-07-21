@@ -11,64 +11,6 @@ import { useModalDisclosure } from '@hooks';
 import { ImageListModal } from '@navigation/flows/PostOnboarding/components';
 import { styles } from './styles';
 
-/**
- * 
- * ({ item, index }) => {
-          const showModal = () => openModal(index);
-
-          return (
-            <View key={item} style={styles.renderItemContainer}>
-              <Show
-                when={variant === 'normal'}
-                fallback={
-                  <>
-                    <Image
-                      blurRadius={50}
-                      contentFit="cover"
-                      source={item}
-                      style={[containerStyles, styles.coverImage]}
-                    />
-                    <ImageWithSkeleton
-                      contentFit="contain"
-                      source={item}
-                      style={containerStyles}
-                    />
-                  </>
-                }
-              >
-                <Image
-                  contentFit="fill"
-                  source={item ?? ''}
-                  style={containerStyles}
-                />
-              </Show>
-              <Pressable style={styles.previousButton} onPress={onPressPrev} />
-              <Pressable style={styles.nextButton} onPress={onPressNext} />
-              <View style={styles.fullScreenIcon}>
-                <IconButton
-                  colorScheme="white"
-                  size="sm"
-                  icon={
-                    <FullScreenIcon color={colors.black} size={dimensions[4]} />
-                  }
-                  onPress={showModal}
-                />
-              </View>
-                end={[0, 1]}
-                locations={[0, 0.0727, 0.1197, 0.1627]}
-                start={[0, 0]}
-                style={{ ...StyleSheet.absoluteFillObject, borderRadius }}
-                colors={[
-                  'rgba(0, 0, 0, 0.40)',
-                  'rgba(0, 0, 0, 0.08)',
-                  'rgba(0, 0, 0, 0.02)',
-                  'rgba(0, 0, 0, 0.00)',
-                ]}
-              />
-            </View>
-          );
-        }
- */
 const DynamicCarousel = React.forwardRef<ICarouselInstance, Props>(
   (
     {

@@ -8,13 +8,17 @@ const CARD_RADIUS = borderRadii['lg'];
 
 const styles = StyleSheet.create({
   floatingButton: {
-    bottom: dimensions[4],
+    borderRadius: dimensions[3],
+    bottom: dimensions[7],
+    height: dimensions[15],
+    justifyContent: 'center',
     position: 'absolute',
-    right: dimensions[4],
+    right: 0,
   },
   floatingButtonIcon: {
     aspectRatio: 1 / 1,
     height: dimensions[8],
+    left: 14,
   },
   gradientFooter: {
     backgroundColor: colors.red,
@@ -25,6 +29,12 @@ const styles = StyleSheet.create({
     left: 0,
     position: 'absolute',
     right: 0,
+  },
+  linearGradient: {
+    alignItems: 'center',
+    borderRadius: dimensions[3],
+    flex: 1,
+    justifyContent: 'center',
   },
   scrollIndicatorWrapper: {
     position: 'absolute',

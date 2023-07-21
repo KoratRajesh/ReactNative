@@ -267,7 +267,7 @@ const config: ExpoConfig = {
     userMaxAge: 60,
     userMaxMatchDistance: 120,
     userMemesMaxCount: 4,
-    userMemeVibeMinCount: 2,
+    userMemeVibeMinCount: 3,
     userMinAge: 18,
     userMinMatchDistance: 5,
     userPhotoDumpMaxCount: 4,

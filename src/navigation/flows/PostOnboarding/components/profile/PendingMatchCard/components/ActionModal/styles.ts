@@ -1,0 +1,28 @@
+import { colors, dimensions } from '@foundation';
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  actionView: {
+    backgroundColor: colors.white,
+    borderRadius: dimensions[3],
+    bottom: dimensions[26],
+    gap: dimensions[3],
+    padding: dimensions[5],
+    position: 'absolute',
+    right: dimensions[4],
+  },
+  background: { flex: 1 },
+  backgroundWrapper: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: colors.black,
+    opacity: 0.6,
+  },
+  icon: { aspectRatio: 1, height: dimensions[5] },
+  wrapper: {
+    flex: 1,
+    gap: dimensions[6],
+    justifyContent: 'center',
+  },
+});
+
+export { styles };
