@@ -43,6 +43,7 @@ import { QueryKeyGenerator } from '@utils';
 import { AccountActionButtons } from '../../../Settings/components';
 import { InviteMemeInteraction } from '@api/v1/posts/types';
 import { QueryData } from '@hooks/memeData/useInviteResultQuery';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const InviteMemeSwipeScreen = ({ navigation, route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -51,6 +52,20 @@ const InviteMemeSwipeScreen = ({ navigation, route }: Props) => {
   const { data } = useInviteSwipeContent();
 
   const lastStatus = data?.lastStatus ?? null;
+
+  useEffect(() => {
+    if (
+      !primitiveStorage.getBoolean(
+        MetaInfoStorageKeys.InviteMemeSwipeFUECompleted
+      )
+    ) {
+      navigation.navigate('MemeSwipeFUE', { showRelate: false });
+      primitiveStorage.set(
+        MetaInfoStorageKeys.InviteMemeSwipeFUECompleted,
+        true
+      );
+    }
+  }, [data, navigation]);
 
   const routeToResults = () => {
     // if (!resetGame) return;
@@ -105,14 +120,19 @@ const ContentContainer = ({
   const { data, isError, isFetching } = useInviteSwipeContent();
   const dataList = data?.list ?? [];
   const lastStatus = data?.lastStatus ?? null;
+  const [length, setLength] = useState<number | null>(null);
 
+  useEffect(() => {
+    if (data && !length) {
+      setLength(data?.list?.length ?? null);
+    }
+  }, [data, length]);
   const queryClient = useQueryClient();
 
   if (lastStatus) {
     queryClient.setQueryData<QueryData>(
       QueryKeyGenerator.InviteSwipeResult(),
       () => {
-        console.log('setting data');
         return {
           personalityHeader: lastStatus?.personality_header,
           personalityText: lastStatus?.personality_text,
@@ -120,6 +140,24 @@ const ContentContainer = ({
           shareCount: lastStatus.share_count,
           vibingWithCount: lastStatus.vibing_with_count,
           sessionId: lastStatus.session_id,
+          inviteForLaunch: lastStatus.invite_for_launch && {
+            state: lastStatus.invite_for_launch?.state,
+            copies: {
+              SELF: {
+                header: lastStatus.invite_for_launch?.copies?.SELF?.header,
+                body: lastStatus.invite_for_launch?.copies?.SELF?.body,
+                rsvpText: lastStatus.invite_for_launch?.copies?.SELF?.rsvp_text,
+                waMeLink:
+                  lastStatus.invite_for_launch?.copies?.SELF?.wa_me_link,
+              },
+              FRIENDS: {
+                header: lastStatus.invite_for_launch?.copies?.FRIENDS?.header,
+                body: lastStatus.invite_for_launch?.copies?.FRIENDS?.body,
+                rsvpText:
+                  lastStatus.invite_for_launch?.copies?.FRIENDS?.rsvp_text,
+              },
+            },
+          },
         };
       }
     );
@@ -221,7 +259,7 @@ const ContentContainer = ({
         break;
     }
   };
-  const progress = memeInteractions.length / 12;
+  const progress = memeInteractions.length / (length ?? 1);
   // TODO: Add error fallback
   return (
     <>
@@ -232,19 +270,19 @@ const ContentContainer = ({
       </MatchWidgetVisibilityDetector> */}
       <View style={styles.inviteProgressWrapper}>
         <StyledText variant="b2-m">
-          Swipe memes to identify your vibe
+          {`Memes will guide you home. Swipe them as you like it.`}
         </StyledText>
         <View
           style={{
             flex: 1,
-            width: '90%',
+            // width: '90%',
             flexDirection: 'row',
             alignItems: 'center',
             gap: dimensions[1.5],
           }}
         >
           <ProgressBar progress={progress * 100} />
-          <StyledText variant="c1-m">💗</StyledText>
+          <StyledText variant="h3">💗</StyledText>
         </View>
       </View>
       <Show when={!isError}>

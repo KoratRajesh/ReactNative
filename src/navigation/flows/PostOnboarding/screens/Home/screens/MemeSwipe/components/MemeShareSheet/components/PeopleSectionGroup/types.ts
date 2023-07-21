@@ -1,9 +1,13 @@
 import type { ContactListQueryPageItem, RecentlySharedUser } from '@hooks';
 
-import type { ChatRoom, MemeSwipeableItem } from '@types';
+import type { ChatRoom } from '@types';
 
 export interface Props {
-  data: MemeSwipeableItem;
+  data: {
+    id: number;
+    type: 'video' | 'image';
+    shareUrl: string;
+  };
   onContactsOpen: () => void;
   onSubmit: () => void;
 }

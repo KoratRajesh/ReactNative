@@ -13,8 +13,8 @@ import { Audio } from 'expo-av';
 import { useAuth } from './auth';
 
 import { primitiveStorage, StorageKeys } from '@storage';
-import { useWelcomeApiQuery } from '@hooks';
-import messaging from '@react-native-firebase/messaging';
+import { useWelcomeApiQuery, useFetchUgcTags } from '@hooks';
+
 import { AnalyticsManager } from '@managers';
 import useWelcomeApiMutation from './metaData/useWelcomeApiMutation';
 import { getDeviceKey } from '@utils';
@@ -34,6 +34,7 @@ const useInit = () => {
   const restoreData = useAuth((auth) => auth.restoreData);
   const { mutate } = useWelcomeApiMutation({});
   useWelcomeApiQuery();
+  useFetchUgcTags();
   // Performs all the critical operations before the user starts interacting with the app.
   useEffect(() => {
     const loadCriticalContent = async () => {
@@ -83,25 +84,6 @@ const useInit = () => {
         }
       }
     );
-
-    messaging().onNotificationOpenedApp((remoteMessage) => {
-      console.log(
-        'Notification caused app to open from background state:',
-        remoteMessage.notification
-      );
-    });
-
-    // Check whether an initial notification is available
-    messaging()
-      .getInitialNotification()
-      .then((remoteMessage) => {
-        if (remoteMessage) {
-          console.log(
-            'Notification caused app to open from quit state:',
-            remoteMessage.notification
-          );
-        }
-      });
 
     /**
      * @desciption Listens to changes in Network state and updates React Query.

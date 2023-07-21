@@ -3,5 +3,6 @@ export interface Props {
   isVisible: boolean;
   title: string;
   visibleTileIndex?: number;
+  type?: string;
   onClose: () => void;
 }

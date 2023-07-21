@@ -114,7 +114,9 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     try {
       const imageUrl = await uploadImageToCloudinary({
         type: 'USER_PIC',
-        base64: `data:${image.mime};base64,${image.data}`,
+        base64: `data:${
+          image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
+        };base64,${image.data}`,
       });
       updatePhoto({
         local: image.path,
@@ -143,7 +145,9 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     try {
       const imageUrl = await uploadImageToCloudinary({
         type: 'USER_PIC',
-        base64: `data:${image.mime};base64,${image.data}`,
+        base64: `data:${
+          image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
+        };base64,${image.data}`,
       });
       addPhoto({
         local: image.path,

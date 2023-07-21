@@ -13,6 +13,8 @@ import {
   UserProfileScreen,
   ProfileVerificationScreen,
   InviteFlowScreen,
+  UGCScreen,
+  SharedScreen,
 } from './screens';
 
 import { ToastProvider } from '@providers';
@@ -24,8 +26,14 @@ import navigatorOptions from '../navigatorOptions';
 
 import type { PostOnboardingFlowStackParamList } from './types';
 import { useCallback, useEffect } from 'react';
-import { useAuth, useOnboardingStatus, useUserDetailsQuery } from '@hooks';
+import {
+  useAuth,
+  useFetchInitData,
+  useOnboardingStatus,
+  useUserDetailsQuery,
+} from '@hooks';
 import { NotificationManager } from '@managers';
+import { MemeSwipeFUE } from './screens/MemeSwipeFUE';
 
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -44,6 +52,7 @@ const PostOnboardingFlow = () => {
       RNUxcam.default.setUserIdentity(userId.toString());
     }
   }, [userId]);
+
   const updateFCMToken = useCallback(async () => {
     const status = await NotificationManager.requestPermission();
     if (!authToken) {
@@ -59,6 +68,9 @@ const PostOnboardingFlow = () => {
   useEffect(() => {
     updateFCMToken();
   }, [updateFCMToken]);
+
+  // post onboarding init
+  useFetchInitData();
 
   return (
     <ToastProvider toastComponent={Toast}>
@@ -94,6 +106,14 @@ const PostOnboardingFlow = () => {
             animation: 'slide_from_bottom',
             presentation: 'fullScreenModal',
             animationDuration: 600,
+            gestureEnabled: false,
+          }}
+        />
+        <PostOnboardingFlowStack.Screen
+          component={MemeSwipeFUE}
+          name="MemeSwipeFUE"
+          options={{
+            presentation: 'transparentModal',
           }}
         />
         <PostOnboardingFlowStack.Screen
@@ -116,6 +136,11 @@ const PostOnboardingFlow = () => {
           component={ProfileVerificationScreen}
           name="ProfileVerification"
         />
+        <PostOnboardingFlowStack.Screen
+          component={SharedScreen}
+          name="Shared"
+        />
+        <PostOnboardingFlowStack.Screen component={UGCScreen} name="UGC" />
       </PostOnboardingFlowStack.Navigator>
     </ToastProvider>
   );

@@ -4,6 +4,8 @@ import type {
   ChatMessagesScreenStackParamList,
   HomeScreenTabParamList,
   ProfileVerificationScreenStackParamList,
+  SharedScreenStackParamList,
+  UGCScreenStackParamList,
   UserProfileScreenStackParamList,
 } from './screens';
 
@@ -15,14 +17,18 @@ const PostOnboardingFlowRoutes = [
   'ArchivedChats',
   'Chat',
   'Home',
+  'Invite',
   'MatchProfile',
   'MatchSuccess',
   'MatchSuggestion',
   'MemePreferences',
   'Settings',
+  'Shared',
   'UserProfile',
   'ProfileVerification',
   'Invite',
+  'UGC',
+  'MemeSwipeFUE',
 ] as const;
 
 type PostOnboardingFlowRoute = typeof PostOnboardingFlowRoutes[number];
@@ -44,9 +50,12 @@ type PostOnboardingFlowStackParamList = {
   MatchSuggestion: undefined;
   MemePreferences: undefined;
   Settings: undefined;
+  MemeSwipeFUE: { showRelate: boolean };
   Invite: NavigatorScreenParams<InviteFlowStackParamList>;
   UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
   ProfileVerification: NavigatorScreenParams<ProfileVerificationScreenStackParamList>;
+  UGC: NavigatorScreenParams<UGCScreenStackParamList>;
+  Shared: NavigatorScreenParams<SharedScreenStackParamList>;
 };
 
 export { PostOnboardingFlowRoutes };

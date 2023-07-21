@@ -1,6 +1,8 @@
-import type { MemeSwipeableItem } from '@types';
-
 export interface Props {
-  data?: MemeSwipeableItem | null;
+  data?: {
+    id: number;
+    type: 'image' | 'video';
+    shareUrl: string;
+  } | null;
   onDismiss: () => void;
 }

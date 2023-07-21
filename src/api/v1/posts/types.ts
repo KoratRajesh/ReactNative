@@ -12,13 +12,14 @@ export type SaveDownloadMemeInteractionAPIResponse = {
 
 export type SaveMemeStatusAPIPayload = {
   abortSignal?: AbortSignal;
-  action: 'right' | 'left';
+  action: 'right' | 'left' | 'relate' | 'report';
   authToken: string;
   bucket: string;
   memeId: number;
   meta: string;
   shownAt: Date;
   tags: Tag[];
+  reportReason?: string;
 };
 
 export type SaveMemeStatusAPIRawResponse = {
@@ -60,6 +61,8 @@ export type SwipeableContentAPIItemBase = {
   type: 'image' | 'video';
   tags: Tag[];
   score: number;
+  platform_url?: string;
+  handle_name?: string;
 };
 
 export type Tag = {
@@ -113,6 +116,22 @@ export type InviteSwipeableContentAPIRawResponse = {
       launches_in: number;
       session_id: string;
       vibing_with_count: number;
+      invite_for_launch?: {
+        state: string;
+        copies: {
+          SELF: {
+            header: string;
+            body: string;
+            rsvp_text: string;
+            wa_me_link: string;
+          };
+          FRIENDS: {
+            header: string;
+            body: string;
+            rsvp_text: string;
+          };
+        };
+      };
     };
   };
 };
@@ -126,6 +145,22 @@ export type InviteMemeInteractionResponse = {
     share_count: string;
     launches_in: number;
     vibing_with_count: number;
+    invite_for_launch?: {
+      state: string;
+      copies: {
+        SELF: {
+          header: string;
+          body: string;
+          rsvp_text: string;
+          wa_me_link: string;
+        };
+        FRIENDS: {
+          header: string;
+          body: string;
+          rsvp_text: string;
+        };
+      };
+    };
   };
 };
 
@@ -155,6 +190,24 @@ export type InviteMemeInteraction = {
     }
   ];
   type: string;
+};
+
+export type FetchBookmarkPayload = {
+  abortSignal?: AbortSignal;
+  authToken: string;
+  offset: number;
+  limit: number;
+};
+
+export type FetchBookmarkResponse = {
+  success: boolean;
+  data: {
+    bookmark_id: number;
+    post_id: number;
+    type: 'video' | 'image';
+    content_url: string;
+    share_url: string;
+  }[];
 };
 
 export type SaveBookmarkPayload = {

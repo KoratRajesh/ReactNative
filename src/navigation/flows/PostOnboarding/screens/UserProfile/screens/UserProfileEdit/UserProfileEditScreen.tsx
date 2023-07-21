@@ -5,7 +5,6 @@ import {
   BottomSheetProvider,
   CrossIcon,
   TopNavIconButton,
-  PreferenceIcon,
   ScreenFrame,
   StyledText,
   Toast,
@@ -27,7 +26,12 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
     paddingTop: Math.max(top, dimensions[12]),
   };
 
-  const navigateToSettingsScreen = () => navigation.navigate('Settings');
+  const routeToProfileVerification = () => {
+    navigation.navigate('ProfileVerification', {
+      screen: 'VerificationInstructions',
+    });
+  };
+
   const navigateToPreviousScreen = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfile,
@@ -55,22 +59,11 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
                 />
                 <StyledText variant="h2">Edit Profile</StyledText>
               </View>
-
-              <TopNavIconButton
-                size="md"
-                icon={
-                  <PreferenceIcon
-                    color={colors.steelBlue}
-                    size={dimensions[4]}
-                  />
-                }
-                onPress={navigateToSettingsScreen}
-              />
             </View>
 
             <View style={styles.innerWrapper}>
               {/* <ProfileProgressBar /> */}
-              <Card />
+              <Card routeToProfileVerification={routeToProfileVerification} />
             </View>
           </View>
         </ScreenFrame>

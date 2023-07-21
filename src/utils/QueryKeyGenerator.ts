@@ -26,6 +26,7 @@ const QueryKeyGenerator = {
   OtherUser: (userId: number) => ['users', userId],
   SelfUser: () => ['users', 'self'],
   SelfUserMemeSeeds: () => ['users', 'self', 'seeds'],
+  BookmarkData: () => ['bookmark', 'users'],
 
   // User profile data sources
   ArtistSearch: (searchTerm: string) => ['profile', 'artistList', searchTerm],
@@ -51,7 +52,14 @@ const QueryKeyGenerator = {
   ForceUpdate: () => ['meta', 'forceUpdate'],
   // Misc
   ContactList: () => ['misc', 'contactList'],
+  InitData: () => ['misc', 'init'],
   ContactSearch: (searchTerm: string) => ['misc', 'contactList', searchTerm],
+
+  // UGC
+  UgcTags: () => ['ugc', 'tags'],
+  UgcMemeOfficer: () => ['ugc', 'meme officer'],
+  UgcTagsSearch: (searchTerm: string) => ['ugc', 'searchTags', searchTerm],
+  MyUgcMemesData: () => ['ugc', 'memes'],
 } as const;
 
 export default QueryKeyGenerator;

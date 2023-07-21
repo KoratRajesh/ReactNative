@@ -29,6 +29,7 @@ import {
 } from './types';
 import { ToastProvider } from '@providers';
 import { Toast } from '@components';
+import { useFetchInitData } from '@hooks';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -58,6 +59,7 @@ const formFields = [
 
 const OnboardingFlow = ({ onComplete }: Props) => {
   const initializeProgress = useProfileProgress((state) => state.initialize);
+  useFetchInitData();
   useEffect(() => {
     const stepsCount =
       1 + formFields.length + (OnboardingFlowRoutes.length - 2);

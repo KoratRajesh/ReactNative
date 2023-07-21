@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode, useRef } from 'react';
 import { Animated as RNAnimated, Pressable, View } from 'react-native';
 import Animated, { Layout } from 'react-native-reanimated';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
@@ -51,13 +51,19 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
     chatRoomType: 'both',
   });
 
+  const swipeableRef = useRef<Swipeable>(null);
+
   const isDataAvailable = !isLoading && !isError && !!data;
   const isListEmpty = isDataAvailable ? data.length === 0 : true;
   const isErrorWithNoData = isError && !data;
   const hasMoreThan10Rooms = data ? data.length > 10 : false;
 
   const navigation = useNavigation<ChatListScreenNavigationProp>();
-  const { mutate } = useArchiveChatRoomMutation();
+  const { mutate } = useArchiveChatRoomMutation({
+    onSuccess: () => {
+      refetchChatList();
+    },
+  });
 
   const renderedList: ReactNode[] = [];
   if (isDataAvailable && userId) {
@@ -94,6 +100,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       };
 
       const archiveChatRoom = () => {
+        if (swipeableRef.current) swipeableRef.current.close();
         mutate({
           chatRoomId: chatRoomDetails.chatRoomId,
           chatRoomType: 'friends',
@@ -116,6 +123,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         renderedList.push(
           <AnimatedSwipeable
             key={friendUser.userId}
+            ref={swipeableRef}
             friction={2}
             layout={Layout}
             overshootFriction={3}

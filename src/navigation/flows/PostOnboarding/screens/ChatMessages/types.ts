@@ -1,10 +1,4 @@
-import type {
-  ChatRoom,
-  DateStampMessage,
-  Media,
-  Message,
-  UserSentMessage,
-} from '@types';
+import type { DateStampMessage, Media, Message, UserSentMessage } from '@types';
 
 const ChatMessagesScreenRoutes = [
   'CSChatMessagesList',
@@ -18,11 +12,11 @@ type InternalChatMessagesScreenStackParamList = {
   CSChatMessagesList: undefined;
   MessageMedia: { media: Media<'image'> | Media<'video'> };
   NonCSChatMessagesList: {
-    chatRoomId: ChatRoom['chatRoomId'];
+    chatRoomId: string;
     lastMessage?: Exclude<Message, DateStampMessage> | null;
   };
   SelectedChatMessage: {
-    chatRoomId: ChatRoom['chatRoomId'];
+    chatRoomId: string;
     coordinates: {
       pageX: number;
       pageY: number;

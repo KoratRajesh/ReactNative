@@ -510,7 +510,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
             )}
             {state.currentDetectionIndex > 0 && (
               <Image
-                source={require('@assets/images/common/circular-checkbox.webp')}
+                source={require('@assets/images/common/Circular-checkbox.webp')}
                 style={{
                   height: 24,
                   width: 24,
@@ -539,7 +539,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
             )}
             {state.currentDetectionIndex > 1 && (
               <Image
-                source={require('@assets/images/common/circular-checkbox.webp')}
+                source={require('@assets/images/common/Circular-checkbox.webp')}
                 style={{
                   height: 24,
                   width: 24,
@@ -570,7 +570,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
               )}
             {state.processComplete === true && (
               <Image
-                source={require('@assets/images/common/circular-checkbox.webp')}
+                source={require('@assets/images/common/Circular-checkbox.webp')}
                 style={{
                   height: 24,
                   width: 24,

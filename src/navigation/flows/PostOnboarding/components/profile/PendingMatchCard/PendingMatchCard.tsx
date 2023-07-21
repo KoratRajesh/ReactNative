@@ -1,4 +1,6 @@
-import { Image, View } from 'react-native';
+import { Dimensions, View } from 'react-native';
+import { Image } from 'expo-image';
+
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -9,13 +11,17 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { CardContent } from './components';
 import { FloatingButton, ScrollIndicator } from '@components';
 
-import { useScrollPercent } from '@hooks';
+import {
+  useFetchInitData,
+  useInitDataMutation,
+  useScrollPercent,
+} from '@hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const PendingMatchCard = ({
@@ -23,7 +29,29 @@ const PendingMatchCard = ({
   data,
   variant,
   onAction,
+  openUgcSheet,
 }: Props) => {
+  const [showRive, setShowRive] = useState(false);
+  const { mutateAsync } = useInitDataMutation();
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+
+  const [showBlockingView, setShowBlockingView] = useState(false);
+  const onTouchStart = async () => {
+    // TODO: remove this if check
+    if (config && !config.ufoLaunched) {
+      scrollRef.current?.scrollTo({
+        animated: true,
+        y: ((Dimensions.get('screen').width - 40) * 4) / 3,
+      });
+      setShowRive(true);
+      setShowBlockingView(true);
+
+      await mutateAsync({ ufoLaunched: true });
+    }
+  };
+
   const floatingButtonOpacity = useSharedValue(1);
   const floatingButtonStyle = useAnimatedStyle(() => {
     return {
@@ -68,7 +96,6 @@ const PendingMatchCard = ({
   });
 
   const scrollRef = useRef<ScrollView>(null);
-  console.log({ scrollPercent: scrollPercent.value });
 
   return (
     <Animated.View
@@ -81,15 +108,23 @@ const PendingMatchCard = ({
       <ScrollView
         ref={scrollRef}
         bounces={false}
-        scrollEventThrottle={16}
+        scrollEnabled={!showBlockingView}
+        scrollEventThrottle={8}
         showsVerticalScrollIndicator={false}
         onScroll={updateScrollPercent}
+        onTouchStart={onTouchStart}
       >
         <CardContent
           data={data}
+          openUgcSheet={openUgcSheet}
           schmoozeMatch={schmoozeMatch}
+          setShowRive={setShowRive}
+          showRive={showRive}
           snoozeMatch={snoozeMatch}
           variant={variant}
+          povAnimationComplete={() => {
+            setShowBlockingView(false);
+          }}
         />
       </ScrollView>
 
@@ -108,6 +143,17 @@ const PendingMatchCard = ({
           onPress={() => schmoozeMatch(true)}
         />
       </Animated.View>
+      {showBlockingView ? (
+        <View
+          style={{
+            position: 'absolute',
+            height: '100%',
+            width: '100%',
+
+            backgroundColor: colors.transparent,
+          }}
+        />
+      ) : null}
     </Animated.View>
   );
 };

@@ -11,6 +11,7 @@ const colors = {
   darkOliveGreen: '#414F0A',
   paleBlue: '#D9EEFB',
   darkGreen: '#D7EB9B',
+  cardColor: '#C8E5F9',
 
   // Primary colors
   comicYellow: '#fff299',

@@ -5,7 +5,6 @@ import {
   BingeListField,
   HumorMatchCard,
   LocationField,
-  MemesField,
   MusicListField,
   PhotoDumpField,
   ProfessionField,
@@ -53,7 +52,15 @@ const CardContent = ({ userData }: Props) => {
         style={styles.card}
         onScroll={updateScrollPercent}
       >
-        <ProfilePicTile url={otherUserProfile.userMedia[0].photoUrl ?? ''}>
+        <ProfilePicTile
+          url={otherUserProfile.userMedia[0].photoUrl ?? ''}
+          openUgcSheet={() => {
+            console.log('open ugc sheet');
+          }}
+          showUGCBadge={
+            otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
+          }
+        >
           <BasicUserDetails
             age={getAge(new Date(otherUserProfile.dob))}
             name={otherUserProfile.firstName}
@@ -101,13 +108,13 @@ const CardContent = ({ userData }: Props) => {
         </Show>
 
         {/* Memes */}
-        <Show when={getHasData(otherUserProfile.memes)}>
+        {/* <Show when={getHasData(otherUserProfile.memes)}>
           <MemesField
             data={otherUserProfile.memes}
             otherUserId={otherUserProfile.userId}
             ownerName={otherUserProfile.firstName}
           />
-        </Show>
+        </Show> */}
 
         {/* Watchlist */}
         <Show when={getHasData(otherUserProfile.watchlist)}>

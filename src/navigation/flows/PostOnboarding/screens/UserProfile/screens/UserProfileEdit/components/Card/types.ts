@@ -10,3 +10,7 @@ export type RefMap = {
   Shows: RefObject<FieldRef>;
   Work: RefObject<FieldRef>;
 };
+
+export type Props = {
+  routeToProfileVerification: () => void;
+};

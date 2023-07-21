@@ -1,0 +1,55 @@
+import { CamelCasedPropertiesDeep } from 'type-fest';
+
+interface Init_Raw {
+  gender: string[];
+  match_with_gender: string[];
+  prompt: string[];
+  pronouns: string[];
+  delete_profile: DeleteProfile;
+  report_profile: ReportProfile;
+  report_post: string[];
+  share_platforms: SharePlatform[];
+  ask_a_question_prompts: string[];
+  ugc_terms_and_conditions: UgcTermsAndCondition[];
+  user_app_config: UserAppConfig;
+  restrict_location: boolean;
+}
+
+interface DeleteProfile {
+  header_text: string;
+  options: string[];
+  options_with_textbox: string[];
+}
+
+interface ReportProfile {
+  chat: Chat;
+  match: Match;
+}
+
+interface UserAppConfig {
+  test: boolean;
+  ufoLaunched: boolean;
+  ugcTncAccepted: boolean;
+}
+
+interface Chat {
+  options: string[];
+}
+
+interface Match {
+  options: string[];
+}
+
+interface SharePlatform {
+  id: number;
+  name: string;
+}
+
+interface UgcTermsAndCondition {
+  icon_url: string;
+  text: string;
+}
+
+type InitData = CamelCasedPropertiesDeep<Init_Raw>;
+
+export { InitData, Init_Raw, UserAppConfig };

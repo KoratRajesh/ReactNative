@@ -1,0 +1,92 @@
+import { Pressable, View } from 'react-native';
+import { Image } from 'expo-image';
+
+import { BlurView, PlusIcon, Show, VideoContent } from '@components';
+
+import { styles } from './styles';
+
+import type { Props } from './types';
+import { colors, dimensions } from '@foundation';
+import Animated from 'react-native-reanimated';
+import { ResizeMode, Video } from 'expo-av';
+import { useRef } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
+
+const ExtraMemes = ({
+  data,
+  setCurrentMeme,
+  currentKey,
+  onAddPress,
+}: Props) => {
+  const onAddTilePress = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCMemeTagScreen,
+      eventName: 'Add more memes Button',
+    });
+    onAddPress();
+  };
+  const videoRef = useRef<Video>(null);
+  const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+  const selectedMemeStyles = {
+    borderColor: colors.steelBlue,
+    borderWidth: 2,
+  };
+  const renderedExtraMemes = data.map((image) => {
+    return (
+      <Pressable
+        key={image.local.path}
+        style={[
+          styles.imageView,
+          currentKey === image.uuid ? selectedMemeStyles : null,
+        ]}
+        onPress={() => setCurrentMeme(image)}
+      >
+        <Show
+          when={image.local.mime === 'video/mp4'}
+          fallback={
+            <Image
+              blurRadius={image.isValid ? 75 : 0}
+              contentFit="cover"
+              source={image.local.path}
+              style={styles.image}
+            />
+          }
+        >
+          <VideoContent
+            ref={videoRef}
+            isLooping
+            isMuted={!!true}
+            resizeMode={ResizeMode.COVER}
+            shouldPlay={false}
+            source={{ uri: image.local.path }}
+            style={styles.image}
+          />
+        </Show>
+        <Show when={image.isValid}>
+          <Image
+            source={require('@images/common/Circular-checkbox.webp')}
+            style={styles.tick}
+          />
+        </Show>
+      </Pressable>
+    );
+  });
+
+  return (
+    <>
+      <View style={{ height: 2, opacity: 0.2 }}>
+        <BlurView />
+      </View>
+      <View style={styles.container}>
+        {renderedExtraMemes}
+        <Show when={data.length < 4}>
+          <AnimatedPressable style={styles.addTile} onPress={onAddTilePress}>
+            <PlusIcon color={colors.steelBlue} size={dimensions[6]} />
+          </AnimatedPressable>
+        </Show>
+      </View>
+    </>
+  );
+};
+
+export default ExtraMemes;

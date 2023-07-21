@@ -20,6 +20,7 @@ interface ChatRoomBase extends CommonChatRoomAttributes {
    * collection or the API.
    */
   userList: ChatRoomUser[];
+  archived?: number[];
 }
 
 export type { ChatRoomBase };

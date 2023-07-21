@@ -23,6 +23,9 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[4.5],
   },
+  deleteButton: {
+    padding: dimensions[5],
+  },
   emptyBar: {
     backgroundColor: colors.white,
     borderRadius: borderRadii.lg,
@@ -40,7 +43,6 @@ const styles = StyleSheet.create({
     height: dimensions[4.5],
   },
   headerText: { flex: 1 },
-
   inviteHeader: {
     alignContent: 'center',
     alignItems: 'center',
@@ -64,6 +66,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 5,
   },
+
   logo: {
     aspectRatio: 172 / 48,
     width: dimensions[36],
@@ -78,6 +81,13 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
 
+  reasons: {
+    flexDirection: 'row',
+    gap: dimensions[2],
+    marginLeft: dimensions[4],
+  },
+
+  reasonsContainer: { gap: dimensions[5] },
   wrapper: {
     flex: 1,
     gap: dimensions[5],

@@ -1,30 +1,24 @@
 import { useCallback, useState } from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-
+import { Image } from 'expo-image';
 import CardStack from '../CardStack';
 import CountBadge from '../CountBadge';
 import { LoadingMatchCard } from '../../../../../../components';
 import { BaseButton, IdeaIcon, Show, StyledText } from '@components';
 
-import { useMatchSuggestionsQuery } from '@hooks';
 import { useQueryClient } from '@providers';
 
 import { QueryKeyGenerator } from '@utils';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
-
+import type { Props } from './types';
 import type { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 
 const MATCH_REFETCH_COUNT = 1;
 
-const ContentLayer = () => {
-  const { data: matchList, isFetching } = useMatchSuggestionsQuery({
-    select: (data) => data.schmoozedYouMatchList,
-  });
-
-  console.log('schmoozed you match list', matchList);
+const ContentLayer = ({ openUgcSheet, matchList, isFetching }: Props) => {
   const isLoadingMatches =
     isFetching && (matchList ? matchList.length === 0 : true);
   const hasMatches = !!matchList && matchList.length > 0;
@@ -44,7 +38,11 @@ const ContentLayer = () => {
       <Show fallback={<NoSchmoozedYouMatchesLayer />} when={hasMatches}>
         <View style={styles.wrapper}>
           <CountBadge count={matchList?.length ?? 0} />
-          <CardStack list={matchList ?? []} onSwipe={invalidateMatchQuery} />
+          <CardStack
+            list={matchList ?? []}
+            openUgcSheet={openUgcSheet}
+            onSwipe={invalidateMatchQuery}
+          />
         </View>
       </Show>
     </Show>

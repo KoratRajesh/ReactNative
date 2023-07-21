@@ -8,6 +8,9 @@ const addNewMessageToPages = (
   newMessage: ExchangableMessage,
   pages: Message[][]
 ) => {
+  if (pages.length === 0 || pages[0].length === 0) {
+    return [[newMessage]];
+  }
   const latestMessage = pages[0][0];
   const updatedPages = [...pages];
 

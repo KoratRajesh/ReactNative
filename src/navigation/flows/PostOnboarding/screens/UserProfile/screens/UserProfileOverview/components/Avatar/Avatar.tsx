@@ -229,7 +229,7 @@ const ProfilePercentCompleteTag = () => {
   const { percentComplete } = useUserDetailsPercentComplete();
   const percentCompleteLabel = `${percentComplete}% completed`;
 
-  return <Tag colorScheme="purple" label={percentCompleteLabel} size="md" />;
+  return <Tag colorScheme="white" label={percentCompleteLabel} size="md" />;
 };
 
 export default Avatar;

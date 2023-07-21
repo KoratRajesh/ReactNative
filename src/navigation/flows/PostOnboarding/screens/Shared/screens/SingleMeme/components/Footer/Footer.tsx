@@ -1,0 +1,179 @@
+import {
+  BookmarkIcon,
+  DeleteIcon,
+  ShareIcon,
+  Show,
+  StyledText,
+} from '@components';
+import { colors, dimensions } from '@foundation';
+import {
+  useBookmarkMemeMutation,
+  useDeleteBookmarkMutation,
+  useSwipeableContent,
+} from '@hooks';
+import { useMemeShareSheet } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/providers';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { View, Pressable } from 'react-native';
+import { styles } from './styles';
+import type { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
+
+const Footer = ({ meme, deleteMeme }: Props) => {
+  const { showSheet } = useMemeShareSheet();
+  const { id, shareUrl, type, bookmark, isFromFeed } = meme;
+
+  const { data: feedMeme } = useSwipeableContent({
+    select: (queryData) => {
+      const list = queryData.list.filter((item) => item.id === id);
+      if (list.length > 0) {
+        return list[0];
+      } else {
+        return undefined;
+      }
+    },
+    notifyOnChangeProps: ['data'],
+  });
+
+  const isBookmarked = bookmark || (feedMeme?.isBookmarked ?? false);
+  const saveBookmarkMutation = useBookmarkMemeMutation({});
+  const deleteBookmarkMutation = useDeleteBookmarkMutation({});
+
+  const client = useQueryClient();
+
+  const onPressBookmark = async () => {
+    console.log('isFromFeed');
+    if (isFromFeed) {
+      if (isBookmarked) {
+        deleteBookmarkMutation.mutateAsync({
+          bookmarkId: feedMeme?.bookmarkId ?? -1,
+        });
+        client.setQueryData(
+          QueryKeyGenerator.SwipeableMemes(),
+          (oldData: any) => {
+            const newData = oldData.list.filter(
+              (item: any) => item.id === id
+            )[0];
+            const old = oldData.list.filter((item: any) => item.id !== id);
+            return {
+              ...oldData,
+              list: [
+                {
+                  ...newData,
+                  bookmarkId: -1,
+                  isBookmarked: false,
+                },
+                ...old,
+              ],
+            };
+          }
+        );
+      } else {
+        const { bookmarkId } = await saveBookmarkMutation.mutateAsync({
+          postId: id ?? -1,
+        });
+        client.setQueryData(
+          QueryKeyGenerator.SwipeableMemes(),
+          (oldData: any) => {
+            const newData = oldData.list.filter(
+              (item: any) => item.id === id
+            )[0];
+            const old = oldData.list.filter((item: any) => item.id !== id);
+            return {
+              ...oldData,
+              list: [
+                {
+                  ...newData,
+                  bookmarkId,
+                  isBookmarked: true,
+                },
+                ...old,
+              ],
+            };
+          }
+        );
+      }
+    } else {
+      if (isBookmarked) {
+        deleteBookmarkMutation.mutateAsync({
+          bookmarkId: meme?.bookmarkId ?? -1,
+        });
+      } else {
+        await saveBookmarkMutation.mutateAsync({
+          postId: id ?? -1,
+        });
+      }
+    }
+  };
+
+  const onSharePress = () => {
+    if (meme.id) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.UGCExpanded,
+        eventName: 'Share Button',
+        properties: { ugcMemeId: meme.id },
+      }).then(() =>
+        showSheet({
+          id: id,
+          shareUrl: shareUrl,
+          type: type,
+        })
+      );
+    }
+  };
+
+  const onDeletePress = () => {
+    if (meme.id) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.UGCExpanded,
+        eventName: 'Delete Button',
+        properties: { ugcMemeId: meme.id },
+      }).then(() => deleteMeme());
+    }
+  };
+
+  return (
+    <View style={styles.footer}>
+      <Pressable style={styles.footerButton} onPress={onSharePress}>
+        <ShareIcon color={colors.white} size={dimensions[6]} />
+        <StyledText style={styles.footerText} variant="h4">
+          Share
+        </StyledText>
+      </Pressable>
+      <View style={styles.pipe} />
+      <Show
+        when={bookmark || (isFromFeed ?? false)}
+        fallback={
+          <Pressable style={styles.footerButton} onPress={onDeletePress}>
+            <DeleteIcon
+              color={colors.white}
+              fillColor={colors.transparent}
+              size={dimensions[6]}
+            />
+            <StyledText style={styles.footerText} variant="h4">
+              Delete
+            </StyledText>
+          </Pressable>
+        }
+      >
+        <Pressable
+          style={styles.footerButton}
+          onPress={() => {
+            onPressBookmark();
+          }}
+        >
+          <BookmarkIcon
+            color={colors.white}
+            fillColor={isBookmarked ? colors.white : colors.transparent}
+            size={dimensions[6]}
+          />
+          <StyledText style={styles.footerText} variant="h4">
+            Bookmark
+          </StyledText>
+        </Pressable>
+      </Show>
+    </View>
+  );
+};
+
+export default Footer;

@@ -4,9 +4,14 @@ import styles from './styles';
 
 import type { Props } from './types';
 
-const Backdrop = ({ opacity = 0.6, ...props }: Props) => {
+const Backdrop = ({
+  opacity = 0.6,
+  pressBehaviour = 'close',
+  ...props
+}: Props) => {
   return (
     <BottomSheetBackdrop
+      pressBehavior={pressBehaviour}
       {...props}
       appearsOnIndex={0}
       disappearsOnIndex={-1}

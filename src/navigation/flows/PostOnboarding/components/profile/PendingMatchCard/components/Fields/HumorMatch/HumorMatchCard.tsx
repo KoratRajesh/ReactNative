@@ -1,21 +1,40 @@
-import { Dimensions, ImageBackground, Pressable, View } from 'react-native';
+import {
+  Animated,
+  Dimensions,
+  Easing,
+  ImageBackground,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 import RotatingImages from './RotatingImages/RotatingImages';
 import {
   DynamicCarousel,
   FullScreenIcon,
   IconButton,
   OutlinedText,
+  Show,
   StyledText,
 } from '@components';
 import { Image } from 'expo-image';
 import { styles } from './styles';
 import { colors, dimensions } from '@foundation';
 import type { Props } from './types';
-import { useModalDisclosure, useUserDetailsQuery } from '@hooks';
-import { useRef } from 'react';
+import {
+  useFetchInitData,
+  useModalDisclosure,
+  useUserDetailsQuery,
+  useVideoPlayQuery,
+} from '@hooks';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ICarouselInstance } from 'react-native-reanimated-carousel';
 import ImageListModal from '../../../../ImageListModal/ImageListModal';
 import { AnalyticsManager, EventEnum } from '@managers';
+
+import { useAssets } from 'expo-asset';
+import { AVPlaybackStatus, ResizeMode, Video } from 'expo-av';
+
+import AnimatedLottieView from 'lottie-react-native';
 
 const HumorMatchCard = ({
   variant,
@@ -24,13 +43,32 @@ const HumorMatchCard = ({
   matchProfilePhoto,
   povDetails,
   matchID,
+  setShowRive,
+  showRive,
+  povAnimationComplete,
 }: Props) => {
   const { data: selfPhoto } = useUserDetailsQuery({
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],
   });
-  // const [assets] = useAssets([require('@rive/user-profile-screen/UFO.riv')]);
-  // const animationUrl = assets?.[0].localUri ?? '';
+
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+
+  const opacityValue = useMemo(() => new Animated.Value(0.6), []);
+
+  const onAnimationStart = () => {
+    Animated.timing(opacityValue, {
+      toValue: 0,
+      duration: 1000,
+      easing: Easing.ease,
+      useNativeDriver: false,
+    }).start();
+  };
+
+  const AnimatedView = Animated.createAnimatedComponent(View);
+
   const backgroundImage =
     variant === 'blue'
       ? require('@images/match-recommendation-screen/bluecard.webp')
@@ -57,10 +95,85 @@ const HumorMatchCard = ({
       properties: { otherUserId: matchID, index: index + 1 },
     });
     ref.current?.scrollTo({ count: 1, animated: true });
+    setTimeout(() => {
+      setShowTapLottie(false);
+    }, 200);
   };
   const onPressPrev = () => {
     ref.current?.scrollTo({ count: -1, animated: true });
+    setTimeout(() => {
+      setShowTapLottie(false);
+    }, 200);
   };
+
+  const [showTapLottie, setShowTapLottie] = useState(false);
+
+  const videoRef = useRef<Video>(null);
+
+  const [showVideo, setShowVideo] = useState(false);
+
+  const [showContent, setShowContent] = useState(true);
+
+  const { data } = useVideoPlayQuery();
+
+  useEffect(() => {
+    console.log(data, 'videoPlay');
+
+    if (videoRef.current && !!data) {
+      setTimeout(() => {
+        videoRef.current?.playAsync();
+      }, 2000);
+    }
+  }, [data]);
+
+  useEffect(() => {
+    if (config && !config.ufoLaunched) {
+      setShowContent(false);
+    }
+  }, [config]);
+
+  useEffect(() => {
+    if (showRive) {
+      setShowVideo(true);
+    }
+  }, [showRive]);
+
+  let started = 1;
+  const updatePlaybackProgress = (status: AVPlaybackStatus) => {
+    if (status.isLoaded) {
+      const progressValue =
+        (status.positionMillis / (status.durationMillis ?? 1)) * 100;
+
+      if (progressValue > 1 && started == 1) {
+        started = 0;
+        console.log('progressValue', progressValue);
+        setTimeout(() => {
+          // hideVideo();
+          setShowVideo(false);
+          // onContentAnimationStart();
+          setShowContent(true);
+          setShowTapLottie(true);
+        }, 5000);
+
+        setTimeout(() => {
+          setShowRive(false);
+        }, 5400);
+
+        setTimeout(() => {
+          onAnimationStart();
+        }, 3000);
+        setTimeout(() => {
+          if (povAnimationComplete) povAnimationComplete();
+        }, 6000);
+      }
+    }
+  };
+
+  const [videoAssets] = useAssets([
+    variant === 'blue'
+      ? require('@assets/videos/ufo-blue.mp4')
+      : require('@assets/videos/ufo.mp4'),
+  ]);
 
   return (
     <DynamicCarousel
@@ -83,6 +196,10 @@ const HumorMatchCard = ({
           return (
             <View style={styles.povContainer}>
               <View style={styles.upperDodgeContainer}>
+                <Image
+                  source={require('@images/match-recommendation-screen/Dodge.webp')}
+                  style={styles.dodgeImage}
+                />
                 <StyledText style={styles.dodgeText} variant="h4">
                   {povDetails[index - 1].prompt}
                 </StyledText>
@@ -117,8 +234,23 @@ const HumorMatchCard = ({
               source={backgroundImage}
               style={styles.backgroundContainer}
             >
+              {!showContent ? (
+                <AnimatedView
+                  style={{
+                    borderRadius: 12,
+                    backgroundColor: colors.black,
+                    opacity: opacityValue,
+                    ...StyleSheet.absoluteFillObject,
+                  }}
+                />
+              ) : null}
               <View style={styles.container}>
-                <View style={styles.imageContainer}>
+                <View
+                  style={[
+                    styles.imageContainer,
+                    { opacity: showContent ? 1 : 0 },
+                  ]}
+                >
                   <RotatingImages
                     matchPhoto={matchProfilePhoto}
                     selfPhoto={selfPhoto?.[0]?.photoUrl ?? ''}
@@ -134,7 +266,12 @@ const HumorMatchCard = ({
                   onPress={() => onPressNext(index)}
                 />
 
-                <View style={styles.compatibilityContainer}>
+                <View
+                  style={[
+                    styles.compatibilityContainer,
+                    { opacity: !showContent ? 0 : 1 },
+                  ]}
+                >
                   <StyledText style={compatibilityTextStyles} variant="h4">
                     Compatibility Score
                   </StyledText>
@@ -144,7 +281,10 @@ const HumorMatchCard = ({
               <ImageBackground
                 imageStyle={styles.vectorImageContainer}
                 source={bottomSource}
-                style={styles.vectorContainer}
+                style={[
+                  styles.vectorContainer,
+                  { opacity: showContent ? 1 : 0 },
+                ]}
               >
                 <View style={styles.lowerDodgeContainer}>
                   <Image
@@ -152,18 +292,32 @@ const HumorMatchCard = ({
                     style={styles.dodgeImage}
                   />
                   <StyledText style={styles.dodgeText} variant="h4">
-                    {`Swipe to see how you vibe with\n${matchName}`}
+                    {`Swipe to see how you vibe with ${matchName}`}
                   </StyledText>
                 </View>
               </ImageBackground>
-              {/* <Show when={!!animationUrl}>
-         <Rive
-           alignment={Alignment.Center}
-           fit={Fit.Cover}
-           style={styles.background}
-           url={animationUrl}
-         />
-       </Show> */}
+
+              <Show fallback={<View />} when={!!videoAssets && showVideo}>
+                <Video
+                  key={'video'}
+                  ref={videoRef}
+                  progressUpdateIntervalMillis={16}
+                  resizeMode={ResizeMode.COVER}
+                  shouldPlay={showRive}
+                  style={[styles.background, { borderRadius: 12 }]}
+                  source={
+                    videoAssets
+                      ? videoAssets[0]
+                      : {
+                          uri: 'https://res.cloudinary.com/schmooze/video/upload/v1689413478/New_Artboard_-_Timeline_1_2_weva80.mp4',
+                        }
+                  }
+                  onPlaybackStatusUpdate={updatePlaybackProgress}
+                  onLoad={() => {
+                    console.log('onLoad');
+                  }}
+                />
+              </Show>
 
               <ImageListModal
                 imageList={povDetails.map((p) => p.contentUrl)}
@@ -172,16 +326,29 @@ const HumorMatchCard = ({
                 visibleTileIndex={initialVisibleIndex}
                 onClose={closeModal}
               />
+              {showTapLottie ? (
+                <AnimatedLottieView
+                  autoPlay
+                  source={require('@assets/lottie/common/tap.json')}
+                  style={{
+                    position: 'absolute',
+                    right: dimensions[3],
+                    alignSelf: 'center',
+                    top: imageHeight / 2 - 20,
+                    height: 80,
+                    width: 80,
+                  }}
+                />
+              ) : null}
             </ImageBackground>
           );
         }
       }}
+      onScrollStart={() => {
+        setShowTapLottie(false);
+      }}
     />
   );
-
-  // return (
-  //
-  // );
 };
 
 export default HumorMatchCard;

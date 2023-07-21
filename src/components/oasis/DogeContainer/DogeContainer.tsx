@@ -1,4 +1,6 @@
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+
+import { Image } from 'expo-image';
 
 import { Tooltip } from './components';
 import { InnerShadowView } from '../ShadowView';

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FriendsTab, MatchesTab } from './tabs';
@@ -28,8 +29,7 @@ const ChatListScreen = ({ navigation }: Props) => {
   };
 
   const navigateToProfileScreen = () => {
-    // TODO: Reset to UserProfileOverview
-    navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
+    navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
   };
 
   const navigateToCSChatRoom = () => {

@@ -79,7 +79,7 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props>(
           <Animated.View style={[styles.errorStack, feedbackStyle]}>
             <ErrorInfoIcon />
             <StyledText style={styles.feedbackText} variant="b2-m">
-              Please Select a gender
+              Please select your gender
             </StyledText>
           </Animated.View>
         </Show>

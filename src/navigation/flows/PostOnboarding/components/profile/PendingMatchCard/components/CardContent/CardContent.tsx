@@ -4,7 +4,6 @@ import {
   BingeListField,
   HumorMatchCard,
   LocationField,
-  MemesField,
   MusicListField,
   PhotoDumpField,
   ProfessionField,
@@ -30,6 +29,10 @@ const CardContent = ({
   variant,
   schmoozeMatch,
   snoozeMatch,
+  setShowRive,
+  showRive,
+  povAnimationComplete,
+  openUgcSheet,
 }: // scrollPercent,
 Props) => {
   const { matchDetails, otherUserProfile, matchCompatibility } = data;
@@ -41,7 +44,13 @@ Props) => {
 
   return (
     <View style={styles.wrapper}>
-      <ProfilePicTile url={otherUserProfile.userMedia[0].photoUrl ?? ''}>
+      <ProfilePicTile
+        openUgcSheet={openUgcSheet}
+        url={otherUserProfile.userMedia[0].photoUrl ?? ''}
+        showUGCBadge={
+          otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
+        }
+      >
         <BasicUserDetails
           age={getAge(new Date(otherUserProfile.dob))}
           name={otherUserProfile.firstName}
@@ -55,8 +64,11 @@ Props) => {
         matchID={otherUserProfile.userId}
         matchName={otherUserProfile.firstName}
         matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+        openUgcSheet={openUgcSheet}
+        povAnimationComplete={povAnimationComplete}
         povDetails={matchCompatibility.pov}
-        // scrollPercent={scrollPercent}
+        setShowRive={setShowRive}
+        showRive={showRive}
         variant={variant}
       />
 
@@ -90,13 +102,13 @@ Props) => {
       </Show>
 
       {/* Memes */}
-      <Show when={getHasData(otherUserProfile.memes)}>
+      {/* <Show when={getHasData(otherUserProfile.memes)}>
         <MemesField
           data={otherUserProfile.memes}
           otherUserId={otherUserProfile.userId}
           ownerName={otherUserProfile.firstName}
         />
-      </Show>
+      </Show> */}
 
       {/* Watchlist */}
       <Show when={getHasData(otherUserProfile.watchlist)}>

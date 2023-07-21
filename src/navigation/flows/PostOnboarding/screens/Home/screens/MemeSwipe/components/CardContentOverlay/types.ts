@@ -4,4 +4,5 @@ export interface Props {
   children: ReactNode;
   swipeCutoffX: number;
   swipeCutoffY: number;
+  hideRelate?: boolean;
 }

@@ -1,8 +1,8 @@
 import { useRef } from 'react';
 import {
+  ImageBackground,
   LayoutChangeEvent,
   LayoutRectangle,
-  Platform,
   View,
 } from 'react-native';
 import Animated, {
@@ -11,22 +11,18 @@ import Animated, {
   useAnimatedStyle,
   useDerivedValue,
 } from 'react-native-reanimated';
-import Rive, { Alignment, Fit } from 'rive-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useAssets } from 'expo-asset';
 import { useNavigation } from '@react-navigation/native';
 
 import {
   BackWithShaftIcon,
   BookmarkIcon,
-  IconButton,
   PreferenceIcon,
-  Show,
   TopNavIconButton,
 } from '@components';
 import Avatar from '../Avatar';
 
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import styles from './styles';
 
 import type { Props } from './types';
@@ -35,9 +31,6 @@ import type { NavigationProp } from '../../types';
 const EXPANDED_PADDING = dimensions[44];
 const COLLAPSED_PADDING = dimensions[5];
 const COLLAPSE_OFFSET = EXPANDED_PADDING - COLLAPSED_PADDING;
-
-const RIVE_FILE_REMOTE_URL =
-  'https://res.cloudinary.com/schmooze/raw/authenticated/s--th2b3k1o--/v1674312856/react-native-app/Profile%20Overview%20Screen/header-background.riv';
 
 const Header = ({ scrollOffset }: Props) => {
   const navigation = useNavigation<NavigationProp>();
@@ -58,7 +51,7 @@ const Header = ({ scrollOffset }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = useAnimatedStyle(() => {
     return {
-      paddingTop: Math.max(top, dimensions[14]),
+      paddingTop: Math.max(top, dimensions[12]),
       paddingBottom: interpolate(
         collapseProgress.value,
         [0, 1],
@@ -87,63 +80,61 @@ const Header = ({ scrollOffset }: Props) => {
   };
 
   const navigateToProfileEditScreen = () => {
-    navigation.navigate('UserProfileDetails');
+    navigation.navigate('UserProfileEdit');
   };
 
   const navigateToSettingsScreen = () => {
     navigation.navigate('Settings');
   };
 
+  const navigateToBookmark = () => {
+    navigation.navigate('UserProfileBookmarks');
+  };
+
   return (
-    <Animated.View style={[styles.wrapper, wrapperStyle]}>
-      <Background />
-
-      <View style={styles.row} onLayout={barLayoutHandler}>
-        <TopNavIconButton
-          icon={<BackWithShaftIcon size={dimensions[4]} />}
-          size="md"
-          onPress={navigateToPreviousScreen}
-        />
-
-        <Avatar
-          collapseProgress={collapseProgress}
-          selfRectRef={avatarLayoutRef}
-          onPress={navigateToProfileEditScreen}
-        />
-
-        <View style={styles.rightIconsWrapper}>
-          <IconButton icon={<BookmarkIcon size={dimensions[4]} />} size="md" />
-          <IconButton
-            icon={<PreferenceIcon size={dimensions[3.5]} />}
+    <ImageBackground
+      resizeMode={'cover'}
+      source={require('@images/UGCFlow/profile-bg.webp')}
+      imageStyle={{
+        flex: 1,
+      }}
+    >
+      <Animated.View style={[styles.wrapper, wrapperStyle]}>
+        <View style={styles.row} onLayout={barLayoutHandler}>
+          <TopNavIconButton
+            icon={<BackWithShaftIcon size={dimensions[4]} />}
             size="md"
-            onPress={navigateToSettingsScreen}
+            onPress={navigateToPreviousScreen}
           />
+
+          <Avatar
+            collapseProgress={collapseProgress}
+            selfRectRef={avatarLayoutRef}
+            onPress={navigateToProfileEditScreen}
+          />
+
+          <View style={styles.rightIconsWrapper}>
+            <TopNavIconButton
+              size="md"
+              icon={
+                <BookmarkIcon color={colors.blueTypo} size={dimensions[4]} />
+              }
+              onPress={navigateToBookmark}
+            />
+            <TopNavIconButton
+              size="md"
+              icon={
+                <PreferenceIcon
+                  color={colors.blueTypo}
+                  size={dimensions[3.5]}
+                />
+              }
+              onPress={navigateToSettingsScreen}
+            />
+          </View>
         </View>
-      </View>
-    </Animated.View>
-  );
-};
-
-const Background = () => {
-  const [assets] = useAssets([
-    require('@rive/user-profile-screen/header-background.riv'),
-  ]);
-  const animationUrl = Platform.select({
-    android: RIVE_FILE_REMOTE_URL,
-    ios: assets?.[0].localUri ?? '',
-    default: assets?.[0].localUri ?? '',
-  });
-
-  return (
-    <Show when={!!animationUrl}>
-      <Rive
-        autoplay
-        alignment={Alignment.Center}
-        fit={Fit.Cover}
-        style={styles.background}
-        url={animationUrl}
-      />
-    </Show>
+      </Animated.View>
+    </ImageBackground>
   );
 };
 

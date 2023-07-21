@@ -22,6 +22,8 @@ import type {
   SwipeableContentAPIRawResponse,
   DeleteBookmarkPayload,
   DeleteBookmarkResponse,
+  FetchBookmarkPayload,
+  FetchBookmarkResponse,
 } from './types';
 
 const PATH_PREFIX = '/v1/posts';
@@ -62,6 +64,9 @@ const getSwipeableContent = async ({
       type: item.type,
       tags: item.tags,
       score: item.score,
+      isBookmarked: false,
+      platformUrl: item.platform_url,
+      handleName: item.handle_name,
     } satisfies SwipeableItemBase;
 
     if ('is_promo' in item && item.is_promo) {
@@ -137,9 +142,20 @@ const saveMemeStatus = async ({
   meta,
   shownAt,
   tags,
+  reportReason,
 }: SaveMemeStatusAPIPayload) => {
   // Time for which the meme was displayed to the user (in seconds).
   const screenTime = (new Date().getTime() - shownAt.getTime()) / 1000;
+
+  console.log(
+    JSON.stringify({
+      meta,
+      screen_time: screenTime,
+      post_bucket: bucket,
+      tags: tags,
+      reportReason,
+    })
+  );
 
   const { success } = await fetcher<SaveMemeStatusAPIRawResponse>(
     `${PATH_PREFIX}/interact/${memeId}/${action}`,
@@ -151,6 +167,7 @@ const saveMemeStatus = async ({
         screen_time: screenTime,
         post_bucket: bucket,
         tags: tags,
+        report_reason: reportReason,
       }),
       signal: abortSignal,
     }
@@ -332,13 +349,49 @@ const saveInviteShareInteraction = async ({
 
 /**
  * @description
+ * Used to fetch bookmarks for the user.
+ *
+ * @endpoint `/v1/posts/bookmarks/me?offset={offset}&limit={limit}`
+ *
+ * @param {string} data.authToken - Auth token provided at the time of signing in.
+ */
+
+const fetchBookmarks = async ({
+  authToken,
+  offset,
+  limit,
+  abortSignal,
+}: FetchBookmarkPayload) => {
+  const data = await fetcher<FetchBookmarkResponse>(
+    `${PATH_PREFIX}/bookmarks/me?offset=${offset}&limit=${limit}`,
+    {
+      method: 'GET',
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+    }
+  );
+  return {
+    success: data.success,
+    bookmarks: data.data.map((bookmark) => {
+      return {
+        bookmarkId: bookmark.bookmark_id,
+        postId: bookmark.post_id,
+        type: bookmark.type,
+        contentUrl: bookmark.content_url,
+        shareUrl: bookmark.share_url,
+      };
+    }),
+  };
+};
+
+/**
+ * @description
  * Used to post bookmarks for the user.
  *
  * @endpoint `/v1/posts/interact/${postId}/bookmark`
  *
  * @param {string} data.authToken - Auth token provided at the time of signing in.
  * @param {string} data.postId - PostId that is to be bookmarked.
- * Whether the content should also have videos apart from photos.
  */
 
 const saveBookMarkInteraction = async ({
@@ -368,7 +421,6 @@ const saveBookMarkInteraction = async ({
  *
  * @param {string} data.authToken - Auth token provided at the time of signing in.
  * @param {string} data.bookmarkId - BookmarkId that is to be removed from bookmarks.
- * Whether the content should also have videos apart from photos.
  */
 
 const deleteBookMarkInteraction = async ({
@@ -389,6 +441,7 @@ const deleteBookMarkInteraction = async ({
 
 export {
   deleteBookMarkInteraction,
+  fetchBookmarks,
   getSwipeableContent,
   getInviteSwipeableContent,
   saveBookMarkInteraction,

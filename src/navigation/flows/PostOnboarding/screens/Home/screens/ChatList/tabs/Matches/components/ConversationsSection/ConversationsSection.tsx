@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated as RNAnimated, Pressable, View } from 'react-native';
 import Animated, { Layout } from 'react-native-reanimated';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
@@ -21,6 +21,7 @@ import {
 import {
   useArchiveChatRoomMutation,
   useChatListQuery,
+  useRefreshOnScreenFocus,
   useUserDetailsQuery,
 } from '@hooks';
 
@@ -32,6 +33,9 @@ import { dimensions } from '@foundation';
 import type { Props } from './types';
 import type { UserSentMessage } from '@types';
 import type { ChatListScreenNavigationProp } from '../../../../types';
+import { Q } from '@nozbe/watermelondb';
+import { useDatabase } from '@providers';
+import { Chatroom } from '@db';
 
 const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 
@@ -42,31 +46,98 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   });
 
   // TODO: Handle cases of archived/deleted chatrooms.
-  const {
-    data,
-    isLoading,
-    isError,
-    refetch: refetchChatList,
-  } = useChatListQuery({
+  const { data, isError, refetch } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'nonEmpty',
   });
 
-  const isDataAvailable = !isLoading && !isError && !!data;
-  const isListEmpty = isDataAvailable && data.length === 0;
-  const isErrorWithNoData = isError && !data;
-  const hasMoreThan10Rooms = data ? data.length > 10 : false;
+  const [isChatAvailable, setIsChatAvailable] = useState(false);
+
+  const swipeableRef = useRef<Swipeable>(null);
+
+  useRefreshOnScreenFocus(refetch);
+
+  const database = useDatabase();
+  const [chatList, setChatList] = useState<Chatroom[]>([]);
+
+  useEffect(() => {
+    database
+      .get('chatrooms')
+      .query(
+        Q.and(
+          Q.where('type', Q.oneOf(['MATCH', 'OUTREACH'])),
+          Q.where('is_archived', false),
+          Q.where('last_message_details', Q.notEq(null))
+        )
+      )
+      .then((chatrooms) => {
+        const list = chatrooms as Chatroom[];
+        const sortedList = list.sort((firstChatRoom, secondChatRoom) => {
+          const first = JSON.parse(firstChatRoom.chatroom);
+          const second = JSON.parse(secondChatRoom.chatroom);
+          const firstRoomTimestamp =
+            first.lastMessageDetails?.updatedAt ?? first.createdOn;
+          const secondRoomTimestamp =
+            second.lastMessageDetails?.updatedAt ?? second.createdOn;
+
+          return secondRoomTimestamp - firstRoomTimestamp;
+        });
+        setChatList(sortedList as Chatroom[]);
+
+        setIsChatAvailable(true);
+      });
+  }, [database, data]);
+
+  // console.log(chatrooms);
+
+  const isDataAvailable = isChatAvailable && !isError && !!chatList;
+  const isListEmpty = isDataAvailable && chatList.length === 0;
+  const isErrorWithNoData = isError && !chatList;
+  const hasMoreThan10Rooms = chatList ? chatList.length > 10 : false;
 
   const navigation = useNavigation<ChatListScreenNavigationProp>();
 
-  const { mutate } = useArchiveChatRoomMutation();
+  const { mutate } = useArchiveChatRoomMutation({
+    onSuccess: () => {
+      refetchChatList();
+    },
+  });
+
+  const refetchChatList = () => {
+    database
+      .get('chatrooms')
+      .query(
+        Q.and(
+          Q.where('type', Q.oneOf(['MATCH', 'OUTREACH'])),
+          Q.where('is_archived', false),
+          Q.where('last_message_details', Q.notEq(null))
+        )
+      )
+      .then((chatrooms) => {
+        const list = chatrooms as Chatroom[];
+        const sortedList = list.sort((firstChatRoom, secondChatRoom) => {
+          const first = JSON.parse(firstChatRoom.chatroom);
+          const second = JSON.parse(secondChatRoom.chatroom);
+          const firstRoomTimestamp =
+            first.lastMessageDetails?.updatedAt ?? first.createdOn;
+          const secondRoomTimestamp =
+            second.lastMessageDetails?.updatedAt ?? second.createdOn;
+
+          return secondRoomTimestamp - firstRoomTimestamp;
+        });
+        setChatList(sortedList as Chatroom[]);
+        setIsChatAvailable(true);
+      });
+  };
 
   const renderedList: ReactNode[] = [];
+
   if (isDataAvailable && userId) {
-    const maxChatrooms = Math.min(maxVisibleCount, data.length);
+    const maxChatrooms = Math.min(maxVisibleCount, chatList.length);
 
     for (let index = 0; index < maxChatrooms; index++) {
-      const chatRoomDetails = data[index];
+      const chatRoomDetails = JSON.parse(chatList[index].chatroom);
+
       const matchUser = chatRoomDetails.userList.find((user) => {
         return user.userId !== userId;
       });
@@ -82,6 +153,8 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         }
       }
 
+      console.log('lastMessage', lastMessage);
+
       const hasDivider = index !== maxChatrooms - 1;
       const isMessageSentBySelf = lastMessage?.senderId === userId;
 
@@ -96,6 +169,9 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       };
 
       const archiveChatRoom = () => {
+        if (swipeableRef.current) {
+          swipeableRef.current.close();
+        }
         mutate({
           chatRoomId: chatRoomDetails.chatRoomId,
           chatRoomType: 'matchesAndOutreach',
@@ -118,6 +194,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         renderedList.push(
           <AnimatedSwipeable
             key={matchUser.userId}
+            ref={swipeableRef}
             friction={2}
             layout={Layout}
             overshootFriction={3}
@@ -152,8 +229,14 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       </StyledText>
       {/* TODO: Add loading state. */}
       <Show
-        fallback={<ErrorFallback onRetryPress={refetchChatList} />}
         when={!isErrorWithNoData}
+        fallback={
+          <ErrorFallback
+            onRetryPress={() => {
+              refetchChatList();
+            }}
+          />
+        }
       >
         <Show fallback={<NoChatRoomFallback />} when={!isListEmpty}>
           <Show when={isDataAvailable}>

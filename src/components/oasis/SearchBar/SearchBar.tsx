@@ -28,7 +28,7 @@ import type {
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const SearchBar = forwardRef<SearchBarRef, Props>(
-  ({ onBlur, onChangeText, onFocus, ...props }, ref) => {
+  ({ onBlur, onChangeText, onFocus, disabled = false, ...props }, ref) => {
     const focusAnimation = useSharedValue(0);
     const wrapperStyle = useAnimatedStyle(() => {
       return {
@@ -90,12 +90,14 @@ const SearchBar = forwardRef<SearchBarRef, Props>(
 
     return (
       <AnimatedPressable
+        disabled={disabled}
         style={[styles.wrapper, wrapperStyle]}
         onPress={focusInput}
       >
         <SearchIcon color={colors.onyx} size={dimensions[4]} />
         <TextInputWithCross
           ref={textInputRef}
+          disabled={disabled}
           onBlur={blurHandler}
           onChangeText={onChangeText}
           onCrossPress={clearText}
@@ -108,7 +110,7 @@ const SearchBar = forwardRef<SearchBarRef, Props>(
 );
 
 const TextInputWithCross = forwardRef<TextInputRef, TextInputWithCrossProps>(
-  ({ value, onChangeText, onCrossPress, ...props }, ref) => {
+  ({ value, onChangeText, onCrossPress, disabled, ...props }, ref) => {
     const [isNotEmpty, setIsNotEmpty] = useState((value?.length ?? 0) > 0);
     const crossPressHandler = () => {
       if (onCrossPress) {
@@ -161,6 +163,7 @@ const TextInputWithCross = forwardRef<TextInputRef, TextInputWithCrossProps>(
           ref={textInputRef}
           blurOnSubmit
           cursorColor={colors.lilacPurple}
+          editable={!disabled}
           placeholderTextColor={colors.philippineGray}
           style={styles.input}
           value={value}

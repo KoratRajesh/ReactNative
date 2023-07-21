@@ -1,11 +1,11 @@
-import { Image, StyleSheet, View } from 'react-native';
-import { Image as ExpoImage } from 'expo-image';
+import { StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
 import { ResizeMode } from 'expo-av';
-import VideoContent from '../VideoContent';
 
 import styles from './styles';
 
 import type { Props } from './types';
+import { VideoContent } from '@components';
 
 const CardContent = ({
   blurhash,
@@ -24,7 +24,6 @@ const CardContent = ({
     />
   ) : (
     <Image
-      resizeMethod="scale"
       resizeMode="contain"
       source={{ uri: contentUrl }}
       style={styles.media}
@@ -33,7 +32,7 @@ const CardContent = ({
 
   return (
     <View style={styles.wrapper}>
-      <ExpoImage placeholder={blurhash} style={StyleSheet.absoluteFillObject} />
+      <Image placeholder={blurhash} style={StyleSheet.absoluteFillObject} />
       {renderedContent}
     </View>
   );

@@ -1,5 +1,5 @@
-import { Image, View } from 'react-native';
-
+import { View } from 'react-native';
+import { Image } from 'expo-image';
 import { Show, StyledText, WavyDivider } from '@components';
 
 import { useUserDetailsQuery } from '@hooks';
@@ -25,7 +25,6 @@ const PromptAnswerField = () => {
 
         <View style={styles.innerWrapper}>
           <Image
-            resizeMethod="scale"
             resizeMode="contain"
             source={require('@images/common/quoteBlue.webp')}
             style={styles.quoteImage}

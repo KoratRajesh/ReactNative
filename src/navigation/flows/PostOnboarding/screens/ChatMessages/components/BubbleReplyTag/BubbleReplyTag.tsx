@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
-import { Image, View } from 'react-native';
-import { Image as ExpoImage } from 'expo-image';
+import { View } from 'react-native';
+import { Image } from 'expo-image';
 import Constants from 'expo-constants';
 import {
   GiphyMediaView,
@@ -88,7 +88,7 @@ const BubbleReplyTag = ({ isSentBySelf, message, senderName }: Props) => {
           fallback={
             <View style={styles.media}>
               <GiphyMediaView
-                autoPlay={false}
+                autoPlay
                 media={{ id: gifId! }}
                 renditionType={GiphyRendition.DownsizedStill}
                 resizeMode={ResizeMode.Cover}
@@ -98,7 +98,7 @@ const BubbleReplyTag = ({ isSentBySelf, message, senderName }: Props) => {
             </View>
           }
         >
-          <ExpoImage
+          <Image
             contentFit="cover"
             recyclingKey={contentUrl}
             source={contentUrl}

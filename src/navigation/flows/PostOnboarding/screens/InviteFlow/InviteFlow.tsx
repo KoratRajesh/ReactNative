@@ -1,5 +1,8 @@
 import { colors } from '@foundation';
+import { useAuth } from '@hooks';
+import { NotificationManager } from '@managers';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useCallback, useEffect } from 'react';
 import {
   InviteMemeSwipeScreen,
   ResultLoaderScreen,
@@ -12,6 +15,22 @@ import { InviteFlowStackParamList } from './types';
 const InviteFlowStack = createNativeStackNavigator<InviteFlowStackParamList>();
 
 const InviteFlow = () => {
+  const authToken = useAuth((auth) => auth.token);
+  const updateFCMToken = useCallback(async () => {
+    const status = await NotificationManager.requestPermission();
+    if (!authToken) {
+      throw new Error('User not authenticated!');
+    }
+
+    await NotificationManager.updatePreferencesOnServer({
+      isNotificationEnabled: status === 'GRANTED' ? true : false,
+      authToken,
+    });
+  }, [authToken]);
+
+  useEffect(() => {
+    updateFCMToken();
+  }, [updateFCMToken]);
   return (
     <InviteFlowStack.Navigator
       initialRouteName="MemeSwipe"

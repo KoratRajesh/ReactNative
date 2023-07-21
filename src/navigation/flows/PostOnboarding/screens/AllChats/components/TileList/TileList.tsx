@@ -37,7 +37,8 @@ const TileList = ({ data, onTilePress }: Props) => {
   const filteredData =
     (searchTerm.length > 0
       ? data?.filter((chatRoom) => {
-          const otherUser = chatRoom.userList.find(
+          const chatroomDetails = JSON.parse(chatRoom.chatroom);
+          const otherUser = chatroomDetails.userList.find(
             (userData) => userData.userId !== userId
           );
           return otherUser?.firstName
@@ -55,32 +56,33 @@ const TileList = ({ data, onTilePress }: Props) => {
         data={filteredData}
         estimatedItemSize={dimensions[21]}
         renderItem={({ item: chatRoomDetails }) => {
-          const otherUser = chatRoomDetails.userList.find((user) => {
+          const chatroom = JSON.parse(chatRoomDetails.chatroom);
+          const otherUser = chatroom.userList.find((user) => {
             return user.userId !== userId;
           });
 
           let lastMessage: UserSentMessage | null = null;
-          if (chatRoomDetails.lastMessageDetails) {
-            switch (chatRoomDetails.lastMessageDetails.type) {
+          if (chatroom.lastMessageDetails) {
+            switch (chatroom.lastMessageDetails.type) {
               case 'media':
               case 'mediaReply':
               case 'text':
               case 'textReply':
-                lastMessage = chatRoomDetails.lastMessageDetails;
+                lastMessage = chatroom.lastMessageDetails;
             }
           }
           const isMessageSentBySelf = lastMessage?.senderId === userId;
           const pressHandler = () => {
             onTilePress({
-              chatRoomId: chatRoomDetails.chatRoomId,
-              lastMessage: chatRoomDetails.lastMessageDetails,
+              chatRoomId: chatroom.chatRoomId,
+              lastMessage: chatroom.lastMessageDetails,
             });
           };
 
           return (
             <Pressable onPress={pressHandler}>
               <ChatRoomTile
-                createdAtTimestamp={chatRoomDetails.createdOn}
+                createdAtTimestamp={chatroom.createdOn}
                 isMessageSentBySelf={isMessageSentBySelf}
                 lastMessageDetails={lastMessage}
                 name={otherUser?.firstName ?? ''}

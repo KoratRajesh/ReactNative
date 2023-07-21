@@ -23,7 +23,7 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 
 import type { DeleteSheetsRef } from './types';
-import { useQueryClient } from '@providers';
+import { useDatabase, useQueryClient } from '@providers';
 
 const AccountActionButtons = () => {
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
@@ -72,11 +72,14 @@ const AccountActionButtons = () => {
 const SignOutButton = () => {
   const [isSigningOut, setIsSigningOut] = useState(false);
   const signOutFromServer = useAuth((auth) => auth.signOut);
-
+  const database = useDatabase();
   const signOut = async () => {
     try {
       setIsSigningOut(true);
       await signOutFromServer();
+      await database.write(async () => {
+        database.unsafeResetDatabase();
+      });
     } catch (error) {
       Logger.error({
         error: new Error('Failed to sign out', { cause: error }),
@@ -99,7 +102,7 @@ const SignOutButton = () => {
 
 const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
   const selectedDeleteReasonRef = useRef<string | null>(null);
-
+  const database = useDatabase();
   const deleteReasonsSheetRef = useRef<BottomSheetRef>(null);
   useImperativeHandle(
     ref,
@@ -132,6 +135,9 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
       selectedDeleteReasonRef.current!,
       feedbackText
     );
+    await database.write(async () => {
+      database.unsafeResetDatabase();
+    });
   };
 
   return (
