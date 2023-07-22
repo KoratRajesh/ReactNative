@@ -38,7 +38,7 @@ const useSearchTagsQuery = ({ query, onError, ...options }: Options) => {
         limit: 20,
       });
 
-      return [...data, { id: -new Date().valueOf(), name: query }];
+      return data;
     },
     enabled: isSignedIn && query.length > 0,
     refetchOnReconnect: true,

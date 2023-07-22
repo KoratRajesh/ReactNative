@@ -43,7 +43,7 @@ const MatchSuggestionsScreen = () => {
 
   const { mutate } = useReactToMatchMutation();
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
-  const reactToMatch = (type: MatchReaction) => {
+  const reactToMatch = async (type: MatchReaction) => {
     if (matchProfileData) {
       mutate({
         matchId: matchProfileData.otherUserProfile.userId,

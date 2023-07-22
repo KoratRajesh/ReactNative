@@ -3,7 +3,6 @@ import { Image, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 
 import CardStack from '../CardStack';
-import CountBadge from '../CountBadge';
 import { LoadingMatchCard } from '../../../../../../components';
 import { BaseButton, IdeaIcon, Show, StyledText } from '@components';
 
@@ -37,7 +36,6 @@ const ContentLayer = ({ openUgcSheet, matchList, isFetching }: Props) => {
     <Show fallback={<LoadingMatchCard isPending />} when={!isLoadingMatches}>
       <Show fallback={<NoSchmoozedYouMatchesLayer />} when={hasMatches}>
         <View style={styles.wrapper}>
-          <CountBadge count={matchList?.length ?? 0} />
           <CardStack
             list={matchList ?? []}
             openUgcSheet={openUgcSheet}

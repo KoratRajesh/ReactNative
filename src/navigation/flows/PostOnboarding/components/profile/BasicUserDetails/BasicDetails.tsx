@@ -15,7 +15,7 @@ const BasicDetails = ({ age, children, name, pronouns, style }: Props) => {
         <StyledText style={styles.name} variant="h2">
           {name}, {age}
         </StyledText>
-        <Show when={!!pronouns}>
+        <Show when={!!pronouns && pronouns.length > 0}>
           <StyledText style={styles.pronouns} variant="c1-m">
             {pronounsLabel}
           </StyledText>
