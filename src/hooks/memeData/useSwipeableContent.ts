@@ -65,6 +65,8 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
         };
       }
     },
+    cacheTime: Infinity,
+    staleTime: Infinity,
     enabled: isSignedIn,
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,

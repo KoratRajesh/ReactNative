@@ -15,7 +15,7 @@ class AnalyticsManager {
   static sessionId: string;
   static dateTime = new Date();
   static eventCount = 0;
-
+  static startedRecording = false;
   static initialize = () => {
     AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, true);
     AnalyticsManager.mixpanel.init();
@@ -88,6 +88,9 @@ class AnalyticsManager {
   };
 
   static startRecording = () => {
+    if (this.startedRecording) return;
+    this.startedRecording = true;
+    console.log('UXCam started recording');
     RNUxcam.default.optIntoSchematicRecordings(); // Add this line to enable iOS screen recordings
     const configuration: RNUxcam.UXCamConfiguration = {
       userAppKey: 'p7eufd3xbj3y4cf',

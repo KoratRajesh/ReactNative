@@ -54,7 +54,7 @@ const useFetchUgcMemes = (args: { offset: number }) => {
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
     refetchOnMount: true,
-    staleTime: 0,
+    staleTime: Infinity,
     cacheTime: Infinity,
     retry: REQUEST_RETRY_COUNT,
   });

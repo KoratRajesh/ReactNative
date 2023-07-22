@@ -1,4 +1,5 @@
-import { Animated, Image, Pressable, View } from 'react-native';
+import { Animated, Pressable, View } from 'react-native';
+import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Swipeable } from 'react-native-gesture-handler';
 import { FlashList } from '@shopify/flash-list';

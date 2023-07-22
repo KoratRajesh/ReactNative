@@ -51,7 +51,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   };
   const { isRefetchingByUser, refetchByUser } = useRefreshByUser(refetchData);
 
-  useRefreshOnScreenFocus(refetch);
+  useRefreshOnScreenFocus(refetchData);
   const navigateToPrevScreen = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCMyMemeScreen,

@@ -1,4 +1,5 @@
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+import { Image } from 'expo-image';
 import appsFlyer from 'react-native-appsflyer';
 import Share, { ShareOptions } from 'react-native-share';
 import Constants from 'expo-constants';

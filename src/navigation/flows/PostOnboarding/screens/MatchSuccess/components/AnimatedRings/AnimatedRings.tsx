@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+import { Image } from 'expo-image';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -43,7 +44,6 @@ const AnimatedRings = ({ children }: Props) => {
         </Animated.View>
         <View style={styles.starsBackgroundWrapper}>
           <Image
-            resizeMethod="resize"
             resizeMode="contain"
             source={require('@images/match-success-screen/stars.webp')}
             style={styles.starsBackground}

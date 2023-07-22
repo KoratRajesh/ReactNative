@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+import { Image } from 'expo-image';
+
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BaseButton, OutlinedText, ScreenFrame, StyledText } from '@components';
@@ -32,7 +34,6 @@ const LocationPermissionScreen = ({ onLocationEnable }: Props) => {
               <View style={[styles.locationRing, styles.locationRingOuter]}>
                 <View style={[styles.locationRing, styles.locationRingInner]}>
                   <Image
-                    resizeMethod="resize"
                     resizeMode="contain"
                     source={require('@images/location-permission-screen/location.webp')}
                     style={styles.locationDisk}
@@ -80,7 +81,7 @@ const LocationPermissionButton = ({
   return (
     <BaseButton
       isLoading={isLoading}
-      label="Allow Location"
+      label="Continue"
       onPress={enableLocation}
     />
   );
