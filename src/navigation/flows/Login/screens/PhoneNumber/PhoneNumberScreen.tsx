@@ -1,4 +1,7 @@
-import { Image, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+
+import { Image } from 'expo-image';
+
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -23,6 +26,8 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
       eventName: 'Phone Number Entered',
     });
   };
+
+  AnalyticsManager.startRecording();
 
   return (
     <ScreenFrame>

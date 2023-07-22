@@ -32,7 +32,7 @@ const useForceUpdateQuery = ({ onError, ...options }: BaseOptions = {}) => {
       ) {
         return true;
       } else {
-        return true;
+        return false;
       }
     },
     retry: REQUEST_RETRY_COUNT,

@@ -1,5 +1,5 @@
-import { Image, View } from 'react-native';
-
+import { View } from 'react-native';
+import { Image } from 'expo-image';
 import { StyledText } from '@components';
 
 import styles from './styles';
@@ -17,12 +17,7 @@ const PromptAnswerField = ({ answer, prompt, variant }: Props) => {
       : require('@images/common/quoteGreen.webp');
   return (
     <View style={[styles.innerWrapper, backgroundStyles]}>
-      <Image
-        resizeMethod="scale"
-        resizeMode="contain"
-        source={source}
-        style={styles.quoteImage}
-      />
+      <Image resizeMode="contain" source={source} style={styles.quoteImage} />
 
       <StyledText style={styles.prompt} variant="b2-m">
         {prompt}
