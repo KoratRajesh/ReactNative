@@ -298,7 +298,7 @@ const ForceUpdateBottomSheetContent = () => {
     Linking.openURL(
       Platform.OS === 'ios'
         ? 'https://apps.apple.com/in/app/schmooze/1551217274'
-        : 'https://play.google.com/store/apps/details?id=com.schmooze.schmooze'
+        : 'https://play.google.com/store/apps/details?id=com.schmoozeapps.schmooze'
     );
   };
 
@@ -311,6 +311,7 @@ const ForceUpdateBottomSheetContent = () => {
         alignItems: 'center',
         flex: 1,
         width: '100%',
+        padding: dimensions[4],
         gap: dimensions[3],
       }}
     >
