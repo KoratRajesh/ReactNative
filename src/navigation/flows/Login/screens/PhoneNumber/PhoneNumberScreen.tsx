@@ -27,6 +27,8 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
     });
   };
 
+  AnalyticsManager.startRecording();
+
   return (
     <ScreenFrame>
       <LinearGradient

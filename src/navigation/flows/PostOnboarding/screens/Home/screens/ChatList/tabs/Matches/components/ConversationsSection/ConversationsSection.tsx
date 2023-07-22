@@ -46,7 +46,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   });
 
   // TODO: Handle cases of archived/deleted chatrooms.
-  const { data, isError, refetch } = useChatListQuery({
+  const { data, isError, refetch, isRefetching } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'nonEmpty',
   });
@@ -86,9 +86,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
 
         setIsChatAvailable(true);
       });
-  }, [database, data]);
-
-  // console.log(chatrooms);
+  }, [database, data, isRefetching]);
 
   const isDataAvailable = isChatAvailable && !isError && !!chatList;
   const isListEmpty = isDataAvailable && chatList.length === 0;
