@@ -14,10 +14,12 @@ interface Init_Raw {
   user_app_config: UserAppConfig;
   restrict_location: boolean;
 }
-
+interface Options {
+  [key: string]: boolean;
+}
 interface DeleteProfile {
   header_text: string;
-  options: string[];
+  options: Options[];
   options_with_textbox: string[];
 }
 

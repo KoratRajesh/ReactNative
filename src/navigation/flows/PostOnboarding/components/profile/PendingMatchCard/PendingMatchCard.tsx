@@ -1,7 +1,5 @@
 import { Dimensions, View } from 'react-native';
-import { Image } from 'expo-image';
-
-import Animated, {
+import Reanimated, {
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -9,7 +7,7 @@ import Animated, {
 import { ScrollView } from 'react-native-gesture-handler';
 
 import { CardContent } from './components';
-import { FloatingButton, ScrollIndicator } from '@components';
+import { FloatingButton, ScrollIndicator, Show } from '@components';
 
 import {
   useFetchInitData,
@@ -18,20 +16,23 @@ import {
 } from '@hooks';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 
 import type { Props } from './types';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { LinearGradient } from 'expo-linear-gradient';
+import { ActionModal } from './components';
+import { Image } from 'expo-image';
+import CountBadge from '@navigation/flows/PostOnboarding/screens/Home/screens/SchmoozedYouMatches/components/CountBadge/CountBadge';
 
-const PendingMatchCard = ({
-  isOnTop = false,
-  data,
-  variant,
-  onAction,
-  openUgcSheet,
-}: Props) => {
+const PendingMatchCard = ({ data, variant, onAction, openUgcSheet }: Props) => {
   const [showRive, setShowRive] = useState(false);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [timer, setTimer] = useState(0);
+  const [showRizz, setShowRizz] = useState(false);
+  console.log(showRizz);
+
   const { mutateAsync } = useInitDataMutation();
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
@@ -53,12 +54,6 @@ const PendingMatchCard = ({
   };
 
   const floatingButtonOpacity = useSharedValue(1);
-  const floatingButtonStyle = useAnimatedStyle(() => {
-    return {
-      display: floatingButtonOpacity.value === 0 ? 'none' : 'flex',
-      opacity: floatingButtonOpacity.value,
-    };
-  });
 
   const { scrollPercent, updateScrollPercent } = useScrollPercent({
     onUpdate: (percent) => {
@@ -84,77 +79,104 @@ const PendingMatchCard = ({
     }
     onAction('schmooze');
   };
-  const snoozeMatch = () => onAction('snooze');
+  const snoozeMatch = async () => {
+    // scrollRef.current?.scrollTo({ y: 0, animated: true });
+    onAction('snooze');
+  };
 
-  const wrapperStyle = useAnimatedStyle(() => {
+  const scrollRef = useRef<ScrollView>(null);
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (isModalVisible) {
+        console.log('modal visible');
+        return;
+      }
+      if (Date.now() - timer > 5000) {
+        setShowRizz(true);
+      }
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [isModalVisible, timer]);
+
+  const gradientColors =
+    variant === 'blue'
+      ? ['#CDE7F9', '#9FD2F4']
+      : [colors.transparent, colors.transparent];
+
+  const floatingButtonStyle = useAnimatedStyle(() => {
     return {
-      transform: [
-        { translateY: withTiming(isOnTop ? 0 : dimensions[10]) },
-        { scale: withTiming(isOnTop ? 1 : 0.9) },
-      ],
+      display: floatingButtonOpacity.value === 0 ? 'none' : 'flex',
+      opacity: floatingButtonOpacity.value,
     };
   });
 
-  const scrollRef = useRef<ScrollView>(null);
-
   return (
-    <Animated.View
-      style={[
-        styles.wrapper,
-        // isOnTop ? styles.shadowWrapper : null,
-        wrapperStyle,
-      ]}
-    >
-      <ScrollView
-        ref={scrollRef}
-        bounces={false}
-        scrollEnabled={!showBlockingView}
-        scrollEventThrottle={8}
-        showsVerticalScrollIndicator={false}
-        onScroll={updateScrollPercent}
-        onTouchStart={onTouchStart}
-      >
-        <CardContent
-          data={data}
-          openUgcSheet={openUgcSheet}
-          schmoozeMatch={schmoozeMatch}
-          setShowRive={setShowRive}
-          showRive={showRive}
-          snoozeMatch={snoozeMatch}
-          variant={variant}
-          povAnimationComplete={() => {
-            setShowBlockingView(false);
-          }}
-        />
-      </ScrollView>
+    <Reanimated.View style={styles.wrapper}>
+      <LinearGradient colors={gradientColors}>
+        <ScrollView
+          ref={scrollRef}
+          bounces={false}
+          scrollEnabled={!showBlockingView}
+          scrollEventThrottle={8}
+          showsVerticalScrollIndicator={false}
+          onMomentumScrollBegin={() => setShowRizz(false)}
+          onMomentumScrollEnd={(event) => setTimer(event.timeStamp)}
+          onScroll={updateScrollPercent}
+          onTouchStart={onTouchStart}
+        >
+          <Show when={variant === 'blue'}>
+            <CountBadge count={4 ?? 0} />
+          </Show>
 
-      <View style={styles.scrollIndicatorWrapper}>
-        <ScrollIndicator scrollPercentProgress={scrollPercent} />
-      </View>
-
-      <Animated.View style={[styles.floatingButton, floatingButtonStyle]}>
-        <FloatingButton
-          icon={
-            <Image
-              source={require('@images/common/schmooze.webp')}
-              style={styles.floatingButtonIcon}
-            />
-          }
-          onPress={() => schmoozeMatch(true)}
+          <CardContent
+            data={data}
+            openUgcSheet={openUgcSheet}
+            schmoozeMatch={schmoozeMatch}
+            setShowRive={setShowRive}
+            showRive={showRive}
+            snoozeMatch={snoozeMatch}
+            variant={variant}
+            povAnimationComplete={() => {
+              setShowBlockingView(false);
+            }}
+          />
+        </ScrollView>
+        <View style={styles.scrollIndicatorWrapper}>
+          <ScrollIndicator scrollPercentProgress={scrollPercent} />
+        </View>
+        {/* <Fab
+          floatingButtonOpacity={floatingButtonOpacity}
+          isModalVisible={isModalVisible}
+          showRizz={showRizz}
+          onModalPress={() => setIsModalVisible(true)}
+        /> */}
+        <Reanimated.View style={[styles.floatingButton, floatingButtonStyle]}>
+          <FloatingButton
+            icon={
+              <Image
+                source={require('@images/common/schmooze.webp')}
+                style={styles.floatingButtonIcon}
+              />
+            }
+            onPress={() => schmoozeMatch(true)}
+          />
+        </Reanimated.View>
+        {showBlockingView ? (
+          <View
+            style={{
+              position: 'absolute',
+              height: '100%',
+              width: '100%',
+              backgroundColor: colors.transparent,
+            }}
+          />
+        ) : null}
+        <ActionModal
+          isModalVisible={isModalVisible}
+          onClose={() => setIsModalVisible(false)}
         />
-      </Animated.View>
-      {showBlockingView ? (
-        <View
-          style={{
-            position: 'absolute',
-            height: '100%',
-            width: '100%',
-
-            backgroundColor: colors.transparent,
-          }}
-        />
-      ) : null}
-    </Animated.View>
+      </LinearGradient>
+    </Reanimated.View>
   );
 };
 

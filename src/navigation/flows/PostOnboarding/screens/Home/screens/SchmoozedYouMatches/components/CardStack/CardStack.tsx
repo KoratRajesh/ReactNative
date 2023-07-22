@@ -1,77 +1,111 @@
-import { ReactNode, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Constants from 'expo-constants';
+import { useCallback, useRef } from 'react';
+import { ActivityIndicator, Dimensions, View, ViewStyle } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
-import AutoSwipeable, { AutoSwipeableRef } from '../AutoSwipeable';
 import { PendingMatchCard } from '../../../../../../components';
-
-import { useReactToMatchMutation } from '@hooks';
+import { MatchSuggestionsQueryData, useReactToMatchMutation } from '@hooks';
 
 import styles from './styles';
 
 import type { Props, SwipeableCardProps } from './types';
 import type { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import type { MatchReaction } from '@types';
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { AnimatedStyleProp, interpolate } from 'react-native-reanimated';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
-const MAX_CARD_COUNT: number = Constants.expoConfig?.extra?.matchCardsMaxCount;
-
+type TAnimationStyle = (value: number) => AnimatedStyleProp<ViewStyle>;
 const CardStack = ({ list, onSwipe, openUgcSheet }: Props) => {
-  const renderedCards: ReactNode[] = [];
-  for (let index = 0; index < Math.min(MAX_CARD_COUNT, list.length); index++) {
-    const matchData = list[index];
+  const stackRef = useRef<ICarouselInstance>(null);
+  const { height } = Dimensions.get('window');
+  const PAGE_HEIGHT = height;
 
-    renderedCards.push(
-      <View
-        key={matchData.otherUserProfile.userId}
-        style={{
-          zIndex: MAX_CARD_COUNT - index,
-          ...StyleSheet.absoluteFillObject,
-        }}
-      >
-        <SwipeableCard
-          data={matchData}
-          openUgcSheet={openUgcSheet}
-          position={index}
-          onSwipe={onSwipe}
-        />
-      </View>
+  const actionRef = useRef<string>('');
+  const queryClient = useQueryClient();
+  const { mutate } = useReactToMatchMutation({});
+  const animationStyle: TAnimationStyle = useCallback(
+    (value: number) => {
+      'worklet';
+      const translateY = interpolate(value, [-1, 0, 1], [-PAGE_HEIGHT, 0, 0]);
+
+      const zIndex = interpolate(value, [-1, 0, 1], [300, 0, -300]);
+
+      const scale = interpolate(value, [-1, 0, 1], [1, 1, 0.85]);
+
+      return {
+        transform: [{ translateY }, { scale }],
+        zIndex,
+      };
+    },
+    [PAGE_HEIGHT]
+  );
+
+  const onAction = (action: string) => {
+    console.log('onaction', action);
+    actionRef.current = action;
+    stackRef.current?.next({ count: 1, animated: true });
+    if (onSwipe) {
+      onSwipe();
+    }
+  };
+
+  const onScrollEnd = () => {
+    const data = queryClient.getQueryData<MatchSuggestionsQueryData>(
+      QueryKeyGenerator.MatchUsers()
     );
-  }
+    const list = data?.schmoozedYouMatchList;
+    if (!list) {
+      return;
+    }
+    const item = list[0];
+    console.log(actionRef.current, item.otherUserProfile.bio);
+    mutate({
+      matchId: item.otherUserProfile.userId,
+      status: actionRef.current as MatchReaction,
+    });
+  };
 
-  return <View style={styles.wrapper}>{renderedCards}</View>;
+  return (
+    <View style={styles.wrapper}>
+      <Carousel
+        ref={stackRef}
+        vertical
+        customAnimation={animationStyle}
+        data={[...list, {}]}
+        enabled={false}
+        height={height - 180} // TODO
+        loop={false}
+        renderItem={({ item, index }) => {
+          if (index === list.length) {
+            return <ActivityIndicator />;
+          }
+          return (
+            <SwipeableCard
+              data={item}
+              openUgcSheet={openUgcSheet}
+              position={index}
+              onSwipe={onAction}
+            />
+          );
+        }}
+        onScrollEnd={onScrollEnd}
+      />
+    </View>
+  );
 };
-// <CountBadge count={matchList?.length ?? 0} />
 
-const SwipeableCard = ({
+export const SwipeableCard = ({
   data,
   position,
   onSwipe,
   openUgcSheet,
 }: SwipeableCardProps) => {
-  const swipeableRef = useRef<AutoSwipeableRef>(null);
-  const { mutate } = useReactToMatchMutation({
-    onMutate: ({ status }) => {
-      if (status === 'schmooze') {
-        swipeableRef.current?.swipe('right');
-      } else {
-        swipeableRef.current?.swipe('left');
-      }
-
-      if (onSwipe) {
-        onSwipe();
-      }
-    },
-  });
-
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
-  const reactToMatch = (type: MatchReaction) => {
-    mutate({
-      matchId: data.otherUserProfile.userId,
-      status: type,
-      // TODO: Add note
-    });
-
+  const reactToMatch = async (type: MatchReaction) => {
+    if (onSwipe) {
+      onSwipe(type);
+    }
     if (!!data.otherUserProfile && type === 'schmooze') {
       navigation.navigate('MatchSuccess', {
         chatRoomId: data.matchDetails.chatroomId ?? '',
@@ -79,20 +113,19 @@ const SwipeableCard = ({
         matchName: data.otherUserProfile.firstName,
         matchProfilePicUrl:
           data?.otherUserProfile.userMedia?.[0]?.photoUrl ?? '',
+        variant: 'blue',
       });
     }
   };
 
   return (
-    <AutoSwipeable ref={swipeableRef}>
-      <PendingMatchCard
-        data={data}
-        isOnTop={position === 0}
-        openUgcSheet={openUgcSheet}
-        variant="blue"
-        onAction={reactToMatch}
-      />
-    </AutoSwipeable>
+    <PendingMatchCard
+      data={data}
+      isOnTop={position === 0}
+      openUgcSheet={openUgcSheet}
+      variant="blue"
+      onAction={reactToMatch}
+    />
   );
 };
 

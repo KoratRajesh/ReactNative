@@ -9,6 +9,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     gap: dimensions[9],
+    marginTop: 12,
   },
 });
 

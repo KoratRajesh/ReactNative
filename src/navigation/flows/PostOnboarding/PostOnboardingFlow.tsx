@@ -63,6 +63,7 @@ const PostOnboardingFlow = () => {
       RNUxcam.default.setUserIdentity(userId.toString());
     }
   }, [userId]);
+  console.log('userid', userId);
 
   const updateFCMToken = useCallback(async () => {
     const status = await NotificationManager.requestPermission();
