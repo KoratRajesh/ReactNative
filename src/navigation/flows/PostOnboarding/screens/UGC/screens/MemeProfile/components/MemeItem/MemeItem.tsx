@@ -7,17 +7,11 @@ import { Show, StyledText, VideoContent } from '@components';
 import { styles } from './styles';
 import type { Props } from './types';
 import { UgcMeme } from '@types';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { dimensions } from '@foundation';
 
-const MemeItem = ({ item, onPressRejected, index }: Props) => {
-  const [isVideoReady, setIsVideoReady] = useState(false);
-  console.log({ isVideoReady });
-  const handleVideoReady = () => {
-    console.log('hello ji');
-    setIsVideoReady(true);
-  };
+const MemeItem = ({ item, onPressRejected }: Props) => {
   const videoRef = useRef<Video>(null);
   return (
     <Pressable onPress={() => onPressRejected(item)}>
@@ -25,19 +19,10 @@ const MemeItem = ({ item, onPressRejected, index }: Props) => {
         when={item.type === 'video'}
         fallback={
           <View>
-            <Image
-              source={item.url}
-              style={styles.media}
-              placeholder={
-                index % 2 == 0
-                  ? require('@images/UGCFlow/Meme-loader-left.webp')
-                  : require('@images/UGCFlow/Meme-loader-right.webp')
-              }
-            />
+            <Image key={item.url} source={item.url} style={styles.media} />
           </View>
         }
       >
-        {/*  */}
         <View>
           <VideoContent
             ref={videoRef}
@@ -45,7 +30,6 @@ const MemeItem = ({ item, onPressRejected, index }: Props) => {
             resizeMode={ResizeMode.COVER}
             source={{ uri: item.url }}
             style={styles.media}
-            onLoad={handleVideoReady}
           />
         </View>
       </Show>

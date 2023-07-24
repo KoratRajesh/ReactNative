@@ -4,14 +4,12 @@ import {
   DeleteMemeModal,
   Show,
   StyledText,
-  VideoContent,
 } from '@components';
 import { View } from 'react-native';
 import type { Props } from './types';
 import { Image } from 'expo-image';
 import { FlatList } from 'react-native-gesture-handler';
 import { styles } from './styles';
-import { ResizeMode } from 'expo-av';
 import {
   useDeleteMemeMutation,
   useModalDisclosure,
@@ -21,8 +19,9 @@ import {
 const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
   const isRejected = meme.state === 'REJECTED';
   const isVideo = meme.type === 'video';
-  const { closeModal, isModalOpen, openModal } = useModalDisclosure();
 
+  const { closeModal, isModalOpen, openModal } = useModalDisclosure();
+  console.log(meme, isVideo);
   const { refetch } = useFetchMemeOfficerData({});
 
   const { mutateAsync, isLoading } = useDeleteMemeMutation({
@@ -52,10 +51,8 @@ const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
         <Show
           when={!isVideo}
           fallback={
-            <VideoContent
-              isMuted={!!true}
-              resizeMode={ResizeMode.COVER}
-              source={{ uri: meme.url }}
+            <Image
+              source={meme.url.slice(0, -4) + '.png'}
               style={styles.memeImage}
             />
           }
@@ -92,7 +89,7 @@ const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
           This meme is already on schmooze and won’t be shown to users again!
         </StyledText>
       </Show>
-      <BaseButton label="Delete this meme ☹️" onPress={openModal} />
+      <BaseButton label="Delete this meme" onPress={openModal} />
       <DeleteMemeModal
         deleteMeme={deleteMeme}
         id={meme.ugcMemeId}
@@ -105,3 +102,12 @@ const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
 };
 
 export default DuplicateMemeSheet;
+
+// <VideoContent
+//   isMuted={!!true}
+//   posterSource={{ uri: meme.url.slice(0, -4) + '.png' }}
+//   resizeMode={ResizeMode.CONTAIN}
+//   shouldPlay={false}
+//   source={{ uri: meme.url }}
+//   style={styles.memeImage}
+// />

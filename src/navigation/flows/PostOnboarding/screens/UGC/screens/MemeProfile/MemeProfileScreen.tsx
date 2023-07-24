@@ -31,15 +31,14 @@ import { UgcMeme } from '@types';
 import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { getMemeFromGallery } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { FlashList } from '@shopify/flash-list';
-import { RefreshControl } from 'react-native-gesture-handler';
+import { FlatList, RefreshControl } from 'react-native-gesture-handler';
 import { CreatorInfo } from '../../components';
 
 const MemeProfileScreen = ({ navigation, route }: Props) => {
   const [currentMeme, setCurrentMeme] = useState<UgcMeme>();
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
-  const scrollRef = useRef<FlashList<UgcMeme>>(null);
+  const scrollRef = useRef<FlatList<UgcMeme>>(null);
   const duplicateSheetRef = useRef<BottomSheetRef>(null);
   const editHandleRef = useRef<BottomSheetRef>(null);
 
@@ -172,11 +171,10 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
               fallback={<MemeListFallback onAddMemes={onAddMemes} />}
               when={memes.length > 0}
             >
-              <FlashList
+              <FlatList
                 ref={scrollRef}
                 data={memes}
-                estimatedItemSize={182}
-                keyExtractor={(_, index) => index.toString()}
+                keyExtractor={(item) => item.ugcMemeId.toString()}
                 numColumns={2}
                 scrollEventThrottle={16}
                 showsVerticalScrollIndicator={false}
