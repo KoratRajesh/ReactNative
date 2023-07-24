@@ -47,14 +47,12 @@ const useInitDataMutation = ({
         ...prevData?.userAppConfig,
         ...payload,
       };
-      console.log('first', payloadObj);
       return updateInitData({
         authToken,
         payload: payloadObj,
       });
     },
     onSuccess: (data, userData, context) => {
-      console.log('second');
       queryClient.setQueryData(
         QueryKeyGenerator.InitData(),
         (prevData: InitData) => {

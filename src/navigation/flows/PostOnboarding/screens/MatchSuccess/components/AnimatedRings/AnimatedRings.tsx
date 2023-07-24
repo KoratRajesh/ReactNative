@@ -8,12 +8,13 @@ import Animated, {
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
+import colorSchemes from './colorScheme';
 
 import styles from './styles';
 
 import type { Props } from './types';
 
-const AnimatedRings = ({ children }: Props) => {
+const AnimatedRings = ({ children, colorScheme = 'blue' }: Props) => {
   const progress = useSharedValue(0);
   useEffect(() => {
     progress.value = withDelay(
@@ -34,11 +35,34 @@ const AnimatedRings = ({ children }: Props) => {
   return (
     <View style={styles.wrapper}>
       <Animated.View style={[styles.fillerBackground, animatedStyle]} />
-      <Animated.View style={[styles.ring, styles.firstRing, animatedStyle]}>
-        <Animated.View style={[styles.ring, styles.secondRing, animatedStyle]}>
-          <Animated.View style={[styles.ring, styles.thirdRing, animatedStyle]}>
+      <Animated.View
+        style={[
+          styles.ring,
+          styles.firstRing,
+          animatedStyle,
+          { backgroundColor: colorSchemes[colorScheme].ringOneColor },
+        ]}
+      >
+        <Animated.View
+          style={[
+            styles.ring,
+            animatedStyle,
+            { backgroundColor: colorSchemes[colorScheme].ringTwoColor },
+          ]}
+        >
+          <Animated.View
+            style={[
+              styles.ring,
+              animatedStyle,
+              { backgroundColor: colorSchemes[colorScheme].ringThreeColor },
+            ]}
+          >
             <Animated.View
-              style={[styles.ring, styles.fourthRing, animatedStyle]}
+              style={[
+                styles.ring,
+                animatedStyle,
+                { backgroundColor: colorSchemes[colorScheme].ringFourColor },
+              ]}
             />
           </Animated.View>
         </Animated.View>

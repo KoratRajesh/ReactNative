@@ -12,7 +12,12 @@ import {
   Show,
 } from '@components';
 
-import { useMatchSuggestionsQuery, useReactToMatchMutation } from '@hooks';
+import {
+  useFetchInitData,
+  useInitDataMutation,
+  useMatchSuggestionsQuery,
+  useReactToMatchMutation,
+} from '@hooks';
 
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
@@ -23,7 +28,7 @@ import type { MatchSuggestionScreenNavigationProp } from './types';
 import type { MatchReaction } from '@types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useEffect, useRef } from 'react';
-import { UgcProfileSheet } from './components';
+import { SchmoozedYouSheet, UgcProfileSheet } from './components';
 
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
@@ -37,21 +42,40 @@ const MatchSuggestionsScreen = () => {
     notifyOnChangeProps: ['data'],
   });
 
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+
+  const initMutation = useInitDataMutation();
+
   const matchProfileData = matchList.length > 0 ? matchList[0] : null;
 
   const ugcRef = useRef<BottomSheetRef>(null);
+  const schmoozedYouRef = useRef<BottomSheetRef>(null);
 
   const { mutate } = useReactToMatchMutation();
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const reactToMatch = async (type: MatchReaction) => {
-    if (matchProfileData) {
+    if (config && matchProfileData) {
+      if (config.matchRecCount > 2) {
+        setTimeout(() => {
+          schmoozedYouRef.current?.dismiss();
+        }, 2500);
+      }
       mutate({
         matchId: matchProfileData.otherUserProfile.userId,
         status: type,
       });
 
       primitiveStorage.set(MetaInfoStorageKeys.LatestReactionOnMatchRec, type);
-      navigation.goBack();
+      if (type === 'schmooze') {
+        initMutation.mutateAsync({
+          matchRecCount: (config.matchRecCount ?? 0) + 1,
+        });
+        schmoozedYouRef.current?.present();
+      } else {
+        navigation.goBack();
+      }
     }
   };
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[14]) };
@@ -108,6 +132,15 @@ const MatchSuggestionsScreen = () => {
         {/* TODO: change it later. We do not want anything here and our bottom sheet should be able to handle it */}
         <View />
       </BottomSheet>
+      <Show when={!!matchProfileData}>
+        <BottomSheet
+          ref={schmoozedYouRef}
+          backgroundStyle={{ backgroundColor: colors.tidalGreen }}
+          snapPoints={['100%']}
+        >
+          <SchmoozedYouSheet navigateToSwipeMemes={() => navigation.goBack()} />
+        </BottomSheet>
+      </Show>
     </BottomSheetProvider>
   );
 };
