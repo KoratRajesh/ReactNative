@@ -29,7 +29,7 @@ const SchmoozedYouSheet = ({ navigateToSwipeMemes }: Props) => {
     <ScreenFrame colors={BACKGROUND}>
       <View style={[styles.wrapper, wrapperStyles]}>
         <View style={styles.headerWrapper}>
-          <OutlinedText shadowVariant="sm" variant="h2-pro">
+          <OutlinedText shadowVariant="lg" variant="h2-pro">
             Schmoozed
           </OutlinedText>
         </View>
@@ -62,7 +62,7 @@ const SchmoozedYouSheet = ({ navigateToSwipeMemes }: Props) => {
               style={{ textAlign: 'center', marginTop: 64 }}
               variant="h3"
             >
-              {`It's their turn now`}
+              {`It's their turn now!`}
             </StyledText>
           </>
         </Show>

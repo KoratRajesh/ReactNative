@@ -17,8 +17,8 @@ const styles = StyleSheet.create({
   image: {
     aspectRatio: 107 / 114,
     borderColor: colors.tidalGreen,
-    borderRadius: 12,
-    borderWidth: 8,
+    borderRadius: dimensions[6],
+    borderWidth: dimensions[2],
     height: 228,
   },
   ringView: {

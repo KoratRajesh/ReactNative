@@ -101,7 +101,7 @@ const MatchSuggestionsScreen = () => {
         <View style={[styles.wrapper, wrapperStyles]}>
           <View style={styles.headerWrapper}>
             <OutlinedText shadowVariant="sm" variant="h2-pro">
-              #GottaMatch
+              #profilerec
             </OutlinedText>
           </View>
           <Show fallback={<LoadingMatchCard isPending />} when={!isLoading}>
@@ -136,6 +136,7 @@ const MatchSuggestionsScreen = () => {
         <BottomSheet
           ref={schmoozedYouRef}
           backgroundStyle={{ backgroundColor: colors.tidalGreen }}
+          enablePanDownToClose={false}
           snapPoints={['100%']}
         >
           <SchmoozedYouSheet navigateToSwipeMemes={() => navigation.goBack()} />

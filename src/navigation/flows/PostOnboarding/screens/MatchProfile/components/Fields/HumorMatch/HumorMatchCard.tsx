@@ -141,7 +141,7 @@ const HumorMatchCard = ({
               >
                 <View style={styles.lowerDodgeContainer}>
                   <Image
-                    source={require('@images/match-recommendation-screen/Dodge.webp')}
+                    source={require('@images/match-recommendation-screen/starssdodge.webp')}
                     style={styles.dodgeImage}
                   />
                   <StyledText style={styles.dodgeText} variant="h4">
