@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Modal, TouchableOpacity, View, Text } from 'react-native';
+import { Modal, TouchableOpacity, View, Text, Pressable } from 'react-native';
 import { Image } from 'expo-image';
 import Animated from 'react-native-reanimated';
 
@@ -151,7 +151,7 @@ const VerificationResultModal = ({ onPressClose }) => {
     return <View />;
   }
   return (
-    <TouchableOpacity
+    <Pressable
       style={{
         flex: 1,
         justifyContent: 'center',
@@ -159,7 +159,10 @@ const VerificationResultModal = ({ onPressClose }) => {
         backgroundColor: colors.black + convertBase100ToHex(40),
         padding: 20,
       }}
-      onPress={() => onPressClose}
+      onPress={() => {
+        console.log('onPressClose');
+        onPressClose();
+      }}
     >
       <View
         style={{
@@ -196,7 +199,7 @@ const VerificationResultModal = ({ onPressClose }) => {
         </View>
         {/* <Button title="Close" onPress={() => setModalVisible(false)} /> */}
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 
