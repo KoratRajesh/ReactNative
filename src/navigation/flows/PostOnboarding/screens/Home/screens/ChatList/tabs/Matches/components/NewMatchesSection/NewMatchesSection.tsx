@@ -21,7 +21,7 @@ import { Q } from '@nozbe/watermelondb';
 
 const NewMatchesSection = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
-  const { data, refetch } = useChatListQuery({
+  const { data, refetch, isRefetching } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'empty',
   });
@@ -61,7 +61,7 @@ const NewMatchesSection = () => {
         setChatList(sortedList as Chatroom[]);
         setIsChatAvailable(true);
       });
-  }, [database, data]);
+  }, [database, data, isRefetching]);
 
   const isEmpty = isChatAvailable && chatList ? chatList.length === 0 : true;
   console.log('isEmpty', isEmpty);

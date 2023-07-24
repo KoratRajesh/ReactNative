@@ -32,7 +32,7 @@ import {
   useOnboardingStatus,
   useUserDetailsQuery,
 } from '@hooks';
-import { NotificationManager } from '@managers';
+import { AnalyticsManager, NotificationManager } from '@managers';
 import { MemeSwipeFUE } from './screens/MemeSwipeFUE';
 
 const PostOnboardingFlowStack =
@@ -47,11 +47,24 @@ const PostOnboardingFlow = () => {
     notifyOnChangeProps: ['data'],
   });
 
+  const { data: allowUxCam } = useUserDetailsQuery({
+    select: (data) => data.allowUxCamRecording,
+    notifyOnChangeProps: ['data'],
+  });
+
+  useEffect(() => {
+    console.log('allowUxCam', allowUxCam);
+    if (allowUxCam) {
+      AnalyticsManager.startRecording();
+    }
+  }, [allowUxCam]);
+
   useEffect(() => {
     if (userId > 0) {
       RNUxcam.default.setUserIdentity(userId.toString());
     }
   }, [userId]);
+  console.log('userid', userId);
 
   const updateFCMToken = useCallback(async () => {
     const status = await NotificationManager.requestPermission();

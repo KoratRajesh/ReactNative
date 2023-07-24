@@ -26,7 +26,6 @@ const RotatingImages = ({ selfPhoto, matchPhoto }: Props) => {
     inputRange: [0, 1],
     outputRange: ['0deg', `${x1}deg`],
   });
-
   const RotateData2 = rotateValueHolder.interpolate({
     inputRange: [0, 1],
     outputRange: ['0deg', `${x2}deg`],

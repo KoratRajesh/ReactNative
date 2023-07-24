@@ -70,7 +70,7 @@ const useInit = () => {
      * deleted.
      */
     AnalyticsManager.initialize();
-    AnalyticsManager.startRecording();
+
     const unsubscribeTokenChange = useAuth.subscribe(
       ({ token }, { token: oldToken }) => {
         if (token === oldToken) {

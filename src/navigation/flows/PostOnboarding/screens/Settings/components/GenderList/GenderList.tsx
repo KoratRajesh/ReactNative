@@ -1,21 +1,22 @@
 import { ReactNode } from 'react';
 import { View } from 'react-native';
-import Constants from 'expo-constants';
 
 import { GenderCard } from '@components';
 
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchInitData,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { useSelectedGenders } from '../../hooks';
 
 import styles from './styles';
 
-import type { Gender } from '@types';
-
-const genders: Record<string, Gender> =
-  Constants.expoConfig?.extra?.userMatchGenders;
-
 const GenderList = () => {
   const { mutate } = useUserDetailsMutation();
+  const { data: genders } = useFetchInitData({
+    select: (data) => data.matchWithGender,
+  });
 
   const { data: initialSelectedGenders = [] } = useUserDetailsQuery({
     select: (userData) => userData.matchWithGenders,

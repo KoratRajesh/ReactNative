@@ -1,6 +1,13 @@
-import Reactotron, { networking } from 'reactotron-react-native';
+import { NativeModules } from 'react-native';
+import Reactotron, {
+  networking,
+  trackGlobalErrors,
+} from 'reactotron-react-native';
 
-Reactotron.configure() // controls connection & communication settings
+const scriptURL = NativeModules.SourceCode.scriptURL;
+let scriptHostname = scriptURL.split('://')[1].split(':')[0];
+Reactotron.configure({ host: scriptHostname })
+  .use(trackGlobalErrors())
+  .use(networking()) // controls connection & communication settings
   .useReactNative() // add all built-in react native plugins
-  .use(networking())
   .connect(); // let's connect!

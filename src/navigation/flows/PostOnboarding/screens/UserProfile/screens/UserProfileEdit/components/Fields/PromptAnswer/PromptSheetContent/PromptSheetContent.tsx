@@ -1,6 +1,5 @@
 import { Pressable, View } from 'react-native';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
-import Constants from 'expo-constants';
 
 import { ForwardIcon, OuterShadowView, StyledText } from '@components';
 
@@ -8,16 +7,17 @@ import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
-
-const PROMPTS: string[] = Constants.expoConfig?.extra?.userPrompts;
+import { useFetchInitData } from '@hooks';
 
 const PromptSheetContent = ({ initialValue, onSelect }: Props) => {
+  const { data: prompts } = useFetchInitData({ select: (data) => data.prompt });
+
   return (
     <BottomSheetFlatList
       ListHeaderComponent={Header}
       ListHeaderComponentStyle={styles.headerWrapper}
       contentContainerStyle={styles.list}
-      data={PROMPTS}
+      data={prompts}
       keyExtractor={(prompt) => prompt}
       renderItem={({ item }) => {
         const selectPrompt = () => {

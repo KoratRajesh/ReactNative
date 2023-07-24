@@ -1,19 +1,18 @@
 import { ReactNode } from 'react';
 import { View } from 'react-native';
-import Constants from 'expo-constants';
 
 import { GenderCard } from '@components';
 
 import styles from './styles';
 
 import type { Props } from './types';
-import type { Gender } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
-
-const genders: Record<string, Gender> =
-  Constants.expoConfig?.extra?.userMatchGenders;
+import { useFetchInitData } from '@hooks';
 
 const GenderList = ({ value, onToggle }: Props) => {
+  const { data: genders } = useFetchInitData({
+    select: (data) => data.matchWithGender,
+  });
   const renderedGenders: ReactNode[] = [];
   for (const genderLabel in genders) {
     const genderValue = genders[genderLabel];

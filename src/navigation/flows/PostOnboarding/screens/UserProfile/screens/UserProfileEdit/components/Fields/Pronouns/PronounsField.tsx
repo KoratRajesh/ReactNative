@@ -1,6 +1,5 @@
 import { ReactNode, useRef, useState } from 'react';
 import { View } from 'react-native';
-import Constants from 'expo-constants';
 import { useBottomSheetModal } from '@gorhom/bottom-sheet';
 
 import {
@@ -13,7 +12,11 @@ import {
 } from '@components';
 
 import { useToast } from '@providers';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchInitData,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import styles from './styles';
 
@@ -21,8 +24,6 @@ import type { BottomSheetContentProps } from './types';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { AnalyticsManager, EventEnum } from '@managers';
-
-const PRONOUNS: string[] = Constants.expoConfig?.extra?.userPronouns;
 
 const PronounsField = () => {
   const { data: pronouns = new Set<string>() } = useUserDetailsQuery({
@@ -103,6 +104,10 @@ const BottomSheetContent = ({
   selectedValues,
   onSave,
 }: BottomSheetContentProps) => {
+  const { data: allPronouns } = useFetchInitData({
+    select: (data) => data.pronouns,
+  });
+
   const [selectedData, setSelectedData] = useState(() => {
     const selectedPronounsSet = new Set(selectedValues);
     return { pronouns: selectedPronounsSet };
@@ -114,7 +119,7 @@ const BottomSheetContent = ({
     onSave(selectedData.pronouns);
   };
 
-  const renderedOptions = PRONOUNS.map((pronoun) => {
+  const renderedOptions = allPronouns?.map((pronoun) => {
     const isSelected = selectedData.pronouns.has(pronoun);
     const togglePronoun = (isCurrentPronounSelected: boolean) => {
       setSelectedData((data) => {

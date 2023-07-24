@@ -19,9 +19,12 @@ import { colors, dimensions } from '@foundation';
 import type { KeyboardAdjustableFrameProps, Props } from './types';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
-const BACKGROUND_GRADIENT = [colors.tidalGreen, colors.tidalGreen];
 
 const MatchSuccessScreen = ({ navigation, route }: Props) => {
+  const background_gradient =
+    route.params.variant === 'blue'
+      ? ['#CDE7F9', '#9FD2F4']
+      : [colors.tidalGreen, colors.tidalGreen];
   const title = "IT'S A MATCH";
 
   const { bottom, top } = useSafeAreaInsets();
@@ -39,7 +42,7 @@ const MatchSuccessScreen = ({ navigation, route }: Props) => {
   const { chatRoomId, matchId, matchProfilePicUrl, matchName } = route.params;
 
   return (
-    <ScreenFrame colors={BACKGROUND_GRADIENT}>
+    <ScreenFrame colors={background_gradient}>
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.headerWrapper}>
           <TopNavIconButton

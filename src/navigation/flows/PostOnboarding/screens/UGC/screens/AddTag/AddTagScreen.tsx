@@ -100,10 +100,6 @@ const AddTag = ({ navigation, route }: Props) => {
   );
 
   const onAddPress = async (maxFiles: number) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.UGCPopUp,
-      eventName: 'Upload A Meme',
-    });
     const memes = await ImageCropPicker.openPicker({
       mediaType: user?.ugcUser.permissions.uploads.video ? 'any' : 'photo',
       compressImageQuality: 1,

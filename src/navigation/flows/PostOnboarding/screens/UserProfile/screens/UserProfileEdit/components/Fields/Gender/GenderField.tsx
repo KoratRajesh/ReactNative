@@ -1,6 +1,5 @@
 import { Fragment, useRef, useState } from 'react';
 import { View } from 'react-native';
-import Constants from 'expo-constants';
 import { useBottomSheetModal } from '@gorhom/bottom-sheet';
 
 import {
@@ -13,7 +12,11 @@ import {
 } from '@components';
 
 import { useToast } from '@providers';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchInitData,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import styles from './styles';
 
@@ -21,8 +24,6 @@ import type { BottomSheetContentProps } from './types';
 import type { Gender } from '@types';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { AnalyticsManager, EventEnum } from '@managers';
-
-const GENDERS: string[] = Constants.expoConfig?.extra?.userGenders;
 
 const GenderField = () => {
   const { data: gender = '' } = useUserDetailsQuery({
@@ -76,6 +77,10 @@ const BottomSheetContent = ({
   selectedValue,
   onSave,
 }: BottomSheetContentProps) => {
+  const { data: genders } = useFetchInitData({
+    select: (data) => data.matchWithGender,
+  });
+
   const [selectedGender, setSelectedGender] = useState(selectedValue);
   const { dismiss } = useBottomSheetModal();
 
@@ -84,9 +89,9 @@ const BottomSheetContent = ({
     onSave(selectedGender);
   };
 
-  const renderedOptions = GENDERS.map((gender, index) => {
+  const renderedOptions = genders?.map((gender, index) => {
     const isSelected = gender === selectedGender;
-    const isNotLast = index !== GENDERS.length - 1;
+    const isNotLast = index !== genders?.length - 1;
 
     const selectGender = () => {
       setSelectedGender(gender);

@@ -1,23 +1,25 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, dimensions } from '@foundation';
 
-import { convertBase100ToHex } from '@utils';
-
+const BG_COLOR1 = '#ADD4EC';
+const BG_COLOR2 = '#A1CDE8';
+const BG_COLOR3 = '#95C2DD';
+const BG_COLOR4 = '#76ADCD';
 const styles = StyleSheet.create({
   fillerBackground: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.tidalGreen,
+    backgroundColor: BG_COLOR1,
     borderRadius: borderRadii['full'],
   },
   firstRing: {
     ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
-    backgroundColor: colors.darkOliveGreen + convertBase100ToHex(6),
+    // backgroundColor: BG_COLOR1,
     justifyContent: 'center',
   },
   fourthRing: {
-    backgroundColor: colors.darkOliveGreen + convertBase100ToHex(20),
+    backgroundColor: BG_COLOR4,
   },
   ring: {
     aspectRatio: 1 / 1,
@@ -26,7 +28,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   secondRing: {
-    backgroundColor: colors.darkOliveGreen + convertBase100ToHex(10),
+    backgroundColor: BG_COLOR2,
   },
   starsBackground: {
     aspectRatio: 1 / 1,
@@ -38,7 +40,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   thirdRing: {
-    backgroundColor: colors.darkOliveGreen + convertBase100ToHex(14),
+    backgroundColor: BG_COLOR3,
   },
   wrapper: {
     aspectRatio: 1 / 1,

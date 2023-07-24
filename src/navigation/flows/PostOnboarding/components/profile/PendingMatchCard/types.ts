@@ -7,7 +7,7 @@ type MatchData = CamelCasedPropertiesDeep<MatchRaw>;
 export interface Props {
   isOnTop?: boolean;
   data: MatchData;
-  onAction: (type: MatchReaction) => void;
+  onAction: (type: MatchReaction) => Promise<void>;
   openUgcSheet: () => void;
   variant: 'green' | 'blue';
 }

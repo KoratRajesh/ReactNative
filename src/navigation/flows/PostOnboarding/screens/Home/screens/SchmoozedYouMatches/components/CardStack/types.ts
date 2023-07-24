@@ -11,6 +11,6 @@ export interface Props {
 export interface SwipeableCardProps {
   data: MatchData;
   position: number;
-  onSwipe?: () => void;
+  onSwipe?: (status: string) => void;
   openUgcSheet: () => void;
 }
