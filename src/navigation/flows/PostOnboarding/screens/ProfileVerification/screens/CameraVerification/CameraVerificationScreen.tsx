@@ -242,10 +242,8 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
     // };
 
     const handleStraightDetection = () => {
-      console.log('handle face detection');
       const yawAngle = detections.LOOK_STRAIGHT.angle;
       if (-yawAngle <= face.yawAngle && face.yawAngle <= yawAngle) {
-        console.log('looking straight');
         setTimeout(() => {
           dispatch({ type: 'NEXT_DETECTION', payload: null });
         }, 2000);
@@ -307,8 +305,6 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
     if (state.processComplete) {
       const takePhoto = async () => {
         if (cameraRef.current && isCameraVisible) {
-          console.log('taking photo');
-
           const picture = await cameraRef.current.takePictureAsync({
             base64: true,
           });
@@ -325,7 +321,9 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
             console.log(e);
           }
         } else {
-          navigation.goBack();
+          setTimeout(() => {
+            navigation.goBack();
+          }, 3000);
         }
       };
       takePhoto();
@@ -510,7 +508,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
             )}
             {state.currentDetectionIndex > 0 && (
               <Image
-                source={require('@assets/images/common/Circular-checkbox.webp')}
+                source={require('@assets/images/common/circular-checkbox.webp')}
                 style={{
                   height: 24,
                   width: 24,
@@ -539,7 +537,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
             )}
             {state.currentDetectionIndex > 1 && (
               <Image
-                source={require('@assets/images/common/Circular-checkbox.webp')}
+                source={require('@assets/images/common/circular-checkbox.webp')}
                 style={{
                   height: 24,
                   width: 24,
@@ -570,7 +568,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
               )}
             {state.processComplete === true && (
               <Image
-                source={require('@assets/images/common/Circular-checkbox.webp')}
+                source={require('@assets/images/common/circular-checkbox.webp')}
                 style={{
                   height: 24,
                   width: 24,

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Modal, TouchableOpacity, View, Text } from 'react-native';
+import { Image } from 'expo-image';
 import Animated from 'react-native-reanimated';
 
 import { BaseButton, StyledText } from '@components';
@@ -18,7 +19,7 @@ import {
 import UnfilledSections from '../UnfilledSections';
 
 import styles from './styles';
-import type { Props, RefMap } from './types';
+import type { RefMap } from './types';
 import type { ExtraProfileSection } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PhotoGallery } from '../Fields/PhotoGallery';
@@ -26,8 +27,9 @@ import { ProfileVerificationTile } from '../ProfileVerificationTile';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
+import { useUserDetailsQuery } from '@hooks';
 
-const Card = ({ routeToProfileVerification }: Props) => {
+const Card = () => {
   const bingeListFieldRef = useRef<FieldRef>(null);
   const memesFieldRef = useRef<FieldRef>(null);
   const musicListFieldRef = useRef<FieldRef>(null);
@@ -129,123 +131,192 @@ const Card = ({ routeToProfileVerification }: Props) => {
         visible={isModalOpen}
         onRequestClose={() => setIsModalOpen(false)}
       >
-        <TouchableOpacity
-          style={{
-            flex: 1,
-            justifyContent: 'center',
-            alignItems: 'center',
-            backgroundColor: colors.black + convertBase100ToHex(40),
-            padding: 20,
+        <VerificationResultModal
+          // onPressNavigate={routeToProfileVerification}
+          onPressClose={() => {
+            setIsModalOpen(false);
           }}
-          onPress={() => setIsModalOpen(false)}
-        >
-          <View
-            style={{
-              backgroundColor: colors.white,
-              padding: 20,
-              width: '100%',
-              borderRadius: borderRadii['sm'],
-              alignItems: 'center',
-              gap: 20,
-            }}
-          >
-            <AnimatedLottieView
-              autoPlay
-              source={require('@lottie/profile-verification/get-verified.json')}
-              style={{
-                width: 80,
-                height: 80,
-              }}
-            />
-            <StyledText variant="h3">Get Verified</StyledText>
-
-            <View
-              style={{
-                padding: 12,
-                backgroundColor: colors.coolMint3,
-                flexDirection: 'row',
-                borderRadius: borderRadii['sm'],
-                gap: dimensions[2],
-              }}
-            >
-              <View
-                style={{
-                  padding: 6,
-                  backgroundColor: colors.white,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  borderRadius: borderRadii['sm'],
-                }}
-              >
-                <Text
-                  style={{
-                    alignSelf: 'center',
-                    fontSize: 20,
-                    lineHeight: 27,
-                  }}
-                >
-                  🧲
-                </Text>
-              </View>
-              <StyledText>
-                Having badge makes your profile appealing to other schmoozers
-              </StyledText>
-            </View>
-            <View
-              style={{
-                padding: 12,
-                backgroundColor: colors.coolMint3,
-                flexDirection: 'row',
-                borderRadius: borderRadii['sm'],
-                gap: dimensions[2],
-              }}
-            >
-              <View
-                style={{
-                  padding: 6,
-                  backgroundColor: colors.white,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  borderRadius: borderRadii['sm'],
-                }}
-              >
-                <Text
-                  style={{
-                    alignSelf: 'center',
-                    fontSize: 20,
-                    lineHeight: 27,
-                    flex: 1,
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  🔒
-                </Text>
-              </View>
-              <StyledText>
-                Verification selfie will be private and never shared in your
-                profile
-              </StyledText>
-            </View>
-
-            <StyledText style={{ color: colors.blueTypo }} variant="b2-m">
-              View Privacy Policy {'>'}
-            </StyledText>
-            <View style={{ width: '100%' }}>
-              <BaseButton
-                label="Continue"
-                size="lg"
-                onPress={() => {
-                  setIsModalOpen(false);
-                  routeToProfileVerification();
-                }}
-              />
-            </View>
-            {/* <Button title="Close" onPress={() => setModalVisible(false)} /> */}
-          </View>
-        </TouchableOpacity>
+        />
       </Modal>
     </View>
   );
 };
+
+const VerificationResultModal = ({ onPressClose }) => {
+  const { data: userMedia } = useUserDetailsQuery({
+    select: (data) => data.userMedia,
+    notifyOnChangeProps: ['data'],
+  });
+  if (!userMedia) {
+    return <View />;
+  }
+  return (
+    <TouchableOpacity
+      style={{
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: colors.black + convertBase100ToHex(40),
+        padding: 20,
+      }}
+      onPress={() => onPressClose}
+    >
+      <View
+        style={{
+          backgroundColor: colors.white,
+          padding: 20,
+          width: '100%',
+          borderRadius: borderRadii['sm'],
+          alignItems: 'center',
+          gap: 20,
+          position: 'absolute',
+          bottom: 40,
+        }}
+      >
+        <Image
+          source={userMedia[0].photoUrl}
+          style={{
+            width: '100%',
+            aspectRatio: 1 / 1,
+            borderRadius: borderRadii['full'],
+          }}
+        />
+        <StyledText variant="h3">Verification Pending</StyledText>
+        <StyledText variant="b2-m">
+          We will notify you once your profile is verified
+        </StyledText>
+        <View style={{ width: '100%' }}>
+          <BaseButton
+            label="Continue"
+            size="lg"
+            onPress={() => {
+              onPressClose();
+            }}
+          />
+        </View>
+        {/* <Button title="Close" onPress={() => setModalVisible(false)} /> */}
+      </View>
+    </TouchableOpacity>
+  );
+};
+
+const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
+  return (
+    <TouchableOpacity
+      style={{
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: colors.black + convertBase100ToHex(40),
+        padding: 20,
+      }}
+      onPress={() => onPressClose}
+    >
+      <View
+        style={{
+          backgroundColor: colors.white,
+          padding: 20,
+          width: '100%',
+          borderRadius: borderRadii['sm'],
+          alignItems: 'center',
+          gap: 20,
+        }}
+      >
+        <AnimatedLottieView
+          autoPlay
+          source={require('@lottie/profile-verification/get-verified.json')}
+          style={{
+            width: 80,
+            height: 80,
+          }}
+        />
+        <StyledText variant="h3">Get Verified</StyledText>
+
+        <View
+          style={{
+            padding: 12,
+            backgroundColor: colors.coolMint3,
+            flexDirection: 'row',
+            borderRadius: borderRadii['sm'],
+            gap: dimensions[2],
+          }}
+        >
+          <View
+            style={{
+              padding: 6,
+              backgroundColor: colors.white,
+              justifyContent: 'center',
+              alignItems: 'center',
+              borderRadius: borderRadii['sm'],
+            }}
+          >
+            <Text
+              style={{
+                alignSelf: 'center',
+                fontSize: 20,
+                lineHeight: 27,
+              }}
+            >
+              🧲
+            </Text>
+          </View>
+          <StyledText>
+            Having badge makes your profile appealing to other schmoozers
+          </StyledText>
+        </View>
+        <View
+          style={{
+            padding: 12,
+            backgroundColor: colors.coolMint3,
+            flexDirection: 'row',
+            borderRadius: borderRadii['sm'],
+            gap: dimensions[2],
+          }}
+        >
+          <View
+            style={{
+              padding: 6,
+              backgroundColor: colors.white,
+              justifyContent: 'center',
+              alignItems: 'center',
+              borderRadius: borderRadii['sm'],
+            }}
+          >
+            <Text
+              style={{
+                alignSelf: 'center',
+                fontSize: 20,
+                lineHeight: 27,
+                flex: 1,
+                flexWrap: 'wrap',
+              }}
+            >
+              🔒
+            </Text>
+          </View>
+          <StyledText>
+            Verification selfie will be private and never shared in your profile
+          </StyledText>
+        </View>
+
+        <StyledText style={{ color: colors.blueTypo }} variant="b2-m">
+          View Privacy Policy {'>'}
+        </StyledText>
+        <View style={{ width: '100%' }}>
+          <BaseButton
+            label="Continue"
+            size="lg"
+            onPress={() => {
+              onPressNavigate();
+            }}
+          />
+        </View>
+        {/* <Button title="Close" onPress={() => setModalVisible(false)} /> */}
+      </View>
+    </TouchableOpacity>
+  );
+};
+
+export { ProfileVerificationDisclaimer };
 
 export default Card;

@@ -26,11 +26,11 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
     paddingTop: Math.max(top, dimensions[12]),
   };
 
-  const routeToProfileVerification = () => {
-    navigation.navigate('ProfileVerification', {
-      screen: 'VerificationInstructions',
-    });
-  };
+  // const routeToProfileVerification = () => {
+  //   navigation.navigate('ProfileVerification', {
+  //     screen: 'VerificationInstructions',
+  //   });
+  // };
 
   const navigateToPreviousScreen = () => {
     AnalyticsManager.logEvent({
@@ -63,7 +63,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
 
             <View style={styles.innerWrapper}>
               {/* <ProfileProgressBar /> */}
-              <Card routeToProfileVerification={routeToProfileVerification} />
+              <Card />
             </View>
           </View>
         </ScreenFrame>
