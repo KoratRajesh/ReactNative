@@ -101,7 +101,7 @@ const MatchSuggestionsScreen = () => {
         <View style={[styles.wrapper, wrapperStyles]}>
           <View style={styles.headerWrapper}>
             <OutlinedText shadowVariant="sm" variant="h2-pro">
-              #GottaMatch
+              #GottaMatchh
             </OutlinedText>
           </View>
           <Show fallback={<LoadingMatchCard isPending />} when={!isLoading}>
