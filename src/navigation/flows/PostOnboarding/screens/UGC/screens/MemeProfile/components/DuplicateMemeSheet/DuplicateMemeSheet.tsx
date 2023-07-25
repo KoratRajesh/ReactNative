@@ -21,7 +21,6 @@ const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
   const isVideo = meme.type === 'video';
 
   const { closeModal, isModalOpen, openModal } = useModalDisclosure();
-  console.log(meme, isVideo);
   const { refetch } = useFetchMemeOfficerData({});
 
   const { mutateAsync, isLoading } = useDeleteMemeMutation({

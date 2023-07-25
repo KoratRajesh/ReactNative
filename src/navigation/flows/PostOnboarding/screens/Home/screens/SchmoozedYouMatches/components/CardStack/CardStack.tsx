@@ -42,7 +42,6 @@ const CardStack = ({ list, onSwipe, openUgcSheet }: Props) => {
   );
 
   const onAction = (action: string) => {
-    console.log('onaction', action);
     actionRef.current = action;
     stackRef.current?.next({ count: 1, animated: true });
     if (onSwipe) {
@@ -59,7 +58,6 @@ const CardStack = ({ list, onSwipe, openUgcSheet }: Props) => {
       return;
     }
     const item = list[0];
-    console.log(actionRef.current, item.otherUserProfile.bio);
     mutate({
       matchId: item.otherUserProfile.userId,
       status: actionRef.current as MatchReaction,
