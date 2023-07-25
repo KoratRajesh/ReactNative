@@ -41,7 +41,6 @@ const MemeItem = ({ item, onPressRejected }: Props) => {
 };
 
 const MetaInfo = ({ item }: { item: UgcMeme }) => {
-  console.log(item.state);
   return (
     <View style={styles.memeinfo}>
       <LinearGradient

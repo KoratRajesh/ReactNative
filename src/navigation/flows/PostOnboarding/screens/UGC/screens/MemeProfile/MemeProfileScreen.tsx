@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { View } from 'react-native';
+import { ActivityIndicator, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated from 'react-native-reanimated';
 import { Image } from 'expo-image';
@@ -24,14 +24,13 @@ import {
   useFetchMemeOfficerData,
   useFetchUgcMemes,
   useRefreshByUser,
-  useRefreshOnScreenFocus,
 } from '@hooks';
 import { DuplicateMemeSheet, MemeItem, MemeListFallback } from './components';
 import { UgcMeme } from '@types';
 import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { getMemeFromGallery } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { FlatList, RefreshControl } from 'react-native-gesture-handler';
+import { FlatList } from 'react-native-gesture-handler';
 import { CreatorInfo } from '../../components';
 
 const MemeProfileScreen = ({ navigation, route }: Props) => {
@@ -43,14 +42,14 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const editHandleRef = useRef<BottomSheetRef>(null);
 
   const { data, refetch: refetchOfficerData } = useFetchMemeOfficerData({});
-  const { data: memes, refetch } = useFetchUgcMemes({ offset: 0 });
+  const { fetchNextPage, hasNextPage, isFetchingNextPage, ugcMemes, refetch } =
+    useFetchUgcMemes();
   const refetchData = async () => {
     refetch();
     refetchOfficerData();
   };
   const { isRefetchingByUser, refetchByUser } = useRefreshByUser(refetchData);
 
-  useRefreshOnScreenFocus(refetchData);
   const navigateToPrevScreen = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCMyMemeScreen,
@@ -60,6 +59,13 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       navigation.goBack();
     } else {
       navigation.navigate('Home', { screen: 'MemeSwipe' });
+    }
+  };
+
+  // Function to handle loading more data on reaching the end of the list
+  const handleLoadMore = () => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
     }
   };
 
@@ -106,14 +112,17 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       });
     }
   };
-
-  // useEffect(() => {
-  //   navigation.addListener('beforeRemove', (e) => {
-  //     e.preventDefault();
-  //   });
-  // }, [navigation]);
-
-  if (!memes || !data) {
+  const renderFooter = () => {
+    if (!hasNextPage) return null;
+    return (
+      <View style={{ padding: 16 }}>
+        {isFetchingNextPage ? (
+          <ActivityIndicator color={colors.black} size="small" />
+        ) : null}
+      </View>
+    );
+  };
+  if (!ugcMemes || !data) {
     return <ScreenFrame />;
   }
 
@@ -169,11 +178,12 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
             </View>
             <Show
               fallback={<MemeListFallback onAddMemes={onAddMemes} />}
-              when={memes.length > 0}
+              when={ugcMemes.length > 0 || !isFetchingNextPage}
             >
               <FlatList
                 ref={scrollRef}
-                data={memes}
+                ListFooterComponent={renderFooter}
+                data={ugcMemes}
                 keyExtractor={(item) => item.ugcMemeId.toString()}
                 numColumns={2}
                 scrollEventThrottle={16}
@@ -193,9 +203,11 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
                     />
                   );
                 }}
+                onEndReached={handleLoadMore}
+                onEndReachedThreshold={0.3}
               />
             </Show>
-            <Show when={memes.length > 0}>
+            <Show when={ugcMemes.length > 0}>
               <Animated.View style={styles.floatingButton}>
                 <FloatingButton
                   colorScheme="blue"

@@ -19,13 +19,7 @@ const ReasonsBottomSheetContent = ({
     select: (data) => data.deleteProfile,
   });
 
-  const reasons = deleteReasons?.options.map(
-    (reason) => Object.keys(reason)[0]
-  );
-  console.log(reasons);
-
   const handleReasonSelect = (reason: Record<string, boolean>) => {
-    console.log(reason);
     const [key, value] = Object.entries(reason)[0];
     setSelectedReason(key);
     if (value) {

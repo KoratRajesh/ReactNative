@@ -8,7 +8,6 @@ import AnimatedLottieView from 'lottie-react-native';
 import { useState } from 'react';
 import { Dimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { UXOverlay } from 'react-native-ux-cam/UXCamOcclusion';
 import styles from './styles';
 import { Props } from './types';
 
@@ -43,8 +42,6 @@ const MemeSwipeFUE = ({ navigation, route }: Props) => {
           0,
           firstMeme?.contentUrl.lastIndexOf('.')
         ) + '.png';
-
-  console.log(UXOverlay);
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>

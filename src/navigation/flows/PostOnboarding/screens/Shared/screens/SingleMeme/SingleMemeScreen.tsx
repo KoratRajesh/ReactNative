@@ -93,6 +93,7 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
   });
   const { closeModal, isModalOpen, openModal } = useModalDisclosure();
   const deleteMeme = async () => {
+    console.log(route.params.meme.ugcMemeId);
     await mutateAsync({ id: route.params.meme.ugcMemeId as number });
   };
   return (

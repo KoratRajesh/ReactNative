@@ -1,4 +1,9 @@
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  RefreshControl,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   BackWithShaftIcon,
@@ -14,8 +19,7 @@ import { styles } from './styles';
 import type { Bookmark, Props } from './types';
 import { FlatList } from 'react-native-gesture-handler';
 import { Image } from 'expo-image';
-import { useBookmarkQuery } from '@hooks';
-import { useState } from 'react';
+import { useBookmarkQuery, useRefreshByUser } from '@hooks';
 import { BookmarkFallback } from './components';
 import { MemeShareSheet } from '../../../Home/screens/MemeSwipe/components';
 import { MemeShareSheetProvider } from '../../../Home/screens/MemeSwipe/providers';
@@ -23,15 +27,38 @@ import { AnalyticsManager, EventEnum } from '@managers';
 
 const UserProfileBookmarks = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
+
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
-  const [offset, setOffset] = useState(0);
-  const { data } = useBookmarkQuery({ offset });
-  const totalItems = data?.length;
+  const {
+    fetchNextPage,
+    hasNextPage,
+    isFetching,
+    isFetchingNextPage,
+    refetch,
+    bookmarks: data,
+  } = useBookmarkQuery();
+  const { isRefetchingByUser, refetchByUser } = useRefreshByUser(refetch);
+  // Function to handle loading more data on reaching the end of the list
+  const handleLoadMore = () => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  };
 
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
+  };
+  const renderFooter = () => {
+    if (!hasNextPage) return null;
+    return (
+      <View style={{ padding: 16 }}>
+        {isFetchingNextPage ? (
+          <ActivityIndicator color={colors.black} size="small" />
+        ) : null}
+      </View>
+    );
   };
 
   const expandMeme = (item: Bookmark) => {
@@ -73,7 +100,7 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
             </View>
             <View style={styles.innerWrapper}>
               <Show
-                when={!!totalItems}
+                when={data.length > 0 || !isFetchingNextPage}
                 fallback={
                   <BookmarkFallback
                     navigateToHomeScreen={navigateToHomeScreen}
@@ -81,7 +108,7 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
                 }
               >
                 <Show
-                  when={!!data}
+                  when={!!data && !isFetching}
                   fallback={
                     <View style={styles.loadingStyles}>
                       <ActivityIndicator size={'large'} />
@@ -89,9 +116,16 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
                   }
                 >
                   <FlatList
+                    ListFooterComponent={renderFooter}
                     data={data}
                     numColumns={2}
                     showsVerticalScrollIndicator={false}
+                    refreshControl={
+                      <RefreshControl
+                        refreshing={isRefetchingByUser}
+                        onRefresh={refetchByUser}
+                      />
+                    }
                     renderItem={({ item }) => {
                       if (item.postId == 0) {
                         return (
@@ -116,8 +150,8 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
                         </Pressable>
                       );
                     }}
-                    onEndReached={() => setOffset((prev) => prev + 1)}
-                    onEndReachedThreshold={0.9}
+                    onEndReached={handleLoadMore}
+                    onEndReachedThreshold={0.3}
                   />
                 </Show>
               </Show>

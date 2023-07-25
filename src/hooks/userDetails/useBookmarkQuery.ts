@@ -1,58 +1,47 @@
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 
 import { useAuth, useSignInStatus } from '../auth';
 
 import { fetchBookmarks } from '@api';
 import { QueryKeyGenerator } from '@utils';
-import { useQueryClient } from '@providers';
-import { Bookmark } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileBookmarks/types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
-
+const LIMIT = 10;
 type FetchBookmarkAPI = typeof fetchBookmarks;
 type BookmarksData = Awaited<ReturnType<FetchBookmarkAPI>>;
 
-type QueryData = {
-  success: boolean;
-  bookmarks: Bookmark[];
-};
-
-const useBookmarkQuery = (args: { offset: number }) => {
-  const queryClient = useQueryClient();
+const useBookmarkQuery = () => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
 
-  const bookmarkQuery = useQuery({
+  const {
+    data,
+    isFetching,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+    refetch,
+  } = useInfiniteQuery({
     queryKey: QueryKeyGenerator.BookmarkData(),
-    queryFn: async ({ queryKey }) => {
+    queryFn: async ({ pageParam = 1, signal }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
       const { bookmarks } = await fetchBookmarks({
         authToken,
-        limit: 10,
-        offset: args.offset * 10, // Always start from the first page
+        limit: LIMIT,
+        offset: (pageParam - 1) * LIMIT, // Always start from the first page,
+        abortSignal: signal,
       });
-
-      const previousData = queryClient.getQueryData<QueryData>(queryKey);
-      if (args.offset == 0) {
-        return bookmarks;
-      }
-      // TODO: Handle de-duplication.
-      if (previousData) {
-        const oldList = previousData.bookmarks;
-        if (!oldList) {
-          throw new Error(
-            'Content/meme list inside previously saved data was not found!'
-          );
-        }
-
-        return [...oldList, ...bookmarks];
-      } else {
-        return bookmarks;
-      }
+      return { bookmarks };
+    },
+    getNextPageParam: (lastPage, allPages) => {
+      // If there is no data, it means there are no more pages to fetch.
+      if (lastPage.bookmarks.length === 0) return false;
+      const nextPageIndex = allPages.length + 1;
+      return nextPageIndex;
     },
     keepPreviousData: true,
     enabled: isSignedIn,
@@ -63,7 +52,16 @@ const useBookmarkQuery = (args: { offset: number }) => {
     retry: REQUEST_RETRY_COUNT,
   });
 
-  return bookmarkQuery;
+  const bookmarks = data ? data.pages.flatMap((page) => page.bookmarks) : [];
+
+  return {
+    bookmarks, // Array of bookmarks
+    fetchNextPage, // Function to fetch the next page of data
+    hasNextPage, // Boolean indicating if there are more pages to fetch
+    isFetchingNextPage, // Boolean indicating if the next page is currently being fetched
+    isFetching, // Boolean indicating if the query is currently fetching
+    refetch, // Function to refetch the data
+  };
 };
 
 export default useBookmarkQuery;
