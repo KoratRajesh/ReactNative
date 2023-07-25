@@ -22,6 +22,7 @@ interface BaseProfile {
   userId: number;
   userMedia: UserMedia[];
   work?: string;
+  isProfileVerified: boolean;
 }
 
 interface MatchProfile extends BaseProfile {
@@ -50,6 +51,8 @@ interface UserProfile extends BaseProfile {
   isWhitelistedUser?: boolean;
   ugcHandleName?: string;
   allowUxCamRecording: boolean;
+  verificationState: string;
+  showVerificationModal?: boolean;
 }
 
 export type { MatchProfile, UserProfile };

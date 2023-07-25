@@ -96,6 +96,8 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     isWhitelistedUser: data.is_whitelisted_user,
     ugcHandleName: data.ugc_handle_name,
     allowUxCamRecording: data.allow_ux_cam_recording,
+    isProfileVerified: data.is_profile_verified,
+    verificationState: data.verification_state,
   };
 };
 
@@ -280,7 +282,7 @@ const convertResToMatchProfileData = (
     userId: data.user_id,
     userMedia,
     work: data.work,
-
+    isProfileVerified: data.is_profile_verified,
     // TODO: Add match note
   };
 };

@@ -1,4 +1,4 @@
-import { Dimensions, View } from 'react-native';
+import { Dimensions, Modal, View } from 'react-native';
 
 import { Image } from 'expo-image';
 import MaskedView from '@react-native-masked-view/masked-view';
@@ -23,6 +23,11 @@ import {
   FaceDetectorMode,
 } from 'expo-face-detector';
 import { uploadImageToCloudinary } from '@api';
+import { useUserDetailsMutation } from '@hooks';
+import { UserMedia, UserProfile } from '@types';
+import { convertBase100ToHex, QueryKeyGenerator } from '@utils';
+import { useQueryClient } from '@providers';
+import { ErrorInfoIcon } from '@components/oasis/FormInputs/shared';
 
 const CameraVerificationScreen = ({ navigation }: Props) => {
   const navigateToPreviousScreen = () => {
@@ -31,7 +36,13 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
     }
   };
 
+  const { mutateAsync } = useUserDetailsMutation();
+
+  const client = useQueryClient();
+
   const cameraRef = useRef<Camera>(null);
+
+  const [uploaded, setUploaded] = useState(false);
 
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
@@ -163,7 +174,6 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
           return initialState;
         }
       case 'FACE_TOO_BIG':
-        console.log('state', state);
         return {
           ...state,
           faceTooBig: action.payload,
@@ -178,17 +188,23 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
     }
   };
 
-  const [hasPermission, setHasPermission] = useState(false);
+  type UserMediaSide = UserMedia & { side?: string };
+
+  const [media, setMedia] = useState<UserMediaSide[]>([] as UserMediaSide[]);
   const [state, dispatch] = useReducer(detectionReducer, initialState);
   //   const rollAngles = useRef<number[]>([]);
 
-  const onFacesDetected = (result: FaceDetectionResult) => {
+  const onFacesDetected = async (result: FaceDetectionResult) => {
     // 1. There is only a single face in the detection results.
+
+    if (state.processComplete || isModalVisible) {
+      return;
+    }
     if (result.faces.length !== 1) {
       dispatch({ type: 'FACE_DETECTED', payload: 'no' });
       return;
     }
-    console.log(hasPermission);
+
     const face: FaceDetection = result.faces[0] as FaceDetection;
     const faceRect: Rect = {
       minX: face.bounds.origin.x,
@@ -241,6 +257,48 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
     //   }
     // };
 
+    const addVerificationPhoto = async (side: string) => {
+      const photo = media.filter((item) => item.side === side);
+      if (photo.length > 0) return;
+      if (cameraRef.current) {
+        const picture = await cameraRef.current.takePictureAsync({
+          base64: true,
+        });
+
+        try {
+          const url = await uploadImageToCloudinary({
+            base64: `data:image/png;base64,${picture.base64 ?? ''}`,
+            type: 'USER_PIC',
+          });
+          setMedia((prev) => {
+            if (!prev) {
+              return [
+                {
+                  photoUrl: url,
+                  mediaType: 'verification',
+                  userMediaId: 0,
+                  side,
+                },
+              ];
+            } else {
+              return [
+                ...prev,
+                {
+                  photoUrl: url,
+                  mediaType: 'verification',
+                  userMediaId: 0,
+                  side,
+                },
+              ];
+            }
+          });
+          console.log('url', url);
+        } catch (e) {
+          console.log(e);
+        }
+      }
+    };
+
     const handleStraightDetection = () => {
       const yawAngle = detections.LOOK_STRAIGHT.angle;
       if (-yawAngle <= face.yawAngle && face.yawAngle <= yawAngle) {
@@ -263,12 +321,14 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
       case 'TURN_HEAD_LEFT':
         // Negative angle is the when the face turns left
         if (face.yawAngle <= detections.TURN_HEAD_LEFT.maxAngle) {
+          addVerificationPhoto('left');
           dispatch({ type: 'NEXT_DETECTION', payload: null });
         }
         return;
       case 'TURN_HEAD_RIGHT':
         // Positive angle is the when the face turns right
         if (face.yawAngle >= detections.TURN_HEAD_RIGHT.minAngle) {
+          addVerificationPhoto('right');
           dispatch({ type: 'NEXT_DETECTION', payload: null });
         }
         return;
@@ -293,29 +353,55 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
   //     }
   //   };
 
-  useEffect(() => {
-    const requestPermissions = async () => {
-      const { status } = await Camera.requestCameraPermissionsAsync();
-      setHasPermission(status === 'granted');
-    };
-    requestPermissions();
-  }, []);
-  const [isCameraVisible, setIsCameraVisible] = useState(true);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+
   useEffect(() => {
     if (state.processComplete) {
+      setIsModalVisible(true);
       const takePhoto = async () => {
-        if (cameraRef.current && isCameraVisible) {
+        const photo = media.filter((item) => item.side === 'front');
+        if (photo.length > 0) return;
+        if (media.length < 2) return;
+
+        if (cameraRef.current) {
           const picture = await cameraRef.current.takePictureAsync({
             base64: true,
           });
-          setTimeout(() => {
-            setIsCameraVisible(false);
-          }, 2500);
           try {
             const url = await uploadImageToCloudinary({
               base64: `data:image/png;base64,${picture.base64 ?? ''}`,
               type: 'USER_PIC',
             });
+            setMedia((prev) => {
+              return [
+                ...prev,
+                {
+                  photoUrl: url,
+                  mediaType: 'verification',
+                  userMediaId: 0,
+                  side: 'front',
+                },
+              ];
+            });
+            const payload = media.map((item) => {
+              return {
+                mediaType: item.mediaType,
+                photoUrl: item.photoUrl,
+                userMediaId: item.userMediaId,
+              };
+            });
+            console.log('just before sending', payload);
+            await mutateAsync({
+              userMedia: [
+                ...payload,
+                {
+                  mediaType: 'verification',
+                  photoUrl: url,
+                  userMediaId: 0,
+                },
+              ],
+            });
+            setUploaded(true);
             console.log('url', url);
           } catch (e) {
             console.log(e);
@@ -328,7 +414,8 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
       };
       takePhoto();
     }
-  }, [navigation, state.processComplete, isCameraVisible]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [navigation, state.processComplete, mutateAsync, media]);
 
   const style = {
     borderColor: '#E1F5A2',
@@ -352,6 +439,12 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
       };
   };
 
+  const instructionsText = {
+    initialPrompt: 'Position your face in the circle',
+    performActions: 'Keep the device still and perform the following actions:',
+    tooClose: `Face is too close, position your face\ninside circle`,
+  };
+
   return (
     <ScreenFrame>
       <View style={[wrapperStyle, styles.wrapper]}>
@@ -368,111 +461,130 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
           style={styles.faceImage}
         />
         <StyledText>Position your face inside circle</StyledText>
-        {!isCameraVisible ? (
-          <AnimatedLottieView
-            autoPlay
-            loop={false}
-            source={require('@assets/lottie/profile-verification/success.json')}
-            style={{
-              height: windowWidth - dimensions[8],
-              width: windowWidth - dimensions[8],
+        <MaskedView
+          maskElement={
+            <View
+              style={{
+                borderRadius: PREVIEW_SIZE / 2,
+                height: PREVIEW_SIZE,
+                width: PREVIEW_SIZE,
+                marginTop: PREVIEW_RECT.minY,
+                alignSelf: 'center',
+                backgroundColor: colors.red,
+                borderColor: colors.aquamarineGreen,
+                borderWidth: 4,
+              }}
+            />
+          }
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            bottom: 0,
+            right: 0,
+            borderColor: colors.aquamarineGreen,
+          }}
+        >
+          <Camera
+            ref={cameraRef}
+            pictureSize={'Photo'}
+            type={CameraType.front}
+            faceDetectorSettings={{
+              mode: FaceDetectorMode.fast,
+              detectLandmarks: FaceDetectorLandmarks.all,
+              runClassifications: FaceDetectorClassifications.all,
+              minDetectionInterval: 125,
+              tracking: false,
             }}
-          />
-        ) : (
-          <MaskedView
-            maskElement={
+            style={{
+              flex: 1,
+              height: '100%',
+              width: '100%',
+            }}
+            onFacesDetected={onFacesDetected}
+          >
+            <View style={style} />
+            {state.currentDetectionIndex === 0 && (
               <View
                 style={{
-                  borderRadius: PREVIEW_SIZE / 2,
-                  height: PREVIEW_SIZE,
-                  width: PREVIEW_SIZE,
-                  marginTop: PREVIEW_RECT.minY,
-                  alignSelf: 'center',
-                  backgroundColor: colors.red,
-                  borderColor: colors.aquamarineGreen,
-                  borderWidth: 4,
+                  position: 'absolute',
+                  marginTop: PREVIEW_SIZE - 35,
+                  marginLeft: PREVIEW_RECT.minX + 12,
+                  height: 70,
+                  alignContent: 'center',
+                  alignItems: 'center',
+
+                  width: 70,
                 }}
-              />
-            }
+              >
+                <AnimatedLottieView
+                  autoPlay
+                  loop
+                  source={require('@assets/lottie/profile-verification/arrow.json')}
+                  style={{
+                    height: 70,
+                    width: 70,
+                    transform: [{ rotate: '90deg' }],
+                  }}
+                />
+              </View>
+            )}
+            {state.currentDetectionIndex === 1 && (
+              <View
+                style={{
+                  position: 'absolute',
+                  marginTop: PREVIEW_SIZE - 35,
+                  marginRight: PREVIEW_RECT.minX + 12,
+                  height: 70,
+                  width: 70,
+                  right: 0,
+                }}
+              >
+                <AnimatedLottieView
+                  autoPlay
+                  loop
+                  source={require('@assets/lottie/profile-verification/arrow.json')}
+                  style={{
+                    height: 70,
+                    width: 70,
+                    transform: [{ rotate: '270deg' }],
+                  }}
+                />
+              </View>
+            )}
+          </Camera>
+        </MaskedView>
+        {state.faceDetected === 'yes' && state.faceTooBig === 'no' ? (
+          <View />
+        ) : (
+          <View
             style={{
               position: 'absolute',
-              top: 0,
-              left: 0,
-              bottom: 0,
-              right: 0,
-              borderColor: colors.aquamarineGreen,
+              marginTop: PREVIEW_RECT.minY + PREVIEW_SIZE + 10,
+              justifyContent: 'center',
+              flexDirection: 'row',
+              alignItems: 'center',
+              alignContent: 'center',
+              gap: dimensions[1],
             }}
           >
-            <Camera
-              ref={cameraRef}
-              type={CameraType.front}
-              faceDetectorSettings={{
-                mode: FaceDetectorMode.fast,
-                detectLandmarks: FaceDetectorLandmarks.all,
-                runClassifications: FaceDetectorClassifications.all,
-                minDetectionInterval: 125,
-                tracking: false,
-              }}
+            <ErrorInfoIcon size={20} />
+            <StyledText
+              variant="b1-m"
               style={{
-                flex: 1,
-                height: '100%',
-                width: '100%',
+                alignSelf: 'center',
+                flexWrap: 'wrap',
+                textAlign: 'center',
               }}
-              onFacesDetected={onFacesDetected}
             >
-              <View style={style} />
-              {state.currentDetectionIndex === 0 && (
-                <View
-                  style={{
-                    position: 'absolute',
-                    marginTop: PREVIEW_SIZE - 35,
-                    marginLeft: PREVIEW_RECT.minX + 12,
-                    height: 70,
-                    alignContent: 'center',
-                    alignItems: 'center',
+              {state.faceDetected === 'no' &&
+                state.faceTooBig === 'no' &&
+                instructionsText.initialPrompt}
 
-                    width: 70,
-                  }}
-                >
-                  <AnimatedLottieView
-                    autoPlay
-                    loop
-                    source={require('@assets/lottie/profile-verification/arrow.json')}
-                    style={{
-                      height: 70,
-                      width: 70,
-                      transform: [{ rotate: '90deg' }],
-                    }}
-                  />
-                </View>
-              )}
-              {state.currentDetectionIndex === 1 && (
-                <View
-                  style={{
-                    position: 'absolute',
-                    marginTop: PREVIEW_SIZE - 35,
-                    marginRight: PREVIEW_RECT.minX + 12,
-                    height: 70,
-                    width: 70,
-                    right: 0,
-                  }}
-                >
-                  <AnimatedLottieView
-                    autoPlay
-                    loop
-                    source={require('@assets/lottie/profile-verification/arrow.json')}
-                    style={{
-                      height: 70,
-                      width: 70,
-                      transform: [{ rotate: '270deg' }],
-                    }}
-                  />
-                </View>
-              )}
-            </Camera>
-          </MaskedView>
+              {state.faceTooBig === 'yes' && instructionsText.tooClose}
+            </StyledText>
+          </View>
         )}
-
         <View
           style={{
             alignItems: 'flex-start',
@@ -485,7 +597,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
             borderRadius: borderRadii['sm'],
             backgroundColor: colors.cardBG,
             justifyContent: 'center',
-            marginTop: PREVIEW_RECT.minY + PREVIEW_SIZE + 10,
+            marginTop: PREVIEW_RECT.minY + PREVIEW_SIZE + 80,
           }}
         >
           <View style={styles.instructionWrapper}>
@@ -597,6 +709,54 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
           </Text> */}
         </View>
       </View>
+      <Modal transparent visible={isModalVisible}>
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+            backgroundColor: colors.black + convertBase100ToHex(40),
+          }}
+        >
+          {!uploaded ? (
+            <AnimatedLottieView
+              autoPlay
+              source={require('@lottie/profile-verification/loader.json')}
+              style={{
+                height: 80,
+                width: 80,
+              }}
+            />
+          ) : (
+            <AnimatedLottieView
+              autoPlay
+              loop={false}
+              source={require('@lottie/profile-verification/success.json')}
+              style={{
+                height: 160,
+                width: 160,
+              }}
+              onAnimationFinish={() => {
+                setTimeout(() => {
+                  client.setQueryData(
+                    QueryKeyGenerator.SelfUser(),
+                    (prev: UserProfile) => {
+                      return {
+                        ...prev,
+                        verificationState: 'UNDER_REVIEW',
+                        showVerificationModal: true,
+                      };
+                    }
+                  );
+                  setIsModalVisible(false);
+                  navigation.pop();
+                  navigation.pop();
+                }, 2000);
+              }}
+            />
+          )}
+        </View>
+      </Modal>
     </ScreenFrame>
   );
 };

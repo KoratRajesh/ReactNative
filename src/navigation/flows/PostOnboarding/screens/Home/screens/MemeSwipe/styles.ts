@@ -7,6 +7,7 @@ import {
   dimensions,
   gridSystem,
 } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
   bar: {
@@ -88,6 +89,20 @@ const styles = StyleSheet.create({
   },
 
   reasonsContainer: { gap: dimensions[5] },
+  rejectedModalWrapper: {
+    alignContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.black + convertBase100ToHex(40),
+    flex: 1,
+    justifyContent: 'center',
+    padding: dimensions[5],
+  },
+  verificationRejectionImage: {
+    alignSelf: 'center',
+    aspectRatio: 1 / 1,
+    borderRadius: borderRadii['full'],
+    width: '90%',
+  },
   wrapper: {
     flex: 1,
     gap: dimensions[5],

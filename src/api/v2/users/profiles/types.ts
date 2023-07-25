@@ -76,6 +76,7 @@ interface BaseUserProfileRawData {
   user_media: UserMediaRawData[];
   watchlist: WatchlistItemRawData[];
   work: string;
+  is_profile_verified: boolean;
 }
 
 interface OtherUserProfileRawData extends BaseUserProfileRawData {
@@ -123,6 +124,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   is_whitelisted_user?: boolean;
   ugc_handle_name?: string;
   allow_ux_cam_recording: boolean;
+  verification_state: 'NA' | 'UNDER_REVIEW' | 'VERIFIED' | 'REJECTED';
 }
 
 interface SeedRaw {

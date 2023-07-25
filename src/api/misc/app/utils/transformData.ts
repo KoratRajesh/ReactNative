@@ -28,6 +28,7 @@ const transformInitData = (rawData: Init_Raw) => {
       test: rawData.user_app_config.test ?? false,
       ufoLaunched: rawData.user_app_config.ufoLaunched ?? false,
       ugcTncAccepted: rawData.user_app_config.ugcTncAccepted ?? false,
+      rejectedModalShown: rawData.user_app_config.rejectedModalShown ?? false,
     },
   };
   return transformedData;

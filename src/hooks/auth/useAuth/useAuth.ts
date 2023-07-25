@@ -58,9 +58,15 @@ const useAuth = create<Auth>((set, get) => ({
   },
   listenToFirebaseAuthState: (callback) => auth().onAuthStateChanged(callback),
   signInWithUserDetails: async (userDetails) => {
+    console.log('signing in with user details');
     const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
       await signInToServer(userDetails);
     AnalyticsManager.registerUserProperties({ user_id: userId });
+    primitiveStorage.set(StorageKeys.AuthToken, authToken);
+    primitiveStorage.set(
+      StorageKeys.IsOnboardingComplete,
+      isOnboardingComplete
+    );
     set({
       token: authToken,
       meta: { isOnboardingComplete, isWhitelistedUser },
@@ -167,19 +173,19 @@ const useAuth = create<Auth>((set, get) => ({
       if (!credential) {
         throw new Error('Could not obtain credential for the user.');
       }
-
-      const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
-        await signInToServer(credential.user);
-      AnalyticsManager.registerUserProperties({ user_id: userId });
-      primitiveStorage.set(StorageKeys.AuthToken, authToken);
-      primitiveStorage.set(
-        StorageKeys.IsOnboardingComplete,
-        isOnboardingComplete
-      );
-      set({
-        token: authToken,
-        meta: { isOnboardingComplete, isWhitelistedUser },
-      });
+      console.log('credential');
+      // const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
+      //   await signInToServer(credential.user);
+      // AnalyticsManager.registerUserProperties({ user_id: userId });
+      // primitiveStorage.set(StorageKeys.AuthToken, authToken);
+      // primitiveStorage.set(
+      //   StorageKeys.IsOnboardingComplete,
+      //   isOnboardingComplete
+      // );
+      // set({
+      //   token: authToken,
+      //   meta: { isOnboardingComplete, isWhitelistedUser },
+      // });
     } catch (error) {
       switch (error.code) {
         case 'auth/too-many-requests':

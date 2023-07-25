@@ -1,4 +1,4 @@
-import { FlatList, View } from 'react-native';
+import { Alert, FlatList, Linking, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { ResizeMode, Video } from 'expo-av';
 import { Image } from 'expo-image';
@@ -16,6 +16,7 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 import { Props } from './types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Camera, PermissionStatus } from 'expo-camera';
 
 const VerificationInstructionsScreen = ({ navigation }: Props) => {
   const navigateToPreviousScreen = () => {
@@ -46,8 +47,29 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
     paddingTop: Math.max(top, dimensions[14]),
   };
 
-  const onPress = () => {
-    navigation.navigate('CameraVerification');
+  const onPress = async () => {
+    const { status } = await Camera.requestCameraPermissionsAsync();
+    if (status === PermissionStatus.GRANTED) {
+      navigation.navigate('CameraVerification');
+    } else {
+      Alert.alert(
+        'This feature requires camera acess',
+        'In order to verify your identity, we need access to your camera. Please go to your settings and enable camera access.',
+        [
+          {
+            text: 'Not now',
+            onPress: () => console.log('Button 1 Pressed'),
+            style: 'default',
+          },
+          {
+            text: 'Open Settings',
+            onPress: () => Linking.openSettings(),
+            style: 'default',
+          },
+        ],
+        { cancelable: false }
+      );
+    }
   };
 
   return (

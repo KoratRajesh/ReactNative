@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Constants from 'expo-constants';
 
@@ -37,16 +37,25 @@ const Form = ({ phoneNumber }: Props) => {
 
   const isFocused = useIsFocused();
 
-  listenToFirebaseAuthState(async (user) => {
-    if (user && isFocused) {
-      try {
-        // setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
-        await signInWithUserDetails(user);
-      } catch (error) {
-        console.log(error);
+  useEffect(() => {
+    const unsubscribe = listenToFirebaseAuthState(async (user) => {
+      if (user && isFocused) {
+        try {
+          console.log('user', user);
+
+          // setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
+          await signInWithUserDetails(user);
+        } catch (error) {
+          console.log(error);
+        }
       }
-    }
-  });
+    });
+
+    return () => {
+      unsubscribe;
+    };
+  }, [isFocused, listenToFirebaseAuthState, signInWithUserDetails]);
+
   const confirmationValue = useOTPConfirmationValue();
   const signInWithOTP = useAuth((auth) => auth.signInWithOtp);
   const verifyOTPAndSignIn = async () => {
@@ -57,6 +66,7 @@ const Form = ({ phoneNumber }: Props) => {
       });
       if (confirmationValue && otp.length === OTP_LENGTH) {
         setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
+
         await signInWithOTP(otp, confirmationValue);
       }
     } catch (error) {

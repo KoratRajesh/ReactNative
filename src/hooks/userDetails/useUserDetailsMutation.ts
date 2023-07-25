@@ -55,6 +55,10 @@ const useUserDetailsMutation = ({
       queryClient.setQueryData<Partial<UserProfile>>(
         QueryKeyGenerator.SelfUser(),
         (prevData = {}) => {
+          const userMedia = userData.userMedia ?? prevData.userMedia;
+          const isVerification = userMedia?.some(
+            (media) => media.mediaType === 'verification'
+          );
           return {
             ...prevData,
             bio: userData.bio ?? prevData.bio,
@@ -79,7 +83,7 @@ const useUserDetailsMutation = ({
             prompt: userData.prompt ?? prevData.prompt,
             pronouns: userData.pronouns ?? prevData.pronouns,
             school: userData.school ?? prevData.school,
-            userMedia: userData.userMedia ?? prevData.userMedia,
+            userMedia: isVerification ? prevData.userMedia : userMedia,
             work: userData.work ?? prevData.work,
           };
         }

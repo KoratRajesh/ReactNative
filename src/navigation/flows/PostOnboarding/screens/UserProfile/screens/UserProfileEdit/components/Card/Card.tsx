@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { Modal, TouchableOpacity, View, Text, Pressable } from 'react-native';
-import { Image } from 'expo-image';
+import { Modal, View, Text, Pressable, Linking } from 'react-native';
+
 import Animated from 'react-native-reanimated';
 
 import { BaseButton, StyledText } from '@components';
@@ -19,7 +19,7 @@ import {
 import UnfilledSections from '../UnfilledSections';
 
 import styles from './styles';
-import type { RefMap } from './types';
+import type { Props, RefMap } from './types';
 import type { ExtraProfileSection } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PhotoGallery } from '../Fields/PhotoGallery';
@@ -27,9 +27,8 @@ import { ProfileVerificationTile } from '../ProfileVerificationTile';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
-import { useUserDetailsQuery } from '@hooks';
 
-const Card = () => {
+const Card = ({ routeToProfileVerification }: Props) => {
   const bingeListFieldRef = useRef<FieldRef>(null);
   const memesFieldRef = useRef<FieldRef>(null);
   const musicListFieldRef = useRef<FieldRef>(null);
@@ -38,7 +37,7 @@ const Card = () => {
   const schoolFieldRef = useRef<FieldRef>(null);
   const workFieldRef = useRef<FieldRef>(null);
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isDisclaimerModalOpen, setIsDisclaimerModalOpen] = useState(false);
 
   const refMap = {
     Memes: memesFieldRef,
@@ -94,7 +93,7 @@ const Card = () => {
           <PhotoGallery />
           <ProfileVerificationTile
             onPress={() => {
-              setIsModalOpen(true);
+              setIsDisclaimerModalOpen(true);
             }}
           />
           <View style={styles.sectionDivider} />
@@ -126,15 +125,16 @@ const Card = () => {
       {/* <View style={styles.scrollIndicatorWrapper}>
         <ScrollIndicator scrollPercentProgress={scrollPercent} />
       </View> */}
-      <Modal
-        transparent
-        visible={isModalOpen}
-        onRequestClose={() => setIsModalOpen(false)}
-      >
-        <VerificationResultModal
-          // onPressNavigate={routeToProfileVerification}
+
+      <Modal transparent visible={isDisclaimerModalOpen}>
+        <ProfileVerificationDisclaimer
           onPressClose={() => {
-            setIsModalOpen(false);
+            setIsDisclaimerModalOpen(false);
+            console.log('onPressClose');
+          }}
+          onPressNavigate={() => {
+            setIsDisclaimerModalOpen(false);
+            routeToProfileVerification();
           }}
         />
       </Modal>
@@ -142,14 +142,7 @@ const Card = () => {
   );
 };
 
-const VerificationResultModal = ({ onPressClose }) => {
-  const { data: userMedia } = useUserDetailsQuery({
-    select: (data) => data.userMedia,
-    notifyOnChangeProps: ['data'],
-  });
-  if (!userMedia) {
-    return <View />;
-  }
+const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
   return (
     <Pressable
       style={{
@@ -159,61 +152,7 @@ const VerificationResultModal = ({ onPressClose }) => {
         backgroundColor: colors.black + convertBase100ToHex(40),
         padding: 20,
       }}
-      onPress={() => {
-        console.log('onPressClose');
-        onPressClose();
-      }}
-    >
-      <View
-        style={{
-          backgroundColor: colors.white,
-          padding: 20,
-          width: '100%',
-          borderRadius: borderRadii['sm'],
-          alignItems: 'center',
-          gap: 20,
-          position: 'absolute',
-          bottom: 40,
-        }}
-      >
-        <Image
-          source={userMedia[0].photoUrl}
-          style={{
-            width: '100%',
-            aspectRatio: 1 / 1,
-            borderRadius: borderRadii['full'],
-          }}
-        />
-        <StyledText variant="h3">Verification Pending</StyledText>
-        <StyledText variant="b2-m">
-          We will notify you once your profile is verified
-        </StyledText>
-        <View style={{ width: '100%' }}>
-          <BaseButton
-            label="Continue"
-            size="lg"
-            onPress={() => {
-              onPressClose();
-            }}
-          />
-        </View>
-        {/* <Button title="Close" onPress={() => setModalVisible(false)} /> */}
-      </View>
-    </Pressable>
-  );
-};
-
-const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
-  return (
-    <TouchableOpacity
-      style={{
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: colors.black + convertBase100ToHex(40),
-        padding: 20,
-      }}
-      onPress={() => onPressClose}
+      onPress={onPressClose}
     >
       <View
         style={{
@@ -241,6 +180,8 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
             backgroundColor: colors.coolMint3,
             flexDirection: 'row',
             borderRadius: borderRadii['sm'],
+            justifyContent: 'center',
+            alignItems: 'center',
             gap: dimensions[2],
           }}
         >
@@ -250,6 +191,7 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
               backgroundColor: colors.white,
               justifyContent: 'center',
               alignItems: 'center',
+              alignContent: 'center',
               borderRadius: borderRadii['sm'],
             }}
           >
@@ -263,21 +205,32 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
               🧲
             </Text>
           </View>
-          <StyledText>
+          <StyledText
+            variant="b2-m"
+            style={{
+              flex: 1,
+              flexWrap: 'wrap',
+            }}
+          >
             Having badge makes your profile appealing to other schmoozers
           </StyledText>
         </View>
         <View
           style={{
             padding: 12,
+            width: '100%',
             backgroundColor: colors.coolMint3,
             flexDirection: 'row',
+            alignContent: 'center',
+            justifyContent: 'center',
+            alignItems: 'center',
             borderRadius: borderRadii['sm'],
             gap: dimensions[2],
           }}
         >
           <View
             style={{
+              height: 40,
               padding: 6,
               backgroundColor: colors.white,
               justifyContent: 'center',
@@ -288,7 +241,7 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
             <Text
               style={{
                 alignSelf: 'center',
-                fontSize: 20,
+                fontSize: 22,
                 lineHeight: 27,
                 flex: 1,
                 flexWrap: 'wrap',
@@ -297,14 +250,26 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
               🔒
             </Text>
           </View>
-          <StyledText>
+          <StyledText
+            variant="b2-m"
+            style={{
+              flex: 1,
+              flexWrap: 'wrap',
+            }}
+          >
             Verification selfie will be private and never shared in your profile
           </StyledText>
         </View>
 
-        <StyledText style={{ color: colors.blueTypo }} variant="b2-m">
-          View Privacy Policy {'>'}
-        </StyledText>
+        <Pressable
+          onPress={async () => {
+            await Linking.openURL('https://privacy-policy.schmooze.tech');
+          }}
+        >
+          <StyledText style={{ color: colors.blueTypo }} variant="b2-m">
+            View Privacy Policy {'>'}
+          </StyledText>
+        </Pressable>
         <View style={{ width: '100%' }}>
           <BaseButton
             label="Continue"
@@ -316,7 +281,7 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
         </View>
         {/* <Button title="Close" onPress={() => setModalVisible(false)} /> */}
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 
