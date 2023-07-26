@@ -29,7 +29,7 @@ import {
 } from './components';
 
 import { styles } from './styles';
-import type { Props } from './types';
+import type { Props, SingleMeme } from './types';
 import {
   useFetchMemeOfficerData,
   useFetchUgcTags,
@@ -41,16 +41,6 @@ import type { State, InitialState } from './hooks';
 import ImageCropPicker from 'react-native-image-crop-picker';
 import { uploadImageToCloudinary } from '@api';
 import { AnalyticsManager, EventEnum } from '@managers';
-type SingleMeme = {
-  tags: {
-    type: number;
-    type_meta: string;
-    id: number;
-    name: string;
-  }[];
-  type: string;
-  url: string;
-};
 
 const AddTag = ({ navigation, route }: Props) => {
   const { data: tags } = useFetchUgcTags({

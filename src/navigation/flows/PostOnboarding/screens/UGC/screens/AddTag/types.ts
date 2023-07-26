@@ -7,3 +7,14 @@ export type Props = CompositeScreenProps<
   NativeStackScreenProps<UGCScreenStackParamList, 'AddTag'>,
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
+
+export type SingleMeme = {
+  tags: {
+    type: number;
+    type_meta: string;
+    id: number;
+    name: string;
+  }[];
+  type: string;
+  url: string;
+};
