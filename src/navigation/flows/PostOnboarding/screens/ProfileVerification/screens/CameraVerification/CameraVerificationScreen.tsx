@@ -1,16 +1,11 @@
-import { Dimensions, Modal, View } from 'react-native';
+import { Dimensions, Modal, Platform, View } from 'react-native';
 
 import { Image } from 'expo-image';
 import MaskedView from '@react-native-masked-view/masked-view';
 import AnimatedLottieView from 'lottie-react-native';
 
 import { Camera, CameraType, FaceDetectionResult } from 'expo-camera';
-import {
-  BackWithShaftIcon,
-  IconButton,
-  ScreenFrame,
-  StyledText,
-} from '@components';
+import { BackIcon, IconButton, ScreenFrame, StyledText } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
 
 import styles from './styles';
@@ -320,12 +315,26 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
         return;
       case 'TURN_HEAD_LEFT':
         // Negative angle is the when the face turns left
+        if (Platform.OS === 'android') {
+          if (face.yawAngle <= 330 && face.yawAngle >= 300) {
+            addVerificationPhoto('left');
+            dispatch({ type: 'NEXT_DETECTION', payload: null });
+          }
+          return;
+        }
         if (face.yawAngle <= detections.TURN_HEAD_LEFT.maxAngle) {
           addVerificationPhoto('left');
           dispatch({ type: 'NEXT_DETECTION', payload: null });
         }
         return;
       case 'TURN_HEAD_RIGHT':
+        if (Platform.OS === 'android') {
+          if (face.yawAngle >= 30 && face.yawAngle <= 60) {
+            addVerificationPhoto('right');
+            dispatch({ type: 'NEXT_DETECTION', payload: null });
+          }
+          return;
+        }
         // Positive angle is the when the face turns right
         if (face.yawAngle >= detections.TURN_HEAD_RIGHT.minAngle) {
           addVerificationPhoto('right');
@@ -450,7 +459,8 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
       <View style={[wrapperStyle, styles.wrapper]}>
         <View style={styles.header}>
           <IconButton
-            icon={<BackWithShaftIcon size={dimensions[4]} />}
+            colorScheme="white"
+            icon={<BackIcon color={colors.blueTypo} size={dimensions[4]} />}
             size="md"
             onPress={navigateToPreviousScreen}
           />
@@ -487,10 +497,9 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
         >
           <Camera
             ref={cameraRef}
-            pictureSize={'Photo'}
             type={CameraType.front}
             faceDetectorSettings={{
-              mode: FaceDetectorMode.fast,
+              mode: FaceDetectorMode.accurate,
               detectLandmarks: FaceDetectorLandmarks.all,
               runClassifications: FaceDetectorClassifications.all,
               minDetectionInterval: 125,

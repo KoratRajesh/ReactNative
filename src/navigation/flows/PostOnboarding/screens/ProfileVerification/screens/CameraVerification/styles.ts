@@ -13,9 +13,12 @@ const styles = StyleSheet.create({
   },
   header: {
     alignContent: 'center',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
+    justifyContent: 'flex-start',
+    paddingHorizontal: dimensions[4],
+    width: '100%',
   },
   instructionWrapper: {
     alignContent: 'space-between',

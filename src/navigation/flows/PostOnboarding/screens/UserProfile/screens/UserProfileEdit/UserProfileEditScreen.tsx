@@ -153,7 +153,12 @@ const VerificationResultModal = ({ onPressClose }) => {
           }}
         />
         <StyledText variant="h3">Verification under review</StyledText>
-        <StyledText variant="b2-m">
+        <StyledText
+          variant="b2-m"
+          style={{
+            textAlign: 'center',
+          }}
+        >
           We are currently reviewing your video. This should take few minutes to
           verify
         </StyledText>
