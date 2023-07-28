@@ -16,7 +16,11 @@ type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
   'mutationFn'
 >;
-const useBookmarkMemeMutation = ({ onError, ...options }: Options) => {
+const useBookmarkMemeMutation = ({
+  onError,
+  onSuccess,
+  ...options
+}: Options) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
   if (!authToken) {
@@ -36,15 +40,27 @@ const useBookmarkMemeMutation = ({ onError, ...options }: Options) => {
       }
       Logger.error({ error: error as Error });
     },
-    onSuccess: (_, { bookmarkId }) => {
-      queryClient.setQueryData<Bookmark[]>(
-        QueryKeyGenerator.BookmarkData(),
-        (prev) => {
-          return prev
-            ? prev.filter((bookmark) => bookmark.bookmarkId !== bookmarkId)
-            : ([] as Bookmark[]);
+    onSuccess: (data, { bookmarkId }, context) => {
+      console.log('success');
+      queryClient.setQueryData<{
+        pages: { bookmarks: Bookmark[] }[];
+        pageParams: unknown[];
+      }>(QueryKeyGenerator.BookmarkData(), (oldData) => {
+        if (!oldData) {
+          return oldData;
         }
-      );
+        const newData = oldData.pages
+          .flatMap((page) => page.bookmarks)
+          .filter((bookmark) => bookmark.bookmarkId !== bookmarkId);
+        return {
+          pages: [{ bookmarks: newData }],
+          pageParams: oldData.pageParams,
+        };
+      });
+      console.log('success2');
+      if (onSuccess) {
+        onSuccess(data, { bookmarkId }, context);
+      }
     },
     retry: 2,
     retryDelay: (attempt) => attempt * 1000,
