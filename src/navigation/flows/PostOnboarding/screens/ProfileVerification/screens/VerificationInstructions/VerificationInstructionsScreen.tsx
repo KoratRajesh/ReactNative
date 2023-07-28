@@ -11,7 +11,7 @@ import {
   StyledText,
 } from '@components';
 
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import styles from './styles';
 import { Props } from './types';
@@ -77,8 +77,10 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.header}>
           <IconButton
-            icon={<BackWithShaftIcon size={dimensions[4]} />}
             size="md"
+            icon={
+              <BackWithShaftIcon color={colors.blueTypo} size={dimensions[4]} />
+            }
             onPress={navigateToPreviousScreen}
           />
           <StyledText variant="h2">Steps</StyledText>

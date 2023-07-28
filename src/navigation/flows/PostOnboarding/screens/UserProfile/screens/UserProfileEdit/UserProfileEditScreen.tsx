@@ -139,7 +139,7 @@ const VerificationResultModal = ({ onPressClose }) => {
           width: '100%',
           borderRadius: borderRadii['sm'],
           alignItems: 'center',
-          gap: 20,
+
           position: 'absolute',
           bottom: 40,
         }}
@@ -150,13 +150,23 @@ const VerificationResultModal = ({ onPressClose }) => {
             width: '100%',
             aspectRatio: 1 / 1,
             borderRadius: borderRadii['full'],
+            padding: 20,
+            marginTop: 20,
           }}
         />
-        <StyledText variant="h3">Verification under review</StyledText>
+        <StyledText
+          variant="h3"
+          style={{
+            marginTop: 20,
+          }}
+        >
+          Verification under review
+        </StyledText>
         <StyledText
           variant="b2-m"
           style={{
             textAlign: 'center',
+            marginTop: 8,
           }}
         >
           We are currently reviewing your video. This should take few minutes to

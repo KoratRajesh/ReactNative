@@ -377,6 +377,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
                 label="Retry Verification"
                 size="lg"
                 onPress={() => {
+                  setIsModalOpen(false);
                   navigation.navigate('ProfileVerification', {
                     screen: 'VerificationInstructions',
                   });
@@ -391,6 +392,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             >
               <Pressable
                 onPress={() => {
+                  setIsModalOpen(false);
                   navigation.navigate('UserProfile', {
                     screen: 'UserProfileEdit',
                   });

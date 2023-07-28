@@ -168,8 +168,8 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
           autoPlay
           source={require('@lottie/profile-verification/get-verified.json')}
           style={{
-            width: 80,
-            height: 80,
+            width: 120,
+            height: 120,
           }}
         />
         <StyledText variant="h3">Get Verified</StyledText>

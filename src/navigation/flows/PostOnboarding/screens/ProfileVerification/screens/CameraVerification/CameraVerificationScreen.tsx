@@ -322,8 +322,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
             dispatch({ type: 'NEXT_DETECTION', payload: null });
           }
           return;
-        }
-        if (face.yawAngle <= detections.TURN_HEAD_LEFT.maxAngle) {
+        } else if (face.yawAngle <= detections.TURN_HEAD_LEFT.maxAngle) {
           addVerificationPhoto('left');
           dispatch({ type: 'NEXT_DETECTION', payload: null });
         }
@@ -337,7 +336,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
           return;
         }
         // Positive angle is the when the face turns right
-        if (face.yawAngle >= detections.TURN_HEAD_RIGHT.minAngle) {
+        else if (face.yawAngle >= detections.TURN_HEAD_RIGHT.minAngle) {
           addVerificationPhoto('right');
           dispatch({ type: 'NEXT_DETECTION', payload: null });
         }
@@ -401,21 +400,28 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
                 userMediaId: item.userMediaId,
               };
             });
-            console.log('just before sending', payload);
-            await mutateAsync({
-              userMedia: [
-                ...payload,
-                {
-                  mediaType: 'verification',
-                  photoUrl: url,
-                  userMediaId: 0,
-                },
-              ],
-            });
+            if (payload.length === 3) {
+              await mutateAsync({
+                userMedia: payload,
+              });
+            } else {
+              await mutateAsync({
+                userMedia: [
+                  ...payload,
+                  {
+                    mediaType: 'verification',
+                    photoUrl: url,
+                    userMediaId: 0,
+                  },
+                ],
+              });
+            }
+
             setUploaded(true);
             console.log('url', url);
           } catch (e) {
             console.log(e);
+            setUploaded(true);
           }
         } else {
           setTimeout(() => {
