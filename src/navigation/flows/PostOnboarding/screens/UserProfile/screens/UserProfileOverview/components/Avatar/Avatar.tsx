@@ -93,8 +93,12 @@ const Avatar = ({ collapseProgress, selfRectRef, onPress }: Props) => {
           <Animated.View style={[styles.imageWrapper, imageWrapperStyle]}>
             <ProfileProgressRing />
             <Image
-              source={data?.userMedia[0].photoUrl ?? ''}
               style={styles.image}
+              source={
+                (data && data.userMedia.length > 0
+                  ? data.userMedia[0].photoUrl
+                  : '') ?? ''
+              }
             />
           </Animated.View>
           <Animated.View style={[styles.tagWrapper, tagWrapperStyle]}>
