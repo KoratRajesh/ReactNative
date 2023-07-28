@@ -11,6 +11,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
+    paddingBottom: dimensions[3],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
 });
