@@ -151,8 +151,6 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         }
       }
 
-      console.log('lastMessage', lastMessage);
-
       const hasDivider = index !== maxChatrooms - 1;
       const isMessageSentBySelf = lastMessage?.senderId === userId;
 

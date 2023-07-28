@@ -14,6 +14,7 @@ import {
   InviteFlowScreen,
   UGCScreen,
   SharedScreen,
+  MatchRizzScreen,
 } from './screens';
 
 import { ToastProvider } from '@providers';
@@ -110,12 +111,16 @@ const PostOnboardingFlow = () => {
           name="MatchSuccess"
         />
         <PostOnboardingFlowStack.Screen
+          component={MatchRizzScreen}
+          name="MatchRizz"
+        />
+        <PostOnboardingFlowStack.Screen
           component={MatchSuggestionScreen}
           name="MatchSuggestion"
           options={{
             animation: 'slide_from_bottom',
-            presentation: 'fullScreenModal',
-            animationDuration: 600,
+            // presentation: 'fullScreenModal',
+            animationDuration: 300,
             gestureEnabled: false,
           }}
         />

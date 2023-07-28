@@ -3,6 +3,17 @@ import { Dispatch, SetStateAction } from 'react';
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
 type MatchData = CamelCasedPropertiesDeep<MatchRaw>;
+
+export type ScrollToComponent =
+  | 'profilePic'
+  | 'humorMatchCard'
+  | 'profession'
+  | 'photoDump'
+  | 'prompts'
+  | 'watchList'
+  | 'musicList'
+  | 'location';
+
 export interface Props {
   data: MatchData;
   variant: 'blue' | 'green';
@@ -12,4 +23,10 @@ export interface Props {
   setShowRive: Dispatch<SetStateAction<boolean>>;
   povAnimationComplete: () => void;
   openUgcSheet: () => void;
+  scrollToComponent: (component: ScrollToComponent) => void;
+  setOffsetsState: (component: ScrollToComponent, event: ViewOffsets) => void;
 }
+export type ViewOffsets = {
+  height: number;
+  y: number;
+};

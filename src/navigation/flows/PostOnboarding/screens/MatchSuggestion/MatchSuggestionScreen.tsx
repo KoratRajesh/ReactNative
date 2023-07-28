@@ -1,6 +1,4 @@
 import { Dimensions, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-// import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LoadingMatchCard, PendingMatchCard } from '../../components';
 import {
@@ -24,15 +22,15 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
-import type { MatchSuggestionScreenNavigationProp } from './types';
+import type { MatchProfile } from './types';
 import type { MatchReaction } from '@types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SchmoozedYouSheet, UgcProfileSheet } from './components';
-
+import { Props } from './types';
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
-const MatchSuggestionsScreen = () => {
+const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const { width, height } = Dimensions.get('screen');
   const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -53,20 +51,16 @@ const MatchSuggestionsScreen = () => {
   const ugcRef = useRef<BottomSheetRef>(null);
   const schmoozedYouRef = useRef<BottomSheetRef>(null);
 
+  const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
   const { mutate } = useReactToMatchMutation();
-  const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
+  // const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const reactToMatch = async (type: MatchReaction) => {
     if (config && matchProfileData) {
       if (config.matchRecCount > 2) {
         setTimeout(() => {
-          schmoozedYouRef.current?.dismiss();
+          navigation.goBack();
         }, 2500);
       }
-      mutate({
-        matchId: matchProfileData.otherUserProfile.userId,
-        status: type,
-      });
-
       primitiveStorage.set(MetaInfoStorageKeys.LatestReactionOnMatchRec, type);
       if (type === 'schmooze') {
         initMutation.mutateAsync({
@@ -76,6 +70,10 @@ const MatchSuggestionsScreen = () => {
       } else {
         navigation.goBack();
       }
+      mutate({
+        matchId: matchProfileData.otherUserProfile.userId,
+        status: type,
+      });
     }
   };
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[14]) };
@@ -95,6 +93,11 @@ const MatchSuggestionsScreen = () => {
   const openUgcSheet = () => {
     ugcRef.current?.present();
   };
+  useEffect(() => {
+    if (matchProfileData) {
+      setLocalMatchData(matchProfileData);
+    }
+  }, [matchProfileData]);
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={BACKGROUND}>
@@ -109,6 +112,7 @@ const MatchSuggestionsScreen = () => {
               <PendingMatchCard
                 isOnTop
                 data={matchProfileData!}
+                navigateToRizz={() => navigation.navigate('MatchRizz')}
                 openUgcSheet={openUgcSheet}
                 variant="green"
                 onAction={reactToMatch}
@@ -132,16 +136,24 @@ const MatchSuggestionsScreen = () => {
         {/* TODO: change it later. We do not want anything here and our bottom sheet should be able to handle it */}
         <View />
       </BottomSheet>
-      <Show when={!!matchProfileData}>
-        <BottomSheet
-          ref={schmoozedYouRef}
-          backgroundStyle={{ backgroundColor: colors.tidalGreen }}
-          enablePanDownToClose={false}
-          snapPoints={['100%']}
-        >
-          <SchmoozedYouSheet navigateToSwipeMemes={() => navigation.goBack()} />
-        </BottomSheet>
-      </Show>
+      <BottomSheet
+        ref={schmoozedYouRef}
+        backgroundStyle={{ backgroundColor: colors.tidalGreen }}
+        enablePanDownToClose={false}
+        snapPoints={['100%']}
+      >
+        <SchmoozedYouSheet
+          name={localMatchData ? localMatchData.otherUserProfile.firstName : ''}
+          navigateToSwipeMemes={() => {
+            navigation.goBack();
+          }}
+          photoUrl={
+            localMatchData
+              ? localMatchData.otherUserProfile.userMedia[0].photoUrl
+              : ''
+          }
+        />
+      </BottomSheet>
     </BottomSheetProvider>
   );
 };

@@ -10,4 +10,5 @@ export interface Props {
   onAction: (type: MatchReaction) => Promise<void>;
   openUgcSheet: () => void;
   variant: 'green' | 'blue';
+  navigateToRizz: () => void;
 }

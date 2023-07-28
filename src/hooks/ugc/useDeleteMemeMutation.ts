@@ -40,7 +40,6 @@ const useDeleteMemeMutation = ({ onError, onSuccess, ...options }: Options) => {
       Logger.error({ error: error as Error });
     },
     onSuccess: (data, { id }, context) => {
-      console.log('success');
       queryClient.setQueryData<{
         pages: { memes: UgcMeme[] }[];
         pageParams: unknown[];
@@ -56,7 +55,6 @@ const useDeleteMemeMutation = ({ onError, onSuccess, ...options }: Options) => {
           pageParams: oldData.pageParams,
         };
       });
-      console.log('success2');
       if (onSuccess) {
         onSuccess(data, { id }, context);
       }

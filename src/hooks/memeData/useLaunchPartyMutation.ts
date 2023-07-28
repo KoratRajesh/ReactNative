@@ -32,7 +32,6 @@ const useLaunchPartyMutation = ({ onError, ...options }: Options) => {
       if (onError) {
         onError(error, variables, context);
       }
-      console.log('launch party fail', error);
       Logger.error({ error: error as Error });
     },
     onSuccess: (data) => {

@@ -34,7 +34,7 @@ const LocationPermissionScreen = ({ onLocationEnable }: Props) => {
               <View style={[styles.locationRing, styles.locationRingOuter]}>
                 <View style={[styles.locationRing, styles.locationRingInner]}>
                   <Image
-                    resizeMode="contain"
+                    contentFit="contain"
                     source={require('@images/location-permission-screen/location.webp')}
                     style={styles.locationDisk}
                   />

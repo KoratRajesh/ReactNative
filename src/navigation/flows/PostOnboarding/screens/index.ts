@@ -5,6 +5,7 @@ export { default as HomeScreen } from './Home';
 export { default as MatchProfileScreen } from './MatchProfile';
 export { default as MatchSuccessScreen } from './MatchSuccess';
 export { default as MatchSuggestionScreen } from './MatchSuggestion';
+export { default as MatchRizzScreen } from './MatchRizz';
 export { default as MemePreferencesScreen } from './MemePreferences';
 export { default as SettingsScreen } from './Settings';
 export { default as UserProfileScreen } from './UserProfile';

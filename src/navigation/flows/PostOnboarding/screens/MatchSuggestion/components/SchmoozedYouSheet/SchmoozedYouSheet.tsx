@@ -12,16 +12,10 @@ import type { Props } from './types';
 import { AnimatedRings } from '../../../MatchSuccess/components';
 import { Image } from 'expo-image';
 import Animated, { Easing, FadeIn } from 'react-native-reanimated';
-import { useMatchSuggestionsQuery } from '@hooks';
 
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
-const SchmoozedYouSheet = ({ navigateToSwipeMemes }: Props) => {
-  const { data: matchList = [] } = useMatchSuggestionsQuery({
-    select: (data) => data.pendingMatchList,
-    notifyOnChangeProps: ['data'],
-  });
-
+const SchmoozedYouSheet = ({ navigateToSwipeMemes, name, photoUrl }: Props) => {
   const wrapperStyles = { paddingTop: dimensions[8] };
   const AnimatedImage = Animated.createAnimatedComponent(Image);
 
@@ -35,19 +29,16 @@ const SchmoozedYouSheet = ({ navigateToSwipeMemes }: Props) => {
         </View>
         <Show
           fallback={<ActivityIndicator animating size={'large'} />}
-          when={matchList.length > 0}
+          when={!!(name && photoUrl)}
         >
           <>
             <View style={{ gap: 20, flexDirection: 'column' }}>
               <StyledText style={{ textAlign: 'center' }} variant="h3">
-                You schmoozed {matchList[0].otherUserProfile.firstName}
+                You schmoozed {name}
               </StyledText>
               <AnimatedRings colorScheme="green">
                 <Animated.View style={styles.ringView}>
-                  <Image
-                    source={matchList[0].otherUserProfile.userMedia[0].photoUrl}
-                    style={styles.image}
-                  />
+                  <Image source={photoUrl} style={styles.image} />
                   <AnimatedImage
                     source={require('@images/match-recommendation-screen/schmoozeBadge.webp')}
                     style={styles.badge}

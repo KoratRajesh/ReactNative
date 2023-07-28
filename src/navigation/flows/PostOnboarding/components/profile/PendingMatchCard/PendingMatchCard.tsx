@@ -1,4 +1,4 @@
-import { Dimensions, View } from 'react-native';
+import { View } from 'react-native';
 import Reanimated, {
   useAnimatedStyle,
   useSharedValue,
@@ -19,19 +19,29 @@ import styles from './styles';
 import { colors } from '@foundation';
 
 import type { Props } from './types';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ActionModal } from './components';
 import { Image } from 'expo-image';
 import CountBadge from '@navigation/flows/PostOnboarding/screens/Home/screens/SchmoozedYouMatches/components/CountBadge/CountBadge';
+import { ScrollToComponent, ViewOffsets } from './components/CardContent/types';
 
 const PendingMatchCard = ({ data, variant, onAction, openUgcSheet }: Props) => {
   const [showRive, setShowRive] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [timer, setTimer] = useState(0);
   const [showRizz, setShowRizz] = useState(false);
-  console.log(showRizz);
+
+  const [offsets, setOffsets] = useState<{ [key: string]: ViewOffsets }>({});
+  const setOffsetsState = (
+    component: ScrollToComponent,
+    event: ViewOffsets
+  ) => {
+    const temp = { ...offsets };
+    setOffsets({ ...temp, [component]: event });
+  };
+  console.log('showRizz', showRizz);
 
   const { mutateAsync } = useInitDataMutation();
   const { data: config } = useFetchInitData({
@@ -42,13 +52,9 @@ const PendingMatchCard = ({ data, variant, onAction, openUgcSheet }: Props) => {
   const onTouchStart = async () => {
     // TODO: remove this if check
     if (config && !config.ufoLaunched) {
-      scrollRef.current?.scrollTo({
-        animated: true,
-        y: ((Dimensions.get('screen').width - 40) * 4) / 3,
-      });
+      scrollToComponent('humorMatchCard');
       setShowRive(true);
       setShowBlockingView(true);
-
       await mutateAsync({ ufoLaunched: true });
     }
   };
@@ -80,7 +86,6 @@ const PendingMatchCard = ({ data, variant, onAction, openUgcSheet }: Props) => {
     onAction('schmooze');
   };
   const snoozeMatch = async () => {
-    // scrollRef.current?.scrollTo({ y: 0, animated: true });
     onAction('snooze');
   };
 
@@ -109,6 +114,22 @@ const PendingMatchCard = ({ data, variant, onAction, openUgcSheet }: Props) => {
       opacity: floatingButtonOpacity.value,
     };
   });
+  const scrollToComponent = useCallback(
+    (component: ScrollToComponent) => {
+      if (offsets[component]) {
+        const { y } = offsets[component];
+        scrollRef.current?.scrollTo({
+          animated: true,
+          y,
+        });
+      }
+    },
+    [offsets]
+  );
+
+  useEffect(() => {
+    // TODO: remove this if check
+  }, []);
 
   return (
     <Reanimated.View style={styles.wrapper}>
@@ -132,6 +153,8 @@ const PendingMatchCard = ({ data, variant, onAction, openUgcSheet }: Props) => {
             data={data}
             openUgcSheet={openUgcSheet}
             schmoozeMatch={schmoozeMatch}
+            scrollToComponent={scrollToComponent}
+            setOffsetsState={setOffsetsState}
             setShowRive={setShowRive}
             showRive={showRive}
             snoozeMatch={snoozeMatch}

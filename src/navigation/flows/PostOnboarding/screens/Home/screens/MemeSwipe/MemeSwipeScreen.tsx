@@ -86,7 +86,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     if (forceUpdate) {
-      console.log('force update', forceUpdate);
       forceUpdateRef.current?.present();
     }
   }, [forceUpdate]);
@@ -375,11 +374,9 @@ const ContentContainer = ({
   const appState = useRef(AppState.currentState);
 
   AppState.addEventListener('change', (status) => {
-    console.log(status);
     if (appState.current.match(/inactive|background/) && status === 'active') {
       appState.current = status;
 
-      console.log('invalidate');
       if (new Date().getTime() - backgroundTime.getTime() > 1000 * 60 * 2) {
         queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
         queryClient.invalidateQueries({

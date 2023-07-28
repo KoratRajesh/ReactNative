@@ -147,16 +147,6 @@ const saveMemeStatus = async ({
   // Time for which the meme was displayed to the user (in seconds).
   const screenTime = (new Date().getTime() - shownAt.getTime()) / 1000;
 
-  console.log(
-    JSON.stringify({
-      meta,
-      screen_time: screenTime,
-      post_bucket: bucket,
-      tags: tags,
-      reportReason,
-    })
-  );
-
   const { success } = await fetcher<SaveMemeStatusAPIRawResponse>(
     `${PATH_PREFIX}/interact/${memeId}/${action}`,
     {

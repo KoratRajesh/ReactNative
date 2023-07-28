@@ -32,6 +32,7 @@ import { styles } from './styles';
 import type { Props, SingleMeme } from './types';
 import {
   useFetchMemeOfficerData,
+  useFetchUgcMemes,
   useFetchUgcTags,
   useUploadMemeMutation,
 } from '@hooks';
@@ -47,6 +48,7 @@ const AddTag = ({ navigation, route }: Props) => {
     select: (data) =>
       data.filter((section) => section.sectionType === 'SELECTABLE'),
   });
+  const { refetch } = useFetchUgcMemes();
 
   const { data: user } = useFetchMemeOfficerData({});
 
@@ -54,7 +56,10 @@ const AddTag = ({ navigation, route }: Props) => {
 
   const { top } = useSafeAreaInsets();
   const { mutateAsync } = useUploadMemeMutation({
-    onSuccess: () => navigation.navigate('MemeProfile', { canGoBack: false }),
+    onSuccess: () => {
+      navigation.navigate('MemeProfile', { canGoBack: false });
+      refetch();
+    },
   });
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const initialState = {

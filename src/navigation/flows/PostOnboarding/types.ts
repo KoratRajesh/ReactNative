@@ -21,6 +21,7 @@ const PostOnboardingFlowRoutes = [
   'MatchSuccess',
   'MatchSuggestion',
   'MemePreferences',
+  'MAtchRizz',
   'Settings',
   'Shared',
   'UserProfile',
@@ -53,6 +54,7 @@ type PostOnboardingFlowStackParamList = {
   UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;
   Shared: NavigatorScreenParams<SharedScreenStackParamList>;
+  MatchRizz: undefined;
 };
 
 export { PostOnboardingFlowRoutes };
