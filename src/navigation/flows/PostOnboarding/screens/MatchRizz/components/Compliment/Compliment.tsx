@@ -2,11 +2,12 @@ import { View } from 'react-native';
 import styles from './styles';
 import { Image } from 'expo-image';
 import { IconButton, StyledText } from '@components';
+import { Props } from './types';
 
-const Compliment = () => {
+const Compliment = ({ photo }: Props) => {
   return (
     <View style={styles.wrapper}>
-      <Image style={styles.image} />
+      <Image source={photo} style={styles.image} />
       <StyledText style={styles.text} variant="b1-m">
         Add your compliment
       </StyledText>

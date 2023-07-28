@@ -27,7 +27,13 @@ import { Image } from 'expo-image';
 import CountBadge from '@navigation/flows/PostOnboarding/screens/Home/screens/SchmoozedYouMatches/components/CountBadge/CountBadge';
 import { ScrollToComponent, ViewOffsets } from './components/CardContent/types';
 
-const PendingMatchCard = ({ data, variant, onAction, openUgcSheet }: Props) => {
+const PendingMatchCard = ({
+  data,
+  variant,
+  onAction,
+  openUgcSheet,
+  navigateToRizz,
+}: Props) => {
   const [showRive, setShowRive] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [timer, setTimer] = useState(0);
@@ -181,7 +187,7 @@ const PendingMatchCard = ({ data, variant, onAction, openUgcSheet }: Props) => {
                 style={styles.floatingButtonIcon}
               />
             }
-            onPress={() => schmoozeMatch(true)}
+            onPress={navigateToRizz}
           />
         </Reanimated.View>
         {showBlockingView ? (
