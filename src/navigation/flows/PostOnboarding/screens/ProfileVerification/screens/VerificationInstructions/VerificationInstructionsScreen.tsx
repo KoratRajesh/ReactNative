@@ -27,7 +27,7 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
 
   const isFocused = useIsFocused();
   const instructions = [
-    'Choose well-lit environment',
+    'Choose a well-lit environment',
     'Avoid harsh glare and backlighting',
     'Face the camera directly',
     'Remove sunglasses,caps and masks',
@@ -81,6 +81,7 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
             size="md"
             onPress={navigateToPreviousScreen}
           />
+          <StyledText variant="h2">Steps</StyledText>
         </View>
         <StyledText variant="h4">To do</StyledText>
         <View style={styles.videoWrapper}>

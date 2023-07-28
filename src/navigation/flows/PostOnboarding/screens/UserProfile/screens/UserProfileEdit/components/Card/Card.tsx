@@ -212,7 +212,7 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
               flexWrap: 'wrap',
             }}
           >
-            Having badge makes your profile appealing to other schmoozers
+            Schmoozers with verified profiles get more matches
           </StyledText>
         </View>
         <View
@@ -257,7 +257,7 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
               flexWrap: 'wrap',
             }}
           >
-            Verification selfie will be private and never shared in your profile
+            Verification selfie will be private and never shown in your profile
           </StyledText>
         </View>
 

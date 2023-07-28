@@ -196,6 +196,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
       return;
     }
     if (result.faces.length !== 1) {
+      setMedia([]);
       dispatch({ type: 'FACE_DETECTED', payload: 'no' });
       return;
     }
@@ -375,6 +376,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
         if (cameraRef.current) {
           const picture = await cameraRef.current.takePictureAsync({
             base64: true,
+            quality: 0.1,
           });
           try {
             const url = await uploadImageToCloudinary({
@@ -498,16 +500,17 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
           <Camera
             ref={cameraRef}
             type={CameraType.front}
+            zoom={0}
             faceDetectorSettings={{
-              mode: FaceDetectorMode.accurate,
+              mode: FaceDetectorMode.fast,
               detectLandmarks: FaceDetectorLandmarks.all,
               runClassifications: FaceDetectorClassifications.all,
-              minDetectionInterval: 125,
+              minDetectionInterval: 200,
               tracking: false,
             }}
             style={{
-              flex: 1,
-              height: '100%',
+              // flex: 1,
+              height: (16 / 9) * windowWidth,
               width: '100%',
             }}
             onFacesDetected={onFacesDetected}

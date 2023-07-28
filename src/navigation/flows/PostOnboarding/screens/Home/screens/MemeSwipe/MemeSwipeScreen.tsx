@@ -347,7 +347,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
               <Image
                 style={styles.verificationRejectionImage}
                 source={
-                  user && user?.userMedia.length > 0
+                  user && user.userMedia && user?.userMedia.length > 0
                     ? user.userMedia[0].photoUrl
                     : ''
                 }
@@ -368,12 +368,13 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
                 color: colors.onyx,
               }}
             >
-              Looks like your photos failed our moderation process. Try
-              uploading a your new & clear image of just yourself
+              Your face might not be clear during the verification, OR the
+              person in the verification process may not have matched with the
+              photos in your profile.
             </StyledText>
             <View>
               <BaseButton
-                label="Reverify"
+                label="Retry Verification"
                 size="lg"
                 onPress={() => {
                   navigation.navigate('ProfileVerification', {

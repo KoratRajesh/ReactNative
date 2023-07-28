@@ -22,7 +22,7 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
   const ctaText = {
     NA: 'Verify your profile',
     UNDER_REVIEW: 'Verification under review',
-    VERIFIED: 'You are verified',
+    VERIFIED: 'Your profile is verified',
     REJECTED: 'Verification failed',
   };
 
