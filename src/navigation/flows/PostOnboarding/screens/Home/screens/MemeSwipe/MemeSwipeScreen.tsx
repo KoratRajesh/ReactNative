@@ -1,4 +1,13 @@
-import { AppState, Dimensions, Linking, Platform, View } from 'react-native';
+import {
+  AppState,
+  Dimensions,
+  Linking,
+  Modal,
+  Platform,
+  Pressable,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import { Image } from 'expo-image';
@@ -12,6 +21,7 @@ import {
   PlusIcon,
   StyledText,
   BaseButton,
+  ArrowIcon,
 } from '@components';
 import {
   CardStack,
@@ -33,14 +43,16 @@ import {
   useFetchInitData,
   useFetchMemeOfficerData,
   useForceUpdateQuery,
+  useInitDataMutation,
   useMatchEquationQuery,
   useSwipeableContent,
   useSwipeContentMutation,
+  useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
 
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import styles from './styles';
 
 import type { MemeSwipeAction, Props } from './types';
@@ -65,8 +77,31 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
+
+  const { data: user } = useUserDetailsQuery();
+
+  const { mutateAsync } = useInitDataMutation();
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!user || !config) return;
+    console.log(user?.verificationState, config?.rejectedModalShown);
+
+    if (
+      !!user &&
+      user.verificationState === 'REJECTED' &&
+      !!config &&
+      !config.rejectedModalShown
+    ) {
+      mutateAsync({ rejectedModalShown: true });
+      setIsModalOpen(true);
+    }
+  }, [config, user, mutateAsync]);
+
   const navigateToProfileScreen = () =>
     navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
+
   const navigateToMemePreferencesScreen = () =>
     navigation.navigate('MemePreferences');
   const navigateToMemeProfile = () => {
@@ -170,6 +205,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   });
 
   const reportOptionsSheetRef = useRef<BottomSheetRef>(null);
+
+  const { width } = useWindowDimensions();
 
   const onLongPressMeme = (item: MemeSwipeableItem) => {
     if (item.isPromo) {
@@ -289,6 +326,110 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       >
         <ForceUpdateBottomSheetContent />
       </BottomSheet>
+      <Modal transparent visible={isModalOpen}>
+        <Pressable
+          style={styles.rejectedModalWrapper}
+          onPress={() => {
+            setIsModalOpen(false);
+          }}
+        >
+          <View
+            style={{
+              backgroundColor: colors.white,
+              width: '100%',
+              padding: 20,
+              position: 'absolute',
+              bottom: 40,
+              alignContent: 'center',
+              justifyContent: 'center',
+              borderRadius: borderRadii['md'],
+              gap: 16,
+            }}
+          >
+            <Show when={!!user}>
+              <Image
+                source={
+                  user && user.userMedia && user?.userMedia.length > 0
+                    ? user.userMedia[0].photoUrl
+                    : ''
+                }
+                style={[
+                  styles.verificationRejectionImage,
+                  {
+                    width: width - 80,
+                  },
+                ]}
+              />
+            </Show>
+            <Image
+              source={require('@assets/images/profile-verification-screen/rejected-icon-large.webp')}
+              style={{
+                height: 40,
+                width: 40,
+                position: 'absolute',
+                top: width - 140,
+                right: 40,
+                overflow: 'visible',
+              }}
+            />
+            <StyledText
+              variant="h4"
+              style={{
+                textAlign: 'center',
+              }}
+            >
+              Verification Failed!
+            </StyledText>
+            <StyledText
+              variant="b2-m"
+              style={{
+                textAlign: 'center',
+                color: colors.onyx,
+              }}
+            >
+              Your face might not be clear during the verification, OR the
+              person in the verification process may not have matched with the
+              photos in your profile.
+            </StyledText>
+            <View>
+              <BaseButton
+                label="Retry Verification"
+                size="lg"
+                onPress={() => {
+                  setIsModalOpen(false);
+                  navigation.navigate('ProfileVerification', {
+                    screen: 'VerificationInstructions',
+                  });
+                }}
+              />
+            </View>
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'center',
+              }}
+            >
+              <Pressable
+                onPress={() => {
+                  setIsModalOpen(false);
+                  navigation.navigate('UserProfile', {
+                    screen: 'UserProfileEdit',
+                  });
+                }}
+              >
+                <StyledText
+                  style={{
+                    color: colors.blueTypo,
+                  }}
+                >
+                  Upload new photo
+                </StyledText>
+              </Pressable>
+              <ArrowIcon color={colors.blueTypo} />
+            </View>
+          </View>
+        </Pressable>
+      </Modal>
     </MemeShareSheetProvider>
   );
 };

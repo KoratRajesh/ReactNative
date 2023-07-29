@@ -71,6 +71,7 @@ const Form = ({ phoneNumber }: Props) => {
       });
       if (confirmationValue && otp.length === OTP_LENGTH) {
         setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
+
         await signInWithOTP(otp, confirmationValue);
       }
     } catch (error) {

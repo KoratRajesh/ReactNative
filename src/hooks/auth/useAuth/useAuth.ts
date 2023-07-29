@@ -32,10 +32,11 @@ const useAuth = create<Auth>((set, get) => ({
       return;
     }
     try {
-      const { isOnboardingComplete, isWhitelistedUser } = await getUserProfile({
-        authToken: authToken as string,
-      });
-
+      const { isOnboardingComplete, isWhitelistedUser, userId } =
+        await getUserProfile({
+          authToken: authToken as string,
+        });
+      AnalyticsManager.registerUserProperties({ user_id: userId });
       set({
         token: authToken,
         meta: {
@@ -57,6 +58,7 @@ const useAuth = create<Auth>((set, get) => ({
   },
   listenToFirebaseAuthState: (callback) => auth().onAuthStateChanged(callback),
   signInWithUserDetails: async (userDetails) => {
+    console.log('signing in with user details');
     const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
       await signInToServer(userDetails);
     AnalyticsManager.registerUserProperties({ user_id: userId });
@@ -171,7 +173,6 @@ const useAuth = create<Auth>((set, get) => ({
       if (!credential) {
         throw new Error('Could not obtain credential for the user.');
       }
-
       // const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
       //   await signInToServer(credential.user);
       // AnalyticsManager.registerUserProperties({ user_id: userId });
