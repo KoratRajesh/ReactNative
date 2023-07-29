@@ -11,7 +11,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
-    marginTop: dimensions[4],
   },
   instructionImage: {
     borderTopRightRadius: borderRadii['sm'],

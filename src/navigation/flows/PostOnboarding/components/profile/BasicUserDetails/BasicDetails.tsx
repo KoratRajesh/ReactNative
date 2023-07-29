@@ -1,20 +1,40 @@
 import { View } from 'react-native';
 
+import { Image } from 'expo-image';
+
 import { Show, StyledText } from '@components';
 
 import styles from './styles';
 
 import { Props } from './types';
 
-const BasicDetails = ({ age, children, name, pronouns, style }: Props) => {
+const BasicDetails = ({
+  age,
+  children,
+  name,
+  pronouns,
+  style,
+  isVerified,
+}: Props) => {
   const pronounsLabel = pronouns ? pronouns.join(', ') : null;
-
+  console.log(isVerified);
   return (
     <View style={[styles.wrapper, style]}>
       <View style={styles.namePronounsWrapper}>
-        <StyledText style={styles.name} variant="h2">
-          {name}, {age}
-        </StyledText>
+        <View style={styles.nameWrapper}>
+          <StyledText style={styles.name} variant="h2">
+            {name}, {age}
+          </StyledText>
+          <Show when={isVerified}>
+            <Image
+              source={require('@assets/images/profile-verification-screen/verified-icon.webp')}
+              style={{
+                height: 20,
+                width: 20,
+              }}
+            />
+          </Show>
+        </View>
         <Show when={!!pronouns && pronouns.length > 0}>
           <StyledText style={styles.pronouns} variant="c1-m">
             {pronounsLabel}

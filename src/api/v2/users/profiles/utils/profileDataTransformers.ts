@@ -227,6 +227,12 @@ const convertProfileDataToPayload = (
     transformedData.user_media = userMedia;
   }
 
+  const userMediaVerification = userData.userMediaVerification
+    ? transformUserMediaToRawData(userData.userMediaVerification)
+    : null;
+  if (userMediaVerification) {
+    transformedData.user_media_verification = userMediaVerification;
+  }
   // Only register those entries which hold value or are set null explicitly.
   const filteredPayload = {};
   for (const key in transformedData) {

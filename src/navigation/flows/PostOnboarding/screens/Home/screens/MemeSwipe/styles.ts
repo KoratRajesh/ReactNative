@@ -101,7 +101,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     aspectRatio: 1 / 1,
     borderRadius: borderRadii['full'],
-    width: '90%',
   },
   wrapper: {
     flex: 1,

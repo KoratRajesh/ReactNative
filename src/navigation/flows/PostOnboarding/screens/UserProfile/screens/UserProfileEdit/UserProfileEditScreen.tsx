@@ -1,4 +1,4 @@
-import { Modal, Pressable, View } from 'react-native';
+import { Modal, Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import {
@@ -115,6 +115,8 @@ const VerificationResultModal = ({ onPressClose }) => {
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],
   });
+
+  const { width } = useWindowDimensions();
   if (!userMedia) {
     return <View />;
   }
@@ -154,6 +156,16 @@ const VerificationResultModal = ({ onPressClose }) => {
             marginTop: 20,
           }}
         />
+        <Image
+          source={require('@assets/images/profile-verification-screen/pending-icon.webp')}
+          style={{
+            position: 'absolute',
+            right: 40,
+            top: width - 120,
+            height: 60,
+            width: 60,
+          }}
+        />
         <StyledText
           variant="h3"
           style={{
@@ -172,7 +184,7 @@ const VerificationResultModal = ({ onPressClose }) => {
           We are currently reviewing your video. This should take few minutes to
           verify
         </StyledText>
-        <View style={{ width: '100%' }}>
+        <View style={{ width: '100%', marginTop: 20 }}>
           <BaseButton
             label="Continue"
             size="lg"

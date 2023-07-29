@@ -161,6 +161,7 @@ type UserProfilePayloadData = Partial<{
   watchlist: WatchlistPayloadData;
   work: string;
   is_whitelisted_user?: boolean;
+  user_media_verification: UserMediaRawData[];
   ugc_handle_name?: string;
 }>;
 
@@ -201,6 +202,7 @@ type SaveUserProfileAPIInputData = Nullable<
     pronouns: string[];
     school: string;
     userMedia: UserMedia[];
+    userMediaVerification: UserMedia[];
     watchlist: {
       entities: Array<{
         externalId: number;

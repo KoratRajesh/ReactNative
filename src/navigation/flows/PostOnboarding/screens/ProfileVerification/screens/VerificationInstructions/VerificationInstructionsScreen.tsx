@@ -44,7 +44,7 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(dimensions[10], bottom),
-    paddingTop: Math.max(top, dimensions[14]),
+    paddingTop: Math.max(top, dimensions[8]),
   };
 
   const onPress = async () => {

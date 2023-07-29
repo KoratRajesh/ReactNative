@@ -5,6 +5,7 @@ import {
   Modal,
   Platform,
   Pressable,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -205,6 +206,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
   const reportOptionsSheetRef = useRef<BottomSheetRef>(null);
 
+  const { width } = useWindowDimensions();
+
   const onLongPressMeme = (item: MemeSwipeableItem) => {
     if (item.isPromo) {
       return;
@@ -345,14 +348,30 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
           >
             <Show when={!!user}>
               <Image
-                style={styles.verificationRejectionImage}
                 source={
                   user && user.userMedia && user?.userMedia.length > 0
                     ? user.userMedia[0].photoUrl
                     : ''
                 }
+                style={[
+                  styles.verificationRejectionImage,
+                  {
+                    width: width - 80,
+                  },
+                ]}
               />
             </Show>
+            <Image
+              source={require('@assets/images/profile-verification-screen/rejected-icon-large.webp')}
+              style={{
+                height: 40,
+                width: 40,
+                position: 'absolute',
+                top: width - 140,
+                right: 40,
+                overflow: 'visible',
+              }}
+            />
             <StyledText
               variant="h4"
               style={{
