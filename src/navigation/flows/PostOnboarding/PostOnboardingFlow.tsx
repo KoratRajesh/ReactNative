@@ -53,7 +53,6 @@ const PostOnboardingFlow = () => {
   });
 
   useEffect(() => {
-    console.log('allowUxCam', allowUxCam);
     if (allowUxCam) {
       AnalyticsManager.startRecording();
     }
@@ -64,7 +63,6 @@ const PostOnboardingFlow = () => {
       RNUxcam.default.setUserIdentity(userId.toString());
     }
   }, [userId]);
-  console.log('userid', userId);
 
   const updateFCMToken = useCallback(async () => {
     const status = await NotificationManager.requestPermission();

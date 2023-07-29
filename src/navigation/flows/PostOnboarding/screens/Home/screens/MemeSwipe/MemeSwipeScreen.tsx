@@ -69,7 +69,7 @@ const MIN_MEMES_COUNT: number =
 const MemeSwipeScreen = ({ navigation }: Props) => {
   const createHandleRef = useRef<BottomSheetRef>(null);
   const { top } = useSafeAreaInsets();
-  const wrapperStyle = { paddingTop: Math.max(top, dimensions[8]) };
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[10]) };
   const {
     data: appAvailabilityStatus,
     isLoading: isAppAvailabilityStatusLoading,

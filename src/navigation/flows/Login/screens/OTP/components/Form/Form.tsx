@@ -39,9 +39,10 @@ const Form = ({ phoneNumber }: Props) => {
 
   useEffect(() => {
     const unsubscribe = listenToFirebaseAuthState(async (user) => {
-      if (user && isFocused) {
+      if (user && isFocused && !signingInData.isSigningIn) {
         try {
           console.log('user', user);
+          setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
 
           // setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
           await signInWithUserDetails(user);
@@ -52,10 +53,14 @@ const Form = ({ phoneNumber }: Props) => {
     });
 
     return () => {
-      unsubscribe;
+      unsubscribe();
     };
-  }, [isFocused, listenToFirebaseAuthState, signInWithUserDetails]);
-
+  }, [
+    isFocused,
+    listenToFirebaseAuthState,
+    signInWithUserDetails,
+    signingInData,
+  ]);
   const confirmationValue = useOTPConfirmationValue();
   const signInWithOTP = useAuth((auth) => auth.signInWithOtp);
   const verifyOTPAndSignIn = async () => {

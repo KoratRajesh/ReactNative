@@ -31,6 +31,7 @@ const useDeleteMemeMutation = ({ onError, onSuccess, ...options }: Options) => {
         abortSignal,
         id,
       });
+      return { success: true };
     },
     onError(error, variables, context) {
       if (onError) {
@@ -39,14 +40,23 @@ const useDeleteMemeMutation = ({ onError, onSuccess, ...options }: Options) => {
       Logger.error({ error: error as Error });
     },
     onSuccess: (data, { id }, context) => {
-      queryClient.setQueryData<UgcMeme[]>(
-        QueryKeyGenerator.MyUgcMemesData(),
-        (prev) => {
-          return prev
-            ? prev.filter((meme) => meme.ugcMemeId !== id)
-            : ([] as UgcMeme[]);
+      console.log('success');
+      queryClient.setQueryData<{
+        pages: { memes: UgcMeme[] }[];
+        pageParams: unknown[];
+      }>(QueryKeyGenerator.MyUgcMemesData(), (oldData) => {
+        if (!oldData) {
+          return oldData;
         }
-      );
+        const newData = oldData.pages
+          .flatMap((page) => page.memes)
+          .filter((meme) => meme.ugcMemeId !== id);
+        return {
+          pages: [{ memes: newData }],
+          pageParams: oldData.pageParams,
+        };
+      });
+      console.log('success2');
       if (onSuccess) {
         onSuccess(data, { id }, context);
       }

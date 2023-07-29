@@ -10,7 +10,6 @@ const FeaturedTitle = ({ navigateToMemeProfile, type, showButton }: Props) => {
   const { data: name } = useUserDetailsQuery({
     select: (data) => data.firstName,
   });
-  console.log(showButton);
   return (
     <View
       style={{

@@ -42,7 +42,6 @@ const Footer = ({ meme, deleteMeme }: Props) => {
   const client = useQueryClient();
 
   const onPressBookmark = async () => {
-    console.log('isFromFeed');
     if (isFromFeed) {
       if (isBookmarked) {
         deleteBookmarkMutation.mutateAsync({

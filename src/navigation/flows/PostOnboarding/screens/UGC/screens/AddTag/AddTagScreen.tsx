@@ -205,7 +205,7 @@ const AddTag = ({ navigation, route }: Props) => {
 
         // Call handleSuccess for the successful items before encountering an error
         if (!errorEncountered && i != memeData.length - 1) {
-          removeMeme(localMeme.uuid);
+          // Handle success and increase percentage
         }
       }
     } catch (error) {

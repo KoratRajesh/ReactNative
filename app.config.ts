@@ -116,7 +116,7 @@ const config: ExpoConfig = {
     //   foregroundImage: ADAPTIVE_ICON_PATH,
     //   backgroundColor: '#00000000',
     // },
-    versionCode: 100,
+    versionCode: 102,
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/google-services.json`,
     icon: ICON_PATH,
     package: ANDROID_BUNDLE_IDENTIFIER,
@@ -177,11 +177,32 @@ const config: ExpoConfig = {
         android: {
           kotlinVersion: '1.6.21',
           enableProguardInReleaseBuilds: true,
-          extraProguardRules:
-            '-keep public class com.horcrux.svg.** {*;} ' +
-            '-keep class com.swmansion.reanimated.** { *; } ' +
-            '-keep class com.facebook.react.turbomodule.** { *; } ' +
-            '-keep class expo.modules.** { *; }',
+          extraProguardRules: `
+            # Original Proguard rules
+        
+            -keep public class * implements com.bumptech.glide.module.LibraryGlideModule
+            -keep public class * implements com.bumptech.glide.module.GlideModule
+            -keep public class * extends com.bumptech.glide.module.AppGlideModule
+            -keep public enum com.bumptech.glide.load.ImageHeaderParser$** {
+                **[] $VALUES;
+                public *;
+            }
+            -dontwarn com.bumptech.glide.load.resource.bitmap.VideoDecoder
+            -keep public class * extends com.bumptech.glide.module.AppGlideModule
+            -keep public class expo.modules.image.svg.SVGModule
+            -keep class com.bumptech.glide.GeneratedAppGlideModuleImpl
+            -keep public class com.bumptech.glide.integration.webp.WebpImage { *; }
+            -keep public class com.bumptech.glide.integration.webp.WebpFrame { *; }
+            -keep public class com.bumptech.glide.integration.webp.WebpBitmapFactory { *; }
+            -keep public class com.bumptech.glide.requestThumbnailRequestCoordinator {
+                *;
+            }
+        
+            # Additional Proguard rules for Expo Image
+        
+            -keep public class expo.modules.imageloader.ImageLoaderModule
+            -keep public class expo.modules.imageloader.ImageLoaderModule$LoaderFactoryHolder
+          `,
         },
       },
     ],

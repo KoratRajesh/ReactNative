@@ -23,7 +23,7 @@ import SQLiteAdapter from '@nozbe/watermelondb/adapters/sqlite';
 
 import { migrations, schema, Message, Chatroom } from '@db';
 
-// Keep the splash screen visible till we hide it.
+// Keep the splash screen visible till we hide it...
 SplashScreen.preventAutoHideAsync();
 
 if (__DEV__) {

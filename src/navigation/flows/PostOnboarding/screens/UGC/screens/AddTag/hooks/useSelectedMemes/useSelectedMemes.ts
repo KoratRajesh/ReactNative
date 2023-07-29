@@ -121,7 +121,6 @@ const useSelectedMemes = (initialState: InitialState) => {
 
 const createInitialState = (initialState: InitialState) => {
   const transformedImageData: State[] = [];
-  console.log(initialState, 'initialState');
   if (initialState) {
     const { images, tags, searchTags } = initialState;
 

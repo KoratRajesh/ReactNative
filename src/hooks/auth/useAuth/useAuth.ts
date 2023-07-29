@@ -173,7 +173,6 @@ const useAuth = create<Auth>((set, get) => ({
       if (!credential) {
         throw new Error('Could not obtain credential for the user.');
       }
-      console.log('credential');
       // const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
       //   await signInToServer(credential.user);
       // AnalyticsManager.registerUserProperties({ user_id: userId });
