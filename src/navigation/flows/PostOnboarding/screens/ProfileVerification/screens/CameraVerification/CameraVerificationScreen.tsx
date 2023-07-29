@@ -211,7 +211,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
   const onFacesDetected = async (result: FaceDetectionResult) => {
     // 1. There is only a single face in the detection results.
     if (isModalVisible || !isLoaded.current || !detectFace.current) return;
-    console.log(result);
+
     if (state.processComplete || isModalVisible) {
       return;
     }
@@ -446,12 +446,11 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
             }
 
             setUploaded(true);
-            setIsCameraVisible(false);
+
             console.log('url', url);
           } catch (e) {
             console.log(e);
             setUploaded(true);
-            setIsCameraVisible(false);
           }
         } else {
           setTimeout(() => {
@@ -790,9 +789,11 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
                 width: 80,
               }}
             />
-          ) : (
+          ) : null}
+          {uploaded ? (
             <AnimatedLottieView
               autoPlay
+              loop={false}
               source={require('@lottie/profile-verification/success.json')}
               style={{
                 height: 160,
@@ -816,7 +817,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
                 }, 2000);
               }}
             />
-          )}
+          ) : null}
         </View>
       </Modal>
     </ScreenFrame>

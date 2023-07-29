@@ -1,3 +1,30 @@
+diff --git a/node_modules/expo-face-detector/android/src/main/java/expo/modules/facedetector/ExpoFaceDetector.kt b/node_modules/expo-face-detector/android/src/main/java/expo/modules/facedetector/ExpoFaceDetector.kt
+index c008615..deb3693 100644
+--- a/node_modules/expo-face-detector/android/src/main/java/expo/modules/facedetector/ExpoFaceDetector.kt
++++ b/node_modules/expo-face-detector/android/src/main/java/expo/modules/facedetector/ExpoFaceDetector.kt
+@@ -97,8 +97,9 @@ class ExpoFaceDetector(private val context: Context) : FaceDetectorInterface {
+     if (faceDetector == null) {
+       createFaceDetector()
+     }
++    try{
+     val image = InputImage.fromByteArray(imageData, width, height, rotation, IMAGE_FORMAT_NV21)
+-    if (minDetectionInterval <= 0 || minIntervalPassed()) {
++     if (minDetectionInterval <= 0 || minIntervalPassed()) {
+       lastDetectionMillis = System.currentTimeMillis()
+       faceDetector?.process(image)
+         ?.addOnCompleteListener(
+@@ -120,6 +121,11 @@ class ExpoFaceDetector(private val context: Context) : FaceDetectorInterface {
+     } else {
+       skipped.onSkipped("Skipped frame due to time interval.")
+     }
++    }catch(e:Exception){
++      skipped.onSkipped("Skipped frame due to time interval.")
++      return
++    }
++   
+   }
+ 
+   private fun faceDetectionHandler(transformer: Function<Face, Bundle>, complete: FacesDetectionCompleted, error: FaceDetectionError): OnCompleteListener<List<Face>?> =
 diff --git a/node_modules/expo-face-detector/ios/EXFaceDetector.podspec b/node_modules/expo-face-detector/ios/EXFaceDetector.podspec
 index ed661e3..6fd9459 100644
 --- a/node_modules/expo-face-detector/ios/EXFaceDetector.podspec
