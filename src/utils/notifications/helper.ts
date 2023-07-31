@@ -1,4 +1,6 @@
-import messaging from '@react-native-firebase/messaging';
+import messaging, {
+  FirebaseMessagingTypes,
+} from '@react-native-firebase/messaging';
 import { primitiveStorage, StorageKeys } from '@storage';
 
 export async function requestUserPermission() {
@@ -22,7 +24,11 @@ const getFCMToken = async () => {
   }
 };
 
-export const NotificationHandler = async () => {
+export const NotificationHandler = async ({
+  onMessage,
+}: {
+  onMessage: (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => void;
+}) => {
   // Assume a message-notification contains a "type" property in the data payload of the screen to open
   getFCMToken();
   messaging().onNotificationOpenedApp((remoteMessage) => {
@@ -46,6 +52,7 @@ export const NotificationHandler = async () => {
     });
 
   messaging().onMessage(async (remoteMessage) => {
+    onMessage(remoteMessage);
     console.log('foreground', remoteMessage);
   });
 
