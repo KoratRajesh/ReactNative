@@ -88,7 +88,7 @@ const App = () => {
   const { refetch } = useUserDetailsQuery();
   const handleMessage = (message: FirebaseMessagingTypes.RemoteMessage) => {
     console.log('handleMessage', message);
-    if (message.data) {
+    if (message.data && message.data['is_profile_verification_complete']) {
       refetch();
     }
   };
