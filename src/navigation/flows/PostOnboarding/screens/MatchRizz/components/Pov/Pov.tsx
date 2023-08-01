@@ -9,13 +9,12 @@ import Compliment from '../Compliment';
 import { dimensions } from '@foundation';
 import { useCallback, useRef, useState } from 'react';
 
-const PhotoDump = ({ povMemes }: Props) => {
+const Pov = ({ povMemes, name }: Props) => {
   const [visibleItems, setVisibleItems] = useState<PovMemes[]>([]);
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
     itemVisiblePercentThreshold: '90%',
   }).current;
-  console.log(visibleItems);
   // wrapped in useCallback so that re-renders doesnt recreate it
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
     setVisibleItems(viewableItems.map(({ item }) => item));
@@ -23,7 +22,7 @@ const PhotoDump = ({ povMemes }: Props) => {
 
   return (
     <View style={styles.wrapper}>
-      <StyledText variant="h4">Zeal & your compatibility</StyledText>
+      <StyledText variant="h4">{`${name}`} & your compatibility</StyledText>
       <FlatList
         horizontal
         contentContainerStyle={styles.scrollWrapper}
@@ -52,4 +51,4 @@ const PhotoDump = ({ povMemes }: Props) => {
   );
 };
 
-export default PhotoDump;
+export default Pov;

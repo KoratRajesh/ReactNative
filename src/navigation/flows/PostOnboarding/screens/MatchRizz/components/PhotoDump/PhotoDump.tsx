@@ -2,11 +2,11 @@ import { View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 import { Image } from 'expo-image';
 
-import { Divider, StyledText } from '@components';
+import { StyledText } from '@components';
 import { Props } from './types';
 import styles from './styles';
 import Compliment from '../Compliment';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import { useCallback, useRef, useState } from 'react';
 import { UserMedia } from '@types';
 
@@ -16,7 +16,6 @@ const PhotoDump = ({ photos, name }: Props) => {
     minimumViewTime: 100,
     itemVisiblePercentThreshold: '90%',
   }).current;
-  console.log(visibleItems);
   // wrapped in useCallback so that re-renders doesnt recreate it
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
     console.log('viewableItems', viewableItems);
@@ -49,9 +48,6 @@ const PhotoDump = ({ photos, name }: Props) => {
         <Compliment
           photo={visibleItems.length > 0 ? visibleItems[0].photoUrl : ''}
         />
-      </View>
-      <View style={{ marginTop: 8, paddingRight: 20 }}>
-        <Divider color={colors.dividerBlue} />
       </View>
     </View>
   );

@@ -5,4 +5,5 @@ export type PovMemes = {
 };
 export type Props = {
   povMemes: PovMemes[];
+  name: string;
 };

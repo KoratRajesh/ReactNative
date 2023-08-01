@@ -5,6 +5,7 @@ import { IconButton, StyledText } from '@components';
 import { Props } from './types';
 
 const Compliment = ({ photo }: Props) => {
+  console.log(typeof photo);
   return (
     <View style={styles.wrapper}>
       <Image source={photo} style={styles.image} />

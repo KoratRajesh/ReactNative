@@ -1,3 +1,12 @@
+import { ImageSource } from 'expo-image';
+
 export type Props = {
-  photo: string;
+  photo:
+    | string
+    | number
+    | string[]
+    | ImageSource
+    | ImageSource[]
+    | null
+    | undefined;
 };

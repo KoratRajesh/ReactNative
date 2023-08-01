@@ -119,7 +119,7 @@ interface WatchlistRaw {
   title: string;
   name: string;
   thumbnail_url: string;
-  type: string;
+  type: 'movies' | 'tv_shows';
 }
 
 export {

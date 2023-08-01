@@ -10,7 +10,7 @@ import { colors, dimensions } from '@foundation';
 import { useCallback, useRef, useState } from 'react';
 import { RegisteredWatchlistItem } from '@types';
 
-const PhotoDump = ({ bingeList, name }: Props) => {
+const BingeList = ({ bingeList, name }: Props) => {
   const [visibleItems, setVisibleItems] = useState<RegisteredWatchlistItem[]>(
     []
   );
@@ -60,4 +60,4 @@ const PhotoDump = ({ bingeList, name }: Props) => {
   );
 };
 
-export default PhotoDump;
+export default BingeList;
