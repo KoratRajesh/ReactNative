@@ -106,16 +106,16 @@ const Avatar = ({ collapseProgress, selfRectRef, onPress }: Props) => {
           </Animated.View>
         </View>
       </AnimatedPressable>
-      <Show when={!!data}>
-        <NameAgeLabel
-          additionalCollapsedLeftOffset={collapsedNameLeftOffset}
-          age={age}
-          collapseProgress={collapseProgress}
-          name={data?.firstName ?? ''}
-          parentFrameRef={selfRectRef}
-          onPress={onPress}
-        />
-      </Show>
+
+      <NameAgeLabel
+        additionalCollapsedLeftOffset={collapsedNameLeftOffset}
+        age={age}
+        collapseProgress={collapseProgress}
+        isVerified={data?.isProfileVerified}
+        name={data?.firstName ?? ''}
+        parentFrameRef={selfRectRef}
+        onPress={onPress}
+      />
     </>
   );
 };
@@ -127,6 +127,7 @@ const NameAgeLabel = ({
   name,
   parentFrameRef,
   onPress,
+  isVerified,
 }: NameAgeLabelProps) => {
   const [textWrapperSize, setTextWrapperSize] = useState({
     height: DEFAULT_BAR_HEIGHT,
@@ -205,7 +206,13 @@ const NameAgeLabel = ({
 
   return (
     <Animated.View style={nameWrapperStyle}>
-      <Pressable onPress={onPress}>
+      <Pressable
+        style={{
+          flexDirection: 'row',
+          gap: dimensions[2],
+        }}
+        onPress={onPress}
+      >
         <AnimatedStyledText
           style={textStyle}
           variant="h3"
@@ -213,6 +220,15 @@ const NameAgeLabel = ({
         >
           {name}, {age}
         </AnimatedStyledText>
+        <Show when={isVerified ?? false}>
+          <Image
+            source={require('@assets/images/profile-verification-screen/verified-icon.webp')}
+            style={{
+              height: 20,
+              width: 20,
+            }}
+          />
+        </Show>
       </Pressable>
     </Animated.View>
   );

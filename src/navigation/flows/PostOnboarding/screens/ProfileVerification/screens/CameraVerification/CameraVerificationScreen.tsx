@@ -19,7 +19,7 @@ import {
 } from 'expo-face-detector';
 import { uploadImageToCloudinary } from '@api';
 import { useUserDetailsMutation } from '@hooks';
-import { UserProfile } from '@types';
+import { UserMedia, UserProfile } from '@types';
 import { convertBase100ToHex, QueryKeyGenerator } from '@utils';
 import { useQueryClient } from '@providers';
 
@@ -182,11 +182,9 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
     }
   };
 
-  type VerificationPhoto = { side: string; imgData?: string };
+  type UserMediaSide = UserMedia & { side?: string };
 
-  const [media, setMedia] = useState<VerificationPhoto[]>(
-    [] as VerificationPhoto[]
-  );
+  const [media, setMedia] = useState<UserMediaSide[]>([] as UserMediaSide[]);
   const [state, dispatch] = useReducer(detectionReducer, initialState);
   //   const rollAngles = useRef<number[]>([]);
 
@@ -285,15 +283,17 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
         });
 
         try {
-          // const url = await uploadImageToCloudinary({
-          //   base64: `data:image/png;base64,${picture.base64 ?? ''}`,
-          //   type: 'USER_PIC',
-          // });
+          const url = await uploadImageToCloudinary({
+            base64: `data:image/png;base64,${picture.base64 ?? ''}`,
+            type: 'USER_PIC',
+          });
           setMedia((prev) => {
             if (!prev) {
               return [
                 {
-                  imgData: picture.base64,
+                  photoUrl: url,
+                  mediaType: 'verification',
+                  userMediaId: 0,
                   side,
                 },
               ];
@@ -301,12 +301,15 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
               return [
                 ...prev,
                 {
-                  imgData: picture.base64,
+                  photoUrl: url,
+                  mediaType: 'verification',
+                  userMediaId: 0,
                   side,
                 },
               ];
             }
           });
+          console.log('url', url);
         } catch (e) {
           console.log(e);
         }
@@ -391,92 +394,60 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     if (state.processComplete) {
+      setIsModalVisible(true);
       const takePhoto = async () => {
         const photo = media.filter((item) => item.side === 'front');
-        if (photo.length > 0 || isModalVisible) return;
+        if (photo.length > 0) return;
         if (media.length < 2) return;
-        setIsModalVisible(true);
+
         if (cameraRef.current) {
           const picture = await cameraRef.current.takePictureAsync({
             base64: true,
             quality: 0.1,
           });
           try {
-            // const url = await uploadImageToCloudinary({
-            //   base64: `data:image/png;base64,${picture.base64 ?? ''}`,
-            //   type: 'USER_PIC',
-            // });
+            const url = await uploadImageToCloudinary({
+              base64: `data:image/png;base64,${picture.base64 ?? ''}`,
+              type: 'USER_PIC',
+            });
             setMedia((prev) => {
               return [
                 ...prev,
                 {
-                  imgData: picture.base64,
+                  photoUrl: url,
+                  mediaType: 'verification',
+                  userMediaId: 0,
                   side: 'front',
                 },
               ];
             });
-            let requests = [] as Promise<string>[];
-            if (media.length === 2) {
-              requests = media.map((mediaData) => {
-                return uploadImageToCloudinary({
-                  base64: `data:image/png;base64,${mediaData.imgData ?? ''}`,
-                  type: 'USER_PIC',
-                });
-              });
-              requests.push(
-                uploadImageToCloudinary({
-                  base64: `data:image/png;base64,${picture.base64 ?? ''}`,
-                  type: 'USER_PIC',
-                })
-              );
-            } else {
-              requests = media.map((mediaData) => {
-                return uploadImageToCloudinary({
-                  base64: `data:image/png;base64,${mediaData.imgData ?? ''}`,
-                  type: 'USER_PIC',
-                });
-              });
-            }
-            try {
-              const urls = await Promise.all(requests);
-              const payload = urls.map((url) => {
-                return {
-                  mediaType: 'verification',
-                  photoUrl: url,
-                  userMediaId: 0,
-                };
-              });
+            const payload = media.map((item) => {
+              return {
+                mediaType: item.mediaType,
+                photoUrl: item.photoUrl,
+                userMediaId: item.userMediaId,
+              };
+            });
+            if (payload.length === 3) {
               await mutateAsync({
                 userMediaVerification: payload,
               });
-            } catch (e) {
-              console.log(e);
+            } else {
+              await mutateAsync({
+                userMediaVerification: [
+                  ...payload,
+                  {
+                    mediaType: 'verification',
+                    photoUrl: url,
+                    userMediaId: 0,
+                  },
+                ],
+              });
             }
-            // const payload = media.map((item) => {
-            //   return {
-            //     mediaType: item.mediaType,
-            //     photoUrl: item.photoUrl,
-            //     userMediaId: item.userMediaId,
-            //   };
-            // });
-            // if (payload.length === 3) {
-            //   await mutateAsync({
-            //     userMediaVerification: payload,
-            //   });
-            // } else {
-            //   await mutateAsync({
-            //     userMediaVerification: [
-            //       ...payload,
-            //       {
-            //         mediaType: 'verification',
-            //         photoUrl: url,
-            //         userMediaId: 0,
-            //       },
-            //     ],
-            //   });
-            // }
 
             setUploaded(true);
+
+            console.log('url', url);
           } catch (e) {
             console.log(e);
             setUploaded(true);
@@ -520,7 +491,6 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
     tooClose: `Face is too close, position your face\ninside the camera`,
     faceNotDetected: `Cannot detect your face`,
   };
-  console.log(state.faceDetected, state.faceTooBig);
   return (
     <ScreenFrame>
       <View style={[wrapperStyle, styles.wrapper]}>
@@ -841,8 +811,8 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
                     }
                   );
                   setIsModalVisible(false);
-                  navigation.pop();
-                  navigation.pop();
+                  navigation.popToTop();
+                  navigation.goBack();
                 }, 2000);
               }}
             />
