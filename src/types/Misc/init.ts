@@ -33,6 +33,7 @@ interface UserAppConfig {
   ufoLaunched: boolean;
   ugcTncAccepted: boolean;
   rejectedModalShown: boolean;
+  verificationDisclaimerShown: boolean;
 }
 
 interface Chat {

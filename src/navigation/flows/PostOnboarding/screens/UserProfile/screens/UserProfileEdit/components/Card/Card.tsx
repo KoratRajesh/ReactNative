@@ -27,6 +27,7 @@ import { ProfileVerificationTile } from '../ProfileVerificationTile';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
+import { useFetchInitData, useInitDataMutation } from '@hooks';
 
 const Card = ({ routeToProfileVerification }: Props) => {
   const bingeListFieldRef = useRef<FieldRef>(null);
@@ -38,6 +39,11 @@ const Card = ({ routeToProfileVerification }: Props) => {
   const workFieldRef = useRef<FieldRef>(null);
 
   const [isDisclaimerModalOpen, setIsDisclaimerModalOpen] = useState(false);
+
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+  const { mutate } = useInitDataMutation();
 
   const refMap = {
     Memes: memesFieldRef,
@@ -93,7 +99,12 @@ const Card = ({ routeToProfileVerification }: Props) => {
           <PhotoGallery />
           <ProfileVerificationTile
             onPress={() => {
-              setIsDisclaimerModalOpen(true);
+              if (!!config && !config.verificationDisclaimerShown) {
+                setIsDisclaimerModalOpen(true);
+                mutate({ verificationDisclaimerShown: true });
+              } else {
+                routeToProfileVerification();
+              }
             }}
           />
           <View style={styles.sectionDivider} />

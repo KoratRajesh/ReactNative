@@ -4,7 +4,7 @@ import { ResizeMode, Video } from 'expo-av';
 import { Image } from 'expo-image';
 
 import {
-  BackWithShaftIcon,
+  BackIcon,
   BaseButton,
   IconButton,
   ScreenFrame,
@@ -30,7 +30,7 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
     'Choose a well-lit environment',
     'Avoid harsh glare and backlighting',
     'Face the camera directly',
-    'Remove sunglasses,caps and masks',
+    'Remove sunglasses, caps, and masks',
   ];
 
   const renderBulletList = ({ item }) => {
@@ -77,10 +77,9 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.header}>
           <IconButton
+            colorScheme="white"
+            icon={<BackIcon color={colors.blueTypo} size={dimensions[4]} />}
             size="md"
-            icon={
-              <BackWithShaftIcon color={colors.blueTypo} size={dimensions[4]} />
-            }
             onPress={navigateToPreviousScreen}
           />
           <StyledText variant="h2">Steps</StyledText>
@@ -92,18 +91,18 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
             source={
               'https://res.cloudinary.com/schmooze/image/upload/v1687436052/sadfgdfas_e2lsbw.jpg'
             }
-          >
-            <Video
-              isLooping
-              isMuted
-              resizeMode={ResizeMode.CONTAIN}
-              shouldPlay={isFocused}
-              style={{ flex: 1 }}
-              source={{
-                uri: 'https://res.cloudinary.com/schmooze/video/upload/v1687434955/Face_rec_demo_vyu5o1.mov',
-              }}
-            />
-          </Image>
+          />
+
+          <Video
+            isLooping
+            isMuted
+            resizeMode={ResizeMode.CONTAIN}
+            shouldPlay={isFocused}
+            style={{ flex: 1, backgroundColor: colors.transparent }}
+            source={{
+              uri: 'https://res.cloudinary.com/schmooze/video/upload/v1687434955/Face_rec_demo_vyu5o1.mov',
+            }}
+          />
         </View>
         <View style={styles.instructionWrapper}>
           <Image

@@ -149,7 +149,7 @@ const PendingMatchCard = ({ data, variant, onAction, openUgcSheet }: Props) => {
           isModalVisible={isModalVisible}
           showRizz={showRizz}
           onModalPress={() => setIsModalVisible(true)}
-        /> */}
+      /> */}
         <Reanimated.View style={[styles.floatingButton, floatingButtonStyle]}>
           <FloatingButton
             icon={
