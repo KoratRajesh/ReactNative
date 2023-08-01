@@ -13,12 +13,19 @@ import { innerShadows } from '@foundation';
 
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { keychainStorage, StorageKeys } from '@storage';
 
 const GSignInButton = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const signInWithGoogle = useAuth((auth) => auth.signInWithGoogle);
   const signInUserWithGoogle = async () => {
+    const isBlacklisted = await keychainStorage.getItemAsync(
+      StorageKeys.IsBlacklisted
+    );
+    if (isBlacklisted) {
+      return;
+    }
     AnalyticsManager.logEvent({
       eventType: EventEnum.LoginScreen,
       eventName: 'Google Login Button',

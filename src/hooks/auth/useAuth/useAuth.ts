@@ -12,6 +12,7 @@ import { primitiveStorage, StorageKeys } from '@storage';
 import { Auth } from './types';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { getDeviceKey } from '@utils';
 
 const useAuth = create<Auth>((set, get) => ({
   token: null,
@@ -59,18 +60,29 @@ const useAuth = create<Auth>((set, get) => ({
   listenToFirebaseAuthState: (callback) => auth().onAuthStateChanged(callback),
   signInWithUserDetails: async (userDetails) => {
     console.log('signing in with user details');
-    const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
-      await signInToServer(userDetails);
-    AnalyticsManager.registerUserProperties({ user_id: userId });
-    primitiveStorage.set(StorageKeys.AuthToken, authToken);
-    primitiveStorage.set(
-      StorageKeys.IsOnboardingComplete,
-      isOnboardingComplete
-    );
-    set({
-      token: authToken,
-      meta: { isOnboardingComplete, isWhitelistedUser },
-    });
+    try {
+      const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
+        await signInToServer(userDetails);
+      AnalyticsManager.registerUserProperties({ user_id: userId });
+      primitiveStorage.set(StorageKeys.AuthToken, authToken);
+      primitiveStorage.set(
+        StorageKeys.IsOnboardingComplete,
+        isOnboardingComplete
+      );
+      set({
+        token: authToken,
+        meta: { isOnboardingComplete, isWhitelistedUser },
+      });
+    } catch (e) {
+      if (e.message === 'Blacklisted') {
+        await primitiveStorage.clearAll();
+        set({ token: null, meta: { isOnboardingComplete: null } });
+        if (!auth().currentUser) return;
+        await auth().signOut();
+        await GoogleSignin.signOut();
+        return;
+      }
+    }
   },
   sendOtpForNumber: async ({ countryCode, number, isResendAttempt }) => {
     try {
@@ -135,18 +147,31 @@ const useAuth = create<Auth>((set, get) => ({
       eventType: EventEnum.Login,
       eventName: 'Firebase Auth Successful',
     });
-    const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
-      await signInToServer(userDetails);
-    AnalyticsManager.registerUserProperties({ user_id: userId });
-    primitiveStorage.set(StorageKeys.AuthToken, authToken);
-    primitiveStorage.set(
-      StorageKeys.IsOnboardingComplete,
-      isOnboardingComplete
-    );
-    set({
-      token: authToken,
-      meta: { isOnboardingComplete, isWhitelistedUser },
-    });
+
+    try {
+      const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
+        await signInToServer(userDetails);
+      AnalyticsManager.registerUserProperties({ user_id: userId });
+      primitiveStorage.set(StorageKeys.AuthToken, authToken);
+      primitiveStorage.set(
+        StorageKeys.IsOnboardingComplete,
+        isOnboardingComplete
+      );
+      set({
+        token: authToken,
+        meta: { isOnboardingComplete, isWhitelistedUser },
+      });
+    } catch (e) {
+      if (e.message === 'Blacklisted') {
+        await primitiveStorage.clearAll();
+        set({ token: null, meta: { isOnboardingComplete: null } });
+        if (!auth().currentUser) return;
+        await auth().signOut();
+        getDeviceKey();
+        await GoogleSignin.signOut();
+        return;
+      }
+    }
   },
   signInWithGoogle: async () => {
     const userDetails = await signInFirebaseWithGoogle();
@@ -154,18 +179,29 @@ const useAuth = create<Auth>((set, get) => ({
       eventType: EventEnum.Login,
       eventName: 'Firebase Auth Successful',
     });
-    const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
-      await signInToServer(userDetails);
-    AnalyticsManager.registerUserProperties({ user_id: userId });
-    primitiveStorage.set(StorageKeys.AuthToken, authToken);
-    primitiveStorage.set(
-      StorageKeys.IsOnboardingComplete,
-      isOnboardingComplete
-    );
-    set({
-      token: authToken,
-      meta: { isOnboardingComplete, isWhitelistedUser },
-    });
+    try {
+      const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
+        await signInToServer(userDetails);
+      AnalyticsManager.registerUserProperties({ user_id: userId });
+      primitiveStorage.set(StorageKeys.AuthToken, authToken);
+      primitiveStorage.set(
+        StorageKeys.IsOnboardingComplete,
+        isOnboardingComplete
+      );
+      set({
+        token: authToken,
+        meta: { isOnboardingComplete, isWhitelistedUser },
+      });
+    } catch (e) {
+      if (e.message === 'Blacklisted') {
+        await primitiveStorage.clearAll();
+        set({ token: null, meta: { isOnboardingComplete: null } });
+        if (!auth().currentUser) return;
+        await auth().signOut();
+        await GoogleSignin.signOut();
+        return;
+      }
+    }
   },
   signInWithOtp: async (otp, confirmationResult) => {
     try {
