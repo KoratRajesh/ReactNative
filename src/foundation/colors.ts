@@ -93,6 +93,7 @@ const colors = {
   blueTypo: '#0F5E92',
   tfBlue: '#1576B8',
   handleColor: '#CBE4F5',
+  dividerBlue: '#D6E5EF',
   divider2: '#DEEDF7',
   divider1: '#87C0E6',
   disabledContentColor: '#5993BA',
