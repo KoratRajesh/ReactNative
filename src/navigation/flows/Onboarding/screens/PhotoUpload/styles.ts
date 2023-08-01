@@ -44,6 +44,8 @@ const styles = StyleSheet.create({
   },
   text: {
     color: colors.onyx,
+    flexWrap: 'wrap',
+    flex: 1,
   },
   tile: {
     flex: 1,

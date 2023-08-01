@@ -27,7 +27,15 @@ const styles = StyleSheet.create({
     padding: dimensions[4],
     width: '100%',
   },
-  videoImageWrapper: { borderRadius: borderRadii['sm'], flex: 1 },
+  videoImageWrapper: {
+    borderRadius: borderRadii['sm'],
+    bottom: 0,
+    flex: 1,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
   videoWrapper: {
     alignContent: 'center',
     borderRadius: borderRadii['sm'],

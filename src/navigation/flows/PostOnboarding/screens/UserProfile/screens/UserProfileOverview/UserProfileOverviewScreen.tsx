@@ -91,6 +91,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
             ref={scrollViewRef}
             contentContainerStyle={[wrapperStyle, styles.listWrapper]}
             decelerationRate="fast"
+            scrollEnabled={false}
             scrollEventThrottle={SINGLE_FRAME_DURATION_IN_MS}
           >
             <View

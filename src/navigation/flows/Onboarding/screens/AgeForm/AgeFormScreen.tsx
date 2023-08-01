@@ -58,7 +58,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
     const { day, month, year } = ageData;
     const currentAgeRef = ageRef.current;
 
-    if (day.length === 2 && month.length === 2 && year.length === 4) {
+    if (day.length === 2 && month.length >= 1 && year.length === 4) {
       const valid = currentAgeRef?.getIsValid();
       if (!valid) {
         setShowOnCalendar(false);
@@ -72,7 +72,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
       userData &&
       userData.firstName &&
       userData.firstName.length > 0 &&
-      userData.dob
+      !!userData.dob
     ) {
       const dob = userData.dob;
       const [day, month, year] = dob

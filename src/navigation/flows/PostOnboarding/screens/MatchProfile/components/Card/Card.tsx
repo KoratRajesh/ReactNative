@@ -63,6 +63,7 @@ const CardContent = ({ userData }: Props) => {
         >
           <BasicUserDetails
             age={getAge(new Date(otherUserProfile.dob))}
+            isVerified={otherUserProfile.isProfileVerified}
             name={otherUserProfile.firstName}
             pronouns={otherUserProfile.pronouns}
           />

@@ -15,4 +15,5 @@ export interface NameAgeLabelProps {
   name: string;
   parentFrameRef: Readonly<MutableRefObject<LayoutRectangle | null>>;
   onPress?: () => void;
+  isVerified?: boolean;
 }
