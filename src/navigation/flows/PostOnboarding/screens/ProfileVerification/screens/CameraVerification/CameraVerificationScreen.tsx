@@ -841,7 +841,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
                     }
                   );
                   navigation.goBack();
-                  navigation.goBack();
+                  if (navigation.canGoBack()) navigation.goBack();
                   setIsModalVisible(false);
                 }, 2000);
               }}
