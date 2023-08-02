@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Divider, ScreenFrame, Show } from '@components';
 import { colors, dimensions } from '@foundation';
 import { View } from 'react-native';
@@ -13,7 +14,8 @@ import {
 } from './components';
 import { useMatchSuggestionsQuery } from '@hooks';
 import { ScrollView } from 'react-native-gesture-handler';
-import { Props } from './types';
+import { Props, ScrollToComponent, ViewOffsets } from './types';
+
 const MatchRizz = ({ route }: Props) => {
   console.log(route.params);
   const { top, bottom } = useSafeAreaInsets();
@@ -26,13 +28,47 @@ const MatchRizz = ({ route }: Props) => {
     select: (state) => state.pendingMatchList,
   });
 
+  const [offsets, setOffsets] = useState<{ [key: string]: ViewOffsets }>({});
+  const scrollRef = useRef<ScrollView>(null);
+
+  const getHasData = (field?: string | Array<unknown>) => {
+    return !!field && field.length > 0;
+  };
+
+  const setOffsetsState = (
+    component: ScrollToComponent,
+    event: ViewOffsets
+  ) => {
+    const temp = { ...offsets };
+    setOffsets({ ...temp, [component]: event });
+  };
+  const scrollToComponent = useCallback(
+    (component: ScrollToComponent) => {
+      if (offsets[component]) {
+        const { y } = offsets[component];
+        scrollRef.current?.scrollTo({
+          animated: true,
+          y,
+        });
+      }
+    },
+    [offsets]
+  );
+
+  useEffect(() => {
+    setTimeout(() => {
+      scrollToComponent('artists');
+    }, 1000);
+  }, [scrollToComponent]);
+
   if (!matchList) {
     return null;
   }
   const name = matchList[0].otherUserProfile.firstName;
+  const { component, index } = route.params;
 
-  const getHasData = (field?: string | Array<unknown>) => {
-    return !!field && field.length > 0;
+  const getScrollToIndex = (section: ScrollToComponent) => {
+    return component === section && index ? index : -1;
   };
 
   return (
@@ -40,18 +76,36 @@ const MatchRizz = ({ route }: Props) => {
       <View style={[styles.wrapper, wrapperStyles]}>
         <Header />
         <ScrollView
+          ref={scrollRef}
           contentContainerStyle={styles.innerWrapper}
           showsVerticalScrollIndicator={false}
         >
-          <PhotoDump
-            name={name}
-            photos={matchList[0].otherUserProfile.userMedia}
-          />
+          <View
+            onLayout={(event) => {
+              const { height, y } = event.nativeEvent.layout;
+              console.log(height, y);
+              setOffsetsState('photoDump', { height, y });
+            }}
+          >
+            <PhotoDump
+              index={getScrollToIndex('photoDump')}
+              name={name}
+              photos={matchList[0].otherUserProfile.userMedia}
+            />
+          </View>
           <SectionDivider />
-          <PovMemes
-            name={name}
-            povMemes={matchList[0].matchCompatibility.pov}
-          />
+          <View
+            onLayout={(event) => {
+              const { height, y } = event.nativeEvent.layout;
+              setOffsetsState('povMemes', { height, y });
+            }}
+          >
+            <PovMemes
+              index={getScrollToIndex('povMemes')}
+              name={name}
+              povMemes={matchList[0].matchCompatibility.pov}
+            />
+          </View>
           <Show
             when={
               getHasData(matchList[0].otherUserProfile.bio) &&
@@ -60,29 +114,52 @@ const MatchRizz = ({ route }: Props) => {
           >
             <>
               <SectionDivider />
-              <Prompt
-                answer={matchList[0].otherUserProfile.bio}
-                name={name}
-                prompt={matchList[0].otherUserProfile.prompt}
-              />
+              <View
+                onLayout={(event) => {
+                  const { height, y } = event.nativeEvent.layout;
+                  setOffsetsState('prompts', { height, y });
+                }}
+              >
+                <Prompt
+                  answer={matchList[0].otherUserProfile.bio}
+                  name={name}
+                  prompt={matchList[0].otherUserProfile.prompt}
+                />
+              </View>
             </>
           </Show>
           <Show when={getHasData(matchList[0].otherUserProfile.watchlist)}>
             <>
               <SectionDivider />
-              <BingeList
-                bingeList={matchList[0].otherUserProfile.watchlist}
-                name={name}
-              />
+              <View
+                onLayout={(event) => {
+                  const { height, y } = event.nativeEvent.layout;
+                  setOffsetsState('watchList', { height, y });
+                }}
+              >
+                <BingeList
+                  bingeList={matchList[0].otherUserProfile.watchlist}
+                  index={getScrollToIndex('watchList')}
+                  name={name}
+                />
+              </View>
             </>
           </Show>
           <Show when={getHasData(matchList[0].otherUserProfile.artists)}>
             <>
               <SectionDivider />
-              <Playlist
-                name={name}
-                playlist={matchList[0].otherUserProfile.artists}
-              />
+              <View
+                onLayout={(event) => {
+                  const { height, y } = event.nativeEvent.layout;
+                  setOffsetsState('artists', { height, y });
+                }}
+              >
+                <Playlist
+                  index={getScrollToIndex('artists')}
+                  name={name}
+                  playlist={matchList[0].otherUserProfile.artists}
+                />
+              </View>
             </>
           </Show>
         </ScrollView>

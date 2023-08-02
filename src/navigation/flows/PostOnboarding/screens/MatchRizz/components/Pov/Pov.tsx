@@ -6,12 +6,13 @@ import { StyledText } from '@components';
 import { PovMemes, Props } from './types';
 import styles from './styles';
 import Compliment from '../Compliment';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 const CARD_WIDTH = Dimensions.get('window').width * 0.7;
 const SPACING_FOR_CARD_INSET = Dimensions.get('window').width * 0.1 - 10;
 
-const Pov = ({ povMemes, name }: Props) => {
+const Pov = ({ index, name, povMemes }: Props) => {
+  const flatListRef = useRef<FlatList>(null);
   const [visibleItems, setVisibleItems] = useState<PovMemes[]>([]);
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
@@ -25,11 +26,22 @@ const Pov = ({ povMemes, name }: Props) => {
     // contentInset alternative for Android
     paddingHorizontal: Platform.OS === 'android' ? SPACING_FOR_CARD_INSET : 0, // Horizontal spacing before and after the ScrollView
   };
+  useEffect(() => {
+    if (index >= 0) {
+      setTimeout(() => {
+        flatListRef.current?.scrollToIndex({
+          animated: true,
+          index,
+        });
+      }, 1000);
+    }
+  }, [index]);
 
   return (
     <View style={styles.wrapper}>
       <StyledText variant="h4">{`${name}`} & your compatibility</StyledText>
       <FlatList
+        ref={flatListRef}
         horizontal
         contentContainerStyle={extraStyles}
         data={povMemes}

@@ -1,6 +1,6 @@
 type UserMedia = {
-  mediaType: string;
+  mediaType: string; // remove it
   photoUrl: string;
-  userMediaId: number;
+  userMediaId: number; // change it to id
 };
 export default UserMedia;

@@ -6,13 +6,14 @@ import { StyledText } from '@components';
 import { Props } from './types';
 import styles from './styles';
 import Compliment from '../Compliment';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { UserMedia } from '@types';
 
 const CARD_WIDTH = Dimensions.get('window').width * 0.7;
 const SPACING_FOR_CARD_INSET = Dimensions.get('window').width * 0.1 - 10;
 
-const PhotoDump = ({ photos, name }: Props) => {
+const PhotoDump = ({ photos, name, index }: Props) => {
+  const flatListRef = useRef<FlatList>(null);
   const [visibleItems, setVisibleItems] = useState<UserMedia[]>([]);
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
@@ -21,14 +22,25 @@ const PhotoDump = ({ photos, name }: Props) => {
 
   // wrapped in useCallback so that re-renders doesnt recreate it
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
-    console.log('viewableItems', viewableItems);
     setVisibleItems(viewableItems.map(({ item }) => item));
   }, []);
+
+  useEffect(() => {
+    if (index >= 0) {
+      setTimeout(() => {
+        flatListRef.current?.scrollToIndex({
+          animated: true,
+          index,
+        });
+      }, 1000);
+    }
+  }, [index]);
 
   return (
     <View style={styles.wrapper}>
       <StyledText variant="h4">{`${name}'s photo dump`}</StyledText>
       <FlatList
+        ref={flatListRef}
         horizontal
         data={photos}
         decelerationRate={0}

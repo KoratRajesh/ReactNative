@@ -6,29 +6,42 @@ import { StyledText } from '@components';
 import { Props } from './types';
 import styles from './styles';
 import Compliment from '../Compliment';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { RegisteredArtist } from '@types';
 import { colors } from '@foundation';
 
 const CARD_WIDTH = Dimensions.get('window').width * 0.7;
 const SPACING_FOR_CARD_INSET = Dimensions.get('window').width * 0.1 - 10;
 
-const Playlist = ({ playlist, name }: Props) => {
+const Playlist = ({ index, name, playlist }: Props) => {
+  const flatListRef = useRef<FlatList>(null);
   const [visibleItems, setVisibleItems] = useState<RegisteredArtist[]>([]);
+
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
     itemVisiblePercentThreshold: '90%',
   }).current;
   // wrapped in useCallback so that re-renders doesnt recreate it
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
-    console.log('viewableItems', viewableItems);
     setVisibleItems(viewableItems.map(({ item }) => item));
   }, []);
+
+  useEffect(() => {
+    if (index >= 0) {
+      setTimeout(() => {
+        flatListRef.current?.scrollToIndex({
+          animated: true,
+          index,
+        });
+      }, 1000);
+    }
+  }, [index]);
 
   return (
     <View style={styles.wrapper}>
       <StyledText variant="h4">{`${name}'s playlist`}</StyledText>
       <FlatList
+        ref={flatListRef}
         horizontal
         data={playlist}
         decelerationRate={0}

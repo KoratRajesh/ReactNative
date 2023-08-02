@@ -159,7 +159,6 @@ const PendingMatchCard = ({
             data={data}
             openUgcSheet={openUgcSheet}
             schmoozeMatch={schmoozeMatch}
-            scrollToComponent={scrollToComponent}
             setOffsetsState={setOffsetsState}
             setShowRive={setShowRive}
             showRive={showRive}

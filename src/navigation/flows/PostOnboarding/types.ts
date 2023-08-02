@@ -10,6 +10,7 @@ import type {
 
 import type { ChatRoom } from '@types';
 import { InviteFlowStackParamList } from './screens/InviteFlow';
+import { ScrollToComponent } from './screens/MatchRizz/types';
 
 const PostOnboardingFlowRoutes = [
   'AllChats',
@@ -54,7 +55,7 @@ type PostOnboardingFlowStackParamList = {
   UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;
   Shared: NavigatorScreenParams<SharedScreenStackParamList>;
-  MatchRizz: { component: string; index?: number };
+  MatchRizz: { component: ScrollToComponent; index?: number };
 };
 
 export { PostOnboardingFlowRoutes };

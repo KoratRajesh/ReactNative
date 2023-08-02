@@ -23,7 +23,6 @@ export interface Props {
   setShowRive: Dispatch<SetStateAction<boolean>>;
   povAnimationComplete: () => void;
   openUgcSheet: () => void;
-  scrollToComponent: (component: ScrollToComponent) => void;
   setOffsetsState: (component: ScrollToComponent, event: ViewOffsets) => void;
 }
 export type ViewOffsets = {
