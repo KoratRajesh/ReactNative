@@ -112,9 +112,14 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
               <PendingMatchCard
                 isOnTop
                 data={matchProfileData!}
-                navigateToRizz={() => navigation.navigate('MatchRizz')}
                 openUgcSheet={openUgcSheet}
                 variant="green"
+                navigateToRizz={() =>
+                  navigation.navigate('MatchRizz', {
+                    component: 'photoDump',
+                    index: 0,
+                  })
+                }
                 onAction={reactToMatch}
               />
             </Show>

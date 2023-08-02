@@ -1,4 +1,4 @@
-import { Divider, ScreenFrame } from '@components';
+import { Divider, ScreenFrame, Show } from '@components';
 import { colors, dimensions } from '@foundation';
 import { View } from 'react-native';
 import styles from './styles';
@@ -13,8 +13,9 @@ import {
 } from './components';
 import { useMatchSuggestionsQuery } from '@hooks';
 import { ScrollView } from 'react-native-gesture-handler';
-
-const MatchRizz = () => {
+import { Props } from './types';
+const MatchRizz = ({ route }: Props) => {
+  console.log(route.params);
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[12]),
@@ -29,7 +30,10 @@ const MatchRizz = () => {
     return null;
   }
   const name = matchList[0].otherUserProfile.firstName;
-  console.log(matchList[0].otherUserProfile.watchlist);
+
+  const getHasData = (field?: string | Array<unknown>) => {
+    return !!field && field.length > 0;
+  };
 
   return (
     <ScreenFrame colors={[colors.white, colors.white]}>
@@ -48,22 +52,39 @@ const MatchRizz = () => {
             name={name}
             povMemes={matchList[0].matchCompatibility.pov}
           />
-          <SectionDivider />
-          <Prompt
-            answer={matchList[0].otherUserProfile.bio}
-            name={name}
-            prompt={matchList[0].otherUserProfile.prompt}
-          />
-          <SectionDivider />
-          <BingeList
-            bingeList={matchList[0].otherUserProfile.watchlist}
-            name={name}
-          />
-          <SectionDivider />
-          <Playlist
-            name={name}
-            playlist={matchList[0].otherUserProfile.artists}
-          />
+          <Show
+            when={
+              getHasData(matchList[0].otherUserProfile.bio) &&
+              getHasData(matchList[0].otherUserProfile.prompt)
+            }
+          >
+            <>
+              <SectionDivider />
+              <Prompt
+                answer={matchList[0].otherUserProfile.bio}
+                name={name}
+                prompt={matchList[0].otherUserProfile.prompt}
+              />
+            </>
+          </Show>
+          <Show when={getHasData(matchList[0].otherUserProfile.watchlist)}>
+            <>
+              <SectionDivider />
+              <BingeList
+                bingeList={matchList[0].otherUserProfile.watchlist}
+                name={name}
+              />
+            </>
+          </Show>
+          <Show when={getHasData(matchList[0].otherUserProfile.artists)}>
+            <>
+              <SectionDivider />
+              <Playlist
+                name={name}
+                playlist={matchList[0].otherUserProfile.artists}
+              />
+            </>
+          </Show>
         </ScrollView>
       </View>
     </ScreenFrame>
