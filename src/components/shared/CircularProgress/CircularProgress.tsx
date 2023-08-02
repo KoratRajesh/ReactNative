@@ -40,8 +40,8 @@ const CircularProgress = ({
           fill={colors.blueTypo}
           fontSize={14}
           textAnchor="middle"
-          x={20}
-          y={18}
+          x={size / 2 + 2}
+          y={size / 2 + 1}
         >
           0 {/* compliment count */}
         </Text>
