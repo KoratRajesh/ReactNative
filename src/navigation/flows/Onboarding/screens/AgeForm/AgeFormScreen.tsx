@@ -54,7 +54,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
     const { day, month, year } = ageData;
     const currentAgeRef = ageRef.current;
 
-    if (day.length === 2 && month.length >= 1 && year.length === 4) {
+    if (day.length >= 1 && month.length >= 1 && year.length === 4) {
       const valid = currentAgeRef?.getIsValid();
       if (!valid) {
         setShowOnCalendar(false);
