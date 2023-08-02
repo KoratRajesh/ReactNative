@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Dimensions, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 import { Image } from 'expo-image';
 
@@ -6,9 +6,11 @@ import { StyledText } from '@components';
 import { Props } from './types';
 import styles from './styles';
 import Compliment from '../Compliment';
-import { dimensions } from '@foundation';
 import { useCallback, useRef, useState } from 'react';
 import { UserMedia } from '@types';
+
+const CARD_WIDTH = Dimensions.get('window').width * 0.7;
+const SPACING_FOR_CARD_INSET = Dimensions.get('window').width * 0.1 - 10;
 
 const PhotoDump = ({ photos, name }: Props) => {
   const [visibleItems, setVisibleItems] = useState<UserMedia[]>([]);
@@ -16,6 +18,7 @@ const PhotoDump = ({ photos, name }: Props) => {
     minimumViewTime: 100,
     itemVisiblePercentThreshold: '90%',
   }).current;
+
   // wrapped in useCallback so that re-renders doesnt recreate it
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
     console.log('viewableItems', viewableItems);
@@ -27,17 +30,25 @@ const PhotoDump = ({ photos, name }: Props) => {
       <StyledText variant="h4">{`${name}'s photo dump`}</StyledText>
       <FlatList
         horizontal
-        contentContainerStyle={styles.scrollWrapper}
         data={photos}
+        decelerationRate={0}
         showsHorizontalScrollIndicator={false}
-        style={{ paddingLeft: dimensions[11] }}
+        snapToAlignment="center"
+        snapToInterval={CARD_WIDTH + 10} // Calculate the size for a card including marginLeft and marginRight
         viewabilityConfig={viewabilityConfig}
+        contentInset={{
+          // iOS ONLY
+          top: 0,
+          left: SPACING_FOR_CARD_INSET, // Left spacing for the very first card
+          bottom: 0,
+          right: SPACING_FOR_CARD_INSET, // Right spacing for the very last card
+        }}
         renderItem={({ item }) => {
           return (
             <Image
-              key={item.userMediaId}
+              key={item.photoUrl}
               source={item.photoUrl}
-              style={styles.image}
+              style={[styles.image, { width: CARD_WIDTH, margin: 5 }]}
             />
           );
         }}

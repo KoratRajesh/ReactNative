@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Dimensions, Platform, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 import { Image } from 'expo-image';
 
@@ -6,8 +6,10 @@ import { StyledText } from '@components';
 import { PovMemes, Props } from './types';
 import styles from './styles';
 import Compliment from '../Compliment';
-import { dimensions } from '@foundation';
 import { useCallback, useRef, useState } from 'react';
+
+const CARD_WIDTH = Dimensions.get('window').width * 0.7;
+const SPACING_FOR_CARD_INSET = Dimensions.get('window').width * 0.1 - 10;
 
 const Pov = ({ povMemes, name }: Props) => {
   const [visibleItems, setVisibleItems] = useState<PovMemes[]>([]);
@@ -19,23 +21,36 @@ const Pov = ({ povMemes, name }: Props) => {
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
     setVisibleItems(viewableItems.map(({ item }) => item));
   }, []);
+  const extraStyles = {
+    // contentInset alternative for Android
+    paddingHorizontal: Platform.OS === 'android' ? SPACING_FOR_CARD_INSET : 0, // Horizontal spacing before and after the ScrollView
+  };
 
   return (
     <View style={styles.wrapper}>
       <StyledText variant="h4">{`${name}`} & your compatibility</StyledText>
       <FlatList
         horizontal
-        contentContainerStyle={styles.scrollWrapper}
+        contentContainerStyle={extraStyles}
         data={povMemes}
+        decelerationRate={0}
         showsHorizontalScrollIndicator={false}
-        style={{ paddingLeft: dimensions[11] }}
+        snapToAlignment="center"
+        snapToInterval={CARD_WIDTH + 10} // Calculate the size for a card including marginLeft and marginRight
         viewabilityConfig={viewabilityConfig}
+        contentInset={{
+          // iOS ONLY
+          top: 0,
+          left: SPACING_FOR_CARD_INSET, // Left spacing for the very first card
+          bottom: 0,
+          right: SPACING_FOR_CARD_INSET, // Right spacing for the very last card
+        }}
         renderItem={({ item }) => {
           return (
             <Image
               key={item.contentUrl}
               source={item.contentUrl}
-              style={styles.image}
+              style={[styles.image, { width: CARD_WIDTH, margin: 5 }]}
             />
           );
         }}

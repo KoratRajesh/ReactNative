@@ -1,5 +1,10 @@
 import { View } from 'react-native';
-import { BackWithShaftIcon, StyledText, TopNavIconButton } from '@components';
+import {
+  BackWithShaftIcon,
+  CircularProgress,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
 import { dimensions } from '@foundation';
 import styles from './styles';
 
@@ -10,7 +15,7 @@ const Header = () => {
         <TopNavIconButton icon={<BackWithShaftIcon size={dimensions[4]} />} />
         <StyledText variant="h2">Rizz center</StyledText>
       </View>
-      <TopNavIconButton icon={<BackWithShaftIcon size={dimensions[4]} />} />
+      <CircularProgress percentage={1} size={36} strokeWidth={6.4} />
     </View>
   );
 };

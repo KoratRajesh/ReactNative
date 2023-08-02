@@ -4,9 +4,8 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   compliment: { marginTop: 8, paddingRight: 20 },
   image: {
-    aspectRatio: 1,
     borderRadius: dimensions[3],
-    width: 247,
+    height: 247,
   },
   scrollWrapper: {
     flexDirection: 'row',

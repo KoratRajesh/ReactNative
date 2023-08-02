@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Dimensions, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 import { Image } from 'expo-image';
 
@@ -6,9 +6,12 @@ import { StyledText } from '@components';
 import { Props } from './types';
 import styles from './styles';
 import Compliment from '../Compliment';
-import { colors, dimensions } from '@foundation';
 import { useCallback, useRef, useState } from 'react';
 import { RegisteredArtist } from '@types';
+import { colors } from '@foundation';
+
+const CARD_WIDTH = Dimensions.get('window').width * 0.7;
+const SPACING_FOR_CARD_INSET = Dimensions.get('window').width * 0.1 - 10;
 
 const Playlist = ({ playlist, name }: Props) => {
   const [visibleItems, setVisibleItems] = useState<RegisteredArtist[]>([]);
@@ -24,23 +27,37 @@ const Playlist = ({ playlist, name }: Props) => {
 
   return (
     <View style={styles.wrapper}>
-      <StyledText variant="h4">{`${name}'s binge list`}</StyledText>
+      <StyledText variant="h4">{`${name}'s playlist`}</StyledText>
       <FlatList
         horizontal
-        contentContainerStyle={styles.scrollWrapper}
         data={playlist}
+        decelerationRate={0}
         showsHorizontalScrollIndicator={false}
-        style={{ paddingLeft: dimensions[22] }}
+        snapToAlignment="center"
+        snapToInterval={CARD_WIDTH + 10} // Calculate the size for a card including marginLeft and marginRight
         viewabilityConfig={viewabilityConfig}
+        contentInset={{
+          // iOS ONLY
+          top: 0,
+          left: SPACING_FOR_CARD_INSET, // Left spacing for the very first card
+          bottom: 0,
+          right: SPACING_FOR_CARD_INSET, // Right spacing for the very last card
+        }}
         renderItem={({ item }) => {
           return (
             <View style={styles.bingeListItem}>
               <Image
                 key={item.id}
                 source={item.thumbnailUrl}
-                style={styles.image}
+                style={[
+                  styles.image,
+                  { width: CARD_WIDTH, margin: 5, backgroundColor: colors.red },
+                ]}
               />
-              <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+              <StyledText
+                style={{ color: colors.onyxBlue, marginLeft: 5 }}
+                variant="b2-m"
+              >
                 {item.name}
               </StyledText>
             </View>

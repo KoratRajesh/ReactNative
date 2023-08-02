@@ -5,14 +5,8 @@ const styles = StyleSheet.create({
   bingeListItem: { flexDirection: 'column', gap: dimensions[2] },
   compliment: { marginTop: 8, paddingRight: dimensions[5] },
   image: {
-    aspectRatio: 1,
     borderRadius: dimensions[3],
-    height: 159,
-  },
-  scrollWrapper: {
-    flexDirection: 'row',
-    gap: dimensions[4.5],
-    paddingRight: dimensions[23],
+    height: 247,
   },
   wrapper: {
     gap: dimensions[3],
