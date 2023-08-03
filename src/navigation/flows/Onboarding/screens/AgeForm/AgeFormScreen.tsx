@@ -19,17 +19,13 @@ import type { AgeRefProps, Props } from './types';
 import { useProfileProgress } from '../../hooks';
 import { getAge } from '@utils';
 import { formatNumber } from './utils';
-import {
-  useOnboardingStatus,
-  useUserDetailsMutation,
-  useUserDetailsQuery,
-} from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const AgeFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
-  const { isWhitelistedUser } = useOnboardingStatus();
+
   const { isLoading, mutateAsync } = useUserDetailsMutation();
 
   const { data: userData } = useUserDetailsQuery();
@@ -58,7 +54,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
     const { day, month, year } = ageData;
     const currentAgeRef = ageRef.current;
 
-    if (day.length === 2 && month.length >= 1 && year.length === 4) {
+    if (day.length >= 1 && month.length >= 1 && year.length === 4) {
       const valid = currentAgeRef?.getIsValid();
       if (!valid) {
         setShowOnCalendar(false);
@@ -113,11 +109,9 @@ const AgeFormScreen = ({ navigation }: Props) => {
             onPress: async () => {
               increaseProgress();
               await mutateAsync({ dob });
-              if (isWhitelistedUser) {
-                navigation.navigate('Profession');
-              } else {
-                navigation.navigate('Profession');
-              }
+
+              navigation.navigate('Profession');
+
               AnalyticsManager.logEvent({
                 eventType: EventEnum.OnboardingBasicDetails,
                 eventName: 'Age Pop-Up Confirm Button',
