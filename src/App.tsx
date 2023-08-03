@@ -13,16 +13,16 @@ import { Show, Toast as LocalToast, toastConfig } from '@components';
 
 import { DatabaseProvider, QueryProvider, ToastProvider } from '@providers';
 
-import { useInit, useUserDetailsQuery } from '@hooks';
+import { useInit } from '@hooks';
 
 import { colors } from '@foundation';
-import { NotificationHandler } from '@utils/notifications/helper';
 
 import { Database } from '@nozbe/watermelondb';
 import SQLiteAdapter from '@nozbe/watermelondb/adapters/sqlite';
 
 import { migrations, schema, Message, Chatroom } from '@db';
-import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
+
+import DeepLinking from '@navigation/DeepLinking';
 
 // Keep the splash screen visible till we hide it...
 SplashScreen.preventAutoHideAsync();
@@ -76,28 +76,16 @@ const App = () => {
       SplashScreen.hideAsync();
     }
   }, [isInitComplete]);
-  useEffect(() => {
-    NotificationHandler({
-      onMessage: (message) => {
-        handleMessage(message);
-      },
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
-  const { refetch } = useUserDetailsQuery();
-  const handleMessage = (message: FirebaseMessagingTypes.RemoteMessage) => {
-    console.log('handleMessage', message);
-    if (message.data && message.data['is_profile_verification_complete']) {
-      refetch();
-    }
-  };
+  // const { refetch } = useUserDetailsQuery();
 
   return (
     <>
       <StatusBar backgroundColor={colors.transparent} barStyle="dark-content" />
       <Show when={isInitComplete}>
-        <Navigator />
+        <DeepLinking>
+          <Navigator />
+        </DeepLinking>
       </Show>
     </>
   );

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
+import firestore from '@react-native-firebase/firestore';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FriendsTab, MatchesTab } from './tabs';
@@ -10,9 +11,11 @@ import { HeaderProfileButton } from '../../components';
 import { ArchiveIcon, TopNavIconButton, Show, StyledText } from '@components';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { useUpdateLastReadTimeMutation } from '@hooks';
+import { useCSChatRoomIdQuery, useUserDetailsQuery } from '@hooks';
 
 const MAX_CHATROOMS_VISIBLE = 10;
 const TABS = ['Matches', 'Friends'] as const;
@@ -20,7 +23,14 @@ const TABS = ['Matches', 'Friends'] as const;
 const ChatListScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
+  const { mutate } = useUpdateLastReadTimeMutation();
+  const { data: chatroomid } = useCSChatRoomIdQuery();
+  const { data: userId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
 
+  const [isUnread, setIsUnread] = useState(false);
   const [selectedTab, setSelectedTab] = useState<typeof TABS[number]>(TABS[0]);
   const changeSelectedTab = (tab: string) => {
     if (tab === 'Matches' || tab === 'Friends') {
@@ -33,8 +43,44 @@ const ChatListScreen = ({ navigation }: Props) => {
   };
 
   const navigateToCSChatRoom = () => {
+    if (chatroomid) {
+      mutate({
+        chatRoomId: chatroomid,
+        isCustomerSupport: true,
+      });
+    }
     navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
   };
+
+  useEffect(() => {
+    const query = firestore()
+      .collection('support-chatrooms_v2')
+      .doc(chatroomid);
+
+    const unsubscribe = query.onSnapshot((doc) => {
+      const chatroom = doc.data();
+
+      if (chatroom) {
+        const lastMessageDetails = chatroom.last_message_details;
+        const users = chatroom.users;
+        const user = users.find((user) => user.user_id === userId);
+        const lastReadTime = user?.last_read_time ?? 0;
+
+        if (
+          !!lastMessageDetails &&
+          lastMessageDetails.created_at > lastReadTime
+        ) {
+          console.log('unread');
+          setIsUnread(true);
+        } else {
+          setIsUnread(false);
+        }
+      }
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, [chatroomid, userId]);
 
   const navigateToArchiveScreen = () => {
     navigation.navigate('ArchivedChats');
@@ -74,6 +120,21 @@ const ChatListScreen = ({ navigation }: Props) => {
             source={require('@images/common/boo.webp')}
             style={styles.csButtonImage}
           />
+          {
+            <Show when={isUnread}>
+              <View
+                style={{
+                  position: 'absolute',
+                  backgroundColor: colors.red,
+                  height: dimensions[3],
+                  width: dimensions[3],
+                  borderRadius: borderRadii['full'],
+                  top: dimensions[0],
+                  right: dimensions[0],
+                }}
+              />
+            </Show>
+          }
         </Pressable>
       </View>
     </View>

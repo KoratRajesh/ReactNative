@@ -11,6 +11,7 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { useUpdateLastReadTimeMutation } from '@hooks';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -21,7 +22,14 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
     paddingTop: Math.max(dimensions[14], top),
   };
 
+  const { mutate } = useUpdateLastReadTimeMutation();
+
   const navigateToPrevScreen = () => {
+    if (chatRoomId)
+      mutate({
+        chatRoomId: chatRoomId,
+        isCustomerSupport: true,
+      });
     if (navigation.canGoBack()) {
       navigation.goBack();
     }

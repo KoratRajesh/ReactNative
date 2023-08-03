@@ -1,10 +1,4 @@
-import {
-  ActivityIndicator,
-  LayoutAnimation,
-  Platform,
-  UIManager,
-  View,
-} from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 
 import { Show } from '@components';
@@ -23,6 +17,7 @@ import { Message as DBMessage } from '@db';
 
 import { Message as ChatMessage } from '@types';
 import { getIsOnSameDay } from '@utils';
+import { useUpdateLastReadTimeMutation } from '@hooks';
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -39,7 +34,7 @@ const MessageList = ({
   const messagesList = data?.pages.flat(1) ?? [];
 
   const database = useDatabase();
-
+  const { mutate } = useUpdateLastReadTimeMutation();
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const listRef = useRef<FlashList<ChatMessage> | null>(null);
 
@@ -69,9 +64,13 @@ const MessageList = ({
         Q.sortBy('created_at', Q.desc)
       )
       .then((messages) => {
+        mutate({
+          chatRoomId: chatRoomId,
+          isCustomerSupport: false,
+        });
         processMessages(messages as DBMessage[]);
       });
-  }, [database, chatRoomId, data]);
+  }, [database, chatRoomId, data, mutate]);
 
   const processMessages = (messages: DBMessage[]) => {
     const parsedMessages: ChatMessage[] = [];
@@ -112,23 +111,24 @@ const MessageList = ({
       parsedMessages.push(JSON.parse(doc.chatMessage) as ChatMessage);
     }
 
-    if (Platform.OS === 'android') {
-      if (UIManager.setLayoutAnimationEnabledExperimental) {
-        UIManager.setLayoutAnimationEnabledExperimental(true);
-      }
-    }
-    if (parsedMessages.length > 0)
-      listRef.current?.prepareForLayoutAnimationRender();
-    LayoutAnimation.configureNext({
-      duration: 200,
-      create: {
-        type: LayoutAnimation.Types.easeInEaseOut,
-        property: 'opacity',
-      },
-    });
+    // if (Platform.OS === 'android') {
+    //   if (UIManager.setLayoutAnimationEnabledExperimental) {
+    //     UIManager.setLayoutAnimationEnabledExperimental(true);
+    //   }
+    // }
+    // if (parsedMessages.length > 0)
+    //   listRef.current?.prepareForLayoutAnimationRender();
+    // LayoutAnimation.configureNext({
+    //   duration: 200,
+    //   create: {
+    //     type: LayoutAnimation.Types.easeInEaseOut,
+    //     property: 'opacity',
+    //   },
+    // });
 
     setChatMessages(parsedMessages);
   };
+
   /**
    * TODO: Evaluate estimated item size. Current value is from list with 2
    * messages

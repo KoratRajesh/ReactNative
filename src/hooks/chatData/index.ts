@@ -9,6 +9,7 @@ export { default as useReactToMessageMutation } from './useReactToMessageMutatio
 export { default as useSendCSMessageMutation } from './useSendCSMessageMutation';
 export { default as useSendMessageMutation } from './useSendMessageMutation';
 export { default as useUnreactToMessageMutation } from './useUnreactToMessageMutation';
+export { default as useUpdateLastReadTimeMutation } from './useUpdateLastReadTimeMutation';
 
 export * from './useArchiveChatRoomMutation';
 export * from './useCSChatMessagesQuery';

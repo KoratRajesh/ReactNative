@@ -5,6 +5,7 @@ export interface Props {
   isMessageSentBySelf: boolean;
   name: string;
   profilePicUrl: string;
+  isUnread: boolean;
   lastMessageDetails?: UserSentMessage | null;
 }
 
