@@ -4,7 +4,6 @@ const API_ORIGIN: string = Constants.expoConfig?.extra?.apiOrigin;
 
 const fetcher = async <TResponse>(path: RequestInfo, config?: RequestInit) => {
   const apiPath = `${API_ORIGIN}${path}`;
-  console.log(apiPath);
   const response = await fetch(apiPath, config);
   const parsedResponse = await response.json();
 

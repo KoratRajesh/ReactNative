@@ -7,6 +7,7 @@ import type {
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
 } from './types';
+import { transformMatchReactionData } from './utils';
 
 const PATH_PREFIX = '/v1/matches';
 
@@ -32,13 +33,13 @@ const reactToMatch = async ({
   authToken,
   abortSignal,
   matchId,
-  note,
   status,
+  userActions,
 }: ReactToMatchAPIPayload) => {
-  const payload: ReactToMatchAPIRawPayload = { status: status === 'schmooze' };
-  if (note) {
-    payload.note_text = note;
-  }
+  const payload: ReactToMatchAPIRawPayload = transformMatchReactionData({
+    status: status,
+    userActions: userActions,
+  });
 
   const { success } = await fetcher<ReactToMatchAPIResponse>(
     `${PATH_PREFIX}/${matchId}/action`,
