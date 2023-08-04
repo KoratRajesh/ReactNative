@@ -8,11 +8,19 @@ import styles from './styles';
 import Compliment from '../Compliment';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RegisteredWatchlistItem } from '@types';
+import { colors } from '@foundation';
 
-const CARD_WIDTH = Dimensions.get('window').width * 0.5;
+const CARD_WIDTH = Dimensions.get('window').width * 0.7;
+const IMAGE_WIDTH = Dimensions.get('window').width * 0.5;
 const SPACING_FOR_CARD_INSET = Dimensions.get('window').width * 0.1 - 10;
 
-const BingeList = ({ bingeList, index, name }: Props) => {
+const BingeList = ({
+  bingeList,
+  index,
+  name,
+  onFocused,
+  reactToMatch,
+}: Props) => {
   const flatListRef = useRef<FlatList>(null);
   const [visibleItems, setVisibleItems] = useState<RegisteredWatchlistItem[]>(
     []
@@ -21,10 +29,12 @@ const BingeList = ({ bingeList, index, name }: Props) => {
     minimumViewTime: 100,
     itemVisiblePercentThreshold: '90%',
   }).current;
+
   // wrapped in useCallback so that re-renders doesnt recreate it
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
     setVisibleItems(viewableItems.map(({ item }) => item));
   }, []);
+
   useEffect(() => {
     if (index >= 0) {
       setTimeout(() => {
@@ -35,6 +45,18 @@ const BingeList = ({ bingeList, index, name }: Props) => {
       }, 1000);
     }
   }, [index]);
+
+  const onPressSend = (message: string) => {
+    const { id, thumbnailUrl } = visibleItems[0];
+    reactToMatch({
+      complimentedOnAsset: {
+        id,
+        url: thumbnailUrl,
+      },
+      message,
+      section: 'WATCHLIST',
+    });
+  };
 
   return (
     <View style={styles.wrapper}>
@@ -57,11 +79,35 @@ const BingeList = ({ bingeList, index, name }: Props) => {
         }}
         renderItem={({ item }) => {
           return (
-            <Image
-              key={item.thumbnailUrl}
-              source={item.thumbnailUrl}
-              style={[styles.image, { width: CARD_WIDTH, margin: 5 }]}
-            />
+            <View style={styles.bingeListItem}>
+              <>
+                <Image
+                  blurRadius={75}
+                  contentFit="cover"
+                  source={item.thumbnailUrl}
+                  style={[styles.image, { width: CARD_WIDTH, margin: 5 }]}
+                />
+                <Image
+                  contentFit="contain"
+                  source={item.thumbnailUrl}
+                  style={[
+                    styles.image,
+                    {
+                      width: IMAGE_WIDTH,
+                      margin: 5,
+                      position: 'absolute',
+                      left: CARD_WIDTH * 0.5 - IMAGE_WIDTH * 0.5,
+                    },
+                  ]}
+                />
+              </>
+              <StyledText
+                style={{ color: colors.onyxBlue, marginLeft: 5 }}
+                variant="b2-m"
+              >
+                {item.name}
+              </StyledText>
+            </View>
           );
         }}
         onViewableItemsChanged={onViewableItemsChanged}
@@ -70,6 +116,9 @@ const BingeList = ({ bingeList, index, name }: Props) => {
       <View style={styles.compliment}>
         <Compliment
           photo={visibleItems.length > 0 ? visibleItems[0].thumbnailUrl : ''}
+          section="watchList"
+          onFocused={onFocused}
+          onPressSend={onPressSend}
         />
       </View>
     </View>

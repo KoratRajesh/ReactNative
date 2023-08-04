@@ -13,7 +13,13 @@ import { colors } from '@foundation';
 const CARD_WIDTH = Dimensions.get('window').width * 0.7;
 const SPACING_FOR_CARD_INSET = Dimensions.get('window').width * 0.1 - 10;
 
-const Playlist = ({ index, name, playlist }: Props) => {
+const Playlist = ({
+  index,
+  name,
+  playlist,
+  onFocused,
+  reactToMatch,
+}: Props) => {
   const flatListRef = useRef<FlatList>(null);
   const [visibleItems, setVisibleItems] = useState<RegisteredArtist[]>([]);
 
@@ -25,6 +31,18 @@ const Playlist = ({ index, name, playlist }: Props) => {
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
     setVisibleItems(viewableItems.map(({ item }) => item));
   }, []);
+
+  const onPressSend = (message: string) => {
+    const { id, thumbnailUrl } = visibleItems[0];
+    reactToMatch({
+      complimentedOnAsset: {
+        id: id,
+        url: thumbnailUrl,
+      },
+      message,
+      section: 'ARTISTS',
+    });
+  };
 
   useEffect(() => {
     if (index >= 0) {
@@ -82,6 +100,9 @@ const Playlist = ({ index, name, playlist }: Props) => {
       <View style={styles.compliment}>
         <Compliment
           photo={visibleItems.length > 0 ? visibleItems[0].thumbnailUrl : ''}
+          section="artists"
+          onFocused={onFocused}
+          onPressSend={onPressSend}
         />
       </View>
     </View>

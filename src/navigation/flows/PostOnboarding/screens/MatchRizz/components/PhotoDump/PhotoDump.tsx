@@ -12,7 +12,7 @@ import { UserMedia } from '@types';
 const CARD_WIDTH = Dimensions.get('window').width * 0.7;
 const SPACING_FOR_CARD_INSET = Dimensions.get('window').width * 0.1 - 10;
 
-const PhotoDump = ({ photos, name, index }: Props) => {
+const PhotoDump = ({ photos, name, index, onFocused, reactToMatch }: Props) => {
   const flatListRef = useRef<FlatList>(null);
   const [visibleItems, setVisibleItems] = useState<UserMedia[]>([]);
   const viewabilityConfig = useRef({
@@ -24,6 +24,18 @@ const PhotoDump = ({ photos, name, index }: Props) => {
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
     setVisibleItems(viewableItems.map(({ item }) => item));
   }, []);
+
+  const onPressSend = (message: string) => {
+    const { photoUrl, userMediaId } = visibleItems[0];
+    reactToMatch({
+      complimentedOnAsset: {
+        id: userMediaId ?? 0,
+        url: photoUrl,
+      },
+      message,
+      section: 'PHOTO_DUMP',
+    });
+  };
 
   useEffect(() => {
     if (index >= 0) {
@@ -70,6 +82,9 @@ const PhotoDump = ({ photos, name, index }: Props) => {
       <View style={styles.compliment}>
         <Compliment
           photo={visibleItems.length > 0 ? visibleItems[0].photoUrl : ''}
+          section="photoDump"
+          onFocused={onFocused}
+          onPressSend={onPressSend}
         />
       </View>
     </View>

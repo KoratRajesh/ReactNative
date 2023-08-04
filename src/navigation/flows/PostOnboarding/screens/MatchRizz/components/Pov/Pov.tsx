@@ -11,7 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 const CARD_WIDTH = Dimensions.get('window').width * 0.7;
 const SPACING_FOR_CARD_INSET = Dimensions.get('window').width * 0.1 - 10;
 
-const Pov = ({ index, name, povMemes }: Props) => {
+const Pov = ({ index, name, povMemes, onFocused, reactToMatch }: Props) => {
   const flatListRef = useRef<FlatList>(null);
   const [visibleItems, setVisibleItems] = useState<PovMemes[]>([]);
   const viewabilityConfig = useRef({
@@ -26,6 +26,19 @@ const Pov = ({ index, name, povMemes }: Props) => {
     // contentInset alternative for Android
     paddingHorizontal: Platform.OS === 'android' ? SPACING_FOR_CARD_INSET : 0, // Horizontal spacing before and after the ScrollView
   };
+
+  const onPressSend = (message: string) => {
+    const { contentUrl, postId } = visibleItems[0];
+    reactToMatch({
+      complimentedOnAsset: {
+        id: postId ?? 0,
+        url: contentUrl,
+      },
+      message,
+      section: 'POV_MEMES',
+    });
+  };
+
   useEffect(() => {
     if (index >= 0) {
       setTimeout(() => {
@@ -59,11 +72,14 @@ const Pov = ({ index, name, povMemes }: Props) => {
         }}
         renderItem={({ item }) => {
           return (
-            <Image
-              key={item.contentUrl}
-              source={item.contentUrl}
-              style={[styles.image, { width: CARD_WIDTH, margin: 5 }]}
-            />
+            <View>
+              <Image
+                key={item.contentUrl}
+                source={item.contentUrl}
+                style={[styles.image, { width: CARD_WIDTH, margin: 5 }]}
+              />
+              {/* <StyledText> asasasa </StyledText> */}
+            </View>
           );
         }}
         onViewableItemsChanged={onViewableItemsChanged}
@@ -72,6 +88,9 @@ const Pov = ({ index, name, povMemes }: Props) => {
       <View style={styles.compliment}>
         <Compliment
           photo={visibleItems.length > 0 ? visibleItems[0].contentUrl : ''}
+          section="povMemes"
+          onFocused={onFocused}
+          onPressSend={onPressSend}
         />
       </View>
     </View>
