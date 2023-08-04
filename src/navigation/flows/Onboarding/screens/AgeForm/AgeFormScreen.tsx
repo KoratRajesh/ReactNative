@@ -70,13 +70,17 @@ const AgeFormScreen = ({ navigation }: Props) => {
       userData.firstName.length > 0 &&
       !!userData.dob
     ) {
-      const dob = userData.dob;
-      const [day, month, year] = dob
-        .toISOString()
-        .split('T')[0]
-        .split('-')
-        .reverse();
-      setAgeData({ day, month, year });
+      try {
+        const dob = userData.dob;
+        const [day, month, year] = dob
+          .toISOString()
+          .split('T')[0]
+          .split('-')
+          .reverse();
+        setAgeData({ day, month, year });
+      } catch (e) {
+        console.log(e);
+      }
     }
   }, [userData]);
 
@@ -85,47 +89,53 @@ const AgeFormScreen = ({ navigation }: Props) => {
   );
 
   const onSubmit = () => {
-    Keyboard.dismiss();
-    if (ageRef.current) {
-      const dob = ageRef.current?.getDob();
-      const age = getAge(dob);
-
-      Alert.alert(
-        `Your age is ${age}`,
-        'Make sure this is your correct age as you can’t change this later',
-        [
-          {
-            text: 'Cancel',
-            style: 'cancel',
-            onPress: () => {
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.OnboardingBasicDetails,
-                eventName: 'Age Pop-Up Cancel Button',
-              });
-            },
-          },
-          {
-            text: 'Confirm',
-            onPress: async () => {
-              increaseProgress();
-              await mutateAsync({ dob });
-
-              navigation.navigate('Profession');
-
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.OnboardingBasicDetails,
-                eventName: 'Age Pop-Up Confirm Button',
-              });
-            },
-          },
-        ]
-      );
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.OnboardingBasicDetails,
-        eventName: 'DOB Next Button',
-        properties: { dob: dob.toString() },
-      });
+    try {
+      Keyboard.dismiss();
+    } catch (e) {
+      console.log(e);
     }
+    setTimeout(() => {
+      if (ageRef.current) {
+        const dob = ageRef.current?.getDob();
+        const age = getAge(dob);
+
+        Alert.alert(
+          `Your age is ${age}`,
+          'Make sure this is your correct age as you can’t change this later',
+          [
+            {
+              text: 'Cancel',
+              style: 'cancel',
+              onPress: () => {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.OnboardingBasicDetails,
+                  eventName: 'Age Pop-Up Cancel Button',
+                });
+              },
+            },
+            {
+              text: 'Confirm',
+              onPress: async () => {
+                increaseProgress();
+                await mutateAsync({ dob });
+
+                navigation.navigate('Profession');
+
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.OnboardingBasicDetails,
+                  eventName: 'Age Pop-Up Confirm Button',
+                });
+              },
+            },
+          ]
+        );
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.OnboardingBasicDetails,
+          eventName: 'DOB Next Button',
+          properties: { dob: dob.toString() },
+        });
+      }
+    }, 100);
   };
 
   const isDisabled = !hasMaxLengthReached || !showOnCalendar;

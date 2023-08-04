@@ -8,6 +8,7 @@ import {
   ScrollView,
   Modal,
   TouchableWithoutFeedback,
+  Dimensions,
 } from 'react-native';
 
 import { Image } from 'expo-image';
@@ -21,6 +22,7 @@ import {
   IconButton,
   ShareIcon,
   StyledText,
+  OutlinedText,
 } from '@components';
 import Share from 'react-native-share';
 import styles from './styles';
@@ -34,6 +36,7 @@ import { PlatformTile } from '../../../Home/screens/MemeSwipe/components/MemeSha
 import { PlatformList } from '../../../Home/screens/MemeSwipe/components/MemeShareSheet/components/PlatformSection/types';
 import {
   SHAREABLE_PLATFORM_LIST,
+  useForceUpdateQuery,
   useInviteResultQuery,
   useInviteShareContentMutation,
   useLaunchPartyMutation,
@@ -50,13 +53,14 @@ import {
   shareToTwitter,
   shareToWhatsapp,
 } from '@hooks/memeData/useShareMemeMutation/utils';
-import { ResizeMode, Video } from 'expo-av';
+import { ResizeMode } from 'expo-av';
 import { useQueryClient } from '@providers';
 import { Logger, QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import appsFlyer from 'react-native-appsflyer';
 import Constants from 'expo-constants';
 import { QueryData } from '@hooks/memeData/useInviteResultQuery';
+import AnimatedLottieView from 'lottie-react-native';
 
 const SwipeResultScreen = ({ navigation }: Props) => {
   const appsFlyerOptions: Record<string, string> =
@@ -173,6 +177,15 @@ const SwipeResultScreen = ({ navigation }: Props) => {
     });
     navigation.navigate('VideoFullScreen');
   };
+
+  const forceUpdateRef = useRef<BottomSheetRef>(null);
+  const { data: forceUpdate } = useForceUpdateQuery();
+  useEffect(() => {
+    if (forceUpdate && forceUpdate.show) {
+      console.log('force update', forceUpdate);
+      forceUpdateRef.current?.present();
+    }
+  }, [forceUpdate]);
 
   const [asset, setAsset] = useState(null);
 
@@ -435,10 +448,10 @@ const SwipeResultScreen = ({ navigation }: Props) => {
               </StyledText>
             </View>
             <Pressable onPress={onPressVideo}>
-              <Video
+              <Image
                 resizeMode={ResizeMode.COVER}
                 source={{
-                  uri: 'https://res.cloudinary.com/schmooze/video/upload/v1688131703/app-assets/syd_video_tlo3li.mp4',
+                  uri: 'https://res.cloudinary.com/schmooze/video/upload/v1688131703/app-assets/syd_video_tlo3li.jpg',
                 }}
                 style={{
                   marginTop: dimensions[4],
@@ -462,6 +475,18 @@ const SwipeResultScreen = ({ navigation }: Props) => {
         </ScrollView>
         <BottomSheet ref={bottomSheetRef}>
           <BottomSheetContent />
+        </BottomSheet>
+        <BottomSheet
+          ref={forceUpdateRef}
+          enableDismissOnClose={false}
+          enableHandlePanningGesture={false}
+          enablePanDownToClose={false}
+          pressBehaviour="none"
+        >
+          <ForceUpdateBottomSheetContent
+            header={forceUpdate?.header ?? ''}
+            moreText={forceUpdate?.moreText ?? ''}
+          />
         </BottomSheet>
       </View>
       <Modal transparent visible={showModal} onRequestClose={closeModal}>
@@ -509,6 +534,53 @@ const SwipeResultScreen = ({ navigation }: Props) => {
         </TouchableWithoutFeedback>
       </Modal>
     </BottomSheetProvider>
+  );
+};
+
+const ForceUpdateBottomSheetContent = ({ header, moreText }) => {
+  const openStore = () => {
+    Linking.openURL(
+      Platform.OS === 'ios'
+        ? 'https://apps.apple.com/in/app/schmooze/1551217274'
+        : 'https://play.google.com/store/apps/details?id=com.schmoozeapps.schmooze'
+    );
+  };
+
+  return (
+    <View
+      style={{
+        justifyContent: 'center',
+
+        flexDirection: 'column',
+        alignItems: 'center',
+        flex: 1,
+        width: '100%',
+        padding: dimensions[4],
+        gap: dimensions[3],
+      }}
+    >
+      <OutlinedText variant="h2-pro">Update Now!</OutlinedText>
+      <AnimatedLottieView
+        autoPlay
+        source={require('@assets/lottie/common/force-update.json')}
+        style={{ height: 200, width: 200 }}
+      />
+      <StyledText variant="h4">{header}</StyledText>
+      <StyledText
+        style={{ textAlign: 'center', color: colors.onyx }}
+        variant="b2-m"
+      >
+        {moreText}
+      </StyledText>
+      <View
+        style={{
+          width: Dimensions.get('screen').width - 40,
+          marginTop: dimensions[4],
+        }}
+      >
+        <BaseButton label={'Update Schmooze'} size="lg" onPress={openStore} />
+      </View>
+    </View>
   );
 };
 

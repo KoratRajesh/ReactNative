@@ -8,8 +8,14 @@ import { useAuth } from '@hooks';
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
+type QueryResult = {
+  show: boolean;
+  header: string;
+  moreText: string;
+};
+
 type BaseOptions = Omit<
-  UseQueryOptions<boolean, unknown, boolean, string[]>,
+  UseQueryOptions<QueryResult, unknown, QueryResult, string[]>,
   'queryKey' | 'queryFn' | 'select'
 >;
 
@@ -30,9 +36,9 @@ const useForceUpdateQuery = ({ onError, ...options }: BaseOptions = {}) => {
           numeric: true,
         }) === 1
       ) {
-        return true;
+        return { show: true, header: data.header, moreText: data.more_text };
       } else {
-        return false;
+        return { show: false, header: data.header, moreText: data.more_text };
       }
     },
     retry: REQUEST_RETRY_COUNT,
