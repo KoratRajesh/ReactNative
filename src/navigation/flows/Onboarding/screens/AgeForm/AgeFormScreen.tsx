@@ -135,7 +135,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
           properties: { dob: dob.toString() },
         });
       }
-    }, 100);
+    }, 200);
   };
 
   const isDisabled = !hasMaxLengthReached || !showOnCalendar;
