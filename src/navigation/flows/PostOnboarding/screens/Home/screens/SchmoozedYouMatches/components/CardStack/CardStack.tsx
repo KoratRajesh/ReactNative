@@ -7,7 +7,7 @@ import { MatchSuggestionsQueryData, useReactToMatchMutation } from '@hooks';
 
 import styles from './styles';
 
-import type { Props, SwipeableCardProps } from './types';
+import type { Props, ScrollToComponent, SwipeableCardProps } from './types';
 import type { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import type { MatchReaction } from '@types';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
@@ -80,6 +80,7 @@ const CardStack = ({ list, onSwipe, openUgcSheet }: Props) => {
           }
           return (
             <SwipeableCard
+              // TODO: correct it later
               data={item}
               openUgcSheet={openUgcSheet}
               position={index}
@@ -122,6 +123,13 @@ export const SwipeableCard = ({
       isOnTop={position === 0}
       openUgcSheet={openUgcSheet}
       variant="blue"
+      navigateToRizz={(component: ScrollToComponent) => {
+        navigation.navigate('MatchRizz', {
+          rizzedFrom: 'schmoozedYou',
+          component: component,
+          // index: 2,
+        });
+      }}
       onAction={reactToMatch}
     />
   );

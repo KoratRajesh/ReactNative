@@ -120,6 +120,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
                 variant="green"
                 navigateToRizz={(component: ScrollToComponent) => {
                   navigation.navigate('MatchRizz', {
+                    rizzedFrom: 'profileRec',
                     component: component,
                     // index: 2,
                   });

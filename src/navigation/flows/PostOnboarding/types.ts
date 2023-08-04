@@ -30,6 +30,8 @@ const PostOnboardingFlowRoutes = [
   'MemeSwipeFUE',
 ] as const;
 
+type RizzedFrom = 'schmoozedYou' | 'profileRec';
+
 type PostOnboardingFlowRoute = typeof PostOnboardingFlowRoutes[number];
 type PostOnboardingFlowStackParamList = {
   AllChats: { type: 'matches' | 'friends' };
@@ -55,7 +57,11 @@ type PostOnboardingFlowStackParamList = {
   UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;
   Shared: NavigatorScreenParams<SharedScreenStackParamList>;
-  MatchRizz: { component: ScrollToComponent; index?: number };
+  MatchRizz: {
+    rizzedFrom: RizzedFrom;
+    component: ScrollToComponent;
+    index?: number;
+  };
 };
 
 export { PostOnboardingFlowRoutes };

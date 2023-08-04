@@ -1,3 +1,4 @@
+import { Compliment } from '@types';
 import type { ReactNode } from 'react';
 
 export interface Props {
@@ -5,4 +6,5 @@ export interface Props {
   url: string;
   openUgcSheet: () => void;
   showUGCBadge: boolean;
+  compliment: Compliment | null;
 }

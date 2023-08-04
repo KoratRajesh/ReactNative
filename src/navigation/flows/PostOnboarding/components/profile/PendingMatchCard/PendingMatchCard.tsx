@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Dimensions, View } from 'react-native';
 import Reanimated, {
+  useAnimatedStyle,
   // useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -8,7 +9,7 @@ import Reanimated, {
 import { ScrollView } from 'react-native-gesture-handler';
 
 import { CardContent, Fab } from './components';
-import { ScrollIndicator, Show } from '@components';
+import { FloatingButton, ScrollIndicator, Show } from '@components';
 
 import {
   useFetchInitData,
@@ -24,6 +25,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ActionModal } from './components';
 import CountBadge from '@navigation/flows/PostOnboarding/screens/Home/screens/SchmoozedYouMatches/components/CountBadge/CountBadge';
+import { Image } from 'expo-image';
 
 const PendingMatchCard = ({
   data,
@@ -106,6 +108,12 @@ Props) => {
       setShowRizz(true);
     }, 5000);
   };
+  const floatingButtonStyle = useAnimatedStyle(() => {
+    return {
+      display: floatingButtonOpacity.value === 0 ? 'none' : 'flex',
+      opacity: floatingButtonOpacity.value,
+    };
+  });
 
   return (
     <Reanimated.View style={styles.wrapper}>
@@ -144,13 +152,30 @@ Props) => {
         <View style={styles.scrollIndicatorWrapper}>
           <ScrollIndicator scrollPercentProgress={scrollPercent} />
         </View>
-        <Fab
-          floatingButtonOpacity={floatingButtonOpacity}
-          isModalVisible={isModalVisible}
-          navigateToRizz={() => navigateToRizz(viewsInFocus.current)}
-          showRizz={showRizz}
-          onModalPress={() => setIsModalVisible(true)}
-        />
+        <Show
+          when={data.matchUserActions.compliments.length > 0}
+          fallback={
+            <Fab
+              floatingButtonOpacity={floatingButtonOpacity}
+              isModalVisible={isModalVisible}
+              navigateToRizz={() => navigateToRizz(viewsInFocus.current)}
+              showRizz={showRizz}
+              onModalPress={() => setIsModalVisible(true)}
+            />
+          }
+        >
+          <Reanimated.View style={[styles.floatingButton, floatingButtonStyle]}>
+            <FloatingButton
+              icon={
+                <Image
+                  source={require('@images/common/schmooze.webp')}
+                  style={styles.floatingButtonIcon}
+                />
+              }
+              onPress={() => schmoozeMatch(true)}
+            />
+          </Reanimated.View>
+        </Show>
         {showBlockingView ? (
           <View
             style={{

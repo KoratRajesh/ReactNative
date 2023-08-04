@@ -34,7 +34,10 @@ const MatchRizz = ({ navigation, route }: Props) => {
   };
 
   const { data: matchList } = useMatchSuggestionsQuery({
-    select: (state) => state.pendingMatchList,
+    select: (state) =>
+      route.params.rizzedFrom === 'profileRec'
+        ? state.pendingMatchList
+        : state.schmoozedYouMatchList,
   });
 
   const { mutate } = useReactToMatchMutation();

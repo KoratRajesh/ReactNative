@@ -34,12 +34,20 @@ const CardContent = ({
   openUgcSheet,
   handleChange,
 }: Props) => {
-  const { matchDetails, otherUserProfile, matchCompatibility } = data;
+  const {
+    matchDetails,
+    otherUserProfile,
+    matchCompatibility,
+    matchUserActions,
+  } = data;
+  // console.log(matchUserActions.compliments)
 
   const profession = {
     Work: otherUserProfile.work,
     College: otherUserProfile.school,
   };
+
+  const { compliments } = matchUserActions;
 
   return (
     <View style={styles.wrapper}>
@@ -47,6 +55,7 @@ const CardContent = ({
         onChange={(isVisible) => handleChange('photoDump', isVisible)}
       >
         <ProfilePicTile
+          compliment={compliments.length > 0 ? compliments[0] : null}
           openUgcSheet={openUgcSheet}
           url={otherUserProfile.userMedia[0].photoUrl ?? ''}
           showUGCBadge={

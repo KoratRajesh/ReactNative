@@ -13,15 +13,16 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
   },
-  image: { aspectRatio: 3 / 4, borderRadius: dimensions[3] },
+  image: { aspectRatio: 3 / 4, borderRadius: dimensions[5] },
   imageFallback: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: colors.darkBlueExtraLight,
   },
   wrapper: {
-    borderRadius: dimensions[3],
+    borderRadius: dimensions[5],
     overflow: 'hidden',
     width: '100%',
+    zIndex: 2,
   },
 });
 
