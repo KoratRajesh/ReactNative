@@ -5,7 +5,12 @@ type MatchProfile = CamelCasedPropertiesDeep<MatchRaw>;
 const transformMatchLists = (rawList: MatchRaw[]) => {
   const transformedList: MatchProfile[] = [];
   rawList.forEach((rawItem) => {
-    const { match_compatibility, match_details, other_user_profile } = rawItem;
+    const {
+      match_compatibility,
+      match_details,
+      other_user_profile,
+      match_user_actions,
+    } = rawItem;
     transformedList.push({
       matchCompatibility: {
         pov: match_compatibility.pov.map((p) => {
@@ -74,6 +79,14 @@ const transformMatchLists = (rawList: MatchRaw[]) => {
           };
         }),
         work: other_user_profile.work,
+      },
+      matchUserActions: {
+        compliments: match_user_actions.compliments.map((compliment) => ({
+          complimentedOnAsset: compliment.complimented_on_asset,
+          message: compliment.message,
+          section: compliment.section,
+        })),
+        isSuperliked: match_user_actions.is_superliked,
       },
     });
   });

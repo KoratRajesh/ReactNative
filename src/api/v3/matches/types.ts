@@ -1,4 +1,4 @@
-import { Gender } from '@types';
+import { ComplimentRaw, Gender } from '@types';
 
 interface GetAllMatchesAPIPayload {
   abortSignal?: AbortSignal;
@@ -45,6 +45,12 @@ interface MatchRaw {
   other_user_profile: OtherUserProfileRaw;
   match_details: MatchDetailsRaw;
   match_compatibility: MatchCompatibilityRaw;
+  match_user_actions: MatchUserActionsRaw;
+}
+
+interface MatchUserActionsRaw {
+  compliments: ComplimentRaw[];
+  is_superliked: boolean;
 }
 
 interface MatchCompatibilityRaw {
