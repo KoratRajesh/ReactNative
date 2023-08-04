@@ -28,6 +28,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useEffect, useRef, useState } from 'react';
 import { SchmoozedYouSheet, UgcProfileSheet } from './components';
 import { Props } from './types';
+import { ScrollToComponent } from '../MatchRizz/types';
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
 const MatchSuggestionsScreen = ({ navigation }: Props) => {
@@ -53,7 +54,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
   const { mutate } = useReactToMatchMutation();
-  // const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
+
   const reactToMatch = async (type: MatchReaction) => {
     if (config && matchProfileData) {
       if (config.matchRecCount > 2) {
@@ -77,6 +78,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     }
   };
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[14]) };
+
   useEffect(
     () =>
       navigation.addListener('beforeRemove', (e) => {
@@ -90,9 +92,11 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       }),
     [navigation, matchList]
   );
+
   const openUgcSheet = () => {
     ugcRef.current?.present();
   };
+
   useEffect(() => {
     if (matchProfileData) {
       setLocalMatchData(matchProfileData);
@@ -114,12 +118,12 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
                 data={matchProfileData!}
                 openUgcSheet={openUgcSheet}
                 variant="green"
-                navigateToRizz={() =>
+                navigateToRizz={(component: ScrollToComponent) => {
                   navigation.navigate('MatchRizz', {
-                    component: 'photoDump',
-                    index: 0,
-                  })
-                }
+                    component: component,
+                    // index: 2,
+                  });
+                }}
                 onAction={reactToMatch}
               />
             </Show>
@@ -148,6 +152,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         snapPoints={['100%']}
       >
         <SchmoozedYouSheet
+          metaText={`It's their turn now!`}
           name={localMatchData ? localMatchData.otherUserProfile.firstName : ''}
           navigateToSwipeMemes={() => {
             navigation.goBack();

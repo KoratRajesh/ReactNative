@@ -8,4 +8,5 @@ export type Props = {
   variant?: 'shadow' | 'normal';
   renderItem: ({ item, index }) => JSX.Element;
   onScrollStart?: () => void;
+  onSnapToItem?: (index: number) => void;
 };

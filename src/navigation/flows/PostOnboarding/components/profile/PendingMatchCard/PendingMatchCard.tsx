@@ -1,13 +1,14 @@
-import { View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Dimensions, View } from 'react-native';
 import Reanimated, {
-  useAnimatedStyle,
+  // useAnimatedStyle,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
 import { ScrollView } from 'react-native-gesture-handler';
 
-import { CardContent } from './components';
-import { FloatingButton, ScrollIndicator, Show } from '@components';
+import { CardContent, Fab } from './components';
+import { ScrollIndicator, Show } from '@components';
 
 import {
   useFetchInitData,
@@ -18,14 +19,11 @@ import {
 import styles from './styles';
 import { colors } from '@foundation';
 
-import type { Props } from './types';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Props, ScrollToComponent } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ActionModal } from './components';
-import { Image } from 'expo-image';
 import CountBadge from '@navigation/flows/PostOnboarding/screens/Home/screens/SchmoozedYouMatches/components/CountBadge/CountBadge';
-import { ScrollToComponent, ViewOffsets } from './components/CardContent/types';
 
 const PendingMatchCard = ({
   data,
@@ -33,21 +31,18 @@ const PendingMatchCard = ({
   onAction,
   openUgcSheet,
   navigateToRizz,
-}: Props) => {
+}: // navigateToRizz,
+Props) => {
   const [showRive, setShowRive] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
-  const [timer, setTimer] = useState(0);
-  const [showRizz, setShowRizz] = useState(false);
 
-  const [offsets, setOffsets] = useState<{ [key: string]: ViewOffsets }>({});
-  const setOffsetsState = (
-    component: ScrollToComponent,
-    event: ViewOffsets
-  ) => {
-    const temp = { ...offsets };
-    setOffsets({ ...temp, [component]: event });
+  const [showRizz, setShowRizz] = useState(false);
+  const viewsInFocus = useRef<ScrollToComponent>('photoDump');
+  const handleViewChange = (viewKey: ScrollToComponent, isVisible: boolean) => {
+    if (isVisible && viewsInFocus.current !== viewKey) {
+      viewsInFocus.current = viewKey;
+    }
   };
-  console.log('showRizz', showRizz);
 
   const { mutateAsync } = useInitDataMutation();
   const { data: config } = useFetchInitData({
@@ -58,7 +53,10 @@ const PendingMatchCard = ({
   const onTouchStart = async () => {
     // TODO: remove this if check
     if (config && !config.ufoLaunched) {
-      scrollToComponent('humorMatchCard');
+      scrollRef.current?.scrollTo({
+        animated: true,
+        y: ((Dimensions.get('screen').width - 40) * 4) / 3,
+      });
       setShowRive(true);
       setShowBlockingView(true);
       await mutateAsync({ ufoLaunched: true });
@@ -75,6 +73,7 @@ const PendingMatchCard = ({
       });
     },
   });
+
   const schmoozeMatch = (floatingButton = false) => {
     if (floatingButton) {
       AnalyticsManager.logEvent({
@@ -96,46 +95,17 @@ const PendingMatchCard = ({
   };
 
   const scrollRef = useRef<ScrollView>(null);
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (isModalVisible) {
-        console.log('modal visible');
-        return;
-      }
-      if (Date.now() - timer > 5000) {
-        setShowRizz(true);
-      }
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [isModalVisible, timer]);
 
   const gradientColors =
     variant === 'blue'
       ? ['#CDE7F9', '#9FD2F4']
       : [colors.transparent, colors.transparent];
 
-  const floatingButtonStyle = useAnimatedStyle(() => {
-    return {
-      display: floatingButtonOpacity.value === 0 ? 'none' : 'flex',
-      opacity: floatingButtonOpacity.value,
-    };
-  });
-  const scrollToComponent = useCallback(
-    (component: ScrollToComponent) => {
-      if (offsets[component]) {
-        const { y } = offsets[component];
-        scrollRef.current?.scrollTo({
-          animated: true,
-          y,
-        });
-      }
-    },
-    [offsets]
-  );
-
-  useEffect(() => {
-    // TODO: remove this if check
-  }, []);
+  const onScrollEnd = () => {
+    setTimeout(() => {
+      setShowRizz(true);
+    }, 5000);
+  };
 
   return (
     <Reanimated.View style={styles.wrapper}>
@@ -147,8 +117,10 @@ const PendingMatchCard = ({
           scrollEventThrottle={8}
           showsVerticalScrollIndicator={false}
           onMomentumScrollBegin={() => setShowRizz(false)}
-          onMomentumScrollEnd={(event) => setTimer(event.timeStamp)}
+          onMomentumScrollEnd={onScrollEnd}
           onScroll={updateScrollPercent}
+          onScrollBeginDrag={() => setShowRizz(false)}
+          onScrollEndDrag={onScrollEnd}
           onTouchStart={onTouchStart}
         >
           <Show when={variant === 'blue'}>
@@ -157,9 +129,9 @@ const PendingMatchCard = ({
 
           <CardContent
             data={data}
+            handleChange={handleViewChange}
             openUgcSheet={openUgcSheet}
             schmoozeMatch={schmoozeMatch}
-            setOffsetsState={setOffsetsState}
             setShowRive={setShowRive}
             showRive={showRive}
             snoozeMatch={snoozeMatch}
@@ -172,23 +144,13 @@ const PendingMatchCard = ({
         <View style={styles.scrollIndicatorWrapper}>
           <ScrollIndicator scrollPercentProgress={scrollPercent} />
         </View>
-        {/* <Fab
+        <Fab
           floatingButtonOpacity={floatingButtonOpacity}
           isModalVisible={isModalVisible}
+          navigateToRizz={() => navigateToRizz(viewsInFocus.current)}
           showRizz={showRizz}
           onModalPress={() => setIsModalVisible(true)}
-        /> */}
-        <Reanimated.View style={[styles.floatingButton, floatingButtonStyle]}>
-          <FloatingButton
-            icon={
-              <Image
-                source={require('@images/common/schmooze.webp')}
-                style={styles.floatingButtonIcon}
-              />
-            }
-            onPress={navigateToRizz}
-          />
-        </Reanimated.View>
+        />
         {showBlockingView ? (
           <View
             style={{
@@ -201,6 +163,7 @@ const PendingMatchCard = ({
         ) : null}
         <ActionModal
           isModalVisible={isModalVisible}
+          navigateToRizz={() => navigateToRizz(viewsInFocus.current)}
           onClose={() => setIsModalVisible(false)}
         />
       </LinearGradient>

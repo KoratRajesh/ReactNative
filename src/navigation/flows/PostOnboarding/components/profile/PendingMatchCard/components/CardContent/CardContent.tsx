@@ -1,5 +1,4 @@
 import { View } from 'react-native';
-
 import {
   BingeListField,
   HumorMatchCard,
@@ -11,7 +10,7 @@ import {
 } from '../Fields';
 import ProfilePicTile from '../../../ProfilePicTile';
 import BasicUserDetails from '../../../BasicUserDetails';
-import { Show } from '@components';
+import { InViewPort, Show } from '@components';
 
 import { getAge } from '@utils';
 
@@ -33,10 +32,8 @@ const CardContent = ({
   showRive,
   povAnimationComplete,
   openUgcSheet,
-  // scrollToComponent,
-  setOffsetsState,
-}: // scrollPercent,
-Props) => {
+  handleChange,
+}: Props) => {
   const { matchDetails, otherUserProfile, matchCompatibility } = data;
 
   const profession = {
@@ -46,11 +43,8 @@ Props) => {
 
   return (
     <View style={styles.wrapper}>
-      <View
-        onLayout={(event) => {
-          const { height, y } = event.nativeEvent.layout;
-          setOffsetsState('profilePic', { height, y });
-        }}
+      <InViewPort
+        onChange={(isVisible) => handleChange('photoDump', isVisible)}
       >
         <ProfilePicTile
           openUgcSheet={openUgcSheet}
@@ -65,14 +59,9 @@ Props) => {
             pronouns={otherUserProfile.pronouns}
           />
         </ProfilePicTile>
-      </View>
+      </InViewPort>
 
-      <View
-        onLayout={(event) => {
-          const { height, y } = event.nativeEvent.layout;
-          setOffsetsState('humorMatchCard', { height, y });
-        }}
-      >
+      <InViewPort onChange={(isVisible) => handleChange('povMemes', isVisible)}>
         <HumorMatchCard
           humorScore={matchDetails.humorMatchPercentage}
           matchID={otherUserProfile.userId}
@@ -84,109 +73,69 @@ Props) => {
           setShowRive={setShowRive}
           showRive={showRive}
           variant={variant}
+          onSnapToItem={(index) => {
+            console.log('index', index);
+          }}
         />
-      </View>
+      </InViewPort>
 
       <Show when={!!profession.Work || !!profession.College}>
-        <View
-          onLayout={(event) => {
-            const { height, y } = event.nativeEvent.layout;
-            setOffsetsState('profession', { height, y });
-          }}
-        >
-          <ProfessionField profession={profession} variant={variant} />
-        </View>
+        <ProfessionField profession={profession} variant={variant} />
       </Show>
 
-      {/* Profession Section  */}
-
-      {/* Photo Dump */}
       <Show when={otherUserProfile.userMedia.length > 1}>
-        <View
-          onLayout={(event) => {
-            const { height, y } = event.nativeEvent.layout;
-            setOffsetsState('photoDump', { height, y });
-          }}
+        <InViewPort
+          onChange={(isVisible) => handleChange('photoDump', isVisible)}
         >
           <PhotoDumpField
             data={otherUserProfile.userMedia.slice(1)}
             otherUserId={otherUserProfile.userId}
             ownerName={otherUserProfile.firstName}
           />
-        </View>
+        </InViewPort>
       </Show>
 
-      {/* Bio & Prompt */}
       <Show
         when={
           getHasData(otherUserProfile.bio) &&
           getHasData(otherUserProfile.prompt)
         }
       >
-        <View
-          onLayout={(event) => {
-            const { height, y } = event.nativeEvent.layout;
-            setOffsetsState('prompts', { height, y });
-          }}
+        <InViewPort
+          onChange={(isVisible) => handleChange('prompts', isVisible)}
         >
           <PromptAnswerField
             answer={otherUserProfile.bio!}
             prompt={otherUserProfile.prompt!}
             variant={variant}
           />
-        </View>
+        </InViewPort>
       </Show>
 
-      {/* Memes */}
-      {/* <Show when={getHasData(otherUserProfile.memes)}>
-        <MemesField
-          data={otherUserProfile.memes}
-          otherUserId={otherUserProfile.userId}
-          ownerName={otherUserProfile.firstName}
-        />
-      </Show> */}
-
-      {/* Watchlist */}
       <Show when={getHasData(otherUserProfile.watchlist)}>
-        <View
-          onLayout={(event) => {
-            const { height, y } = event.nativeEvent.layout;
-            setOffsetsState('watchList', { height, y });
-          }}
+        <InViewPort
+          onChange={(isVisible) => handleChange('watchList', isVisible)}
         >
           <BingeListField
             data={otherUserProfile.watchlist}
             ownerName={otherUserProfile.firstName}
           />
-        </View>
+        </InViewPort>
       </Show>
 
-      {/* Music List */}
       <Show when={getHasData(otherUserProfile.artists)}>
-        <View
-          onLayout={(event) => {
-            const { height, y } = event.nativeEvent.layout;
-            setOffsetsState('musicList', { height, y });
-          }}
+        <InViewPort
+          onChange={(isVisible) => handleChange('artists', isVisible)}
         >
           <MusicListField
             data={otherUserProfile.artists}
             ownerName={otherUserProfile.firstName}
             variant={variant}
           />
-        </View>
+        </InViewPort>
       </Show>
 
-      {/* Location */}
-      <View
-        onLayout={(event) => {
-          const { height, y } = event.nativeEvent.layout;
-
-          setOffsetsState('location', { height, y });
-        }}
-      >
-        <LocationField location={matchDetails.locationText} variant={variant} />
-      </View>
+      <LocationField location={matchDetails.locationText} variant={variant} />
       <ActionSection onSchmooze={schmoozeMatch} onSnooze={snoozeMatch} />
     </View>
   );

@@ -34,9 +34,6 @@ const useLaunchPartyMutation = ({ onError, ...options }: Options) => {
       }
       Logger.error({ error: error as Error });
     },
-    onSuccess: (data) => {
-      console.log(data);
-    },
     retry: 2,
     retryDelay: (attempt) => attempt * 1000,
     ...options,

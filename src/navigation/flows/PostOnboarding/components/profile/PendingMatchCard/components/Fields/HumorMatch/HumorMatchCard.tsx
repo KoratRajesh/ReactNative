@@ -47,6 +47,7 @@ const HumorMatchCard = ({
   setShowRive,
   showRive,
   povAnimationComplete,
+  onSnapToItem,
 }: Props) => {
   const { data: selfPhoto } = useUserDetailsQuery({
     select: (data) => data.userMedia,
@@ -365,6 +366,7 @@ const HumorMatchCard = ({
           );
         }
       }}
+      onSnapToItem={onSnapToItem}
       onScrollStart={() => {
         setShowTapLottie(false);
       }}

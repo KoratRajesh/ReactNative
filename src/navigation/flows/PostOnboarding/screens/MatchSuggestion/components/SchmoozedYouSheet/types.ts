@@ -1,5 +1,6 @@
 export type Props = {
-  navigateToSwipeMemes: () => void;
+  navigateToSwipeMemes?: () => void;
   name: string;
   photoUrl: string;
+  metaText: string;
 };

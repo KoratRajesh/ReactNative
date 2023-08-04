@@ -15,7 +15,12 @@ import Animated, { Easing, FadeIn } from 'react-native-reanimated';
 
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
-const SchmoozedYouSheet = ({ navigateToSwipeMemes, name, photoUrl }: Props) => {
+const SchmoozedYouSheet = ({
+  navigateToSwipeMemes,
+  name,
+  photoUrl,
+  metaText,
+}: Props) => {
   const wrapperStyles = { paddingTop: dimensions[8] };
   const AnimatedImage = Animated.createAnimatedComponent(Image);
 
@@ -53,14 +58,16 @@ const SchmoozedYouSheet = ({ navigateToSwipeMemes, name, photoUrl }: Props) => {
               style={{ textAlign: 'center', marginTop: 64 }}
               variant="h3"
             >
-              {`It's their turn now!`}
+              {metaText}
             </StyledText>
           </>
         </Show>
       </View>
-      <View style={{ paddingHorizontal: 20, paddingBottom: 32 }}>
-        <BaseButton label="Swipe Memes" onPress={navigateToSwipeMemes} />
-      </View>
+      <Show when={!!navigateToSwipeMemes}>
+        <View style={{ paddingHorizontal: 20, paddingBottom: 32 }}>
+          <BaseButton label="Swipe Memes" onPress={navigateToSwipeMemes} />
+        </View>
+      </Show>
     </ScreenFrame>
   );
 };

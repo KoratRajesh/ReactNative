@@ -2,16 +2,20 @@ import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  image: { aspectRatio: 1, borderRadius: dimensions[3], width: dimensions[8] },
+  image: { aspectRatio: 1, borderRadius: dimensions[1] },
+  innerWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[2],
+  },
   text: { flex: 1 },
   thunderIcon: { aspectRatio: 1, height: 20 },
   wrapper: {
-    alignItems: 'center',
     backgroundColor: colors.babyBlue,
     borderRadius: dimensions[3],
-    flexDirection: 'row',
+    flexDirection: 'column',
     gap: dimensions[2],
-    padding: dimensions[3],
+    padding: dimensions[2.5],
   },
 });
 

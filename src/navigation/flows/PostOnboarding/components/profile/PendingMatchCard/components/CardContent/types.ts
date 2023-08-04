@@ -1,18 +1,9 @@
 import { MatchRaw } from '@api/v3/matches/types';
 import { Dispatch, SetStateAction } from 'react';
 import { CamelCasedPropertiesDeep } from 'type-fest';
+import { ScrollToComponent } from '../../types';
 
 type MatchData = CamelCasedPropertiesDeep<MatchRaw>;
-
-export type ScrollToComponent =
-  | 'profilePic'
-  | 'humorMatchCard'
-  | 'profession'
-  | 'photoDump'
-  | 'prompts'
-  | 'watchList'
-  | 'musicList'
-  | 'location';
 
 export interface Props {
   data: MatchData;
@@ -21,9 +12,13 @@ export interface Props {
   snoozeMatch: () => void;
   showRive: boolean;
   setShowRive: Dispatch<SetStateAction<boolean>>;
+  handleChange: (
+    view: ScrollToComponent,
+    isVisible: boolean,
+    index?: number
+  ) => void;
   povAnimationComplete: () => void;
   openUgcSheet: () => void;
-  setOffsetsState: (component: ScrollToComponent, event: ViewOffsets) => void;
 }
 export type ViewOffsets = {
   height: number;
