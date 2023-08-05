@@ -25,10 +25,11 @@ const styles = StyleSheet.create({
   schmoozedYouBadge: {
     aspectRatio: 1 / 1,
     height: dimensions[25],
+    transform: [{ scaleY: -1 }],
   },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors.coolMint2,
+    backgroundColor: colors.white,
     borderRadius: borderRadii['lg'],
     flexDirection: 'row',
     gap: dimensions[2],

@@ -172,7 +172,7 @@ Props) => {
             <FloatingButton
               icon={
                 <Image
-                  source={require('@images/common/schmooze.webp')}
+                  source={require('@images/common/SchmoozeNew.webp')}
                   style={styles.floatingButtonIcon}
                 />
               }
