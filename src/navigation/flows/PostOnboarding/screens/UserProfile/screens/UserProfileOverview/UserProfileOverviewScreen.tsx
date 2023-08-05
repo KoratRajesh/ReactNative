@@ -1,14 +1,13 @@
-import { View } from 'react-native';
+import { Dimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Header } from './components';
+import { Header, MonetizationCard, PremiumCard } from './components';
 import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
   ScreenFrame,
   Show,
-  StyledText,
 } from '@components';
 
 import styles from './styles';
@@ -20,8 +19,11 @@ import { CreateHandleBottomSheet } from './components';
 import { useRef } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ScrollView } from 'react-native-gesture-handler';
+import { useSharedValue } from 'react-native-reanimated';
 
 // Duration of each frame if the app is run in 60 FPS.
+const SPACING_FOR_CARD_INSET = Dimensions.get('window').width * 0.1 - 15;
+const CARD_WIDTH = Dimensions.get('window').width * 0.8;
 
 const UserProfileOverviewScreen = ({ navigation }: Props) => {
   const handleSheetRef = useRef<BottomSheetRef>(null);
@@ -35,6 +37,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
+  const scrollOffset = useSharedValue(0);
 
   const navigateToCreateHandle = () => {
     handleSheetRef.current?.present();
@@ -79,13 +82,34 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
       <ScreenFrame>
         <View style={styles.wrapper}>
           <View style={styles.headerWrapper}>
-            <Header />
+            <Header scrollOffset={scrollOffset} />
           </View>
-          <ScrollView
-            bounces={false}
-            style={[wrapperStyle, styles.listWrapper]}
-          >
-            <StyledText> Hey there </StyledText>
+          <View style={[wrapperStyle, styles.listWrapper]}>
+            <ScrollView
+              centerContent
+              // disableIntervalMomentum
+              horizontal
+              pagingEnabled
+              contentContainerStyle={styles.monetizationWrapper}
+              decelerationRate={0}
+              showsHorizontalScrollIndicator={false}
+              snapToAlignment="center"
+              snapToInterval={CARD_WIDTH + SPACING_FOR_CARD_INSET}
+            >
+              {/* Premium cards start */}
+              <PremiumCard hasPremium />
+              <MonetizationCard
+                icon={require('@images/user-profile/ThunderCircle.webp')}
+                metaText="Tell them why you like them before you match. "
+                title="Compliments"
+              />
+              <MonetizationCard
+                icon={require('@images/user-profile/SuperlikeCircle.webp')}
+                metaText="Really like someone? Use Superlike to let them know :)"
+                title="Superlikes"
+              />
+              {/* Premium cards end */}
+            </ScrollView>
             <View
               style={{
                 paddingHorizontal: dimensions[5],
@@ -107,7 +131,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
                 />
               </Show>
             </View>
-          </ScrollView>
+          </View>
         </View>
         <BottomSheet
           ref={handleSheetRef}

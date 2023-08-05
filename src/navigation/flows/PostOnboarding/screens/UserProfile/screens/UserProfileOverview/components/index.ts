@@ -1,2 +1,4 @@
 export { default as Header } from './Header';
 export { default as CreateHandleBottomSheet } from './CreateHandleBottomSheet';
+export { default as MonetizationCard } from './MonetizationCard';
+export { default as PremiumCard } from './PremiumCard';
