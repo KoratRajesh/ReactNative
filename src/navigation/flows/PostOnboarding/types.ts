@@ -28,6 +28,7 @@ const PostOnboardingFlowRoutes = [
   'UserProfile',
   'UGC',
   'MemeSwipeFUE',
+  'Monetization',
 ] as const;
 
 type RizzedFrom = 'schmoozedYou' | 'profileRec';
@@ -62,6 +63,7 @@ type PostOnboardingFlowStackParamList = {
     component: ScrollToComponent;
     index?: number;
   };
+  Monetization: undefined;
 };
 
 export { PostOnboardingFlowRoutes };
