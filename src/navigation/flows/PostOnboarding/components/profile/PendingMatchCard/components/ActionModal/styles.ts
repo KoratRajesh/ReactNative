@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[3],
     bottom: dimensions[26],
     gap: dimensions[3],
-    padding: dimensions[5],
+    paddingVertical: dimensions[5],
     position: 'absolute',
     right: dimensions[4],
   },
@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
   icon: { aspectRatio: 1, height: dimensions[5] },
   wrapper: {
     flex: 1,
-    gap: dimensions[6],
+    gap: dimensions[7],
     justifyContent: 'center',
   },
 });

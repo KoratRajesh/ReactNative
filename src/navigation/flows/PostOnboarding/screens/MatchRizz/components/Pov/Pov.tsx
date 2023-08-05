@@ -52,7 +52,9 @@ const Pov = ({ index, name, povMemes, onFocused, reactToMatch }: Props) => {
 
   return (
     <View style={styles.wrapper}>
-      <StyledText variant="h4">{`${name}`} & your compatibility</StyledText>
+      <StyledText style={{ paddingLeft: 20 }} variant="h4">
+        {`${name}`} & your compatibility
+      </StyledText>
       <FlatList
         ref={flatListRef}
         horizontal
