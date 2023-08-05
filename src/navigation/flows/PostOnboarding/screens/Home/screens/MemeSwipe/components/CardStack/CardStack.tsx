@@ -1,5 +1,5 @@
 import { Dimensions, View } from 'react-native';
-
+import * as Haptics from 'expo-haptics';
 import MemeCard from '../MemeCard';
 import PromoCard from '../PromoCard';
 import Swipeable from '../Swipeable';
@@ -34,6 +34,7 @@ const CardStack = ({
     const itemData = list[index];
 
     const sharePressHandler = () => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       if (!itemData.isPromo) {
         onSharePress(itemData);
       }

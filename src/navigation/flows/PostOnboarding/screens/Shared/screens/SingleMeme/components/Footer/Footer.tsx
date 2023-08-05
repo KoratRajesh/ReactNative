@@ -11,6 +11,7 @@ import {
   useDeleteBookmarkMutation,
   useSwipeableContent,
 } from '@hooks';
+import * as Haptics from 'expo-haptics';
 import { useMemeShareSheet } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/providers';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
@@ -42,6 +43,7 @@ const Footer = ({ meme, deleteMeme }: Props) => {
   const client = useQueryClient();
 
   const onPressBookmark = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (isFromFeed) {
       if (isBookmarked) {
         deleteBookmarkMutation.mutateAsync({
@@ -106,6 +108,7 @@ const Footer = ({ meme, deleteMeme }: Props) => {
   };
 
   const onSharePress = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     if (meme.id) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.UGCExpanded,

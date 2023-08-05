@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { Image } from 'expo-image';
+import * as Haptics from 'expo-haptics';
 import {
   CrossIcon,
   TopNavIconButton,
@@ -17,6 +18,7 @@ import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { KeyboardAdjustableFrameProps, Props } from './types';
+import { useEffect } from 'react';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -38,6 +40,10 @@ const MatchSuccessScreen = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   };
+
+  useEffect(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+  }, []);
 
   const { chatRoomId, matchId, matchProfilePicUrl, matchName } = route.params;
 

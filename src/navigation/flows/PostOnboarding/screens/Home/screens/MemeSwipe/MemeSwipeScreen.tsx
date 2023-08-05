@@ -11,6 +11,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import { Image } from 'expo-image';
+import * as Haptics from 'expo-haptics';
 
 import {
   Show,
@@ -212,6 +213,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     if (item.isPromo) {
       return;
     }
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setCurrentMeme(item);
     memeOptionsSheetRef.current?.present();
   };
@@ -294,6 +296,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             item={currentMeme}
             onPressReport={onPressReport}
             onPresShare={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               memeOptionsSheetRef.current?.dismiss();
             }}
           />

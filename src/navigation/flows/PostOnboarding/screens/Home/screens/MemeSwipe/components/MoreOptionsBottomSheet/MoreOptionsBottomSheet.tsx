@@ -1,3 +1,5 @@
+import * as Haptics from 'expo-haptics';
+
 import {
   BookmarkIcon,
   Divider,
@@ -48,6 +50,7 @@ const MoreOptionsBottomSheet = ({
   const deleteBookmarkMutation = useDeleteBookmarkMutation({});
 
   const handleBookmark = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (meme?.isBookmarked) {
       deleteBookmarkMutation.mutateAsync({ bookmarkId: meme.bookmarkId ?? -1 });
       client.setQueryData(

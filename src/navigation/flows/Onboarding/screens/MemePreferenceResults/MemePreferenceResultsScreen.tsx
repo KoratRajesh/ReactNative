@@ -1,6 +1,7 @@
 import { useEffect, useReducer } from 'react';
 import { View } from 'react-native';
 import { Image } from 'expo-image';
+import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BaseButton, ScreenFrame, Show, StyledText } from '@components';
@@ -28,6 +29,12 @@ const MemePreferenceResultsScreen = ({ navigation }: Props) => {
   useEffect(() => {
     const timeoutId = setTimeout(markNumberAsGenerated, 5000);
     return () => clearTimeout(timeoutId);
+  }, []);
+
+  useEffect(() => {
+    setTimeout(() => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }, 5000);
   }, []);
 
   return (

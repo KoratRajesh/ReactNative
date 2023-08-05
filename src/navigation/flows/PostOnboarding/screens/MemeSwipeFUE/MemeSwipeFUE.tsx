@@ -3,6 +3,9 @@ import { colors, dimensions } from '@foundation';
 import { useMatchSuggestionsQuery, useSwipeableContent } from '@hooks';
 
 import { Image } from 'expo-image';
+
+import * as Haptics from 'expo-haptics';
+
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
 import { useState } from 'react';
@@ -116,6 +119,7 @@ const MemeSwipeFUE = ({ navigation, route }: Props) => {
                     label="Ok, got it"
                     size="sm"
                     onPress={() => {
+                      Haptics.selectionAsync();
                       navigation.goBack();
                     }}
                   />
@@ -222,6 +226,7 @@ const MemeSwipeFUE = ({ navigation, route }: Props) => {
               label="Ok, got it"
               size="sm"
               onPress={() => {
+                Haptics.selectionAsync();
                 if (showRelate) {
                   setShowSecondCard(true);
                 } else {
