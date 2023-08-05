@@ -34,6 +34,7 @@ import {
 } from '@hooks';
 import { AnalyticsManager, NotificationManager } from '@managers';
 import { MemeSwipeFUE } from './screens/MemeSwipeFUE';
+import Monetization from './screens/Monetization';
 
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -102,6 +103,10 @@ const PostOnboardingFlow = () => {
           name="ChatMessages"
         />
         <PostOnboardingFlowStack.Screen component={HomeScreen} name="Home" />
+        <PostOnboardingFlowStack.Screen
+          component={Monetization}
+          name="Monetization"
+        />
         <PostOnboardingFlowStack.Screen
           component={MatchProfileScreen}
           name="MatchProfile"
