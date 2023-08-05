@@ -12,6 +12,7 @@ const transformData = (data: ReactToMatchData) => {
       is_superliked: data.userActions?.isSuperliked,
     },
   };
+
   return transformedData;
 };
 

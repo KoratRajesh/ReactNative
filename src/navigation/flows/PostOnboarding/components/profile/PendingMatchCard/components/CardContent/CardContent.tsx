@@ -40,7 +40,6 @@ const CardContent = ({
     matchCompatibility,
     matchUserActions,
   } = data;
-  // console.log(matchUserActions.compliments)
 
   const profession = {
     Work: otherUserProfile.work,

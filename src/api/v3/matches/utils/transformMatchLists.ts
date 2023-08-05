@@ -80,14 +80,16 @@ const transformMatchLists = (rawList: MatchRaw[]) => {
         }),
         work: other_user_profile.work,
       },
-      matchUserActions: {
-        compliments: match_user_actions.compliments.map((compliment) => ({
-          complimentedOnAsset: compliment.complimented_on_asset,
-          message: compliment.message,
-          section: compliment.section,
-        })),
-        isSuperliked: match_user_actions.is_superliked,
-      },
+      matchUserActions: match_user_actions
+        ? {
+            compliments: match_user_actions.compliments.map((compliment) => ({
+              complimentedOnAsset: compliment.complimented_on_asset,
+              message: compliment.message,
+              section: compliment.section,
+            })),
+            isSuperliked: match_user_actions.is_superliked,
+          }
+        : { compliments: [], isSuperliked: false },
     });
   });
   return transformedList;

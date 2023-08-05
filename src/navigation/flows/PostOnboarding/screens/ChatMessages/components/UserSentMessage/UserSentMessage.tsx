@@ -14,7 +14,8 @@ import type { NavigationProp, Props } from './types';
 const UserSentMessage = forwardRef<View, Props>(
   ({ message, otherUserName, selfUserId }, ref) => {
     const isSentBySelf = message.senderId === selfUserId;
-    const hasReaction = message.reactions.length > 0;
+
+    const hasReaction = false;
 
     const navigation = useNavigation<NavigationProp>();
 

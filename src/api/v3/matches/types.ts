@@ -1,4 +1,5 @@
 import { ComplimentRaw, Gender } from '@types';
+import { CamelCasedPropertiesDeep } from 'type-fest';
 
 interface GetAllMatchesAPIPayload {
   abortSignal?: AbortSignal;
@@ -128,9 +129,13 @@ interface WatchlistRaw {
   type: 'movies' | 'tv_shows';
 }
 
+type MatchUserActions = CamelCasedPropertiesDeep<MatchUserActionsRaw>;
+
 export {
   GetAllMatchesAPIPayload,
   GetAllMatchesAPIResponse,
   MatchRaw,
   MatchWidgetRaw,
+  MatchUserActionsRaw,
+  MatchUserActions,
 };

@@ -6,6 +6,7 @@ import {
   Divider,
   ScreenFrame,
   Show,
+  StyledText,
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { View } from 'react-native';
@@ -45,6 +46,7 @@ const MatchRizz = ({ navigation, route }: Props) => {
   const [offsets, setOffsets] = useState<{ [key: string]: ViewOffsets }>({});
   const scrollRef = useRef<KeyboardAwareScrollView>(null);
   const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
+  const [compliments, setCompliments] = useState<Compliment[]>();
   const schmoozedYouRef = useRef<BottomSheetRef>(null);
 
   const getHasData = (field?: string | Array<unknown>) => {
@@ -85,11 +87,11 @@ const MatchRizz = ({ navigation, route }: Props) => {
     }
   }, [matchList]);
 
-  if (!matchList) {
-    return null;
+  if (!localMatchData) {
+    return <StyledText>Hey there</StyledText>;
   }
 
-  const name = matchList[0].otherUserProfile.firstName;
+  const name = localMatchData ? localMatchData.otherUserProfile.firstName : '';
   const { component, index } = route.params;
 
   const getScrollToIndex = (section: ScrollToComponent) => {
@@ -100,22 +102,25 @@ const MatchRizz = ({ navigation, route }: Props) => {
       scrollRef.current.scrollToFocusedInput(reactNode, 150);
     }
   };
-
-  const reactToMatch = (compliment: Compliment) => {
-    const compliments: Compliment[] = [];
-    compliments.push(compliment);
+  const onDismiss = () => {
     mutate({
-      matchId: matchList[0].otherUserProfile.userId,
+      matchId: localMatchData.otherUserProfile.userId,
       status: 'compliment',
       userActions: {
         compliments,
       },
     });
+    navigation.dispatch(StackActions.popToTop());
+  };
+
+  const reactToMatch = (compliment: Compliment) => {
+    const compliments: Compliment[] = [];
+    compliments.push(compliment);
     schmoozedYouRef.current?.present();
     setTimeout(() => {
       schmoozedYouRef.current?.dismiss();
     }, 2500);
-    // navigation.dispatch(StackActions.popToTop());
+    setCompliments(compliments);
   };
 
   return (
@@ -141,7 +146,7 @@ const MatchRizz = ({ navigation, route }: Props) => {
               <PhotoDump
                 index={getScrollToIndex('photoDump')}
                 name={name}
-                photos={matchList[0].otherUserProfile.userMedia}
+                photos={localMatchData.otherUserProfile.userMedia}
                 reactToMatch={reactToMatch}
                 onFocused={scrollToInput}
               />
@@ -156,15 +161,15 @@ const MatchRizz = ({ navigation, route }: Props) => {
               <PovMemes
                 index={getScrollToIndex('povMemes')}
                 name={name}
-                povMemes={matchList[0].matchCompatibility.pov}
+                povMemes={localMatchData.matchCompatibility.pov}
                 reactToMatch={reactToMatch}
                 onFocused={scrollToInput}
               />
             </View>
             <Show
               when={
-                getHasData(matchList[0].otherUserProfile.bio) &&
-                getHasData(matchList[0].otherUserProfile.prompt)
+                getHasData(localMatchData.otherUserProfile.bio) &&
+                getHasData(localMatchData.otherUserProfile.prompt)
               }
             >
               <>
@@ -176,16 +181,16 @@ const MatchRizz = ({ navigation, route }: Props) => {
                   }}
                 >
                   <Prompt
-                    answer={matchList[0].otherUserProfile.bio}
+                    answer={localMatchData.otherUserProfile.bio}
                     name={name}
-                    prompt={matchList[0].otherUserProfile.prompt}
+                    prompt={localMatchData.otherUserProfile.prompt}
                     reactToMatch={reactToMatch}
                     onFocused={scrollToInput}
                   />
                 </View>
               </>
             </Show>
-            <Show when={getHasData(matchList[0].otherUserProfile.watchlist)}>
+            <Show when={getHasData(localMatchData.otherUserProfile.watchlist)}>
               <>
                 <SectionDivider />
                 <View
@@ -195,7 +200,7 @@ const MatchRizz = ({ navigation, route }: Props) => {
                   }}
                 >
                   <BingeList
-                    bingeList={matchList[0].otherUserProfile.watchlist}
+                    bingeList={localMatchData.otherUserProfile.watchlist}
                     index={getScrollToIndex('watchList')}
                     name={name}
                     reactToMatch={reactToMatch}
@@ -204,7 +209,7 @@ const MatchRizz = ({ navigation, route }: Props) => {
                 </View>
               </>
             </Show>
-            <Show when={getHasData(matchList[0].otherUserProfile.artists)}>
+            <Show when={getHasData(localMatchData.otherUserProfile.artists)}>
               <>
                 <SectionDivider />
                 <View
@@ -216,7 +221,7 @@ const MatchRizz = ({ navigation, route }: Props) => {
                   <Playlist
                     index={getScrollToIndex('artists')}
                     name={name}
-                    playlist={matchList[0].otherUserProfile.artists}
+                    playlist={localMatchData.otherUserProfile.artists}
                     reactToMatch={reactToMatch}
                     onFocused={scrollToInput}
                   />
@@ -230,13 +235,7 @@ const MatchRizz = ({ navigation, route }: Props) => {
           backgroundStyle={{ backgroundColor: colors.tidalGreen }}
           enablePanDownToClose={false}
           snapPoints={['100%']}
-          onAnimate={(_, to) => {
-            if (to === -1) {
-              setTimeout(() => {
-                navigation.dispatch(StackActions.popToTop());
-              }, 200);
-            }
-          }}
+          onDismiss={onDismiss}
         >
           <SchmoozedYouSheet
             metaText={`Compliment sent! It’s their turn now :)`}

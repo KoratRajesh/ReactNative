@@ -5,4 +5,5 @@ export interface Props {
   lastMessage?: Exclude<Message, DateStampMessage> | null;
   otherUserName?: string;
   selfId: number;
+  avatarUrl: string;
 }

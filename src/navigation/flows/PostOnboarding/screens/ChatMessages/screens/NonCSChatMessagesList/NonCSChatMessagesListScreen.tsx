@@ -75,6 +75,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         </View>
         <KeyboardAdjustableFrame style={styles.keyboardFrame}>
           <MessageList
+            avatarUrl={avatarUrl}
             chatRoomId={chatRoomId}
             lastMessage={lastMessage}
             otherUserName={otherUserData.firstName}

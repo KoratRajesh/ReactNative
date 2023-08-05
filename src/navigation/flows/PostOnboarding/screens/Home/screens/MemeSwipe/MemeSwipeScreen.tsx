@@ -65,6 +65,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
+
   const navigateToProfileScreen = () =>
     navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
   const navigateToMemePreferencesScreen = () =>
@@ -284,7 +285,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         enableDismissOnClose={false}
         enableHandlePanningGesture={false}
         enablePanDownToClose={false}
-        pressBehaviour="none"
+        // pressBehaviour="none"
       >
         <ForceUpdateBottomSheetContent />
       </BottomSheet>

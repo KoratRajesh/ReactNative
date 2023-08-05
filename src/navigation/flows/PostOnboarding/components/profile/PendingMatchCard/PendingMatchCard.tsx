@@ -153,7 +153,6 @@ Props) => {
           <ScrollIndicator scrollPercentProgress={scrollPercent} />
         </View>
         <Show
-          when={data.matchUserActions.compliments.length > 0}
           fallback={
             <Fab
               floatingButtonOpacity={floatingButtonOpacity}
@@ -162,6 +161,11 @@ Props) => {
               showRizz={showRizz}
               onModalPress={() => setIsModalVisible(true)}
             />
+          }
+          when={
+            data.matchUserActions
+              ? data.matchUserActions.compliments.length > 0
+              : false
           }
         >
           <Reanimated.View style={[styles.floatingButton, floatingButtonStyle]}>

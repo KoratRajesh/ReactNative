@@ -149,15 +149,6 @@ const HumorMatchCard = ({
                   </StyledText>
                 </View>
               </ImageBackground>
-              {/* <Show when={!!animationUrl}>
-         <Rive
-           alignment={Alignment.Center}
-           fit={Fit.Cover}
-           style={styles.background}
-           url={animationUrl}
-         />
-       </Show> */}
-
               <ImageListModal
                 imageList={povDetails.map((p) => p.contentUrl)}
                 isVisible={isModalOpen}
