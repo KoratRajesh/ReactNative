@@ -6,7 +6,6 @@ import {
   Divider,
   ScreenFrame,
   Show,
-  StyledText,
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { View } from 'react-native';
@@ -88,7 +87,7 @@ const MatchRizz = ({ navigation, route }: Props) => {
   }, [matchList]);
 
   if (!localMatchData) {
-    return <StyledText>Hey there</StyledText>;
+    return null;
   }
 
   const name = localMatchData ? localMatchData.otherUserProfile.firstName : '';
