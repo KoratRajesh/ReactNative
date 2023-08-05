@@ -1,8 +1,4 @@
 import { View } from 'react-native';
-import Animated, {
-  useAnimatedRef,
-  useScrollViewOffset,
-} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Header } from './components';
@@ -12,6 +8,7 @@ import {
   BottomSheetRef,
   ScreenFrame,
   Show,
+  StyledText,
 } from '@components';
 
 import styles from './styles';
@@ -22,9 +19,9 @@ import type { Props } from './types';
 import { CreateHandleBottomSheet } from './components';
 import { useRef } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { ScrollView } from 'react-native-gesture-handler';
 
 // Duration of each frame if the app is run in 60 FPS.
-const SINGLE_FRAME_DURATION_IN_MS = 16;
 
 const UserProfileOverviewScreen = ({ navigation }: Props) => {
   const handleSheetRef = useRef<BottomSheetRef>(null);
@@ -38,9 +35,6 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
-
-  const scrollViewRef = useAnimatedRef<Animated.ScrollView>();
-  const scrollOffset = useScrollViewOffset(scrollViewRef);
 
   const navigateToCreateHandle = () => {
     handleSheetRef.current?.present();
@@ -85,14 +79,13 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
       <ScreenFrame>
         <View style={styles.wrapper}>
           <View style={styles.headerWrapper}>
-            <Header scrollOffset={scrollOffset} />
+            <Header />
           </View>
-          <Animated.ScrollView
-            ref={scrollViewRef}
-            contentContainerStyle={[wrapperStyle, styles.listWrapper]}
-            decelerationRate="fast"
-            scrollEventThrottle={SINGLE_FRAME_DURATION_IN_MS}
+          <ScrollView
+            bounces={false}
+            style={[wrapperStyle, styles.listWrapper]}
           >
+            <StyledText> Hey there </StyledText>
             <View
               style={{
                 paddingHorizontal: dimensions[5],
@@ -114,7 +107,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
                 />
               </Show>
             </View>
-          </Animated.ScrollView>
+          </ScrollView>
         </View>
         <BottomSheet
           ref={handleSheetRef}

@@ -25,14 +25,13 @@ import Avatar from '../Avatar';
 import { colors, dimensions } from '@foundation';
 import styles from './styles';
 
-import type { Props } from './types';
 import type { NavigationProp } from '../../types';
 
 const EXPANDED_PADDING = dimensions[44];
 const COLLAPSED_PADDING = dimensions[5];
 const COLLAPSE_OFFSET = EXPANDED_PADDING - COLLAPSED_PADDING;
 
-const Header = ({ scrollOffset }: Props) => {
+const Header = () => {
   const navigation = useNavigation<NavigationProp>();
 
   /**
@@ -40,23 +39,13 @@ const Header = ({ scrollOffset }: Props) => {
    * represented y 0.
    */
   const collapseProgress = useDerivedValue(() => {
-    return interpolate(
-      scrollOffset.value,
-      [0, COLLAPSE_OFFSET],
-      [0, 1],
-      Extrapolation.CLAMP
-    );
+    return interpolate(2, [0, COLLAPSE_OFFSET], [0, 1], Extrapolation.CLAMP);
   });
 
   const { top } = useSafeAreaInsets();
   const wrapperStyle = useAnimatedStyle(() => {
     return {
       paddingTop: Math.max(top, dimensions[12]),
-      paddingBottom: interpolate(
-        collapseProgress.value,
-        [0, 1],
-        [EXPANDED_PADDING, COLLAPSED_PADDING]
-      ),
     };
   });
 
