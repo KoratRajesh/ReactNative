@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   bingeListItem: { flexDirection: 'column', gap: dimensions[2] },
-  compliment: { marginTop: 8, paddingRight: dimensions[5] },
+  compliment: { marginTop: 8, paddingHorizontal: dimensions[5] },
   image: {
     // aspectRatio: 159 / 263,
     borderRadius: dimensions[3],
@@ -11,7 +11,6 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     gap: dimensions[3],
-    paddingLeft: dimensions[5],
   },
 });
 

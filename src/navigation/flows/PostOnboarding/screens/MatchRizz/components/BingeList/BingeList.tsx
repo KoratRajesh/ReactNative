@@ -60,7 +60,10 @@ const BingeList = ({
 
   return (
     <View style={styles.wrapper}>
-      <StyledText variant="h4">{`${name}'s binge list`}</StyledText>
+      <StyledText
+        style={{ paddingLeft: 20 }}
+        variant="h4"
+      >{`${name}'s binge list`}</StyledText>
       <FlatList
         ref={flatListRef}
         horizontal

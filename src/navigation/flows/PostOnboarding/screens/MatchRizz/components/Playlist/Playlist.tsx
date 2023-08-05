@@ -57,7 +57,10 @@ const Playlist = ({
 
   return (
     <View style={styles.wrapper}>
-      <StyledText variant="h4">{`${name}'s playlist`}</StyledText>
+      <StyledText
+        style={{ paddingLeft: 20 }}
+        variant="h4"
+      >{`${name}'s playlist`}</StyledText>
       <FlatList
         ref={flatListRef}
         horizontal

@@ -2,7 +2,7 @@ import { dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  compliment: { marginTop: 8, paddingRight: 20 },
+  compliment: { marginTop: 8, paddingHorizontal: 20 },
   image: {
     borderRadius: dimensions[3],
     height: 247,
@@ -14,7 +14,6 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     gap: dimensions[3],
-    paddingLeft: dimensions[5],
   },
 });
 

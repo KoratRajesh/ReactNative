@@ -12,7 +12,11 @@ const ActionModal = ({ isModalVisible, onClose, navigateToRizz }: Props) => {
         <Pressable style={styles.backgroundWrapper} onPress={onClose} />
         <View style={styles.actionView}>
           <Pressable
-            style={{ flexDirection: 'row', gap: dimensions[3] }}
+            style={{
+              flexDirection: 'row',
+              gap: dimensions[3],
+              paddingHorizontal: dimensions[5],
+            }}
             onPress={() => {
               navigateToRizz();
               onClose();
@@ -24,28 +28,40 @@ const ActionModal = ({ isModalVisible, onClose, navigateToRizz }: Props) => {
                 style={styles.icon}
               />
             </View>
-            <StyledText variant="b1-m">Rizz center</StyledText>
+            <StyledText variant="b2-m">Rizz center</StyledText>
           </Pressable>
           <Divider color={colors.divider2} />
-          <View style={{ flexDirection: 'row', gap: dimensions[3] }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              gap: dimensions[3],
+              paddingHorizontal: dimensions[5],
+            }}
+          >
             <View>
               <Image
                 source={require('@images/match-recommendation-screen/SuperlikeBlue.webp')}
                 style={styles.icon}
               />
             </View>
-            <StyledText variant="b1-m">Super Like</StyledText>
+            <StyledText variant="b2-m">Superlike</StyledText>
           </View>
           <Divider color={colors.divider2} />
 
-          <View style={{ flexDirection: 'row', gap: dimensions[3] }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              gap: dimensions[3],
+              paddingHorizontal: dimensions[5],
+            }}
+          >
             <View>
               <Image
-                source={require('@images/common/schmooze.webp')}
+                source={require('@images/common/SchmoozeNew.webp')}
                 style={styles.icon}
               />
             </View>
-            <StyledText variant="b1-m">Schmooze</StyledText>
+            <StyledText variant="b2-m">Schmooze</StyledText>
           </View>
         </View>
       </View>

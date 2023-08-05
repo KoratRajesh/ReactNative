@@ -2,14 +2,13 @@ import { dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  compliment: { marginTop: 8, paddingRight: dimensions[5] },
+  compliment: { marginTop: 8, paddingHorizontal: dimensions[5] },
   image: {
     borderRadius: dimensions[3],
     height: 247,
   },
   wrapper: {
     gap: dimensions[3],
-    paddingLeft: dimensions[5],
   },
 });
 

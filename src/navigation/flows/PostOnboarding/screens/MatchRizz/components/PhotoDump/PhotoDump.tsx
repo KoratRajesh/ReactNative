@@ -50,7 +50,10 @@ const PhotoDump = ({ photos, name, index, onFocused, reactToMatch }: Props) => {
 
   return (
     <View style={styles.wrapper}>
-      <StyledText variant="h4">{`${name}'s photo dump`}</StyledText>
+      <StyledText
+        style={{ paddingLeft: 20 }}
+        variant="h4"
+      >{`${name}'s photo dump`}</StyledText>
       <FlatList
         ref={flatListRef}
         horizontal
