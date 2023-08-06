@@ -6,6 +6,7 @@ export * from './memeData';
 export * from './metaData';
 export * from './userDetails';
 export * from './ugc';
+export * from './products';
 
 // Individual hooks
 export { default as useFireAndForgetMutation } from './useFireAndForgetMutation';

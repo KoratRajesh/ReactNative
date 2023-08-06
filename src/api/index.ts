@@ -3,6 +3,7 @@ export * from './v1/chat';
 export * from './v1/contacts';
 export * from './v1/matches';
 export * from './v1/posts';
+export * from './v1/products';
 export * from './v1/users';
 export * from './v2/tags';
 export * from './v2/users';
