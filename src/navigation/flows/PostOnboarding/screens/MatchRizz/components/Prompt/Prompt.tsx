@@ -13,7 +13,10 @@ const Prompt = ({ answer, name, prompt, onFocused, reactToMatch }: Props) => {
     reactToMatch({
       complimentedOnAsset: {
         id: 0,
-        text: prompt,
+        meta: {
+          bio: answer,
+          prompt,
+        },
       },
       message,
       section: 'PROMPTS',
