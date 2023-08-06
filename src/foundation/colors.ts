@@ -12,6 +12,7 @@ const colors = {
   paleBlue: '#D9EEFB',
   darkGreen: '#D7EB9B',
   cardColor: '#C8E5F9',
+  monetizationBG1: '#1D5558',
 
   // Primary colors
   comicYellow: '#fff299',

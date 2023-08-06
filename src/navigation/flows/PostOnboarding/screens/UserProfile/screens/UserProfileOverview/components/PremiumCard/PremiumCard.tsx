@@ -13,7 +13,7 @@ import styles from './styles';
 import type { Props } from './types';
 import { LinearGradient } from 'expo-linear-gradient';
 
-const MonetizationCard = ({ hasPremium = false }: Props) => {
+const MonetizationCard = ({ hasPremium = false, navigateToPricing }: Props) => {
   return (
     <LinearGradient
       colors={['#0A575C', '#032022']}
@@ -44,7 +44,7 @@ const MonetizationCard = ({ hasPremium = false }: Props) => {
             colorScheme="green"
             icon={<ForwardIcon size={dimensions[3]} />}
             label="Active until 30-Aug-2023"
-            onPress={() => console.log('pressed on premium card')}
+            onPress={navigateToPricing}
           />
         </View>
       </Show>

@@ -77,6 +77,10 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
     navigateToMemeProfile();
   };
 
+  const navigateToPricing = () => {
+    navigation.navigate('Monetization');
+  };
+
   return (
     <BottomSheetProvider>
       <ScreenFrame>
@@ -97,7 +101,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
               snapToInterval={CARD_WIDTH + SPACING_FOR_CARD_INSET}
             >
               {/* Premium cards start */}
-              <PremiumCard hasPremium />
+              <PremiumCard hasPremium navigateToPricing={navigateToPricing} />
               <MonetizationCard
                 icon={require('@images/user-profile/ThunderCircle.webp')}
                 metaText="Tell them why you like them before you match. "
