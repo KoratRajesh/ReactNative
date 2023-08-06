@@ -14,7 +14,15 @@ const MonetizationFlow = () => {
         headerShown: false,
       }}
     >
-      <MonetizationFlowStack.Screen component={PricingScreen} name="Pricing" />
+      <MonetizationFlowStack.Screen
+        component={PricingScreen}
+        name="Pricing"
+        options={{
+          animation: 'slide_from_bottom',
+          // presentation: 'fullScreenModal',
+          animationDuration: 300,
+        }}
+      />
     </MonetizationFlowStack.Navigator>
   );
 };

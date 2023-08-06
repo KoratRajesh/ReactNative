@@ -1,59 +1,41 @@
-import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Dimensions, View } from 'react-native';
 
-import {
-  BaseButton,
-  CrossIcon,
-  OutlinedText,
-  ScreenFrame,
-  StyledText,
-  TopNavIconButton,
-} from '@components';
-import { PremiumCard, PriceTile } from './components';
+import { BaseButton, ScreenFrame } from '@components';
 
 import { colors, dimensions } from '@foundation';
 import styles from './styles';
+import Carousel from 'react-native-reanimated-carousel';
+import PricingItem from './components/PricingItem';
+import type { Props } from './types';
+import { Header } from './components';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const PricingScreen = () => {
+const PricingScreen = ({ navigation }: Props) => {
+  const navigateToPrevScreen = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
   const { top } = useSafeAreaInsets();
-
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[12]),
   };
-
   return (
     <ScreenFrame colors={[colors.white, colors.white]}>
       <View style={styles.wrapper}>
-        <LinearGradient
-          colors={['rgba(225, 245, 162, 1)', 'rgba(141, 207, 163, 1)']}
-          style={styles.header}
-        >
-          <View style={[styles.titleView, wrapperStyles]}>
-            <TopNavIconButton
-              icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
-            />
-            <OutlinedText shadowVariant="sm" variant="h2-pro">
-              Schmooze Premium
-            </OutlinedText>
-          </View>
-          <PremiumCard />
-        </LinearGradient>
-        <View style={styles.pricingWrapper}>
-          <StyledText variant="h4">Select a subscription</StyledText>
-          <PriceTile />
-          <PriceTile />
-          <PriceTile />
-          <StyledText
-            style={{ color: colors.onyxBlue, textAlign: 'center' }}
-            variant="b2-m"
-          >
-            This is a recurring subscription that you can cancel anytime
-          </StyledText>
-        </View>
-        <View style={styles.buttonWrapper}>
-          <BaseButton label="Get 1 Month Subscription for ₹299" />
-        </View>
+        <Carousel
+          pagingEnabled
+          data={[1, 2, 3, 4]}
+          renderItem={() => <PricingItem />}
+          vertical={false}
+          width={Dimensions.get('screen').width}
+        />
+      </View>
+      <View style={[styles.header, wrapperStyles]}>
+        <Header navigateToPrevScreen={navigateToPrevScreen} />
+      </View>
+      <View style={styles.buttonWrapper}>
+        <BaseButton label="Get 1 Month Subscription for ₹299" />
       </View>
     </ScreenFrame>
   );
