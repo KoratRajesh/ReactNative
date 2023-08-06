@@ -47,7 +47,7 @@ const ComplimentCard = ({ compliment }: Props) => {
             style={{ color: colors.steelBlue }}
             variant="b1-m"
           >
-            {compliment.complimentedOnAsset.text}
+            {compliment.complimentedOnAsset.meta?.bio}
           </StyledText>
         </View>
       </Show>

@@ -13,5 +13,8 @@ export type Compliment = CamelCasedPropertiesDeep<ComplimentRaw>;
 export interface ComplimentedOnAsset {
   id: number;
   url?: string;
-  text?: string;
+  meta?: {
+    prompt: string;
+    bio: string;
+  };
 }
