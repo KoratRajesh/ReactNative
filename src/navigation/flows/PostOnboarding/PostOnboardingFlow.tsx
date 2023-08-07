@@ -107,17 +107,45 @@ const PostOnboardingFlow = () => {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const handleChatRouting = (data) => {
+
+  const handleSupportChatRouting = () => {
+    navigation.navigate('ChatMessages', {
+      screen: 'CSChatMessagesList',
+    });
+  };
+
+  const handleChatRouting = (data, checkForOpenChatroom) => {
     console.log(data);
     const chatRoomId = data['chatroomId'];
 
-    navigation.navigate('ChatMessages', {
-      screen: 'NonCSChatMessagesList',
-      params: {
-        chatRoomId,
-        lastMessage: null,
-      },
-    });
+    if (checkForOpenChatroom) {
+      const state = navigation.getState();
+
+      const { name, params } = state.routes[state.routes.length - 1] as any;
+
+      if (
+        name === 'ChatMessages' &&
+        params.screen === 'NonCSChatMessagesList'
+      ) {
+        if (params.params.chatRoomId === chatRoomId) return;
+      }
+      console.log('navigating');
+      navigation.navigate('ChatMessages', {
+        screen: 'NonCSChatMessagesList',
+        params: {
+          chatRoomId,
+          lastMessage: null,
+        },
+      });
+    } else {
+      navigation.navigate('ChatMessages', {
+        screen: 'NonCSChatMessagesList',
+        params: {
+          chatRoomId,
+          lastMessage: null,
+        },
+      });
+    }
   };
 
   const handleOnMessage = (message: FirebaseMessagingTypes.RemoteMessage) => {
@@ -146,8 +174,10 @@ const PostOnboardingFlow = () => {
 
       switch (type) {
         case 'chat':
-          handleChatRouting(message.data);
+          handleChatRouting(message.data, false);
           break;
+        case 'supportChat':
+          handleSupportChatRouting();
       }
     }
   };
@@ -167,8 +197,10 @@ const PostOnboardingFlow = () => {
           refetchMatches();
           break;
         case 'chat':
-          handleChatRouting(message.data);
+          handleChatRouting(message.data, true);
           break;
+        case 'supportChat':
+          handleSupportChatRouting();
       }
     }
   };

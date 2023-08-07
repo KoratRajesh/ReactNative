@@ -63,6 +63,7 @@ import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfil
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 import AnimatedLottieView from 'lottie-react-native';
+
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
 
@@ -99,8 +100,9 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     }
   }, [config, user, mutateAsync]);
 
-  const navigateToProfileScreen = () =>
+  const navigateToProfileScreen = () => {
     navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
+  };
 
   const navigateToMemePreferencesScreen = () =>
     navigation.navigate('MemePreferences');
