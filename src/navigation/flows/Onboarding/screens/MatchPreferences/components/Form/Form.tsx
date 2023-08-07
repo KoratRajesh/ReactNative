@@ -25,19 +25,37 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
 
   const calculateAge = useCallback((birthday: Date) => {
     const calculatedAge = getAge(birthday);
+
+    let start = calculatedAge - (calculatedAge % 2);
+    let end = calculatedAge + 2;
+    if (start < MIN_AGE) {
+      start = MIN_AGE;
+    }
+    if (end > MAX_AGE) {
+      end = MAX_AGE;
+    }
+
+    if (end - start < 4) {
+      if (end == MAX_AGE) {
+        start = end - 4;
+      }
+      if (start == MIN_AGE) {
+        end = start + 4;
+      }
+    }
     // Calculate the new min and max age values
-    let newMinAge = calculatedAge - 2;
-    let newMaxAge = calculatedAge + 2;
+    // let newMinAge = calculatedAge - 2;
+    // let newMaxAge = calculatedAge + 2;
 
-    // If the new min or max age is outside the initial range, set it to the initial value
-    if (newMinAge < MIN_AGE) {
-      newMinAge = MIN_AGE;
-    }
-    if (newMaxAge > MAX_AGE) {
-      newMaxAge = MAX_AGE;
-    }
+    // // If the new min or max age is outside the initial range, set it to the initial value
+    // if (newMinAge < MIN_AGE) {
+    //   newMinAge = MIN_AGE;
+    // }
+    // if (newMaxAge > MAX_AGE) {
+    //   newMaxAge = MAX_AGE;
+    // }
 
-    return [newMinAge, newMaxAge] as AgeProp;
+    return [start, end] as AgeProp;
   }, []);
 
   useEffect(() => {
