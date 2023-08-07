@@ -11,7 +11,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     flexDirection: 'column',
     gap: 20,
-    padding: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 25.5,
   },
 });
 

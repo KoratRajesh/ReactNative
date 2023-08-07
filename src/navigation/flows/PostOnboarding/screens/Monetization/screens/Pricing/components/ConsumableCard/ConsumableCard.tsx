@@ -23,9 +23,11 @@ const cardData = {
   },
 };
 const ConsumableCard = ({ groupType }: Props) => {
-  console.log({ groupType });
   return (
-    <View style={styles.wrapper}>
+    <View
+      style={styles.wrapper}
+      onLayout={(e) => console.log(e.nativeEvent.layout.height)}
+    >
       <Image source={cardData[groupType].source} style={styles.image} />
       <View style={styles.textView}>
         <StyledText style={styles.text} variant="h3">

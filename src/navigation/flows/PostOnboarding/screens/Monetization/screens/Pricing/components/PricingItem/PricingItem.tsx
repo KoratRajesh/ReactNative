@@ -12,7 +12,7 @@ import type { Props } from './types';
 import { ScrollView } from 'react-native-gesture-handler';
 import ConsumableCard from '../ConsumableCard';
 
-const PricingItem = ({ sku }: Props) => {
+const PricingItem = ({ sku, setHeight }: Props) => {
   const type = sku[0].type;
   const groupType = sku[0].groupType;
   const gradientColors =
@@ -23,16 +23,17 @@ const PricingItem = ({ sku }: Props) => {
 
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[24]),
+    paddingBottom: 40,
   };
   const renderedPlans = baseplans.map((item) => (
     <PriceTile key={item.id} plan={item} type={type} />
   ));
-
   return (
     <>
       <LinearGradient
         colors={gradientColors}
         style={[styles.header, wrapperStyles]}
+        onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
       >
         <Show
           fallback={<ConsumableCard groupType={groupType} />}
