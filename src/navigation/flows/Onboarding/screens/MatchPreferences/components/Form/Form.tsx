@@ -26,7 +26,7 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
   const calculateAge = useCallback((birthday: Date) => {
     const calculatedAge = getAge(birthday);
 
-    let start = calculatedAge - (calculatedAge % 2);
+    let start = calculatedAge - 2;
     let end = calculatedAge + 2;
     if (start < MIN_AGE) {
       start = MIN_AGE;
