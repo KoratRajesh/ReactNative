@@ -3,7 +3,7 @@ import firestore from '@react-native-firebase/firestore';
 import Constants from 'expo-constants';
 
 import { useSignInStatus } from '../auth';
-import { useQueryClient } from '@providers';
+// import { useQueryClient } from '@providers';
 
 import { transformRawChatRoom } from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
@@ -30,7 +30,7 @@ const useChatRoomDetailsQuery = <T = NonCustSupChatRoom>({
   ...options
 }: Options<T>) => {
   const { isSignedIn } = useSignInStatus();
-  const queryClient = useQueryClient();
+  // const queryClient = useQueryClient();
 
   const chatRoomDetailsQuery = useQuery({
     queryKey: QueryKeyGenerator.ChatRoom(roomId),
@@ -66,21 +66,21 @@ const useChatRoomDetailsQuery = <T = NonCustSupChatRoom>({
         }),
       });
     },
-    placeholderData: () => {
-      const queriesData = queryClient.getQueriesData(
-        QueryKeyGenerator.AllChatRoomList()
-      );
+    // placeholderData: () => {
+    //   const queriesData = queryClient.getQueriesData(
+    //     QueryKeyGenerator.AllChatRoomList()
+    //   );
 
-      for (let queryIndex = 0; queryIndex < queriesData.length; queryIndex++) {
-        const chatRoomList = queriesData[queryIndex][1] as ChatRoom[];
-        for (let roomIndex = 0; roomIndex < chatRoomList.length; roomIndex++) {
-          const room = chatRoomList[roomIndex];
-          if (room.chatRoomId === roomId) {
-            return room;
-          }
-        }
-      }
-    },
+    //   for (let queryIndex = 0; queryIndex < queriesData.length; queryIndex++) {
+    //     const chatRoomList = queriesData[queryIndex][1] as ChatRoom[];
+    //     for (let roomIndex = 0; roomIndex < chatRoomList.length; roomIndex++) {
+    //       const room = chatRoomList[roomIndex];
+    //       if (room.chatRoomId === roomId) {
+    //         return room;
+    //       }
+    //     }
+    //   }
+    // },
     ...options,
   });
 

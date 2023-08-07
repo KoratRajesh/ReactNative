@@ -140,12 +140,11 @@ const saveMemeStatus = async ({
   bucket,
   memeId,
   meta,
-  shownAt,
+  screenTime,
   tags,
   reportReason,
 }: SaveMemeStatusAPIPayload) => {
   // Time for which the meme was displayed to the user (in seconds).
-  const screenTime = (new Date().getTime() - shownAt.getTime()) / 1000;
 
   console.log(
     JSON.stringify({

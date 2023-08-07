@@ -8,7 +8,7 @@ import ResendOTPField from '../ResendOTPField';
 import { BaseButton } from '@components';
 
 import { useOTPConfirmationValue } from '../../../../providers';
-import { useAuth } from '@hooks';
+import { useAuth, useWelcomeApiQuery } from '@hooks';
 
 import { Logger } from '@utils';
 
@@ -22,6 +22,7 @@ const OTP_LENGTH: number = Constants.expoConfig?.extra?.otpLength;
 
 const Form = ({ phoneNumber }: Props) => {
   const [otp, setOtp] = useState('');
+  const { data: countryCode = '' } = useWelcomeApiQuery();
   const [signingInData, setSigningInData] = useState<{
     isSigningIn: boolean;
     errorMessage: string | null;
@@ -102,7 +103,7 @@ const Form = ({ phoneNumber }: Props) => {
           onChangeText={setOtp}
           onSubmitEditing={verifyOTPAndSignIn}
         />
-        <ResendOTPField countryCode={'+91'} phoneNumber={phoneNumber} />
+        <ResendOTPField countryCode={countryCode} phoneNumber={phoneNumber} />
       </View>
       <BaseButton
         isDisabled={otp.length !== OTP_LENGTH}

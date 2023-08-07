@@ -64,6 +64,7 @@ import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfil
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 import AnimatedLottieView from 'lottie-react-native';
+import { useIsFocused } from '@react-navigation/native';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -79,6 +80,20 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
+
+  const residualTime = useRef(0);
+  const trackingTime = useRef(new Date());
+
+  const isFocused = useIsFocused();
+
+  useEffect(() => {
+    if (isFocused) {
+      trackingTime.current = new Date();
+    } else {
+      residualTime.current +=
+        new Date().getTime() - trackingTime.current.getTime();
+    }
+  }, [isFocused]);
 
   const { data: user } = useUserDetailsQuery();
 
@@ -229,7 +244,16 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       bookmark: false,
       isFromFeed: true,
     };
-    navigation.navigate('Shared', { screen: 'SingleMeme', params: { meme } });
+    navigation.navigate('Shared', {
+      screen: 'SingleMeme',
+      params: {
+        meme,
+        onNavigateBack: (time) => {
+          residualTime.current += time;
+          console.log('time', residualTime.current);
+        },
+      },
+    });
   };
 
   const onPressReport = () => {
@@ -270,6 +294,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
               when={!!appAvailabilityStatus?.isLaunched}
             >
               <ContentContainer
+                residualTime={residualTime}
+                trackingTime={trackingTime}
                 onLongPress={onLongPressMeme}
                 onPress={onPressMeme}
               />
@@ -308,6 +334,13 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         <ReportPostBottomSheet
           onReport={(reason) => {
             reportOptionsSheetRef.current?.dismiss();
+            memeOptionsSheetRef.current?.dismiss();
+            const time =
+              residualTime.current +
+              (new Date().getTime() - trackingTime.current.getTime());
+            const timeInSec = time / 1000;
+            residualTime.current = 0;
+            trackingTime.current = new Date();
             if (!currentMeme) return;
             mutate({
               action: 'report',
@@ -315,7 +348,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
               isPromoItem: currentMeme?.isPromo,
               memeId: currentMeme?.id,
               meta: currentMeme?.meta,
-              shownAt: new Date(),
+              screenTime: timeInSec,
               tags: currentMeme?.tags,
               reportReason: reason,
             });
@@ -492,14 +525,19 @@ const ForceUpdateBottomSheetContent = ({ header, moreText }) => {
 const ContentContainer = ({
   onLongPress,
   onPress,
+  residualTime,
+  trackingTime,
 }: {
   onLongPress: (item: MemeSwipeableItem) => void;
   onPress: (item: MemeSwipeableItem) => void;
+  residualTime: React.MutableRefObject<number>;
+  trackingTime: React.MutableRefObject<Date>;
 }) => {
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataList = data?.list ?? [];
   const queryClient = useQueryClient();
   let backgroundTime = new Date();
+
   const { data: matchEquationData } = useMatchEquationQuery();
   const { mutate } = useSwipeContentMutation({
     onMutate: () => {
@@ -551,6 +589,13 @@ const ContentContainer = ({
     data: MemeSwipeableItem | PromoSwipeableItem;
     shownAt: Date;
   }) => {
+    const time =
+      residualTime.current +
+      (new Date().getTime() - trackingTime.current.getTime());
+    const timeInSec = time / 1000;
+    residualTime.current = 0;
+    trackingTime.current = new Date();
+
     switch (args.action) {
       // TODO: Handle bookmark case.
       case 'SCHMOOZE':
@@ -567,7 +612,7 @@ const ContentContainer = ({
           isPromoItem: args.data.isPromo,
           memeId: args.data.id,
           meta: args.data.meta,
-          shownAt: args.shownAt,
+          screenTime: timeInSec,
           tags: args.data.tags,
         });
         break;
