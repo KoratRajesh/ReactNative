@@ -1,10 +1,13 @@
-import { View } from 'react-native';
+import { Dimensions, View } from 'react-native';
 import Constants from 'expo-constants';
-import { RangeSlider, StyledText, Switch } from '@components';
+import { StyledText, Switch } from '@components';
 
 import styles from './styles';
 
 import type { Props } from './types';
+import MultiSlider from '@ptomasroos/react-native-multi-slider';
+import { borderRadii, colors } from '@foundation';
+import { useState } from 'react';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
@@ -15,6 +18,9 @@ const AgeRange = ({
   hasExpandedMatchesBracket,
   togglePreference,
 }: Props) => {
+  const [low, setLow] = useState(value[0]);
+  const [high, setHigh] = useState(value[1]);
+
   return (
     <View style={styles.wrapper}>
       <StyledText variant="b-ultra">Age Range</StyledText>
@@ -22,13 +28,106 @@ const AgeRange = ({
         <StyledText
           style={styles.recommendText}
           variant="b1-m"
-        >{`Between ${value[0]} and ${value[1]}`}</StyledText>
-        <RangeSlider
-          initialEnd={value[1]}
-          initialStart={value[0]}
+        >{`Between ${low} and ${high}`}</StyledText>
+        <MultiSlider
+          enableLabel
+          enabledOne
+          enabledTwo
+          isMarkersSeparated
+          allowOverlap={false}
+          containerStyle={{ height: 40 }}
+          markerOffsetY={4}
           max={MAX_AGE}
           min={MIN_AGE}
-          onChange={onChange}
+          minMarkerOverlapDistance={low === 18 || high === 45 ? 50 : 50}
+          sliderLength={Dimensions.get('screen').width - 80}
+          values={[low, high]}
+          customLabel={(props) => {
+            const {
+              oneMarkerLeftPosition,
+              twoMarkerLeftPosition,
+              oneMarkerValue,
+              twoMarkerValue,
+              oneMarkerPressed,
+              twoMarkerPressed,
+            } = props;
+
+            const width = 40;
+            return (
+              <View style={{ position: 'relative' }}>
+                {Number.isFinite(oneMarkerLeftPosition) &&
+                  Number.isFinite(oneMarkerValue) && (
+                    <View
+                      style={[
+                        styles.sliderLabel,
+                        { left: oneMarkerLeftPosition - width / 2 + 10 },
+                        oneMarkerPressed && styles.markerPressed,
+                      ]}
+                    >
+                      <StyledText style={styles.sliderLabelText}>
+                        {oneMarkerValue}
+                      </StyledText>
+                    </View>
+                  )}
+
+                {Number.isFinite(twoMarkerLeftPosition) &&
+                  Number.isFinite(twoMarkerValue) && (
+                    <View
+                      style={[
+                        styles.sliderLabel,
+                        { left: twoMarkerLeftPosition - width / 2 + 10 },
+                        twoMarkerPressed && styles.markerPressed,
+                      ]}
+                    >
+                      <StyledText style={styles.sliderLabelText}>
+                        {twoMarkerValue}
+                      </StyledText>
+                    </View>
+                  )}
+              </View>
+            );
+          }}
+          customMarkerLeft={() => {
+            return (
+              <View
+                style={{
+                  width: 24,
+                  height: 24,
+                  backgroundColor: colors.chillGrey1,
+                  borderRadius: borderRadii['full'],
+                  borderWidth: 2,
+                  borderColor: colors.deepDarkBlue,
+                }}
+              />
+            );
+          }}
+          customMarkerRight={() => {
+            return (
+              <View
+                style={{
+                  width: 24,
+                  height: 24,
+                  backgroundColor: colors.chillGrey1,
+                  borderRadius: borderRadii['full'],
+                  borderWidth: 2,
+                  borderColor: colors.deepDarkBlue,
+                }}
+              />
+            );
+          }}
+          selectedStyle={{
+            backgroundColor: colors.deepDarkBlue,
+          }}
+          trackStyle={{
+            height: 8,
+            backgroundColor: colors.chillGrey4,
+            borderRadius: borderRadii['lg'],
+          }}
+          onValuesChangeFinish={(values) => {
+            setLow(values[0]);
+            setHigh(values[1]);
+            onChange(values[0], values[1]);
+          }}
         />
       </View>
       {!onboarding && togglePreference ? (

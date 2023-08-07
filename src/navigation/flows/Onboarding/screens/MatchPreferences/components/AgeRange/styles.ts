@@ -3,10 +3,31 @@ import { StyleSheet } from 'react-native';
 import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  recommendText: { color: colors.onyxBlue },
+  markerPressed: {
+    borderColor: colors.darkBlue,
+    borderWidth: 2,
+  },
+  recommendText: { color: colors.onyxBlue, marginBottom: 12 },
+  sliderLabel: {
+    backgroundColor: colors.paleBlue,
+    borderRadius: 4,
+    bottom: 0,
+    minWidth: 20,
+    paddingHorizontal: 4,
+
+    position: 'absolute',
+  },
+  sliderLabelText: {
+    alignItems: 'center',
+    color: colors.onyx,
+    fontSize: 12,
+    fontStyle: 'normal',
+    textAlign: 'center',
+  },
   sliderView: {
     gap: dimensions[4],
   },
+
   switchView: {
     alignItems: 'center',
     backgroundColor: colors.transparent,
@@ -15,6 +36,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: dimensions[6],
   },
+
   textContainer: {
     flex: 0.8, // 80% width
   },

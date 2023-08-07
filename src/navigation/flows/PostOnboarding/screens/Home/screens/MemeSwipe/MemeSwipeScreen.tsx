@@ -122,7 +122,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const forceUpdateRef = useRef<BottomSheetRef>(null);
 
   useEffect(() => {
-    if (forceUpdate) {
+    if (forceUpdate && forceUpdate.show) {
       console.log('force update', forceUpdate);
       forceUpdateRef.current?.present();
     }
@@ -326,7 +326,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         enablePanDownToClose={false}
         pressBehaviour="none"
       >
-        <ForceUpdateBottomSheetContent />
+        <ForceUpdateBottomSheetContent
+          header={forceUpdate?.header ?? ''}
+          moreText={forceUpdate?.moreText ?? ''}
+        />
       </BottomSheet>
       <Modal transparent visible={isModalOpen}>
         <Pressable
@@ -436,7 +439,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   );
 };
 
-const ForceUpdateBottomSheetContent = () => {
+const ForceUpdateBottomSheetContent = ({ header, moreText }) => {
   const openStore = () => {
     Linking.openURL(
       Platform.OS === 'ios'
@@ -464,11 +467,13 @@ const ForceUpdateBottomSheetContent = () => {
         source={require('@assets/lottie/common/force-update.json')}
         style={{ height: 200, width: 200 }}
       />
-      <StyledText variant="h4">We are better than ever</StyledText>
+      <StyledText variant="h4">{header}</StyledText>
       <StyledText
         style={{ textAlign: 'center', color: colors.onyx }}
         variant="b2-m"
-      >{`Time to level up your schmoozes! Update to the latest version and discover what's new`}</StyledText>
+      >
+        {moreText}
+      </StyledText>
       <View
         style={{
           width: Dimensions.get('screen').width - 40,

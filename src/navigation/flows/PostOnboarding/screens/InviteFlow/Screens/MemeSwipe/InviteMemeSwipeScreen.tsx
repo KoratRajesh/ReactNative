@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Dimensions, Linking, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -7,6 +7,9 @@ import {
   ScreenFrame,
   StyledText,
   BottomSheetProvider,
+  BottomSheet,
+  BaseButton,
+  BottomSheetRef,
 } from '@components';
 import {
   CardStack,
@@ -17,11 +20,12 @@ import { useQueryClient } from '@providers';
 
 import {
   useAuth,
+  useForceUpdateQuery,
   useInviteSwipeContent,
   useInviteSwipeContentMutation,
 } from '@hooks';
 
-import { dimensions, gridSystem } from '@foundation';
+import { colors, dimensions, gridSystem } from '@foundation';
 import styles from './styles';
 
 import type {
@@ -32,7 +36,7 @@ import type {
 } from './types';
 import type { MemeSwipeableItem, PromoSwipeableItem } from '@types';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -44,6 +48,7 @@ import { AccountActionButtons } from '../../../Settings/components';
 import { InviteMemeInteraction } from '@api/v1/posts/types';
 import { QueryData } from '@hooks/memeData/useInviteResultQuery';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import AnimatedLottieView from 'lottie-react-native';
 
 const InviteMemeSwipeScreen = ({ navigation, route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -67,10 +72,22 @@ const InviteMemeSwipeScreen = ({ navigation, route }: Props) => {
     }
   }, [data, navigation]);
 
+  const { data: forceUpdate } = useForceUpdateQuery();
+
+  const forceUpdateRef = useRef<BottomSheetRef>(null);
+
+  useEffect(() => {
+    if (forceUpdate && forceUpdate.show) {
+      console.log('force update', forceUpdate);
+      forceUpdateRef.current?.present();
+    }
+  }, [forceUpdate]);
+
   const routeToResults = () => {
     // if (!resetGame) return;
 
     if (resetGame !== true && !!lastStatus?.personality_text) {
+      forceUpdateRef.current?.dismiss();
       setTimeout(() => {
         navigation.navigate('SwipeResult');
       }, 0);
@@ -105,7 +122,66 @@ const InviteMemeSwipeScreen = ({ navigation, route }: Props) => {
           />
         </View>
       </ScreenFrame>
+      <BottomSheet
+        ref={forceUpdateRef}
+        enableDismissOnClose={false}
+        enableHandlePanningGesture={false}
+        enablePanDownToClose={false}
+        pressBehaviour="none"
+      >
+        <ForceUpdateBottomSheetContent
+          header={forceUpdate?.header ?? ''}
+          moreText={forceUpdate?.moreText ?? ''}
+        />
+      </BottomSheet>
     </BottomSheetProvider>
+  );
+};
+
+const ForceUpdateBottomSheetContent = ({ header, moreText }) => {
+  const openStore = () => {
+    Linking.openURL(
+      Platform.OS === 'ios'
+        ? 'https://apps.apple.com/in/app/schmooze/1551217274'
+        : 'https://play.google.com/store/apps/details?id=com.schmoozeapps.schmooze'
+    );
+  };
+
+  return (
+    <View
+      style={{
+        justifyContent: 'center',
+
+        flexDirection: 'column',
+        alignItems: 'center',
+        flex: 1,
+        width: '100%',
+        padding: dimensions[4],
+        gap: dimensions[3],
+      }}
+    >
+      <OutlinedText variant="h2-pro">Update Now!</OutlinedText>
+      <AnimatedLottieView
+        autoPlay
+        source={require('@assets/lottie/common/force-update.json')}
+        style={{ height: 200, width: 200 }}
+      />
+      <StyledText variant="h4">{header}</StyledText>
+      <StyledText
+        style={{ textAlign: 'center', color: colors.onyx }}
+        variant="b2-m"
+      >
+        {moreText}
+      </StyledText>
+      <View
+        style={{
+          width: Dimensions.get('screen').width - 40,
+          marginTop: dimensions[4],
+        }}
+      >
+        <BaseButton label={'Update Schmooze'} size="lg" onPress={openStore} />
+      </View>
+    </View>
   );
 };
 
