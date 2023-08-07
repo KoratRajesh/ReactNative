@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Constants from 'expo-constants';
+import * as Haptics from 'expo-haptics';
 
 import OTPInput from '../OTPInput';
 import ResendOTPField from '../ResendOTPField';
@@ -79,6 +80,7 @@ const Form = ({ phoneNumber }: Props) => {
         ...oldData,
         errorMessage: error.message,
       }));
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       Logger.error({
         error: new Error('Failed to sign-in with OTP', {
           cause: error,

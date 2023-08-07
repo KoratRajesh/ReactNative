@@ -6,7 +6,7 @@ import {
   useState,
 } from 'react';
 import { View } from 'react-native';
-
+import * as Haptics from 'expo-haptics';
 import { StyledText, Switch } from '@components';
 
 import { useMemeSeedsQuery } from '@hooks';
@@ -52,6 +52,7 @@ const CategorySection = forwardRef<SectionRef>((_, ref) => {
   data.forEach((seed, index) => {
     const isSeedSelected = selectedSeeds.has(seed.id);
     const toggleSeed = (isSelected: boolean) => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       setSelectedSeedsData(({ seeds }) => {
         if (isSelected) {
           seeds.set(seed.id, seed);

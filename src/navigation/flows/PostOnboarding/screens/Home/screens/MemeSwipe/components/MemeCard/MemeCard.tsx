@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-
+import * as Haptics from 'expo-haptics';
 import CardFrame from '../CardFrame';
 import CardContent from '../CardContent';
 import CardContentOverlay from '../CardContentOverlay';
@@ -70,6 +70,7 @@ const MemeCard = ({
   }, [meme]);
 
   const onBookmarkPress = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (bookmarkId < 0) {
       const postId = data.id;
       const { bookmarkId } = await saveBookmarkMutation.mutateAsync({ postId });

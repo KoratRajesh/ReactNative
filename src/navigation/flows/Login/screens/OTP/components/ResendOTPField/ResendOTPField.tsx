@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-
+import * as Haptics from 'expo-haptics';
 import { MiniButton, Show, StyledText } from '@components';
 
 import { useAuth } from '@hooks';
@@ -17,6 +17,7 @@ const ResendOTPField = ({ countryCode, phoneNumber }: Props) => {
   const sendOtp = useAuth((auth) => auth.sendOtpForNumber);
 
   const resendOTP = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     AnalyticsManager.logEvent({
       eventType: EventEnum.OTPScreen,
       eventName: 'Resend Code Button',

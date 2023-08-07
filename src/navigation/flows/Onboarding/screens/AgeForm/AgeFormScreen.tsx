@@ -7,6 +7,7 @@ import {
   Platform,
   View,
 } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dimensions } from '@foundation';
 import { ArrowIcon, IconButton, ScreenFrame, StyledText } from '@components';
@@ -146,7 +147,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
       if (ageRef.current) {
         const dob = ageRef.current?.getDob();
         const age = getAge(dob);
-
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         Alert.alert(
           `Your age is ${age}`,
           'Make sure this is your correct age as you can’t change this later',

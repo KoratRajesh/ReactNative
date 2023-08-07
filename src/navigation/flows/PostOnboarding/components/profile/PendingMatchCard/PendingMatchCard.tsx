@@ -6,6 +6,8 @@ import Reanimated, {
 } from 'react-native-reanimated';
 import { ScrollView } from 'react-native-gesture-handler';
 
+import * as Haptics from 'expo-haptics';
+
 import { CardContent } from './components';
 import { FloatingButton, ScrollIndicator, Show } from '@components';
 
@@ -64,6 +66,7 @@ const PendingMatchCard = ({ data, variant, onAction, openUgcSheet }: Props) => {
     },
   });
   const schmoozeMatch = (floatingButton = false) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (floatingButton) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
@@ -80,6 +83,7 @@ const PendingMatchCard = ({ data, variant, onAction, openUgcSheet }: Props) => {
     onAction('schmooze');
   };
   const snoozeMatch = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     // scrollRef.current?.scrollTo({ y: 0, animated: true });
     onAction('snooze');
   };

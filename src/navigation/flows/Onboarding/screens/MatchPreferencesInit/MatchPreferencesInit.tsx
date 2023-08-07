@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Image } from 'expo-image';
+import * as Haptics from 'expo-haptics';
 import Animated, {
   FadeIn,
   FadeInDown,
@@ -41,6 +42,7 @@ const MatchPreferencesInit = ({ navigation }: Props) => {
   useEffect(() => {
     setTimeout(() => {
       setIsLoading(false);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     }, 2000);
   }, []);
 
