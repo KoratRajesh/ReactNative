@@ -4,7 +4,7 @@ import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import type { Props } from './types';
 
-const Header = ({ navigateToPrevScreen }: Props) => {
+const Header = ({ title, navigateToPrevScreen }: Props) => {
   return (
     <View style={styles.titleView}>
       <TopNavIconButton
@@ -12,7 +12,7 @@ const Header = ({ navigateToPrevScreen }: Props) => {
         onPress={navigateToPrevScreen}
       />
       <OutlinedText shadowVariant="sm" variant="h2-pro">
-        Schmooze Premium
+        {title}
       </OutlinedText>
     </View>
   );

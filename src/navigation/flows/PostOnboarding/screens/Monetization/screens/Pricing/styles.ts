@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[3],
     paddingTop: dimensions[3],
   },
-  header: { paddingHorizontal: dimensions[5], position: 'absolute' },
+  header: { flex: 1, paddingHorizontal: dimensions[5], position: 'absolute' },
 
   wrapper: {
     flex: 1,

@@ -10,7 +10,7 @@ const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
 type APIResponse = Awaited<ReturnType<typeof fetchAllProducts>>;
-type QueryData = APIResponse;
+type QueryData = APIResponse['data'];
 interface Options<TData>
   extends Omit<
     UseQueryOptions<QueryData, unknown, TData, string[]>,
@@ -37,7 +37,7 @@ const useFetchProductsQuery = <T = QueryData>({
         authToken,
         abortSignal: signal,
       });
-      return { data };
+      return data;
     },
     enabled: isSignedIn,
     refetchOnReconnect: false,

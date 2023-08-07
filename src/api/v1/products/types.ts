@@ -1,4 +1,4 @@
-import { ProductDataRaw } from '@types';
+import { ProductsRaw } from '@types';
 
 export type FetchProductsPayload = {
   abortSignal?: AbortSignal;
@@ -7,5 +7,5 @@ export type FetchProductsPayload = {
 
 export type FetchProductsResponse = {
   success: boolean;
-  data: ProductDataRaw;
+  data: ProductsRaw;
 };

@@ -1,14 +1,15 @@
 import {
-  BasePlan,
-  BasePlanRaw,
-  ProductData,
-  ProductDataRaw,
-  SKU,
+  Baseplan,
+  BaseplanRaw,
+  Products,
+  ProductsRaw,
   SKURaw,
+  SKU,
 } from '@types';
+import { Platform } from 'react-native';
 
-const baseplanTransformer = (baseplans: BasePlanRaw[]) => {
-  const transformedPlans: BasePlan[] = baseplans.map((baseplan) => {
+const baseplanTransformer = (baseplans: BaseplanRaw[]) => {
+  const transformedPlans: Baseplan[] = baseplans.map((baseplan) => {
     return {
       discountPercentage: baseplan.discount_percentage,
       id: baseplan.id,
@@ -28,30 +29,45 @@ const baseplanTransformer = (baseplans: BasePlanRaw[]) => {
 };
 
 const skuTransformer = (sku: SKURaw[]) => {
-  const transformedSku: SKU[] = sku.map((sku) => ({
-    baseplans: baseplanTransformer(sku.baseplans),
-    sku_id: sku.sku_id,
-    type: sku.type,
+  const transformedData: SKU[] = sku.map((item) => ({
+    groupType: item.group_type,
+    availableOn: item.available_on,
+    type: item.type,
+    skuId: item.sku_id,
+    baseplans: baseplanTransformer(item.baseplans),
   }));
-  return transformedSku;
-};
-
-const transformProductData = (product: ProductDataRaw): ProductData => {
-  const transformedData: ProductData = {
-    appstore: {
-      '2xMemes': skuTransformer(product.appstore['2x_memes']),
-      compliments: skuTransformer(product.appstore.compliments),
-      superlikes: skuTransformer(product.appstore.superlikes),
-      subscriptions: skuTransformer(product.appstore.subscriptions),
-    },
-    playstore: {
-      '2xMemes': skuTransformer(product.playstore['2x_memes']),
-      compliments: skuTransformer(product.playstore.compliments),
-      superlikes: skuTransformer(product.playstore.superlikes),
-      subscriptions: skuTransformer(product.playstore.subscriptions),
-    },
-  };
-
   return transformedData;
 };
+
+const groupBy = (obj: SKU[]) =>
+  obj.reduce((result, current) => {
+    const { groupType } = current;
+    if (!result[groupType]) {
+      result[groupType] = [];
+    }
+    result[groupType].push(current);
+    return result;
+  }, {});
+
+const transformProductData = (product: ProductsRaw) => {
+  const transformedData: Products = {
+    appleAppstore: {
+      consumable: skuTransformer(product.apple_appstore.consumable),
+      subscription: skuTransformer(product.apple_appstore.subscription),
+    },
+    googlePlaystore: {
+      consumable: skuTransformer(product.google_playstore.consumable),
+      subscription: skuTransformer(product.google_playstore.subscription),
+    },
+  };
+  const groupedData = groupBy(
+    Object.values(
+      transformedData[
+        Platform.OS === 'ios' ? 'appleAppstore' : 'googlePlaystore'
+      ]
+    ).flat()
+  );
+  return groupedData;
+};
+
 export default transformProductData;

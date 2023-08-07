@@ -1,86 +1,44 @@
-interface ItemRaw {
-  item_limit_type: string | null;
-  item_limit: number | null;
-  name: 'COMPLIMENT' | 'SUPERLIKE' | '2X_MEMES';
+import { CamelCasedPropertiesDeep } from 'type-fest';
+type GroupTypes = 'COMPLIMENT' | 'SUPERLIKE' | '2X_MEMES' | 'SUBSCRIPTION';
+export interface ProductsRaw {
+  google_playstore: StoreRaw;
+  apple_appstore: StoreRaw;
 }
 
-interface Item {
-  itemLimitType: string | null;
-  itemLimit: number | null;
-  name: 'COMPLIMENT' | 'SUPERLIKE' | '2X_MEMES';
+export interface StoreRaw {
+  consumable: SKURaw[];
+  subscription: SKURaw[];
 }
 
-interface BasePlanRaw {
+export interface SKURaw {
+  sku_id: string;
+  type: 'CONSUMABLE' | 'NON_CONSUMABLE' | 'SUBSCRIPTION';
+  available_on: string;
+  group_type: 'COMPLIMENT' | 'SUPERLIKE' | '2X_MEMES' | 'SUBSCRIPTION';
+  baseplans: BaseplanRaw[];
+}
+
+export interface BaseplanRaw {
   id: string;
-  validity_type: string | null;
-  validity_count: number | null;
+  validity_type: string;
+  validity_count?: number;
   price: number;
   price_before_discount: number;
-  discount_percentage: number;
+  discount_percentage?: number;
   is_popular: boolean;
   items: ItemRaw[];
 }
 
-interface BasePlan {
-  id: string;
-  validityType: string | null;
-  validityCount: number | null;
-  price: number;
-  priceBeforeDiscount: number;
-  discountPercentage: number;
-  isPopular: boolean;
-  items: Item[];
+export interface ItemRaw {
+  item_limit_type: string;
+  item_limit: number;
+  name: 'COMPLIMENT' | 'SUPERLIKE' | '2X_MEMES';
 }
 
-interface SKURaw {
-  sku_id: string;
-  type: 'CONSUMABLE' | 'NON_CONSUMABLE' | 'SUBSCRIPTION';
-  baseplans: BasePlanRaw[];
-}
+export type Products = CamelCasedPropertiesDeep<ProductsRaw>;
+export type Baseplan = CamelCasedPropertiesDeep<BaseplanRaw>;
+export type SKU = CamelCasedPropertiesDeep<SKURaw>;
 
-interface SKU {
-  sku_id: string;
-  type: 'CONSUMABLE' | 'NON_CONSUMABLE' | 'SUBSCRIPTION';
-  baseplans: BasePlan[];
-}
-
-interface ProductDataRaw {
-  playstore: {
-    compliments: SKURaw[];
-    superlikes: SKURaw[];
-    '2x_memes': SKURaw[];
-    subscriptions: SKURaw[];
-  };
-  appstore: {
-    compliments: SKURaw[];
-    superlikes: SKURaw[];
-    '2x_memes': SKURaw[];
-    subscriptions: SKURaw[];
-  };
-}
-
-interface ProductData {
-  playstore: {
-    compliments: SKU[];
-    superlikes: SKU[];
-    '2xMemes': SKU[];
-    subscriptions: SKU[];
-  };
-  appstore: {
-    compliments: SKU[];
-    superlikes: SKU[];
-    '2xMemes': SKU[];
-    subscriptions: SKU[];
-  };
-}
-
-export {
-  ProductDataRaw,
-  ProductData,
-  BasePlan,
-  BasePlanRaw,
-  SKU,
-  SKURaw,
-  Item,
-  ItemRaw,
+export type SKUGrouped = {
+  [key in GroupTypes]: SKU[];
 };

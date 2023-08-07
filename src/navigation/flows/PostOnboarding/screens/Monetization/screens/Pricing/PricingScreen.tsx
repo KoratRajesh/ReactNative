@@ -1,4 +1,4 @@
-import { Dimensions, Platform, View } from 'react-native';
+import { Dimensions, View } from 'react-native';
 
 import { BaseButton, ScreenFrame } from '@components';
 
@@ -32,9 +32,12 @@ const PricingScreen = ({ navigation }: Props) => {
     return null;
   }
 
-  const productsData =
-    Platform.OS === 'ios' ? data.appleAppstore : data.googlePlaystore;
-  console.log(productsData);
+  const orderedList = [
+    data['SUBSCRIPTION'],
+    data['SUPERLIKE'],
+    data['COMPLIMENT'],
+    data['2X_MEMES'],
+  ];
 
   return (
     <ScreenFrame colors={[colors.white, colors.white]}>
@@ -42,7 +45,7 @@ const PricingScreen = ({ navigation }: Props) => {
         <Carousel
           ref={carouselRef}
           pagingEnabled
-          data={[1, 2]}
+          data={orderedList}
           loop={false}
           renderItem={({ item }) => <PricingItem sku={item} />}
           vertical={false}
