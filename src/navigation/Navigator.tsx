@@ -5,7 +5,6 @@ import {
   PostOnboardingFlow,
 } from './flows';
 
-import DeepLinking from './DeepLinking';
 import { Show } from '@components';
 
 import {
@@ -29,24 +28,22 @@ const Navigator = () => {
   const data = client.getQueryData<InitData>(QueryKeyGenerator.InitData());
 
   return (
-    <DeepLinking>
-      <Show fallback={<LoginFlow />} when={isSignedIn}>
-        <Show
-          when={!isOnboardingComplete}
-          fallback={
-            data?.restrictLocation ?? false ? (
-              <BlockersFlow>
-                <PostOnboardingFlow />
-              </BlockersFlow>
-            ) : (
+    <Show fallback={<LoginFlow />} when={isSignedIn}>
+      <Show
+        when={!isOnboardingComplete}
+        fallback={
+          data?.restrictLocation ?? false ? (
+            <BlockersFlow>
               <PostOnboardingFlow />
-            )
-          }
-        >
-          <OnboardingFlow onComplete={finishOnboarding} />
-        </Show>
+            </BlockersFlow>
+          ) : (
+            <PostOnboardingFlow />
+          )
+        }
+      >
+        <OnboardingFlow onComplete={finishOnboarding} />
       </Show>
-    </DeepLinking>
+    </Show>
   );
 };
 

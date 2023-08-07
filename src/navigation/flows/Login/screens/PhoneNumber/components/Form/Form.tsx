@@ -13,6 +13,7 @@ import styles from './styles';
 
 import type { Props } from './types';
 import useWelcomeApiMutation from '@hooks/metaData/useWelcomeApiMutation';
+import { keychainStorage, StorageKeys } from '@storage';
 
 const NUMBER_LENGTH = 10;
 
@@ -31,6 +32,12 @@ const Form = ({ onSubmit }: Props) => {
   const sendOtp = useAuth((auth) => auth.sendOtpForNumber);
 
   const saveNumber = async () => {
+    const isBlacklisted = await keychainStorage.getItemAsync(
+      StorageKeys.IsBlacklisted
+    );
+    if (isBlacklisted) {
+      return;
+    }
     mutate({
       phoneNumber: `+91${number}`,
       deviceKey: await getDeviceKey(),

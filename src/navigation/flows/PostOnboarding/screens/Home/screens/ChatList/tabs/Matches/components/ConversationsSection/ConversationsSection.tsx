@@ -36,6 +36,7 @@ import type { ChatListScreenNavigationProp } from '../../../../types';
 import { Q } from '@nozbe/watermelondb';
 import { useDatabase } from '@providers';
 import { Chatroom } from '@db';
+import { useUpdateLastReadTimeMutation } from '@hooks';
 
 const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 
@@ -127,7 +128,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         setIsChatAvailable(true);
       });
   };
-
+  const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
   const renderedList: ReactNode[] = [];
 
   if (isDataAvailable && userId) {
@@ -138,6 +139,10 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
 
       const matchUser = chatRoomDetails.userList.find((user) => {
         return user.userId !== userId;
+      });
+
+      const selfUser = chatRoomDetails.userList.find((user) => {
+        return user.userId === userId;
       });
 
       let lastMessage: UserSentMessage | null = null;
@@ -151,12 +156,14 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         }
       }
 
-      console.log('lastMessage', lastMessage);
-
       const hasDivider = index !== maxChatrooms - 1;
       const isMessageSentBySelf = lastMessage?.senderId === userId;
 
       const navigateToChatScreen = () => {
+        lastReadMutate({
+          chatRoomId: chatRoomDetails.chatRoomId,
+          isCustomerSupport: false,
+        });
         navigation.navigate('ChatMessages', {
           screen: 'NonCSChatMessagesList',
           params: {
@@ -205,6 +212,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
               <ChatRoomTile
                 createdAtTimestamp={chatRoomDetails.createdOn}
                 isMessageSentBySelf={isMessageSentBySelf}
+                isUnread={selfUser.lastReadTime < (lastMessage?.createdAt ?? 0)}
                 lastMessageDetails={lastMessage}
                 name={matchUser.firstName}
                 profilePicUrl={matchUser.profilePicUrl}

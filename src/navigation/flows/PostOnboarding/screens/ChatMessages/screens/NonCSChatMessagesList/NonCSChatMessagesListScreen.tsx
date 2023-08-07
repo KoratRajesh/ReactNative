@@ -13,6 +13,7 @@ import { dimensions } from '@foundation';
 import type { Props } from './types';
 import { ChatRoomUser } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useUpdateLastReadTimeMutation } from '@hooks';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -23,7 +24,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     paddingBottom: Math.max(MIN_BOTTOM_PADDING, bottom),
     paddingTop: Math.max(dimensions[14], top),
   };
-
+  const { mutate } = useUpdateLastReadTimeMutation();
   const chatRoomId = route.params.chatRoomId;
   const lastMessage = route.params.lastMessage;
 
@@ -31,12 +32,19 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const otherChatroomUser = userList?.filter(
     (user) => user.userId !== selfData?.userId
   ) as ChatRoomUser[];
-  const otherUserData = otherChatroomUser[0];
+  const otherUserData =
+    otherChatroomUser && otherChatroomUser.length > 0
+      ? otherChatroomUser[0]
+      : null;
   const selfUserId = selfData?.userId ?? -1;
   const name = otherUserData?.firstName ?? '';
   const avatarUrl = otherUserData?.profilePicUrl ?? '';
 
   const navigateToPrevScreen = () => {
+    mutate({
+      chatRoomId: chatRoomId,
+      isCustomerSupport: false,
+    });
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
@@ -77,7 +85,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           <MessageList
             chatRoomId={chatRoomId}
             lastMessage={lastMessage}
-            otherUserName={otherUserData.firstName}
+            otherUserName={otherUserData?.firstName ?? ''}
             selfId={selfUserId}
           />
           <InputBox chatRoomId={chatRoomId} selfUserId={selfUserId} />

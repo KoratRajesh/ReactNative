@@ -11,12 +11,19 @@ import { Logger } from '@utils';
 
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { keychainStorage, StorageKeys } from '@storage';
 
 const AppleSignInButton = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const signInWithApple = useAuth((auth) => auth.signInWithApple);
   const signInUserWithApple = async () => {
+    const isBlacklisted = await keychainStorage.getItemAsync(
+      StorageKeys.IsBlacklisted
+    );
+    if (isBlacklisted) {
+      return;
+    }
     AnalyticsManager.logEvent({
       eventType: EventEnum.LoginScreen,
       eventName: 'Apple Login Button',

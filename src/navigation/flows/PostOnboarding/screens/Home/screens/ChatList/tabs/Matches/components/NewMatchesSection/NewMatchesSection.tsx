@@ -64,7 +64,7 @@ const NewMatchesSection = () => {
   }, [database, data, isRefetching]);
 
   const isEmpty = isChatAvailable && chatList ? chatList.length === 0 : true;
-  console.log('isEmpty', isEmpty);
+
   const renderedTiles: ReactNode[] | null =
     selfUserId && chatList
       ? chatList.map((chatRoomData) => {
