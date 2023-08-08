@@ -19,4 +19,6 @@ export interface Props {
   hideButtons?: boolean;
   onLongPress?: () => void;
   onPress?: () => void;
+  isMutedGlobal: boolean;
+  onChangeMute?: (isMuted: boolean) => void;
 }

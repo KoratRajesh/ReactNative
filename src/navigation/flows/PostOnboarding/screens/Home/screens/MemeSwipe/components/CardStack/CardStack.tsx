@@ -9,6 +9,7 @@ import styles from './styles';
 import type { Props } from './types';
 import type { MemeSwipeableItem } from '@types';
 import type { MemeSwipeAction } from '../../types';
+import { useState } from 'react';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 const SCREEN_HEIGHT = Dimensions.get('screen').height;
@@ -28,7 +29,7 @@ const CardStack = ({
 }: Props) => {
   const renderedCards: JSX.Element[] = [];
   const maxRenderedCardsCount = Math.min(list.length, MAX_RENDERED_MEMES);
-
+  const [globalMutestate, setGlobalMutestate] = useState(false);
   for (let index = 0; index < maxRenderedCardsCount; index++) {
     const isFirstCard = index === 0;
     const itemData = list[index];
@@ -52,6 +53,10 @@ const CardStack = ({
       }
     };
 
+    const onPressMute = (val) => {
+      setGlobalMutestate(val);
+    };
+
     const renderedCardLayer = itemData.isPromo ? (
       <PromoCard data={itemData} isFirst={isFirstCard} />
     ) : (
@@ -59,8 +64,10 @@ const CardStack = ({
         data={itemData as MemeSwipeableItem}
         hideButtons={hideButtons}
         isFirst={isFirstCard}
+        isMutedGlobal={globalMutestate}
         swipeCutoffX={X_CUTOFF}
         swipeCutoffY={Y_CUTOFF}
+        onChangeMute={onPressMute}
         onLongPress={longPressHandler}
         onPress={onPressHandler}
         onSharePress={sharePressHandler}

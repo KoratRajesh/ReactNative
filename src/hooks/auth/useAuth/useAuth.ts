@@ -8,7 +8,7 @@ import {
 } from './utils';
 import { deleteUser, getUserProfile, signOut } from '@api';
 import { primitiveStorage, StorageKeys } from '@storage';
-
+import crashlytics from '@react-native-firebase/crashlytics';
 import { Auth } from './types';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -46,6 +46,7 @@ const useAuth = create<Auth>((set, get) => ({
         },
       });
     } catch (e) {
+      crashlytics().recordError(e);
       if (e.message === 'Unauthorized') {
         await primitiveStorage.clearAll();
         set({ token: null, meta: { isOnboardingComplete: null } });
@@ -74,6 +75,7 @@ const useAuth = create<Auth>((set, get) => ({
         meta: { isOnboardingComplete, isWhitelistedUser },
       });
     } catch (e) {
+      crashlytics().recordError(e);
       if (e.message === 'Blacklisted') {
         await primitiveStorage.clearAll();
         set({ token: null, meta: { isOnboardingComplete: null } });
@@ -92,6 +94,7 @@ const useAuth = create<Auth>((set, get) => ({
       );
       return confirmation;
     } catch (error) {
+      crashlytics().recordError(error);
       AnalyticsManager.logEvent({
         eventType: EventEnum.Login,
         eventName: 'Firebase Auth Failed',
@@ -162,6 +165,7 @@ const useAuth = create<Auth>((set, get) => ({
         meta: { isOnboardingComplete, isWhitelistedUser },
       });
     } catch (e) {
+      crashlytics().recordError(e);
       if (e.message === 'Blacklisted') {
         await primitiveStorage.clearAll();
         set({ token: null, meta: { isOnboardingComplete: null } });
@@ -193,6 +197,7 @@ const useAuth = create<Auth>((set, get) => ({
         meta: { isOnboardingComplete, isWhitelistedUser },
       });
     } catch (e) {
+      crashlytics().recordError(e);
       if (e.message === 'Blacklisted') {
         await primitiveStorage.clearAll();
         set({ token: null, meta: { isOnboardingComplete: null } });
@@ -222,6 +227,7 @@ const useAuth = create<Auth>((set, get) => ({
       //   meta: { isOnboardingComplete, isWhitelistedUser },
       // });
     } catch (error) {
+      crashlytics().recordError(error);
       switch (error.code) {
         case 'auth/too-many-requests':
           throw new Error(
