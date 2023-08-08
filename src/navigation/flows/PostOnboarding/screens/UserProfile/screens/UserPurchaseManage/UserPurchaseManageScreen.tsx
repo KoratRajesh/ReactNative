@@ -12,8 +12,12 @@ import {
 } from '@components';
 import type { Props } from './types';
 import { PurchaseDetail } from './components';
+import { useFetchAvailableItems } from '@hooks';
+import { formatDate } from '../../utils';
 
 const UserPurchaseManageScreen = ({ navigation }: Props) => {
+  const { data } = useFetchAvailableItems();
+
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -22,6 +26,17 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
 
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
+
+  if (!data) {
+    return <ScreenFrame />;
+  }
+
+  const {
+    availableOn,
+    subscriptionEndDate,
+    subscriptionStartDate,
+    validityType,
+  } = data.premium_details;
 
   return (
     <ScreenFrame>
@@ -40,25 +55,25 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
           <PurchaseDetail
             source={require('@images/user-profile/Timer.webp')}
             title="Subscription type"
-            value="Monthly"
+            value={validityType}
           />
           <Divider color={colors.babyBlue} />
           <PurchaseDetail
             source={require('@images/user-profile/DocumentStack.webp')}
             title="Start date"
-            value="Monthly"
+            value={formatDate(subscriptionStartDate)}
           />
           <Divider color={colors.babyBlue} />
           <PurchaseDetail
             source={require('@images/user-profile/Calendar.webp')}
             title="Renewal date"
-            value="Monthly"
+            value={formatDate(subscriptionEndDate)}
           />
           <Divider color={colors.babyBlue} />
           <PurchaseDetail
             source={require('@images/user-profile/Cart.webp')}
             title="Subscription via"
-            value="Monthly"
+            value={availableOn.replace('_', ' ')}
           />
         </View>
       </View>

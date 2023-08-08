@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flex: 1,
     gap: dimensions[2],
-    maxWidth: (Dimensions.get('screen').width - (20 + 16 + 8) * 2) * 0.5,
+    maxWidth: (Dimensions.get('screen').width - (20 + 16 + 10) * 2) * 0.5,
     padding: dimensions[2],
   },
   consumableWrapper: {

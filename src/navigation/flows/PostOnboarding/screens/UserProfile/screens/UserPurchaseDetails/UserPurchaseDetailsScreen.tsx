@@ -13,7 +13,22 @@ import {
 } from '@components';
 import type { Props } from './types';
 import { Image } from 'expo-image';
+import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
+import { formatDate } from '../../utils';
+
 const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
+  const { data } = useFetchAvailableItems();
+  const { data: name } = useUserDetailsQuery({
+    select: (state) => state.firstName,
+  });
+
+  const { top } = useSafeAreaInsets();
+  const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
+
+  if (!data) {
+    return <ScreenFrame />;
+  }
+
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -22,8 +37,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
   const navigateToManageSubscriptionScreen = () => {
     navigation.navigate('UserPurchaseManage');
   };
-  const { top } = useSafeAreaInsets();
-  const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
+  console.log(data.twoXMemes);
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyles]}>
@@ -45,7 +59,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
             />
             <View style={styles.headerTextView}>
               <StyledText style={styles.text} variant="h3">
-                Hey Dewanshi!
+                Hey {name}!
               </StyledText>
               <StyledText
                 style={[styles.text, { color: colors.onyxBlue }]}
@@ -60,7 +74,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
             <View style={[styles.validityWrapper, styles.premiumValidity]}>
               <StyledText variant="h4">Active until:</StyledText>
               <StyledText style={{ color: colors.onyxBlue }} variant="b1-m">
-                30-Aug-2023
+                {formatDate(data.premium_details.subscriptionEndDate)}
               </StyledText>
             </View>
             <View style={styles.consumableWrapper}>
@@ -80,7 +94,9 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                     style={{ color: colors.onyx, flexWrap: 'wrap', flex: 1 }}
                     variant="b1-m"
                   >
-                    05 left this week
+                    {data.superlike < 10
+                      ? `0${data.superlike} left this week`
+                      : data.superlike + ' left this week'}
                   </StyledText>
                 </View>
               </View>
@@ -94,13 +110,15 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                     style={{ color: colors.vampireBlack }}
                     variant="b2-m"
                   >
-                    Superlike
+                    Compliment
                   </StyledText>
                   <StyledText
                     style={{ color: colors.onyx, flexWrap: 'wrap' }}
                     variant="b1-m"
                   >
-                    05 left this week
+                    {data.compliment < 10
+                      ? `0${data.compliment} left this week`
+                      : data.compliment + ' left this week'}
                   </StyledText>
                 </View>
               </View>
