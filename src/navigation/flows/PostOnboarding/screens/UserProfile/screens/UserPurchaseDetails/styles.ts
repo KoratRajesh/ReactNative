@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[8],
   },
   consumableCard: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.blueL5,
     borderRadius: dimensions[3],
     flexDirection: 'row',
     flex: 1,

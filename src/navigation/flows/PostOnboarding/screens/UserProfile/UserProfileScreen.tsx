@@ -6,6 +6,7 @@ import {
   UserProfileEditScreen,
   UserProfileOverviewScreen,
   UserPurchaseDetailsScreen,
+  UserPurchaseManageScreen,
 } from './screens';
 
 import navigatorOptions from '../../../navigatorOptions';
@@ -44,6 +45,12 @@ const UserProfileScreen = () => {
       <UserProfileScreenStack.Screen
         component={UserPurchaseDetailsScreen}
         name="UserPurchaseDetails"
+        options={{ presentation: 'containedModal' }}
+      />
+
+      <UserProfileScreenStack.Screen
+        component={UserPurchaseManageScreen}
+        name="UserPurchaseManage"
         options={{ presentation: 'containedModal' }}
       />
     </UserProfileScreenStack.Navigator>

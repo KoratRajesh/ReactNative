@@ -19,6 +19,9 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
       navigation.goBack();
     }
   };
+  const navigateToManageSubscriptionScreen = () => {
+    navigation.navigate('UserPurchaseManage');
+  };
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   return (
@@ -118,7 +121,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
               icon={<ForwardIcon />}
               label="Manage subscription"
               size="md"
-              onPress={() => console.log(`navigate to manage subscription`)}
+              onPress={() => navigateToManageSubscriptionScreen()}
             />
           </View>
         </View>

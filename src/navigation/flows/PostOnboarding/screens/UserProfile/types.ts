@@ -14,4 +14,5 @@ export type UserProfileScreenStackParamList = {
   UserProfileBookmarks: undefined;
   CreateHandle: undefined;
   UserPurchaseDetails: undefined;
+  UserPurchaseManage: undefined;
 };
