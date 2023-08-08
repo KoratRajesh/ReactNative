@@ -1,1 +1,1 @@
-export { default } from './UserProfileDetailsScreen';
+export { default } from './UserPurchaseDetailsScreen';
