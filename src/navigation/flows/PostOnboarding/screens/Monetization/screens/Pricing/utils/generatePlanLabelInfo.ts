@@ -2,8 +2,6 @@ import { Baseplan } from '@types';
 import { capitalizeFirstLetter } from '@utils';
 
 const generatePlanLabelInfo = (plan: Baseplan, isConsumable: boolean) => {
-  console.log(isConsumable);
-
   const validityCount = isConsumable
     ? plan.items[0].itemLimit
     : plan.validityType === 'LIFETIME'
@@ -20,7 +18,6 @@ const generatePlanLabelInfo = (plan: Baseplan, isConsumable: boolean) => {
   const label = `Get ${
     plan.validityType !== 'LIFETIME' ? `${validityCount} ` : ''
   }${validityType} ${!isConsumable ? 'plan ' : ''}for ₹${plan.price}`;
-  console.log(validityCount, validityType, label);
   return { label, validityCount, validityType };
 };
 
