@@ -84,7 +84,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
   }, [initialIndex]);
   useEffect(() => {
     const popularPlanIds = getPopularPlanIds(orderedList);
-    console.log(popularPlanIds);
     setSelectedPlans(popularPlanIds);
   }, [orderedList]);
 
