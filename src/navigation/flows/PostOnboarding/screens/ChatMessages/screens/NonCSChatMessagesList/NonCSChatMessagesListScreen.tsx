@@ -1,7 +1,14 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MenuHorizontalIcon, ScreenFrame, TopNavIconButton } from '@components';
+import {
+  BottomMenuSheet,
+  BottomMenuSheetRef,
+  BottomSheetProvider,
+  MenuHorizontalIcon,
+  ScreenFrame,
+  TopNavIconButton,
+} from '@components';
 import { InputBox, MessageList } from './components';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
 
@@ -13,7 +20,14 @@ import { dimensions } from '@foundation';
 import type { Props } from './types';
 import { ChatRoomUser } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useUpdateLastReadTimeMutation } from '@hooks';
+import {
+  useArchiveChatRoomMutation,
+  useChatRoomDetailsQuery,
+  useUpdateLastReadTimeMutation,
+} from '@hooks';
+import { BottomMenuSheetContent } from './components';
+import { useRef } from 'react';
+import Toast from 'react-native-toast-message';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -27,6 +41,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { mutate } = useUpdateLastReadTimeMutation();
   const chatRoomId = route.params.chatRoomId;
   const lastMessage = route.params.lastMessage;
+  const bottomMenuSheetRef = useRef<BottomMenuSheetRef>(null);
+
+  const { mutate: archiveMutate } = useArchiveChatRoomMutation();
+
+  const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
 
   const { selfData, userList } = useBothUserDetails(chatRoomId);
   const otherChatroomUser = userList?.filter(
@@ -50,6 +69,35 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }
   };
 
+  const onPressArchive = () => {
+    const type = data?.type;
+    const isArchived = data?.archived?.includes(selfUserId) ?? false;
+    const chatroomType = isArchived
+      ? 'archived'
+      : type === 'MATCH' || type === 'OUTREACH'
+      ? 'matchesAndOutreach'
+      : 'friends';
+    bottomMenuSheetRef.current?.close();
+    archiveMutate({
+      chatRoomId: chatRoomId,
+      chatRoomType: chatroomType,
+    });
+    Toast.show({
+      type: 'successToast',
+      text1: 'Chat archived',
+      text2: 'You can find it in the Archived chats section',
+    });
+    // if (navigation.canGoBack()) {
+    //   navigation.goBack();
+    // }
+  };
+  const onPressReport = () => {
+    console.log('Report');
+  };
+  const onPressUnmatch = () => {
+    console.log('Unmatch');
+  };
+
   const navigateToMatchProfileScreen = () => {
     if (otherUserData) {
       AnalyticsManager.logEvent({
@@ -65,33 +113,45 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   return (
-    <ScreenFrame shouldCloseKeyboard={false}>
-      <View style={[styles.wrapper, wrapperStyle]}>
-        <View style={styles.headerWrapper}>
-          <MessagesPageHeader
-            avatarUrl={avatarUrl}
-            name={name}
-            rightButton={
-              <TopNavIconButton
-                icon={<MenuHorizontalIcon size={dimensions[4]} />}
-                size="md"
-              />
-            }
-            onBackPress={navigateToPrevScreen}
-            onProfilePress={navigateToMatchProfileScreen}
-          />
+    <BottomSheetProvider>
+      <ScreenFrame shouldCloseKeyboard={false}>
+        <View style={[styles.wrapper, wrapperStyle]}>
+          <View style={styles.headerWrapper}>
+            <MessagesPageHeader
+              avatarUrl={avatarUrl}
+              name={name}
+              rightButton={
+                <TopNavIconButton
+                  icon={<MenuHorizontalIcon size={dimensions[4]} />}
+                  size="md"
+                  onPress={() => bottomMenuSheetRef.current?.present()}
+                />
+              }
+              onBackPress={navigateToPrevScreen}
+              onProfilePress={navigateToMatchProfileScreen}
+            />
+          </View>
+          <KeyboardAdjustableFrame style={styles.keyboardFrame}>
+            <MessageList
+              chatRoomId={chatRoomId}
+              lastMessage={lastMessage}
+              otherUserName={otherUserData?.firstName ?? ''}
+              selfId={selfUserId}
+            />
+            <InputBox chatRoomId={chatRoomId} selfUserId={selfUserId} />
+          </KeyboardAdjustableFrame>
         </View>
-        <KeyboardAdjustableFrame style={styles.keyboardFrame}>
-          <MessageList
-            chatRoomId={chatRoomId}
-            lastMessage={lastMessage}
-            otherUserName={otherUserData?.firstName ?? ''}
-            selfId={selfUserId}
+        <BottomMenuSheet ref={bottomMenuSheetRef}>
+          <BottomMenuSheetContent
+            isArchived={data?.archived?.includes(selfUserId) ?? false}
+            onPressArchive={onPressArchive}
+            onPressReport={onPressReport}
+            onPressUnmatch={onPressUnmatch}
+            onPressViewProfile={navigateToMatchProfileScreen}
           />
-          <InputBox chatRoomId={chatRoomId} selfUserId={selfUserId} />
-        </KeyboardAdjustableFrame>
-      </View>
-    </ScreenFrame>
+        </BottomMenuSheet>
+      </ScreenFrame>
+    </BottomSheetProvider>
   );
 };
 
