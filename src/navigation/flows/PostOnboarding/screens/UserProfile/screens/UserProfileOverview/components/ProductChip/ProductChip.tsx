@@ -1,0 +1,16 @@
+import { Pressable } from 'react-native';
+import { Image } from 'expo-image';
+import type { Props } from './types';
+import { StyledText } from '@components';
+import styles from './styles';
+
+const ProductChip = ({ label, onPress, source }: Props) => {
+  return (
+    <Pressable style={styles.wrapper} onPress={onPress}>
+      <Image source={source} style={{ aspectRatio: 1, height: 16 }} />
+      <StyledText>{label}</StyledText>
+    </Pressable>
+  );
+};
+
+export default ProductChip;
