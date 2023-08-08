@@ -90,6 +90,9 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
       params: { groupType: groupType, isSwipeable: true },
     });
   };
+  const navigateToPurchaseDetails = () => {
+    navigation.navigate('UserPurchaseDetails');
+  };
 
   return (
     <BottomSheetProvider>
@@ -108,10 +111,11 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
               snapToInterval={CARD_WIDTH + SPACING_FOR_CARD_INSET}
             >
               {/* Premium cards start */}
-              <Pressable onPress={() => navigateToPricing('ALL')}>
+              <Pressable onPress={navigateToPurchaseDetails}>
                 <PremiumCard
                   hasPremium={false}
                   navigateToPricing={() => navigateToPricing('ALL')}
+                  // navigateToPricing={() => navigateToPricing('ALL')}
                 />
               </Pressable>
               <MonetizationCard
