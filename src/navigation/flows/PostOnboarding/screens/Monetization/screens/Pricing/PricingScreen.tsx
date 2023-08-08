@@ -127,7 +127,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
           data={orderedList}
           defaultIndex={initialIndex >= 0 ? initialIndex : 0}
           enabled={route.params.isSwipeable}
-          loop={false}
           vertical={false}
           width={Dimensions.get('screen').width}
           panGestureHandlerProps={{
