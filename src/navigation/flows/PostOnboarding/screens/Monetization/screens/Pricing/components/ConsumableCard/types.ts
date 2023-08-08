@@ -1,3 +1,3 @@
 export type Props = {
-  groupType: 'SUBSCRIPTION' | 'COMPLIMENT' | 'SUPERLIKE' | '2X_MEMES';
+  groupType: 'SUBSCRIPTION' | 'COMPLIMENT' | 'SUPERLIKE' | 'TWO_X_MEMES';
 };

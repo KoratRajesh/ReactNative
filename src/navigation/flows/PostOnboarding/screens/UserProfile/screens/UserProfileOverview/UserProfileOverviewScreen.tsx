@@ -1,4 +1,4 @@
-import { Dimensions, View } from 'react-native';
+import { Dimensions, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Header, MonetizationCard, PremiumCard } from './components';
@@ -77,21 +77,28 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
     navigateToMemeProfile();
   };
 
-  const navigateToPricing = () => {
-    navigation.navigate('Monetization');
+  const navigateToPricing = (
+    groupType:
+      | 'ALL'
+      | 'COMPLIMENT'
+      | 'SUPERLIKE'
+      | 'TWO_X_MEMES'
+      | 'SUBSCRIPTION'
+  ) => {
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: { groupType: groupType, isSwipeable: true },
+    });
   };
 
   return (
     <BottomSheetProvider>
       <ScreenFrame>
         <View style={styles.wrapper}>
-          <View style={styles.headerWrapper}>
-            <Header scrollOffset={scrollOffset} />
-          </View>
+          <Header scrollOffset={scrollOffset} />
           <View style={[wrapperStyle, styles.listWrapper]}>
             <ScrollView
               centerContent
-              // disableIntervalMomentum
               horizontal
               pagingEnabled
               contentContainerStyle={styles.monetizationWrapper}
@@ -101,16 +108,23 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
               snapToInterval={CARD_WIDTH + SPACING_FOR_CARD_INSET}
             >
               {/* Premium cards start */}
-              <PremiumCard hasPremium navigateToPricing={navigateToPricing} />
+              <Pressable onPress={() => navigateToPricing('ALL')}>
+                <PremiumCard
+                  hasPremium={false}
+                  navigateToPricing={() => navigateToPricing('ALL')}
+                />
+              </Pressable>
               <MonetizationCard
                 icon={require('@images/user-profile/ThunderCircle.webp')}
-                metaText="Tell them why you like them before you match. "
-                title="Compliments"
+                metaText="Tell them why you like them before you match."
+                title="COMPLIMENT"
+                onPress={() => navigateToPricing('COMPLIMENT')}
               />
               <MonetizationCard
                 icon={require('@images/user-profile/SuperlikeCircle.webp')}
                 metaText="Really like someone? Use Superlike to let them know :)"
-                title="Superlikes"
+                title="SUPERLIKE"
+                onPress={() => navigateToPricing('SUPERLIKE')}
               />
               {/* Premium cards end */}
             </ScrollView>

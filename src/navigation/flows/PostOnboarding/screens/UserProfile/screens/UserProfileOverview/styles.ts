@@ -11,14 +11,7 @@ const styles = StyleSheet.create({
     padding: 16,
     width: 291,
   },
-  headerWrapper: {
-    left: 0,
-    position: 'absolute',
-    right: 0,
-    top: 0,
-    zIndex: 1,
-  },
-  listWrapper: { paddingTop: dimensions[68] },
+  listWrapper: { paddingTop: dimensions[2] },
   metaText: {
     textAlign: 'center',
   },
@@ -28,7 +21,6 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     flex: 1,
-    position: 'relative',
   },
 });
 

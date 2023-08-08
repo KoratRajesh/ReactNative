@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
@@ -6,46 +6,44 @@ import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import { Image } from 'expo-image';
 import type { Props } from './types';
+import { getPurchaseButtonLabel } from '../../utils';
 
-const PriceTile = ({ plan, type }: Props) => {
+const BG_COLOR = '#F1F1F1';
+
+const PriceTile = ({ plan, type, setButtonLabel, isSelected }: Props) => {
   const isConsumable = type === 'CONSUMABLE';
 
+  const { label, validityCount, validityType } = getPurchaseButtonLabel(
+    plan,
+    isConsumable
+  );
+
+  const selectedStyles = {
+    backgroundColor: isSelected ? colors.tidalGreen : BG_COLOR,
+    borderColor: isSelected ? colors.darkGreen : colors.transparent,
+    borderWidth: isSelected ? 2 : 0,
+  };
+
   return (
-    <View style={styles.priceTile}>
+    <Pressable
+      style={[styles.priceTile, selectedStyles]}
+      onPress={() => {
+        setButtonLabel(plan, label);
+      }}
+    >
       <Show when={plan.isPopular}>
         <View style={styles.popularWrapper}>
           <PopularChip />
         </View>
       </Show>
       <View style={{ flexDirection: 'row', gap: 12, alignSelf: 'center' }}>
-        <Show
-          when={!isConsumable}
-          fallback={
-            <>
-              <StyledText style={{ color: colors.black }} variant="h1">
-                {plan.items[0].itemLimit}
-              </StyledText>
+        <StyledText style={{ color: colors.black }} variant="h1">
+          {validityCount}
+        </StyledText>
 
-              <StyledText style={{ color: colors.onyxBlue }} variant="b1-m">
-                {plan.items[0].itemLimitType === 'NA'
-                  ? plan.items[0].name
-                  : plan.items[0].itemLimitType}
-              </StyledText>
-            </>
-          }
-        >
-          <>
-            <StyledText style={{ color: colors.black }} variant="h1">
-              {plan.validityType === 'LIFETIME' ? `♾️` : plan.validityCount}
-            </StyledText>
-
-            <StyledText style={{ color: colors.onyxBlue }} variant="b1-m">
-              {plan.validityType.endsWith('LY')
-                ? plan.validityType.slice(0, -2)
-                : plan.validityType}
-            </StyledText>
-          </>
-        </Show>
+        <StyledText style={{ color: colors.onyxBlue }} variant="b1-m">
+          {validityType}
+        </StyledText>
       </View>
       <View style={{ flexDirection: 'column', gap: dimensions[1] }}>
         <View style={{ flexDirection: 'row', gap: dimensions[2] }}>
@@ -54,11 +52,11 @@ const PriceTile = ({ plan, type }: Props) => {
               style={{ textDecorationLine: 'line-through' }}
               variant="b2"
             >
-              {plan.priceBeforeDiscount}
+              {'₹' + plan.priceBeforeDiscount}
             </StyledText>
           </Show>
           <StyledText style={{ color: colors.blueTypo }} variant="b1-m">
-            {plan.price}
+            {'₹' + plan.price}
           </StyledText>
         </View>
         <Show when={!!plan.discountPercentage}>
@@ -69,7 +67,7 @@ const PriceTile = ({ plan, type }: Props) => {
           </View>
         </Show>
       </View>
-    </View>
+    </Pressable>
   );
 };
 
@@ -82,7 +80,7 @@ const PopularChip = () => {
         source={require('@images/user-profile/GoldenStar.webp')}
         style={styles.goldenStar}
       />
-      <StyledText style={{ color: colors.white }} variant="b1-m">
+      <StyledText style={{ color: colors.white }} variant="c1-m">
         Popular
       </StyledText>
     </View>

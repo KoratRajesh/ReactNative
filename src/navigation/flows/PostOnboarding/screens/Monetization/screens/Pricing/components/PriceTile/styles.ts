@@ -1,6 +1,5 @@
 import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
-const COLOR_BG = '#F1F1F1';
 
 const styles = StyleSheet.create({
   goldenStar: { aspectRatio: 1, height: dimensions[3] },
@@ -16,10 +15,9 @@ const styles = StyleSheet.create({
   popularWrapper: {
     left: 20,
     position: 'absolute',
-    top: -5,
+    top: -10,
   },
   priceTile: {
-    backgroundColor: COLOR_BG,
     borderRadius: dimensions[3],
     flexDirection: 'row',
     justifyContent: 'space-between',

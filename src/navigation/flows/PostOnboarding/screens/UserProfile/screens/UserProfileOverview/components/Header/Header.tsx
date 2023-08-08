@@ -27,18 +27,34 @@ import styles from './styles';
 
 import type { Props } from './types';
 import type { NavigationProp } from '../../types';
+import ProductChip from '../ProductChip';
 
 const EXPANDED_PADDING = dimensions[44];
 const COLLAPSED_PADDING = dimensions[5];
 const COLLAPSE_OFFSET = EXPANDED_PADDING - COLLAPSED_PADDING;
-
+const chipsData = [
+  {
+    id: 0,
+    label: '1 left',
+    source: require('@images/user-profile/SuperlikeCircle.webp'),
+    groupType: 'SUPERLIKE',
+  },
+  {
+    id: 1,
+    label: '2 left',
+    source: require('@images/user-profile/ThunderCircle.webp'),
+    groupType: 'COMPLIMENT',
+  },
+  {
+    id: 2,
+    groupType: 'TWO_X_MEMES',
+    label: 'Everyday',
+    source: require('@images/user-profile/2xMeme.webp'),
+  },
+];
 const Header = ({ scrollOffset }: Props) => {
   const navigation = useNavigation<NavigationProp>();
 
-  /**
-   * Varies from 0 to 1. Full collapse is represented by 1 whereas fully expanded is
-   * represented y 0.
-   */
   const collapseProgress = useDerivedValue(() => {
     return interpolate(
       scrollOffset.value,
@@ -87,6 +103,21 @@ const Header = ({ scrollOffset }: Props) => {
     navigation.navigate('UserProfileBookmarks');
   };
 
+  const navigateToPricing = (groupType) => {
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: { groupType, isSwipeable: false },
+    });
+  };
+  const renderProductChips = chipsData.map((chip) => (
+    <ProductChip
+      key={chip.id}
+      label={chip.label}
+      source={chip.source}
+      onPress={() => navigateToPricing(chip.groupType)}
+    />
+  ));
+
   return (
     <ImageBackground
       resizeMode={'cover'}
@@ -130,6 +161,16 @@ const Header = ({ scrollOffset }: Props) => {
           </View>
         </View>
       </Animated.View>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignSelf: 'center',
+          gap: 8,
+          paddingBottom: 8,
+        }}
+      >
+        {renderProductChips}
+      </View>
     </ImageBackground>
   );
 };

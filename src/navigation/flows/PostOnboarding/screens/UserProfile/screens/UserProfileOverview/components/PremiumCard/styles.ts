@@ -1,3 +1,4 @@
+import { colors } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -9,6 +10,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   metaText: {
+    color: colors.white,
     textAlign: 'center',
   },
 });

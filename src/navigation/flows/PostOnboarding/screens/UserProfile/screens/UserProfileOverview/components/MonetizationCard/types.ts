@@ -4,4 +4,5 @@ export type Props = {
   icon: ImageSource | string;
   metaText: string;
   title: string;
+  onPress: () => void;
 };

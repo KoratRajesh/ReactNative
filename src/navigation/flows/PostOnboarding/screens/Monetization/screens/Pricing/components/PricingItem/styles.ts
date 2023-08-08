@@ -1,4 +1,4 @@
-import { dimensions, gridSystem } from '@foundation';
+import { colors, dimensions, gridSystem } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[5],
   },
   pricingWrapper: {
-    flex: 1,
+    backgroundColor: colors.white,
     flexDirection: 'column',
     gap: dimensions[4],
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,

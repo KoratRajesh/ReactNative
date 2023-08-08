@@ -1,5 +1,5 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
-type GroupTypes = 'COMPLIMENT' | 'SUPERLIKE' | '2X_MEMES' | 'SUBSCRIPTION';
+type GroupTypes = 'COMPLIMENT' | 'SUPERLIKE' | 'TWO_X_MEMES' | 'SUBSCRIPTION';
 export interface ProductsRaw {
   google_playstore: StoreRaw;
   apple_appstore: StoreRaw;
@@ -14,7 +14,7 @@ export interface SKURaw {
   sku_id: string;
   type: 'CONSUMABLE' | 'NON_CONSUMABLE' | 'SUBSCRIPTION';
   available_on: string;
-  group_type: 'COMPLIMENT' | 'SUPERLIKE' | '2X_MEMES' | 'SUBSCRIPTION';
+  group_type: 'COMPLIMENT' | 'SUPERLIKE' | 'TWO_X_MEMES' | 'SUBSCRIPTION';
   baseplans: BaseplanRaw[];
 }
 
@@ -32,7 +32,7 @@ export interface BaseplanRaw {
 export interface ItemRaw {
   item_limit_type: string;
   item_limit: number;
-  name: 'COMPLIMENT' | 'SUPERLIKE' | '2X_MEMES';
+  name: 'COMPLIMENT' | 'SUPERLIKE' | 'TWO_X_MEMES';
 }
 
 export type Products = CamelCasedPropertiesDeep<ProductsRaw>;

@@ -15,7 +15,7 @@ const cardData = {
     metaText: 'Really like someone? Use Superlike to let them know :)',
     source: require('@images/user-profile/SuperlikeCircle.webp'),
   },
-  '2X_MEMES': {
+  TWO_X_MEMES: {
     title: 'Get 2x Memes Daily',
     metaText:
       'Swipe 2x memes everyday till midnight 12AM ⏰ and see more #profilerecs',
@@ -24,10 +24,7 @@ const cardData = {
 };
 const ConsumableCard = ({ groupType }: Props) => {
   return (
-    <View
-      style={styles.wrapper}
-      onLayout={(e) => console.log(e.nativeEvent.layout.height)}
-    >
+    <View style={styles.wrapper}>
       <Image source={cardData[groupType].source} style={styles.image} />
       <View style={styles.textView}>
         <StyledText style={styles.text} variant="h3">

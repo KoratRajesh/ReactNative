@@ -12,22 +12,37 @@ import type { Props } from './types';
 import { ScrollView } from 'react-native-gesture-handler';
 import ConsumableCard from '../ConsumableCard';
 
-const PricingItem = ({ sku, setHeight }: Props) => {
+const PricingItem = ({
+  sku,
+  setHeight,
+  setButtonLabel,
+  selectedState,
+}: Props) => {
+  const baseplans = sku.flatMap((item) => item.baseplans);
   const type = sku[0].type;
   const groupType = sku[0].groupType;
   const gradientColors =
     type === 'SUBSCRIPTION' ? ['#8DCFA3', '#E1F5A2'] : ['#CDE7F9', '#9FD2F4'];
 
-  const baseplans = sku.flatMap((item) => item.baseplans);
   const { top } = useSafeAreaInsets();
-
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[24]),
     paddingBottom: 40,
   };
-  const renderedPlans = baseplans.map((item) => (
-    <PriceTile key={item.id} plan={item} type={type} />
-  ));
+
+  const renderedPlans = baseplans.map((item) => {
+    const isItemSelected = selectedState.some((plan) => plan.id === item.id);
+
+    return (
+      <PriceTile
+        key={item.id}
+        isSelected={isItemSelected}
+        plan={item}
+        setButtonLabel={setButtonLabel}
+        type={type}
+      />
+    );
+  });
   return (
     <>
       <LinearGradient
@@ -42,7 +57,7 @@ const PricingItem = ({ sku, setHeight }: Props) => {
           <PremiumCard />
         </Show>
       </LinearGradient>
-      <ScrollView bounces={false} contentContainerStyle={styles.pricingWrapper}>
+      <ScrollView contentContainerStyle={styles.pricingWrapper}>
         <StyledText variant="h4">Select a subscription</StyledText>
         {renderedPlans}
         <Show when={type !== 'CONSUMABLE'}>

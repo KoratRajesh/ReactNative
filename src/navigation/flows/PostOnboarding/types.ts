@@ -11,6 +11,7 @@ import type {
 import type { ChatRoom } from '@types';
 import { InviteFlowStackParamList } from './screens/InviteFlow';
 import { ScrollToComponent } from './screens/MatchRizz/types';
+import { MonetizationFlowStackParamList } from './screens/Monetization';
 
 const PostOnboardingFlowRoutes = [
   'AllChats',
@@ -63,7 +64,7 @@ type PostOnboardingFlowStackParamList = {
     component: ScrollToComponent;
     index?: number;
   };
-  Monetization: undefined;
+  Monetization: NavigatorScreenParams<MonetizationFlowStackParamList>;
 };
 
 export { PostOnboardingFlowRoutes };
