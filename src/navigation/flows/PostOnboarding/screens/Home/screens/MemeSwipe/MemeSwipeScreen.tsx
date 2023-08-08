@@ -85,15 +85,49 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const trackingTime = useRef(new Date());
 
   const isFocused = useIsFocused();
-
+  console.log('isFocused', isFocused);
   useEffect(() => {
     if (isFocused) {
+      console.log('trackingTime from effect', trackingTime.current);
       trackingTime.current = new Date();
     } else {
+      console.log('residualTime from effect', residualTime.current);
       residualTime.current +=
         new Date().getTime() - trackingTime.current.getTime();
     }
   }, [isFocused]);
+
+  const appState = useRef(AppState.currentState);
+
+  const handleAppState = (status) => {
+    if (appState.current.match(/inactive|background/) && status === 'active') {
+      appState.current = status;
+      trackingTime.current = new Date();
+      // console.log('invalidate');
+      // if (new Date().getTime() - backgroundTime.getTime() > 1000 * 60 * 2) {
+      //   queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
+      //   queryClient.invalidateQueries({
+      //     queryKey: QueryKeyGenerator.SwipeableMemes(),
+      //   });
+      // }
+    } else if (
+      appState.current === 'active' &&
+      (status === 'background' || status === 'inactive')
+    ) {
+      // backgroundTime = new Date();
+      appState.current = status;
+      residualTime.current +=
+        new Date().getTime() - trackingTime.current.getTime();
+    }
+  };
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', handleAppState);
+
+    return () => {
+      subscription.remove();
+    };
+  }, []);
 
   const { data: user } = useUserDetailsQuery();
 
@@ -564,11 +598,9 @@ const ContentContainer = ({
   const appState = useRef(AppState.currentState);
 
   AppState.addEventListener('change', (status) => {
-    console.log(status);
     if (appState.current.match(/inactive|background/) && status === 'active') {
       appState.current = status;
 
-      console.log('invalidate');
       if (new Date().getTime() - backgroundTime.getTime() > 1000 * 60 * 2) {
         queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
         queryClient.invalidateQueries({

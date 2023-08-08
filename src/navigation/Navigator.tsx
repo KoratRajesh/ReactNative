@@ -12,9 +12,6 @@ import {
   useSignInStatus,
   useUpdateUserOnboardedStatus,
 } from '@hooks';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
-import { InitData } from '@types';
 
 const Navigator = () => {
   const { isSignedIn } = useSignInStatus();
@@ -24,21 +21,14 @@ const Navigator = () => {
   const updateOnboardingStatus = useUpdateUserOnboardedStatus();
   const finishOnboarding = () => updateOnboardingStatus(true);
 
-  const client = useQueryClient();
-  const data = client.getQueryData<InitData>(QueryKeyGenerator.InitData());
-
   return (
     <Show fallback={<LoginFlow />} when={isSignedIn}>
       <Show
         when={!isOnboardingComplete}
         fallback={
-          data?.restrictLocation ?? false ? (
-            <BlockersFlow>
-              <PostOnboardingFlow />
-            </BlockersFlow>
-          ) : (
+          <BlockersFlow>
             <PostOnboardingFlow />
-          )
+          </BlockersFlow>
         }
       >
         <OnboardingFlow onComplete={finishOnboarding} />
