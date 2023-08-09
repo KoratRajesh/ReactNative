@@ -67,10 +67,17 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 5,
   },
-
   logo: {
     aspectRatio: 172 / 48,
     width: dimensions[36],
+  },
+
+  memeReasonWrapper: {
+    bottom: 0,
+    left: 0,
+    padding: 16,
+    position: 'absolute',
+    right: 0,
   },
 
   progressWrapper: {
