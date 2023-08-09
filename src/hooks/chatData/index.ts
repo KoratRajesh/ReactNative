@@ -10,6 +10,7 @@ export { default as useSendCSMessageMutation } from './useSendCSMessageMutation'
 export { default as useSendMessageMutation } from './useSendMessageMutation';
 export { default as useUnreactToMessageMutation } from './useUnreactToMessageMutation';
 export { default as useUpdateLastReadTimeMutation } from './useUpdateLastReadTimeMutation';
+export { default as useBlockUserMutation } from './useBlockUserMutation';
 
 export * from './useArchiveChatRoomMutation';
 export * from './useCSChatMessagesQuery';

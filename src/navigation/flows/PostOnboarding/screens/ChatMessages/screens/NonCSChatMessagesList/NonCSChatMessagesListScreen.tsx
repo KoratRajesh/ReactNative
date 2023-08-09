@@ -4,12 +4,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   BottomMenuSheet,
   BottomMenuSheetRef,
+  BottomSheet,
   BottomSheetProvider,
+  BottomSheetRef,
   MenuHorizontalIcon,
   ScreenFrame,
   TopNavIconButton,
 } from '@components';
-import { InputBox, MessageList } from './components';
+import { InputBox, MessageList, UnmatchBottomSheetContent } from './components';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
 
 import { useBothUserDetails } from './hooks';
@@ -22,6 +24,7 @@ import { ChatRoomUser } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   useArchiveChatRoomMutation,
+  useBlockUserMutation,
   useChatRoomDetailsQuery,
   useUpdateLastReadTimeMutation,
 } from '@hooks';
@@ -42,6 +45,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const chatRoomId = route.params.chatRoomId;
   const lastMessage = route.params.lastMessage;
   const bottomMenuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const unmatchSheetRef = useRef<BottomSheetRef>(null);
+  // const reportOptionsRef = useRef<BottomSheetRef>(null);
+
+  const { mutate: unmatchMutate } = useBlockUserMutation();
 
   const { mutate: archiveMutate } = useArchiveChatRoomMutation();
 
@@ -68,15 +75,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   };
+  const type = data?.type;
+  const isArchived = data?.archived?.includes(selfUserId) ?? false;
+  const chatroomType = isArchived
+    ? 'archived'
+    : type === 'MATCH' || type === 'OUTREACH'
+    ? 'matchesAndOutreach'
+    : 'friends';
+
+  const roomType = data?.lastMessageDetails != null ? 'nonEmpty' : 'empty';
 
   const onPressArchive = () => {
-    const type = data?.type;
-    const isArchived = data?.archived?.includes(selfUserId) ?? false;
-    const chatroomType = isArchived
-      ? 'archived'
-      : type === 'MATCH' || type === 'OUTREACH'
-      ? 'matchesAndOutreach'
-      : 'friends';
     bottomMenuSheetRef.current?.close();
     archiveMutate({
       chatRoomId: chatRoomId,
@@ -95,7 +104,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     console.log('Report');
   };
   const onPressUnmatch = () => {
-    console.log('Unmatch');
+    bottomMenuSheetRef.current?.close();
+    unmatchSheetRef.current?.present();
+  };
+
+  const onUnmatch = () => {
+    unmatchMutate({
+      chatroomId: chatRoomId,
+      chatroomType: chatroomType,
+      userId: selfUserId,
+      isReport: false,
+      roomType: roomType,
+    });
   };
 
   const navigateToMatchProfileScreen = () => {
@@ -150,6 +170,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             onPressViewProfile={navigateToMatchProfileScreen}
           />
         </BottomMenuSheet>
+        <BottomSheet ref={unmatchSheetRef}>
+          <UnmatchBottomSheetContent onUnmatch={onUnmatch} />
+        </BottomSheet>
+        {/* <BottomSheet ref={reportOptionsRef}>
+
+          </BottomSheet> */}
       </ScreenFrame>
     </BottomSheetProvider>
   );
