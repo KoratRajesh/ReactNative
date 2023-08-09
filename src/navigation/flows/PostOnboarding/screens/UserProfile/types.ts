@@ -15,4 +15,5 @@ export type UserProfileScreenStackParamList = {
   CreateHandle: undefined;
   UserPurchaseDetails: undefined;
   UserPurchaseManage: undefined;
+  UserPurchaseCancel: undefined;
 };

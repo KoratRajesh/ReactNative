@@ -29,6 +29,7 @@ const transformInitData = (rawData: Init_Raw) => {
       ugcTncAccepted: rawData.user_app_config.ugcTncAccepted ?? false,
       matchRecCount: rawData.user_app_config.matchRecCount ?? 0,
     },
+    cancelSubscription: rawData.cancel_subscription,
   };
   return transformedData;
 };

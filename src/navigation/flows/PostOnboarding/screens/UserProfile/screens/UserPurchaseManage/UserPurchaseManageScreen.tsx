@@ -49,7 +49,7 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
             }
             onPress={navigateToPreviousScreen}
           />
-          <StyledText variant="h2">Schmooze details</StyledText>
+          <StyledText variant="h2">Subscription details</StyledText>
         </View>
         <View style={styles.cardWrapper}>
           <PurchaseDetail
@@ -80,7 +80,7 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
       <View style={{ paddingHorizontal: 20, paddingBottom: 32 }}>
         <BaseButton
           label="Cancel Subscription"
-          onPress={() => console.log('Laosasa')}
+          onPress={() => navigation.navigate('UserPurchaseCancel')}
         />
       </View>
     </ScreenFrame>
