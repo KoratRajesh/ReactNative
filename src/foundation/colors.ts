@@ -42,6 +42,7 @@ const colors = {
   darkBlueLight: '#11668A',
   darkBlueExtraLight: '#3D768F',
   deepSeaBlue: '#0E98B7',
+  shadyGreen: '#4E6600',
 
   // UI semantic colors
   red: '#fc8272',

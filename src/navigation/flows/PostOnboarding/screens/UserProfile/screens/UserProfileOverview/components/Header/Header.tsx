@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import {
   ImageBackground,
   LayoutChangeEvent,
@@ -28,31 +28,40 @@ import styles from './styles';
 import type { Props } from './types';
 import type { NavigationProp } from '../../types';
 import ProductChip from '../ProductChip';
+import { useFetchAvailableItems } from '@hooks';
 
 const EXPANDED_PADDING = dimensions[44];
 const COLLAPSED_PADDING = dimensions[5];
 const COLLAPSE_OFFSET = EXPANDED_PADDING - COLLAPSED_PADDING;
-const chipsData = [
-  {
-    id: 0,
-    label: '1 left',
-    source: require('@images/user-profile/SuperlikeCircle.webp'),
-    groupType: 'SUPERLIKE',
-  },
-  {
-    id: 1,
-    label: '2 left',
-    source: require('@images/user-profile/ThunderCircle.webp'),
-    groupType: 'COMPLIMENT',
-  },
-  {
-    id: 2,
-    groupType: 'TWO_X_MEMES',
-    label: 'Everyday',
-    source: require('@images/user-profile/2xMeme.webp'),
-  },
-];
 const Header = ({ scrollOffset }: Props) => {
+  const { data } = useFetchAvailableItems();
+
+  const twoXMemes =
+    data?.twoXMemes == 1 ? 'Ends today' : `${data?.twoXMemes} days left`;
+
+  const chipsData = useMemo(
+    () => [
+      {
+        id: 0,
+        label: `${data?.superlike} left`,
+        source: require('@images/user-profile/SuperlikeCircle.webp'),
+        groupType: 'SUPERLIKE',
+      },
+      {
+        id: 1,
+        label: `${data?.compliment} left`,
+        source: require('@images/user-profile/ThunderCircle.webp'),
+        groupType: 'COMPLIMENT',
+      },
+      {
+        id: 2,
+        groupType: 'TWO_X_MEMES',
+        label: twoXMemes,
+        source: require('@images/user-profile/2xMeme.webp'),
+      },
+    ],
+    [data?.compliment, data?.superlike, twoXMemes]
+  );
   const navigation = useNavigation<NavigationProp>();
 
   const collapseProgress = useDerivedValue(() => {

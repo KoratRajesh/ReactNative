@@ -83,9 +83,9 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                   source={require('@images/user-profile/SuperlikeCircle.webp')}
                   style={{ aspectRatio: 1, height: 32, alignSelf: 'center' }}
                 />
-                <View>
+                <View style={{ flexDirection: 'column', gap: 6 }}>
                   <StyledText
-                    style={{ color: colors.vampireBlack }}
+                    style={{ color: colors.shadyGreen }}
                     variant="b2-m"
                   >
                     Superlike
@@ -105,9 +105,9 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                   source={require('@images/user-profile/ThunderCircle.webp')}
                   style={{ aspectRatio: 1, height: 32, alignSelf: 'center' }}
                 />
-                <View>
+                <View style={{ flexDirection: 'column', gap: 6 }}>
                   <StyledText
-                    style={{ color: colors.vampireBlack }}
+                    style={{ color: colors.shadyGreen }}
                     variant="b2-m"
                   >
                     Compliment
@@ -128,8 +128,8 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                 source={require('@images/user-profile/2xMeme.webp')}
                 style={{ aspectRatio: 1, height: 32 }}
               />
-              <StyledText style={{ color: colors.onyxBlue }} variant="b1-m">
-                30-Aug-2023
+              <StyledText style={{ color: colors.shadyGreen }} variant="b1-m">
+                2x memes everyday
               </StyledText>
             </View>
           </View>

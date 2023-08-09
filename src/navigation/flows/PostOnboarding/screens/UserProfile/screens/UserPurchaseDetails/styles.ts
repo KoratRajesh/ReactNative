@@ -4,7 +4,7 @@ import { Dimensions, StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   cardDetails: {
     flexDirection: 'column',
-    gap: dimensions[3],
+    gap: dimensions[4],
   },
   cardHeader: {
     alignItems: 'center',
