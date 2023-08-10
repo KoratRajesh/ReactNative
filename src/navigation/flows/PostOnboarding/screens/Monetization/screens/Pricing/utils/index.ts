@@ -1,1 +1,3 @@
 export { default as getPurchaseButtonLabel } from './generatePlanLabelInfo';
+export { default as getPopularPlanIds } from './getPopularPlanIds';
+export { default as getUniqueSkus } from './getUniqueSkus';
