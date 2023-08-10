@@ -106,6 +106,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     // }
   };
   const onPressReport = () => {
+    bottomMenuSheetRef.current?.close();
     reportOptionsRef.current?.present();
   };
   const onPressUnmatch = () => {
@@ -117,11 +118,19 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     const result = await unmatchMutate({
       chatroomId: chatRoomId,
       chatroomType: chatroomType,
-      userId: selfUserId,
+      userId: otherUserData?.userId ?? -1,
       isReport: false,
       roomType: roomType,
     });
+
+    bottomMenuSheetRef.current?.close();
+    unmatchSheetRef.current?.close();
     console.log(result);
+    Toast.show({
+      type: 'successToast',
+      text1: `You unmatched ${otherUserData?.firstName ?? ''}`,
+      text2: `You won't see this user again`,
+    });
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
@@ -145,15 +154,25 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     const result = await unmatchMutate({
       chatroomId: chatRoomId,
       chatroomType: chatroomType,
-      userId: selfUserId,
+      userId: otherUserData?.userId ?? -1,
       isReport: true,
       roomType: roomType,
       reportReason: reason,
     });
+
     console.log(result);
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-    }
+    bottomMenuSheetRef.current?.close();
+    reportOptionsRef.current?.close();
+    Toast.show({
+      type: 'successToast',
+      text1: `You reported ${otherUserData?.firstName ?? ''}`,
+      text2: `We will review this profile`,
+    });
+    setTimeout(() => {
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
+    }, 1000);
   };
 
   return (
