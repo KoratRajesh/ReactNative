@@ -1,6 +1,7 @@
 export * from './v1/auth';
 export * from './v1/chat';
 export * from './v1/contacts';
+export * from './v1/iap';
 export * from './v1/matches';
 export * from './v1/posts';
 export * from './v1/products';
