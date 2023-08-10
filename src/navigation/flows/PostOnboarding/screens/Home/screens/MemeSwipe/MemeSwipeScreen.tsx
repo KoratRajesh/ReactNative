@@ -51,7 +51,11 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
-import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
+import {
+  convertBase100ToHex,
+  getCanFetchMoreMatches,
+  QueryKeyGenerator,
+} from '@utils';
 
 import { borderRadii, colors, dimensions } from '@foundation';
 import styles from './styles';
@@ -65,6 +69,7 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 import AnimatedLottieView from 'lottie-react-native';
 import { useIsFocused } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -85,7 +90,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const trackingTime = useRef(new Date());
 
   const isFocused = useIsFocused();
-  console.log('isFocused', isFocused);
+
   useEffect(() => {
     if (isFocused) {
       console.log('trackingTime from effect', trackingTime.current);
@@ -215,6 +220,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const ugcSheetRef = useRef<BottomSheetRef>(null);
 
   const memeOptionsSheetRef = useRef<BottomSheetRef>(null);
+
+  const memeReasonSheetRef = useRef<BottomSheetRef>(null);
 
   const { data, isFetching, refetch } = useSwipeableContent();
   const dataList = data?.list ?? [];
@@ -361,6 +368,11 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               memeOptionsSheetRef.current?.dismiss();
             }}
+            onPressMemeReason={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              memeOptionsSheetRef.current?.dismiss();
+              memeReasonSheetRef.current?.present();
+            }}
           />
         </MemeShareSheetProvider>
       </BottomSheet>
@@ -388,6 +400,41 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             });
           }}
         />
+      </BottomSheet>
+      <BottomSheet ref={memeReasonSheetRef}>
+        <View
+          style={{
+            padding: 16,
+            gap: dimensions[2],
+          }}
+        >
+          <StyledText variant="h4">Why am I seeing this meme?</StyledText>
+          <Image
+            source={require('@images/meme-swipe-screen/confused.jpg')}
+            style={{
+              width: Dimensions.get('screen').width - 20,
+              height: Dimensions.get('screen').width - 20,
+              borderRadius: 12,
+              aspectRatio: 1,
+            }}
+          >
+            <LinearGradient
+              style={styles.memeReasonWrapper}
+              colors={[
+                colors.transparent,
+                colors.black + convertBase100ToHex(60),
+                colors.black + convertBase100ToHex(80),
+                colors.black,
+              ]}
+            >
+              <StyledText style={{ color: colors.white }}>
+                Our algorithm curates memes that you might like based on the
+                type of memes you have right swiped in the past, current trends,
+                and what others with similar preferences are liking.
+              </StyledText>
+            </LinearGradient>
+          </Image>
+        </View>
       </BottomSheet>
       <BottomSheet
         ref={forceUpdateRef}
