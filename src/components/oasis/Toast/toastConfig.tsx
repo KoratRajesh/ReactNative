@@ -40,8 +40,8 @@ const toastConfig: ToastConfig = {
       </View>
     </View>
   ),
-  warningToast: ({ text1, text2 }) => (
-    <View style={styles.successWrapper}>
+  warningToast: ({ text1 }) => (
+    <View style={styles.warningWrapper}>
       <View style={styles.imageWrapper}>
         <Image
           source={require('@assets/images/toast/warning-toast.webp')}
@@ -49,13 +49,13 @@ const toastConfig: ToastConfig = {
         />
       </View>
       <View style={{ flex: 1 }}>
-        <StyledText style={styles.label} variant="b1-m">
+        <StyledText numberOfLines={2} style={styles.label} variant="b1-m">
           {text1}
         </StyledText>
-        <View style={{ height: 4 }} />
+        {/* <View style={{ height: 4 }} />
         <StyledText style={styles.label} variant="b2-m">
           {text2}
-        </StyledText>
+        </StyledText> */}
       </View>
     </View>
   ),
@@ -89,7 +89,27 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.sm,
     flexDirection: 'row',
     gap: dimensions[3],
-    height: 60,
+
+    marginHorizontal: dimensions[4],
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[3],
+    shadowOffset: {
+      height: 0,
+      width: 0,
+    },
+    shadowOpacity: 0.5,
+    shadowRadius: 4,
+    width: Dimensions.get('window').width - dimensions[8],
+  },
+  warningWrapper: {
+    alignContent: 'center',
+    alignItems: 'center',
+
+    backgroundColor: colors.white,
+    borderRadius: borderRadii.sm,
+    flexDirection: 'row',
+    gap: dimensions[3],
+
     marginHorizontal: dimensions[4],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[3],

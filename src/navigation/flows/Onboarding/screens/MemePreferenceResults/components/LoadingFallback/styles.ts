@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
   },
   lottie: {
-    aspectRatio: 1,
+    alignSelf: 'center',
   },
   text: { textAlign: 'center' },
   wrapper: {

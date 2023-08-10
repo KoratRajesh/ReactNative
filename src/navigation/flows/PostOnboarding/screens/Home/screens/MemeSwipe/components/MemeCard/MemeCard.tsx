@@ -37,13 +37,20 @@ const MemeCard = ({
   hideButtons,
   onLongPress,
   onPress,
+  isMutedGlobal,
+  onChangeMute,
 }: Props) => {
-  const [isMuted, setIsMuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(isMutedGlobal);
   const isVideo = data.type === 'video';
   const showButtons = !hideButtons;
   const onPressMute = () => {
     setIsMuted(!isMuted);
+    if (onChangeMute) onChangeMute(!isMuted);
   };
+
+  useEffect(() => {
+    setIsMuted(isMutedGlobal);
+  }, [isMutedGlobal]);
 
   const client = useQueryClient();
 

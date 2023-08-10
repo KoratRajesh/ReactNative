@@ -35,6 +35,7 @@ const styles = StyleSheet.create({
   cardWrapper: {
     flex: 1,
     justifyContent: 'center',
+    marginBottom: dimensions[4],
   },
   editProfileImage: {
     aspectRatio: 94 / 109,
