@@ -11,7 +11,12 @@ import {
   ScreenFrame,
   TopNavIconButton,
 } from '@components';
-import { InputBox, MessageList, UnmatchBottomSheetContent } from './components';
+import {
+  InputBox,
+  MessageList,
+  ReportOptionsSheetContent,
+  UnmatchBottomSheetContent,
+} from './components';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
 
 import { useBothUserDetails } from './hooks';
@@ -46,9 +51,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const lastMessage = route.params.lastMessage;
   const bottomMenuSheetRef = useRef<BottomMenuSheetRef>(null);
   const unmatchSheetRef = useRef<BottomSheetRef>(null);
-  // const reportOptionsRef = useRef<BottomSheetRef>(null);
+  const reportOptionsRef = useRef<BottomSheetRef>(null);
 
-  const { mutate: unmatchMutate } = useBlockUserMutation();
+  const { mutateAsync: unmatchMutate } = useBlockUserMutation();
 
   const { mutate: archiveMutate } = useArchiveChatRoomMutation();
 
@@ -101,21 +106,25 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     // }
   };
   const onPressReport = () => {
-    console.log('Report');
+    reportOptionsRef.current?.present();
   };
   const onPressUnmatch = () => {
     bottomMenuSheetRef.current?.close();
     unmatchSheetRef.current?.present();
   };
 
-  const onUnmatch = () => {
-    unmatchMutate({
+  const onUnmatch = async () => {
+    const result = await unmatchMutate({
       chatroomId: chatRoomId,
       chatroomType: chatroomType,
       userId: selfUserId,
       isReport: false,
       roomType: roomType,
     });
+    console.log(result);
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
   };
 
   const navigateToMatchProfileScreen = () => {
@@ -129,6 +138,21 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         chatRoomId,
         userId: otherUserData.userId,
       });
+    }
+  };
+
+  const onReportCallback = async (reason) => {
+    const result = await unmatchMutate({
+      chatroomId: chatRoomId,
+      chatroomType: chatroomType,
+      userId: selfUserId,
+      isReport: true,
+      roomType: roomType,
+      reportReason: reason,
+    });
+    console.log(result);
+    if (navigation.canGoBack()) {
+      navigation.goBack();
     }
   };
 
@@ -173,9 +197,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <BottomSheet ref={unmatchSheetRef}>
           <UnmatchBottomSheetContent onUnmatch={onUnmatch} />
         </BottomSheet>
-        {/* <BottomSheet ref={reportOptionsRef}>
-
-          </BottomSheet> */}
+        <BottomSheet ref={reportOptionsRef}>
+          <ReportOptionsSheetContent onReport={onReportCallback} />
+        </BottomSheet>
       </ScreenFrame>
     </BottomSheetProvider>
   );

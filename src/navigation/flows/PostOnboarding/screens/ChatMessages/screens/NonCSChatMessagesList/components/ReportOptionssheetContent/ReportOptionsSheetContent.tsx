@@ -1,17 +1,17 @@
 import { BaseButton, Radio, ReportIcon, Show, StyledText } from '@components';
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, gridSystem } from '@foundation';
 import { useFetchInitData } from '@hooks';
 import { ReactNode, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
-import styles from './styles';
+import { ActivityIndicator, Pressable, View, StyleSheet } from 'react-native';
+
 import { Props } from './types';
 
-const ReportPostBottomSheet = ({ onReport }: Props) => {
+const ReportOptionsSheetContent = ({ onReport }: Props) => {
   const [isDisabled, setIsDisabled] = useState(true);
   const [selectedReason, setSelectedReason] = useState('');
 
   const { data: reportReasons } = useFetchInitData({
-    select: (initData) => initData.reportPost,
+    select: (initData) => initData.reportProfile.chat.options,
   });
 
   const handleReasonSelect = (reason: string) => {
@@ -46,13 +46,20 @@ const ReportPostBottomSheet = ({ onReport }: Props) => {
   return (
     <View style={styles.wrapper}>
       <View style={styles.header}>
-        <StyledText variant="b1-m">Why are you reporting this meme?</StyledText>
+        <StyledText
+          variant="h4"
+          style={{
+            color: colors.vampireBlack,
+          }}
+        >
+          Why are you reporting this profile?
+        </StyledText>
       </View>
       <View style={styles.reasonsContainer}>{renderedReasons}</View>
       <View style={styles.reportButton}>
         <BaseButton
           isDisabled={isDisabled}
-          label="Report Meme"
+          label="Report profile"
           variant="white"
           icon={
             <Show fallback={<ActivityIndicator />} when={!isDeleting}>
@@ -70,4 +77,19 @@ const ReportPostBottomSheet = ({ onReport }: Props) => {
   );
 };
 
-export default ReportPostBottomSheet;
+const styles = StyleSheet.create({
+  header: { alignSelf: 'center' },
+  reasons: {
+    flexDirection: 'row',
+    gap: dimensions[2],
+    marginLeft: dimensions[4],
+  },
+  reasonsContainer: { gap: dimensions[5] },
+  reportButton: { paddingHorizontal: gridSystem.nestedGrid.horizontalPadding },
+  wrapper: {
+    gap: dimensions[5],
+    marginVertical: dimensions[3],
+  },
+});
+
+export default ReportOptionsSheetContent;
