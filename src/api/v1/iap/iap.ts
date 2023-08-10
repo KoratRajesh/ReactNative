@@ -13,7 +13,7 @@ const verifyPurchaseAppstore = async ({
   abortSignal,
 }: VerifyPurchaseAppStorePayload) => {
   const data = await fetcher<VerifyPurchaseAppStoreResponse>(
-    `${PATH_PREFIX}/appstore/verify/purchase`,
+    `${PATH_PREFIX}/appstore/verify-purchase`,
     {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -24,6 +24,7 @@ const verifyPurchaseAppstore = async ({
   );
   return {
     success: data.success,
+    data: data.data,
   };
 };
 
