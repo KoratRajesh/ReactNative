@@ -1,6 +1,7 @@
 // Domains
 export * from './auth';
 export * from './chatData';
+export * from './iap';
 export * from './matchData';
 export * from './memeData';
 export * from './metaData';
