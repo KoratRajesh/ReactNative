@@ -18,6 +18,7 @@ import { useFetchInitData } from '@hooks';
 import { Image } from 'expo-image';
 import { useRef, useState } from 'react';
 import { OtherReasonsSheet } from './components';
+import { deepLinkToSubscriptions } from 'react-native-iap';
 
 const UserPurchaseCancelScreen = ({ navigation }: Props) => {
   const { data: cancelReasons } = useFetchInitData({
@@ -58,8 +59,6 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
     );
   });
 
-  console.log(selectedChip);
-
   return (
     <BottomSheetProvider>
       <ScreenFrame>
@@ -89,7 +88,7 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
           <BaseButton
             isDisabled={!selectedChip}
             label="Cancel Subscription"
-            onPress={() => console.log('Laosasa')}
+            onPress={() => deepLinkToSubscriptions({})}
           />
         </View>
         <BottomSheet ref={reasonsSheetRef}>
