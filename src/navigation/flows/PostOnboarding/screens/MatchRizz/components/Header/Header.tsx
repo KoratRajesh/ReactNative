@@ -22,9 +22,13 @@ const Header = ({ navigateToPrevScreen }: Props) => {
         <StyledText variant="h2">Rizz center</StyledText>
       </View>
       <CircularProgress
-        availableItems={availableItems?.itemsAvailable.compliment}
         size={36}
         strokeWidth={4}
+        availableItems={
+          availableItems && availableItems?.itemsAvailable.compliment >= 0
+            ? availableItems?.itemsAvailable.compliment
+            : 0
+        }
         percentage={
           availableItems && availableItems.itemsAvailable.compliment >= 0
             ? (availableItems.itemsAvailable.compliment /

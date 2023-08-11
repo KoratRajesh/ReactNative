@@ -1,7 +1,12 @@
-import { Dimensions, Pressable, View } from 'react-native';
+import { Dimensions, Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Header, MonetizationCard, PremiumCard } from './components';
+import {
+  ComingSoonModal,
+  Header,
+  MonetizationCard,
+  PremiumCard,
+} from './components';
 import {
   BottomSheet,
   BottomSheetProvider,
@@ -11,16 +16,17 @@ import {
 } from '@components';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
 import {
   useFetchAvailableItems,
   useFetchInitData,
   useFetchMemeOfficerData,
+  useInviteSwipeContent,
 } from '@hooks';
 import type { Props } from './types';
 import { CreateHandleBottomSheet } from './components';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
@@ -32,6 +38,10 @@ const CARD_WIDTH = Dimensions.get('window').width * 0.8;
 const UserProfileOverviewScreen = ({ navigation }: Props) => {
   const handleSheetRef = useRef<BottomSheetRef>(null);
   const { bottom } = useSafeAreaInsets();
+  useInviteSwipeContent();
+  const { data: isMonetizationEnabled } = useFetchInitData({
+    select: (data) => data.isMonetizationEnabled,
+  });
   const { data: hasPremium } = useFetchAvailableItems({
     select: (data) => data.hasPremium,
   });
@@ -44,6 +54,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
+  const [comingSoonModalVisible, setComingSoonModalVisible] = useState(false);
   const scrollOffset = useSharedValue(0);
 
   const navigateToCreateHandle = () => {
@@ -92,17 +103,25 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
       | 'TWO_X_MEMES'
       | 'SUBSCRIPTION'
   ) => {
-    navigation.navigate('Monetization', {
-      screen: 'Pricing',
-      params: { groupType: groupType, isSwipeable: true },
-    });
+    if (!isMonetizationEnabled) {
+      setComingSoonModalVisible(true);
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: { groupType: groupType, isSwipeable: true },
+      });
+    }
   };
 
   const onPressPremiumCard = () => {
-    if (hasPremium) {
-      navigation.navigate('UserPurchaseDetails');
+    if (!isMonetizationEnabled) {
+      setComingSoonModalVisible(true);
     } else {
-      navigateToPricing('ALL');
+      if (hasPremium) {
+        navigation.navigate('UserPurchaseDetails');
+      } else {
+        navigateToPricing('ALL');
+      }
     }
   };
 
@@ -178,6 +197,23 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
             onSuccess={onSuccess}
           />
         </BottomSheet>
+        {comingSoonModalVisible ? (
+          <View
+            style={{
+              position: 'absolute',
+              height: '100%',
+              width: '100%',
+              backgroundColor: colors.transparent,
+            }}
+          />
+        ) : null}
+        <Modal
+          transparent
+          animationType="fade"
+          visible={comingSoonModalVisible}
+        >
+          <ComingSoonModal onClose={() => setComingSoonModalVisible(false)} />
+        </Modal>
       </ScreenFrame>
     </BottomSheetProvider>
   );
