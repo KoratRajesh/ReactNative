@@ -49,6 +49,7 @@ import { InviteMemeInteraction } from '@api/v1/posts/types';
 import { QueryData } from '@hooks/memeData/useInviteResultQuery';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import AnimatedLottieView from 'lottie-react-native';
+import { HeaderProfileButton } from '../../../Home/components';
 
 const InviteMemeSwipeScreen = ({ navigation, route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -94,6 +95,10 @@ const InviteMemeSwipeScreen = ({ navigation, route }: Props) => {
     }
   };
 
+  const navigateToProfileScreen = () => {
+    navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
+  };
+
   return (
     <BottomSheetProvider>
       <ScreenFrame>
@@ -107,6 +112,7 @@ const InviteMemeSwipeScreen = ({ navigation, route }: Props) => {
           }}
         >
           <View style={styles.inviteHeader}>
+            <HeaderProfileButton onPress={navigateToProfileScreen} />
             <View style={styles.headerText}>
               <OutlinedText shadowVariant="sm" variant="h2-pro">
                 Schmooze
