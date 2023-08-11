@@ -20,7 +20,7 @@ const minute =
     : `0${currentDate.getUTCMinutes()}`;
 
 const IS_STAGING = process.env.APP_VARIANT === 'staging';
-const APP_VERSION = '4.0.9';
+const APP_VERSION = '4.0.12';
 const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
@@ -116,7 +116,7 @@ const config: ExpoConfig = {
     //   foregroundImage: ADAPTIVE_ICON_PATH,
     //   backgroundColor: '#00000000',
     // },
-    versionCode: 100,
+    versionCode: 108,
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/google-services.json`,
     icon: ICON_PATH,
     package: ANDROID_BUNDLE_IDENTIFIER,
@@ -284,7 +284,7 @@ const config: ExpoConfig = {
     requestRetryCount: 3,
     termsAndConditionsUrl: 'https://terms-of-use.schmooze.tech/',
     userBingeListMaxCount: 4,
-    userMaxAge: 60,
+    userMaxAge: 45,
     userMaxMatchDistance: 120,
     userMemesMaxCount: 4,
     userMemeVibeMinCount: 3,

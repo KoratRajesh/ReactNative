@@ -47,7 +47,7 @@ const renderSwipeActionButton = ({
         onPress={onPress}
       >
         <View style={styles.innerWrapper}>
-          <IconComponent color={colors.onyx} />
+          <IconComponent color={colors.vampireBlack} />
           <StyledText variant="b2-m">{label}</StyledText>
         </View>
       </AnimatedPressable>

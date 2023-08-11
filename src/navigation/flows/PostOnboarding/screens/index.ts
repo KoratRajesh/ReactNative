@@ -9,6 +9,8 @@ export { default as MatchRizzScreen } from './MatchRizz';
 export { default as MemePreferencesScreen } from './MemePreferences';
 export { default as SettingsScreen } from './Settings';
 export { default as UserProfileScreen } from './UserProfile';
+export { default as ProfileVerificationScreen } from './ProfileVerification';
+
 export { default as InviteFlowScreen } from './InviteFlow';
 export { default as UGCScreen } from './UGC';
 export { default as SharedScreen } from './Shared';
@@ -23,6 +25,7 @@ export * from './MatchSuggestion';
 export * from './MemePreferences';
 export * from './Settings';
 export * from './UserProfile';
+export * from './ProfileVerification';
 export * from './InviteFlow';
 export * from './UGC';
 export * from './Shared';

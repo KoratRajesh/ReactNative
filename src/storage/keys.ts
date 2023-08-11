@@ -3,6 +3,7 @@ export enum StorageKeys {
   IsOnboardingComplete = 'IsOnboardingComplete',
   DeviceKey = 'DeviceKey',
   FCMToken = 'FCMToken',
+  IsBlacklisted = 'IsBlacklisted',
 }
 
 export enum UserInfoStorageKeys {

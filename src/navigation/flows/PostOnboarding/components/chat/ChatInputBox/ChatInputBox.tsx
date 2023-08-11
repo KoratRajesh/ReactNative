@@ -9,12 +9,13 @@ import {
   View,
 } from 'react-native';
 
-import { InnerShadowView, SendIcon, Show } from '@components';
+import { InnerShadowView, Show } from '@components';
 
 import styles from './styles';
-import { colors, dimensions, innerShadows } from '@foundation';
+import { colors, innerShadows } from '@foundation';
 
 import type { Props } from './types';
+import { Image } from 'expo-image';
 
 const ChatInputBox = ({
   children,
@@ -82,6 +83,7 @@ const ChatInputBox = ({
     }
   };
 
+  const BORDER_COLOR = '#11759d';
   return (
     <InnerShadowView
       shadowOffset={boxShadow}
@@ -90,6 +92,7 @@ const ChatInputBox = ({
         ...(!isLeftSlotVisible ? styles.emptyLeftSlotBox : null),
         ...(isBoxLessRounded ? styles.lessRoundedBox : null),
         ...(hasHeader ? styles.replyBox : null),
+        ...{ borderColor: BORDER_COLOR },
       }}
     >
       {children}
@@ -129,7 +132,13 @@ const ChatInputBox = ({
         {/* Right side icons */}
         <Show fallback={otherRenderedMessageOptions} when={!isTextEmpty}>
           <Pressable style={styles.sendButton} onPress={sendTextMessage}>
-            <SendIcon color={colors.vampireBlack} size={dimensions[7]} />
+            <Image
+              source={require('@images/chat-screen/activesend.webp')}
+              style={{
+                width: 24,
+                height: 24,
+              }}
+            />
           </Pressable>
         </Show>
       </View>

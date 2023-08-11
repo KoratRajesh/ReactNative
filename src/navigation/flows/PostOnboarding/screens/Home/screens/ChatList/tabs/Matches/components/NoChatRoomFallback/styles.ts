@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     gap: dimensions[8],
-    paddingVertical: dimensions[7],
+    paddingVertical: dimensions[2],
   },
 });
 

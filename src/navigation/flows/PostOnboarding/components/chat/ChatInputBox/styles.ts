@@ -10,7 +10,7 @@ import {
 const MAX_LINES = 5;
 const INITIAL_FIELD_CHILD_HEIGHT = dimensions[8];
 
-const inputTextVariant = textVariants['b2-m'];
+const inputTextVariant = textVariants['b1-m'];
 const inputPlaceholderVariant = textVariants['b1-m'];
 
 const EMPTY_BOX_RADIUS = borderRadii['2xl'];

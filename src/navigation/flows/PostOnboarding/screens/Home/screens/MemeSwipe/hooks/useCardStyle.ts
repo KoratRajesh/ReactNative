@@ -24,7 +24,7 @@ const useCardStyle = ({ position, totalCards }: Args) => {
     const isTopCard = position === 0;
 
     return {
-      opacity: isRenderedOnce.current ? 1 : 0,
+      opacity: 1,
       transform: [
         {
           scale: withTiming(isTopCard ? 1 : 0.9, timingConfig, (isFinished) => {

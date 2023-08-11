@@ -10,7 +10,11 @@ const getForceUpdateVersion = async ({ abortSignal, authToken }) => {
     signal: abortSignal,
   });
 
-  return { version: data.version };
+  return {
+    version: data.version,
+    header: data.header,
+    more_text: data.more_text,
+  };
 };
 
 export { getForceUpdateVersion };

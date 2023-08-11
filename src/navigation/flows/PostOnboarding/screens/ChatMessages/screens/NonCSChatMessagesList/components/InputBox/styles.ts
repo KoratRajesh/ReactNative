@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
   imageIconWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[4],
+    gap: dimensions[3],
     paddingHorizontal: dimensions[1],
   },
   replyAndDividerWrapper: { gap: dimensions[3] },

@@ -6,6 +6,7 @@ import { Show, StyledText } from '@components';
 import styles from './styles';
 
 import type { Props } from './types';
+import { colors } from '@foundation';
 
 const TabBar = <T extends string>({
   options,
@@ -30,8 +31,8 @@ const TabBar = <T extends string>({
     return (
       <Pressable key={option} style={styles.chip} onPress={pressHandler}>
         <StyledText
-          style={isSelected ? styles.selectedChipText : null}
-          variant="b2-m"
+          style={isSelected ? styles.selectedChipText : { color: colors.onyx }}
+          variant={isSelected ? 'b2-b' : 'b2-m'}
         >
           {option}
         </StyledText>

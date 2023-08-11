@@ -285,6 +285,33 @@ const removeMessageFromDB = async ({ database, messageId }) => {
   });
 };
 
+const checkIfAnyChatroomIsUnread = async ({ database, userId }) => {
+  const chatroomList = await database
+    .get('chatrooms')
+    .query(Q.where('chatroom', Q.notEq(null)))
+    .fetch();
+
+  for (const chatroom of chatroomList) {
+    const chatRoom = chatroom as Chatroom;
+    if (chatRoom.chatroom) {
+      const parsedChatroom = JSON.parse(chatRoom.chatroom);
+      const lastMessageDetails = parsedChatroom.lastMessageDetails;
+      const users = parsedChatroom.userList;
+      const user = users.find((user) => user.userId === userId);
+      const lastReadTime = user?.lastReadTime ?? 0;
+
+      if (lastMessageDetails === null) continue;
+
+      if (
+        !!lastMessageDetails &&
+        lastMessageDetails.createdAt > lastReadTime &&
+        lastMessageDetails.senderId !== userId
+      )
+        return true;
+    }
+  }
+  return false;
+};
 export {
   writeChatroomsToDb,
   removeChatroomFromDb,
@@ -294,4 +321,5 @@ export {
   deleteMessageFromDB,
   updateLastMessageForChatroom,
   removeMessageFromDB,
+  checkIfAnyChatroomIsUnread,
 };

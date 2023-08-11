@@ -25,17 +25,18 @@ import {
 } from '@hooks';
 import { MemeShareSheet } from '../../../Home/screens/MemeSwipe/components';
 import { Footer } from './components';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Easing } from 'react-native-reanimated';
 
 const SingleMemeScreen = ({ navigation, route }: Props) => {
   const [isMuted, setIsMuted] = useState(false);
   const videoRef = useRef<Video>(null);
+  const time = useRef(new Date());
   const AnimatedPressable = Anim.createAnimatedComponent(Pressable);
   const playValueHolder = useMemo(() => new Anim.Value(0), []);
   videoRef.current?.getStatusAsync();
   const [isPlaying, setIsPlaying] = useState(true);
-
+  const onNavigateBack = route.params.onNavigateBack;
   const handleOnPress = () => {
     if (isPlaying) {
       pauseVideo();
@@ -72,6 +73,21 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
     });
   };
 
+  useEffect(
+    () =>
+      navigation.addListener('beforeRemove', () => {
+        // Prevent default behavior of leaving the screen
+
+        if (onNavigateBack) {
+          console.log('time', new Date().getTime() - time.current.getTime());
+          onNavigateBack(new Date().getTime() - time.current.getTime());
+        }
+
+        // Prompt the user before leaving the screen
+      }),
+    [navigation, onNavigateBack]
+  );
+
   const { bookmark, id, shareUrl, type, url, isFromFeed, bookmarkId } =
     route.params.meme;
 
@@ -88,11 +104,13 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
   const { mutateAsync, isLoading } = useDeleteMemeMutation({
     onSuccess: () => {
       closeModala();
+
       refetch();
     },
   });
   const { closeModal, isModalOpen, openModal } = useModalDisclosure();
   const deleteMeme = async () => {
+    console.log(route.params.meme.ugcMemeId);
     await mutateAsync({ id: route.params.meme.ugcMemeId as number });
   };
   return (

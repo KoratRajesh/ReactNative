@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
-import { View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   withTiming,
@@ -52,7 +52,7 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props>(
       const isSelected = selectedGender === gender;
       const selectGender = () => {
         setSelectedGender(gender);
-
+        Keyboard.dismiss();
         // Remove invalid state if selected value changes.
         if (isInvalid && !isSelected) {
           setIsInvalid(false);

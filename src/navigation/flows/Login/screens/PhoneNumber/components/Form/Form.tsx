@@ -5,7 +5,7 @@ import { BaseButton, StyledText, TextField } from '@components';
 import CountryCodeText from '../CountryCodeText';
 
 import { useOTPConfirmationSetter } from '../../../../providers';
-import { useAuth } from '@hooks';
+import { useAuth, useWelcomeApiQuery } from '@hooks';
 
 import { getDeviceKey, Logger } from '@utils';
 
@@ -13,12 +13,14 @@ import styles from './styles';
 
 import type { Props } from './types';
 import useWelcomeApiMutation from '@hooks/metaData/useWelcomeApiMutation';
+import { keychainStorage, StorageKeys } from '@storage';
+import Toast from 'react-native-toast-message';
 
 const NUMBER_LENGTH = 10;
 
 const Form = ({ onSubmit }: Props) => {
   const [number, setNumber] = useState('');
-
+  const { data: countryCode = '' } = useWelcomeApiQuery({});
   const [signingInData, setSigningInData] = useState<{
     isSavingNumber: boolean;
     errorMessage: string | null;
@@ -31,8 +33,19 @@ const Form = ({ onSubmit }: Props) => {
   const sendOtp = useAuth((auth) => auth.sendOtpForNumber);
 
   const saveNumber = async () => {
+    const isBlacklisted = await keychainStorage.getItemAsync(
+      StorageKeys.IsBlacklisted
+    );
+    if (isBlacklisted) {
+      Toast.show({
+        type: 'warningToast',
+        text1:
+          'Due to suspicious activity, you have been disabled from using this app.',
+      });
+      return;
+    }
     mutate({
-      phoneNumber: `+91${number}`,
+      phoneNumber: `+${countryCode}${number}`,
       deviceKey: await getDeviceKey(),
       platformName: Platform.OS,
     });
@@ -41,7 +54,7 @@ const Form = ({ onSubmit }: Props) => {
         setSigningInData((oldData) => ({ ...oldData, isSavingNumber: true }));
         const confirmation = await sendOtp({
           number,
-          countryCode: '+91',
+          countryCode: countryCode,
           isResendAttempt: false,
         });
         setOtpConfirmation(confirmation);
@@ -52,9 +65,12 @@ const Form = ({ onSubmit }: Props) => {
           errorMessage: error.message,
         }));
         Logger.error({
-          error: new Error(`Failed to send OTP to number ${+91}-${number}`, {
-            cause: error,
-          }),
+          error: new Error(
+            `Failed to send OTP to number ${countryCode}-${number}`,
+            {
+              cause: error,
+            }
+          ),
         });
       } finally {
         setSigningInData((oldData) => ({ ...oldData, isSavingNumber: false }));

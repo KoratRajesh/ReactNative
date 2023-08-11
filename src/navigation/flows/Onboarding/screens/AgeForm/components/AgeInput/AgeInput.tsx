@@ -1,4 +1,5 @@
 import { Show, StyledText, TextField } from '@components';
+import * as Haptics from 'expo-haptics';
 import {
   RefObject,
   forwardRef,
@@ -55,6 +56,7 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
       let feedback = '';
       const isValid = isValidDate(day, month, year);
       if (!isValid) {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         feedback = 'Please enter a valid age';
         setInvalidFeedbackText(feedback);
         return false;

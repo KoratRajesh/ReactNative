@@ -1,6 +1,9 @@
+import * as Haptics from 'expo-haptics';
+
 import {
   BookmarkIcon,
   Divider,
+  InfoIcon,
   //   InfoIcon,
   ReportIcon,
   ShareIcon,
@@ -24,10 +27,12 @@ const MoreOptionsBottomSheet = ({
   item,
   onPressReport,
   onPresShare,
+  onPressMemeReason,
 }: {
   item: MemeSwipeableItem | null | undefined;
   onPressReport: () => void;
   onPresShare: () => void;
+  onPressMemeReason: () => void;
 }) => {
   const { data: meme } = useSwipeableContent({
     select: (queryData) => {
@@ -48,6 +53,7 @@ const MoreOptionsBottomSheet = ({
   const deleteBookmarkMutation = useDeleteBookmarkMutation({});
 
   const handleBookmark = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (meme?.isBookmarked) {
       deleteBookmarkMutation.mutateAsync({ bookmarkId: meme.bookmarkId ?? -1 });
       client.setQueryData(
@@ -140,15 +146,15 @@ const MoreOptionsBottomSheet = ({
       </View>
 
       <Divider />
-      {/* <Pressable
+      <Pressable
         style={{ flexDirection: 'row', gap: dimensions[2] }}
-        onPress={onPressReport}
+        onPress={onPressMemeReason}
       >
         <InfoIcon color={colors.vampireBlack} size={20} />
         <StyledText style={{ color: colors.vampireBlack }} variant="b1-m">
-          How Schmooze Works?
+          Why are you seeing this meme?
         </StyledText>
-      </Pressable> */}
+      </Pressable>
       <Pressable
         style={{ flexDirection: 'row', gap: dimensions[2] }}
         onPress={onPressReport}

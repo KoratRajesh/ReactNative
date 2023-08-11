@@ -64,7 +64,7 @@ const ExtraMemes = ({
         </Show>
         <Show when={image.isValid}>
           <Image
-            source={require('@images/common/Circular-checkbox.webp')}
+            source={require('@images/common/circular-checkbox.webp')}
             style={styles.tick}
           />
         </Show>

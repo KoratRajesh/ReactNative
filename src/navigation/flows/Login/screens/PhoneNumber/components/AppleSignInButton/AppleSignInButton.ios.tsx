@@ -11,12 +11,25 @@ import { Logger } from '@utils';
 
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { keychainStorage, StorageKeys } from '@storage';
+import Toast from 'react-native-toast-message';
 
 const AppleSignInButton = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const signInWithApple = useAuth((auth) => auth.signInWithApple);
   const signInUserWithApple = async () => {
+    const isBlacklisted = await keychainStorage.getItemAsync(
+      StorageKeys.IsBlacklisted
+    );
+    if (isBlacklisted) {
+      Toast.show({
+        type: 'warningToast',
+        text1:
+          'Due to suspicious activity, you have been disabled from using this app.',
+      });
+      return;
+    }
     AnalyticsManager.logEvent({
       eventType: EventEnum.LoginScreen,
       eventName: 'Apple Login Button',

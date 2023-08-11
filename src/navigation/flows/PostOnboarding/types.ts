@@ -3,6 +3,7 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 import type {
   ChatMessagesScreenStackParamList,
   HomeScreenTabParamList,
+  ProfileVerificationScreenStackParamList,
   SharedScreenStackParamList,
   UGCScreenStackParamList,
   UserProfileScreenStackParamList,
@@ -26,6 +27,8 @@ const PostOnboardingFlowRoutes = [
   'Settings',
   'Shared',
   'UserProfile',
+  'ProfileVerification',
+  'Invite',
   'UGC',
   'MemeSwipeFUE',
   'Monetization',
@@ -56,6 +59,7 @@ type PostOnboardingFlowStackParamList = {
   MemeSwipeFUE: { showRelate: boolean };
   Invite: NavigatorScreenParams<InviteFlowStackParamList>;
   UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
+  ProfileVerification: NavigatorScreenParams<ProfileVerificationScreenStackParamList>;
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;
   Shared: NavigatorScreenParams<SharedScreenStackParamList>;
   MatchRizz: {

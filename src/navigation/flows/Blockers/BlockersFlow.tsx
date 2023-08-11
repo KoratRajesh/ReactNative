@@ -4,13 +4,16 @@ import { Show } from '@components';
 
 import { useLocation } from './hooks';
 
-import { Logger } from '@utils';
+import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { Props } from './types';
+import { useQueryClient } from '@providers';
+import { InitData } from '@types';
 
 const BlockersFlow = ({ children }: Props) => {
   const { isEnabled: isLocationEnabled, enableLocation } = useLocation();
-
+  const client = useQueryClient();
+  const data = client.getQueryData<InitData>(QueryKeyGenerator.InitData());
   const locationEnableHandler = async () => {
     await enableLocation({
       onError: (error) => Logger.error({ error }),
@@ -21,7 +24,11 @@ const BlockersFlow = ({ children }: Props) => {
     <Show
       when={isLocationEnabled}
       fallback={
-        <LocationPermissionScreen onLocationEnable={locationEnableHandler} />
+        data?.restrictLocation ?? false ? (
+          <LocationPermissionScreen onLocationEnable={locationEnableHandler} />
+        ) : (
+          children
+        )
       }
     >
       {children}

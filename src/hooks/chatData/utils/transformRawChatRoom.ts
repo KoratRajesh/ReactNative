@@ -44,6 +44,7 @@ function transformRawChatRoom(
     isEmpty: rawChatRoom.is_empty,
     userIds: rawChatRoom.user_ids,
     userList: transformUserList(rawChatRoom.users),
+    archived: rawChatRoom.archived ?? [],
   } satisfies Omit<ChatRoomBase, 'type'>;
 
   const parsedLastMessage = rawChatRoom.last_message_details

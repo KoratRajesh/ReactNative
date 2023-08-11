@@ -1,11 +1,13 @@
 import { View } from 'react-native';
 
 import { Divider, StyledText } from '@components';
-import AgeRange from '../AgeRange';
+
 import GenderList from '../GenderList';
 import DistanceRange from '../DistanceRange';
 
 import styles from './styles';
+
+import AgeRange from '../AgeRange';
 
 const Form = () => {
   return (
@@ -19,6 +21,7 @@ const Form = () => {
       </View>
       <Divider />
       <AgeRange />
+
       <Divider />
       <DistanceRange />
     </View>

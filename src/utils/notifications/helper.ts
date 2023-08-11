@@ -1,4 +1,6 @@
-import messaging from '@react-native-firebase/messaging';
+import messaging, {
+  FirebaseMessagingTypes,
+} from '@react-native-firebase/messaging';
 import { primitiveStorage, StorageKeys } from '@storage';
 
 export async function requestUserPermission() {
@@ -22,14 +24,27 @@ const getFCMToken = async () => {
   }
 };
 
-export const NotificationHandler = async () => {
+export const NotificationHandler = async ({
+  onMessage,
+  onNotificationOpenedApp,
+  getInitialNotification,
+}: {
+  onMessage: (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => void;
+  onNotificationOpenedApp: (
+    remoteMessage: FirebaseMessagingTypes.RemoteMessage
+  ) => void;
+  getInitialNotification: (
+    remoteMessage: FirebaseMessagingTypes.RemoteMessage
+  ) => void;
+}) => {
   // Assume a message-notification contains a "type" property in the data payload of the screen to open
   getFCMToken();
   messaging().onNotificationOpenedApp((remoteMessage) => {
-    console.log(
-      'Notification caused app to open from background state:',
-      remoteMessage
-    );
+    // console.log(
+    //   'Notification caused app to open from background state:',
+    //   remoteMessage
+    // );
+    onNotificationOpenedApp(remoteMessage);
     //   navigation.navigate(remoteMessage.data.type);
   });
 
@@ -42,10 +57,12 @@ export const NotificationHandler = async () => {
           'Notification caused app to open from quit state:',
           remoteMessage.notification
         );
+        getInitialNotification(remoteMessage);
       }
     });
 
   messaging().onMessage(async (remoteMessage) => {
+    onMessage(remoteMessage);
     console.log('foreground', remoteMessage);
   });
 

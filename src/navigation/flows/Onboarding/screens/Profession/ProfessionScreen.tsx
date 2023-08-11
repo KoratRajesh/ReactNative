@@ -10,7 +10,7 @@ import { ProfileProgressBar } from '../../components';
 
 import { styles } from './styles';
 import type { Props, RenderProfessions } from './types';
-import { useOnboardingStatus, useUserDetailsMutation } from '@hooks';
+import { useUserDetailsMutation } from '@hooks';
 import { useProfileProgress } from '../../hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
@@ -21,7 +21,7 @@ const renderProfessions: RenderProfessions = [
 
 const ProfessionScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
-  const { isWhitelistedUser } = useOnboardingStatus();
+
   const { isLoading, mutateAsync } = useUserDetailsMutation();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
@@ -67,11 +67,9 @@ const ProfessionScreen = ({ navigation }: Props) => {
       occupationalStatus: selectedProfession.toLowerCase(),
       ...basicDetails,
     });
-    if (isWhitelistedUser) {
-      navigation.navigate('PhotoUpload');
-    } else {
-      navigation.navigate('MatchPreferences');
-    }
+
+    navigation.navigate('PhotoUpload');
+
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingProfession,
       eventName: `Work/Study Continue Button`,

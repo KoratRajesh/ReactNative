@@ -7,6 +7,7 @@ import {
   dimensions,
   gridSystem,
 } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
   bar: {
@@ -66,10 +67,21 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 5,
   },
-
   logo: {
     aspectRatio: 172 / 48,
     width: dimensions[36],
+  },
+
+  memeReasonWrapper: {
+    alignSelf: 'center',
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 16,
+    bottom: 16,
+    left: 0,
+    marginHorizontal: 10,
+    padding: 16,
+    position: 'absolute',
+    right: 0,
   },
 
   progressWrapper: {
@@ -88,6 +100,19 @@ const styles = StyleSheet.create({
   },
 
   reasonsContainer: { gap: dimensions[5] },
+  rejectedModalWrapper: {
+    alignContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.black + convertBase100ToHex(40),
+    flex: 1,
+    justifyContent: 'center',
+    padding: dimensions[5],
+  },
+  verificationRejectionImage: {
+    alignSelf: 'center',
+    aspectRatio: 1 / 1,
+    borderRadius: borderRadii['full'],
+  },
   wrapper: {
     flex: 1,
     gap: dimensions[5],

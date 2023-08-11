@@ -10,15 +10,76 @@ import { useTabBarIconAnimation } from '../../hooks';
 
 import { animatedIconPropAdapter } from '@utils';
 
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
+import firestore from '@react-native-firebase/firestore';
 import type { TabBarIconProps } from '../types';
+import {
+  checkIfAnyChatroomIsUnread,
+  useChatListQuery,
+  useCSChatRoomIdQuery,
+  useUserDetailsQuery,
+} from '@hooks';
+import { useEffect, useState } from 'react';
+import { useDatabase } from '@providers';
+import { Show } from '@components';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
 const ChatIcon = ({ isActive }: TabBarIconProps) => {
   const activeAnimation = useTabBarIconAnimation({ isActive });
+
+  const [isUnread, setIsUnread] = useState(false);
+  const database = useDatabase();
+  const { data: userId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
+  const { data } = useChatListQuery({
+    chatListType: 'matchesAndOutreach',
+    chatRoomType: 'nonEmpty',
+  });
+  const { data: friends } = useChatListQuery({
+    chatListType: 'friends',
+    chatRoomType: 'nonEmpty',
+  });
+
+  const { data: csChatroomId } = useCSChatRoomIdQuery();
+
+  useEffect(() => {
+    const query = firestore()
+      .collection('support-chatrooms_v2')
+      .doc(csChatroomId);
+
+    const unsubscribe = query.onSnapshot((doc) => {
+      const chatroom = doc.data();
+
+      if (chatroom) {
+        const lastMessageDetails = chatroom.last_message_details;
+        const users = chatroom.users;
+        const user = users.find((user) => user.user_id === userId);
+        const lastReadTime = user?.last_read_time ?? 0;
+
+        if (
+          !!lastMessageDetails &&
+          lastMessageDetails.created_at > lastReadTime &&
+          lastMessageDetails.sender_id !== userId
+        ) {
+          console.log('unread');
+          setIsUnread(true);
+        } else {
+          checkIfAnyChatroomIsUnread({ database, userId }).then((isUnread) => {
+            console.log('isUnread', isUnread);
+            setIsUnread(isUnread);
+          });
+        }
+      }
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, [csChatroomId, database, userId, data, friends]);
 
   const shapeProps = useAnimatedProps(
     () => {
@@ -107,6 +168,21 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
           y={12.923}
         />
       </Svg>
+      {
+        <Show when={isUnread}>
+          <View
+            style={{
+              position: 'absolute',
+              backgroundColor: colors.red,
+              height: dimensions[2],
+              width: dimensions[2],
+              borderRadius: borderRadii['full'],
+              top: dimensions[0],
+              right: dimensions[0],
+            }}
+          />
+        </Show>
+      }
     </View>
   );
 };

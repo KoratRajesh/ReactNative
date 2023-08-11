@@ -16,12 +16,13 @@ import { DatabaseProvider, QueryProvider, ToastProvider } from '@providers';
 import { useInit } from '@hooks';
 
 import { colors } from '@foundation';
-import { NotificationHandler } from '@utils/notifications/helper';
 
 import { Database } from '@nozbe/watermelondb';
 import SQLiteAdapter from '@nozbe/watermelondb/adapters/sqlite';
 
 import { migrations, schema, Message, Chatroom } from '@db';
+
+import DeepLinking from '@navigation/DeepLinking';
 
 // Keep the splash screen visible till we hide it...
 SplashScreen.preventAutoHideAsync();
@@ -75,15 +76,16 @@ const App = () => {
       SplashScreen.hideAsync();
     }
   }, [isInitComplete]);
-  useEffect(() => {
-    NotificationHandler();
-  }, []);
+
+  // const { refetch } = useUserDetailsQuery();
 
   return (
     <>
       <StatusBar backgroundColor={colors.transparent} barStyle="dark-content" />
       <Show when={isInitComplete}>
-        <Navigator />
+        <DeepLinking>
+          <Navigator />
+        </DeepLinking>
       </Show>
     </>
   );

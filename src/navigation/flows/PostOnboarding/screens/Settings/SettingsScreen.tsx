@@ -91,7 +91,7 @@ const SettingsScreen = ({ navigation }: Props) => {
             <View style={styles.bottomContainer}>
               <Image
                 resizeMode="contain"
-                source={require('@images/settings-screen/logo.webp')}
+                source={require('@images/UGCFlow/flyingDodge.webp')}
                 style={styles.logo}
               />
               <StyledText variant="c1-m">Version {VERSION}</StyledText>
