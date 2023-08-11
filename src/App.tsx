@@ -7,7 +7,7 @@ import { PortalProvider } from '@gorhom/portal';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
-
+import { withIAPContext } from 'react-native-iap';
 import { Navigator } from '@navigation';
 import { Show, Toast as LocalToast, toastConfig } from '@components';
 
@@ -112,4 +112,4 @@ const AppWithProviders = () => {
   );
 };
 
-export default registerRootComponent(AppWithProviders);
+export default registerRootComponent(withIAPContext(AppWithProviders));
