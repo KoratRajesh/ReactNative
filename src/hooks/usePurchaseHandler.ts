@@ -1,5 +1,4 @@
-import { SKU } from '@types';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { EmitterSubscription, Platform } from 'react-native';
 import {
   ProductPurchase,
@@ -12,7 +11,9 @@ import {
   purchaseUpdatedListener,
   useIAP,
 } from 'react-native-iap';
-import * as Crypto from 'expo-crypto';
+
+import { SKU } from '@types';
+
 import { useVerifyPurchaseAppStoreMutation } from './iap';
 import { useUserDetailsQuery } from './userDetails';
 
@@ -25,20 +26,19 @@ type SelectedPlan = {
 
 const usePurchaseHandler = (
   selectedPlan: SelectedPlan,
-  openSuccessModal: () => void
+  onSuccess?: () => void
 ) => {
   const { finishTransaction, requestPurchase, requestSubscription } = useIAP();
   const { mutateAsync } = useVerifyPurchaseAppStoreMutation({
     onSuccess: () => {
-      console.log('purchase verified');
-      openSuccessModal();
+      if (onSuccess) {
+        onSuccess();
+      }
     },
   });
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
   });
-
-  const [loading, setLoading] = useState(false);
 
   const verifyPurchase = useCallback(
     async (purchase: SubscriptionPurchase | ProductPurchase) => {
@@ -57,38 +57,41 @@ const usePurchaseHandler = (
           },
         },
       });
+      try {
+        await finishTransaction({
+          purchase,
+          isConsumable: selectedPlan.sku.type === 'CONSUMABLE',
+        });
+      } catch (e) {
+        console.log('finish transaction error', e);
+        if (onSuccess) {
+          onSuccess();
+        }
+      }
       return response;
     },
-    [mutateAsync, selectedPlan]
+    [finishTransaction, mutateAsync, onSuccess, selectedPlan]
   );
   const handlePayment = useCallback(
     async (purchase: SubscriptionPurchase | ProductPurchase) => {
       console.log('reached handle payment, txn id -> ', purchase.transactionId);
       const receipt = purchase.transactionReceipt;
       if (receipt) {
-        const response = await verifyPurchase(purchase);
-        if (response.success) {
-          try {
-            await finishTransaction({
-              purchase,
-              isConsumable: true,
-            });
-
-            setLoading(false);
-          } catch (e) {
-            console.log('finish transaction error', e);
-            setLoading(false);
-          }
-        }
+        await verifyPurchase(purchase);
         console.log('receipt', receipt[1]);
       }
     },
-    [finishTransaction, verifyPurchase]
+    [verifyPurchase]
   );
-  const handlePaymentError = (error: PurchaseError) => {
-    setLoading(false);
-    console.log(error);
-  };
+  const handlePaymentError = useCallback(
+    (error: PurchaseError) => {
+      if (onSuccess) {
+        onSuccess();
+      }
+      console.log(error);
+    },
+    [onSuccess]
+  );
 
   useEffect(() => {
     console.log('reached use effect');
@@ -122,10 +125,9 @@ const usePurchaseHandler = (
       purchaseSubscription?.remove();
       purchaseErrorSubscription?.remove();
     };
-  }, [handlePayment]);
+  }, [handlePayment, handlePaymentError]);
 
   const initiatePurchase = (skuId: string) => {
-    setLoading(true);
     console.log('reached initiate purchase');
     const itemSkus = Platform.OS === 'ios' ? { sku: skuId } : { skus: [skuId] };
     // const uuid = Crypto.randomUUID();
@@ -134,7 +136,6 @@ const usePurchaseHandler = (
   };
 
   const initiateSubscription = async (skuId: string, basePlanId: string) => {
-    setLoading(true);
     console.log('reached initiate subscription');
     const subscriptions = await getSubscriptions({ skus: [skuId] });
     if (Platform.OS === 'android') {
@@ -149,16 +150,13 @@ const usePurchaseHandler = (
         obfuscatedProfileIdAndroid: userId?.toString(),
       });
     } else if (Platform.OS === 'ios') {
-      console.log({ userId });
-      const uuid = Crypto.randomUUID();
-      console.log(uuid);
       await requestSubscription({
         sku: skuId,
         // appAccountToken: uuid,
       });
     }
   };
-  return { initiatePurchase, initiateSubscription, loading };
+  return { initiatePurchase, initiateSubscription };
 };
 
 export default usePurchaseHandler;
