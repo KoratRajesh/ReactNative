@@ -1,5 +1,5 @@
 import { BaseButton, StyledText } from '@components';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import { Image } from 'expo-image';
 import { View } from 'react-native';
@@ -14,7 +14,9 @@ const UnmatchBottomSheetContent = ({ onUnmatch }: Props) => {
         source={require('@images/chat-screen/unmatch.webp')}
         style={{
           width: 200,
-          height: 100,
+          height: 85,
+          resizeMode: 'contain',
+          marginBottom: dimensions[1],
         }}
       />
       <StyledText

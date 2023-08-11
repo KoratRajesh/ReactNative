@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
   caption: { color: colors.onyx },
@@ -20,7 +21,7 @@ const styles = StyleSheet.create({
   },
   contentWrapper: {
     alignItems: 'center',
-    gap: dimensions[7],
+    gap: dimensions[6],
   },
   description: {
     color: colors.onyx,
@@ -40,11 +41,22 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'center',
+    backgroundColor: colors.white,
     borderRadius: borderRadii['lg'],
-    borderWidth: borderWidths['normal'],
+    borderWidth: 0,
     gap: dimensions[6],
+    marginHorizontal: dimensions[4],
+    marginTop: 2,
+    paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[6],
+    paddingTop: dimensions[6],
+    shadowColor: colors.black + convertBase100ToHex(10),
+    shadowOffset: {
+      width: 0,
+      height: 0,
+    },
+    shadowOpacity: 1,
+    shadowRadius: 5,
   },
 });
 

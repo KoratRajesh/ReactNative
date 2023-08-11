@@ -66,7 +66,7 @@ const ChatRoomTile = ({
 
       <View style={styles.detailsWrapper}>
         <View style={styles.nameMessageWrapper}>
-          <StyledText style={styles.name} variant={isUnread ? 'h4' : 'b1-m'}>
+          <StyledText style={styles.name} variant={'h4'}>
             {name}
           </StyledText>
           <View style={styles.messageWrapper}>
@@ -91,7 +91,12 @@ const ChatRoomTile = ({
             {renderedTimestamp}
           </StyledText>
           <View style={isTagVisible ? null : styles.hiddenTagWrapper}>
-            <Tag colorScheme={tagColor} label={tagLabel} size="md" />
+            <Tag
+              colorScheme={tagColor}
+              fontVariant="c1-m"
+              label={tagLabel}
+              size="md"
+            />
           </View>
         </View>
       </View>

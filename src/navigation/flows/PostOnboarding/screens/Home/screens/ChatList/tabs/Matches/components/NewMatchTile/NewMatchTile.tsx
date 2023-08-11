@@ -7,6 +7,7 @@ import { Show, StyledText } from '@components';
 import styles from './styles';
 
 import type { Props, RingProps } from './types';
+import { colors } from '@foundation';
 
 const MS_IN_HOUR = 3600000;
 const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
@@ -37,7 +38,14 @@ const NewMatchTile = ({ createdAt, name, profilePicUrl, onPress }: Props) => {
           </View>
         </View>
 
-        <StyledText variant="b2-m">{name}</StyledText>
+        <StyledText
+          variant="b2-m"
+          style={{
+            color: colors.onyxBlue,
+          }}
+        >
+          {name}
+        </StyledText>
       </Pressable>
     </Show>
   );

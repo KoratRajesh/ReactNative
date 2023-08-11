@@ -1,20 +1,12 @@
 import { View } from 'react-native';
 import { Image } from 'expo-image';
-import { useNavigation } from '@react-navigation/native';
-
-import { BaseButton, StyledText } from '@components';
 
 import styles from './styles';
 
-import type { ChatListScreenNavigationProp } from '../../../../types';
-
 const NoChatRoomFallback = () => {
-  const navigation = useNavigation<ChatListScreenNavigationProp>();
-  const navigateToMemesTab = () => navigation.navigate('MemeSwipe');
-
   return (
     <View style={styles.wrapper}>
-      <View style={styles.contentWrapper}>
+      {/* <View style={styles.contentWrapper}>
         <Image
           source={require('@images/chat-list-screen/meme-swipe.webp')}
           style={styles.image}
@@ -23,9 +15,14 @@ const NoChatRoomFallback = () => {
           Swipe memes to reveal matches. Chat room will be created when both
           schmooze.
         </StyledText>
-      </View>
-
-      <BaseButton label="Swipe Memes" onPress={navigateToMemesTab} />
+      </View> */}
+      <Image
+        source={require('@images/chat-list-screen/loading.webp')}
+        style={{
+          width: '100%',
+          height: 132,
+        }}
+      />
     </View>
   );
 };

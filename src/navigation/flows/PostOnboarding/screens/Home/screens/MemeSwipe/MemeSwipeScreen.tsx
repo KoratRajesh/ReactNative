@@ -415,25 +415,24 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
               width: Dimensions.get('screen').width - 20,
               height: Dimensions.get('screen').width - 20,
               borderRadius: 12,
-              aspectRatio: 1,
+              alignSelf: 'center',
             }}
+          />
+          <LinearGradient
+            style={styles.memeReasonWrapper}
+            colors={[
+              colors.transparent,
+              colors.black + convertBase100ToHex(60),
+              colors.black + convertBase100ToHex(80),
+              colors.black,
+            ]}
           >
-            <LinearGradient
-              style={styles.memeReasonWrapper}
-              colors={[
-                colors.transparent,
-                colors.black + convertBase100ToHex(60),
-                colors.black + convertBase100ToHex(80),
-                colors.black,
-              ]}
-            >
-              <StyledText style={{ color: colors.white }}>
-                Our algorithm curates memes that you might like based on the
-                type of memes you have right swiped in the past, current trends,
-                and what others with similar preferences are liking.
-              </StyledText>
-            </LinearGradient>
-          </Image>
+            <StyledText style={{ color: colors.white }}>
+              Our algorithm curates memes that you might like based on the type
+              of memes you have right swiped in the past, current trends, and
+              what others with similar preferences are liking.
+            </StyledText>
+          </LinearGradient>
         </View>
       </BottomSheet>
       <BottomSheet

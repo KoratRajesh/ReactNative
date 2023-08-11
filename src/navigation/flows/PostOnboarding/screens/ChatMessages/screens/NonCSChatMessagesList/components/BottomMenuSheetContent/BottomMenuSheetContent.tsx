@@ -16,22 +16,26 @@ const BottomMenuSheetContent = ({
     <View
       style={{
         paddingHorizontal: 20,
+        paddingVertical: 10,
       }}
     >
       <Pressable style={styles.buttonWrapper} onPress={onPressViewProfile}>
-        <StyledText>View Profile</StyledText>
+        <StyledText variant="b1-m">View Profile</StyledText>
       </Pressable>
       <View style={styles.divider} />
       <Pressable style={styles.buttonWrapper} onPress={onPressArchive}>
-        <StyledText>{isArchived ? 'Restore' : 'Archive'}</StyledText>
+        <StyledText variant="b1-m">
+          {isArchived ? 'Restore' : 'Archive'}
+        </StyledText>
       </Pressable>
       <View style={styles.divider} />
       <Pressable style={styles.buttonWrapper} onPress={onPressUnmatch}>
-        <StyledText>Unmatch</StyledText>
+        <StyledText variant="b1-m">Unmatch</StyledText>
       </Pressable>
       <View style={styles.divider} />
       <Pressable style={styles.buttonWrapper} onPress={onPressReport}>
         <StyledText
+          variant="b1-m"
           style={{
             color: colors.cinnabarRed,
           }}

@@ -11,7 +11,7 @@ export { default as useSendMessageMutation } from './useSendMessageMutation';
 export { default as useUnreactToMessageMutation } from './useUnreactToMessageMutation';
 export { default as useUpdateLastReadTimeMutation } from './useUpdateLastReadTimeMutation';
 export { default as useBlockUserMutation } from './useBlockUserMutation';
-
+export { default as useIgnoreCatfishMutation } from './useIgnoreCatfishMutation';
 export * from './useArchiveChatRoomMutation';
 export * from './useCSChatMessagesQuery';
 export * from './useCSChatRoomIdQuery';

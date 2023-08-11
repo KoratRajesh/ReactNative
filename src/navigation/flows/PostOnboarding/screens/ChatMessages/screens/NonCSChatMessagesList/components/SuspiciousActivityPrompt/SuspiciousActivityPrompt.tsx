@@ -1,0 +1,93 @@
+import { BaseButton, ReportIcon, StyledText } from '@components';
+
+import { colors, dimensions } from '@foundation';
+import { Image } from 'expo-image';
+import { Pressable, View } from 'react-native';
+
+const SuspiciousActivityPrompt = ({ onClickIgnore, onClickReport }) => {
+  return (
+    <View
+      style={{
+        paddingVertical: dimensions[2],
+        backgroundColor: colors.white,
+        borderRadius: 8,
+        gap: dimensions[3],
+        marginHorizontal: dimensions[5],
+      }}
+    >
+      <View
+        style={{
+          backgroundColor: colors.flashWhite,
+          height: 25,
+          flexDirection: 'row',
+          marginHorizontal: dimensions[3],
+          borderRadius: 4,
+          alignItems: 'center',
+          gap: dimensions[2],
+        }}
+      >
+        <Image
+          source={require('@images/UGCFlow/flyingDodge.webp')}
+          style={{
+            height: 25,
+            width: 25,
+          }}
+        />
+        <StyledText variant="b2-m">From schmooze security</StyledText>
+      </View>
+      <View
+        style={{
+          flexDirection: 'row',
+          width: '100%',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          paddingHorizontal: dimensions[3],
+        }}
+      >
+        <View>
+          <StyledText variant="h4">⛔️ Catfish Alert</StyledText>
+          <StyledText variant="b2-m">
+            {`This profile looks fraudulent.\nWould you like to report?`}
+          </StyledText>
+        </View>
+        <Image
+          source={require('@gif/chat-list/catfish.gif')}
+          style={{
+            height: 74,
+            width: 88,
+            borderRadius: 12,
+          }}
+        />
+      </View>
+      <View
+        style={{
+          width: '100%',
+
+          flexDirection: 'row',
+          paddingHorizontal: dimensions[3],
+          alignItems: 'center',
+          gap: dimensions[4],
+          justifyContent: 'flex-end',
+        }}
+      >
+        <Pressable onPress={onClickIgnore}>
+          <StyledText
+            style={{
+              color: colors.blueTypo,
+            }}
+          >
+            Ignore
+          </StyledText>
+        </Pressable>
+        <BaseButton
+          icon={<ReportIcon color={colors.white} size={dimensions[4]} />}
+          label="Report and Block"
+          size="sm"
+          onPress={onClickReport}
+        />
+      </View>
+    </View>
+  );
+};
+
+export default SuspiciousActivityPrompt;

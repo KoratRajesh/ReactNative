@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
+import { Image } from 'expo-image';
 import {
   BottomMenuSheet,
   BottomMenuSheetRef,
@@ -9,6 +9,7 @@ import {
   BottomSheetRef,
   MenuHorizontalIcon,
   ScreenFrame,
+  Show,
   TopNavIconButton,
 } from '@components';
 import {
@@ -22,7 +23,7 @@ import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
 import { useBothUserDetails } from './hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 import { ChatRoomUser } from '@types';
@@ -31,11 +32,13 @@ import {
   useArchiveChatRoomMutation,
   useBlockUserMutation,
   useChatRoomDetailsQuery,
+  useIgnoreCatfishMutation,
   useUpdateLastReadTimeMutation,
 } from '@hooks';
 import { BottomMenuSheetContent } from './components';
 import { useRef } from 'react';
 import Toast from 'react-native-toast-message';
+import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -57,6 +60,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const { mutate: archiveMutate } = useArchiveChatRoomMutation();
 
+  const { mutate: ignoreMutate } = useIgnoreCatfishMutation();
+
   const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
 
   const { selfData, userList } = useBothUserDetails(chatRoomId);
@@ -67,6 +72,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     otherChatroomUser && otherChatroomUser.length > 0
       ? otherChatroomUser[0]
       : null;
+  const selfUserData = userList?.filter(
+    (user) => user.userId === selfData?.userId
+  ) as ChatRoomUser[];
+
   const selfUserId = selfData?.userId ?? -1;
   const name = otherUserData?.firstName ?? '';
   const avatarUrl = otherUserData?.profilePicUrl ?? '';
@@ -106,11 +115,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     // }
   };
   const onPressReport = () => {
-    bottomMenuSheetRef.current?.close();
+    bottomMenuSheetRef.current?.dismiss();
     reportOptionsRef.current?.present();
   };
   const onPressUnmatch = () => {
-    bottomMenuSheetRef.current?.close();
+    bottomMenuSheetRef.current?.dismiss();
     unmatchSheetRef.current?.present();
   };
 
@@ -121,15 +130,31 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       userId: otherUserData?.userId ?? -1,
       isReport: false,
       roomType: roomType,
+      reportedFromFlow: 'chat',
     });
 
-    bottomMenuSheetRef.current?.close();
+    bottomMenuSheetRef.current?.dismiss();
     unmatchSheetRef.current?.close();
     console.log(result);
     Toast.show({
       type: 'successToast',
       text1: `You unmatched ${otherUserData?.firstName ?? ''}`,
       text2: `You won't see this user again`,
+    });
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
+
+  const onReportCatfish = async () => {
+    await unmatchMutate({
+      chatroomId: chatRoomId,
+      chatroomType: chatroomType,
+      userId: otherUserData?.userId ?? -1,
+      isReport: true,
+      roomType: roomType,
+      reportedFromFlow: 'catfish_alert',
+      reportReason: '',
     });
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -175,6 +200,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }, 1000);
   };
 
+  const onClickIgnore = () => {
+    ignoreMutate({
+      chatroomId: chatRoomId,
+    });
+  };
+
   return (
     <BottomSheetProvider>
       <ScreenFrame shouldCloseKeyboard={false}>
@@ -185,8 +216,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               name={name}
               rightButton={
                 <TopNavIconButton
-                  icon={<MenuHorizontalIcon size={dimensions[4]} />}
                   size="md"
+                  icon={
+                    <MenuHorizontalIcon
+                      color={colors.tfBlue}
+                      size={dimensions[4]}
+                    />
+                  }
                   onPress={() => bottomMenuSheetRef.current?.present()}
                 />
               }
@@ -195,13 +231,41 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             />
           </View>
           <KeyboardAdjustableFrame style={styles.keyboardFrame}>
+            <Image
+              source={require('@images/common/doodle-black.webp')}
+              style={{
+                position: 'absolute',
+                bottom: 66,
+                left: 0,
+                right: 0,
+                width: '100%',
+                top: 0,
+                opacity: 0.06,
+              }}
+            />
             <MessageList
               chatRoomId={chatRoomId}
               lastMessage={lastMessage}
               otherUserName={otherUserData?.firstName ?? ''}
               selfId={selfUserId}
             />
-            <InputBox chatRoomId={chatRoomId} selfUserId={selfUserId} />
+            <Show
+              fallback={
+                <SuspiciousActivityPrompt
+                  onClickIgnore={onClickIgnore}
+                  onClickReport={onReportCatfish}
+                />
+              }
+              when={
+                !(
+                  (selfUserData &&
+                    selfUserData[0].showSuspiciousActivityPrompt) ??
+                  false
+                )
+              }
+            >
+              <InputBox chatRoomId={chatRoomId} selfUserId={selfUserId} />
+            </Show>
           </KeyboardAdjustableFrame>
         </View>
         <BottomMenuSheet ref={bottomMenuSheetRef}>

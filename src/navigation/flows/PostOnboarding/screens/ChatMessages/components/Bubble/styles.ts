@@ -11,10 +11,13 @@ import {
 const CARD_BORDER = borderWidths['thin'];
 const CARD_RADIUS = borderRadii['md'];
 const CARD_PADDING = dimensions[2];
-
+const BORDER_COLOR = '#80a60f';
 const styles = StyleSheet.create({
   otherUserTooltipWrapper: { left: -dimensions[2] - CARD_BORDER },
-  otherUserWrapper: { backgroundColor: colors.tidalGreen },
+  otherUserWrapper: {
+    backgroundColor: colors.tidalGreen,
+    borderColor: BORDER_COLOR,
+  },
   selfTooltipWrapper: { right: -dimensions[2] - CARD_BORDER },
   selfWrapper: { backgroundColor: colors.white },
   tooltipContainer: {
@@ -30,7 +33,7 @@ const styles = StyleSheet.create({
     width: dimensions[2.5],
   },
   wrapper: {
-    borderColor: colors.onyx,
+    borderColor: colors.philippineGray,
     borderRadius: CARD_RADIUS,
     borderWidth: CARD_BORDER,
     maxWidth:

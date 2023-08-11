@@ -3,9 +3,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   BackWithShaftIcon,
-  OutlinedText,
   ScreenFrame,
   Show,
+  StyledText,
   TopNavIconButton,
 } from '@components';
 import { FriendsList, MatchesList } from './components';
@@ -50,9 +50,7 @@ const AllChatsScreen = ({ navigation, route }: Props) => {
             onPress={navigateToPrevScreen}
           />
           <View style={styles.headingWrapper}>
-            <OutlinedText shadowVariant="sm" variant="h2-pro">
-              All Conversations
-            </OutlinedText>
+            <StyledText variant="h2">All Conversations</StyledText>
           </View>
         </View>
 

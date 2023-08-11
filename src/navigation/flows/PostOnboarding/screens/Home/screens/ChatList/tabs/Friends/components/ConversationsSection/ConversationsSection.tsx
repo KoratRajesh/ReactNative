@@ -165,7 +165,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   return (
     <Show when={!isListEmpty}>
       <View style={styles.wrapper}>
-        <StyledText style={styles.heading} variant="h3">
+        <StyledText style={styles.heading} variant="b2-b">
           Conversations
         </StyledText>
         {/* TODO: Add loading state. */}

@@ -7,7 +7,6 @@ import { FlashList } from '@shopify/flash-list';
 import {
   BackWithShaftIcon,
   BaseButton,
-  OutlinedText,
   RestoreIcon,
   ScreenFrame,
   Show,
@@ -97,9 +96,7 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
             onPress={navigateToPrevScreen}
           />
           <View style={styles.headingWrapper}>
-            <OutlinedText shadowVariant="sm" variant="h2-pro">
-              Archive
-            </OutlinedText>
+            <StyledText variant="h2">Archive</StyledText>
           </View>
         </View>
 
@@ -140,7 +137,13 @@ const EmptyChatsCard = ({ onButtonPress }: EmptyChatsCardProps) => {
       <StyledText style={styles.emptyCardText} variant="b1-m">
         No chats archived
       </StyledText>
-      <BaseButton label="Go to chats" onPress={onButtonPress} />
+      <View
+        style={{
+          width: '100%',
+        }}
+      >
+        <BaseButton label="Go to chats" onPress={onButtonPress} />
+      </View>
     </View>
   );
 };
@@ -174,6 +177,10 @@ const NonEmptyChatsCard = ({
           const chatroom = JSON.parse(chatRoomDetails.chatroom);
           const otherUser = chatroom.userList.find((user) => {
             return user.userId !== userId;
+          });
+
+          const selfUser = chatroom.userList.find((user) => {
+            return user.userId === userId;
           });
 
           let lastMessage: UserSentMessage | null = null;
@@ -229,6 +236,9 @@ const NonEmptyChatsCard = ({
                   lastMessageDetails={lastMessage}
                   name={otherUser?.firstName ?? ''}
                   profilePicUrl={otherUser?.profilePicUrl ?? ''}
+                  isUnread={
+                    selfUser.lastReadTime < (lastMessage?.createdAt ?? 0)
+                  }
                 />
               </Pressable>
             </AnimatedSwipeable>
