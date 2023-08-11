@@ -36,7 +36,7 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
     subscriptionEndDate,
     subscriptionStartDate,
     validityType,
-  } = data.premium_details;
+  } = data.premiumDetails;
 
   return (
     <ScreenFrame>

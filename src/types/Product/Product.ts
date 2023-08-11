@@ -27,6 +27,8 @@ export interface BaseplanRaw {
   discount_percentage?: number;
   is_popular: boolean;
   items: ItemRaw[];
+  sku_id: string;
+  is_disabled: boolean;
 }
 
 export interface ItemRaw {

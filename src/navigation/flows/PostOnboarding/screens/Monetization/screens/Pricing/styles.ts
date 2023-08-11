@@ -9,6 +9,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[3],
     paddingTop: dimensions[6],
   },
+  errorModal: {
+    backgroundColor: colors.black,
+    height: '100%',
+    opacity: 0.5,
+    position: 'absolute',
+    width: '100%',
+  },
   header: { flex: 1, paddingHorizontal: dimensions[5], position: 'absolute' },
 
   paginationContainer: {

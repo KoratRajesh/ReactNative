@@ -18,6 +18,7 @@ import {
   BackWithShaftIcon,
   BookmarkIcon,
   PreferenceIcon,
+  Show,
   TopNavIconButton,
 } from '@components';
 import Avatar from '../Avatar';
@@ -37,31 +38,39 @@ const Header = ({ scrollOffset }: Props) => {
   const { data } = useFetchAvailableItems();
 
   const twoXMemes =
-    data?.twoXMemes == 1 ? 'Ends today' : `${data?.twoXMemes} days left`;
+    data?.itemsAvailable.twoXMemes == 1
+      ? 'Ends today'
+      : `${data?.itemsAvailable.twoXMemes} days left`;
 
-  const chipsData = useMemo(
-    () => [
-      {
-        id: 0,
-        label: `${data?.superlike} left`,
-        source: require('@images/user-profile/SuperlikeCircle.webp'),
-        groupType: 'SUPERLIKE',
-      },
-      {
-        id: 1,
-        label: `${data?.compliment} left`,
-        source: require('@images/user-profile/ThunderCircle.webp'),
-        groupType: 'COMPLIMENT',
-      },
-      {
-        id: 2,
-        groupType: 'TWO_X_MEMES',
-        label: twoXMemes,
-        source: require('@images/user-profile/2xMeme.webp'),
-      },
-    ],
-    [data?.compliment, data?.superlike, twoXMemes]
-  );
+  const chipsData = useMemo(() => {
+    if (data) {
+      return [
+        {
+          id: 0,
+          label: `${data.itemsAvailable.superlike} left`,
+          source: require('@images/user-profile/SuperlikeCircle.webp'),
+          groupType: 'SUPERLIKE',
+          isVisible: data.itemsAvailable.superlike >= 0,
+        },
+        {
+          id: 1,
+          label: `${data.itemsAvailable.compliment} left`,
+          source: require('@images/user-profile/ThunderCircle.webp'),
+          groupType: 'COMPLIMENT',
+          isVisible: data.itemsAvailable.compliment >= 0,
+        },
+        {
+          id: 2,
+          groupType: 'TWO_X_MEMES',
+          label: twoXMemes,
+          source: require('@images/user-profile/2xMeme.webp'),
+          isVisible: data.itemsAvailable.twoXMemes >= 0,
+        },
+      ];
+    } else {
+      return [];
+    }
+  }, [data, twoXMemes]);
   const navigation = useNavigation<NavigationProp>();
 
   const collapseProgress = useDerivedValue(() => {
@@ -119,12 +128,13 @@ const Header = ({ scrollOffset }: Props) => {
     });
   };
   const renderProductChips = chipsData.map((chip) => (
-    <ProductChip
-      key={chip.id}
-      label={chip.label}
-      source={chip.source}
-      onPress={() => navigateToPricing(chip.groupType)}
-    />
+    <Show key={chip.id} when={chip.isVisible}>
+      <ProductChip
+        label={chip.label}
+        source={chip.source}
+        onPress={() => navigateToPricing(chip.groupType)}
+      />
+    </Show>
   ));
 
   return (

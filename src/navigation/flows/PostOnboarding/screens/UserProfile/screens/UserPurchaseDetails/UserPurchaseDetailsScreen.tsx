@@ -37,7 +37,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
   const navigateToManageSubscriptionScreen = () => {
     navigation.navigate('UserPurchaseManage');
   };
-  console.log(data.twoXMemes);
+
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyles]}>
@@ -74,7 +74,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
             <View style={[styles.validityWrapper, styles.premiumValidity]}>
               <StyledText variant="h4">Active until:</StyledText>
               <StyledText style={{ color: colors.onyxBlue }} variant="b1-m">
-                {formatDate(data.premium_details.subscriptionEndDate)}
+                {formatDate(data.premiumDetails?.subscriptionEndDate as string)}
               </StyledText>
             </View>
             <View style={styles.consumableWrapper}>
@@ -94,9 +94,9 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                     style={{ color: colors.onyx, flexWrap: 'wrap', flex: 1 }}
                     variant="b1-m"
                   >
-                    {data.superlike < 10
-                      ? `0${data.superlike} left this week`
-                      : data.superlike + ' left this week'}
+                    {data.itemsAvailable.superlike < 10
+                      ? `0${data.itemsAvailable.superlike} left this week`
+                      : data.itemsAvailable.superlike + ' left this week'}
                   </StyledText>
                 </View>
               </View>
@@ -116,9 +116,9 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                     style={{ color: colors.onyx, flexWrap: 'wrap' }}
                     variant="b1-m"
                   >
-                    {data.compliment < 10
-                      ? `0${data.compliment} left this week`
-                      : data.compliment + ' left this week'}
+                    {data.itemsAvailable.compliment < 10
+                      ? `0${data.itemsAvailable.compliment} left this week`
+                      : data.itemsAvailable.compliment + ' left this week'}
                   </StyledText>
                 </View>
               </View>

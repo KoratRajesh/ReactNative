@@ -13,6 +13,7 @@ interface Init_Raw {
   ugc_terms_and_conditions: UgcTermsAndCondition[];
   user_app_config: UserAppConfig;
   restrict_location: boolean;
+  is_monetization_enabled: boolean;
   cancel_subscription: string[];
 }
 interface Options {

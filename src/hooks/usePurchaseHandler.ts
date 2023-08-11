@@ -16,6 +16,7 @@ import { SKU } from '@types';
 
 import { useVerifyPurchaseAppStoreMutation } from './iap';
 import { useUserDetailsQuery } from './userDetails';
+import { getDeviceKey } from '@utils';
 
 type SelectedPlan = {
   id: string;
@@ -29,6 +30,7 @@ const usePurchaseHandler = (
   onSuccess?: () => void
 ) => {
   const { finishTransaction, requestPurchase, requestSubscription } = useIAP();
+
   const { mutateAsync } = useVerifyPurchaseAppStoreMutation({
     onSuccess: () => {
       if (onSuccess) {
@@ -36,8 +38,8 @@ const usePurchaseHandler = (
       }
     },
   });
-  const { data: userId } = useUserDetailsQuery({
-    select: (data) => data.userId,
+  const { data: userUuid } = useUserDetailsQuery({
+    select: (data) => data.userUuid,
   });
 
   const verifyPurchase = useCallback(
@@ -131,12 +133,13 @@ const usePurchaseHandler = (
     console.log('reached initiate purchase');
     const itemSkus = Platform.OS === 'ios' ? { sku: skuId } : { skus: [skuId] };
     // const uuid = Crypto.randomUUID();
-    // requestPurchase({ appAccountToken: uuid, ...itemSkus });
-    requestPurchase(itemSkus);
+    requestPurchase({ appAccountToken: userUuid, ...itemSkus });
+    // requestPurchase(itemSkus);
   };
 
   const initiateSubscription = async (skuId: string, basePlanId: string) => {
     console.log('reached initiate subscription');
+    const deviceKey = await getDeviceKey();
     const subscriptions = await getSubscriptions({ skus: [skuId] });
     if (Platform.OS === 'android') {
       const subscription = subscriptions[0] as SubscriptionAndroid;
@@ -146,13 +149,13 @@ const usePurchaseHandler = (
       requestSubscription({
         sku: skuId,
         subscriptionOffers: [{ offerToken, sku: skuId }],
-        obfuscatedAccountIdAndroid: `1234`, // device key
-        obfuscatedProfileIdAndroid: userId?.toString(),
+        obfuscatedAccountIdAndroid: deviceKey,
+        obfuscatedProfileIdAndroid: userUuid,
       });
     } else if (Platform.OS === 'ios') {
       await requestSubscription({
         sku: skuId,
-        // appAccountToken: uuid,
+        appAccountToken: userUuid,
       });
     }
   };

@@ -13,3 +13,8 @@ export type ContextData = {
   buttonLabel: string;
   setButtonlabel: Dispatch<SetStateAction<string>>;
 };
+export type ItemGroupType =
+  | 'COMPLIMENT'
+  | 'SUBSCRIPTION'
+  | 'SUPERLIKE'
+  | 'TWO_X_MEMES';

@@ -1,6 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Dimensions, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Dimensions, Modal, View } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AnimatedLottieView from 'lottie-react-native';
+import { getProducts } from 'react-native-iap';
 
 import {
   BaseButton,
@@ -14,56 +17,80 @@ import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import PricingItem from './components/PricingItem';
 import type { Props } from './types';
-import { Header, Pagination } from './components';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useFetchProducts } from '@hooks';
-import { Baseplan } from '@types';
-import { getPurchaseButtonLabel } from './utils';
+import {
+  Header,
+  LoaderModal,
+  Pagination,
+  PaymentErrorModal,
+  PaymentSuccessModal,
+} from './components';
+import { useFetchProducts, usePurchaseHandler } from '@hooks';
+import { Baseplan, SKU } from '@types';
+import { getPopularPlanIds, getUniqueSkus } from './utils';
 
 const metaMap = [
-  { title: 'Schmooze Premium', textButton: '', selectedItem: '' },
+  { title: 'Schmooze Premium', textButton: '' },
   {
     title: 'Superlikes',
     textButton: '★ Premium users get 5 superlikes per week',
-    selectedItem: '',
   },
   {
     title: 'Compliments',
     textButton: '★ Premium users get 5 compliments per week',
-    selectedItem: '',
   },
   {
     title: '2x memes',
     textButton: '★ Premium users get 2x memes daily',
-    selectedItem: '',
   },
 ];
 
 const PricingScreen = ({ navigation, route }: Props) => {
-  const { data } = useFetchProducts({});
   const { top } = useSafeAreaInsets();
+  const wrapperStyles = {
+    paddingTop: Math.max(top, dimensions[12]),
+  };
+
+  const successLottieRef = useRef<AnimatedLottieView>(null);
+  const errorLottieRef = useRef<AnimatedLottieView>(null);
+  const loaderLottieRef = useRef<AnimatedLottieView>(null);
+  const carouselRef = useRef<ICarouselInstance>(null);
+
+  const { data } = useFetchProducts({});
+
   const [index, setIndex] = useState(0);
   const [selectedPlans, setSelectedPlans] = useState<
-    { id: string; label: string }[]
+    { id: string; label: string; sku: SKU; isDisabled: boolean }[]
   >([]);
 
+  const [successModalVisivle, setSuccessModalVisivle] = useState(false);
+  const [isCarouselSwipeable, setIsCarouselSwipeable] = useState(
+    route.params.isSwipeable
+  );
+  const [loading, setLoading] = useState(false);
   const [bulletYOffset, setBulletYOffset] = useState(0);
+  const [errorModalVisivle, setErrorModalVisivle] = useState(false);
+
+  const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
+    selectedPlans[index],
+    () => setLoading(false)
+  );
+
   const setHeight = (height: number) => {
     setBulletYOffset(height);
   };
-  const carouselRef = useRef<ICarouselInstance>(null);
+
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
   };
-  const wrapperStyles = {
-    paddingTop: Math.max(top, dimensions[12]),
-  };
+
   const orderedList = useMemo(() => {
     return data
       ? [
-          data['SUBSCRIPTION'],
+          data['SUBSCRIPTION'].sort(
+            (a, b) => a.baseplans[0].price - b.baseplans[0].price
+          ),
           data['SUPERLIKE'],
           data['COMPLIMENT'],
           data['TWO_X_MEMES'],
@@ -71,52 +98,59 @@ const PricingScreen = ({ navigation, route }: Props) => {
       : [];
   }, [data]);
 
-  const initialIndex =
-    orderedList.length > 0
-      ? orderedList.findIndex(
-          (group) => group[0]?.groupType === route.params.groupType
-        )
-      : -1;
+  const initialIndex = useMemo(
+    () =>
+      orderedList.length > 0
+        ? orderedList.findIndex(
+            (group) => group[0]?.groupType === route.params.groupType
+          )
+        : -1,
+    [orderedList, route.params.groupType]
+  );
+
   useEffect(() => {
     if (initialIndex >= 0) {
       setIndex(initialIndex);
     }
   }, [initialIndex]);
+
   useEffect(() => {
-    const popularPlanIds = getPopularPlanIds(orderedList);
+    const { popularPlanIds } = getPopularPlanIds(orderedList);
     setSelectedPlans(popularPlanIds);
   }, [orderedList]);
 
-  function getPopularPlanIds(list) {
-    const basePlansMap = new Map();
-    list.forEach((itemGroup) => {
-      itemGroup.forEach((item) => {
-        item.baseplans.forEach((plan) => {
-          if (plan.isPopular) {
-            basePlansMap.set(plan.id, {
-              id: plan.id,
-              label: getPurchaseButtonLabel(plan, item.type === 'CONSUMABLE')
-                .label,
-            });
-          }
-        });
+  useEffect(() => {
+    if (data) {
+      const uniqueSkus = getUniqueSkus(data);
+      getProducts({ skus: uniqueSkus.consumable });
+    }
+  }, [data]);
+
+  const onSelectPlan = useCallback(
+    (plan: Baseplan, label: string, sku: SKU) => {
+      setSelectedPlans((prevData) => {
+        const newData = [...prevData];
+        newData[index] = {
+          id: plan.id,
+          label,
+          sku,
+          isDisabled: plan.isDisabled,
+        };
+        return newData;
       });
-    });
+    },
+    [index]
+  );
 
-    const popularPlanIds = Array.from(basePlansMap.values());
-    return popularPlanIds;
-  }
-
-  const onSelectPlan = (plan: Baseplan, label: string) => {
-    setSelectedPlans((prevData) => {
-      const newData = [...prevData];
-      newData[index] = {
-        id: plan.id,
-        label,
-      };
-      return newData;
-    });
-  };
+  const onPressPurchase = useCallback(() => {
+    setLoading(true);
+    const currentPlan = selectedPlans[index];
+    if (currentPlan.sku.type === 'SUBSCRIPTION') {
+      initiateSubscription(currentPlan.sku.skuId, currentPlan.id);
+    } else {
+      initiatePurchase(currentPlan.sku.skuId);
+    }
+  }, [index, initiatePurchase, initiateSubscription, selectedPlans]);
 
   return (
     <ScreenFrame colors={[colors.white, colors.white]}>
@@ -126,7 +160,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           pagingEnabled
           data={orderedList}
           defaultIndex={initialIndex >= 0 ? initialIndex : 0}
-          enabled={route.params.isSwipeable}
+          enabled={isCarouselSwipeable}
           vertical={false}
           width={Dimensions.get('screen').width}
           panGestureHandlerProps={{
@@ -140,7 +174,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
               sku={item}
             />
           )}
-          // onSnapToItem={(i) => setIndex(i)}
           onProgressChange={(_, absoluteProgress: number) => {
             if (
               carouselRef.current &&
@@ -151,41 +184,55 @@ const PricingScreen = ({ navigation, route }: Props) => {
             }
           }}
         />
-      </View>
-      <View style={[styles.header, wrapperStyles]}>
-        <Header
-          navigateToPrevScreen={navigateToPrevScreen}
-          title={metaMap[index].title}
-        />
-      </View>
-      <Show when={route.params.isSwipeable}>
-        <View
-          style={[
-            styles.paginationContainer,
-            {
-              position: 'absolute',
-              left:
-                Dimensions.get('window').width / 2 -
-                orderedList.length * ((orderedList.length - 1) * 2.5),
-              top: bulletYOffset - 25,
-            },
-          ]}
-        >
-          {Array.from({ length: orderedList.length }).map((_, i) => (
-            <Pagination
-              key={i}
-              backgroundColor={colors.greenAccent}
-              currentIndex={index}
-              index={i}
-            />
-          ))}
+        <View style={[styles.header, wrapperStyles]}>
+          <Header
+            navigateToPrevScreen={navigateToPrevScreen}
+            title={metaMap[index].title}
+          />
         </View>
-      </Show>
+        <Show when={isCarouselSwipeable}>
+          <View
+            style={[
+              styles.paginationContainer,
+              {
+                position: 'absolute',
+                left:
+                  Dimensions.get('window').width / 2 -
+                  orderedList.length * ((orderedList.length - 1) * 2.5),
+                top: bulletYOffset - 25,
+              },
+            ]}
+          >
+            {Array.from({ length: orderedList.length }, (_, k) => k).map(
+              (num, i) => (
+                <Pagination
+                  key={num}
+                  backgroundColor={colors.greenAccent}
+                  currentIndex={index}
+                  index={i}
+                />
+              )
+            )}
+          </View>
+        </Show>
+      </View>
       <View style={styles.buttonWrapper}>
         <BaseButton
-          label={selectedPlans[index] ? selectedPlans[index].label : ''}
+          isLoading={loading}
+          variant="white"
+          isDisabled={
+            loading || selectedPlans[index]
+              ? selectedPlans[index].isDisabled
+              : false
+          }
+          label={
+            selectedPlans[index]?.isDisabled
+              ? 'Your plan is currently active'
+              : selectedPlans[index]?.label ?? ''
+          }
+          onPress={onPressPurchase}
         />
-        <Show when={!route.params.isSwipeable}>
+        <Show when={!isCarouselSwipeable}>
           <View style={{ alignSelf: 'center' }}>
             {/* Notes: 1. Show the button, only when premium not Bought */}
             <TextButton
@@ -193,12 +240,161 @@ const PricingScreen = ({ navigation, route }: Props) => {
               icon={index > 0 ? <ForwardIcon /> : null}
               label={metaMap[index].textButton}
               size="md"
+              onPress={() => {
+                setIsCarouselSwipeable(true);
+                carouselRef.current?.scrollTo({ index: 0 });
+              }}
             />
           </View>
         </Show>
       </View>
+
+      {/* error modal */}
+      {errorModalVisivle ? <View style={styles.errorModal} /> : null}
+      <PaymentErrorModal
+        ref={errorLottieRef}
+        isModalVisible={errorModalVisivle}
+        onClose={() => setErrorModalVisivle(false)}
+        onShow={() => errorLottieRef.current?.play()}
+      />
+
+      {/* success modal */}
+      <Modal
+        presentationStyle="fullScreen"
+        visible={successModalVisivle}
+        onShow={() => successLottieRef.current?.play()}
+      >
+        <PaymentSuccessModal
+          ref={successLottieRef}
+          onAnimationFinish={() => {
+            setSuccessModalVisivle(false);
+            navigateToPrevScreen();
+          }}
+        />
+      </Modal>
+      {/* loader modal */}
+      {loading ? <View style={styles.errorModal} /> : null}
+      <Modal
+        transparent
+        animationType="fade"
+        visible={loading}
+        onDismiss={() => setSuccessModalVisivle(true)}
+        onShow={() => loaderLottieRef.current?.play()}
+      >
+        <LoaderModal ref={loaderLottieRef} />
+      </Modal>
     </ScreenFrame>
   );
 };
 
 export default PricingScreen;
+
+/**
+ * 
+  const verifyPurchase = useCallback(
+    async (purchase: SubscriptionPurchase | ProductPurchase) => {
+      const response = await mutateAsync({
+        payload: {
+          product_details: {
+            base_plan_identifier: selectedPlans[index].id,
+            product_sku_id: selectedPlans[index].sku.skuId,
+            product_type: selectedPlans[index].sku.type,
+          },
+          transaction_details: {
+            product_id: purchase.productId,
+            transaction_date: purchase.transactionDate,
+            transaction_id: purchase.transactionId,
+          },
+        },
+      });
+      return response;
+    },
+    [index, mutateAsync, selectedPlans]
+  );
+  const handlePayment = useCallback(
+    async (purchase: SubscriptionPurchase | ProductPurchase) => {
+      const receipt = purchase.transactionReceipt;
+      if (receipt) {
+        const response = await verifyPurchase(purchase);
+        if (response.success) {
+          try {
+            await finishTransaction({
+              purchase,
+              isConsumable: true,
+            });
+          } catch (e) {
+            console.log('finish transaction error', e);
+          }
+        }
+        console.log('receipt', receipt[1]);
+      }
+    },
+    [finishTransaction, verifyPurchase ]
+  );
+  const handlePaymentError = (error: PurchaseError) => {
+    console.log(error);
+  };
+
+  useEffect(() => {
+    let purchaseSubscription = null as EmitterSubscription | null;
+    let purchaseErrorSubscription = null as EmitterSubscription | null;
+
+    if (Platform.OS === 'android') {
+      flushFailedPurchasesCachedAsPendingAndroid()
+        .catch((e) => {
+          console.log('flushing error', e);
+        })
+        .then(() => {
+          purchaseSubscription = purchaseUpdatedListener((purchase) =>
+            handlePayment(purchase)
+          );
+          purchaseErrorSubscription = purchaseErrorListener((error) =>
+            handlePaymentError(error)
+          );
+        });
+    } else {
+      // TODO: implement for ios
+      purchaseSubscription = purchaseUpdatedListener((purchase) =>
+        handlePayment(purchase)
+      );
+      purchaseErrorSubscription = purchaseErrorListener((error) =>
+        handlePaymentError(error)
+      );
+    }
+    return () => {
+      purchaseSubscription?.remove();
+      purchaseErrorSubscription?.remove();
+    };
+  }, [handlePayment]);
+
+  const initiatePurchase = (skuId) => {
+    const itemSkus = Platform.OS === 'ios' ? { sku: skuId } : { skus: [skuId] };
+    const uuid = Crypto.randomUUID();
+    requestPurchase({ appAccountToken: uuid, ...itemSkus });
+  };
+
+  const initiateSubscription = async (skuId: string, basePlanId: string) => {
+    const subscriptions = await getSubscriptions({ skus: [skuId] });
+    if (Platform.OS === 'android') {
+      const subscription = subscriptions[0] as SubscriptionAndroid;
+      const offerToken = subscription.subscriptionOfferDetails.filter(
+        (item) => item.basePlanId === basePlanId
+      )[0].offerToken;
+      requestSubscription({
+        sku: skuId,
+        subscriptionOffers: [{ offerToken, sku: skuId }],
+        obfuscatedAccountIdAndroid: `1234`,
+        obfuscatedProfileIdAndroid: userId?.toString(),
+      });
+    } else if (Platform.OS === 'ios') {
+      console.log({ userId });
+      const uuid = Crypto.randomUUID();
+      console.log(uuid);
+      await requestSubscription({
+        sku: skuId,
+        appAccountToken: uuid,
+      });
+    }
+  };
+
+ */

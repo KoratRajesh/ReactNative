@@ -1,4 +1,5 @@
 export { default as Header } from './Header';
+export { default as LoaderModal } from './LoaderModal';
 
 export { default as PaymentErrorModal } from './PaymentErrorModal';
 export { default as PaymentSuccessModal } from './PaymentSuccessModal';
