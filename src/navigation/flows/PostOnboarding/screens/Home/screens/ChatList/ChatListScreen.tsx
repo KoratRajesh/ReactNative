@@ -118,7 +118,7 @@ const ChatListScreen = ({ navigation }: Props) => {
 
         <Pressable style={styles.csButton} onPress={navigateToCSChatRoom}>
           <Image
-            source={require('@images/common/boo.webp')}
+            source={require('@images/common/schmooze-boo-button.webp')}
             style={styles.csButtonImage}
           />
           {
@@ -126,7 +126,9 @@ const ChatListScreen = ({ navigation }: Props) => {
               <View
                 style={{
                   position: 'absolute',
-                  backgroundColor: colors.red,
+                  backgroundColor: colors.cinnabarRed,
+                  borderWidth: 1.2,
+                  borderColor: colors.white,
                   height: dimensions[3],
                   width: dimensions[3],
                   borderRadius: borderRadii['full'],

@@ -20,10 +20,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[1],
   },
-  message: { color: colors.philippineGray },
+  message: { color: colors.onyxBlue },
   messageTextIcon: {
     aspectRatio: 1 / 1,
-    width: dimensions[2.5],
+    width: dimensions[3],
   },
   messageWrapper: {
     alignItems: 'center',

@@ -26,32 +26,24 @@ const styles = StyleSheet.create({
   },
   cardContentWrapper: {
     flex: 1,
-    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
-    paddingVertical: dimensions[3],
+    // paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
   },
+  // eslint-disable-next-line react-native/no-color-literals
   csButton: {
     aspectRatio: 1 / 1,
-    backgroundColor: colors.white,
-    borderRadius: borderRadii['full'],
-    bottom: dimensions[4],
+
+    bottom: dimensions[2],
     elevation: 10,
+
     height: dimensions[13],
     position: 'absolute',
-    right: dimensions[4],
-    shadowColor: Platform.select({
-      ios: colors.black + convertBase100ToHex(24),
-      android: colors.black + convertBase100ToHex(70),
-    }),
-    shadowOffset: {
-      height: 1,
-      width: 0,
-    },
-    shadowOpacity: 1,
-    shadowRadius: 6,
+    right: dimensions[3],
   },
   csButtonImage: {
-    aspectRatio: 1 / 1,
-    borderRadius: borderRadii['full'],
+    resizeMode: 'contain',
+    //aspectRatio: 1 / 1,
+    // eslint-disable-next-line react-native/sort-styles
+    height: dimensions[16],
     flex: 1,
   },
   header: {

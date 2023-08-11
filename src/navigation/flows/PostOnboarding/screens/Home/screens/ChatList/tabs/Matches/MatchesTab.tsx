@@ -1,20 +1,28 @@
+import { Show, StyledText, BaseButton } from '@components';
+import { Image } from 'expo-image';
 import { useChatListQuery } from '@hooks';
 import { useCallback, useState } from 'react';
-import { RefreshControl, ScrollView } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 
 import { ConversationsSection, NewMatchesSection } from './components';
 
 import styles from './styles';
 
 import type { Props } from './types';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { useNavigation } from '@react-navigation/native';
+import { ChatListScreenNavigationProp } from '../../types';
 
 const MatchesTab = ({ maxVisibleConversations }: Props) => {
+  const navigation = useNavigation<ChatListScreenNavigationProp>();
+  const navigateToMemesTab = () => navigation.navigate('MemeSwipe');
+
   const [refreshing, setRefreshing] = useState(false);
-  const { refetch: refreshConversations } = useChatListQuery({
+  const { data: nonEmpty, refetch: refreshConversations } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'nonEmpty',
   });
-  const { refetch: refetchNewMatches } = useChatListQuery({
+  const { data: empty, refetch: refetchNewMatches } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'empty',
   });
@@ -35,8 +43,60 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
     >
-      <NewMatchesSection />
-      <ConversationsSection maxVisibleCount={maxVisibleConversations} />
+      <Show
+        when={!(nonEmpty?.length === 0 && empty?.length === 0)}
+        fallback={
+          <View
+            style={{
+              alignContent: 'center',
+              gap: dimensions[3],
+            }}
+          >
+            <StyledText variant="b2-b">Conversations</StyledText>
+            <Image
+              source={require('@images/chat-list-screen/loading.webp')}
+              style={{
+                height: 130,
+                marginTop: dimensions[2],
+                width: '100%',
+              }}
+            />
+            <Image
+              source={require('@assets/gif/chat-list/empty-chats.gif')}
+              style={{
+                borderRadius: borderRadii['sm'],
+                height: 150,
+                aspectRatio: 1,
+                marginTop: dimensions[2],
+                alignSelf: 'center',
+              }}
+            />
+            <StyledText
+              variant="b2-m"
+              style={{
+                textAlign: 'center',
+                color: colors.onyxBlue,
+                marginTop: dimensions[1],
+              }}
+            >
+              Swipe memes to reveal matches. Chatroom will be created if both
+              schmooze
+            </StyledText>
+            <View style={{ alignSelf: 'center', marginTop: dimensions[2] }}>
+              <BaseButton
+                label="Swipe memes"
+                size="sm"
+                onPress={navigateToMemesTab}
+              />
+            </View>
+          </View>
+        }
+      >
+        <>
+          <NewMatchesSection />
+          <ConversationsSection maxVisibleCount={maxVisibleConversations} />
+        </>
+      </Show>
     </ScrollView>
   );
 };

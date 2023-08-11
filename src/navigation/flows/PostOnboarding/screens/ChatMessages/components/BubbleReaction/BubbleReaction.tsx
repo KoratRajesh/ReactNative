@@ -1,15 +1,28 @@
-import { View } from 'react-native';
+import { Image } from 'expo-image';
 
-import { HeartIcon } from '@components';
-
-import styles from './styles';
-import { colors, dimensions } from '@foundation';
-
-const BubbleReaction = () => {
+const BubbleReaction = ({ userSent }) => {
   return (
-    <View style={styles.wrapper}>
-      <HeartIcon isFilled color={colors.vampireBlack} size={dimensions[2.5]} />
-    </View>
+    // <View
+    //   style={[
+    //     styles.wrapper,
+    //     userSent
+    //       ? { borderColor: colors.philippineGray }
+    //       : { borderColor: COLOR },
+    //   ]}
+    // >
+    <Image
+      source={
+        !userSent
+          ? require('@images/chat-screen/greenheart.webp')
+          : require('@images/chat-screen/greyheart.webp')
+      }
+      style={{
+        height: 20,
+        width: 20,
+        resizeMode: 'contain',
+      }}
+    />
+    // </View>
   );
 };
 

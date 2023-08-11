@@ -73,8 +73,12 @@ const styles = StyleSheet.create({
   },
 
   memeReasonWrapper: {
-    bottom: 0,
+    alignSelf: 'center',
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 16,
+    bottom: 16,
     left: 0,
+    marginHorizontal: 10,
     padding: 16,
     position: 'absolute',
     right: 0,

@@ -9,6 +9,8 @@ import { transformRawChatRoom } from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { ChatRoom, ChatRoomRaw, CustomerSupportChatRoom } from '@types';
+import { useEffect } from 'react';
+import { useQueryClient } from '@providers';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -30,7 +32,7 @@ const useChatRoomDetailsQuery = <T = NonCustSupChatRoom>({
   ...options
 }: Options<T>) => {
   const { isSignedIn } = useSignInStatus();
-  // const queryClient = useQueryClient();
+  const queryClient = useQueryClient();
 
   const chatRoomDetailsQuery = useQuery({
     queryKey: QueryKeyGenerator.ChatRoom(roomId),
@@ -83,6 +85,35 @@ const useChatRoomDetailsQuery = <T = NonCustSupChatRoom>({
     // },
     ...options,
   });
+  useEffect(() => {
+    const snapshot = firestore().collection('chatrooms_v2').doc(roomId);
+
+    const unsubscribe = snapshot.onSnapshot((doc) => {
+      const chatRoomRaw = doc.data() as ChatRoomRaw;
+      let newData = null as ChatRoom | null;
+      switch (chatRoomRaw.doc_type) {
+        case 'BFF_MATCH':
+          newData = transformRawChatRoom(chatRoomRaw, 'FRIEND');
+          break;
+        case 'GOLDEN_MATCH':
+          newData = transformRawChatRoom(chatRoomRaw, 'GOLDEN_MATCH');
+          break;
+        case 'MATCH':
+          newData = transformRawChatRoom(chatRoomRaw, 'MATCH');
+          break;
+        case 'OUTREACH':
+          newData = transformRawChatRoom(chatRoomRaw, 'OUTREACH');
+      }
+
+      if (newData) {
+        queryClient.setQueryData(QueryKeyGenerator.ChatRoom(roomId), newData);
+      }
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, [queryClient, roomId]);
 
   return chatRoomDetailsQuery;
 };

@@ -1,19 +1,44 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { MenuHorizontalIcon, ScreenFrame, TopNavIconButton } from '@components';
-import { InputBox, MessageList } from './components';
+import { Image } from 'expo-image';
+import {
+  BottomMenuSheet,
+  BottomMenuSheetRef,
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  MenuHorizontalIcon,
+  ScreenFrame,
+  Show,
+  TopNavIconButton,
+} from '@components';
+import {
+  InputBox,
+  MessageList,
+  ReportOptionsSheetContent,
+  UnmatchBottomSheetContent,
+} from './components';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
 
 import { useBothUserDetails } from './hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 import { ChatRoomUser } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useUpdateLastReadTimeMutation } from '@hooks';
+import {
+  useArchiveChatRoomMutation,
+  useBlockUserMutation,
+  useChatRoomDetailsQuery,
+  useIgnoreCatfishMutation,
+  useUpdateLastReadTimeMutation,
+} from '@hooks';
+import { BottomMenuSheetContent } from './components';
+import { useRef } from 'react';
+import Toast from 'react-native-toast-message';
+import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -27,6 +52,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { mutate } = useUpdateLastReadTimeMutation();
   const chatRoomId = route.params.chatRoomId;
   const lastMessage = route.params.lastMessage;
+  const bottomMenuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const unmatchSheetRef = useRef<BottomSheetRef>(null);
+  const reportOptionsRef = useRef<BottomSheetRef>(null);
+
+  const { mutateAsync: unmatchMutate } = useBlockUserMutation();
+
+  const { mutate: archiveMutate } = useArchiveChatRoomMutation();
+
+  const { mutate: ignoreMutate } = useIgnoreCatfishMutation();
+
+  const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
 
   const { selfData, userList } = useBothUserDetails(chatRoomId);
   const otherChatroomUser = userList?.filter(
@@ -36,6 +72,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     otherChatroomUser && otherChatroomUser.length > 0
       ? otherChatroomUser[0]
       : null;
+  const selfUserData = userList?.filter(
+    (user) => user.userId === selfData?.userId
+  ) as ChatRoomUser[];
+
   const selfUserId = selfData?.userId ?? -1;
   const name = otherUserData?.firstName ?? '';
   const avatarUrl = otherUserData?.profilePicUrl ?? '';
@@ -44,6 +84,77 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     mutate({
       chatRoomId: chatRoomId,
       isCustomerSupport: false,
+    });
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
+  const type = data?.type;
+  const isArchived = data?.archived?.includes(selfUserId) ?? false;
+  const chatroomType = isArchived
+    ? 'archived'
+    : type === 'MATCH' || type === 'OUTREACH'
+    ? 'matchesAndOutreach'
+    : 'friends';
+
+  const roomType = data?.lastMessageDetails != null ? 'nonEmpty' : 'empty';
+
+  const onPressArchive = () => {
+    bottomMenuSheetRef.current?.close();
+    archiveMutate({
+      chatRoomId: chatRoomId,
+      chatRoomType: chatroomType,
+    });
+    Toast.show({
+      type: 'successToast',
+      text1: 'Chat archived',
+      text2: 'You can find it in the Archived chats section',
+    });
+    // if (navigation.canGoBack()) {
+    //   navigation.goBack();
+    // }
+  };
+  const onPressReport = () => {
+    bottomMenuSheetRef.current?.dismiss();
+    reportOptionsRef.current?.present();
+  };
+  const onPressUnmatch = () => {
+    bottomMenuSheetRef.current?.dismiss();
+    unmatchSheetRef.current?.present();
+  };
+
+  const onUnmatch = async () => {
+    const result = await unmatchMutate({
+      chatroomId: chatRoomId,
+      chatroomType: chatroomType,
+      userId: otherUserData?.userId ?? -1,
+      isReport: false,
+      roomType: roomType,
+      reportedFromFlow: 'chat',
+    });
+
+    bottomMenuSheetRef.current?.dismiss();
+    unmatchSheetRef.current?.close();
+    console.log(result);
+    Toast.show({
+      type: 'successToast',
+      text1: `You unmatched ${otherUserData?.firstName ?? ''}`,
+      text2: `You won't see this user again`,
+    });
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
+
+  const onReportCatfish = async () => {
+    await unmatchMutate({
+      chatroomId: chatRoomId,
+      chatroomType: chatroomType,
+      userId: otherUserData?.userId ?? -1,
+      isReport: true,
+      roomType: roomType,
+      reportedFromFlow: 'catfish_alert',
+      reportReason: '',
     });
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -64,34 +175,116 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }
   };
 
+  const onReportCallback = async (reason) => {
+    const result = await unmatchMutate({
+      chatroomId: chatRoomId,
+      chatroomType: chatroomType,
+      userId: otherUserData?.userId ?? -1,
+      isReport: true,
+      roomType: roomType,
+      reportReason: reason,
+    });
+
+    console.log(result);
+    bottomMenuSheetRef.current?.close();
+    reportOptionsRef.current?.close();
+    Toast.show({
+      type: 'successToast',
+      text1: `You reported ${otherUserData?.firstName ?? ''}`,
+      text2: `We will review this profile`,
+    });
+    setTimeout(() => {
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
+    }, 1000);
+  };
+
+  const onClickIgnore = () => {
+    ignoreMutate({
+      chatroomId: chatRoomId,
+    });
+  };
+
   return (
-    <ScreenFrame shouldCloseKeyboard={false}>
-      <View style={[styles.wrapper, wrapperStyle]}>
-        <View style={styles.headerWrapper}>
-          <MessagesPageHeader
-            avatarUrl={avatarUrl}
-            name={name}
-            rightButton={
-              <TopNavIconButton
-                icon={<MenuHorizontalIcon size={dimensions[4]} />}
-                size="md"
-              />
-            }
-            onBackPress={navigateToPrevScreen}
-            onProfilePress={navigateToMatchProfileScreen}
-          />
+    <BottomSheetProvider>
+      <ScreenFrame shouldCloseKeyboard={false}>
+        <View style={[styles.wrapper, wrapperStyle]}>
+          <View style={styles.headerWrapper}>
+            <MessagesPageHeader
+              avatarUrl={avatarUrl}
+              name={name}
+              rightButton={
+                <TopNavIconButton
+                  size="md"
+                  icon={
+                    <MenuHorizontalIcon
+                      color={colors.tfBlue}
+                      size={dimensions[4]}
+                    />
+                  }
+                  onPress={() => bottomMenuSheetRef.current?.present()}
+                />
+              }
+              onBackPress={navigateToPrevScreen}
+              onProfilePress={navigateToMatchProfileScreen}
+            />
+          </View>
+          <KeyboardAdjustableFrame style={styles.keyboardFrame}>
+            <Image
+              source={require('@images/common/doodle-black.webp')}
+              style={{
+                position: 'absolute',
+                bottom: 66,
+                left: 0,
+                right: 0,
+                width: '100%',
+                top: 0,
+                opacity: 0.06,
+              }}
+            />
+            <MessageList
+              chatRoomId={chatRoomId}
+              lastMessage={lastMessage}
+              otherUserName={otherUserData?.firstName ?? ''}
+              selfId={selfUserId}
+            />
+            <Show
+              fallback={
+                <SuspiciousActivityPrompt
+                  onClickIgnore={onClickIgnore}
+                  onClickReport={onReportCatfish}
+                />
+              }
+              when={
+                !(
+                  (selfUserData &&
+                    selfUserData[0].showSuspiciousActivityPrompt) ??
+                  false
+                )
+              }
+            >
+              <InputBox chatRoomId={chatRoomId} selfUserId={selfUserId} />
+            </Show>
+          </KeyboardAdjustableFrame>
         </View>
-        <KeyboardAdjustableFrame style={styles.keyboardFrame}>
-          <MessageList
-            chatRoomId={chatRoomId}
-            lastMessage={lastMessage}
-            otherUserName={otherUserData?.firstName ?? ''}
-            selfId={selfUserId}
+        <BottomMenuSheet ref={bottomMenuSheetRef}>
+          <BottomMenuSheetContent
+            isArchived={data?.archived?.includes(selfUserId) ?? false}
+            onPressArchive={onPressArchive}
+            onPressReport={onPressReport}
+            onPressUnmatch={onPressUnmatch}
+            onPressViewProfile={navigateToMatchProfileScreen}
           />
-          <InputBox chatRoomId={chatRoomId} selfUserId={selfUserId} />
-        </KeyboardAdjustableFrame>
-      </View>
-    </ScreenFrame>
+        </BottomMenuSheet>
+        <BottomSheet ref={unmatchSheetRef}>
+          <UnmatchBottomSheetContent onUnmatch={onUnmatch} />
+        </BottomSheet>
+        <BottomSheet ref={reportOptionsRef}>
+          <ReportOptionsSheetContent onReport={onReportCallback} />
+        </BottomSheet>
+      </ScreenFrame>
+    </BottomSheetProvider>
   );
 };
 

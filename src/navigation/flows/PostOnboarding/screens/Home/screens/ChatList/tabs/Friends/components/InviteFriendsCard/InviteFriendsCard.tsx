@@ -1,13 +1,13 @@
 import { View } from 'react-native';
 import { Image } from 'expo-image';
-import { BaseButton, InnerShadowView, PlusIcon, StyledText } from '@components';
+import { BaseButton, PlusIcon, StyledText } from '@components';
 
 import styles from './styles';
-import { dimensions, innerShadows } from '@foundation';
+import { dimensions } from '@foundation';
 
 const InviteFriendsCard = () => {
   return (
-    <InnerShadowView shadowOffset={innerShadows['md']} style={styles.wrapper}>
+    <View style={styles.wrapper}>
       <Image
         source={require('@images/chat-list-screen/invite-friends.webp')}
         style={styles.image}
@@ -15,30 +15,24 @@ const InviteFriendsCard = () => {
 
       <View style={styles.contentWrapper}>
         <View style={styles.headerWrapper}>
-          <StyledText variant="h3">Bring your own friends!</StyledText>
+          <StyledText variant="h4">Bring your own friends!</StyledText>
           <StyledText style={styles.description} variant="b2-m">
             Connect with friends already on Schmooze or invite them to join :)
           </StyledText>
         </View>
-        <View style={styles.detailsWrapper}>
-          <View style={styles.coinWrapper}>
-            <Image
-              source={require('@images/chat-list-screen/coin.webp')}
-              style={styles.coin}
-            />
-            <StyledText variant="c1-m">Earn 250 Schmooze Coins</StyledText>
-          </View>
-          <StyledText style={styles.caption} variant="c1-m">
-            For every friend joining you through invite
-          </StyledText>
-        </View>
       </View>
-
-      <BaseButton
-        icon={<PlusIcon size={dimensions[4]} />}
-        label="Add friends"
-      />
-    </InnerShadowView>
+      <View
+        style={{
+          width: '100%',
+          height: 40,
+        }}
+      >
+        <BaseButton
+          icon={<PlusIcon size={dimensions[4]} />}
+          label="Add friends"
+        />
+      </View>
+    </View>
   );
 };
 

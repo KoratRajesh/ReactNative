@@ -35,9 +35,9 @@ const styles = StyleSheet.create({
   mediaMessageText: { color: colors.onyx },
   mediaReplyIcon: {
     aspectRatio: 1 / 1,
-    width: dimensions[2.5],
+    width: dimensions[3],
   },
-  name: { color: colors.trexPurple },
+  name: { color: colors.tfBlue },
   otherUserBubbleWrapper: {
     backgroundColor: colors.vampireBlack + convertBase100ToHex(8),
   },
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   text: { color: colors.onyx },
   textContentWrapper: {
     flex: 1,
-    gap: dimensions[1],
+    gap: dimensions[1.5],
     justifyContent: 'center',
   },
   wrapper: {

@@ -1,0 +1,44 @@
+import { BaseButton, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
+
+import { Image } from 'expo-image';
+import { View } from 'react-native';
+import styles from './styles';
+
+import { Props } from './types';
+
+const UnmatchBottomSheetContent = ({ onUnmatch }: Props) => {
+  return (
+    <View style={styles.wrapper}>
+      <Image
+        source={require('@images/chat-screen/unmatch.webp')}
+        style={{
+          width: 200,
+          height: 85,
+          resizeMode: 'contain',
+          marginBottom: dimensions[1],
+        }}
+      />
+      <StyledText
+        variant="h4"
+        style={{
+          textAlign: 'center',
+        }}
+      >
+        Are you sure you want to unmatch this user?
+      </StyledText>
+      <StyledText
+        style={{ textAlign: 'center', color: colors.onyx }}
+        variant="b1-m"
+      >
+        This means neither of you will see or contact each other on schmooze
+        again
+      </StyledText>
+      <View style={styles.buttonWrapper}>
+        <BaseButton label="Unmatch" onPress={onUnmatch} />
+      </View>
+    </View>
+  );
+};
+
+export default UnmatchBottomSheetContent;

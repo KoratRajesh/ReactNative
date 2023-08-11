@@ -5,3 +5,4 @@ export * from './spotify';
 export * from './welcome';
 export * from './forceUpdate';
 export * from './launchParty';
+export * from './block';

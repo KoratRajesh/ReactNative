@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     maxHeight: dimensions[11],
     minHeight: dimensions[11],
-    paddingHorizontal: dimensions[4],
+    paddingHorizontal: dimensions[3],
   },
 });
 
