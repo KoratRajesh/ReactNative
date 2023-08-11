@@ -51,7 +51,7 @@ const PostOnboardingFlowStack =
 const PostOnboardingFlow = () => {
   const authToken = useAuth((auth) => auth.token);
   const { isWhitelistedUser } = useOnboardingStatus();
-
+  const navigation = useNavigation<NavigationProp>();
   const { data: userId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
@@ -61,6 +61,8 @@ const PostOnboardingFlow = () => {
     select: (data) => data.allowUxCamRecording,
     notifyOnChangeProps: ['data'],
   });
+
+  // ...
 
   useEffect(() => {
     if (allowUxCam) {
@@ -91,7 +93,7 @@ const PostOnboardingFlow = () => {
   }, [updateFCMToken]);
 
   const { refetch } = useUserDetailsQuery();
-  const navigation = useNavigation<NavigationProp>();
+
   const { refetch: refetchMatches } = useMatchSuggestionsQuery();
   useEffect(() => {
     NotificationHandler({

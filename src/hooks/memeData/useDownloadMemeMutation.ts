@@ -18,27 +18,39 @@ interface MutationArgs extends Omit<ApiParams, 'abortSignal' | 'authToken'> {
 }
 
 type Options = Omit<
-  UseMutationOptions<void, unknown, MutationArgs>,
+  UseMutationOptions<boolean, unknown, MutationArgs>,
   'mutationFn'
 >;
 
-const useDownloadMemeMutation = (options: Options = {}) => {
+const useDownloadMemeMutation = ({
+  onSuccess,
+  onMutate,
+  ...options
+}: Options) => {
   const authToken = useAuth((auth) => auth.token);
 
   const memeDownloadMutation = useMutation({
+    onMutate: async (variables) => {
+      console.log('variables', variables);
+      if (onMutate) onMutate(variables);
+    },
     mutationFn: async ({ contentType, contentUrl }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
-      await saveMediaToGallery({ type: contentType, url: contentUrl });
+      saveMediaToGallery({ type: contentType, url: contentUrl });
+      return true;
     },
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
-    onSuccess: (_, { memeId }) => {
+
+    onSuccess: (data, variables, context) => {
+      const id = variables.memeId;
       if (authToken) {
-        saveDownloadMemeInteraction({ authToken, memeId: memeId });
+        saveDownloadMemeInteraction({ authToken, memeId: id });
       }
+      if (onSuccess) onSuccess(data, variables, context);
     },
     ...options,
   });

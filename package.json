@@ -82,6 +82,7 @@
     "react-native": "0.71.7",
     "react-native-appsflyer": "^6.10.2",
     "react-native-date-picker": "^4.2.6",
+    "react-native-detector": "^0.2.3",
     "react-native-gesture-handler": "~2.9.0",
     "react-native-image-crop-picker": "^0.38.1",
     "react-native-keyboard-controller": "^1.4.1",
