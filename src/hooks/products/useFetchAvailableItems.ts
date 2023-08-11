@@ -26,9 +26,6 @@ const useFetchAvailableItems = <T = QueryData>({
 }: Options<T> = {}) => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
-  const tempAuthToken =
-    'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE2OTE1MDM5MTksImV4cCI6MTcwNzU3NDMxOSwicHJvdmlkZXJfbWV0YSI6ImtvdXNoaWttc3Jpbml2YXNAZ21haWwuY29tIiwidXNlcl9pZCI6MTMzNDE0LCJpc19hZG1pbiI6ZmFsc2V9.Jda6sJnGnbFOTA40bccfCMbS0cCmhz0DLJNru6vhCN4';
-
   const fetchAvailableItemsQuery = useQuery({
     queryKey: QueryKeyGenerator.AvailableItems(),
     queryFn: async ({ signal }) => {
@@ -37,14 +34,14 @@ const useFetchAvailableItems = <T = QueryData>({
       }
 
       const { data } = await fetchAvailableItems({
-        authToken: tempAuthToken,
+        authToken,
         abortSignal: signal,
       });
       return data;
     },
     enabled: isSignedIn,
-    refetchOnReconnect: false,
-    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
+    refetchOnWindowFocus: true,
     retry: REQUEST_RETRY_COUNT,
     staleTime: Infinity,
     cacheTime: Infinity,
