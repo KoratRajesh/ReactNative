@@ -5,7 +5,12 @@ import { colors, dimensions } from '@foundation';
 import { styles } from './styles';
 import type { Props } from './types';
 
-const ActionModal = ({ isModalVisible, onClose, navigateToRizz }: Props) => {
+const ActionModal = ({
+  isModalVisible,
+  onClose,
+  navigateToRizz,
+  onSchmoozePress,
+}: Props) => {
   return (
     <Modal transparent animationType="fade" visible={isModalVisible}>
       <View style={styles.wrapper}>
@@ -48,12 +53,13 @@ const ActionModal = ({ isModalVisible, onClose, navigateToRizz }: Props) => {
           </View>
           <Divider color={colors.divider2} />
 
-          <View
+          <Pressable
             style={{
               flexDirection: 'row',
               gap: dimensions[3],
               paddingHorizontal: dimensions[5],
             }}
+            onPress={onSchmoozePress}
           >
             <View>
               <Image
@@ -61,8 +67,9 @@ const ActionModal = ({ isModalVisible, onClose, navigateToRizz }: Props) => {
                 style={styles.icon}
               />
             </View>
+
             <StyledText variant="b2-m">Schmooze</StyledText>
-          </View>
+          </Pressable>
         </View>
       </View>
     </Modal>

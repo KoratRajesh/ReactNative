@@ -198,6 +198,7 @@ Props) => {
           isModalVisible={isModalVisible}
           navigateToRizz={() => navigateToRizz(viewsInFocus.current)}
           onClose={() => setIsModalVisible(false)}
+          onSchmoozePress={() => schmoozeMatch(true)}
         />
       </LinearGradient>
     </Reanimated.View>
