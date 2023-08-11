@@ -31,6 +31,7 @@ import { dimensions } from '@foundation';
 import type { Props } from './types';
 import type { UserSentMessage } from '@types';
 import type { ChatListScreenNavigationProp } from '../../../../types';
+import { useUpdateLastReadTimeMutation } from '@hooks';
 
 const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 
@@ -65,6 +66,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
     },
   });
 
+  const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
   const renderedList: ReactNode[] = [];
   if (isDataAvailable && userId) {
     const maxChatrooms = Math.min(maxVisibleCount, data.length);
@@ -74,7 +76,9 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       const friendUser = chatRoomDetails.userList.find((user) => {
         return user.userId !== userId;
       });
-
+      const selfUser = chatRoomDetails.userList.find((user) => {
+        return user.userId === userId;
+      });
       let lastMessage: UserSentMessage | null = null;
       if (chatRoomDetails.lastMessageDetails) {
         switch (chatRoomDetails.lastMessageDetails.type) {
@@ -90,6 +94,10 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       const isMessageSentBySelf = lastMessage?.senderId === userId;
 
       const navigateToChatScreen = () => {
+        lastReadMutate({
+          chatRoomId: chatRoomDetails.chatRoomId,
+          isCustomerSupport: false,
+        });
         navigation.navigate('ChatMessages', {
           screen: 'NonCSChatMessagesList',
           params: {
@@ -139,6 +147,9 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
                 lastMessageDetails={lastMessage}
                 name={friendUser.firstName}
                 profilePicUrl={friendUser.profilePicUrl}
+                isUnread={
+                  (selfUser?.lastReadTime ?? 0) < (lastMessage?.createdAt ?? 0)
+                }
               />
             </Pressable>
           </AnimatedSwipeable>
@@ -154,7 +165,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   return (
     <Show when={!isListEmpty}>
       <View style={styles.wrapper}>
-        <StyledText style={styles.heading} variant="h3">
+        <StyledText style={styles.heading} variant="b2-b">
           Conversations
         </StyledText>
         {/* TODO: Add loading state. */}

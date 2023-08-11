@@ -9,6 +9,7 @@ import Reanimated, {
 import { ScrollView } from 'react-native-gesture-handler';
 
 import { CardContent, Fab } from './components';
+import * as Haptics from 'expo-haptics';
 import { FloatingButton, ScrollIndicator, Show } from '@components';
 
 import {
@@ -77,6 +78,7 @@ Props) => {
   });
 
   const schmoozeMatch = (floatingButton = false) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (floatingButton) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
@@ -93,6 +95,8 @@ Props) => {
     onAction('schmooze');
   };
   const snoozeMatch = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    // scrollRef.current?.scrollTo({ y: 0, animated: true });
     onAction('snooze');
   };
 

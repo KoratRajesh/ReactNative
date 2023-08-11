@@ -8,10 +8,19 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 
-const Tag = ({ colorScheme = 'purple', size = 'lg', label }: Props) => {
+const Tag = ({
+  colorScheme = 'purple',
+  size = 'lg',
+  label,
+  fontVariant,
+}: Props) => {
   const { backgroundColor, textColor } = colorSchemes[colorScheme];
   const textStyle = { color: textColor };
-  const textVariant = size === 'sm' ? 'c1-m' : 'b2-m';
+  const textVariant = fontVariant
+    ? fontVariant
+    : size === 'sm'
+    ? 'c1-m'
+    : 'b2-m';
 
   let borderRadius: number = borderRadii.lg;
   let borderWidth: number = borderWidths.zero;

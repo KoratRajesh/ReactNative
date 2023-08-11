@@ -1,5 +1,5 @@
 import { useSharedValue } from 'react-native-reanimated';
-
+import * as Haptics from 'expo-haptics';
 import BaseSwitch from '../BaseSwitch';
 import { InnerShadowView } from '../../ShadowView';
 
@@ -34,7 +34,10 @@ const Switch = ({ variant = 'v1', isSelected, onChange }: Props) => {
           style={{ ...styles.thumb, ...experimentalStyles }}
         />
       }
-      onChange={onChange}
+      onChange={(val) => {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        onChange(val);
+      }}
     />
   );
 };

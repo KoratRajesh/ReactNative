@@ -1,19 +1,13 @@
 import { StyleSheet } from 'react-native';
 
-import {
-  borderRadii,
-  borderWidths,
-  colors,
-  dimensions,
-  gridSystem,
-} from '@foundation';
+import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.white,
-    borderColor: colors.onyx,
+
     borderRadius: borderRadii['lg'],
-    borderWidth: borderWidths['normal'],
+
     gap: dimensions[4],
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
   },
@@ -21,7 +15,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: dimensions[8],
     justifyContent: 'center',
-    paddingVertical: dimensions[15],
+    paddingVertical: dimensions[10],
   },
   emptyCardImage: {
     aspectRatio: 216.96 / 174.46,

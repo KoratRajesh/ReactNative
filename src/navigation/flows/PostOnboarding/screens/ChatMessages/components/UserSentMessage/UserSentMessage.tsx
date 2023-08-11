@@ -50,7 +50,7 @@ const UserSentMessage = forwardRef<View, Props>(
                 : styles.otherUserReactionWrapper,
             ]}
           >
-            <BubbleReaction />
+            <BubbleReaction userSent={isSentBySelf} />
           </View>
         </Show>
       </Pressable>

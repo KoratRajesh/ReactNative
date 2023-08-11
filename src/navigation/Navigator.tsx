@@ -5,7 +5,6 @@ import {
   PostOnboardingFlow,
 } from './flows';
 
-import DeepLinking from './DeepLinking';
 import { Show } from '@components';
 
 import {
@@ -13,9 +12,6 @@ import {
   useSignInStatus,
   useUpdateUserOnboardedStatus,
 } from '@hooks';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
-import { InitData } from '@types';
 
 const Navigator = () => {
   const { isSignedIn } = useSignInStatus();
@@ -25,28 +21,19 @@ const Navigator = () => {
   const updateOnboardingStatus = useUpdateUserOnboardedStatus();
   const finishOnboarding = () => updateOnboardingStatus(true);
 
-  const client = useQueryClient();
-  const data = client.getQueryData<InitData>(QueryKeyGenerator.InitData());
-
   return (
-    <DeepLinking>
-      <Show fallback={<LoginFlow />} when={isSignedIn}>
-        <Show
-          when={!isOnboardingComplete}
-          fallback={
-            data?.restrictLocation ?? false ? (
-              <BlockersFlow>
-                <PostOnboardingFlow />
-              </BlockersFlow>
-            ) : (
-              <PostOnboardingFlow />
-            )
-          }
-        >
-          <OnboardingFlow onComplete={finishOnboarding} />
-        </Show>
+    <Show fallback={<LoginFlow />} when={isSignedIn}>
+      <Show
+        when={!isOnboardingComplete}
+        fallback={
+          <BlockersFlow>
+            <PostOnboardingFlow />
+          </BlockersFlow>
+        }
+      >
+        <OnboardingFlow onComplete={finishOnboarding} />
       </Show>
-    </DeepLinking>
+    </Show>
   );
 };
 

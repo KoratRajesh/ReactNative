@@ -1,3 +1,4 @@
+import { keychainStorage, StorageKeys } from '@storage';
 import Constants from 'expo-constants';
 
 const API_ORIGIN: string = Constants.expoConfig?.extra?.apiOrigin;
@@ -11,8 +12,14 @@ const fetcher = async <TResponse>(
   const response = await fetch(apiPath, config);
   const parsedResponse = await response.json();
 
-  if (response.status === 401 || response.status === 403) {
+  if (response.status === 401) {
     throw new Error('Unauthorized');
+  }
+
+  if (response.status === 403) {
+    await keychainStorage.setItemAsync(StorageKeys.IsBlacklisted, 'true');
+    //TODO: Add logout logic
+    throw new Error('Blacklisted');
   }
 
   if (!response.ok) {

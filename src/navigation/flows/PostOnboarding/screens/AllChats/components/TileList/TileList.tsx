@@ -61,6 +61,10 @@ const TileList = ({ data, onTilePress }: Props) => {
             return user.userId !== userId;
           });
 
+          const selfUser = chatroom.userList.find((user) => {
+            return user.userId === userId;
+          });
+
           let lastMessage: UserSentMessage | null = null;
           if (chatroom.lastMessageDetails) {
             switch (chatroom.lastMessageDetails.type) {
@@ -87,6 +91,10 @@ const TileList = ({ data, onTilePress }: Props) => {
                 lastMessageDetails={lastMessage}
                 name={otherUser?.firstName ?? ''}
                 profilePicUrl={otherUser?.profilePicUrl ?? ''}
+                isUnread={
+                  selfUser.lastReadTime < (lastMessage?.createdAt ?? 0) &&
+                  !(lastMessage?.senderId === userId)
+                }
               />
             </Pressable>
           );

@@ -1,0 +1,136 @@
+import { Alert, FlatList, Linking, View } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
+import { ResizeMode, Video } from 'expo-av';
+import { Image } from 'expo-image';
+
+import {
+  BackIcon,
+  BaseButton,
+  IconButton,
+  ScreenFrame,
+  StyledText,
+} from '@components';
+
+import { colors, dimensions } from '@foundation';
+
+import styles from './styles';
+import { Props } from './types';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Camera, PermissionStatus } from 'expo-camera';
+
+const VerificationInstructionsScreen = ({ navigation }: Props) => {
+  const navigateToPreviousScreen = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
+
+  const isFocused = useIsFocused();
+  const instructions = [
+    'Choose a well-lit environment',
+    'Avoid harsh glare and backlighting',
+    'Face the camera directly',
+    'Remove sunglasses, caps, and masks',
+  ];
+
+  const renderBulletList = ({ item }) => {
+    return (
+      <StyledText
+        style={styles.bulletItem}
+        variant="b2-m"
+      >{`\u2022 ${item}`}</StyledText>
+    );
+  };
+  const { bottom, top } = useSafeAreaInsets();
+  const wrapperStyle = {
+    paddingBottom: Math.max(dimensions[10], bottom),
+    paddingTop: Math.max(top, dimensions[8]),
+  };
+
+  const onPress = async () => {
+    const { status } = await Camera.requestCameraPermissionsAsync();
+    if (status === PermissionStatus.GRANTED) {
+      navigation.navigate('CameraVerification');
+    } else {
+      Alert.alert(
+        'This feature requires camera acess',
+        'In order to verify your identity, we need access to your camera. Please go to your settings and enable camera access.',
+        [
+          {
+            text: 'Not now',
+            onPress: () => console.log('Button 1 Pressed'),
+            style: 'default',
+          },
+          {
+            text: 'Open Settings',
+            onPress: () => Linking.openSettings(),
+            style: 'default',
+          },
+        ],
+        { cancelable: false }
+      );
+    }
+  };
+
+  return (
+    <ScreenFrame>
+      <View style={[styles.wrapper, wrapperStyle]}>
+        <View style={styles.header}>
+          <IconButton
+            colorScheme="white"
+            icon={<BackIcon color={colors.blueTypo} size={dimensions[4]} />}
+            size="md"
+            onPress={navigateToPreviousScreen}
+          />
+          <StyledText variant="h2">Steps</StyledText>
+        </View>
+        <StyledText variant="h4">To do</StyledText>
+        <View style={styles.videoWrapper}>
+          <Image
+            style={styles.videoImageWrapper}
+            source={
+              'https://res.cloudinary.com/schmooze/image/upload/v1687436052/sadfgdfas_e2lsbw.jpg'
+            }
+          />
+
+          <Video
+            isLooping
+            isMuted
+            resizeMode={ResizeMode.CONTAIN}
+            shouldPlay={isFocused}
+            style={{ flex: 1, backgroundColor: colors.transparent }}
+            source={{
+              uri: 'https://res.cloudinary.com/schmooze/video/upload/v1687434955/Face_rec_demo_vyu5o1.mov',
+            }}
+          />
+        </View>
+        <View style={styles.instructionWrapper}>
+          <Image
+            contentFit="contain"
+            source={require('@assets/images/profile-verification-screen/instruction-note.webp')}
+            style={styles.instructionImage}
+          />
+          <View>
+            <StyledText variant="h4">Instructions</StyledText>
+            <FlatList data={instructions} renderItem={renderBulletList} />
+          </View>
+        </View>
+
+        <View
+          style={{
+            width: '100%',
+            // position: 'absolute',
+            // bottom: 0,
+            // alignSelf: 'center',
+            // marginBottom: dimensions[8],
+            marginTop: dimensions[4],
+          }}
+        >
+          <BaseButton label="Verify Me" onPress={onPress} />
+        </View>
+      </View>
+    </ScreenFrame>
+  );
+};
+
+export default VerificationInstructionsScreen;

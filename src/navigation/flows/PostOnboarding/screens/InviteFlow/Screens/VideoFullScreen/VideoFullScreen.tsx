@@ -1,5 +1,6 @@
 import { CrossIcon, IconButton } from '@components';
 import { colors, dimensions, gridSystem } from '@foundation';
+import { useIsFocused } from '@react-navigation/native';
 import { ResizeMode, Video } from 'expo-av';
 import { Image } from 'expo-image';
 import { useState } from 'react';
@@ -19,6 +20,8 @@ const VideoFullScreen = ({ navigation }: Props) => {
     }
   };
 
+  const isFocused = useIsFocused();
+
   return (
     <View style={styles.wrapper}>
       <Pressable
@@ -30,7 +33,7 @@ const VideoFullScreen = ({ navigation }: Props) => {
         <Video
           isLooping
           resizeMode={ResizeMode.CONTAIN}
-          shouldPlay={play}
+          shouldPlay={play ? isFocused : play}
           style={{ flex: 1, height: '100%', width: '100%' }}
           source={{
             uri: 'https://res.cloudinary.com/schmooze/video/upload/v1688131703/app-assets/syd_video_tlo3li.mp4',

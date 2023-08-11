@@ -22,11 +22,7 @@ import { useProfileProgress } from './hooks';
 
 import navigatorOptions from '../navigatorOptions';
 
-import {
-  OnboardingFlowRoutes,
-  OnboardingFlowStackParamList,
-  Props,
-} from './types';
+import { OnboardingFlowStackParamList, Props } from './types';
 import { ToastProvider } from '@providers';
 import { Toast } from '@components';
 import { useFetchInitData } from '@hooks';
@@ -35,36 +31,12 @@ import { AnalyticsManager } from '@managers';
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
 
-const formFields = [
-  {
-    name: 'NAME',
-    isMandatory: true,
-  },
-  {
-    name: 'AGE',
-    isMandatory: true,
-  },
-  {
-    name: 'GENDER',
-    isMandatory: true,
-  },
-  {
-    name: 'PRONOUNS',
-    isMandatory: false,
-  },
-  {
-    name: 'GALLERY',
-    isMandatory: false,
-  },
-];
-
 const OnboardingFlow = ({ onComplete }: Props) => {
   const initializeProgress = useProfileProgress((state) => state.initialize);
   useFetchInitData();
   AnalyticsManager.startRecording();
   useEffect(() => {
-    const stepsCount =
-      1 + formFields.length + (OnboardingFlowRoutes.length - 2);
+    const stepsCount = 9;
 
     // TODO: Initialize current step based on the data previously filled by user.
     initializeProgress(0, stepsCount);

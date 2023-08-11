@@ -3,12 +3,14 @@ import firestore from '@react-native-firebase/firestore';
 import Constants from 'expo-constants';
 
 import { useSignInStatus } from '../auth';
-import { useQueryClient } from '@providers';
+// import { useQueryClient } from '@providers';
 
 import { transformRawChatRoom } from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { ChatRoom, ChatRoomRaw, CustomerSupportChatRoom } from '@types';
+import { useEffect } from 'react';
+import { useQueryClient } from '@providers';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -66,23 +68,52 @@ const useChatRoomDetailsQuery = <T = NonCustSupChatRoom>({
         }),
       });
     },
-    placeholderData: () => {
-      const queriesData = queryClient.getQueriesData(
-        QueryKeyGenerator.AllChatRoomList()
-      );
+    // placeholderData: () => {
+    //   const queriesData = queryClient.getQueriesData(
+    //     QueryKeyGenerator.AllChatRoomList()
+    //   );
 
-      for (let queryIndex = 0; queryIndex < queriesData.length; queryIndex++) {
-        const chatRoomList = queriesData[queryIndex][1] as ChatRoom[];
-        for (let roomIndex = 0; roomIndex < chatRoomList.length; roomIndex++) {
-          const room = chatRoomList[roomIndex];
-          if (room.chatRoomId === roomId) {
-            return room;
-          }
-        }
-      }
-    },
+    //   for (let queryIndex = 0; queryIndex < queriesData.length; queryIndex++) {
+    //     const chatRoomList = queriesData[queryIndex][1] as ChatRoom[];
+    //     for (let roomIndex = 0; roomIndex < chatRoomList.length; roomIndex++) {
+    //       const room = chatRoomList[roomIndex];
+    //       if (room.chatRoomId === roomId) {
+    //         return room;
+    //       }
+    //     }
+    //   }
+    // },
     ...options,
   });
+  useEffect(() => {
+    const snapshot = firestore().collection('chatrooms_v2').doc(roomId);
+
+    const unsubscribe = snapshot.onSnapshot((doc) => {
+      const chatRoomRaw = doc.data() as ChatRoomRaw;
+      let newData = null as ChatRoom | null;
+      switch (chatRoomRaw.doc_type) {
+        case 'BFF_MATCH':
+          newData = transformRawChatRoom(chatRoomRaw, 'FRIEND');
+          break;
+        case 'GOLDEN_MATCH':
+          newData = transformRawChatRoom(chatRoomRaw, 'GOLDEN_MATCH');
+          break;
+        case 'MATCH':
+          newData = transformRawChatRoom(chatRoomRaw, 'MATCH');
+          break;
+        case 'OUTREACH':
+          newData = transformRawChatRoom(chatRoomRaw, 'OUTREACH');
+      }
+
+      if (newData) {
+        queryClient.setQueryData(QueryKeyGenerator.ChatRoom(roomId), newData);
+      }
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, [queryClient, roomId]);
 
   return chatRoomDetailsQuery;
 };

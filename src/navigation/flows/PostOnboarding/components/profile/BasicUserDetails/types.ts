@@ -7,4 +7,5 @@ export interface Props {
   name: string;
   pronouns?: string[];
   style?: ViewStyle;
+  isVerified: boolean;
 }

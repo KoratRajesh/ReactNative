@@ -27,7 +27,7 @@ const TextButton = ({
   label,
   testID,
   onPress,
-  colorScheme = 'purple',
+  colorScheme = 'blue',
   isDisabled = false,
   size = 'lg',
   ...props

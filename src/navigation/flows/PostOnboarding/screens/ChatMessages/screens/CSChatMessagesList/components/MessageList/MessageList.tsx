@@ -11,6 +11,8 @@ import styles from './styles';
 import { gridSystem } from '@foundation';
 
 import type { Props } from './types';
+import { useUpdateLastReadTimeMutation } from '@hooks';
+import { useEffect } from 'react';
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -25,6 +27,15 @@ const MessageList = ({ chatRoomId }: Props) => {
     mediaPreviewWidth: MESSAGE_BUBBLE_WIDTH,
   });
   const messagesList = data?.pages.flat(1) ?? [];
+
+  const { mutate } = useUpdateLastReadTimeMutation();
+
+  useEffect(() => {
+    mutate({
+      chatRoomId: chatRoomId,
+      isCustomerSupport: true,
+    });
+  }, [chatRoomId, data, mutate]);
 
   /**
    * TODO: Evaluate estimated item size. Current value is from list with 2

@@ -1,3 +1,4 @@
+import { colors } from '@foundation';
 import { View } from 'react-native';
 import Animated, { ZoomIn, ZoomOut } from 'react-native-reanimated';
 
@@ -9,8 +10,14 @@ import type { Props } from './types';
 
 // TODO: Add story for this component.
 const Radio = ({ isSelected = false }: Props) => {
+  const color = isSelected
+    ? null
+    : {
+        borderColor: colors.philippineGray,
+      };
+
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, color]}>
       <Show when={isSelected}>
         <Animated.View
           entering={ZoomIn.duration(150)}

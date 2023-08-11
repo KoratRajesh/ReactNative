@@ -13,6 +13,8 @@ import {
   StyledText,
 } from '@components';
 
+import * as Haptics from 'expo-haptics';
+
 import { useMemeSeedsQuery } from '@hooks';
 import { useToast } from '@providers';
 
@@ -70,6 +72,7 @@ const LanguageSection = forwardRef<SectionRef>((_, ref) => {
           return { seeds };
         });
       } else {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         showToast({
           label: 'Cannot deselect English',
           type: 'warning',
@@ -93,6 +96,7 @@ const LanguageSection = forwardRef<SectionRef>((_, ref) => {
           return { seeds };
         });
       } else {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         showToast({
           label: 'Cannot deselect English',
           type: 'warning',

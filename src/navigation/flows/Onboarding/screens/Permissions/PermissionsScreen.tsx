@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
+import * as Haptics from 'expo-haptics';
 import {
   BaseButton,
   InnerShadowView,
@@ -42,7 +42,13 @@ const PermissionsScreen = () => {
             <ContactsTile />
           </InnerShadowView>
 
-          <BaseButton label="Start Schmoozing" onPress={finishOnboarding} />
+          <BaseButton
+            label="Start Schmoozing"
+            onPress={() => {
+              finishOnboarding();
+              Haptics.selectionAsync();
+            }}
+          />
         </View>
       </View>
     </ScreenFrame>

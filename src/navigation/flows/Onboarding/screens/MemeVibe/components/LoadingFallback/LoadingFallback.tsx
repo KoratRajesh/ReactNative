@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { Image } from 'expo-image';
+import * as Haptics from 'expo-haptics';
 import Animated, {
   FadeIn,
   FadeInDown,
@@ -25,9 +26,13 @@ const LoadingFallback = ({ onProceed }: Props) => {
     notifyOnChangeProps: ['isLoading'],
     onSuccess: () => {
       if ((Date.now() - initialRenderTimeRef.current) / 1000 < 3000) {
-        setTimeout(() => setHasLoadedAfter5Seconds(true), 2000);
+        setTimeout(() => {
+          setHasLoadedAfter5Seconds(true);
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        }, 2000);
       } else {
         setHasLoadedAfter5Seconds(true);
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       }
     },
   });

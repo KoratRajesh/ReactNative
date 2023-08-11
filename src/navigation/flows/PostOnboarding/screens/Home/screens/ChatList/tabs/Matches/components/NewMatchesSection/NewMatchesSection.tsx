@@ -64,6 +64,7 @@ const NewMatchesSection = () => {
   }, [database, data, isRefetching]);
 
   const isEmpty = isChatAvailable && chatList ? chatList.length === 0 : true;
+
   const renderedTiles: ReactNode[] | null =
     selfUserId && chatList
       ? chatList.map((chatRoomData) => {
@@ -109,38 +110,41 @@ const NewMatchesSection = () => {
   }, []);
 
   return (
-    <View style={styles.wrapper}>
-      <View style={styles.headingWrapper}>
-        <View style={styles.titleWrapper}>
-          <StyledText style={styles.heading} variant="h3">
-            New Matches
+    <Show when={(chatList?.length ?? 0) > 0}>
+      <View style={styles.wrapper}>
+        <View style={styles.headingWrapper}>
+          <View style={styles.titleWrapper}>
+            <StyledText style={styles.heading} variant="h4">
+              {`New Matches ` +
+                (isChatAvailable ? `(` + chatList?.length + `)` : '')}
+            </StyledText>
+            {/* <Show when={isChatAvailable}> */}
+            {/* <View style={styles.countBadge}> */}
+            {/* <StyledText variant="c1-m">{chatList?.length}</StyledText> */}
+            {/* </View> */}
+            {/* </Show> */}
+          </View>
+          <StyledText style={styles.subHeading} variant="b2-m">
+            Make your move before time runs out
           </StyledText>
-          <Show when={isChatAvailable}>
-            <View style={styles.countBadge}>
-              <StyledText variant="c1-m">{chatList?.length}</StyledText>
-            </View>
-          </Show>
         </View>
-        <StyledText style={styles.subHeading} variant="b2-m">
-          Make your move before time runs out
-        </StyledText>
-      </View>
 
-      <ScrollView
-        horizontal
-        contentContainerStyle={styles.list}
-        showsHorizontalScrollIndicator={false}
-      >
-        <Show when={isEmpty}>
-          <>
-            <EmptyNewMatchTile />
-            <EmptyNewMatchTile />
-            <EmptyNewMatchTile />
-          </>
-        </Show>
-        {renderedTiles}
-      </ScrollView>
-    </View>
+        <ScrollView
+          horizontal
+          contentContainerStyle={styles.list}
+          showsHorizontalScrollIndicator={false}
+        >
+          <Show when={isEmpty}>
+            <>
+              <EmptyNewMatchTile />
+              <EmptyNewMatchTile />
+              <EmptyNewMatchTile />
+            </>
+          </Show>
+          {renderedTiles}
+        </ScrollView>
+      </View>
+    </Show>
   );
 };
 

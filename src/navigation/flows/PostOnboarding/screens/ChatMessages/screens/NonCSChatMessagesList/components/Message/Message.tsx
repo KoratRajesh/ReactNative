@@ -99,6 +99,9 @@ const UserSentMessageWithGesture = ({
       style={{
         ...styles.wrapper,
         ...(isSentBySelf ? styles.selfWrapper : styles.otherUserWrapper),
+        ...{
+          marginBottom: message.reactions.length > 0 ? 4 : 0,
+        },
       }}
       onLongPress={longPressHandler}
       onSwipe={setReply}

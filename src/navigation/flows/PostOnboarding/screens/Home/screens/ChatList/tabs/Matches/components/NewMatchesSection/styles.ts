@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
   },
   heading: { color: colors.vampireBlack },
   headingWrapper: { gap: dimensions[1] },
-  list: { gap: dimensions[6] },
+  list: { gap: dimensions[5] },
   subHeading: { color: colors.onyx },
   titleWrapper: {
     alignItems: 'center',

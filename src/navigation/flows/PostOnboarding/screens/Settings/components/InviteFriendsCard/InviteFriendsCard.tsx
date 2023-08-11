@@ -1,5 +1,6 @@
 import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
+import * as Haptics from 'expo-haptics';
 import Share, { ShareOptions } from 'react-native-share';
 import Constants from 'expo-constants';
 import appsFlyer from 'react-native-appsflyer';
@@ -18,6 +19,7 @@ const appsFlyerOptions: Record<string, string> =
 const InviteFriendsCard = () => {
   const { data } = useUserDetailsQuery();
   const onPress = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     appsFlyer.generateInviteLink(
       {
         brandDomain: appsFlyerOptions.brandDomain,

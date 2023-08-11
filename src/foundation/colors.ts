@@ -89,6 +89,8 @@ const colors = {
   chillGrey5: '#cacbce',
   blurHashPlaceholder: '#8D8B7A',
   deepDarkBlue: '#136AA5',
+  cardBG: '#C8E5F9',
+
   blueL5: '#EDF6FD',
   blueL2: '#B6DDF7',
   blueB1: '#7FC3F2',

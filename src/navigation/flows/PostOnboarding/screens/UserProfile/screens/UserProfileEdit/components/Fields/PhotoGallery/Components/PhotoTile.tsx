@@ -25,7 +25,7 @@ const PhotoTile = ({
 }: Props) => {
   const formatData = () => {
     const selectedPhotosArray = Array.from(selectedPhotos);
-    if (selectedPhotosArray.length < 4) {
+    if (selectedPhotosArray.length < 6) {
       const transformedDataItem: TransformedData = {
         local: PLACEHOLDER_IMAGE,
         status: 'initial',

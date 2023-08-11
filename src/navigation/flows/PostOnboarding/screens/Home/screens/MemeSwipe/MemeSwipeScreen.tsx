@@ -1,7 +1,17 @@
-import { AppState, Dimensions, Linking, Platform, View } from 'react-native';
+import {
+  AppState,
+  Dimensions,
+  Linking,
+  Modal,
+  Platform,
+  Pressable,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import { Image } from 'expo-image';
+import * as Haptics from 'expo-haptics';
 
 import {
   Show,
@@ -12,6 +22,7 @@ import {
   PlusIcon,
   StyledText,
   BaseButton,
+  ArrowIcon,
 } from '@components';
 import {
   CardStack,
@@ -33,14 +44,20 @@ import {
   useFetchInitData,
   useFetchMemeOfficerData,
   useForceUpdateQuery,
+  useInitDataMutation,
   useMatchEquationQuery,
   useSwipeableContent,
   useSwipeContentMutation,
+  useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
-import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
+import {
+  convertBase100ToHex,
+  getCanFetchMoreMatches,
+  QueryKeyGenerator,
+} from '@utils';
 
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import styles from './styles';
 
 import type { MemeSwipeAction, Props } from './types';
@@ -51,6 +68,9 @@ import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfil
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 import AnimatedLottieView from 'lottie-react-native';
+import { useIsFocused } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
+
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
 
@@ -66,8 +86,79 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     select: (data) => data.userAppConfig,
   });
 
-  const navigateToProfileScreen = () =>
+  const residualTime = useRef(0);
+  const trackingTime = useRef(new Date());
+
+  const isFocused = useIsFocused();
+
+  useEffect(() => {
+    if (isFocused) {
+      console.log('trackingTime from effect', trackingTime.current);
+      trackingTime.current = new Date();
+    } else {
+      console.log('residualTime from effect', residualTime.current);
+      residualTime.current +=
+        new Date().getTime() - trackingTime.current.getTime();
+    }
+  }, [isFocused]);
+
+  const appState = useRef(AppState.currentState);
+
+  const handleAppState = (status) => {
+    if (appState.current.match(/inactive|background/) && status === 'active') {
+      appState.current = status;
+      trackingTime.current = new Date();
+      // console.log('invalidate');
+      // if (new Date().getTime() - backgroundTime.getTime() > 1000 * 60 * 2) {
+      //   queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
+      //   queryClient.invalidateQueries({
+      //     queryKey: QueryKeyGenerator.SwipeableMemes(),
+      //   });
+      // }
+    } else if (
+      appState.current === 'active' &&
+      (status === 'background' || status === 'inactive')
+    ) {
+      // backgroundTime = new Date();
+      appState.current = status;
+      residualTime.current +=
+        new Date().getTime() - trackingTime.current.getTime();
+    }
+  };
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', handleAppState);
+
+    return () => {
+      subscription.remove();
+    };
+  }, []);
+
+  const { data: user } = useUserDetailsQuery();
+
+  const { mutateAsync } = useInitDataMutation();
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!user || !config) return;
+    console.log(user?.verificationState, config?.rejectedModalShown);
+
+    if (
+      !!user &&
+      user.verificationState === 'REJECTED' &&
+      !!config &&
+      !config.rejectedModalShown
+    ) {
+      mutateAsync({ rejectedModalShown: true });
+      setIsModalOpen(true);
+    }
+  }, [config, user, mutateAsync]);
+
+  const navigateToProfileScreen = () => {
     navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
+  };
+
   const navigateToMemePreferencesScreen = () =>
     navigation.navigate('MemePreferences');
   const navigateToMemeProfile = () => {
@@ -86,7 +177,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const forceUpdateRef = useRef<BottomSheetRef>(null);
 
   useEffect(() => {
-    if (forceUpdate) {
+    if (forceUpdate && forceUpdate.show) {
+      console.log('force update', forceUpdate);
       forceUpdateRef.current?.present();
     }
   }, [forceUpdate]);
@@ -128,6 +220,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const ugcSheetRef = useRef<BottomSheetRef>(null);
 
   const memeOptionsSheetRef = useRef<BottomSheetRef>(null);
+
+  const memeReasonSheetRef = useRef<BottomSheetRef>(null);
 
   const { data, isFetching, refetch } = useSwipeableContent();
   const dataList = data?.list ?? [];
@@ -171,10 +265,13 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
   const reportOptionsSheetRef = useRef<BottomSheetRef>(null);
 
+  const { width } = useWindowDimensions();
+
   const onLongPressMeme = (item: MemeSwipeableItem) => {
     if (item.isPromo) {
       return;
     }
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setCurrentMeme(item);
     memeOptionsSheetRef.current?.present();
   };
@@ -188,7 +285,16 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       bookmark: false,
       isFromFeed: true,
     };
-    navigation.navigate('Shared', { screen: 'SingleMeme', params: { meme } });
+    navigation.navigate('Shared', {
+      screen: 'SingleMeme',
+      params: {
+        meme,
+        onNavigateBack: (time) => {
+          residualTime.current += time;
+          console.log('time', residualTime.current);
+        },
+      },
+    });
   };
 
   const onPressReport = () => {
@@ -229,6 +335,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
               when={!!appAvailabilityStatus?.isLaunched}
             >
               <ContentContainer
+                residualTime={residualTime}
+                trackingTime={trackingTime}
                 onLongPress={onLongPressMeme}
                 onPress={onPressMeme}
               />
@@ -257,7 +365,13 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             item={currentMeme}
             onPressReport={onPressReport}
             onPresShare={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               memeOptionsSheetRef.current?.dismiss();
+            }}
+            onPressMemeReason={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              memeOptionsSheetRef.current?.dismiss();
+              memeReasonSheetRef.current?.present();
             }}
           />
         </MemeShareSheetProvider>
@@ -266,6 +380,13 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         <ReportPostBottomSheet
           onReport={(reason) => {
             reportOptionsSheetRef.current?.dismiss();
+            memeOptionsSheetRef.current?.dismiss();
+            const time =
+              residualTime.current +
+              (new Date().getTime() - trackingTime.current.getTime());
+            const timeInSec = time / 1000;
+            residualTime.current = 0;
+            trackingTime.current = new Date();
             if (!currentMeme) return;
             mutate({
               action: 'report',
@@ -273,12 +394,46 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
               isPromoItem: currentMeme?.isPromo,
               memeId: currentMeme?.id,
               meta: currentMeme?.meta,
-              shownAt: new Date(),
+              screenTime: timeInSec,
               tags: currentMeme?.tags,
               reportReason: reason,
             });
           }}
         />
+      </BottomSheet>
+      <BottomSheet ref={memeReasonSheetRef}>
+        <View
+          style={{
+            padding: 16,
+            gap: dimensions[2],
+          }}
+        >
+          <StyledText variant="h4">Why am I seeing this meme?</StyledText>
+          <Image
+            source={require('@images/meme-swipe-screen/confused.jpg')}
+            style={{
+              width: Dimensions.get('screen').width - 20,
+              height: Dimensions.get('screen').width - 20,
+              borderRadius: 12,
+              alignSelf: 'center',
+            }}
+          />
+          <LinearGradient
+            style={styles.memeReasonWrapper}
+            colors={[
+              colors.transparent,
+              colors.black + convertBase100ToHex(60),
+              colors.black + convertBase100ToHex(80),
+              colors.black,
+            ]}
+          >
+            <StyledText style={{ color: colors.white }}>
+              Our algorithm curates memes that you might like based on the type
+              of memes you have right swiped in the past, current trends, and
+              what others with similar preferences are liking.
+            </StyledText>
+          </LinearGradient>
+        </View>
       </BottomSheet>
       <BottomSheet
         ref={forceUpdateRef}
@@ -287,13 +442,120 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         enablePanDownToClose={false}
         // pressBehaviour="none"
       >
-        <ForceUpdateBottomSheetContent />
+        <ForceUpdateBottomSheetContent
+          header={forceUpdate?.header ?? ''}
+          moreText={forceUpdate?.moreText ?? ''}
+        />
       </BottomSheet>
+      <Modal transparent visible={isModalOpen}>
+        <Pressable
+          style={styles.rejectedModalWrapper}
+          onPress={() => {
+            setIsModalOpen(false);
+          }}
+        >
+          <View
+            style={{
+              backgroundColor: colors.white,
+              width: '100%',
+              padding: 20,
+              position: 'absolute',
+              bottom: 40,
+              alignContent: 'center',
+              justifyContent: 'center',
+              borderRadius: borderRadii['md'],
+              gap: 16,
+            }}
+          >
+            <Show when={!!user}>
+              <Image
+                source={
+                  user && user.userMedia && user?.userMedia.length > 0
+                    ? user.userMedia[0].photoUrl
+                    : ''
+                }
+                style={[
+                  styles.verificationRejectionImage,
+                  {
+                    width: width - 80,
+                  },
+                ]}
+              />
+            </Show>
+            <Image
+              source={require('@assets/images/profile-verification-screen/rejected-icon-large.webp')}
+              style={{
+                height: 40,
+                width: 40,
+                position: 'absolute',
+                top: width - 140,
+                right: 40,
+                overflow: 'visible',
+              }}
+            />
+            <StyledText
+              variant="h4"
+              style={{
+                textAlign: 'center',
+              }}
+            >
+              Verification Failed!
+            </StyledText>
+            <StyledText
+              variant="b2-m"
+              style={{
+                textAlign: 'center',
+                color: colors.onyx,
+              }}
+            >
+              Your face might not be clear during the verification, OR the
+              person in the verification process may not have matched with the
+              photos in your profile.
+            </StyledText>
+            <View>
+              <BaseButton
+                label="Retry Verification"
+                size="lg"
+                onPress={() => {
+                  setIsModalOpen(false);
+                  navigation.navigate('ProfileVerification', {
+                    screen: 'VerificationInstructions',
+                  });
+                }}
+              />
+            </View>
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'center',
+              }}
+            >
+              <Pressable
+                onPress={() => {
+                  setIsModalOpen(false);
+                  navigation.navigate('UserProfile', {
+                    screen: 'UserProfileEdit',
+                  });
+                }}
+              >
+                <StyledText
+                  style={{
+                    color: colors.blueTypo,
+                  }}
+                >
+                  Upload new photo
+                </StyledText>
+              </Pressable>
+              <ArrowIcon color={colors.blueTypo} />
+            </View>
+          </View>
+        </Pressable>
+      </Modal>
     </MemeShareSheetProvider>
   );
 };
 
-const ForceUpdateBottomSheetContent = () => {
+const ForceUpdateBottomSheetContent = ({ header, moreText }) => {
   const openStore = () => {
     Linking.openURL(
       Platform.OS === 'ios'
@@ -321,11 +583,13 @@ const ForceUpdateBottomSheetContent = () => {
         source={require('@assets/lottie/common/force-update.json')}
         style={{ height: 200, width: 200 }}
       />
-      <StyledText variant="h4">We are better than ever</StyledText>
+      <StyledText variant="h4">{header}</StyledText>
       <StyledText
         style={{ textAlign: 'center', color: colors.onyx }}
         variant="b2-m"
-      >{`Time to level up your schmoozes! Update to the latest version and discover what's new`}</StyledText>
+      >
+        {moreText}
+      </StyledText>
       <View
         style={{
           width: Dimensions.get('screen').width - 40,
@@ -341,14 +605,19 @@ const ForceUpdateBottomSheetContent = () => {
 const ContentContainer = ({
   onLongPress,
   onPress,
+  residualTime,
+  trackingTime,
 }: {
   onLongPress: (item: MemeSwipeableItem) => void;
   onPress: (item: MemeSwipeableItem) => void;
+  residualTime: React.MutableRefObject<number>;
+  trackingTime: React.MutableRefObject<Date>;
 }) => {
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataList = data?.list ?? [];
   const queryClient = useQueryClient();
   let backgroundTime = new Date();
+
   const { data: matchEquationData } = useMatchEquationQuery();
   const { mutate } = useSwipeContentMutation({
     onMutate: () => {
@@ -398,6 +667,13 @@ const ContentContainer = ({
     data: MemeSwipeableItem | PromoSwipeableItem;
     shownAt: Date;
   }) => {
+    const time =
+      residualTime.current +
+      (new Date().getTime() - trackingTime.current.getTime());
+    const timeInSec = time / 1000;
+    residualTime.current = 0;
+    trackingTime.current = new Date();
+
     switch (args.action) {
       // TODO: Handle bookmark case.
       case 'SCHMOOZE':
@@ -414,7 +690,7 @@ const ContentContainer = ({
           isPromoItem: args.data.isPromo,
           memeId: args.data.id,
           meta: args.data.meta,
-          shownAt: args.shownAt,
+          screenTime: timeInSec,
           tags: args.data.tags,
         });
         break;

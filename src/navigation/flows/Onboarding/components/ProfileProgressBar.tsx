@@ -8,6 +8,7 @@ const ProfileProgressBar = () => {
   const progress = useProfileProgress(
     (state) => (100 * state.currentStep) / state.totalSteps
   );
+  console.log(progress);
 
   return (
     <ProgressBar

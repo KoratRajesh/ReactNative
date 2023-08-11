@@ -21,6 +21,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
     paddingTop: dimensions[5],
   },
+  modalWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.white,
+
+    // flex: 1,
+    gap: dimensions[5],
+
+    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+  },
   primaryDetailsWrapper: {
     backgroundColor: colors.white,
     borderRadius: borderRadii['sm'],

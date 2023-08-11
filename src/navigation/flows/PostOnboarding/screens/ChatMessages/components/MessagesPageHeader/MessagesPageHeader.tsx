@@ -1,12 +1,7 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 
-import {
-  BackWithShaftIcon,
-  IconButton,
-  OutlinedText,
-  TopNavIconButton,
-} from '@components';
+import { BackWithShaftIcon, StyledText, TopNavIconButton } from '@components';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -27,17 +22,11 @@ const MessagesPageHeader = ({
         size="md"
         onPress={onBackPress}
       />
-      <View style={styles.headingWrapper}>
+      <Pressable style={styles.headingWrapper} onPress={onProfilePress}>
         {/* TODO: Use image icon component here */}
-        <IconButton
-          icon={<Image source={avatarUrl} style={styles.image} />}
-          size="md"
-          onPress={onProfilePress}
-        />
-        <OutlinedText shadowVariant="sm" variant="h2-pro">
-          {name}
-        </OutlinedText>
-      </View>
+        {<Image source={avatarUrl} style={styles.image} />}
+        <StyledText variant="h3">{name}</StyledText>
+      </Pressable>
       {rightButton}
     </View>
   );

@@ -29,6 +29,9 @@ const transformInitData = (rawData: Init_Raw) => {
       ufoLaunched: rawData.user_app_config.ufoLaunched ?? false,
       ugcTncAccepted: rawData.user_app_config.ugcTncAccepted ?? false,
       matchRecCount: rawData.user_app_config.matchRecCount ?? 0,
+      rejectedModalShown: rawData.user_app_config.rejectedModalShown ?? false,
+      verificationDisclaimerShown:
+        rawData.user_app_config.verificationDisclaimerShown ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
   };

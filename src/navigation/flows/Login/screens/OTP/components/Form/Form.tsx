@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Constants from 'expo-constants';
+import * as Haptics from 'expo-haptics';
 
 import OTPInput from '../OTPInput';
 import ResendOTPField from '../ResendOTPField';
 import { BaseButton } from '@components';
 
 import { useOTPConfirmationValue } from '../../../../providers';
-import { useAuth } from '@hooks';
+import { useAuth, useWelcomeApiQuery } from '@hooks';
 
 import { Logger } from '@utils';
 
@@ -21,6 +22,7 @@ const OTP_LENGTH: number = Constants.expoConfig?.extra?.otpLength;
 
 const Form = ({ phoneNumber }: Props) => {
   const [otp, setOtp] = useState('');
+  const { data: countryCode = '' } = useWelcomeApiQuery();
   const [signingInData, setSigningInData] = useState<{
     isSigningIn: boolean;
     errorMessage: string | null;
@@ -37,16 +39,30 @@ const Form = ({ phoneNumber }: Props) => {
 
   const isFocused = useIsFocused();
 
-  listenToFirebaseAuthState(async (user) => {
-    if (user && isFocused) {
-      try {
-        // setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
-        await signInWithUserDetails(user);
-      } catch (error) {
-        console.log(error);
+  useEffect(() => {
+    const unsubscribe = listenToFirebaseAuthState(async (user) => {
+      if (user && isFocused && !signingInData.isSigningIn) {
+        try {
+          console.log('user', user);
+          setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
+
+          // setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
+          await signInWithUserDetails(user);
+        } catch (error) {
+          console.log(error);
+        }
       }
-    }
-  });
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, [
+    isFocused,
+    listenToFirebaseAuthState,
+    signInWithUserDetails,
+    signingInData,
+  ]);
   const confirmationValue = useOTPConfirmationValue();
   const signInWithOTP = useAuth((auth) => auth.signInWithOtp);
   const verifyOTPAndSignIn = async () => {
@@ -57,6 +73,7 @@ const Form = ({ phoneNumber }: Props) => {
       });
       if (confirmationValue && otp.length === OTP_LENGTH) {
         setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
+
         await signInWithOTP(otp, confirmationValue);
       }
     } catch (error) {
@@ -64,6 +81,7 @@ const Form = ({ phoneNumber }: Props) => {
         ...oldData,
         errorMessage: error.message,
       }));
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       Logger.error({
         error: new Error('Failed to sign-in with OTP', {
           cause: error,
@@ -85,7 +103,7 @@ const Form = ({ phoneNumber }: Props) => {
           onChangeText={setOtp}
           onSubmitEditing={verifyOTPAndSignIn}
         />
-        <ResendOTPField countryCode={'+91'} phoneNumber={phoneNumber} />
+        <ResendOTPField countryCode={countryCode} phoneNumber={phoneNumber} />
       </View>
       <BaseButton
         isDisabled={otp.length !== OTP_LENGTH}

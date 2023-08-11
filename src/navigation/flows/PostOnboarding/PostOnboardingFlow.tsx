@@ -1,4 +1,7 @@
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import {
+  createNativeStackNavigator,
+  NativeStackScreenProps,
+} from '@react-navigation/native-stack';
 
 import {
   AllChatsScreen,
@@ -11,6 +14,7 @@ import {
   MemePreferencesScreen,
   SettingsScreen,
   UserProfileScreen,
+  ProfileVerificationScreen,
   InviteFlowScreen,
   UGCScreen,
   SharedScreen,
@@ -29,13 +33,20 @@ import { useCallback, useEffect } from 'react';
 import {
   useAuth,
   useFetchInitData,
+  useMatchSuggestionsQuery,
   useOnboardingStatus,
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, NotificationManager } from '@managers';
 import { MemeSwipeFUE } from './screens/MemeSwipeFUE';
 import Monetization from './screens/Monetization';
+import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
+import { NotificationHandler } from '@utils';
+import { useNavigation } from '@react-navigation/native';
 
+type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
+
+type NavigationProp = Props['navigation'];
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 
@@ -81,6 +92,120 @@ const PostOnboardingFlow = () => {
     updateFCMToken();
   }, [updateFCMToken]);
 
+  const { refetch } = useUserDetailsQuery();
+  const navigation = useNavigation<NavigationProp>();
+  const { refetch: refetchMatches } = useMatchSuggestionsQuery();
+  useEffect(() => {
+    NotificationHandler({
+      onMessage: (message) => {
+        handleOnMessage(message);
+      },
+      onNotificationOpenedApp: (message) => {
+        handleOnNotificationOpenedApp(message);
+      },
+      getInitialNotification: (message) => {
+        handleGetInitialNotification(message);
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleSupportChatRouting = () => {
+    navigation.navigate('ChatMessages', {
+      screen: 'CSChatMessagesList',
+    });
+  };
+
+  const handleChatRouting = (data, checkForOpenChatroom) => {
+    console.log(data);
+    const chatRoomId = data['chatroomId'];
+
+    if (checkForOpenChatroom) {
+      const state = navigation.getState();
+
+      const { name, params } = state.routes[state.routes.length - 1] as any;
+
+      if (
+        name === 'ChatMessages' &&
+        params.screen === 'NonCSChatMessagesList'
+      ) {
+        if (params.params.chatRoomId === chatRoomId) return;
+      }
+      console.log('navigating');
+      navigation.navigate('ChatMessages', {
+        screen: 'NonCSChatMessagesList',
+        params: {
+          chatRoomId,
+          lastMessage: null,
+        },
+      });
+    } else {
+      navigation.navigate('ChatMessages', {
+        screen: 'NonCSChatMessagesList',
+        params: {
+          chatRoomId,
+          lastMessage: null,
+        },
+      });
+    }
+  };
+
+  const handleOnMessage = (message: FirebaseMessagingTypes.RemoteMessage) => {
+    if (!message.data) return;
+
+    if (message.data && message.data['is_profile_verification_complete']) {
+      refetch();
+    } else if (message.data['type']) {
+      const type = message.data['type'];
+      console.log(type);
+      switch (type) {
+        case 'match':
+          refetchMatches();
+          break;
+      }
+    }
+  };
+
+  const handleGetInitialNotification = async (
+    message: FirebaseMessagingTypes.RemoteMessage
+  ) => {
+    if (!message.data) return;
+
+    if (message.data['type']) {
+      const type = message.data['type'];
+
+      switch (type) {
+        case 'chat':
+          handleChatRouting(message.data, false);
+          break;
+        case 'supportChat':
+          handleSupportChatRouting();
+      }
+    }
+  };
+
+  const handleOnNotificationOpenedApp = async (
+    message: FirebaseMessagingTypes.RemoteMessage
+  ) => {
+    if (!message.data) return;
+    console.log('state', navigation.getState());
+    if (message.data && message.data['is_profile_verification_complete']) {
+      refetch();
+    } else if (message.data['type']) {
+      const type = message.data['type'];
+      console.log(type);
+      switch (type) {
+        case 'match':
+          refetchMatches();
+          break;
+        case 'chat':
+          handleChatRouting(message.data, true);
+          break;
+        case 'supportChat':
+          handleSupportChatRouting();
+      }
+    }
+  };
   // post onboarding init
   useFetchInitData();
 
@@ -151,6 +276,10 @@ const PostOnboardingFlow = () => {
         <PostOnboardingFlowStack.Screen
           component={InviteFlowScreen}
           name="Invite"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={ProfileVerificationScreen}
+          name="ProfileVerification"
         />
         <PostOnboardingFlowStack.Screen
           component={SharedScreen}

@@ -17,7 +17,7 @@ export type SaveMemeStatusAPIPayload = {
   bucket: string;
   memeId: number;
   meta: string;
-  shownAt: Date;
+  screenTime: number;
   tags: Tag[];
   reportReason?: string;
 };

@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   wrapper: {
@@ -9,9 +9,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderColor: colors.black,
     borderRadius: borderRadii['full'],
-    borderWidth: borderWidths['thinner'],
+    borderWidth: 0.8,
     justifyContent: 'center',
-    width: dimensions[4.5],
+    width: dimensions[5],
   },
 });
 

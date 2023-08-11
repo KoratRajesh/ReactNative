@@ -37,6 +37,7 @@ import { useSelectedGalleryPhotos } from './hooks';
 import type { Props, TransformedData } from './types';
 import { UserMedia } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useProfileProgress } from '../../hooks';
 
 const PhotoUploadScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -191,6 +192,10 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     });
   };
 
+  const increaseProgress = useProfileProgress(
+    (state) => state.increaseProgress
+  );
+
   const onSubmit = async () => {
     const imagesArray = await getSelectedPhotosArray();
     const imageMap = imagesArray.map((url) => {
@@ -205,6 +210,7 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
       eventType: EventEnum.OnboardingPictures,
       eventName: 'Pictures Continue Button',
     });
+    increaseProgress();
   };
 
   const isDisabled =

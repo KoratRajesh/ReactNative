@@ -8,6 +8,7 @@ import { parseLastMessageTime } from '@utils';
 import styles from './styles';
 
 import type { MessageIconsRowProps, Props } from './types';
+import { colors } from '@foundation';
 
 const MAX_MESSAGE_LENGTH = 26;
 
@@ -17,6 +18,7 @@ const ChatRoomTile = ({
   lastMessageDetails,
   name,
   profilePicUrl,
+  isUnread,
 }: Props) => {
   /**
    * TODO: Handle the following cases
@@ -64,7 +66,7 @@ const ChatRoomTile = ({
 
       <View style={styles.detailsWrapper}>
         <View style={styles.nameMessageWrapper}>
-          <StyledText style={styles.name} variant="b1-m">
+          <StyledText style={styles.name} variant={'h4'}>
             {name}
           </StyledText>
           <View style={styles.messageWrapper}>
@@ -75,7 +77,10 @@ const ChatRoomTile = ({
               />
             </Show>
             {/* TODO: Show text in vampire black if message is unread. */}
-            <StyledText style={styles.message} variant="b2-m">
+            <StyledText
+              style={isUnread ? { color: colors.vampireBlack } : styles.message}
+              variant={'b2-m'}
+            >
               {lastMessageLabel}
             </StyledText>
           </View>
@@ -86,7 +91,12 @@ const ChatRoomTile = ({
             {renderedTimestamp}
           </StyledText>
           <View style={isTagVisible ? null : styles.hiddenTagWrapper}>
-            <Tag colorScheme={tagColor} label={tagLabel} size="md" />
+            <Tag
+              colorScheme={tagColor}
+              fontVariant="c1-m"
+              label={tagLabel}
+              size="md"
+            />
           </View>
         </View>
       </View>

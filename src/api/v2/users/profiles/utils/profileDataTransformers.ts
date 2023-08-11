@@ -97,6 +97,8 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     isWhitelistedUser: data.is_whitelisted_user,
     ugcHandleName: data.ugc_handle_name,
     allowUxCamRecording: data.allow_ux_cam_recording,
+    isProfileVerified: data.is_profile_verified,
+    verificationState: data.verification_state,
   };
 };
 
@@ -226,6 +228,12 @@ const convertProfileDataToPayload = (
     transformedData.user_media = userMedia;
   }
 
+  const userMediaVerification = userData.userMediaVerification
+    ? transformUserMediaToRawData(userData.userMediaVerification)
+    : null;
+  if (userMediaVerification) {
+    transformedData.user_media_verification = userMediaVerification;
+  }
   // Only register those entries which hold value or are set null explicitly.
   const filteredPayload = {};
   for (const key in transformedData) {
@@ -282,7 +290,7 @@ const convertResToMatchProfileData = (
     userUuid: data.user_uuid,
     userMedia,
     work: data.work,
-
+    isProfileVerified: data.is_profile_verified,
     // TODO: Add match note
   };
 };

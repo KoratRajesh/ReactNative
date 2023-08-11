@@ -8,8 +8,8 @@ import {
   gridSystem,
 } from '@foundation';
 
-const CHIP_COLOR = '#C8E6F9';
-const DURATION_COLOR = '#1576B8';
+const CHIP_COLOR = '#CDEBF6';
+const DURATION_COLOR = '#14779A';
 
 const styles = StyleSheet.create({
   duration: { color: DURATION_COLOR },
