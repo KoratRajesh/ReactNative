@@ -8,7 +8,7 @@ import {
   Show,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { View } from 'react-native';
+import { Modal, View } from 'react-native';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -21,6 +21,7 @@ import {
 } from './components';
 import {
   useFetchAvailableItems,
+  useFetchInitData,
   useMatchSuggestionsQuery,
   useReactToMatchMutation,
 } from '@hooks';
@@ -29,6 +30,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view
 import { SchmoozedYouSheet } from '../MatchSuggestion/components';
 import { Compliment } from '@types';
 import { StackActions } from '@react-navigation/native';
+import { ComingSoonModal } from '../UserProfile/screens/UserProfileOverview/components';
 
 const MatchRizz = ({ navigation, route }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
@@ -45,12 +47,17 @@ const MatchRizz = ({ navigation, route }: Props) => {
         : state.schmoozedYouMatchList,
   });
 
+  const { data: isMonetizationEnabled } = useFetchInitData({
+    select: (data) => data.isMonetizationEnabled,
+  });
+
   const { mutate } = useReactToMatchMutation();
 
   const [offsets, setOffsets] = useState<{ [key: string]: ViewOffsets }>({});
   const scrollRef = useRef<KeyboardAwareScrollView>(null);
   const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
   const [compliments, setCompliments] = useState<Compliment[]>();
+  const [comingSoonModalVisible, setComingSoonModalVisible] = useState(false);
   const schmoozedYouRef = useRef<BottomSheetRef>(null);
 
   const getHasData = (field?: string | Array<unknown>) => {
@@ -118,19 +125,23 @@ const MatchRizz = ({ navigation, route }: Props) => {
   };
 
   const reactToMatch = (compliment: Compliment) => {
-    if (availableItems && availableItems.itemsAvailable.compliment < 1) {
-      navigation.navigate('Monetization', {
-        screen: 'Pricing',
-        params: { groupType: 'COMPLIMENT', isSwipeable: false },
-      });
+    if (!isMonetizationEnabled) {
+      setComingSoonModalVisible(true);
     } else {
-      const compliments: Compliment[] = [];
-      compliments.push(compliment);
-      schmoozedYouRef.current?.present();
-      setTimeout(() => {
-        schmoozedYouRef.current?.dismiss();
-      }, 2500);
-      setCompliments(compliments);
+      if (availableItems && availableItems.itemsAvailable.compliment < 1) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: { groupType: 'COMPLIMENT', isSwipeable: false },
+        });
+      } else {
+        const compliments: Compliment[] = [];
+        compliments.push(compliment);
+        schmoozedYouRef.current?.present();
+        setTimeout(() => {
+          schmoozedYouRef.current?.dismiss();
+        }, 2500);
+        setCompliments(compliments);
+      }
     }
   };
 
@@ -260,6 +271,13 @@ const MatchRizz = ({ navigation, route }: Props) => {
             }
           />
         </BottomSheet>
+        <Modal
+          transparent
+          animationType="fade"
+          visible={comingSoonModalVisible}
+        >
+          <ComingSoonModal onClose={() => setComingSoonModalVisible(false)} />
+        </Modal>
       </ScreenFrame>
     </BottomSheetProvider>
   );
