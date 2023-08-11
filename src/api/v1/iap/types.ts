@@ -18,6 +18,10 @@ interface VerifyPurchaseAppStorePayload extends BaseAPIPayload {
   };
 }
 
+interface FinishTransactionResponse {
+  success: boolean;
+}
+
 interface VerifyPurchaseAppStoreResponse {
   success: boolean;
   data: {
@@ -25,4 +29,8 @@ interface VerifyPurchaseAppStoreResponse {
   };
 }
 
-export { VerifyPurchaseAppStorePayload, VerifyPurchaseAppStoreResponse };
+export {
+  VerifyPurchaseAppStorePayload,
+  VerifyPurchaseAppStoreResponse,
+  FinishTransactionResponse,
+};

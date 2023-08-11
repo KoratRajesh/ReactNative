@@ -14,7 +14,10 @@ import {
 
 import { SKU } from '@types';
 
-import { useVerifyPurchaseAppStoreMutation } from './iap';
+import {
+  useFinishTransactionMutation,
+  useVerifyPurchaseAppStoreMutation,
+} from './iap';
 import { useUserDetailsQuery } from './userDetails';
 import { getDeviceKey } from '@utils';
 
@@ -38,6 +41,8 @@ const usePurchaseHandler = (
       }
     },
   });
+  const { mutateAsync: finishTransactionMutation } =
+    useFinishTransactionMutation({});
   const { data: userUuid } = useUserDetailsQuery({
     select: (data) => data.userUuid,
   });
@@ -45,25 +50,27 @@ const usePurchaseHandler = (
   const verifyPurchase = useCallback(
     async (purchase: SubscriptionPurchase | ProductPurchase) => {
       console.log('reached verify purchase');
-      const response = await mutateAsync({
-        payload: {
-          product_details: {
-            base_plan_identifier: selectedPlan.id,
-            product_sku_id: selectedPlan.sku.skuId,
-            product_type: selectedPlan.sku.type,
-          },
-          transaction_details: {
-            product_id: purchase.productId,
-            transaction_date: purchase.transactionDate,
-            transaction_id: purchase.transactionId,
-          },
+      const payload = {
+        product_details: {
+          base_plan_identifier: selectedPlan.id,
+          product_sku_id: selectedPlan.sku.skuId,
+          product_type: selectedPlan.sku.type,
         },
+        transaction_details: {
+          product_id: purchase.productId,
+          transaction_date: purchase.transactionDate,
+          transaction_id: purchase.transactionId,
+        },
+      };
+      const response = await mutateAsync({
+        payload,
       });
       try {
         await finishTransaction({
           purchase,
           isConsumable: selectedPlan.sku.type === 'CONSUMABLE',
         });
+        finishTransactionMutation({ payload });
       } catch (e) {
         console.log('finish transaction error', e);
         if (onSuccess) {
@@ -72,7 +79,13 @@ const usePurchaseHandler = (
       }
       return response;
     },
-    [finishTransaction, mutateAsync, onSuccess, selectedPlan]
+    [
+      finishTransaction,
+      finishTransactionMutation,
+      mutateAsync,
+      onSuccess,
+      selectedPlan,
+    ]
   );
   const handlePayment = useCallback(
     async (purchase: SubscriptionPurchase | ProductPurchase) => {

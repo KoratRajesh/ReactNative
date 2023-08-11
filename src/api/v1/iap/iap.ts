@@ -1,5 +1,6 @@
 import { fetcher, getHeaders } from '@api/utils';
 import type {
+  FinishTransactionResponse,
   VerifyPurchaseAppStorePayload,
   VerifyPurchaseAppStoreResponse,
 } from './types';
@@ -28,4 +29,24 @@ const verifyPurchaseAppstore = async ({
   };
 };
 
-export { verifyPurchaseAppstore };
+const finishTransaction = async ({
+  authToken,
+  payload,
+  abortSignal,
+}: VerifyPurchaseAppStorePayload) => {
+  const data = await fetcher<FinishTransactionResponse>(
+    `${PATH_PREFIX}register/finish-transaction`,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+    },
+    API_ORIGIN
+  );
+  return {
+    success: data.success,
+  };
+};
+
+export { verifyPurchaseAppstore, finishTransaction };
