@@ -22,7 +22,9 @@ const PricingItem = ({
   const type = sku[0].type;
   const groupType = sku[0].groupType;
   const gradientColors =
-    type === 'SUBSCRIPTION' ? ['#8DCFA3', '#E1F5A2'] : ['#CDE7F9', '#9FD2F4'];
+    groupType === 'SUBSCRIPTION'
+      ? ['#8DCFA3', '#E1F5A2']
+      : ['#CDE7F9', '#9FD2F4'];
 
   const { top } = useSafeAreaInsets();
   const wrapperStyles = {
@@ -38,8 +40,14 @@ const PricingItem = ({
         key={item.id}
         isSelected={isItemSelected}
         plan={item}
-        setButtonLabel={setButtonLabel}
         type={type}
+        setButtonLabel={(plan, label) =>
+          setButtonLabel(
+            plan,
+            label,
+            sku.filter((item) => item.skuId === plan.skuId)[0]
+          )
+        }
       />
     );
   });
@@ -52,7 +60,7 @@ const PricingItem = ({
       >
         <Show
           fallback={<ConsumableCard groupType={groupType} />}
-          when={type === 'SUBSCRIPTION'}
+          when={groupType === 'SUBSCRIPTION'}
         >
           <PremiumCard />
         </Show>
