@@ -8,8 +8,10 @@ import {
 import { dimensions } from '@foundation';
 import styles from './styles';
 import type { Props } from './types';
+import { useFetchAvailableItems } from '@hooks';
 
 const Header = ({ navigateToPrevScreen }: Props) => {
+  const { data: availableItems } = useFetchAvailableItems();
   return (
     <View style={styles.headerWrapper}>
       <View style={styles.headerTitleWrapper}>
@@ -19,7 +21,18 @@ const Header = ({ navigateToPrevScreen }: Props) => {
         />
         <StyledText variant="h2">Rizz center</StyledText>
       </View>
-      <CircularProgress percentage={70} size={36} strokeWidth={4} />
+      <CircularProgress
+        availableItems={availableItems?.itemsAvailable.compliment}
+        size={36}
+        strokeWidth={4}
+        percentage={
+          availableItems && availableItems.itemsAvailable.compliment >= 0
+            ? (availableItems.itemsAvailable.compliment /
+                availableItems.itemsAllocated.compliment) *
+              100
+            : 0
+        }
+      />
     </View>
   );
 };

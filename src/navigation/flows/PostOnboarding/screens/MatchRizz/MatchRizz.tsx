@@ -19,7 +19,11 @@ import {
   PovMemes,
   Prompt,
 } from './components';
-import { useMatchSuggestionsQuery, useReactToMatchMutation } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useMatchSuggestionsQuery,
+  useReactToMatchMutation,
+} from '@hooks';
 import { MatchProfile, Props, ScrollToComponent, ViewOffsets } from './types';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { SchmoozedYouSheet } from '../MatchSuggestion/components';
@@ -27,6 +31,7 @@ import { Compliment } from '@types';
 import { StackActions } from '@react-navigation/native';
 
 const MatchRizz = ({ navigation, route }: Props) => {
+  const { data: availableItems } = useFetchAvailableItems();
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[12]),
@@ -113,13 +118,20 @@ const MatchRizz = ({ navigation, route }: Props) => {
   };
 
   const reactToMatch = (compliment: Compliment) => {
-    const compliments: Compliment[] = [];
-    compliments.push(compliment);
-    schmoozedYouRef.current?.present();
-    setTimeout(() => {
-      schmoozedYouRef.current?.dismiss();
-    }, 2500);
-    setCompliments(compliments);
+    if (availableItems && availableItems.itemsAvailable.compliment < 1) {
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: { groupType: 'COMPLIMENT', isSwipeable: false },
+      });
+    } else {
+      const compliments: Compliment[] = [];
+      compliments.push(compliment);
+      schmoozedYouRef.current?.present();
+      setTimeout(() => {
+        schmoozedYouRef.current?.dismiss();
+      }, 2500);
+      setCompliments(compliments);
+    }
   };
 
   return (

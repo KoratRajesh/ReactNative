@@ -10,10 +10,12 @@ const CircularProgress = ({
   progressColor = PROGRESS_COLOR,
   emptyColor = '#92CCF3',
   strokeWidth = 10,
+  availableItems = 0,
 }) => {
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const progressValue = (circumference * percentage) / 100;
+  console.log(percentage);
 
   return (
     <View>
@@ -39,12 +41,12 @@ const CircularProgress = ({
           alignmentBaseline="middle"
           fill={colors.blueTypo}
           fontFamily="GT-Maru-Medium"
-          fontSize={14}
+          fontSize={16}
           textAnchor="middle"
-          x={size / 2 + 2}
+          x={size / 2}
           y={size / 2 + 1}
         >
-          0 {/* compliment count */}
+          {availableItems}
         </Text>
       </Svg>
     </View>
