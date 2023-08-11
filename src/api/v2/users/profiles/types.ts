@@ -73,6 +73,7 @@ interface BaseUserProfileRawData {
   pronouns: string[];
   school: string;
   user_id: number;
+  user_uuid: string;
   user_media: UserMediaRawData[];
   watchlist: WatchlistItemRawData[];
   work: string;

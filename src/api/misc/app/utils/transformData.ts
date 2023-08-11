@@ -11,6 +11,7 @@ const transformInitData = (rawData: Init_Raw) => {
     },
     gender: rawData.gender,
     matchWithGender: rawData.match_with_gender,
+    isMonetizationEnabled: rawData.is_monetization_enabled,
     prompt: rawData.prompt,
     pronouns: rawData.pronouns,
     reportPost: rawData.report_post,

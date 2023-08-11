@@ -91,6 +91,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     pronouns: data.pronouns,
     school: data.school,
     userId: data.user_id,
+    userUuid: data.user_uuid,
     userMedia,
     work: data.work,
     isWhitelistedUser: data.is_whitelisted_user,
@@ -278,6 +279,7 @@ const convertResToMatchProfileData = (
     pronouns: data.pronouns,
     school: data.school,
     userId: data.user_id,
+    userUuid: data.user_uuid,
     userMedia,
     work: data.work,
 
