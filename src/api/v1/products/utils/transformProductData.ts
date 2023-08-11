@@ -8,6 +8,12 @@ import {
 } from '@types';
 import { Platform } from 'react-native';
 
+type ItemGroupType =
+  | 'COMPLIMENT'
+  | 'SUBSCRIPTION'
+  | 'SUPERLIKE'
+  | 'TWO_X_MEMES';
+
 const baseplanTransformer = (baseplans: BaseplanRaw[]) => {
   const transformedPlans: Baseplan[] = baseplans.map((baseplan) => {
     return {
@@ -23,6 +29,8 @@ const baseplanTransformer = (baseplans: BaseplanRaw[]) => {
         itemLimit: item.item_limit,
         itemLimitType: item.item_limit_type,
       })),
+      skuId: baseplan.sku_id,
+      isDisabled: baseplan.is_disabled,
     };
   });
   return transformedPlans;
@@ -67,7 +75,8 @@ const transformProductData = (product: ProductsRaw) => {
       ]
     ).flat()
   );
-  return groupedData;
+  return groupedData as Record<ItemGroupType, SKU[]>;
+  // return groupedData as Record<ItemGroupType, SKU[]>;
 };
 
 export default transformProductData;
