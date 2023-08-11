@@ -13,7 +13,11 @@ import {
 import styles from './styles';
 import { dimensions } from '@foundation';
 import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
-import { useFetchInitData, useFetchMemeOfficerData } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchMemeOfficerData,
+} from '@hooks';
 import type { Props } from './types';
 import { CreateHandleBottomSheet } from './components';
 import { useRef } from 'react';
@@ -28,6 +32,9 @@ const CARD_WIDTH = Dimensions.get('window').width * 0.8;
 const UserProfileOverviewScreen = ({ navigation }: Props) => {
   const handleSheetRef = useRef<BottomSheetRef>(null);
   const { bottom } = useSafeAreaInsets();
+  const { data: hasPremium } = useFetchAvailableItems({
+    select: (data) => data.hasPremium,
+  });
   const wrapperStyle = { paddingBottom: Math.max(dimensions[10], bottom) };
   const { data: user } = useFetchMemeOfficerData({
     select: (data) => data.ugcUser,
@@ -90,8 +97,13 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
       params: { groupType: groupType, isSwipeable: true },
     });
   };
-  const navigateToPurchaseDetails = () => {
-    navigation.navigate('UserPurchaseDetails');
+
+  const onPressPremiumCard = () => {
+    if (hasPremium) {
+      navigation.navigate('UserPurchaseDetails');
+    } else {
+      navigateToPricing('ALL');
+    }
   };
 
   return (
@@ -111,24 +123,25 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
               snapToInterval={CARD_WIDTH + SPACING_FOR_CARD_INSET}
             >
               {/* Premium cards start */}
-              <Pressable onPress={navigateToPurchaseDetails}>
+              <Pressable onPress={onPressPremiumCard}>
                 <PremiumCard
-                  hasPremium={false}
-                  navigateToPricing={() => navigateToPricing('ALL')}
-                  // navigateToPricing={() => navigateToPricing('ALL')}
+                  hasPremium={hasPremium ?? false}
+                  navigateToPricing={() =>
+                    navigation.navigate('UserPurchaseDetails')
+                  }
                 />
               </Pressable>
-              <MonetizationCard
-                icon={require('@images/user-profile/ThunderCircle.webp')}
-                metaText="Tell them why you like them before you match."
-                title="COMPLIMENT"
-                onPress={() => navigateToPricing('COMPLIMENT')}
-              />
               <MonetizationCard
                 icon={require('@images/user-profile/SuperlikeCircle.webp')}
                 metaText="Really like someone? Use Superlike to let them know :)"
                 title="SUPERLIKE"
                 onPress={() => navigateToPricing('SUPERLIKE')}
+              />
+              <MonetizationCard
+                icon={require('@images/user-profile/ThunderCircle.webp')}
+                metaText="Tell them why you like them before you match."
+                title="COMPLIMENT"
+                onPress={() => navigateToPricing('COMPLIMENT')}
               />
               {/* Premium cards end */}
             </ScrollView>
