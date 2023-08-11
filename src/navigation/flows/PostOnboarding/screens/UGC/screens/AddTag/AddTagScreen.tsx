@@ -29,9 +29,10 @@ import {
 } from './components';
 
 import { styles } from './styles';
-import type { Props } from './types';
+import type { Props, SingleMeme } from './types';
 import {
   useFetchMemeOfficerData,
+  useFetchUgcMemes,
   useFetchUgcTags,
   useUploadMemeMutation,
 } from '@hooks';
@@ -41,22 +42,13 @@ import type { State, InitialState } from './hooks';
 import ImageCropPicker from 'react-native-image-crop-picker';
 import { uploadImageToCloudinary } from '@api';
 import { AnalyticsManager, EventEnum } from '@managers';
-type SingleMeme = {
-  tags: {
-    type: number;
-    type_meta: string;
-    id: number;
-    name: string;
-  }[];
-  type: string;
-  url: string;
-};
 
 const AddTag = ({ navigation, route }: Props) => {
   const { data: tags } = useFetchUgcTags({
     select: (data) =>
       data.filter((section) => section.sectionType === 'SELECTABLE'),
   });
+  const { refetch } = useFetchUgcMemes();
 
   const { data: user } = useFetchMemeOfficerData({});
 
@@ -64,7 +56,10 @@ const AddTag = ({ navigation, route }: Props) => {
 
   const { top } = useSafeAreaInsets();
   const { mutateAsync } = useUploadMemeMutation({
-    onSuccess: () => navigation.navigate('MemeProfile', { canGoBack: false }),
+    onSuccess: () => {
+      navigation.navigate('MemeProfile', { canGoBack: false });
+      refetch();
+    },
   });
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const initialState = {

@@ -1,6 +1,4 @@
 import { Dimensions, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-// import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LoadingMatchCard, PendingMatchCard } from '../../components';
 import {
@@ -12,22 +10,28 @@ import {
   Show,
 } from '@components';
 
-import { useMatchSuggestionsQuery, useReactToMatchMutation } from '@hooks';
+import {
+  useFetchInitData,
+  useInitDataMutation,
+  useMatchSuggestionsQuery,
+  useReactToMatchMutation,
+} from '@hooks';
 
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
-import type { MatchSuggestionScreenNavigationProp } from './types';
+import type { MatchProfile } from './types';
 import type { MatchReaction } from '@types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useEffect, useRef } from 'react';
-import { UgcProfileSheet } from './components';
-
+import { useEffect, useRef, useState } from 'react';
+import { SchmoozedYouSheet, UgcProfileSheet } from './components';
+import { Props } from './types';
+import { ScrollToComponent } from '../MatchRizz/types';
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
-const MatchSuggestionsScreen = () => {
+const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const { width, height } = Dimensions.get('screen');
   const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -37,24 +41,44 @@ const MatchSuggestionsScreen = () => {
     notifyOnChangeProps: ['data'],
   });
 
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+
+  const initMutation = useInitDataMutation();
+
   const matchProfileData = matchList.length > 0 ? matchList[0] : null;
 
   const ugcRef = useRef<BottomSheetRef>(null);
+  const schmoozedYouRef = useRef<BottomSheetRef>(null);
 
+  const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
   const { mutate } = useReactToMatchMutation();
-  const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
+
   const reactToMatch = async (type: MatchReaction) => {
-    if (matchProfileData) {
+    if (config && matchProfileData) {
+      if (config.matchRecCount > 2) {
+        setTimeout(() => {
+          navigation.goBack();
+        }, 2500);
+      }
+      primitiveStorage.set(MetaInfoStorageKeys.LatestReactionOnMatchRec, type);
+      if (type === 'schmooze') {
+        initMutation.mutateAsync({
+          matchRecCount: (config.matchRecCount ?? 0) + 1,
+        });
+        schmoozedYouRef.current?.present();
+      } else {
+        navigation.goBack();
+      }
       mutate({
         matchId: matchProfileData.otherUserProfile.userId,
         status: type,
       });
-
-      primitiveStorage.set(MetaInfoStorageKeys.LatestReactionOnMatchRec, type);
-      navigation.goBack();
     }
   };
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[14]) };
+
   useEffect(
     () =>
       navigation.addListener('beforeRemove', (e) => {
@@ -68,16 +92,23 @@ const MatchSuggestionsScreen = () => {
       }),
     [navigation, matchList]
   );
+
   const openUgcSheet = () => {
     ugcRef.current?.present();
   };
+
+  useEffect(() => {
+    if (matchProfileData) {
+      setLocalMatchData(matchProfileData);
+    }
+  }, [matchProfileData]);
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={BACKGROUND}>
         <View style={[styles.wrapper, wrapperStyles]}>
           <View style={styles.headerWrapper}>
             <OutlinedText shadowVariant="sm" variant="h2-pro">
-              #GottaMatch
+              #profilerec
             </OutlinedText>
           </View>
           <Show fallback={<LoadingMatchCard isPending />} when={!isLoading}>
@@ -87,6 +118,13 @@ const MatchSuggestionsScreen = () => {
                 data={matchProfileData!}
                 openUgcSheet={openUgcSheet}
                 variant="green"
+                navigateToRizz={(component: ScrollToComponent) => {
+                  navigation.navigate('MatchRizz', {
+                    rizzedFrom: 'profileRec',
+                    component: component,
+                    // index: 2,
+                  });
+                }}
                 onAction={reactToMatch}
               />
             </Show>
@@ -107,6 +145,25 @@ const MatchSuggestionsScreen = () => {
       >
         {/* TODO: change it later. We do not want anything here and our bottom sheet should be able to handle it */}
         <View />
+      </BottomSheet>
+      <BottomSheet
+        ref={schmoozedYouRef}
+        backgroundStyle={{ backgroundColor: colors.tidalGreen }}
+        enablePanDownToClose={false}
+        snapPoints={['100%']}
+      >
+        <SchmoozedYouSheet
+          metaText={`It's their turn now!`}
+          name={localMatchData ? localMatchData.otherUserProfile.firstName : ''}
+          navigateToSwipeMemes={() => {
+            navigation.goBack();
+          }}
+          photoUrl={
+            localMatchData
+              ? localMatchData.otherUserProfile.userMedia[0].photoUrl
+              : ''
+          }
+        />
       </BottomSheet>
     </BottomSheetProvider>
   );

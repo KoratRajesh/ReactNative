@@ -11,6 +11,8 @@ import type {
 
 import type { ChatRoom } from '@types';
 import { InviteFlowStackParamList } from './screens/InviteFlow';
+import { ScrollToComponent } from './screens/MatchRizz/types';
+import { MonetizationFlowStackParamList } from './screens/Monetization';
 
 const PostOnboardingFlowRoutes = [
   'AllChats',
@@ -22,6 +24,7 @@ const PostOnboardingFlowRoutes = [
   'MatchSuccess',
   'MatchSuggestion',
   'MemePreferences',
+  'MatchRizz',
   'Settings',
   'Shared',
   'UserProfile',
@@ -29,7 +32,10 @@ const PostOnboardingFlowRoutes = [
   'Invite',
   'UGC',
   'MemeSwipeFUE',
+  'Monetization',
 ] as const;
+
+type RizzedFrom = 'schmoozedYou' | 'profileRec';
 
 type PostOnboardingFlowRoute = typeof PostOnboardingFlowRoutes[number];
 type PostOnboardingFlowStackParamList = {
@@ -57,6 +63,12 @@ type PostOnboardingFlowStackParamList = {
   ProfileVerification: NavigatorScreenParams<ProfileVerificationScreenStackParamList>;
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;
   Shared: NavigatorScreenParams<SharedScreenStackParamList>;
+  MatchRizz: {
+    rizzedFrom: RizzedFrom;
+    component: ScrollToComponent;
+    index?: number;
+  };
+  Monetization: NavigatorScreenParams<MonetizationFlowStackParamList>;
 };
 
 export { PostOnboardingFlowRoutes };

@@ -15,4 +15,5 @@ export type Props = {
   setShowRive: Dispatch<SetStateAction<boolean>>;
   povAnimationComplete?: () => void;
   openUgcSheet: () => void;
+  onSnapToItem: (index: number) => void;
 };

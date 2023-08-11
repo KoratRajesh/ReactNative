@@ -9,3 +9,4 @@ export * from './Match';
 export * from './Profile';
 export * from './Misc';
 export * from './UGC';
+export * from './Product';

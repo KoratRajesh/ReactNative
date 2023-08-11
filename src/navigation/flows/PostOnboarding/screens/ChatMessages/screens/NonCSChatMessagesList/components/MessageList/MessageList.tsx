@@ -26,6 +26,7 @@ const MessageList = ({
   lastMessage,
   otherUserName,
   selfId,
+  avatarUrl,
 }: Props) => {
   const { data, fetchNextPage, isFetching } = useChatMessagesQuery({
     chatRoomId,
@@ -73,6 +74,7 @@ const MessageList = ({
   }, [database, chatRoomId, data, mutate]);
 
   const processMessages = (messages: DBMessage[]) => {
+    // console.log('messages', messages);
     const parsedMessages: ChatMessage[] = [];
 
     let nextMessageTime = null;
@@ -139,6 +141,8 @@ const MessageList = ({
       inverted
       contentContainerStyle={styles.list}
       data={chatMessages}
+      estimatedItemSize={40}
+      initialScrollIndex={0}
       showsVerticalScrollIndicator={false}
       ListFooterComponent={() => {
         const isLastMessageVisible = messagesList.length === 0 && !!lastMessage;
@@ -152,6 +156,7 @@ const MessageList = ({
               />
               <Show when={isLastMessageVisible}>
                 <Message
+                  avatarUrl={avatarUrl}
                   chatRoomId={chatRoomId}
                   data={lastMessage!}
                   otherUserName={otherUserName ?? ''}
@@ -168,6 +173,7 @@ const MessageList = ({
       renderItem={({ item }) => {
         return (
           <Message
+            avatarUrl={avatarUrl}
             chatRoomId={chatRoomId}
             data={item}
             otherUserName={otherUserName ?? ''}
@@ -175,11 +181,7 @@ const MessageList = ({
           />
         );
       }}
-      // eslint-disable-next-line react/jsx-sort-props
       onEndReached={fetchNextPage}
-      estimatedItemSize={40}
-      // getItemType={getMessageType}
-      initialScrollIndex={0}
     />
   );
 };

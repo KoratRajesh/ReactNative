@@ -1,6 +1,7 @@
 import type { Media } from '../Content';
 import type { MessageBase } from './MessageBase';
 import type { AskAQuestion, IceBreaker } from '../MessageMeta';
+import { Compliment } from '@types';
 
 interface AskAQuestionMessage extends MessageBase {
   content: AskAQuestion;
@@ -26,6 +27,26 @@ interface MemeDropMessage extends MessageBase {
 
 interface MatchCompatibilityMessage extends MessageBase {
   type: 'matchCompatibility';
+  meta: {
+    matchCompatibilityCard: {
+      pov: {
+        type: string;
+        prompt: string;
+        contentUrl: string;
+        postId: number;
+      }[];
+      humorMatchPercentage: string;
+    };
+  };
+}
+interface MatchUserActionMessage extends MessageBase {
+  type: 'matchUserAction';
+  meta: {
+    matchUserActions: {
+      compliments: Compliment[];
+      isSuperliked: boolean;
+    };
+  };
 }
 
 export type {
@@ -34,4 +55,5 @@ export type {
   IceBreakerMessage,
   MemeDropMessage,
   MatchCompatibilityMessage,
+  MatchUserActionMessage,
 };

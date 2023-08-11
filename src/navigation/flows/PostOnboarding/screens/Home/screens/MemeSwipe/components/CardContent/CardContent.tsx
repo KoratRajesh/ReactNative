@@ -24,7 +24,7 @@ const CardContent = ({
     />
   ) : (
     <Image
-      resizeMode="contain"
+      contentFit="contain"
       source={{ uri: contentUrl }}
       style={styles.media}
     />

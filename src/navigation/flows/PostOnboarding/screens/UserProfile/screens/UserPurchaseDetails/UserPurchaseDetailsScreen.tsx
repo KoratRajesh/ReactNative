@@ -1,0 +1,151 @@
+import { View } from 'react-native';
+import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors, dimensions } from '@foundation';
+import {
+  BackWithShaftIcon,
+  Divider,
+  ForwardIcon,
+  ScreenFrame,
+  StyledText,
+  TextButton,
+  TopNavIconButton,
+} from '@components';
+import type { Props } from './types';
+import { Image } from 'expo-image';
+import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
+import { formatDate } from '../../utils';
+
+const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
+  const { data } = useFetchAvailableItems();
+  const { data: name } = useUserDetailsQuery({
+    select: (state) => state.firstName,
+  });
+
+  const { top } = useSafeAreaInsets();
+  const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
+
+  if (!data) {
+    return <ScreenFrame />;
+  }
+
+  const navigateToPreviousScreen = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
+  const navigateToManageSubscriptionScreen = () => {
+    navigation.navigate('UserPurchaseManage');
+  };
+
+  return (
+    <ScreenFrame>
+      <View style={[styles.wrapper, wrapperStyles]}>
+        <View style={styles.titleWrapper}>
+          <TopNavIconButton
+            size="md"
+            icon={
+              <BackWithShaftIcon color={colors.blueTypo} size={dimensions[4]} />
+            }
+            onPress={navigateToPreviousScreen}
+          />
+          <StyledText variant="h2">Schmooze premium</StyledText>
+        </View>
+        <View style={styles.cardWrapper}>
+          <View style={styles.cardHeader}>
+            <Image
+              source={require('@images/user-profile/PremiumCrown.webp')}
+              style={styles.topIcon}
+            />
+            <View style={styles.headerTextView}>
+              <StyledText style={styles.text} variant="h3">
+                Hey {name}!
+              </StyledText>
+              <StyledText
+                style={[styles.text, { color: colors.onyxBlue }]}
+                variant="b1-m"
+              >
+                Here are the details of your Premium subscription
+              </StyledText>
+            </View>
+          </View>
+          <Divider color={colors.babyBlue} />
+          <View style={styles.cardDetails}>
+            <View style={[styles.validityWrapper, styles.premiumValidity]}>
+              <StyledText variant="h4">Active until:</StyledText>
+              <StyledText style={{ color: colors.onyxBlue }} variant="b1-m">
+                {formatDate(data.premiumDetails?.subscriptionEndDate as string)}
+              </StyledText>
+            </View>
+            <View style={styles.consumableWrapper}>
+              <View style={styles.consumableCard}>
+                <Image
+                  source={require('@images/user-profile/SuperlikeCircle.webp')}
+                  style={{ aspectRatio: 1, height: 32, alignSelf: 'center' }}
+                />
+                <View style={{ flexDirection: 'column', gap: 6 }}>
+                  <StyledText
+                    style={{ color: colors.shadyGreen }}
+                    variant="b2-m"
+                  >
+                    Superlike
+                  </StyledText>
+                  <StyledText
+                    style={{ color: colors.onyx, flexWrap: 'wrap', flex: 1 }}
+                    variant="b1-m"
+                  >
+                    {data.itemsAvailable.superlike < 10
+                      ? `0${data.itemsAvailable.superlike} left this week`
+                      : data.itemsAvailable.superlike + ' left this week'}
+                  </StyledText>
+                </View>
+              </View>
+              <View style={styles.consumableCard}>
+                <Image
+                  source={require('@images/user-profile/ThunderCircle.webp')}
+                  style={{ aspectRatio: 1, height: 32, alignSelf: 'center' }}
+                />
+                <View style={{ flexDirection: 'column', gap: 6 }}>
+                  <StyledText
+                    style={{ color: colors.shadyGreen }}
+                    variant="b2-m"
+                  >
+                    Compliment
+                  </StyledText>
+                  <StyledText
+                    style={{ color: colors.onyx, flexWrap: 'wrap' }}
+                    variant="b1-m"
+                  >
+                    {data.itemsAvailable.compliment < 10
+                      ? `0${data.itemsAvailable.compliment} left this week`
+                      : data.itemsAvailable.compliment + ' left this week'}
+                  </StyledText>
+                </View>
+              </View>
+            </View>
+            <View style={[styles.validityWrapper, styles.twoXValidity]}>
+              <Image
+                source={require('@images/user-profile/2xMeme.webp')}
+                style={{ aspectRatio: 1, height: 32 }}
+              />
+              <StyledText style={{ color: colors.shadyGreen }} variant="b1-m">
+                2x memes everyday
+              </StyledText>
+            </View>
+          </View>
+          <View style={{ alignSelf: 'center' }}>
+            <TextButton
+              colorScheme="blue"
+              icon={<ForwardIcon />}
+              label="Manage subscription"
+              size="md"
+              onPress={() => navigateToManageSubscriptionScreen()}
+            />
+          </View>
+        </View>
+      </View>
+    </ScreenFrame>
+  );
+};
+
+export default UserPurchaseDetailsScreen;

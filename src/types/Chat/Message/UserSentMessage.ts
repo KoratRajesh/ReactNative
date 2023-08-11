@@ -1,6 +1,7 @@
 import type { MessageBase } from './MessageBase';
 import type { Media } from '../Content';
 import type { Reaction } from '../MessageMeta';
+import { Compliment } from '@types';
 
 interface MediaMessage extends MessageBase {
   content: Media[];
@@ -28,11 +29,26 @@ interface ReplyTextMessage extends Omit<TextMessage, 'type'> {
   type: 'textReply';
 }
 
+interface MatchUserActionMessage extends MessageBase {
+  senderId: number;
+  type: 'matchUserAction';
+  meta: {
+    matchUserActions: {
+      compliments: Compliment[];
+      isSuperliked: boolean;
+    };
+  };
+  reactions: Reaction[];
+  // reply: TextMessage;
+  content: string;
+}
+
 type UserSentMessage =
   | MediaMessage
   | ReplyMediaMessage
   | TextMessage
-  | ReplyTextMessage;
+  | ReplyTextMessage
+  | MatchUserActionMessage;
 
 export type {
   MediaMessage,
@@ -40,4 +56,5 @@ export type {
   ReplyTextMessage,
   TextMessage,
   UserSentMessage,
+  MatchUserActionMessage,
 };

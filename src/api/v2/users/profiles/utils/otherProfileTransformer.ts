@@ -48,6 +48,7 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
         rightSwipes: other_user_profile.ugc_user_data.right_swipes,
         state: other_user_profile.ugc_user_data.state,
         totalMemes: other_user_profile.ugc_user_data.total_memes,
+        type: other_user_profile.ugc_user_data.type,
       },
       userId: other_user_profile.user_id,
       userMedia: other_user_profile.user_media.map((media) => {

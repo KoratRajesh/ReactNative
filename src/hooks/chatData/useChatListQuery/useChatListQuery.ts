@@ -140,7 +140,6 @@ function useChatListQuery({
 
         // TODO: Handle cases of archived/deleted chatrooms.
         snapshot.docChanges().forEach(async (changedSnapshot) => {
-          console.log('changedSnapshot', chatListType, chatRoomTypeValue);
           const updatedRoomRaw = changedSnapshot.doc.data() as ChatRoomRaw;
           const isArchiveRoom =
             updatedRoomRaw.archived?.includes(userId) ?? false;

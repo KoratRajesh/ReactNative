@@ -1,0 +1,292 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  Divider,
+  ScreenFrame,
+  Show,
+} from '@components';
+import { colors, dimensions } from '@foundation';
+import { Modal, View } from 'react-native';
+import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  BingeList,
+  Header,
+  PhotoDump,
+  Playlist,
+  PovMemes,
+  Prompt,
+} from './components';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useMatchSuggestionsQuery,
+  useReactToMatchMutation,
+} from '@hooks';
+import { MatchProfile, Props, ScrollToComponent, ViewOffsets } from './types';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { SchmoozedYouSheet } from '../MatchSuggestion/components';
+import { Compliment } from '@types';
+import { StackActions } from '@react-navigation/native';
+import { ComingSoonModal } from '../UserProfile/screens/UserProfileOverview/components';
+
+const MatchRizz = ({ navigation, route }: Props) => {
+  const { data: availableItems } = useFetchAvailableItems();
+  const { top, bottom } = useSafeAreaInsets();
+  const wrapperStyles = {
+    paddingTop: Math.max(top, dimensions[12]),
+    paddingBottom: Math.max(bottom, dimensions[5]),
+  };
+
+  const { data: matchList } = useMatchSuggestionsQuery({
+    select: (state) =>
+      route.params.rizzedFrom === 'profileRec'
+        ? state.pendingMatchList
+        : state.schmoozedYouMatchList,
+  });
+
+  const { data: isMonetizationEnabled } = useFetchInitData({
+    select: (data) => data.isMonetizationEnabled,
+  });
+
+  const { mutate } = useReactToMatchMutation();
+
+  const [offsets, setOffsets] = useState<{ [key: string]: ViewOffsets }>({});
+  const scrollRef = useRef<KeyboardAwareScrollView>(null);
+  const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
+  const [compliments, setCompliments] = useState<Compliment[]>();
+  const [comingSoonModalVisible, setComingSoonModalVisible] = useState(false);
+  const schmoozedYouRef = useRef<BottomSheetRef>(null);
+
+  const getHasData = (field?: string | Array<unknown>) => {
+    return !!field && field.length > 0;
+  };
+
+  const navigateToPrevScreen = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
+
+  const setOffsetsState = (
+    component: ScrollToComponent,
+    event: ViewOffsets
+  ) => {
+    setOffsets({ ...offsets, [component]: event });
+  };
+  const scrollToComponent = useCallback(
+    (component: ScrollToComponent) => {
+      if (offsets[component]) {
+        const { y } = offsets[component];
+
+        scrollRef.current?.scrollToPosition(0, y, true);
+      }
+    },
+    [offsets]
+  );
+
+  useEffect(() => {
+    setTimeout(() => {
+      scrollToComponent(route.params.component);
+    }, 200);
+  }, [route.params, scrollToComponent]);
+  useEffect(() => {
+    if (matchList) {
+      setLocalMatchData(matchList[0]);
+    }
+  }, [matchList]);
+
+  if (!localMatchData) {
+    return null;
+  }
+
+  const name = localMatchData ? localMatchData.otherUserProfile.firstName : '';
+  const { component, index } = route.params;
+
+  const getScrollToIndex = (section: ScrollToComponent) => {
+    return component === section && index ? index : -1;
+  };
+  const scrollToInput = (reactNode) => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollToFocusedInput(reactNode, 150);
+    }
+  };
+  const onDismiss = () => {
+    mutate({
+      matchId: localMatchData.otherUserProfile.userId,
+      status: 'compliment',
+      userActions: {
+        compliments,
+      },
+    });
+    navigation.dispatch(StackActions.popToTop());
+  };
+
+  const reactToMatch = (compliment: Compliment) => {
+    if (!isMonetizationEnabled) {
+      setComingSoonModalVisible(true);
+    } else {
+      if (availableItems && availableItems.itemsAvailable.compliment < 1) {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: { groupType: 'COMPLIMENT', isSwipeable: false },
+        });
+      } else {
+        const compliments: Compliment[] = [];
+        compliments.push(compliment);
+        schmoozedYouRef.current?.present();
+        setTimeout(() => {
+          schmoozedYouRef.current?.dismiss();
+        }, 2500);
+        setCompliments(compliments);
+      }
+    }
+  };
+
+  return (
+    <BottomSheetProvider>
+      <ScreenFrame colors={[colors.white, colors.white]}>
+        <View style={[styles.wrapper, wrapperStyles]}>
+          <Header navigateToPrevScreen={navigateToPrevScreen} />
+          <KeyboardAwareScrollView
+            ref={scrollRef}
+            contentContainerStyle={styles.innerWrapper}
+            extraScrollHeight={50}
+            keyboardDismissMode="none" // to avoid keyboard dismiss by drag
+            keyboardShouldPersistTaps={'always'}
+            scrollEventThrottle={8} // to handle smooth scroll of the scrollview
+            showsVerticalScrollIndicator={false}
+          >
+            <View
+              onLayout={(event) => {
+                const { height, y } = event.nativeEvent.layout;
+                setOffsetsState('photoDump', { height, y });
+              }}
+            >
+              <PhotoDump
+                index={getScrollToIndex('photoDump')}
+                name={name}
+                photos={localMatchData.otherUserProfile.userMedia}
+                reactToMatch={reactToMatch}
+                onFocused={scrollToInput}
+              />
+            </View>
+            <SectionDivider />
+            <View
+              onLayout={(event) => {
+                const { height, y } = event.nativeEvent.layout;
+                setOffsetsState('povMemes', { height, y });
+              }}
+            >
+              <PovMemes
+                index={getScrollToIndex('povMemes')}
+                name={name}
+                povMemes={localMatchData.matchCompatibility.pov}
+                reactToMatch={reactToMatch}
+                onFocused={scrollToInput}
+              />
+            </View>
+            <Show
+              when={
+                getHasData(localMatchData.otherUserProfile.bio) &&
+                getHasData(localMatchData.otherUserProfile.prompt)
+              }
+            >
+              <>
+                <SectionDivider />
+                <View
+                  onLayout={(event) => {
+                    const { height, y } = event.nativeEvent.layout;
+                    setOffsetsState('prompts', { height, y });
+                  }}
+                >
+                  <Prompt
+                    answer={localMatchData.otherUserProfile.bio}
+                    name={name}
+                    prompt={localMatchData.otherUserProfile.prompt}
+                    reactToMatch={reactToMatch}
+                    onFocused={scrollToInput}
+                  />
+                </View>
+              </>
+            </Show>
+            <Show when={getHasData(localMatchData.otherUserProfile.watchlist)}>
+              <>
+                <SectionDivider />
+                <View
+                  onLayout={(event) => {
+                    const { height, y } = event.nativeEvent.layout;
+                    setOffsetsState('watchList', { height, y });
+                  }}
+                >
+                  <BingeList
+                    bingeList={localMatchData.otherUserProfile.watchlist}
+                    index={getScrollToIndex('watchList')}
+                    name={name}
+                    reactToMatch={reactToMatch}
+                    onFocused={scrollToInput}
+                  />
+                </View>
+              </>
+            </Show>
+            <Show when={getHasData(localMatchData.otherUserProfile.artists)}>
+              <>
+                <SectionDivider />
+                <View
+                  onLayout={(event) => {
+                    const { height, y } = event.nativeEvent.layout;
+                    setOffsetsState('artists', { height, y });
+                  }}
+                >
+                  <Playlist
+                    index={getScrollToIndex('artists')}
+                    name={name}
+                    playlist={localMatchData.otherUserProfile.artists}
+                    reactToMatch={reactToMatch}
+                    onFocused={scrollToInput}
+                  />
+                </View>
+              </>
+            </Show>
+          </KeyboardAwareScrollView>
+        </View>
+        <BottomSheet
+          ref={schmoozedYouRef}
+          backgroundStyle={{ backgroundColor: colors.tidalGreen }}
+          enablePanDownToClose={false}
+          snapPoints={['100%']}
+          onDismiss={onDismiss}
+        >
+          <SchmoozedYouSheet
+            metaText={`Compliment sent! It’s their turn now :)`}
+            name={
+              localMatchData ? localMatchData.otherUserProfile.firstName : ''
+            }
+            photoUrl={
+              localMatchData
+                ? localMatchData.otherUserProfile.userMedia[0].photoUrl
+                : ''
+            }
+          />
+        </BottomSheet>
+        <Modal
+          transparent
+          animationType="fade"
+          visible={comingSoonModalVisible}
+        >
+          <ComingSoonModal onClose={() => setComingSoonModalVisible(false)} />
+        </Modal>
+      </ScreenFrame>
+    </BottomSheetProvider>
+  );
+};
+
+export default MatchRizz;
+
+const SectionDivider = () => (
+  <View style={{ marginTop: 8, paddingHorizontal: 20 }}>
+    <Divider color={colors.dividerBlue} />
+  </View>
+);

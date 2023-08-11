@@ -440,7 +440,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         enableDismissOnClose={false}
         enableHandlePanningGesture={false}
         enablePanDownToClose={false}
-        pressBehaviour="none"
+        // pressBehaviour="none"
       >
         <ForceUpdateBottomSheetContent
           header={forceUpdate?.header ?? ''}

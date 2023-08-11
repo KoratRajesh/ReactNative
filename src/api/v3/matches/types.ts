@@ -1,4 +1,5 @@
-import { Gender } from '@types';
+import { ComplimentRaw, Gender } from '@types';
+import { CamelCasedPropertiesDeep } from 'type-fest';
 
 interface GetAllMatchesAPIPayload {
   abortSignal?: AbortSignal;
@@ -45,6 +46,12 @@ interface MatchRaw {
   other_user_profile: OtherUserProfileRaw;
   match_details: MatchDetailsRaw;
   match_compatibility: MatchCompatibilityRaw;
+  match_user_actions: MatchUserActionsRaw;
+}
+
+interface MatchUserActionsRaw {
+  compliments: ComplimentRaw[];
+  is_superliked: boolean;
 }
 
 interface MatchCompatibilityRaw {
@@ -119,12 +126,16 @@ interface WatchlistRaw {
   title: string;
   name: string;
   thumbnail_url: string;
-  type: string;
+  type: 'movies' | 'tv_shows';
 }
+
+type MatchUserActions = CamelCasedPropertiesDeep<MatchUserActionsRaw>;
 
 export {
   GetAllMatchesAPIPayload,
   GetAllMatchesAPIResponse,
   MatchRaw,
   MatchWidgetRaw,
+  MatchUserActionsRaw,
+  MatchUserActions,
 };

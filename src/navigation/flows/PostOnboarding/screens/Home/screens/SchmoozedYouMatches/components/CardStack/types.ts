@@ -8,6 +8,13 @@ export interface Props {
   openUgcSheet: () => void;
 }
 
+export type ScrollToComponent =
+  | 'povMemes'
+  | 'photoDump'
+  | 'prompts'
+  | 'watchList'
+  | 'artists';
+
 export interface SwipeableCardProps {
   data: MatchData;
   position: number;

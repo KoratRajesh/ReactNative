@@ -1,11 +1,12 @@
-import { View } from 'react-native';
-import Animated, {
-  useAnimatedRef,
-  useScrollViewOffset,
-} from 'react-native-reanimated';
+import { Dimensions, Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Header } from './components';
+import {
+  ComingSoonModal,
+  Header,
+  MonetizationCard,
+  PremiumCard,
+} from './components';
 import {
   BottomSheet,
   BottomSheetProvider,
@@ -15,20 +16,35 @@ import {
 } from '@components';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
-import { useFetchInitData, useFetchMemeOfficerData } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchMemeOfficerData,
+  useInviteSwipeContent,
+} from '@hooks';
 import type { Props } from './types';
 import { CreateHandleBottomSheet } from './components';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { ScrollView } from 'react-native-gesture-handler';
+import { useSharedValue } from 'react-native-reanimated';
 
 // Duration of each frame if the app is run in 60 FPS.
-const SINGLE_FRAME_DURATION_IN_MS = 16;
+const SPACING_FOR_CARD_INSET = Dimensions.get('window').width * 0.1 - 15;
+const CARD_WIDTH = Dimensions.get('window').width * 0.8;
 
 const UserProfileOverviewScreen = ({ navigation }: Props) => {
   const handleSheetRef = useRef<BottomSheetRef>(null);
   const { bottom } = useSafeAreaInsets();
+  useInviteSwipeContent();
+  const { data: isMonetizationEnabled } = useFetchInitData({
+    select: (data) => data.isMonetizationEnabled,
+  });
+  const { data: hasPremium } = useFetchAvailableItems({
+    select: (data) => data.hasPremium,
+  });
   const wrapperStyle = { paddingBottom: Math.max(dimensions[10], bottom) };
   const { data: user } = useFetchMemeOfficerData({
     select: (data) => data.ugcUser,
@@ -38,9 +54,8 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
-
-  const scrollViewRef = useAnimatedRef<Animated.ScrollView>();
-  const scrollOffset = useScrollViewOffset(scrollViewRef);
+  const [comingSoonModalVisible, setComingSoonModalVisible] = useState(false);
+  const scrollOffset = useSharedValue(0);
 
   const navigateToCreateHandle = () => {
     handleSheetRef.current?.present();
@@ -80,20 +95,75 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
     navigateToMemeProfile();
   };
 
+  const navigateToPricing = (
+    groupType:
+      | 'ALL'
+      | 'COMPLIMENT'
+      | 'SUPERLIKE'
+      | 'TWO_X_MEMES'
+      | 'SUBSCRIPTION'
+  ) => {
+    if (!isMonetizationEnabled) {
+      setComingSoonModalVisible(true);
+    } else {
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: { groupType: groupType, isSwipeable: true },
+      });
+    }
+  };
+
+  const onPressPremiumCard = () => {
+    if (!isMonetizationEnabled) {
+      setComingSoonModalVisible(true);
+    } else {
+      if (hasPremium) {
+        navigation.navigate('UserPurchaseDetails');
+      } else {
+        navigateToPricing('ALL');
+      }
+    }
+  };
+
   return (
     <BottomSheetProvider>
       <ScreenFrame>
         <View style={styles.wrapper}>
-          <View style={styles.headerWrapper}>
-            <Header scrollOffset={scrollOffset} />
-          </View>
-          <Animated.ScrollView
-            ref={scrollViewRef}
-            contentContainerStyle={[wrapperStyle, styles.listWrapper]}
-            decelerationRate="fast"
-            scrollEnabled={false}
-            scrollEventThrottle={SINGLE_FRAME_DURATION_IN_MS}
-          >
+          <Header scrollOffset={scrollOffset} />
+          <View style={[wrapperStyle, styles.listWrapper]}>
+            <ScrollView
+              centerContent
+              horizontal
+              pagingEnabled
+              contentContainerStyle={styles.monetizationWrapper}
+              decelerationRate={0}
+              showsHorizontalScrollIndicator={false}
+              snapToAlignment="center"
+              snapToInterval={CARD_WIDTH + SPACING_FOR_CARD_INSET}
+            >
+              {/* Premium cards start */}
+              <Pressable onPress={onPressPremiumCard}>
+                <PremiumCard
+                  hasPremium={hasPremium ?? false}
+                  navigateToPricing={() =>
+                    navigation.navigate('UserPurchaseDetails')
+                  }
+                />
+              </Pressable>
+              <MonetizationCard
+                icon={require('@images/user-profile/SuperlikeCircle.webp')}
+                metaText="Really like someone? Use Superlike to let them know :)"
+                title="SUPERLIKE"
+                onPress={() => navigateToPricing('SUPERLIKE')}
+              />
+              <MonetizationCard
+                icon={require('@images/user-profile/ThunderCircle.webp')}
+                metaText="Tell them why you like them before you match."
+                title="COMPLIMENT"
+                onPress={() => navigateToPricing('COMPLIMENT')}
+              />
+              {/* Premium cards end */}
+            </ScrollView>
             <View
               style={{
                 paddingHorizontal: dimensions[5],
@@ -115,7 +185,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
                 />
               </Show>
             </View>
-          </Animated.ScrollView>
+          </View>
         </View>
         <BottomSheet
           ref={handleSheetRef}
@@ -127,6 +197,23 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
             onSuccess={onSuccess}
           />
         </BottomSheet>
+        {comingSoonModalVisible ? (
+          <View
+            style={{
+              position: 'absolute',
+              height: '100%',
+              width: '100%',
+              backgroundColor: colors.transparent,
+            }}
+          />
+        ) : null}
+        <Modal
+          transparent
+          animationType="fade"
+          visible={comingSoonModalVisible}
+        >
+          <ComingSoonModal onClose={() => setComingSoonModalVisible(false)} />
+        </Modal>
       </ScreenFrame>
     </BottomSheetProvider>
   );

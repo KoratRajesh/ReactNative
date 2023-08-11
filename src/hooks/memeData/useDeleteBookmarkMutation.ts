@@ -41,7 +41,6 @@ const useBookmarkMemeMutation = ({
       Logger.error({ error: error as Error });
     },
     onSuccess: (data, { bookmarkId }, context) => {
-      console.log('success');
       queryClient.setQueryData<{
         pages: { bookmarks: Bookmark[] }[];
         pageParams: unknown[];
@@ -57,7 +56,6 @@ const useBookmarkMemeMutation = ({
           pageParams: oldData.pageParams,
         };
       });
-      console.log('success2');
       if (onSuccess) {
         onSuccess(data, { bookmarkId }, context);
       }

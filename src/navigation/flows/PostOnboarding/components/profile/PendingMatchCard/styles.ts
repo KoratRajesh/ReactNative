@@ -18,7 +18,6 @@ const styles = StyleSheet.create({
   floatingButtonIcon: {
     aspectRatio: 1 / 1,
     height: dimensions[8],
-    // left: 14,
   },
   gradientFooter: {
     backgroundColor: colors.red,

@@ -18,8 +18,9 @@ import type {
   Props,
   UserSentMessageWithGestureProps,
 } from './types';
+import { HumorMatchCard } from '@navigation/flows/PostOnboarding/screens/MatchProfile/components';
 
-const Message = ({ data, ...props }: Props) => {
+const Message = ({ data, otherUserName, avatarUrl, ...props }: Props) => {
   // TODO: Handle other type cases.
   switch (data.type) {
     case 'dateStamp':
@@ -28,7 +29,28 @@ const Message = ({ data, ...props }: Props) => {
     case 'mediaReply':
     case 'text':
     case 'textReply':
-      return <UserSentMessageWithGesture message={data} {...props} />;
+    case 'matchUserAction':
+      return (
+        <UserSentMessageWithGesture
+          message={data}
+          {...props}
+          otherUserName={otherUserName}
+        />
+      );
+    case 'matchCompatibility':
+      return (
+        <HumorMatchCard
+          matchID={123}
+          matchName={otherUserName}
+          matchProfilePhoto={avatarUrl}
+          povDetails={data.meta.matchCompatibilityCard.pov}
+          variant="blue"
+          humorScore={parseInt(
+            data.meta.matchCompatibilityCard.humorMatchPercentage
+          )}
+        />
+      );
+
     default:
       // TODO: Remove this when other types are added.
       return <StyledText>{data.type}</StyledText>;

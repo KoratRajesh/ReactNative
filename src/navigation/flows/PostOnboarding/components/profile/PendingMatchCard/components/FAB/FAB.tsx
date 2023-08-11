@@ -25,6 +25,7 @@ const FAB = ({
   floatingButtonOpacity,
   isModalVisible,
   onModalPress,
+  navigateToRizz,
 }: Props) => {
   const carouselRef = useRef<ICarouselInstance>(null);
   const widthValue = useSharedValue(60); // Initial width set to 60
@@ -48,15 +49,25 @@ const FAB = ({
     };
   });
 
+  const onPress = () => {
+    if (showRizz) {
+      navigateToRizz();
+    } else {
+      onModalPress();
+    }
+  };
+
   useEffect(() => {
-    widthValue.value = withTiming(showRizz ? 150 : 60, { duration });
-    translationX.value = withTiming(showRizz ? 0 : 100, { duration });
-  }, [showRizz, translationX, widthValue]);
+    if (!isModalVisible) {
+      widthValue.value = withTiming(showRizz ? 150 : 60, { duration });
+      translationX.value = withTiming(showRizz ? 0 : 100, { duration });
+    }
+  }, [isModalVisible, showRizz, translationX, widthValue]);
 
   return (
     <AnimatedPressable
       style={[styles.floatingButton, floatingButtonStyle, { aspectRatio: 1 }]}
-      onPress={onModalPress}
+      onPress={onPress}
     >
       <LinearGradient
         colors={['#0D476E', '#042337']}

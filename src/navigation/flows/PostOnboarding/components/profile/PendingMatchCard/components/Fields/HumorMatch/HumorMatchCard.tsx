@@ -35,6 +35,7 @@ import { useAssets } from 'expo-asset';
 import { AVPlaybackStatus, ResizeMode, Video } from 'expo-av';
 
 import AnimatedLottieView from 'lottie-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const HumorMatchCard = ({
   variant,
@@ -46,6 +47,7 @@ const HumorMatchCard = ({
   setShowRive,
   showRive,
   povAnimationComplete,
+  onSnapToItem,
 }: Props) => {
   const { data: selfPhoto } = useUserDetailsQuery({
     select: (data) => data.userMedia,
@@ -117,8 +119,6 @@ const HumorMatchCard = ({
   const { data } = useVideoPlayQuery();
 
   useEffect(() => {
-    console.log(data, 'videoPlay');
-
     if (videoRef.current && !!data) {
       setTimeout(() => {
         videoRef.current?.playAsync();
@@ -146,7 +146,6 @@ const HumorMatchCard = ({
 
       if (progressValue > 1 && started == 1) {
         started = 0;
-        console.log('progressValue', progressValue);
         setTimeout(() => {
           // hideVideo();
           setShowVideo(false);
@@ -191,39 +190,56 @@ const HumorMatchCard = ({
           });
           openModal(index - 1);
         };
-
         if (index != 0) {
           return (
-            <View style={styles.povContainer}>
+            <View style={{ flex: 1 }}>
+              <View style={styles.povContainer}>
+                <Pressable
+                  style={styles.previousButton}
+                  onPress={onPressPrev}
+                />
+                <Pressable
+                  style={styles.nextButton}
+                  onPress={() => onPressNext(index)}
+                />
+                <View style={styles.fullScreenIcon}>
+                  <IconButton
+                    colorScheme="white"
+                    size="sm"
+                    icon={
+                      <FullScreenIcon
+                        color={colors.black}
+                        size={dimensions[4]}
+                      />
+                    }
+                    onPress={showModal}
+                  />
+                </View>
+                <Image
+                  blurRadius={75}
+                  contentFit="cover"
+                  source={povDetails[index - 1].contentUrl}
+                  style={{
+                    ...StyleSheet.absoluteFillObject,
+                    borderTopLeftRadius: 12,
+                    borderTopRightRadius: 12,
+                  }}
+                />
+                <Image
+                  contentFit="contain"
+                  source={povDetails[index - 1].contentUrl}
+                  style={styles.povMeme}
+                />
+              </View>
               <View style={styles.upperDodgeContainer}>
                 <Image
-                  source={require('@images/match-recommendation-screen/Dodge.webp')}
+                  source={require('@images/match-recommendation-screen/starssdodge.webp')}
                   style={styles.dodgeImage}
                 />
                 <StyledText style={styles.dodgeText} variant="h4">
                   {povDetails[index - 1].prompt}
                 </StyledText>
               </View>
-              <Pressable style={styles.previousButton} onPress={onPressPrev} />
-              <Pressable
-                style={styles.nextButton}
-                onPress={() => onPressNext(index)}
-              />
-              <View style={styles.fullScreenIcon}>
-                <IconButton
-                  colorScheme="white"
-                  size="sm"
-                  icon={
-                    <FullScreenIcon color={colors.black} size={dimensions[4]} />
-                  }
-                  onPress={showModal}
-                />
-              </View>
-              <Image
-                contentFit="contain"
-                source={povDetails[index - 1].contentUrl}
-                style={styles.povMeme}
-              />
             </View>
           );
         } else {
@@ -234,6 +250,15 @@ const HumorMatchCard = ({
               source={backgroundImage}
               style={styles.backgroundContainer}
             >
+              <LinearGradient
+                locations={[0, 0.0556, 0.0845]}
+                style={{ ...StyleSheet.absoluteFillObject }}
+                colors={[
+                  'rgba(0, 0, 0, 0.414)',
+                  'rgba(0, 0, 0, 0.078)',
+                  'rgba(0, 0, 0, 0)',
+                ]}
+              />
               {!showContent ? (
                 <AnimatedView
                   style={{
@@ -288,7 +313,7 @@ const HumorMatchCard = ({
               >
                 <View style={styles.lowerDodgeContainer}>
                   <Image
-                    source={require('@images/match-recommendation-screen/Dodge.webp')}
+                    source={require('@images/match-recommendation-screen/starssdodge.webp')}
                     style={styles.dodgeImage}
                   />
                   <StyledText style={styles.dodgeText} variant="h4">
@@ -313,9 +338,6 @@ const HumorMatchCard = ({
                         }
                   }
                   onPlaybackStatusUpdate={updatePlaybackProgress}
-                  onLoad={() => {
-                    console.log('onLoad');
-                  }}
                 />
               </Show>
 
@@ -344,6 +366,7 @@ const HumorMatchCard = ({
           );
         }
       }}
+      onSnapToItem={onSnapToItem}
       onScrollStart={() => {
         setShowTapLottie(false);
       }}

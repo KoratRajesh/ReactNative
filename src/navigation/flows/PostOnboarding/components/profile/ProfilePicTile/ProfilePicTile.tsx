@@ -11,6 +11,7 @@ import styles from './styles';
 import { colors } from '@foundation';
 
 import type { Props } from './types';
+import { ComplimentCard } from '../PendingMatchCard/components';
 
 const TRANSPARENT_COLORS = [colors.transparent, colors.transparent];
 const COLORS = [
@@ -24,47 +25,53 @@ const ProfilePicTile = ({
   url,
   openUgcSheet,
   showUGCBadge,
+  compliment,
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
   const visibleGradient = isImageLoaded ? COLORS : TRANSPARENT_COLORS;
 
   return (
-    <View style={styles.wrapper}>
-      <Show when={showUGCBadge}>
-        <Pressable
-          style={{
-            paddingRight: 45,
-            paddingBottom: 45,
-            position: 'absolute',
-            left: 12,
-            top: 20,
-            zIndex: 4,
-          }}
-          onPress={openUgcSheet}
-        >
-          <Image
-            source={
-              'https://res.cloudinary.com/schmooze/image/upload/v1689060734/app-assets/ugc_fc_badge_rstznr.png'
-            }
+    <View>
+      <View style={styles.wrapper}>
+        <Show when={showUGCBadge}>
+          <Pressable
             style={{
-              width: 32,
-              height: 32,
+              paddingRight: 45,
+              paddingBottom: 45,
+              position: 'absolute',
+              left: 12,
+              top: 20,
+              zIndex: 4,
             }}
-          />
-        </Pressable>
+            onPress={openUgcSheet}
+          >
+            <Image
+              source={
+                'https://res.cloudinary.com/schmooze/image/upload/v1689060734/app-assets/ugc_fc_badge_rstznr.png'
+              }
+              style={{
+                width: 32,
+                height: 32,
+              }}
+            />
+          </Pressable>
+        </Show>
+        <Image
+          contentFit="cover"
+          source={url}
+          style={styles.image}
+          onLoad={markImageAsLoaded}
+        />
+        <Show when={!isImageLoaded}>
+          <View style={[styles.image, styles.imageFallback]} />
+        </Show>
+        <LinearGradient colors={visibleGradient} style={styles.gradient}>
+          {children}
+        </LinearGradient>
+      </View>
+      <Show when={!!compliment}>
+        <ComplimentCard compliment={compliment!} />
       </Show>
-      <Image
-        contentFit="cover"
-        source={url}
-        style={styles.image}
-        onLoad={markImageAsLoaded}
-      />
-      <Show when={!isImageLoaded}>
-        <View style={[styles.image, styles.imageFallback]} />
-      </Show>
-      <LinearGradient colors={visibleGradient} style={styles.gradient}>
-        {children}
-      </LinearGradient>
     </View>
   );
 };

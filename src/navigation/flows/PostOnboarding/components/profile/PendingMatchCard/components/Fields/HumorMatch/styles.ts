@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   background: { ...StyleSheet.absoluteFillObject },
-  backgroundContainer: { aspectRatio: 3 / 4, borderRadius: dimensions[3] },
+  backgroundContainer: { aspectRatio: 335 / 440, borderRadius: dimensions[3] },
   backgroundImageContainer: { borderRadius: dimensions[3] },
   compatibilityContainer: {
     alignItems: 'center',
@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
   },
   container: { borderRadius: dimensions[3], flex: 1, gap: dimensions[6] },
   coverImage: { ...StyleSheet.absoluteFillObject },
-  dodgeImage: { height: 42, width: 50 },
+  dodgeImage: { aspectRatio: 1 / 1, height: 36 },
   dodgeText: {
     alignSelf: 'center',
     color: colors.white,
@@ -21,6 +21,7 @@ const styles = StyleSheet.create({
   },
   fullScreenIcon: {
     bottom: dimensions[2.5],
+    opacity: 0.52,
     position: 'absolute',
     right: dimensions[2.5],
     zIndex: 3,
@@ -50,11 +51,11 @@ const styles = StyleSheet.create({
     top: dimensions[3],
   },
   povContainer: {
-    backgroundColor: colors.black,
-    borderRadius: dimensions[3],
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
     flex: 1,
   },
-  povMeme: { borderRadius: dimensions[3], flex: 1 },
+  povMeme: { flex: 1, marginHorizontal: 20 },
   previousButton: {
     aspectRatio: 1 / 5,
     height: '100%',
@@ -68,11 +69,12 @@ const styles = StyleSheet.create({
   },
   upperDodgeContainer: {
     alignItems: 'center',
+    backgroundColor: colors.black,
+    borderBottomLeftRadius: 12,
+    borderBottomRightRadius: 12,
     flexDirection: 'row',
     gap: dimensions[2],
-    paddingBottom: dimensions[3],
-    paddingHorizontal: dimensions[5],
-    paddingTop: dimensions[10],
+    padding: 12,
   },
   vectorContainer: {
     alignSelf: 'center',
