@@ -1,3 +1,5 @@
+// TODO: Handle showing modal when there is an error in purchase
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Dimensions, Modal, View } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
@@ -353,7 +355,6 @@ export default PricingScreen;
           );
         });
     } else {
-      // TODO: implement for ios
       purchaseSubscription = purchaseUpdatedListener((purchase) =>
         handlePayment(purchase)
       );
