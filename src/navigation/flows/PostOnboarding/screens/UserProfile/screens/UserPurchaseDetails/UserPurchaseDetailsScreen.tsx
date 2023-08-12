@@ -88,7 +88,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                     style={{ color: colors.shadyGreen }}
                     variant="b2-m"
                   >
-                    Superlike
+                    Supervibe
                   </StyledText>
                   <StyledText
                     style={{ color: colors.onyx, flexWrap: 'wrap', flex: 1 }}

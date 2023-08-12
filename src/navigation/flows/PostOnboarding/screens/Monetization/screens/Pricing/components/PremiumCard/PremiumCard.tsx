@@ -17,7 +17,7 @@ const PremiumCard = () => {
             style={styles.icon}
           />
           <StyledText style={styles.consumableTitle} variant="b2-m">
-            5 Superlikes per week
+            5 Supervibes per week
           </StyledText>
         </View>
         <View style={styles.consumable}>
@@ -26,7 +26,7 @@ const PremiumCard = () => {
             style={styles.icon}
           />
           <StyledText style={styles.consumableTitle} variant="b2-m">
-            5 Superlikes per week
+            5 Supervibes per week
           </StyledText>
         </View>
       </View>

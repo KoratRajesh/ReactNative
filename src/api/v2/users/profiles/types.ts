@@ -48,6 +48,12 @@ interface WatchlistItemRawData {
   type: string;
 }
 
+interface BadgeRawData {
+  id: number;
+  type: string;
+  url: string;
+}
+
 interface WatchlistPayloadData {
   entities: Array<{
     external_id: number;
@@ -77,6 +83,7 @@ interface BaseUserProfileRawData {
   user_media: UserMediaRawData[];
   watchlist: WatchlistItemRawData[];
   work: string;
+  badges: BadgeRawData[];
   is_profile_verified: boolean;
 }
 

@@ -5,7 +5,7 @@ import { validateNonEmptyUserField } from '@utils';
 import { UserProfile } from '@types';
 
 // 'prompt' removed because 'bio' and 'prompt' constitute the same field.
-const progressKeys: Array<keyof Omit<UserProfile, 'prompt'>> = [
+const progressKeysWithVerification: Array<keyof Omit<UserProfile, 'prompt'>> = [
   'artists',
   'bio',
   'dob',
@@ -13,11 +13,14 @@ const progressKeys: Array<keyof Omit<UserProfile, 'prompt'>> = [
   'userMedia',
   'gender',
   'isProfileVerified',
-  'pronouns',
   'school',
   'watchlist',
   'work',
 ];
+
+const progressKeys = progressKeysWithVerification.filter(
+  (key) => !(key == 'isProfileVerified')
+);
 
 const useUserDetailsPercentComplete = () => {
   const { data, isPlaceholderData } = useUserDetailsQuery({
@@ -26,7 +29,8 @@ const useUserDetailsPercentComplete = () => {
 
   if (!isPlaceholderData && data) {
     let completedCount = 0;
-    progressKeys.forEach((key) => {
+    let isOptionalPresent = false;
+    progressKeysWithVerification.forEach((key) => {
       const fieldData = data[key];
 
       if (key == 'isProfileVerified' && fieldData == true) {
@@ -37,13 +41,32 @@ const useUserDetailsPercentComplete = () => {
         return;
       }
 
+      if (key == 'work' && validateNonEmptyUserField(fieldData)) {
+        isOptionalPresent = true;
+      }
+      if (key == 'school' && validateNonEmptyUserField(fieldData)) {
+        isOptionalPresent = true;
+      }
+
       if (validateNonEmptyUserField(fieldData)) {
         ++completedCount;
       }
     });
-
+    if (isOptionalPresent) {
+      if (
+        !(
+          validateNonEmptyUserField(data['work']) &&
+          validateNonEmptyUserField(data['school'])
+        )
+      ) {
+        console.log('adding extra');
+        completedCount = completedCount + 1;
+      }
+    }
     return {
-      percentComplete: Math.round((completedCount * 100) / progressKeys.length),
+      percentComplete: Math.round(
+        (completedCount * 100) / progressKeysWithVerification.length
+      ),
     };
   }
 
@@ -54,26 +77,39 @@ const useUserDetailsPercentCompleteWithoutVerification = () => {
   const { data, isPlaceholderData } = useUserDetailsQuery({
     notifyOnChangeProps: ['data'],
   });
-
+  let isOptionalPresent = false;
   if (!isPlaceholderData && data) {
     let completedCount = 0;
     progressKeys.forEach((key) => {
       const fieldData = data[key];
 
-      if (key === 'isProfileVerified') {
-        ++completedCount;
+      if (!fieldData || typeof fieldData === 'boolean') {
         return;
       }
 
-      if (!fieldData || typeof fieldData === 'boolean') {
-        return;
+      if (key == 'work' && validateNonEmptyUserField(fieldData)) {
+        isOptionalPresent = true;
+      }
+      if (key == 'school' && validateNonEmptyUserField(fieldData)) {
+        isOptionalPresent = true;
       }
 
       if (validateNonEmptyUserField(fieldData)) {
         ++completedCount;
       }
     });
-
+    console.log('isOptionalPresent', isOptionalPresent);
+    if (isOptionalPresent) {
+      if (
+        !(
+          validateNonEmptyUserField(data['work']) &&
+          validateNonEmptyUserField(data['school'])
+        )
+      ) {
+        console.log('adding extra');
+        completedCount = completedCount + 1;
+      }
+    }
     return {
       percentComplete: Math.round((completedCount * 100) / progressKeys.length),
     };

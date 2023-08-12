@@ -16,6 +16,8 @@ import {
   Show,
 } from '@components';
 
+import * as Haptics from 'expo-haptics';
+
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
@@ -76,6 +78,12 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
     });
   };
 
+  const navigateToEditProfile = () => {
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileEdit',
+    });
+  };
+
   const navigateToUgc = () => {
     if (!user) {
       return;
@@ -109,6 +117,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
   ) => {
     if (isMonetizationEnabled) {
       setComingSoonModalVisible(true);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } else {
       navigation.navigate('Monetization', {
         screen: 'Pricing',
@@ -120,6 +129,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
   const onPressPremiumCard = () => {
     if (!isMonetizationEnabled) {
       setComingSoonModalVisible(true);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } else {
       if (hasPremium) {
         navigation.navigate('UserPurchaseDetails');
@@ -135,6 +145,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
         <View style={styles.wrapper}>
           <Header scrollOffset={scrollOffset} />
           <ScrollView style={[wrapperStyle, styles.listWrapper]}>
+            <EarlyUserCard onPress={navigateToEditProfile} />
             <ScrollView
               centerContent
               horizontal
@@ -156,8 +167,8 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
               </Pressable>
               <MonetizationCard
                 icon={require('@images/user-profile/SuperlikeCircle.webp')}
-                metaText="Really like someone? Use Superlike to let them know :)"
-                title="SUPERLIKE"
+                metaText="Really like someone? Use Supervibe to let them know :)"
+                title="SUPERVIBE"
                 onPress={() => navigateToPricing('SUPERLIKE')}
               />
               <MonetizationCard
@@ -190,7 +201,6 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
                   />
                 </Show>
               </Show>
-              <EarlyUserCard />
             </View>
           </ScrollView>
         </View>

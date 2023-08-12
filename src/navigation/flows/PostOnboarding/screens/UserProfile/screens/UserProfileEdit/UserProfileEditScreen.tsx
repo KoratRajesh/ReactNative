@@ -11,6 +11,9 @@ import {
   BaseButton,
   OutlinedText,
 } from '@components';
+
+import * as Haptics from 'expo-haptics';
+
 import { Card, ProfileProgressBar } from './components';
 
 import { ToastProvider, useQueryClient } from '@providers';
@@ -63,6 +66,8 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
     select: (data) => data.userAppConfig,
   });
 
+  const { data: overallConfig } = useFetchInitData();
+
   const { percentComplete } = useUserDetailsPercentComplete();
 
   useEffect(() => {
@@ -71,6 +76,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
       if (!!config && !config.earlyUserModalShown && percentComplete == 100) {
         mutateAsync({ earlyUserModalShown: true });
         setIsEarlyUserModalOpen(true);
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
       }
     }
   }, [config, percentComplete, mutateAsync]);
@@ -110,27 +116,32 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
                 <StyledText variant="h2">Edit Profile</StyledText>
               </View>
             </View>
-            <View style={styles.earlyUserBadgeWrapper}>
-              <StyledText variant="b2-b">Get your early user badge</StyledText>
-              <StyledText
-                variant="c1-m"
-                style={{
-                  color: colors.onyx,
-                }}
-              >
-                Complete & verify your profile
-              </StyledText>
-              <Image
-                source={require('@images/user-profile-edit-screen/crown.webp')}
-                style={{
-                  position: 'absolute',
-                  right: 0,
-                  bottom: 0,
-                  height: dimensions[8],
-                  width: dimensions[8],
-                }}
-              />
-            </View>
+            {(data?.badges.length ?? 0) > 0 &&
+            overallConfig?.isEarlyUserFlowEnabled ? null : (
+              <View style={styles.earlyUserBadgeWrapper}>
+                <StyledText variant="b2-b">
+                  Get your early user badge
+                </StyledText>
+                <StyledText
+                  variant="c1-m"
+                  style={{
+                    color: colors.onyx,
+                  }}
+                >
+                  Complete & verify your profile
+                </StyledText>
+                <Image
+                  source={require('@images/user-profile-edit-screen/crown.webp')}
+                  style={{
+                    position: 'absolute',
+                    right: 0,
+                    bottom: 0,
+                    height: dimensions[8],
+                    width: dimensions[8],
+                  }}
+                />
+              </View>
+            )}
             <View style={styles.innerWrapper}>
               <ProfileProgressBar />
               <Card routeToProfileVerification={routeToProfileVerification} />
@@ -175,7 +186,7 @@ const EarlyUserBadgeModal = ({ onPressClose }) => {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: colors.black + convertBase100ToHex(40),
+        backgroundColor: colors.black + convertBase100ToHex(80),
         padding: 20,
       }}
       onPress={() => {
@@ -259,8 +270,10 @@ const EarlyUserBadgeModal = ({ onPressClose }) => {
                 // eslint-disable-next-line react-native/no-color-literals
                 style={{
                   color: '#F5FFD6',
+                  flex: 1,
+                  flexWrap: 'wrap',
                 }}
-              >{`You've won 1-week Schmooze Premium free!`}</StyledText>
+              >{`You can now enjoy Schmooze Premium for free!`}</StyledText>
             </LinearGradient>
           </View>
           <StyledText

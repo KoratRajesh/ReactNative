@@ -4,6 +4,7 @@ import type MemeSeed from './MemeSeed';
 import type ReviewState from './ReviewState';
 import type { MatchReason } from '../Match';
 import UserMedia from './UserMedia';
+import Badge from './Badge';
 
 interface BaseProfile {
   artists?: Artist[];
@@ -21,7 +22,7 @@ interface BaseProfile {
   school?: string;
   userId: number;
   userUuid: string;
-
+  badges: Badge[];
   userMedia: UserMedia[];
   work?: string;
   isProfileVerified: boolean;

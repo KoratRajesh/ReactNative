@@ -15,3 +15,4 @@ export type { MatchProfile, UserProfile } from './Profile';
 export { default as ReviewState } from './ReviewState';
 export { default as UserMedia } from './UserMedia';
 export * from './OtherUserProfile';
+export { default as Badge } from './Badge';
