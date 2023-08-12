@@ -2,7 +2,18 @@ import { StyleSheet } from 'react-native';
 
 import { dimensions, gridSystem } from '@foundation';
 
+const YELLOW_COLOR = '#FFF7D9';
+
 const styles = StyleSheet.create({
+  earlyUserBadgeWrapper: {
+    alignContent: 'center',
+    backgroundColor: YELLOW_COLOR,
+    borderRadius: dimensions[3],
+    gap: dimensions[1],
+    marginHorizontal: dimensions[4],
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[3],
+  },
   headerWrapper: {
     alignItems: 'center',
     flexDirection: 'row',

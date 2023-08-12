@@ -5,7 +5,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Header } from './components';
+import { EarlyUserCard, Header } from './components';
 import {
   BottomSheet,
   BottomSheetProvider,
@@ -114,6 +114,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
                   }}
                 />
               </Show>
+              <EarlyUserCard />
             </View>
           </Animated.ScrollView>
         </View>

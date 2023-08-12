@@ -17,9 +17,7 @@ import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
-  CrossIcon,
   BaseButton,
-  IconButton,
   ShareIcon,
   StyledText,
   OutlinedText,
@@ -61,6 +59,7 @@ import appsFlyer from 'react-native-appsflyer';
 import Constants from 'expo-constants';
 import { QueryData } from '@hooks/memeData/useInviteResultQuery';
 import AnimatedLottieView from 'lottie-react-native';
+import { HeaderProfileButton } from '../../../Home/components';
 
 const SwipeResultScreen = ({ navigation }: Props) => {
   const appsFlyerOptions: Record<string, string> =
@@ -96,6 +95,10 @@ const SwipeResultScreen = ({ navigation }: Props) => {
       eventName: 'Share Button',
     });
     bottomSheetRef.current?.present();
+  };
+
+  const navigateToProfileScreen = () => {
+    navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
   };
 
   const onPressCancel = () => {
@@ -218,10 +221,10 @@ const SwipeResultScreen = ({ navigation }: Props) => {
     <BottomSheetProvider>
       <View style={[styles.wrapper, { paddingTop: top }]}>
         <View style={styles.headerWrapper}>
-          <IconButton
-            icon={<CrossIcon color={colors.white} />}
-            onPress={onPressCancel}
-          />
+          <View>
+            <HeaderProfileButton onPress={navigateToProfileScreen} />
+          </View>
+          <OutlinedText>SCHMOOZE</OutlinedText>
         </View>
         <ScrollView showsVerticalScrollIndicator={false}>
           <View style={styles.resultWrapper}>
@@ -243,6 +246,15 @@ const SwipeResultScreen = ({ navigation }: Props) => {
               🥳 {data?.shareCount} people shared with their friends
             </StyledText>
             <View style={styles.shareWrapper}>
+              <Pressable onPress={onPressCancel}>
+                <Image
+                  source={require('@assets/images/invite-flow/retry.webp')}
+                  style={{
+                    height: dimensions[12],
+                    width: dimensions[12],
+                  }}
+                />
+              </Pressable>
               <View style={{ flex: 1 }}>
                 <BaseButton
                   icon={<ShareIcon color={colors.white} />}
@@ -402,6 +414,52 @@ const SwipeResultScreen = ({ navigation }: Props) => {
               </LinearGradient>
             </View>
           ) : null}
+          <View style={styles.profileCompleteWrapper}>
+            <LinearGradient
+              colors={[colors.white, colors.white, '#EAFCC7']}
+              style={{
+                width: '100%',
+                borderRadius: 12,
+                padding: 16,
+                gap: dimensions[3],
+                marginTop: dimensions[4],
+                shadowRadius: 10,
+                shadowColor: colors.black,
+                shadowOpacity: 1,
+              }}
+            >
+              <AnimatedLottieView
+                autoPlay
+                source={require('@lottie/pre-launch/gift-box.json')}
+                style={{
+                  height: 100,
+                  width: 100,
+                  alignSelf: 'center',
+                }}
+              />
+              <StyledText
+                style={{
+                  textAlign: 'center',
+                  alignSelf: 'center',
+                }}
+              >
+                A chance to earn
+              </StyledText>
+              <StyledText
+                variant="h4"
+                style={{
+                  textAlign: 'center',
+                }}
+              >
+                Early User badge & get 1-week Schmooze Premium free!
+              </StyledText>
+              <BaseButton
+                label="Claim now"
+                size="lg"
+                onPress={navigateToProfileScreen}
+              />
+            </LinearGradient>
+          </View>
           <View style={styles.matchesWrapper}>
             <Image source={asset} style={styles.gridImageWrapper} />
             <View style={styles.countdownWrapper}>

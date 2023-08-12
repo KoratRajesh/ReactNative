@@ -34,6 +34,7 @@ interface UserAppConfig {
   ugcTncAccepted: boolean;
   rejectedModalShown: boolean;
   verificationDisclaimerShown: boolean;
+  earlyUserModalShown: boolean;
 }
 
 interface Chat {

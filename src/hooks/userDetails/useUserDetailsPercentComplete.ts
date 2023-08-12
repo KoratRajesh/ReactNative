@@ -10,10 +10,9 @@ const progressKeys: Array<keyof Omit<UserProfile, 'prompt'>> = [
   'bio',
   'dob',
   'firstName',
-  'gallery',
+  'userMedia',
   'gender',
-  'memes',
-  'profilePhotoUrl',
+  'isProfileVerified',
   'pronouns',
   'school',
   'watchlist',
@@ -29,6 +28,11 @@ const useUserDetailsPercentComplete = () => {
     let completedCount = 0;
     progressKeys.forEach((key) => {
       const fieldData = data[key];
+
+      if (key == 'isProfileVerified' && fieldData == true) {
+        ++completedCount;
+        return;
+      }
       if (!fieldData || typeof fieldData === 'boolean') {
         return;
       }
@@ -45,5 +49,39 @@ const useUserDetailsPercentComplete = () => {
 
   return { percentComplete: 0 };
 };
+
+const useUserDetailsPercentCompleteWithoutVerification = () => {
+  const { data, isPlaceholderData } = useUserDetailsQuery({
+    notifyOnChangeProps: ['data'],
+  });
+
+  if (!isPlaceholderData && data) {
+    let completedCount = 0;
+    progressKeys.forEach((key) => {
+      const fieldData = data[key];
+
+      if (key === 'isProfileVerified') {
+        ++completedCount;
+        return;
+      }
+
+      if (!fieldData || typeof fieldData === 'boolean') {
+        return;
+      }
+
+      if (validateNonEmptyUserField(fieldData)) {
+        ++completedCount;
+      }
+    });
+
+    return {
+      percentComplete: Math.round((completedCount * 100) / progressKeys.length),
+    };
+  }
+
+  return { percentComplete: 0 };
+};
+
+export { useUserDetailsPercentCompleteWithoutVerification };
 
 export default useUserDetailsPercentComplete;

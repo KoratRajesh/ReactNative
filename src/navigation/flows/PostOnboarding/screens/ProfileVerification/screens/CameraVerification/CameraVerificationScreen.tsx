@@ -19,9 +19,8 @@ import {
 } from 'expo-face-detector';
 import { uploadImageToCloudinary } from '@api';
 import { useUserDetailsMutation } from '@hooks';
-import { UserProfile } from '@types';
-import { convertBase100ToHex, QueryKeyGenerator } from '@utils';
-import { useQueryClient } from '@providers';
+
+import { convertBase100ToHex } from '@utils';
 
 const CameraVerificationScreen = ({ navigation }: Props) => {
   const navigateToPreviousScreen = () => {
@@ -31,8 +30,6 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
   };
 
   const { mutateAsync } = useUserDetailsMutation();
-
-  const client = useQueryClient();
 
   const cameraRef = useRef<Camera>(null);
 
@@ -830,16 +827,16 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
               }}
               onAnimationFinish={() => {
                 setTimeout(() => {
-                  client.setQueryData(
-                    QueryKeyGenerator.SelfUser(),
-                    (prev: UserProfile) => {
-                      return {
-                        ...prev,
-                        verificationState: 'UNDER_REVIEW',
-                        showVerificationModal: true,
-                      };
-                    }
-                  );
+                  // client.setQueryData(
+                  //   QueryKeyGenerator.SelfUser(),
+                  //   (prev: UserProfile) => {
+                  //     return {
+                  //       ...prev,
+                  //       verificationState: 'UNDER_REVIEW',
+                  //       showVerificationModal: true,
+                  //     };
+                  //   }
+                  // );
                   navigation.goBack();
                   if (navigation.canGoBack()) navigation.goBack();
                   setIsModalVisible(false);

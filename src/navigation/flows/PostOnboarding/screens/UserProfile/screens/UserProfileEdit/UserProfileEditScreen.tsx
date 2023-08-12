@@ -9,8 +9,9 @@ import {
   StyledText,
   Toast,
   BaseButton,
+  OutlinedText,
 } from '@components';
-import { Card } from './components';
+import { Card, ProfileProgressBar } from './components';
 
 import { ToastProvider, useQueryClient } from '@providers';
 
@@ -19,10 +20,17 @@ import { dimensions, colors, borderRadii } from '@foundation';
 
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useUserDetailsQuery } from '@hooks';
+import {
+  useFetchInitData,
+  useInitDataMutation,
+  useUserDetailsPercentComplete,
+  useUserDetailsQuery,
+} from '@hooks';
 import { useEffect, useState } from 'react';
 import { convertBase100ToHex, QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
+import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
 
 const UserProfileEditScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -31,11 +39,15 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
     paddingTop: Math.max(top, dimensions[12]),
   };
 
+  const [isEarlyUserModalOpen, setIsEarlyUserModalOpen] = useState(false);
+
   const routeToProfileVerification = () => {
     navigation.navigate('ProfileVerification', {
       screen: 'VerificationInstructions',
     });
   };
+
+  const { mutateAsync } = useInitDataMutation();
 
   const navigateToPreviousScreen = () => {
     AnalyticsManager.logEvent({
@@ -47,14 +59,27 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
     }
   };
 
-  const { data } = useUserDetailsQuery({
-    select: (data) => data.showVerificationModal,
-    notifyOnChangeProps: ['data'],
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
   });
+
+  const { percentComplete } = useUserDetailsPercentComplete();
+
+  useEffect(() => {
+    if (config) {
+      console.log(config.earlyUserModalShown, percentComplete);
+      if (!!config && !config.earlyUserModalShown && percentComplete == 100) {
+        mutateAsync({ earlyUserModalShown: true });
+        setIsEarlyUserModalOpen(true);
+      }
+    }
+  }, [config, percentComplete, mutateAsync]);
+
+  const { data } = useUserDetailsQuery();
   const client = useQueryClient();
   useEffect(() => {
     console.log(data);
-    if (data) {
+    if (data?.showVerificationModal ?? false) {
       setIsModalOpen(true);
       client.setQueryData(QueryKeyGenerator.SelfUser(), (prev: UserProfile) => {
         return {
@@ -85,9 +110,29 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
                 <StyledText variant="h2">Edit Profile</StyledText>
               </View>
             </View>
-
+            <View style={styles.earlyUserBadgeWrapper}>
+              <StyledText variant="b2-b">Get your early user badge</StyledText>
+              <StyledText
+                variant="c1-m"
+                style={{
+                  color: colors.onyx,
+                }}
+              >
+                Complete & verify your profile
+              </StyledText>
+              <Image
+                source={require('@images/user-profile-edit-screen/crown.webp')}
+                style={{
+                  position: 'absolute',
+                  right: 0,
+                  bottom: 0,
+                  height: dimensions[8],
+                  width: dimensions[8],
+                }}
+              />
+            </View>
             <View style={styles.innerWrapper}>
-              {/* <ProfileProgressBar /> */}
+              <ProfileProgressBar />
               <Card routeToProfileVerification={routeToProfileVerification} />
             </View>
           </View>
@@ -105,8 +150,153 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
             }}
           />
         </Modal>
+        <Modal
+          transparent
+          animationType="fade"
+          visible={isEarlyUserModalOpen}
+          onRequestClose={() => setIsEarlyUserModalOpen(false)}
+        >
+          <EarlyUserBadgeModal
+            // onPressNavigate={routeToProfileVerification}
+            onPressClose={() => {
+              setIsEarlyUserModalOpen(false);
+            }}
+          />
+        </Modal>
       </BottomSheetProvider>
     </ToastProvider>
+  );
+};
+
+const EarlyUserBadgeModal = ({ onPressClose }) => {
+  return (
+    <Pressable
+      style={{
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: colors.black + convertBase100ToHex(40),
+        padding: 20,
+      }}
+      onPress={() => {
+        console.log('onPressClose');
+        onPressClose();
+      }}
+    >
+      <View
+        style={{
+          backgroundColor: colors.white,
+
+          width: '100%',
+
+          borderRadius: borderRadii['lg'],
+        }}
+      >
+        <Image
+          source={require('@images/user-profile-edit-screen/rays.webp')}
+          style={{
+            height: 200,
+            width: '100%',
+            position: 'absolute',
+          }}
+        />
+        <View
+          style={{
+            width: '100%',
+            gap: dimensions[2],
+            padding: 20,
+            alignItems: 'center',
+          }}
+        >
+          <OutlinedText
+            style={{
+              marginTop: 70,
+            }}
+          >
+            Congrats!
+          </OutlinedText>
+          <StyledText
+            variant="h4"
+            style={{
+              textAlign: 'center',
+            }}
+          >{`Here's your badge, your matches can see it`}</StyledText>
+          <View
+            style={{
+              borderColor: colors.flashWhiteExtraLight,
+              borderStyle: 'dashed',
+              borderWidth: 1,
+              width: '100%',
+              // height: 4,
+              borderRadius: 1,
+
+              // borderBottomWidth:0,
+            }}
+          />
+          <View
+            style={{
+              width: '100%',
+              borderRadius: 12,
+            }}
+          >
+            <LinearGradient
+              colors={['rgba(10, 87, 92, 1)', 'rgba(3, 32, 34, 1)']}
+              style={{
+                padding: 16,
+                borderRadius: 12,
+                flexDirection: 'row',
+                gap: 8,
+              }}
+            >
+              <Image
+                source={require('@images/user-profile-edit-screen/premium-logo.webp')}
+                style={{
+                  height: 40,
+                  width: 40,
+                }}
+              />
+              <StyledText
+                // eslint-disable-next-line react-native/no-color-literals
+                style={{
+                  color: '#F5FFD6',
+                }}
+              >{`You've won 1-week Schmooze Premium free!`}</StyledText>
+            </LinearGradient>
+          </View>
+          <StyledText
+            variant="c1-m"
+            style={{
+              textAlign: 'center',
+              color: colors.onyx,
+            }}
+          >
+            👉️ Active from the day of launch
+          </StyledText>
+          <Image
+            source={require('@images/user-profile-edit-screen/early-user-badge.webp')}
+            style={{
+              height: 108,
+              width: 108,
+              position: 'absolute',
+              resizeMode: 'contain',
+              top: -40,
+            }}
+          />
+        </View>
+      </View>
+      <AnimatedLottieView
+        autoPlay
+        //  loop={false}
+        source={require('@lottie/pre-launch/badge-celebration.json')}
+        style={{
+          position: 'absolute',
+          height: 300,
+          width: '100%',
+
+          // backgroundColor: colors.red,
+        }}
+      />
+    </Pressable>
   );
 };
 

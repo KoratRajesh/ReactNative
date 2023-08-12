@@ -40,7 +40,6 @@ import { useEffect, useRef, useState } from 'react';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
-  withSpring,
 } from 'react-native-reanimated';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { QueryKeyGenerator } from '@utils';
@@ -342,6 +341,7 @@ const ContentContainer = ({
     }
   };
   const progress = memeInteractions.length / (length ?? 1);
+
   // TODO: Add error fallback
   return (
     <>
@@ -386,18 +386,20 @@ const ContentContainer = ({
 const ProgressBar = ({ progress }) => {
   const progressAnimation = useSharedValue(0);
   useEffect(() => {
-    progressAnimation.value = withSpring(Math.min(progress, 100), {
-      damping: 15,
-    });
+    progressAnimation.value = Math.min(progress, 100);
+    // withSpring(Math.min(progress, 100), {
+    //   damping: 15,
+    // });
+    console.log(progress);
   }, [progress, progressAnimation]);
 
   const progressBarStyle = useAnimatedStyle(() => {
     return {
-      opacity: progressAnimation.value === 0 ? 0 : 1,
+      opacity: 1,
       width: `${progressAnimation.value}%`,
     };
   });
-
+  console.log(progressAnimation.value);
   return (
     <View style={styles.progressWrapper}>
       <View style={styles.emptyBar} />
