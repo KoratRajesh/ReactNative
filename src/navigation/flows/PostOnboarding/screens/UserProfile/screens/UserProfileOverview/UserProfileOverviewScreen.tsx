@@ -106,7 +106,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
       | 'TWO_X_MEMES'
       | 'SUBSCRIPTION'
   ) => {
-    if (isMonetizationEnabled) {
+    if (!isMonetizationEnabled) {
       setComingSoonModalVisible(true);
     } else {
       navigation.navigate('Monetization', {
