@@ -46,8 +46,11 @@ const ComingSoonModal = ({ onClose }: Props) => {
           {`& early user badge to flaunt`}
         </StyledText>
         <View style={styles.cardFooter}>
-          <StyledText>
-            Schmooze officially launching in {launchesIn} days
+          <StyledText variant="b2-m">
+            Schmooze officially launching in{' '}
+            <StyledText style={{ color: colors.steelBlue }} variant="b2-m">
+              {launchesIn} days
+            </StyledText>
           </StyledText>
         </View>
       </AnimatedView>
