@@ -1,0 +1,56 @@
+import { colors } from '@foundation';
+import { View } from 'react-native';
+import { Svg, Circle, Text } from 'react-native-svg';
+
+const PROGRESS_COLOR = '#042337';
+
+const CircularProgress = ({
+  size = 100,
+  percentage = 0,
+  progressColor = PROGRESS_COLOR,
+  emptyColor = '#92CCF3',
+  strokeWidth = 10,
+  availableItems = 0,
+}) => {
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const progressValue = (circumference * percentage) / 100;
+  console.log(percentage);
+
+  return (
+    <View>
+      <Svg height={size} width={size}>
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          fill="transparent"
+          r={radius}
+          stroke={emptyColor}
+          strokeWidth={strokeWidth}
+        />
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          fill="transparent"
+          r={radius}
+          stroke={progressColor}
+          strokeDasharray={[progressValue, circumference]}
+          strokeWidth={strokeWidth}
+        />
+        <Text
+          alignmentBaseline="middle"
+          fill={colors.blueTypo}
+          fontFamily="GT-Maru-Medium"
+          fontSize={16}
+          textAnchor="middle"
+          x={size / 2}
+          y={size / 2 + 1}
+        >
+          {availableItems}
+        </Text>
+      </Svg>
+    </View>
+  );
+};
+
+export default CircularProgress;

@@ -5,4 +5,5 @@ export type Props = {
   isModalVisible: boolean;
   onModalPress: () => void;
   showRizz: boolean;
+  navigateToRizz: () => void;
 };

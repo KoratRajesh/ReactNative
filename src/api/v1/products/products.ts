@@ -1,0 +1,50 @@
+import { fetcher, getHeaders } from '../../utils';
+import {
+  BaseFetchPayload,
+  FetchAvailableItemsResponse,
+  FetchProductsResponse,
+} from './types';
+import { transformAvailableItemsData, transformProductData } from './utils';
+
+const API_ORIGIN = 'https://iron-bank.schmooze.tech';
+const PATH_PREFIX = '/v1/products';
+
+const fetchAllProducts = async ({
+  authToken,
+  abortSignal,
+}: BaseFetchPayload) => {
+  const data = await fetcher<FetchProductsResponse>(
+    `${PATH_PREFIX}/all`,
+    {
+      method: 'GET',
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+    },
+    API_ORIGIN
+  );
+  return {
+    success: data.success,
+    data: transformProductData(data.data),
+  };
+};
+
+const fetchAvailableItems = async ({
+  authToken,
+  abortSignal,
+}: BaseFetchPayload) => {
+  const data = await fetcher<FetchAvailableItemsResponse>(
+    `${PATH_PREFIX}/purchased/items/available`,
+    {
+      method: 'GET',
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+    },
+    API_ORIGIN
+  );
+  return {
+    success: data.success,
+    data: transformAvailableItemsData(data.data),
+  };
+};
+
+export { fetchAllProducts, fetchAvailableItems };

@@ -1,4 +1,4 @@
-import type { MatchReaction } from '@types';
+import type { Compliment, ComplimentRaw, MatchReaction } from '@types';
 
 interface BaseAPIPayload {
   abortSignal?: AbortSignal;
@@ -9,15 +9,24 @@ interface BaseAPIResponse {
   success: boolean;
 }
 
-interface ReactToMatchAPIPayload extends BaseAPIPayload {
-  matchId: number;
-  note?: string;
+interface ReactToMatchData {
   status: MatchReaction;
+  userActions?: {
+    compliments?: Compliment[];
+    isSuperliked?: boolean;
+  };
+}
+
+interface ReactToMatchAPIPayload extends BaseAPIPayload, ReactToMatchData {
+  matchId: number;
 }
 
 interface ReactToMatchAPIRawPayload {
-  note_text?: string;
   status: boolean;
+  user_actions: {
+    compliments?: ComplimentRaw[];
+    is_superliked?: boolean;
+  };
 }
 
 type ReactToMatchAPIResponse = BaseAPIResponse;
@@ -34,4 +43,5 @@ export type {
   ReactToMatchAPIPayload,
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
+  ReactToMatchData,
 };

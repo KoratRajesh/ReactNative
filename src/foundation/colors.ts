@@ -12,6 +12,7 @@ const colors = {
   paleBlue: '#D9EEFB',
   darkGreen: '#D7EB9B',
   cardColor: '#C8E5F9',
+  monetizationBG1: '#1D5558',
 
   // Primary colors
   comicYellow: '#fff299',
@@ -41,6 +42,7 @@ const colors = {
   darkBlueLight: '#11668A',
   darkBlueExtraLight: '#3D768F',
   deepSeaBlue: '#0E98B7',
+  shadyGreen: '#4E6600',
 
   // UI semantic colors
   red: '#fc8272',
@@ -95,6 +97,7 @@ const colors = {
   blueTypo: '#0F5E92',
   tfBlue: '#1576B8',
   handleColor: '#CBE4F5',
+  dividerBlue: '#D6E5EF',
   divider2: '#DEEDF7',
   divider1: '#87C0E6',
   disabledContentColor: '#5993BA',

@@ -2,7 +2,6 @@ import { InitData, Init_Raw } from '@types';
 
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
-
   const transformedData: InitData = {
     askAQuestionPrompts: rawData.ask_a_question_prompts,
     deleteProfile: {
@@ -12,6 +11,7 @@ const transformInitData = (rawData: Init_Raw) => {
     },
     gender: rawData.gender,
     matchWithGender: rawData.match_with_gender,
+    isMonetizationEnabled: rawData.is_monetization_enabled,
     prompt: rawData.prompt,
     pronouns: rawData.pronouns,
     reportPost: rawData.report_post,
@@ -28,11 +28,13 @@ const transformInitData = (rawData: Init_Raw) => {
       test: rawData.user_app_config.test ?? false,
       ufoLaunched: rawData.user_app_config.ufoLaunched ?? false,
       ugcTncAccepted: rawData.user_app_config.ugcTncAccepted ?? false,
+      matchRecCount: rawData.user_app_config.matchRecCount ?? 0,
       rejectedModalShown: rawData.user_app_config.rejectedModalShown ?? false,
       verificationDisclaimerShown:
         rawData.user_app_config.verificationDisclaimerShown ?? false,
       earlyUserModalShown: rawData.user_app_config.earlyUserModalShown ?? false,
     },
+    cancelSubscription: rawData.cancel_subscription,
   };
   return transformedData;
 };

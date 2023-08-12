@@ -244,6 +244,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               }}
             />
             <MessageList
+              avatarUrl={otherUserData?.profilePicUrl ?? ''}
               chatRoomId={chatRoomId}
               lastMessage={lastMessage}
               otherUserName={otherUserData?.firstName ?? ''}

@@ -36,6 +36,14 @@ const colorSchemes = {
     pressedBackgroundColor: colors.flashWhite + convertBase100ToHex(56),
     pressedContentColor: colors.vampireBlack,
   },
+  green: {
+    defaultBackgroundColor: colors.transparent,
+    defaultContentColor: colors.tidalGreen,
+    disabledBackgroundColor: colors.transparent,
+    disabledContentColor: colors.dGray,
+    pressedBackgroundColor: colors.flashWhite + convertBase100ToHex(56),
+    pressedContentColor: colors.vampireBlack,
+  },
 } satisfies ColorSchemes;
 
 export default colorSchemes;

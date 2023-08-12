@@ -141,7 +141,7 @@ const HumorMatchCard = ({
               >
                 <View style={styles.lowerDodgeContainer}>
                   <Image
-                    source={require('@images/match-recommendation-screen/Dodge.webp')}
+                    source={require('@images/match-recommendation-screen/starssdodge.webp')}
                     style={styles.dodgeImage}
                   />
                   <StyledText style={styles.dodgeText} variant="h4">
@@ -149,15 +149,6 @@ const HumorMatchCard = ({
                   </StyledText>
                 </View>
               </ImageBackground>
-              {/* <Show when={!!animationUrl}>
-         <Rive
-           alignment={Alignment.Center}
-           fit={Fit.Cover}
-           style={styles.background}
-           url={animationUrl}
-         />
-       </Show> */}
-
               <ImageListModal
                 imageList={povDetails.map((p) => p.contentUrl)}
                 isVisible={isModalOpen}

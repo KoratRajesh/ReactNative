@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import {
   ImageBackground,
   LayoutChangeEvent,
@@ -18,6 +18,7 @@ import {
   BackWithShaftIcon,
   BookmarkIcon,
   PreferenceIcon,
+  Show,
   TopNavIconButton,
 } from '@components';
 import Avatar from '../Avatar';
@@ -27,18 +28,51 @@ import styles from './styles';
 
 import type { Props } from './types';
 import type { NavigationProp } from '../../types';
+import ProductChip from '../ProductChip';
+import { useFetchAvailableItems } from '@hooks';
 
 const EXPANDED_PADDING = dimensions[44];
 const COLLAPSED_PADDING = dimensions[5];
 const COLLAPSE_OFFSET = EXPANDED_PADDING - COLLAPSED_PADDING;
-
 const Header = ({ scrollOffset }: Props) => {
+  const { data } = useFetchAvailableItems();
+
+  const twoXMemes =
+    data?.itemsAvailable.twoXMemes == 1
+      ? 'Ends today'
+      : `${data?.itemsAvailable.twoXMemes} days left`;
+
+  const chipsData = useMemo(() => {
+    if (data) {
+      return [
+        {
+          id: 0,
+          label: `${data.itemsAvailable.superlike} left`,
+          source: require('@images/user-profile/SuperlikeCircle.webp'),
+          groupType: 'SUPERLIKE',
+          isVisible: data.itemsAvailable.superlike >= 0,
+        },
+        {
+          id: 1,
+          label: `${data.itemsAvailable.compliment} left`,
+          source: require('@images/user-profile/ThunderCircle.webp'),
+          groupType: 'COMPLIMENT',
+          isVisible: data.itemsAvailable.compliment >= 0,
+        },
+        {
+          id: 2,
+          groupType: 'TWO_X_MEMES',
+          label: twoXMemes,
+          source: require('@images/user-profile/2xMeme.webp'),
+          isVisible: data.itemsAvailable.twoXMemes >= 0,
+        },
+      ];
+    } else {
+      return [];
+    }
+  }, [data, twoXMemes]);
   const navigation = useNavigation<NavigationProp>();
 
-  /**
-   * Varies from 0 to 1. Full collapse is represented by 1 whereas fully expanded is
-   * represented y 0.
-   */
   const collapseProgress = useDerivedValue(() => {
     return interpolate(
       scrollOffset.value,
@@ -52,11 +86,7 @@ const Header = ({ scrollOffset }: Props) => {
   const wrapperStyle = useAnimatedStyle(() => {
     return {
       paddingTop: Math.max(top, dimensions[12]),
-      paddingBottom: interpolate(
-        collapseProgress.value,
-        [0, 1],
-        [EXPANDED_PADDING, COLLAPSED_PADDING]
-      ),
+      paddingBottom: EXPANDED_PADDING,
     };
   });
 
@@ -90,6 +120,22 @@ const Header = ({ scrollOffset }: Props) => {
   const navigateToBookmark = () => {
     navigation.navigate('UserProfileBookmarks');
   };
+
+  const navigateToPricing = (groupType) => {
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: { groupType, isSwipeable: false },
+    });
+  };
+  const renderProductChips = chipsData.map((chip) => (
+    <Show key={chip.id} when={chip.isVisible}>
+      <ProductChip
+        label={chip.label}
+        source={chip.source}
+        onPress={() => navigateToPricing(chip.groupType)}
+      />
+    </Show>
+  ));
 
   return (
     <ImageBackground
@@ -134,6 +180,16 @@ const Header = ({ scrollOffset }: Props) => {
           </View>
         </View>
       </Animated.View>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignSelf: 'center',
+          gap: 8,
+          paddingBottom: 8,
+        }}
+      >
+        {renderProductChips}
+      </View>
     </ImageBackground>
   );
 };

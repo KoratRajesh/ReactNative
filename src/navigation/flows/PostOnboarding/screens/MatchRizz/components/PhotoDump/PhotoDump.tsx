@@ -1,0 +1,97 @@
+import { Dimensions, View } from 'react-native';
+import { FlatList } from 'react-native-gesture-handler';
+import { Image } from 'expo-image';
+
+import { StyledText } from '@components';
+import { Props } from './types';
+import styles from './styles';
+import Compliment from '../Compliment';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { UserMedia } from '@types';
+
+const CARD_WIDTH = Dimensions.get('window').width * 0.7;
+const SPACING_FOR_CARD_INSET = Dimensions.get('window').width * 0.1 - 10;
+
+const PhotoDump = ({ photos, name, index, onFocused, reactToMatch }: Props) => {
+  const flatListRef = useRef<FlatList>(null);
+  const [visibleItems, setVisibleItems] = useState<UserMedia[]>([]);
+  const viewabilityConfig = useRef({
+    minimumViewTime: 100,
+    itemVisiblePercentThreshold: '90%',
+  }).current;
+
+  // wrapped in useCallback so that re-renders doesnt recreate it
+  const onViewableItemsChanged = useCallback(({ viewableItems }) => {
+    setVisibleItems(viewableItems.map(({ item }) => item));
+  }, []);
+
+  const onPressSend = (message: string) => {
+    const { photoUrl, userMediaId } = visibleItems[0];
+    reactToMatch({
+      complimentedOnAsset: {
+        id: userMediaId ?? 0,
+        url: photoUrl,
+      },
+      message,
+      section: 'PHOTO_DUMP',
+    });
+  };
+
+  useEffect(() => {
+    if (index >= 0) {
+      setTimeout(() => {
+        flatListRef.current?.scrollToIndex({
+          animated: true,
+          index,
+        });
+      }, 1000);
+    }
+  }, [index]);
+
+  return (
+    <View style={styles.wrapper}>
+      <StyledText
+        style={{ paddingLeft: 20 }}
+        variant="h4"
+      >{`${name}'s photo dump`}</StyledText>
+      <FlatList
+        ref={flatListRef}
+        horizontal
+        data={photos}
+        decelerationRate={0}
+        showsHorizontalScrollIndicator={false}
+        snapToAlignment="center"
+        snapToInterval={CARD_WIDTH + 10} // Calculate the size for a card including marginLeft and marginRight
+        viewabilityConfig={viewabilityConfig}
+        contentInset={{
+          // iOS ONLY
+          top: 0,
+          left: SPACING_FOR_CARD_INSET, // Left spacing for the very first card
+          bottom: 0,
+          right: SPACING_FOR_CARD_INSET, // Right spacing for the very last card
+        }}
+        renderItem={({ item }) => {
+          return (
+            <Image
+              key={item.photoUrl}
+              source={item.photoUrl}
+              style={[styles.image, { width: CARD_WIDTH, margin: 5 }]}
+            />
+          );
+        }}
+        onViewableItemsChanged={onViewableItemsChanged}
+      />
+
+      <View style={styles.compliment}>
+        <Compliment
+          photo={visibleItems.length > 0 ? visibleItems[0].photoUrl : ''}
+          section="photoDump"
+          onFocused={onFocused}
+          onPressSend={onPressSend}
+        />
+      </View>
+    </View>
+  );
+};
+
+export default PhotoDump;

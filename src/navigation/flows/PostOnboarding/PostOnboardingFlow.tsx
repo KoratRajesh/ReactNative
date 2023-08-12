@@ -18,6 +18,7 @@ import {
   InviteFlowScreen,
   UGCScreen,
   SharedScreen,
+  MatchRizzScreen,
 } from './screens';
 
 import { ToastProvider } from '@providers';
@@ -38,6 +39,7 @@ import {
 } from '@hooks';
 import { AnalyticsManager, NotificationManager } from '@managers';
 import { MemeSwipeFUE } from './screens/MemeSwipeFUE';
+import Monetization from './screens/Monetization';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import { NotificationHandler } from '@utils';
 import { useNavigation } from '@react-navigation/native';
@@ -227,6 +229,10 @@ const PostOnboardingFlow = () => {
         />
         <PostOnboardingFlowStack.Screen component={HomeScreen} name="Home" />
         <PostOnboardingFlowStack.Screen
+          component={Monetization}
+          name="Monetization"
+        />
+        <PostOnboardingFlowStack.Screen
           component={MatchProfileScreen}
           name="MatchProfile"
         />
@@ -235,12 +241,16 @@ const PostOnboardingFlow = () => {
           name="MatchSuccess"
         />
         <PostOnboardingFlowStack.Screen
+          component={MatchRizzScreen}
+          name="MatchRizz"
+        />
+        <PostOnboardingFlowStack.Screen
           component={MatchSuggestionScreen}
           name="MatchSuggestion"
           options={{
             animation: 'slide_from_bottom',
-            presentation: 'fullScreenModal',
-            animationDuration: 600,
+            // presentation: 'fullScreenModal',
+            animationDuration: 300,
             gestureEnabled: false,
           }}
         />

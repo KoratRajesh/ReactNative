@@ -13,6 +13,8 @@ interface Init_Raw {
   ugc_terms_and_conditions: UgcTermsAndCondition[];
   user_app_config: UserAppConfig;
   restrict_location: boolean;
+  is_monetization_enabled: boolean;
+  cancel_subscription: string[];
 }
 interface Options {
   [key: string]: boolean;
@@ -32,6 +34,7 @@ interface UserAppConfig {
   test: boolean;
   ufoLaunched: boolean;
   ugcTncAccepted: boolean;
+  matchRecCount: number;
   rejectedModalShown: boolean;
   verificationDisclaimerShown: boolean;
   earlyUserModalShown: boolean;

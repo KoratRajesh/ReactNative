@@ -25,12 +25,16 @@ const styles = StyleSheet.create({
   },
   smShadowView: {
     alignItems: 'center',
-    borderWidth: borderWidths.thick,
     height: '100%',
     justifyContent: 'center',
     width: '100%',
   },
-  smWrapper: { height: dimensions[6] },
+  smWrapper: {
+    borderColor: colors.disabledContentColor,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.thick,
+    height: dimensions[6],
+  },
   wrapper: {
     alignItems: 'center',
     aspectRatio: 1 / 1,

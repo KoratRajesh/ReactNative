@@ -60,6 +60,10 @@ const QueryKeyGenerator = {
   UgcMemeOfficer: () => ['ugc', 'meme officer'],
   UgcTagsSearch: (searchTerm: string) => ['ugc', 'searchTags', searchTerm],
   MyUgcMemesData: () => ['ugc', 'memes'],
+
+  // Products
+  AllProducts: () => ['products', 'all'],
+  AvailableItems: () => ['products', 'available', 'purchased'],
 } as const;
 
 export default QueryKeyGenerator;

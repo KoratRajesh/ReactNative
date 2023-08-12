@@ -1,1 +1,2 @@
 export { default as UgcProfileSheet } from './UgcProfileSheet';
+export { default as SchmoozedYouSheet } from './SchmoozedYouSheet';

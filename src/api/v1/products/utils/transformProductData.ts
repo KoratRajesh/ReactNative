@@ -1,0 +1,82 @@
+import {
+  Baseplan,
+  BaseplanRaw,
+  Products,
+  ProductsRaw,
+  SKURaw,
+  SKU,
+} from '@types';
+import { Platform } from 'react-native';
+
+type ItemGroupType =
+  | 'COMPLIMENT'
+  | 'SUBSCRIPTION'
+  | 'SUPERLIKE'
+  | 'TWO_X_MEMES';
+
+const baseplanTransformer = (baseplans: BaseplanRaw[]) => {
+  const transformedPlans: Baseplan[] = baseplans.map((baseplan) => {
+    return {
+      discountPercentage: baseplan.discount_percentage,
+      id: baseplan.id,
+      isPopular: baseplan.is_popular,
+      price: baseplan.price,
+      priceBeforeDiscount: baseplan.price_before_discount,
+      validityCount: baseplan.validity_count,
+      validityType: baseplan.validity_type,
+      items: baseplan.items.map((item) => ({
+        name: item.name,
+        itemLimit: item.item_limit,
+        itemLimitType: item.item_limit_type,
+      })),
+      skuId: baseplan.sku_id,
+      isDisabled: baseplan.is_disabled,
+    };
+  });
+  return transformedPlans;
+};
+
+const skuTransformer = (sku: SKURaw[]) => {
+  const transformedData: SKU[] = sku.map((item) => ({
+    groupType: item.group_type,
+    availableOn: item.available_on,
+    type: item.type,
+    skuId: item.sku_id,
+    baseplans: baseplanTransformer(item.baseplans),
+  }));
+  return transformedData;
+};
+
+const groupBy = (obj: SKU[]) =>
+  obj.reduce((result, current) => {
+    const { groupType } = current;
+    if (!result[groupType]) {
+      result[groupType] = [];
+    }
+    result[groupType].push(current);
+    return result;
+  }, {});
+
+const transformProductData = (product: ProductsRaw) => {
+  const transformedData: Products = {
+    appleAppstore: {
+      consumable: skuTransformer(product.apple_appstore.consumable),
+      subscription: skuTransformer(product.apple_appstore.subscription),
+    },
+    googlePlaystore: {
+      consumable: skuTransformer(product.google_playstore.consumable),
+      subscription: skuTransformer(product.google_playstore.subscription),
+    },
+  };
+  const groupedData = groupBy(
+    Object.values(
+      transformedData[
+        Platform.OS === 'ios' ? 'appleAppstore' : 'googlePlaystore'
+      ]
+    ).flat()
+  );
+  return groupedData as Record<ItemGroupType, SKU[]>;
+  // return groupedData as Record<ItemGroupType, SKU[]>;
+};
+
+export default transformProductData;

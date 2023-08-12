@@ -21,7 +21,7 @@ import type { ReplyMediaMessage, ReplyTextMessage } from '@types';
 const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
   // TODO: Handle messages based on `sendStatus` key.
   let renderedMessage: ReactNode | null = null;
-  if (message.content.length > 0) {
+  if (message.content.length >= 0) {
     switch (message.type) {
       case 'text':
       case 'textReply': {
@@ -72,6 +72,23 @@ const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
           }
         }
         break;
+      }
+      case 'matchUserAction': {
+        const compliment = message.meta.matchUserActions.compliments[0];
+        renderedMessage = (
+          <View style={{ flexDirection: 'column', gap: 8 }}>
+            <Show when={!!compliment.complimentedOnAsset.url}>
+              <Image
+                contentFit="cover"
+                source={compliment.complimentedOnAsset.url}
+                style={{ width: '100%', aspectRatio: 3 / 4, borderRadius: 12 }}
+              />
+            </Show>
+            <StyledText style={styles.text} variant="b2-m">
+              {compliment.message}
+            </StyledText>
+          </View>
+        );
       }
     }
   }

@@ -173,6 +173,38 @@ const transformRawMessage = ({
       return {
         ...parsedCommonData,
         type: 'matchCompatibility',
+        meta: {
+          matchCompatibilityCard: {
+            humorMatchPercentage:
+              rawMessage.meta.match_compatibility_card.humor_match_percentage,
+            pov: rawMessage.meta.match_compatibility_card.pov.map((pov) => ({
+              contentUrl: pov.content_url,
+              postId: pov.post_id,
+              prompt: pov.prompt,
+              type: pov.type,
+            })),
+          },
+        },
+      };
+    case 'match_user_actions':
+      return {
+        ...parsedCommonData,
+        type: 'matchUserAction',
+        meta: {
+          matchUserActions: {
+            compliments: rawMessage.meta.match_user_actions.compliments.map(
+              (compliment) => ({
+                complimentedOnAsset: compliment.complimented_on_asset,
+                message: compliment.message,
+                section: compliment.section,
+              })
+            ),
+            isSuperliked: rawMessage.meta.match_user_actions.is_superliked,
+          },
+        },
+        senderId: rawMessage.sender,
+        content: 'something', // TODO: change it later
+        reactions: [],
       };
     default:
       return null;

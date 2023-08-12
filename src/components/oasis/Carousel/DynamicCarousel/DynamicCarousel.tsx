@@ -22,6 +22,7 @@ const DynamicCarousel = React.forwardRef<ICarouselInstance, Props>(
       paginationEnabled = true,
       renderItem,
       onScrollStart,
+      onSnapToItem,
     },
     ref
   ) => {
@@ -54,6 +55,7 @@ const DynamicCarousel = React.forwardRef<ICarouselInstance, Props>(
             activeOffsetX: [-10, 10],
           }}
           onScrollEnd={() => setBorderRadius(12)}
+          onSnapToItem={onSnapToItem}
           onProgressChange={(_, absoluteProgress) =>
             (progressValue.value = absoluteProgress)
           }

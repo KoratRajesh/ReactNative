@@ -1,10 +1,8 @@
 import { View } from 'react-native';
-
 import {
   BingeListField,
   HumorMatchCard,
   LocationField,
-  MemesField,
   MusicListField,
   PhotoDumpField,
   ProfessionField,
@@ -12,7 +10,7 @@ import {
 } from '../Fields';
 import ProfilePicTile from '../../../ProfilePicTile';
 import BasicUserDetails from '../../../BasicUserDetails';
-import { Show } from '@components';
+import { InViewPort, Show } from '@components';
 
 import { getAge } from '@utils';
 
@@ -34,102 +32,118 @@ const CardContent = ({
   showRive,
   povAnimationComplete,
   openUgcSheet,
-}: // scrollPercent,
-Props) => {
-  const { matchDetails, otherUserProfile, matchCompatibility } = data;
+  handleChange,
+}: Props) => {
+  const {
+    matchDetails,
+    otherUserProfile,
+    matchCompatibility,
+    matchUserActions,
+  } = data;
 
   const profession = {
     Work: otherUserProfile.work,
     College: otherUserProfile.school,
   };
 
+  const { compliments } = matchUserActions;
+
   return (
     <View style={styles.wrapper}>
-      <ProfilePicTile
-        openUgcSheet={openUgcSheet}
-        url={otherUserProfile.userMedia[0].photoUrl ?? ''}
-        showUGCBadge={
-          otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
-        }
+      <InViewPort
+        onChange={(isVisible) => handleChange('photoDump', isVisible)}
       >
-        <BasicUserDetails
-          age={getAge(new Date(otherUserProfile.dob))}
-          isVerified={otherUserProfile.isProfileVerified}
-          name={otherUserProfile.firstName}
-          pronouns={otherUserProfile.pronouns}
-        />
-      </ProfilePicTile>
+        <ProfilePicTile
+          compliment={compliments.length > 0 ? compliments[0] : null}
+          openUgcSheet={openUgcSheet}
+          url={otherUserProfile.userMedia[0].photoUrl ?? ''}
+          showUGCBadge={
+            otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
+          }
+        >
+          <BasicUserDetails
+            age={getAge(new Date(otherUserProfile.dob))}
+            isVerified={otherUserProfile.isProfileVerified}
+            name={otherUserProfile.firstName}
+            pronouns={otherUserProfile.pronouns}
+          />
+        </ProfilePicTile>
+      </InViewPort>
 
-      {/* TODO: Add "X factor card" card */}
-      <HumorMatchCard
-        humorScore={matchDetails.humorMatchPercentage}
-        matchID={otherUserProfile.userId}
-        matchName={otherUserProfile.firstName}
-        matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
-        openUgcSheet={openUgcSheet}
-        povAnimationComplete={povAnimationComplete}
-        povDetails={matchCompatibility.pov}
-        setShowRive={setShowRive}
-        showRive={showRive}
-        variant={variant}
-      />
+      <InViewPort onChange={(isVisible) => handleChange('povMemes', isVisible)}>
+        <HumorMatchCard
+          humorScore={matchDetails.humorMatchPercentage}
+          matchID={otherUserProfile.userId}
+          matchName={otherUserProfile.firstName}
+          matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+          openUgcSheet={openUgcSheet}
+          povAnimationComplete={povAnimationComplete}
+          povDetails={matchCompatibility.pov}
+          setShowRive={setShowRive}
+          showRive={showRive}
+          variant={variant}
+          onSnapToItem={(index) => {
+            console.log('index', index);
+          }}
+        />
+      </InViewPort>
 
       <Show when={!!profession.Work || !!profession.College}>
         <ProfessionField profession={profession} variant={variant} />
       </Show>
 
-      {/* Profession Section  */}
-
-      {/* Photo Dump */}
       <Show when={otherUserProfile.userMedia.length > 1}>
-        <PhotoDumpField
-          data={otherUserProfile.userMedia.slice(1)}
-          otherUserId={otherUserProfile.userId}
-          ownerName={otherUserProfile.firstName}
-        />
+        <InViewPort
+          onChange={(isVisible) => handleChange('photoDump', isVisible)}
+        >
+          <PhotoDumpField
+            data={otherUserProfile.userMedia.slice(1)}
+            otherUserId={otherUserProfile.userId}
+            ownerName={otherUserProfile.firstName}
+          />
+        </InViewPort>
       </Show>
 
-      {/* Bio & Prompt */}
       <Show
         when={
           getHasData(otherUserProfile.bio) &&
           getHasData(otherUserProfile.prompt)
         }
       >
-        <PromptAnswerField
-          answer={otherUserProfile.bio!}
-          prompt={otherUserProfile.prompt!}
-          variant={variant}
-        />
+        <InViewPort
+          onChange={(isVisible) => handleChange('prompts', isVisible)}
+        >
+          <PromptAnswerField
+            answer={otherUserProfile.bio!}
+            prompt={otherUserProfile.prompt!}
+            variant={variant}
+          />
+        </InViewPort>
       </Show>
 
-      {/* Memes */}
-      <Show when={getHasData(otherUserProfile.memes)}>
-        <MemesField
-          data={otherUserProfile.memes}
-          otherUserId={otherUserProfile.userId}
-          ownerName={otherUserProfile.firstName}
-        />
-      </Show>
-
-      {/* Watchlist */}
       <Show when={getHasData(otherUserProfile.watchlist)}>
-        <BingeListField
-          data={otherUserProfile.watchlist}
-          ownerName={otherUserProfile.firstName}
-        />
+        <InViewPort
+          onChange={(isVisible) => handleChange('watchList', isVisible)}
+        >
+          <BingeListField
+            data={otherUserProfile.watchlist}
+            ownerName={otherUserProfile.firstName}
+          />
+        </InViewPort>
       </Show>
 
-      {/* Music List */}
       <Show when={getHasData(otherUserProfile.artists)}>
-        <MusicListField
-          data={otherUserProfile.artists}
-          ownerName={otherUserProfile.firstName}
-          variant={variant}
-        />
+        <InViewPort
+          onChange={(isVisible) => handleChange('artists', isVisible)}
+        >
+          <MusicListField
+            data={otherUserProfile.artists}
+            ownerName={otherUserProfile.firstName}
+            variant={variant}
+          />
+        </InViewPort>
       </Show>
 
-      {/* Location */}
       <LocationField location={matchDetails.locationText} variant={variant} />
       <ActionSection onSchmooze={schmoozeMatch} onSnooze={snoozeMatch} />
     </View>

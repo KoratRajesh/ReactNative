@@ -4,6 +4,11 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { UserProfileScreenStackParamList } from '../../types';
 
 export type Props = CompositeScreenProps<
-  NativeStackScreenProps<UserProfileScreenStackParamList, 'UserProfileEdit'>,
+  NativeStackScreenProps<
+    UserProfileScreenStackParamList,
+    'UserProfileOverview'
+  >,
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
+
+export type NavigationProp = Props['navigation'];

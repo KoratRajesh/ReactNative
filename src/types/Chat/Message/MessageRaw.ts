@@ -1,3 +1,4 @@
+import { MatchUserActionsRaw } from '@api/v3/matches/types';
 import { MediaRaw } from '../Content';
 import { AskAQuestionRaw, IceBreakerRaw, ReactionRaw } from '../MessageMeta';
 
@@ -144,7 +145,25 @@ interface SillyMatchMessageRaw extends MessageBaseRaw {
 }
 
 interface MatchCompatibilityMessageRaw extends MessageBaseRaw {
+  meta: {
+    match_compatibility_card: {
+      pov: {
+        type: string;
+        prompt: string;
+        content_url: string;
+        post_id: number;
+      }[];
+      humor_match_percentage: string;
+    };
+  };
   type: 'match_compatibility_card';
+}
+
+interface MatchUserActionMessageRaw extends MessageBaseRaw {
+  type: 'match_user_actions';
+  meta: {
+    match_user_actions: MatchUserActionsRaw;
+  };
 }
 
 type MessageRaw =
@@ -153,6 +172,7 @@ type MessageRaw =
   | SillyMatchMessageRaw
   | NonReplyMessageRaw
   | ReplyMessageRaw
-  | MatchCompatibilityMessageRaw;
+  | MatchCompatibilityMessageRaw
+  | MatchUserActionMessageRaw;
 
 export type { MessageRaw };

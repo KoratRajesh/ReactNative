@@ -13,11 +13,12 @@ import { Audio } from 'expo-av';
 import { useAuth } from './auth';
 
 import { primitiveStorage, StorageKeys } from '@storage';
-import { useWelcomeApiQuery, useFetchUgcTags } from '@hooks';
+import { useWelcomeApiQuery, useFetchUgcTags, useFetchProducts } from '@hooks';
 
 import { AnalyticsManager } from '@managers';
 import useWelcomeApiMutation from './metaData/useWelcomeApiMutation';
 import { getDeviceKey } from '@utils';
+import { endConnection, initConnection } from 'react-native-iap';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -35,6 +36,7 @@ const useInit = () => {
   const { mutate } = useWelcomeApiMutation({});
   useWelcomeApiQuery();
   useFetchUgcTags();
+  useFetchProducts();
   // Performs all the critical operations before the user starts interacting with the app.
   useEffect(() => {
     const loadCriticalContent = async () => {
@@ -46,7 +48,7 @@ const useInit = () => {
         'BonaNova-Regular': require('@assets/fonts/BonaNova-Regular.ttf'),
         'BonaNova-Bold': require('@assets/fonts/BonaNova-Bold.ttf'),
       });
-
+      initConnection();
       // Read the saved value of "Auth Token" from storage and load it in memory/store.
       await restoreData();
 
@@ -56,6 +58,9 @@ const useInit = () => {
     };
 
     loadCriticalContent();
+    return () => {
+      endConnection();
+    };
   }, [restoreData]);
 
   /**

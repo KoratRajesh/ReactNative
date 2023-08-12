@@ -12,6 +12,7 @@ interface Props {
   data: Message;
   otherUserName: string;
   selfUserId: number;
+  avatarUrl: string;
 }
 
 interface UserSentMessageWithGestureProps extends UserSentMessageProps {

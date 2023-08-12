@@ -20,6 +20,8 @@ interface BaseProfile {
   pronouns?: string[];
   school?: string;
   userId: number;
+  userUuid: string;
+
   userMedia: UserMedia[];
   work?: string;
   isProfileVerified: boolean;

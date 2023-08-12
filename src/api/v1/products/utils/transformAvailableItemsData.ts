@@ -1,0 +1,37 @@
+import { AvailableItemRaw, AvailableItems } from '../types';
+
+const transformAvailableItemsData = (
+  rawData: AvailableItemRaw
+): AvailableItems => {
+  const transformedData: AvailableItems = {
+    itemsAllocated: {
+      compliment: rawData.items_allocated.compliment || -1,
+      superlike: rawData.items_allocated.superlike || -1,
+      twoXMemes: rawData.items_allocated.two_x_memes || -1,
+    },
+    itemsAvailable: {
+      superlike: rawData.items_available.superlike || -1,
+      compliment: rawData.items_available.compliment || -1,
+      twoXMemes: rawData.items_available.two_x_memes || -1,
+    },
+    premiumDetails: rawData.premium_details
+      ? {
+          availableOn: rawData.premium_details.available_on,
+          subscriptionEndDate: rawData.premium_details.subscription_end_date,
+          subscriptionStartDate:
+            rawData.premium_details.subscription_start_date,
+          validityType: rawData.premium_details.validity_type,
+        }
+      : // TODO: change this logic later
+        {
+          availableOn: '',
+          subscriptionEndDate: '',
+          subscriptionStartDate: '',
+          validityType: '',
+        },
+    hasPremium: !!rawData.premium_details,
+  };
+  return transformedData;
+};
+
+export default transformAvailableItemsData;
