@@ -14,6 +14,7 @@ interface Init_Raw {
   user_app_config: UserAppConfig;
   restrict_location: boolean;
   is_monetization_enabled: boolean;
+  is_ugc_enabled: boolean;
   cancel_subscription: string[];
 }
 interface Options {

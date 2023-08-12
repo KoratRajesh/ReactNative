@@ -55,6 +55,9 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
+  const { data: isUgcEnabled } = useFetchInitData({
+    select: (data) => data.isUgcEnabled,
+  });
   const [comingSoonModalVisible, setComingSoonModalVisible] = useState(false);
   const scrollOffset = useSharedValue(0);
 
@@ -104,7 +107,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
       | 'TWO_X_MEMES'
       | 'SUBSCRIPTION'
   ) => {
-    if (!isMonetizationEnabled) {
+    if (isMonetizationEnabled) {
       setComingSoonModalVisible(true);
     } else {
       navigation.navigate('Monetization', {
@@ -172,18 +175,20 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
               }}
             >
               <Show when={!!user}>
-                <MemeOfficerCard
-                  navigateToCreateHandle={navigateToCreateHandle}
-                  navigateToMemeProfile={navigateToUgc}
-                  parent="user profile"
-                  user={user!}
-                  navigateToAddMemes={(images) => {
-                    navigation.navigate('UGC', {
-                      screen: 'AddTag',
-                      params: { images },
-                    });
-                  }}
-                />
+                <Show when={!!isUgcEnabled}>
+                  <MemeOfficerCard
+                    navigateToCreateHandle={navigateToCreateHandle}
+                    navigateToMemeProfile={navigateToUgc}
+                    parent="user profile"
+                    user={user!}
+                    navigateToAddMemes={(images) => {
+                      navigation.navigate('UGC', {
+                        screen: 'AddTag',
+                        params: { images },
+                      });
+                    }}
+                  />
+                </Show>
               </Show>
               <EarlyUserCard />
             </View>

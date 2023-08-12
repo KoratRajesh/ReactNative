@@ -14,7 +14,11 @@ import {
 
 import { SKU } from '@types';
 
-import { useVerifyPurchaseAppStoreMutation } from './iap';
+import {
+  useFinishTransactionMutation,
+  useVerifyPurchaseAppStoreMutation,
+  useVerifyPurchasePlayStoreMutation,
+} from './iap';
 import { useUserDetailsQuery } from './userDetails';
 import { getDeviceKey } from '@utils';
 
@@ -31,52 +35,95 @@ const usePurchaseHandler = (
 ) => {
   const { finishTransaction, requestPurchase, requestSubscription } = useIAP();
 
-  const { mutateAsync } = useVerifyPurchaseAppStoreMutation({
+  const { mutateAsync: playStoreMutation } = useVerifyPurchasePlayStoreMutation(
+    {
+      onSuccess: () => {
+        if (onSuccess) {
+          onSuccess();
+        }
+      },
+    }
+  );
+
+  const { mutateAsync: appStoreMutation } = useVerifyPurchaseAppStoreMutation({
     onSuccess: () => {
       if (onSuccess) {
         onSuccess();
       }
     },
   });
+  const { mutateAsync: finishTransactionMutation } =
+    useFinishTransactionMutation({});
   const { data: userUuid } = useUserDetailsQuery({
     select: (data) => data.userUuid,
   });
 
   const verifyPurchase = useCallback(
     async (purchase: SubscriptionPurchase | ProductPurchase) => {
-      console.log('reached verify purchase');
-      const response = await mutateAsync({
-        payload: {
-          product_details: {
-            base_plan_identifier: selectedPlan.id,
-            product_sku_id: selectedPlan.sku.skuId,
-            product_type: selectedPlan.sku.type,
+      console.log('reached verify purchase', purchase);
+      const productDetails = {
+        base_plan_identifier: selectedPlan.id,
+        product_sku_id: selectedPlan.sku.skuId,
+        product_type: selectedPlan.sku.type,
+      };
+      const transactionDetails = {
+        product_id: purchase.productId,
+        transaction_date: purchase.transactionDate,
+        transaction_id: purchase.transactionId,
+      };
+      const orderDetails = {
+        purchase_time: purchase.transactionDate,
+        purchase_token: purchase.purchaseToken,
+        order_id: purchase.transactionId,
+      };
+      const payload = {
+        product_details: productDetails,
+        transaction_details: transactionDetails,
+        orderDetails,
+      };
+      if (Platform.OS === 'ios') {
+        await appStoreMutation({
+          payload: {
+            product_details: productDetails,
+            transaction_details: transactionDetails,
           },
-          transaction_details: {
-            product_id: purchase.productId,
-            transaction_date: purchase.transactionDate,
-            transaction_id: purchase.transactionId,
-          },
-        },
-      });
-      try {
-        await finishTransaction({
-          purchase,
-          isConsumable: selectedPlan.sku.type === 'CONSUMABLE',
         });
-      } catch (e) {
-        console.log('finish transaction error', e);
-        if (onSuccess) {
-          onSuccess();
+      } else {
+        await playStoreMutation({
+          payload: {
+            product_details: productDetails,
+            order_details: orderDetails,
+          },
+        });
+      }
+      if (Platform.OS === 'ios') {
+        try {
+          await finishTransaction({
+            purchase,
+            isConsumable: selectedPlan.sku.type === 'CONSUMABLE',
+          });
+          finishTransactionMutation({ payload });
+        } catch (e) {
+          console.log('finish transaction error', e);
+          if (onSuccess) {
+            onSuccess();
+          }
         }
       }
-      return response;
     },
-    [finishTransaction, mutateAsync, onSuccess, selectedPlan]
+    [
+      appStoreMutation,
+      finishTransaction,
+      finishTransactionMutation,
+      onSuccess,
+      playStoreMutation,
+      selectedPlan,
+    ]
   );
+
   const handlePayment = useCallback(
     async (purchase: SubscriptionPurchase | ProductPurchase) => {
-      console.log('reached handle payment, txn id -> ', purchase.transactionId);
+      console.log('reached handle payment, txn id -> \n', purchase);
       const receipt = purchase.transactionReceipt;
       if (receipt) {
         await verifyPurchase(purchase);
