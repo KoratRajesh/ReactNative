@@ -13,7 +13,11 @@ import styles from './styles';
 import type { Props } from './types';
 import { LinearGradient } from 'expo-linear-gradient';
 
-const PremiumCard = ({ hasPremium = false, navigateToPricing }: Props) => {
+const PremiumCard = ({
+  hasPremium = false,
+  navigateToPricing,
+  activeUntil,
+}: Props) => {
   return (
     <LinearGradient
       colors={['#0A575C', '#032022']}
@@ -43,7 +47,7 @@ const PremiumCard = ({ hasPremium = false, navigateToPricing }: Props) => {
           <TextButton
             colorScheme="green"
             icon={<ForwardIcon size={dimensions[3]} />}
-            label="Active until 30-Aug-2023"
+            label={`Active until ${activeUntil}`}
             onPress={navigateToPricing}
           />
         </View>
