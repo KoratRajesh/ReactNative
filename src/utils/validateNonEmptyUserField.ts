@@ -3,7 +3,6 @@ import { UserProfile } from '@types';
 const validateNonEmptyUserField = (
   fieldData: UserProfile[keyof UserProfile]
 ) => {
-  console.log('fieldData', fieldData);
   if (fieldData == null || fieldData == undefined) {
     return false;
   }

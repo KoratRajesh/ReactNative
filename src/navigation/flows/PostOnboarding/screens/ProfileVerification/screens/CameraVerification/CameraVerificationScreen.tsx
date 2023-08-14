@@ -193,9 +193,15 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
 
   const detectFace = useRef(false);
 
-  navigation.addListener('focus', () => {
-    setIsCameraVisible(true);
-  });
+  // navigation.addListener('focus', () => {
+  //   setIsCameraVisible(true);
+  // });
+
+  useEffect(() => {
+    setTimeout(() => {
+      setIsCameraVisible(true);
+    }, 1000);
+  }, []);
 
   navigation.addListener('blur', () => {
     setIsCameraVisible(false);
@@ -517,7 +523,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
     tooClose: `Face is too close, position your face\ninside the camera`,
     faceNotDetected: `Cannot detect your face`,
   };
-  console.log(state.faceDetected, state.faceTooBig);
+
   return (
     <ScreenFrame>
       <View style={[wrapperStyle, styles.wrapper]}>
@@ -581,7 +587,16 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
               isLoaded.current = true;
             }}
           />
-        ) : null}
+        ) : (
+          <AnimatedLottieView
+            autoPlay
+            source={require('@lottie/profile-verification/loader.json')}
+            style={{
+              height: 300,
+              width: 300,
+            }}
+          />
+        )}
         {state.currentDetectionIndex === 0 && (
           <View
             style={{

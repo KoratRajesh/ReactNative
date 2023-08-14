@@ -33,21 +33,14 @@ const ComingSoonModal = ({ onClose }: Props) => {
           style={{ textAlign: 'center', color: colors.onyxBlue }}
           variant="b1-m"
         >
-          {`Complete your profile to earn `}
-          <StyledText
-            style={{
-              textAlign: 'center',
-              color: colors.vampireBlack,
-              fontWeight: 'bold',
-            }}
-          >
-            {`1 week schmooze premium `}
-          </StyledText>
-          {`& early user badge to flaunt`}
+          {`Complete your profile to earn Early User perks`}
         </StyledText>
         <View style={styles.cardFooter}>
-          <StyledText>
-            Schmooze officially launching in {launchesIn} days
+          <StyledText variant="b2-m">
+            Schmooze officially launching in{' '}
+            <StyledText style={{ color: colors.steelBlue }} variant="b2-m">
+              {launchesIn} days
+            </StyledText>
           </StyledText>
         </View>
       </AnimatedView>

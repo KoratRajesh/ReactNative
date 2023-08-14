@@ -451,7 +451,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
                   textAlign: 'center',
                 }}
               >
-                Early User badge & get 1-week Schmooze Premium free!
+                Early User badge and get free Schmooze Premium!
               </StyledText>
               <BaseButton
                 label="Claim now"

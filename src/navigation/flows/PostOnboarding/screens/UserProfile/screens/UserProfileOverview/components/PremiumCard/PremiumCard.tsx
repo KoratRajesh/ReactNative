@@ -8,9 +8,15 @@ import type { Props } from './types';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 
-const PremiumCard = ({ hasPremium = false, navigateToPricing }: Props) => {
-  const { data: config } = useFetchInitData();
+const PremiumCard = ({
+  hasPremium = false,
+  navigateToPricing,
+  activeUntil,
+}: Props) => {
   const { data: user } = useUserDetailsQuery();
+
+  const { data: config } = useFetchInitData();
+
   return (
     <LinearGradient
       colors={['#0A575C', '#032022']}
@@ -42,11 +48,11 @@ const PremiumCard = ({ hasPremium = false, navigateToPricing }: Props) => {
               color: colors.tidalGreen,
             }}
           >
-            {(user?.badges.length ?? 0) > 0
+            {(user?.badges?.length ?? 0) > 0
               ? !config?.isLaunched
                 ? 'Your 1-week Schmooze Premium will be active from 21st Aug, 2023'
-                : 'Active until 30-Aug-2023'
-              : 'Active until 30-Aug-2023'}
+                : `Active until ${activeUntil}`
+              : `Active until ${activeUntil}`}
           </StyledText>
           {/* <TextButton
             colorScheme="green"

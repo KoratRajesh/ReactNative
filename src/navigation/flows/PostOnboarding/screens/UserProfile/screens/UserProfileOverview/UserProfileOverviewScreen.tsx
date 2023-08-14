@@ -33,6 +33,7 @@ import { useRef, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
+import { formatDate } from '../../utils';
 
 // Duration of each frame if the app is run in 60 FPS.
 const SPACING_FOR_CARD_INSET = Dimensions.get('window').width * 0.1 - 15;
@@ -45,8 +46,8 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
   const { data: isMonetizationEnabled } = useFetchInitData({
     select: (data) => data.isMonetizationEnabled,
   });
-  const { data: hasPremium } = useFetchAvailableItems({
-    select: (data) => data.hasPremium,
+  const { data: availableItems } = useFetchAvailableItems({
+    select: (data) => data,
   });
   const wrapperStyle = { paddingBottom: Math.max(dimensions[10], bottom) };
   const { data: user } = useFetchMemeOfficerData({
@@ -115,7 +116,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
       | 'TWO_X_MEMES'
       | 'SUBSCRIPTION'
   ) => {
-    if (isMonetizationEnabled) {
+    if (!isMonetizationEnabled) {
       setComingSoonModalVisible(true);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } else {
@@ -131,7 +132,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
       setComingSoonModalVisible(true);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } else {
-      if (hasPremium) {
+      if (availableItems?.hasPremium) {
         navigation.navigate('UserPurchaseDetails');
       } else {
         navigateToPricing('ALL');
@@ -159,7 +160,11 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
               {/* Premium cards start */}
               <Pressable onPress={onPressPremiumCard}>
                 <PremiumCard
-                  hasPremium={hasPremium ?? false}
+                  hasPremium={availableItems?.hasPremium ?? false}
+                  activeUntil={formatDate(
+                    availableItems?.premiumDetails
+                      ?.subscriptionEndDate as string
+                  )}
                   navigateToPricing={() =>
                     navigation.navigate('UserPurchaseDetails')
                   }
