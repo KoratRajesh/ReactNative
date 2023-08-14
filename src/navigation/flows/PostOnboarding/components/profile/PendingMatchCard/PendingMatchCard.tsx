@@ -15,6 +15,7 @@ import { FloatingButton, ScrollIndicator, Show } from '@components';
 import {
   useFetchInitData,
   useInitDataMutation,
+  useMatchSuggestionsQuery,
   useScrollPercent,
 } from '@hooks';
 
@@ -27,6 +28,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ActionModal } from './components';
 import CountBadge from '@navigation/flows/PostOnboarding/screens/Home/screens/SchmoozedYouMatches/components/CountBadge/CountBadge';
 import { Image } from 'expo-image';
+import { useNavigation } from '@react-navigation/native';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/types';
 
 const PendingMatchCard = ({
   data,
@@ -38,6 +41,7 @@ const PendingMatchCard = ({
 Props) => {
   const [showRive, setShowRive] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const { navigate } = useNavigation<MatchSuggestionScreenNavigationProp>();
 
   const [showRizz, setShowRizz] = useState(false);
   const viewsInFocus = useRef<ScrollToComponent>('photoDump');
@@ -48,6 +52,11 @@ Props) => {
   };
 
   const { mutateAsync } = useInitDataMutation();
+
+  const { data: purchasedItemsDetails } = useMatchSuggestionsQuery({
+    select: (state) => state.purchasedItemsDetails,
+  });
+
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
@@ -104,7 +113,18 @@ Props) => {
   const superVibeMatch = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     // scrollRef.current?.scrollTo({ y: 0, animated: true });
-    onAction('superlike');
+
+    if (
+      purchasedItemsDetails &&
+      purchasedItemsDetails?.itemsAvailable.superlike > 0
+    ) {
+      onAction('superlike');
+    } else {
+      navigate('Monetization', {
+        screen: 'Pricing',
+        params: { groupType: 'SUPERLIKE', isSwipeable: false },
+      });
+    }
   };
 
   const scrollRef = useRef<ScrollView>(null);
