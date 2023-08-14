@@ -127,7 +127,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
                 <StyledText variant="h2">Edit Profile</StyledText>
               </View>
             </View>
-            {(data?.badges.length ?? 0) >
+            {(data?.badges?.length ?? 0) >
             0 ? null : overallConfig?.isEarlyUserFlowEnabled ? (
               <View style={styles.earlyUserBadgeWrapper}>
                 <StyledText variant="b2-b">
