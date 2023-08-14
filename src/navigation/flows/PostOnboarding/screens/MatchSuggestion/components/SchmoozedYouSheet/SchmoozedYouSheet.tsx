@@ -1,5 +1,6 @@
 import {
   BaseButton,
+  CircularProgress,
   OutlinedText,
   ScreenFrame,
   Show,
@@ -12,6 +13,7 @@ import type { Props } from './types';
 import { AnimatedRings } from '../../../MatchSuccess/components';
 import { Image } from 'expo-image';
 import Animated, { Easing, FadeIn } from 'react-native-reanimated';
+import { useMatchSuggestionsQuery } from '@hooks';
 
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
@@ -20,9 +22,13 @@ const SchmoozedYouSheet = ({
   name,
   photoUrl,
   metaText,
+  action,
 }: Props) => {
   const wrapperStyles = { paddingTop: dimensions[8] };
   const AnimatedImage = Animated.createAnimatedComponent(Image);
+  const { data: availableItems } = useMatchSuggestionsQuery({
+    select: (data) => data.purchasedItemsDetails,
+  });
 
   return (
     <ScreenFrame colors={BACKGROUND}>
@@ -45,11 +51,15 @@ const SchmoozedYouSheet = ({
                 <Animated.View style={styles.ringView}>
                   <Image source={photoUrl} style={styles.image} />
                   <AnimatedImage
-                    source={require('@images/match-recommendation-screen/schmoozeBadge.webp')}
                     style={styles.badge}
                     entering={FadeIn.easing(Easing.inOut(Easing.ease)).duration(
                       100 + 750
                     )}
+                    source={
+                      action === 'superlike'
+                        ? require('@images/match-recommendation-screen/SupervibeBatch.webp')
+                        : require('@images/match-recommendation-screen/schmoozeBadge.webp')
+                    }
                   />
                 </Animated.View>
               </AnimatedRings>
@@ -63,11 +73,65 @@ const SchmoozedYouSheet = ({
           </>
         </Show>
       </View>
-      <Show when={!!navigateToSwipeMemes}>
-        <View style={{ paddingHorizontal: 20, paddingBottom: 32 }}>
-          <BaseButton label="Swipe Memes" onPress={navigateToSwipeMemes} />
+      <View
+        style={{
+          paddingHorizontal: 20,
+          paddingBottom: 32,
+        }}
+      >
+        <View
+          style={{
+            flexDirection: 'row',
+            width: '100%',
+            gap: 12,
+            justifyContent: 'center',
+          }}
+        >
+          <Show when={action === 'superlike'}>
+            <View
+              style={{
+                flex: 1,
+                padding: 8,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 8,
+                backgroundColor: colors.darkGreen,
+                borderRadius: 40,
+              }}
+            >
+              <CircularProgress
+                fill="white"
+                size={dimensions[9]}
+                strokeWidth={4}
+                availableItems={
+                  availableItems &&
+                  availableItems?.itemsAvailable.compliment >= 0
+                    ? availableItems?.itemsAvailable.compliment
+                    : 0
+                }
+                percentage={
+                  availableItems &&
+                  availableItems.itemsAvailable.compliment >= 0
+                    ? (availableItems.itemsAvailable.compliment /
+                        availableItems.itemsAllocated.compliment) *
+                      100
+                    : 0
+                }
+              />
+              <StyledText variant="b1-m">Supervibe left</StyledText>
+            </View>
+          </Show>
+          <Show when={!!navigateToSwipeMemes}>
+            <View style={{ flex: 1 }}>
+              <BaseButton
+                label="Swipe Memes"
+                size="lg"
+                onPress={navigateToSwipeMemes}
+              />
+            </View>
+          </Show>
         </View>
-      </Show>
+      </View>
     </ScreenFrame>
   );
 };

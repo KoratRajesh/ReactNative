@@ -54,8 +54,10 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
   const { mutate } = useReactToMatchMutation();
+  const [action, setAction] = useState('');
 
   const reactToMatch = async (type: MatchReaction) => {
+    setAction(type);
     if (config && matchProfileData) {
       if (config.matchRecCount > 2) {
         setTimeout(() => {
@@ -63,7 +65,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         }, 2500);
       }
       primitiveStorage.set(MetaInfoStorageKeys.LatestReactionOnMatchRec, type);
-      if (type === 'schmooze') {
+      if (type === 'schmooze' || type == 'superlike') {
         initMutation.mutateAsync({
           matchRecCount: (config.matchRecCount ?? 0) + 1,
         });
@@ -74,9 +76,11 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       mutate({
         matchId: matchProfileData.otherUserProfile.userId,
         status: type,
+        userActions: { isSuperliked: type === 'superlike' },
       });
     }
   };
+
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[14]) };
 
   useEffect(
@@ -153,6 +157,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         snapPoints={['100%']}
       >
         <SchmoozedYouSheet
+          action={action}
           metaText={`It's their turn now!`}
           name={localMatchData ? localMatchData.otherUserProfile.firstName : ''}
           navigateToSwipeMemes={() => {
