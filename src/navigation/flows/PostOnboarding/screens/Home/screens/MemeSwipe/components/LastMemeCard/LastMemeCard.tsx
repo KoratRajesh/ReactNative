@@ -22,13 +22,13 @@ const MEMEDATA = {
     imageSrc: require('@images/user-profile/2xMeme.webp'),
     gradientColors: ['#010302', '#0B2D2A', '#1E7B72'],
   },
-  daily_exhaustion_normal: {
+  two_x_memes_activated: {
     title: 'You’re on the 2x memes now!',
     metaText: `You’re out of free memes and your plan is activated now, swipe & enjoy✨`,
     imageSrc: require('@images/meme-swipe-screen/ticket.webp'),
     gradientColors: ['#7195AE', '#246996'],
   },
-  daily_exhaustion_purchased: {
+  two_x_memes_exhausted: {
     title: 'You’re out of memes for today!',
     metaText: `You’re out of 2x memes for the day. Swipe more memes at 12 AM ⏰`,
     imageSrc: require('@images/meme-swipe-screen/emptyMemes.webp'),
@@ -36,6 +36,11 @@ const MEMEDATA = {
   },
 };
 const LastMemeCard = ({ variant }: Props) => {
+  console.log('\n\n\n\n');
+  console.log(variant);
+  console.log('\n\n\n\n');
+  console.log('\n\n\n\n');
+  console.log('\n\n\n\n');
   const { data: isMonetizationEnabled } = useFetchInitData({
     select: (data) => data.isMonetizationEnabled,
   });

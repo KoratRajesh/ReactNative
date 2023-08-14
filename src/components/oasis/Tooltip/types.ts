@@ -7,7 +7,7 @@ export interface Props {
   colorScheme?: keyof typeof colorSchemes;
   heading?: string;
   headingIcon?: ReactElement;
-  label: string;
+  label?: string;
   tipPosition?: 'down' | 'up';
   tipXOffset?: number;
 }

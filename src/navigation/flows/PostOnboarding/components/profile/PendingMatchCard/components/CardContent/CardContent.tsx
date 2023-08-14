@@ -145,7 +145,11 @@ const CardContent = ({
       </Show>
 
       <LocationField location={matchDetails.locationText} variant={variant} />
-      <ActionSection onSchmooze={schmoozeMatch} onSnooze={snoozeMatch} />
+      <ActionSection
+        onSchmooze={schmoozeMatch}
+        onSnooze={snoozeMatch}
+        onSuperVibe={() => console.log('supervibed')}
+      />
     </View>
   );
 };
