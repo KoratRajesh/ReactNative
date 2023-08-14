@@ -62,9 +62,12 @@ import styles from './styles';
 
 import type { MemeSwipeAction, Props } from './types';
 import type { MemeSwipeableItem, PromoSwipeableItem } from '@types';
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
-import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
+import {
+  ComingSoonModal,
+  CreateHandleBottomSheet,
+} from '../../../UserProfile/screens/UserProfileOverview/components';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 import AnimatedLottieView from 'lottie-react-native';
@@ -73,6 +76,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
+
+// TODO: remove this context provider later
 
 const MemeSwipeScreen = ({ navigation }: Props) => {
   const createHandleRef = useRef<BottomSheetRef>(null);
@@ -85,6 +90,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
+  const [comingSoonModalVisible, setComingSoonModalVisible] = useState(false);
 
   const residualTime = useRef(0);
   const trackingTime = useRef(new Date());
@@ -159,8 +165,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
   };
 
-  const navigateToMemePreferencesScreen = () =>
+  const navigateToMemePreferencesScreen = () => {
     navigation.navigate('MemePreferences');
+  };
+
   const navigateToMemeProfile = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.FeedScreen,
@@ -336,6 +344,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             >
               <ContentContainer
                 residualTime={residualTime}
+                setComingSoonModalVisible={setComingSoonModalVisible}
                 trackingTime={trackingTime}
                 onLongPress={onLongPressMeme}
                 onPress={onPressMeme}
@@ -551,6 +560,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
           </View>
         </Pressable>
       </Modal>
+
+      <Modal transparent animationType="fade" visible={comingSoonModalVisible}>
+        <ComingSoonModal onClose={() => setComingSoonModalVisible(false)} />
+      </Modal>
     </MemeShareSheetProvider>
   );
 };
@@ -607,11 +620,13 @@ const ContentContainer = ({
   onPress,
   residualTime,
   trackingTime,
+  setComingSoonModalVisible,
 }: {
   onLongPress: (item: MemeSwipeableItem) => void;
   onPress: (item: MemeSwipeableItem) => void;
   residualTime: React.MutableRefObject<number>;
   trackingTime: React.MutableRefObject<Date>;
+  setComingSoonModalVisible: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataList = data?.list ?? [];
@@ -717,6 +732,7 @@ const ContentContainer = ({
         <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
           <CardStack
             list={dataList}
+            setComingSoonModalVisible={setComingSoonModalVisible}
             onLongPress={onLongPress}
             onPress={onPress}
             onSharePress={showMemeShareSheet}
