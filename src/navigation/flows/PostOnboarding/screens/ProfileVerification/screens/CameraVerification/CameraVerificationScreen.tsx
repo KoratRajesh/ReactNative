@@ -21,9 +21,14 @@ import { uploadImageToCloudinary } from '@api';
 import { useUserDetailsMutation } from '@hooks';
 
 import { convertBase100ToHex } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const CameraVerificationScreen = ({ navigation }: Props) => {
   const navigateToPreviousScreen = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.VerificationScreen,
+      eventName: 'Back Button',
+    });
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
@@ -841,6 +846,10 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
                 width: 160,
               }}
               onAnimationFinish={() => {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.VerificationScreen,
+                  eventName: 'Verification Process Completed',
+                });
                 setTimeout(() => {
                   // client.setQueryData(
                   //   QueryKeyGenerator.SelfUser(),

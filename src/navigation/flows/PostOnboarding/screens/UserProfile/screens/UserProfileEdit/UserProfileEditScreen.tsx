@@ -44,7 +44,20 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
 
   const [isEarlyUserModalOpen, setIsEarlyUserModalOpen] = useState(false);
 
+  const { data } = useUserDetailsQuery();
+
   const routeToProfileVerification = () => {
+    if (data?.verificationState === 'REJECTED') {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfile,
+        eventName: 'Retry Verification Button',
+      });
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfile,
+        eventName: 'Verify Profile Button',
+      });
+    }
     navigation.navigate('ProfileVerification', {
       screen: 'VerificationInstructions',
     });
@@ -81,10 +94,8 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
     }
   }, [config, percentComplete, mutateAsync]);
 
-  const { data } = useUserDetailsQuery();
   const client = useQueryClient();
   useEffect(() => {
-    console.log(data);
     if (data?.showVerificationModal ?? false) {
       setIsModalOpen(true);
       client.setQueryData(QueryKeyGenerator.SelfUser(), (prev: UserProfile) => {

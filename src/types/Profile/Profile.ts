@@ -56,6 +56,7 @@ interface UserProfile extends BaseProfile {
   allowUxCamRecording: boolean;
   verificationState: string;
   showVerificationModal?: boolean;
+  hasAnySuccessfulProfileVerification: boolean;
 }
 
 export type { MatchProfile, UserProfile };

@@ -17,6 +17,7 @@ import styles from './styles';
 import { Props } from './types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Camera, PermissionStatus } from 'expo-camera';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const VerificationInstructionsScreen = ({ navigation }: Props) => {
   const navigateToPreviousScreen = () => {
@@ -48,6 +49,11 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
   };
 
   const onPress = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.VerificationScreen,
+      eventName: 'Verify Me Button',
+    });
+
     const { status } = await Camera.requestCameraPermissionsAsync();
     if (status === PermissionStatus.GRANTED) {
       navigation.navigate('CameraVerification');

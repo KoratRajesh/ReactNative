@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef } from 'react';
-import { ActivityIndicator, Animated, View } from 'react-native';
+import { ActivityIndicator, Animated, Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 
 import { Show, StyledText, TopNavIconButton } from '@components';
@@ -76,30 +76,37 @@ const HeaderProfileButton = ({ onPress }: Props) => {
           >
             <StyledText variant="c1-m">{percentComplete}%</StyledText>
           </Animated.View>
-          <Animated.View
+          <Pressable
             style={{
-              height: 16,
-              width: 36,
-              borderRadius: 14,
               position: 'absolute',
               bottom: 2,
               left: 0,
-              alignContent: 'center',
-              alignItems: 'center',
-              backgroundColor: COLOR,
-              borderColor: BORDER_COLOR,
-              borderWidth: 1.2,
-              shadowRadius: anim.current,
-              shadowOpacity: 0.8,
-              shadowOffset: {
-                width: 0,
-                height: 0,
-              },
-              shadowColor: COLOR,
             }}
+            onPress={onPress}
           >
-            <StyledText variant="c1-m">{percentComplete}%</StyledText>
-          </Animated.View>
+            <Animated.View
+              style={{
+                height: 16,
+                width: 36,
+                borderRadius: 14,
+
+                alignContent: 'center',
+                alignItems: 'center',
+                backgroundColor: COLOR,
+                borderColor: BORDER_COLOR,
+                borderWidth: 1.2,
+                shadowRadius: anim.current,
+                shadowOpacity: 0.8,
+                shadowOffset: {
+                  width: 0,
+                  height: 0,
+                },
+                shadowColor: COLOR,
+              }}
+            >
+              <StyledText variant="c1-m">{percentComplete}%</StyledText>
+            </Animated.View>
+          </Pressable>
         </>
       )}
     </View>

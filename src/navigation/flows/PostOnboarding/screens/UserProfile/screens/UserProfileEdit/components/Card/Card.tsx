@@ -58,12 +58,6 @@ const Card = ({ routeToProfileVerification }: Props) => {
     const currentRef = refMap[label];
 
     switch (label) {
-      case 'MEMES':
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.EditProfile,
-          eventName: 'Edit Memes Button',
-        });
-        break;
       case 'MUSIC':
         AnalyticsManager.logEvent({
           eventType: EventEnum.EditProfile,

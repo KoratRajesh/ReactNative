@@ -30,6 +30,7 @@ import type { Props } from './types';
 import type { NavigationProp } from '../../types';
 import ProductChip from '../ProductChip';
 import { useFetchAvailableItems } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const EXPANDED_PADDING = dimensions[44];
 const COLLAPSED_PADDING = dimensions[5];
@@ -125,6 +126,14 @@ const Header = ({ scrollOffset }: Props) => {
     navigation.navigate('Monetization', {
       screen: 'Pricing',
       params: { groupType, isSwipeable: false },
+    });
+
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: groupType.toLowerCase(),
+      properties: {
+        clicked_on: 'Chip',
+      },
     });
   };
   const renderProductChips = chipsData.map((chip) => (

@@ -80,9 +80,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
   };
 
   const navigateToEditProfile = () => {
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileEdit',
-    });
+    navigation.navigate('UserProfileEdit');
   };
 
   const navigateToUgc = () => {
@@ -116,6 +114,14 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
       | 'TWO_X_MEMES'
       | 'SUBSCRIPTION'
   ) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: groupType.toLowerCase(),
+      properties: {
+        clicked_on: 'Card',
+      },
+    });
+
     if (!isMonetizationEnabled) {
       setComingSoonModalVisible(true);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -128,6 +134,14 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
   };
 
   const onPressPremiumCard = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Schmooze Premium',
+      properties: {
+        clicked_on: 'Card',
+      },
+    });
+
     if (!isMonetizationEnabled) {
       setComingSoonModalVisible(true);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);

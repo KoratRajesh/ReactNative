@@ -17,8 +17,9 @@ import { useWelcomeApiQuery, useFetchUgcTags, useFetchProducts } from '@hooks';
 
 import { AnalyticsManager } from '@managers';
 import useWelcomeApiMutation from './metaData/useWelcomeApiMutation';
-import { getDeviceKey } from '@utils';
+import { getDeviceKey, QueryKeyGenerator } from '@utils';
 import { endConnection, initConnection } from 'react-native-iap';
+import { useQueryClient } from '@providers';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -31,7 +32,7 @@ const useInit = () => {
     () => true,
     false
   );
-
+  const client = useQueryClient();
   const restoreData = useAuth((auth) => auth.restoreData);
   const { mutate } = useWelcomeApiMutation({});
   useWelcomeApiQuery();
@@ -50,7 +51,11 @@ const useInit = () => {
       });
       initConnection();
       // Read the saved value of "Auth Token" from storage and load it in memory/store.
-      await restoreData();
+      await restoreData((profile) => {
+        client.setQueryData(QueryKeyGenerator.SelfUser(), () => {
+          return profile;
+        });
+      });
 
       await fontLoadingPromise;
 
@@ -61,7 +66,7 @@ const useInit = () => {
     return () => {
       endConnection();
     };
-  }, [restoreData]);
+  }, [restoreData, client]);
 
   /**
    * Following effects perform all the remaining operations that can happen after the user

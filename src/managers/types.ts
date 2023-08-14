@@ -68,4 +68,6 @@ export enum EventEnum {
   FeedScreen = 'Feed Screen',
   UGCUploadErrorPopup = 'UGC Uplaod Error Popup',
   MyProfileScreen = 'My Profile Screen',
+  VerificationScreen = 'Verification Screen',
+  VerificationFailedPrompt = 'Verification Failed Prompt',
 }

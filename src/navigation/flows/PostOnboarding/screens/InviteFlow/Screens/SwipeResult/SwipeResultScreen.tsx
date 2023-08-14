@@ -98,6 +98,10 @@ const SwipeResultScreen = ({ navigation }: Props) => {
   };
 
   const navigateToProfileScreen = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PreLaunch,
+      eventName: 'Claim Now Button',
+    });
     navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
   };
 
