@@ -10,6 +10,7 @@ const ActionModal = ({
   onClose,
   navigateToRizz,
   onSchmoozePress,
+  onSupervibePress,
 }: Props) => {
   return (
     <Modal transparent animationType="fade" visible={isModalVisible}>
@@ -36,11 +37,15 @@ const ActionModal = ({
             <StyledText variant="b2-m">Rizz center</StyledText>
           </Pressable>
           <Divider color={colors.divider2} />
-          <View
+          <Pressable
             style={{
               flexDirection: 'row',
               gap: dimensions[3],
               paddingHorizontal: dimensions[5],
+            }}
+            onPress={() => {
+              onSupervibePress();
+              onClose();
             }}
           >
             <View>
@@ -50,7 +55,7 @@ const ActionModal = ({
               />
             </View>
             <StyledText variant="b2-m">Superlike</StyledText>
-          </View>
+          </Pressable>
           <Divider color={colors.divider2} />
 
           <Pressable

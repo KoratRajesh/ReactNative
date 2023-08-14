@@ -5,6 +5,8 @@ import { colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   gradient: {
     alignItems: 'flex-start',
+    borderBottomLeftRadius: dimensions[5],
+    borderBottomRightRadius: dimensions[5],
     bottom: 0,
     left: 0,
     paddingBottom: dimensions[4],
@@ -20,7 +22,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     borderRadius: dimensions[5],
-    overflow: 'hidden',
+    overflow: 'visible',
     width: '100%',
     zIndex: 2,
   },

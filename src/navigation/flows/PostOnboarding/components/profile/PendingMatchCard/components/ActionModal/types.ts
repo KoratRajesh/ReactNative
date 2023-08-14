@@ -3,4 +3,5 @@ export type Props = {
   onClose: () => void;
   navigateToRizz: () => void;
   onSchmoozePress: () => void;
+  onSupervibePress: () => void;
 };

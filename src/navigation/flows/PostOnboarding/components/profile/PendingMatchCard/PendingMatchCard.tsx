@@ -94,10 +94,17 @@ Props) => {
     }
     onAction('schmooze');
   };
+
   const snoozeMatch = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     // scrollRef.current?.scrollTo({ y: 0, animated: true });
     onAction('snooze');
+  };
+
+  const superVibeMatch = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    // scrollRef.current?.scrollTo({ y: 0, animated: true });
+    onAction('superlike');
   };
 
   const scrollRef = useRef<ScrollView>(null);
@@ -147,6 +154,7 @@ Props) => {
             setShowRive={setShowRive}
             showRive={showRive}
             snoozeMatch={snoozeMatch}
+            superVibeMatch={superVibeMatch}
             variant={variant}
             povAnimationComplete={() => {
               setShowBlockingView(false);
@@ -199,6 +207,7 @@ Props) => {
           navigateToRizz={() => navigateToRizz(viewsInFocus.current)}
           onClose={() => setIsModalVisible(false)}
           onSchmoozePress={() => schmoozeMatch(true)}
+          onSupervibePress={() => superVibeMatch()}
         />
       </LinearGradient>
     </Reanimated.View>
