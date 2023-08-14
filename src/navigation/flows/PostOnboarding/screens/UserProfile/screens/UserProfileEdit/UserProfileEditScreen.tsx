@@ -127,8 +127,8 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
                 <StyledText variant="h2">Edit Profile</StyledText>
               </View>
             </View>
-            {(data?.badges.length ?? 0) > 0 &&
-            overallConfig?.isEarlyUserFlowEnabled ? null : (
+            {(data?.badges.length ?? 0) >
+            0 ? null : overallConfig?.isEarlyUserFlowEnabled ? (
               <View style={styles.earlyUserBadgeWrapper}>
                 <StyledText variant="b2-b">
                   Get your early user badge
@@ -152,7 +152,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
                   }}
                 />
               </View>
-            )}
+            ) : null}
             <View style={styles.innerWrapper}>
               <ProfileProgressBar />
               <Card routeToProfileVerification={routeToProfileVerification} />
