@@ -36,6 +36,8 @@ const transformInitData = (rawData: Init_Raw) => {
       verificationDisclaimerShown:
         rawData.user_app_config.verificationDisclaimerShown ?? false,
       earlyUserModalShown: rawData.user_app_config.earlyUserModalShown ?? false,
+      appsflyerPostbackSent:
+        rawData.user_app_config.appsflyerPostbackSent ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
   };

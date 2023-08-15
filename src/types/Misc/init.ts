@@ -41,6 +41,7 @@ interface UserAppConfig {
   rejectedModalShown: boolean;
   verificationDisclaimerShown: boolean;
   earlyUserModalShown: boolean;
+  appsflyerPostbackSent: boolean;
 }
 
 interface Chat {

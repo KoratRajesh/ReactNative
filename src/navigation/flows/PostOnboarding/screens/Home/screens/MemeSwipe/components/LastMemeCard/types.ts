@@ -6,7 +6,7 @@ import { HomeScreenTabParamList } from '../../../../types';
 
 export type Props = {
   variant: string;
-  setComingSoonModalVisible: React.Dispatch<React.SetStateAction<boolean>>;
+  setComingSoonModalVisible?: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 export type Navigation = CompositeScreenProps<

@@ -66,11 +66,7 @@ import type { MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import React, { useEffect, useRef, useState } from 'react';
 import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
 
-import {
-  keychainStorage,
-  MetaInfoStorageKeys,
-  primitiveStorage,
-} from '@storage';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
   ComingSoonModal,
   CreateHandleBottomSheet,
@@ -719,17 +715,21 @@ const ContentContainer = ({
 
   const isEmptyAndLoading = (dataList?.length ?? 0) === 0 && isFetching;
 
+  const { mutateAsync } = useInitDataMutation();
+
+  const { data: config } = useFetchInitData();
+
   const { showSheet: showMemeShareSheet } = useMemeShareSheet();
   const swipeHandler = async (args: {
     action: MemeSwipeAction;
     data: MemeSwipeableItem | PromoSwipeableItem;
     shownAt: Date;
   }) => {
-    const swiped = await keychainStorage.getItemAsync('first_meme_swipe');
-    if (!swiped) {
-      await appsFlyer.logEvent('first_meme_swipe', {});
-
-      await keychainStorage.setItemAsync('first_meme_swipe', 'true');
+    if (config && !config.userAppConfig.appsflyerPostbackSent) {
+      appsFlyer.logEvent('first_meme_swipe', {});
+      mutateAsync({
+        appsflyerPostbackSent: true,
+      });
     }
 
     const time =
