@@ -32,7 +32,9 @@ const BasicDetailsTile = ({ onPress, field, value }: Props) => {
         style={isValidValue ? styles.text : styles.placeholderText}
         variant="b1-m"
       >
-        {displayValue}
+        {displayValue.length > 18
+          ? displayValue.slice(0, 18) + '...'
+          : displayValue}
       </StyledText>
       <ArrowIcon color={ICON_COLOR} />
     </Pressable>
