@@ -109,7 +109,7 @@ const IconPath = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
       stroke={color}
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth={1.2}
+      strokeWidth={2}
     />
   );
 };
@@ -128,7 +128,7 @@ const AnimatedIconPath = () => {
       d="M11.333 2A1.886 1.886 0 0 1 14 4.667l-9 9-3.667 1 1-3.667 9-9Z"
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth={1.2}
+      strokeWidth={2}
     />
   );
 };

@@ -123,7 +123,7 @@ const AnimatedIconPath = () => {
       d="m6 2 6 6-6 6"
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth={1.6}
+      strokeWidth={2}
     />
   );
 };

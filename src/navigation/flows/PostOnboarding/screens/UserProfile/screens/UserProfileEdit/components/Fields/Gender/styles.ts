@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
   iconWrapper: { marginLeft: dimensions[1.5] },
   optionsWrapper: {
     gap: dimensions[2],
-    marginTop: 20,
+    marginTop: dimensions[4],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   wrapper: {

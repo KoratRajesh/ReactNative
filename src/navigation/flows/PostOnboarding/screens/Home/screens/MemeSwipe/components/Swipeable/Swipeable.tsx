@@ -40,16 +40,11 @@ const Swipeable = ({
     translationY,
     horizontalBoundary: SCREEN_WIDTH / 2,
   });
+  console.log(isEnabled);
 
   return (
     <GestureDetector gesture={swipeGesture}>
-      <Animated.View
-        style={[
-          styles.wrapper,
-          cardSwipeStyle,
-          isEnabled ? wrapperStyle : null,
-        ]}
-      >
+      <Animated.View style={[styles.wrapper, cardSwipeStyle, wrapperStyle]}>
         <CardOffsetProvider offsetX={translationX} offsetY={translationY}>
           {children}
         </CardOffsetProvider>

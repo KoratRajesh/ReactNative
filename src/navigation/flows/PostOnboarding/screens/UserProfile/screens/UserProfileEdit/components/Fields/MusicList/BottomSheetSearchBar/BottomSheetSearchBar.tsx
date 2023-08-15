@@ -5,27 +5,14 @@ import { Portal } from '@gorhom/portal';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { FlatList } from 'react-native-gesture-handler';
 
-import {
-  InnerShadowView,
-  PlusIcon,
-  SearchBar,
-  SearchBarRef,
-  Show,
-  StyledText,
-  TickIcon,
-} from '@components';
+import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
 
 import { useArtistSearchQuery } from '@hooks';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 
 import type { Props, TileProps } from './types';
-
-const TILE_BUTTON_SHADOW = {
-  x: 0,
-  y: dimensions[1],
-};
 
 const BottomSheetSearchBar = ({ selectedItems, onAdd }: Props) => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -57,6 +44,7 @@ const BottomSheetSearchBar = ({ selectedItems, onAdd }: Props) => {
     <>
       <SearchBar
         ref={searchBarRef}
+        autoFocus
         placeholder="Search & add artists"
         onBlur={blurHandler}
         onChangeText={setSearchTerm}
@@ -99,16 +87,7 @@ const Divider = () => {
   return <View style={styles.divider} />;
 };
 
-const Tile = ({ isSelected, name, posterUrl, onPress }: TileProps) => {
-  const renderedButtonIcon = (
-    <Show
-      fallback={<PlusIcon color={colors.black} size={dimensions[3]} />}
-      when={isSelected}
-    >
-      <TickIcon color={colors.black} size={dimensions[3]} />
-    </Show>
-  );
-
+const Tile = ({ name, posterUrl, onPress }: TileProps) => {
   return (
     <Pressable style={styles.tile} onPress={onPress}>
       <Image
@@ -123,12 +102,15 @@ const Tile = ({ isSelected, name, posterUrl, onPress }: TileProps) => {
           {name}
         </StyledText>
       </View>
-      <InnerShadowView
-        shadowOffset={TILE_BUTTON_SHADOW}
-        style={styles.selectedButton}
-      >
-        {renderedButtonIcon}
-      </InnerShadowView>
+      <Image
+        contentFit="contain"
+        source={require('@assets/images/common/add-button-icon.webp')}
+        style={{
+          height: dimensions[6],
+          aspectRatio: 1,
+          width: dimensions[6],
+        }}
+      />
     </Pressable>
   );
 };

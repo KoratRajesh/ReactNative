@@ -7,7 +7,7 @@ import { useUnfilledSections } from '../../hooks';
 import styles from './styles';
 
 import type { ProfileSectionsDataMap, Props, TileProps } from './types';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 const SECTION_DATA = {
   PROMPT: {
@@ -75,7 +75,9 @@ const Tile = ({ label, imageSource, onPress }: TileProps) => {
             width: dimensions[5],
           }}
         />
-        <StyledText variant="b1-m">Add {label}</StyledText>
+        <StyledText style={{ color: colors.blueTypo }} variant="b1-m">
+          Add {label}
+        </StyledText>
       </View>
     </Pressable>
   );

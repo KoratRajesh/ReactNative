@@ -43,6 +43,7 @@ const CardStack = ({
     const itemData = list[index];
     const isSwipeDisabled =
       memeExhaustBucketList.includes(itemData.bucket) || index != 0;
+    console.log({ isSwipeDisabled });
     let renderedCard: ReactNode;
     const sharePressHandler = () => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

@@ -46,6 +46,7 @@ const BottomSheetContent = ({ initialValue, onSave }: Props) => {
           <TextArea
             autoFocus
             isSingleLine
+            blurOnSubmit={false}
             defaultValue={initialValue}
             label="Bangalore University"
             maxLength={60}

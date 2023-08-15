@@ -56,7 +56,7 @@ const EarlyUserCard = ({ onPress }) => {
         backgroundColor: colors.white,
         padding: 20,
         margin: 20,
-        gap: dimensions[2],
+        gap: dimensions[3],
       }}
     >
       <View

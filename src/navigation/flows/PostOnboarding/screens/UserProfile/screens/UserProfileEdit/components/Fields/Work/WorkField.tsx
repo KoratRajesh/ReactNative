@@ -158,6 +158,7 @@ const BottomSheetContent = ({
           <TextArea
             autoFocus
             isSingleLine
+            blurOnSubmit={false}
             defaultValue={initialValue}
             label="I work at"
             maxLength={50}

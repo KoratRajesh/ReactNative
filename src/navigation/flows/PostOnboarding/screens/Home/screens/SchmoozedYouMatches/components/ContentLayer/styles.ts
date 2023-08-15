@@ -38,8 +38,8 @@ const styles = StyleSheet.create({
     marginBottom: dimensions[4],
   },
   editProfileImage: {
-    aspectRatio: 94 / 109,
-    height: dimensions[15],
+    aspectRatio: 80 / 92,
+    height: dimensions[22],
   },
   likesYouImage: {
     aspectRatio: 1 / 1,
@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
   },
   memesImage: {
     aspectRatio: 1 / 1,
-    height: dimensions[18],
+    height: dimensions[22],
   },
   noMatchesWrapper: { flex: 1 },
   topSection: {

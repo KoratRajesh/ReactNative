@@ -102,13 +102,13 @@ const NoSchmoozedYouMatchesLayer = () => {
                 when={isProfileUpdateTip}
                 fallback={
                   <Image
-                    source={require('@images/common/memes.webp')}
+                    source={require('@images/schmoozed-you-matches-screen/memesFrog.webp')}
                     style={styles.memesImage}
                   />
                 }
               >
                 <Image
-                  source={require('@images/schmoozed-you-matches-screen/edit-profile.webp')}
+                  source={require('@images/schmoozed-you-matches-screen/profile-edit.webp')}
                   style={styles.editProfileImage}
                 />
               </Show>

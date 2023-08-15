@@ -5,7 +5,6 @@ import {
   borderWidths,
   colors,
   dimensions,
-  gridSystem,
   textVariants,
 } from '@foundation';
 
@@ -15,8 +14,8 @@ const NO_OF_LINES = 4;
 const styles = StyleSheet.create({
   input: {
     ...TEXT_STYLE,
-    justifyContent: 'flex-start',
     marginTop: 0,
+    maxHeight: (NO_OF_LINES + 1) * TEXT_STYLE.lineHeight,
     minHeight: NO_OF_LINES * TEXT_STYLE.lineHeight,
     paddingTop: 0,
   },
@@ -33,8 +32,8 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths['thick'],
     gap: dimensions[4],
-    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
-    paddingVertical: dimensions[5],
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[3],
     width: '100%',
   },
 });

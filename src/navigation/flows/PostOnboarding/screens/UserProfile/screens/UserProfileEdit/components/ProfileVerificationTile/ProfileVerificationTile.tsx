@@ -87,19 +87,28 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
           <Image
             source={iconMap[state]}
             style={{
-              height: 24,
-              width: 24,
+              height: 28,
+              width: 28,
             }}
           />
           <StyledText variant="b1-m">{ctaText[state]}</StyledText>
-          <Show when={state === 'REJECTED'}>
-            <StyledText style={{ color: colors.blueTypo }} variant="b1-m">
-              Reverify
-            </StyledText>
-          </Show>
-          <Show when={state === 'REJECTED'}>
-            <ArrowIcon color={colors.blueTypo} />
-          </Show>
+          <View
+            style={{
+              flexDirection: 'row',
+              marginLeft: 'auto',
+              alignItems: 'center',
+              gap: 2,
+            }}
+          >
+            <Show when={state === 'REJECTED'}>
+              <StyledText style={{ color: colors.blueTypo }} variant="b1-m">
+                Reverify
+              </StyledText>
+            </Show>
+            <Show when={state === 'REJECTED'}>
+              <ArrowIcon color={colors.blueTypo} strokeWidth={2.4} />
+            </Show>
+          </View>
         </View>
       </Show>
     </Pressable>

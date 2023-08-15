@@ -83,31 +83,44 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * In the above example, the `ArrowIcon` icon will be `pink` in color irrespective of
  * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
-const ArrowIcon = ({ color, size = dimensions[4] }: Props) => {
+const ArrowIcon = ({
+  color,
+  size = dimensions[4],
+  strokeWidth = 2.00004,
+}: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 20 20" width="100%">
-        <Show fallback={<AnimatedIconPath />} when={!!color}>
-          <IconPath color={color} />
+        <Show
+          fallback={<AnimatedIconPath strokeWidth={strokeWidth} />}
+          when={!!color}
+        >
+          <IconPath color={color} strokeWidth={strokeWidth} />
         </Show>
       </Svg>
     </View>
   );
 };
 
-const IconPath = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
+const IconPath = ({
+  color = colors.vampireBlack,
+  strokeWidth,
+}: {
+  color?: ColorValue;
+  strokeWidth?: number;
+}) => {
   return (
     <Path
       d="M7.5 2.5l6.97 6.97a.75.75 0 010 1.06L7.5 17.5"
       stroke={color}
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth={2.00004}
+      strokeWidth={strokeWidth}
     />
   );
 };
 
-const AnimatedIconPath = () => {
+const AnimatedIconPath = ({ strokeWidth }: { strokeWidth?: number }) => {
   const animatedColor = useAnimatedIconColor();
   const animatedProps = useAnimatedProps(
     () => ({ stroke: animatedColor.value }),
@@ -121,7 +134,7 @@ const AnimatedIconPath = () => {
       d="M7.5 2.5l6.97 6.97a.75.75 0 010 1.06L7.5 17.5"
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth={2.00004}
+      strokeWidth={strokeWidth}
     />
   );
 };
