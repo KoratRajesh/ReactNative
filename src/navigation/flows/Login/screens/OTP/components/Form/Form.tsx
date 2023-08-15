@@ -22,7 +22,7 @@ const OTP_LENGTH: number = Constants.expoConfig?.extra?.otpLength;
 
 const Form = ({ phoneNumber }: Props) => {
   const [otp, setOtp] = useState('');
-  const { data: countryCode = '' } = useWelcomeApiQuery();
+  const { data: countryCode = '+91' } = useWelcomeApiQuery();
   const [signingInData, setSigningInData] = useState<{
     isSigningIn: boolean;
     errorMessage: string | null;

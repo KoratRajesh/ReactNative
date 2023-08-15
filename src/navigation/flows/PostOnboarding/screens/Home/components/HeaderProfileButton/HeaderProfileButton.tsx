@@ -24,13 +24,13 @@ const HeaderProfileButton = ({ onPress }: Props) => {
         Animated.timing(anim.current, {
           toValue: 6,
           duration: 800,
-          useNativeDriver: false,
+          useNativeDriver: true,
         }),
         // decrease size
         Animated.timing(anim.current, {
           toValue: 1,
           duration: 800,
-          useNativeDriver: false,
+          useNativeDriver: true,
         }),
       ])
     ).start();

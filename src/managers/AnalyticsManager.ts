@@ -6,10 +6,15 @@ import * as RNUxcam from 'react-native-ux-cam';
 import crashlytics from '@react-native-firebase/crashlytics';
 
 import { AnalyticsUserProperties, MixpanelProperties } from './types';
-import { getDeviceKey } from '@utils';
+import { getDeviceKey, Logger } from '@utils';
+import appsFlyer from 'react-native-appsflyer';
+import Constants from 'expo-constants';
+import { primitiveStorage, UserInfoStorageKeys } from '@storage';
 
 const MIXPANEL_TOKEN = 'b80bfe936283f06cd234ed01c99feebf';
 
+const appsFlyerOptions: Record<string, string> =
+  Constants.expoConfig?.extra?.appsFlyerOptions;
 class AnalyticsManager {
   static mixpanel: Mixpanel;
   static sessionId: string;
@@ -90,6 +95,25 @@ class AnalyticsManager {
       this.sessionId = Crypto.randomUUID();
       this.dateTime = new Date();
     }
+  };
+
+  static setInviteLink = (userId) => {
+    appsFlyer.generateInviteLink(
+      {
+        brandDomain: appsFlyerOptions.brandDomain,
+        channel: '',
+        campaign: 'external_meme_share',
+        customerID: userId.toString() ?? '0000',
+      },
+      async (link: string) => {
+        primitiveStorage.set(UserInfoStorageKeys.MemeShareUrl, link);
+      },
+      async (err) => {
+        Logger.error({
+          error: new Error('Failed to share invite link', { cause: err }),
+        });
+      }
+    );
   };
 
   static startRecording = () => {

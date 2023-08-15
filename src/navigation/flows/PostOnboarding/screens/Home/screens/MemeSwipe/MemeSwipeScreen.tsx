@@ -66,12 +66,17 @@ import type { MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import { useEffect, useRef, useState } from 'react';
 import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
 import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import {
+  keychainStorage,
+  MetaInfoStorageKeys,
+  primitiveStorage,
+} from '@storage';
 
 import AnimatedLottieView from 'lottie-react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { addScreenshotListener } from 'react-native-detector';
+import appsFlyer from 'react-native-appsflyer';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -259,8 +264,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       (data?.list.length ?? 0) > 0 &&
       !primitiveStorage.getBoolean(MetaInfoStorageKeys.MemeSwipeFUECompleted)
     ) {
-      navigation.navigate('MemeSwipeFUE', { showRelate: true });
-      primitiveStorage.set(MetaInfoStorageKeys.MemeSwipeFUECompleted, true);
+      setTimeout(() => {
+        navigation.navigate('MemeSwipeFUE', { showRelate: true });
+        primitiveStorage.set(MetaInfoStorageKeys.MemeSwipeFUECompleted, true);
+      }, 1000);
     }
   }, [data, navigation]);
 
@@ -697,11 +704,18 @@ const ContentContainer = ({
   const isEmptyAndLoading = (dataList?.length ?? 0) === 0 && isFetching;
 
   const { showSheet: showMemeShareSheet } = useMemeShareSheet();
-  const swipeHandler = (args: {
+  const swipeHandler = async (args: {
     action: MemeSwipeAction;
     data: MemeSwipeableItem | PromoSwipeableItem;
     shownAt: Date;
   }) => {
+    const swiped = await keychainStorage.getItemAsync('first_meme_swipe');
+    if (!swiped) {
+      await appsFlyer.logEvent('first_meme_swipe', {});
+
+      await keychainStorage.setItemAsync('first_meme_swipe', 'true');
+    }
+
     const time =
       residualTime.current +
       (new Date().getTime() - trackingTime.current.getTime());

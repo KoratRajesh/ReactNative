@@ -75,6 +75,7 @@ const PostOnboardingFlow = () => {
   useEffect(() => {
     if (userId > 0) {
       RNUxcam.default.setUserIdentity(userId.toString());
+      AnalyticsManager.setInviteLink(userId);
     }
   }, [userId]);
 

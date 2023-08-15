@@ -20,7 +20,7 @@ const NUMBER_LENGTH = 10;
 
 const Form = ({ onSubmit }: Props) => {
   const [number, setNumber] = useState('');
-  const { data: countryCode = '' } = useWelcomeApiQuery({});
+  const { data: countryCode = '+91' } = useWelcomeApiQuery({});
   const [signingInData, setSigningInData] = useState<{
     isSavingNumber: boolean;
     errorMessage: string | null;

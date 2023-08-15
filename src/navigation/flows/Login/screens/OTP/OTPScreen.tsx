@@ -19,7 +19,7 @@ import { useWelcomeApiQuery } from '@hooks';
 const OTPScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
-  const { data: countryCode } = useWelcomeApiQuery();
+  const { data: countryCode = '+91' } = useWelcomeApiQuery();
   const phoneNumber = route.params.phoneNumber;
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
