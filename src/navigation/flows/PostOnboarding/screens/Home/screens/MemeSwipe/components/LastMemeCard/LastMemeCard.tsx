@@ -8,6 +8,9 @@ import styles from './styles';
 import type { Props, NavigationProp } from './types';
 import { useNavigation } from '@react-navigation/native';
 import { useFetchInitData } from '@hooks';
+import { SKU } from '@types';
+import { useEffect, useState } from 'react';
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 
 const MEMEDATA = {
   user_per_day_exhaustion: {
@@ -36,64 +39,86 @@ const MEMEDATA = {
   },
 };
 const LastMemeCard = ({ variant }: Props) => {
-  console.log('\n\n\n\n');
-  console.log(variant);
-  console.log('\n\n\n\n');
-  console.log('\n\n\n\n');
-  console.log('\n\n\n\n');
   const { data: isMonetizationEnabled } = useFetchInitData({
     select: (data) => data.isMonetizationEnabled,
   });
   const { imageSrc, metaText, title, gradientColors } = MEMEDATA[variant];
   const navigation = useNavigation<NavigationProp>();
+
+  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const [sku, setSKU] = useState<SKU>();
+
+  const onPaymentSuccess = (sku: SKU) => {
+    setSKU(sku);
+  };
   const onPressHandler = () => {
     if (!isMonetizationEnabled) {
       //
     } else {
       navigation.navigate('Monetization', {
         screen: 'Pricing',
-        params: { groupType: 'TWO_X_MEMES', isSwipeable: false },
+        params: {
+          groupType: 'TWO_X_MEMES',
+          isSwipeable: false,
+          onSuccess: onPaymentSuccess,
+        },
       });
     }
   };
+
+  useEffect(() => {
+    if (sku) {
+      setIsInvoiceModalVisible(true);
+    }
+  }, [sku]);
   return (
-    <CardFrame extraStyles={{ borderWidth: 0 }}>
-      <LinearGradient
-        colors={gradientColors}
-        style={{
-          flex: 1,
-          paddingTop:
-            variant === 'exhaustion_prompt_for_purchase' ||
-            variant === 'user_per_day_exhaustion'
-              ? 0
-              : 32,
-        }}
-      >
-        <View style={styles.contentWrapper}>
-          <StyledText style={{ color: colors.white }} variant="h3">
-            {title}
-          </StyledText>
-          <Image source={imageSrc} style={styles.image} />
-          <StyledText style={styles.metaText} variant="b1-m">
-            {metaText}
-          </StyledText>
-        </View>
-        <Show
-          when={
-            variant === 'exhaustion_prompt_for_purchase' ||
-            variant === 'user_per_day_exhaustion'
-          }
+    <>
+      <CardFrame extraStyles={{ borderWidth: 0 }}>
+        <LinearGradient
+          colors={gradientColors}
+          style={{
+            flex: 1,
+            paddingTop:
+              variant === 'exhaustion_prompt_for_purchase' ||
+              variant === 'user_per_day_exhaustion'
+                ? 0
+                : 32,
+          }}
         >
-          <View style={styles.button}>
-            <BaseButton
-              label="Get 2x Memes"
-              variant="offWhite"
-              onPress={onPressHandler}
-            />
+          <View style={styles.contentWrapper}>
+            <StyledText style={{ color: colors.white }} variant="h3">
+              {title}
+            </StyledText>
+            <Image source={imageSrc} style={styles.image} />
+            <StyledText style={styles.metaText} variant="b1-m">
+              {metaText}
+            </StyledText>
           </View>
-        </Show>
-      </LinearGradient>
-    </CardFrame>
+          <Show
+            when={
+              variant === 'exhaustion_prompt_for_purchase' ||
+              variant === 'user_per_day_exhaustion'
+            }
+          >
+            <View style={styles.button}>
+              <BaseButton
+                label="Get 2x Memes"
+                variant="offWhite"
+                onPress={onPressHandler}
+              />
+            </View>
+          </Show>
+        </LinearGradient>
+      </CardFrame>
+      <Show when={!!sku}>
+        <PaymentInvoiceModal
+          isModalVisible={!isInvoiceModalVisible}
+          title="Lola paloza"
+          type={sku ? sku.groupType : ''}
+          onClose={() => setIsInvoiceModalVisible(false)}
+        />
+      </Show>
+    </>
   );
 };
 
