@@ -6,6 +6,13 @@ export type SaveDownloadMemeInteractionAPIPayload = {
   memeId: number;
 };
 
+export type ScreenshotMemeInteractionAPI = {
+  abortSignal?: AbortSignal;
+  authToken: string;
+  memeId: number;
+  viewType: string;
+};
+
 export type SaveDownloadMemeInteractionAPIResponse = {
   success: boolean;
 };

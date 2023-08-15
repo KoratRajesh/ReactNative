@@ -12,3 +12,4 @@ export { default as useInviteShareContentMutation } from './useInviteShareConten
 export { default as useBookmarkMemeMutation } from './useBookmarkMemeMutation';
 export { default as useDeleteBookmarkMutation } from './useDeleteBookmarkMutation';
 export { default as useLaunchPartyMutation } from './useLaunchPartyMutation';
+export { default as useScreenshotMemeMutation } from './useScreenshotMemeMutation';

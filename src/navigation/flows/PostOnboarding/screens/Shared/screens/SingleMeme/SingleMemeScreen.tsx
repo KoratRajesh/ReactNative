@@ -22,11 +22,13 @@ import {
   useDeleteMemeMutation,
   useFetchMemeOfficerData,
   useModalDisclosure,
+  useScreenshotMemeMutation,
 } from '@hooks';
 import { MemeShareSheet } from '../../../Home/screens/MemeSwipe/components';
 import { Footer } from './components';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Easing } from 'react-native-reanimated';
+import { addScreenshotListener } from 'react-native-detector';
 
 const SingleMemeScreen = ({ navigation, route }: Props) => {
   const [isMuted, setIsMuted] = useState(false);
@@ -90,6 +92,20 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
 
   const { bookmark, id, shareUrl, type, url, isFromFeed, bookmarkId } =
     route.params.meme;
+  const { mutate: screenshotMutate } = useScreenshotMemeMutation({});
+  useEffect(() => {
+    const userDidScreenshot = () => {
+      if (!isFromFeed) return;
+      screenshotMutate({
+        memeId: id,
+        viewType: 'fullScreen',
+      });
+    };
+    const unsubscribe = addScreenshotListener(userDidScreenshot);
+    return () => {
+      unsubscribe();
+    };
+  }, [id, isFromFeed, screenshotMutate]);
 
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };

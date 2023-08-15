@@ -24,6 +24,7 @@ import type {
   DeleteBookmarkResponse,
   FetchBookmarkPayload,
   FetchBookmarkResponse,
+  ScreenshotMemeInteractionAPI,
 } from './types';
 
 const PATH_PREFIX = '/v1/posts';
@@ -226,6 +227,26 @@ const saveDownloadMemeInteraction = async ({
   );
   if (!success) {
     throw new Error('Failed to download meme');
+  }
+};
+
+const screenShotMemeInteraction = async ({
+  authToken,
+  memeId,
+  viewType,
+}: ScreenshotMemeInteractionAPI) => {
+  const { success } = await fetcher<SaveDownloadMemeInteractionAPIResponse>(
+    `${PATH_PREFIX}/interact/${memeId}/screenshot`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify({
+        view_type: viewType,
+      }),
+    }
+  );
+  if (!success) {
+    throw new Error('Failed to screenshot meme');
   }
 };
 
@@ -439,4 +460,5 @@ export {
   saveShareMemeInteraction,
   saveDownloadMemeInteraction,
   saveInviteShareInteraction,
+  screenShotMemeInteraction,
 };
