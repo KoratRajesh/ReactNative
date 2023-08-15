@@ -11,6 +11,7 @@ const CircularProgress = ({
   emptyColor = '#92CCF3',
   strokeWidth = 10,
   availableItems = 0,
+  fill = 'transparent',
 }) => {
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -23,7 +24,7 @@ const CircularProgress = ({
         <Circle
           cx={size / 2}
           cy={size / 2}
-          fill="transparent"
+          fill={fill}
           r={radius}
           stroke={emptyColor}
           strokeWidth={strokeWidth}

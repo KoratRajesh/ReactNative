@@ -11,6 +11,7 @@ export interface Props {
     | 'isBookmarked'
     | 'platformUrl'
     | 'handleName'
+    | 'bucket'
   >;
   isFirst: boolean;
   swipeCutoffX: number;

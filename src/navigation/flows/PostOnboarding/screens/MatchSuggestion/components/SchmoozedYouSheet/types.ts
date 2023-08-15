@@ -3,4 +3,5 @@ export type Props = {
   name: string;
   photoUrl: string;
   metaText: string;
+  action?: string;
 };

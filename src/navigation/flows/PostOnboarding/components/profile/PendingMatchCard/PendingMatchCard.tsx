@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Dimensions, View } from 'react-native';
 import Reanimated, {
   useAnimatedStyle,
@@ -15,6 +15,7 @@ import { FloatingButton, ScrollIndicator, Show } from '@components';
 import {
   useFetchInitData,
   useInitDataMutation,
+  useMatchSuggestionsQuery,
   useScrollPercent,
 } from '@hooks';
 
@@ -27,6 +28,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ActionModal } from './components';
 import CountBadge from '@navigation/flows/PostOnboarding/screens/Home/screens/SchmoozedYouMatches/components/CountBadge/CountBadge';
 import { Image } from 'expo-image';
+import { useNavigation } from '@react-navigation/native';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/types';
+import { SKU } from '@types';
+import { PaymentInvoiceModal } from '../../monetization';
 
 const PendingMatchCard = ({
   data,
@@ -37,7 +42,10 @@ const PendingMatchCard = ({
 }: // navigateToRizz,
 Props) => {
   const [showRive, setShowRive] = useState(false);
+  const [sku, setSKU] = useState<SKU>();
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const { navigate } = useNavigation<MatchSuggestionScreenNavigationProp>();
 
   const [showRizz, setShowRizz] = useState(false);
   const viewsInFocus = useRef<ScrollToComponent>('photoDump');
@@ -48,6 +56,11 @@ Props) => {
   };
 
   const { mutateAsync } = useInitDataMutation();
+
+  const { data: purchasedItemsDetails } = useMatchSuggestionsQuery({
+    select: (state) => state.purchasedItemsDetails,
+  });
+
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
@@ -94,10 +107,35 @@ Props) => {
     }
     onAction('schmooze');
   };
+
   const snoozeMatch = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     // scrollRef.current?.scrollTo({ y: 0, animated: true });
     onAction('snooze');
+  };
+
+  const onPaymentSuccess = (data: SKU) => {
+    setSKU(data);
+  };
+
+  const superVibeMatch = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+
+    if (
+      purchasedItemsDetails &&
+      purchasedItemsDetails?.itemsAvailable.superlike > 0
+    ) {
+      onAction('superlike');
+    } else {
+      navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'SUPERLIKE',
+          isSwipeable: false,
+          onSuccess: onPaymentSuccess,
+        },
+      });
+    }
   };
 
   const scrollRef = useRef<ScrollView>(null);
@@ -118,6 +156,13 @@ Props) => {
       opacity: floatingButtonOpacity.value,
     };
   });
+
+  useEffect(() => {
+    if (sku) {
+      // open modal
+      setIsInvoiceModalVisible(true);
+    }
+  }, [sku]);
 
   return (
     <Reanimated.View style={styles.wrapper}>
@@ -147,6 +192,7 @@ Props) => {
             setShowRive={setShowRive}
             showRive={showRive}
             snoozeMatch={snoozeMatch}
+            superVibeMatch={superVibeMatch}
             variant={variant}
             povAnimationComplete={() => {
               setShowBlockingView(false);
@@ -199,7 +245,16 @@ Props) => {
           navigateToRizz={() => navigateToRizz(viewsInFocus.current)}
           onClose={() => setIsModalVisible(false)}
           onSchmoozePress={() => schmoozeMatch(true)}
+          onSupervibePress={() => superVibeMatch()}
         />
+        <Show when={!!sku}>
+          <PaymentInvoiceModal
+            isModalVisible={isInvoiceModalVisible}
+            title="Lola paloza"
+            type={sku ? sku.groupType : ''}
+            onClose={() => setIsInvoiceModalVisible(false)}
+          />
+        </Show>
       </LinearGradient>
     </Reanimated.View>
   );

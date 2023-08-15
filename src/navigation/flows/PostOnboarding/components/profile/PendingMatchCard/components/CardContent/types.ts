@@ -10,6 +10,7 @@ export interface Props {
   variant: 'blue' | 'green';
   schmoozeMatch: () => void;
   snoozeMatch: () => void;
+  superVibeMatch: () => void;
   showRive: boolean;
   setShowRive: Dispatch<SetStateAction<boolean>>;
   handleChange: (

@@ -7,4 +7,5 @@ export interface Props {
   openUgcSheet: () => void;
   showUGCBadge: boolean;
   compliment: Compliment | null;
+  isSuperLiked: boolean;
 }

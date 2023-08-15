@@ -26,6 +26,7 @@ const ProfilePicTile = ({
   openUgcSheet,
   showUGCBadge,
   compliment,
+  isSuperLiked,
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
   const visibleGradient = isImageLoaded ? COLORS : TRANSPARENT_COLORS;
@@ -56,6 +57,7 @@ const ProfilePicTile = ({
             />
           </Pressable>
         </Show>
+
         <Image
           contentFit="cover"
           source={url}
@@ -68,6 +70,20 @@ const ProfilePicTile = ({
         <LinearGradient colors={visibleGradient} style={styles.gradient}>
           {children}
         </LinearGradient>
+        <Show when={isSuperLiked}>
+          <View
+            style={{
+              bottom: -35,
+              left: 20,
+              position: 'absolute',
+            }}
+          >
+            <Image
+              source={require('@images/match-recommendation-screen/SupervibeTooltip.webp')}
+              style={{ height: 60, width: 260 }}
+            />
+          </View>
+        </Show>
       </View>
       <Show when={!!compliment}>
         <ComplimentCard compliment={compliment!} />

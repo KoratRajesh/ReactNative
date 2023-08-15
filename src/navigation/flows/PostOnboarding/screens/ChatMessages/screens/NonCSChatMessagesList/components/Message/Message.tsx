@@ -19,6 +19,8 @@ import type {
   UserSentMessageWithGestureProps,
 } from './types';
 import { HumorMatchCard } from '@navigation/flows/PostOnboarding/screens/MatchProfile/components';
+import { colors } from '@foundation';
+import { Image } from 'expo-image';
 
 const Message = ({ data, otherUserName, avatarUrl, ...props }: Props) => {
   // TODO: Handle other type cases.
@@ -29,7 +31,6 @@ const Message = ({ data, otherUserName, avatarUrl, ...props }: Props) => {
     case 'mediaReply':
     case 'text':
     case 'textReply':
-    case 'matchUserAction':
       return (
         <UserSentMessageWithGesture
           message={data}
@@ -37,10 +38,40 @@ const Message = ({ data, otherUserName, avatarUrl, ...props }: Props) => {
           otherUserName={otherUserName}
         />
       );
+    case 'matchUserAction':
+      if (data.meta.matchUserActions.isSuperliked) {
+        return (
+          <View
+            style={{
+              alignItems: 'center',
+              backgroundColor: colors.blueL5,
+              paddingVertical: 8,
+              paddingHorizontal: 12,
+              borderRadius: 12,
+              flexDirection: 'row',
+              gap: 8,
+            }}
+          >
+            <Image
+              source={require('@images/user-profile/SuperlikeCircle.webp')}
+              style={{ aspectRatio: 1, height: 28 }}
+            />
+            <StyledText>{otherUserName} Supervibed with you</StyledText>
+          </View>
+        );
+      } else {
+        return (
+          <UserSentMessageWithGesture
+            message={data}
+            {...props}
+            otherUserName={otherUserName}
+          />
+        );
+      }
     case 'matchCompatibility':
       return (
         <HumorMatchCard
-          matchID={123}
+          matchID={123} //TODO: fix this later
           matchName={otherUserName}
           matchProfilePhoto={avatarUrl}
           povDetails={data.meta.matchCompatibilityCard.pov}

@@ -8,7 +8,7 @@ import {
   Show,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { Modal, View } from 'react-native';
+import { View } from 'react-native';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -21,16 +21,15 @@ import {
 } from './components';
 import {
   useFetchAvailableItems,
-  useFetchInitData,
   useMatchSuggestionsQuery,
   useReactToMatchMutation,
 } from '@hooks';
 import { MatchProfile, Props, ScrollToComponent, ViewOffsets } from './types';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { SchmoozedYouSheet } from '../MatchSuggestion/components';
-import { Compliment } from '@types';
+import { Compliment, SKU } from '@types';
 import { StackActions } from '@react-navigation/native';
-import { ComingSoonModal } from '../UserProfile/screens/UserProfileOverview/components';
+import { PaymentInvoiceModal } from '../../components';
 
 const MatchRizz = ({ navigation, route }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
@@ -47,17 +46,14 @@ const MatchRizz = ({ navigation, route }: Props) => {
         : state.schmoozedYouMatchList,
   });
 
-  const { data: isMonetizationEnabled } = useFetchInitData({
-    select: (data) => data.isMonetizationEnabled,
-  });
-
   const { mutate } = useReactToMatchMutation();
 
   const [offsets, setOffsets] = useState<{ [key: string]: ViewOffsets }>({});
   const scrollRef = useRef<KeyboardAwareScrollView>(null);
   const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
   const [compliments, setCompliments] = useState<Compliment[]>();
-  const [comingSoonModalVisible, setComingSoonModalVisible] = useState(false);
+  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const [sku, setSKU] = useState<SKU>();
   const schmoozedYouRef = useRef<BottomSheetRef>(null);
 
   const getHasData = (field?: string | Array<unknown>) => {
@@ -124,24 +120,28 @@ const MatchRizz = ({ navigation, route }: Props) => {
     navigation.dispatch(StackActions.popToTop());
   };
 
+  const onPaymentSuccess = (sku: SKU) => {
+    setSKU(sku);
+  };
+
   const reactToMatch = (compliment: Compliment) => {
-    if (!isMonetizationEnabled) {
-      setComingSoonModalVisible(true);
+    if (availableItems && availableItems.itemsAvailable.compliment < 1) {
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'COMPLIMENT',
+          isSwipeable: false,
+          onSuccess: onPaymentSuccess,
+        },
+      });
     } else {
-      if (availableItems && availableItems.itemsAvailable.compliment < 1) {
-        navigation.navigate('Monetization', {
-          screen: 'Pricing',
-          params: { groupType: 'COMPLIMENT', isSwipeable: false },
-        });
-      } else {
-        const compliments: Compliment[] = [];
-        compliments.push(compliment);
-        schmoozedYouRef.current?.present();
-        setTimeout(() => {
-          schmoozedYouRef.current?.dismiss();
-        }, 2500);
-        setCompliments(compliments);
-      }
+      const compliments: Compliment[] = [];
+      compliments.push(compliment);
+      schmoozedYouRef.current?.present();
+      setTimeout(() => {
+        schmoozedYouRef.current?.dismiss();
+      }, 2500);
+      setCompliments(compliments);
     }
   };
 
@@ -271,13 +271,14 @@ const MatchRizz = ({ navigation, route }: Props) => {
             }
           />
         </BottomSheet>
-        <Modal
-          transparent
-          animationType="fade"
-          visible={comingSoonModalVisible}
-        >
-          <ComingSoonModal onClose={() => setComingSoonModalVisible(false)} />
-        </Modal>
+        <Show when={!!sku}>
+          <PaymentInvoiceModal
+            isModalVisible={isInvoiceModalVisible}
+            title="Lola paloza"
+            type={sku ? sku.groupType : ''}
+            onClose={() => setIsInvoiceModalVisible(false)}
+          />
+        </Show>
       </ScreenFrame>
     </BottomSheetProvider>
   );

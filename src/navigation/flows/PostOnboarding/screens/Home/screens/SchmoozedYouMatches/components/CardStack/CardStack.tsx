@@ -24,6 +24,7 @@ const CardStack = ({ list, onSwipe, openUgcSheet }: Props) => {
   const actionRef = useRef<string>('');
   const queryClient = useQueryClient();
   const { mutate } = useReactToMatchMutation({});
+
   const animationStyle: TAnimationStyle = useCallback(
     (value: number) => {
       'worklet';
@@ -61,6 +62,7 @@ const CardStack = ({ list, onSwipe, openUgcSheet }: Props) => {
     mutate({
       matchId: item.otherUserProfile.userId,
       status: actionRef.current as MatchReaction,
+      userActions: { isSuperliked: actionRef.current === 'superlike' },
     });
   };
 
@@ -105,7 +107,10 @@ export const SwipeableCard = ({
     if (onSwipe) {
       onSwipe(type);
     }
-    if (!!data.otherUserProfile && type === 'schmooze') {
+    if (
+      !!data.otherUserProfile &&
+      (type === 'schmooze' || type === 'superlike')
+    ) {
       navigation.navigate('MatchSuccess', {
         chatRoomId: data.matchDetails.chatroomId ?? '',
         matchId: data.otherUserProfile.userId,

@@ -8,6 +8,7 @@ export interface Props {
   onPress?: (item: MemeSwipeableItem) => void;
   onLongPress?: (item: MemeSwipeableItem) => void;
   hideButtons?: boolean;
+  setComingSoonModalVisible: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 interface SwipeHandlerArgs {
@@ -15,3 +16,14 @@ interface SwipeHandlerArgs {
   data: MemeSwipeableItem | PromoSwipeableItem;
   shownAt: Date;
 }
+
+export type CardItemProps = {
+  itemData;
+  isFirstCard;
+  hideButtons;
+  globalMutestate;
+  onPressHandler;
+  onPressMute;
+  longPressHandler;
+  sharePressHandler;
+};

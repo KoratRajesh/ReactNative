@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, dimensions } from '@foundation';
 
 const OUTER_RADIUS = borderRadii['md'];
 const BORDER_WIDTH = borderWidths['thicker'];
@@ -20,7 +20,8 @@ const styles = StyleSheet.create({
     borderRadius: OUTER_RADIUS - BORDER_WIDTH,
     gap: dimensions[1],
     margin: BORDER_WIDTH,
-    padding: dimensions[3],
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[2],
   },
   tipWrapper: { position: 'absolute' },
   topTipWrapper: {
@@ -29,7 +30,6 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignSelf: 'flex-start',
-    backgroundColor: colors.black,
     borderRadius: OUTER_RADIUS,
     maxWidth: dimensions[56],
     minWidth: dimensions[40],

@@ -20,7 +20,10 @@ import * as Haptics from 'expo-haptics';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
-import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
+import {
+  MemeOfficerCard,
+  PaymentInvoiceModal,
+} from '@navigation/flows/PostOnboarding/components';
 import {
   useFetchAvailableItems,
   useFetchInitData,
@@ -29,11 +32,12 @@ import {
 } from '@hooks';
 import type { Props } from './types';
 import { CreateHandleBottomSheet } from './components';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
 import { formatDate } from '../../utils';
+import { SKU } from '@types';
 
 // Duration of each frame if the app is run in 60 FPS.
 const SPACING_FOR_CARD_INSET = Dimensions.get('window').width * 0.1 - 15;
@@ -62,6 +66,8 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
     select: (data) => data.isUgcEnabled,
   });
   const [comingSoonModalVisible, setComingSoonModalVisible] = useState(false);
+  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const [sku, setSKU] = useState<SKU>();
   const scrollOffset = useSharedValue(0);
 
   const navigateToCreateHandle = () => {
@@ -106,6 +112,10 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
     navigateToMemeProfile();
   };
 
+  const onPaymentSuccess = (sku: SKU) => {
+    setSKU(sku);
+  };
+
   const navigateToPricing = (
     groupType:
       | 'ALL'
@@ -128,7 +138,11 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
     } else {
       navigation.navigate('Monetization', {
         screen: 'Pricing',
-        params: { groupType: groupType, isSwipeable: true },
+        params: {
+          groupType: groupType,
+          isSwipeable: true,
+          onSuccess: onPaymentSuccess,
+        },
       });
     }
   };
@@ -153,6 +167,12 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
       }
     }
   };
+
+  useEffect(() => {
+    if (sku) {
+      setIsInvoiceModalVisible(true);
+    }
+  }, [sku]);
 
   return (
     <BottomSheetProvider>
@@ -250,6 +270,14 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
         >
           <ComingSoonModal onClose={() => setComingSoonModalVisible(false)} />
         </Modal>
+        <Show when={!!sku}>
+          <PaymentInvoiceModal
+            isModalVisible={isInvoiceModalVisible}
+            title="Lola paloza"
+            type={sku ? sku.groupType : ''}
+            onClose={() => setIsInvoiceModalVisible(false)}
+          />
+        </Show>
       </ScreenFrame>
     </BottomSheetProvider>
   );

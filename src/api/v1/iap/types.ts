@@ -3,6 +3,26 @@ interface BaseAPIPayload {
   authToken: string;
 }
 
+interface PurchasedItemDetailsRaw {
+  items_allocated: {
+    compliment: number;
+    superlike: number;
+    two_x_memes: number;
+  };
+  items_available: {
+    superlike: number;
+    compliment: number;
+    two_x_memes: number;
+  };
+  premium_details: {
+    validity_type: string;
+    subscription_start_date: string;
+    subscription_end_date: string;
+    available_on: string;
+    sku_id: string;
+  };
+}
+
 interface ProductDetails {
   product_sku_id: string;
   base_plan_identifier: string;
@@ -39,6 +59,7 @@ interface VerifyPurchaseResponse {
   success: boolean;
   data: {
     status: 'VERIFICATION_PENDING' | 'VERIFIED' | 'INVALID';
+    purchased_item_details: PurchasedItemDetailsRaw;
   };
 }
 

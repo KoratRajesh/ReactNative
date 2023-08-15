@@ -33,6 +33,7 @@ const CardContent = ({
   povAnimationComplete,
   openUgcSheet,
   handleChange,
+  superVibeMatch,
 }: Props) => {
   const {
     matchDetails,
@@ -46,7 +47,7 @@ const CardContent = ({
     College: otherUserProfile.school,
   };
 
-  const { compliments } = matchUserActions;
+  const { compliments, isSuperliked } = matchUserActions;
 
   return (
     <View style={styles.wrapper}>
@@ -55,6 +56,7 @@ const CardContent = ({
       >
         <ProfilePicTile
           compliment={compliments.length > 0 ? compliments[0] : null}
+          isSuperLiked={isSuperliked}
           openUgcSheet={openUgcSheet}
           url={otherUserProfile.userMedia[0].photoUrl ?? ''}
           showUGCBadge={
@@ -145,7 +147,11 @@ const CardContent = ({
       </Show>
 
       <LocationField location={matchDetails.locationText} variant={variant} />
-      <ActionSection onSchmooze={schmoozeMatch} onSnooze={snoozeMatch} />
+      <ActionSection
+        onSchmooze={schmoozeMatch}
+        onSnooze={snoozeMatch}
+        onSuperVibe={superVibeMatch}
+      />
     </View>
   );
 };
