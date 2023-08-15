@@ -18,6 +18,7 @@ export enum UserInfoStorageKeys {
   ReviewState = 'user.reviewState',
   UserId = 'user.userId',
   UserMedia = 'user.userMedia',
+  MemeShareUrl = 'user.memeShareUrl',
 }
 
 export enum MetaInfoStorageKeys {

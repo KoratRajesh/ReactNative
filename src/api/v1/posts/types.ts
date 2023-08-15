@@ -6,6 +6,21 @@ export type SaveDownloadMemeInteractionAPIPayload = {
   memeId: number;
 };
 
+export type ShareUrlAPIPayload = {
+  abortSignal?: AbortSignal;
+  authToken: string;
+  postId: number;
+  platformId: number;
+  inviteUrl: string;
+};
+
+export type ShareUrlAPIRawResponse = {
+  data: {
+    share_url: string;
+  };
+  success: boolean;
+};
+
 export type ScreenshotMemeInteractionAPI = {
   abortSignal?: AbortSignal;
   authToken: string;

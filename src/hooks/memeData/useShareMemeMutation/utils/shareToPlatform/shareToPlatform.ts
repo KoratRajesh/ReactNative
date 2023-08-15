@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 import Share from 'react-native-share';
 import RNFetchBlob from 'rn-fetch-blob';
 import Constants from 'expo-constants';
@@ -15,7 +15,15 @@ const openNativeShareSheet = async ({
   url,
   type,
   isLocal,
+  shareUrl,
 }: ShareMethodArgs) => {
+  if (shareUrl) {
+    await Share.open({
+      url: shareUrl,
+    });
+    return;
+  }
+
   if (isLocal) {
     await Share.open({
       type: type === 'image' ? 'image/png' : 'video/mp4',
@@ -40,7 +48,13 @@ const shareAsSMS = async ({
   type,
   contacts,
   isLocal,
+  shareUrl,
 }: SMSShareMethodArgs) => {
+  if (shareUrl) {
+    await sendSMSAsync(contacts, shareUrl);
+    return;
+  }
+
   if (isLocal) {
     const contentUri = await getContentUriAsync(url);
     await sendSMSAsync(
@@ -111,7 +125,12 @@ const shareToInstagramDirect = async ({
   url,
   type,
   isLocal,
+  shareUrl,
 }: ShareMethodArgs) => {
+  if (shareUrl) {
+    await Linking.openURL('instagram://sharesheet?text=' + shareUrl);
+    return;
+  }
   if (isLocal) {
     const base64 = await FileSystem.readAsStringAsync(url, {
       encoding: 'base64',
@@ -226,7 +245,20 @@ const shareToSnapchat = Platform.select({
   },
 });
 
-const shareToTwitter = async ({ url, type, isLocal }: ShareMethodArgs) => {
+const shareToTwitter = async ({
+  url,
+  type,
+  isLocal,
+  shareUrl,
+}: ShareMethodArgs) => {
+  if (shareUrl) {
+    await Share.shareSingle({
+      social: Share.Social.TWITTER,
+      url,
+    });
+    return;
+  }
+
   if (isLocal) {
     const base64 = await FileSystem.readAsStringAsync(url, {
       encoding: FileSystem.EncodingType.Base64,
@@ -256,7 +288,21 @@ const shareToTwitter = async ({ url, type, isLocal }: ShareMethodArgs) => {
   });
 };
 
-const shareToWhatsapp = async ({ url, type, isLocal }: ShareMethodArgs) => {
+const shareToWhatsapp = async ({
+  url,
+  type,
+  isLocal,
+  shareUrl,
+}: ShareMethodArgs) => {
+  console.log('shareUrl', shareUrl);
+  if (shareUrl) {
+    await Share.shareSingle({
+      social: Share.Social.WHATSAPP,
+      message: shareUrl,
+      url: '',
+    });
+    return;
+  }
   if (isLocal) {
     if (Platform.OS === 'ios') {
       await Share.open({

@@ -25,6 +25,8 @@ import type {
   FetchBookmarkPayload,
   FetchBookmarkResponse,
   ScreenshotMemeInteractionAPI,
+  ShareUrlAPIPayload,
+  ShareUrlAPIRawResponse,
 } from './types';
 
 const PATH_PREFIX = '/v1/posts';
@@ -212,6 +214,28 @@ const saveShareMemeInteraction = async ({
   if (!response.success) {
     throw new Error('Failed to share meme');
   }
+};
+
+const getShareUrl = async ({
+  authToken,
+  inviteUrl,
+  postId,
+  platformId,
+}: ShareUrlAPIPayload) => {
+  const { data } = await fetcher<ShareUrlAPIRawResponse>(
+    `${PATH_PREFIX}/generate/share-url`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify({
+        invite_url: inviteUrl,
+        post_id: postId,
+        platform_id: platformId,
+      }),
+    }
+  );
+
+  return { shareUrl: data.share_url };
 };
 
 const saveDownloadMemeInteraction = async ({
@@ -461,4 +485,5 @@ export {
   saveDownloadMemeInteraction,
   saveInviteShareInteraction,
   screenShotMemeInteraction,
+  getShareUrl,
 };
