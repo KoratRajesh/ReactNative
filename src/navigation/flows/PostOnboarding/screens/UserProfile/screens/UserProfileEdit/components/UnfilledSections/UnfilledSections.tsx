@@ -10,19 +10,17 @@ import type { ProfileSectionsDataMap, Props, TileProps } from './types';
 import { dimensions } from '@foundation';
 
 const SECTION_DATA = {
-  MUSIC: {
-    imageSource: require('@images/user-profile-edit-screen/music.webp'),
-    label: 'Music',
-  },
-
   PROMPT: {
     imageSource: require('@images/user-profile-edit-screen/prompt.webp'),
     label: 'Prompt',
   },
-
   SHOWS: {
     imageSource: require('@images/user-profile-edit-screen/tv.webp'),
-    label: 'Shows',
+    label: 'movies',
+  },
+  MUSIC: {
+    imageSource: require('@images/user-profile-edit-screen/music.webp'),
+    label: 'playlist',
   },
 } satisfies ProfileSectionsDataMap;
 
