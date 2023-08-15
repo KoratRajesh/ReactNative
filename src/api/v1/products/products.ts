@@ -1,6 +1,8 @@
 import { fetcher, getHeaders } from '../../utils';
 import {
   BaseFetchPayload,
+  CancelSubscriptionPayload,
+  CancelSubscriptionResponse,
   FetchAvailableItemsResponse,
   FetchProductsResponse,
 } from './types';
@@ -47,4 +49,25 @@ const fetchAvailableItems = async ({
   };
 };
 
-export { fetchAllProducts, fetchAvailableItems };
+const cancelSubscription = async ({
+  authToken,
+  abortSignal,
+  cancel_reason,
+  entitlement_id,
+}: CancelSubscriptionPayload) => {
+  const data = await fetcher<CancelSubscriptionResponse>(
+    `${PATH_PREFIX}/purchased/subscriptions/cancel/${entitlement_id}`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ cancel_reason }),
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+    },
+    API_ORIGIN
+  );
+  return {
+    success: data.success,
+  };
+};
+
+export { fetchAllProducts, fetchAvailableItems, cancelSubscription };

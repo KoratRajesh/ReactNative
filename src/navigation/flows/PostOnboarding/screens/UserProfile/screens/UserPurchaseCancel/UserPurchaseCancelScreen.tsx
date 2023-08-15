@@ -14,15 +14,23 @@ import {
   TopNavIconButton,
 } from '@components';
 import type { Props } from './types';
-import { useFetchInitData } from '@hooks';
+import {
+  useCancelSubscriptionMutation,
+  useFetchAvailableItems,
+  useFetchInitData,
+} from '@hooks';
 import { Image } from 'expo-image';
 import { useRef, useState } from 'react';
 import { OtherReasonsSheet } from './components';
 import { deepLinkToSubscriptions } from 'react-native-iap';
 
 const UserPurchaseCancelScreen = ({ navigation }: Props) => {
+  const { mutateAsync } = useCancelSubscriptionMutation({});
   const { data: cancelReasons } = useFetchInitData({
     select: (state) => state.cancelSubscription,
+  });
+  const { data: entitlementId } = useFetchAvailableItems({
+    select: (state) => state.premiumDetails.entitlementId,
   });
 
   const [selectedChip, setSelectedChip] = useState('');
@@ -88,7 +96,14 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
           <BaseButton
             isDisabled={!selectedChip}
             label="Cancel Subscription"
-            onPress={() => deepLinkToSubscriptions({})}
+            onPress={() => {
+              mutateAsync({
+                cancel_reason: selectedChip,
+                entitlement_id: entitlementId as number,
+              });
+              deepLinkToSubscriptions({});
+              navigateToPreviousScreen();
+            }}
           />
         </View>
         <BottomSheet ref={reasonsSheetRef}>

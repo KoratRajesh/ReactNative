@@ -146,7 +146,7 @@ const usePurchaseHandler = (
       if (onSuccess) {
         onSuccess();
       }
-      console.log(error);
+      console.log({ error: JSON.stringify(error) });
     },
     [onSuccess]
   );

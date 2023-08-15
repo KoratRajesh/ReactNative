@@ -21,6 +21,7 @@ const transformAvailableItemsData = (
           subscriptionStartDate:
             rawData.premium_details.subscription_start_date,
           validityType: rawData.premium_details.validity_type,
+          entitlementId: rawData.premium_details.entitlement_id,
         }
       : // TODO: change this logic later
         {
@@ -28,6 +29,7 @@ const transformAvailableItemsData = (
           subscriptionEndDate: '',
           subscriptionStartDate: '',
           validityType: '',
+          entitlementId: 0,
         },
     hasPremium: !!rawData.premium_details,
   };
