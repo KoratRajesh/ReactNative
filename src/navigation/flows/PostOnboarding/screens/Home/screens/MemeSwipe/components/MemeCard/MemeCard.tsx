@@ -190,22 +190,24 @@ const MemeCard = ({
               </View>
             </LinearGradient>
           ) : null}
-          {!!showButtons && (
+          {
             <View style={styles.actionBar}>
               <View style={styles.actionButtons}>
                 <Pressable onPress={onSharePress}>
                   <ShareIcon color={colors.white} size={dimensions[5]} />
                 </Pressable>
                 {/* TODO: Add bookmark functionality. */}
-                <Pressable onPress={onBookmarkPress}>
-                  <BookmarkIcon
-                    color={colors.white}
-                    size={dimensions[5]}
-                    fillColor={
-                      bookmarkId < 0 ? colors.transparent : colors.steelBlue
-                    }
-                  />
-                </Pressable>
+                {!!showButtons && (
+                  <Pressable onPress={onBookmarkPress}>
+                    <BookmarkIcon
+                      color={colors.white}
+                      size={dimensions[5]}
+                      fillColor={
+                        bookmarkId < 0 ? colors.transparent : colors.steelBlue
+                      }
+                    />
+                  </Pressable>
+                )}
               </View>
               {isVideo ? (
                 <Pressable
@@ -220,8 +222,8 @@ const MemeCard = ({
                 </Pressable>
               ) : null}
             </View>
-          )}
-          {!!showButtons && (
+          }
+          {
             <LinearGradient
               end={{ x: 0, y: 1 }}
               start={{ x: 0, y: 0.75 }}
@@ -232,7 +234,7 @@ const MemeCard = ({
                 'rgba(0, 0, 0, 0.6264)',
               ]}
             />
-          )}
+          }
         </CardContentOverlay>
       </CardFrame>
     </Pressable>
