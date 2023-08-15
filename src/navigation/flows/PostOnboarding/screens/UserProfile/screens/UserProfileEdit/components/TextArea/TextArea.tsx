@@ -15,7 +15,8 @@ const TextArea = ({ ...props }: Props) => {
       </View> */}
 
       <TextInput
-        multiline
+        blurOnSubmit={false}
+        multiline={!isSingleLine}
         style={[styles.input, isSingleLine ? { minHeight: 20 } : null]}
         textAlignVertical="top"
         {...props}

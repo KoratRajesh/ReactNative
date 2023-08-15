@@ -78,16 +78,6 @@ const PronounsField = () => {
   const joinedString = array.join(', ');
   return (
     <>
-      {/* <Pressable style={styles.wrapper} onPress={openBottomSheetContent}>
-        <View style={styles.selectedPronounsWrapper}>
-          {renderedPronouns}
-          <InteractiveTag
-            label={renderedPronouns.length > 0 ? undefined : 'Add Pronoun'}
-            variant="add"
-            onPress={openBottomSheetContent}
-          />
-        </View>
-      </Pressable> */}
       <BasicDetailsTile
         field="Pronouns"
         value={joinedString}
@@ -146,13 +136,7 @@ const BottomSheetContent = ({
   return (
     <View style={styles.optionsWrapper}>
       <StyledText variant="h4">Select your pronouns</StyledText>
-      <View style={styles.menuWrapper}>
-        {renderedOptions}
-
-        {/* TODO: Attach actions/press handlers to these options. */}
-        <Chip isSelected={false} label="Prefer Not to Say" />
-        <Chip isSelected={false} label="Not Listed" />
-      </View>
+      <View style={styles.menuWrapper}>{renderedOptions}</View>
       <BaseButton label="Save" onPress={savePronounsAndCloseSheet} />
     </View>
   );

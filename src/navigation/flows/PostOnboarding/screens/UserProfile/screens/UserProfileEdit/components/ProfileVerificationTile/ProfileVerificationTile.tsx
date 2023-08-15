@@ -13,7 +13,7 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
   console.log('data?.verificationState', data?.verificationState);
 
   const iconMap = {
-    NA: require('@images/profile-verification-screen/verified-icon.webp'),
+    NA: require('@images/profile-verification-screen/na-verification.webp'),
     UNDER_REVIEW: require('@images/profile-verification-screen/pending-icon.webp'),
     VERIFIED: require('@images/profile-verification-screen/verified-icon.webp'),
     REJECTED: require('@images/profile-verification-screen/rejected-icon.webp'),
@@ -40,27 +40,35 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
           <View
             style={{
               padding: dimensions[3],
-              flexDirection: 'row',
               backgroundColor: colors.white,
               borderRadius: borderRadii['sm'],
-              alignContent: 'center',
               alignItems: 'center',
-              gap: dimensions[1],
+              justifyContent: 'space-between',
+              flexDirection: 'row',
+              marginTop: dimensions[1],
             }}
           >
-            <Image
-              source={iconMap[state]}
+            <View
               style={{
-                height: 32,
-                width: 32,
+                alignItems: 'center',
+                flexDirection: 'row',
+                gap: dimensions[2],
               }}
-            />
-            <StyledText variant="b1-m">Verify your profile</StyledText>
-            <View style={{ flex: 1 }} />
-            <StyledText style={{ color: colors.blueTypo }} variant="b1-m">
-              Verify
-            </StyledText>
-            <ArrowIcon color={colors.blueTypo} />
+            >
+              <Image
+                source={iconMap[state]}
+                style={{
+                  height: 24,
+                  width: 24,
+                }}
+              />
+              <StyledText variant="b1-m">Verify your profile</StyledText>
+              <View style={{ flex: 1 }} />
+              <StyledText style={{ color: colors.blueTypo }} variant="b1-m">
+                Verify
+              </StyledText>
+              <ArrowIcon color={colors.blueTypo} />
+            </View>
           </View>
         }
       >
@@ -73,17 +81,17 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
             alignContent: 'center',
             alignItems: 'center',
             gap: dimensions[1],
+            marginTop: dimensions[1],
           }}
         >
           <Image
             source={iconMap[state]}
             style={{
-              height: 32,
-              width: 32,
+              height: 24,
+              width: 24,
             }}
           />
           <StyledText variant="b1-m">{ctaText[state]}</StyledText>
-          <View style={{ flex: 1 }} />
           <Show when={state === 'REJECTED'}>
             <StyledText style={{ color: colors.blueTypo }} variant="b1-m">
               Reverify

@@ -160,7 +160,7 @@ const BottomSheetContent = ({
             isSingleLine
             defaultValue={initialValue}
             label="I work at"
-            maxLength={30}
+            maxLength={50}
             onBlur={blurHandler}
             onChangeText={setWorkplace}
             onFocus={focusHandler}
@@ -173,6 +173,7 @@ const BottomSheetContent = ({
           isDisabled={isWorkplaceEmpty}
           label="Save"
           size="sm"
+          variant="white"
           onPress={saveWorkplaceAndCloseSheet}
         />
       </View>
