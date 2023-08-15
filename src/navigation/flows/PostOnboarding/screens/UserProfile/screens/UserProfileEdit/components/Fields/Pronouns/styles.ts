@@ -9,7 +9,8 @@ const styles = StyleSheet.create({
     gap: dimensions[4],
   },
   optionsWrapper: {
-    gap: dimensions[7],
+    gap: dimensions[6],
+    marginTop: dimensions[3],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   selectedPronounsWrapper: {
