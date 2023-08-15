@@ -71,6 +71,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [loading, setLoading] = useState(false);
   const [bulletYOffset, setBulletYOffset] = useState(0);
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
+  const [isPlanChanged, setIsPlanChanged] = useState(false);
 
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     selectedPlans[index],
@@ -83,7 +84,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
-      if (route.params.onSuccess) {
+      if (route.params.onSuccess && isPlanChanged) {
         route.params.onSuccess(selectedPlans[index].sku);
       }
       navigation.goBack();
@@ -134,6 +135,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const onSelectPlan = useCallback(
     (plan: Baseplan, label: string, sku: SKU) => {
       setSelectedPlans((prevData) => {
+        setIsPlanChanged(true);
         const newData = [...prevData];
         newData[index] = {
           id: plan.id,

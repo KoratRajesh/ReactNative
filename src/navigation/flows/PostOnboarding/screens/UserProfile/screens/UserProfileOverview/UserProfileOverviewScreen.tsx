@@ -163,7 +163,13 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
       if (availableItems?.hasPremium) {
         navigation.navigate('UserPurchaseDetails');
       } else {
-        navigateToPricing('ALL');
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'ALL',
+            isSwipeable: true,
+          },
+        });
       }
     }
   };

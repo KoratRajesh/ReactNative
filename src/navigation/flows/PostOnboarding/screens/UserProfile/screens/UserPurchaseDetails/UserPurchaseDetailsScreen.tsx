@@ -14,7 +14,6 @@ import {
 import type { Props } from './types';
 import { Image } from 'expo-image';
 import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
-import { formatDate } from '../../utils';
 
 const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
   const { data } = useFetchAvailableItems();
@@ -74,7 +73,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
             <View style={[styles.validityWrapper, styles.premiumValidity]}>
               <StyledText variant="h4">Active until:</StyledText>
               <StyledText style={{ color: colors.onyxBlue }} variant="b1-m">
-                {formatDate(data.premiumDetails?.subscriptionEndDate as string)}
+                {data.premiumDetails?.subscriptionEndDate.split(',')[0]}
               </StyledText>
             </View>
             <View style={styles.consumableWrapper}>

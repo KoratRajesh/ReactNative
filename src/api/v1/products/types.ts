@@ -26,6 +26,7 @@ export type AvailableItemRaw = {
     subscription_end_date: string;
     available_on: string;
     sku_id: string;
+    entitlement_id: number;
   };
 };
 
@@ -45,8 +46,18 @@ export type AvailableItems = {
     subscriptionStartDate: string;
     subscriptionEndDate: string;
     availableOn: string;
+    entitlementId: number;
   };
   hasPremium: boolean;
+};
+
+export type CancelSubscriptionPayload = BaseFetchPayload & {
+  entitlement_id: number;
+  cancel_reason: string;
+};
+
+export type CancelSubscriptionResponse = {
+  success: boolean;
 };
 
 export type FetchAvailableItemsResponse = {
