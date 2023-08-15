@@ -49,7 +49,7 @@ const ActionModal = ({
                 style={styles.icon}
               />
             </View>
-            <StyledText variant="b2-m">Superlike</StyledText>
+            <StyledText variant="b2-m">Supervibe</StyledText>
           </View>
           <Divider color={colors.divider2} />
 

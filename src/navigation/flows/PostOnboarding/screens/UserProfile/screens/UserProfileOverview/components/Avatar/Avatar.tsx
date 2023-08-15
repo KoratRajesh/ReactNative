@@ -100,6 +100,21 @@ const Avatar = ({ collapseProgress, selfRectRef, onPress }: Props) => {
                   : '') ?? ''
               }
             />
+            <View
+              style={{
+                position: 'absolute',
+                right: 6,
+                top: 12,
+              }}
+            >
+              <Image
+                source={require('@images/user-profile-edit-screen/edit-fab.webp')}
+                style={{
+                  height: 24,
+                  width: 24,
+                }}
+              />
+            </View>
           </Animated.View>
           <Animated.View style={[styles.tagWrapper, tagWrapperStyle]}>
             <ProfilePercentCompleteTag />

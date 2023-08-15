@@ -50,7 +50,7 @@ const saveUserProfile: SaveUserProfileAPI = async ({
   userData,
 }) => {
   const payload = convertProfileDataToPayload(userData);
-  console.log(payload);
+
   const data = await fetcher<SaveUserProfileAPIResponse>(`${PATH_PREFIX}/me`, {
     method: 'POST',
     headers: getHeaders({ authToken }),

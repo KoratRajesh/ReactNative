@@ -154,6 +154,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       !config.rejectedModalShown
     ) {
       mutateAsync({ rejectedModalShown: true });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.VerificationFailedPrompt,
+        eventName: 'Appeared',
+      });
       setIsModalOpen(true);
     }
   }, [config, user, mutateAsync]);
@@ -521,6 +525,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
                 label="Retry Verification"
                 size="lg"
                 onPress={() => {
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.VerificationFailedPrompt,
+                    eventName: 'Retry Verification Button',
+                  });
                   setIsModalOpen(false);
                   navigation.navigate('ProfileVerification', {
                     screen: 'VerificationInstructions',
@@ -537,6 +545,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
               <Pressable
                 onPress={() => {
                   setIsModalOpen(false);
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.VerificationFailedPrompt,
+                    eventName: 'Upload Photos Button',
+                  });
                   navigation.navigate('UserProfile', {
                     screen: 'UserProfileEdit',
                   });

@@ -48,6 +48,12 @@ interface WatchlistItemRawData {
   type: string;
 }
 
+interface BadgeRawData {
+  id: number;
+  type: string;
+  url: string;
+}
+
 interface WatchlistPayloadData {
   entities: Array<{
     external_id: number;
@@ -77,6 +83,7 @@ interface BaseUserProfileRawData {
   user_media: UserMediaRawData[];
   watchlist: WatchlistItemRawData[];
   work: string;
+  badges: BadgeRawData[];
   is_profile_verified: boolean;
 }
 
@@ -126,6 +133,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   ugc_handle_name?: string;
   allow_ux_cam_recording: boolean;
   verification_state: 'NA' | 'UNDER_REVIEW' | 'VERIFIED' | 'REJECTED';
+  has_any_successful_profile_verification: boolean;
 }
 
 interface SeedRaw {

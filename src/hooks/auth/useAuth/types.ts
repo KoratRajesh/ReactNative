@@ -1,4 +1,5 @@
 import type { FirebaseAuthTypes } from '@react-native-firebase/auth';
+import { UserProfile } from '@types';
 
 export type AuthToken = string;
 export type AuthMeta = {
@@ -34,7 +35,9 @@ export interface Auth {
    *
    * @public
    */
-  restoreData: () => Promise<void>;
+  restoreData: (
+    profileFetched: (profile: UserProfile) => void
+  ) => Promise<void>;
 
   /**
    * Sends an OTP to the phone number received as argument.

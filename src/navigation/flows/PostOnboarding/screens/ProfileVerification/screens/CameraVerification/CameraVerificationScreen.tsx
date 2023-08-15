@@ -19,20 +19,22 @@ import {
 } from 'expo-face-detector';
 import { uploadImageToCloudinary } from '@api';
 import { useUserDetailsMutation } from '@hooks';
-import { UserProfile } from '@types';
-import { convertBase100ToHex, QueryKeyGenerator } from '@utils';
-import { useQueryClient } from '@providers';
+
+import { convertBase100ToHex } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const CameraVerificationScreen = ({ navigation }: Props) => {
   const navigateToPreviousScreen = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.VerificationScreen,
+      eventName: 'Back Button',
+    });
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
   };
 
   const { mutateAsync } = useUserDetailsMutation();
-
-  const client = useQueryClient();
 
   const cameraRef = useRef<Camera>(null);
 
@@ -196,9 +198,15 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
 
   const detectFace = useRef(false);
 
-  navigation.addListener('focus', () => {
-    setIsCameraVisible(true);
-  });
+  // navigation.addListener('focus', () => {
+  //   setIsCameraVisible(true);
+  // });
+
+  useEffect(() => {
+    setTimeout(() => {
+      setIsCameraVisible(true);
+    }, 1000);
+  }, []);
 
   navigation.addListener('blur', () => {
     setIsCameraVisible(false);
@@ -520,7 +528,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
     tooClose: `Face is too close, position your face\ninside the camera`,
     faceNotDetected: `Cannot detect your face`,
   };
-  console.log(state.faceDetected, state.faceTooBig);
+
   return (
     <ScreenFrame>
       <View style={[wrapperStyle, styles.wrapper]}>
@@ -584,7 +592,16 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
               isLoaded.current = true;
             }}
           />
-        ) : null}
+        ) : (
+          <AnimatedLottieView
+            autoPlay
+            source={require('@lottie/profile-verification/loader.json')}
+            style={{
+              height: 300,
+              width: 300,
+            }}
+          />
+        )}
         {state.currentDetectionIndex === 0 && (
           <View
             style={{
@@ -829,17 +846,21 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
                 width: 160,
               }}
               onAnimationFinish={() => {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.VerificationScreen,
+                  eventName: 'Verification Process Completed',
+                });
                 setTimeout(() => {
-                  client.setQueryData(
-                    QueryKeyGenerator.SelfUser(),
-                    (prev: UserProfile) => {
-                      return {
-                        ...prev,
-                        verificationState: 'UNDER_REVIEW',
-                        showVerificationModal: true,
-                      };
-                    }
-                  );
+                  // client.setQueryData(
+                  //   QueryKeyGenerator.SelfUser(),
+                  //   (prev: UserProfile) => {
+                  //     return {
+                  //       ...prev,
+                  //       verificationState: 'UNDER_REVIEW',
+                  //       showVerificationModal: true,
+                  //     };
+                  //   }
+                  // );
                   navigation.goBack();
                   if (navigation.canGoBack()) navigation.goBack();
                   setIsModalVisible(false);

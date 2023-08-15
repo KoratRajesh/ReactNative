@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ComingSoonModal,
   Header,
+  EarlyUserCard,
   MonetizationCard,
   PremiumCard,
 } from './components';
@@ -14,6 +15,8 @@ import {
   ScreenFrame,
   Show,
 } from '@components';
+
+import * as Haptics from 'expo-haptics';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
@@ -76,6 +79,10 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
     });
   };
 
+  const navigateToEditProfile = () => {
+    navigation.navigate('UserProfileEdit');
+  };
+
   const navigateToUgc = () => {
     if (!user) {
       return;
@@ -107,8 +114,17 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
       | 'TWO_X_MEMES'
       | 'SUBSCRIPTION'
   ) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: groupType.toLowerCase(),
+      properties: {
+        clicked_on: 'Card',
+      },
+    });
+
     if (!isMonetizationEnabled) {
       setComingSoonModalVisible(true);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } else {
       navigation.navigate('Monetization', {
         screen: 'Pricing',
@@ -118,8 +134,17 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
   };
 
   const onPressPremiumCard = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Schmooze Premium',
+      properties: {
+        clicked_on: 'Card',
+      },
+    });
+
     if (!isMonetizationEnabled) {
       setComingSoonModalVisible(true);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } else {
       if (availableItems?.hasPremium) {
         navigation.navigate('UserPurchaseDetails');
@@ -134,7 +159,8 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
       <ScreenFrame>
         <View style={styles.wrapper}>
           <Header scrollOffset={scrollOffset} />
-          <View style={[wrapperStyle, styles.listWrapper]}>
+          <ScrollView style={[wrapperStyle, styles.listWrapper]}>
+            <EarlyUserCard onPress={navigateToEditProfile} />
             <ScrollView
               centerContent
               horizontal
@@ -160,8 +186,8 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
               </Pressable>
               <MonetizationCard
                 icon={require('@images/user-profile/SuperlikeCircle.webp')}
-                metaText="Really like someone? Use Superlike to let them know :)"
-                title="SUPERLIKE"
+                metaText="Really like someone? Use Supervibe to let them know :)"
+                title="SUPERVIBE"
                 onPress={() => navigateToPricing('SUPERLIKE')}
               />
               <MonetizationCard
@@ -195,7 +221,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
                 </Show>
               </Show>
             </View>
-          </View>
+          </ScrollView>
         </View>
         <BottomSheet
           ref={handleSheetRef}
