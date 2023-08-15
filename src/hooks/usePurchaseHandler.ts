@@ -37,8 +37,14 @@ const usePurchaseHandler = (
   const { mutateAsync } = useVerifyPurchaseAppStoreMutation({
     onSuccess: () => {
       if (onSuccess) {
+        console.log('\nonsuccess\n');
         onSuccess();
       }
+    },
+    onError: (error, variables, context) => {
+      console.log('error', error);
+      console.log('variables', variables);
+      console.log('context', context);
     },
   });
   const { mutateAsync: finishTransactionMutation } =
@@ -109,7 +115,7 @@ const usePurchaseHandler = (
   );
 
   useEffect(() => {
-    console.log('reached use effect');
+    console.log('reached use effect\npayment');
     let purchaseSubscription = null as EmitterSubscription | null;
     let purchaseErrorSubscription = null as EmitterSubscription | null;
 

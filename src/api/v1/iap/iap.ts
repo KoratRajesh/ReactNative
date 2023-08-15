@@ -35,7 +35,7 @@ const finishTransaction = async ({
   abortSignal,
 }: VerifyPurchaseAppStorePayload) => {
   const data = await fetcher<FinishTransactionResponse>(
-    `${PATH_PREFIX}register/finish-transaction`,
+    `${PATH_PREFIX}/appstore/register/finish-transaction`,
     {
       method: 'POST',
       body: JSON.stringify(payload),

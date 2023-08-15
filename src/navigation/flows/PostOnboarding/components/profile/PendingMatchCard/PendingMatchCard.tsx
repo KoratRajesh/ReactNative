@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Dimensions, View } from 'react-native';
 import Reanimated, {
   useAnimatedStyle,
@@ -30,6 +30,7 @@ import CountBadge from '@navigation/flows/PostOnboarding/screens/Home/screens/Sc
 import { Image } from 'expo-image';
 import { useNavigation } from '@react-navigation/native';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/types';
+import { SKU } from '@types';
 
 const PendingMatchCard = ({
   data,
@@ -40,6 +41,7 @@ const PendingMatchCard = ({
 }: // navigateToRizz,
 Props) => {
   const [showRive, setShowRive] = useState(false);
+  const [sku, setSKU] = useState<SKU>();
   const [isModalVisible, setIsModalVisible] = useState(false);
   const { navigate } = useNavigation<MatchSuggestionScreenNavigationProp>();
 
@@ -110,19 +112,27 @@ Props) => {
     onAction('snooze');
   };
 
+  const onPaymentSuccess = (data: SKU) => {
+    setSKU(data);
+  };
+
   const superVibeMatch = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     // scrollRef.current?.scrollTo({ y: 0, animated: true });
 
     if (
       purchasedItemsDetails &&
-      purchasedItemsDetails?.itemsAvailable.superlike > 0
+      purchasedItemsDetails?.itemsAvailable.superlike < 0
     ) {
       onAction('superlike');
     } else {
       navigate('Monetization', {
         screen: 'Pricing',
-        params: { groupType: 'SUPERLIKE', isSwipeable: false },
+        params: {
+          groupType: 'SUPERLIKE',
+          isSwipeable: false,
+          onSuccess: onPaymentSuccess,
+        },
       });
     }
   };
@@ -145,6 +155,13 @@ Props) => {
       opacity: floatingButtonOpacity.value,
     };
   });
+
+  useEffect(() => {
+    if (sku) {
+      // open modal
+      console.log(new Date().getTime(), sku);
+    }
+  }, [sku]);
 
   return (
     <Reanimated.View style={styles.wrapper}>
