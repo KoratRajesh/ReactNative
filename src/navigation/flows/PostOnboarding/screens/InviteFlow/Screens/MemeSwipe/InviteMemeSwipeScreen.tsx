@@ -14,6 +14,7 @@ import {
 import {
   CardStack,
   MemeLoadingFallback,
+  MemeShareSheet,
 } from '../../../Home/screens/MemeSwipe/components';
 
 import { useQueryClient } from '@providers';
@@ -49,6 +50,10 @@ import { QueryData } from '@hooks/memeData/useInviteResultQuery';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import AnimatedLottieView from 'lottie-react-native';
 import { HeaderProfileButton } from '../../../Home/components';
+import {
+  MemeShareSheetProvider,
+  useMemeShareSheet,
+} from '../../../Home/screens/MemeSwipe/providers';
 
 const InviteMemeSwipeScreen = ({ navigation, route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -100,45 +105,47 @@ const InviteMemeSwipeScreen = ({ navigation, route }: Props) => {
 
   return (
     <BottomSheetProvider>
-      <ScreenFrame>
-        <View
-          style={{
-            flex: 1,
-            gap: dimensions[5],
-            paddingBottom: dimensions[5.5] + bottom,
-            paddingTop: top,
-            paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
-          }}
-        >
-          <View style={styles.inviteHeader}>
-            <HeaderProfileButton onPress={navigateToProfileScreen} />
-            <View style={styles.headerText}>
-              <OutlinedText shadowVariant="sm" variant="h2-pro">
-                Schmooze
-              </OutlinedText>
-            </View>
-            <AccountActionButtons />
-          </View>
-          <ContentContainer
-            routeToResults={routeToResults}
-            onCompleteSwipe={() => {
-              navigation.navigate('ResultLoader');
+      <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
+        <ScreenFrame>
+          <View
+            style={{
+              flex: 1,
+              gap: dimensions[5],
+              paddingBottom: dimensions[5.5] + bottom,
+              paddingTop: top,
+              paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
             }}
+          >
+            <View style={styles.inviteHeader}>
+              <HeaderProfileButton onPress={navigateToProfileScreen} />
+              <View style={styles.headerText}>
+                <OutlinedText shadowVariant="sm" variant="h2-pro">
+                  Schmooze
+                </OutlinedText>
+              </View>
+              <AccountActionButtons />
+            </View>
+            <ContentContainer
+              routeToResults={routeToResults}
+              onCompleteSwipe={() => {
+                navigation.navigate('ResultLoader');
+              }}
+            />
+          </View>
+        </ScreenFrame>
+        <BottomSheet
+          ref={forceUpdateRef}
+          enableDismissOnClose={false}
+          enableHandlePanningGesture={false}
+          enablePanDownToClose={false}
+          pressBehaviour="none"
+        >
+          <ForceUpdateBottomSheetContent
+            header={forceUpdate?.header ?? ''}
+            moreText={forceUpdate?.moreText ?? ''}
           />
-        </View>
-      </ScreenFrame>
-      <BottomSheet
-        ref={forceUpdateRef}
-        enableDismissOnClose={false}
-        enableHandlePanningGesture={false}
-        enablePanDownToClose={false}
-        pressBehaviour="none"
-      >
-        <ForceUpdateBottomSheetContent
-          header={forceUpdate?.header ?? ''}
-          moreText={forceUpdate?.moreText ?? ''}
-        />
-      </BottomSheet>
+        </BottomSheet>
+      </MemeShareSheetProvider>
     </BottomSheetProvider>
   );
 };
@@ -197,7 +204,7 @@ const ContentContainer = ({
   const [memeInteractions, setMemeInteractions] = useState(
     [] as MemeInteractionPayload[]
   );
-
+  const { showSheet: showMemeShareSheet } = useMemeShareSheet();
   const { data, isError, isFetching } = useInviteSwipeContent();
   const dataList = data?.list ?? [];
   const lastStatus = data?.lastStatus ?? null;
@@ -337,6 +344,13 @@ const ContentContainer = ({
         // });
         break;
       case 'SHARE':
+        if (!args.data.isPromo) {
+          showMemeShareSheet({
+            id: args.data.id,
+            shareUrl: args.data.shareUrl,
+            type: args.data.type,
+          });
+        }
         break;
     }
   };
@@ -372,10 +386,8 @@ const ContentContainer = ({
           <CardStack
             hideButtons
             list={dataList}
+            onSharePress={showMemeShareSheet}
             onSwipe={swipeHandler}
-            onSharePress={() => {
-              //
-            }}
           />
         </Show>
       </Show>
