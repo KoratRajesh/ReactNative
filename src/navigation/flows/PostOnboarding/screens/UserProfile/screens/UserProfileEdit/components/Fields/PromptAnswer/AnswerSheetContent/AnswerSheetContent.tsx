@@ -54,6 +54,7 @@ const AnswerForm = ({ onSubmit, initialAnswer = '' }: AnswerFormProps) => {
     <View style={styles.answerForm}>
       <View style={styles.answerBoxWrapper}>
         <TextArea
+          autoFocus
           blurOnSubmit
           defaultValue={initialAnswer}
           maxLength={ANSWER_MAX_LENGTH}

@@ -126,11 +126,6 @@ const Card = ({ routeToProfileVerification }: Props) => {
           <UnfilledSections pressHandler={onPress} />
         </View>
       </Animated.ScrollView>
-
-      {/* <View style={styles.scrollIndicatorWrapper}>
-        <ScrollIndicator scrollPercentProgress={scrollPercent} />
-      </View> */}
-
       <Modal transparent visible={isDisclaimerModalOpen}>
         <ProfileVerificationDisclaimer
           onPressClose={() => {

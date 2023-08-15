@@ -156,6 +156,7 @@ const BottomSheetContent = ({
         </StyledText>
         <View style={styles.bottomSheetBodyWrapper}>
           <TextArea
+            autoFocus
             isSingleLine
             defaultValue={initialValue}
             label="I work at"

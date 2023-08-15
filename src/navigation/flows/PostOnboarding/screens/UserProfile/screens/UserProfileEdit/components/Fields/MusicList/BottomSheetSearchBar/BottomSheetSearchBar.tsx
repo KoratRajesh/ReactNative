@@ -74,7 +74,6 @@ const BottomSheetSearchBar = ({ selectedItems, onAdd }: Props) => {
                 renderItem={({ item }) => {
                   const addMediaItemAndCloseMenu = () => {
                     onAdd(item);
-                    searchBarRef.current?.blur();
                     searchBarRef.current?.clear();
                   };
 

@@ -44,6 +44,7 @@ const BottomSheetContent = ({ initialValue, onSave }: Props) => {
         </StyledText>
         <View style={styles.bottomSheetBodyWrapper}>
           <TextArea
+            autoFocus
             isSingleLine
             defaultValue={initialValue}
             label="Bangalore University"

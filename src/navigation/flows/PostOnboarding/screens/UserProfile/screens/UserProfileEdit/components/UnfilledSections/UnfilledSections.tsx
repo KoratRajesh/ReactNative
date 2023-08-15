@@ -16,11 +16,11 @@ const SECTION_DATA = {
   },
   SHOWS: {
     imageSource: require('@images/user-profile-edit-screen/tv.webp'),
-    label: 'movies',
+    label: 'Shows',
   },
   MUSIC: {
     imageSource: require('@images/user-profile-edit-screen/music.webp'),
-    label: 'playlist',
+    label: 'Music',
   },
 } satisfies ProfileSectionsDataMap;
 
@@ -48,7 +48,6 @@ const UnfilledSections = ({ pressHandler }: Props) => {
   return (
     <Show when={hasUnfilledSections}>
       <View style={styles.wrapper}>
-        {/* <WavyDivider /> */}
         <View style={styles.contentWrapper}>
           <View style={styles.listWrapper}>{renderedSections}</View>
         </View>
@@ -61,18 +60,18 @@ const Tile = ({ label, imageSource, onPress }: TileProps) => {
   return (
     <Pressable style={[styles.tile, styles.nonEmptyTile]} onPress={onPress}>
       <Image
-        resizeMode="contain"
+        contentFit="contain"
         source={imageSource}
         style={styles.tileImage}
       />
 
       <View style={styles.ctaWrapper}>
         <Image
-          resizeMode="contain"
+          contentFit="contain"
           source={require('@assets/images/common/add-button-icon.webp')}
           style={{
             height: dimensions[5],
-            aspectRatio: 1 / 1,
+            aspectRatio: 1,
             width: dimensions[5],
           }}
         />
