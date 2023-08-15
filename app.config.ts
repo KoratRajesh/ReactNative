@@ -298,7 +298,7 @@ const config: ExpoConfig = {
     userMinMatchDistance: 5,
     userPhotoDumpMaxCount: 4,
     userPlaylistMaxCount: 4,
-    userPromptAnswerMaxLength: 150,
+    userPromptAnswerMaxLength: 200,
   },
 };
 
