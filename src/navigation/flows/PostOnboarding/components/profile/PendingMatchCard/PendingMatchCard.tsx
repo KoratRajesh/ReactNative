@@ -120,7 +120,6 @@ Props) => {
 
   const superVibeMatch = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    // scrollRef.current?.scrollTo({ y: 0, animated: true });
 
     if (
       purchasedItemsDetails &&
@@ -251,9 +250,8 @@ Props) => {
         <Show when={!!sku}>
           <PaymentInvoiceModal
             isModalVisible={isInvoiceModalVisible}
-            metaText="Hey thereee"
             title="Lola paloza"
-            type={sku ? sku.groupType : 'SUPERLIKE'}
+            type={sku ? sku.groupType : ''}
             onClose={() => setIsInvoiceModalVisible(false)}
           />
         </Show>
