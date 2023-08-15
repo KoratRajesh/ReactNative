@@ -1,4 +1,4 @@
-import { Modal, Pressable, useWindowDimensions, View } from 'react-native';
+import { Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import {
@@ -8,18 +8,21 @@ import {
   ScreenFrame,
   StyledText,
   Toast,
-  BaseButton,
-  OutlinedText,
 } from '@components';
 
 import * as Haptics from 'expo-haptics';
 
-import { Card, ProfileProgressBar } from './components';
+import {
+  Card,
+  EarlyUserBadgeModal,
+  ProfileProgressBar,
+  VerificationResultModal,
+} from './components';
 
 import { ToastProvider, useQueryClient } from '@providers';
 
 import styles from './styles';
-import { dimensions, colors, borderRadii } from '@foundation';
+import { dimensions, colors } from '@foundation';
 
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -30,10 +33,8 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { useEffect, useState } from 'react';
-import { convertBase100ToHex, QueryKeyGenerator } from '@utils';
+import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
-import { LinearGradient } from 'expo-linear-gradient';
-import AnimatedLottieView from 'lottie-react-native';
 
 const UserProfileEditScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -166,7 +167,6 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
           onRequestClose={() => setIsModalOpen(false)}
         >
           <VerificationResultModal
-            // onPressNavigate={routeToProfileVerification}
             onPressClose={() => {
               setIsModalOpen(false);
             }}
@@ -179,7 +179,6 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
           onRequestClose={() => setIsEarlyUserModalOpen(false)}
         >
           <EarlyUserBadgeModal
-            // onPressNavigate={routeToProfileVerification}
             onPressClose={() => {
               setIsEarlyUserModalOpen(false);
             }}
@@ -187,229 +186,6 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
         </Modal>
       </BottomSheetProvider>
     </ToastProvider>
-  );
-};
-
-const EarlyUserBadgeModal = ({ onPressClose }) => {
-  return (
-    <Pressable
-      style={{
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: colors.black + convertBase100ToHex(80),
-        padding: 20,
-      }}
-      onPress={() => {
-        console.log('onPressClose');
-        onPressClose();
-      }}
-    >
-      <View
-        style={{
-          backgroundColor: colors.white,
-
-          width: '100%',
-
-          borderRadius: borderRadii['lg'],
-        }}
-      >
-        <Image
-          source={require('@images/user-profile-edit-screen/rays.webp')}
-          style={{
-            height: 200,
-            width: '100%',
-            position: 'absolute',
-          }}
-        />
-        <View
-          style={{
-            width: '100%',
-            gap: dimensions[2],
-            padding: 20,
-            alignItems: 'center',
-          }}
-        >
-          <OutlinedText
-            style={{
-              marginTop: 70,
-            }}
-          >
-            Congrats!
-          </OutlinedText>
-          <StyledText
-            variant="h4"
-            style={{
-              textAlign: 'center',
-            }}
-          >{`Here's your badge, your matches can see it`}</StyledText>
-          <View
-            style={{
-              borderColor: colors.flashWhiteExtraLight,
-              borderStyle: 'dashed',
-              borderWidth: 1,
-              width: '100%',
-              // height: 4,
-              borderRadius: 1,
-
-              // borderBottomWidth:0,
-            }}
-          />
-          <View
-            style={{
-              width: '100%',
-              borderRadius: 12,
-            }}
-          >
-            <LinearGradient
-              colors={['rgba(10, 87, 92, 1)', 'rgba(3, 32, 34, 1)']}
-              style={{
-                padding: 16,
-                borderRadius: 12,
-                flexDirection: 'row',
-                gap: 8,
-              }}
-            >
-              <Image
-                source={require('@images/user-profile-edit-screen/premium-logo.webp')}
-                style={{
-                  height: 40,
-                  width: 40,
-                }}
-              />
-              <StyledText
-                // eslint-disable-next-line react-native/no-color-literals
-                style={{
-                  color: '#F5FFD6',
-                  flex: 1,
-                  flexWrap: 'wrap',
-                }}
-              >{`You can now enjoy Schmooze Premium for free!`}</StyledText>
-            </LinearGradient>
-          </View>
-          <StyledText
-            variant="c1-m"
-            style={{
-              textAlign: 'center',
-              color: colors.onyx,
-            }}
-          >
-            👉️ Active from the day of launch
-          </StyledText>
-          <Image
-            source={require('@images/user-profile-edit-screen/early-user-badge.webp')}
-            style={{
-              height: 108,
-              width: 108,
-              position: 'absolute',
-              resizeMode: 'contain',
-              top: -40,
-            }}
-          />
-        </View>
-      </View>
-      <AnimatedLottieView
-        autoPlay
-        //  loop={false}
-        source={require('@lottie/pre-launch/badge-celebration.json')}
-        style={{
-          position: 'absolute',
-          height: 300,
-          width: '100%',
-
-          // backgroundColor: colors.red,
-        }}
-      />
-    </Pressable>
-  );
-};
-
-const VerificationResultModal = ({ onPressClose }) => {
-  const { data: userMedia } = useUserDetailsQuery({
-    select: (data) => data.userMedia,
-    notifyOnChangeProps: ['data'],
-  });
-
-  const { width } = useWindowDimensions();
-  if (!userMedia) {
-    return <View />;
-  }
-  return (
-    <Pressable
-      style={{
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: colors.black + convertBase100ToHex(40),
-        padding: 20,
-      }}
-      onPress={() => {
-        console.log('onPressClose');
-        onPressClose();
-      }}
-    >
-      <View
-        style={{
-          backgroundColor: colors.white,
-          padding: 20,
-          width: '100%',
-          borderRadius: borderRadii['sm'],
-          alignItems: 'center',
-
-          position: 'absolute',
-          bottom: 40,
-        }}
-      >
-        <Image
-          source={userMedia[0].photoUrl}
-          style={{
-            width: '100%',
-            aspectRatio: 1 / 1,
-            borderRadius: borderRadii['full'],
-            padding: 20,
-            marginTop: 20,
-          }}
-        />
-        <Image
-          source={require('@assets/images/profile-verification-screen/pending-icon.webp')}
-          style={{
-            position: 'absolute',
-            right: 40,
-            top: width - 120,
-            height: 60,
-            width: 60,
-          }}
-        />
-        <StyledText
-          variant="h3"
-          style={{
-            marginTop: 20,
-          }}
-        >
-          Verification under review
-        </StyledText>
-        <StyledText
-          variant="b2-m"
-          style={{
-            textAlign: 'center',
-            marginTop: 8,
-          }}
-        >
-          We are currently reviewing your video. This should take few minutes to
-          verify
-        </StyledText>
-        <View style={{ width: '100%', marginTop: 20 }}>
-          <BaseButton
-            label="Continue"
-            size="lg"
-            onPress={() => {
-              onPressClose();
-            }}
-          />
-        </View>
-        {/* <Button title="Close" onPress={() => setModalVisible(false)} /> */}
-      </View>
-    </Pressable>
   );
 };
 
