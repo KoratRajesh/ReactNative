@@ -124,7 +124,7 @@ Props) => {
 
     if (
       purchasedItemsDetails &&
-      purchasedItemsDetails?.itemsAvailable.superlike < 0
+      purchasedItemsDetails?.itemsAvailable.superlike > 0
     ) {
       onAction('superlike');
     } else {
