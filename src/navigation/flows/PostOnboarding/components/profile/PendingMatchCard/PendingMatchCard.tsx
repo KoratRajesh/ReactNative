@@ -31,6 +31,7 @@ import { Image } from 'expo-image';
 import { useNavigation } from '@react-navigation/native';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/types';
 import { SKU } from '@types';
+import { PaymentInvoiceModal } from '../../monetization';
 
 const PendingMatchCard = ({
   data,
@@ -43,6 +44,7 @@ Props) => {
   const [showRive, setShowRive] = useState(false);
   const [sku, setSKU] = useState<SKU>();
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const { navigate } = useNavigation<MatchSuggestionScreenNavigationProp>();
 
   const [showRizz, setShowRizz] = useState(false);
@@ -159,7 +161,7 @@ Props) => {
   useEffect(() => {
     if (sku) {
       // open modal
-      console.log(new Date().getTime(), sku);
+      setIsInvoiceModalVisible(true);
     }
   }, [sku]);
 
@@ -246,6 +248,15 @@ Props) => {
           onSchmoozePress={() => schmoozeMatch(true)}
           onSupervibePress={() => superVibeMatch()}
         />
+        <Show when={!!sku}>
+          <PaymentInvoiceModal
+            isModalVisible={isInvoiceModalVisible}
+            metaText="Hey thereee"
+            title="Lola paloza"
+            type={sku ? sku.groupType : 'SUPERLIKE'}
+            onClose={() => setIsInvoiceModalVisible(false)}
+          />
+        </Show>
       </LinearGradient>
     </Reanimated.View>
   );

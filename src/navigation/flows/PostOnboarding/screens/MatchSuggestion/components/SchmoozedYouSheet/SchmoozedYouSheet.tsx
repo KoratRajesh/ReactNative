@@ -105,15 +105,14 @@ const SchmoozedYouSheet = ({
                 strokeWidth={4}
                 availableItems={
                   availableItems &&
-                  availableItems?.itemsAvailable.compliment >= 0
-                    ? availableItems?.itemsAvailable.compliment
+                  availableItems?.itemsAvailable.superlike >= 0
+                    ? availableItems?.itemsAvailable.superlike - 1
                     : 0
                 }
                 percentage={
-                  availableItems &&
-                  availableItems.itemsAvailable.compliment >= 0
-                    ? (availableItems.itemsAvailable.compliment /
-                        availableItems.itemsAllocated.compliment) *
+                  availableItems && availableItems.itemsAvailable.superlike >= 0
+                    ? ((availableItems.itemsAvailable.superlike - 1) /
+                        availableItems.itemsAllocated.superlike) *
                       100
                     : 0
                 }

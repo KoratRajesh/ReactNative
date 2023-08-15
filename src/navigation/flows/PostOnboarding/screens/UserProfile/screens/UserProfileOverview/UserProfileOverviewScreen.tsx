@@ -30,6 +30,7 @@ import { useRef, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
+import { formatDate } from '../../utils';
 
 // Duration of each frame if the app is run in 60 FPS.
 const SPACING_FOR_CARD_INSET = Dimensions.get('window').width * 0.1 - 15;
@@ -42,8 +43,8 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
   const { data: isMonetizationEnabled } = useFetchInitData({
     select: (data) => data.isMonetizationEnabled,
   });
-  const { data: hasPremium } = useFetchAvailableItems({
-    select: (data) => data.hasPremium,
+  const { data: availableItems } = useFetchAvailableItems({
+    select: (data) => data,
   });
   const wrapperStyle = { paddingBottom: Math.max(dimensions[10], bottom) };
   const { data: user } = useFetchMemeOfficerData({
@@ -53,6 +54,9 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
 
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
+  });
+  const { data: isUgcEnabled } = useFetchInitData({
+    select: (data) => data.isUgcEnabled,
   });
   const [comingSoonModalVisible, setComingSoonModalVisible] = useState(false);
   const scrollOffset = useSharedValue(0);
@@ -117,7 +121,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
     if (!isMonetizationEnabled) {
       setComingSoonModalVisible(true);
     } else {
-      if (hasPremium) {
+      if (availableItems?.hasPremium) {
         navigation.navigate('UserPurchaseDetails');
       } else {
         navigateToPricing('ALL');
@@ -144,7 +148,11 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
               {/* Premium cards start */}
               <Pressable onPress={onPressPremiumCard}>
                 <PremiumCard
-                  hasPremium={hasPremium ?? false}
+                  hasPremium={availableItems?.hasPremium ?? false}
+                  activeUntil={formatDate(
+                    availableItems?.premiumDetails
+                      ?.subscriptionEndDate as string
+                  )}
                   navigateToPricing={() =>
                     navigation.navigate('UserPurchaseDetails')
                   }
@@ -171,18 +179,20 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
               }}
             >
               <Show when={!!user}>
-                <MemeOfficerCard
-                  navigateToCreateHandle={navigateToCreateHandle}
-                  navigateToMemeProfile={navigateToUgc}
-                  parent="user profile"
-                  user={user!}
-                  navigateToAddMemes={(images) => {
-                    navigation.navigate('UGC', {
-                      screen: 'AddTag',
-                      params: { images },
-                    });
-                  }}
-                />
+                <Show when={!!isUgcEnabled}>
+                  <MemeOfficerCard
+                    navigateToCreateHandle={navigateToCreateHandle}
+                    navigateToMemeProfile={navigateToUgc}
+                    parent="user profile"
+                    user={user!}
+                    navigateToAddMemes={(images) => {
+                      navigation.navigate('UGC', {
+                        screen: 'AddTag',
+                        params: { images },
+                      });
+                    }}
+                  />
+                </Show>
               </Show>
             </View>
           </View>

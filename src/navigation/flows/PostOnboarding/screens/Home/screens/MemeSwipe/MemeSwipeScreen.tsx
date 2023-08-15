@@ -91,6 +91,9 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     select: (data) => data.userAppConfig,
   });
   const [comingSoonModalVisible, setComingSoonModalVisible] = useState(false);
+  const { data: isUgcEnabled } = useFetchInitData({
+    select: (data) => data.isUgcEnabled,
+  });
 
   const residualTime = useRef(0);
   const trackingTime = useRef(new Date());
@@ -319,11 +322,12 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
               Schmooze
             </OutlinedText>
           </View>
-
-          <TopNavIconButton
-            icon={<PlusIcon color={colors.steelBlue} size={dimensions[4]} />}
-            onPress={onPressPlusIcon}
-          />
+          <Show when={!!isUgcEnabled}>
+            <TopNavIconButton
+              icon={<PlusIcon color={colors.steelBlue} size={dimensions[4]} />}
+              onPress={onPressPlusIcon}
+            />
+          </Show>
 
           <TopNavIconButton
             icon={

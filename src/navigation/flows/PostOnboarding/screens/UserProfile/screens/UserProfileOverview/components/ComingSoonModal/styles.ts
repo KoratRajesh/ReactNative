@@ -22,6 +22,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: dimensions[5],
     gap: dimensions[3],
+    marginHorizontal: dimensions[5],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[6],
   },
