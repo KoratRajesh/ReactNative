@@ -23,6 +23,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.pompeiiGrey,
     borderRadius: dimensions[3],
+    flex: 1,
     marginBottom: dimensions[5],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingVertical: dimensions[6],

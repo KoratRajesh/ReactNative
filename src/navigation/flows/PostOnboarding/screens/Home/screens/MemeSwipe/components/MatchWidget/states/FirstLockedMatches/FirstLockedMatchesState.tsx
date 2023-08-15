@@ -26,7 +26,9 @@ const FirstLockedMatchesState = ({
   return (
     <>
       <View style={styles.contentWrapper}>
-        <StyledText variant="b2-m">Swipe memes & unlock matchrecs</StyledText>
+        <StyledText variant="b2-m">
+          Swipe memes and unlock profile recs
+        </StyledText>
         <View style={styles.progressBarWrapper}>
           <ProgressBar progress={percentComplete} />
           <StyledText variant="c1-m">💗</StyledText>

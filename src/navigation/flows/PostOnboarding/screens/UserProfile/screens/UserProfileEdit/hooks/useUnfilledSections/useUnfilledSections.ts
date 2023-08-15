@@ -7,12 +7,11 @@ const useUnfilledSectionList = () => {
     select: (userData) => {
       const unfilledSectionList: Array<ExtraProfileSection> = [];
 
-      if ((userData.artists?.length ?? 0) === 0) {
-        unfilledSectionList.push('MUSIC');
-      }
-
       if ((userData.prompt?.length ?? 0) === 0) {
         unfilledSectionList.push('PROMPT');
+      }
+      if ((userData.artists?.length ?? 0) === 0) {
+        unfilledSectionList.push('MUSIC');
       }
 
       if ((userData.watchlist?.length ?? 0) === 0) {

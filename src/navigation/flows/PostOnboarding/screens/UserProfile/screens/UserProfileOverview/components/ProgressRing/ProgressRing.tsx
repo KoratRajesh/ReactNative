@@ -52,7 +52,7 @@ const ProgressRing = ({
           stroke={color}
           strokeDasharray={392}
           strokeLinecap="round"
-          strokeWidth={3}
+          strokeWidth={3.5}
         />
       </Svg>
     </View>

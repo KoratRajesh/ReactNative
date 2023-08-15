@@ -8,9 +8,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
-    justifyContent: 'space-between',
   },
-  headerRightFallback: { width: dimensions[6] },
   subtextContent: { color: colors.onyx },
   wrapper: { gap: dimensions[6] },
 });

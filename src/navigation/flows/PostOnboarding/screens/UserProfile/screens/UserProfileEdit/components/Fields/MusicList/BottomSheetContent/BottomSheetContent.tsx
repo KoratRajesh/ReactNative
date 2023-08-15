@@ -76,7 +76,7 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
           <Show when={hasListReachedLimit}>
             <View style={styles.limitMessage}>
               <Image
-                resizeMode="contain"
+                contentFit="contain"
                 source={require('@images/user-profile-edit-screen/success.webp')}
                 style={styles.limitMessageImage}
               />

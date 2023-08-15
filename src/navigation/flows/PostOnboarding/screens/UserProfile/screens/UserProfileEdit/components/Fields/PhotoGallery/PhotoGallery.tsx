@@ -221,7 +221,7 @@ const PhotoGallery = () => {
       </View>
       <BottomSheet ref={bottomSheetRef}>
         <View style={styles.bottomSheet}>
-          <StyledText>Add Photos from</StyledText>
+          <StyledText variant="h4">Add Photos from</StyledText>
           <PhotoPicker
             fromBottomSheet
             cameraPress={cameraPress}

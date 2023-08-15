@@ -346,7 +346,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
           <HeaderProfileButton onPress={navigateToProfileScreen} />
           <View style={styles.headerText}>
             <OutlinedText shadowVariant="sm" variant="h2-pro">
-              Schmooze
+              SCHMOOZE
             </OutlinedText>
           </View>
           <Show when={!!isUgcEnabled}>

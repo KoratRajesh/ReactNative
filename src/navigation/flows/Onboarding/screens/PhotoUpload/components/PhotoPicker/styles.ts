@@ -3,9 +3,9 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   camera: {
-    aspectRatio: 13 / 9,
+    aspectRatio: 15 / 13,
     flexShrink: 0,
-    width: dimensions[14],
+    width: dimensions[15],
   },
   card: {
     aspectRatio: 162 / 123,
@@ -21,9 +21,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   gallery: {
-    aspectRatio: 1 / 1,
+    aspectRatio: 15 / 13,
     flexShrink: 0,
-    width: dimensions[14],
+    width: dimensions[15],
   },
   photoPickerCards: {
     flexDirection: 'row',

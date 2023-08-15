@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: -CARD_CROSS_BUTTON_OFFSET,
     top: -CARD_CROSS_BUTTON_OFFSET,
-    width: dimensions[5],
+    width: dimensions[6],
   },
   cardImage: {
     borderRadius: borderRadii['md'] - CARD_PADDING,

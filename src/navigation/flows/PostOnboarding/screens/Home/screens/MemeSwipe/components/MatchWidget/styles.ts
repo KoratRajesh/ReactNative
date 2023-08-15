@@ -5,13 +5,12 @@ import { borderRadii, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors.widgetColor,
+    backgroundColor: colors.paleBlue,
     borderRadius: borderRadii['md'],
     flexDirection: 'row',
-    gap: dimensions[2],
-    minHeight: dimensions[14],
+    gap: dimensions[4],
     paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[2.5],
+    paddingVertical: dimensions[3],
     shadowColor: colors.widgetShadowColor,
     shadowOffset: {
       width: 0,

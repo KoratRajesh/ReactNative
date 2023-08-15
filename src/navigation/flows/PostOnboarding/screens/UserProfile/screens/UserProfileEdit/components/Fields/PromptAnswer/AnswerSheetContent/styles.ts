@@ -12,9 +12,10 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    gap: dimensions[2],
+    flexDirection: 'row',
+    gap: dimensions[3],
   },
-  headerSubtitle: { color: colors.vampireBlack },
+  headerSubtitle: { color: colors.vampireBlack, flexWrap: 'wrap', flex: 1 },
   headerWrapper: {
     marginBottom: dimensions[7],
     marginTop: dimensions[2],

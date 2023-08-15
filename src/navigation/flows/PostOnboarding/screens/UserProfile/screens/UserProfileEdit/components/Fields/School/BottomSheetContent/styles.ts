@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
   },
   bottomSheetContent: {
     alignItems: 'center',
-    gap: dimensions[6],
+    gap: dimensions[4],
     width: '100%',
   },
   bottomSheetFooter: {

@@ -52,12 +52,11 @@ const FeedbackBottomSheetContent = ({ onBackPress, onSubmit }: Props) => {
     <View style={styles.wrapper}>
       <View style={styles.header}>
         <TopNavIconButton
-          icon={<BackWithShaftIcon size={dimensions[3]} />}
+          icon={<BackWithShaftIcon size={dimensions[5]} />}
           size="md"
           onPress={onBackPress}
         />
         <StyledText variant="h4">Why are you deleting your account?</StyledText>
-        <View style={styles.headerRightFallback} />
       </View>
 
       <View style={styles.contentWrapper}>

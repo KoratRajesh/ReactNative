@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     flexDirection: 'row',
-    gap: dimensions[2],
+    gap: dimensions[1],
     justifyContent: 'space-between',
 
     paddingVertical: dimensions[5],

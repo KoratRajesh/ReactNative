@@ -104,15 +104,13 @@ const Card = ({ routeToProfileVerification }: Props) => {
           <View style={styles.sectionDivider} />
           <StyledText variant="h4">Basic details</StyledText>
           <View style={styles.primaryDetailsWrapper}>
-            {/* <NameAgeField /> */}
-
             <GenderField />
             <View style={styles.divider} />
             <PronounsField />
             <View style={styles.divider} />
-            <SchoolField />
-            <View style={styles.divider} />
             <WorkField />
+            <View style={styles.divider} />
+            <SchoolField />
           </View>
           <View style={styles.sectionDivider} />
           <StyledText variant="h4">About you</StyledText>
@@ -126,11 +124,6 @@ const Card = ({ routeToProfileVerification }: Props) => {
           <UnfilledSections pressHandler={onPress} />
         </View>
       </Animated.ScrollView>
-
-      {/* <View style={styles.scrollIndicatorWrapper}>
-        <ScrollIndicator scrollPercentProgress={scrollPercent} />
-      </View> */}
-
       <Modal transparent visible={isDisclaimerModalOpen}>
         <ProfileVerificationDisclaimer
           onPressClose={() => {

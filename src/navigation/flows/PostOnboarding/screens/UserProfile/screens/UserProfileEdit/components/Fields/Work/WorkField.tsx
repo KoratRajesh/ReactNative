@@ -156,10 +156,12 @@ const BottomSheetContent = ({
         </StyledText>
         <View style={styles.bottomSheetBodyWrapper}>
           <TextArea
+            autoFocus
             isSingleLine
+            blurOnSubmit={false}
             defaultValue={initialValue}
             label="I work at"
-            maxLength={30}
+            maxLength={50}
             onBlur={blurHandler}
             onChangeText={setWorkplace}
             onFocus={focusHandler}
@@ -172,6 +174,7 @@ const BottomSheetContent = ({
           isDisabled={isWorkplaceEmpty}
           label="Save"
           size="sm"
+          variant="white"
           onPress={saveWorkplaceAndCloseSheet}
         />
       </View>

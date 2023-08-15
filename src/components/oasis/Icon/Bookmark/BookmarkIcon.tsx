@@ -113,7 +113,7 @@ const IconPath = ({
       stroke={color}
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth={1.6}
+      strokeWidth={2}
     />
   );
 };
@@ -135,7 +135,7 @@ const AnimatedIconPath = ({
       fill={fillColor}
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth={1.6}
+      strokeWidth={2}
     />
   );
 };

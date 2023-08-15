@@ -157,7 +157,7 @@ const Header = ({ scrollOffset }: Props) => {
       <Animated.View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.row} onLayout={barLayoutHandler}>
           <TopNavIconButton
-            icon={<BackWithShaftIcon size={dimensions[4]} />}
+            icon={<BackWithShaftIcon size={dimensions[5]} />}
             size="md"
             onPress={navigateToPreviousScreen}
           />
@@ -172,7 +172,10 @@ const Header = ({ scrollOffset }: Props) => {
             <TopNavIconButton
               size="md"
               icon={
-                <BookmarkIcon color={colors.blueTypo} size={dimensions[4]} />
+                <BookmarkIcon
+                  color={colors.deepDarkBlue}
+                  size={dimensions[4.5]}
+                />
               }
               onPress={navigateToBookmark}
             />

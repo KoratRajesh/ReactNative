@@ -36,7 +36,7 @@ const CarouselImageCard = ({
       />
 
       <Pressable style={styles.cardCrossButton} onPress={onRemove}>
-        <CrossIcon color={colors.white} size={dimensions[3]} />
+        <CrossIcon color={colors.white} size={dimensions[4]} />
       </Pressable>
     </View>
   );

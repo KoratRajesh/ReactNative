@@ -19,7 +19,7 @@ import AnswerSheetContent from '../AnswerSheetContent';
 import type { Props, Ref } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 
-const PROMPT_SHEET_SNAP_POINTS = ['60%', '90%'];
+const PROMPT_SHEET_SNAP_POINTS = ['90%'];
 
 const BottomSheets = forwardRef<Ref, Props>(
   ({ defaultAnswer, defaultPrompt, onUpdate }, ref) => {

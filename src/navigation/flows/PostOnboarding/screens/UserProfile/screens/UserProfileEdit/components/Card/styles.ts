@@ -24,8 +24,6 @@ const styles = StyleSheet.create({
   modalWrapper: {
     alignItems: 'center',
     backgroundColor: colors.white,
-
-    // flex: 1,
     gap: dimensions[5],
 
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
@@ -45,7 +43,7 @@ const styles = StyleSheet.create({
   sectionDivider: {
     backgroundColor: colors.divider1,
     height: stroke['md'],
-    marginTop: dimensions[5],
+    marginTop: 8,
     width: '100%',
   },
   wrapper: {

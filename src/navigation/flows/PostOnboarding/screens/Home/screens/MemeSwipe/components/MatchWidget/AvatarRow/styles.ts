@@ -5,7 +5,7 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   circle: {
     aspectRatio: 1 / 1,
-    borderColor: colors.breezeBlue5,
+    borderColor: colors.paleBlue,
     borderRadius: borderRadii['full'],
     borderWidth: borderWidths['thickest'],
     overflow: 'hidden',

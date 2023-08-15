@@ -91,13 +91,13 @@ const textVariants = {
     fontSize: 12,
     fontFamily: GTMaruFont.Bold,
     letterSpacing: 0,
-    lineHeight: 16,
+    lineHeight: 17,
   },
   b2: {
     fontSize: 12,
     fontFamily: GTMaruFont.Regular,
     letterSpacing: 0,
-    lineHeight: 16,
+    lineHeight: 17,
   },
   'c1-m': {
     fontSize: 10,
