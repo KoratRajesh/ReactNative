@@ -83,6 +83,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
+      if (route.params.onSuccess) {
+        route.params.onSuccess(selectedPlans[index].sku);
+      }
       navigation.goBack();
     }
   };
@@ -262,7 +265,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
       {/* success modal */}
       <Modal
-        presentationStyle="fullScreen"
+        transparent
         visible={successModalVisivle}
         onShow={() => successLottieRef.current?.play()}
       >
@@ -275,7 +278,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         />
       </Modal>
       {/* loader modal */}
-      {loading ? <View style={styles.errorModal} /> : null}
+
       <Modal
         transparent
         animationType="fade"

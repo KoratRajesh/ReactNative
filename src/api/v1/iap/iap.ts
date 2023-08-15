@@ -5,6 +5,7 @@ import type {
   VerifyPurchaseResponse,
   VerifyPurchasePlayStorePayload,
 } from './types';
+import { transformAvailableItemsData } from '../products/utils';
 
 const API_ORIGIN = 'https://iron-bank.schmooze.tech';
 const PATH_PREFIX = '/v1/iap';
@@ -26,7 +27,11 @@ const verifyPurchaseAppstore = async ({
   );
   return {
     success: data.success,
-    data: data.data,
+    data: {
+      purchasedItemsDetails: transformAvailableItemsData(
+        data.data.purchased_item_details
+      ),
+    },
   };
 };
 
@@ -35,7 +40,7 @@ const verifyPurchasePlaystore = async ({
   payload,
   abortSignal,
 }: VerifyPurchasePlayStorePayload) => {
-  const data = await fetcher<FinishTransactionResponse>(
+  const data = await fetcher<VerifyPurchaseResponse>(
     `${PATH_PREFIX}/playstore/verify-purchase`,
     {
       method: 'POST',
@@ -47,6 +52,11 @@ const verifyPurchasePlaystore = async ({
   );
   return {
     success: data.success,
+    data: {
+      purchasedItemsDetails: transformAvailableItemsData(
+        data.data.purchased_item_details
+      ),
+    },
   };
 };
 
@@ -56,7 +66,7 @@ const finishTransaction = async ({
   abortSignal,
 }: VerifyPurchaseAppStorePayload) => {
   const data = await fetcher<FinishTransactionResponse>(
-    `${PATH_PREFIX}/register/finish-transaction`,
+    `${PATH_PREFIX}/appstore/register/finish-transaction`,
     {
       method: 'POST',
       body: JSON.stringify(payload),

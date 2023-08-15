@@ -4,6 +4,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import type { PostOnboardingFlowStackParamList } from '../../../../types';
 import type { HomeScreenTabParamList } from '../../types';
+import { Dispatch, SetStateAction } from 'react';
 
 export const MemeSwipeActions = [
   'SCHMOOZE',
@@ -25,3 +26,5 @@ export type NavigationProp = Props['navigation'];
 export interface ContentContainerProps {
   onMatchWidgetPress?: () => void;
 }
+
+export type ProviderSetter = Dispatch<SetStateAction<boolean>>;

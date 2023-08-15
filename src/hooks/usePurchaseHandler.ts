@@ -48,8 +48,14 @@ const usePurchaseHandler = (
   const { mutateAsync: appStoreMutation } = useVerifyPurchaseAppStoreMutation({
     onSuccess: () => {
       if (onSuccess) {
+        console.log('\nonsuccess\n');
         onSuccess();
       }
+    },
+    onError: (error, variables, context) => {
+      console.log('error', error);
+      console.log('variables', variables);
+      console.log('context', context);
     },
   });
   const { mutateAsync: finishTransactionMutation } =
@@ -60,7 +66,7 @@ const usePurchaseHandler = (
 
   const verifyPurchase = useCallback(
     async (purchase: SubscriptionPurchase | ProductPurchase) => {
-      console.log('reached verify purchase', purchase);
+      console.log('reached verify purchase', purchase.productId);
       const productDetails = {
         base_plan_identifier: selectedPlan.id,
         product_sku_id: selectedPlan.sku.skuId,
@@ -123,7 +129,10 @@ const usePurchaseHandler = (
 
   const handlePayment = useCallback(
     async (purchase: SubscriptionPurchase | ProductPurchase) => {
-      console.log('reached handle payment, txn id -> \n', purchase);
+      console.log(
+        'reached handle payment, txn id -> \n',
+        purchase.transactionId
+      );
       const receipt = purchase.transactionReceipt;
       if (receipt) {
         await verifyPurchase(purchase);
@@ -143,7 +152,7 @@ const usePurchaseHandler = (
   );
 
   useEffect(() => {
-    console.log('reached use effect');
+    console.log('reached use effect\npayment');
     let purchaseSubscription = null as EmitterSubscription | null;
     let purchaseErrorSubscription = null as EmitterSubscription | null;
 

@@ -1,7 +1,8 @@
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import { verifyPurchaseAppstore } from '@api';
-import { Logger } from '@utils';
+import { getAllMatches, verifyPurchaseAppstore } from '@api';
+import { Logger, QueryKeyGenerator } from '@utils';
 import { useAuth } from '@hooks';
+import { useQueryClient } from '@providers';
 
 type MemeDeleteApi = typeof verifyPurchaseAppstore;
 type ApiParams = Parameters<MemeDeleteApi>[0];
@@ -14,12 +15,15 @@ type Options = Omit<
   'mutationFn'
 >;
 
+type MatchAPIResponse = Awaited<ReturnType<typeof getAllMatches>>;
+
 const useVerifyPurchaseAppStoreMutation = ({
   onError,
   onSuccess,
   ...options
 }: Options) => {
   const authToken = useAuth((auth) => auth.token);
+  const queryClient = useQueryClient();
   if (!authToken) {
     throw Error('not auth');
   }
@@ -32,12 +36,27 @@ const useVerifyPurchaseAppStoreMutation = ({
       });
     },
     onError(error, variables, context) {
+      queryClient.setQueryData(
+        QueryKeyGenerator.MatchUsers(),
+        (oldData: MatchAPIResponse) => {
+          return oldData;
+        }
+      );
       if (onError) {
         onError(error, variables, context);
       }
       Logger.error({ error: error as Error });
     },
     onSuccess: (data, payload, context) => {
+      queryClient.setQueryData(
+        QueryKeyGenerator.MatchUsers(),
+        (oldData: MatchAPIResponse) => {
+          return {
+            ...oldData,
+            purchasedItemsDetails: data.data.purchasedItemsDetails,
+          };
+        }
+      );
       if (onSuccess) {
         onSuccess(data, payload, context);
       }

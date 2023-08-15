@@ -1,18 +1,16 @@
 import { colors } from '@foundation';
 
 const colorSchemes = {
-  purple: {
-    backgroundColor: colors.lilacPurple,
+  yellow: {
+    backgroundColors: ['#EED344', '#F1C633', '#F4B923'],
+    tipColor: '#EED344',
+    contentColor: colors.black,
+  },
+  black: {
+    backgroundColors: [colors.black],
+    tipColor: colors.black,
     contentColor: colors.white,
   },
-  yellow: {
-    backgroundColor: colors.comicYellow,
-    contentColor: colors.vampireBlack,
-  },
-  green: {
-    backgroundColor: colors.aquamarineGreen,
-    contentColor: colors.vampireBlack,
-  },
-} as const;
+};
 
 export default colorSchemes;

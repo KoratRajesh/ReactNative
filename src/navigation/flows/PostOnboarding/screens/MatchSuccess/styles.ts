@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     paddingLeft: gridSystem.screenGrid.horizontalPadding,
-    paddingRight: gridSystem.screenGrid.horizontalPadding + dimensions[8],
+    paddingRight: gridSystem.screenGrid.horizontalPadding,
     width: '100%',
   },
   innerWrapper: {

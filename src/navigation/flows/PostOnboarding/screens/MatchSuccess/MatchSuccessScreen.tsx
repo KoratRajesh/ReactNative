@@ -9,20 +9,25 @@ import {
   OutlinedText,
   ScreenFrame,
   StyledText,
+  CircularProgress,
+  Tooltip,
 } from '@components';
 import { AnimatedRings, TextInputBox, TileFrame } from './components';
 
-import { useKeyboardInsets } from '@hooks';
+import { useKeyboardInsets, useMatchSuggestionsQuery } from '@hooks';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { KeyboardAdjustableFrameProps, Props } from './types';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
 const MatchSuccessScreen = ({ navigation, route }: Props) => {
+  const { data: availableItems } = useMatchSuggestionsQuery({
+    select: (data) => data.purchasedItemsDetails,
+  });
   const background_gradient =
     route.params.variant === 'blue'
       ? ['#CDE7F9', '#9FD2F4']
@@ -34,6 +39,7 @@ const MatchSuccessScreen = ({ navigation, route }: Props) => {
     paddingBottom: Math.max(MIN_BOTTOM_PADDING, bottom),
     paddingTop: Math.max(dimensions[14], top),
   };
+  const [alertOpacity, setAlertOpacity] = useState(1);
 
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
@@ -43,6 +49,9 @@ const MatchSuccessScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    setTimeout(() => {
+      setAlertOpacity(0);
+    }, 3000);
   }, []);
 
   const { chatRoomId, matchId, matchProfilePicUrl, matchName } = route.params;
@@ -61,6 +70,32 @@ const MatchSuccessScreen = ({ navigation, route }: Props) => {
               {title}
             </OutlinedText>
           </View>
+          <CircularProgress
+            size={36}
+            strokeWidth={4}
+            availableItems={
+              availableItems && availableItems?.itemsAvailable.superlike >= 0
+                ? availableItems?.itemsAvailable.superlike - 1
+                : 0
+            }
+            percentage={
+              availableItems && availableItems.itemsAvailable.superlike >= 0
+                ? ((availableItems.itemsAvailable.superlike - 1) /
+                    availableItems.itemsAllocated.superlike) *
+                  100
+                : 0
+            }
+          />
+        </View>
+        <View
+          style={{ alignSelf: 'flex-end', bottom: 20, opacity: alertOpacity }}
+        >
+          <Tooltip
+            colorScheme="black"
+            label="Supervibe left"
+            tipPosition="up"
+            tipXOffset={100}
+          />
         </View>
 
         <View style={styles.innerWrapper}>

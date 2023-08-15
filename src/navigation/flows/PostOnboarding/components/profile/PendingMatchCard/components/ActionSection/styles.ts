@@ -1,31 +1,31 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, dimensions, gridSystem } from '@foundation';
+import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
-  button: { flex: 1 },
+  button: { borderRadius: borderRadii.full },
   buttonIcon: {
     aspectRatio: 1 / 1,
     height: dimensions[6],
   },
   buttonsRow: {
+    alignItems: 'flex-end',
     flexDirection: 'row',
+    flex: 1,
     gap: dimensions[3],
   },
   buttonsWrapper: {
-    alignItems: 'center',
     flex: 1,
-    gap: dimensions[10],
+    gap: dimensions[7],
     width: '100%',
   },
   wrapper: {
     alignItems: 'center',
     backgroundColor: colors.pompeiiGrey,
-    borderRadius: 12,
-    marginBottom: 20,
-    paddingBottom: dimensions[11],
+    borderRadius: dimensions[3],
+    marginBottom: dimensions[5],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
-    paddingTop: dimensions[8],
+    paddingVertical: dimensions[6],
   },
 });
 

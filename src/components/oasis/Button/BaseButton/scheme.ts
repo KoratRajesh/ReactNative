@@ -25,6 +25,12 @@ const colorSchemes = {
     disabledContentColor: colors.dGray,
     disabledBackgroundColor: '#D6DCE1',
   },
+  offWhite: {
+    backgroundGradientColor: [colors.white, colors.white] as string[],
+    contentColor: colors.black,
+    disabledContentColor: colors.dGray,
+    disabledBackgroundColor: '#D6DCE1',
+  },
 } as const satisfies Record<string, ColorSchemeColors>;
 
 export default colorSchemes;

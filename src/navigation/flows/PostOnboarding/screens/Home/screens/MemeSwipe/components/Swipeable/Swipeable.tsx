@@ -24,14 +24,14 @@ const Swipeable = ({
   yCutoff,
   onSwipe,
   isRelateDisabled,
+  isEnabled = true,
 }: Props) => {
   const wrapperStyle = useCardStyle({ position, totalCards });
-
   const { swipeGesture, translationX, translationY } = useCardSwipeGesture({
     onSwipe,
     xCutoff,
     yCutoff,
-    isEnabled: position === 0,
+    isEnabled,
     isRelateDisabled,
   });
 
@@ -43,7 +43,13 @@ const Swipeable = ({
 
   return (
     <GestureDetector gesture={swipeGesture}>
-      <Animated.View style={[styles.wrapper, cardSwipeStyle, wrapperStyle]}>
+      <Animated.View
+        style={[
+          styles.wrapper,
+          cardSwipeStyle,
+          isEnabled ? wrapperStyle : null,
+        ]}
+      >
         <CardOffsetProvider offsetX={translationX} offsetY={translationY}>
           {children}
         </CardOffsetProvider>

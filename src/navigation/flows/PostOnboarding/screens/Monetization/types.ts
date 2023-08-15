@@ -1,3 +1,5 @@
+import { SKU } from '@types';
+
 const MonetizationFlowRoutes = ['Pricing'] as const;
 
 type MonetizationFlowRoute = typeof MonetizationFlowRoutes[number];
@@ -10,6 +12,7 @@ type MonetizationFlowStackParamList = {
       | 'SUBSCRIPTION'
       | 'ALL';
     isSwipeable: boolean;
+    onSuccess?: (sku: SKU) => void;
   };
 };
 

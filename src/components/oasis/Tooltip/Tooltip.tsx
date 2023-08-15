@@ -9,6 +9,7 @@ import colorSchemes from './colorSchemes';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const TIP_SIZE = dimensions[4.5];
 
@@ -16,18 +17,18 @@ const Tooltip = ({
   label,
   heading,
   headingIcon,
-  colorScheme = 'green',
+  colorScheme = 'yellow',
   tipPosition = 'down',
   tipXOffset = dimensions[4],
 }: Props) => {
-  const { backgroundColor, contentColor } = colorSchemes[colorScheme];
+  const { backgroundColors, contentColor, tipColor } =
+    colorSchemes[colorScheme];
   const isTipUpwards = tipPosition === 'up';
 
   const wrapperStyle = {
     marginTop: isTipUpwards ? TIP_SIZE : 0,
     marginBottom: isTipUpwards ? 0 : TIP_SIZE,
   };
-  const innerWrapperStyle = { backgroundColor };
   const contentStyle = { color: contentColor };
   const tipWrapperStyle = { left: tipXOffset };
 
@@ -42,10 +43,15 @@ const Tooltip = ({
           tipPosition === 'up' ? styles.topTipWrapper : styles.bottomTipWrapper,
         ]}
       >
-        <Tip color={backgroundColor} size={TIP_SIZE} />
+        <Tip color={tipColor} size={TIP_SIZE} />
       </View>
 
-      <View style={[styles.innerWrapper, innerWrapperStyle]}>
+      <LinearGradient
+        colors={backgroundColors}
+        end={{ x: 1, y: 1 }}
+        start={{ x: 0, y: 0 }}
+        style={styles.innerWrapper}
+      >
         <Show when={hasHeadingWrapper}>
           <View style={styles.headingWrapper}>
             <Show when={!!headingIcon}>{headingIcon!}</Show>
@@ -59,7 +65,7 @@ const Tooltip = ({
         <StyledText style={contentStyle} variant="b2-m">
           {label}
         </StyledText>
-      </View>
+      </LinearGradient>
     </View>
   );
 };

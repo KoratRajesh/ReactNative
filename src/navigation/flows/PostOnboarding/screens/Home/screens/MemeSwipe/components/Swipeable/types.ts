@@ -10,4 +10,5 @@ export interface Props {
   yCutoff: number;
   onSwipe: (action: MemeSwipeAction) => void;
   isRelateDisabled?: boolean;
+  isEnabled?: boolean;
 }
