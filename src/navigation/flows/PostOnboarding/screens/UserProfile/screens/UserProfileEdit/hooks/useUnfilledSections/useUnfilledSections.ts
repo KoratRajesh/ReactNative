@@ -7,9 +7,6 @@ const useUnfilledSectionList = () => {
     select: (userData) => {
       const unfilledSectionList: Array<ExtraProfileSection> = [];
 
-      if ((userData.memes?.length ?? 0) === 0) {
-        unfilledSectionList.push('MEMES');
-      }
       if ((userData.artists?.length ?? 0) === 0) {
         unfilledSectionList.push('MUSIC');
       }

@@ -27,24 +27,24 @@ const useAuth = create<Auth>((set, get) => ({
       };
     });
   },
-  restoreData: async () => {
+  restoreData: async (fetched) => {
     const authToken = primitiveStorage.getString(StorageKeys.AuthToken) ?? null;
     if (!authToken) {
       return;
     }
     try {
-      const { isOnboardingComplete, isWhitelistedUser, userId } =
-        await getUserProfile({
-          authToken: authToken as string,
-        });
-      AnalyticsManager.registerUserProperties({ user_id: userId });
+      const profile = await getUserProfile({
+        authToken: authToken as string,
+      });
+      AnalyticsManager.registerUserProperties({ user_id: profile.userId });
       set({
         token: authToken,
         meta: {
-          isOnboardingComplete: isOnboardingComplete ?? false,
-          isWhitelistedUser: isWhitelistedUser ?? true,
+          isOnboardingComplete: profile.isOnboardingComplete ?? false,
+          isWhitelistedUser: profile.isWhitelistedUser ?? true,
         },
       });
+      fetched(profile);
     } catch (e) {
       crashlytics().recordError(e);
       if (e.message === 'Unauthorized') {

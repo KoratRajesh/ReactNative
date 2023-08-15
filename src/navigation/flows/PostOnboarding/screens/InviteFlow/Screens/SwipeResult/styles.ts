@@ -1,4 +1,5 @@
 import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 
 import { Dimensions, StyleSheet } from 'react-native';
 
@@ -53,13 +54,14 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   eventWrapper: {
+    alignSelf: 'center',
     backgroundColor: CARD_COLOR,
     borderRadius: borderRadii['sm'],
-    //flexDirection: 'row',
+
+    flex: 1,
+    marginHorizontal: dimensions[4],
 
     marginTop: dimensions[6],
-
-    width: '100%',
   },
   gradientWrapper: {
     borderTopLeftRadius: borderRadii['sm'],
@@ -75,7 +77,12 @@ const styles = StyleSheet.create({
     height: 188,
     width: '100%',
   },
-  headerWrapper: {},
+  headerWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[4],
+    paddingHorizontal: dimensions[5],
+  },
   icon: {
     aspectRatio: 1 / 1,
     borderRadius: borderRadii.full,
@@ -102,6 +109,7 @@ const styles = StyleSheet.create({
     backgroundColor: CARD_COLOR,
     borderRadius: borderRadii['sm'],
     height: 260,
+    marginHorizontal: dimensions[4],
     marginTop: dimensions[8],
   },
   modal: {
@@ -129,6 +137,19 @@ const styles = StyleSheet.create({
     top: (2 / 3) * (SCREEN_WIDTH - dimensions[12]),
     width: dimensions[10],
   },
+  profileCompleteWrapper: {
+    marginHorizontal: dimensions[4],
+    shadowColor: colors.black + convertBase100ToHex(40),
+    shadowOffset: {
+      width: 0,
+      height: 0,
+    },
+    shadowOpacity: 1,
+
+    shadowRadius: 4,
+
+    // overflow: 'visible',
+  },
   resultHeader: {
     fontFamily: 'BonaNova-Bold',
     fontSize: 16,
@@ -149,6 +170,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['sm'],
     flex: 1,
     gap: dimensions[3],
+    marginHorizontal: dimensions[4],
     paddingHorizontal: dimensions[5],
     paddingVertical: dimensions[5],
   },
@@ -195,11 +217,11 @@ const styles = StyleSheet.create({
   videoWrapper: {
     backgroundColor: CARD_COLOR,
     borderRadius: borderRadii['sm'],
-
+    flex: 1,
     marginBottom: dimensions[8],
+    marginHorizontal: dimensions[4],
     marginTop: dimensions[10],
     padding: dimensions[5],
-    width: '100%',
   },
   whatsappWrapper: {
     alignItems: 'center',
@@ -211,7 +233,8 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[3],
     height: '100%',
-    paddingHorizontal: dimensions[4],
+
+    // paddingHorizontal: dimensions[4],
     width: '100%',
   },
 });

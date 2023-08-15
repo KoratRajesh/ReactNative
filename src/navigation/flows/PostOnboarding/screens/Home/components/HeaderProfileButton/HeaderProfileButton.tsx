@@ -1,22 +1,116 @@
-import { Suspense } from 'react';
-import { ActivityIndicator } from 'react-native';
+import { Suspense, useEffect, useRef } from 'react';
+import { ActivityIndicator, Animated, Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 
-import { Show, TopNavIconButton } from '@components';
-import { useUserDetailsQuery } from '@hooks';
+import { Show, StyledText, TopNavIconButton } from '@components';
+import { useUserDetailsPercentComplete, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 
 import type { Props } from './types';
 
+const COLOR = '#FFFC00';
+const BORDER_COLOR = '#B8B608';
+
 const HeaderProfileButton = ({ onPress }: Props) => {
+  const anim = useRef(new Animated.Value(1));
+  const { percentComplete } = useUserDetailsPercentComplete();
+  useEffect(() => {
+    // makes the sequence loop
+    Animated.loop(
+      // runs given animations in a sequence
+      Animated.sequence([
+        // increase size
+        Animated.timing(anim.current, {
+          toValue: 6,
+          duration: 800,
+          useNativeDriver: false,
+        }),
+        // decrease size
+        Animated.timing(anim.current, {
+          toValue: 1,
+          duration: 800,
+          useNativeDriver: false,
+        }),
+      ])
+    ).start();
+  }, []);
+
   const renderedIcon = (
     <Suspense fallback={<ActivityIndicator />}>
       <Icon />
     </Suspense>
   );
 
-  return <TopNavIconButton icon={renderedIcon} size="md" onPress={onPress} />;
+  return (
+    <View
+      style={{
+        paddingBottom: 6,
+      }}
+    >
+      <TopNavIconButton icon={renderedIcon} size="md" onPress={onPress} />
+
+      {percentComplete == 100 ? null : (
+        <>
+          <Animated.View
+            style={{
+              height: 16,
+              width: 36,
+              borderRadius: 14,
+              position: 'absolute',
+              bottom: 2,
+              left: 0,
+              alignContent: 'center',
+              alignItems: 'center',
+              backgroundColor: COLOR,
+              borderColor: BORDER_COLOR,
+              borderWidth: 1.2,
+              shadowRadius: anim.current,
+              shadowOpacity: 1,
+              shadowOffset: {
+                width: 0,
+                height: 0,
+              },
+              shadowColor: COLOR,
+            }}
+          >
+            <StyledText variant="c1-m">{percentComplete}%</StyledText>
+          </Animated.View>
+          <Pressable
+            style={{
+              position: 'absolute',
+              bottom: 2,
+              left: 0,
+            }}
+            onPress={onPress}
+          >
+            <Animated.View
+              style={{
+                height: 16,
+                width: 36,
+                borderRadius: 14,
+
+                alignContent: 'center',
+                alignItems: 'center',
+                backgroundColor: COLOR,
+                borderColor: BORDER_COLOR,
+                borderWidth: 1.2,
+                shadowRadius: anim.current,
+                shadowOpacity: 0.8,
+                shadowOffset: {
+                  width: 0,
+                  height: 0,
+                },
+                shadowColor: COLOR,
+              }}
+            >
+              <StyledText variant="c1-m">{percentComplete}%</StyledText>
+            </Animated.View>
+          </Pressable>
+        </>
+      )}
+    </View>
+  );
 };
 
 const Icon = () => {
@@ -33,5 +127,35 @@ const Icon = () => {
     </Show>
   );
 };
+
+export const HeartbeatAnimation = (
+  value: Animated.Value,
+  minValue: number,
+  maxValue: number
+) =>
+  Animated.loop(
+    Animated.sequence([
+      Animated.timing(value, {
+        toValue: maxValue,
+        duration: 100,
+        useNativeDriver: false,
+      }),
+      Animated.timing(value, {
+        toValue: minValue,
+        duration: 100,
+        useNativeDriver: false,
+      }),
+      Animated.timing(value, {
+        toValue: maxValue,
+        duration: 100,
+        useNativeDriver: false,
+      }),
+      Animated.timing(value, {
+        toValue: minValue,
+        duration: 2000,
+        useNativeDriver: false,
+      }),
+    ])
+  );
 
 export default HeaderProfileButton;

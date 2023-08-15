@@ -59,19 +59,30 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const reactToMatch = async (type: MatchReaction) => {
     setAction(type);
     if (config && matchProfileData) {
-      if (config.matchRecCount > 2) {
-        setTimeout(() => {
-          navigation.goBack();
-        }, 2500);
-      }
       primitiveStorage.set(MetaInfoStorageKeys.LatestReactionOnMatchRec, type);
-      if (type === 'schmooze' || type == 'superlike') {
-        initMutation.mutateAsync({
-          matchRecCount: (config.matchRecCount ?? 0) + 1,
-        });
-        schmoozedYouRef.current?.present();
+      if (config.matchRecCount > 2) {
+        if (type === 'schmooze') {
+          schmoozedYouRef.current?.present();
+        }
+        setTimeout(
+          () => {
+            navigation.goBack();
+          },
+          type === 'snooze' ? 0 : 2500
+        );
       } else {
-        navigation.goBack();
+        if (type === 'schmooze') {
+          initMutation.mutateAsync({
+            matchRecCount: (config.matchRecCount ?? 0) + 1,
+          });
+          schmoozedYouRef.current?.present();
+        } else {
+          navigation.goBack();
+        }
+        mutate({
+          matchId: matchProfileData.otherUserProfile.userId,
+          status: type,
+        });
       }
       mutate({
         matchId: matchProfileData.otherUserProfile.userId,

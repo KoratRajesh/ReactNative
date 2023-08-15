@@ -8,6 +8,7 @@ import {
   UserMedia,
   UserProfile,
   WatchlistItem,
+  Badge,
 } from '@types';
 import {
   ArtistRawData,
@@ -99,6 +100,15 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     allowUxCamRecording: data.allow_ux_cam_recording,
     isProfileVerified: data.is_profile_verified,
     verificationState: data.verification_state,
+    hasAnySuccessfulProfileVerification:
+      data.has_any_successful_profile_verification,
+    badges: data.badges.map((badge) => {
+      return {
+        id: badge.id,
+        type: badge.type,
+        url: badge.url,
+      };
+    }) as Badge[],
   };
 };
 
@@ -291,6 +301,7 @@ const convertResToMatchProfileData = (
     userMedia,
     work: data.work,
     isProfileVerified: data.is_profile_verified,
+    badges: data.badges,
     // TODO: Add match note
   };
 };

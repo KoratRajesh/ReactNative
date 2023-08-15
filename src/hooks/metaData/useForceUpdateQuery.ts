@@ -51,6 +51,8 @@ const useForceUpdateQuery = ({ onError, ...options }: BaseOptions = {}) => {
         error: new Error('Failed to fetch country code', { cause: error }),
       });
     },
+    cacheTime: Infinity,
+    staleTime: Infinity,
     ...options,
   });
 

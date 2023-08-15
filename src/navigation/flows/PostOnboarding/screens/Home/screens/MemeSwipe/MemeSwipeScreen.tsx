@@ -46,6 +46,7 @@ import {
   useForceUpdateQuery,
   useInitDataMutation,
   useMatchEquationQuery,
+  useScreenshotMemeMutation,
   useSwipeableContent,
   useSwipeContentMutation,
   useUserDetailsQuery,
@@ -73,6 +74,7 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import AnimatedLottieView from 'lottie-react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { addScreenshotListener } from 'react-native-detector';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -83,6 +85,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const createHandleRef = useRef<BottomSheetRef>(null);
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[10]) };
+
+  const { mutate: screenshotMutate } = useScreenshotMemeMutation({});
   const {
     data: appAvailabilityStatus,
     isLoading: isAppAvailabilityStatusLoading,
@@ -160,6 +164,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       !config.rejectedModalShown
     ) {
       mutateAsync({ rejectedModalShown: true });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.VerificationFailedPrompt,
+        eventName: 'Appeared',
+      });
       setIsModalOpen(true);
     }
   }, [config, user, mutateAsync]);
@@ -237,6 +245,21 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const { data, isFetching, refetch } = useSwipeableContent();
   const dataList = data?.list ?? [];
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const userDidScreenshot = () => {
+      if (!data?.list || data.list.length == 0 || !isFocused) return;
+
+      screenshotMutate({
+        memeId: data?.list[0].id,
+        viewType: 'feed',
+      });
+    };
+    const unsubscribe = addScreenshotListener(userDidScreenshot);
+    return () => {
+      unsubscribe();
+    };
+  }, [data, navigation, screenshotMutate, isFocused]);
 
   useEffect(() => {
     if (
@@ -530,6 +553,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
                 label="Retry Verification"
                 size="lg"
                 onPress={() => {
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.VerificationFailedPrompt,
+                    eventName: 'Retry Verification Button',
+                  });
                   setIsModalOpen(false);
                   navigation.navigate('ProfileVerification', {
                     screen: 'VerificationInstructions',
@@ -546,6 +573,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
               <Pressable
                 onPress={() => {
                   setIsModalOpen(false);
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.VerificationFailedPrompt,
+                    eventName: 'Upload Photos Button',
+                  });
                   navigation.navigate('UserProfile', {
                     screen: 'UserProfileEdit',
                   });

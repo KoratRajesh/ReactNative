@@ -33,8 +33,8 @@ import { getPopularPlanIds, getUniqueSkus } from './utils';
 const metaMap = [
   { title: 'Schmooze Premium', textButton: '' },
   {
-    title: 'Superlikes',
-    textButton: '★ Premium users get 5 superlikes per week',
+    title: 'Supervibes',
+    textButton: '★ Premium users get 5 supervibes per week',
   },
   {
     title: 'Compliments',

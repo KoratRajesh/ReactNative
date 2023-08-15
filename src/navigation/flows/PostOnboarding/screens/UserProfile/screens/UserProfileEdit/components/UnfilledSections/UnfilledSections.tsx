@@ -10,10 +10,6 @@ import type { ProfileSectionsDataMap, Props, TileProps } from './types';
 import { dimensions } from '@foundation';
 
 const SECTION_DATA = {
-  MEMES: {
-    imageSource: require('@images/user-profile-edit-screen/memes.webp'),
-    label: 'Memes',
-  },
   MUSIC: {
     imageSource: require('@images/user-profile-edit-screen/music.webp'),
     label: 'Music',

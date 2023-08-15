@@ -139,6 +139,9 @@ const getUserDataFromStorage = () => {
     allowUxCamRecording: true,
     isProfileVerified: false,
     verificationState: 'NA',
+    hasAnySuccessfulProfileVerification: false,
+    badges: [],
+    userUuid: '',
   };
 
   if (primitiveStorage.contains(UserInfoStorageKeys.Dob)) {
