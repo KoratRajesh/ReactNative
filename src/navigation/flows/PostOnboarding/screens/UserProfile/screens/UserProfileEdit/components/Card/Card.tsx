@@ -110,9 +110,9 @@ const Card = ({ routeToProfileVerification }: Props) => {
             <View style={styles.divider} />
             <PronounsField />
             <View style={styles.divider} />
-            <SchoolField />
-            <View style={styles.divider} />
             <WorkField />
+            <View style={styles.divider} />
+            <SchoolField />
           </View>
           <View style={styles.sectionDivider} />
           <StyledText variant="h4">About you</StyledText>
