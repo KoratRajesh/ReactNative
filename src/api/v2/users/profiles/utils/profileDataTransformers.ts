@@ -94,6 +94,8 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     userId: data.user_id,
     userUuid: data.user_uuid,
     userMedia,
+    hasApprovedGalleryMedia: data.has_approved_gallery_media,
+    shouldForceVerify: data.should_force_verify,
     work: data.work,
     isWhitelistedUser: data.is_whitelisted_user,
     ugcHandleName: data.ugc_handle_name,

@@ -817,7 +817,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
           </Text> */}
         </View>
       </View>
-      <Modal transparent visible={isModalVisible}>
+      <Modal transparent animationType="fade" visible={isModalVisible}>
         <View
           style={{
             flex: 1,

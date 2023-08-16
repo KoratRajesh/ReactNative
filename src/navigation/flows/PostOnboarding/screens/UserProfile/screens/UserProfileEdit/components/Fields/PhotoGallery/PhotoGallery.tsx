@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
 
 import * as Crypto from 'expo-crypto';
 
@@ -9,6 +9,7 @@ import {
   BottomMenuSheetRef,
   BottomSheet,
   BottomSheetRef,
+  LoadingModal,
   StyledText,
 } from '@components';
 
@@ -32,6 +33,8 @@ import SectionHeader from '../../SectionHeader';
 
 const PhotoGallery = () => {
   const { mutateAsync } = useUserDetailsMutation();
+
+  const [isLoading, setIsLoading] = useState(false);
 
   const { data: userMedia = [], refetch } = useUserDetailsQuery({
     select: (data) => data.userMedia,
@@ -199,8 +202,9 @@ const PhotoGallery = () => {
         userMediaId: id,
       };
     }) as UserMedia[];
-
+    setIsLoading(true);
     await mutateAsync({ userMedia: isUpdate ? updateImageMap : imageMap });
+    setIsLoading(false);
     refetch();
   };
 
@@ -264,6 +268,9 @@ const PhotoGallery = () => {
           }
         </View>
       </BottomMenuSheet>
+      <Modal transparent animationType="fade" visible={isLoading}>
+        <LoadingModal />
+      </Modal>
     </View>
   );
 };

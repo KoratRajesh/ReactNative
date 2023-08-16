@@ -153,7 +153,12 @@ const ImageListModal = ({
   });
 
   return (
-    <Modal transparent visible={isVisible} onRequestClose={onClose}>
+    <Modal
+      transparent
+      animationType="fade"
+      visible={isVisible}
+      onRequestClose={onClose}
+    >
       <View style={styles.wrapper}>
         <Pressable style={styles.backgroundWrapper} onPress={onClose}>
           <BlurView style={styles.background} />

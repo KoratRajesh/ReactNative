@@ -34,7 +34,7 @@ import {
   MoreOptionsBottomSheet,
   ReportPostBottomSheet,
 } from './components';
-import { HeaderProfileButton } from '../../components';
+import { HeaderProfileButton, PhotoRejectedModal } from '../../components';
 
 import { MemeShareSheetProvider, useMemeShareSheet } from './providers';
 import { useQueryClient } from '@providers';
@@ -163,7 +163,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       !!user &&
       user.verificationState === 'REJECTED' &&
       !!config &&
-      !config.rejectedModalShown
+      !config.rejectedModalShown &&
+      !user.hasAnySuccessfulProfileVerification
     ) {
       mutateAsync({ rejectedModalShown: true });
       AnalyticsManager.logEvent({
@@ -487,7 +488,20 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
           moreText={forceUpdate?.moreText ?? ''}
         />
       </BottomSheet>
-      <Modal transparent visible={isModalOpen}>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={user?.shouldForceVerify ? isFocused : false}
+      >
+        <PhotoRejectedModal
+          onClickEdit={() => {
+            navigation.navigate('UserProfile', {
+              screen: 'UserProfileEdit',
+            });
+          }}
+        />
+      </Modal>
+      <Modal transparent animationType="fade" visible={isModalOpen}>
         <Pressable
           style={styles.rejectedModalWrapper}
           onPress={() => {

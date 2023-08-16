@@ -142,6 +142,8 @@ const getUserDataFromStorage = () => {
     hasAnySuccessfulProfileVerification: false,
     badges: [],
     userUuid: '',
+    hasApprovedGalleryMedia: false,
+    shouldForceVerify: false,
   };
 
   if (primitiveStorage.contains(UserInfoStorageKeys.Dob)) {

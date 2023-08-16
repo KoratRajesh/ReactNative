@@ -1,1 +1,1 @@
-export { default as DeleteMemeModal } from './DeleteMemeModal';
+export { default as GenericModal } from './GenericModal';

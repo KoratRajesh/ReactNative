@@ -84,6 +84,7 @@ interface BaseUserProfileRawData {
   watchlist: WatchlistItemRawData[];
   work: string;
   badges: BadgeRawData[];
+
   is_profile_verified: boolean;
 }
 
@@ -134,7 +135,14 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   is_whitelisted_user?: boolean;
   ugc_handle_name?: string;
   allow_ux_cam_recording: boolean;
-  verification_state: 'NA' | 'UNDER_REVIEW' | 'VERIFIED' | 'REJECTED';
+  has_approved_gallery_media: boolean;
+  should_force_verify: boolean;
+  verification_state:
+    | 'NA'
+    | 'UNDER_REVIEW'
+    | 'VERIFIED'
+    | 'REJECTED'
+    | 'OLD_PROFILE_PHOTO_REINSTATED';
   has_any_successful_profile_verification: boolean;
 }
 
@@ -235,11 +243,16 @@ interface SaveUserProfileAPIPayload extends BasePayload {
 interface SaveUserProfileAPIResponse {
   review_state: string;
   is_new_profile_complete: boolean;
+  is_profile_verified: boolean;
+
+  verification_state: string;
 }
 
-type SaveUserProfileAPI = (
-  payload: SaveUserProfileAPIPayload
-) => Promise<{ reviewState: ReviewState }>;
+type SaveUserProfileAPI = (payload: SaveUserProfileAPIPayload) => Promise<{
+  reviewState: ReviewState;
+  verificationState: string;
+  isProfileVerified: boolean;
+}>;
 
 export type {
   ArtistRawData,

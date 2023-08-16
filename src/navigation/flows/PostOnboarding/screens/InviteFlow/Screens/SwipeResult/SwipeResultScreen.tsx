@@ -551,7 +551,12 @@ const SwipeResultScreen = ({ navigation }: Props) => {
           />
         </BottomSheet>
       </View>
-      <Modal transparent visible={showModal} onRequestClose={closeModal}>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={showModal}
+        onRequestClose={closeModal}
+      >
         <TouchableWithoutFeedback onPress={closeModal}>
           <View style={styles.modal}>
             <View

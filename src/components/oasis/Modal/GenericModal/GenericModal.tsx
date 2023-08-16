@@ -1,0 +1,88 @@
+import StyledText from '@components/oasis/StyledText';
+import { Pressable, View } from 'react-native';
+import { Image } from 'expo-image';
+import styles from './styles';
+import { BaseButton } from '@components/oasis/Button';
+import { ArrowIcon } from '@components/oasis/Icon';
+import { colors, dimensions } from '@foundation';
+import { Props } from './types';
+import { Show } from '@components';
+import { convertBase100ToHex } from '@utils';
+
+const GenericModal = ({
+  mainHeading,
+  imageSource,
+  heading2,
+  description,
+  buttonText,
+  onPressButton,
+  secondaryCTA,
+  onPressSecondaryCTA,
+  onClose,
+}: Props) => {
+  return (
+    <Pressable
+      style={{
+        height: '100%',
+        width: '100%',
+        backgroundColor: colors.black + convertBase100ToHex(80),
+        alignContent: 'center',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 20,
+      }}
+      onPress={onClose}
+    >
+      <View style={styles.wrapper}>
+        <StyledText variant="h3">{mainHeading}</StyledText>
+        <Show when={!!imageSource}>
+          <Image
+            source={imageSource}
+            style={{
+              height: 124,
+              width: 124,
+              borderRadius: 62,
+            }}
+          />
+        </Show>
+        <Show when={!!heading2}>
+          <StyledText variant="h3">{heading2}</StyledText>
+        </Show>
+        <Show when={!!description}>
+          <StyledText
+            variant="b2-m"
+            style={{
+              textAlign: 'center',
+            }}
+          >
+            {description}
+          </StyledText>
+        </Show>
+        <Show when={!!buttonText}>
+          <View
+            style={{
+              width: '100%',
+            }}
+          >
+            <BaseButton label={buttonText!} size="lg" onPress={onPressButton} />
+          </View>
+        </Show>
+
+        <Show when={!!secondaryCTA}>
+          <Pressable onPress={onPressSecondaryCTA}>
+            <StyledText
+              style={{
+                color: colors.blueTypo,
+              }}
+            >
+              {secondaryCTA}
+            </StyledText>
+            <ArrowIcon color={colors.blueTypo} size={dimensions[4]} />
+          </Pressable>
+        </Show>
+      </View>
+    </Pressable>
+  );
+};
+
+export default GenericModal;
