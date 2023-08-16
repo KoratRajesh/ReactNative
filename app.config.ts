@@ -116,7 +116,7 @@ const config: ExpoConfig = {
     //   foregroundImage: ADAPTIVE_ICON_PATH,
     //   backgroundColor: '#00000000',
     // },
-    versionCode: 110,
+    versionCode: 111,
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/google-services.json`,
     icon: ICON_PATH,
     package: ANDROID_BUNDLE_IDENTIFIER,
@@ -181,7 +181,7 @@ const config: ExpoConfig = {
           deploymentTarget: '14.0',
         },
         android: {
-          kotlinVersion: '1.6.21',
+          kotlinVersion: '1.8.0',
           enableProguardInReleaseBuilds: true,
           extraProguardRules: `
             # Original Proguard rules
