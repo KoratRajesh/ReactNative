@@ -1,5 +1,26 @@
 import type { Compliment, ComplimentRaw, MatchReaction } from '@types';
 
+interface PurchasedItemDetailsRaw {
+  items_allocated: {
+    compliment: number;
+    superlike: number;
+    two_x_memes: number;
+  };
+  items_available: {
+    superlike: number;
+    compliment: number;
+    two_x_memes: number;
+  };
+  premium_details: {
+    validity_type: string;
+    subscription_start_date: string;
+    subscription_end_date: string;
+    available_on: string;
+    sku_id: string;
+    entitlement_id: number;
+  };
+}
+
 interface BaseAPIPayload {
   abortSignal?: AbortSignal;
   authToken: string;
@@ -29,7 +50,12 @@ interface ReactToMatchAPIRawPayload {
   };
 }
 
-type ReactToMatchAPIResponse = BaseAPIResponse;
+type ReactToMatchAPIResponse = {
+  success: boolean;
+  data: {
+    purchased_item_details: PurchasedItemDetailsRaw;
+  };
+};
 
 type GetMatchEquationAPIPayload = BaseAPIPayload;
 

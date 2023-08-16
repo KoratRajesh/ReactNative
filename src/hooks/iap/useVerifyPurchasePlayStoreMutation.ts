@@ -1,5 +1,5 @@
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import { getAllMatches, verifyPurchasePlaystore } from '@api';
+import { fetchAvailableItems, verifyPurchasePlaystore } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
 import { useAuth } from '@hooks';
 import { useQueryClient } from '@providers';
@@ -15,7 +15,7 @@ type Options = Omit<
   'mutationFn'
 >;
 
-type MatchAPIResponse = Awaited<ReturnType<typeof getAllMatches>>;
+type FetchItemsApiResponse = Awaited<ReturnType<typeof fetchAvailableItems>>;
 
 const useVerifyPurchasePlayStoreMutation = ({
   onError,
@@ -39,7 +39,7 @@ const useVerifyPurchasePlayStoreMutation = ({
     onError(error, variables, context) {
       queryClient.setQueryData(
         QueryKeyGenerator.MatchUsers(),
-        (oldData: MatchAPIResponse) => {
+        (oldData: FetchItemsApiResponse) => {
           return oldData;
         }
       );
@@ -51,7 +51,7 @@ const useVerifyPurchasePlayStoreMutation = ({
     onSuccess: (data, payload, context) => {
       queryClient.setQueryData(
         QueryKeyGenerator.MatchUsers(),
-        (oldData: MatchAPIResponse) => {
+        (oldData: FetchItemsApiResponse) => {
           return {
             ...oldData,
             purchasedItemsDetails: data.data.purchasedItemsDetails,

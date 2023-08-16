@@ -50,9 +50,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
   const { data: isMonetizationEnabled } = useFetchInitData({
     select: (data) => data.isMonetizationEnabled,
   });
-  const { data: availableItems } = useFetchAvailableItems({
-    select: (data) => data,
-  });
+  const { data: availableItems } = useFetchAvailableItems();
   const wrapperStyle = { paddingBottom: Math.max(dimensions[10], bottom) };
   const { data: user } = useFetchMemeOfficerData({
     select: (data) => data.ugcUser,

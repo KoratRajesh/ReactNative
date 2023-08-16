@@ -46,7 +46,7 @@ const MatchRizz = ({ navigation, route }: Props) => {
         : state.schmoozedYouMatchList,
   });
 
-  const { mutate } = useReactToMatchMutation();
+  const { mutate } = useReactToMatchMutation({});
 
   const [offsets, setOffsets] = useState<{ [key: string]: ViewOffsets }>({});
   const scrollRef = useRef<KeyboardAwareScrollView>(null);

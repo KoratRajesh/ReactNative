@@ -8,12 +8,10 @@ import {
 import { dimensions } from '@foundation';
 import styles from './styles';
 import type { Props } from './types';
-import { useMatchSuggestionsQuery } from '@hooks';
+import { useFetchAvailableItems } from '@hooks';
 
 const Header = ({ navigateToPrevScreen }: Props) => {
-  const { data: availableItems } = useMatchSuggestionsQuery({
-    select: (data) => data.purchasedItemsDetails,
-  });
+  const { data: availableItems } = useFetchAvailableItems();
   return (
     <View style={styles.headerWrapper}>
       <View style={styles.headerTitleWrapper}>
