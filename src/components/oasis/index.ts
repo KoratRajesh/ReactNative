@@ -16,7 +16,7 @@ export { default as Tooltip } from './Tooltip';
 export { default as WavyTopContainer } from './WavyTopContainer';
 export { default as VideoContent } from './VideoContent';
 export { default as GradientText } from './GradientText';
-
+export { default as LoadingModal } from './LoadingModal';
 // Named exports
 export * from './BlurView';
 export * from './BottomSheet';

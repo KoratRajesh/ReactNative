@@ -60,6 +60,8 @@ const saveUserProfile: SaveUserProfileAPI = async ({
 
   return {
     reviewState: mapValueToReviewState(data.review_state),
+    verificationState: data.verification_state,
+    isProfileVerified: data.is_profile_verified,
   };
 };
 

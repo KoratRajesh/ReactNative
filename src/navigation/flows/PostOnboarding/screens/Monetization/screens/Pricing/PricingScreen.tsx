@@ -268,6 +268,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       {/* success modal */}
       <Modal
         transparent
+        animationType="fade"
         visible={successModalVisivle}
         onShow={() => successLottieRef.current?.play()}
       >

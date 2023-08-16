@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Modal, View, Text, Pressable, Linking } from 'react-native';
 
 import Animated from 'react-native-reanimated';
 
-import { BaseButton, StyledText } from '@components';
+import { BaseButton, GenericModal, StyledText } from '@components';
 import {
   BingeListField,
   FieldRef,
@@ -25,9 +25,16 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { PhotoGallery } from '../Fields/PhotoGallery';
 import { ProfileVerificationTile } from '../ProfileVerificationTile';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { convertBase100ToHex } from '@utils';
+import { convertBase100ToHex, QueryKeyGenerator } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
-import { useFetchInitData, useInitDataMutation } from '@hooks';
+import {
+  useFetchInitData,
+  useInitDataMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import PhotoReinstateModal from '../PhotoReinstateModal';
+import { useQueryClient } from '@providers';
+import { UserProfile } from '@types';
 
 const Card = ({ routeToProfileVerification }: Props) => {
   const bingeListFieldRef = useRef<FieldRef>(null);
@@ -44,6 +51,29 @@ const Card = ({ routeToProfileVerification }: Props) => {
     select: (data) => data.userAppConfig,
   });
   const { mutate } = useInitDataMutation();
+
+  const { data: user } = useUserDetailsQuery();
+
+  const [showRejectedModal, setShowRejectedModal] = useState(false);
+
+  const [showReinstateModal, setShowReinstateModal] = useState(false);
+
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (user?.verificationState === 'OLD_PROFILE_PHOTO_REINSTATED') {
+      setShowReinstateModal(true);
+      queryClient.setQueriesData(
+        QueryKeyGenerator.SelfUser(),
+        (prevData: UserProfile) => {
+          return {
+            ...prevData,
+            verificationState: 'VERIFIED',
+          };
+        }
+      );
+    }
+  }, [queryClient, user?.verificationState]);
 
   const refMap = {
     Memes: memesFieldRef,
@@ -93,7 +123,9 @@ const Card = ({ routeToProfileVerification }: Props) => {
           <PhotoGallery />
           <ProfileVerificationTile
             onPress={() => {
-              if (!!config && !config.verificationDisclaimerShown) {
+              if (user?.hasAnySuccessfulProfileVerification) {
+                setShowRejectedModal(true);
+              } else if (!!config && !config.verificationDisclaimerShown) {
                 setIsDisclaimerModalOpen(true);
                 mutate({ verificationDisclaimerShown: true });
               } else {
@@ -124,7 +156,7 @@ const Card = ({ routeToProfileVerification }: Props) => {
           <UnfilledSections pressHandler={onPress} />
         </View>
       </Animated.ScrollView>
-      <Modal transparent visible={isDisclaimerModalOpen}>
+      <Modal transparent animationType="fade" visible={isDisclaimerModalOpen}>
         <ProfileVerificationDisclaimer
           onPressClose={() => {
             setIsDisclaimerModalOpen(false);
@@ -133,6 +165,24 @@ const Card = ({ routeToProfileVerification }: Props) => {
           onPressNavigate={() => {
             setIsDisclaimerModalOpen(false);
             routeToProfileVerification();
+          }}
+        />
+      </Modal>
+      <Modal transparent animationType="fade" visible={showRejectedModal}>
+        <GenericModal
+          description="Please update your profile with photos that match your face"
+          imageSource={user?.userMedia[0].photoUrl}
+          mainHeading="Verification rejected"
+          onClose={() => {
+            console.log('onPress');
+            setShowRejectedModal(false);
+          }}
+        />
+      </Modal>
+      <Modal transparent animationType="fade" visible={showReinstateModal}>
+        <PhotoReinstateModal
+          onPressClose={() => {
+            setShowReinstateModal(false);
           }}
         />
       </Modal>

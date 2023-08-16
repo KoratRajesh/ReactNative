@@ -54,7 +54,7 @@ const signIn = async ({ abortSignal, ...payload }: SignInPayload) => {
     authToken: data.auth_token,
     userId: data.user_id,
     isOnboardingComplete: data.is_complete,
-    isWhitelistedUser: data.profile?.is_whitelisted_user ?? false,
+    isWhitelistedUser: data.profile?.is_whitelisted_user ?? true,
   };
 };
 

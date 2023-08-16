@@ -14,9 +14,18 @@ import { useFinishOnboardingHandler } from '../../providers';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
+import { useUserDetailsQuery } from '@hooks';
+import { useEffect } from 'react';
 
 const PermissionsScreen = () => {
   const { bottom } = useSafeAreaInsets();
+
+  const { refetch } = useUserDetailsQuery();
+
+  useEffect(() => {
+    refetch();
+  }, [refetch]);
+
   const wrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
   const finishOnboarding = useFinishOnboardingHandler();

@@ -22,6 +22,7 @@ interface BaseProfile {
   school?: string;
   userId: number;
   userUuid: string;
+
   badges: Badge[];
   userMedia: UserMedia[];
   work?: string;
@@ -54,8 +55,15 @@ interface UserProfile extends BaseProfile {
   isWhitelistedUser?: boolean;
   ugcHandleName?: string;
   allowUxCamRecording: boolean;
-  verificationState: string;
+  verificationState:
+    | 'NA'
+    | 'UNDER_REVIEW'
+    | 'VERIFIED'
+    | 'REJECTED'
+    | 'OLD_PROFILE_PHOTO_REINSTATED';
   showVerificationModal?: boolean;
+  shouldForceVerify: boolean;
+  hasApprovedGalleryMedia: boolean;
   hasAnySuccessfulProfileVerification: boolean;
 }
 
