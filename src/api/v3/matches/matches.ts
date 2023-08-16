@@ -5,7 +5,6 @@ import type {
   GetAllMatchesAPIPayload,
   GetAllMatchesAPIResponse,
 } from './types';
-import { transformAvailableItemsData } from '@api/v1/products/utils';
 
 const PATH_PREFIX = '/v4/matches';
 
@@ -20,7 +19,6 @@ const getAllMatches = async ({
       pending_matches,
       schmoozed_you_matches,
       successful_matches,
-      purchased_item_details,
     },
   } = await fetcher<GetAllMatchesAPIResponse>(
     `${PATH_PREFIX}/all?user_app_state=${appState}`,
@@ -34,7 +32,6 @@ const getAllMatches = async ({
     pendingMatchList: transformMatchList(pending_matches),
     schmoozedYouMatchList: transformMatchList(schmoozed_you_matches),
     successfulMatchList: transformMatchList(successful_matches),
-    purchasedItemsDetails: transformAvailableItemsData(purchased_item_details),
   };
 };
 

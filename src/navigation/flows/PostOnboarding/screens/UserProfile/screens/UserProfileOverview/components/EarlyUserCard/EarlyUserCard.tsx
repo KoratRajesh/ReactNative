@@ -5,14 +5,17 @@ import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { useUserDetailsPercentCompleteWithoutVerification } from '@hooks/userDetails/useUserDetailsPercentComplete';
+import { Line, Svg } from 'react-native-svg';
 
 const EarlyUserCard = ({ onPress }) => {
   const { percentComplete } =
     useUserDetailsPercentCompleteWithoutVerification();
   const { data } = useUserDetailsQuery({});
+
   const { data: config } = useFetchInitData();
+
   const COLOR = 'rgba(255, 244, 200, 0.69)';
-  console.log(percentComplete);
+
   return (data?.badges?.length ?? 0) > 0 ? (
     <View
       style={{
@@ -56,7 +59,7 @@ const EarlyUserCard = ({ onPress }) => {
         backgroundColor: colors.white,
         padding: 20,
         margin: 20,
-        gap: dimensions[3],
+        gap: dimensions[4.5],
       }}
     >
       <View
@@ -81,7 +84,7 @@ const EarlyUserCard = ({ onPress }) => {
         />
       </View>
       <StyledText
-        variant="c1-m"
+        variant="b2-m"
         style={{
           color: colors.onyx,
         }}
@@ -113,18 +116,26 @@ const EarlyUserCard = ({ onPress }) => {
             : 'Complete your profile'}
         </StyledText>
       </View>
-
-      {/* <Image
-        source={require('@images/user-profile-edit-screen/steps.webp')}
+      <Svg
+        height={44}
+        width={10}
         style={{
-          height: 30,
-          width: 10,
-          resizeMode: 'contain',
-          left: 18,
+          alignSelf: 'center',
           position: 'absolute',
-          bottom: 20,
+          left: 20,
+          bottom: 50,
         }}
-      /> */}
+      >
+        <Line
+          stroke={colors.chillGrey3}
+          strokeDasharray="5, 5"
+          strokeWidth={5}
+          x1={10}
+          x2={10}
+          y1={0}
+          y2={30}
+        />
+      </Svg>
       <View
         style={{
           flexDirection: 'row',

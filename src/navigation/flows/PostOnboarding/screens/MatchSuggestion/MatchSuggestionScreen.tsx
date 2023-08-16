@@ -53,36 +53,25 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const schmoozedYouRef = useRef<BottomSheetRef>(null);
 
   const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
-  const { mutate } = useReactToMatchMutation();
+  const { mutate } = useReactToMatchMutation({});
   const [action, setAction] = useState('');
 
   const reactToMatch = async (type: MatchReaction) => {
     setAction(type);
     if (config && matchProfileData) {
       primitiveStorage.set(MetaInfoStorageKeys.LatestReactionOnMatchRec, type);
-      if (config.matchRecCount > 2) {
-        if (type === 'schmooze') {
-          schmoozedYouRef.current?.present();
-        }
-        setTimeout(
-          () => {
+      if (type !== 'snooze') {
+        if (config.matchRecCount > 2) {
+          setTimeout(() => {
             navigation.goBack();
-          },
-          type === 'snooze' ? 0 : 2500
-        );
-      } else {
-        if (type === 'schmooze') {
-          initMutation.mutateAsync({
-            matchRecCount: (config.matchRecCount ?? 0) + 1,
-          });
-          schmoozedYouRef.current?.present();
-        } else {
-          navigation.goBack();
+          }, 2500);
         }
-        mutate({
-          matchId: matchProfileData.otherUserProfile.userId,
-          status: type,
+        schmoozedYouRef.current?.present();
+        initMutation.mutateAsync({
+          matchRecCount: (config.matchRecCount ?? 0) + 1,
         });
+      } else {
+        navigation.goBack();
       }
       mutate({
         matchId: matchProfileData.otherUserProfile.userId,

@@ -1,4 +1,5 @@
 import { fetcher, getHeaders } from '../../utils';
+import { transformAvailableItemsData } from '../products/utils';
 
 import type {
   GetMatchEquationAPIPayload,
@@ -40,8 +41,9 @@ const reactToMatch = async ({
     status: status,
     userActions: userActions,
   });
+  console.log(payload);
 
-  const { success } = await fetcher<ReactToMatchAPIResponse>(
+  const { success, data } = await fetcher<ReactToMatchAPIResponse>(
     `${PATH_PREFIX}/${matchId}/action`,
     {
       body: JSON.stringify(payload),
@@ -54,6 +56,8 @@ const reactToMatch = async ({
   if (!success) {
     throw new Error('Failed to react to message');
   }
+
+  return transformAvailableItemsData(data.purchased_item_details);
 };
 
 export { getMatchEquation, reactToMatch };

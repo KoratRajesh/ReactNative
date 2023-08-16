@@ -40,7 +40,6 @@ import { formatDate } from '../../utils';
 import { SKU } from '@types';
 
 // Duration of each frame if the app is run in 60 FPS.
-const SPACING_FOR_CARD_INSET = Dimensions.get('window').width * 0.1 - 15;
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
 
 const UserProfileOverviewScreen = ({ navigation }: Props) => {
@@ -50,9 +49,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
   const { data: isMonetizationEnabled } = useFetchInitData({
     select: (data) => data.isMonetizationEnabled,
   });
-  const { data: availableItems } = useFetchAvailableItems({
-    select: (data) => data,
-  });
+  const { data: availableItems } = useFetchAvailableItems();
   const wrapperStyle = { paddingBottom: Math.max(dimensions[10], bottom) };
   const { data: user } = useFetchMemeOfficerData({
     select: (data) => data.ugcUser,
@@ -188,14 +185,13 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
           <ScrollView style={[wrapperStyle, styles.listWrapper]}>
             <EarlyUserCard onPress={navigateToEditProfile} />
             <ScrollView
-              centerContent
               horizontal
               pagingEnabled
               contentContainerStyle={styles.monetizationWrapper}
               decelerationRate={0}
               showsHorizontalScrollIndicator={false}
               snapToAlignment="center"
-              snapToInterval={CARD_WIDTH + SPACING_FOR_CARD_INSET}
+              snapToInterval={CARD_WIDTH + 25}
             >
               {/* Premium cards start */}
               <Pressable onPress={onPressPremiumCard}>
