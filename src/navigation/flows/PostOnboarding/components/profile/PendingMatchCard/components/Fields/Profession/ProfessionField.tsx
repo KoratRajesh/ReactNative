@@ -28,7 +28,9 @@ const ProfessionField = ({ profession, variant }: Props) => {
               </StyledText>
             </View>
           </View>
-          <View style={styles.divider} />
+          <Show when={!!profession.College}>
+            <View style={styles.divider} />
+          </Show>
         </>
       </Show>
       <Show when={!!profession.College}>
