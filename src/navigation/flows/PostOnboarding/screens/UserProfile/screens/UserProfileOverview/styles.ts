@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
   },
   monetizationWrapper: {
     gap: dimensions[3],
-    paddingHorizontal: dimensions[5],
+    paddingRight: dimensions[5],
   },
   wrapper: {
     flex: 1,

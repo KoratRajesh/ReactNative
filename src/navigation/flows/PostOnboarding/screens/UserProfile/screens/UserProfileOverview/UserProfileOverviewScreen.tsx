@@ -186,14 +186,20 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
           <ScrollView style={[wrapperStyle, styles.listWrapper]}>
             <EarlyUserCard onPress={navigateToEditProfile} />
             <ScrollView
-              centerContent
               horizontal
-              pagingEnabled
+              pagingEnabled // Enable paging
               contentContainerStyle={styles.monetizationWrapper}
-              decelerationRate={0}
+              decelerationRate={0} // Disable deceleration
               showsHorizontalScrollIndicator={false}
-              snapToAlignment="center"
-              snapToInterval={CARD_WIDTH + SPACING_FOR_CARD_INSET}
+              snapToAlignment="center" // Snap to the center
+              snapToInterval={CARD_WIDTH + 20} // Calculate the size for a card including marginLeft and marginRight
+              contentInset={{
+                // iOS ONLY
+                top: 0,
+                left: SPACING_FOR_CARD_INSET, // Left spacing for the very first card
+                bottom: 0,
+                right: SPACING_FOR_CARD_INSET, // Right spacing for the very last card
+              }}
             >
               {/* Premium cards start */}
               <Pressable onPress={onPressPremiumCard}>
