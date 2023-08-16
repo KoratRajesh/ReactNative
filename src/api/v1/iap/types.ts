@@ -20,6 +20,7 @@ interface PurchasedItemDetailsRaw {
     subscription_end_date: string;
     available_on: string;
     sku_id: string;
+    entitlement_id: number;
   };
 }
 

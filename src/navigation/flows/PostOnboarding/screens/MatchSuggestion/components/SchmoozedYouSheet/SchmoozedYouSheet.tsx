@@ -13,7 +13,7 @@ import type { Props } from './types';
 import { AnimatedRings } from '../../../MatchSuccess/components';
 import { Image } from 'expo-image';
 import Animated, { Easing, FadeIn } from 'react-native-reanimated';
-import { useMatchSuggestionsQuery } from '@hooks';
+import { useFetchAvailableItems } from '@hooks';
 
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
@@ -26,9 +26,7 @@ const SchmoozedYouSheet = ({
 }: Props) => {
   const wrapperStyles = { paddingTop: dimensions[8] };
   const AnimatedImage = Animated.createAnimatedComponent(Image);
-  const { data: availableItems } = useMatchSuggestionsQuery({
-    select: (data) => data.purchasedItemsDetails,
-  });
+  const { data: availableItems } = useFetchAvailableItems();
 
   return (
     <ScreenFrame colors={BACKGROUND}>

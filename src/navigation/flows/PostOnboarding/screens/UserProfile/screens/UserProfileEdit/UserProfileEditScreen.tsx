@@ -8,6 +8,9 @@ import {
   ScreenFrame,
   StyledText,
   Toast,
+  FloatingButton,
+  BottomSheet,
+  BottomSheetRef,
 } from '@components';
 
 import * as Haptics from 'expo-haptics';
@@ -17,6 +20,7 @@ import {
   EarlyUserBadgeModal,
   ProfileProgressBar,
   VerificationResultModal,
+  ViewProfileSheet,
 } from './components';
 
 import { ToastProvider, useQueryClient } from '@providers';
@@ -32,9 +36,12 @@ import {
   useUserDetailsPercentComplete,
   useUserDetailsQuery,
 } from '@hooks';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
+import Animated from 'react-native-reanimated';
+
+const BOTTOM_SHEEET_BG = '#CDE7F9';
 
 const UserProfileEditScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -46,6 +53,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
   const [isEarlyUserModalOpen, setIsEarlyUserModalOpen] = useState(false);
 
   const { data } = useUserDetailsQuery();
+  const viewProfileRef = useRef<BottomSheetRef>(null);
 
   const routeToProfileVerification = () => {
     if (data?.verificationState === 'REJECTED') {
@@ -159,6 +167,19 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
               <Card routeToProfileVerification={routeToProfileVerification} />
             </View>
           </View>
+          <Animated.View style={styles.floatingButton}>
+            <FloatingButton
+              colorScheme="blue"
+              colorVariant="gradient"
+              icon={
+                <Image
+                  source={require('@images/user-profile-edit-screen/Eye.webp')}
+                  style={styles.floatingButtonIcon}
+                />
+              }
+              onPress={() => viewProfileRef.current?.present()}
+            />
+          </Animated.View>
         </ScreenFrame>
         <Modal
           transparent
@@ -184,6 +205,14 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
             }}
           />
         </Modal>
+        <BottomSheet
+          ref={viewProfileRef}
+          backgroundStyle={{ backgroundColor: BOTTOM_SHEEET_BG }}
+          handleIndicatorStyle={{ backgroundColor: colors.white }}
+          snapPoints={['90%']}
+        >
+          <ViewProfileSheet />
+        </BottomSheet>
       </BottomSheetProvider>
     </ToastProvider>
   );

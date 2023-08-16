@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 
 import styles from './styles';
 import { useUserDetailsQuery } from '@hooks';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import { BaseButton, StyledText } from '@components';
 
 const PhotoRejectedModal = ({ onClickEdit }) => {
@@ -91,31 +91,6 @@ const PhotoRejectedModal = ({ onClickEdit }) => {
           }}
         >
           <BaseButton label="Edit Profile" size="lg" onPress={onClickEdit} />
-        </View>
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'center',
-            alignItems: 'center',
-            alignContent: 'center',
-            width: '100%',
-          }}
-        >
-          <StyledText
-            style={{
-              color: colors.blueTypo,
-            }}
-          >
-            💡 4,023
-          </StyledText>
-          <StyledText
-            style={{
-              color: colors.vampireBlack,
-            }}
-          >
-            {' '}
-            verified users in bangalore
-          </StyledText>
         </View>
       </View>
     </Pressable>

@@ -14,6 +14,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[3],
   },
+  floatingButton: {
+    borderRadius: dimensions[3],
+    bottom: dimensions[7],
+    height: dimensions[15],
+    justifyContent: 'center',
+    position: 'absolute',
+    right: 12,
+  },
+  floatingButtonIcon: {
+    aspectRatio: 32 / 23,
+    width: dimensions[8],
+  },
   headerWrapper: {
     alignItems: 'center',
     flexDirection: 'row',

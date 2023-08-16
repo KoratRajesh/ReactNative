@@ -65,6 +65,8 @@ interface UserProfile extends BaseProfile {
   shouldForceVerify: boolean;
   hasApprovedGalleryMedia: boolean;
   hasAnySuccessfulProfileVerification: boolean;
+  city: string;
+  state: string;
 }
 
 export type { MatchProfile, UserProfile };

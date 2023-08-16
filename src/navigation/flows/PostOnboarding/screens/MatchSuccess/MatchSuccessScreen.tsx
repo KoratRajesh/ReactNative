@@ -14,7 +14,7 @@ import {
 } from '@components';
 import { AnimatedRings, TextInputBox, TileFrame } from './components';
 
-import { useKeyboardInsets, useMatchSuggestionsQuery } from '@hooks';
+import { useFetchAvailableItems, useKeyboardInsets } from '@hooks';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
@@ -25,9 +25,7 @@ import { useEffect, useState } from 'react';
 const MIN_BOTTOM_PADDING = dimensions[5];
 
 const MatchSuccessScreen = ({ navigation, route }: Props) => {
-  const { data: availableItems } = useMatchSuggestionsQuery({
-    select: (data) => data.purchasedItemsDetails,
-  });
+  const { data: availableItems } = useFetchAvailableItems();
   const background_gradient =
     route.params.variant === 'blue'
       ? ['#CDE7F9', '#9FD2F4']

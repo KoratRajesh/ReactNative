@@ -1,0 +1,51 @@
+import { borderWidths, colors, dimensions } from '@foundation';
+import { Dimensions, StyleSheet } from 'react-native';
+
+const WAVE_HEIGHT = 15;
+
+const styles = StyleSheet.create({
+  backgroundCircles: {
+    alignSelf: 'center',
+    aspectRatio: 1,
+    backgroundColor: colors.transparent,
+    width: Dimensions.get('screen').width - 40,
+  },
+  footer: {
+    backgroundColor: colors.coolMint3,
+    borderTopWidth: 0,
+    gap: dimensions[4],
+    paddingBottom: dimensions[9],
+    paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[7],
+  },
+  gapFill: {
+    bottom: -1 * borderWidths.thin,
+    height: borderWidths.thicker,
+    left: 0,
+    position: 'absolute',
+    width: '100%',
+    zIndex: -1,
+  },
+  metaTextContainer: {
+    gap: dimensions[4],
+  },
+  paginationContainer: {
+    alignSelf: 'center',
+    flexDirection: 'row',
+    gap: 8,
+  },
+  titleContainer: { alignItems: 'center' },
+  wave: {
+    height: WAVE_HEIGHT,
+    position: 'relative',
+    width: '100%',
+    zIndex: 1,
+  },
+  wrapper: {
+    flex: 1,
+    flexDirection: 'column',
+    gap: dimensions[11],
+  },
+});
+
+export default styles;

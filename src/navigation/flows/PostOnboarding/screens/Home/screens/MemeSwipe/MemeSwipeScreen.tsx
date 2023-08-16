@@ -163,7 +163,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       !!user &&
       user.verificationState === 'REJECTED' &&
       !!config &&
-      !config.rejectedModalShown
+      !config.rejectedModalShown &&
+      !user.hasAnySuccessfulProfileVerification
     ) {
       mutateAsync({ rejectedModalShown: true });
       AnalyticsManager.logEvent({

@@ -1,56 +1,43 @@
-import Constants from 'expo-constants';
-
-import { useAuth } from '../auth';
-import useFireAndForgetMutation from '../useFireAndForgetMutation';
+import { useMutation, UseMutationOptions } from '@tanstack/react-query';
+import { fetchAvailableItems, reactToMatch } from '@api';
+import { Logger, QueryKeyGenerator } from '@utils';
+import type { MatchSuggestionsQueryData } from './useMatchSuggestionsQuery';
+import { useAuth } from '@hooks';
 import { useQueryClient } from '@providers';
 
-import { reactToMatch } from '@api';
+type MemeDeleteApi = typeof reactToMatch;
+type ApiParams = Parameters<MemeDeleteApi>[0];
+type ApiReturnType = ReturnType<MemeDeleteApi>;
 
-import { Logger, QueryKeyGenerator } from '@utils';
+type MutationArgs = Omit<ApiParams, 'authToken'>;
+type FetchItemsApiResponse = Awaited<ReturnType<typeof fetchAvailableItems>>;
+type Options = Omit<
+  UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
+  'mutationFn'
+>;
 
-import type { MatchSuggestionsQueryData } from './useMatchSuggestionsQuery';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
-
-type ReactToMatchAPI = typeof reactToMatch;
-type ApiParams = Parameters<ReactToMatchAPI>[0];
-type ApiReturnType = ReturnType<ReactToMatchAPI>;
-
-type MutationArg = Omit<ApiParams, 'authToken' | 'abortSignal'>;
-type MutationData = Awaited<ApiReturnType>;
-
-interface Args {
-  onError?: (error: unknown, variables: MutationArg) => void;
-  onMutate?: (variables: MutationArg) => void;
-}
-
-const useReactToMatchMutation = ({ onError, onMutate }: Args = {}) => {
+const useReactToMatchMutation = ({
+  onError,
+  onSuccess,
+  onMutate,
+  ...options
+}: Options) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-
-  const userDetailsMutation = useFireAndForgetMutation<
-    MutationData,
-    unknown,
-    MutationArg,
-    void
-  >({
-    mutationFn: (args) => {
-      if (!authToken) {
-        throw new Error('User not authenticated!');
-      }
-
-      return reactToMatch({
+  if (!authToken) {
+    throw Error('not auth');
+  }
+  const mutation = useMutation({
+    mutationFn: async ({ abortSignal, matchId, status, userActions }) => {
+      return await reactToMatch({
         authToken,
-        ...args,
+        abortSignal,
+        matchId,
+        status,
+        userActions,
       });
     },
-    onError: (error, variables) => {
-      if (onError) {
-        onError(error, variables);
-      }
-      Logger.error({ error: error as Error });
-    },
+
     onMutate: (variables) => {
       queryClient.setQueryData<MatchSuggestionsQueryData>(
         QueryKeyGenerator.MatchUsers(),
@@ -93,11 +80,38 @@ const useReactToMatchMutation = ({ onError, onMutate }: Args = {}) => {
         onMutate(variables);
       }
     },
-    retries: REQUEST_RETRY_COUNT,
+    onError(error, variables, context) {
+      queryClient.setQueryData(
+        QueryKeyGenerator.MatchUsers(),
+        (oldData: FetchItemsApiResponse) => {
+          return oldData;
+        }
+      );
+      if (onError) {
+        onError(error, variables, context);
+      }
+      Logger.error({ error: error as Error });
+    },
+    onSuccess: (data, payload, context) => {
+      queryClient.setQueryData(
+        QueryKeyGenerator.MatchUsers(),
+        (oldData: FetchItemsApiResponse) => {
+          return {
+            ...oldData,
+            // purchasedItemsDetails: data,
+            data,
+          };
+        }
+      );
+      if (onSuccess) {
+        onSuccess(data, payload, context);
+      }
+    },
+    retry: 2,
     retryDelay: (attempt) => attempt * 1000,
+    ...options,
   });
-
-  return userDetailsMutation;
+  return mutation;
 };
 
 export default useReactToMatchMutation;

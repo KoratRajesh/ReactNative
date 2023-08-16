@@ -130,6 +130,8 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   successful_matches: number;
   unlock_dating_switch: boolean;
   user_schmooze_region: string;
+  city: string;
+  state: string;
   is_whitelisted_user?: boolean;
   ugc_handle_name?: string;
   allow_ux_cam_recording: boolean;

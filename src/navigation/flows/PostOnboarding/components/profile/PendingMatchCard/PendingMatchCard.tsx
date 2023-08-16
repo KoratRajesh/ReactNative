@@ -13,9 +13,9 @@ import * as Haptics from 'expo-haptics';
 import { FloatingButton, ScrollIndicator, Show } from '@components';
 
 import {
+  useFetchAvailableItems,
   useFetchInitData,
   useInitDataMutation,
-  useMatchSuggestionsQuery,
   useScrollPercent,
 } from '@hooks';
 
@@ -57,9 +57,7 @@ Props) => {
 
   const { mutateAsync } = useInitDataMutation();
 
-  const { data: purchasedItemsDetails } = useMatchSuggestionsQuery({
-    select: (state) => state.purchasedItemsDetails,
-  });
+  const { data: purchasedItemsDetails } = useFetchAvailableItems();
 
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,

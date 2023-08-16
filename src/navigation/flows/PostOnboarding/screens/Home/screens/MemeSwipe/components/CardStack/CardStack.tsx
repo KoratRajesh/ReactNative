@@ -13,7 +13,7 @@ import type { MemeSwipeAction } from '../../types';
 import LastMemeCard from '../LastMemeCard';
 const memeExhaustBucketList = [
   'exhaustion_prompt_for_purchase',
-  'two_x_memes_activated',
+  // 'two_x_memes_activated',
   'two_x_memes_exhausted',
   'user_per_day_exhaustion',
 ];
