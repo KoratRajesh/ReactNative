@@ -51,84 +51,84 @@ const useShareMemeMutation = (options: Options = {}) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
+      if (args.type == 'external') {
+        const { shareUrl } = await mutateAsync({
+          authToken,
+          postId: args.memeId,
+          platformId: args.platformId ?? 0,
+          inviteUrl:
+            primitiveStorage.getString(UserInfoStorageKeys.MemeShareUrl) ?? '',
+        });
+        console.log('shareUrl', shareUrl);
+        switch (platformName) {
+          case 'Text': {
+            const contacts: string[] = [];
+            contactList?.forEach((contact) => contacts.push(contact.contactNo));
+            if (contactsWithoutName) {
+              contacts.push(...contactsWithoutName);
+            }
 
-      const { shareUrl } = await mutateAsync({
-        authToken,
-        postId: args.memeId,
-        platformId: args.platformId ?? 0,
-        inviteUrl:
-          primitiveStorage.getString(UserInfoStorageKeys.MemeShareUrl) ?? '',
-      });
-      console.log('shareUrl', shareUrl);
-      switch (platformName) {
-        case 'Text': {
-          const contacts: string[] = [];
-          contactList?.forEach((contact) => contacts.push(contact.contactNo));
-          if (contactsWithoutName) {
-            contacts.push(...contactsWithoutName);
+            if (contacts.length > 0) {
+              await shareAsSMS({
+                contacts,
+                type: contentType,
+                url: contentUrl,
+                shareUrl,
+              });
+            }
+            break;
           }
-
-          if (contacts.length > 0) {
-            await shareAsSMS({
-              contacts,
+          case 'Snapchat':
+            await shareToSnapchat({
               type: contentType,
               url: contentUrl,
               shareUrl,
             });
-          }
-          break;
+            break;
+          case 'Instagram_Stories':
+            await shareToInstagramStory({
+              type: contentType,
+              url: contentUrl,
+              shareUrl,
+            });
+            break;
+          case 'Instagram_Direct':
+            await shareToInstagramDirect({
+              type: contentType,
+              url: contentUrl,
+              shareUrl,
+            });
+            break;
+          case 'Twitter':
+            await shareToTwitter({
+              type: contentType,
+              url: contentUrl,
+              shareUrl,
+            });
+            break;
+          case 'WhatsApp':
+            await shareToWhatsapp({
+              type: contentType,
+              url: contentUrl,
+              shareUrl,
+            });
+            break;
+          case 'Facebook':
+            await shareToFacebookStory({
+              type: contentType,
+              url: contentUrl,
+              shareUrl,
+            });
+            break;
+          case 'Others':
+            await openNativeShareSheet({
+              type: contentType,
+              url: contentUrl,
+              shareUrl,
+            });
+            break;
         }
-        case 'Snapchat':
-          await shareToSnapchat({
-            type: contentType,
-            url: contentUrl,
-            shareUrl,
-          });
-          break;
-        case 'Instagram_Stories':
-          await shareToInstagramStory({
-            type: contentType,
-            url: contentUrl,
-            shareUrl,
-          });
-          break;
-        case 'Instagram_Direct':
-          await shareToInstagramDirect({
-            type: contentType,
-            url: contentUrl,
-            shareUrl,
-          });
-          break;
-        case 'Twitter':
-          await shareToTwitter({
-            type: contentType,
-            url: contentUrl,
-            shareUrl,
-          });
-          break;
-        case 'WhatsApp':
-          await shareToWhatsapp({
-            type: contentType,
-            url: contentUrl,
-            shareUrl,
-          });
-          break;
-        case 'Facebook':
-          await shareToFacebookStory({
-            type: contentType,
-            url: contentUrl,
-            shareUrl,
-          });
-          break;
-        case 'Others':
-          await openNativeShareSheet({
-            type: contentType,
-            url: contentUrl,
-            shareUrl,
-          });
-          break;
       }
-
       await saveShareMemeInteraction({
         authToken,
         contactList,
