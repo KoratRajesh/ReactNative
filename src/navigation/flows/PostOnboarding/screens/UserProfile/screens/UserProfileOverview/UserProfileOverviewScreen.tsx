@@ -40,7 +40,6 @@ import { formatDate } from '../../utils';
 import { SKU } from '@types';
 
 // Duration of each frame if the app is run in 60 FPS.
-const SPACING_FOR_CARD_INSET = Dimensions.get('window').width * 0.1 - 15;
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
 
 const UserProfileOverviewScreen = ({ navigation }: Props) => {
@@ -187,19 +186,12 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
             <EarlyUserCard onPress={navigateToEditProfile} />
             <ScrollView
               horizontal
-              pagingEnabled // Enable paging
+              pagingEnabled
               contentContainerStyle={styles.monetizationWrapper}
-              decelerationRate={0} // Disable deceleration
+              decelerationRate={0}
               showsHorizontalScrollIndicator={false}
-              snapToAlignment="center" // Snap to the center
-              snapToInterval={CARD_WIDTH + 20} // Calculate the size for a card including marginLeft and marginRight
-              contentInset={{
-                // iOS ONLY
-                top: 0,
-                left: SPACING_FOR_CARD_INSET, // Left spacing for the very first card
-                bottom: 0,
-                right: SPACING_FOR_CARD_INSET, // Right spacing for the very last card
-              }}
+              snapToAlignment="center"
+              snapToInterval={CARD_WIDTH + 25}
             >
               {/* Premium cards start */}
               <Pressable onPress={onPressPremiumCard}>
