@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   container: {
@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
   contentWrapper: { gap: dimensions[3] },
   image: {
     aspectRatio: 1 / 1,
-    borderRadius: borderRadii['md'],
+    borderRadius: 0,
     overflow: 'hidden',
   },
   paginationStyles: {
@@ -26,7 +26,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     flex: 1,
   },
-  title: { color: colors.onyx },
 });
 
 export default styles;

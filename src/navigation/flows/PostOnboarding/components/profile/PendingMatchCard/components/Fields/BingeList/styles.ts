@@ -5,7 +5,7 @@ import { borderRadii, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   contentWrapper: { flex: 1, gap: dimensions[3] },
   image: {
-    borderRadius: borderRadii['md'],
+    borderRadius: borderRadii['xs'],
     flex: 1,
     overflow: 'hidden',
   },

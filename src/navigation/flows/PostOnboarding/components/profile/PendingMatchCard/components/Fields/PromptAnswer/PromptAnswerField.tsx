@@ -19,7 +19,7 @@ const PromptAnswerField = ({ answer, prompt, variant }: Props) => {
       : require('@images/common/quoteGreen.webp');
   return (
     <View style={[styles.innerWrapper, backgroundStyles]}>
-      <Image resizeMode="contain" source={source} style={styles.quoteImage} />
+      <Image contentFit="contain" source={source} style={styles.quoteImage} />
 
       <StyledText style={styles.prompt} variant="b2-m">
         {prompt}

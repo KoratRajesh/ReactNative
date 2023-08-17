@@ -35,7 +35,10 @@ const ViewProfileSheet = () => {
 
   return (
     <ScreenFrame>
-      <OutlinedText style={{ alignSelf: 'center' }} variant="h2-pro">
+      <OutlinedText
+        style={{ alignSelf: 'center', paddingBottom: 16 }}
+        variant="h2-pro"
+      >
         View Profile
       </OutlinedText>
       <BottomSheetScrollView
