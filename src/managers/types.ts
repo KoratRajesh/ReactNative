@@ -72,8 +72,11 @@ export enum EventEnum {
   VerificationFailedPrompt = 'Verification Failed Prompt',
 
   // Monetization
-  MonetizationCancelPopupReason = 'Other Reason of Cancellation Pop Up',
+  SubscriptionCancelPopupReason = 'Other Reason of Subscription Cancellation Pop Up',
   SubscriptionCancelReasonScreen = 'Subscription Cancel Reason Screen',
   SubscriptionDetailsScreen = 'Subscription Details Screen',
   PremiumScreen = 'Premium Screen',
+  PaymentFailedPopup = 'Payment Failed Popup',
+  PaymentSuccessPopup = 'Payment Success Popup',
+  PurchaseOptionsScreen = 'Purchase Options Screen',
 }

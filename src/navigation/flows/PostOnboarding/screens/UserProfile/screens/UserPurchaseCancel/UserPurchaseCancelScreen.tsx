@@ -81,7 +81,7 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
   });
   const logBottomSheetEvent = (eventName: string) => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.MonetizationCancelPopupReason,
+      eventType: EventEnum.SubscriptionCancelPopupReason,
       eventName,
     });
   };
