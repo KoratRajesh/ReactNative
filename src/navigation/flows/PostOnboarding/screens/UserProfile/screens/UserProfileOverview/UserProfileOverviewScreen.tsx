@@ -37,7 +37,6 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
 import { formatDate } from '../../utils';
-import { SKU } from '@types';
 
 // Duration of each frame if the app is run in 60 FPS.
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -64,7 +63,10 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
   });
   const [comingSoonModalVisible, setComingSoonModalVisible] = useState(false);
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [sku, setSKU] = useState<SKU>();
+  const [type, setType] = useState<
+    'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
+  >('');
+  const [invoiceTitle, setInvoiceTitle] = useState('');
   const scrollOffset = useSharedValue(0);
 
   const navigateToCreateHandle = () => {
@@ -109,8 +111,12 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
     navigateToMemeProfile();
   };
 
-  const onPaymentSuccess = (sku: SKU) => {
-    setSKU(sku);
+  const onPaymentSuccess = (
+    type: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '',
+    label: string
+  ) => {
+    setType(type);
+    setInvoiceTitle(label);
   };
 
   const navigateToPricing = (
@@ -159,22 +165,17 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
       if (availableItems?.hasPremium) {
         navigation.navigate('UserPurchaseDetails');
       } else {
-        navigation.navigate('Monetization', {
-          screen: 'Pricing',
-          params: {
-            groupType: 'ALL',
-            isSwipeable: true,
-          },
-        });
+        navigateToPricing('SUBSCRIPTION');
       }
     }
   };
 
   useEffect(() => {
-    if (sku) {
+    if (type && !!invoiceTitle) {
+      console.log(type, invoiceTitle);
       setIsInvoiceModalVisible(true);
     }
-  }, [sku]);
+  }, [invoiceTitle, type]);
 
   return (
     <BottomSheetProvider>
@@ -271,14 +272,12 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
         >
           <ComingSoonModal onClose={() => setComingSoonModalVisible(false)} />
         </Modal>
-        <Show when={!!sku}>
-          <PaymentInvoiceModal
-            isModalVisible={isInvoiceModalVisible}
-            title="Lola paloza"
-            type={sku ? sku.groupType : ''}
-            onClose={() => setIsInvoiceModalVisible(false)}
-          />
-        </Show>
+        <PaymentInvoiceModal
+          isModalVisible={isInvoiceModalVisible}
+          title={invoiceTitle}
+          type={type}
+          onClose={() => setIsInvoiceModalVisible(false)}
+        />
       </ScreenFrame>
     </BottomSheetProvider>
   );

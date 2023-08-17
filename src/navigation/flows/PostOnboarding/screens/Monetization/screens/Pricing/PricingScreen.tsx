@@ -93,7 +93,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
       if (route.params.onSuccess && isPlanChanged) {
-        route.params.onSuccess(selectedPlans[index].sku);
+        route.params.onSuccess(
+          selectedPlans[index].sku.groupType,
+          `You bought ${selectedPlans[index].label.slice(4)}`
+        );
       }
       navigation.goBack();
     }

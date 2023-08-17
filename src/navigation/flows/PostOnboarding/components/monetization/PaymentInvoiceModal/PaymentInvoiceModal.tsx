@@ -2,9 +2,13 @@ import { View, Modal, Pressable } from 'react-native';
 
 import { styles } from './styles';
 import type { Props } from './types';
-import { BaseButton, StyledText } from '@components';
+import { BaseButton, Show, StyledText } from '@components';
 import { colors } from '@foundation';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+
+const whiteColors = [colors.white, colors.white];
+const premiumColors = ['rgba(250, 242, 194, 1)', 'rgba(255, 255, 255, 1)'];
 
 const metaData = {
   SUPERLIKE: {
@@ -19,6 +23,10 @@ const metaData = {
     source: require('@images/user-profile/2xMeme.webp'),
     metaText: `You have 1x more memes left to swipe!`,
   },
+  SUBSCRIPTION: {
+    source: require('@images/user-profile/PremiumCrown.webp'),
+    metaText: `You’ve successfully upgraded to Schmooze premium plan! Enjoy🎉`,
+  },
 };
 const PaymentInvoiceModal = ({
   isModalVisible,
@@ -27,16 +35,23 @@ const PaymentInvoiceModal = ({
   title,
 }: Props) => {
   const { source, metaText } = metaData[type];
+  console.log('source', title);
+  console.log('metaText', metaText);
   return (
     <Modal transparent animationType="fade" visible={isModalVisible}>
       <View style={styles.wrapper}>
         <Pressable style={styles.backgroundWrapper} onPress={onClose} />
-        <View style={styles.actionView}>
+        <LinearGradient
+          colors={type === 'SUBSCRIPTION' ? premiumColors : whiteColors}
+          style={styles.actionView}
+        >
           <Image source={source} style={styles.lottie} />
           <View style={styles.textGroup}>
-            <StyledText style={styles.text} variant="h3">
-              {title}
-            </StyledText>
+            <Show when={type !== 'SUBSCRIPTION'}>
+              <StyledText style={styles.text} variant="h3">
+                {title}
+              </StyledText>
+            </Show>
             <StyledText
               style={[styles.text, { color: colors.onyxBlue }]}
               variant="b1-m"
@@ -44,10 +59,10 @@ const PaymentInvoiceModal = ({
               {metaText}
             </StyledText>
           </View>
-          <View style={{ width: '100%' }}>
+          <View style={{ width: '100%', marginTop: 8 }}>
             <BaseButton label="Got it" onPress={onClose} />
           </View>
-        </View>
+        </LinearGradient>
       </View>
     </Modal>
   );

@@ -56,10 +56,7 @@ const Header = ({ scrollOffset }: Props) => {
       paddingBottom: EXPANDED_PADDING,
     };
   });
-  console.log(data);
   const avatarLayoutRef = useRef<LayoutRectangle | null>(null);
-
-  console.log(data, 'chipsData1111');
 
   const chipsData = useMemo(() => {
     if (data) {
