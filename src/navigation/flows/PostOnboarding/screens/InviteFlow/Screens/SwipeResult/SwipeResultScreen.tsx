@@ -189,7 +189,6 @@ const SwipeResultScreen = ({ navigation }: Props) => {
   const { data: forceUpdate } = useForceUpdateQuery();
   useEffect(() => {
     if (forceUpdate && forceUpdate.show) {
-      console.log('force update', forceUpdate);
       forceUpdateRef.current?.present();
     }
   }, [forceUpdate]);

@@ -108,10 +108,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     if (isFocused) {
-      console.log('trackingTime from effect', trackingTime.current);
       trackingTime.current = new Date();
     } else {
-      console.log('residualTime from effect', residualTime.current);
       residualTime.current +=
         new Date().getTime() - trackingTime.current.getTime();
     }
@@ -157,7 +155,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     if (!user || !config) return;
-    console.log(user?.verificationState, config?.rejectedModalShown);
 
     if (
       !!user &&
@@ -200,7 +197,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     if (forceUpdate && forceUpdate.show) {
-      console.log('force update', forceUpdate);
       forceUpdateRef.current?.present();
     }
   }, [forceUpdate]);

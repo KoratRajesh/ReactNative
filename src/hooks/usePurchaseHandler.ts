@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from 'react';
 import { EmitterSubscription, Platform } from 'react-native';
 import {
+  ErrorCode,
   ProductPurchase,
   PurchaseError,
   SubscriptionAndroid,
@@ -29,9 +30,43 @@ type SelectedPlan = {
   isDisabled: boolean;
 };
 
+const errorMessages: Record<ErrorCode, string> = {
+  [ErrorCode.E_UNKNOWN]: 'Oops! Something went wrong. Please try again later.',
+  [ErrorCode.E_USER_CANCELLED]: 'Payment cancelled. No charges were made.',
+  [ErrorCode.E_USER_ERROR]:
+    'There seems to be an issue with your input. Please check and try again.',
+  [ErrorCode.E_ITEM_UNAVAILABLE]:
+    'The item you requested is not currently available.',
+  [ErrorCode.E_REMOTE_ERROR]:
+    'We are experiencing technical difficulties. Please try again later.',
+  [ErrorCode.E_NETWORK_ERROR]:
+    'There is a problem with the network. Please check your connection and try again.',
+  [ErrorCode.E_SERVICE_ERROR]:
+    'Our services are currently unavailable. Please try again later.',
+  [ErrorCode.E_RECEIPT_FAILED]:
+    'There was an issue verifying the payment. Please contact support.',
+  [ErrorCode.E_RECEIPT_FINISHED_FAILED]:
+    'Payment verification failed. Please contact support.',
+  [ErrorCode.E_NOT_PREPARED]:
+    'The payment is not ready. Please try again later.',
+  [ErrorCode.E_NOT_ENDED]:
+    'The payment process is not completed yet. Please wait.',
+  [ErrorCode.E_ALREADY_OWNED]: 'You already own this item. Enjoy!',
+  [ErrorCode.E_DEVELOPER_ERROR]:
+    'Oops! We made a mistake. Please contact support.',
+  [ErrorCode.E_BILLING_RESPONSE_JSON_PARSE_ERROR]:
+    'There was a problem processing your payment. Please contact support.',
+  [ErrorCode.E_DEFERRED_PAYMENT]:
+    'Your payment is being processed. Please wait.',
+  [ErrorCode.E_INTERRUPTED]: 'Payment interrupted. Please try again later.',
+  [ErrorCode.E_IAP_NOT_AVAILABLE]:
+    'In-app purchases are not available on your device.',
+};
+
 const usePurchaseHandler = (
   selectedPlan: SelectedPlan,
-  onSuccess?: () => void
+  onSuccess?: () => void,
+  onError?: (error: string) => void
 ) => {
   const { finishTransaction, requestPurchase, requestSubscription } = useIAP();
 
@@ -48,7 +83,6 @@ const usePurchaseHandler = (
   const { mutateAsync: appStoreMutation } = useVerifyPurchaseAppStoreMutation({
     onSuccess: () => {
       if (onSuccess) {
-        console.log('\nonsuccess\n');
         onSuccess();
       }
     },
@@ -111,8 +145,10 @@ const usePurchaseHandler = (
           finishTransactionMutation({ payload });
         } catch (e) {
           console.log('finish transaction error', e);
-          if (onSuccess) {
-            onSuccess();
+          if (onError) {
+            onError(
+              'There was an issue verifying the payment. Please contact support.'
+            );
           }
         }
       }
@@ -121,7 +157,7 @@ const usePurchaseHandler = (
       appStoreMutation,
       finishTransaction,
       finishTransactionMutation,
-      onSuccess,
+      onError,
       playStoreMutation,
       selectedPlan,
     ]
@@ -143,12 +179,12 @@ const usePurchaseHandler = (
   );
   const handlePaymentError = useCallback(
     (error: PurchaseError) => {
-      if (onSuccess) {
-        onSuccess();
+      if (onError) {
+        onError(errorMessages[error.code || ErrorCode.E_UNKNOWN]);
       }
-      console.log({ error: JSON.stringify(error) });
+      console.log(error.message);
     },
-    [onSuccess]
+    [onError]
   );
 
   useEffect(() => {

@@ -1,5 +1,3 @@
-// TODO: Handle showing modal when there is an error in purchase
-
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Dimensions, Modal, View } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
@@ -72,10 +70,20 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [bulletYOffset, setBulletYOffset] = useState(0);
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [isPlanChanged, setIsPlanChanged] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const onError = (error: string) => {
+    if (error) {
+      setLoading(false);
+      setErrorMessage(error);
+      // setErrorModalVisivle(true);
+    }
+  };
 
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     selectedPlans[index],
-    () => setLoading(false)
+    () => setLoading(false),
+    onError
   );
 
   const setHeight = (height: number) => {
@@ -135,7 +143,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const onSelectPlan = useCallback(
     (plan: Baseplan, label: string, sku: SKU) => {
       setSelectedPlans((prevData) => {
-        setIsPlanChanged(true);
         const newData = [...prevData];
         newData[index] = {
           id: plan.id,
@@ -150,6 +157,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   );
 
   const onPressPurchase = useCallback(() => {
+    setIsPlanChanged(true);
     setLoading(true);
     const currentPlan = selectedPlans[index];
     if (currentPlan.sku.type === 'SUBSCRIPTION') {
@@ -257,9 +265,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
       </View>
 
       {/* error modal */}
-      {errorModalVisivle ? <View style={styles.errorModal} /> : null}
+      {/* {errorModalVisivle ? <View style={styles.errorModal} /> : null} */}
       <PaymentErrorModal
         ref={errorLottieRef}
+        errorMessage={errorMessage}
         isModalVisible={errorModalVisivle}
         onClose={() => setErrorModalVisivle(false)}
         onShow={() => errorLottieRef.current?.play()}
@@ -286,8 +295,14 @@ const PricingScreen = ({ navigation, route }: Props) => {
         transparent
         animationType="fade"
         visible={loading}
-        onDismiss={() => setSuccessModalVisivle(true)}
         onShow={() => loaderLottieRef.current?.play()}
+        onDismiss={() => {
+          if (!errorMessage) {
+            setSuccessModalVisivle(true);
+          } else {
+            setErrorModalVisivle(true);
+          }
+        }}
       >
         <LoaderModal ref={loaderLottieRef} />
       </Modal>

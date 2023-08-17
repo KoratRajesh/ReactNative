@@ -14,7 +14,6 @@ const months = [
 ];
 
 const formatDate = (date: string) => {
-  console.log(date);
   const dateObject = new Date(date);
   const day = dateObject.getUTCDate().toString().padStart(2, '0');
   const month = months[dateObject.getUTCMonth()];

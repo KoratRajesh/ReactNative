@@ -59,7 +59,6 @@ const useShareMemeMutation = (options: Options = {}) => {
           inviteUrl:
             primitiveStorage.getString(UserInfoStorageKeys.MemeShareUrl) ?? '',
         });
-        console.log('shareUrl', shareUrl);
         switch (platformName) {
           case 'Text': {
             const contacts: string[] = [];

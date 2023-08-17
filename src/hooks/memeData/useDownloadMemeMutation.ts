@@ -31,7 +31,6 @@ const useDownloadMemeMutation = ({
 
   const memeDownloadMutation = useMutation({
     onMutate: async (variables) => {
-      console.log('variables', variables);
       if (onMutate) onMutate(variables);
     },
     mutationFn: async ({ contentType, contentUrl }) => {

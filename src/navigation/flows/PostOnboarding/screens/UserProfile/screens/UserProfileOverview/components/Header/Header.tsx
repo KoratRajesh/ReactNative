@@ -38,13 +38,36 @@ const COLLAPSE_OFFSET = EXPANDED_PADDING - COLLAPSED_PADDING;
 const Header = ({ scrollOffset }: Props) => {
   const { data } = useFetchAvailableItems();
 
-  const twoXMemes =
-    data?.itemsAvailable.twoXMemes == 1
-      ? 'Ends today'
-      : `${data?.itemsAvailable.twoXMemes} days left`;
+  const navigation = useNavigation<NavigationProp>();
+
+  const collapseProgress = useDerivedValue(() => {
+    return interpolate(
+      scrollOffset.value,
+      [0, COLLAPSE_OFFSET],
+      [0, 1],
+      Extrapolation.CLAMP
+    );
+  });
+
+  const { top } = useSafeAreaInsets();
+  const wrapperStyle = useAnimatedStyle(() => {
+    return {
+      paddingTop: Math.max(top, dimensions[12]),
+      paddingBottom: EXPANDED_PADDING,
+    };
+  });
+  console.log(data);
+  const avatarLayoutRef = useRef<LayoutRectangle | null>(null);
+
+  console.log(data, 'chipsData1111');
 
   const chipsData = useMemo(() => {
     if (data) {
+      const twoXMemes =
+        data.itemsAvailable.twoXMemes == 1
+          ? 'Ends today'
+          : `${data?.itemsAvailable.twoXMemes} days left`;
+
       return [
         {
           id: 0,
@@ -71,27 +94,7 @@ const Header = ({ scrollOffset }: Props) => {
     } else {
       return [];
     }
-  }, [data, twoXMemes]);
-  const navigation = useNavigation<NavigationProp>();
-
-  const collapseProgress = useDerivedValue(() => {
-    return interpolate(
-      scrollOffset.value,
-      [0, COLLAPSE_OFFSET],
-      [0, 1],
-      Extrapolation.CLAMP
-    );
-  });
-
-  const { top } = useSafeAreaInsets();
-  const wrapperStyle = useAnimatedStyle(() => {
-    return {
-      paddingTop: Math.max(top, dimensions[12]),
-      paddingBottom: EXPANDED_PADDING,
-    };
-  });
-
-  const avatarLayoutRef = useRef<LayoutRectangle | null>(null);
+  }, [data]);
   const barLayoutHandler = ({ nativeEvent }: LayoutChangeEvent) => {
     const buttonAvatarGap = dimensions[4];
     const horizontalOffset = nativeEvent.layout.height + buttonAvatarGap;

@@ -124,7 +124,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   const onUnmatch = async () => {
-    const result = await unmatchMutate({
+    await unmatchMutate({
       chatroomId: chatRoomId,
       chatroomType: chatroomType,
       userId: otherUserData?.userId ?? -1,
@@ -135,7 +135,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
     bottomMenuSheetRef.current?.dismiss();
     unmatchSheetRef.current?.close();
-    console.log(result);
     Toast.show({
       type: 'successToast',
       text1: `You unmatched ${otherUserData?.firstName ?? ''}`,
@@ -176,7 +175,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   const onReportCallback = async (reason) => {
-    const result = await unmatchMutate({
+    await unmatchMutate({
       chatroomId: chatRoomId,
       chatroomType: chatroomType,
       userId: otherUserData?.userId ?? -1,
@@ -185,7 +184,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       reportReason: reason,
     });
 
-    console.log(result);
     bottomMenuSheetRef.current?.close();
     reportOptionsRef.current?.close();
     Toast.show({

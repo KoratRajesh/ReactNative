@@ -5,14 +5,14 @@ const transformAvailableItemsData = (
 ): AvailableItems => {
   const transformedData: AvailableItems = {
     itemsAllocated: {
-      compliment: rawData.items_allocated.compliment || -1,
-      superlike: rawData.items_allocated.superlike || -1,
-      twoXMemes: rawData.items_allocated.two_x_memes || -1,
+      compliment: rawData.items_allocated.compliment ?? -1,
+      superlike: rawData.items_allocated.superlike ?? -1,
+      twoXMemes: rawData.items_allocated.two_x_memes ?? -1,
     },
     itemsAvailable: {
-      superlike: rawData.items_available.superlike || -1,
-      compliment: rawData.items_available.compliment || -1,
-      twoXMemes: rawData.items_available.two_x_memes || -1,
+      superlike: rawData.items_available.superlike ?? -1,
+      compliment: rawData.items_available.compliment ?? -1,
+      twoXMemes: rawData.items_available.two_x_memes ?? -1,
     },
     premiumDetails: rawData.premium_details
       ? {

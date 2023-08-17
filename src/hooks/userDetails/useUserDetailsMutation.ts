@@ -108,7 +108,6 @@ const useUserDetailsMutation = ({
       return oldData;
     },
     onSuccess: (data, userData, context) => {
-      console.log(data);
       queryClient.setQueryData(
         QueryKeyGenerator.SelfUser(),
         (prevData: UserProfile) => {

@@ -66,11 +66,9 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
           lastMessageDetails.created_at > lastReadTime &&
           lastMessageDetails.sender_id !== userId
         ) {
-          console.log('unread');
           setIsUnread(true);
         } else {
           checkIfAnyChatroomIsUnread({ database, userId }).then((isUnread) => {
-            console.log('isUnread', isUnread);
             setIsUnread(isUnread);
           });
         }

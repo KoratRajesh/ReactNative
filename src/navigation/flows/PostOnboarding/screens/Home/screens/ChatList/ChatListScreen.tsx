@@ -71,7 +71,6 @@ const ChatListScreen = ({ navigation }: Props) => {
           lastMessageDetails.created_at > lastReadTime &&
           lastMessageDetails.sender_id !== userId
         ) {
-          console.log('unread');
           setIsUnread(true);
         } else {
           setIsUnread(false);

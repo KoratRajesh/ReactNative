@@ -27,11 +27,9 @@ const verifyPurchaseAppstore = async ({
   );
   return {
     success: data.success,
-    data: {
-      purchasedItemsDetails: transformAvailableItemsData(
-        data.data.purchased_item_details
-      ),
-    },
+    purchasedItemsDetails: transformAvailableItemsData(
+      data.data.purchased_item_details
+    ),
   };
 };
 
@@ -52,11 +50,9 @@ const verifyPurchasePlaystore = async ({
   );
   return {
     success: data.success,
-    data: {
-      purchasedItemsDetails: transformAvailableItemsData(
-        data.data.purchased_item_details
-      ),
-    },
+    purchasedItemsDetails: transformAvailableItemsData(
+      data.data.purchased_item_details
+    ),
   };
 };
 

@@ -67,7 +67,6 @@ const SpecificSeedsSection = ({ setIsPreferenceChanged }: Props) => {
         return { seeds };
       });
     };
-    console.log('id', seed.id);
     renderedContent.push(
       <View style={styles.cardWrapper}>
         <SpecificVibeCard

@@ -294,7 +294,6 @@ const shareToWhatsapp = async ({
   isLocal,
   shareUrl,
 }: ShareMethodArgs) => {
-  console.log('shareUrl', shareUrl);
   if (shareUrl) {
     await Share.shareSingle({
       social: Share.Social.WHATSAPP,
