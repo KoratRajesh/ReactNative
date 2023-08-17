@@ -8,7 +8,7 @@ import { FriendsTab, MatchesTab } from './tabs';
 
 import { TabBar } from './components';
 import { HeaderProfileButton } from '../../components';
-import { ArchiveIcon, TopNavIconButton, Show, StyledText } from '@components';
+import { ArchiveIcon, TopNavIconButton, Show, OutlinedText } from '@components';
 
 import styles from './styles';
 import { borderRadii, colors, dimensions } from '@foundation';
@@ -91,10 +91,10 @@ const ChatListScreen = ({ navigation }: Props) => {
       <View style={styles.header}>
         <HeaderProfileButton onPress={navigateToProfileScreen} />
         <View style={styles.headingWrapper}>
-          <StyledText variant="h2">Chats</StyledText>
+          <OutlinedText variant="h2-pro">Chats</OutlinedText>
         </View>
         <TopNavIconButton
-          icon={<ArchiveIcon size={dimensions[4]} />}
+          icon={<ArchiveIcon size={dimensions[5]} />}
           size="md"
           onPress={navigateToArchiveScreen}
         />

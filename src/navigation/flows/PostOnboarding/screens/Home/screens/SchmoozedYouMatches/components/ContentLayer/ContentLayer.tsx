@@ -4,14 +4,13 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Image } from 'expo-image';
 import CardStack from '../CardStack';
 import { LoadingMatchCard } from '../../../../../../components';
-import { BaseButton, IdeaIcon, Show, StyledText } from '@components';
+import { BaseButton, Show, StyledText } from '@components';
 
 import { useQueryClient } from '@providers';
 
 import { QueryKeyGenerator } from '@utils';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
 import type { Props } from './types';
 import type { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 
@@ -77,7 +76,7 @@ const NoSchmoozedYouMatchesLayer = () => {
     <View style={styles.noMatchesWrapper}>
       <View style={styles.topSection}>
         <Image
-          source={require('@images/schmoozed-you-matches-screen/match-icon.webp')}
+          source={require('@images/schmoozed-you-matches-screen/likes-you.webp')}
           style={styles.likesYouImage}
         />
         <View style={styles.topSectionContent}>
@@ -91,7 +90,10 @@ const NoSchmoozedYouMatchesLayer = () => {
       <View style={styles.cardWrapper}>
         <View style={styles.card}>
           <View style={styles.cardHeader}>
-            <IdeaIcon color={colors.trexPurple} size={dimensions[5]} />
+            <Image
+              source={require('@images/schmoozed-you-matches-screen/Tips.webp')}
+              style={{ height: 20, aspectRatio: 1 }}
+            />
             <StyledText style={styles.cardHeaderText} variant="b2-m">
               Tips & tricks
             </StyledText>

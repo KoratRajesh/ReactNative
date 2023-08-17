@@ -20,7 +20,7 @@ const NoChatRoomFallback = () => {
         source={require('@images/chat-list-screen/loading.webp')}
         style={{
           width: '100%',
-          height: 132,
+          height: 140,
         }}
       />
     </View>
