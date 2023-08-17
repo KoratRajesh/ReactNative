@@ -162,6 +162,12 @@ const config: ExpoConfig = {
     'expo-apple-authentication',
     '@react-native-firebase/crashlytics',
     [
+      'expo-contacts',
+      {
+        contactsPermission: `${APP_NAME} needs your contacts permission to share memes with your friends in your contact list and have fun together.`,
+      },
+    ],
+    [
       'react-native-iap',
       {
         paymentProvider: 'Play Store', // play ...
@@ -231,7 +237,6 @@ const config: ExpoConfig = {
     [
       'with-rn-image-crop-picker',
       {
-        // TODO: Decide permissions text.
         PhotoLibraryUsageDescription: `${APP_NAME} needs access to your gallery to upload pictures to showcase on your profile`,
         CameraUsageDescription: `${APP_NAME} needs access to your camera to capture and upload pictures to showcase on your profile`,
         NSContactsUsageDescription: `${APP_NAME} needs your contacts permission to share memes with your friends in your contact list and have fun together.`,

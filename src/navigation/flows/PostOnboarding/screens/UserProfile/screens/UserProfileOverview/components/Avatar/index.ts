@@ -1,1 +1,5 @@
-export { default } from './Avatar';
+export {
+  default,
+  ProfilePercentCompleteTag,
+  ProfileProgressRing,
+} from './Avatar';

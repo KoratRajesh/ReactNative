@@ -26,7 +26,11 @@ import type { MatchProfile } from './types';
 import type { MatchReaction } from '@types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useEffect, useRef, useState } from 'react';
-import { SchmoozedYouSheet, UgcProfileSheet } from './components';
+import {
+  SchmoozedYouSheet,
+  UgcProfileSheet,
+  VerifiedBottomSheet,
+} from './components';
 import { Props } from './types';
 import { ScrollToComponent } from '../MatchRizz/types';
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
@@ -51,6 +55,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const ugcRef = useRef<BottomSheetRef>(null);
   const schmoozedYouRef = useRef<BottomSheetRef>(null);
+  const verifiedRef = useRef<BottomSheetRef>(null);
 
   const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
   const { mutate } = useReactToMatchMutation({});
@@ -101,6 +106,10 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     ugcRef.current?.present();
   };
 
+  const openVerifiedSheet = () => {
+    verifiedRef.current?.present();
+  };
+
   useEffect(() => {
     if (matchProfileData) {
       setLocalMatchData(matchProfileData);
@@ -121,6 +130,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
                 isOnTop
                 data={matchProfileData!}
                 openUgcSheet={openUgcSheet}
+                openVerifiedSheet={openVerifiedSheet}
                 variant="green"
                 navigateToRizz={(component: ScrollToComponent) => {
                   navigation.navigate('MatchRizz', {
@@ -149,6 +159,15 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       >
         {/* TODO: change it later. We do not want anything here and our bottom sheet should be able to handle it */}
         <View />
+      </BottomSheet>
+      <BottomSheet ref={verifiedRef}>
+        <VerifiedBottomSheet
+          onPressVerify={() => {
+            navigation.navigate('ProfileVerification', {
+              screen: 'VerificationInstructions',
+            });
+          }}
+        />
       </BottomSheet>
       <BottomSheet
         ref={schmoozedYouRef}

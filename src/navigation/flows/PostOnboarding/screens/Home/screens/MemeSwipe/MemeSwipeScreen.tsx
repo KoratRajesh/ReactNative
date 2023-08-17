@@ -4,8 +4,6 @@ import {
   Linking,
   Modal,
   Platform,
-  Pressable,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,7 +20,6 @@ import {
   PlusIcon,
   StyledText,
   BaseButton,
-  ArrowIcon,
 } from '@components';
 import {
   CardStack,
@@ -41,6 +38,7 @@ import { useQueryClient } from '@providers';
 
 import {
   useAppAvailabilityStatusQuery,
+  useChatListQuery,
   useFetchInitData,
   useFetchMemeOfficerData,
   useForceUpdateQuery,
@@ -58,7 +56,7 @@ import {
   QueryKeyGenerator,
 } from '@utils';
 
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import styles from './styles';
 
 import type { MemeSwipeAction, Props } from './types';
@@ -77,6 +75,12 @@ import { useIsFocused } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { addScreenshotListener } from 'react-native-detector';
 import appsFlyer from 'react-native-appsflyer';
+import { RejectedVerificationModal } from './components';
+import {
+  ChatInterventionContent,
+  EditProfileIntervention,
+  NotificationIntervention,
+} from '@navigation/flows/PostOnboarding/interventions';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -194,6 +198,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     });
   };
 
+  const notificationInterventionRef = useRef<BottomSheetRef>(null);
+
   const { data: forceUpdate } = useForceUpdateQuery();
 
   const forceUpdateRef = useRef<BottomSheetRef>(null);
@@ -236,6 +242,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       }
     }
   };
+
+  const [showChatIntervention, setShowChatIntervention] = useState(false);
+
+  const [editProfileModal, setEditProfileModal] = useState(false);
 
   const [currentMeme, setCurrentMeme] = useState<MemeSwipeableItem | null>();
 
@@ -281,6 +291,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
   const { mutate } = useSwipeContentMutation({
     onMutate: () => {
+      console.log('mutatting');
+
       reportOptionsSheetRef.current?.dismiss();
       if (dataList.length <= MIN_MEMES_COUNT && !isFetching) {
         refetch();
@@ -303,8 +315,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   });
 
   const reportOptionsSheetRef = useRef<BottomSheetRef>(null);
-
-  const { width } = useWindowDimensions();
 
   const onLongPressMeme = (item: MemeSwipeableItem) => {
     if (item.isPromo) {
@@ -378,6 +388,9 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
                 residualTime={residualTime}
                 setComingSoonModalVisible={setComingSoonModalVisible}
                 trackingTime={trackingTime}
+                showChatIntervention={() => {
+                  setShowChatIntervention(true);
+                }}
                 onLongPress={onLongPressMeme}
                 onPress={onPressMeme}
               />
@@ -502,118 +515,78 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         />
       </Modal>
       <Modal transparent animationType="fade" visible={isModalOpen}>
-        <Pressable
-          style={styles.rejectedModalWrapper}
-          onPress={() => {
+        <RejectedVerificationModal
+          onClickEdit={() => {
+            setIsModalOpen(false);
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.VerificationFailedPrompt,
+              eventName: 'Upload Photos Button',
+            });
+            navigation.navigate('UserProfile', {
+              screen: 'UserProfileEdit',
+            });
+          }}
+          onClickVerify={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.VerificationFailedPrompt,
+              eventName: 'Retry Verification Button',
+            });
+            setIsModalOpen(false);
+            navigation.navigate('ProfileVerification', {
+              screen: 'VerificationInstructions',
+            });
+          }}
+          onClose={() => {
             setIsModalOpen(false);
           }}
-        >
-          <View
-            style={{
-              backgroundColor: colors.white,
-              width: '100%',
-              padding: 20,
-              position: 'absolute',
-              bottom: 40,
-              alignContent: 'center',
-              justifyContent: 'center',
-              borderRadius: borderRadii['md'],
-              gap: 16,
-            }}
-          >
-            <Show when={!!user}>
-              <Image
-                source={
-                  user && user.userMedia && user?.userMedia.length > 0
-                    ? user.userMedia[0].photoUrl
-                    : ''
-                }
-                style={[
-                  styles.verificationRejectionImage,
-                  {
-                    width: width - 80,
-                  },
-                ]}
-              />
-            </Show>
-            <Image
-              source={require('@assets/images/profile-verification-screen/rejected-icon-large.webp')}
-              style={{
-                height: 40,
-                width: 40,
-                position: 'absolute',
-                top: width - 140,
-                right: 40,
-                overflow: 'visible',
-              }}
-            />
-            <StyledText
-              variant="h4"
-              style={{
-                textAlign: 'center',
-              }}
-            >
-              Verification Failed!
-            </StyledText>
-            <StyledText
-              variant="b2-m"
-              style={{
-                textAlign: 'center',
-                color: colors.onyx,
-              }}
-            >
-              Your face might not be clear during the verification, OR the
-              person in the verification process may not have matched with the
-              photos in your profile.
-            </StyledText>
-            <View>
-              <BaseButton
-                label="Retry Verification"
-                size="lg"
-                onPress={() => {
-                  AnalyticsManager.logEvent({
-                    eventType: EventEnum.VerificationFailedPrompt,
-                    eventName: 'Retry Verification Button',
-                  });
-                  setIsModalOpen(false);
-                  navigation.navigate('ProfileVerification', {
-                    screen: 'VerificationInstructions',
-                  });
-                }}
-              />
-            </View>
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'center',
-              }}
-            >
-              <Pressable
-                onPress={() => {
-                  setIsModalOpen(false);
-                  AnalyticsManager.logEvent({
-                    eventType: EventEnum.VerificationFailedPrompt,
-                    eventName: 'Upload Photos Button',
-                  });
-                  navigation.navigate('UserProfile', {
-                    screen: 'UserProfileEdit',
-                  });
-                }}
-              >
-                <StyledText
-                  style={{
-                    color: colors.blueTypo,
-                  }}
-                >
-                  Upload new photo
-                </StyledText>
-              </Pressable>
-              <ArrowIcon color={colors.blueTypo} />
-            </View>
-          </View>
-        </Pressable>
+        />
       </Modal>
 
+      <BottomSheet ref={notificationInterventionRef}>
+        <NotificationIntervention
+          closeSheet={() => {
+            notificationInterventionRef.current?.dismiss();
+          }}
+        />
+      </BottomSheet>
+
+      <Modal
+        transparent
+        animationType="fade"
+        visible={showChatIntervention ? isFocused : false}
+      >
+        <ChatInterventionContent
+          closeModal={() => {
+            setShowChatIntervention(false);
+          }}
+          routeToChatroom={(chatroom) => {
+            setShowChatIntervention(false);
+            navigation.navigate('ChatMessages', {
+              screen: 'NonCSChatMessagesList',
+              params: {
+                chatRoomId: chatroom,
+              },
+            });
+          }}
+        />
+      </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={editProfileModal ? isFocused : false}
+      >
+        <EditProfileIntervention
+          onClickEdit={() => {
+            setEditProfileModal(false);
+            navigation.navigate('UserProfile', {
+              screen: 'UserProfileEdit',
+            });
+          }}
+          onClose={() => {
+            setEditProfileModal(false);
+          }}
+        />
+      </Modal>
       <Modal transparent animationType="fade" visible={comingSoonModalVisible}>
         <ComingSoonModal onClose={() => setComingSoonModalVisible(false)} />
       </Modal>
@@ -674,23 +647,37 @@ const ContentContainer = ({
   residualTime,
   trackingTime,
   setComingSoonModalVisible,
+  showChatIntervention,
 }: {
   onLongPress: (item: MemeSwipeableItem) => void;
   onPress: (item: MemeSwipeableItem) => void;
   residualTime: React.MutableRefObject<number>;
   trackingTime: React.MutableRefObject<Date>;
   setComingSoonModalVisible: React.Dispatch<React.SetStateAction<boolean>>;
+  showChatIntervention: () => void;
 }) => {
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataList = data?.list ?? [];
   const queryClient = useQueryClient();
   let backgroundTime = new Date();
-
+  const { data: chatlist } = useChatListQuery({
+    chatListType: 'matchesAndOutreach',
+    chatRoomType: 'empty',
+  });
   const { data: matchEquationData } = useMatchEquationQuery();
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
   const { mutate } = useSwipeContentMutation({
     onMutate: () => {
       if (dataList.length <= MIN_MEMES_COUNT && !isFetching) {
         refetch();
+      }
+      if (!config?.chatInterventionShown) {
+        if (chatlist?.length ?? 0 > 0) {
+          showChatIntervention();
+          mutateAsync({ chatInterventionShown: true });
+        }
       }
 
       if (
@@ -731,15 +718,13 @@ const ContentContainer = ({
 
   const { mutateAsync } = useInitDataMutation();
 
-  const { data: config } = useFetchInitData();
-
   const { showSheet: showMemeShareSheet } = useMemeShareSheet();
   const swipeHandler = async (args: {
     action: MemeSwipeAction;
     data: MemeSwipeableItem | PromoSwipeableItem;
     shownAt: Date;
   }) => {
-    if (config && !config.userAppConfig.appsflyerPostbackSent) {
+    if (config && !config.appsflyerPostbackSent) {
       appsFlyer.logEvent('first_meme_swipe', {});
       mutateAsync({
         appsflyerPostbackSent: true,

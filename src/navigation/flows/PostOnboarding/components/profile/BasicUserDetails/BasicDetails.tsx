@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Image } from 'expo-image';
 
@@ -15,6 +15,7 @@ const BasicDetails = ({
   pronouns,
   style,
   isVerified,
+  onClickVerifiedBadge,
 }: Props) => {
   const pronounsLabel = pronouns ? pronouns.join(', ') : null;
   console.log(isVerified);
@@ -26,13 +27,15 @@ const BasicDetails = ({
             {name}, {age}
           </StyledText>
           <Show when={isVerified}>
-            <Image
-              source={require('@assets/images/profile-verification-screen/verified-icon.webp')}
-              style={{
-                height: 20,
-                width: 20,
-              }}
-            />
+            <Pressable onPress={onClickVerifiedBadge}>
+              <Image
+                source={require('@assets/images/profile-verification-screen/verified-icon.webp')}
+                style={{
+                  height: 20,
+                  width: 20,
+                }}
+              />
+            </Pressable>
           </Show>
         </View>
         <Show when={!!pronouns && pronouns.length > 0}>

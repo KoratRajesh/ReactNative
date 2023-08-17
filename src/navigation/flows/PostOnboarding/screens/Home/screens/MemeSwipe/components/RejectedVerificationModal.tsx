@@ -1,0 +1,125 @@
+import { ArrowIcon, BaseButton, Show, StyledText } from '@components';
+import { Image } from 'expo-image';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { Dimensions, Pressable, View } from 'react-native';
+
+import { convertBase100ToHex } from '@utils';
+import { useUserDetailsQuery } from '@hooks';
+
+const RejectedVerificationModal = ({ onClose, onClickVerify, onClickEdit }) => {
+  const { data: user } = useUserDetailsQuery();
+
+  const width = Dimensions.get('screen').width;
+
+  return (
+    <Pressable
+      style={{
+        alignContent: 'center',
+        alignItems: 'center',
+        backgroundColor: colors.black + convertBase100ToHex(40),
+        flex: 1,
+        justifyContent: 'center',
+        padding: dimensions[5],
+      }}
+      onPress={() => {
+        onClose();
+      }}
+    >
+      <View
+        style={{
+          backgroundColor: colors.white,
+          width: '100%',
+          padding: 20,
+          position: 'absolute',
+          bottom: 40,
+          alignContent: 'center',
+          justifyContent: 'center',
+          borderRadius: borderRadii['md'],
+          gap: 16,
+        }}
+      >
+        <Show when={!!user}>
+          <Image
+            source={
+              user && user.userMedia && user?.userMedia.length > 0
+                ? user.userMedia[0].photoUrl
+                : ''
+            }
+            style={[
+              {
+                alignSelf: 'center',
+                aspectRatio: 1 / 1,
+                borderRadius: borderRadii['full'],
+              },
+              {
+                width: width - 80,
+              },
+            ]}
+          />
+        </Show>
+        <Image
+          source={require('@assets/images/profile-verification-screen/rejected-icon-large.webp')}
+          style={{
+            height: 40,
+            width: 40,
+            position: 'absolute',
+            top: width - 140,
+            right: 40,
+            overflow: 'visible',
+          }}
+        />
+        <StyledText
+          variant="h4"
+          style={{
+            textAlign: 'center',
+          }}
+        >
+          Verification Failed!
+        </StyledText>
+        <StyledText
+          variant="b2-m"
+          style={{
+            textAlign: 'center',
+            color: colors.onyx,
+          }}
+        >
+          Your face might not be clear during the verification, OR the person in
+          the verification process may not have matched with the photos in your
+          profile.
+        </StyledText>
+        <View>
+          <BaseButton
+            label="Retry Verification"
+            size="lg"
+            onPress={() => {
+              onClickVerify();
+            }}
+          />
+        </View>
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'center',
+          }}
+        >
+          <Pressable
+            onPress={() => {
+              onClickEdit();
+            }}
+          >
+            <StyledText
+              style={{
+                color: colors.blueTypo,
+              }}
+            >
+              Upload new photo
+            </StyledText>
+          </Pressable>
+          <ArrowIcon color={colors.blueTypo} />
+        </View>
+      </View>
+    </Pressable>
+  );
+};
+
+export default RejectedVerificationModal;

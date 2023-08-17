@@ -18,4 +18,5 @@ export interface Props {
   openUgcSheet: () => void;
   variant: 'green' | 'blue';
   navigateToRizz: (component: ScrollToComponent, index?: number) => void;
+  openVerifiedSheet: () => void;
 }

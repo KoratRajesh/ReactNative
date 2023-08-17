@@ -39,6 +39,7 @@ const PendingMatchCard = ({
   onAction,
   openUgcSheet,
   navigateToRizz,
+  openVerifiedSheet,
 }: // navigateToRizz,
 Props) => {
   const [showRive, setShowRive] = useState(false);
@@ -186,6 +187,7 @@ Props) => {
             data={data}
             handleChange={handleViewChange}
             openUgcSheet={openUgcSheet}
+            openVerifiedSheet={openVerifiedSheet}
             schmoozeMatch={schmoozeMatch}
             setShowRive={setShowRive}
             showRive={showRive}

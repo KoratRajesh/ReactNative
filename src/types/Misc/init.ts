@@ -42,6 +42,9 @@ interface UserAppConfig {
   verificationDisclaimerShown: boolean;
   earlyUserModalShown: boolean;
   appsflyerPostbackSent: boolean;
+  notificationInterventionShown: boolean;
+  chatInterventionShown: boolean;
+  editProfileInterventionShown: boolean;
 }
 
 interface Chat {
