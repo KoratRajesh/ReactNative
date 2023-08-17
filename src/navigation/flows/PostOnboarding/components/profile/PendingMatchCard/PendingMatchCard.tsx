@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Dimensions, View } from 'react-native';
+import { Dimensions, Modal, View } from 'react-native';
 import Reanimated, {
   useAnimatedStyle,
   // useAnimatedStyle,
@@ -164,8 +164,8 @@ Props) => {
   });
 
   useEffect(() => {
-    if (type && !!invoiceTitle) {
-      console.log(type, invoiceTitle);
+    if (!!type && !!invoiceTitle) {
+      console.log(type, invoiceTitle, 'reached');
       setIsInvoiceModalVisible(true);
     }
   }, [invoiceTitle, type]);
@@ -253,12 +253,13 @@ Props) => {
           onSchmoozePress={() => schmoozeMatch(true)}
           onSupervibePress={() => superVibeMatch()}
         />
-        <PaymentInvoiceModal
-          isModalVisible={isInvoiceModalVisible}
-          title={invoiceTitle}
-          type={type}
-          onClose={() => setIsInvoiceModalVisible(false)}
-        />
+        <Modal transparent visible={isInvoiceModalVisible}>
+          <PaymentInvoiceModal
+            title={invoiceTitle}
+            type={type}
+            onClose={() => setIsInvoiceModalVisible(false)}
+          />
+        </Modal>
       </LinearGradient>
     </Reanimated.View>
   );

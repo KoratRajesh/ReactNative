@@ -32,7 +32,7 @@ import {
 } from '@hooks';
 import type { Props } from './types';
 import { CreateHandleBottomSheet } from './components';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
@@ -112,13 +112,14 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
   };
 
   const onPaymentSuccess = (
-    type: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '',
+    groupType: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '',
     label: string
   ) => {
-    setType(type);
+    setType(groupType);
     setInvoiceTitle(label);
+    setIsInvoiceModalVisible(true);
   };
-
+  console.log({ isInvoiceModalVisible, type, invoiceTitle });
   const navigateToPricing = (
     groupType:
       | 'ALL'
@@ -134,7 +135,6 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
         clicked_on: 'Card',
       },
     });
-
     if (!isMonetizationEnabled) {
       setComingSoonModalVisible(true);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -170,13 +170,6 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
     }
   };
 
-  useEffect(() => {
-    if (type && !!invoiceTitle) {
-      console.log(type, invoiceTitle);
-      setIsInvoiceModalVisible(true);
-    }
-  }, [invoiceTitle, type]);
-
   return (
     <BottomSheetProvider>
       <ScreenFrame>
@@ -201,9 +194,6 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
                     availableItems?.premiumDetails
                       ?.subscriptionEndDate as string
                   )}
-                  navigateToPricing={() =>
-                    navigation.navigate('UserPurchaseDetails')
-                  }
                 />
               </Pressable>
               <MonetizationCard
@@ -265,6 +255,14 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
             }}
           />
         ) : null}
+
+        <Modal transparent visible={isInvoiceModalVisible}>
+          <PaymentInvoiceModal
+            title={invoiceTitle}
+            type={type}
+            onClose={() => setIsInvoiceModalVisible(false)}
+          />
+        </Modal>
         <Modal
           transparent
           animationType="fade"
@@ -272,12 +270,6 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
         >
           <ComingSoonModal onClose={() => setComingSoonModalVisible(false)} />
         </Modal>
-        <PaymentInvoiceModal
-          isModalVisible={isInvoiceModalVisible}
-          title={invoiceTitle}
-          type={type}
-          onClose={() => setIsInvoiceModalVisible(false)}
-        />
       </ScreenFrame>
     </BottomSheetProvider>
   );

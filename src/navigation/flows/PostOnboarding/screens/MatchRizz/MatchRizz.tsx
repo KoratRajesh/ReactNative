@@ -8,7 +8,7 @@ import {
   Show,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { View } from 'react-native';
+import { Modal, View } from 'react-native';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -98,13 +98,6 @@ const MatchRizz = ({ navigation, route }: Props) => {
     }
   }, [matchList]);
 
-  useEffect(() => {
-    if (type && !!invoiceTitle) {
-      console.log(type, invoiceTitle);
-      setIsInvoiceModalVisible(true);
-    }
-  }, [invoiceTitle, type]);
-
   if (!localMatchData) {
     return null;
   }
@@ -137,6 +130,7 @@ const MatchRizz = ({ navigation, route }: Props) => {
   ) => {
     setType(type);
     setInvoiceTitle(label);
+    setIsInvoiceModalVisible(true);
   };
 
   const reactToMatch = (compliment: Compliment) => {
@@ -286,12 +280,13 @@ const MatchRizz = ({ navigation, route }: Props) => {
             }
           />
         </BottomSheet>
-        <PaymentInvoiceModal
-          isModalVisible={isInvoiceModalVisible}
-          title={invoiceTitle}
-          type={type}
-          onClose={() => setIsInvoiceModalVisible(false)}
-        />
+        <Modal transparent visible={isInvoiceModalVisible}>
+          <PaymentInvoiceModal
+            title={invoiceTitle}
+            type={type}
+            onClose={() => setIsInvoiceModalVisible(false)}
+          />
+        </Modal>
       </ScreenFrame>
     </BottomSheetProvider>
   );

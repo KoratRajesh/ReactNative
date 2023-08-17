@@ -1,4 +1,4 @@
-import { Dimensions, Pressable } from 'react-native';
+import { Dimensions } from 'react-native';
 import { Image } from 'expo-image';
 
 import { OutlinedText, Show, StyledText } from '@components';
@@ -8,11 +8,7 @@ import type { Props } from './types';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 
-const PremiumCard = ({
-  hasPremium = false,
-  navigateToPricing,
-  activeUntil,
-}: Props) => {
+const PremiumCard = ({ hasPremium = false, activeUntil }: Props) => {
   const { data: user } = useUserDetailsQuery();
 
   const { data: config } = useFetchInitData();
@@ -42,24 +38,17 @@ const PremiumCard = ({
           </StyledText>
         }
       >
-        <Pressable onPress={navigateToPricing}>
-          <StyledText
-            style={{
-              color: colors.tidalGreen,
-            }}
-          >
-            {(user?.badges?.length ?? 0) > 0
-              ? !config?.isLaunched
-                ? 'Your 1-week Schmooze Premium will be active from 21st Aug, 2023'
-                : `Active until ${activeUntil}`
-              : `Active until ${activeUntil}`}
-          </StyledText>
-          {/* <TextButton
-            colorScheme="green"
-            icon={<ForwardIcon size={dimensions[3]} />}
-            label=
-          /> */}
-        </Pressable>
+        <StyledText
+          style={{
+            color: colors.tidalGreen,
+          }}
+        >
+          {(user?.badges?.length ?? 0) > 0
+            ? !config?.isLaunched
+              ? 'Your 1-week Schmooze Premium will be active from 21st Aug, 2023'
+              : `Active until ${activeUntil}`
+            : `Active until ${activeUntil}`}
+        </StyledText>
       </Show>
     </LinearGradient>
   );

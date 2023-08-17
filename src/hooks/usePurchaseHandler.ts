@@ -77,6 +77,13 @@ const usePurchaseHandler = (
           onSuccess();
         }
       },
+      onError: () => {
+        if (onError) {
+          onError(
+            'There was an issue verifying the payment. Please contact support.'
+          );
+        }
+      },
     }
   );
 
@@ -86,10 +93,12 @@ const usePurchaseHandler = (
         onSuccess();
       }
     },
-    onError: (error, variables, context) => {
-      console.log('error', error);
-      console.log('variables', variables);
-      console.log('context', context);
+    onError: () => {
+      if (onError) {
+        onError(
+          'There was an issue verifying the payment. Please contact support.'
+        );
+      }
     },
   });
   const { mutateAsync: finishTransactionMutation } =

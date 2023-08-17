@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BaseButton, Show, StyledText } from '@components';
 import { colors } from '@foundation';
 import { Image } from 'expo-image';
-import { View } from 'react-native';
+import { Modal, View } from 'react-native';
 import styles from './styles';
 import type { Props, NavigationProp } from './types';
 import { useNavigation } from '@react-navigation/native';
@@ -56,6 +56,7 @@ const LastMemeCard = ({ variant }: Props) => {
   ) => {
     setType(type);
     setInvoiceTitle(label);
+    setIsInvoiceModalVisible(true);
   };
 
   const onPressHandler = () => {
@@ -74,7 +75,7 @@ const LastMemeCard = ({ variant }: Props) => {
   };
 
   useEffect(() => {
-    if (type && !!invoiceTitle) {
+    if (!!type && !!invoiceTitle) {
       console.log(type, invoiceTitle);
       setIsInvoiceModalVisible(true);
     }
@@ -121,12 +122,13 @@ const LastMemeCard = ({ variant }: Props) => {
           </Show>
         </LinearGradient>
       </CardFrame>
-      <PaymentInvoiceModal
-        isModalVisible={isInvoiceModalVisible}
-        title={invoiceTitle}
-        type={type}
-        onClose={() => setIsInvoiceModalVisible(false)}
-      />
+      <Modal transparent visible={isInvoiceModalVisible}>
+        <PaymentInvoiceModal
+          title={invoiceTitle}
+          type={type}
+          onClose={() => setIsInvoiceModalVisible(false)}
+        />
+      </Modal>
     </>
   );
 };

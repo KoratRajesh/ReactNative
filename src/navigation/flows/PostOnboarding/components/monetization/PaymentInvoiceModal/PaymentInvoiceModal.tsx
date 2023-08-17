@@ -1,4 +1,4 @@
-import { View, Modal, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 
 import { styles } from './styles';
 import type { Props } from './types';
@@ -28,43 +28,36 @@ const metaData = {
     metaText: `You’ve successfully upgraded to Schmooze premium plan! Enjoy🎉`,
   },
 };
-const PaymentInvoiceModal = ({
-  isModalVisible,
-  onClose,
-  type,
-  title,
-}: Props) => {
-  const { source, metaText } = metaData[type];
-  console.log('source', title);
-  console.log('metaText', metaText);
+const PaymentInvoiceModal = ({ onClose, type, title }: Props) => {
   return (
-    <Modal transparent animationType="fade" visible={isModalVisible}>
-      <View style={styles.wrapper}>
-        <Pressable style={styles.backgroundWrapper} onPress={onClose} />
-        <LinearGradient
-          colors={type === 'SUBSCRIPTION' ? premiumColors : whiteColors}
-          style={styles.actionView}
-        >
-          <Image source={source} style={styles.lottie} />
-          <View style={styles.textGroup}>
-            <Show when={type !== 'SUBSCRIPTION'}>
-              <StyledText style={styles.text} variant="h3">
-                {title}
-              </StyledText>
-            </Show>
-            <StyledText
-              style={[styles.text, { color: colors.onyxBlue }]}
-              variant="b1-m"
-            >
-              {metaText}
+    <View style={styles.wrapper}>
+      <Pressable style={styles.backgroundWrapper} onPress={onClose} />
+      <LinearGradient
+        colors={type === 'SUBSCRIPTION' ? premiumColors : whiteColors}
+        style={styles.actionView}
+      >
+        <Image
+          source={type !== '' ? metaData[type].source : ''}
+          style={styles.lottie}
+        />
+        <View style={styles.textGroup}>
+          <Show when={type !== 'SUBSCRIPTION'}>
+            <StyledText style={styles.text} variant="h3">
+              {title}
             </StyledText>
-          </View>
-          <View style={{ width: '100%', marginTop: 8 }}>
-            <BaseButton label="Got it" onPress={onClose} />
-          </View>
-        </LinearGradient>
-      </View>
-    </Modal>
+          </Show>
+          <StyledText
+            style={[styles.text, { color: colors.onyxBlue }]}
+            variant="b1-m"
+          >
+            {type !== '' ? metaData[type].metaText : ''}
+          </StyledText>
+        </View>
+        <View style={{ width: '100%', marginTop: 8 }}>
+          <BaseButton label="Got it" onPress={onClose} />
+        </View>
+      </LinearGradient>
+    </View>
   );
 };
 
