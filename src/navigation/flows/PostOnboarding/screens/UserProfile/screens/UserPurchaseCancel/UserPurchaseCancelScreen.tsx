@@ -23,6 +23,7 @@ import { Image } from 'expo-image';
 import { useRef, useState } from 'react';
 import { OtherReasonsSheet } from './components';
 import { deepLinkToSubscriptions } from 'react-native-iap';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const UserPurchaseCancelScreen = ({ navigation }: Props) => {
   const { mutateAsync } = useCancelSubscriptionMutation({});
@@ -36,7 +37,19 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
   const [selectedChip, setSelectedChip] = useState('');
   const reasonsSheetRef = useRef<BottomMenuSheetRef>(null);
 
+  const logScreenEvent = (
+    eventName: string,
+    properties?: Record<string, string>
+  ) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SubscriptionCancelReasonScreen,
+      eventName,
+      properties: properties ?? undefined,
+    });
+  };
+
   const navigateToPreviousScreen = () => {
+    logScreenEvent('Back button');
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
@@ -66,6 +79,12 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
       />
     );
   });
+  const logBottomSheetEvent = (eventName: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MonetizationCancelPopupReason,
+      eventName,
+    });
+  };
 
   return (
     <BottomSheetProvider>
@@ -97,6 +116,9 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
             isDisabled={!selectedChip}
             label="Cancel Subscription"
             onPress={() => {
+              logScreenEvent('Continue with Cancellation', {
+                reason: selectedChip,
+              });
               mutateAsync({
                 cancel_reason: selectedChip,
                 entitlement_id: entitlementId as number,
@@ -108,8 +130,12 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
         </View>
         <BottomSheet ref={reasonsSheetRef}>
           <OtherReasonsSheet
-            onPressBack={() => reasonsSheetRef.current?.close()}
+            onPressBack={() => {
+              logBottomSheetEvent('Back button');
+              reasonsSheetRef.current?.close();
+            }}
             onPressSubmit={(reason) => {
+              logBottomSheetEvent('Continue with Cancellation');
               setSelectedChip(reason);
               reasonsSheetRef.current?.dismiss();
             }}

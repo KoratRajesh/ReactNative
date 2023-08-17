@@ -14,11 +14,19 @@ import type { Props } from './types';
 import { PurchaseDetail } from './components';
 import { useFetchAvailableItems } from '@hooks';
 import { formatDate } from '../../utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const UserPurchaseManageScreen = ({ navigation }: Props) => {
   const { data } = useFetchAvailableItems();
+  const logEvent = (eventName: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SubscriptionDetailsScreen,
+      eventName,
+    });
+  };
 
   const navigateToPreviousScreen = () => {
+    logEvent('Back button');
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
@@ -80,7 +88,10 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
       <View style={{ paddingHorizontal: 20, paddingBottom: 32 }}>
         <BaseButton
           label="Cancel Subscription"
-          onPress={() => navigation.navigate('UserPurchaseCancel')}
+          onPress={() => {
+            logEvent('Cancel my subscription');
+            navigation.navigate('UserPurchaseCancel');
+          }}
         />
       </View>
     </ScreenFrame>

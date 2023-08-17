@@ -70,4 +70,10 @@ export enum EventEnum {
   MyProfileScreen = 'My Profile Screen',
   VerificationScreen = 'Verification Screen',
   VerificationFailedPrompt = 'Verification Failed Prompt',
+
+  // Monetization
+  MonetizationCancelPopupReason = 'Other Reason of Cancellation Pop Up',
+  SubscriptionCancelReasonScreen = 'Subscription Cancel Reason Screen',
+  SubscriptionDetailsScreen = 'Subscription Details Screen',
+  PremiumScreen = 'Premium Screen',
 }
