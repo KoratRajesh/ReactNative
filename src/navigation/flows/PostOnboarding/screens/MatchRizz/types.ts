@@ -24,7 +24,7 @@ export type ScrollToComponent =
 export type BaseSectionProps = {
   name: string;
   index: number;
-  onFocused: (name: any, component: string) => void;
+  onFocused: (name: unknown, component: string) => void;
   reactToMatch: (compliment: Compliment) => void;
 };
 
