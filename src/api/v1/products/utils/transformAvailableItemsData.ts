@@ -31,7 +31,7 @@ const transformAvailableItemsData = (
           validityType: '',
           entitlementId: 0,
         },
-    hasPremium: !!rawData.premium_details,
+    hasPremium: rawData.premium_details ? true : false,
   };
   return transformedData;
 };

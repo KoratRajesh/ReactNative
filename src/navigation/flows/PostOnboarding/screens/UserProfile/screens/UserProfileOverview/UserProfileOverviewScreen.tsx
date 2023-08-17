@@ -152,7 +152,6 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
         clicked_on: 'Card',
       },
     });
-
     if (!isMonetizationEnabled) {
       setComingSoonModalVisible(true);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);

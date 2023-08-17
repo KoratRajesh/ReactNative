@@ -35,6 +35,7 @@ const styles = StyleSheet.create({
   },
   innerWrapper: {
     flex: 1,
+    gap: 8,
   },
   titleWrapper: {
     alignItems: 'center',

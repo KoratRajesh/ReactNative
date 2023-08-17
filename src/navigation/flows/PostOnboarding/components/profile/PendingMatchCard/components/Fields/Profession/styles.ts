@@ -4,8 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   divider: {
     alignSelf: 'stretch',
-    backgroundColor: colors.tidalGreen,
-    height: 2,
+    height: 1.2,
   },
   fieldIcon: {
     aspectRatio: 1 / 1,

@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
     borderColor: colors.blueL2,
     borderRadius: borderRadii['2xs'],
     borderWidth: borderWidths['thick'],
-    height: dimensions[7],
+    height: 30,
   },
   chipTitle: { color: colors.vampireBlack },
   contentWrapper: {
@@ -28,7 +28,6 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['xs'],
     flexDirection: 'row',
     gap: dimensions[1],
-    height: dimensions[10],
     padding: dimensions[2],
   },
 });

@@ -19,7 +19,13 @@ const COLORS = [
   colors.black + convertBase100ToHex(72),
   colors.black + convertBase100ToHex(88),
 ];
+console.log({ COLORS });
 
+const colorsss = [
+  'rgba(0, 0, 0, 0)',
+  'rgba(0, 0, 0, 0.6)',
+  'rgba(0, 0, 0, 0.9)',
+];
 const ProfilePicTile = ({
   children,
   url,
@@ -29,7 +35,7 @@ const ProfilePicTile = ({
   isSuperLiked,
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
-  const visibleGradient = isImageLoaded ? COLORS : TRANSPARENT_COLORS;
+  const visibleGradient = isImageLoaded ? colorsss : TRANSPARENT_COLORS;
 
   return (
     <View>
