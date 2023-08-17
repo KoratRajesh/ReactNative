@@ -91,7 +91,7 @@ const Pov = ({ index, name, povMemes, onFocused, reactToMatch }: Props) => {
         <Compliment
           photo={visibleItems.length > 0 ? visibleItems[0].contentUrl : ''}
           section="povMemes"
-          onFocused={onFocused}
+          onFocused={(name) => onFocused(name, 'POV_MEMES')}
           onPressSend={onPressSend}
         />
       </View>

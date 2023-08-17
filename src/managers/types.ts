@@ -67,6 +67,9 @@ export enum EventEnum {
   UGCMyMemeScreen = 'UGC My Meme Screen',
   FeedScreen = 'Feed Screen',
   UGCUploadErrorPopup = 'UGC Uplaod Error Popup',
+
+  // profile
+
   MyProfileScreen = 'My Profile Screen',
   VerificationScreen = 'Verification Screen',
   VerificationFailedPrompt = 'Verification Failed Prompt',
@@ -79,4 +82,7 @@ export enum EventEnum {
   PaymentFailedPopup = 'Payment Failed Popup',
   PaymentSuccessPopup = 'Payment Success Popup',
   PurchaseOptionsScreen = 'Purchase Options Screen',
+
+  // Rizz center
+  RizzCenter = 'Rizz Center',
 }

@@ -30,6 +30,7 @@ import { SchmoozedYouSheet } from '../MatchSuggestion/components';
 import { Compliment } from '@types';
 import { StackActions } from '@react-navigation/native';
 import { PaymentInvoiceModal } from '../../components';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MatchRizz = ({ navigation, route }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
@@ -64,6 +65,16 @@ const MatchRizz = ({ navigation, route }: Props) => {
     return !!field && field.length > 0;
   };
 
+  const logEvents = (
+    eventName: string,
+    properties?: Record<string, unknown>
+  ) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.RizzCenter,
+      eventName,
+      properties: properties ?? undefined,
+    });
+  };
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -108,12 +119,22 @@ const MatchRizz = ({ navigation, route }: Props) => {
   const getScrollToIndex = (section: ScrollToComponent) => {
     return component === section && index ? index : -1;
   };
-  const scrollToInput = (reactNode) => {
+  const scrollToInput = (reactNode, component: string) => {
+    logEvents('Add your compliment', {
+      userId: localMatchData.otherUserProfile.userId,
+      section: component,
+      availableItems: availableItems?.itemsAvailable.compliment,
+    });
     if (scrollRef.current) {
       scrollRef.current.scrollToFocusedInput(reactNode, 150);
     }
   };
   const onDismiss = () => {
+    logEvents('Complement sent', {
+      userId: localMatchData.otherUserProfile.userId,
+      section: route.params.component,
+      availableItems: availableItems?.itemsAvailable.compliment,
+    });
     mutate({
       matchId: localMatchData.otherUserProfile.userId,
       status: 'compliment',
@@ -135,6 +156,7 @@ const MatchRizz = ({ navigation, route }: Props) => {
 
   const reactToMatch = (compliment: Compliment) => {
     if (availableItems && availableItems.itemsAvailable.compliment < 1) {
+      logEvents('Rizz Purchase Screen Appeared');
       navigation.navigate('Monetization', {
         screen: 'Pricing',
         params: {
@@ -145,6 +167,7 @@ const MatchRizz = ({ navigation, route }: Props) => {
       });
     } else {
       const compliments: Compliment[] = [];
+
       compliments.push(compliment);
       schmoozedYouRef.current?.present();
       setTimeout(() => {
