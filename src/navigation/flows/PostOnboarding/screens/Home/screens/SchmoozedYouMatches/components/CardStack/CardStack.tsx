@@ -83,6 +83,7 @@ const CardStack = ({ list, onSwipe, openUgcSheet }: Props) => {
           return (
             <SwipeableCard
               // TODO: correct it later
+              count={list.length}
               data={item}
               openUgcSheet={openUgcSheet}
               position={index}
@@ -100,6 +101,7 @@ export const SwipeableCard = ({
   data,
   position,
   onSwipe,
+  count,
   openUgcSheet,
 }: SwipeableCardProps) => {
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
@@ -124,6 +126,7 @@ export const SwipeableCard = ({
 
   return (
     <PendingMatchCard
+      count={count}
       data={data}
       isOnTop={position === 0}
       openUgcSheet={openUgcSheet}
