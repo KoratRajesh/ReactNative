@@ -10,6 +10,7 @@ import {
   ForwardIcon,
   ScreenFrame,
   Show,
+  StyledText,
   TextButton,
 } from '@components';
 
@@ -168,7 +169,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const onSelectPlan = useCallback(
     (plan: Baseplan, label: string, sku: SKU) => {
-      setIsPlanChanged(true);
       const { validityCount, validityType } = getMetricsFromLabel(label);
       logPurchaseScreenEvents('Appeared', {
         validityCount,
@@ -190,6 +190,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   );
 
   const onPressPurchase = useCallback(() => {
+    setIsPlanChanged(true);
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label
     );
@@ -287,6 +288,24 @@ const PricingScreen = ({ navigation, route }: Props) => {
         </Show>
       </View>
       <View style={styles.buttonWrapper}>
+        <Show
+          when={
+            selectedPlans[index]
+              ? selectedPlans[index].sku.type != 'CONSUMABLE'
+              : false
+          }
+        >
+          <StyledText
+            variant="b2-m"
+            style={{
+              color: colors.onyxBlue,
+              textAlign: 'center',
+              marginVertical: 20,
+            }}
+          >
+            This is a recurring subscription that you can cancel anytime
+          </StyledText>
+        </Show>
         <BaseButton
           isLoading={loading}
           variant="white"

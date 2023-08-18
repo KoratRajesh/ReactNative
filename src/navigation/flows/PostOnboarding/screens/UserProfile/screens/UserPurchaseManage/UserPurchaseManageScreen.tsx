@@ -13,7 +13,7 @@ import {
 import type { Props } from './types';
 import { PurchaseDetail } from './components';
 import { useFetchAvailableItems } from '@hooks';
-import { formatDate } from '../../utils';
+
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const UserPurchaseManageScreen = ({ navigation }: Props) => {
@@ -69,13 +69,13 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
           <PurchaseDetail
             source={require('@images/user-profile/DocumentStack.webp')}
             title="Start date"
-            value={formatDate(subscriptionStartDate)}
+            value={subscriptionStartDate.split(',')[0]}
           />
           <Divider color={colors.babyBlue} />
           <PurchaseDetail
             source={require('@images/user-profile/Calendar.webp')}
             title="Renewal date"
-            value={formatDate(subscriptionEndDate)}
+            value={subscriptionEndDate.split(',')[0]}
           />
           <Divider color={colors.babyBlue} />
           <PurchaseDetail

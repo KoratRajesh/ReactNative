@@ -85,6 +85,7 @@ const PostOnboardingFlow = () => {
       AnalyticsManager.setInviteLink(userId);
     }
   }, [userId]);
+  console.log(userId);
 
   const updateFCMToken = useCallback(async () => {
     const status = await NotificationManager.requestPermission();
