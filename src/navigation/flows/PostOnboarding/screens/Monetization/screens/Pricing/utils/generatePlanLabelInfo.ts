@@ -5,7 +5,7 @@ const generatePlanLabelInfo = (plan: Baseplan, isConsumable: boolean) => {
   const validityCount = isConsumable
     ? plan.items[0].itemLimit
     : plan.validityType === 'LIFETIME'
-    ? `♾️`
+    ? 'inf'
     : plan.validityCount;
   const validityType = isConsumable
     ? capitalizeFirstLetter(

@@ -161,7 +161,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
       setComingSoonModalVisible(true);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } else {
-      if (availableItems?.hasPremium) {
+      if (!availableItems?.hasPremium) {
         navigation.navigate('UserPurchaseDetails');
       } else {
         navigateToPricing('SUBSCRIPTION');

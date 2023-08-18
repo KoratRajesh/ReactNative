@@ -12,6 +12,12 @@ import type { Props } from './types';
 import { ScrollView } from 'react-native-gesture-handler';
 import ConsumableCard from '../ConsumableCard';
 
+const selectionText = {
+  SUBSCRIPTION: 'Select a subscription',
+  SUPERLIKE: 'Select quantity',
+  COMPLIMENT: 'Select quantity',
+  TWO_X_MEMES: 'Select days',
+};
 const PricingItem = ({
   sku,
   setHeight,
@@ -23,7 +29,7 @@ const PricingItem = ({
   const groupType = sku[0].groupType;
   const gradientColors =
     groupType === 'SUBSCRIPTION'
-      ? ['#8DCFA3', '#E1F5A2']
+      ? ['#E1F5A2', '#8DCFA3']
       : ['#CDE7F9', '#9FD2F4'];
 
   const { top } = useSafeAreaInsets();
@@ -51,7 +57,7 @@ const PricingItem = ({
       />
     );
   });
-  console.log({ type });
+
   return (
     <>
       <LinearGradient
@@ -66,8 +72,12 @@ const PricingItem = ({
           <PremiumCard />
         </Show>
       </LinearGradient>
-      <ScrollView contentContainerStyle={styles.pricingWrapper}>
-        <StyledText variant="h4">Select a subscription</StyledText>
+      <ScrollView
+        bounces
+        contentContainerStyle={styles.pricingWrapper}
+        showsVerticalScrollIndicator={false}
+      >
+        <StyledText variant="h4">{selectionText[groupType]}</StyledText>
         {renderedPlans}
       </ScrollView>
     </>

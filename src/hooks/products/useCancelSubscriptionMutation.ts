@@ -1,4 +1,3 @@
-// FinishTransactionResponse
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import { cancelSubscription } from '@api';
 import { Logger } from '@utils';

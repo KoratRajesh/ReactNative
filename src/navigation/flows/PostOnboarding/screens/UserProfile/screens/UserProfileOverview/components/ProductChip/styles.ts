@@ -7,9 +7,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: 16,
     flexDirection: 'row',
-    gap: 8,
+    gap: 6,
     justifyContent: 'center',
-    padding: 4,
+    padding: 6,
   },
 });
 

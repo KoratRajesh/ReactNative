@@ -27,6 +27,8 @@ export type AvailableItemRaw = {
     available_on: string;
     sku_id: string;
     entitlement_id: number;
+    auto_renew_enabled: boolean;
+    renewal_date: string;
   };
 };
 
@@ -47,6 +49,8 @@ export type AvailableItems = {
     subscriptionEndDate: string;
     availableOn: string;
     entitlementId: number;
+    autoRenewEnabled: boolean;
+    renewalDate: string;
   };
   hasPremium: boolean;
 };

@@ -14,6 +14,7 @@ const Header = ({ title, navigateToPrevScreen }: Props) => {
       <OutlinedText shadowVariant="sm" variant="h2-pro">
         {title}
       </OutlinedText>
+      <View style={{ height: 36, aspectRatio: 1 }} />
     </View>
   );
 };

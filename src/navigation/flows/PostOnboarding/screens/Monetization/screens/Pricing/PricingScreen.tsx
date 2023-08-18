@@ -300,7 +300,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
             style={{
               color: colors.onyxBlue,
               textAlign: 'center',
-              marginVertical: 20,
             }}
           >
             This is a recurring subscription that you can cancel anytime

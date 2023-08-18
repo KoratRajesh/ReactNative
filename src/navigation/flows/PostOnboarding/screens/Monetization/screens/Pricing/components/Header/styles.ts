@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   titleView: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[6],
+    justifyContent: 'space-between',
     paddingBottom: dimensions[3],
   },
 });

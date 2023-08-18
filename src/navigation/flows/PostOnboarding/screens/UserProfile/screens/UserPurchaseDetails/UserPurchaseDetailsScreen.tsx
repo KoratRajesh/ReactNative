@@ -6,6 +6,7 @@ import {
   BackWithShaftIcon,
   Divider,
   ForwardIcon,
+  OutlinedText,
   ScreenFrame,
   StyledText,
   TextButton,
@@ -56,16 +57,16 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
             }
             onPress={navigateToPreviousScreen}
           />
-          <StyledText variant="h2">Schmooze premium</StyledText>
+          <OutlinedText variant="h2-pro">Schmooze premium</OutlinedText>
         </View>
         <View style={styles.cardWrapper}>
           <View style={styles.cardHeader}>
             <Image
-              source={require('@images/user-profile/PremiumCrown.webp')}
+              source={require('@images/user-profile/StarCrown.webp')}
               style={styles.topIcon}
             />
             <View style={styles.headerTextView}>
-              <StyledText style={styles.text} variant="h3">
+              <StyledText style={styles.text} variant="h4">
                 Hey {name}!
               </StyledText>
               <StyledText
@@ -90,16 +91,16 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                   source={require('@images/user-profile/SuperlikeCircle.webp')}
                   style={{ aspectRatio: 1, height: 32, alignSelf: 'center' }}
                 />
-                <View style={{ flexDirection: 'column', gap: 6 }}>
+                <View style={{ flexDirection: 'column', gap: 4, flex: 1 }}>
                   <StyledText
                     style={{ color: colors.shadyGreen }}
-                    variant="b2-m"
+                    variant="b2-b"
                   >
                     Supervibe
                   </StyledText>
                   <StyledText
-                    style={{ color: colors.onyx, flexWrap: 'wrap', flex: 1 }}
-                    variant="b1-m"
+                    style={{ color: colors.onyx, flexWrap: 'wrap' }}
+                    variant="b2-m"
                   >
                     {data.itemsAvailable.superlike < 10
                       ? `0${data.itemsAvailable.superlike} left this week`
@@ -112,16 +113,16 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                   source={require('@images/user-profile/ThunderCircle.webp')}
                   style={{ aspectRatio: 1, height: 32, alignSelf: 'center' }}
                 />
-                <View style={{ flexDirection: 'column', gap: 6 }}>
+                <View style={{ flexDirection: 'column', gap: 4, flex: 1 }}>
                   <StyledText
                     style={{ color: colors.shadyGreen }}
-                    variant="b2-m"
+                    variant="b2-b"
                   >
                     Compliment
                   </StyledText>
                   <StyledText
                     style={{ color: colors.onyx, flexWrap: 'wrap' }}
-                    variant="b1-m"
+                    variant="b2-m"
                   >
                     {data.itemsAvailable.compliment < 10
                       ? `0${data.itemsAvailable.compliment} left this week`
@@ -135,7 +136,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                 source={require('@images/user-profile/2xMeme.webp')}
                 style={{ aspectRatio: 1, height: 32 }}
               />
-              <StyledText style={{ color: colors.shadyGreen }} variant="b1-m">
+              <StyledText style={{ color: colors.shadyGreen }} variant="b2-b">
                 2x memes everyday
               </StyledText>
             </View>

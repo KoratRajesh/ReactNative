@@ -17,19 +17,19 @@ const ActionSection = ({ onSchmooze, onSnooze, onSuperVibe }: Props) => {
           <Pressable style={styles.button} onPress={onSnooze}>
             <Image
               source={require('@images/match-recommendation-screen/snooze.webp')}
-              style={{ width: 100, aspectRatio: 1 }}
+              style={{ width: 80, aspectRatio: 1 }}
             />
           </Pressable>
           <Pressable style={styles.button} onPress={onSuperVibe}>
             <Image
               source={require('@images/match-recommendation-screen/super.webp')}
-              style={{ width: 112, aspectRatio: 1 }}
+              style={{ width: 92, aspectRatio: 1 }}
             />
           </Pressable>
           <Pressable style={styles.button} onPress={onSchmooze}>
             <Image
               source={require('@images/match-recommendation-screen/schmooze.webp')}
-              style={{ width: 100, aspectRatio: 1 }}
+              style={{ width: 80, aspectRatio: 1 }}
             />
           </Pressable>
         </View>

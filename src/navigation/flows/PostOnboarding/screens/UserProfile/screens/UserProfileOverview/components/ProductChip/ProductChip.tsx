@@ -8,7 +8,7 @@ const ProductChip = ({ label, onPress, source }: Props) => {
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
       <Image source={source} style={{ aspectRatio: 1, height: 16 }} />
-      <StyledText>{label}</StyledText>
+      <StyledText variant="b2-m">{label}</StyledText>
     </Pressable>
   );
 };

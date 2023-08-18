@@ -11,7 +11,7 @@ const cardData = {
     source: require('@images/user-profile/ThunderCircle.webp'),
   },
   SUPERLIKE: {
-    title: 'Supervibe ‘em to Stand out!',
+    title: 'Supervibe with ‘em to Stand out!',
     metaText: 'Really like someone? Use Supervibe to let them know :)',
     source: require('@images/user-profile/SuperlikeCircle.webp'),
   },

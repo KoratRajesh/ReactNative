@@ -6,7 +6,9 @@ import {
   BackWithShaftIcon,
   BaseButton,
   Divider,
+  OutlinedText,
   ScreenFrame,
+  Show,
   StyledText,
   TopNavIconButton,
 } from '@components';
@@ -15,9 +17,10 @@ import { PurchaseDetail } from './components';
 import { useFetchAvailableItems } from '@hooks';
 
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useFocusEffect } from '@react-navigation/native';
 
 const UserPurchaseManageScreen = ({ navigation }: Props) => {
-  const { data } = useFetchAvailableItems();
+  const { data, refetch } = useFetchAvailableItems();
   const logEvent = (eventName: string) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.SubscriptionDetailsScreen,
@@ -35,6 +38,10 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
 
+  useFocusEffect(() => {
+    refetch();
+  });
+
   if (!data) {
     return <ScreenFrame />;
   }
@@ -44,6 +51,8 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
     subscriptionEndDate,
     subscriptionStartDate,
     validityType,
+    autoRenewEnabled,
+    renewalDate,
   } = data.premiumDetails;
 
   return (
@@ -57,7 +66,7 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
             }
             onPress={navigateToPreviousScreen}
           />
-          <StyledText variant="h2">Subscription details</StyledText>
+          <OutlinedText variant="h2-pro">Subscription details</OutlinedText>
         </View>
         <View style={styles.cardWrapper}>
           <PurchaseDetail
@@ -74,8 +83,12 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
           <Divider color={colors.babyBlue} />
           <PurchaseDetail
             source={require('@images/user-profile/Calendar.webp')}
-            title="Renewal date"
-            value={subscriptionEndDate.split(',')[0]}
+            title={`${autoRenewEnabled ? 'Renewal' : 'Expiry'} date`}
+            value={
+              autoRenewEnabled
+                ? subscriptionEndDate.split(',')[0]
+                : renewalDate.split(',')[0]
+            }
           />
           <Divider color={colors.babyBlue} />
           <PurchaseDetail
@@ -84,16 +97,23 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
             value={availableOn.replace('_', ' ')}
           />
         </View>
+        <Show when={!autoRenewEnabled}>
+          <StyledText style={{ color: colors.onyxBlue, textAlign: 'center' }}>
+            You have cancelled the auto-renewal of your subscription
+          </StyledText>
+        </Show>
       </View>
-      <View style={{ paddingHorizontal: 20, paddingBottom: 32 }}>
-        <BaseButton
-          label="Cancel Subscription"
-          onPress={() => {
-            logEvent('Cancel my subscription');
-            navigation.navigate('UserPurchaseCancel');
-          }}
-        />
-      </View>
+      <Show when={autoRenewEnabled}>
+        <View style={{ paddingHorizontal: 20, paddingBottom: 32 }}>
+          <BaseButton
+            label="Cancel Subscription"
+            onPress={() => {
+              logEvent('Cancel my subscription');
+              navigation.navigate('UserPurchaseCancel');
+            }}
+          />
+        </View>
+      </Show>
     </ScreenFrame>
   );
 };

@@ -9,6 +9,7 @@ import {
   BottomSheet,
   BottomSheetProvider,
   Chip,
+  OutlinedText,
   ScreenFrame,
   StyledText,
   TopNavIconButton,
@@ -101,20 +102,25 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
               }
               onPress={navigateToPreviousScreen}
             />
-            <StyledText variant="h2">But why?</StyledText>
+            <OutlinedText variant="h2-pro">But why?</OutlinedText>
           </View>
           <View style={styles.cardWrapper}>
             <Image
               source={require('@gif/user-profile/cancelCat.gif')}
               style={styles.catGif}
             />
-            <View style={styles.cancelReasons}>{renderReasons}</View>
+            <View style={{ gap: 16 }}>
+              <StyledText style={{ paddingLeft: 20 }} variant="h4">
+                Select a reason
+              </StyledText>
+              <View style={styles.cancelReasons}>{renderReasons}</View>
+            </View>
           </View>
         </View>
         <View style={{ paddingHorizontal: 20, paddingBottom: 32 }}>
           <BaseButton
             isDisabled={!selectedChip}
-            label="Cancel Subscription"
+            label="Continue with Cancellation"
             onPress={() => {
               logScreenEvent('Continue with Cancellation', {
                 reason: selectedChip,
@@ -138,6 +144,12 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
               logBottomSheetEvent('Continue with Cancellation');
               setSelectedChip(reason);
               reasonsSheetRef.current?.dismiss();
+              mutateAsync({
+                cancel_reason: selectedChip,
+                entitlement_id: entitlementId as number,
+              });
+              deepLinkToSubscriptions({});
+              navigateToPreviousScreen();
             }}
           />
         </BottomSheet>
