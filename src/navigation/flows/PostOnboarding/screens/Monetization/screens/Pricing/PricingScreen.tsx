@@ -71,7 +71,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [bulletYOffset, setBulletYOffset] = useState(0);
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [isPlanChanged, setIsPlanChanged] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState<string>();
 
   const logErrorEvents = (
     eventName: string,
@@ -325,15 +325,16 @@ const PricingScreen = ({ navigation, route }: Props) => {
       {/* {errorModalVisivle ? <View style={styles.errorModal} /> : null} */}
       <PaymentErrorModal
         ref={errorLottieRef}
-        errorMessage={errorMessage}
+        errorMessage={errorMessage as string}
         isModalVisible={errorModalVisivle}
         onShow={() => errorLottieRef.current?.play()}
         onClose={() => {
           logErrorEvents('Retry Button', {
             groupType: selectedPlans[index].sku.groupType,
-            reason: errorMessage,
+            reason: errorMessage as string,
           });
           setErrorModalVisivle(false);
+          setErrorMessage(undefined);
         }}
       />
 
