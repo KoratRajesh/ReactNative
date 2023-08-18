@@ -1,4 +1,4 @@
-import { Dimensions, Modal, Pressable, View } from 'react-native';
+import { Dimensions, Modal, Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -37,6 +37,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
 import { formatDate } from '../../utils';
+import { getPendingPurchasesIOS } from 'react-native-iap';
 
 // Duration of each frame if the app is run in 60 FPS.
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -169,6 +170,13 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
       }
     }
   };
+  const handlePendingPurchases = () => {
+    if (Platform.OS === 'ios') {
+      getPendingPurchasesIOS().then((purchases) => {
+        console.log(purchases.length);
+      });
+    }
+  };
 
   return (
     <BottomSheetProvider>
@@ -200,7 +208,8 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
                 icon={require('@images/user-profile/SuperlikeCircle.webp')}
                 metaText="Really like someone? Use Supervibe to let them know :)"
                 title="SUPERVIBE"
-                onPress={() => navigateToPricing('SUPERLIKE')}
+                // onPress={() => navigateToPricing('SUPERLIKE')}
+                onPress={() => handlePendingPurchases()}
               />
               <MonetizationCard
                 icon={require('@images/user-profile/ThunderCircle.webp')}

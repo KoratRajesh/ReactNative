@@ -41,6 +41,7 @@ const PremiumCard = ({ hasPremium = false, activeUntil }: Props) => {
         <StyledText
           style={{
             color: colors.tidalGreen,
+            textAlign: 'center',
           }}
         >
           {(user?.badges?.length ?? 0) > 0

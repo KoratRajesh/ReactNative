@@ -168,6 +168,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const onSelectPlan = useCallback(
     (plan: Baseplan, label: string, sku: SKU) => {
+      setIsPlanChanged(true);
       const { validityCount, validityType } = getMetricsFromLabel(label);
       logPurchaseScreenEvents('Appeared', {
         validityCount,
@@ -197,7 +198,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       validityCount,
       validityType,
     });
-    setIsPlanChanged(true);
+    // setIsPlanChanged(true);
     setLoading(true);
     const currentPlan = selectedPlans[index];
     if (currentPlan.sku.type === 'SUBSCRIPTION') {
@@ -333,6 +334,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
             groupType: selectedPlans[index].sku.groupType,
             reason: errorMessage as string,
           });
+          setIsPlanChanged(false);
           setErrorModalVisivle(false);
           setErrorMessage(undefined);
         }}
@@ -343,13 +345,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
         transparent
         animationType="fade"
         visible={successModalVisivle}
+        onDismiss={() => navigateToPrevScreen()}
         onShow={() => successLottieRef.current?.play()}
       >
         <PaymentSuccessModal
           ref={successLottieRef}
           onAnimationFinish={() => {
             setSuccessModalVisivle(false);
-            navigateToPrevScreen();
           }}
         />
       </Modal>

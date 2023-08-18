@@ -20,8 +20,11 @@ import {
   SharedScreen,
   MatchRizzScreen,
 } from './screens';
-
+/**
+ *
+ */
 import { ToastProvider } from '@providers';
+import { finishTransaction, getPendingPurchasesIOS } from 'react-native-iap';
 
 import { Toast } from '@components';
 import * as RNUxcam from 'react-native-ux-cam';
@@ -36,6 +39,7 @@ import {
   useMatchSuggestionsQuery,
   useOnboardingStatus,
   useUserDetailsQuery,
+  useVerifyPendingPurchasesMutation,
 } from '@hooks';
 import { AnalyticsManager, NotificationManager } from '@managers';
 import { MemeSwipeFUE } from './screens/MemeSwipeFUE';
@@ -43,6 +47,7 @@ import Monetization from './screens/Monetization';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import { NotificationHandler } from '@utils';
 import { useNavigation } from '@react-navigation/native';
+import { Platform } from 'react-native';
 
 type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
@@ -53,6 +58,8 @@ const PostOnboardingFlowStack =
 const PostOnboardingFlow = () => {
   const authToken = useAuth((auth) => auth.token);
   const { isWhitelistedUser } = useOnboardingStatus();
+  const { mutate } = useVerifyPendingPurchasesMutation({});
+
   const navigation = useNavigation<NavigationProp>();
   const { data: userId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
@@ -98,7 +105,49 @@ const PostOnboardingFlow = () => {
   const { refetch } = useUserDetailsQuery();
 
   const { refetch: refetchMatches } = useMatchSuggestionsQuery();
+  const handlePendingPurchases = () => {
+    if (Platform.OS === 'ios') {
+      getPendingPurchasesIOS().then(async (purchases) => {
+        if (purchases.length === 0) {
+          return;
+        }
+        const transactionsList: {
+          product_id: string;
+          transaction_date: number;
+          transaction_id: string | undefined;
+        }[] = [];
+        purchases.forEach(async (purchase) => {
+          const transactionDetails = {
+            product_id: purchase.productId,
+            transaction_date: purchase.transactionDate,
+            transaction_id: purchase.transactionId,
+          };
+          transactionsList.push(transactionDetails);
+        });
+        try {
+          const appStoreMutationResult = await mutate({
+            payload: {
+              transaction_details: transactionsList,
+            },
+          });
+          console.log('appStoreMutation Result:', appStoreMutationResult);
+        } catch (error) {
+          console.error('appStoreMutation Error:', error);
+        }
+        purchases.forEach(async (purchase) => {
+          try {
+            await finishTransaction({
+              purchase,
+            });
+          } catch (error) {
+            console.log('finishTransaction Error:', error);
+          }
+        });
+      });
+    }
+  };
   useEffect(() => {
+    handlePendingPurchases();
     NotificationHandler({
       onMessage: (message) => {
         handleOnMessage(message);
@@ -110,6 +159,7 @@ const PostOnboardingFlow = () => {
         handleGetInitialNotification(message);
       },
     });
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
