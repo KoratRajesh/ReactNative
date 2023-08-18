@@ -82,7 +82,7 @@ const useReactToMatchMutation = ({
     },
     onError(error, variables, context) {
       queryClient.setQueryData(
-        QueryKeyGenerator.MatchUsers(),
+        QueryKeyGenerator.AvailableItems(),
         (oldData: FetchItemsApiResponse) => {
           return oldData;
         }
@@ -93,16 +93,9 @@ const useReactToMatchMutation = ({
       Logger.error({ error: error as Error });
     },
     onSuccess: (data, payload, context) => {
-      queryClient.setQueryData(
-        QueryKeyGenerator.MatchUsers(),
-        (oldData: FetchItemsApiResponse) => {
-          return {
-            ...oldData,
-            // purchasedItemsDetails: data,
-            data,
-          };
-        }
-      );
+      queryClient.setQueryData(QueryKeyGenerator.AvailableItems(), () => {
+        return data;
+      });
       if (onSuccess) {
         onSuccess(data, payload, context);
       }

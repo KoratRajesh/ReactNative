@@ -25,7 +25,6 @@ const VerificationResultModal = ({ onPressClose }) => {
         padding: 20,
       }}
       onPress={() => {
-        console.log('onPressClose');
         onPressClose();
       }}
     >

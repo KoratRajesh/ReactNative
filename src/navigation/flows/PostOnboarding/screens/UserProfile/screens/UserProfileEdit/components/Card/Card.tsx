@@ -160,7 +160,6 @@ const Card = ({ routeToProfileVerification }: Props) => {
         <ProfileVerificationDisclaimer
           onPressClose={() => {
             setIsDisclaimerModalOpen(false);
-            console.log('onPressClose');
           }}
           onPressNavigate={() => {
             setIsDisclaimerModalOpen(false);
@@ -174,7 +173,6 @@ const Card = ({ routeToProfileVerification }: Props) => {
           imageSource={user?.userMedia[0].photoUrl}
           mainHeading="Verification rejected"
           onClose={() => {
-            console.log('onPress');
             setShowRejectedModal(false);
           }}
         />

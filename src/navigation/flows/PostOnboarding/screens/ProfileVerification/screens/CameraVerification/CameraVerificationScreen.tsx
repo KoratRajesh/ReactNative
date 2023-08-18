@@ -324,7 +324,6 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
     const handleStraightDetection = () => {
       const yawAngle = detections.LOOK_STRAIGHT.angle;
       if (Platform.OS === 'android') {
-        console.log(face.yawAngle);
         if (face.yawAngle >= 350 || face.yawAngle <= 10) {
           setTimeout(() => {
             dispatch({ type: 'NEXT_DETECTION', payload: null });

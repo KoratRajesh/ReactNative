@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Dimensions, View } from 'react-native';
+import { Dimensions, Modal, View } from 'react-native';
 import Reanimated, {
   useAnimatedStyle,
   // useAnimatedStyle,
@@ -30,7 +30,6 @@ import CountBadge from '@navigation/flows/PostOnboarding/screens/Home/screens/Sc
 import { Image } from 'expo-image';
 import { useNavigation } from '@react-navigation/native';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/types';
-import { SKU } from '@types';
 import { PaymentInvoiceModal } from '../../monetization';
 
 const PendingMatchCard = ({
@@ -42,9 +41,14 @@ const PendingMatchCard = ({
 }: // navigateToRizz,
 Props) => {
   const [showRive, setShowRive] = useState(false);
-  const [sku, setSKU] = useState<SKU>();
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+
+  const [type, setType] = useState<
+    'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
+  >('');
+  const [invoiceTitle, setInvoiceTitle] = useState('');
+
   const { navigate } = useNavigation<MatchSuggestionScreenNavigationProp>();
 
   const [showRizz, setShowRizz] = useState(false);
@@ -53,6 +57,14 @@ Props) => {
     if (isVisible && viewsInFocus.current !== viewKey) {
       viewsInFocus.current = viewKey;
     }
+  };
+
+  const onPaymentSuccess = (
+    type: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '',
+    label: string
+  ) => {
+    setType(type);
+    setInvoiceTitle(label);
   };
 
   const { mutateAsync } = useInitDataMutation();
@@ -112,10 +124,6 @@ Props) => {
     onAction('snooze');
   };
 
-  const onPaymentSuccess = (data: SKU) => {
-    setSKU(data);
-  };
-
   const superVibeMatch = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
@@ -156,11 +164,11 @@ Props) => {
   });
 
   useEffect(() => {
-    if (sku) {
-      // open modal
+    if (!!type && !!invoiceTitle) {
+      console.log(type, invoiceTitle, 'reached');
       setIsInvoiceModalVisible(true);
     }
-  }, [sku]);
+  }, [invoiceTitle, type]);
 
   return (
     <Reanimated.View style={styles.wrapper}>
@@ -245,14 +253,13 @@ Props) => {
           onSchmoozePress={() => schmoozeMatch(true)}
           onSupervibePress={() => superVibeMatch()}
         />
-        <Show when={!!sku}>
+        <Modal transparent visible={isInvoiceModalVisible}>
           <PaymentInvoiceModal
-            isModalVisible={isInvoiceModalVisible}
-            title="Lola paloza"
-            type={sku ? sku.groupType : ''}
+            title={invoiceTitle}
+            type={type}
             onClose={() => setIsInvoiceModalVisible(false)}
           />
-        </Show>
+        </Modal>
       </LinearGradient>
     </Reanimated.View>
   );

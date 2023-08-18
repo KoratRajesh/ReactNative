@@ -86,7 +86,7 @@ const PhotoDump = ({ photos, name, index, onFocused, reactToMatch }: Props) => {
         <Compliment
           photo={visibleItems.length > 0 ? visibleItems[0].photoUrl : ''}
           section="photoDump"
-          onFocused={onFocused}
+          onFocused={(name) => onFocused(name, 'PHOTO_DUMP')}
           onPressSend={onPressSend}
         />
       </View>

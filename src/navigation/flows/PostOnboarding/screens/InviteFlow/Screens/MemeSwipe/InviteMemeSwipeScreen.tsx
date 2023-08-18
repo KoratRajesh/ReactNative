@@ -83,7 +83,6 @@ const InviteMemeSwipeScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     if (forceUpdate && forceUpdate.show) {
-      console.log('force update', forceUpdate);
       forceUpdateRef.current?.present();
     }
   }, [forceUpdate]);
@@ -402,7 +401,6 @@ const ProgressBar = ({ progress }) => {
     // withSpring(Math.min(progress, 100), {
     //   damping: 15,
     // });
-    console.log(progress);
   }, [progress, progressAnimation]);
 
   const progressBarStyle = useAnimatedStyle(() => {
@@ -411,7 +409,6 @@ const ProgressBar = ({ progress }) => {
       width: `${progressAnimation.value}%`,
     };
   });
-  console.log(progressAnimation.value);
   return (
     <View style={styles.progressWrapper}>
       <View style={styles.emptyBar} />

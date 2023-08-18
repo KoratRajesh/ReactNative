@@ -66,11 +66,9 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
           lastMessageDetails.created_at > lastReadTime &&
           lastMessageDetails.sender_id !== userId
         ) {
-          console.log('unread');
           setIsUnread(true);
         } else {
           checkIfAnyChatroomIsUnread({ database, userId }).then((isUnread) => {
-            console.log('isUnread', isUnread);
             setIsUnread(isUnread);
           });
         }
@@ -106,7 +104,7 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
         fill: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.black, colors.white]
+          [colors.transparent, colors.steelBlue]
         ),
         opacity: activeAnimation.value,
       };
@@ -146,7 +144,7 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
         />
         <AnimatedRect
           animatedProps={topLineProps}
-          fill="#000"
+          fill={!isActive ? colors.shadyGreen : colors.steelBlue}
           height={1.4}
           rx={0.7}
           y={9.231}
@@ -161,7 +159,7 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
         />
         <AnimatedRect
           animatedProps={bottomLineProps}
-          fill="#000"
+          fill={!isActive ? colors.shadyGreen : colors.steelBlue}
           height={1.4}
           rx={0.7}
           width={6.462}

@@ -98,7 +98,6 @@ const useUserDetailsPercentCompleteWithoutVerification = () => {
         ++completedCount;
       }
     });
-    console.log('isOptionalPresent', isOptionalPresent);
     if (isOptionalPresent) {
       if (
         !(

@@ -104,7 +104,7 @@ const Playlist = ({
         <Compliment
           photo={visibleItems.length > 0 ? visibleItems[0].thumbnailUrl : ''}
           section="artists"
-          onFocused={onFocused}
+          onFocused={(name) => onFocused(name, 'ARTISTS')}
           onPressSend={onPressSend}
         />
       </View>

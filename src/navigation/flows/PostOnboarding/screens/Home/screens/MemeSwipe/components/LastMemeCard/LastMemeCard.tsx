@@ -3,12 +3,11 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BaseButton, Show, StyledText } from '@components';
 import { colors } from '@foundation';
 import { Image } from 'expo-image';
-import { View } from 'react-native';
+import { Modal, View } from 'react-native';
 import styles from './styles';
 import type { Props, NavigationProp } from './types';
 import { useNavigation } from '@react-navigation/native';
 import { useFetchInitData } from '@hooks';
-import { SKU } from '@types';
 import { useEffect, useState } from 'react';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 
@@ -46,11 +45,20 @@ const LastMemeCard = ({ variant }: Props) => {
   const navigation = useNavigation<NavigationProp>();
 
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [sku, setSKU] = useState<SKU>();
+  const [type, setType] = useState<
+    'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
+  >('');
+  const [invoiceTitle, setInvoiceTitle] = useState('');
 
-  const onPaymentSuccess = (sku: SKU) => {
-    setSKU(sku);
+  const onPaymentSuccess = (
+    type: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '',
+    label: string
+  ) => {
+    setType(type);
+    setInvoiceTitle(label);
+    setIsInvoiceModalVisible(true);
   };
+
   const onPressHandler = () => {
     if (!isMonetizationEnabled) {
       //
@@ -67,10 +75,11 @@ const LastMemeCard = ({ variant }: Props) => {
   };
 
   useEffect(() => {
-    if (sku) {
+    if (!!type && !!invoiceTitle) {
+      console.log(type, invoiceTitle);
       setIsInvoiceModalVisible(true);
     }
-  }, [sku]);
+  }, [invoiceTitle, type]);
   return (
     <>
       <CardFrame extraStyles={{ borderWidth: 0 }}>
@@ -86,7 +95,10 @@ const LastMemeCard = ({ variant }: Props) => {
           }}
         >
           <View style={styles.contentWrapper}>
-            <StyledText style={{ color: colors.white }} variant="h3">
+            <StyledText
+              style={{ color: colors.white, textAlign: 'center' }}
+              variant="h3"
+            >
               {title}
             </StyledText>
             <Image source={imageSrc} style={styles.image} />
@@ -110,14 +122,13 @@ const LastMemeCard = ({ variant }: Props) => {
           </Show>
         </LinearGradient>
       </CardFrame>
-      <Show when={!!sku}>
+      <Modal transparent visible={isInvoiceModalVisible}>
         <PaymentInvoiceModal
-          isModalVisible={!isInvoiceModalVisible}
-          title="Lola paloza"
-          type={sku ? sku.groupType : ''}
+          title={invoiceTitle}
+          type={type}
           onClose={() => setIsInvoiceModalVisible(false)}
         />
-      </Show>
+      </Modal>
     </>
   );
 };

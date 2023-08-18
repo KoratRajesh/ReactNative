@@ -120,7 +120,6 @@ const PostOnboardingFlow = () => {
   };
 
   const handleChatRouting = (data, checkForOpenChatroom) => {
-    console.log(data);
     const chatRoomId = data['chatroomId'];
 
     if (checkForOpenChatroom) {
@@ -134,7 +133,6 @@ const PostOnboardingFlow = () => {
       ) {
         if (params.params.chatRoomId === chatRoomId) return;
       }
-      console.log('navigating');
       navigation.navigate('ChatMessages', {
         screen: 'NonCSChatMessagesList',
         params: {
@@ -160,7 +158,6 @@ const PostOnboardingFlow = () => {
       refetch();
     } else if (message.data['type']) {
       const type = message.data['type'];
-      console.log(type);
       switch (type) {
         case 'match':
           refetchMatches();
@@ -191,12 +188,10 @@ const PostOnboardingFlow = () => {
     message: FirebaseMessagingTypes.RemoteMessage
   ) => {
     if (!message.data) return;
-    console.log('state', navigation.getState());
     if (message.data && message.data['is_profile_verification_complete']) {
       refetch();
     } else if (message.data['type']) {
       const type = message.data['type'];
-      console.log(type);
       switch (type) {
         case 'match':
           refetchMatches();

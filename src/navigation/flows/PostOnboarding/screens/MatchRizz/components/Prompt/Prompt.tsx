@@ -36,7 +36,7 @@ const Prompt = ({ answer, name, prompt, onFocused, reactToMatch }: Props) => {
         <Compliment
           photo={QUOTES_URL}
           section="prompts"
-          onFocused={onFocused}
+          onFocused={(name) => onFocused(name, 'PROMPTS')}
           onPressSend={onPressSend}
         />
       </View>

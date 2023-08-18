@@ -37,7 +37,7 @@ const useVerifyPurchaseAppStoreMutation = ({
     },
     onError(error, variables, context) {
       queryClient.setQueryData(
-        QueryKeyGenerator.MatchUsers(),
+        QueryKeyGenerator.AvailableItems(),
         (oldData: FetchItemsApiResponse) => {
           return oldData;
         }
@@ -48,15 +48,9 @@ const useVerifyPurchaseAppStoreMutation = ({
       Logger.error({ error: error as Error });
     },
     onSuccess: (data, payload, context) => {
-      queryClient.setQueryData(
-        QueryKeyGenerator.MatchUsers(),
-        (oldData: FetchItemsApiResponse) => {
-          return {
-            ...oldData,
-            purchasedItemsDetails: data.data.purchasedItemsDetails,
-          };
-        }
-      );
+      queryClient.setQueryData(QueryKeyGenerator.AvailableItems(), () => {
+        return data.purchasedItemsDetails;
+      });
       if (onSuccess) {
         onSuccess(data, payload, context);
       }

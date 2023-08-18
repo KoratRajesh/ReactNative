@@ -2,7 +2,7 @@ import { Pressable, View, Animated as Anim } from 'react-native';
 import {
   BottomSheetProvider,
   CrossIcon,
-  DeleteMemeModal,
+  // DeleteMemeModal,
   Divider,
   MuteIcon,
   Show,
@@ -29,6 +29,7 @@ import { Footer } from './components';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Easing } from 'react-native-reanimated';
 import { addScreenshotListener } from 'react-native-detector';
+import DeleteMemeModal from '@components/oasis/Modal/DeleteMemeModal';
 
 const SingleMemeScreen = ({ navigation, route }: Props) => {
   const [isMuted, setIsMuted] = useState(false);
@@ -81,7 +82,6 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
         // Prevent default behavior of leaving the screen
 
         if (onNavigateBack) {
-          console.log('time', new Date().getTime() - time.current.getTime());
           onNavigateBack(new Date().getTime() - time.current.getTime());
         }
 
@@ -126,7 +126,6 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
   });
   const { closeModal, isModalOpen, openModal } = useModalDisclosure();
   const deleteMeme = async () => {
-    console.log(route.params.meme.ugcMemeId);
     await mutateAsync({ id: route.params.meme.ugcMemeId as number });
   };
   return (

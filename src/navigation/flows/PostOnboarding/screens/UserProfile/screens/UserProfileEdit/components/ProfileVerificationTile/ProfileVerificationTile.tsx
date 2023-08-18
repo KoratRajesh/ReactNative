@@ -10,8 +10,6 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
 
   const state = data?.verificationState ?? 'NA';
 
-  console.log('data?.verificationState', data?.verificationState);
-
   const iconMap = {
     NA: require('@images/profile-verification-screen/na-verification.webp'),
     UNDER_REVIEW: require('@images/profile-verification-screen/pending-icon.webp'),

@@ -53,6 +53,8 @@ const CardContent = ({ userData }: Props) => {
         onScroll={updateScrollPercent}
       >
         <ProfilePicTile
+          compliment={null}
+          isSuperLiked={false}
           url={otherUserProfile.userMedia[0].photoUrl ?? ''}
           openUgcSheet={() => {
             console.log('open ugc sheet');

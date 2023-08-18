@@ -5,6 +5,7 @@ import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 const styles = StyleSheet.create({
   card: {
     borderRadius: borderRadii['lg'],
+    marginBottom: 56,
     overflow: 'hidden',
   },
   cardContent: {
@@ -43,7 +44,7 @@ const styles = StyleSheet.create({
   },
   likesYouImage: {
     aspectRatio: 1 / 1,
-    height: dimensions[15],
+    height: dimensions[13],
   },
   memesImage: {
     aspectRatio: 1 / 1,

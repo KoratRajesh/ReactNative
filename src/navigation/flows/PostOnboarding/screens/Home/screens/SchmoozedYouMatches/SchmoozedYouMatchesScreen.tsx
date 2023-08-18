@@ -4,10 +4,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   TopNavIconButton,
   PreferenceIcon,
-  StyledText,
   BottomSheet,
   BottomSheetRef,
   Show,
+  OutlinedText,
 } from '@components';
 import { ContentLayer } from './components';
 import { HeaderProfileButton } from '../../components';
@@ -46,7 +46,7 @@ const SchmoozedYouMatchesScreen = ({ navigation }: Props) => {
         <View style={styles.header}>
           <HeaderProfileButton onPress={goToProfileScreen} />
           <View style={styles.headingWrapper}>
-            <StyledText variant="h2">Schmoozed you</StyledText>
+            <OutlinedText variant="h2-pro">Schmoozed you</OutlinedText>
           </View>
           <TopNavIconButton
             size="md"

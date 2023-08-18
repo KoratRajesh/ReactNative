@@ -94,7 +94,6 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     if (config) {
-      console.log(config.earlyUserModalShown, percentComplete);
       if (!!config && !config.earlyUserModalShown && percentComplete == 100) {
         mutateAsync({ earlyUserModalShown: true });
         setIsEarlyUserModalOpen(true);

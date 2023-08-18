@@ -120,7 +120,7 @@ const BingeList = ({
         <Compliment
           photo={visibleItems.length > 0 ? visibleItems[0].thumbnailUrl : ''}
           section="watchList"
-          onFocused={onFocused}
+          onFocused={(name) => onFocused(name, 'WATCHLIST')}
           onPressSend={onPressSend}
         />
       </View>
