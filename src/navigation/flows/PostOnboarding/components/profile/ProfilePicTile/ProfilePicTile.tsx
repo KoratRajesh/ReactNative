@@ -5,8 +5,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 
 import { Show } from '@components';
 
-import { convertBase100ToHex } from '@utils';
-
 import styles from './styles';
 import { colors } from '@foundation';
 
@@ -14,12 +12,7 @@ import type { Props } from './types';
 import { ComplimentCard } from '../PendingMatchCard/components';
 
 const TRANSPARENT_COLORS = [colors.transparent, colors.transparent];
-const COLORS = [
-  colors.transparent,
-  colors.black + convertBase100ToHex(72),
-  colors.black + convertBase100ToHex(88),
-];
-
+const COLORS = ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.6)', 'rgba(0, 0, 0, 0.9)'];
 const ProfilePicTile = ({
   children,
   url,

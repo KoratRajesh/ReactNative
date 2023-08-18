@@ -10,6 +10,10 @@ const ProfessionField = ({ profession, variant }: Props) => {
     backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
   };
 
+  const dividerStyles = {
+    backgroundColor: variant === 'blue' ? colors.blueL2 : colors.tidalGreen,
+  };
+
   return (
     <View style={[styles.wrapper, backgroundStyles]}>
       <Show when={!!profession.Work}>
@@ -29,7 +33,7 @@ const ProfessionField = ({ profession, variant }: Props) => {
             </View>
           </View>
           <Show when={!!profession.College}>
-            <View style={styles.divider} />
+            <View style={[styles.divider, dividerStyles]} />
           </Show>
         </>
       </Show>

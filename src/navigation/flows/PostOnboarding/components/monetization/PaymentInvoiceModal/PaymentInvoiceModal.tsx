@@ -1,10 +1,14 @@
-import { View, Modal, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 
 import { styles } from './styles';
 import type { Props } from './types';
-import { BaseButton, StyledText } from '@components';
+import { BaseButton, Show, StyledText } from '@components';
 import { colors } from '@foundation';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+
+const whiteColors = [colors.white, colors.white];
+const premiumColors = ['rgba(250, 242, 194, 1)', 'rgba(255, 255, 255, 1)'];
 
 const metaData = {
   SUPERLIKE: {
@@ -19,37 +23,41 @@ const metaData = {
     source: require('@images/user-profile/2xMeme.webp'),
     metaText: `You have 1x more memes left to swipe!`,
   },
+  SUBSCRIPTION: {
+    source: require('@images/user-profile/PremiumCrown.webp'),
+    metaText: `You’ve successfully upgraded to Schmooze premium plan! Enjoy🎉`,
+  },
 };
-const PaymentInvoiceModal = ({
-  isModalVisible,
-  onClose,
-  type,
-  title,
-}: Props) => {
-  const { source, metaText } = metaData[type];
+const PaymentInvoiceModal = ({ onClose, type, title }: Props) => {
   return (
-    <Modal transparent animationType="fade" visible={isModalVisible}>
-      <View style={styles.wrapper}>
-        <Pressable style={styles.backgroundWrapper} onPress={onClose} />
-        <View style={styles.actionView}>
-          <Image source={source} style={styles.lottie} />
-          <View style={styles.textGroup}>
+    <View style={styles.wrapper}>
+      <Pressable style={styles.backgroundWrapper} onPress={onClose} />
+      <LinearGradient
+        colors={type === 'SUBSCRIPTION' ? premiumColors : whiteColors}
+        style={styles.actionView}
+      >
+        <Image
+          source={type !== '' ? metaData[type].source : ''}
+          style={styles.lottie}
+        />
+        <View style={styles.textGroup}>
+          <Show when={type !== 'SUBSCRIPTION'}>
             <StyledText style={styles.text} variant="h3">
               {title}
             </StyledText>
-            <StyledText
-              style={[styles.text, { color: colors.onyxBlue }]}
-              variant="b1-m"
-            >
-              {metaText}
-            </StyledText>
-          </View>
-          <View style={{ width: '100%' }}>
-            <BaseButton label="Got it" onPress={onClose} />
-          </View>
+          </Show>
+          <StyledText
+            style={[styles.text, { color: colors.onyxBlue }]}
+            variant="b1-m"
+          >
+            {type !== '' ? metaData[type].metaText : ''}
+          </StyledText>
         </View>
-      </View>
-    </Modal>
+        <View style={{ width: '100%', marginTop: 8 }}>
+          <BaseButton label="Got it" onPress={onClose} />
+        </View>
+      </LinearGradient>
+    </View>
   );
 };
 

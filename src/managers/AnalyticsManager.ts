@@ -30,7 +30,6 @@ class AnalyticsManager {
       if (status === 'active') {
         AnalyticsManager.checkSessionState();
       } else {
-        console.log('Went to background');
         this.dateTime = new Date();
       }
     });
@@ -89,9 +88,7 @@ class AnalyticsManager {
       currentDatetime.getTime() - this.dateTime.getTime()
     );
     const differenceInSeconds = differenceInMilliseconds / 1000;
-    console.log(differenceInSeconds);
     if (differenceInSeconds > 2) {
-      console.log('changed');
       this.sessionId = Crypto.randomUUID();
       this.dateTime = new Date();
     }

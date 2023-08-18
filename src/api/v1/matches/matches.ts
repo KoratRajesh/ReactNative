@@ -41,8 +41,6 @@ const reactToMatch = async ({
     status: status,
     userActions: userActions,
   });
-  console.log(payload);
-
   const { success, data } = await fetcher<ReactToMatchAPIResponse>(
     `${PATH_PREFIX}/${matchId}/action`,
     {

@@ -8,14 +8,9 @@ import { BaseButton, StyledText } from '@components';
 import { colors } from '@foundation';
 
 const PaymentErrorModal = forwardRef<AnimatedLottieView, Props>(
-  ({ isModalVisible, onClose, onShow }, lottieRef) => {
+  ({ isModalVisible, onClose, onShow, errorMessage }, lottieRef) => {
     return (
-      <Modal
-        transparent
-        animationType="fade"
-        visible={isModalVisible}
-        onShow={onShow}
-      >
+      <Modal transparent visible={isModalVisible} onShow={onShow}>
         <View style={styles.wrapper}>
           <Pressable style={styles.backgroundWrapper} onPress={onClose} />
           <View style={styles.actionView}>
@@ -34,11 +29,11 @@ const PaymentErrorModal = forwardRef<AnimatedLottieView, Props>(
                 style={[styles.text, { color: colors.onyxBlue }]}
                 variant="b1-m"
               >
-                Check your internet connection and try again
+                {errorMessage}
               </StyledText>
             </View>
             <View style={{ width: '100%' }}>
-              <BaseButton label="Retry" />
+              <BaseButton label="Retry" onPress={onClose} />
             </View>
           </View>
         </View>

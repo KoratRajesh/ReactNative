@@ -40,7 +40,6 @@ const Swipeable = ({
     translationY,
     horizontalBoundary: SCREEN_WIDTH / 2,
   });
-  console.log(isEnabled);
 
   return (
     <GestureDetector gesture={swipeGesture}>

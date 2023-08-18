@@ -25,12 +25,12 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
         fill: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.pastelGreen, colors.babyBlue]
+          [colors.darkGreen, colors.babyBlue]
         ),
         stroke: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.mossGreen, colors.steelBlue]
+          [colors.shadyGreen, colors.steelBlue]
         ),
       };
     },
@@ -39,7 +39,7 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
   );
 
   return (
-    <View style={{ aspectRatio: 24 / 25, width: dimensions[6] }}>
+    <View style={{ aspectRatio: 24 / 25, width: 27 }}>
       <Svg fill="none" height="100%" viewBox="0 0 25 25" width="100%">
         <AnimatedPath
           animatedProps={shapeProps}

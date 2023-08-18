@@ -33,7 +33,6 @@ const useWelcomeApiMutation = ({ onError, ...options }: Options) => {
       return data.countryCode;
     },
     onError(error, variables, context) {
-      console.log('welcome fail');
       if (onError) {
         onError(error, variables, context);
       }

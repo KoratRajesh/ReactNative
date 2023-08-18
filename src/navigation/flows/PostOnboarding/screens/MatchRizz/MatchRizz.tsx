@@ -8,7 +8,7 @@ import {
   Show,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { View } from 'react-native';
+import { Modal, View } from 'react-native';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -27,9 +27,10 @@ import {
 import { MatchProfile, Props, ScrollToComponent, ViewOffsets } from './types';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { SchmoozedYouSheet } from '../MatchSuggestion/components';
-import { Compliment, SKU } from '@types';
+import { Compliment } from '@types';
 import { StackActions } from '@react-navigation/native';
 import { PaymentInvoiceModal } from '../../components';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MatchRizz = ({ navigation, route }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
@@ -53,13 +54,27 @@ const MatchRizz = ({ navigation, route }: Props) => {
   const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
   const [compliments, setCompliments] = useState<Compliment[]>();
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [sku, setSKU] = useState<SKU>();
+
+  const [type, setType] = useState<
+    'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
+  >('');
+  const [invoiceTitle, setInvoiceTitle] = useState('');
   const schmoozedYouRef = useRef<BottomSheetRef>(null);
 
   const getHasData = (field?: string | Array<unknown>) => {
     return !!field && field.length > 0;
   };
 
+  const logEvents = (
+    eventName: string,
+    properties?: Record<string, unknown>
+  ) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.RizzCenter,
+      eventName,
+      properties: properties ?? undefined,
+    });
+  };
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -104,12 +119,22 @@ const MatchRizz = ({ navigation, route }: Props) => {
   const getScrollToIndex = (section: ScrollToComponent) => {
     return component === section && index ? index : -1;
   };
-  const scrollToInput = (reactNode) => {
+  const scrollToInput = (reactNode, component: string) => {
+    logEvents('Add your compliment', {
+      userId: localMatchData.otherUserProfile.userId,
+      section: component,
+      availableItems: availableItems?.itemsAvailable.compliment,
+    });
     if (scrollRef.current) {
       scrollRef.current.scrollToFocusedInput(reactNode, 150);
     }
   };
   const onDismiss = () => {
+    logEvents('Complement sent', {
+      userId: localMatchData.otherUserProfile.userId,
+      section: route.params.component,
+      availableItems: availableItems?.itemsAvailable.compliment,
+    });
     mutate({
       matchId: localMatchData.otherUserProfile.userId,
       status: 'compliment',
@@ -120,12 +145,18 @@ const MatchRizz = ({ navigation, route }: Props) => {
     navigation.dispatch(StackActions.popToTop());
   };
 
-  const onPaymentSuccess = (sku: SKU) => {
-    setSKU(sku);
+  const onPaymentSuccess = (
+    type: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '',
+    label: string
+  ) => {
+    setType(type);
+    setInvoiceTitle(label);
+    setIsInvoiceModalVisible(true);
   };
 
   const reactToMatch = (compliment: Compliment) => {
     if (availableItems && availableItems.itemsAvailable.compliment < 1) {
+      logEvents('Rizz Purchase Screen Appeared');
       navigation.navigate('Monetization', {
         screen: 'Pricing',
         params: {
@@ -136,6 +167,7 @@ const MatchRizz = ({ navigation, route }: Props) => {
       });
     } else {
       const compliments: Compliment[] = [];
+
       compliments.push(compliment);
       schmoozedYouRef.current?.present();
       setTimeout(() => {
@@ -271,14 +303,13 @@ const MatchRizz = ({ navigation, route }: Props) => {
             }
           />
         </BottomSheet>
-        <Show when={!!sku}>
+        <Modal transparent visible={isInvoiceModalVisible}>
           <PaymentInvoiceModal
-            isModalVisible={isInvoiceModalVisible}
-            title="Lola paloza"
-            type={sku ? sku.groupType : ''}
+            title={invoiceTitle}
+            type={type}
             onClose={() => setIsInvoiceModalVisible(false)}
           />
-        </Show>
+        </Modal>
       </ScreenFrame>
     </BottomSheetProvider>
   );

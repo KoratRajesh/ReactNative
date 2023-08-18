@@ -95,7 +95,6 @@ const useMatchSuggestionsQuery = <T = QueryData>({
       if (onError) {
         onError(error);
       }
-      console.log('error', error);
       Logger.error({ error: error as Error });
     },
     onSuccess: (data) => {

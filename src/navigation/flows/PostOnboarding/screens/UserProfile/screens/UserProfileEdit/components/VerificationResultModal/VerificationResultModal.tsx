@@ -25,7 +25,6 @@ const VerificationResultModal = ({ onPressClose }) => {
         padding: 20,
       }}
       onPress={() => {
-        console.log('onPressClose');
         onPressClose();
       }}
     >
@@ -42,7 +41,7 @@ const VerificationResultModal = ({ onPressClose }) => {
         }}
       >
         <Image
-          source={userMedia[0].photoUrl}
+          source={userMedia.length > 0 ? userMedia[0].photoUrl : ''}
           style={{
             width: '100%',
             aspectRatio: 1 / 1,

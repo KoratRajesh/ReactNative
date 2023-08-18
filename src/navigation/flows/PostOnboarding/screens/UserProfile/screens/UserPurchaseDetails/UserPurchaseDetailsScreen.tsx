@@ -14,6 +14,7 @@ import {
 import type { Props } from './types';
 import { Image } from 'expo-image';
 import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
   const { data } = useFetchAvailableItems();
@@ -23,12 +24,19 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
 
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
+  const logEvent = (eventName: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PremiumScreen,
+      eventName,
+    });
+  };
 
   if (!data) {
     return <ScreenFrame />;
   }
 
   const navigateToPreviousScreen = () => {
+    logEvent('Back button');
     if (navigation.canGoBack()) {
       navigation.goBack();
     }

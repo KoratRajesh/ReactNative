@@ -1,47 +1,47 @@
 import { BaseButton, LinkText, ScreenFrame, StyledText } from '@components';
-import { Dimensions, View } from 'react-native';
+import { View } from 'react-native';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import { Image } from 'expo-image';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { Pagination } from './components';
-import { useRef, useState } from 'react';
+// import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+// import { Pagination } from './components';
+// import { useRef, useState } from 'react';
 import { Wave } from '@components/oasis/WavyTopContainer/components';
 import Constants from 'expo-constants';
 import type { Props } from './types';
 
 const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
 const PP_URL: string = Constants.expoConfig?.extra?.privacyPolicyUrl;
-const fueData = [
-  {
-    title: 'Memes are uploaded by\nSchmooze',
-    imgSrc: require('@images/schmoozed-you-matches-screen/memesFrog.webp'),
-  },
-  {
-    title: 'Swipe memes left or right\nto react',
-    imgSrc: require('@images/fue-screen/SwipeMemes.webp'),
-  },
-  {
-    title: 'Our algorithm will\nrecommend profiles',
-    imgSrc: require('@images/fue-screen/LoveComputer.webp'),
-  },
-  {
-    title: 'When you both\nSchmooze, it’s a match!',
-    imgSrc: require('@images/fue-screen/SchmoozeBadge.webp'),
-  },
-];
+// const fueData = [
+//   {
+//     title: 'Memes are uploaded by\nSchmooze',
+//     imgSrc: require('@images/schmoozed-you-matches-screen/memesFrog.webp'),
+//   },
+//   {
+//     title: 'Swipe memes left or right\nto react',
+//     imgSrc: require('@images/fue-screen/SwipeMemes.webp'),
+//   },
+//   {
+//     title: 'Our algorithm will\nrecommend profiles',
+//     imgSrc: require('@images/fue-screen/LoveComputer.webp'),
+//   },
+//   {
+//     title: 'When you both\nSchmooze, it’s a match!',
+//     imgSrc: require('@images/fue-screen/SchmoozeBadge.webp'),
+//   },
+// ];
 
-const screenWidth = Dimensions.get('screen').width;
+// const screenWidth = Dimensions.get('screen').width;
 
 const FUEScreen = ({ navigation }: Props) => {
-  const [index, setIndex] = useState(0);
+  // const [index, setIndex] = useState(0);
 
   const { top } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[20]),
   };
-  const carouselRef = useRef<ICarouselInstance>(null);
+  // const carouselRef = useRef<ICarouselInstance>(null);
 
   const onContinue = () => {
     navigation.navigate('PhoneNumber');
@@ -56,7 +56,7 @@ const FUEScreen = ({ navigation }: Props) => {
             style={{ height: 72, width: 220 }}
           />
         </View>
-        <Image
+        {/* <Image
           source={require('@images/fue-screen/BG_CIRCLE.webp')}
           style={styles.backgroundCircles}
         />
@@ -103,7 +103,19 @@ const FUEScreen = ({ navigation }: Props) => {
               )}
             </View>
           </View>
-        </View>
+        </View> */}
+        <Image
+          contentFit="contain"
+          source={require('@images/UGCFlow/flyingDodge.webp')}
+          style={{
+            width: '100%',
+            height: '40%',
+            alignSelf: 'center',
+            marginTop: 20,
+            top: '40%',
+            position: 'absolute',
+          }}
+        />
       </View>
       <View style={styles.wave}>
         <Wave color={colors.coolMint3} />

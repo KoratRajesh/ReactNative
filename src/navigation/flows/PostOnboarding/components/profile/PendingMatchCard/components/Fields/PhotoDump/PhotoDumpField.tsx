@@ -11,6 +11,7 @@ const PhotoDumpField = ({ data, ownerName, otherUserId }: Props) => {
   const modalTitle = `${ownerName}'s photo dump`;
   const imageWidth = Dimensions.get('screen').width - dimensions[10];
   const photos = data.map((pic) => pic.photoUrl);
+
   const analyticsFn = (index: number, showModalFn = false) => {
     if (showModalFn) {
       AnalyticsManager.logEvent({
@@ -28,15 +29,13 @@ const PhotoDumpField = ({ data, ownerName, otherUserId }: Props) => {
   };
   return (
     <View style={styles.contentWrapper}>
-      <StyledText style={styles.title} variant="b1-m">
-        My photo dump
-      </StyledText>
+      <StyledText variant="h4">My photo dump</StyledText>
       <InteractiveCarousel
         loop
         paginationEnabled
         analyticsFn={analyticsFn}
         data={photos}
-        imageHeight={400}
+        imageHeight={(imageWidth * 4) / 3}
         imageWidth={imageWidth}
         modalTitle={modalTitle}
       />

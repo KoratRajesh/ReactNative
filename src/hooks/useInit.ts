@@ -13,7 +13,12 @@ import { Audio } from 'expo-av';
 import { useAuth } from './auth';
 
 import { primitiveStorage, StorageKeys } from '@storage';
-import { useWelcomeApiQuery, useFetchUgcTags, useFetchProducts } from '@hooks';
+import {
+  useWelcomeApiQuery,
+  useFetchUgcTags,
+  useFetchProducts,
+  useFetchAvailableItems,
+} from '@hooks';
 
 import { AnalyticsManager } from '@managers';
 import useWelcomeApiMutation from './metaData/useWelcomeApiMutation';
@@ -38,6 +43,7 @@ const useInit = () => {
   useWelcomeApiQuery();
   useFetchUgcTags();
   useFetchProducts();
+  useFetchAvailableItems();
   // Performs all the critical operations before the user starts interacting with the app.
   useEffect(() => {
     const loadCriticalContent = async () => {

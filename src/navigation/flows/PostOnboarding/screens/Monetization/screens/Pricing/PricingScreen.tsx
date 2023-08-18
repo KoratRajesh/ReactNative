@@ -1,5 +1,3 @@
-// TODO: Handle showing modal when there is an error in purchase
-
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Dimensions, Modal, View } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
@@ -29,6 +27,7 @@ import {
 import { useFetchProducts, usePurchaseHandler } from '@hooks';
 import { Baseplan, SKU } from '@types';
 import { getPopularPlanIds, getUniqueSkus } from './utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const metaMap = [
   { title: 'Schmooze Premium', textButton: '' },
@@ -72,10 +71,42 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [bulletYOffset, setBulletYOffset] = useState(0);
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [isPlanChanged, setIsPlanChanged] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const logErrorEvents = (
+    eventName: string,
+    properties?: Record<string, string>
+  ) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PaymentFailedPopup,
+      eventName,
+      properties: properties ?? undefined,
+    });
+  };
+
+  const logPurchaseScreenEvents = (
+    eventName: string,
+    properties?: Record<string, unknown>
+  ) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PurchaseOptionsScreen,
+      eventName,
+      properties: properties ?? undefined,
+    });
+  };
+
+  const onError = (error: string) => {
+    if (error) {
+      setLoading(false);
+      setErrorMessage(error);
+      // setErrorModalVisivle(true);
+    }
+  };
 
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     selectedPlans[index],
-    () => setLoading(false)
+    () => setLoading(false),
+    onError
   );
 
   const setHeight = (height: number) => {
@@ -85,7 +116,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
       if (route.params.onSuccess && isPlanChanged) {
-        route.params.onSuccess(selectedPlans[index].sku);
+        route.params.onSuccess(
+          selectedPlans[index].sku.groupType,
+          `You bought ${selectedPlans[index].label.slice(4)}`
+        );
       }
       navigation.goBack();
     }
@@ -134,8 +168,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const onSelectPlan = useCallback(
     (plan: Baseplan, label: string, sku: SKU) => {
+      const { validityCount, validityType } = getMetricsFromLabel(label);
+      logPurchaseScreenEvents('Appeared', {
+        validityCount,
+        validityType,
+        groupType: selectedPlans[index].sku.groupType,
+      });
       setSelectedPlans((prevData) => {
-        setIsPlanChanged(true);
         const newData = [...prevData];
         newData[index] = {
           id: plan.id,
@@ -146,10 +185,19 @@ const PricingScreen = ({ navigation, route }: Props) => {
         return newData;
       });
     },
-    [index]
+    [index, selectedPlans]
   );
 
   const onPressPurchase = useCallback(() => {
+    const { validityCount, validityType } = getMetricsFromLabel(
+      selectedPlans[index].label
+    );
+    logPurchaseScreenEvents('Buy Button', {
+      groupType: selectedPlans[index].sku.groupType,
+      validityCount,
+      validityType,
+    });
+    setIsPlanChanged(true);
     setLoading(true);
     const currentPlan = selectedPlans[index];
     if (currentPlan.sku.type === 'SUBSCRIPTION') {
@@ -159,6 +207,20 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }
   }, [index, initiatePurchase, initiateSubscription, selectedPlans]);
 
+  const getMetricsFromLabel = (label: string) => {
+    const metrics = label.split(' ');
+    if (metrics[1] == 'Lifetime') {
+      return { validityCount: Infinity, validityType: 'Lifetime' };
+    } else {
+      return { validityCount: parseInt(metrics[1]), validityType: metrics[2] };
+    }
+  };
+  useEffect(() => {
+    if (selectedPlans[index])
+      logPurchaseScreenEvents('Scroll through Options', {
+        groupType: selectedPlans[index].sku.groupType,
+      });
+  }, [index, selectedPlans]);
   return (
     <ScreenFrame colors={[colors.white, colors.white]}>
       <View style={styles.wrapper}>
@@ -248,6 +310,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
               label={metaMap[index].textButton}
               size="md"
               onPress={() => {
+                logPurchaseScreenEvents('Open Premium Purchase Screen', {
+                  via: selectedPlans[index].sku.groupType,
+                });
                 setIsCarouselSwipeable(true);
                 carouselRef.current?.scrollTo({ index: 0 });
               }}
@@ -257,12 +322,19 @@ const PricingScreen = ({ navigation, route }: Props) => {
       </View>
 
       {/* error modal */}
-      {errorModalVisivle ? <View style={styles.errorModal} /> : null}
+      {/* {errorModalVisivle ? <View style={styles.errorModal} /> : null} */}
       <PaymentErrorModal
         ref={errorLottieRef}
+        errorMessage={errorMessage}
         isModalVisible={errorModalVisivle}
-        onClose={() => setErrorModalVisivle(false)}
         onShow={() => errorLottieRef.current?.play()}
+        onClose={() => {
+          logErrorEvents('Retry Button', {
+            groupType: selectedPlans[index].sku.groupType,
+            reason: errorMessage,
+          });
+          setErrorModalVisivle(false);
+        }}
       />
 
       {/* success modal */}
@@ -286,8 +358,30 @@ const PricingScreen = ({ navigation, route }: Props) => {
         transparent
         animationType="fade"
         visible={loading}
-        onDismiss={() => setSuccessModalVisivle(true)}
         onShow={() => loaderLottieRef.current?.play()}
+        onDismiss={() => {
+          if (!errorMessage) {
+            const { validityCount, validityType } = getMetricsFromLabel(
+              selectedPlans[index].label
+            );
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.PaymentSuccessPopup,
+              eventName: 'Appeared',
+              properties: {
+                validityCount,
+                validityType,
+                groupType: selectedPlans[index].sku.groupType,
+              },
+            });
+            setSuccessModalVisivle(true);
+          } else {
+            logErrorEvents('Appeared', {
+              groupType: selectedPlans[index].sku.groupType,
+              reason: errorMessage,
+            });
+            setErrorModalVisivle(true);
+          }
+        }}
       >
         <LoaderModal ref={loaderLottieRef} />
       </Modal>

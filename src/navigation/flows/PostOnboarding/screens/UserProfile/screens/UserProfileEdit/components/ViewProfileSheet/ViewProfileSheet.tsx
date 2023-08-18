@@ -35,7 +35,10 @@ const ViewProfileSheet = () => {
 
   return (
     <ScreenFrame>
-      <OutlinedText style={{ alignSelf: 'center' }} variant="h2-pro">
+      <OutlinedText
+        style={{ alignSelf: 'center', paddingBottom: 16 }}
+        variant="h2-pro"
+      >
         View Profile
       </OutlinedText>
       <BottomSheetScrollView
@@ -46,7 +49,7 @@ const ViewProfileSheet = () => {
           compliment={null}
           isSuperLiked={false}
           showUGCBadge={false}
-          url={data.userMedia[0].photoUrl}
+          url={data.userMedia.length > 0 ? data.userMedia[0].photoUrl : ''}
         >
           <BasicUserDetails
             age={getAge(new Date(data.dob))}

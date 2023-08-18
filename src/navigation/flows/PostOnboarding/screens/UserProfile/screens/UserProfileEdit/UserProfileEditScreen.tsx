@@ -94,7 +94,6 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     if (config) {
-      console.log(config.earlyUserModalShown, percentComplete);
       if (!!config && !config.earlyUserModalShown && percentComplete == 100) {
         mutateAsync({ earlyUserModalShown: true });
         setIsEarlyUserModalOpen(true);
@@ -208,8 +207,14 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
         <BottomSheet
           ref={viewProfileRef}
           backgroundStyle={{ backgroundColor: BOTTOM_SHEEET_BG }}
-          handleIndicatorStyle={{ backgroundColor: colors.white }}
           snapPoints={['90%']}
+          handleIndicatorStyle={{
+            backgroundColor: colors.white,
+            width: 60,
+            height: 6,
+            marginTop: 6,
+            marginBottom: 12,
+          }}
         >
           <ViewProfileSheet />
         </BottomSheet>

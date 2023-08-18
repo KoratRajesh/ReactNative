@@ -67,7 +67,22 @@ export enum EventEnum {
   UGCMyMemeScreen = 'UGC My Meme Screen',
   FeedScreen = 'Feed Screen',
   UGCUploadErrorPopup = 'UGC Uplaod Error Popup',
+
+  // profile
+
   MyProfileScreen = 'My Profile Screen',
   VerificationScreen = 'Verification Screen',
   VerificationFailedPrompt = 'Verification Failed Prompt',
+
+  // Monetization
+  SubscriptionCancelPopupReason = 'Other Reason of Subscription Cancellation Pop Up',
+  SubscriptionCancelReasonScreen = 'Subscription Cancel Reason Screen',
+  SubscriptionDetailsScreen = 'Subscription Details Screen',
+  PremiumScreen = 'Premium Screen',
+  PaymentFailedPopup = 'Payment Failed Popup',
+  PaymentSuccessPopup = 'Payment Success Popup',
+  PurchaseOptionsScreen = 'Purchase Options Screen',
+
+  // Rizz center
+  RizzCenter = 'Rizz Center',
 }

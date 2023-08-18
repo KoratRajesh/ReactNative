@@ -43,7 +43,6 @@ const Form = ({ phoneNumber }: Props) => {
     const unsubscribe = listenToFirebaseAuthState(async (user) => {
       if (user && isFocused && !signingInData.isSigningIn) {
         try {
-          console.log('user', user);
           setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
 
           // setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
