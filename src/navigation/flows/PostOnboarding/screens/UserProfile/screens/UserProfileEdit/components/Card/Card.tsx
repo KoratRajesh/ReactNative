@@ -170,8 +170,12 @@ const Card = ({ routeToProfileVerification }: Props) => {
       <Modal transparent animationType="fade" visible={showRejectedModal}>
         <GenericModal
           description="Please update your profile with photos that match your face"
-          imageSource={user?.userMedia[0].photoUrl}
           mainHeading="Verification rejected"
+          imageSource={
+            (user?.userMedia?.length ?? 0) > 0
+              ? user?.userMedia[0].photoUrl
+              : ''
+          }
           onClose={() => {
             setShowRejectedModal(false);
           }}

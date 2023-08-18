@@ -12,7 +12,8 @@ const PhotoReinstateModal = ({ onPressClose }) => {
   const url = useRef<string | undefined>();
 
   if (url.current === undefined) {
-    url.current = user?.userMedia[0].photoUrl;
+    url.current =
+      user?.userMedia?.length ?? 0 > 0 ? user?.userMedia[0].photoUrl : '';
   }
 
   const width = Dimensions.get('screen').width;
