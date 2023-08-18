@@ -125,6 +125,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   if (!ugcMemes || !data) {
     return <ScreenFrame />;
   }
+  console.log(isFetchingNextPage);
 
   return (
     <BottomSheetProvider>
@@ -178,7 +179,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
             </View>
             <Show
               fallback={<MemeListFallback onAddMemes={onAddMemes} />}
-              when={ugcMemes.length > 0 || !isFetchingNextPage}
+              when={ugcMemes.length > 0 || isFetchingNextPage}
             >
               <FlatList
                 ref={scrollRef}

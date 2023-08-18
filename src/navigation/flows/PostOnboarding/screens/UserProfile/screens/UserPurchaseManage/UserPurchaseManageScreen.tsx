@@ -54,7 +54,7 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
     autoRenewEnabled,
     renewalDate,
   } = data.premiumDetails;
-
+  console.log(autoRenewEnabled);
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyles]}>
@@ -85,7 +85,7 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
             source={require('@images/user-profile/Calendar.webp')}
             title={`${autoRenewEnabled ? 'Renewal' : 'Expiry'} date`}
             value={
-              autoRenewEnabled
+              !autoRenewEnabled
                 ? subscriptionEndDate.split(',')[0]
                 : renewalDate.split(',')[0]
             }

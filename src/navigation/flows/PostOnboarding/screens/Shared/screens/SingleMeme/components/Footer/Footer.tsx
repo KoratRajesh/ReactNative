@@ -8,6 +8,7 @@ import {
 import { colors, dimensions } from '@foundation';
 import {
   useBookmarkMemeMutation,
+  useBookmarkQuery,
   useDeleteBookmarkMutation,
   useSwipeableContent,
 } from '@hooks';
@@ -19,6 +20,8 @@ import { View, Pressable } from 'react-native';
 import { styles } from './styles';
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useNavigation } from '@react-navigation/native';
+import { NavigationProp } from '../../types';
 
 const Footer = ({ meme, deleteMeme }: Props) => {
   const { showSheet } = useMemeShareSheet();
@@ -37,7 +40,17 @@ const Footer = ({ meme, deleteMeme }: Props) => {
   });
 
   const isBookmarked = bookmark || (feedMeme?.isBookmarked ?? false);
-  const saveBookmarkMutation = useBookmarkMemeMutation({});
+  const { refetch: fetchBookmarks } = useBookmarkQuery();
+  const { canGoBack, goBack } = useNavigation<NavigationProp>();
+
+  const navigateToPrevScreen = () => {
+    if (canGoBack()) {
+      goBack();
+    }
+  };
+  const saveBookmarkMutation = useBookmarkMemeMutation({
+    onSuccess: () => fetchBookmarks(),
+  });
   const deleteBookmarkMutation = useDeleteBookmarkMutation({});
 
   const client = useQueryClient();
@@ -49,6 +62,7 @@ const Footer = ({ meme, deleteMeme }: Props) => {
         deleteBookmarkMutation.mutateAsync({
           bookmarkId: feedMeme?.bookmarkId ?? -1,
         });
+        navigateToPrevScreen();
         client.setQueryData(
           QueryKeyGenerator.SwipeableMemes(),
           (oldData: any) => {
@@ -99,6 +113,7 @@ const Footer = ({ meme, deleteMeme }: Props) => {
         deleteBookmarkMutation.mutateAsync({
           bookmarkId: meme?.bookmarkId ?? -1,
         });
+        navigateToPrevScreen();
       } else {
         await saveBookmarkMutation.mutateAsync({
           postId: id ?? -1,
