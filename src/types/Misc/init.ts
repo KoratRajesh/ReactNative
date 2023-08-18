@@ -45,6 +45,9 @@ interface UserAppConfig {
   notificationInterventionShown: boolean;
   chatInterventionShown: boolean;
   editProfileInterventionShown: boolean;
+  firstMatchShown: boolean;
+  firstSchmoozedYouShown: boolean;
+  schmoozedYouChatroomId: string;
 }
 
 interface Chat {

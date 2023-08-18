@@ -20,10 +20,13 @@ import {
   SharedScreen,
   MatchRizzScreen,
 } from './screens';
+/**
+ *
+ */
+import { ToastProvider, useQueryClient } from '@providers';
+import { finishTransaction, getPendingPurchasesIOS } from 'react-native-iap';
 
-import { ToastProvider } from '@providers';
-
-import { Toast } from '@components';
+import { BottomSheetProvider, Toast } from '@components';
 import * as RNUxcam from 'react-native-ux-cam';
 
 import navigatorOptions from '../navigatorOptions';
@@ -31,18 +34,21 @@ import navigatorOptions from '../navigatorOptions';
 import type { PostOnboardingFlowStackParamList } from './types';
 import { useCallback, useEffect } from 'react';
 import {
+  InterventionQueryData,
   useAuth,
   useFetchInitData,
   useMatchSuggestionsQuery,
   useOnboardingStatus,
   useUserDetailsQuery,
+  useVerifyPendingPurchasesMutation,
 } from '@hooks';
 import { AnalyticsManager, NotificationManager } from '@managers';
 import { MemeSwipeFUE } from './screens/MemeSwipeFUE';
 import Monetization from './screens/Monetization';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
-import { NotificationHandler } from '@utils';
+import { NotificationHandler, QueryKeyGenerator } from '@utils';
 import { useNavigation } from '@react-navigation/native';
+import { Platform } from 'react-native';
 
 type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
@@ -53,6 +59,8 @@ const PostOnboardingFlowStack =
 const PostOnboardingFlow = () => {
   const authToken = useAuth((auth) => auth.token);
   const { isWhitelistedUser } = useOnboardingStatus();
+  const { mutate } = useVerifyPendingPurchasesMutation({});
+
   const navigation = useNavigation<NavigationProp>();
   const { data: userId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
@@ -78,6 +86,7 @@ const PostOnboardingFlow = () => {
       AnalyticsManager.setInviteLink(userId);
     }
   }, [userId]);
+  console.log(userId);
 
   const updateFCMToken = useCallback(async () => {
     const status = await NotificationManager.requestPermission();
@@ -98,7 +107,49 @@ const PostOnboardingFlow = () => {
   const { refetch } = useUserDetailsQuery();
 
   const { refetch: refetchMatches } = useMatchSuggestionsQuery();
+  const handlePendingPurchases = () => {
+    if (Platform.OS === 'ios') {
+      getPendingPurchasesIOS().then(async (purchases) => {
+        if (purchases.length === 0) {
+          return;
+        }
+        const transactionsList: {
+          product_id: string;
+          transaction_date: number;
+          transaction_id: string | undefined;
+        }[] = [];
+        purchases.forEach(async (purchase) => {
+          const transactionDetails = {
+            product_id: purchase.productId,
+            transaction_date: purchase.transactionDate,
+            transaction_id: purchase.transactionId,
+          };
+          transactionsList.push(transactionDetails);
+        });
+        try {
+          const appStoreMutationResult = await mutate({
+            payload: {
+              transaction_details: transactionsList,
+            },
+          });
+          console.log('appStoreMutation Result:', appStoreMutationResult);
+        } catch (error) {
+          console.error('appStoreMutation Error:', error);
+        }
+        purchases.forEach(async (purchase) => {
+          try {
+            await finishTransaction({
+              purchase,
+            });
+          } catch (error) {
+            console.log('finishTransaction Error:', error);
+          }
+        });
+      });
+    }
+  };
   useEffect(() => {
+    handlePendingPurchases();
     NotificationHandler({
       onMessage: (message) => {
         handleOnMessage(message);
@@ -110,6 +161,7 @@ const PostOnboardingFlow = () => {
         handleGetInitialNotification(message);
       },
     });
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -150,12 +202,49 @@ const PostOnboardingFlow = () => {
       });
     }
   };
+  const client = useQueryClient();
 
   const handleOnMessage = (message: FirebaseMessagingTypes.RemoteMessage) => {
     if (!message.data) return;
 
     if (message.data && message.data['is_profile_verification_complete']) {
       refetch();
+    }
+    if (message.data['is_intervention']) {
+      switch (message.data['intervention_type']) {
+        case 'CHAT':
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showChatIntervention: true,
+              };
+            }
+          );
+          break;
+        case 'NOTIFICATION':
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showNotificationIntervention: true,
+              };
+            }
+          );
+          break;
+        case 'PROFILE_EDIT':
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showEditProfileIntervention: true,
+              };
+            }
+          );
+      }
     } else if (message.data['type']) {
       const type = message.data['type'];
       switch (type) {
@@ -204,88 +293,91 @@ const PostOnboardingFlow = () => {
       }
     }
   };
+
   // post onboarding init
   useFetchInitData();
 
   return (
-    <ToastProvider toastComponent={Toast}>
-      <PostOnboardingFlowStack.Navigator
-        initialRouteName={isWhitelistedUser ? 'Home' : 'Invite'}
-        screenOptions={navigatorOptions}
-      >
-        <PostOnboardingFlowStack.Screen
-          component={AllChatsScreen}
-          name="AllChats"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={ArchivedChatsScreen}
-          name="ArchivedChats"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={ChatMessagesScreen}
-          name="ChatMessages"
-        />
-        <PostOnboardingFlowStack.Screen component={HomeScreen} name="Home" />
-        <PostOnboardingFlowStack.Screen
-          component={Monetization}
-          name="Monetization"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={MatchProfileScreen}
-          name="MatchProfile"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={MatchSuccessScreen}
-          name="MatchSuccess"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={MatchRizzScreen}
-          name="MatchRizz"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={MatchSuggestionScreen}
-          name="MatchSuggestion"
-          options={{
-            animation: 'slide_from_bottom',
-            // presentation: 'fullScreenModal',
-            animationDuration: 300,
-            gestureEnabled: false,
-          }}
-        />
-        <PostOnboardingFlowStack.Screen
-          component={MemeSwipeFUE}
-          name="MemeSwipeFUE"
-          options={{
-            presentation: 'transparentModal',
-          }}
-        />
-        <PostOnboardingFlowStack.Screen
-          component={MemePreferencesScreen}
-          name="MemePreferences"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={SettingsScreen}
-          name="Settings"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={UserProfileScreen}
-          name="UserProfile"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={InviteFlowScreen}
-          name="Invite"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={ProfileVerificationScreen}
-          name="ProfileVerification"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={SharedScreen}
-          name="Shared"
-        />
-        <PostOnboardingFlowStack.Screen component={UGCScreen} name="UGC" />
-      </PostOnboardingFlowStack.Navigator>
-    </ToastProvider>
+    <BottomSheetProvider>
+      <ToastProvider toastComponent={Toast}>
+        <PostOnboardingFlowStack.Navigator
+          initialRouteName={isWhitelistedUser ? 'Home' : 'Invite'}
+          screenOptions={navigatorOptions}
+        >
+          <PostOnboardingFlowStack.Screen
+            component={AllChatsScreen}
+            name="AllChats"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={ArchivedChatsScreen}
+            name="ArchivedChats"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={ChatMessagesScreen}
+            name="ChatMessages"
+          />
+          <PostOnboardingFlowStack.Screen component={HomeScreen} name="Home" />
+          <PostOnboardingFlowStack.Screen
+            component={Monetization}
+            name="Monetization"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={MatchProfileScreen}
+            name="MatchProfile"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={MatchSuccessScreen}
+            name="MatchSuccess"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={MatchRizzScreen}
+            name="MatchRizz"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={MatchSuggestionScreen}
+            name="MatchSuggestion"
+            options={{
+              animation: 'slide_from_bottom',
+              // presentation: 'fullScreenModal',
+              animationDuration: 300,
+              gestureEnabled: false,
+            }}
+          />
+          <PostOnboardingFlowStack.Screen
+            component={MemeSwipeFUE}
+            name="MemeSwipeFUE"
+            options={{
+              presentation: 'transparentModal',
+            }}
+          />
+          <PostOnboardingFlowStack.Screen
+            component={MemePreferencesScreen}
+            name="MemePreferences"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={SettingsScreen}
+            name="Settings"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={UserProfileScreen}
+            name="UserProfile"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={InviteFlowScreen}
+            name="Invite"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={ProfileVerificationScreen}
+            name="ProfileVerification"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={SharedScreen}
+            name="Shared"
+          />
+          <PostOnboardingFlowStack.Screen component={UGCScreen} name="UGC" />
+        </PostOnboardingFlowStack.Navigator>
+      </ToastProvider>
+    </BottomSheetProvider>
   );
 };
 

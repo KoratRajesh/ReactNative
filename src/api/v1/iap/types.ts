@@ -51,9 +51,26 @@ interface VerifyPurchaseAppStorePayload extends BaseAPIPayload {
     };
   };
 }
+interface VerifyPendingPurchasePayload extends BaseAPIPayload {
+  payload: {
+    transaction_details: {
+      transaction_id: string | undefined;
+      product_id: string;
+      transaction_date: number;
+    }[];
+  };
+}
 
 interface FinishTransactionResponse {
   success: boolean;
+}
+
+interface VerifyPendingPurchaseResponse {
+  success: boolean;
+  data: {
+    result: Record<string, string>[];
+    purchased_item_details: PurchasedItemDetailsRaw;
+  };
 }
 
 interface VerifyPurchaseResponse {
@@ -69,4 +86,6 @@ export {
   VerifyPurchaseResponse,
   FinishTransactionResponse,
   VerifyPurchasePlayStorePayload,
+  VerifyPendingPurchasePayload,
+  VerifyPendingPurchaseResponse,
 };

@@ -88,11 +88,6 @@ const usePurchaseHandler = (
   );
 
   const { mutateAsync: appStoreMutation } = useVerifyPurchaseAppStoreMutation({
-    onSuccess: () => {
-      if (onSuccess) {
-        onSuccess();
-      }
-    },
     onError: () => {
       if (onError) {
         onError(
@@ -128,7 +123,6 @@ const usePurchaseHandler = (
       const payload = {
         product_details: productDetails,
         transaction_details: transactionDetails,
-        orderDetails,
       };
       if (Platform.OS === 'ios') {
         await appStoreMutation({
@@ -151,6 +145,9 @@ const usePurchaseHandler = (
             purchase,
             isConsumable: selectedPlan.sku.type === 'CONSUMABLE',
           });
+          if (onSuccess) {
+            onSuccess();
+          }
           finishTransactionMutation({ payload });
         } catch (e) {
           console.log('finish transaction error', e);
@@ -167,6 +164,7 @@ const usePurchaseHandler = (
       finishTransaction,
       finishTransactionMutation,
       onError,
+      onSuccess,
       playStoreMutation,
       selectedPlan,
     ]

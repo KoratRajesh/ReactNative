@@ -56,6 +56,9 @@ const ViewProfileSheet = () => {
             isVerified={data.isProfileVerified}
             name={data.firstName}
             pronouns={data.pronouns}
+            onClickVerifiedBadge={() => {
+              //TODO handle click on badge
+            }}
           />
         </ProfilePicTile>
         <Show when={!!profession.Work || !!profession.College}>

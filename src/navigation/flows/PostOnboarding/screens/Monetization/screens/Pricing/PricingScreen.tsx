@@ -10,6 +10,7 @@ import {
   ForwardIcon,
   ScreenFrame,
   Show,
+  StyledText,
   TextButton,
 } from '@components';
 
@@ -71,7 +72,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [bulletYOffset, setBulletYOffset] = useState(0);
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [isPlanChanged, setIsPlanChanged] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState<string>();
 
   const logErrorEvents = (
     eventName: string,
@@ -189,6 +190,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   );
 
   const onPressPurchase = useCallback(() => {
+    setIsPlanChanged(true);
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label
     );
@@ -197,7 +199,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       validityCount,
       validityType,
     });
-    setIsPlanChanged(true);
+    // setIsPlanChanged(true);
     setLoading(true);
     const currentPlan = selectedPlans[index];
     if (currentPlan.sku.type === 'SUBSCRIPTION') {
@@ -286,6 +288,24 @@ const PricingScreen = ({ navigation, route }: Props) => {
         </Show>
       </View>
       <View style={styles.buttonWrapper}>
+        <Show
+          when={
+            selectedPlans[index]
+              ? selectedPlans[index].sku.type != 'CONSUMABLE'
+              : false
+          }
+        >
+          <StyledText
+            variant="b2-m"
+            style={{
+              color: colors.onyxBlue,
+              textAlign: 'center',
+              marginVertical: 20,
+            }}
+          >
+            This is a recurring subscription that you can cancel anytime
+          </StyledText>
+        </Show>
         <BaseButton
           isLoading={loading}
           variant="white"
@@ -325,15 +345,17 @@ const PricingScreen = ({ navigation, route }: Props) => {
       {/* {errorModalVisivle ? <View style={styles.errorModal} /> : null} */}
       <PaymentErrorModal
         ref={errorLottieRef}
-        errorMessage={errorMessage}
+        errorMessage={errorMessage as string}
         isModalVisible={errorModalVisivle}
         onShow={() => errorLottieRef.current?.play()}
         onClose={() => {
           logErrorEvents('Retry Button', {
             groupType: selectedPlans[index].sku.groupType,
-            reason: errorMessage,
+            reason: errorMessage as string,
           });
+          setIsPlanChanged(false);
           setErrorModalVisivle(false);
+          setErrorMessage(undefined);
         }}
       />
 
@@ -342,13 +364,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
         transparent
         animationType="fade"
         visible={successModalVisivle}
+        onDismiss={() => navigateToPrevScreen()}
         onShow={() => successLottieRef.current?.play()}
       >
         <PaymentSuccessModal
           ref={successLottieRef}
           onAnimationFinish={() => {
             setSuccessModalVisivle(false);
-            navigateToPrevScreen();
           }}
         />
       </Modal>

@@ -15,6 +15,7 @@ export interface Props {
   isOnTop?: boolean;
   data: MatchData;
   onAction: (type: MatchReaction) => Promise<void>;
+  count?: number;
   openUgcSheet: () => void;
   variant: 'green' | 'blue';
   navigateToRizz: (component: ScrollToComponent, index?: number) => void;

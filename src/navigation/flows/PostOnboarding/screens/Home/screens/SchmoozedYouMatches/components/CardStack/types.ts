@@ -20,4 +20,5 @@ export interface SwipeableCardProps {
   position: number;
   onSwipe?: (status: string) => void;
   openUgcSheet: () => void;
+  count?: number;
 }

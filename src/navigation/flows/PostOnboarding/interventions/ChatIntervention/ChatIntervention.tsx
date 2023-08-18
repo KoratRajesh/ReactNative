@@ -1,6 +1,10 @@
 import { View, Pressable } from 'react-native';
 import { StyledText, BaseButton } from '@components';
-import { useChatListQuery, useUserDetailsQuery } from '@hooks';
+import {
+  useChatListQuery,
+  useFetchInitData,
+  useUserDetailsQuery,
+} from '@hooks';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { Image } from 'expo-image';
@@ -15,21 +19,27 @@ const ChatInterventionContent = ({
   closeModal: () => void;
   routeToChatroom: (chatroomId: string) => void;
 }) => {
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+    notifyOnChangeProps: ['data'],
+  });
   const { data } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'empty',
   });
 
-  const firstChatroom = data ? data[0] : null;
+  const chatroom = data?.filter(
+    (chatroom) => chatroom.chatRoomId === config?.schmoozedYouChatroomId
+  )[0];
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
-  const otherUser = firstChatroom?.userList.filter(
+  const otherUser = chatroom?.userList.filter(
     (user) => user.userId !== userId
   )[0];
 
-  const msLeft = (firstChatroom?.createdOn ?? 0) + MS_IN_TWO_DAYS - Date.now();
+  const msLeft = (chatroom?.createdOn ?? 0) + MS_IN_TWO_DAYS - Date.now();
 
   const hoursLeft = Math.round(msLeft / MS_IN_HOUR);
 
@@ -125,7 +135,7 @@ const ChatInterventionContent = ({
               />
             }
             onPress={() => {
-              routeToChatroom(firstChatroom?.chatRoomId ?? '');
+              routeToChatroom(chatroom?.chatRoomId ?? '');
             }}
           />
         </View>

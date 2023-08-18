@@ -35,18 +35,20 @@ import { HeaderProfileButton, PhotoRejectedModal } from '../../components';
 
 import { MemeShareSheetProvider, useMemeShareSheet } from './providers';
 import { useQueryClient } from '@providers';
-
+import messaging from '@react-native-firebase/messaging';
 import {
+  InterventionQueryData,
   useAppAvailabilityStatusQuery,
-  useChatListQuery,
   useFetchInitData,
   useFetchMemeOfficerData,
   useForceUpdateQuery,
   useInitDataMutation,
   useMatchEquationQuery,
+  useMatchSuggestionsQuery,
   useScreenshotMemeMutation,
   useSwipeableContent,
   useSwipeContentMutation,
+  useUserDetailsPercentComplete,
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
@@ -76,11 +78,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { addScreenshotListener } from 'react-native-detector';
 import appsFlyer from 'react-native-appsflyer';
 import { RejectedVerificationModal } from './components';
-import {
-  ChatInterventionContent,
-  EditProfileIntervention,
-  NotificationIntervention,
-} from '@navigation/flows/PostOnboarding/interventions';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -91,7 +88,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const createHandleRef = useRef<BottomSheetRef>(null);
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[10]) };
-
+  const { mutateAsync } = useInitDataMutation();
   const { mutate: screenshotMutate } = useScreenshotMemeMutation({});
   const {
     data: appAvailabilityStatus,
@@ -120,6 +117,73 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   }, [isFocused]);
 
   const appState = useRef(AppState.currentState);
+
+  const { percentComplete } = useUserDetailsPercentComplete();
+
+  const client = useQueryClient();
+  const { data: matches } = useMatchSuggestionsQuery();
+
+  useEffect(() => {
+    if (matches?.schmoozedYouMatchList?.length ?? 0 > 0) {
+      mutateAsync({ firstSchmoozedYouShown: true });
+    }
+    if (config?.firstMatchShown || config?.firstSchmoozedYouShown) {
+      if (!config) return;
+      messaging()
+        .hasPermission()
+        .then((status) => {
+          if (status === messaging.AuthorizationStatus.DENIED) {
+            if (!config.notificationInterventionShown) {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showNotificationIntervention: true,
+                  };
+                }
+              );
+              mutateAsync({
+                notificationInterventionShown: true,
+              });
+            }
+          } else if (percentComplete < 70) {
+            if (!config.editProfileInterventionShown) {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showEditProfileIntervention: true,
+                  };
+                }
+              );
+              mutateAsync({ editProfileInterventionShown: true });
+            }
+          }
+        });
+    } else if (config?.schmoozedYouChatroomId) {
+      if (!config.chatInterventionShown) {
+        mutateAsync({ chatInterventionShown: true });
+        client.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showChatIntervention: true,
+            };
+          }
+        );
+      }
+    }
+  }, [
+    client,
+    config,
+    isFocused,
+    matches?.schmoozedYouMatchList.length,
+    mutateAsync,
+    percentComplete,
+  ]);
 
   const handleAppState = (status) => {
     if (appState.current.match(/inactive|background/) && status === 'active') {
@@ -152,8 +216,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   }, []);
 
   const { data: user } = useUserDetailsQuery();
-
-  const { mutateAsync } = useInitDataMutation();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -194,8 +256,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       params: { canGoBack: true },
     });
   };
-
-  const notificationInterventionRef = useRef<BottomSheetRef>(null);
 
   const { data: forceUpdate } = useForceUpdateQuery();
 
@@ -238,10 +298,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       }
     }
   };
-
-  const [showChatIntervention, setShowChatIntervention] = useState(false);
-
-  const [editProfileModal, setEditProfileModal] = useState(false);
 
   const [currentMeme, setCurrentMeme] = useState<MemeSwipeableItem | null>();
 
@@ -384,9 +440,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
                 residualTime={residualTime}
                 setComingSoonModalVisible={setComingSoonModalVisible}
                 trackingTime={trackingTime}
-                showChatIntervention={() => {
-                  setShowChatIntervention(true);
-                }}
                 onLongPress={onLongPressMeme}
                 onPress={onPressMeme}
               />
@@ -538,51 +591,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         />
       </Modal>
 
-      <BottomSheet ref={notificationInterventionRef}>
-        <NotificationIntervention
-          closeSheet={() => {
-            notificationInterventionRef.current?.dismiss();
-          }}
-        />
-      </BottomSheet>
-
-      <Modal
-        transparent
-        animationType="fade"
-        visible={showChatIntervention ? isFocused : false}
-      >
-        <ChatInterventionContent
-          closeModal={() => {
-            setShowChatIntervention(false);
-          }}
-          routeToChatroom={(chatroom) => {
-            setShowChatIntervention(false);
-            navigation.navigate('ChatMessages', {
-              screen: 'NonCSChatMessagesList',
-              params: {
-                chatRoomId: chatroom,
-              },
-            });
-          }}
-        />
-      </Modal>
-      <Modal
-        transparent
-        animationType="fade"
-        visible={editProfileModal ? isFocused : false}
-      >
-        <EditProfileIntervention
-          onClickEdit={() => {
-            setEditProfileModal(false);
-            navigation.navigate('UserProfile', {
-              screen: 'UserProfileEdit',
-            });
-          }}
-          onClose={() => {
-            setEditProfileModal(false);
-          }}
-        />
-      </Modal>
       <Modal transparent animationType="fade" visible={comingSoonModalVisible}>
         <ComingSoonModal onClose={() => setComingSoonModalVisible(false)} />
       </Modal>
@@ -643,23 +651,18 @@ const ContentContainer = ({
   residualTime,
   trackingTime,
   setComingSoonModalVisible,
-  showChatIntervention,
 }: {
   onLongPress: (item: MemeSwipeableItem) => void;
   onPress: (item: MemeSwipeableItem) => void;
   residualTime: React.MutableRefObject<number>;
   trackingTime: React.MutableRefObject<Date>;
   setComingSoonModalVisible: React.Dispatch<React.SetStateAction<boolean>>;
-  showChatIntervention: () => void;
 }) => {
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataList = data?.list ?? [];
   const queryClient = useQueryClient();
   let backgroundTime = new Date();
-  const { data: chatlist } = useChatListQuery({
-    chatListType: 'matchesAndOutreach',
-    chatRoomType: 'empty',
-  });
+
   const { data: matchEquationData } = useMatchEquationQuery();
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
@@ -668,12 +671,6 @@ const ContentContainer = ({
     onMutate: () => {
       if (dataList.length <= MIN_MEMES_COUNT && !isFetching) {
         refetch();
-      }
-      if (!config?.chatInterventionShown) {
-        if (chatlist?.length ?? 0 > 0) {
-          showChatIntervention();
-          mutateAsync({ chatInterventionShown: true });
-        }
       }
 
       if (

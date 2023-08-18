@@ -14,9 +14,19 @@ import {
 } from './screens';
 
 import { TabBar, TabBarProps } from './components';
-import { BottomSheetProvider, ScreenFrame } from '@components';
+import {
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  ScreenFrame,
+} from '@components';
 
-import { useChatListQuery, useMatchSuggestionsQuery } from '@hooks';
+import {
+  InterventionQueryData,
+  useChatListQuery,
+  useInterventionDataQuery,
+  useMatchSuggestionsQuery,
+} from '@hooks';
 
 import styles from './styles';
 
@@ -25,6 +35,17 @@ import type {
   MatchSuggestionListenerProps,
   Props,
 } from './types';
+import { useIsFocused } from '@react-navigation/native';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ChatInterventionContent,
+  EditProfileIntervention,
+  NotificationIntervention,
+} from '../../interventions';
+import { Modal } from 'react-native';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import messaging from '@react-native-firebase/messaging';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -57,6 +78,60 @@ const HomeScreen = ({ navigation }: Props) => {
     navigation.navigate('MatchSuggestion');
   };
 
+  const isFocused = useIsFocused();
+
+  const notificationInterventionRef = useRef<BottomSheetRef>(null);
+  const [showChatIntervention, setShowChatIntervention] = useState(false);
+
+  const [editProfileModal, setEditProfileModal] = useState(false);
+
+  const client = useQueryClient();
+
+  const { data: interventionData } = useInterventionDataQuery();
+
+  useEffect(() => {
+    if (interventionData?.showChatIntervention) {
+      setShowChatIntervention(true);
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showChatIntervention: false,
+          };
+        }
+      );
+    } else if (interventionData?.showEditProfileIntervention) {
+      setEditProfileModal(true);
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showEditProfileIntervention: false,
+          };
+        }
+      );
+    } else if (interventionData?.showNotificationIntervention) {
+      messaging()
+        .hasPermission()
+        .then((status) => {
+          if (status === messaging.AuthorizationStatus.DENIED) {
+            notificationInterventionRef.current?.present();
+            client.setQueryData(
+              QueryKeyGenerator.Intervention(),
+              (data: InterventionQueryData) => {
+                return {
+                  ...data,
+                  showNotificationIntervention: false,
+                };
+              }
+            );
+          }
+        });
+    }
+  }, [client, interventionData]);
+
   return (
     <>
       <BottomSheetProvider>
@@ -81,6 +156,51 @@ const HomeScreen = ({ navigation }: Props) => {
             <HomeScreenTabs.Screen component={ChatListScreen} name="ChatList" />
           </HomeScreenTabs.Navigator>
         </ScreenFrame>
+        <BottomSheet ref={notificationInterventionRef}>
+          <NotificationIntervention
+            closeSheet={() => {
+              notificationInterventionRef.current?.dismiss();
+            }}
+          />
+        </BottomSheet>
+
+        <Modal
+          transparent
+          animationType="fade"
+          visible={showChatIntervention ? isFocused : false}
+        >
+          <ChatInterventionContent
+            closeModal={() => {
+              setShowChatIntervention(false);
+            }}
+            routeToChatroom={(chatroom) => {
+              setShowChatIntervention(false);
+              navigation.navigate('ChatMessages', {
+                screen: 'NonCSChatMessagesList',
+                params: {
+                  chatRoomId: chatroom,
+                },
+              });
+            }}
+          />
+        </Modal>
+        <Modal
+          transparent
+          animationType="fade"
+          visible={editProfileModal ? isFocused : false}
+        >
+          <EditProfileIntervention
+            onClickEdit={() => {
+              setEditProfileModal(false);
+              navigation.navigate('UserProfile', {
+                screen: 'UserProfileEdit',
+              });
+            }}
+            onClose={() => {
+              setEditProfileModal(false);
+            }}
+          />
+        </Modal>
       </BottomSheetProvider>
       <MatchSuggestionListener
         onSuggestionReceived={showMatchSuggestionModal}

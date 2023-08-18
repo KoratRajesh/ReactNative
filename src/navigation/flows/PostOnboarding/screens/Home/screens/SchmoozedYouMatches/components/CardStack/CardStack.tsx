@@ -3,7 +3,12 @@ import { ActivityIndicator, Dimensions, View, ViewStyle } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 import { PendingMatchCard } from '../../../../../../components';
-import { MatchSuggestionsQueryData, useReactToMatchMutation } from '@hooks';
+import {
+  MatchSuggestionsQueryData,
+  useFetchInitData,
+  useInitDataMutation,
+  useReactToMatchMutation,
+} from '@hooks';
 
 import styles from './styles';
 
@@ -24,6 +29,12 @@ const CardStack = ({ list, onSwipe, openUgcSheet }: Props) => {
   const actionRef = useRef<string>('');
   const queryClient = useQueryClient();
   const { mutate } = useReactToMatchMutation({});
+
+  const { mutateAsync } = useInitDataMutation();
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+    notifyOnChangeProps: ['data'],
+  });
 
   const animationStyle: TAnimationStyle = useCallback(
     (value: number) => {
@@ -64,6 +75,8 @@ const CardStack = ({ list, onSwipe, openUgcSheet }: Props) => {
       status: actionRef.current as MatchReaction,
       userActions: { isSuperliked: actionRef.current === 'superlike' },
     });
+    if (!config?.schmoozedYouChatroomId)
+      mutateAsync({ schmoozedYouChatroomId: item.matchDetails.chatroomId });
   };
 
   return (
@@ -83,6 +96,7 @@ const CardStack = ({ list, onSwipe, openUgcSheet }: Props) => {
           return (
             <SwipeableCard
               // TODO: correct it later
+              count={list.length}
               data={item}
               openUgcSheet={openUgcSheet}
               position={index}
@@ -100,6 +114,7 @@ export const SwipeableCard = ({
   data,
   position,
   onSwipe,
+  count,
   openUgcSheet,
 }: SwipeableCardProps) => {
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
@@ -124,6 +139,7 @@ export const SwipeableCard = ({
 
   return (
     <PendingMatchCard
+      count={count}
       data={data}
       isOnTop={position === 0}
       openUgcSheet={openUgcSheet}
@@ -134,6 +150,9 @@ export const SwipeableCard = ({
           component: component,
           // index: 2,
         });
+      }}
+      openVerifiedSheet={() => {
+        //TODO ADD VERIFIED SHEET
       }}
       onAction={reactToMatch}
     />
