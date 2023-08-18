@@ -49,7 +49,7 @@ const ViewProfileSheet = () => {
           compliment={null}
           isSuperLiked={false}
           showUGCBadge={false}
-          url={data.userMedia[0].photoUrl}
+          url={data.userMedia.length > 0 ? data.userMedia[0].photoUrl : ''}
         >
           <BasicUserDetails
             age={getAge(new Date(data.dob))}

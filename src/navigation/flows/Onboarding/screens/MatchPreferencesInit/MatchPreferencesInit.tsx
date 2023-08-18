@@ -73,7 +73,7 @@ const MatchPreferencesInit = ({ navigation }: Props) => {
           <Animated.View style={[styles.videoWrapper, videoWrapperStyle]}>
             <Image
               contentFit="cover"
-              source={require('@gif/meme-vibe-screen/pepe-love-pepe-universe.gif')}
+              source={require('@gif/meme-vibe-screen/dating.gif')}
               style={styles.gif}
             />
           </Animated.View>
