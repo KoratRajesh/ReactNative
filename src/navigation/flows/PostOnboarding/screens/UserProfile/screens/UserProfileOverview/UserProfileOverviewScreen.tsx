@@ -36,7 +36,6 @@ import { useRef, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
-import { formatDate } from '../../utils';
 
 // Duration of each frame if the app is run in 60 FPS.
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -190,10 +189,11 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
               <Pressable onPress={onPressPremiumCard}>
                 <PremiumCard
                   hasPremium={availableItems?.hasPremium ?? false}
-                  activeUntil={formatDate(
-                    availableItems?.premiumDetails
-                      ?.subscriptionEndDate as string
-                  )}
+                  activeUntil={
+                    availableItems?.premiumDetails?.subscriptionEndDate.split(
+                      ','
+                    )[0] as string
+                  }
                 />
               </Pressable>
               <MonetizationCard

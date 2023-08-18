@@ -38,6 +38,7 @@ const PendingMatchCard = ({
   onAction,
   openUgcSheet,
   navigateToRizz,
+  count,
 }: // navigateToRizz,
 Props) => {
   const [showRive, setShowRive] = useState(false);
@@ -187,7 +188,7 @@ Props) => {
           onTouchStart={onTouchStart}
         >
           <Show when={variant === 'blue'}>
-            <CountBadge count={4 ?? 0} />
+            <CountBadge count={count ?? 0} />
           </Show>
 
           <CardContent

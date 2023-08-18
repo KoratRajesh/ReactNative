@@ -55,12 +55,14 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
         <View
           style={{
             position: 'absolute',
-            backgroundColor: colors.red,
-            height: dimensions[2],
-            width: dimensions[2],
+            backgroundColor: colors.cinnabarRed,
+            borderColor: colors.tidalGreen,
+            borderWidth: 1.6,
+            height: dimensions[3],
+            width: dimensions[3],
             borderRadius: borderRadii['full'],
-            top: dimensions[0],
-            right: dimensions[0],
+            top: -2,
+            right: -1,
           }}
         />
       )}

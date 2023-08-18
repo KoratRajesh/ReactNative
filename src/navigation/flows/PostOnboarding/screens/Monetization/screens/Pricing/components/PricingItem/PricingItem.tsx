@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Show, StyledText } from '@components';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 
 import PriceTile from '../PriceTile';
 import PremiumCard from '../PremiumCard';
@@ -51,6 +51,7 @@ const PricingItem = ({
       />
     );
   });
+  console.log({ type });
   return (
     <>
       <LinearGradient
@@ -68,14 +69,6 @@ const PricingItem = ({
       <ScrollView contentContainerStyle={styles.pricingWrapper}>
         <StyledText variant="h4">Select a subscription</StyledText>
         {renderedPlans}
-        <Show when={type !== 'CONSUMABLE'}>
-          <StyledText
-            style={{ color: colors.onyxBlue, textAlign: 'center' }}
-            variant="b2-m"
-          >
-            This is a recurring subscription that you can cancel anytime
-          </StyledText>
-        </Show>
       </ScrollView>
     </>
   );
