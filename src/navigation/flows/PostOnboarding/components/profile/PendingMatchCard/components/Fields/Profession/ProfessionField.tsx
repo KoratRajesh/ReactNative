@@ -20,8 +20,12 @@ const ProfessionField = ({ profession, variant }: Props) => {
         <>
           <View style={styles.profession}>
             <Image
-              source={require('@images/common/briefcase.webp')}
               style={styles.fieldIcon}
+              source={
+                variant === 'blue'
+                  ? require('@images/common/briefcase.webp')
+                  : require('@images/common/briefcaseGreen.webp')
+              }
             />
             <View style={styles.professionTextWrapper}>
               <StyledText style={styles.professionTitle} variant="b1-m">
@@ -40,8 +44,12 @@ const ProfessionField = ({ profession, variant }: Props) => {
       <Show when={!!profession.College}>
         <View style={styles.profession}>
           <Image
-            source={require('@images/common/school.webp')}
             style={styles.fieldIcon}
+            source={
+              variant === 'blue'
+                ? require('@images/common/school.webp')
+                : require('@images/common/schoolGreen.webp')
+            }
           />
           <View style={styles.professionTextWrapper}>
             <StyledText style={styles.professionTitle} variant="b1-m">

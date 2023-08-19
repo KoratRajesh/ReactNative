@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   scrollIndicatorWrapper: {
     position: 'absolute',
     right: dimensions[3],
-    top: dimensions[3],
+    top: dimensions[6],
   },
   shadowWrapper: {
     ...Platform.select({

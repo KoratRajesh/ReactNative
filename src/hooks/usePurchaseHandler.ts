@@ -6,7 +6,7 @@ import {
   PurchaseError,
   SubscriptionAndroid,
   SubscriptionPurchase,
-  flushFailedPurchasesCachedAsPendingAndroid,
+  // flushFailedPurchasesCachedAsPendingAndroid,
   getSubscriptions,
   purchaseErrorListener,
   purchaseUpdatedListener,
@@ -22,6 +22,7 @@ import {
 } from './iap';
 import { useUserDetailsQuery } from './userDetails';
 import { getDeviceKey } from '@utils';
+import { useFetchProducts } from './products';
 
 type SelectedPlan = {
   id: string;
@@ -69,6 +70,7 @@ const usePurchaseHandler = (
   onError?: (error: string) => void
 ) => {
   const { finishTransaction, requestPurchase, requestSubscription } = useIAP();
+  const { refetch } = useFetchProducts({});
 
   const { mutateAsync: playStoreMutation } = useVerifyPurchasePlayStoreMutation(
     {
@@ -76,6 +78,7 @@ const usePurchaseHandler = (
         if (onSuccess) {
           onSuccess();
         }
+        refetch();
       },
       onError: () => {
         if (onError) {
@@ -88,6 +91,9 @@ const usePurchaseHandler = (
   );
 
   const { mutateAsync: appStoreMutation } = useVerifyPurchaseAppStoreMutation({
+    onSuccess: () => {
+      refetch();
+    },
     onError: () => {
       if (onError) {
         onError(
@@ -200,18 +206,18 @@ const usePurchaseHandler = (
     let purchaseErrorSubscription = null as EmitterSubscription | null;
 
     if (Platform.OS === 'android') {
-      flushFailedPurchasesCachedAsPendingAndroid()
-        .catch((e) => {
-          console.log('flushing error', e);
-        })
-        .then(() => {
-          purchaseSubscription = purchaseUpdatedListener((purchase) =>
-            handlePayment(purchase)
-          );
-          purchaseErrorSubscription = purchaseErrorListener((error) =>
-            handlePaymentError(error)
-          );
-        });
+      // flushFailedPurchasesCachedAsPendingAndroid()
+      //   .catch((e) => {
+      //     console.log('flushing error', e);
+      //   })
+      //   .then(() => {
+      purchaseSubscription = purchaseUpdatedListener((purchase) =>
+        handlePayment(purchase)
+      );
+      purchaseErrorSubscription = purchaseErrorListener((error) =>
+        handlePaymentError(error)
+      );
+      // });
     } else {
       // TODO: implement for ios
       purchaseSubscription = purchaseUpdatedListener((purchase) =>
@@ -223,17 +229,30 @@ const usePurchaseHandler = (
     }
 
     return () => {
-      purchaseSubscription?.remove();
-      purchaseErrorSubscription?.remove();
+      if (purchaseSubscription) {
+        purchaseSubscription.remove();
+        purchaseSubscription = null;
+      }
+      if (purchaseErrorSubscription) {
+        purchaseErrorSubscription.remove();
+        purchaseErrorSubscription = null;
+      }
     };
   }, [handlePayment, handlePaymentError]);
 
-  const initiatePurchase = (skuId: string) => {
-    console.log('reached initiate purchase');
+  const initiatePurchase = async (skuId: string) => {
+    console.log('reached initiate purchase', selectedPlan);
     const itemSkus = Platform.OS === 'ios' ? { sku: skuId } : { skus: [skuId] };
-    // const uuid = Crypto.randomUUID();
-    requestPurchase({ appAccountToken: userUuid, ...itemSkus });
-    // requestPurchase(itemSkus);
+    const deviceKey = await getDeviceKey();
+    if (Platform.OS === 'android') {
+      await requestPurchase({
+        ...itemSkus,
+        obfuscatedAccountIdAndroid: deviceKey,
+        obfuscatedProfileIdAndroid: userUuid,
+      });
+    } else if (Platform.OS === 'ios') {
+      await requestPurchase({ appAccountToken: userUuid, ...itemSkus });
+    }
   };
 
   const initiateSubscription = async (skuId: string, basePlanId: string) => {
@@ -245,7 +264,7 @@ const usePurchaseHandler = (
       const offerToken = subscription.subscriptionOfferDetails.filter(
         (item) => item.basePlanId === basePlanId
       )[0].offerToken;
-      requestSubscription({
+      await requestSubscription({
         sku: skuId,
         subscriptionOffers: [{ offerToken, sku: skuId }],
         obfuscatedAccountIdAndroid: deviceKey,

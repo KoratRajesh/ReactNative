@@ -88,7 +88,7 @@ const SchmoozedYouSheet = ({
           <Show when={action === 'superlike'}>
             <View
               style={{
-                flex: 1,
+                // flex: 1,
                 padding: 8,
                 flexDirection: 'row',
                 alignItems: 'center',

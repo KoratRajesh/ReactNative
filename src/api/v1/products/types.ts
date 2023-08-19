@@ -51,6 +51,7 @@ export type AvailableItems = {
     entitlementId: number;
     autoRenewEnabled: boolean;
     renewalDate: string;
+    skuId: string;
   };
   hasPremium: boolean;
 };

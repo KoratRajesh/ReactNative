@@ -116,6 +116,7 @@ Props) => {
         properties: { otherUserId: data.otherUserProfile.userId },
       });
     }
+    setIsModalVisible(false);
     onAction('schmooze');
   };
 

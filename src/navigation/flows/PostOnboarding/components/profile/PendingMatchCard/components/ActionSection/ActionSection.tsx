@@ -41,7 +41,7 @@ const ActionSection = ({
         <View style={{ alignSelf: 'center' }}>
           {/* TODO: Add press handler */}
           <TextButton
-            colorScheme="red"
+            colorScheme="black"
             icon={<ForwardIcon size={dimensions[3]} />}
             label="Report profile"
             onPress={() => {

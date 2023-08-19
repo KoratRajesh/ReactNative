@@ -28,14 +28,6 @@ const Compliment = ({ photo, onFocused, onPressSend }: Props) => {
         <Show when={complimentText.length >= 130}>
           <StyledText>{TEXT_LIMIT - complimentText.length}</StyledText>
         </Show>
-        {/* <IconButton
-            icon={
-              <Image
-                source={require('@images/match-recommendation-screen/thunder.webp')}
-                style={styles.thunderIcon}
-              />
-            }
-          /> */}
       </AnimatedPressable>
       <View style={{ flexDirection: 'row' }}>
         <TextArea

@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   blurView: {
@@ -11,7 +11,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderColor: colors.vampireBlack,
     borderRadius: borderRadii['sm'],
-    borderWidth: borderWidths['normal'],
     height: dimensions[6.5],
     width: '100%',
   },
@@ -19,7 +18,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['md'],
     overflow: 'hidden',
     position: 'relative',
-    width: dimensions[4],
+    width: dimensions[3],
   },
 });
 
