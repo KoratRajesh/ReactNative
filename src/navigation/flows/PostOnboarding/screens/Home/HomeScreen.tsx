@@ -41,6 +41,8 @@ import {
   ChatInterventionContent,
   EditProfileIntervention,
   NotificationIntervention,
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
 } from '../../interventions';
 import { Modal } from 'react-native';
 import { useQueryClient } from '@providers';
@@ -81,6 +83,13 @@ const HomeScreen = ({ navigation }: Props) => {
   const isFocused = useIsFocused();
 
   const notificationInterventionRef = useRef<BottomSheetRef>(null);
+
+  const ratingReviewRef = useRef<BottomSheetRef>(null);
+
+  const textReviewRef = useRef<BottomSheetRef>(null);
+
+  const [reason, setReason] = useState('');
+
   const [showChatIntervention, setShowChatIntervention] = useState(false);
 
   const [editProfileModal, setEditProfileModal] = useState(false);
@@ -88,6 +97,19 @@ const HomeScreen = ({ navigation }: Props) => {
   const client = useQueryClient();
 
   const { data: interventionData } = useInterventionDataQuery();
+
+  const onDismissRatingReview = () => {
+    ratingReviewRef.current?.dismiss();
+  };
+
+  const onSelectOtherReasonRatingModal = (reason: string) => {
+    setReason(reason);
+    textReviewRef.current?.present();
+  };
+
+  const onPressBack = () => {
+    textReviewRef.current?.dismiss();
+  };
 
   useEffect(() => {
     if (interventionData?.showChatIntervention) {
@@ -129,6 +151,17 @@ const HomeScreen = ({ navigation }: Props) => {
             );
           }
         });
+    } else if (interventionData?.showRatingReviewIntervention) {
+      ratingReviewRef.current?.present();
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showRatingReviewIntervention: false,
+          };
+        }
+      );
     }
   }, [client, interventionData]);
 
@@ -201,6 +234,18 @@ const HomeScreen = ({ navigation }: Props) => {
             }}
           />
         </Modal>
+        <BottomSheet ref={ratingReviewRef}>
+          <RatingReviewInterventionContent
+            onDismiss={onDismissRatingReview}
+            onSelectedOther={onSelectOtherReasonRatingModal}
+          />
+        </BottomSheet>
+        <BottomSheet ref={textReviewRef}>
+          <RatingReviewAnswerContent
+            reason={reason}
+            onPressBack={onPressBack}
+          />
+        </BottomSheet>
       </BottomSheetProvider>
       <MatchSuggestionListener
         onSuggestionReceived={showMatchSuggestionModal}

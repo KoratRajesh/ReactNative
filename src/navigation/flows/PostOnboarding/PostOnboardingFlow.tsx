@@ -244,6 +244,17 @@ const PostOnboardingFlow = () => {
               };
             }
           );
+          break;
+        case 'RATING':
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showRatingReviewIntervention: true,
+              };
+            }
+          );
       }
     } else if (message.data['type']) {
       const type = message.data['type'];

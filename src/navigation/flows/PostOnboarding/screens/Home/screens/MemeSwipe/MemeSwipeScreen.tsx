@@ -133,7 +133,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         .hasPermission()
         .then((status) => {
           if (status === messaging.AuthorizationStatus.DENIED) {
-            if (!config.notificationInterventionShown) {
+            if (!config.notificationInterventionShownAt) {
               client.setQueryData(
                 QueryKeyGenerator.Intervention(),
                 (data: InterventionQueryData) => {
@@ -144,11 +144,11 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
                 }
               );
               mutateAsync({
-                notificationInterventionShown: true,
+                notificationInterventionShownAt: new Date().getTime(),
               });
             }
           } else if (percentComplete < 70) {
-            if (!config.editProfileInterventionShown) {
+            if (!config.editProfileInterventionShownAt) {
               client.setQueryData(
                 QueryKeyGenerator.Intervention(),
                 (data: InterventionQueryData) => {
@@ -158,13 +158,15 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
                   };
                 }
               );
-              mutateAsync({ editProfileInterventionShown: true });
+              mutateAsync({
+                editProfileInterventionShownAt: new Date().getTime(),
+              });
             }
           }
         });
     } else if (config?.schmoozedYouChatroomId) {
-      if (!config.chatInterventionShown) {
-        mutateAsync({ chatInterventionShown: true });
+      if (!config.chatInterventionShownAt) {
+        mutateAsync({ chatInterventionShownAt: new Date().getTime() });
         client.setQueryData(
           QueryKeyGenerator.Intervention(),
           (data: InterventionQueryData) => {

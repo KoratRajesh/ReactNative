@@ -13,6 +13,7 @@ export type QueryData = {
   showNotificationIntervention: boolean;
   showChatIntervention: boolean;
   showEditProfileIntervention: boolean;
+  showRatingReviewIntervention: boolean;
 };
 interface Options<TData>
   extends Omit<
@@ -26,7 +27,7 @@ const useInterventionDataQuery = <T = QueryData>(options?: Options<T>) => {
   const { isSignedIn } = useSignInStatus();
   const queryClient = useQueryClient();
 
-  const memeSeedsQuery = useQuery({
+  const interventionQuery = useQuery({
     queryKey: QueryKeyGenerator.Intervention(),
     queryFn: async ({ queryKey }) => {
       const previousData = queryClient.getQueryData<QueryData>(queryKey);
@@ -50,7 +51,7 @@ const useInterventionDataQuery = <T = QueryData>(options?: Options<T>) => {
     ...options,
   });
 
-  return memeSeedsQuery;
+  return interventionQuery;
 };
 
 export default useInterventionDataQuery;
