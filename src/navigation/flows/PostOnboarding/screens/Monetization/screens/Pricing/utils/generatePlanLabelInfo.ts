@@ -12,7 +12,7 @@ const generatePlanLabelInfo = (plan: Baseplan, isConsumable: boolean) => {
         plan.items[0].itemLimitType === 'NA'
           ? plan.items[0].name
           : plan.items[0].itemLimitType
-      )
+      ) + 's'
     : capitalizeFirstLetter(plan.validityType.replace(/LY$/, ''));
 
   const label = `Get ${

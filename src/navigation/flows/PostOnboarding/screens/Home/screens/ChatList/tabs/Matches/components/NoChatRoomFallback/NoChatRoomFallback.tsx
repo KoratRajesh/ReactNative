@@ -17,6 +17,7 @@ const NoChatRoomFallback = () => {
         </StyledText>
       </View> */}
       <Image
+        contentFit="contain"
         source={require('@images/chat-list-screen/loading.webp')}
         style={{
           width: '100%',

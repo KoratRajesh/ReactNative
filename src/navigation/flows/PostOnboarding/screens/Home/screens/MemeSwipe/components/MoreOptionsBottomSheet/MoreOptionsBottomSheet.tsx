@@ -13,6 +13,7 @@ import {
 import { colors, dimensions } from '@foundation';
 import {
   useBookmarkMemeMutation,
+  useBookmarkQuery,
   useDeleteBookmarkMutation,
   useSwipeableContent,
 } from '@hooks';
@@ -48,8 +49,11 @@ const MoreOptionsBottomSheet = ({
   });
 
   const client = useQueryClient();
+  const { refetch: fetchBookmarks } = useBookmarkQuery();
   const { showSheet: showMemeShareSheet } = useMemeShareSheet();
-  const saveBookmarkMutation = useBookmarkMemeMutation({});
+  const saveBookmarkMutation = useBookmarkMemeMutation({
+    onSuccess: () => fetchBookmarks(),
+  });
   const deleteBookmarkMutation = useDeleteBookmarkMutation({});
 
   const handleBookmark = async () => {

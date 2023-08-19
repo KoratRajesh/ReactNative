@@ -16,6 +16,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { colors, dimensions } from '@foundation';
 import {
   useBookmarkMemeMutation,
+  useBookmarkQuery,
   useDeleteBookmarkMutation,
   useSwipeableContent,
 } from '@hooks';
@@ -66,8 +67,12 @@ const MemeCard = ({
     notifyOnChangeProps: ['data'],
   });
 
+  const { refetch: fetchBookmarks } = useBookmarkQuery();
+
   const [bookmarkId, setBookmarkId] = useState(meme?.bookmarkId ?? -1);
-  const saveBookmarkMutation = useBookmarkMemeMutation({});
+  const saveBookmarkMutation = useBookmarkMemeMutation({
+    onSuccess: () => fetchBookmarks(),
+  });
   const deleteBookmarkMutation = useDeleteBookmarkMutation({});
 
   useEffect(() => {

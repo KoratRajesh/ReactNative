@@ -11,7 +11,7 @@ import {
   UnMuteIcon,
   VideoContent,
 } from '@components';
-import type { Props } from './types';
+import { type Props } from './types';
 import { styles } from './styles';
 import { colors, dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -39,7 +39,9 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
   const playValueHolder = useMemo(() => new Anim.Value(0), []);
   videoRef.current?.getStatusAsync();
   const [isPlaying, setIsPlaying] = useState(true);
+
   const onNavigateBack = route.params.onNavigateBack;
+
   const handleOnPress = () => {
     if (isPlaying) {
       pauseVideo();

@@ -21,7 +21,7 @@ import CarouselAddCard from '../../CarouselAddCard';
 import CarouselImageCard from '../../CarouselImageCard';
 import SectionHeader from '../../SectionHeader';
 
-import { useToast } from '@providers';
+import { useQueryClient, useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import {
@@ -33,9 +33,10 @@ import {
 import styles from './styles';
 import { borderWidths } from '@foundation';
 
-import type { UnregisteredWatchlistItem } from '@types';
+import type { UnregisteredWatchlistItem, UserProfile } from '@types';
 import type { FieldRef } from '../types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { QueryKeyGenerator } from '@utils';
 
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userBingeListMaxCount;
@@ -79,6 +80,9 @@ const BingeListField = forwardRef<FieldRef>((_, ref) => {
       });
     },
   });
+
+  const queryClient = useQueryClient();
+
   const updateOnServer = (
     watchlistDataMap: Map<number, UnregisteredWatchlistItem>
   ) => {
@@ -86,7 +90,15 @@ const BingeListField = forwardRef<FieldRef>((_, ref) => {
       externalId: number;
       type: string;
     }[] = [];
-
+    queryClient.setQueryData(
+      QueryKeyGenerator.SelfUser(),
+      (oldData: UserProfile) => {
+        return {
+          ...oldData,
+          watchlist: Array.from(watchlistDataMap.values()),
+        };
+      }
+    );
     /**
      * TODO: Enable passing the array of shows to mutation and move all this logic inside
      * the mutation hook.
