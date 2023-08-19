@@ -28,7 +28,7 @@ const FAB = ({
   navigateToRizz,
 }: Props) => {
   const carouselRef = useRef<ICarouselInstance>(null);
-  const widthValue = useSharedValue(60); // Initial width set to 60
+  const widthValue = useSharedValue(60);
   const translationX = useSharedValue(100);
   const duration = 200;
 
@@ -59,7 +59,7 @@ const FAB = ({
 
   useEffect(() => {
     if (!isModalVisible) {
-      widthValue.value = withTiming(showRizz ? 150 : 60, { duration });
+      widthValue.value = withTiming(showRizz ? 160 : 60, { duration });
       translationX.value = withTiming(showRizz ? 0 : 100, { duration });
     }
   }, [isModalVisible, showRizz, translationX, widthValue]);
@@ -102,7 +102,7 @@ const FAB = ({
                     textStyle,
                   ]}
                 >
-                  Tap to rizz
+                  Compliments
                 </AnimatedText>
               </Animated.View>
             }

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Dimensions, Modal, View } from 'react-native';
 import Reanimated, {
   useAnimatedStyle,
-  // useAnimatedStyle,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
@@ -39,6 +38,7 @@ const PendingMatchCard = ({
   openUgcSheet,
   navigateToRizz,
   count,
+  onReportPress,
 }: // navigateToRizz,
 Props) => {
   const [showRive, setShowRive] = useState(false);
@@ -116,6 +116,7 @@ Props) => {
         properties: { otherUserId: data.otherUserProfile.userId },
       });
     }
+    setIsModalVisible(false);
     onAction('schmooze');
   };
 
@@ -204,6 +205,7 @@ Props) => {
             povAnimationComplete={() => {
               setShowBlockingView(false);
             }}
+            onReportPress={onReportPress}
           />
         </ScrollView>
         <View style={styles.scrollIndicatorWrapper}>

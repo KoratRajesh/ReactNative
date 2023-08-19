@@ -1,6 +1,5 @@
 import { Pressable, View } from 'react-native';
 
-import InterestListModal from '../../../../InterestListModal';
 import { StyledText, TileChip } from '@components';
 
 import { useModalDisclosure } from '@hooks';
@@ -8,6 +7,7 @@ import { useModalDisclosure } from '@hooks';
 import styles from './styles';
 
 import type { Props } from './types';
+import ImageListModal from '../../../../ImageListModal';
 
 const MusicListField = ({ data, ownerName, variant }: Props) => {
   const modalTitle = `${ownerName}'s artists`;
@@ -41,9 +41,9 @@ const MusicListField = ({ data, ownerName, variant }: Props) => {
         </StyledText>
         <View style={styles.chipsWrapper}>{renderedChips}</View>
       </View>
-      <InterestListModal
+      <ImageListModal
+        imageList={interestList.map((interest) => interest.contentUrl)}
         isVisible={isModalOpen}
-        list={interestList}
         title={modalTitle}
         visibleTileIndex={initialVisibleIndex}
         onClose={closeModal}

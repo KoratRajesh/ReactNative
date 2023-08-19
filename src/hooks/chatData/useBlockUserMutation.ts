@@ -25,9 +25,9 @@ type Options = Omit<
     Awaited<ApiReturnType>,
     unknown,
     MutationArgs & {
-      chatroomId: string;
-      chatroomType: 'archived' | 'matchesAndOutreach' | 'friends';
-      roomType: 'empty' | 'nonEmpty';
+      chatroomId?: string;
+      chatroomType?: 'archived' | 'matchesAndOutreach' | 'friends';
+      roomType?: 'empty' | 'nonEmpty';
     },
     boolean
   >,
@@ -37,6 +37,7 @@ type Options = Omit<
 const useBlockUserMutation = ({
   onError,
   onMutate,
+  onSuccess,
   ...options
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
@@ -59,29 +60,40 @@ const useBlockUserMutation = ({
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
     onMutate: async (variables) => {
-      await removeChatroomFromDb({
-        database,
-        chatroomId: variables.chatroomId,
-      });
+      if (
+        variables.chatroomId &&
+        variables.chatroomType &&
+        variables.roomType
+      ) {
+        await removeChatroomFromDb({
+          database,
+          chatroomId: variables.chatroomId,
+        });
 
-      queryClient.setQueryData<ChatRoom[]>(
-        QueryKeyGenerator.ChatRoomList(
-          variables.chatroomType,
-          variables.roomType
-        ),
-        (chatrooms) => {
-          const filteredChatrooms = chatrooms?.filter(
-            (chatroom) => chatroom.chatRoomId !== variables.chatroomId
-          );
-          return filteredChatrooms;
-        }
-      );
+        queryClient.setQueryData<ChatRoom[]>(
+          QueryKeyGenerator.ChatRoomList(
+            variables.chatroomType,
+            variables.roomType
+          ),
+          (chatrooms) => {
+            const filteredChatrooms = chatrooms?.filter(
+              (chatroom) => chatroom.chatRoomId !== variables.chatroomId
+            );
+            return filteredChatrooms;
+          }
+        );
+      }
 
       if (onMutate) {
         onMutate(variables);
       }
 
       return true;
+    },
+    onSuccess: (data, variables, context) => {
+      if (onSuccess) {
+        onSuccess(data, variables, context);
+      }
     },
     onError: (error, data, deletedMessages) => {
       Logger.error({ error: error as Error });

@@ -1,7 +1,6 @@
 import { Pressable, View } from 'react-native';
 
 import ImageWithSkeleton from '../../../../ImageWithSkeleton';
-import InterestListModal from '../../../../InterestListModal';
 import { StyledText } from '@components';
 
 import { useModalDisclosure } from '@hooks';
@@ -10,6 +9,7 @@ import styles from './styles';
 
 import type { Props } from './types';
 import { FlatList } from 'react-native-gesture-handler';
+import ImageListModal from '../../../../ImageListModal';
 
 const BingeListField = ({ data, ownerName }: Props) => {
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
@@ -58,9 +58,9 @@ const BingeListField = ({ data, ownerName }: Props) => {
           }}
         />
       </View>
-      <InterestListModal
+      <ImageListModal
+        imageList={interestList.map((interest) => interest.contentUrl)}
         isVisible={isModalOpen}
-        list={interestList}
         title={modalTitle}
         visibleTileIndex={initialVisibleIndex}
         onClose={closeModal}

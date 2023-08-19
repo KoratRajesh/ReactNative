@@ -1,18 +1,22 @@
-import { useReducer } from 'react';
-import { Pressable, View } from 'react-native';
+import { useReducer, useState } from 'react';
+import { Dimensions, Modal, Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { Show } from '@components';
 
 import styles from './styles';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 import { ComplimentCard } from '../PendingMatchCard/components';
 
 const TRANSPARENT_COLORS = [colors.transparent, colors.transparent];
-const COLORS = ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.6)', 'rgba(0, 0, 0, 0.9)'];
+const colorsss = [
+  'rgba(0, 0, 0, 0)',
+  'rgba(0, 0, 0, 0.6)',
+  'rgba(0, 0, 0, 0.9)',
+];
 const ProfilePicTile = ({
   children,
   url,
@@ -22,7 +26,8 @@ const ProfilePicTile = ({
   isSuperLiked,
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
-  const visibleGradient = isImageLoaded ? COLORS : TRANSPARENT_COLORS;
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const visibleGradient = isImageLoaded ? colorsss : TRANSPARENT_COLORS;
 
   return (
     <View>
@@ -50,13 +55,14 @@ const ProfilePicTile = ({
             />
           </Pressable>
         </Show>
-
-        <Image
-          contentFit="cover"
-          source={url}
-          style={styles.image}
-          onLoad={markImageAsLoaded}
-        />
+        <Pressable onPress={() => setIsModalVisible(true)}>
+          <Image
+            contentFit="cover"
+            source={url}
+            style={styles.image}
+            onLoad={markImageAsLoaded}
+          />
+        </Pressable>
         <Show when={!isImageLoaded}>
           <View style={[styles.image, styles.imageFallback]} />
         </Show>
@@ -81,6 +87,27 @@ const ProfilePicTile = ({
       <Show when={!!compliment}>
         <ComplimentCard compliment={compliment!} />
       </Show>
+      <Modal transparent visible={isModalVisible}>
+        <View
+          style={{
+            flex: 1,
+            gap: dimensions[7],
+            justifyContent: 'center',
+          }}
+        >
+          <Pressable
+            style={styles.backgroundWrapper}
+            onPress={() => setIsModalVisible(false)}
+          />
+          <Image
+            source={url}
+            style={{
+              width: Dimensions.get('screen').width,
+              aspectRatio: 3 / 4,
+            }}
+          />
+        </View>
+      </Modal>
     </View>
   );
 };

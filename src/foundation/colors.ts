@@ -90,6 +90,7 @@ const colors = {
   blurHashPlaceholder: '#8D8B7A',
   deepDarkBlue: '#136AA5',
   cardBG: '#C8E5F9',
+  forestGreen: '#5A750A',
 
   blueL5: '#EDF6FD',
   blueL2: '#B6DDF7',

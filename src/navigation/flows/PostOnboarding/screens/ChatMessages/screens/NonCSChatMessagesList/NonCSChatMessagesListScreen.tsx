@@ -35,7 +35,7 @@ import {
   useIgnoreCatfishMutation,
   useUpdateLastReadTimeMutation,
 } from '@hooks';
-import { BottomMenuSheetContent } from './components';
+import { BottomMenuSheetContent, OtherOptionsSheet } from './components';
 import { useRef } from 'react';
 import Toast from 'react-native-toast-message';
 import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
@@ -55,6 +55,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const bottomMenuSheetRef = useRef<BottomMenuSheetRef>(null);
   const unmatchSheetRef = useRef<BottomSheetRef>(null);
   const reportOptionsRef = useRef<BottomSheetRef>(null);
+  const otherReportOptionsRef = useRef<BottomSheetRef>(null);
 
   const { mutateAsync: unmatchMutate } = useBlockUserMutation();
 
@@ -175,27 +176,32 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   const onReportCallback = async (reason) => {
-    await unmatchMutate({
-      chatroomId: chatRoomId,
-      chatroomType: chatroomType,
-      userId: otherUserData?.userId ?? -1,
-      isReport: true,
-      roomType: roomType,
-      reportReason: reason,
-    });
+    if (reason == 'other') {
+      otherReportOptionsRef.current?.present();
+    } else {
+      await unmatchMutate({
+        chatroomId: chatRoomId,
+        chatroomType: chatroomType,
+        userId: otherUserData?.userId ?? -1,
+        isReport: true,
+        roomType: roomType,
+        reportReason: reason,
+        reportedFromFlow: 'chat',
+      });
 
-    bottomMenuSheetRef.current?.close();
-    reportOptionsRef.current?.close();
-    Toast.show({
-      type: 'successToast',
-      text1: `You reported ${otherUserData?.firstName ?? ''}`,
-      text2: `We will review this profile`,
-    });
-    setTimeout(() => {
-      if (navigation.canGoBack()) {
-        navigation.goBack();
-      }
-    }, 1000);
+      bottomMenuSheetRef.current?.close();
+      reportOptionsRef.current?.close();
+      Toast.show({
+        type: 'successToast',
+        text1: `You reported ${otherUserData?.firstName ?? ''}`,
+        text2: `We will review this profile`,
+      });
+      setTimeout(() => {
+        if (navigation.canGoBack()) {
+          navigation.goBack();
+        }
+      }, 1000);
+    }
   };
 
   const onClickIgnore = () => {
@@ -279,8 +285,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <BottomSheet ref={unmatchSheetRef}>
           <UnmatchBottomSheetContent onUnmatch={onUnmatch} />
         </BottomSheet>
+        <BottomSheet ref={otherReportOptionsRef}>
+          <OtherOptionsSheet
+            onPressBack={() => otherReportOptionsRef.current?.close()}
+            onPressSubmit={onReportCallback}
+          />
+        </BottomSheet>
         <BottomSheet ref={reportOptionsRef}>
-          <ReportOptionsSheetContent onReport={onReportCallback} />
+          <ReportOptionsSheetContent
+            reportedFromFlow="chat"
+            onReport={onReportCallback}
+          />
         </BottomSheet>
       </ScreenFrame>
     </BottomSheetProvider>

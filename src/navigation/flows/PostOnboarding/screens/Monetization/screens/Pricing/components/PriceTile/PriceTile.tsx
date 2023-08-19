@@ -21,7 +21,7 @@ const PriceTile = ({ plan, type, setButtonLabel, isSelected }: Props) => {
   const selectedStyles = {
     backgroundColor: isSelected ? colors.tidalGreen : BG_COLOR,
     borderColor: isSelected ? colors.darkGreen : colors.transparent,
-    borderWidth: isSelected ? 2 : 0,
+    borderWidth: isSelected ? 1.2 : 0,
   };
 
   return (
@@ -36,16 +36,38 @@ const PriceTile = ({ plan, type, setButtonLabel, isSelected }: Props) => {
           <PopularChip />
         </View>
       </Show>
-      <View style={{ flexDirection: 'row', gap: 12, alignSelf: 'center' }}>
-        <StyledText style={{ color: colors.black }} variant="h1">
-          {validityCount}
-        </StyledText>
+      <View
+        style={{
+          flexDirection: 'row',
+          gap: 12,
+          alignSelf: 'center',
+          alignItems: 'center',
+        }}
+      >
+        <Show
+          when={validityCount !== 'inf'}
+          fallback={
+            <StyledText style={{ fontSize: 26 }} variant="h1">
+              {`\u221E`}
+            </StyledText>
+          }
+        >
+          <StyledText style={{ color: colors.black }} variant="h1">
+            {validityCount}
+          </StyledText>
+        </Show>
 
         <StyledText style={{ color: colors.onyxBlue }} variant="b1-m">
           {validityType}
         </StyledText>
       </View>
-      <View style={{ flexDirection: 'column', gap: dimensions[1] }}>
+      <View
+        style={{
+          flexDirection: 'column',
+          gap: dimensions[1],
+          alignSelf: 'center',
+        }}
+      >
         <View style={{ flexDirection: 'row', gap: dimensions[2] }}>
           <Show when={plan.priceBeforeDiscount !== plan.price}>
             <StyledText

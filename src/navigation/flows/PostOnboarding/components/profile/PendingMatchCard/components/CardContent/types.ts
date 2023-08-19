@@ -20,6 +20,7 @@ export interface Props {
   ) => void;
   povAnimationComplete: () => void;
   openUgcSheet: () => void;
+  onReportPress?: () => void;
 }
 export type ViewOffsets = {
   height: number;

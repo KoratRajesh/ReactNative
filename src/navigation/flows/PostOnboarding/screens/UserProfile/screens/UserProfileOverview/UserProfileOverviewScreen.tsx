@@ -1,5 +1,4 @@
 import { Dimensions, Modal, Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   ComingSoonModal,
@@ -42,13 +41,11 @@ const CARD_WIDTH = Dimensions.get('window').width * 0.8;
 
 const UserProfileOverviewScreen = ({ navigation }: Props) => {
   const handleSheetRef = useRef<BottomSheetRef>(null);
-  const { bottom } = useSafeAreaInsets();
   useInviteSwipeContent();
   const { data: isMonetizationEnabled } = useFetchInitData({
     select: (data) => data.isMonetizationEnabled,
   });
   const { data: availableItems } = useFetchAvailableItems();
-  const wrapperStyle = { paddingBottom: Math.max(dimensions[10], bottom) };
   const { data: user } = useFetchMemeOfficerData({
     select: (data) => data.ugcUser,
     notifyOnChangeProps: ['data'],
@@ -174,7 +171,10 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
       <ScreenFrame>
         <View style={styles.wrapper}>
           <Header scrollOffset={scrollOffset} />
-          <ScrollView style={[wrapperStyle, styles.listWrapper]}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            style={styles.listWrapper}
+          >
             <EarlyUserCard onPress={navigateToEditProfile} />
             <ScrollView
               horizontal
@@ -218,18 +218,20 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
             >
               <Show when={!!user}>
                 <Show when={!!isUgcEnabled}>
-                  <MemeOfficerCard
-                    navigateToCreateHandle={navigateToCreateHandle}
-                    navigateToMemeProfile={navigateToUgc}
-                    parent="user profile"
-                    user={user!}
-                    navigateToAddMemes={(images) => {
-                      navigation.navigate('UGC', {
-                        screen: 'AddTag',
-                        params: { images },
-                      });
-                    }}
-                  />
+                  <View style={{ marginBottom: 20 }}>
+                    <MemeOfficerCard
+                      navigateToCreateHandle={navigateToCreateHandle}
+                      navigateToMemeProfile={navigateToUgc}
+                      parent="user profile"
+                      user={user!}
+                      navigateToAddMemes={(images) => {
+                        navigation.navigate('UGC', {
+                          screen: 'AddTag',
+                          params: { images },
+                        });
+                      }}
+                    />
+                  </View>
                 </Show>
               </Show>
             </View>

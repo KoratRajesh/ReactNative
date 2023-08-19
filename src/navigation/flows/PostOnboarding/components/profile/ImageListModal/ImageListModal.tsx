@@ -13,6 +13,7 @@ import {
   MuteIcon,
   PageCarousel,
   Show,
+  StyledText,
   TopNavIconButton,
   UnMuteIcon,
   VideoContent,
@@ -33,6 +34,7 @@ const ImageListModal = ({
   visibleTileIndex = 0,
   onClose,
   type,
+  title,
 }: Props) => {
   const playValueHolder = useMemo(() => new Animated.Value(0), []);
 
@@ -163,6 +165,9 @@ const ImageListModal = ({
         <Pressable style={styles.backgroundWrapper} onPress={onClose}>
           <BlurView style={styles.background} />
         </Pressable>
+        <StyledText style={{ textAlign: 'center', color: colors.white }}>
+          {title}
+        </StyledText>
         <View style={styles.carouselWrapper}>
           <PageCarousel
             bulletColor={colors.white}

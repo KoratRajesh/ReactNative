@@ -1,5 +1,7 @@
 import { colors, dimensions, gridSystem } from '@foundation';
-import { Dimensions, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
+
+const SHADOW_COLOR = '#82a6bf';
 
 const styles = StyleSheet.create({
   cardDetails: {
@@ -13,18 +15,25 @@ const styles = StyleSheet.create({
   cardWrapper: {
     backgroundColor: colors.paleBlue,
     borderRadius: dimensions[5],
+    elevation: 2,
     gap: dimensions[5],
     paddingBottom: dimensions[5],
     paddingHorizontal: dimensions[4],
     paddingTop: dimensions[8],
+    shadowColor: SHADOW_COLOR,
+    shadowOffset: {
+      width: 0,
+      height: 0,
+    },
+    shadowOpacity: 0.32,
+    shadowRadius: 8,
   },
   consumableCard: {
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors.coolMint4,
     borderRadius: dimensions[3],
     flexDirection: 'row',
     flex: 1,
     gap: dimensions[2],
-    maxWidth: (Dimensions.get('screen').width - (20 + 16 + 10) * 2) * 0.5,
     padding: dimensions[2],
   },
   consumableWrapper: {
@@ -36,6 +45,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   premiumValidity: {
+    alignItems: 'center',
     backgroundColor: colors.white,
     paddingHorizontal: dimensions[5],
     paddingVertical: dimensions[3],
@@ -48,7 +58,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[4],
   },
-  topIcon: { aspectRatio: 1, height: 120 },
+  topIcon: { height: 120, width: 158 },
   twoXValidity: {
     alignItems: 'center',
     backgroundColor: colors.blueL5,

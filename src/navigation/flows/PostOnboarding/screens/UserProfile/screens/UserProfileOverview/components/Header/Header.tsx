@@ -196,8 +196,8 @@ const Header = ({ scrollOffset }: Props) => {
         style={{
           flexDirection: 'row',
           alignSelf: 'center',
-          gap: 8,
-          paddingBottom: 8,
+          gap: 16,
+          paddingBottom: 12,
         }}
       >
         {renderProductChips}

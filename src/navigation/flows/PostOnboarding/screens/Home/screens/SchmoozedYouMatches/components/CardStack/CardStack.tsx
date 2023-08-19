@@ -16,7 +16,7 @@ import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 
 type TAnimationStyle = (value: number) => AnimatedStyleProp<ViewStyle>;
-const CardStack = ({ list, onSwipe, openUgcSheet }: Props) => {
+const CardStack = ({ list, onSwipe, openUgcSheet, onReportPress }: Props) => {
   const stackRef = useRef<ICarouselInstance>(null);
   const { height } = Dimensions.get('window');
   const PAGE_HEIGHT = height;
@@ -87,6 +87,7 @@ const CardStack = ({ list, onSwipe, openUgcSheet }: Props) => {
               data={item}
               openUgcSheet={openUgcSheet}
               position={index}
+              onReportPress={onReportPress}
               onSwipe={onAction}
             />
           );
@@ -103,6 +104,7 @@ export const SwipeableCard = ({
   onSwipe,
   count,
   openUgcSheet,
+  onReportPress,
 }: SwipeableCardProps) => {
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
   const reactToMatch = async (type: MatchReaction) => {
@@ -139,6 +141,7 @@ export const SwipeableCard = ({
         });
       }}
       onAction={reactToMatch}
+      onReportPress={onReportPress}
     />
   );
 };
