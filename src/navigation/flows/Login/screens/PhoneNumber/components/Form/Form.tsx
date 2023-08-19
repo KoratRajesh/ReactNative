@@ -79,7 +79,7 @@ const Form = ({ onSubmit }: Props) => {
   };
 
   const inputChangeHandler = (newNumber: string) => {
-    setNumber(newNumber);
+    setNumber(newNumber.replace(/ /g, '').slice(0, NUMBER_LENGTH));
     setSigningInData((oldData) => {
       if (oldData.errorMessage) {
         return {
@@ -102,9 +102,9 @@ const Form = ({ onSubmit }: Props) => {
           invalidFeedbackText={signingInData.errorMessage ?? undefined}
           isInvalid={!!signingInData.errorMessage}
           keyboardType="phone-pad"
-          maxLength={NUMBER_LENGTH}
           placeholder="Enter mobile number"
           textContentType="telephoneNumber"
+          value={number}
           variant="experimental"
           onChangeText={inputChangeHandler}
           onSubmitEditing={saveNumber}

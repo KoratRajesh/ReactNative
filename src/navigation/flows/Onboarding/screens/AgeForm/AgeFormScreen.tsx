@@ -97,7 +97,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
     if (Platform.OS === 'ios') {
       Keyboard.removeAllListeners('keyboardDidHide');
 
-      Keyboard.addListener('keyboardDidHide', () => {
+      const subscribe = Keyboard.addListener('keyboardDidHide', () => {
         if (ageRef.current) {
           const dob = ageRef.current?.getDob();
           const age = getAge(dob);
@@ -122,7 +122,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
                   increaseProgress();
                   console.log('dob', dob);
                   await mutateAsync({ dob });
-
+                  subscribe.remove();
                   navigation.navigate('Profession');
 
                   AnalyticsManager.logEvent({

@@ -9,7 +9,12 @@ import { dimensions } from '@foundation';
 
 import type { Props } from './types';
 
-const ActionSection = ({ onSchmooze, onSnooze, onSuperVibe }: Props) => {
+const ActionSection = ({
+  onSchmooze,
+  onSnooze,
+  onSuperVibe,
+  onReportPress,
+}: Props) => {
   return (
     <View style={styles.wrapper}>
       <View style={styles.buttonsWrapper}>
@@ -36,9 +41,14 @@ const ActionSection = ({ onSchmooze, onSnooze, onSuperVibe }: Props) => {
         <View style={{ alignSelf: 'center' }}>
           {/* TODO: Add press handler */}
           <TextButton
-            colorScheme="red"
+            colorScheme="black"
             icon={<ForwardIcon size={dimensions[3]} />}
             label="Report profile"
+            onPress={() => {
+              if (onReportPress) {
+                onReportPress();
+              }
+            }}
           />
         </View>
       </View>

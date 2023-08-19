@@ -24,6 +24,7 @@ const transformAvailableItemsData = (
           entitlementId: rawData.premium_details.entitlement_id,
           autoRenewEnabled: rawData.premium_details.auto_renew_enabled,
           renewalDate: rawData.premium_details.renewal_date,
+          skuId: rawData.premium_details.sku_id,
         }
       : // TODO: change this logic later
         {
@@ -34,6 +35,7 @@ const transformAvailableItemsData = (
           entitlementId: 0,
           autoRenewEnabled: false,
           renewalDate: '',
+          skuId: '',
         },
     hasPremium: rawData.premium_details ? true : false,
   };

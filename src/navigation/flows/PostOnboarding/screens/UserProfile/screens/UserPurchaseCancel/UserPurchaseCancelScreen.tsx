@@ -31,8 +31,8 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
   const { data: cancelReasons } = useFetchInitData({
     select: (state) => state.cancelSubscription,
   });
-  const { data: entitlementId } = useFetchAvailableItems({
-    select: (state) => state.premiumDetails.entitlementId,
+  const { data } = useFetchAvailableItems({
+    select: (state) => state.premiumDetails,
   });
 
   const [selectedChip, setSelectedChip] = useState('');
@@ -127,9 +127,9 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
               });
               mutateAsync({
                 cancel_reason: selectedChip,
-                entitlement_id: entitlementId as number,
+                entitlement_id: data?.entitlementId as number,
               });
-              deepLinkToSubscriptions({});
+              deepLinkToSubscriptions({ sku: data?.skuId });
               navigateToPreviousScreen();
             }}
           />
@@ -146,9 +146,9 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
               reasonsSheetRef.current?.dismiss();
               mutateAsync({
                 cancel_reason: selectedChip,
-                entitlement_id: entitlementId as number,
+                entitlement_id: data?.entitlementId as number,
               });
-              deepLinkToSubscriptions({});
+              deepLinkToSubscriptions({ sku: data?.skuId });
               navigateToPreviousScreen();
             }}
           />

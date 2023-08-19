@@ -25,6 +25,7 @@ const PricingItem = ({
   selectedState,
 }: Props) => {
   const baseplans = sku.flatMap((item) => item.baseplans);
+
   const type = sku[0].type;
   const groupType = sku[0].groupType;
   const gradientColors =
@@ -47,13 +48,13 @@ const PricingItem = ({
         isSelected={isItemSelected}
         plan={item}
         type={type}
-        setButtonLabel={(plan, label) =>
+        setButtonLabel={(plan, label) => {
           setButtonLabel(
             plan,
             label,
             sku.filter((item) => item.skuId === plan.skuId)[0]
-          )
-        }
+          );
+        }}
       />
     );
   });
@@ -63,7 +64,9 @@ const PricingItem = ({
       <LinearGradient
         colors={gradientColors}
         style={[styles.header, wrapperStyles]}
-        onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
+        onLayout={(event) => {
+          setHeight(event.nativeEvent.layout.height);
+        }}
       >
         <Show
           fallback={<ConsumableCard groupType={groupType} />}

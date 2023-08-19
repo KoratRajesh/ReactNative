@@ -21,10 +21,7 @@ const PaymentSuccessModal = forwardRef<AnimatedLottieView, Props>(
           style={{ aspectRatio: 1, height: 160 }}
           onAnimationFinish={onAnimationFinish}
         />
-        <AnimatedText
-          entering={SlideInDown.duration(800).springify()}
-          variant="h3"
-        >
+        <AnimatedText entering={SlideInDown.duration(800)} variant="h3">
           Payment successful
         </AnimatedText>
       </LinearGradient>
