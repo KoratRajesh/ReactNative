@@ -12,7 +12,11 @@ import type { Props } from './types';
 import { ComplimentCard } from '../PendingMatchCard/components';
 
 const TRANSPARENT_COLORS = [colors.transparent, colors.transparent];
-const COLORS = ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.6)', 'rgba(0, 0, 0, 0.9)'];
+const colorsss = [
+  'rgba(0, 0, 0, 0)',
+  'rgba(0, 0, 0, 0.6)',
+  'rgba(0, 0, 0, 0.9)',
+];
 const ProfilePicTile = ({
   children,
   url,
@@ -22,7 +26,7 @@ const ProfilePicTile = ({
   isSuperLiked,
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
-  const visibleGradient = isImageLoaded ? COLORS : TRANSPARENT_COLORS;
+  const visibleGradient = isImageLoaded ? colorsss : TRANSPARENT_COLORS;
 
   return (
     <View>
