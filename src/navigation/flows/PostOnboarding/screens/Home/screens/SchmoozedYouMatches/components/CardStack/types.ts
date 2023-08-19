@@ -6,6 +6,7 @@ export interface Props {
   list: MatchData[];
   onSwipe?: () => void;
   openUgcSheet: () => void;
+  onReportPress?: () => void;
 }
 
 export type ScrollToComponent =
@@ -21,4 +22,5 @@ export interface SwipeableCardProps {
   onSwipe?: (status: string) => void;
   openUgcSheet: () => void;
   count?: number;
+  onReportPress?: () => void;
 }

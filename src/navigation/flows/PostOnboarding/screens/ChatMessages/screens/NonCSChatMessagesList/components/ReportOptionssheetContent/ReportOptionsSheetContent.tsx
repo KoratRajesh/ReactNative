@@ -6,12 +6,18 @@ import { ActivityIndicator, Pressable, View, StyleSheet } from 'react-native';
 
 import { Props } from './types';
 
-const ReportOptionsSheetContent = ({ onReport }: Props) => {
+const ReportOptionsSheetContent = ({ onReport, reportedFromFlow }: Props) => {
   const [isDisabled, setIsDisabled] = useState(true);
   const [selectedReason, setSelectedReason] = useState('');
 
   const { data: reportReasons } = useFetchInitData({
-    select: (initData) => initData.reportProfile.chat.options,
+    select: (initData) => {
+      if (reportedFromFlow === 'chat') {
+        return initData.reportProfile.chat.options;
+      } else {
+        return initData.reportProfile.match.options;
+      }
+    },
   });
 
   const handleReasonSelect = (reason: string) => {

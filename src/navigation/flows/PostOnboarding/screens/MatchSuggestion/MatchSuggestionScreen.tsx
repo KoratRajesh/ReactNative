@@ -11,6 +11,8 @@ import {
 } from '@components';
 
 import {
+  MatchSuggestionsQueryData,
+  useBlockUserMutation,
   useFetchInitData,
   useInitDataMutation,
   useMatchSuggestionsQuery,
@@ -29,6 +31,12 @@ import { useEffect, useRef, useState } from 'react';
 import { SchmoozedYouSheet, UgcProfileSheet } from './components';
 import { Props } from './types';
 import { ScrollToComponent } from '../MatchRizz/types';
+import {
+  ReportOptionsSheetContent,
+  OtherOptionsSheet,
+} from '../ChatMessages/screens/NonCSChatMessagesList/components';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
 const MatchSuggestionsScreen = ({ navigation }: Props) => {
@@ -51,10 +59,60 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const ugcRef = useRef<BottomSheetRef>(null);
   const schmoozedYouRef = useRef<BottomSheetRef>(null);
+  const reportOptionsRef = useRef<BottomSheetRef>(null);
+  const otherReportOptionsRef = useRef<BottomSheetRef>(null);
+  const queryClient = useQueryClient();
 
   const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
   const { mutate } = useReactToMatchMutation({});
+  const [hasReported, setHasReported] = useState(false);
   const [action, setAction] = useState('');
+  const { mutateAsync: unmatchMutate } = useBlockUserMutation({
+    onSuccess: () => {
+      const matchId = localMatchData?.otherUserProfile.userId;
+      console.log({ matchId });
+      queryClient.setQueryData<MatchSuggestionsQueryData>(
+        QueryKeyGenerator.MatchUsers(),
+        (data) => {
+          if (data) {
+            const updatedPendingMatchList = data.pendingMatchList.filter(
+              (matchData) => {
+                return matchData.otherUserProfile.userId !== matchId;
+              }
+            );
+
+            if (
+              updatedPendingMatchList.length !== data.pendingMatchList.length
+            ) {
+              return {
+                ...data,
+                pendingMatchList: updatedPendingMatchList,
+              };
+            }
+          }
+        }
+      );
+      otherReportOptionsRef.current?.close();
+      reportOptionsRef.current?.dismiss();
+      setHasReported(true);
+    },
+  });
+
+  const reportProfile = (reason: string) => {
+    console.log('reason', reason);
+    if (reason == 'Other') {
+      otherReportOptionsRef.current?.present();
+    } else {
+      unmatchMutate({
+        userId: localMatchData?.otherUserProfile.userId ?? -1,
+        isReport: true,
+        reportReason: reason,
+        reportedFromFlow: 'match',
+      });
+    }
+  };
+
+  const onReportPress = () => reportOptionsRef.current?.present();
 
   const reactToMatch = async (type: MatchReaction) => {
     setAction(type);
@@ -101,6 +159,12 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     ugcRef.current?.present();
   };
 
+  const navigateToPrevScreen = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
+
   useEffect(() => {
     if (matchProfileData) {
       setLocalMatchData(matchProfileData);
@@ -130,6 +194,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
                   });
                 }}
                 onAction={reactToMatch}
+                onReportPress={onReportPress}
               />
             </Show>
           </Show>
@@ -168,6 +233,26 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
               ? localMatchData.otherUserProfile.userMedia[0].photoUrl
               : ''
           }
+        />
+      </BottomSheet>
+
+      <BottomSheet ref={otherReportOptionsRef}>
+        <OtherOptionsSheet
+          onPressBack={() => otherReportOptionsRef.current?.close()}
+          onPressSubmit={reportProfile}
+        />
+      </BottomSheet>
+      <BottomSheet
+        ref={reportOptionsRef}
+        onDismiss={() => {
+          if (hasReported) {
+            navigateToPrevScreen();
+          }
+        }}
+      >
+        <ReportOptionsSheetContent
+          reportedFromFlow="match"
+          onReport={reportProfile}
         />
       </BottomSheet>
     </BottomSheetProvider>
