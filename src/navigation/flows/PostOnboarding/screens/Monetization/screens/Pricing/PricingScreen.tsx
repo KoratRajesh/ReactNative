@@ -60,6 +60,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const errorLottieRef = useRef<AnimatedLottieView>(null);
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
   const carouselRef = useRef<ICarouselInstance>(null);
+  const isDataTransformed = useRef(false);
 
   const { data } = useFetchProducts({});
   const { data: hasPremium } = useFetchAvailableItems({
@@ -96,7 +97,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     eventName: string,
     properties?: Record<string, any>
   ) => {
-    console.log(properties);
     AnalyticsManager.logEvent({
       eventType: EventEnum.PurchaseOptionsScreen,
       eventName,
@@ -152,6 +152,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
       if (route.params.onSuccess && isPlanChanged) {
+        console.log('label -->', selectedPlans[index].label);
         route.params.onSuccess(
           selectedPlans[index].sku.groupType,
           `You bought ${selectedPlans[index].label.slice(4)}`
@@ -192,7 +193,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     const { popularPlanIds } = getPopularPlanIds(orderedList);
-    setSelectedPlans(popularPlanIds);
+    if (!isDataTransformed.current) {
+      setSelectedPlans(popularPlanIds);
+      isDataTransformed.current = true;
+    }
   }, [orderedList]);
 
   useEffect(() => {
@@ -251,12 +255,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
       return { validityCount: parseInt(metrics[1]), validityType: metrics[2] };
     }
   };
-  useEffect(() => {
-    if (selectedPlans[index])
-      logPurchaseScreenEvents('Scroll through Options', {
-        groupType: selectedPlans[index].sku.groupType,
-      });
-  }, [index, selectedPlans]);
+  // useEffect(() => {
+  //   if (selectedPlans[index])
+  //     logPurchaseScreenEvents('Scroll through Options', {
+  //       groupType: selectedPlans[index].sku.groupType,
+  //     });
+  // }, [index, selectedPlans]);
 
   return (
     <ScreenFrame colors={[colors.white, colors.white]}>
