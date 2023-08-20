@@ -65,6 +65,21 @@ const useInviteSwipeContentMutation = ({
                 },
               },
             },
+            openCityMeta: {
+              state: data.open_city_meta?.state,
+              copies: {
+                SELF: {
+                  header: data.open_city_meta?.copies.SELF.header ?? '',
+                  body: data.open_city_meta?.copies.SELF.body ?? '',
+                  rsvpText: data.open_city_meta?.copies.SELF.rsvp_text ?? '',
+                },
+                FRIENDS: {
+                  header: data.open_city_meta?.copies.FRIENDS.header ?? '',
+                  body: data.open_city_meta?.copies.FRIENDS.body ?? '',
+                  rsvpText: data.open_city_meta?.copies.FRIENDS.rsvp_text ?? '',
+                },
+              },
+            },
           };
         }
       );

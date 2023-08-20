@@ -225,9 +225,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
         },
         async (link: string) => {
           setLoading(false);
-          await Share.shareSingle({
-            social: Share.Social.WHATSAPP,
-            forceDialog: true,
+          await Share.open({
             message: data?.openCityMeta?.copies.FRIENDS.rsvpText,
             url: link,
           });

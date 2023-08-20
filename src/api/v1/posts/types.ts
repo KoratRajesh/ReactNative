@@ -185,6 +185,21 @@ export type InviteMemeInteractionResponse = {
         };
       };
     };
+    open_city_meta?: {
+      state: string;
+      copies: {
+        SELF: {
+          header: string;
+          body: string;
+          rsvp_text: string;
+        };
+        FRIENDS: {
+          header: string;
+          body: string;
+          rsvp_text: string;
+        };
+      };
+    };
   };
 };
 
