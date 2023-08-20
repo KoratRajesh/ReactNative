@@ -192,55 +192,70 @@ const HumorMatchCard = ({
         };
         if (index != 0) {
           return (
-            <View style={{ flex: 1 }}>
-              <View style={styles.povContainer}>
-                <Pressable
-                  style={styles.previousButton}
-                  onPress={onPressPrev}
-                />
-                <Pressable
-                  style={styles.nextButton}
-                  onPress={() => onPressNext(index)}
-                />
-                <View style={styles.fullScreenIcon}>
-                  <IconButton
-                    colorScheme="white"
-                    size="sm"
-                    icon={
-                      <FullScreenIcon
-                        color={colors.black}
-                        size={dimensions[4]}
-                      />
-                    }
-                    onPress={showModal}
+            <>
+              <View style={{ flex: 1 }}>
+                <View style={styles.povContainer}>
+                  <Pressable
+                    style={styles.previousButton}
+                    onPress={onPressPrev}
+                  />
+                  <Pressable
+                    style={styles.nextButton}
+                    onPress={() => onPressNext(index)}
+                  />
+                  <View style={styles.fullScreenIcon}>
+                    <IconButton
+                      colorScheme="white"
+                      size="sm"
+                      icon={
+                        <FullScreenIcon
+                          color={colors.black}
+                          size={dimensions[4]}
+                        />
+                      }
+                      onPress={showModal}
+                    />
+                  </View>
+                  <Image
+                    blurRadius={75}
+                    contentFit="cover"
+                    source={povDetails[index - 1].contentUrl}
+                    style={{
+                      ...StyleSheet.absoluteFillObject,
+                      borderTopLeftRadius: 12,
+                      borderTopRightRadius: 12,
+                    }}
+                  />
+                  <Image
+                    contentFit="contain"
+                    source={povDetails[index - 1].contentUrl}
+                    style={styles.povMeme}
                   />
                 </View>
-                <Image
-                  blurRadius={75}
-                  contentFit="cover"
-                  source={povDetails[index - 1].contentUrl}
-                  style={{
-                    ...StyleSheet.absoluteFillObject,
-                    borderTopLeftRadius: 12,
-                    borderTopRightRadius: 12,
-                  }}
-                />
-                <Image
-                  contentFit="contain"
-                  source={povDetails[index - 1].contentUrl}
-                  style={styles.povMeme}
-                />
+                <LinearGradient
+                  colors={['#102E42', '#000000']}
+                  style={styles.upperDodgeContainer}
+                >
+                  <StyledText
+                    numberOfLines={2}
+                    style={styles.dodgeText}
+                    variant="h4"
+                  >
+                    {povDetails[index - 1].prompt}
+                  </StyledText>
+                </LinearGradient>
               </View>
-              <View style={styles.upperDodgeContainer}>
-                <Image
-                  source={require('@images/match-recommendation-screen/starssdodge.webp')}
-                  style={styles.dodgeImage}
-                />
-                <StyledText style={styles.dodgeText} variant="h4">
-                  {povDetails[index - 1].prompt}
-                </StyledText>
-              </View>
-            </View>
+              <Image
+                source={require('@images/common/PredictionTooltip.webp')}
+                style={{
+                  height: 25,
+                  width: 120,
+                  position: 'absolute',
+                  bottom: 57,
+                  left: 16,
+                }}
+              />
+            </>
           );
         } else {
           return (

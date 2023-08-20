@@ -69,12 +69,12 @@ const styles = StyleSheet.create({
   },
   upperDodgeContainer: {
     alignItems: 'center',
-    backgroundColor: colors.black,
     borderBottomLeftRadius: 12,
     borderBottomRightRadius: 12,
     flexDirection: 'row',
     gap: dimensions[2],
-    padding: 12,
+    minHeight: 69,
+    padding: 16,
   },
   vectorContainer: {
     alignSelf: 'center',
