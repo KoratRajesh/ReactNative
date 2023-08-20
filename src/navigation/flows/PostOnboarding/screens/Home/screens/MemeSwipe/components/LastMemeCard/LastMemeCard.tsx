@@ -7,7 +7,7 @@ import { Modal, View } from 'react-native';
 import styles from './styles';
 import type { Props, NavigationProp } from './types';
 import { useNavigation } from '@react-navigation/native';
-import { useFetchInitData } from '@hooks';
+import { useFetchInitData, useSwipeableContent } from '@hooks';
 import { useEffect, useState } from 'react';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 
@@ -43,7 +43,7 @@ const LastMemeCard = ({ variant }: Props) => {
   });
   const { imageSrc, metaText, title, gradientColors } = MEMEDATA[variant];
   const navigation = useNavigation<NavigationProp>();
-
+  const { refetch } = useSwipeableContent();
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const [type, setType] = useState<
     'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
@@ -57,6 +57,7 @@ const LastMemeCard = ({ variant }: Props) => {
     setType(type);
     setInvoiceTitle(label);
     setIsInvoiceModalVisible(true);
+    refetch();
   };
 
   const onPressHandler = () => {
