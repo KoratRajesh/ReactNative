@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Alert, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
@@ -92,28 +92,52 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
   const { mutate, isLoading } = useUserDetailsMutation();
 
   const submitHandler = () => {
-    mutate(
-      {
-        matchWithGenders: [...selectedGenders],
-        matchWithMaxAge: ageRange[1],
-        matchWithMinAge: ageRange[0],
-      },
-      {
-        onSuccess: () => {
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.OnboardingDatingPreferences,
-            eventName: 'Dating Preference Continue Button',
-            properties: {
-              genders: JSON.stringify([...selectedGenders]),
-              maxAge: ageRange[1],
-              minAge: ageRange[0],
-            },
-          });
-          if (onSubmit) {
-            onSubmit();
-          }
+    const genders = [...selectedGenders];
+    Alert.alert(
+      `You want to match with ${genders.join(', ')} users?`,
+      'If not, edit your preferences now',
+      [
+        {
+          text: 'Confirm',
+          style: 'default',
+          onPress: async () => {
+            mutate(
+              {
+                matchWithGenders: [...selectedGenders],
+                matchWithMaxAge: ageRange[1],
+                matchWithMinAge: ageRange[0],
+              },
+              {
+                onSuccess: () => {
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.OnboardingDatingPreferences,
+                    eventName: 'Dating Preference Continue Button',
+                    properties: {
+                      genders: JSON.stringify([...selectedGenders]),
+                      maxAge: ageRange[1],
+                      minAge: ageRange[0],
+                    },
+                  });
+                  if (onSubmit) {
+                    onSubmit();
+                  }
+                },
+              }
+            );
+          },
         },
-      }
+        {
+          text: 'Change',
+          style: 'destructive',
+
+          onPress: () => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.OnboardingBasicDetails,
+              eventName: 'Match Preferences Change Button',
+            });
+          },
+        },
+      ]
     );
   };
   // /*

@@ -137,6 +137,7 @@ export type InviteSwipeableContentAPIRawResponse = {
       share_count: string;
       launches_in: number;
       session_id: string;
+      is_whitelisted_region: boolean;
       vibing_with_count: number;
       invite_for_launch?: {
         state: string;
@@ -166,6 +167,7 @@ export type InviteMemeInteractionResponse = {
     personality_header: string;
     share_count: string;
     launches_in: number;
+    is_whitelisted_region: boolean;
     vibing_with_count: number;
     invite_for_launch?: {
       state: string;

@@ -25,3 +25,4 @@ export {
   default as useInterventionDataQuery,
   InterventionQueryData,
 } from './useInterventionData';
+export { default as useCityInterestsMutation } from './useCityInterestsMutation';

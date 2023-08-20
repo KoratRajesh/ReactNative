@@ -16,6 +16,7 @@ export type QueryData = {
   launchesIn: number;
   vibingWithCount: number;
   sessionId: string;
+  isWhitelistedRegion: boolean;
   inviteForLaunch?: {
     state?: string;
     copies: {
@@ -24,6 +25,21 @@ export type QueryData = {
         body: string;
         rsvpText: string;
         waMeLink: string;
+      };
+      FRIENDS: {
+        header: string;
+        body: string;
+        rsvpText: string;
+      };
+    };
+  };
+  openCityMeta?: {
+    state?: string;
+    copies: {
+      SELF: {
+        header: string;
+        body: string;
+        rsvpText: string;
       };
       FRIENDS: {
         header: string;

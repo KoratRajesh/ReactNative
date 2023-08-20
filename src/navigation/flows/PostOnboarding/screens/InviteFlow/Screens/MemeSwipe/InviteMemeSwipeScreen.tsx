@@ -227,6 +227,7 @@ const ContentContainer = ({
           shareCount: lastStatus.share_count,
           vibingWithCount: lastStatus.vibing_with_count,
           sessionId: lastStatus.session_id,
+          isWhitelistedRegion: lastStatus.is_whitelisted_region,
           inviteForLaunch: lastStatus.invite_for_launch && {
             state: lastStatus.invite_for_launch?.state,
             copies: {
@@ -242,6 +243,21 @@ const ContentContainer = ({
                 body: lastStatus.invite_for_launch?.copies?.FRIENDS?.body,
                 rsvpText:
                   lastStatus.invite_for_launch?.copies?.FRIENDS?.rsvp_text,
+              },
+            },
+          },
+          openCityMeta: lastStatus.open_city_meta && {
+            state: lastStatus.open_city_meta?.state,
+            copies: {
+              SELF: {
+                header: lastStatus.open_city_meta?.copies?.SELF?.header,
+                body: lastStatus.open_city_meta?.copies?.SELF?.body,
+                rsvpText: lastStatus.open_city_meta?.copies?.SELF?.rsvp_text,
+              },
+              FRIENDS: {
+                header: lastStatus.open_city_meta?.copies?.FRIENDS?.header,
+                body: lastStatus.open_city_meta?.copies?.FRIENDS?.body,
+                rsvpText: lastStatus.open_city_meta?.copies?.FRIENDS?.rsvp_text,
               },
             },
           },

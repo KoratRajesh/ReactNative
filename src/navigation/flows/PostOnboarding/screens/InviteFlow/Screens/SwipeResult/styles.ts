@@ -130,6 +130,13 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     marginRight: dimensions[2],
   },
+  otherCityWrapper: {
+    backgroundColor: CARD_COLOR,
+    borderRadius: borderRadii['sm'],
+    height: 400,
+    marginHorizontal: 16,
+    marginTop: 16,
+  },
   playButton: {
     alignSelf: 'center',
     height: dimensions[10],

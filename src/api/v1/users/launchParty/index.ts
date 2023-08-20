@@ -1,1 +1,1 @@
-export { registerLaunchPartyInterest } from './interest';
+export { registerLaunchPartyInterest, registerCityInterest } from './interest';

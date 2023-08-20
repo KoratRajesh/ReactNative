@@ -25,7 +25,6 @@ const styles = StyleSheet.create({
   schmoozedYouBadge: {
     aspectRatio: 1 / 1,
     height: dimensions[25],
-    transform: [{ scaleY: -1 }],
   },
   wrapper: {
     alignItems: 'center',

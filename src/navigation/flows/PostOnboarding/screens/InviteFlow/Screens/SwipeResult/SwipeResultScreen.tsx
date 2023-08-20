@@ -34,6 +34,7 @@ import { PlatformTile } from '../../../Home/screens/MemeSwipe/components/MemeSha
 import { PlatformList } from '../../../Home/screens/MemeSwipe/components/MemeShareSheet/components/PlatformSection/types';
 import {
   SHAREABLE_PLATFORM_LIST,
+  useCityInterestsMutation,
   useForceUpdateQuery,
   useInviteResultQuery,
   useInviteShareContentMutation,
@@ -60,6 +61,7 @@ import Constants from 'expo-constants';
 import { QueryData } from '@hooks/memeData/useInviteResultQuery';
 import AnimatedLottieView from 'lottie-react-native';
 import { HeaderProfileButton } from '../../../Home/components';
+import Toast from 'react-native-toast-message';
 
 const SwipeResultScreen = ({ navigation }: Props) => {
   const appsFlyerOptions: Record<string, string> =
@@ -87,6 +89,9 @@ const SwipeResultScreen = ({ navigation }: Props) => {
     notifyOnChangeProps: ['data'],
   });
   const { mutate } = useLaunchPartyMutation({});
+
+  const { mutateAsync: cityMutation } = useCityInterestsMutation({});
+
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const queryClient = useQueryClient();
   const onPressShare = async () => {
@@ -163,9 +168,15 @@ const SwipeResultScreen = ({ navigation }: Props) => {
 
   const [inviteFriends, setInviteFriends] = useState(false);
 
+  const [inviteFriendsCity, setInviteFriendsCity] = useState(false);
+
   useEffect(() => {
     setInviteFriends(data?.inviteForLaunch?.state !== 'SELF');
   }, [data?.inviteForLaunch?.state]);
+
+  useEffect(() => {
+    setInviteFriendsCity(data?.openCityMeta?.state !== 'SELF');
+  }, [data?.openCityMeta?.state]);
 
   const { data: matchWithGender } = useUserDetailsQuery({
     select: (data) => data.matchWithGenders,
@@ -175,6 +186,60 @@ const SwipeResultScreen = ({ navigation }: Props) => {
     Female: require('@assets/images/invite-flow/women-grid.webp'),
     Male: require('@assets/images/invite-flow/men-grid.webp'),
     'Non-Binary': require('@assets/images/invite-flow/non-binary-grid.webp'),
+  };
+
+  const pressHandler = async () => {
+    if (data?.openCityMeta?.state === 'SELF') {
+      setCityLoading(true);
+
+      await cityMutation({ hasInvitedFriends: false });
+      setCityLoading(false);
+      Toast.show({
+        type: 'successToast',
+        text1: 'Thanks for voting!',
+      });
+      queryClient.setQueryData(
+        QueryKeyGenerator.InviteSwipeResult(),
+        (data: QueryData) => {
+          return {
+            ...data,
+            openCityMeta: data.openCityMeta && {
+              ...data.openCityMeta,
+              state: 'FRIENDS',
+            },
+          };
+        }
+      );
+    } else {
+      cityMutation({ hasInvitedFriends: true });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PreLaunch,
+        eventName: 'Invite Friends City Restricted',
+      });
+      appsFlyer.generateInviteLink(
+        {
+          brandDomain: appsFlyerOptions.brandDomain,
+          channel: '',
+          campaign: 'waitlist_friend_invites',
+          customerID: userId ? userId.toString() : '0000',
+        },
+        async (link: string) => {
+          setLoading(false);
+          await Share.shareSingle({
+            social: Share.Social.WHATSAPP,
+            forceDialog: true,
+            message: data?.openCityMeta?.copies.FRIENDS.rsvpText,
+            url: link,
+          });
+        },
+        async (err) => {
+          setLoading(false);
+          Logger.error({
+            error: new Error('Failed to share invite link', { cause: err }),
+          });
+        }
+      );
+    }
   };
 
   const onPressVideo = () => {
@@ -206,7 +271,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
   }
 
   const [loading, setLoading] = useState(false);
-
+  const [cityLoading, setCityLoading] = useState(false);
   useEffect(
     () =>
       navigation.addListener('beforeRemove', (e) => {
@@ -271,6 +336,50 @@ const SwipeResultScreen = ({ navigation }: Props) => {
               style={styles.dogeImage}
             />
           </View>
+          {!data?.isWhitelistedRegion ? (
+            <View style={styles.otherCityWrapper}>
+              <Image
+                source={require('@gif/common/not-in-city.gif')}
+                style={{
+                  borderRadius: borderRadii['sm'],
+                  flex: 1,
+                  width: '100%',
+                }}
+              />
+              <View
+                style={{
+                  margin: 16,
+                  gap: dimensions[3],
+                }}
+              >
+                <StyledText
+                  variant="b1-m"
+                  style={{
+                    textAlign: 'center',
+                  }}
+                >
+                  {data?.openCityMeta?.copies.SELF.body}
+                </StyledText>
+                <BaseButton
+                  isLoading={cityLoading}
+                  label={inviteFriendsCity ? 'Invite Friends' : 'Hell Yeah!'}
+                  onPress={pressHandler}
+                />
+              </View>
+              <LinearGradient
+                colors={gradientColors}
+                style={styles.gradientWrapper}
+              >
+                <StyledText
+                  style={{ alignSelf: 'center', marginTop: 20 }}
+                  variant="h3"
+                >
+                  {data?.openCityMeta?.copies.SELF.header}
+                </StyledText>
+              </LinearGradient>
+            </View>
+          ) : null}
+
           {data?.inviteForLaunch ? (
             <View style={styles.eventWrapper}>
               <Image
@@ -417,80 +526,84 @@ const SwipeResultScreen = ({ navigation }: Props) => {
               </LinearGradient>
             </View>
           ) : null}
-          <View style={styles.profileCompleteWrapper}>
-            <LinearGradient
-              colors={[colors.white, colors.white, '#EAFCC7']}
-              style={{
-                width: '100%',
-                borderRadius: 12,
-                padding: 16,
-                gap: dimensions[3],
-                marginTop: dimensions[4],
-                shadowRadius: 10,
-                shadowColor: colors.black,
-                shadowOpacity: 1,
-              }}
-            >
-              <AnimatedLottieView
-                autoPlay
-                source={require('@lottie/pre-launch/gift-box.json')}
+          {data?.isWhitelistedRegion ? (
+            <View style={styles.profileCompleteWrapper}>
+              <LinearGradient
+                colors={[colors.white, colors.white, '#EAFCC7']}
                 style={{
-                  height: 100,
-                  width: 100,
-                  alignSelf: 'center',
-                }}
-              />
-              <StyledText
-                style={{
-                  textAlign: 'center',
-                  alignSelf: 'center',
+                  width: '100%',
+                  borderRadius: 12,
+                  padding: 16,
+                  gap: dimensions[3],
+                  marginTop: dimensions[4],
+                  shadowRadius: 10,
+                  shadowColor: colors.black,
+                  shadowOpacity: 1,
                 }}
               >
-                A chance to earn
-              </StyledText>
-              <StyledText
-                variant="h4"
-                style={{
-                  textAlign: 'center',
-                }}
-              >
-                Early User badge and get free Schmooze Premium!
-              </StyledText>
-              <BaseButton
-                label="Claim now"
-                size="lg"
-                onPress={navigateToProfileScreen}
-              />
-            </LinearGradient>
-          </View>
-          <View style={styles.matchesWrapper}>
-            <Image source={asset} style={styles.gridImageWrapper} />
-            <View style={styles.countdownWrapper}>
-              <StyledText>
-                Schmooze officially launching in{'\n'}India in
-              </StyledText>
-              <View style={{ flex: 1 }} />
-              <Image
-                contentFit="contain"
-                source={require('@assets/images/invite-flow/calendar-countdown.webp')}
-                style={{ height: 45, width: 45 }}
-              />
-              <StyledText style={styles.countdownText} variant="b-ultra">
-                {data?.launchesIn}
-              </StyledText>
+                <AnimatedLottieView
+                  autoPlay
+                  source={require('@lottie/pre-launch/gift-box.json')}
+                  style={{
+                    height: 100,
+                    width: 100,
+                    alignSelf: 'center',
+                  }}
+                />
+                <StyledText
+                  style={{
+                    textAlign: 'center',
+                    alignSelf: 'center',
+                  }}
+                >
+                  A chance to earn
+                </StyledText>
+                <StyledText
+                  variant="h4"
+                  style={{
+                    textAlign: 'center',
+                  }}
+                >
+                  Early User badge and get free Schmooze Premium!
+                </StyledText>
+                <BaseButton
+                  label="Claim now"
+                  size="lg"
+                  onPress={navigateToProfileScreen}
+                />
+              </LinearGradient>
             </View>
-            <LinearGradient
-              colors={gradientColors}
-              style={styles.gradientWrapper}
-            >
-              <StyledText
-                style={{ alignSelf: 'center', marginTop: 20 }}
-                variant="b2-m"
+          ) : null}
+          {data?.isWhitelistedRegion ? (
+            <View style={styles.matchesWrapper}>
+              <Image source={asset} style={styles.gridImageWrapper} />
+              <View style={styles.countdownWrapper}>
+                <StyledText>
+                  Schmooze officially launching in{'\n'}India in
+                </StyledText>
+                <View style={{ flex: 1 }} />
+                <Image
+                  contentFit="contain"
+                  source={require('@assets/images/invite-flow/calendar-countdown.webp')}
+                  style={{ height: 45, width: 45 }}
+                />
+                <StyledText style={styles.countdownText} variant="b-ultra">
+                  {data?.launchesIn}
+                </StyledText>
+              </View>
+              <LinearGradient
+                colors={gradientColors}
+                style={styles.gradientWrapper}
               >
-                {data?.vibingWithCount} people in your region match your vibe
-              </StyledText>
-            </LinearGradient>
-          </View>
+                <StyledText
+                  style={{ alignSelf: 'center', marginTop: 20 }}
+                  variant="b2-m"
+                >
+                  {data?.vibingWithCount} people in your region match your vibe
+                </StyledText>
+              </LinearGradient>
+            </View>
+          ) : null}
           <View style={styles.videoWrapper}>
             <View
               style={{

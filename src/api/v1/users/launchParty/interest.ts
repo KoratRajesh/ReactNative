@@ -25,4 +25,26 @@ const registerLaunchPartyInterest = async ({
   return { success };
 };
 
-export { registerLaunchPartyInterest };
+const registerCityInterest = async ({
+  hasInvitedFriends,
+  authToken,
+  abortSignal,
+}: {
+  hasInvitedFriends: boolean;
+  authToken: string;
+  abortSignal?: AbortSignal;
+}) => {
+  const { success } = await fetcher<InterestResponse>(
+    `/v1/users/open-city/interests`,
+    {
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+      method: 'POST',
+      body: JSON.stringify({ has_invited_friends: hasInvitedFriends }),
+    }
+  );
+
+  return { success };
+};
+
+export { registerLaunchPartyInterest, registerCityInterest };

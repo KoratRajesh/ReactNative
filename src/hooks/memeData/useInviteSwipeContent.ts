@@ -22,6 +22,7 @@ type QueryData = {
     personality_header: string;
     share_count: string;
     launches_in: number;
+    is_whitelisted_region: boolean;
     session_id: string;
     vibing_with_count: number;
     invite_for_launch?: {
@@ -32,6 +33,21 @@ type QueryData = {
           body: string;
           rsvp_text: string;
           wa_me_link: string;
+        };
+        FRIENDS: {
+          header: string;
+          body: string;
+          rsvp_text: string;
+        };
+      };
+    };
+    open_city_meta?: {
+      state: string;
+      copies: {
+        SELF: {
+          header: string;
+          body: string;
+          rsvp_text: string;
         };
         FRIENDS: {
           header: string;

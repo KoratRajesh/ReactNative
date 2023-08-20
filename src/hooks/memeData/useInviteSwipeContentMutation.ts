@@ -48,6 +48,7 @@ const useInviteSwipeContentMutation = ({
             shareCount: data.share_count,
             vibingWithCount: data.vibing_with_count,
             sessionId: data.session_id,
+            isWhitelistedRegion: data.is_whitelisted_region,
             inviteForLaunch: data.invite_for_launch && {
               state: data.invite_for_launch?.state,
               copies: {
