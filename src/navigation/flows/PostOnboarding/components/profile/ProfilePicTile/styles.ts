@@ -3,6 +3,12 @@ import { StyleSheet } from 'react-native';
 import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
+  background: { flex: 1 },
+  backgroundWrapper: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: colors.black,
+    opacity: 0.9,
+  },
   gradient: {
     alignItems: 'flex-start',
     borderBottomLeftRadius: dimensions[5],

@@ -6,7 +6,9 @@ import {
   BackWithShaftIcon,
   BaseButton,
   Divider,
+  OutlinedText,
   ScreenFrame,
+  Show,
   StyledText,
   TopNavIconButton,
 } from '@components';
@@ -15,9 +17,10 @@ import { PurchaseDetail } from './components';
 import { useFetchAvailableItems } from '@hooks';
 
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useFocusEffect } from '@react-navigation/native';
 
 const UserPurchaseManageScreen = ({ navigation }: Props) => {
-  const { data } = useFetchAvailableItems();
+  const { data, refetch } = useFetchAvailableItems();
   const logEvent = (eventName: string) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.SubscriptionDetailsScreen,
@@ -35,17 +38,13 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
 
+  useFocusEffect(() => {
+    refetch();
+  });
+
   if (!data) {
     return <ScreenFrame />;
   }
-
-  const {
-    availableOn,
-    subscriptionEndDate,
-    subscriptionStartDate,
-    validityType,
-  } = data.premiumDetails;
-
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyles]}>
@@ -57,43 +56,58 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
             }
             onPress={navigateToPreviousScreen}
           />
-          <StyledText variant="h2">Subscription details</StyledText>
+          <OutlinedText variant="h2-pro">Subscription details</OutlinedText>
         </View>
         <View style={styles.cardWrapper}>
           <PurchaseDetail
             source={require('@images/user-profile/Timer.webp')}
             title="Subscription type"
-            value={validityType}
+            value={data.premiumDetails.validityType}
           />
           <Divider color={colors.babyBlue} />
           <PurchaseDetail
             source={require('@images/user-profile/DocumentStack.webp')}
             title="Start date"
-            value={subscriptionStartDate.split(',')[0]}
+            value={data.premiumDetails.subscriptionStartDate.split(',')[0]}
           />
           <Divider color={colors.babyBlue} />
           <PurchaseDetail
             source={require('@images/user-profile/Calendar.webp')}
-            title="Renewal date"
-            value={subscriptionEndDate.split(',')[0]}
+            title={`${
+              data.premiumDetails.autoRenewEnabled ? 'Renewal' : 'Expiry'
+            } date`}
+            value={
+              !data.premiumDetails.autoRenewEnabled
+                ? data.premiumDetails.subscriptionEndDate.split(',')[0]
+                : data.premiumDetails.renewalDate.split(',')[0]
+            }
           />
           <Divider color={colors.babyBlue} />
           <PurchaseDetail
             source={require('@images/user-profile/Cart.webp')}
             title="Subscription via"
-            value={availableOn.replace('_', ' ')}
+            value={data.premiumDetails.availableOn.replace('_', ' ')}
           />
         </View>
+        <Show when={!data.premiumDetails.autoRenewEnabled}>
+          <Show when={data.premiumDetails.validityType !== 'LIFETIME'}>
+            <StyledText style={{ color: colors.onyxBlue, textAlign: 'center' }}>
+              You have cancelled the auto-renewal of your subscription
+            </StyledText>
+          </Show>
+        </Show>
       </View>
-      <View style={{ paddingHorizontal: 20, paddingBottom: 32 }}>
-        <BaseButton
-          label="Cancel Subscription"
-          onPress={() => {
-            logEvent('Cancel my subscription');
-            navigation.navigate('UserPurchaseCancel');
-          }}
-        />
-      </View>
+      <Show when={data.premiumDetails.autoRenewEnabled}>
+        <View style={{ paddingHorizontal: 20, paddingBottom: 32 }}>
+          <BaseButton
+            label="Cancel Subscription"
+            onPress={() => {
+              logEvent('Cancel my subscription');
+              navigation.navigate('UserPurchaseCancel');
+            }}
+          />
+        </View>
+      </Show>
     </ScreenFrame>
   );
 };

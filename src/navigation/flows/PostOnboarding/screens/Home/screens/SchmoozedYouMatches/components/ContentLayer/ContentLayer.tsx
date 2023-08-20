@@ -16,7 +16,12 @@ import type { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 
 const MATCH_REFETCH_COUNT = 1;
 
-const ContentLayer = ({ openUgcSheet, matchList, isFetching }: Props) => {
+const ContentLayer = ({
+  openUgcSheet,
+  matchList,
+  isFetching,
+  onReportPress,
+}: Props) => {
   const isLoadingMatches =
     isFetching && (matchList ? matchList.length === 0 : true);
   const hasMatches = !!matchList && matchList.length > 0;
@@ -38,6 +43,7 @@ const ContentLayer = ({ openUgcSheet, matchList, isFetching }: Props) => {
           <CardStack
             list={matchList ?? []}
             openUgcSheet={openUgcSheet}
+            onReportPress={onReportPress}
             onSwipe={invalidateMatchQuery}
           />
         </View>

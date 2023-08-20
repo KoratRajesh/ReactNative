@@ -1,41 +1,49 @@
-import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
-import { ResizeMode, Video } from 'expo-av';
+import {
+  ActivityIndicator,
+  Dimensions,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { Image } from 'expo-image';
 
-import { Show, StyledText, VideoContent } from '@components';
+import { Show, StyledText } from '@components';
 
 import { styles } from './styles';
 import type { Props } from './types';
 import { UgcMeme } from '@types';
-import { useRef } from 'react';
+import { useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { dimensions } from '@foundation';
 
 const MemeItem = ({ item, onPressRejected }: Props) => {
-  const videoRef = useRef<Video>(null);
+  const [isMediaLoading, setIsMediaLoading] = useState(false);
+  // fallback={
+
+  // }
   return (
     <Pressable onPress={() => onPressRejected(item)}>
-      <Show
-        when={item.type === 'video'}
-        fallback={
-          <View>
-            <Image key={item.url} source={item.url} style={styles.media} />
-          </View>
+      <Image
+        key={item.url}
+        style={styles.media}
+        source={
+          item.url.slice(-3) === 'mp4'
+            ? { uri: item.url.slice(0, -3) + 'jpg' }
+            : { uri: item.url }
         }
-      >
-        <View>
-          <VideoContent
-            ref={videoRef}
-            isMuted
-            resizeMode={ResizeMode.COVER}
-            source={{ uri: item.url }}
-            style={styles.media}
-          />
+        onLoadEnd={() => setIsMediaLoading(false)}
+        onLoadStart={() => setIsMediaLoading(true)}
+      />
+      <Show when={isMediaLoading}>
+        <View style={{ position: 'absolute', left: '50%', top: '50%' }}>
+          <ActivityIndicator />
         </View>
       </Show>
-      <View style={{ position: 'absolute', bottom: 0 }}>
-        <MetaInfo item={item} />
-      </View>
+      <Show when={!isMediaLoading}>
+        <View style={{ position: 'absolute', bottom: 0 }}>
+          <MetaInfo item={item} />
+        </View>
+      </Show>
     </Pressable>
   );
 };

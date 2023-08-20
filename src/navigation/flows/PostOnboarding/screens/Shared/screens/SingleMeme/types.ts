@@ -5,3 +5,5 @@ export type Props = NativeStackScreenProps<
   SharedScreenStackParamList,
   'SingleMeme'
 >;
+
+export type NavigationProp = Props['navigation'];

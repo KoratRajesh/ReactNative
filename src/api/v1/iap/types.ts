@@ -21,6 +21,8 @@ interface PurchasedItemDetailsRaw {
     available_on: string;
     sku_id: string;
     entitlement_id: number;
+    auto_renew_enabled: boolean;
+    renewal_date: string;
   };
 }
 

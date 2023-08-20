@@ -1,4 +1,4 @@
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -8,10 +8,10 @@ const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
     backgroundColor: colors.white,
-    borderRadius: 12,
+    borderRadius: dimensions[4],
     flexDirection: 'column',
     gap: 20,
-    paddingHorizontal: 12,
+    paddingHorizontal: 20,
     paddingVertical: 25.5,
   },
 });

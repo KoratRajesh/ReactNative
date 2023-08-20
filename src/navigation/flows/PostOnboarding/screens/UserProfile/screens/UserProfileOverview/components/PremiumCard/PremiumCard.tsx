@@ -1,4 +1,4 @@
-import { Dimensions } from 'react-native';
+import { Dimensions, View } from 'react-native';
 import { Image } from 'expo-image';
 
 import { OutlinedText, Show, StyledText } from '@components';
@@ -12,7 +12,6 @@ const PremiumCard = ({ hasPremium = false, activeUntil }: Props) => {
   const { data: user } = useUserDetailsQuery();
 
   const { data: config } = useFetchInitData();
-
   return (
     <LinearGradient
       colors={['#0A575C', '#032022']}
@@ -28,29 +27,30 @@ const PremiumCard = ({ hasPremium = false, activeUntil }: Props) => {
         source={require('@images/user-profile/PremiumCrown.webp')}
         style={{ height: dimensions[13], aspectRatio: 1 }}
       />
-
-      <OutlinedText variant="h3-pro">Schmooze Premium</OutlinedText>
-      <Show
-        when={hasPremium || (user?.badges?.length ?? 0) > 0}
-        fallback={
-          <StyledText style={styles.metaText} variant="b2-m">
-            Get the best out of Schmooze with some exclusive features
-          </StyledText>
-        }
-      >
-        <StyledText
-          style={{
-            color: colors.tidalGreen,
-            textAlign: 'center',
-          }}
+      <View style={{ alignItems: 'center', gap: 8 }}>
+        <OutlinedText variant="h3-pro">Schmooze Premium</OutlinedText>
+        <Show
+          when={hasPremium || (user?.badges?.length ?? 0) > 0}
+          fallback={
+            <StyledText style={styles.metaText} variant="b2-m">
+              Get the best out of Schmooze with some exclusive features
+            </StyledText>
+          }
         >
-          {(user?.badges?.length ?? 0) > 0
-            ? !config?.isLaunched
-              ? 'Your 1-week Schmooze Premium will be active from 21st Aug, 2023'
-              : `Active until ${activeUntil}`
-            : `Active until ${activeUntil}`}
-        </StyledText>
-      </Show>
+          <StyledText
+            style={{
+              color: colors.tidalGreen,
+              textAlign: 'center',
+            }}
+          >
+            {(user?.badges?.length ?? 0) > 0
+              ? !config?.isLaunched
+                ? 'Your 1-week Schmooze Premium will be active from 21st Aug, 2023'
+                : `Active until ${activeUntil}`
+              : `Active until ${activeUntil}`}
+          </StyledText>
+        </Show>
+      </View>
     </LinearGradient>
   );
 };

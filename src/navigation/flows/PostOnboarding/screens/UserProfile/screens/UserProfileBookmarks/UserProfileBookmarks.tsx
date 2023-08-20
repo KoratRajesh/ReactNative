@@ -100,7 +100,7 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
             </View>
             <View style={styles.innerWrapper}>
               <Show
-                when={data.length > 0 || !isFetchingNextPage}
+                when={data.length > 0 || isFetchingNextPage}
                 fallback={
                   <BookmarkFallback
                     navigateToHomeScreen={navigateToHomeScreen}

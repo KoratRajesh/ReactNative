@@ -25,7 +25,11 @@ import {
   PaymentErrorModal,
   PaymentSuccessModal,
 } from './components';
-import { useFetchProducts, usePurchaseHandler } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useFetchProducts,
+  usePurchaseHandler,
+} from '@hooks';
 import { Baseplan, SKU } from '@types';
 import { getPopularPlanIds, getUniqueSkus } from './utils';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -58,6 +62,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const carouselRef = useRef<ICarouselInstance>(null);
 
   const { data } = useFetchProducts({});
+  const { data: hasPremium } = useFetchAvailableItems({
+    select: (data) => data.hasPremium,
+  });
 
   const [index, setIndex] = useState(0);
   const [selectedPlans, setSelectedPlans] = useState<
@@ -87,8 +94,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const logPurchaseScreenEvents = (
     eventName: string,
-    properties?: Record<string, unknown>
+    properties?: Record<string, any>
   ) => {
+    console.log(properties);
     AnalyticsManager.logEvent({
       eventType: EventEnum.PurchaseOptionsScreen,
       eventName,
@@ -100,13 +108,40 @@ const PricingScreen = ({ navigation, route }: Props) => {
     if (error) {
       setLoading(false);
       setErrorMessage(error);
-      // setErrorModalVisivle(true);
+      logErrorEvents('Appeared', {
+        groupType: selectedPlans[index].sku.groupType,
+        reason: errorMessage as string,
+      });
+      setErrorModalVisivle(true);
     }
+  };
+  const onSuccess = () => {
+    setLoading(false);
+    const { validityCount, validityType } = getMetricsFromLabel(
+      selectedPlans[index].label
+    );
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PaymentSuccessPopup,
+      eventName: 'Appeared',
+      properties: {
+        validityCount,
+        validityType,
+        groupType: selectedPlans[index].sku.groupType,
+      },
+    });
+    setSuccessModalVisivle(true);
+  };
+
+  const onSuccessAnimationFinish = () => {
+    setSuccessModalVisivle(false);
+    setTimeout(() => {
+      navigateToPrevScreen();
+    }, 200);
   };
 
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     selectedPlans[index],
-    () => setLoading(false),
+    onSuccess,
     onError
   );
 
@@ -199,7 +234,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
       validityCount,
       validityType,
     });
-    // setIsPlanChanged(true);
     setLoading(true);
     const currentPlan = selectedPlans[index];
     if (currentPlan.sku.type === 'SUBSCRIPTION') {
@@ -212,7 +246,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const getMetricsFromLabel = (label: string) => {
     const metrics = label.split(' ');
     if (metrics[1] == 'Lifetime') {
-      return { validityCount: Infinity, validityType: 'Lifetime' };
+      return { validityCount: 10000, validityType: 'Lifetime' };
     } else {
       return { validityCount: parseInt(metrics[1]), validityType: metrics[2] };
     }
@@ -223,6 +257,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         groupType: selectedPlans[index].sku.groupType,
       });
   }, [index, selectedPlans]);
+
   return (
     <ScreenFrame colors={[colors.white, colors.white]}>
       <View style={styles.wrapper}>
@@ -300,7 +335,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
             style={{
               color: colors.onyxBlue,
               textAlign: 'center',
-              marginVertical: 20,
             }}
           >
             This is a recurring subscription that you can cancel anytime
@@ -321,7 +355,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           }
           onPress={onPressPurchase}
         />
-        <Show when={!isCarouselSwipeable}>
+        <Show when={!isCarouselSwipeable && !hasPremium}>
           <View style={{ alignSelf: 'center' }}>
             {/* Notes: 1. Show the button, only when premium not Bought */}
             <TextButton
@@ -342,7 +376,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
       </View>
 
       {/* error modal */}
-      {/* {errorModalVisivle ? <View style={styles.errorModal} /> : null} */}
       <PaymentErrorModal
         ref={errorLottieRef}
         errorMessage={errorMessage as string}
@@ -364,14 +397,11 @@ const PricingScreen = ({ navigation, route }: Props) => {
         transparent
         animationType="fade"
         visible={successModalVisivle}
-        onDismiss={() => navigateToPrevScreen()}
         onShow={() => successLottieRef.current?.play()}
       >
         <PaymentSuccessModal
           ref={successLottieRef}
-          onAnimationFinish={() => {
-            setSuccessModalVisivle(false);
-          }}
+          onAnimationFinish={onSuccessAnimationFinish}
         />
       </Modal>
       {/* loader modal */}
@@ -381,29 +411,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
         animationType="fade"
         visible={loading}
         onShow={() => loaderLottieRef.current?.play()}
-        onDismiss={() => {
-          if (!errorMessage) {
-            const { validityCount, validityType } = getMetricsFromLabel(
-              selectedPlans[index].label
-            );
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.PaymentSuccessPopup,
-              eventName: 'Appeared',
-              properties: {
-                validityCount,
-                validityType,
-                groupType: selectedPlans[index].sku.groupType,
-              },
-            });
-            setSuccessModalVisivle(true);
-          } else {
-            logErrorEvents('Appeared', {
-              groupType: selectedPlans[index].sku.groupType,
-              reason: errorMessage,
-            });
-            setErrorModalVisivle(true);
-          }
-        }}
       >
         <LoaderModal ref={loaderLottieRef} />
       </Modal>
@@ -412,112 +419,3 @@ const PricingScreen = ({ navigation, route }: Props) => {
 };
 
 export default PricingScreen;
-
-/**
- * 
-  const verifyPurchase = useCallback(
-    async (purchase: SubscriptionPurchase | ProductPurchase) => {
-      const response = await mutateAsync({
-        payload: {
-          product_details: {
-            base_plan_identifier: selectedPlans[index].id,
-            product_sku_id: selectedPlans[index].sku.skuId,
-            product_type: selectedPlans[index].sku.type,
-          },
-          transaction_details: {
-            product_id: purchase.productId,
-            transaction_date: purchase.transactionDate,
-            transaction_id: purchase.transactionId,
-          },
-        },
-      });
-      return response;
-    },
-    [index, mutateAsync, selectedPlans]
-  );
-  const handlePayment = useCallback(
-    async (purchase: SubscriptionPurchase | ProductPurchase) => {
-      const receipt = purchase.transactionReceipt;
-      if (receipt) {
-        const response = await verifyPurchase(purchase);
-        if (response.success) {
-          try {
-            await finishTransaction({
-              purchase,
-              isConsumable: true,
-            });
-          } catch (e) {
-            console.log('finish transaction error', e);
-          }
-        }
-        console.log('receipt', receipt[1]);
-      }
-    },
-    [finishTransaction, verifyPurchase ]
-  );
-  const handlePaymentError = (error: PurchaseError) => {
-    console.log(error);
-  };
-
-  useEffect(() => {
-    let purchaseSubscription = null as EmitterSubscription | null;
-    let purchaseErrorSubscription = null as EmitterSubscription | null;
-
-    if (Platform.OS === 'android') {
-      flushFailedPurchasesCachedAsPendingAndroid()
-        .catch((e) => {
-          console.log('flushing error', e);
-        })
-        .then(() => {
-          purchaseSubscription = purchaseUpdatedListener((purchase) =>
-            handlePayment(purchase)
-          );
-          purchaseErrorSubscription = purchaseErrorListener((error) =>
-            handlePaymentError(error)
-          );
-        });
-    } else {
-      purchaseSubscription = purchaseUpdatedListener((purchase) =>
-        handlePayment(purchase)
-      );
-      purchaseErrorSubscription = purchaseErrorListener((error) =>
-        handlePaymentError(error)
-      );
-    }
-    return () => {
-      purchaseSubscription?.remove();
-      purchaseErrorSubscription?.remove();
-    };
-  }, [handlePayment]);
-
-  const initiatePurchase = (skuId) => {
-    const itemSkus = Platform.OS === 'ios' ? { sku: skuId } : { skus: [skuId] };
-    const uuid = Crypto.randomUUID();
-    requestPurchase({ appAccountToken: uuid, ...itemSkus });
-  };
-
-  const initiateSubscription = async (skuId: string, basePlanId: string) => {
-    const subscriptions = await getSubscriptions({ skus: [skuId] });
-    if (Platform.OS === 'android') {
-      const subscription = subscriptions[0] as SubscriptionAndroid;
-      const offerToken = subscription.subscriptionOfferDetails.filter(
-        (item) => item.basePlanId === basePlanId
-      )[0].offerToken;
-      requestSubscription({
-        sku: skuId,
-        subscriptionOffers: [{ offerToken, sku: skuId }],
-        obfuscatedAccountIdAndroid: `1234`,
-        obfuscatedProfileIdAndroid: userId?.toString(),
-      });
-    } else if (Platform.OS === 'ios') {
-      console.log({ userId });
-      const uuid = Crypto.randomUUID();
-      console.log(uuid);
-      await requestSubscription({
-        sku: skuId,
-        appAccountToken: uuid,
-      });
-    }
-  };
-
- */

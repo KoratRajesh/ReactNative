@@ -7,6 +7,7 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[3],
     bottom: dimensions[26],
     gap: dimensions[3],
+    paddingHorizontal: 20,
     paddingVertical: dimensions[5],
     position: 'absolute',
     right: dimensions[4],
@@ -15,7 +16,12 @@ const styles = StyleSheet.create({
   backgroundWrapper: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: colors.black,
-    opacity: 0.6,
+    opacity: 0.9,
+  },
+  closeButton: {
+    bottom: 0,
+    position: 'absolute',
+    right: dimensions[5],
   },
   icon: { aspectRatio: 1, height: dimensions[5] },
   wrapper: {

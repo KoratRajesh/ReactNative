@@ -6,4 +6,5 @@ export type Props = {
   openUgcSheet: () => void;
   matchList: MatchData[];
   isFetching: boolean;
+  onReportPress?: () => void;
 };

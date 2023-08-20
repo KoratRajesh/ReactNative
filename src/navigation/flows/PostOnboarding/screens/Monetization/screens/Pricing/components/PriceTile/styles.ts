@@ -21,6 +21,7 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[3],
     flexDirection: 'row',
     justifyContent: 'space-between',
+    minHeight: 66,
     paddingHorizontal: dimensions[5],
     paddingVertical: dimensions[4],
   },

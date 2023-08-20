@@ -7,7 +7,9 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     flexDirection: 'column',
     gap: 12,
-    padding: 16,
+    paddingBottom: 20,
+    paddingHorizontal: 16,
+    paddingTop: 16,
   },
   metaText: {
     color: colors.white,

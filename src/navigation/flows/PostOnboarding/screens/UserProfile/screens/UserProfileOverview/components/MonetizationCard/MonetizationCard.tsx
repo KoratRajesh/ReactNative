@@ -1,4 +1,4 @@
-import { Dimensions, Pressable } from 'react-native';
+import { Dimensions, Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 
 import { OutlinedText, StyledText } from '@components';
@@ -20,12 +20,14 @@ const MonetizationCard = ({ icon, metaText, title, onPress }: Props) => {
       onPress={onPress}
     >
       <Image source={icon} style={{ height: dimensions[13], aspectRatio: 1 }} />
-      <OutlinedText variant="h3-pro">
-        {capitalizeFirstLetter(title) + 's'}
-      </OutlinedText>
-      <StyledText style={styles.metaText} variant="b2-m">
-        {metaText}
-      </StyledText>
+      <View style={{ alignItems: 'center', gap: 8 }}>
+        <OutlinedText variant="h3-pro">
+          {capitalizeFirstLetter(title) + 's'}
+        </OutlinedText>
+        <StyledText style={styles.metaText} variant="b2-m">
+          {metaText}
+        </StyledText>
+      </View>
     </Pressable>
   );
 };

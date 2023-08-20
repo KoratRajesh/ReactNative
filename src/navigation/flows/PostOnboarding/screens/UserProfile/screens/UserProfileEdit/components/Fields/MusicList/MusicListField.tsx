@@ -22,7 +22,7 @@ import BottomSheetContent from './BottomSheetContent';
 import { Image } from 'expo-image';
 import SectionHeader from '../../SectionHeader';
 
-import { useToast } from '@providers';
+import { useQueryClient, useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import {
@@ -36,8 +36,9 @@ import { colors, dimensions } from '@foundation';
 
 import type { AddArtistChipProps } from './types';
 import type { FieldRef } from '../types';
-import type { UnregisteredArtist } from '@types';
+import type { UnregisteredArtist, UserProfile } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { QueryKeyGenerator } from '@utils';
 
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
@@ -63,7 +64,7 @@ const MusicListField = forwardRef<FieldRef>((_, ref) => {
       dispatch({ action: 'INITIALIZE', list: artistList });
     }
   }, [artistList]);
-
+  const queryClient = useQueryClient();
   const showToast = useToast();
   const { mutate } = useUserDetailsMutation({
     onError: (_, __, oldData) => {
@@ -95,6 +96,16 @@ const MusicListField = forwardRef<FieldRef>((_, ref) => {
        */
       artistDataSource = artist.externalSource;
     });
+
+    queryClient.setQueryData(
+      QueryKeyGenerator.SelfUser(),
+      (oldData: UserProfile) => {
+        return {
+          ...oldData,
+          artists: Array.from(artistsDataMap.values()),
+        };
+      }
+    );
 
     mutate({
       artists: {

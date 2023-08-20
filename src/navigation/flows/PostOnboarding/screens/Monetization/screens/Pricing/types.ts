@@ -9,6 +9,8 @@ export type Props = CompositeScreenProps<
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
 
+export type NavigationProp = Props['navigation'];
+
 export type ContextData = {
   buttonLabel: string;
   setButtonlabel: Dispatch<SetStateAction<string>>;

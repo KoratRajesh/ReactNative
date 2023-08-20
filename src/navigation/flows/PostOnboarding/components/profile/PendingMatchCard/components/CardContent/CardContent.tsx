@@ -35,6 +35,7 @@ const CardContent = ({
   handleChange,
   superVibeMatch,
   openVerifiedSheet,
+  onReportPress,
 }: Props) => {
   const {
     matchDetails,
@@ -150,6 +151,7 @@ const CardContent = ({
 
       <LocationField location={matchDetails.locationText} variant={variant} />
       <ActionSection
+        onReportPress={onReportPress}
         onSchmooze={schmoozeMatch}
         onSnooze={snoozeMatch}
         onSuperVibe={superVibeMatch}

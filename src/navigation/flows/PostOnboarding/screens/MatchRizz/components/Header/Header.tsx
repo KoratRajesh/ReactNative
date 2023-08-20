@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import {
   BackWithShaftIcon,
   CircularProgress,
-  StyledText,
+  OutlinedText,
   TopNavIconButton,
 } from '@components';
 import { dimensions } from '@foundation';
@@ -19,7 +19,7 @@ const Header = ({ navigateToPrevScreen }: Props) => {
           icon={<BackWithShaftIcon size={dimensions[4]} />}
           onPress={navigateToPrevScreen}
         />
-        <StyledText variant="h2">Rizz center</StyledText>
+        <OutlinedText variant="h2-pro">Compliments</OutlinedText>
       </View>
       <CircularProgress
         size={36}

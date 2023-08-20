@@ -16,9 +16,20 @@ import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { UgcProfileSheet } from '../../../MatchSuggestion/components';
-import { useMatchSuggestionsQuery } from '@hooks';
+import {
+  MatchSuggestionsQueryData,
+  useBlockUserMutation,
+  useMatchSuggestionsQuery,
+} from '@hooks';
+import {
+  OtherOptionsSheet,
+  ReportOptionsSheetContent,
+} from '../../../ChatMessages/screens/NonCSChatMessagesList/components';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import Toast from 'react-native-toast-message';
 
 const SchmoozedYouMatchesScreen = ({ navigation }: Props) => {
   const { data: matchList, isFetching } = useMatchSuggestionsQuery({
@@ -38,7 +49,66 @@ const SchmoozedYouMatchesScreen = ({ navigation }: Props) => {
     navigation.navigate('Settings');
   };
 
+  const [hasReported, setHasReported] = useState(false);
   const ugcRef = useRef<BottomSheetRef>(null);
+  const reportOptionsRef = useRef<BottomSheetRef>(null);
+  const otherReportOptionsRef = useRef<BottomSheetRef>(null);
+  const queryClient = useQueryClient();
+  const { mutateAsync: unmatchMutate } = useBlockUserMutation({
+    onSuccess: () => {
+      const matchId = matchList![0]?.otherUserProfile.userId;
+      console.log({ matchId });
+      reportOptionsRef.current?.dismiss();
+      otherReportOptionsRef.current?.dismiss();
+      queryClient.setQueryData<MatchSuggestionsQueryData>(
+        QueryKeyGenerator.MatchUsers(),
+        (data) => {
+          console.log(
+            data?.schmoozedYouMatchList[0].otherUserProfile.userId,
+            matchId
+          );
+          if (data) {
+            const updatedMatchList = data.schmoozedYouMatchList.filter(
+              (matchData) => {
+                return matchData.otherUserProfile.userId !== matchId;
+              }
+            );
+
+            if (updatedMatchList.length !== data.schmoozedYouMatchList.length) {
+              return {
+                ...data,
+                schmoozedYouMatchList: updatedMatchList,
+              };
+            }
+          }
+        }
+      );
+      otherReportOptionsRef.current?.close();
+      reportOptionsRef.current?.dismiss();
+      setHasReported(true);
+      Toast.show({
+        type: 'successToast',
+        text1: 'Profile reported',
+        text2: 'We will take appropriate actions',
+      });
+    },
+  });
+
+  const reportProfile = async (reason: string) => {
+    console.log('reason', reason);
+    if (reason == 'Other') {
+      otherReportOptionsRef.current?.present();
+    } else {
+      await unmatchMutate({
+        userId: matchList ? matchList[0]?.otherUserProfile.userId ?? -1 : -1,
+        isReport: true,
+        reportReason: reason,
+        reportedFromFlow: 'match',
+      });
+    }
+  };
+
+  const onReportPress = () => reportOptionsRef.current?.present();
 
   return (
     <>
@@ -61,6 +131,7 @@ const SchmoozedYouMatchesScreen = ({ navigation }: Props) => {
           isFetching={isFetching}
           matchList={matchList ?? []}
           openUgcSheet={() => ugcRef.current?.present()}
+          onReportPress={onReportPress}
         />
       </View>
       <Show when={!!matchList}>
@@ -80,6 +151,25 @@ const SchmoozedYouMatchesScreen = ({ navigation }: Props) => {
           <View />
         </BottomSheet>
       </Show>
+      <BottomSheet ref={otherReportOptionsRef}>
+        <OtherOptionsSheet
+          onPressBack={() => otherReportOptionsRef.current?.close()}
+          onPressSubmit={reportProfile}
+        />
+      </BottomSheet>
+      <BottomSheet
+        ref={reportOptionsRef}
+        onDismiss={() => {
+          if (hasReported) {
+            navigation.goBack();
+          }
+        }}
+      >
+        <ReportOptionsSheetContent
+          reportedFromFlow="match"
+          onReport={reportProfile}
+        />
+      </BottomSheet>
     </>
   );
 };

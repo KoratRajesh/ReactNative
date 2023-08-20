@@ -20,4 +20,5 @@ export interface Props {
   variant: 'green' | 'blue';
   navigateToRizz: (component: ScrollToComponent, index?: number) => void;
   openVerifiedSheet: () => void;
+  onReportPress?: () => void;
 }

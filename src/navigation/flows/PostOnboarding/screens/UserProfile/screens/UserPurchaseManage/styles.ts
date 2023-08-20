@@ -6,7 +6,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: dimensions[5],
     gap: dimensions[4],
-    padding: dimensions[4],
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[5],
   },
   headerTextView: {
     flexDirection: 'column',

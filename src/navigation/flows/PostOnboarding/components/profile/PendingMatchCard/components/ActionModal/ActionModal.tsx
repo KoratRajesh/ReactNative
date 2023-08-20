@@ -4,6 +4,8 @@ import { StyledText, Divider } from '@components';
 import { colors, dimensions } from '@foundation';
 import { styles } from './styles';
 import type { Props } from './types';
+import { Fab } from '..';
+import { useSharedValue } from 'react-native-reanimated';
 
 const ActionModal = ({
   isModalVisible,
@@ -12,36 +14,42 @@ const ActionModal = ({
   onSchmoozePress,
   onSupervibePress,
 }: Props) => {
+  const opacity = useSharedValue(1);
   return (
     <Modal transparent animationType="fade" visible={isModalVisible}>
       <View style={styles.wrapper}>
         <Pressable style={styles.backgroundWrapper} onPress={onClose} />
+        <View style={styles.closeButton}>
+          <Fab
+            isModalVisible
+            floatingButtonOpacity={opacity}
+            navigateToRizz={onClose}
+            showRizz={false}
+            onModalPress={onClose}
+          />
+        </View>
         <View style={styles.actionView}>
           <Pressable
             style={{
               flexDirection: 'row',
               gap: dimensions[3],
-              paddingHorizontal: dimensions[5],
             }}
             onPress={() => {
               navigateToRizz();
               onClose();
             }}
           >
-            <View>
-              <Image
-                source={require('@images/match-recommendation-screen/blueThunder.webp')}
-                style={styles.icon}
-              />
-            </View>
-            <StyledText variant="b2-m">Rizz center</StyledText>
+            <Image
+              source={require('@images/match-recommendation-screen/blueThunder.webp')}
+              style={styles.icon}
+            />
+            <StyledText variant="b1-m">Compliments</StyledText>
           </Pressable>
           <Divider color={colors.divider2} />
           <Pressable
             style={{
               flexDirection: 'row',
               gap: dimensions[3],
-              paddingHorizontal: dimensions[5],
             }}
             onPress={() => {
               onSupervibePress();
@@ -54,7 +62,7 @@ const ActionModal = ({
                 style={styles.icon}
               />
             </View>
-            <StyledText variant="b2-m">Supervibe</StyledText>
+            <StyledText variant="b1-m">Supervibe</StyledText>
           </Pressable>
           <Divider color={colors.divider2} />
 
@@ -62,7 +70,6 @@ const ActionModal = ({
             style={{
               flexDirection: 'row',
               gap: dimensions[3],
-              paddingHorizontal: dimensions[5],
             }}
             onPress={onSchmoozePress}
           >
@@ -73,7 +80,7 @@ const ActionModal = ({
               />
             </View>
 
-            <StyledText variant="b2-m">Schmooze</StyledText>
+            <StyledText variant="b1-m">Schmooze</StyledText>
           </Pressable>
         </View>
       </View>
