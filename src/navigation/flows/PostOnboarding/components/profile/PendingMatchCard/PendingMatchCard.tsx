@@ -45,6 +45,7 @@ Props) => {
   const [showRive, setShowRive] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const [type, setType] = useState<
     'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
@@ -155,7 +156,10 @@ Props) => {
       : [colors.transparent, colors.transparent];
 
   const onScrollEnd = () => {
-    setTimeout(() => {
+    if (scrollTimeoutRef.current) {
+      clearTimeout(scrollTimeoutRef.current);
+    }
+    scrollTimeoutRef.current = setTimeout(() => {
       setShowRizz(true);
     }, 5000);
   };
@@ -168,10 +172,18 @@ Props) => {
 
   useEffect(() => {
     if (!!type && !!invoiceTitle) {
-      console.log(type, invoiceTitle, 'reached');
       setIsInvoiceModalVisible(true);
     }
   }, [invoiceTitle, type]);
+  useEffect(() => {
+    scrollTimeoutRef.current = setTimeout(() => {
+      setShowRizz(true);
+    }, 5000);
+
+    return () => {
+      clearTimeout(scrollTimeoutRef.current as NodeJS.Timeout);
+    };
+  }, []);
 
   return (
     <Reanimated.View style={styles.wrapper}>
