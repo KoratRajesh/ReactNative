@@ -7,7 +7,7 @@ const colorSchemes = {
     contentColor: colors.black,
   },
   black: {
-    backgroundColors: [colors.black],
+    backgroundColors: [colors.black, colors.black],
     tipColor: colors.black,
     contentColor: colors.white,
   },
