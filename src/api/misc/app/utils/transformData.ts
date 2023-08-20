@@ -24,6 +24,10 @@ const transformInitData = (rawData: Init_Raw) => {
         text: tnc.text,
       };
     }),
+    ratingReviewOptions: {
+      options: rawData.rating_review_options.options,
+      textOptions: rawData.rating_review_options.text_options,
+    },
     restrictLocation: rawData.restrict_location,
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
@@ -38,6 +42,17 @@ const transformInitData = (rawData: Init_Raw) => {
       earlyUserModalShown: rawData.user_app_config.earlyUserModalShown ?? false,
       appsflyerPostbackSent:
         rawData.user_app_config.appsflyerPostbackSent ?? false,
+      chatInterventionShownAt:
+        rawData.user_app_config.chatInterventionShownAt ?? null,
+      editProfileInterventionShownAt:
+        rawData.user_app_config.editProfileInterventionShownAt ?? null,
+      notificationInterventionShownAt:
+        rawData.user_app_config.notificationInterventionShownAt ?? null,
+      firstMatchShown: rawData.user_app_config.firstMatchShown ?? false,
+      firstSchmoozedYouShown:
+        rawData.user_app_config.firstSchmoozedYouShown ?? false,
+      schmoozedYouChatroomId:
+        rawData.user_app_config.schmoozedYouChatroomId ?? null,
     },
     cancelSubscription: rawData.cancel_subscription,
   };

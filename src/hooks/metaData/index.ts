@@ -5,3 +5,4 @@ export {
 } from './useContactListQuery';
 export { default as useWelcomeApiQuery } from './useWelcomeApiQuery';
 export { default as useForceUpdateQuery } from './useForceUpdateQuery';
+export { default as useRatingReviewMutation } from './useRatingReviewMutation';

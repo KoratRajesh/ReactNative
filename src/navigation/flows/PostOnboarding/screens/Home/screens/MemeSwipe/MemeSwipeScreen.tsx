@@ -4,8 +4,6 @@ import {
   Linking,
   Modal,
   Platform,
-  Pressable,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,7 +20,6 @@ import {
   PlusIcon,
   StyledText,
   BaseButton,
-  ArrowIcon,
 } from '@components';
 import {
   CardStack,
@@ -38,17 +35,20 @@ import { HeaderProfileButton, PhotoRejectedModal } from '../../components';
 
 import { MemeShareSheetProvider, useMemeShareSheet } from './providers';
 import { useQueryClient } from '@providers';
-
+import messaging from '@react-native-firebase/messaging';
 import {
+  InterventionQueryData,
   useAppAvailabilityStatusQuery,
   useFetchInitData,
   useFetchMemeOfficerData,
   useForceUpdateQuery,
   useInitDataMutation,
   useMatchEquationQuery,
+  useMatchSuggestionsQuery,
   useScreenshotMemeMutation,
   useSwipeableContent,
   useSwipeContentMutation,
+  useUserDetailsPercentComplete,
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
@@ -58,7 +58,7 @@ import {
   QueryKeyGenerator,
 } from '@utils';
 
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import styles from './styles';
 
 import type { MemeSwipeAction, Props } from './types';
@@ -77,6 +77,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { addScreenshotListener } from 'react-native-detector';
 import appsFlyer from 'react-native-appsflyer';
+import { RejectedVerificationModal } from './components';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -87,7 +88,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const createHandleRef = useRef<BottomSheetRef>(null);
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[10]) };
-
+  const { mutateAsync } = useInitDataMutation();
   const { mutate: screenshotMutate } = useScreenshotMemeMutation({});
   const {
     data: appAvailabilityStatus,
@@ -116,6 +117,75 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   }, [isFocused]);
 
   const appState = useRef(AppState.currentState);
+
+  const { percentComplete } = useUserDetailsPercentComplete();
+
+  const client = useQueryClient();
+  const { data: matches } = useMatchSuggestionsQuery();
+
+  useEffect(() => {
+    if (matches?.schmoozedYouMatchList?.length ?? 0 > 0) {
+      mutateAsync({ firstSchmoozedYouShown: true });
+    }
+    if (config?.firstMatchShown || config?.firstSchmoozedYouShown) {
+      if (!config) return;
+      messaging()
+        .hasPermission()
+        .then((status) => {
+          if (status === messaging.AuthorizationStatus.DENIED) {
+            if (!config.notificationInterventionShownAt) {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showNotificationIntervention: true,
+                  };
+                }
+              );
+              mutateAsync({
+                notificationInterventionShownAt: new Date().getTime(),
+              });
+            }
+          } else if (percentComplete < 70) {
+            if (!config.editProfileInterventionShownAt) {
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showEditProfileIntervention: true,
+                  };
+                }
+              );
+              mutateAsync({
+                editProfileInterventionShownAt: new Date().getTime(),
+              });
+            }
+          } else if (config?.schmoozedYouChatroomId) {
+            if (!config.chatInterventionShownAt) {
+              mutateAsync({ chatInterventionShownAt: new Date().getTime() });
+              client.setQueryData(
+                QueryKeyGenerator.Intervention(),
+                (data: InterventionQueryData) => {
+                  return {
+                    ...data,
+                    showChatIntervention: true,
+                  };
+                }
+              );
+            }
+          }
+        });
+    }
+  }, [
+    client,
+    config,
+    isFocused,
+    matches?.schmoozedYouMatchList.length,
+    mutateAsync,
+    percentComplete,
+  ]);
 
   const handleAppState = (status) => {
     if (appState.current.match(/inactive|background/) && status === 'active') {
@@ -148,8 +218,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   }, []);
 
   const { data: user } = useUserDetailsQuery();
-
-  const { mutateAsync } = useInitDataMutation();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -277,6 +345,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
   const { mutate } = useSwipeContentMutation({
     onMutate: () => {
+      console.log('mutatting');
+
       reportOptionsSheetRef.current?.dismiss();
       if (dataList.length <= MIN_MEMES_COUNT && !isFetching) {
         refetch();
@@ -299,8 +369,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   });
 
   const reportOptionsSheetRef = useRef<BottomSheetRef>(null);
-
-  const { width } = useWindowDimensions();
 
   const onLongPressMeme = (item: MemeSwipeableItem) => {
     if (item.isPromo) {
@@ -498,116 +566,31 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         />
       </Modal>
       <Modal transparent animationType="fade" visible={isModalOpen}>
-        <Pressable
-          style={styles.rejectedModalWrapper}
-          onPress={() => {
+        <RejectedVerificationModal
+          onClickEdit={() => {
+            setIsModalOpen(false);
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.VerificationFailedPrompt,
+              eventName: 'Upload Photos Button',
+            });
+            navigation.navigate('UserProfile', {
+              screen: 'UserProfileEdit',
+            });
+          }}
+          onClickVerify={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.VerificationFailedPrompt,
+              eventName: 'Retry Verification Button',
+            });
+            setIsModalOpen(false);
+            navigation.navigate('ProfileVerification', {
+              screen: 'VerificationInstructions',
+            });
+          }}
+          onClose={() => {
             setIsModalOpen(false);
           }}
-        >
-          <View
-            style={{
-              backgroundColor: colors.white,
-              width: '100%',
-              padding: 20,
-              position: 'absolute',
-              bottom: 40,
-              alignContent: 'center',
-              justifyContent: 'center',
-              borderRadius: borderRadii['md'],
-              gap: 16,
-            }}
-          >
-            <Show when={!!user}>
-              <Image
-                source={
-                  user && user.userMedia && user?.userMedia.length > 0
-                    ? user.userMedia[0].photoUrl
-                    : ''
-                }
-                style={[
-                  styles.verificationRejectionImage,
-                  {
-                    width: width - 80,
-                  },
-                ]}
-              />
-            </Show>
-            <Image
-              source={require('@assets/images/profile-verification-screen/rejected-icon-large.webp')}
-              style={{
-                height: 40,
-                width: 40,
-                position: 'absolute',
-                top: width - 140,
-                right: 40,
-                overflow: 'visible',
-              }}
-            />
-            <StyledText
-              variant="h4"
-              style={{
-                textAlign: 'center',
-              }}
-            >
-              Verification Failed!
-            </StyledText>
-            <StyledText
-              variant="b2-m"
-              style={{
-                textAlign: 'center',
-                color: colors.onyx,
-              }}
-            >
-              Your face might not be clear during the verification, OR the
-              person in the verification process may not have matched with the
-              photos in your profile.
-            </StyledText>
-            <View>
-              <BaseButton
-                label="Retry Verification"
-                size="lg"
-                onPress={() => {
-                  AnalyticsManager.logEvent({
-                    eventType: EventEnum.VerificationFailedPrompt,
-                    eventName: 'Retry Verification Button',
-                  });
-                  setIsModalOpen(false);
-                  navigation.navigate('ProfileVerification', {
-                    screen: 'VerificationInstructions',
-                  });
-                }}
-              />
-            </View>
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'center',
-              }}
-            >
-              <Pressable
-                onPress={() => {
-                  setIsModalOpen(false);
-                  AnalyticsManager.logEvent({
-                    eventType: EventEnum.VerificationFailedPrompt,
-                    eventName: 'Upload Photos Button',
-                  });
-                  navigation.navigate('UserProfile', {
-                    screen: 'UserProfileEdit',
-                  });
-                }}
-              >
-                <StyledText
-                  style={{
-                    color: colors.blueTypo,
-                  }}
-                >
-                  Upload new photo
-                </StyledText>
-              </Pressable>
-              <ArrowIcon color={colors.blueTypo} />
-            </View>
-          </View>
-        </Pressable>
+        />
       </Modal>
 
       <Modal transparent animationType="fade" visible={comingSoonModalVisible}>
@@ -683,6 +666,9 @@ const ContentContainer = ({
   let backgroundTime = new Date();
 
   const { data: matchEquationData } = useMatchEquationQuery();
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
   const { mutate } = useSwipeContentMutation({
     onMutate: () => {
       if (dataList.length <= MIN_MEMES_COUNT && !isFetching) {
@@ -727,15 +713,13 @@ const ContentContainer = ({
 
   const { mutateAsync } = useInitDataMutation();
 
-  const { data: config } = useFetchInitData();
-
   const { showSheet: showMemeShareSheet } = useMemeShareSheet();
   const swipeHandler = async (args: {
     action: MemeSwipeAction;
     data: MemeSwipeableItem | PromoSwipeableItem;
     shownAt: Date;
   }) => {
-    if (config && !config.userAppConfig.appsflyerPostbackSent) {
+    if (config && !config.appsflyerPostbackSent) {
       appsFlyer.logEvent('first_meme_swipe', {});
       mutateAsync({
         appsflyerPostbackSent: true,

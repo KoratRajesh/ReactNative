@@ -34,6 +34,7 @@ const CardContent = ({
   openUgcSheet,
   handleChange,
   superVibeMatch,
+  openVerifiedSheet,
   onReportPress,
 }: Props) => {
   const {
@@ -69,6 +70,7 @@ const CardContent = ({
             isVerified={otherUserProfile.isProfileVerified}
             name={otherUserProfile.firstName}
             pronouns={otherUserProfile.pronouns}
+            onClickVerifiedBadge={openVerifiedSheet}
           />
         </ProfilePicTile>
       </InViewPort>

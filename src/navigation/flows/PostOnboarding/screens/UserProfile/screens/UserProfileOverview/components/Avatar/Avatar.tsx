@@ -268,3 +268,4 @@ const ProfilePercentCompleteTag = () => {
 };
 
 export default Avatar;
+export { ProfilePercentCompleteTag, ProfileProgressRing };

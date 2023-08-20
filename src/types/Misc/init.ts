@@ -18,6 +18,10 @@ interface Init_Raw {
   is_monetization_enabled: boolean;
   is_ugc_enabled: boolean;
   cancel_subscription: string[];
+  rating_review_options: {
+    options: string[];
+    text_options: string[];
+  };
 }
 interface Options {
   [key: string]: boolean;
@@ -42,6 +46,12 @@ interface UserAppConfig {
   verificationDisclaimerShown: boolean;
   earlyUserModalShown: boolean;
   appsflyerPostbackSent: boolean;
+  notificationInterventionShownAt: number;
+  chatInterventionShownAt: number;
+  editProfileInterventionShownAt: number;
+  firstMatchShown: boolean;
+  firstSchmoozedYouShown: boolean;
+  schmoozedYouChatroomId: string;
 }
 
 interface Chat {
