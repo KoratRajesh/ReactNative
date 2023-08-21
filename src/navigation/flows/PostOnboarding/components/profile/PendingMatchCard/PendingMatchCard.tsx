@@ -120,11 +120,12 @@ Props) => {
     }
     setIsModalVisible(false);
     onAction('schmooze');
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
   };
 
   const snoozeMatch = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    // scrollRef.current?.scrollTo({ y: 0, animated: true });
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
     onAction('snooze');
   };
 
@@ -136,6 +137,7 @@ Props) => {
       purchasedItemsDetails?.itemsAvailable.superlike > 0
     ) {
       onAction('superlike');
+      scrollRef.current?.scrollTo({ y: 0, animated: true });
     } else {
       navigate('Monetization', {
         screen: 'Pricing',

@@ -10,6 +10,7 @@ import {
   ScreenFrame,
   StyledText,
   TextButton,
+  OutlinedText,
 } from '@components';
 import {
   AccountActionButtons,
@@ -68,7 +69,7 @@ const SettingsScreen = ({ navigation }: Props) => {
                 size="md"
                 onPress={navigateToPreviousScreen}
               />
-              <StyledText variant="h2">Preferences</StyledText>
+              <OutlinedText variant="h2-pro">Preferences</OutlinedText>
             </View>
             {previousRouteName === 'UserProfile' ? (
               <AccountActionButtons />

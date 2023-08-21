@@ -53,6 +53,7 @@ type PostOnboardingFlowStackParamList = {
     matchName: string;
     matchProfilePicUrl: string;
     variant: 'blue' | 'green';
+    action: string;
   };
   MatchSuggestion: undefined;
   MemePreferences: undefined;

@@ -115,7 +115,6 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
     setInvoiceTitle(label);
     setIsInvoiceModalVisible(true);
   };
-  console.log({ isInvoiceModalVisible, type, invoiceTitle });
   const navigateToPricing = (
     groupType:
       | 'ALL'

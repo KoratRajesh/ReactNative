@@ -30,6 +30,7 @@ const baseplanTransformer = (baseplans: BaseplanRaw[]) => {
         itemLimitType: item.item_limit_type,
       })),
       skuId: baseplan.sku_id,
+      label: baseplan.label,
       isDisabled: baseplan.is_disabled,
     };
   });

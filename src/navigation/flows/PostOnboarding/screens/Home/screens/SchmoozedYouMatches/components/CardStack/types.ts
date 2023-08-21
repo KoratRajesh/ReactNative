@@ -4,7 +4,6 @@ import { CamelCasedPropertiesDeep } from 'type-fest';
 type MatchData = CamelCasedPropertiesDeep<MatchRaw>;
 export interface Props {
   list: MatchData[];
-  onSwipe?: () => void;
   openUgcSheet: () => void;
   onReportPress?: () => void;
 }

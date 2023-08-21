@@ -34,6 +34,7 @@ import Toast from 'react-native-toast-message';
 const SchmoozedYouMatchesScreen = ({ navigation }: Props) => {
   const { data: matchList, isFetching } = useMatchSuggestionsQuery({
     select: (data) => data.schmoozedYouMatchList,
+    notifyOnChangeProps: ['data'],
   });
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };

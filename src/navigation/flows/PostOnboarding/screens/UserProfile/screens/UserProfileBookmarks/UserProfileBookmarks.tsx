@@ -8,9 +8,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   BackWithShaftIcon,
   BottomSheetProvider,
+  OutlinedText,
   ScreenFrame,
   Show,
-  StyledText,
   TopNavIconButton,
 } from '@components';
 import { colors, dimensions } from '@foundation';
@@ -96,7 +96,7 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
                 }
                 onPress={navigateToPreviousScreen}
               />
-              <StyledText variant="h2">Bookmarks</StyledText>
+              <OutlinedText variant="h2-pro">Bookmarks</OutlinedText>
             </View>
             <View style={styles.innerWrapper}>
               <Show

@@ -28,6 +28,7 @@ export interface BaseplanRaw {
   is_popular: boolean;
   items: ItemRaw[];
   sku_id: string;
+  label: string;
   is_disabled: boolean;
 }
 

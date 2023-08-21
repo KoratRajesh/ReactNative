@@ -1,9 +1,9 @@
-import { useReducer, useState } from 'react';
+import { useReducer, useRef, useState } from 'react';
 import { Dimensions, Modal, Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { Show } from '@components';
+import { BottomSheet, BottomSheetRef, Show, StyledText } from '@components';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
@@ -28,10 +28,11 @@ const ProfilePicTile = ({
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const visibleGradient = isImageLoaded ? colorsss : TRANSPARENT_COLORS;
+  const supervibeSheetRef = useRef<BottomSheetRef>(null);
 
   return (
     <View>
-      <View style={styles.wrapper}>
+      <View style={[styles.wrapper, { marginBottom: isSuperLiked ? 20 : 0 }]}>
         <Show when={showUGCBadge}>
           <Pressable
             style={{
@@ -70,18 +71,20 @@ const ProfilePicTile = ({
           {children}
         </LinearGradient>
         <Show when={isSuperLiked}>
-          <View
+          <Pressable
             style={{
-              bottom: -35,
-              left: 20,
+              bottom: -40,
+              left: 0,
               position: 'absolute',
             }}
+            onPress={() => supervibeSheetRef.current?.present()}
           >
             <Image
+              contentFit="contain"
               source={require('@images/match-recommendation-screen/SupervibeTooltip.webp')}
-              style={{ height: 60, width: 260 }}
+              style={{ height: 60, width: 220 }}
             />
-          </View>
+          </Pressable>
         </Show>
       </View>
       <Show when={!!compliment}>
@@ -108,6 +111,27 @@ const ProfilePicTile = ({
           />
         </View>
       </Modal>
+      <BottomSheet ref={supervibeSheetRef}>
+        <View
+          style={{
+            backgroundColor: colors.white,
+            padding: 20,
+            flexDirection: 'column',
+            gap: 20,
+            alignItems: 'center',
+          }}
+        >
+          <Image
+            source={require('@images/match-recommendation-screen/SupervibeBatch.webp')}
+            style={{ height: 138, aspectRatio: 1 }}
+          />
+          <StyledText style={{ textAlign: 'center' }} variant="b1-m">
+            {
+              "They're super into you! Schmooze them back and slide into their DMs now :)"
+            }
+          </StyledText>
+        </View>
+      </BottomSheet>
     </View>
   );
 };

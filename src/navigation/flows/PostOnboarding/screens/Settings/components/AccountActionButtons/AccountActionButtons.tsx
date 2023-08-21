@@ -19,7 +19,7 @@ import { useAuth } from '@hooks';
 import auth from '@react-native-firebase/auth';
 import { Logger } from '@utils';
 
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import styles from './styles';
 
 import type { DeleteSheetsRef } from './types';
@@ -44,8 +44,10 @@ const AccountActionButtons = () => {
   return (
     <>
       <TopNavIconButton
-        icon={<MenuHorizontalIcon size={dimensions[4]} />}
         size="md"
+        icon={
+          <MenuHorizontalIcon color={colors.steelBlue} size={dimensions[4]} />
+        }
         onPress={openMenuSheet}
       />
 

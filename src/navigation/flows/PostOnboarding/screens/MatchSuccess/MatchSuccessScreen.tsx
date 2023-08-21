@@ -11,6 +11,7 @@ import {
   StyledText,
   CircularProgress,
   Tooltip,
+  Show,
 } from '@components';
 import { AnimatedRings, TextInputBox, TileFrame } from './components';
 
@@ -68,33 +69,44 @@ const MatchSuccessScreen = ({ navigation, route }: Props) => {
               {title}
             </OutlinedText>
           </View>
-          <CircularProgress
-            size={36}
-            strokeWidth={4}
-            availableItems={
-              availableItems && availableItems?.itemsAvailable.superlike >= 0
-                ? availableItems?.itemsAvailable.superlike - 1
-                : 0
+          <Show
+            when={route.params.action === 'superlike'}
+            fallback={
+              <View
+                style={{ height: 36, aspectRatio: 1, borderRadius: 9999 }}
+              />
             }
-            percentage={
-              availableItems && availableItems.itemsAvailable.superlike >= 0
-                ? ((availableItems.itemsAvailable.superlike - 1) /
-                    availableItems.itemsAllocated.superlike) *
-                  100
-                : 0
-            }
-          />
+          >
+            <CircularProgress
+              size={36}
+              strokeWidth={4}
+              availableItems={
+                availableItems && availableItems?.itemsAvailable.superlike >= 0
+                  ? availableItems?.itemsAvailable.superlike - 1
+                  : 0
+              }
+              percentage={
+                availableItems && availableItems.itemsAvailable.superlike >= 0
+                  ? ((availableItems.itemsAvailable.superlike - 1) /
+                      availableItems.itemsAllocated.superlike) *
+                    100
+                  : 0
+              }
+            />
+          </Show>
         </View>
-        <View
-          style={{ alignSelf: 'flex-end', bottom: 20, opacity: alertOpacity }}
-        >
-          <Tooltip
-            colorScheme="black"
-            label="Supervibe left"
-            tipPosition="up"
-            tipXOffset={100}
-          />
-        </View>
+        <Show when={route.params.action === 'superlike'}>
+          <View
+            style={{ alignSelf: 'flex-end', bottom: 20, opacity: alertOpacity }}
+          >
+            <Tooltip
+              colorScheme="black"
+              label="Supervibe left"
+              tipPosition="up"
+              tipXOffset={100}
+            />
+          </View>
+        </Show>
 
         <View style={styles.innerWrapper}>
           <AnimatedRings>

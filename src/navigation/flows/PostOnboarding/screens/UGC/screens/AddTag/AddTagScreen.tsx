@@ -14,6 +14,7 @@ import {
   BottomSheetRef,
   Chip,
   Divider,
+  OutlinedText,
   ScreenFrame,
   Show,
   StyledText,
@@ -276,7 +277,7 @@ const AddTag = ({ navigation, route }: Props) => {
               }
               onPress={navigateToPrevScreen}
             />
-            <StyledText variant="h2">Tag the memes</StyledText>
+            <OutlinedText variant="h2-pro">Tag the memes</OutlinedText>
           </View>
           <ScrollView showsVerticalScrollIndicator={false}>
             <View style={{ marginBottom: dimensions[4] }} />

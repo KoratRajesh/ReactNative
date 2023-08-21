@@ -71,7 +71,6 @@ const Message = ({ data, otherUserName, avatarUrl, ...props }: Props) => {
     case 'matchCompatibility':
       return (
         <HumorMatchCard
-          matchID={123} //TODO: fix this later
           matchName={otherUserName}
           matchProfilePhoto={avatarUrl}
           povDetails={data.meta.matchCompatibilityCard.pov}

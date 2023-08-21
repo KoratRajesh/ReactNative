@@ -13,10 +13,7 @@ const BG_COLOR = '#F1F1F1';
 const PriceTile = ({ plan, type, setButtonLabel, isSelected }: Props) => {
   const isConsumable = type === 'CONSUMABLE';
 
-  const { label, validityCount, validityType } = getPurchaseButtonLabel(
-    plan,
-    isConsumable
-  );
+  const { label, validityCount } = getPurchaseButtonLabel(plan, isConsumable);
 
   const selectedStyles = {
     backgroundColor: isSelected ? colors.tidalGreen : BG_COLOR,
@@ -58,7 +55,7 @@ const PriceTile = ({ plan, type, setButtonLabel, isSelected }: Props) => {
         </Show>
 
         <StyledText style={{ color: colors.onyxBlue }} variant="b1-m">
-          {validityType}
+          {plan.label}
         </StyledText>
       </View>
       <View

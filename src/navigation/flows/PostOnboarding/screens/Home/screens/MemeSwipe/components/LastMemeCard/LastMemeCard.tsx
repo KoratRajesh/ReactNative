@@ -7,9 +7,11 @@ import { Modal, View } from 'react-native';
 import styles from './styles';
 import type { Props, NavigationProp } from './types';
 import { useNavigation } from '@react-navigation/native';
-import { useFetchInitData, useSwipeableContent } from '@hooks';
+import { useFetchInitData } from '@hooks';
 import { useEffect, useState } from 'react';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
 const MEMEDATA = {
   user_per_day_exhaustion: {
@@ -41,9 +43,10 @@ const LastMemeCard = ({ variant }: Props) => {
   const { data: isMonetizationEnabled } = useFetchInitData({
     select: (data) => data.isMonetizationEnabled,
   });
+  const queryClient = useQueryClient();
   const { imageSrc, metaText, title, gradientColors } = MEMEDATA[variant];
   const navigation = useNavigation<NavigationProp>();
-  const { refetch } = useSwipeableContent();
+
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const [type, setType] = useState<
     'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
@@ -57,7 +60,10 @@ const LastMemeCard = ({ variant }: Props) => {
     setType(type);
     setInvoiceTitle(label);
     setIsInvoiceModalVisible(true);
-    refetch();
+    queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
+    queryClient.invalidateQueries({
+      queryKey: QueryKeyGenerator.SwipeableMemes(),
+    });
   };
 
   const onPressHandler = () => {

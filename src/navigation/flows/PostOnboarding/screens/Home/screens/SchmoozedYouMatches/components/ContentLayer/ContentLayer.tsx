@@ -5,16 +5,9 @@ import { Image } from 'expo-image';
 import CardStack from '../CardStack';
 import { LoadingMatchCard } from '../../../../../../components';
 import { BaseButton, Show, StyledText } from '@components';
-
-import { useQueryClient } from '@providers';
-
-import { QueryKeyGenerator } from '@utils';
-
 import styles from './styles';
 import type { Props } from './types';
 import type { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
-
-const MATCH_REFETCH_COUNT = 1;
 
 const ContentLayer = ({
   openUgcSheet,
@@ -26,16 +19,6 @@ const ContentLayer = ({
     isFetching && (matchList ? matchList.length === 0 : true);
   const hasMatches = !!matchList && matchList.length > 0;
 
-  const queryClient = useQueryClient();
-  const invalidateMatchQuery = () => {
-    if ((matchList?.length ?? 0) <= MATCH_REFETCH_COUNT && !isFetching) {
-      queryClient.invalidateQueries({
-        exact: true,
-        queryKey: QueryKeyGenerator.MatchUsers(),
-      });
-    }
-  };
-
   return (
     <Show fallback={<LoadingMatchCard isPending />} when={!isLoadingMatches}>
       <Show fallback={<NoSchmoozedYouMatchesLayer />} when={hasMatches}>
@@ -44,7 +27,6 @@ const ContentLayer = ({
             list={matchList ?? []}
             openUgcSheet={openUgcSheet}
             onReportPress={onReportPress}
-            onSwipe={invalidateMatchQuery}
           />
         </View>
       </Show>

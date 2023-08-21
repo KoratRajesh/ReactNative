@@ -1,6 +1,6 @@
 export type Props = {
   variant: 'blue' | 'green';
-  matchID: number;
+  matchID?: number;
   humorScore: number;
   matchProfilePhoto: string;
   matchName: string;

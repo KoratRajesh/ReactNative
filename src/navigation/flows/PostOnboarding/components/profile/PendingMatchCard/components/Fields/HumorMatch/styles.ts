@@ -3,7 +3,10 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   background: { ...StyleSheet.absoluteFillObject },
-  backgroundContainer: { aspectRatio: 335 / 440, borderRadius: dimensions[3] },
+  backgroundContainer: {
+    borderRadius: dimensions[3],
+    flex: 1,
+  },
   backgroundImageContainer: { borderRadius: dimensions[3] },
   compatibilityContainer: {
     alignItems: 'center',
@@ -29,12 +32,16 @@ const styles = StyleSheet.create({
   imageContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: dimensions[20],
+    marginTop: dimensions[30],
   },
   lowerDodgeContainer: {
+    borderBottomLeftRadius: 12,
+    borderBottomRightRadius: 12,
     flexDirection: 'row',
     gap: 8,
-    marginHorizontal: dimensions[5],
+    height: 69,
+    paddingHorizontal: dimensions[5],
+    paddingVertical: 12,
   },
   nextButton: {
     aspectRatio: 1 / 5,
@@ -64,18 +71,22 @@ const styles = StyleSheet.create({
     top: 0,
     zIndex: 2,
   },
+
   renderItemContainer: {
     flex: 1,
   },
+
   upperDodgeContainer: {
     alignItems: 'center',
     borderBottomLeftRadius: 12,
     borderBottomRightRadius: 12,
     flexDirection: 'row',
+    fontSize: 16,
     gap: dimensions[2],
-    minHeight: 69,
+    height: 69,
     padding: 16,
   },
+
   vectorContainer: {
     alignSelf: 'center',
     borderRadius: dimensions[3],
@@ -83,7 +94,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: '100%',
   },
-  vectorImageContainer: { borderRadius: dimensions[3] },
+  vectorImageContainer: {
+    borderRadius: dimensions[3],
+    height: 69,
+  },
 });
 
 export { styles };

@@ -148,8 +148,9 @@ const CardContent = ({
           />
         </InViewPort>
       </Show>
-
-      <LocationField location={matchDetails.locationText} variant={variant} />
+      <Show when={!!matchDetails.locationText}>
+        <LocationField location={matchDetails.locationText} variant={variant} />
+      </Show>
       <ActionSection
         onReportPress={onReportPress}
         onSchmooze={schmoozeMatch}

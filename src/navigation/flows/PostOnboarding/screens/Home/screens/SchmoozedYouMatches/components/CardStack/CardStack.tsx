@@ -1,5 +1,5 @@
 import { useCallback, useRef } from 'react';
-import { ActivityIndicator, Dimensions, View, ViewStyle } from 'react-native';
+import { Dimensions, View, ViewStyle } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 import { PendingMatchCard } from '../../../../../../components';
@@ -7,6 +7,7 @@ import {
   MatchSuggestionsQueryData,
   useFetchInitData,
   useInitDataMutation,
+  useMatchSuggestionsQuery,
   useReactToMatchMutation,
 } from '@hooks';
 
@@ -21,7 +22,7 @@ import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 
 type TAnimationStyle = (value: number) => AnimatedStyleProp<ViewStyle>;
-const CardStack = ({ list, onSwipe, openUgcSheet, onReportPress }: Props) => {
+const CardStack = ({ list, openUgcSheet, onReportPress }: Props) => {
   const stackRef = useRef<ICarouselInstance>(null);
   const { height } = Dimensions.get('window');
   const PAGE_HEIGHT = height;
@@ -53,15 +54,8 @@ const CardStack = ({ list, onSwipe, openUgcSheet, onReportPress }: Props) => {
     [PAGE_HEIGHT]
   );
 
-  const onAction = (action: string) => {
-    actionRef.current = action;
-    stackRef.current?.next({ count: 1, animated: true });
-    if (onSwipe) {
-      onSwipe();
-    }
-  };
-
-  const onScrollEnd = () => {
+  const fireReactMutation = () => {
+    console.log('fire react mutation called');
     const data = queryClient.getQueryData<MatchSuggestionsQueryData>(
       QueryKeyGenerator.MatchUsers()
     );
@@ -75,9 +69,31 @@ const CardStack = ({ list, onSwipe, openUgcSheet, onReportPress }: Props) => {
       status: actionRef.current as MatchReaction,
       userActions: { isSuperliked: actionRef.current === 'superlike' },
     });
-    if (!config?.schmoozedYouChatroomId)
+    if (!config?.schmoozedYouChatroomId && actionRef.current !== 'snooze')
       mutateAsync({ schmoozedYouChatroomId: item.matchDetails.chatroomId });
   };
+
+  const onAction = (action: string) => {
+    console.log('on action called', action);
+    actionRef.current = action;
+    fireReactMutation();
+    // console.log(list);
+    // if (list.length === 1) {
+    //   fireReactMutation();
+    // } else {
+    //   stackRef.current?.next({  animated: true });
+    // }
+    // if (onSwipe) {
+    //   onSwipe();
+    // }
+  };
+
+  const onScrollEnd = () => {
+    console.log('scroll end called');
+    fireReactMutation();
+  };
+
+  const { data } = useMatchSuggestionsQuery();
 
   return (
     <View style={styles.wrapper}>
@@ -85,14 +101,11 @@ const CardStack = ({ list, onSwipe, openUgcSheet, onReportPress }: Props) => {
         ref={stackRef}
         vertical
         customAnimation={animationStyle}
-        data={[...list, {}]}
+        data={data?.schmoozedYouMatchList ?? []}
         enabled={false}
         height={height - 180} // TODO
         loop={false}
         renderItem={({ item, index }) => {
-          if (index === list.length) {
-            return <ActivityIndicator />;
-          }
           return (
             <SwipeableCard
               // TODO: correct it later
@@ -135,6 +148,7 @@ export const SwipeableCard = ({
         matchProfilePicUrl:
           data?.otherUserProfile.userMedia?.[0]?.photoUrl ?? '',
         variant: 'blue',
+        action: type,
       });
     }
   };

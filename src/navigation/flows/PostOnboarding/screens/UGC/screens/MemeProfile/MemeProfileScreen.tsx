@@ -10,6 +10,7 @@ import {
   BottomSheetRef,
   CrossIcon,
   FloatingButton,
+  OutlinedText,
   PlusIcon,
   ScreenFrame,
   Show,
@@ -139,7 +140,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
                 }
                 onPress={navigateToPrevScreen}
               />
-              <StyledText variant="h2">Your Memes</StyledText>
+              <OutlinedText variant="h2-pro">Your Memes</OutlinedText>
             </View>
             <View style={styles.card}>
               <EngagementCard

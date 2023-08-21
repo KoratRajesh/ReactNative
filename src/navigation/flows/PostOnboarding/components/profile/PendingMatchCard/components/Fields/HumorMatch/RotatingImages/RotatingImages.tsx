@@ -4,11 +4,10 @@ import { Animated, View } from 'react-native';
 import { Easing } from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import { Props } from './types';
-const RotatingImages = ({ selfPhoto, matchPhoto }: Props) => {
-  // const x1 = -12;
-  // const x2 = 12;
+import { colors } from '@foundation';
+const RotatingImages = ({ selfPhoto, matchPhoto, variant }: Props) => {
   const rotateValueHolder = useMemo(() => new Animated.Value(0), []);
-
+  const blueBorder = '#4190AB';
   const startImageRotateFunction = useCallback(() => {
     rotateValueHolder.setValue(0);
     Animated.timing(rotateValueHolder, {
@@ -23,23 +22,19 @@ const RotatingImages = ({ selfPhoto, matchPhoto }: Props) => {
     startImageRotateFunction();
   }, [startImageRotateFunction]);
 
-  // const RotateData1 = rotateValueHolder.interpolate({
-  //   inputRange: [0, 1],
-  //   outputRange: ['0deg', `${x1}deg`],
-  // });
-
-  // const RotateData2 = rotateValueHolder.interpolate({
-  //   inputRange: [0, 1],
-  //   outputRange: ['0deg', `${x2}deg`],
-  // });
-
   return (
     <View style={{ flexDirection: 'row' }}>
       <Image
-        style={[styles.image, { transform: [{ rotate: '-12deg' }] }]}
         source={{
           uri: selfPhoto,
         }}
+        style={[
+          styles.image,
+          {
+            transform: [{ rotate: '-12deg' }],
+            borderColor: variant == 'green' ? colors.oliveGreen : blueBorder,
+          },
+        ]}
       />
       <Image
         source={{
@@ -47,7 +42,11 @@ const RotatingImages = ({ selfPhoto, matchPhoto }: Props) => {
         }}
         style={[
           styles.image,
-          { position: 'relative', right: 20 },
+          {
+            position: 'relative',
+            right: 20,
+            borderColor: variant == 'green' ? colors.oliveGreen : blueBorder,
+          },
           {
             transform: [{ rotate: '12deg' }],
           },

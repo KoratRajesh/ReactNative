@@ -51,11 +51,13 @@ const HumorMatchCard = ({
   const ref = useRef<ICarouselInstance>(null);
 
   const onPressNext = (index: number) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.Chatroom,
-      eventName: 'Tap on X-Factor',
-      properties: { otherUserId: matchID, index: index + 1 },
-    });
+    if (matchID) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Chatroom,
+        eventName: 'Tap on X-Factor',
+        properties: { otherUserId: matchID, index: index + 1 },
+      });
+    }
     ref.current?.scrollTo({ count: 1, animated: true });
   };
   const onPressPrev = () => {

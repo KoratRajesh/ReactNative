@@ -11,6 +11,7 @@ import {
   FloatingButton,
   BottomSheet,
   BottomSheetRef,
+  OutlinedText,
 } from '@components';
 
 import * as Haptics from 'expo-haptics';
@@ -132,7 +133,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
                   }
                   onPress={navigateToPreviousScreen}
                 />
-                <StyledText variant="h2">Edit Profile</StyledText>
+                <OutlinedText variant="h2-pro">Edit Profile</OutlinedText>
               </View>
             </View>
             {(data?.badges?.length ?? 0) >

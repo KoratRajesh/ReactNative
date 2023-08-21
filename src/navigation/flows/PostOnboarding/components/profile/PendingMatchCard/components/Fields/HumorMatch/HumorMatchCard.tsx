@@ -76,9 +76,7 @@ const HumorMatchCard = ({
       ? require('@images/match-recommendation-screen/bluecard.webp')
       : require('@images/match-recommendation-screen/Greencard.webp');
   const bottomSource =
-    variant === 'blue'
-      ? require('@images/match-recommendation-screen/bluebottom.webp')
-      : require('@images/match-recommendation-screen/Vector.webp');
+    variant === 'blue' ? ['#205669', '#205669'] : ['#81A97C', '#5A775F'];
   const compatibilityTextStyles = {
     color: variant === 'blue' ? colors.white : colors.black,
   };
@@ -239,7 +237,7 @@ const HumorMatchCard = ({
                   <StyledText
                     numberOfLines={2}
                     style={styles.dodgeText}
-                    variant="h4"
+                    variant="b2-m"
                   >
                     {povDetails[index - 1].prompt}
                   </StyledText>
@@ -267,7 +265,7 @@ const HumorMatchCard = ({
             >
               <LinearGradient
                 locations={[0, 0.0556, 0.0845]}
-                style={{ ...StyleSheet.absoluteFillObject }}
+                style={{ ...StyleSheet.absoluteFillObject, borderRadius: 12 }}
                 colors={[
                   'rgba(0, 0, 0, 0.414)',
                   'rgba(0, 0, 0, 0.078)',
@@ -294,6 +292,7 @@ const HumorMatchCard = ({
                   <RotatingImages
                     matchPhoto={matchProfilePhoto}
                     selfPhoto={selfPhoto?.[0]?.photoUrl ?? ''}
+                    variant={variant}
                   />
                 </View>
 
@@ -318,24 +317,30 @@ const HumorMatchCard = ({
                   <OutlinedText variant="h2">{`${humorScore}%`}</OutlinedText>
                 </View>
               </View>
-              <ImageBackground
+              {/* <ImageBackground
                 imageStyle={styles.vectorImageContainer}
                 source={bottomSource}
                 style={[
                   styles.vectorContainer,
                   { opacity: showContent ? 1 : 0 },
                 ]}
+              > */}
+              <LinearGradient
+                colors={bottomSource}
+                style={[
+                  styles.lowerDodgeContainer,
+                  { opacity: showContent ? 1 : 0 },
+                ]}
               >
-                <View style={styles.lowerDodgeContainer}>
-                  <Image
-                    source={require('@images/match-recommendation-screen/starssdodge.webp')}
-                    style={styles.dodgeImage}
-                  />
-                  <StyledText style={styles.dodgeText} variant="h4">
-                    {`Swipe to see how you vibe with ${matchName}`}
-                  </StyledText>
-                </View>
-              </ImageBackground>
+                <Image
+                  source={require('@images/match-recommendation-screen/starssdodge.webp')}
+                  style={styles.dodgeImage}
+                />
+                <StyledText style={styles.dodgeText} variant="h4">
+                  {`Swipe to see how you vibe with ${matchName}`}
+                </StyledText>
+              </LinearGradient>
+              {/* </ImageBackground> */}
 
               <Show fallback={<View />} when={!!videoAssets && showVideo}>
                 <Video

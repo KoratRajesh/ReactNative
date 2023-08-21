@@ -6,18 +6,18 @@ import {
   TopNavIconButton,
   ScreenFrame,
   Toast,
-  StyledText,
+  OutlinedText,
 } from '@components';
 import {
-  CategorySeedsSection,
   LanguageSeedsSection,
   SpecificSeedsSection,
+  CategorySeedsSection,
   VibeSeedsSection,
 } from './components';
 
 import { ToastProvider, useQueryClient } from '@providers';
-
 import { dimensions } from '@foundation';
+
 import styles from './styles';
 
 import type { Props } from './types';
@@ -61,7 +61,7 @@ const MemeVibeScreen = ({ navigation }: Props) => {
                 size="md"
                 onPress={navigateToPreviousScreen}
               />
-              <StyledText variant="h2">Meme vibe</StyledText>
+              <OutlinedText variant="h2-pro">Meme vibe</OutlinedText>
             </View>
           </View>
 
