@@ -4,8 +4,39 @@ import { BaseButton, PlusIcon, StyledText } from '@components';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
+import appsFlyer from 'react-native-appsflyer';
+import Constants from 'expo-constants';
+import Share, { ShareOptions } from 'react-native-share';
+import { useUserDetailsQuery } from '@hooks';
 
+import { Logger } from '@utils';
+
+const appsFlyerOptions: Record<string, string> =
+  Constants.expoConfig?.extra?.appsFlyerOptions;
 const InviteFriendsCard = () => {
+  const { data } = useUserDetailsQuery();
+  const onPressInviteFriends = () => {
+    appsFlyer.generateInviteLink(
+      {
+        brandDomain: appsFlyerOptions.brandDomain,
+        channel: '',
+        campaign: appsFlyerOptions.campaign,
+        customerID: data ? data.userId.toString() : '0000',
+      },
+      async (link: string) => {
+        const options: ShareOptions = {
+          url: link,
+          message: `Yo! I joined Schmooze. Such an amazing app to be on. You should definitely check it out. You can download the app from here: `,
+        };
+        await Share.open(options);
+      },
+      async (err) => {
+        Logger.error({
+          error: new Error('Failed to share invite link', { cause: err }),
+        });
+      }
+    );
+  };
   return (
     <View style={styles.wrapper}>
       <Image
@@ -30,6 +61,7 @@ const InviteFriendsCard = () => {
         <BaseButton
           icon={<PlusIcon size={dimensions[4]} />}
           label="Add friends"
+          onPress={onPressInviteFriends}
         />
       </View>
     </View>
