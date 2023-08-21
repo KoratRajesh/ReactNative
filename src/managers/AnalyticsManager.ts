@@ -60,9 +60,18 @@ class AnalyticsManager {
     properties,
   }: MixpanelProperties) => {
     const deviceKey = await getDeviceKey();
+    let uxCamUrl;
+    try {
+      uxCamUrl = (await RNUxcam.default.urlForCurrentSession()) ?? '';
+    } catch {
+      uxCamUrl = '';
+    }
+    if (!uxCamUrl) {
+      uxCamUrl = '';
+    }
     const combinedProperties = {
       session_id: this.sessionId,
-      sessionURL: await RNUxcam.default.urlForCurrentSession(),
+      sessionURL: uxCamUrl,
       device_key: deviceKey,
       deviceTimestamp: new Date().getTime(),
       ...properties,

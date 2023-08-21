@@ -49,6 +49,7 @@ import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import { NotificationHandler, QueryKeyGenerator } from '@utils';
 import { useNavigation } from '@react-navigation/native';
 import { Platform } from 'react-native';
+import { UserProfile } from '@types';
 
 type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
@@ -204,9 +205,34 @@ const PostOnboardingFlow = () => {
   };
   const client = useQueryClient();
 
-  const handleOnMessage = (message: FirebaseMessagingTypes.RemoteMessage) => {
+  const handleOnMessage = async (
+    message: FirebaseMessagingTypes.RemoteMessage
+  ) => {
     if (!message.data) return;
 
+    if (message.data && message.data['check_whitelist_status']) {
+      await refetch();
+      const data = client.getQueryData<UserProfile>(
+        QueryKeyGenerator.SelfUser()
+      );
+
+      if (
+        data?.isWhitelistedUser === null ||
+        data?.isWhitelistedUser === undefined
+      ) {
+        return;
+      }
+      if (!(data?.isWhitelistedUser ?? true)) {
+        navigation.reset({
+          index: 0,
+          routes: [
+            {
+              name: 'Invite',
+            },
+          ],
+        });
+      }
+    }
     if (message.data && message.data['is_profile_verification_complete']) {
       refetch();
     }

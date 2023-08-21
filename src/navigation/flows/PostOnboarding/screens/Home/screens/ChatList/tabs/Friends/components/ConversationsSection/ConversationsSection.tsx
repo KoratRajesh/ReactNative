@@ -112,6 +112,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         mutate({
           chatRoomId: chatRoomDetails.chatRoomId,
           chatRoomType: 'friends',
+          chatType: 'nonEmpty',
         });
       };
 

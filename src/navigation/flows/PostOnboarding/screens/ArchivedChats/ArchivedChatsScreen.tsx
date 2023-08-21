@@ -46,9 +46,9 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
 
-  useChatListQuery({
+  const { data } = useChatListQuery({
     chatListType: 'archived',
-    chatRoomType: 'nonEmpty',
+    chatRoomType: 'both',
   });
 
   const navigateToPrevScreen = () => {
@@ -63,16 +63,11 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
   useEffect(() => {
     database
       .get('chatrooms')
-      .query(
-        Q.and(
-          Q.where('is_archived', true),
-          Q.where('last_message_details', Q.notEq(null))
-        )
-      )
+      .query(Q.and(Q.where('is_archived', true)))
       .then((chatrooms) => {
         setChatList(chatrooms as Chatroom[]);
       });
-  }, [database]);
+  }, [database, data]);
 
   const navigateToChatScreen = (data: {
     chatRoomId: ChatRoom['chatRoomId'];
@@ -110,12 +105,7 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
             onRestoreSuccess={() => {
               database
                 .get('chatrooms')
-                .query(
-                  Q.and(
-                    Q.where('is_archived', true),
-                    Q.where('last_message_details', Q.notEq(null))
-                  )
-                )
+                .query(Q.and(Q.where('is_archived', true)))
                 .then((chatrooms) => {
                   setChatList(chatrooms as Chatroom[]);
                 });
@@ -206,6 +196,7 @@ const NonEmptyChatsCard = ({
             mutate({
               chatRoomId: chatRoomDetails.chatroomId,
               chatRoomType: 'archived',
+              chatType: 'both',
             });
           };
 

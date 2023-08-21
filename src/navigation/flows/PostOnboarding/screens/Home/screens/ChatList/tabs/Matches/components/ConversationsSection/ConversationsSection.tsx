@@ -180,6 +180,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         mutate({
           chatRoomId: chatRoomDetails.chatRoomId,
           chatRoomType: 'matchesAndOutreach',
+          chatType: 'nonEmpty',
         });
       };
 

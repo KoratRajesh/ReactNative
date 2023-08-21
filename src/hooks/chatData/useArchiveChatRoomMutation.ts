@@ -18,6 +18,7 @@ const REQUEST_RETRY_COUNT: number =
 type MutationArgs = {
   chatRoomId: ChatRoom['chatRoomId'];
   chatRoomType: 'archived' | 'matchesAndOutreach' | 'friends';
+  chatType: 'nonEmpty' | 'empty' | 'both';
 };
 type Options = Omit<
   UseMutationOptions<void, unknown, MutationArgs, ChatRoom | null>,
@@ -90,8 +91,8 @@ const useArchiveChatRoomMutation = ({
     },
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
-    onMutate: async ({ chatRoomId, chatRoomType }) => {
-      const queryKey = QueryKeyGenerator.ChatRoomList(chatRoomType, 'nonEmpty');
+    onMutate: async ({ chatRoomId, chatRoomType, chatType }) => {
+      const queryKey = QueryKeyGenerator.ChatRoomList(chatRoomType, chatType);
       await archiveChatroomInDB({
         archive: chatRoomType !== 'archived',
         chatroomId: chatRoomId,
@@ -123,7 +124,7 @@ const useArchiveChatRoomMutation = ({
       });
 
       if (onMutate) {
-        onMutate({ chatRoomId, chatRoomType });
+        onMutate({ chatRoomId, chatRoomType, chatType });
       }
 
       return deletedChatRoom;

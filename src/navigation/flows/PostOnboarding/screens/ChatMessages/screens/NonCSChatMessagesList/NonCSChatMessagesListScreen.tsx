@@ -105,12 +105,21 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     archiveMutate({
       chatRoomId: chatRoomId,
       chatRoomType: chatroomType,
+      chatType: isArchived ? 'both' : roomType,
     });
-    Toast.show({
-      type: 'successToast',
-      text1: 'Chat archived',
-      text2: 'You can find it in the Archived chats section',
-    });
+    if (!isArchived)
+      Toast.show({
+        type: 'successToast',
+        text1: 'Chat archived',
+        text2: 'You can find it in the Archived chats section',
+      });
+    else {
+      Toast.show({
+        type: 'successToast',
+        text1: 'Chat restored',
+        text2: 'You can find it in the Chats section',
+      });
+    }
     // if (navigation.canGoBack()) {
     //   navigation.goBack();
     // }
