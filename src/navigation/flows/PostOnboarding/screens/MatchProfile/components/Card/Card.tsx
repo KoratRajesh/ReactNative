@@ -77,6 +77,7 @@ const CardContent = ({ userData }: Props) => {
             otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
           }
         >
+          {/* give dummy values later */}
           <BasicUserDetails
             age={getAge(new Date(otherUserProfile.dob))}
             isVerified={otherUserProfile.isProfileVerified}
@@ -85,7 +86,7 @@ const CardContent = ({ userData }: Props) => {
           />
         </ProfilePicTile>
 
-        {/* TODO: Add "X factor card" card */}
+        {/* TODO: Add "X factor card" card, give dummy values later */}
         <HumorMatchCard
           humorScore={matchDetails.humorMatchPercentage}
           matchID={otherUserProfile.userId}
