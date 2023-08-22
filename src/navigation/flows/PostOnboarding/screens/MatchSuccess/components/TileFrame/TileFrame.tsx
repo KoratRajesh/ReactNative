@@ -61,6 +61,7 @@ const TileFrame = ({ chatRoomId, matchId, matchPicUrl }: Props) => {
       <Animated.View style={firstTileStyle}>
         <MatchTile
           chatRoomId={chatRoomId}
+          matchId={matchId}
           profilePicUrl={matchPicUrl}
           userId={matchId}
         />

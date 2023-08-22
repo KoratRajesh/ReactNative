@@ -1,17 +1,6 @@
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
-
-import {
-  BingeListField,
-  HumorMatchCard,
-  LocationField,
-  MusicListField,
-  PhotoDumpField,
-  ProfessionField,
-  PromptAnswerField,
-} from '../Fields';
 import { ScrollIndicator, Show } from '@components';
-import { BasicUserDetails, ProfilePicTile } from '../../../../components';
 
 import { useOtherUserDetailsQuery, useScrollPercent } from '@hooks';
 
@@ -22,13 +11,38 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { CardWithDataProps, Props } from './types';
+import {
+  BingeListField,
+  HumorMatchCard,
+  LocationField,
+  MusicListField,
+  PhotoDumpField,
+  ProfessionField,
+  PromptAnswerField,
+} from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
+import {
+  BasicUserDetails,
+  ProfilePicTile,
+} from '@navigation/flows/PostOnboarding/components';
+import AnimatedLottieView from 'lottie-react-native';
 
 const Card = ({ userId }: CardWithDataProps) => {
   const { data } = useOtherUserDetailsQuery({ userId });
 
-  // TODO: Handle loading mechanism (spinner, shimmer, etc)
   return (
-    <Show when={!!data}>
+    <Show
+      when={!!data}
+      fallback={
+        <View style={styles.lottieView}>
+          <AnimatedLottieView
+            autoPlay
+            loop
+            source={require('@lottie/common/loader.json')}
+            style={styles.lottie}
+          />
+        </View>
+      }
+    >
       <CardContent userData={data!} />
     </Show>
   );
@@ -85,14 +99,13 @@ const CardContent = ({ userData }: Props) => {
           <ProfessionField profession={profession} variant={variant} />
         </Show>
 
-        {/* Profession Section  */}
-
         {/* Photo Dump */}
         <Show when={otherUserProfile.userMedia.length > 1}>
           <PhotoDumpField
             data={otherUserProfile.userMedia.slice(1)}
             otherUserId={otherUserProfile.userId}
             ownerName={otherUserProfile.firstName}
+            variant="blue"
           />
         </Show>
 
@@ -109,16 +122,6 @@ const CardContent = ({ userData }: Props) => {
             variant={variant}
           />
         </Show>
-
-        {/* Memes */}
-        {/* <Show when={getHasData(otherUserProfile.memes)}>
-          <MemesField
-            data={otherUserProfile.memes}
-            otherUserId={otherUserProfile.userId}
-            ownerName={otherUserProfile.firstName}
-          />
-        </Show> */}
-
         {/* Watchlist */}
         <Show when={getHasData(otherUserProfile.watchlist)}>
           <BingeListField

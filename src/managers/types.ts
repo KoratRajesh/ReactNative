@@ -21,6 +21,9 @@ export interface AnalyticsUserProperties {
 }
 
 export enum EventEnum {
+  // app
+  AppOpen = 'App Open',
+
   //chat
   Chatroom = 'Chatroom',
 
@@ -42,6 +45,7 @@ export enum EventEnum {
 
   // match rec
   MatchRecCard = 'Match Rec Card',
+  MatchSuccessScreen = 'Match Success Screen',
 
   // onboarding
   OnboardingBasicDetails = 'Onboarding Basic Details',

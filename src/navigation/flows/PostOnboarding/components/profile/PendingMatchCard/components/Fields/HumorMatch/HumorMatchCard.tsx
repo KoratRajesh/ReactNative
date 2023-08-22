@@ -2,7 +2,6 @@ import {
   Animated,
   Dimensions,
   Easing,
-  ImageBackground,
   Pressable,
   StyleSheet,
   View,
@@ -73,8 +72,8 @@ const HumorMatchCard = ({
 
   const backgroundImage =
     variant === 'blue'
-      ? require('@images/match-recommendation-screen/bluecard.webp')
-      : require('@images/match-recommendation-screen/Greencard.webp');
+      ? ['#5396C6', '#2B6D82', '#0B2A39']
+      : ['#68AA7A', '#97C37E', '#A3C686'];
   const bottomSource =
     variant === 'blue' ? ['#205669', '#205669'] : ['#81A97C', '#5A775F'];
   const compatibilityTextStyles = {
@@ -92,7 +91,11 @@ const HumorMatchCard = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchRecCard,
       eventName: 'Tap on X-Factor',
-      properties: { otherUserId: matchID, index: index + 1 },
+      properties: {
+        otherUserId: matchID,
+        index: index + 1,
+        screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+      },
     });
     ref.current?.scrollTo({ count: 1, animated: true });
     setTimeout(() => {
@@ -184,7 +187,12 @@ const HumorMatchCard = ({
           AnalyticsManager.logEvent({
             eventType: EventEnum.MatchRecCard,
             eventName: 'Expand X-Factor',
-            properties: { otherUserId: matchID, index: index + 1 },
+            properties: {
+              otherUserId: matchID,
+              index: index + 1,
+              screen:
+                variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+            },
           });
           openModal(index - 1);
         };
@@ -192,6 +200,15 @@ const HumorMatchCard = ({
           return (
             <>
               <View style={{ flex: 1 }}>
+                <LinearGradient
+                  locations={[0, 0.0556, 0.0845]}
+                  style={{ ...StyleSheet.absoluteFillObject, borderRadius: 12 }}
+                  colors={[
+                    'rgba(0, 0, 0, 0.414)',
+                    'rgba(0, 0, 0, 0.078)',
+                    'rgba(0, 0, 0, 0)',
+                  ]}
+                />
                 <View style={styles.povContainer}>
                   <Pressable
                     style={styles.previousButton}
@@ -257,132 +274,134 @@ const HumorMatchCard = ({
           );
         } else {
           return (
-            <ImageBackground
-              imageStyle={styles.backgroundImageContainer}
-              resizeMode="cover"
-              source={backgroundImage}
-              style={styles.backgroundContainer}
-            >
+            <>
               <LinearGradient
-                locations={[0, 0.0556, 0.0845]}
-                style={{ ...StyleSheet.absoluteFillObject, borderRadius: 12 }}
-                colors={[
-                  'rgba(0, 0, 0, 0.414)',
-                  'rgba(0, 0, 0, 0.078)',
-                  'rgba(0, 0, 0, 0)',
-                ]}
-              />
-              {!showContent ? (
-                <AnimatedView
-                  style={{
-                    borderRadius: 12,
-                    backgroundColor: colors.black,
-                    opacity: opacityValue,
-                    ...StyleSheet.absoluteFillObject,
-                  }}
+                colors={backgroundImage}
+                style={{ flex: 1, borderRadius: 12 }}
+              >
+                <LinearGradient
+                  locations={[0, 0.0556, 0.0845]}
+                  style={{ ...StyleSheet.absoluteFillObject, borderRadius: 12 }}
+                  colors={[
+                    'rgba(0, 0, 0, 0.414)',
+                    'rgba(0, 0, 0, 0.078)',
+                    'rgba(0, 0, 0, 0)',
+                  ]}
                 />
-              ) : null}
-              <View style={styles.container}>
-                <View
+                {!showContent ? (
+                  <AnimatedView
+                    style={{
+                      borderRadius: 12,
+                      backgroundColor: colors.black,
+                      opacity: opacityValue,
+                      ...StyleSheet.absoluteFillObject,
+                    }}
+                  />
+                ) : null}
+                <View style={styles.container}>
+                  <View
+                    style={[
+                      styles.imageContainer,
+                      { opacity: showContent ? 1 : 0 },
+                    ]}
+                  >
+                    <RotatingImages
+                      matchPhoto={matchProfilePhoto}
+                      selfPhoto={selfPhoto?.[0]?.photoUrl ?? ''}
+                      variant={variant}
+                    />
+                  </View>
+
+                  <Pressable
+                    style={styles.previousButton}
+                    onPress={onPressPrev}
+                  />
+                  <Pressable
+                    style={styles.nextButton}
+                    onPress={() => onPressNext(index)}
+                  />
+
+                  <View
+                    style={[
+                      styles.compatibilityContainer,
+                      { opacity: !showContent ? 0 : 1 },
+                    ]}
+                  >
+                    <StyledText style={compatibilityTextStyles} variant="h4">
+                      Compatibility Score
+                    </StyledText>
+                    <OutlinedText variant="h2">{`${humorScore}%`}</OutlinedText>
+                  </View>
+                </View>
+                <LinearGradient
+                  colors={bottomSource}
                   style={[
-                    styles.imageContainer,
+                    styles.lowerDodgeContainer,
                     { opacity: showContent ? 1 : 0 },
                   ]}
                 >
-                  <RotatingImages
-                    matchPhoto={matchProfilePhoto}
-                    selfPhoto={selfPhoto?.[0]?.photoUrl ?? ''}
-                    variant={variant}
+                  <Image
+                    source={require('@images/match-recommendation-screen/starssdodge.webp')}
+                    style={styles.dodgeImage}
                   />
-                </View>
-
-                <Pressable
-                  style={styles.previousButton}
-                  onPress={onPressPrev}
-                />
-                <Pressable
-                  style={styles.nextButton}
-                  onPress={() => onPressNext(index)}
-                />
-
-                <View
-                  style={[
-                    styles.compatibilityContainer,
-                    { opacity: !showContent ? 0 : 1 },
-                  ]}
-                >
-                  <StyledText style={compatibilityTextStyles} variant="h4">
-                    Compatibility Score
+                  <StyledText style={styles.dodgeText} variant="h4">
+                    {`Swipe to see how you vibe with ${matchName}`}
                   </StyledText>
-                  <OutlinedText variant="h2">{`${humorScore}%`}</OutlinedText>
-                </View>
-              </View>
-              {/* <ImageBackground
-                imageStyle={styles.vectorImageContainer}
-                source={bottomSource}
-                style={[
-                  styles.vectorContainer,
-                  { opacity: showContent ? 1 : 0 },
-                ]}
-              > */}
-              <LinearGradient
-                colors={bottomSource}
-                style={[
-                  styles.lowerDodgeContainer,
-                  { opacity: showContent ? 1 : 0 },
-                ]}
-              >
-                <Image
-                  source={require('@images/match-recommendation-screen/starssdodge.webp')}
-                  style={styles.dodgeImage}
+                </LinearGradient>
+                {/* </ImageBackground> */}
+
+                <Show fallback={<View />} when={!!videoAssets && showVideo}>
+                  <Video
+                    key={'video'}
+                    ref={videoRef}
+                    progressUpdateIntervalMillis={16}
+                    resizeMode={ResizeMode.COVER}
+                    shouldPlay={showRive}
+                    style={[styles.background, { borderRadius: 12 }]}
+                    source={
+                      videoAssets
+                        ? videoAssets[0]
+                        : {
+                            uri: 'https://res.cloudinary.com/schmooze/video/upload/v1689413478/New_Artboard_-_Timeline_1_2_weva80.mp4',
+                          }
+                    }
+                    onPlaybackStatusUpdate={updatePlaybackProgress}
+                  />
+                </Show>
+
+                <ImageListModal
+                  imageList={povDetails.map((p) => p.contentUrl)}
+                  isVisible={isModalOpen}
+                  title={''}
+                  visibleTileIndex={initialVisibleIndex}
+                  onClose={closeModal}
                 />
-                <StyledText style={styles.dodgeText} variant="h4">
-                  {`Swipe to see how you vibe with ${matchName}`}
-                </StyledText>
+                {showTapLottie ? (
+                  <AnimatedLottieView
+                    autoPlay
+                    source={require('@assets/lottie/common/tap.json')}
+                    style={{
+                      position: 'absolute',
+                      right: dimensions[3],
+                      alignSelf: 'center',
+                      top: imageHeight / 2 - 20,
+                      height: 80,
+                      width: 80,
+                    }}
+                  />
+                ) : null}
               </LinearGradient>
-              {/* </ImageBackground> */}
 
-              <Show fallback={<View />} when={!!videoAssets && showVideo}>
-                <Video
-                  key={'video'}
-                  ref={videoRef}
-                  progressUpdateIntervalMillis={16}
-                  resizeMode={ResizeMode.COVER}
-                  shouldPlay={showRive}
-                  style={[styles.background, { borderRadius: 12 }]}
-                  source={
-                    videoAssets
-                      ? videoAssets[0]
-                      : {
-                          uri: 'https://res.cloudinary.com/schmooze/video/upload/v1689413478/New_Artboard_-_Timeline_1_2_weva80.mp4',
-                        }
-                  }
-                  onPlaybackStatusUpdate={updatePlaybackProgress}
-                />
-              </Show>
-
-              <ImageListModal
-                imageList={povDetails.map((p) => p.contentUrl)}
-                isVisible={isModalOpen}
-                title={''}
-                visibleTileIndex={initialVisibleIndex}
-                onClose={closeModal}
+              <Image
+                source={require('@images/match-recommendation-screen/doddlecard.webp')}
+                style={{
+                  width: imageWidth,
+                  height: imageHeight - 69,
+                  position: 'absolute',
+                  opacity: 0.1,
+                }}
               />
-              {showTapLottie ? (
-                <AnimatedLottieView
-                  autoPlay
-                  source={require('@assets/lottie/common/tap.json')}
-                  style={{
-                    position: 'absolute',
-                    right: dimensions[3],
-                    alignSelf: 'center',
-                    top: imageHeight / 2 - 20,
-                    height: 80,
-                    width: 80,
-                  }}
-                />
-              ) : null}
-            </ImageBackground>
+            </>
           );
         }
       }}

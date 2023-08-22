@@ -3,6 +3,7 @@ import type { ChatRoom } from '@types';
 export interface Props {
   chatRoomId: string;
   matchName: string;
+  onFocus: () => void;
   onSendSuccess: () => void;
 }
 

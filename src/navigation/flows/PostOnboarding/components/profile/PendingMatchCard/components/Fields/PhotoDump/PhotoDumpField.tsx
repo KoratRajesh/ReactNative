@@ -7,7 +7,7 @@ import type { Props } from './types';
 import { dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 
-const PhotoDumpField = ({ data, ownerName, otherUserId }: Props) => {
+const PhotoDumpField = ({ data, ownerName, otherUserId, variant }: Props) => {
   const modalTitle = `${ownerName}'s photo dump`;
   const imageWidth = Dimensions.get('screen').width - dimensions[10];
   const photos = data.map((pic) => pic.photoUrl);
@@ -17,13 +17,23 @@ const PhotoDumpField = ({ data, ownerName, otherUserId }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Expand Pictures',
-        properties: { otherUserId, index: index + 1 },
+        properties: {
+          otherUserId,
+          index: index + 1,
+          screen:
+            variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+        },
       });
     } else {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Tap on Pictures',
-        properties: { otherUserId, index: index + 1 },
+        properties: {
+          otherUserId,
+          index: index + 1,
+          screen:
+            variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+        },
       });
     }
   };

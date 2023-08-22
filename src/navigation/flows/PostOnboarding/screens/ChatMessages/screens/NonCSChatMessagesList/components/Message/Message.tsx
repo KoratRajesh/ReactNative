@@ -18,9 +18,9 @@ import type {
   Props,
   UserSentMessageWithGestureProps,
 } from './types';
-import { HumorMatchCard } from '@navigation/flows/PostOnboarding/screens/MatchProfile/components';
 import { colors } from '@foundation';
 import { Image } from 'expo-image';
+import { HumorMatchCard } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 
 const Message = ({ data, otherUserName, avatarUrl, ...props }: Props) => {
   // TODO: Handle other type cases.
@@ -50,6 +50,7 @@ const Message = ({ data, otherUserName, avatarUrl, ...props }: Props) => {
               borderRadius: 12,
               flexDirection: 'row',
               gap: 8,
+              marginTop: 20,
             }}
           >
             <Image
@@ -74,6 +75,7 @@ const Message = ({ data, otherUserName, avatarUrl, ...props }: Props) => {
           matchName={otherUserName}
           matchProfilePhoto={avatarUrl}
           povDetails={data.meta.matchCompatibilityCard.pov}
+          showRive={false}
           variant="blue"
           humorScore={parseInt(
             data.meta.matchCompatibilityCard.humorMatchPercentage

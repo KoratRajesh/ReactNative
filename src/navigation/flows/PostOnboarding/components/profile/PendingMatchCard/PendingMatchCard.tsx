@@ -40,8 +40,7 @@ const PendingMatchCard = ({
   openVerifiedSheet,
   count,
   onReportPress,
-}: // navigateToRizz,
-Props) => {
+}: Props) => {
   const [showRive, setShowRive] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
@@ -103,19 +102,28 @@ Props) => {
     },
   });
 
-  const schmoozeMatch = (floatingButton = false) => {
+  const schmoozeMatch = (floatingButton: boolean) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (floatingButton) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
-        eventName: 'Schmooze Button Top',
-        properties: { otherUserId: data.otherUserProfile.userId },
+        eventName: 'Reaction Floating Action Button',
+        properties: {
+          otherUserId: data.otherUserProfile.userId,
+          button: 'schmooze',
+          screen:
+            variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+        },
       });
     } else {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Schmooze Button',
-        properties: { otherUserId: data.otherUserProfile.userId },
+        properties: {
+          otherUserId: data.otherUserProfile.userId,
+          screen:
+            variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+        },
       });
     }
     setIsModalVisible(false);
@@ -124,14 +132,40 @@ Props) => {
   };
 
   const snoozeMatch = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Snooze Button',
+      properties: { otherUserId: data.otherUserProfile.userId },
+    });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     scrollRef.current?.scrollTo({ y: 0, animated: true });
     onAction('snooze');
   };
 
-  const superVibeMatch = async () => {
+  const superVibeMatch = async (floatingButton: boolean) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-
+    if (floatingButton) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Reaction Floating Action Button',
+        properties: {
+          otherUserId: data.otherUserProfile.userId,
+          button: 'superlike',
+          screen:
+            variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+        },
+      });
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Superlike Button',
+        properties: {
+          otherUserId: data.otherUserProfile.userId,
+          screen:
+            variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+        },
+      });
+    }
     if (
       purchasedItemsDetails &&
       purchasedItemsDetails?.itemsAvailable.superlike > 0
@@ -148,6 +182,19 @@ Props) => {
         },
       });
     }
+  };
+
+  const onPressRizz = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Reaction Floating Action Button',
+      properties: {
+        otherUserId: data.otherUserProfile.userId,
+        button: 'superlike',
+        screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+      },
+    });
+    navigateToRizz(viewsInFocus.current);
   };
 
   const scrollRef = useRef<ScrollView>(null);
@@ -186,6 +233,13 @@ Props) => {
       clearTimeout(scrollTimeoutRef.current as NodeJS.Timeout);
     };
   }, []);
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Match Rec Appeared',
+      properties: { otherUserId: data.otherUserProfile.userId },
+    });
+  }, [data.otherUserProfile.userId]);
 
   return (
     <Reanimated.View style={styles.wrapper}>
@@ -212,11 +266,11 @@ Props) => {
             handleChange={handleViewChange}
             openUgcSheet={openUgcSheet}
             openVerifiedSheet={openVerifiedSheet}
-            schmoozeMatch={schmoozeMatch}
+            schmoozeMatch={() => schmoozeMatch(false)}
             setShowRive={setShowRive}
             showRive={showRive}
             snoozeMatch={snoozeMatch}
-            superVibeMatch={superVibeMatch}
+            superVibeMatch={() => superVibeMatch(false)}
             variant={variant}
             povAnimationComplete={() => {
               setShowBlockingView(false);
@@ -232,7 +286,7 @@ Props) => {
             <Fab
               floatingButtonOpacity={floatingButtonOpacity}
               isModalVisible={isModalVisible}
-              navigateToRizz={() => navigateToRizz(viewsInFocus.current)}
+              navigateToRizz={onPressRizz}
               showRizz={showRizz}
               onModalPress={() => setIsModalVisible(true)}
             />
@@ -267,10 +321,23 @@ Props) => {
         ) : null}
         <ActionModal
           isModalVisible={isModalVisible}
-          navigateToRizz={() => navigateToRizz(viewsInFocus.current)}
-          onClose={() => setIsModalVisible(false)}
+          navigateToRizz={onPressRizz}
           onSchmoozePress={() => schmoozeMatch(true)}
-          onSupervibePress={() => superVibeMatch()}
+          onSupervibePress={() => superVibeMatch(true)}
+          onClose={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.MatchRecCard,
+              eventName: 'Close Reaction Options Button',
+              properties: {
+                otherUserId: data.otherUserProfile.userId,
+                screen:
+                  variant == 'blue'
+                    ? 'Schmoozed you screen'
+                    : 'MatchRec Screen',
+              },
+            });
+            setIsModalVisible(false);
+          }}
         />
         <Modal transparent visible={isInvoiceModalVisible}>
           <PaymentInvoiceModal

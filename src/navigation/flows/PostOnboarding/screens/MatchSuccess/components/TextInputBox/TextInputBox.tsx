@@ -13,7 +13,12 @@ import { dimensions } from '@foundation';
 
 import type { BaseTextInputBoxProps, Props } from './types';
 
-const TextInputBox = ({ chatRoomId, matchName, onSendSuccess }: Props) => {
+const TextInputBox = ({
+  chatRoomId,
+  matchName,
+  onSendSuccess,
+  onFocus,
+}: Props) => {
   const { data: selfUserId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
@@ -33,6 +38,7 @@ const TextInputBox = ({ chatRoomId, matchName, onSendSuccess }: Props) => {
       <BaseTextInputBox
         chatRoomId={chatRoomId}
         selfUserId={selfUserId ?? -1}
+        onFocus={onFocus}
         onSendSuccess={messageSentHandler}
       />
     </View>

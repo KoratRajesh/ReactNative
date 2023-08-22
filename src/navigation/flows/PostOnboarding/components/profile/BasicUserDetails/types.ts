@@ -8,5 +8,5 @@ export interface Props {
   pronouns?: string[];
   style?: ViewStyle;
   isVerified: boolean;
-  onClickVerifiedBadge: () => void;
+  onClickVerifiedBadge?: () => void;
 }

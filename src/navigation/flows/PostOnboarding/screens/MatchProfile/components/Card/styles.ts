@@ -39,6 +39,12 @@ const styles = StyleSheet.create({
     right: dimensions[3],
     top: dimensions[3],
   },
+  lottie: { aspectRatio: 1, height: dimensions[15] },
+  lottieView: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
+  },
   wrapper: {
     flex: 1,
     gap: dimensions[9],

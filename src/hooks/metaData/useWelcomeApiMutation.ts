@@ -19,7 +19,7 @@ type Options = Omit<
 const useWelcomeApiMutation = ({ onError, ...options }: Options) => {
   const mutation = useMutation({
     mutationFn: async ({ trackingData, phoneNumber }) => {
-      const deviceKey = await getDeviceKey();
+      const { deviceKey } = await getDeviceKey();
 
       return getCountryCode({
         deviceKey,

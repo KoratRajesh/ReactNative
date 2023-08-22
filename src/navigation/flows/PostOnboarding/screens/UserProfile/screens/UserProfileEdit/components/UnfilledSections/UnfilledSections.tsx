@@ -27,7 +27,6 @@ const SECTION_DATA = {
 const UnfilledSections = ({ pressHandler }: Props) => {
   const { list: unfilledSections } = useUnfilledSections();
   const hasUnfilledSections = unfilledSections.length > 0;
-  console.log(unfilledSections);
 
   const renderedSections = unfilledSections.map((sectionName) => {
     const sectionData = SECTION_DATA[sectionName];

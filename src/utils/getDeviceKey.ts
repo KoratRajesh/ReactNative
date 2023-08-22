@@ -6,9 +6,15 @@ import { keychainStorage, StorageKeys } from '@storage';
 const KEY_RETRIEVAL_ATTEMPTS = 5;
 
 const getDeviceKey = async () => {
+  let isNewUser;
   let deviceKey;
   try {
     deviceKey = await keychainStorage.getItemAsync(StorageKeys.DeviceKey);
+    if (!deviceKey) {
+      isNewUser = true;
+    } else {
+      isNewUser = false;
+    }
     /**
      * Try to obtain device key from respective platform. Retry is needed for iOS because
      * `getIosIdForVendorAsync` method may sometimes return null/nil, in which case wait and
@@ -64,7 +70,7 @@ const getDeviceKey = async () => {
   // Save the device key for future use.
   await keychainStorage.setItemAsync(StorageKeys.DeviceKey, deviceKey);
 
-  return deviceKey;
+  return { deviceKey, isNewUser: isNewUser };
 };
 
 export default getDeviceKey;

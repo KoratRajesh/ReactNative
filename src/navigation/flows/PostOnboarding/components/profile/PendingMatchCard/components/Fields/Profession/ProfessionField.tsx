@@ -4,7 +4,7 @@ import { styles } from './styles';
 import type { Props } from './types';
 import { Image } from 'expo-image';
 import { colors } from '@foundation';
-
+// yo
 const ProfessionField = ({ profession, variant }: Props) => {
   const backgroundStyles = {
     backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,

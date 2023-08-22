@@ -23,7 +23,7 @@ const useWelcomeApiQuery = ({ onError, ...options }: BaseOptions = {}) => {
   const countryCodeQuery = useQuery({
     queryKey: QueryKeyGenerator.CountryCode(),
     queryFn: async ({ signal }) => {
-      const deviceKey = await getDeviceKey();
+      const { deviceKey } = await getDeviceKey();
 
       const data = await getCountryCode({
         deviceKey,

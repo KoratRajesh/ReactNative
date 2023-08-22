@@ -59,7 +59,7 @@ class AnalyticsManager {
     eventName,
     properties,
   }: MixpanelProperties) => {
-    const deviceKey = await getDeviceKey();
+    const { deviceKey } = await getDeviceKey();
     let uxCamUrl;
     try {
       uxCamUrl = (await RNUxcam.default.urlForCurrentSession()) ?? '';

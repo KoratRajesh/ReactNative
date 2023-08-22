@@ -9,6 +9,7 @@ const RotatingImages = ({ selfPhoto, matchPhoto, variant }: Props) => {
   const rotateValueHolder = useMemo(() => new Animated.Value(0), []);
   const blueBorder = '#4190AB';
   const startImageRotateFunction = useCallback(() => {
+    console.log('reach here 1');
     rotateValueHolder.setValue(0);
     Animated.timing(rotateValueHolder, {
       toValue: 1,

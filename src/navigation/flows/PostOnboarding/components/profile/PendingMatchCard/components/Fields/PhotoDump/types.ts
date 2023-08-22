@@ -5,6 +5,7 @@ export interface Props {
   data: UserMedia[];
   otherUserId: number;
   ownerName: string;
+  variant: 'blue' | 'green';
 }
 
 export type PaginationProps = {

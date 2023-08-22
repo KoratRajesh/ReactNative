@@ -51,14 +51,14 @@ const errorMessages: Record<ErrorCode, string> = {
   [ErrorCode.E_NOT_PREPARED]:
     'The payment is not ready. Please try again later.',
   [ErrorCode.E_NOT_ENDED]:
-    'The payment process is not completed yet. Please wait.',
+    "You transaction is currently being processed. We'll notify you about the status soon",
   [ErrorCode.E_ALREADY_OWNED]: 'You already own this item. Enjoy!',
   [ErrorCode.E_DEVELOPER_ERROR]:
     'Oops! We made a mistake. Please contact support.',
   [ErrorCode.E_BILLING_RESPONSE_JSON_PARSE_ERROR]:
     'There was a problem processing your payment. Please contact support.',
   [ErrorCode.E_DEFERRED_PAYMENT]:
-    'Your payment is being processed. Please wait.',
+    "You transaction is currently being processed. We'll notify you about the status soon",
   [ErrorCode.E_INTERRUPTED]: 'Payment interrupted. Please try again later.',
   [ErrorCode.E_IAP_NOT_AVAILABLE]:
     'In-app purchases are not available on your device.',
@@ -243,7 +243,7 @@ const usePurchaseHandler = (
   const initiatePurchase = async (skuId: string) => {
     console.log('reached initiate purchase', selectedPlan);
     const itemSkus = Platform.OS === 'ios' ? { sku: skuId } : { skus: [skuId] };
-    const deviceKey = await getDeviceKey();
+    const { deviceKey } = await getDeviceKey();
     if (Platform.OS === 'android') {
       await requestPurchase({
         ...itemSkus,
@@ -257,7 +257,7 @@ const usePurchaseHandler = (
 
   const initiateSubscription = async (skuId: string, basePlanId: string) => {
     console.log('reached initiate subscription');
-    const deviceKey = await getDeviceKey();
+    const { deviceKey } = await getDeviceKey();
     const subscriptions = await getSubscriptions({ skus: [skuId] });
     if (Platform.OS === 'android') {
       const subscription = subscriptions[0] as SubscriptionAndroid;

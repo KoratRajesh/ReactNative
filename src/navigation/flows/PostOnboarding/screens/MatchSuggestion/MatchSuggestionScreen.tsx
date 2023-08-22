@@ -41,6 +41,7 @@ import {
 } from '../ChatMessages/screens/NonCSChatMessagesList/components';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
 const MatchSuggestionsScreen = ({ navigation }: Props) => {
@@ -108,6 +109,16 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     if (reason == 'Other') {
       otherReportOptionsRef.current?.present();
     } else {
+      if (matchProfileData) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MatchRecCard,
+          eventName: 'Report Profile',
+          properties: {
+            otherUserId: matchProfileData.otherUserProfile.userId,
+            reason,
+          },
+        });
+      }
       unmatchMutate({
         userId: localMatchData?.otherUserProfile.userId ?? -1,
         isReport: true,
@@ -161,6 +172,16 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   );
 
   const openUgcSheet = () => {
+    if (localMatchData) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Creator button',
+        properties: {
+          otherUserId: localMatchData.otherUserProfile.userId,
+          screen: 'MatchRec Screen',
+        },
+      });
+    }
     ugcRef.current?.present();
   };
 

@@ -113,6 +113,10 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     setShowUserImages(true);
     // Upload image to cloudinary.
     try {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingPictures,
+        eventName: 'Pictures Uploaded - Cloudinary',
+      });
       const imageUrl = await uploadImageToCloudinary({
         type: 'USER_PIC',
         base64: `data:${
@@ -142,8 +146,11 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
       uuid,
     });
     setShowUserImages(true);
-    // Upload image to cloudinary.
     try {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingPictures,
+        eventName: 'Pictures Uploaded - Cloudinary',
+      });
       const imageUrl = await uploadImageToCloudinary({
         type: 'USER_PIC',
         base64: `data:${
@@ -197,6 +204,10 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
   );
 
   const onSubmit = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPictures,
+      eventName: 'Pictures Updated - Backend',
+    });
     const imagesArray = await getSelectedPhotosArray();
     const imageMap = imagesArray.map((url) => {
       return { mediaType: 'gallery', photoUrl: url, userMediaId: 0 };

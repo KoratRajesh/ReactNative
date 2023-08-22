@@ -10,7 +10,7 @@ const signInToServer = async (userDetails: FirebaseAuthTypes.User) => {
     throw new Error('The argument `userDetails` is null or undefined');
   }
 
-  const deviceKey = await getDeviceKey();
+  const { deviceKey } = await getDeviceKey();
 
   // Obtain user's ID token.
   const idToken = await userDetails.getIdToken();

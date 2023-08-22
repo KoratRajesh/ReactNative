@@ -126,7 +126,6 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   if (!ugcMemes || !data) {
     return <ScreenFrame />;
   }
-  console.log(isFetchingNextPage);
 
   return (
     <BottomSheetProvider>

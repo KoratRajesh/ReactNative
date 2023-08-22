@@ -36,6 +36,7 @@ const Form = ({ onSubmit }: Props) => {
     const isBlacklisted = await keychainStorage.getItemAsync(
       StorageKeys.IsBlacklisted
     );
+    const { deviceKey } = await getDeviceKey();
     if (isBlacklisted) {
       Toast.show({
         type: 'warningToast',
@@ -46,7 +47,7 @@ const Form = ({ onSubmit }: Props) => {
     }
     mutate({
       phoneNumber: `+${countryCode}${number}`,
-      deviceKey: await getDeviceKey(),
+      deviceKey,
       platformName: Platform.OS,
     });
     if (onSubmit) {

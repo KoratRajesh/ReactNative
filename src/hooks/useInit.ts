@@ -20,7 +20,7 @@ import {
   useFetchAvailableItems,
 } from '@hooks';
 
-import { AnalyticsManager } from '@managers';
+import { AnalyticsManager, EventEnum } from '@managers';
 import useWelcomeApiMutation from './metaData/useWelcomeApiMutation';
 import { getDeviceKey, QueryKeyGenerator } from '@utils';
 import { endConnection, initConnection } from 'react-native-iap';
@@ -39,13 +39,25 @@ const useInit = () => {
   );
   const client = useQueryClient();
   const restoreData = useAuth((auth) => auth.restoreData);
+
   const { mutate } = useWelcomeApiMutation({});
-  useWelcomeApiQuery();
   useFetchUgcTags();
   useFetchProducts();
   useFetchAvailableItems();
+  useWelcomeApiQuery();
+
+  const logAppEvents = async () => {
+    const { isNewUser } = await getDeviceKey();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AppOpen,
+      eventName: isNewUser ? 'Old User' : 'New User',
+    });
+  };
+
   // Performs all the critical operations before the user starts interacting with the app.
+
   useEffect(() => {
+    logAppEvents();
     const loadCriticalContent = async () => {
       const fontLoadingPromise = loadFontsAsync({
         'GT-Maru-Regular': require('@assets/fonts/GTMaru-Regular.otf'),
@@ -138,7 +150,7 @@ const useInit = () => {
     appsFlyer.onInstallConversionData(async (data) => {
       mutate({
         trackingData: data.data as Record<string, unknown>,
-        deviceKey: await getDeviceKey(),
+        deviceKey: (await getDeviceKey()).deviceKey,
 
         platformName: Platform.OS,
       });

@@ -105,6 +105,7 @@ const CardContent = ({
             data={otherUserProfile.userMedia.slice(1)}
             otherUserId={otherUserProfile.userId}
             ownerName={otherUserProfile.firstName}
+            variant={variant}
           />
         </InViewPort>
       </Show>

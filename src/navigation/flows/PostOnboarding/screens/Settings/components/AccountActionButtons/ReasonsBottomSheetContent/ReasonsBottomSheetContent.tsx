@@ -28,7 +28,9 @@ const ReasonsBottomSheetContent = ({
       setIsDisabled(false);
     }
   };
+
   const [isDeleting, setIsDeleting] = useState(false);
+
   const submitHandler = async () => {
     setIsDeleting(true);
     try {

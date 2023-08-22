@@ -18,7 +18,11 @@ const BasicDetails = ({
   onClickVerifiedBadge,
 }: Props) => {
   const pronounsLabel = pronouns ? pronouns.join(', ') : null;
-  console.log(isVerified);
+  const onPressVerify = () => {
+    if (onClickVerifiedBadge) {
+      onClickVerifiedBadge();
+    }
+  };
   return (
     <View style={[styles.wrapper, style]}>
       <View style={styles.namePronounsWrapper}>
@@ -27,7 +31,7 @@ const BasicDetails = ({
             {name}, {age}
           </StyledText>
           <Show when={isVerified}>
-            <Pressable onPress={onClickVerifiedBadge}>
+            <Pressable onPress={onPressVerify}>
               <Image
                 source={require('@assets/images/profile-verification-screen/verified-icon.webp')}
                 style={{
