@@ -7,6 +7,8 @@ import {
   ResizeMode,
 } from '@giphy/react-native-sdk';
 
+import Hyperlink from 'react-native-hyperlink';
+
 import BubbleReplyTag from '../BubbleReplyTag';
 import { PlayIcon, Show, StyledText } from '@components';
 
@@ -25,11 +27,18 @@ const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
     switch (message.type) {
       case 'text':
       case 'textReply': {
-        renderedMessage = (
-          <StyledText style={styles.text} variant="b2-m">
-            {message.content}
-          </StyledText>
-        );
+        renderedMessage =
+          message.senderId === 0 || message.senderId === 18868 ? (
+            <Hyperlink linkDefault linkStyle={{ color: colors.blueTypo }}>
+              <StyledText style={styles.text} variant="b2-m">
+                {message.content}
+              </StyledText>
+            </Hyperlink>
+          ) : (
+            <StyledText style={styles.text} variant="b2-m">
+              {message.content}
+            </StyledText>
+          );
         break;
       }
       case 'media':

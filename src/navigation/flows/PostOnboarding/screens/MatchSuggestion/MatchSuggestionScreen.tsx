@@ -69,6 +69,8 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const otherReportOptionsRef = useRef<BottomSheetRef>(null);
   const queryClient = useQueryClient();
 
+  const allowBackActionRef = useRef<boolean>(false);
+
   const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
   const { mutate } = useReactToMatchMutation({});
   const [hasReported, setHasReported] = useState(false);
@@ -136,6 +138,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       primitiveStorage.set(MetaInfoStorageKeys.LatestReactionOnMatchRec, type);
       if (type !== 'snooze') {
         if (config.matchRecCount > 2) {
+          allowBackActionRef.current = true;
           setTimeout(() => {
             navigation.goBack();
           }, 2500);
@@ -145,6 +148,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           matchRecCount: (config.matchRecCount ?? 0) + 1,
         });
       } else {
+        allowBackActionRef.current = true;
         navigation.goBack();
       }
       mutate({
@@ -161,8 +165,12 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     () =>
       navigation.addListener('beforeRemove', (e) => {
         // Prevent default behavior of leaving the screen
-
-        if (e.data.action.type === 'GO_BACK' && matchList.length > 1) {
+        console.log({ matchList });
+        if (
+          e.data.action.type === 'GO_BACK' &&
+          matchList.length > 0 &&
+          !allowBackActionRef.current
+        ) {
           e.preventDefault();
         }
 
@@ -187,6 +195,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
+      allowBackActionRef.current = true;
       navigation.goBack();
     }
   };
@@ -268,9 +277,12 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           action={action}
           metaText={`It's their turn now!`}
           name={localMatchData ? localMatchData.otherUserProfile.firstName : ''}
-          navigateToSwipeMemes={
-            config.matchRecCount <= 2 ? () => navigation.goBack() : undefined
-          }
+          navigateToSwipeMemes={() => {
+            allowBackActionRef.current = true;
+            if (config.matchRecCount <= 2) {
+              navigation.goBack();
+            }
+          }}
           photoUrl={
             localMatchData
               ? localMatchData.otherUserProfile.userMedia[0].photoUrl
