@@ -190,7 +190,7 @@ const PendingMatchCard = ({
       eventName: 'Reaction Floating Action Button',
       properties: {
         otherUserId: data.otherUserProfile.userId,
-        button: 'superlike',
+        button: 'rizz',
         screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
       },
     });
