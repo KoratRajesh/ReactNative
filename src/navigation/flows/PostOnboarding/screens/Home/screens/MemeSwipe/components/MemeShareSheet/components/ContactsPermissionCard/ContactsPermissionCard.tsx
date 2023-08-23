@@ -72,7 +72,7 @@ const ContactsPermissionCard = ({ onSharePress }: Props) => {
           </StyledText>
         </View>
         <Image
-          resizeMode="contain"
+          contentFit="contain"
           style={styles.inviteImage}
           source={
             isBlueCardVisible

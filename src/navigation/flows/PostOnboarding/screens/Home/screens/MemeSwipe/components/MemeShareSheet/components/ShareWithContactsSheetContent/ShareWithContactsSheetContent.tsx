@@ -116,55 +116,57 @@ const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
         onChangeText={inputChangeHandler}
         onFocus={focusHandler}
       />
-
-      <FlatList
-        ListFooterComponent={<ActivityIndicator size="small" />}
-        contentContainerStyle={styles.listWrapper}
-        data={filteredList}
-        keyExtractor={(_, index) => index.toString()}
-        renderItem={({ item }) => {
-          if (!item) {
-            return null;
-          }
-
-          const phoneNo =
-            item.phoneNumbers && item.phoneNumbers.length > 0
-              ? item.phoneNumbers[0].number
-              : '';
-          const name = item.name
-            ? item.name.length > 30
-              ? item.name.split(' ')[0]
-              : item.name
-            : '';
-
-          const isSelected = selectedContacts.data.has(item.id);
-          const toggleSelection = () => {
-            if (selectedContacts.data.has(item.id)) {
-              setSelectedContacts(({ data }) => {
-                data.delete(item.id);
-                return { data };
-              });
-            } else {
-              setSelectedContacts(({ data }) => {
-                data.set(item.id, item);
-                return { data };
-              });
+      <View style={{ height: '90%' }}>
+        <FlatList
+          ListFooterComponent={<ActivityIndicator size="small" />}
+          contentContainerStyle={styles.listWrapper}
+          data={filteredList}
+          keyExtractor={(_, index) => index.toString()}
+          showsVerticalScrollIndicator={false}
+          renderItem={({ item }) => {
+            if (!item) {
+              return null;
             }
-          };
 
-          return (
-            <SelectablePersonTile
-              description={phoneNo}
-              imageUrl={item.image?.uri}
-              isSelected={isSelected}
-              name={name}
-              onPress={toggleSelection}
-            />
-          );
-        }}
-        onEndReached={() => fetchNextPage()}
-        onEndReachedThreshold={0.1}
-      />
+            const phoneNo =
+              item.phoneNumbers && item.phoneNumbers.length > 0
+                ? item.phoneNumbers[0].number
+                : '';
+            const name = item.name
+              ? item.name.length > 30
+                ? item.name.split(' ')[0]
+                : item.name
+              : '';
+
+            const isSelected = selectedContacts.data.has(item.id);
+            const toggleSelection = () => {
+              if (selectedContacts.data.has(item.id)) {
+                setSelectedContacts(({ data }) => {
+                  data.delete(item.id);
+                  return { data };
+                });
+              } else {
+                setSelectedContacts(({ data }) => {
+                  data.set(item.id, item);
+                  return { data };
+                });
+              }
+            };
+
+            return (
+              <SelectablePersonTile
+                description={phoneNo}
+                imageUrl={item.image?.uri}
+                isSelected={isSelected}
+                name={name}
+                onPress={toggleSelection}
+              />
+            );
+          }}
+          onEndReached={() => fetchNextPage()}
+          onEndReachedThreshold={0.1}
+        />
+      </View>
       <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
         <BaseButton label={submitButtonLabel} onPress={shareMemeWithContacts} />
       </View>

@@ -26,6 +26,7 @@ const ContactsManager: ContactsPermissionManager = {
         Contacts.Fields.PhoneNumbers,
         Contacts.Fields.ID,
       ],
+      sort: 'firstName',
     });
 
     return contactList;

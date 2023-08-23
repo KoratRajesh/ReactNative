@@ -38,7 +38,11 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
             />
           </Show>
         </BottomSheet>
-        <BottomSheet ref={contactSheetRef} name="MemeShareContactSheet">
+        <BottomSheet
+          ref={contactSheetRef}
+          name="MemeShareContactSheet"
+          snapPoints={['90%']}
+        >
           <Show when={!!data}>
             <ShareWithContactsSheetContent
               data={data!}
