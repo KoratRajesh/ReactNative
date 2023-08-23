@@ -16,6 +16,7 @@ type SwipeableItem = MemeSwipeableItem | PromoSwipeableItem;
 
 type QueryData = {
   list: SwipeableItem[];
+  previouslySwipedSet?: Set<number>;
   isFinalSuggestion: boolean;
 };
 interface Options<TData>
@@ -54,14 +55,37 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
           );
         }
 
+        const set = previousData.previouslySwipedSet ?? new Set<number>();
+
+        const newList = [] as SwipeableItem[];
+        for (const item of list) {
+          if (!set.has(item.id)) {
+            newList.push(item);
+            set.add(item.id);
+          } else {
+            console.log('duplicate', item.id);
+          }
+        }
         return {
-          list: [...oldList, ...list],
+          list: [...oldList, ...newList],
           isFinalSuggestion: isLastBatch,
+          previouslySwipedSet: set,
         };
       } else {
+        const finalList = [] as SwipeableItem[];
+        const set = new Set<number>();
+        for (const item of list) {
+          if (!set.has(item.id)) {
+            set.add(item.id);
+            finalList.push(item);
+          } else {
+            console.log('duplicate first time', item.id);
+          }
+        }
         return {
-          list,
+          list: finalList,
           isFinalSuggestion: isLastBatch,
+          previouslySwipedSet: set,
         };
       }
     },

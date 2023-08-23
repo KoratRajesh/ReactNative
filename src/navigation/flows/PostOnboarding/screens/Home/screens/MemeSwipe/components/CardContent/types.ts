@@ -1,8 +1,8 @@
 export interface Props {
   blurhash: string;
   contentUrl: string;
-  isMuted: boolean;
+  isMuted?: boolean;
   isVideo: boolean;
   shouldPlayVideo?: boolean;
-  onPressShare: () => void;
+  onPressShare?: () => void;
 }

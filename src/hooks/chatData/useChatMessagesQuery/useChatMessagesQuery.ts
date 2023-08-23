@@ -82,7 +82,7 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
         }
       }
 
-      addMessagesToDB({
+      await addMessagesToDB({
         database,
         messages: parsedMessages,
         chatroomId: chatRoomId,
