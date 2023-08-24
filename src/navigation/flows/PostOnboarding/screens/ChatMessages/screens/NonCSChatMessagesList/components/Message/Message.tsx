@@ -72,6 +72,7 @@ const Message = ({ data, otherUserName, avatarUrl, ...props }: Props) => {
     case 'matchCompatibility':
       return (
         <HumorMatchCard
+          matchID={0}
           matchName={otherUserName}
           matchProfilePhoto={avatarUrl}
           povDetails={data.meta.matchCompatibilityCard.pov}
@@ -80,6 +81,18 @@ const Message = ({ data, otherUserName, avatarUrl, ...props }: Props) => {
           humorScore={parseInt(
             data.meta.matchCompatibilityCard.humorMatchPercentage
           )}
+          openUgcSheet={() => {
+            console.log('open ugc sheet');
+          }}
+          povAnimationComplete={() => {
+            console.log('pov animation complete');
+          }}
+          setShowRive={() => {
+            console.log('set show rive');
+          }}
+          onSnapToItem={(number) => {
+            console.log(number);
+          }}
         />
       );
 

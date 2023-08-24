@@ -84,6 +84,7 @@
     "react-native-date-picker": "^4.2.6",
     "react-native-detector": "^0.2.3",
     "react-native-gesture-handler": "~2.9.0",
+    "react-native-hyperlink": "^0.0.22",
     "react-native-iap": "^12.10.5",
     "react-native-image-crop-picker": "^0.38.1",
     "react-native-in-app-review": "^4.3.3",

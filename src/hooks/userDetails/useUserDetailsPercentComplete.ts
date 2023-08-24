@@ -59,7 +59,6 @@ const useUserDetailsPercentComplete = () => {
           validateNonEmptyUserField(data['school'])
         )
       ) {
-        console.log('adding extra');
         completedCount = completedCount + 1;
       }
     }
@@ -105,7 +104,6 @@ const useUserDetailsPercentCompleteWithoutVerification = () => {
           validateNonEmptyUserField(data['school'])
         )
       ) {
-        console.log('adding extra');
         completedCount = completedCount + 1;
       }
     }

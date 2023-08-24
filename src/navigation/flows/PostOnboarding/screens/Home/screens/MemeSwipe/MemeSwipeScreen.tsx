@@ -162,19 +162,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
                 editProfileInterventionShownAt: new Date().getTime(),
               });
             }
-          } else if (config?.schmoozedYouChatroomId) {
-            if (!config.chatInterventionShownAt) {
-              mutateAsync({ chatInterventionShownAt: new Date().getTime() });
-              client.setQueryData(
-                QueryKeyGenerator.Intervention(),
-                (data: InterventionQueryData) => {
-                  return {
-                    ...data,
-                    showChatIntervention: true,
-                  };
-                }
-              );
-            }
           }
         });
     }

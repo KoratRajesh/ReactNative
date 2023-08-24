@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
-  Keyboard,
+
   // Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -94,98 +94,98 @@ const AgeFormScreen = ({ navigation }: Props) => {
   const onSubmit = () => {
     // try {
 
-    if (Platform.OS === 'ios') {
-      Keyboard.removeAllListeners('keyboardDidHide');
+    // if (Platform.OS === 'ios') {
+    //   Keyboard.removeAllListeners('keyboardDidHide');
 
-      const subscribe = Keyboard.addListener('keyboardDidHide', () => {
-        if (ageRef.current) {
-          const dob = ageRef.current?.getDob();
-          const age = getAge(dob);
+    //   const subscribe = Keyboard.addListener('keyboardDidHide', () => {
+    //     if (ageRef.current) {
+    //       const dob = ageRef.current?.getDob();
+    //       const age = getAge(dob);
 
-          Alert.alert(
-            `Your age is ${age}`,
-            'Make sure this is your correct age as you can’t change this later',
-            [
-              {
-                text: 'Cancel',
-                style: 'cancel',
-                onPress: () => {
-                  AnalyticsManager.logEvent({
-                    eventType: EventEnum.OnboardingBasicDetails,
-                    eventName: 'Age Pop-Up Cancel Button',
-                  });
-                },
-              },
-              {
-                text: 'Confirm',
-                onPress: async () => {
-                  increaseProgress();
-                  console.log('dob', dob);
-                  await mutateAsync({ dob });
-                  subscribe.remove();
-                  navigation.navigate('Profession');
+    //       Alert.alert(
+    //         `Your age is ${age}`,
+    //         'Make sure this is your correct age as you can’t change this later',
+    //         [
+    //           {
+    //             text: 'Cancel',
+    //             style: 'cancel',
+    //             onPress: () => {
+    //               AnalyticsManager.logEvent({
+    //                 eventType: EventEnum.OnboardingBasicDetails,
+    //                 eventName: 'Age Pop-Up Cancel Button',
+    //               });
+    //             },
+    //           },
+    //           {
+    //             text: 'Confirm',
+    //             onPress: async () => {
+    //               increaseProgress();
+    //               console.log('dob', dob);
+    //               await mutateAsync({ dob });
+    //               subscribe.remove();
+    //               navigation.navigate('Profession');
 
-                  AnalyticsManager.logEvent({
-                    eventType: EventEnum.OnboardingBasicDetails,
-                    eventName: 'Age Pop-Up Confirm Button',
-                  });
-                },
-              },
-            ]
-          );
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.OnboardingBasicDetails,
-            eventName: 'DOB Next Button',
-            properties: { dob: dob.toString() },
-          });
-        }
+    //               AnalyticsManager.logEvent({
+    //                 eventType: EventEnum.OnboardingBasicDetails,
+    //                 eventName: 'Age Pop-Up Confirm Button',
+    //               });
+    //             },
+    //           },
+    //         ]
+    //       );
+    //       AnalyticsManager.logEvent({
+    //         eventType: EventEnum.OnboardingBasicDetails,
+    //         eventName: 'DOB Next Button',
+    //         properties: { dob: dob.toString() },
+    //       });
+    //     }
+    //   });
+
+    //   Keyboard.dismiss();
+    // } else {
+    //   Keyboard.dismiss();
+    if (ageRef.current) {
+      const dob = ageRef.current?.getDob();
+      const age = getAge(dob);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      Alert.alert(
+        `Your age is ${age}`,
+        'Make sure this is your correct age as you can’t change this later',
+        [
+          {
+            text: 'Cancel',
+            style: 'cancel',
+            onPress: () => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.OnboardingBasicDetails,
+                eventName: 'Age Pop-Up Cancel Button',
+              });
+            },
+          },
+          {
+            text: 'Confirm',
+            onPress: async () => {
+              increaseProgress();
+              console.log('dob', dob);
+              await mutateAsync({ dob });
+
+              navigation.navigate('Profession');
+
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.OnboardingBasicDetails,
+                eventName: 'Age Pop-Up Confirm Button',
+              });
+            },
+          },
+        ]
+      );
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingBasicDetails,
+        eventName: 'DOB Next Button',
+        properties: { dob: dob.toString() },
       });
-
-      Keyboard.dismiss();
-    } else {
-      Keyboard.dismiss();
-      if (ageRef.current) {
-        const dob = ageRef.current?.getDob();
-        const age = getAge(dob);
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-        Alert.alert(
-          `Your age is ${age}`,
-          'Make sure this is your correct age as you can’t change this later',
-          [
-            {
-              text: 'Cancel',
-              style: 'cancel',
-              onPress: () => {
-                AnalyticsManager.logEvent({
-                  eventType: EventEnum.OnboardingBasicDetails,
-                  eventName: 'Age Pop-Up Cancel Button',
-                });
-              },
-            },
-            {
-              text: 'Confirm',
-              onPress: async () => {
-                increaseProgress();
-                console.log('dob', dob);
-                await mutateAsync({ dob });
-
-                navigation.navigate('Profession');
-
-                AnalyticsManager.logEvent({
-                  eventType: EventEnum.OnboardingBasicDetails,
-                  eventName: 'Age Pop-Up Confirm Button',
-                });
-              },
-            },
-          ]
-        );
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.OnboardingBasicDetails,
-          eventName: 'DOB Next Button',
-          properties: { dob: dob.toString() },
-        });
-      }
     }
+    // }
     // } catch (e) {
     //   console.log(e);
     // }

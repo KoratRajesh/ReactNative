@@ -16,7 +16,7 @@ const ShareMemeSheetContent = ({ data, onContactsOpen, onSubmit }: Props) => {
         <View style={styles.headerTitleWrapper}>
           <Image source={data.shareUrl} style={styles.image} />
           <StyledText style={styles.headerTitle} variant="b2-m">
-            Laugh the way you live
+            Laugh your way to love
           </StyledText>
         </View>
 
