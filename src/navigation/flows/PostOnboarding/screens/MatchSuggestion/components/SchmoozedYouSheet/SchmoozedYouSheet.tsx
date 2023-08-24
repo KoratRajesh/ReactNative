@@ -14,6 +14,8 @@ import { AnimatedRings } from '../../../MatchSuccess/components';
 import { Image } from 'expo-image';
 import Animated, { Easing, FadeIn } from 'react-native-reanimated';
 import { useFetchAvailableItems } from '@hooks';
+import { useEffect } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
@@ -23,10 +25,34 @@ const SchmoozedYouSheet = ({
   photoUrl,
   metaText,
   action,
+  userId,
 }: Props) => {
   const wrapperStyles = { paddingTop: dimensions[8] };
   const AnimatedImage = Animated.createAnimatedComponent(Image);
   const { data: availableItems } = useFetchAvailableItems();
+
+  const navigateToMemes = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouScreen,
+      eventName: 'Swipe memes button',
+      properties: {
+        userId,
+      },
+    });
+    if (navigateToSwipeMemes) {
+      navigateToSwipeMemes();
+    }
+  };
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouScreen,
+      eventName: 'Appeared',
+      properties: {
+        userId,
+      },
+    });
+  }, [userId]);
 
   return (
     <ScreenFrame colors={BACKGROUND}>
@@ -123,7 +149,7 @@ const SchmoozedYouSheet = ({
               <BaseButton
                 label="Swipe Memes"
                 size="lg"
-                onPress={navigateToSwipeMemes}
+                onPress={navigateToMemes}
               />
             </View>
           </Show>

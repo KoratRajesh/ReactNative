@@ -30,6 +30,7 @@ import {
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import Toast from 'react-native-toast-message';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const SchmoozedYouMatchesScreen = ({ navigation }: Props) => {
   const { data: matchList, isFetching } = useMatchSuggestionsQuery({
@@ -100,6 +101,16 @@ const SchmoozedYouMatchesScreen = ({ navigation }: Props) => {
     if (reason == 'Other') {
       otherReportOptionsRef.current?.present();
     } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Report Profile',
+        properties: {
+          otherUserId: matchList
+            ? matchList[0]?.otherUserProfile.userId ?? -1
+            : -1,
+          reason,
+        },
+      });
       await unmatchMutate({
         userId: matchList ? matchList[0]?.otherUserProfile.userId ?? -1 : -1,
         isReport: true,

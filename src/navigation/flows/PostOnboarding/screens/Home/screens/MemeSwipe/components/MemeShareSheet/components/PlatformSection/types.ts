@@ -4,6 +4,7 @@ export interface Props {
   contentId: number;
   contentType: 'image' | 'video';
   contentUrl: string;
+  screen: string;
   onPlatformPress: () => void;
 }
 

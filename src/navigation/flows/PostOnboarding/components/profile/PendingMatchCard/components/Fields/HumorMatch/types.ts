@@ -16,4 +16,5 @@ export type Props = {
   povAnimationComplete?: () => void;
   openUgcSheet: () => void;
   onSnapToItem: (index: number) => void;
+  screen?: string;
 };

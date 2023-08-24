@@ -16,6 +16,7 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import type { Props } from './types';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { useCSChatRoomIdQuery, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MAX_CHATROOMS_VISIBLE = 10;
 const TABS = ['Matches', 'Friends'] as const;
@@ -34,6 +35,13 @@ const ChatListScreen = ({ navigation }: Props) => {
   const [selectedTab, setSelectedTab] = useState<typeof TABS[number]>(TABS[0]);
   const changeSelectedTab = (tab: string) => {
     if (tab === 'Matches' || tab === 'Friends') {
+      console.log(tab);
+      if (tab == 'Friends') {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.ChatsScreenFriends,
+          eventName: 'Add friends button',
+        });
+      }
       setSelectedTab(tab);
     }
   };

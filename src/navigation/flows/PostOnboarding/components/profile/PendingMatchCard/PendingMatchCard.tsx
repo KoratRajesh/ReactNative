@@ -185,6 +185,17 @@ const PendingMatchCard = ({
   };
 
   const onPressRizz = () => {
+    if (showRizz) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Tap on expanded rizz button',
+        properties: {
+          otherUserId: data.otherUserProfile.userId,
+          screen:
+            variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+        },
+      });
+    }
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchRecCard,
       eventName: 'Reaction Floating Action Button',

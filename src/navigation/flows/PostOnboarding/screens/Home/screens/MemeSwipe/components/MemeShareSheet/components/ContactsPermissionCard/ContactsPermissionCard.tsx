@@ -10,6 +10,7 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const ContactsPermissionCard = ({ onSharePress }: Props) => {
   const { data: recentlySharedUserList } = useRecentlySharedUserListQuery();
@@ -50,6 +51,10 @@ const ContactsPermissionCard = ({ onSharePress }: Props) => {
   }
 
   const pressHandler = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ShareBottomSheet,
+      eventName: buttonLabel,
+    });
     if (permissionStatus === 'GRANTED') {
       onSharePress();
     } else {

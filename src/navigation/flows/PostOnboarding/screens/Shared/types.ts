@@ -11,6 +11,7 @@ type ShareableItem = {
   url: string;
   bookmarkId?: number;
   isFromFeed?: boolean;
+  screen: string;
 };
 export type SharedScreenStackParamList = {
   SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };

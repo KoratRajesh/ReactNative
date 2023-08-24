@@ -8,6 +8,7 @@ type ShareableItem = {
   id: number;
   type: 'image' | 'video';
   shareUrl: string;
+  screen: string;
 };
 
 const MemeSheetPresenterContext = createContext<

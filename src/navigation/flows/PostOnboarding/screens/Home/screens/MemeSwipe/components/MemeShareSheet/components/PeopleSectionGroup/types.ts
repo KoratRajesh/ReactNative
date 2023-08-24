@@ -7,6 +7,7 @@ export interface Props {
     id: number;
     type: 'video' | 'image';
     shareUrl: string;
+    screen: string;
   };
   onContactsOpen: () => void;
   onSubmit: () => void;

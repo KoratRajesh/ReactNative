@@ -2,18 +2,24 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 
 import { Contact, ContactsManager } from '@managers';
 import { Logger, QueryKeyGenerator } from '@utils';
-
+import { useSignInStatus } from '@hooks/auth';
+import Constants from 'expo-constants';
 const PAGE_SIZE = 10;
 
-const useContactListQuery = () => {
+const REQUEST_RETRY_COUNT: number =
+  Constants.expoConfig?.extra?.requestRetryCount;
+
+const useContactListQuery = ({ query }: { query: string }) => {
+  const { isSignedIn } = useSignInStatus();
   const contactListQuery = useInfiniteQuery({
-    queryKey: QueryKeyGenerator.ContactList(),
+    queryKey: QueryKeyGenerator.ContactSearch(query),
     queryFn: async ({ pageParam = 0 }) => {
       const status = await ContactsManager.getPermissionStatus();
       if (status === 'GRANTED') {
         const contactList = await ContactsManager.getContacts({
           pageNo: pageParam,
           pageSize: PAGE_SIZE,
+          name: query ?? '',
         });
 
         return contactList;
@@ -28,9 +34,11 @@ const useContactListQuery = () => {
 
       return pages.length;
     },
-    refetchOnReconnect: false,
+    enabled: isSignedIn && query.length >= 0,
+    refetchOnReconnect: true,
     refetchOnWindowFocus: true,
-    staleTime: 30000,
+    retry: REQUEST_RETRY_COUNT,
+    staleTime: 0,
     cacheTime: 0,
     onError: (error) => {
       Logger.error({

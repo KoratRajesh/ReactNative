@@ -73,6 +73,7 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
       type: item.type,
       bookmarkId: item.bookmarkId,
       bookmark: true,
+      screen: 'BookmarksScreen',
     };
     navigation.navigate('Shared', { screen: 'SingleMeme', params: { meme } });
   };

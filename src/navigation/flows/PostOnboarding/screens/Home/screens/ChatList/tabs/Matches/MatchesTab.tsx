@@ -12,10 +12,17 @@ import type { Props } from './types';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useNavigation } from '@react-navigation/native';
 import { ChatListScreenNavigationProp } from '../../types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MatchesTab = ({ maxVisibleConversations }: Props) => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
-  const navigateToMemesTab = () => navigation.navigate('MemeSwipe');
+  const navigateToMemesTab = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ChatsScreen,
+      eventName: 'Swipe Memes',
+    });
+    navigation.navigate('MemeSwipe');
+  };
 
   const [refreshing, setRefreshing] = useState(false);
   const { data: nonEmpty, refetch: refreshConversations } = useChatListQuery({

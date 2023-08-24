@@ -10,12 +10,13 @@ interface ContactsPermissionManager extends PermissionManager {
   getContacts: (args: {
     pageNo: number;
     pageSize: number;
+    name: string;
   }) => Promise<Contacts.Contact[]>;
   syncAllContacts: (authToken: string) => Promise<void>;
 }
 
 const ContactsManager: ContactsPermissionManager = {
-  getContacts: async ({ pageNo, pageSize }) => {
+  getContacts: async ({ pageNo, pageSize, name }) => {
     const { data: contactList } = await Contacts.getContactsAsync({
       pageSize,
       pageOffset: pageNo * pageSize,
@@ -27,6 +28,7 @@ const ContactsManager: ContactsPermissionManager = {
         Contacts.Fields.ID,
       ],
       sort: 'firstName',
+      ...(name ? { name: name } : {}),
     });
 
     return contactList;

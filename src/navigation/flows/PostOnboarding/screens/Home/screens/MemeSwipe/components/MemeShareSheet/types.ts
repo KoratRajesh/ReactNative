@@ -3,6 +3,7 @@ export interface Props {
     id: number;
     type: 'image' | 'video';
     shareUrl: string;
+    screen: string;
   } | null;
   onDismiss: () => void;
 }
