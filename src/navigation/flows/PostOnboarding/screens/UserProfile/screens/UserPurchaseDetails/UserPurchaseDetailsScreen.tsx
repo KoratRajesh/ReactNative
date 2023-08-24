@@ -43,6 +43,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
     }
   };
   const navigateToManageSubscriptionScreen = () => {
+    logEvent('Manage subscription');
     navigation.navigate('UserPurchaseManage');
   };
 

@@ -152,7 +152,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
       if (route.params.onSuccess && isPlanChanged) {
-        console.log('label -->', selectedPlans[index].label);
         route.params.onSuccess(
           selectedPlans[index].sku.groupType,
           `You bought ${selectedPlans[index].label.slice(4)}`
@@ -209,7 +208,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const onSelectPlan = useCallback(
     (plan: Baseplan, label: string, sku: SKU) => {
       const { validityCount, validityType } = getMetricsFromLabel(label);
-      logPurchaseScreenEvents('Appeared', {
+      logPurchaseScreenEvents('Option Selected', {
         validityCount,
         validityType,
         groupType: selectedPlans[index].sku.groupType,
@@ -255,12 +254,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
       return { validityCount: parseInt(metrics[1]), validityType: metrics[2] };
     }
   };
-  // useEffect(() => {
-  //   if (selectedPlans[index])
-  //     logPurchaseScreenEvents('Scroll through Options', {
-  //       groupType: selectedPlans[index].sku.groupType,
-  //     });
-  // }, [index, selectedPlans]);
+  useEffect(() => {
+    if (selectedPlans[index])
+      logPurchaseScreenEvents('Scroll through Options', {
+        groupType: selectedPlans[index].sku.groupType,
+      });
+  }, [index, selectedPlans]);
 
   return (
     <ScreenFrame colors={[colors.white, colors.white]}>

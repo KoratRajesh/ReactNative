@@ -7,13 +7,9 @@ import { colors, dimensions, gridSystem } from '@foundation';
 const styles = StyleSheet.create({
   buttonWrapper: {
     backgroundColor: colors.white,
-    bottom: 0,
     elevation: 10,
-    left: 0,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingTop: dimensions[4],
-    position: 'absolute',
-    right: 0,
     shadowColor: colors.vampireBlack + convertBase100ToHex(12),
     shadowOffset: {
       height: -6,
@@ -21,6 +17,7 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 1,
     shadowRadius: 8,
+    width: '100%',
   },
   contentWrapper: {
     flex: 1,

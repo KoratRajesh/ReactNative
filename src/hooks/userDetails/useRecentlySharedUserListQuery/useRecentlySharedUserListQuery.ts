@@ -42,7 +42,7 @@ const useRecentlySharedUserListQuery = <T = QueryData>(
       const collectionSnapshot = await query.get();
       const chatRoomList: RecentlySharedUser[] = [];
 
-      collectionSnapshot.docs.forEach((doc) => {
+      collectionSnapshot.docs.forEach((doc, i) => {
         const rawChatRoom = doc.data() as RecentlySharedUserRaw;
         chatRoomList.push({
           externalShareMeta: {
@@ -52,7 +52,10 @@ const useRecentlySharedUserListQuery = <T = QueryData>(
           },
           internalShareMeta: {
             profilePhoto: rawChatRoom.internal_share_meta.profile_photo,
-            shareWithUserId: rawChatRoom.internal_share_meta.share_with_user_id,
+            shareWithUserId:
+              rawChatRoom.internal_share_meta.share_with_user_id == 0
+                ? i
+                : rawChatRoom.internal_share_meta.share_with_user_id,
             userName: rawChatRoom.internal_share_meta.user_name,
           },
           shareType: rawChatRoom.share_type,

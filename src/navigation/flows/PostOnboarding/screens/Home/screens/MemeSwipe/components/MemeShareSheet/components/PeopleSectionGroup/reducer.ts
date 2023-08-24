@@ -17,10 +17,17 @@ const reducer = (state: ReducerState, payload: ReducerPayload) => {
       }
       break;
     case 'recents':
-      if (state[payload.type].has(payload.item.userId)) {
-        state[payload.type].delete(payload.item.userId);
+      if (
+        state[payload.type].has(payload.item.internalShareMeta.shareWithUserId)
+      ) {
+        state[payload.type].delete(
+          payload.item.internalShareMeta.shareWithUserId
+        );
       } else {
-        state[payload.type].set(payload.item.userId, payload.item);
+        state[payload.type].set(
+          payload.item.internalShareMeta.shareWithUserId,
+          payload.item
+        );
       }
       break;
   }

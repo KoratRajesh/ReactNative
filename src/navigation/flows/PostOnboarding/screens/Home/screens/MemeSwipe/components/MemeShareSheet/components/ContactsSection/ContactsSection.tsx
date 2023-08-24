@@ -1,5 +1,4 @@
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 
 import { SearchIcon, Show, StyledText } from '@components';
 import SelectablePersonTile from '../SelectablePersonTile';
@@ -10,6 +9,7 @@ import styles from './styles';
 import { colors } from '@foundation';
 
 import type { Props } from './types';
+import { FlatList } from 'react-native-gesture-handler';
 
 const ContactsSection = ({
   children,
@@ -31,47 +31,50 @@ const ContactsSection = ({
             </StyledText>
           </Pressable>
         </View>
-        <BottomSheetFlatList
-          contentContainerStyle={styles.listWrapper}
-          data={data?.pages.flat(1)}
-          keyExtractor={(_, index) => index.toString()}
-          ListFooterComponent={
-            <View style={styles.footerWrapper}>
-              <ActivityIndicator size="small" />
-              {children}
-            </View>
-          }
-          renderItem={({ item }) => {
-            if (!item) {
-              return null;
+
+        <View style={{ height: '70%' }}>
+          <FlatList
+            contentContainerStyle={styles.listWrapper}
+            data={data?.pages.flat(1)}
+            keyExtractor={(_, index) => index.toString()}
+            ListFooterComponent={
+              <View style={styles.footerWrapper}>
+                <ActivityIndicator size="small" />
+                {children}
+              </View>
             }
+            renderItem={({ item }) => {
+              if (!item) {
+                return null;
+              }
 
-            const phoneNo =
-              item.phoneNumbers && item.phoneNumbers.length > 0
-                ? item.phoneNumbers[0].number
+              const phoneNo =
+                item.phoneNumbers && item.phoneNumbers.length > 0
+                  ? item.phoneNumbers[0].number
+                  : '';
+              const name = item.name
+                ? item.name.length > 30
+                  ? item.name.split(' ')[0]
+                  : item.name
                 : '';
-            const name = item.name
-              ? item.name.length > 30
-                ? item.name.split(' ')[0]
-                : item.name
-              : '';
 
-            const isSelected = selectedContacts.has(item.id);
-            const toggleSelection = () => onSelect(item);
+              const isSelected = selectedContacts.has(item.id);
+              const toggleSelection = () => onSelect(item);
 
-            return (
-              <SelectablePersonTile
-                description={phoneNo}
-                imageUrl={item.image?.uri}
-                isSelected={isSelected}
-                name={name}
-                onPress={toggleSelection}
-              />
-            );
-          }}
-          onEndReached={() => fetchNextPage()}
-          onEndReachedThreshold={0.1}
-        />
+              return (
+                <SelectablePersonTile
+                  description={phoneNo}
+                  imageUrl={item.image?.uri}
+                  isSelected={isSelected}
+                  name={name}
+                  onPress={toggleSelection}
+                />
+              );
+            }}
+            onEndReached={() => fetchNextPage()}
+            onEndReachedThreshold={0.1}
+          />
+        </View>
       </View>
     </Show>
   );

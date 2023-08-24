@@ -30,20 +30,22 @@ const ContactsPermissionCard = ({ onSharePress }: Props) => {
   const { permissionStatus, requestPermission } = useContactsPermission();
 
   const isBlueCardVisible = hasNoChats || permissionStatus !== 'GRANTED';
-  const renderedDescription = isBlueCardVisible
-    ? 'Friends are waiting for memes, share laughs in one click.'
-    : 'We need contacts access to share memes to your friends!';
+
+  let desc = '';
   let buttonLabel = '';
   switch (permissionStatus) {
     case 'NOT_PROMPTED':
     case 'PROMPTED':
       buttonLabel = 'Allow access';
+      desc = 'We need contacts access to share memes to your friends!';
       break;
     case 'DENIED':
       buttonLabel = 'Open Settings';
+      desc = 'We need contacts access to share memes to your friends!';
       break;
     case 'GRANTED':
       buttonLabel = 'Share';
+      desc = 'Friends are waiting for memes, share laughs in one click.';
       break;
   }
 
@@ -68,7 +70,7 @@ const ContactsPermissionCard = ({ onSharePress }: Props) => {
             Share with your friends
           </StyledText>
           <StyledText style={styles.description} variant="b2-m">
-            {renderedDescription}
+            {desc}
           </StyledText>
         </View>
         <Image

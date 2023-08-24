@@ -1,9 +1,7 @@
 import { useReducer } from 'react';
 import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import ContactsPermissionCard from '../ContactsPermissionCard';
-import ContactsSection from '../ContactsSection';
 import DMSection from '../DMSection';
 import RecentlySharedUsersSection from '../RecentlySharedUsersSection';
 import { BaseButton, Show } from '@components';
@@ -15,28 +13,19 @@ import {
   useChatListQuery,
   useShareMemeMutation,
 } from '@hooks';
-import { useContactsPermission } from '../../../../hooks';
 
 import reducer from './reducer';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import type { Props } from './types';
 import type { ChatRoom } from '@types';
 
 const PeopleSectionGroup = ({ data, onContactsOpen, onSubmit }: Props) => {
-  const { bottom } = useSafeAreaInsets();
-  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
-
   const { data: chatRooms } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'both',
   });
-
-  const isDMSectionVisible = !!chatRooms && chatRooms.length > 0;
-  const { permissionStatus } = useContactsPermission();
-
   const [selectedData, setSelectedData] = useReducer(reducer, {
     recents: new Map<number, RecentlySharedUser>(),
     contacts: new Map<
@@ -46,14 +35,18 @@ const PeopleSectionGroup = ({ data, onContactsOpen, onSubmit }: Props) => {
     chatRooms: new Map<ChatRoom['chatRoomId'], ChatRoom>(),
   });
   const recentsSelectHandler = (item: RecentlySharedUser) => {
+    console.log({ item });
     setSelectedData({ item, type: 'recents' });
   };
-  const contactsSelectHandler = (item: ContactListQueryPageItem) => {
-    setSelectedData({ item, type: 'contacts' });
-  };
+
   const chatRoomsSelectHandler = (item: ChatRoom) => {
     setSelectedData({ item, type: 'chatRooms' });
   };
+  console.log(
+    selectedData.chatRooms.size,
+    selectedData.contacts.size,
+    selectedData.recents.size
+  );
 
   const selectedUsersCount =
     selectedData.chatRooms.size +
@@ -135,35 +128,17 @@ const PeopleSectionGroup = ({ data, onContactsOpen, onSubmit }: Props) => {
             onSelect={recentsSelectHandler}
           />
         </View>
-        <Show
-          when={!isDMSectionVisible}
-          fallback={
-            <DMSection
-              chatList={chatRooms ?? []}
-              selectedRooms={selectedData.chatRooms}
-              onSelect={chatRoomsSelectHandler}
-            >
-              <ContactsPermissionCard onSharePress={onContactsOpen} />
-            </DMSection>
-          }
+        <DMSection
+          chatList={chatRooms ?? []}
+          selectedRooms={selectedData.chatRooms}
+          onSelect={chatRoomsSelectHandler}
         >
-          <Show
-            when={permissionStatus !== 'GRANTED'}
-            fallback={
-              <ContactsSection
-                selectedContacts={selectedData.contacts}
-                onSearch={onContactsOpen}
-                onSelect={contactsSelectHandler}
-              />
-            }
-          >
-            <ContactsPermissionCard onSharePress={onContactsOpen} />
-          </Show>
-        </Show>
+          <ContactsPermissionCard onSharePress={onContactsOpen} />
+        </DMSection>
       </View>
 
       <Show when={hasSelectedContacts}>
-        <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
+        <View style={[styles.buttonWrapper, { bottom: 15 }]}>
           <BaseButton
             label={submitButtonLabel}
             onPress={shareMemeWithSelectedUsers}

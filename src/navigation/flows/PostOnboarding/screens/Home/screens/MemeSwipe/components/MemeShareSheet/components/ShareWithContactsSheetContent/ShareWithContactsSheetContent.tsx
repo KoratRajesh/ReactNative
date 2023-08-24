@@ -4,7 +4,7 @@ import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import SelectablePersonTile from '../SelectablePersonTile';
-import { BaseButton, SearchBar } from '@components';
+import { BaseButton, SearchBar, Show, StyledText } from '@components';
 
 import {
   ContactListQueryPageItem,
@@ -24,7 +24,7 @@ import { FlatList } from 'react-native-gesture-handler';
 const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
   const { bottom } = useSafeAreaInsets();
   const wrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
-  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
+  const buttonWrapperStyle = { paddingBottom: dimensions[5] };
 
   const { data: contactPages, fetchNextPage } = useContactListQuery();
   const { mutate } = useShareMemeMutation();
@@ -118,16 +118,24 @@ const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
       />
       <View style={{ height: '90%' }}>
         <FlatList
-          ListFooterComponent={<ActivityIndicator size="small" />}
           contentContainerStyle={styles.listWrapper}
           data={filteredList}
           keyExtractor={(_, index) => index.toString()}
           showsVerticalScrollIndicator={false}
+          ListEmptyComponent={
+            <StyledText style={{ textAlign: 'center' }}>
+              No Contacts founf with that name😔
+            </StyledText>
+          }
+          ListFooterComponent={
+            <Show when={filteredList.length != 0}>
+              <ActivityIndicator size="small" />
+            </Show>
+          }
           renderItem={({ item }) => {
             if (!item) {
               return null;
             }
-
             const phoneNo =
               item.phoneNumbers && item.phoneNumbers.length > 0
                 ? item.phoneNumbers[0].number
@@ -170,10 +178,6 @@ const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
       <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
         <BaseButton label={submitButtonLabel} onPress={shareMemeWithContacts} />
       </View>
-
-      {/* <Show when={hasSelectedContacts}>
-        
-      </Show> */}
     </View>
   );
 };

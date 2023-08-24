@@ -17,7 +17,14 @@ const DMSection = ({ chatList, children, selectedRooms, onSelect }: Props) => {
   });
 
   return (
-    <Show when={chatList.length > 0}>
+    <Show
+      when={chatList.length > 0}
+      fallback={
+        <View style={[styles.footerWrapper, { paddingHorizontal: 20 }]}>
+          {children}
+        </View>
+      }
+    >
       <View style={styles.wrapper}>
         <View style={styles.headerWrapper}>
           <StyledText variant="h4">Schmooze DM&apos;s</StyledText>
