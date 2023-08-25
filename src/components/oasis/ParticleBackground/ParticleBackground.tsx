@@ -111,7 +111,7 @@ const AnimatedParticle = ({
   return (
     <Animated.View style={[styles.particle, animatedStyles]}>
       <Image
-        resizeMode="contain"
+        contentFit="contain"
         source={imageSource}
         style={{ height: size, width: size }}
       />

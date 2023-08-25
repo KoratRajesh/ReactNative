@@ -35,14 +35,14 @@ const MemeLanguageScreen = ({ navigation }: Props) => {
       eventName: 'Language Seeds',
       eventType: EventEnum.OnboardingMemeVibe,
       properties: {
-        tags: selectedLanguageSeeds,
+        tags: selectedLanguageSeeds?.map((seed) => seed.id),
       },
     });
     AnalyticsManager.logEvent({
       eventName: 'DARK/NSFW Seeds',
       eventType: EventEnum.OnboardingMemeVibe,
       properties: {
-        tags: selectedCategorySeeds?.map((seed) => seed.name),
+        tags: selectedCategorySeeds?.map((seed) => seed.id),
       },
     });
 

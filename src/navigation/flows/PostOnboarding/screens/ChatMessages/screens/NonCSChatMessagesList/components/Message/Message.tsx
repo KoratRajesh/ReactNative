@@ -22,7 +22,13 @@ import { colors } from '@foundation';
 import { Image } from 'expo-image';
 import { HumorMatchCard } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 
-const Message = ({ data, otherUserName, avatarUrl, ...props }: Props) => {
+const Message = ({
+  data,
+  otherUserName,
+  avatarUrl,
+  selfUserId,
+  ...props
+}: Props) => {
   // TODO: Handle other type cases.
   switch (data.type) {
     case 'dateStamp':
@@ -34,12 +40,17 @@ const Message = ({ data, otherUserName, avatarUrl, ...props }: Props) => {
       return (
         <UserSentMessageWithGesture
           message={data}
+          selfUserId={selfUserId}
           {...props}
           otherUserName={otherUserName}
         />
       );
     case 'matchUserAction':
       if (data.meta.matchUserActions.isSuperliked) {
+        const textToRender =
+          data.senderId !== selfUserId
+            ? `${otherUserName} Supervibed with you`
+            : `You Supervibed with ${otherUserName}`;
         return (
           <View
             style={{
@@ -57,13 +68,14 @@ const Message = ({ data, otherUserName, avatarUrl, ...props }: Props) => {
               source={require('@images/user-profile/SuperlikeCircle.webp')}
               style={{ aspectRatio: 1, height: 28 }}
             />
-            <StyledText>{otherUserName} Supervibed with you</StyledText>
+            <StyledText>{textToRender}</StyledText>
           </View>
         );
       } else {
         return (
           <UserSentMessageWithGesture
             message={data}
+            selfUserId={selfUserId}
             {...props}
             otherUserName={otherUserName}
           />
@@ -76,6 +88,7 @@ const Message = ({ data, otherUserName, avatarUrl, ...props }: Props) => {
           matchName={otherUserName}
           matchProfilePhoto={avatarUrl}
           povDetails={data.meta.matchCompatibilityCard.pov}
+          screen="chat"
           showRive={false}
           variant="blue"
           humorScore={parseInt(

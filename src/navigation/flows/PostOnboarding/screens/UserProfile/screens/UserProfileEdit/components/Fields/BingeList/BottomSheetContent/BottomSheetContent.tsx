@@ -110,7 +110,7 @@ const NoItemPlaceholder = () => {
   return (
     <View style={styles.emptyBodyContent}>
       <Image
-        resizeMode="contain"
+        contentFit="contain"
         source={require('@images/user-profile-edit-screen/tv.webp')}
         style={styles.bodyImage}
       />

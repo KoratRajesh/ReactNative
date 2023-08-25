@@ -68,7 +68,7 @@ const AnimatedRings = ({ children, colorScheme = 'blue' }: Props) => {
         </Animated.View>
         <View style={styles.starsBackgroundWrapper}>
           <Image
-            resizeMode="contain"
+            contentFit="contain"
             source={require('@images/match-success-screen/stars.webp')}
             style={styles.starsBackground}
           />

@@ -47,6 +47,7 @@ const HumorMatchCard = ({
   showRive,
   povAnimationComplete,
   onSnapToItem,
+  screen,
 }: Props) => {
   const { data: selfPhoto } = useUserDetailsQuery({
     select: (data) => data.userMedia,
@@ -126,6 +127,12 @@ const HumorMatchCard = ({
       }, 2000);
     }
   }, [data]);
+
+  useEffect(() => {
+    if (screen && screen == 'chat') {
+      setShowContent(true);
+    }
+  }, [screen]);
 
   useEffect(() => {
     if (config && !config.ufoLaunched) {

@@ -25,7 +25,7 @@ const PromptAnswerField = () => {
 
         <View style={styles.innerWrapper}>
           <Image
-            resizeMode="contain"
+            contentFit="contain"
             source={require('@images/common/quoteBlue.webp')}
             style={styles.quoteImage}
           />
