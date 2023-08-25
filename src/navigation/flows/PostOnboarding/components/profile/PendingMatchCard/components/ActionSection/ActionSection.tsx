@@ -23,7 +23,7 @@ const ActionSection = ({
           <Pressable style={styles.button} onPress={onSnooze}>
             <Image
               source={require('@images/match-recommendation-screen/snooze.webp')}
-              style={{ width: 110, aspectRatio: 1 }}
+              style={{ width: variant == 'green' ? 80 : 100, aspectRatio: 1 }}
             />
           </Pressable>
           <Show when={variant == 'green'}>
@@ -37,7 +37,7 @@ const ActionSection = ({
           <Pressable style={styles.button} onPress={onSchmooze}>
             <Image
               source={require('@images/match-recommendation-screen/schmooze.webp')}
-              style={{ width: 110, aspectRatio: 1 }}
+              style={{ width: variant == 'green' ? 80 : 100, aspectRatio: 1 }}
             />
           </Pressable>
         </View>
