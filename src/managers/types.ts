@@ -24,8 +24,13 @@ export enum EventEnum {
   // app
   AppOpen = 'App Open',
 
+  // force update
+  ForceUpdate = 'Force Update',
+
   //chat
   Chatroom = 'Chatroom',
+  ChatsScreen = 'Chats Screen',
+  ChatsScreenFriends = 'Chats Screen : Friends',
 
   // edit profile
   EditProfile = 'Edit Profile',
@@ -53,12 +58,23 @@ export enum EventEnum {
   OnboardingPictures = 'Onboarding Pictures',
   OnboardingDatingPreferences = 'Onboarding Dating Preferences',
   OnboardingMemeVibe = 'OOnboarding Meme Vibe',
+  OnboardingPermissionsScreen = 'Onboarding Permissions Screen',
 
   //pre launch
   PreLaunch = 'Pre-Launch',
 
+  // Schmoozed you sheet
+  SchmoozedYouScreen = 'Schmoozed You Screen',
+
   //bookmark
   Bookmark = 'Bookmark',
+
+  //share
+  ShareBottomSheet = 'Share Bottom Sheet',
+  ShareContactsBottomSheet = 'Share Contacts Bottom Sheet',
+
+  // bottom navigation
+  BottomNavigation = 'Bottom Navigation',
 
   // ugc
   UGC = 'UGC',
@@ -66,17 +82,26 @@ export enum EventEnum {
   UGCCreatorHandle = 'UGC creator handle',
   UGCExpanded = 'UGC Expanded',
   UGCDeletePopup = 'UGC Delete popup',
+  UGCDuplicateMeme = 'UGC Delete Meme',
   UGCMemeTagScreen = 'UGC Meme Tag Screen',
   UGCRemovePopup = 'UGC Remove Popup',
   UGCMyMemeScreen = 'UGC My Meme Screen',
   FeedScreen = 'Feed Screen',
   UGCUploadErrorPopup = 'UGC Uplaod Error Popup',
 
+  // Meme Bottom Sheet
+  MemeBottomSheet = 'Meme Bottom Sheet',
+
   // profile
 
   MyProfileScreen = 'My Profile Screen',
   VerificationScreen = 'Verification Screen',
   VerificationFailedPrompt = 'Verification Failed Prompt',
+  SettingsScreen = 'Settings Screen',
+  PreferencesScreen = 'Preferences Screen',
+
+  // Meme Vibe
+  MemeVibe = 'Meme Vibe',
 
   // Monetization
   SubscriptionCancelPopupReason = 'Other Reason of Subscription Cancellation Pop Up',
@@ -89,4 +114,11 @@ export enum EventEnum {
 
   // Rizz center
   RizzCenter = 'Rizz Center',
+
+  // Rating/Review Button
+  AppReview = 'App Review',
+  AppReviewFeedback = 'App Review Feedback',
+
+  // Catfish Alert Popup
+  CatfishAlertPopup = 'Catfish Alert Popup',
 }

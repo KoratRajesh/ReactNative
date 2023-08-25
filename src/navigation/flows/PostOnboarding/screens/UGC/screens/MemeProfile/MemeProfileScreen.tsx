@@ -85,6 +85,11 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressDuplicate = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCDuplicateMeme,
+      eventName: 'Appeared',
+      properties: { ugcMemeId: currentMeme?.ugcMemeId },
+    });
     duplicateSheetRef.current?.dismiss();
   };
 
@@ -108,6 +113,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
             url: item.url,
             bookmark: false,
             ugcMemeId: item.ugcMemeId,
+            screen: 'UGC My Meme Screen',
           },
         },
       });

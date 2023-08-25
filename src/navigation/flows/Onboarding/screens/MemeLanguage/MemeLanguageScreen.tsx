@@ -12,6 +12,7 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props, SectionRef } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MemeLanguageScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
@@ -29,6 +30,21 @@ const MemeLanguageScreen = ({ navigation }: Props) => {
       categorySectionRef.current?.getSelectedSeeds();
     const selectedLanguageSeeds =
       languageSectionRef.current?.getSelectedSeeds();
+    console.log(selectedCategorySeeds, selectedLanguageSeeds);
+    AnalyticsManager.logEvent({
+      eventName: 'Language Seeds',
+      eventType: EventEnum.OnboardingMemeVibe,
+      properties: {
+        tags: selectedLanguageSeeds,
+      },
+    });
+    AnalyticsManager.logEvent({
+      eventName: 'DARK/NSFW Seeds',
+      eventType: EventEnum.OnboardingMemeVibe,
+      properties: {
+        tags: selectedCategorySeeds?.map((seed) => seed.name),
+      },
+    });
 
     if (selectedCategorySeeds || selectedLanguageSeeds) {
       mutate({

@@ -13,6 +13,7 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
     const dismissHandler = () => {
       onDismiss();
     };
+    console.log(data);
 
     const contactSheetRef = useRef<BottomSheetRef>(null);
     const showContactSheet = () => contactSheetRef.current?.present();

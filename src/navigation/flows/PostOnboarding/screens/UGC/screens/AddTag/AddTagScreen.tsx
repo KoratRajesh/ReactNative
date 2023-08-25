@@ -300,6 +300,7 @@ const AddTag = ({ navigation, route }: Props) => {
                           : 'video',
                       url: currentMeme.local.path,
                       ugcMemeId: 0,
+                      screen: 'UGC meme tag Screen',
                     },
                   },
                 });

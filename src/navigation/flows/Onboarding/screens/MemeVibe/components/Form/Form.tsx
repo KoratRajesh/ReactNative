@@ -21,6 +21,7 @@ import styles from './styles';
 
 import type { MemeSeed } from '@types';
 import type { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
@@ -56,6 +57,13 @@ const Form = ({ onSubmit }: Props) => {
     onSuccess: onSubmit,
   });
   const saveMemeSeeds = () => {
+    AnalyticsManager.logEvent({
+      eventName: 'Meme Vibe L1 Tags',
+      eventType: EventEnum.OnboardingMemeVibe,
+      properties: {
+        tags: selectedSeeds,
+      },
+    });
     if (selectedSeeds.size < MIN_MEME_VIBE_SELECTIONS) {
       showToast({
         label: `Select at least ${MIN_MEME_VIBE_SELECTIONS} topics`,

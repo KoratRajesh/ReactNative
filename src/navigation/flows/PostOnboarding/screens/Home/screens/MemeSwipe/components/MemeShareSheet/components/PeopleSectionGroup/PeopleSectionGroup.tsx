@@ -20,6 +20,7 @@ import styles from './styles';
 
 import type { Props } from './types';
 import type { ChatRoom } from '@types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const PeopleSectionGroup = ({ data, onContactsOpen, onSubmit }: Props) => {
   const { data: chatRooms } = useChatListQuery({
@@ -35,18 +36,12 @@ const PeopleSectionGroup = ({ data, onContactsOpen, onSubmit }: Props) => {
     chatRooms: new Map<ChatRoom['chatRoomId'], ChatRoom>(),
   });
   const recentsSelectHandler = (item: RecentlySharedUser) => {
-    console.log({ item });
     setSelectedData({ item, type: 'recents' });
   };
 
   const chatRoomsSelectHandler = (item: ChatRoom) => {
     setSelectedData({ item, type: 'chatRooms' });
   };
-  console.log(
-    selectedData.chatRooms.size,
-    selectedData.contacts.size,
-    selectedData.recents.size
-  );
 
   const selectedUsersCount =
     selectedData.chatRooms.size +
@@ -83,6 +78,19 @@ const PeopleSectionGroup = ({ data, onContactsOpen, onSubmit }: Props) => {
       selectedContactList.length > 0 ||
       selectedContactWithoutNameList.length > 0
     ) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ShareBottomSheet,
+        eventName: 'Share with Contacts',
+        properties: {
+          postId: data.id,
+          screen: data.screen,
+          shareUrl: data.shareUrl,
+          contactList: [
+            ...selectedContactList,
+            ...selectedContactWithoutNameList,
+          ],
+        },
+      });
       mutate({
         contentType: data.type,
         contentUrl: data.shareUrl,
@@ -107,7 +115,16 @@ const PeopleSectionGroup = ({ data, onContactsOpen, onSubmit }: Props) => {
         selectedChatRoomList.push(chatRoom.chatRoomId);
       }
     });
-
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ShareBottomSheet,
+      eventName: 'Internal Share',
+      properties: {
+        postId: data.id,
+        screen: data.screen,
+        shareUrl: data.shareUrl,
+        chatroomList: selectedChatRoomList,
+      },
+    });
     mutate({
       contentType: data.type,
       contentUrl: data.shareUrl,

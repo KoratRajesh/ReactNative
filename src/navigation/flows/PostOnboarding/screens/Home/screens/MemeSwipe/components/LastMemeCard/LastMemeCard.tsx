@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MEMEDATA = {
   user_per_day_exhaustion: {
@@ -70,6 +71,10 @@ const LastMemeCard = ({ variant }: Props) => {
     if (!isMonetizationEnabled) {
       //
     } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.FeedScreen,
+        eventName: 'Get 2x memes',
+      });
       navigation.navigate('Monetization', {
         screen: 'Pricing',
         params: {

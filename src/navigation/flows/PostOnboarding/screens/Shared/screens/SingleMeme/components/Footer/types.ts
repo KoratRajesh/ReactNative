@@ -7,6 +7,7 @@ export type Props = {
     ugcMemeId?: number;
     isFromFeed?: boolean;
     bookmarkId?: number;
+    screen: string;
   };
   deleteMeme: () => void;
 };

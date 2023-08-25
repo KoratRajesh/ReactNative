@@ -30,6 +30,7 @@ import { styles } from './styles';
 import { SubmitProps } from './types';
 import { PhotoTile } from './Components';
 import SectionHeader from '../../SectionHeader';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const PhotoGallery = () => {
   const { mutateAsync } = useUserDetailsMutation();
@@ -73,6 +74,10 @@ const PhotoGallery = () => {
   }, [userMedia]);
 
   const galleryPress: () => void = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePictures,
+      eventName: 'Gallery Button',
+    });
     try {
       const profilePic = await getProfilePicFromGallery();
       bottomSheetRef.current?.close();
@@ -89,6 +94,10 @@ const PhotoGallery = () => {
   };
 
   const cameraPress: () => void = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePictures,
+      eventName: 'Camera Button',
+    });
     try {
       const profilePic = await getProfilePicFromCamera();
       bottomSheetRef.current?.close();
@@ -169,6 +178,10 @@ const PhotoGallery = () => {
     setOperation('ADD');
   };
   const onPressEditButton = (data) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePictures,
+      eventName: 'Change Button',
+    });
     setSelectedPhoto(data);
     setOperation('UPDATE');
     const photos = getEditSelectedPhotosArray();
@@ -254,6 +267,10 @@ const PhotoGallery = () => {
             <Pressable
               style={styles.optionWrapper}
               onPress={() => {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.EditProfilePictures,
+                  eventName: 'Remove Button',
+                });
                 removePhoto(selectedPhoto!);
                 menuSheetRef.current?.dismiss();
                 setTimeout(() => {

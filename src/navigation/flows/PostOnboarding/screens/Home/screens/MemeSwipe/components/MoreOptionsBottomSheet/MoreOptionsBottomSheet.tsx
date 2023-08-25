@@ -4,7 +4,6 @@ import {
   BookmarkIcon,
   Divider,
   InfoIcon,
-  //   InfoIcon,
   ReportIcon,
   ShareIcon,
   StyledText,
@@ -23,6 +22,7 @@ import { QueryKeyGenerator } from '@utils';
 import { Pressable, View } from 'react-native';
 import { useMemeShareSheet } from '../../providers';
 import styles from './styles';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MoreOptionsBottomSheet = ({
   item,
@@ -56,7 +56,36 @@ const MoreOptionsBottomSheet = ({
   });
   const deleteBookmarkMutation = useDeleteBookmarkMutation({});
 
+  const handleMemeReason = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeBottomSheet,
+      eventName: 'Why are you seeing this meme?',
+      properties: {
+        memeId: item?.id ?? -1,
+      },
+    });
+    onPressMemeReason();
+  };
+
+  const handleReport = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeBottomSheet,
+      eventName: 'Report',
+      properties: {
+        memeId: item?.id ?? -1,
+      },
+    });
+    onPressReport();
+  };
+
   const handleBookmark = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeBottomSheet,
+      eventName: 'Bookmark',
+      properties: {
+        memeId: item?.id ?? -1,
+      },
+    });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (meme?.isBookmarked) {
       deleteBookmarkMutation.mutateAsync({ bookmarkId: meme.bookmarkId ?? -1 });
@@ -136,11 +165,19 @@ const MoreOptionsBottomSheet = ({
         <Pressable
           style={styles.moreOptionsButton}
           onPress={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.MemeBottomSheet,
+              eventName: 'Share',
+              properties: {
+                memeId: item?.id ?? -1,
+              },
+            });
             onPresShare();
             showMemeShareSheet({
               id: meme?.id ?? -1,
               shareUrl: meme?.shareUrl ?? '',
               type: meme?.type ?? 'image',
+              screen: 'Feed Screen',
             });
           }}
         >
@@ -152,7 +189,7 @@ const MoreOptionsBottomSheet = ({
       <Divider />
       <Pressable
         style={{ flexDirection: 'row', gap: dimensions[2] }}
-        onPress={onPressMemeReason}
+        onPress={handleMemeReason}
       >
         <InfoIcon color={colors.vampireBlack} size={20} />
         <StyledText style={{ color: colors.vampireBlack }} variant="b1-m">
@@ -161,7 +198,7 @@ const MoreOptionsBottomSheet = ({
       </Pressable>
       <Pressable
         style={{ flexDirection: 'row', gap: dimensions[2] }}
-        onPress={onPressReport}
+        onPress={handleReport}
       >
         <ReportIcon color={colors.cinnabarRed} size={20} />
         <StyledText style={{ color: colors.cinnabarRed }} variant="b1-m">

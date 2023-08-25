@@ -36,7 +36,7 @@ import {
   useUpdateLastReadTimeMutation,
 } from '@hooks';
 import { BottomMenuSheetContent, OtherOptionsSheet } from './components';
-import { useRef } from 'react';
+import { useRef, useEffect } from 'react';
 import Toast from 'react-native-toast-message';
 import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
 
@@ -170,12 +170,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const navigateToMatchProfileScreen = () => {
+  const navigateToMatchProfileScreen = (from: 'Bottom Sheet' | 'Top bar') => {
     if (otherUserData) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.Chatroom,
-        eventName: 'Tap on Profile',
-        properties: { otherUserId: otherUserData.userId },
+        eventName: 'Profile Opened',
+        properties: { otherUserId: otherUserData.userId, openedVia: from },
       });
       navigation.navigate('MatchProfile', {
         chatRoomId,
@@ -188,6 +188,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     if (reason == 'other') {
       otherReportOptionsRef.current?.present();
     } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Chatroom,
+        eventName: 'Report Button',
+        properties: {
+          chatRoomId,
+          reason,
+        },
+      });
       await unmatchMutate({
         chatroomId: chatRoomId,
         chatroomType: chatroomType,
@@ -219,6 +227,16 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
   };
 
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ChatsScreen,
+      eventName: 'Chatroom Opened',
+      properties: {
+        chatRoomId,
+      },
+    });
+  }, [chatRoomId]);
+
   return (
     <BottomSheetProvider>
       <ScreenFrame shouldCloseKeyboard={false}>
@@ -240,7 +258,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 />
               }
               onBackPress={navigateToPrevScreen}
-              onProfilePress={navigateToMatchProfileScreen}
+              onProfilePress={() => navigateToMatchProfileScreen('Top bar')}
             />
           </View>
           <KeyboardAdjustableFrame style={styles.keyboardFrame}>
@@ -288,7 +306,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             onPressArchive={onPressArchive}
             onPressReport={onPressReport}
             onPressUnmatch={onPressUnmatch}
-            onPressViewProfile={navigateToMatchProfileScreen}
+            onPressViewProfile={() =>
+              navigateToMatchProfileScreen('Bottom Sheet')
+            }
           />
         </BottomMenuSheet>
         <BottomSheet ref={unmatchSheetRef}>

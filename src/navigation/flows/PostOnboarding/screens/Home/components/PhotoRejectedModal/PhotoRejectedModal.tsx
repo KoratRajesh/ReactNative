@@ -8,6 +8,7 @@ import { BaseButton, StyledText } from '@components';
 
 const PhotoRejectedModal = ({ onClickEdit }) => {
   const { data: user } = useUserDetailsQuery();
+
   return (
     <Pressable style={styles.outerWrapper}>
       <View style={styles.wrapper}>

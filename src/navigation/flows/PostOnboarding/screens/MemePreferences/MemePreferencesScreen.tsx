@@ -24,6 +24,7 @@ import type { Props } from './types';
 import { useState } from 'react';
 
 import { QueryKeyGenerator } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MemeVibeScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
@@ -39,6 +40,13 @@ const MemeVibeScreen = ({ navigation }: Props) => {
 
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MemeVibe,
+        eventName: 'Back Button',
+        properties: {
+          isPreferenceChanged,
+        },
+      });
       if (isPreferenceChanged) {
         queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
         queryClient.invalidateQueries({

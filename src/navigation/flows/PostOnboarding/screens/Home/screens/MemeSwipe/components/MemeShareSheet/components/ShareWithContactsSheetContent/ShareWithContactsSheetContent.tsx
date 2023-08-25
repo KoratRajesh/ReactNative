@@ -20,19 +20,22 @@ import { dimensions } from '@foundation';
 
 import type { Props } from './types';
 import { FlatList } from 'react-native-gesture-handler';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
   const { bottom } = useSafeAreaInsets();
   const wrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
   const buttonWrapperStyle = { paddingBottom: dimensions[5] };
-
-  const { data: contactPages, fetchNextPage } = useContactListQuery();
+  const [searchTerm, setSearchTerm] = useState('');
+  const { data: contactPages, fetchNextPage } = useContactListQuery({
+    query: searchTerm,
+  });
   const { mutate } = useShareMemeMutation();
   const [selectedContacts, setSelectedContacts] = useState({
     data: new Map<ContactListQueryPageItem['id'], ContactListQueryPageItem>(),
   });
   const hasSelectedContacts = selectedContacts.data.size > 0;
-  const contactList = contactPages?.pages.flat(1);
+  const contactList = contactPages?.pages.flat(1) || [];
 
   const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
   const blurHandler = () => {
@@ -42,7 +45,6 @@ const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
     shouldHandleKeyboardEvents.value = true;
   };
 
-  const [searchTerm, setSearchTerm] = useState('');
   const debouncedSetSearchTerm = debounce(
     'setContactsSearchTerm',
     setSearchTerm
@@ -54,17 +56,6 @@ const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
     }
     debouncedSetSearchTerm(text);
   };
-
-  const filteredList =
-    (searchTerm.length > 0
-      ? contactList?.filter(
-          (contact) =>
-            contact?.firstName
-              ?.toLowerCase()
-              .includes(searchTerm.toLowerCase()) ||
-            contact?.lastName?.toLowerCase().includes(searchTerm.toLowerCase())
-        )
-      : contactList) ?? [];
 
   const submitButtonLabel = `Send separately (${selectedContacts.data.size})`;
   const shareMemeWithContacts = () => {
@@ -87,7 +78,16 @@ const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
         contactWithoutNameList.push(contact.phoneNumbers?.[0].digits ?? '');
       }
     });
-
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ShareContactsBottomSheet,
+      eventName: 'Share with Contacts',
+      properties: {
+        postId: data.id,
+        screen: data.screen,
+        shareUrl: data.shareUrl,
+        contactList: [...selectedContactList, ...contactWithoutNameList],
+      },
+    });
     mutate({
       contentType: data.type,
       contentUrl: data.shareUrl,
@@ -119,7 +119,7 @@ const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
       <View style={{ height: '90%' }}>
         <FlatList
           contentContainerStyle={styles.listWrapper}
-          data={filteredList}
+          data={contactList}
           keyExtractor={(_, index) => index.toString()}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
@@ -128,7 +128,7 @@ const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
             </StyledText>
           }
           ListFooterComponent={
-            <Show when={filteredList.length != 0}>
+            <Show when={contactList.length != 0}>
               <ActivityIndicator size="small" />
             </Show>
           }

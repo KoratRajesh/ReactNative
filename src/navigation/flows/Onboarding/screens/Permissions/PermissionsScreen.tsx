@@ -11,11 +11,17 @@ import {
 import { ContactsTile, LocationTile, NotificationsTile } from './components';
 
 import { useFinishOnboardingHandler } from '../../providers';
+import {
+  ContactsManager,
+  LocationManager,
+  NotificationManager,
+} from '@managers';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import { useEffect } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const PermissionsScreen = () => {
   const { bottom } = useSafeAreaInsets();
@@ -29,6 +35,24 @@ const PermissionsScreen = () => {
   const wrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
   const finishOnboarding = useFinishOnboardingHandler();
+
+  const onPressSchmooze = async () => {
+    const isNotificationEnabled =
+      await NotificationManager.getPermissionStatus();
+    const isLocationEnabled = await LocationManager.getPermissionStatus();
+    const isContactsEnabled = await ContactsManager.getPermissionStatus();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPermissionsScreen,
+      eventName: 'Finish Onboarding',
+      properties: {
+        isNotificationEnabled,
+        isContactsEnabled,
+        isLocationEnabled,
+      },
+    });
+    finishOnboarding();
+    Haptics.selectionAsync();
+  };
 
   return (
     <ScreenFrame>
@@ -51,13 +75,7 @@ const PermissionsScreen = () => {
             <ContactsTile />
           </InnerShadowView>
 
-          <BaseButton
-            label="Start Schmoozing"
-            onPress={() => {
-              finishOnboarding();
-              Haptics.selectionAsync();
-            }}
-          />
+          <BaseButton label="Start Schmoozing" onPress={onPressSchmooze} />
         </View>
       </View>
     </ScreenFrame>

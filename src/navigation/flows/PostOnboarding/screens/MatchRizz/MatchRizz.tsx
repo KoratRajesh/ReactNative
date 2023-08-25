@@ -295,6 +295,7 @@ const MatchRizz = ({ navigation, route }: Props) => {
         >
           <SchmoozedYouSheet
             metaText={`Compliment sent! It’s their turn now :)`}
+            userId={localMatchData.otherUserProfile.userId}
             name={
               localMatchData ? localMatchData.otherUserProfile.firstName : ''
             }

@@ -15,6 +15,7 @@ import {
   useModalDisclosure,
   useFetchMemeOfficerData,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
   const isRejected = meme.state === 'REJECTED';
@@ -30,6 +31,13 @@ const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
     },
   });
   const deleteMeme = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCDuplicateMeme,
+      eventName: 'Delete meme',
+      properties: {
+        memeId: meme.ugcMemeId,
+      },
+    });
     await mutateAsync({ id: meme.ugcMemeId });
   };
   return (
@@ -101,12 +109,3 @@ const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
 };
 
 export default DuplicateMemeSheet;
-
-// <VideoContent
-//   isMuted={!!true}
-//   posterSource={{ uri: meme.url.slice(0, -4) + '.png' }}
-//   resizeMode={ResizeMode.CONTAIN}
-//   shouldPlay={false}
-//   source={{ uri: meme.url }}
-//   style={styles.memeImage}
-// />

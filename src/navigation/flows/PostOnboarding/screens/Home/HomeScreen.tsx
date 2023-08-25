@@ -48,6 +48,7 @@ import { Modal } from 'react-native';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import messaging from '@react-native-firebase/messaging';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -97,7 +98,6 @@ const HomeScreen = ({ navigation }: Props) => {
   const client = useQueryClient();
 
   const { data: interventionData } = useInterventionDataQuery();
-
   const onDismissRatingReview = () => {
     ratingReviewRef.current?.dismiss();
   };
@@ -152,6 +152,10 @@ const HomeScreen = ({ navigation }: Props) => {
           }
         });
     } else if (interventionData?.showRatingReviewIntervention) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AppReview,
+        eventName: 'Appeared',
+      });
       ratingReviewRef.current?.present();
       client.setQueryData(
         QueryKeyGenerator.Intervention(),

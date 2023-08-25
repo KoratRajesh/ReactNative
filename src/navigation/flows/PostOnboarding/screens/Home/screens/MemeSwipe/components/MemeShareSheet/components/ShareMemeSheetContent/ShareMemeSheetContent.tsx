@@ -24,6 +24,7 @@ const ShareMemeSheetContent = ({ data, onContactsOpen, onSubmit }: Props) => {
           contentId={data.id}
           contentType={data.type}
           contentUrl={data.shareUrl}
+          screen={`${data.screen}`}
           onPlatformPress={onSubmit}
         />
       </View>
