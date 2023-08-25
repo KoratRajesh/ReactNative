@@ -50,7 +50,7 @@ const useInit = () => {
     const { isNewUser } = await getDeviceKey();
     AnalyticsManager.logEvent({
       eventType: EventEnum.AppOpen,
-      eventName: isNewUser ? 'Old User' : 'New User',
+      eventName: !isNewUser ? 'Old User' : 'New User',
     });
   };
 
