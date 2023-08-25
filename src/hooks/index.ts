@@ -21,6 +21,7 @@ export { default as useVideoPlayQuery } from './useVideoPlayQuery';
 export { default as useRefreshByUser } from './useRefreshByUser';
 export { default as useInitDataMutation } from './useInitDataMutation';
 export { default as usePurchaseHandler } from './usePurchaseHandler';
+export { default as useNotificationReadMutation } from './useNotificationReadMutation';
 export {
   default as useInterventionDataQuery,
   InterventionQueryData,

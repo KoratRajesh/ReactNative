@@ -13,8 +13,6 @@ import styles from './styles';
 
 import type { Props } from './types';
 import useWelcomeApiMutation from '@hooks/metaData/useWelcomeApiMutation';
-import { keychainStorage, StorageKeys } from '@storage';
-import Toast from 'react-native-toast-message';
 
 const NUMBER_LENGTH = 10;
 
@@ -33,18 +31,8 @@ const Form = ({ onSubmit }: Props) => {
   const sendOtp = useAuth((auth) => auth.sendOtpForNumber);
 
   const saveNumber = async () => {
-    const isBlacklisted = await keychainStorage.getItemAsync(
-      StorageKeys.IsBlacklisted
-    );
     const { deviceKey } = await getDeviceKey();
-    if (isBlacklisted) {
-      Toast.show({
-        type: 'warningToast',
-        text1:
-          'Due to suspicious activity, you have been disabled from using this app.',
-      });
-      return;
-    }
+
     mutate({
       phoneNumber: `+${countryCode}${number}`,
       deviceKey,

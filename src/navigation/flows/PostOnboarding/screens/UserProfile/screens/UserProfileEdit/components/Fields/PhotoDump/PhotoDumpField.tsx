@@ -125,7 +125,7 @@ const PhotoDumpField = forwardRef<FieldRef>((_, ref) => {
     renderedImages.push(
       <View key={imageKey} style={styles.tile}>
         <CarouselImageCard
-          resizeMode="cover"
+          resizeMode="contain"
           url={remoteUrl}
           onRemove={deleteImage}
           {...(localFileUrl.length > 0

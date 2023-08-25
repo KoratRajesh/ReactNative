@@ -32,7 +32,7 @@ import * as RNUxcam from 'react-native-ux-cam';
 import navigatorOptions from '../navigatorOptions';
 
 import type { PostOnboardingFlowStackParamList } from './types';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   InterventionQueryData,
   useAuth,
@@ -41,6 +41,7 @@ import {
   useOnboardingStatus,
   useUserDetailsQuery,
   useVerifyPendingPurchasesMutation,
+  useNotificationReadMutation,
 } from '@hooks';
 import { AnalyticsManager, NotificationManager } from '@managers';
 import { MemeSwipeFUE } from './screens/MemeSwipeFUE';
@@ -48,9 +49,11 @@ import Monetization from './screens/Monetization';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import { NotificationHandler, QueryKeyGenerator } from '@utils';
 import { useNavigation } from '@react-navigation/native';
-import { Platform } from 'react-native';
+import { Modal, Platform } from 'react-native';
 import { UserProfile } from '@types';
 
+import NetInfo from '@react-native-community/netinfo';
+import { NoInternetBlocker } from './components';
 type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
 type NavigationProp = Props['navigation'];
@@ -63,31 +66,73 @@ const PostOnboardingFlow = () => {
   const { mutate } = useVerifyPendingPurchasesMutation({});
 
   const navigation = useNavigation<NavigationProp>();
-  const { data: userId = -1 } = useUserDetailsQuery({
-    select: (data) => data.userId,
-    notifyOnChangeProps: ['data'],
-  });
 
-  const { data: allowUxCam } = useUserDetailsQuery({
-    select: (data) => data.allowUxCamRecording,
-    notifyOnChangeProps: ['data'],
-  });
-
+  // const { checkRouting, setCheckRouting } = useLocation();
+  const { refetch, data: user } = useUserDetailsQuery();
   // ...
 
+  const [isInternetReachable, setIsInternetReachable] = useState(true);
+
+  const { mutate: notificationMutate } = useNotificationReadMutation();
+  // const checkWhitelistedRouting = useCallback(() => {
+  //   if (checkRouting) {
+  //     console.log(navigation.getState());
+  //     if (!navigation.getState()) return;
+  //     setCheckRouting(false);
+
+  //     if (!(user?.isWhitelistedUser ?? true)) {
+  //       const { routes } = navigation.getState();
+  //       console.log(routes);
+  //       if (routes[routes.length - 1].name === 'Home') {
+  //         navigation.reset({
+  //           index: 0,
+  //           routes: [
+  //             {
+  //               name: 'Invite',
+  //             },
+  //           ],
+  //         });
+  //       }
+  //     } else {
+  //       const { routes } = navigation.getState();
+  //       if (routes[routes.length - 1].name === 'Invite') {
+  //         navigation.reset({
+  //           index: 0,
+  //           routes: [
+  //             {
+  //               name: 'Home',
+  //             },
+  //           ],
+  //         });
+  //       }
+  //     }
+  //   }
+  // }, [checkRouting, navigation, setCheckRouting, user?.isWhitelistedUser]);
   useEffect(() => {
-    if (allowUxCam) {
+    if (user?.allowUxCamRecording) {
       AnalyticsManager.startRecording();
     }
-  }, [allowUxCam]);
+  }, [user?.allowUxCamRecording]);
+
+  // useEffect(() => {
+  //   checkWhitelistedRouting();
+  // }, [checkWhitelistedRouting]);
 
   useEffect(() => {
-    if (userId > 0) {
-      RNUxcam.default.setUserIdentity(userId.toString());
-      AnalyticsManager.setInviteLink(userId);
+    if (user?.userId ?? 0 > 0) {
+      RNUxcam.default.setUserIdentity((user?.userId ?? 0).toString());
+      AnalyticsManager.setInviteLink(user?.userId ?? 0);
     }
-  }, [userId]);
-  console.log(userId);
+  }, [user?.userId]);
+
+  useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      setIsInternetReachable(state.isInternetReachable ?? true);
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, []);
 
   const updateFCMToken = useCallback(async () => {
     const status = await NotificationManager.requestPermission();
@@ -104,8 +149,6 @@ const PostOnboardingFlow = () => {
   useEffect(() => {
     updateFCMToken();
   }, [updateFCMToken]);
-
-  const { refetch } = useUserDetailsQuery();
 
   const { refetch: refetchMatches } = useMatchSuggestionsQuery();
   const handlePendingPurchases = () => {
@@ -209,7 +252,12 @@ const PostOnboardingFlow = () => {
     message: FirebaseMessagingTypes.RemoteMessage
   ) => {
     if (!message.data) return;
-
+    if (message.data['campaign_code'])
+      notificationMutate({
+        campaignCode: message.data['campaign_code'],
+        instanceCode: message.data['instance_code'],
+        openBy: 'foreground',
+      });
     if (message.data && message.data['check_whitelist_status']) {
       await refetch();
       const data = client.getQueryData<UserProfile>(
@@ -231,6 +279,17 @@ const PostOnboardingFlow = () => {
             },
           ],
         });
+      } else {
+        if (!isWhitelistedUser) {
+          navigation.reset({
+            index: 0,
+            routes: [
+              {
+                name: 'Home',
+              },
+            ],
+          });
+        }
       }
     }
     if (message.data && message.data['is_profile_verification_complete']) {
@@ -296,7 +355,12 @@ const PostOnboardingFlow = () => {
     message: FirebaseMessagingTypes.RemoteMessage
   ) => {
     if (!message.data) return;
-
+    if (message.data['campaign_code'])
+      notificationMutate({
+        campaignCode: message.data['campaign_code'],
+        instanceCode: message.data['instance_code'],
+        openBy: 'appClosed',
+      });
     if (message.data['type']) {
       const type = message.data['type'];
 
@@ -314,6 +378,12 @@ const PostOnboardingFlow = () => {
     message: FirebaseMessagingTypes.RemoteMessage
   ) => {
     if (!message.data) return;
+    if (message.data['campaign_code'])
+      notificationMutate({
+        campaignCode: message.data['campaign_code'] ?? '',
+        instanceCode: message.data['instance_code'] ?? '',
+        openBy: 'appBackground',
+      });
     if (message.data && message.data['is_profile_verification_complete']) {
       refetch();
     } else if (message.data['type']) {
@@ -414,6 +484,9 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen component={UGCScreen} name="UGC" />
         </PostOnboardingFlowStack.Navigator>
       </ToastProvider>
+      <Modal transparent visible={!isInternetReachable}>
+        <NoInternetBlocker />
+      </Modal>
     </BottomSheetProvider>
   );
 };

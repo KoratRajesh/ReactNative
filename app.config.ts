@@ -101,6 +101,7 @@ const config: ExpoConfig = {
         'instagram-stories',
         'mailto',
         'sms',
+        'itms-apps',
         'snapchat',
         'twitter',
         'whatsapp',

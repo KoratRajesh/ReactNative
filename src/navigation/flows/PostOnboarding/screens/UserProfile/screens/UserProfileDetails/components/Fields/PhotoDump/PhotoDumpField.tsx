@@ -18,7 +18,7 @@ const PhotoDumpField = () => {
   const renderedImages = gallery.map((imageUrl) => {
     return (
       <View key={imageUrl} style={styles.tile}>
-        <Image source={imageUrl} style={styles.image} />
+        <Image contentFit="contain" source={imageUrl} style={styles.image} />
       </View>
     );
   });

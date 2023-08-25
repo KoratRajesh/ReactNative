@@ -2,8 +2,15 @@ import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import { fetchAvailableItems, reactToMatch } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
 import type { MatchSuggestionsQueryData } from './useMatchSuggestionsQuery';
-import { useAuth } from '@hooks';
+import {
+  useAuth,
+  useFetchInitData,
+  useInitDataMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { useQueryClient } from '@providers';
+import { InitData } from '@types';
+import { AnalyticsManager } from '@managers';
 
 type MemeDeleteApi = typeof reactToMatch;
 type ApiParams = Parameters<MemeDeleteApi>[0];
@@ -27,6 +34,10 @@ const useReactToMatchMutation = ({
   if (!authToken) {
     throw Error('not auth');
   }
+
+  const { mutate } = useInitDataMutation();
+  const { data: config } = useFetchInitData();
+  const { data: user } = useUserDetailsQuery();
   const mutation = useMutation({
     mutationFn: async ({ abortSignal, matchId, status, userActions }) => {
       return await reactToMatch({
@@ -98,6 +109,65 @@ const useReactToMatchMutation = ({
       });
       if (onSuccess) {
         onSuccess(data, payload, context);
+      }
+
+      if (!!config && !config.userAppConfig.adEvents['First Match Reaction']) {
+        AnalyticsManager.registerAdsEvent('first_match_reaction');
+        AnalyticsManager.registerAppsflyerEventForAttribution(
+          'First Match Reaction'
+        );
+        mutate({
+          adEvents: {
+            ...config.userAppConfig.adEvents,
+            'First Match Reaction': true,
+          },
+        });
+        queryClient.setQueryData(
+          QueryKeyGenerator.InitData(),
+          (prevData: InitData) => {
+            return {
+              ...prevData,
+              userAppConfig: {
+                ...prevData.userAppConfig,
+                adEvents: {
+                  ...prevData.userAppConfig.adEvents,
+                  'First Match Reaction': true,
+                },
+              },
+            };
+          }
+        );
+      }
+      if (
+        !!config &&
+        user?.gender === 'Female' &&
+        !config?.userAppConfig.adEvents['Female First Match Reaction']
+      ) {
+        AnalyticsManager.registerAdsEvent('female_first_match_reaction');
+        AnalyticsManager.registerAppsflyerEventForAttribution(
+          'Female First Match Reaction'
+        );
+        mutate({
+          adEvents: {
+            ...config.userAppConfig.adEvents,
+            'Female First Match Reaction': true,
+          },
+        });
+        queryClient.setQueryData(
+          QueryKeyGenerator.InitData(),
+          (prevData: InitData) => {
+            return {
+              ...prevData,
+              userAppConfig: {
+                ...prevData.userAppConfig,
+                adEvents: {
+                  ...prevData.userAppConfig.adEvents,
+                  'Female First Match Reaction': true,
+                },
+              },
+            };
+          }
+        );
       }
     },
     retry: 2,

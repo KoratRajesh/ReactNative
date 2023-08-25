@@ -11,6 +11,8 @@ import appsFlyer from 'react-native-appsflyer';
 import Constants from 'expo-constants';
 import { primitiveStorage, UserInfoStorageKeys } from '@storage';
 
+import analytics from '@react-native-firebase/analytics';
+
 const MIXPANEL_TOKEN = 'b80bfe936283f06cd234ed01c99feebf';
 
 const appsFlyerOptions: Record<string, string> =
@@ -139,6 +141,14 @@ class AnalyticsManager {
 
   static stopRecording = () => {
     RNUxcam.default.stopSessionAndUploadData();
+  };
+
+  static registerAppsflyerEventForAttribution = (eventName: string) => {
+    appsFlyer.logEvent(eventName, {});
+  };
+
+  static registerAdsEvent = (eventName: string) => {
+    analytics().logEvent(eventName);
   };
 }
 

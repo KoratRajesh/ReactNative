@@ -92,7 +92,7 @@ const InteractiveCarousel = ({
                 }
               >
                 <Image
-                  contentFit="fill"
+                  contentFit="contain"
                   source={item ?? ''}
                   style={containerStyles}
                 />

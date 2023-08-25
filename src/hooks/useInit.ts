@@ -7,7 +7,8 @@ import { loadAsync as loadFontsAsync } from 'expo-font';
 import appsFlyer from 'react-native-appsflyer';
 import { GiphySDK } from '@giphy/react-native-sdk';
 import { Audio } from 'expo-av';
-
+import remoteConfig from '@react-native-firebase/remote-config';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 // import UxCam from 'react-native-ux-cam';
 
 import { useAuth } from './auth';
@@ -46,8 +47,11 @@ const useInit = () => {
   useFetchAvailableItems();
   useWelcomeApiQuery();
 
+  remoteConfig().fetchAndActivate();
+
   const logAppEvents = async () => {
     const { isNewUser } = await getDeviceKey();
+    if (isNewUser) AnalyticsManager.registerAdsEvent('first_open_install');
     AnalyticsManager.logEvent({
       eventType: EventEnum.AppOpen,
       eventName: isNewUser ? 'Old User' : 'New User',
@@ -57,6 +61,7 @@ const useInit = () => {
   // Performs all the critical operations before the user starts interacting with the app.
 
   useEffect(() => {
+    activateKeepAwakeAsync('app');
     logAppEvents();
     const loadCriticalContent = async () => {
       const fontLoadingPromise = loadFontsAsync({
@@ -82,6 +87,7 @@ const useInit = () => {
 
     loadCriticalContent();
     return () => {
+      deactivateKeepAwake('app');
       endConnection();
     };
   }, [restoreData, client]);

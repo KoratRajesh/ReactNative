@@ -82,7 +82,7 @@ const LoadingFallback = ({ onProceed }: Props) => {
         <Animated.View style={[styles.videoWrapper, videoWrapperStyle]}>
           <Image
             contentFit="cover"
-            source={require('@gif/meme-vibe-screen/mr-bean.gif')}
+            source={require('@gif/meme-vibe-screen/meme-vibe.gif')}
             style={styles.gif}
           />
         </Animated.View>

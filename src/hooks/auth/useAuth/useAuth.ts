@@ -13,6 +13,7 @@ import { Auth } from './types';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { getDeviceKey } from '@utils';
+import Toast from 'react-native-toast-message';
 
 const useAuth = create<Auth>((set, get) => ({
   token: null,
@@ -77,6 +78,11 @@ const useAuth = create<Auth>((set, get) => ({
     } catch (e) {
       crashlytics().recordError(e);
       if (e.message === 'Blacklisted') {
+        Toast.show({
+          type: 'warningToast',
+          text1:
+            'Due to suspicious activity, you have been disabled from using this app.',
+        });
         await primitiveStorage.clearAll();
         set({ token: null, meta: { isOnboardingComplete: null } });
         if (!auth().currentUser) return;
@@ -167,6 +173,11 @@ const useAuth = create<Auth>((set, get) => ({
     } catch (e) {
       crashlytics().recordError(e);
       if (e.message === 'Blacklisted') {
+        Toast.show({
+          type: 'warningToast',
+          text1:
+            'Due to suspicious activity, you have been disabled from using this app.',
+        });
         await primitiveStorage.clearAll();
         set({ token: null, meta: { isOnboardingComplete: null } });
         if (!auth().currentUser) return;
@@ -199,6 +210,11 @@ const useAuth = create<Auth>((set, get) => ({
     } catch (e) {
       crashlytics().recordError(e);
       if (e.message === 'Blacklisted') {
+        Toast.show({
+          type: 'warningToast',
+          text1:
+            'Due to suspicious activity, you have been disabled from using this app.',
+        });
         await primitiveStorage.clearAll();
         set({ token: null, meta: { isOnboardingComplete: null } });
         if (!auth().currentUser) return;

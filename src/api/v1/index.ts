@@ -6,3 +6,4 @@ export * from './posts';
 export * from './products';
 export * from './users';
 export * from './iap';
+export * from './notification';

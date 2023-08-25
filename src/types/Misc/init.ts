@@ -52,6 +52,10 @@ interface UserAppConfig {
   firstMatchShown: boolean;
   firstSchmoozedYouShown: boolean;
   schmoozedYouChatroomId: string;
+  memeFUEShown: boolean;
+  adEvents: {
+    [key: string]: boolean;
+  };
 }
 
 interface Chat {

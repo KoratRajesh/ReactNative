@@ -212,6 +212,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   if (!config) {
     return null;
   }
+
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={BACKGROUND}>
@@ -278,12 +279,14 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           metaText={`It's their turn now!`}
           name={localMatchData ? localMatchData.otherUserProfile.firstName : ''}
           userId={localMatchData ? localMatchData.otherUserProfile.userId : -1}
-          navigateToSwipeMemes={() => {
-            allowBackActionRef.current = true;
-            if (config.matchRecCount <= 2) {
-              navigation.goBack();
-            }
-          }}
+          navigateToSwipeMemes={
+            config.matchRecCount <= 2
+              ? () => {
+                  allowBackActionRef.current = true;
+                  navigation.goBack();
+                }
+              : undefined
+          }
           photoUrl={
             localMatchData
               ? localMatchData.otherUserProfile.userMedia[0].photoUrl

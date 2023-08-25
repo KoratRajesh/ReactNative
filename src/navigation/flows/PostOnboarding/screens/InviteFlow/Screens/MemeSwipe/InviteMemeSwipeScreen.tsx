@@ -364,6 +364,7 @@ const ContentContainer = ({
             id: args.data.id,
             shareUrl: args.data.shareUrl,
             type: args.data.type,
+            screen: 'pre-launch',
           });
         }
         break;

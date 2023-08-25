@@ -62,11 +62,10 @@ import { colors, dimensions } from '@foundation';
 import styles from './styles';
 
 import type { MemeSwipeAction, Props } from './types';
-import type { MemeSwipeableItem, PromoSwipeableItem } from '@types';
+import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import React, { useEffect, useRef, useState } from 'react';
 import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
 
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
   ComingSoonModal,
   CreateHandleBottomSheet,
@@ -76,7 +75,7 @@ import AnimatedLottieView from 'lottie-react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { addScreenshotListener } from 'react-native-detector';
-import appsFlyer from 'react-native-appsflyer';
+
 import { RejectedVerificationModal } from './components';
 
 const MIN_MEMES_COUNT: number =
@@ -146,6 +145,18 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
               mutateAsync({
                 notificationInterventionShownAt: new Date().getTime(),
               });
+              client.setQueryData(
+                QueryKeyGenerator.InitData(),
+                (data: InitData) => {
+                  return {
+                    ...data,
+                    userAppConfig: {
+                      ...data.userAppConfig,
+                      notificationInterventionShownAt: new Date().getTime(),
+                    },
+                  };
+                }
+              );
             }
           } else if (percentComplete < 70) {
             if (!config.editProfileInterventionShownAt) {
@@ -161,6 +172,18 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
               mutateAsync({
                 editProfileInterventionShownAt: new Date().getTime(),
               });
+              client.setQueryData(
+                QueryKeyGenerator.InitData(),
+                (data: InitData) => {
+                  return {
+                    ...data,
+                    userAppConfig: {
+                      ...data.userAppConfig,
+                      editProfileInterventionShownAt: new Date().getTime(),
+                    },
+                  };
+                }
+              );
             }
           }
         });
@@ -328,21 +351,24 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   }, [data, navigation, screenshotMutate, isFocused]);
 
   useEffect(() => {
-    if (
-      data &&
-      (data?.list.length ?? 0) > 0 &&
-      !primitiveStorage.getBoolean(MetaInfoStorageKeys.MemeSwipeFUECompleted)
-    ) {
+    if (data && (data?.list.length ?? 0) > 0 && !config?.memeFUEShown) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.FeedScreen,
         eventName: 'Tutorial Appeared',
       });
       setTimeout(() => {
         navigation.navigate('MemeSwipeFUE', { showRelate: true });
-        primitiveStorage.set(MetaInfoStorageKeys.MemeSwipeFUECompleted, true);
+        mutateAsync({ memeFUEShown: true });
+        queryClient.setQueryData(
+          QueryKeyGenerator.InitData(),
+          (prev: InitData) => ({
+            ...prev,
+            userAppConfig: { ...prev.userAppConfig, memeFUEShown: true },
+          })
+        );
       }, 1000);
     }
-  }, [data, navigation]);
+  }, [config?.memeFUEShown, data, mutateAsync, navigation, queryClient]);
 
   const { data: matchEquationData } = useMatchEquationQuery();
 
@@ -720,6 +746,59 @@ const ContentContainer = ({
     },
   });
 
+  const registerAdEventForMemeSwipe = () => {
+    console.log(config?.adEvents);
+    if (config && !config.adEvents['First Meme Swipe']) {
+      AnalyticsManager.registerAppsflyerEventForAttribution('First Meme Swipe');
+      AnalyticsManager.registerAdsEvent('first_meme_swipe');
+      mutateAsync({
+        adEvents: {
+          ...config.adEvents,
+          'First Meme Swipe': true,
+        },
+      });
+      queryClient.setQueryData(
+        QueryKeyGenerator.InitData(),
+        (prev: InitData) => {
+          return {
+            ...prev,
+            userAppConfig: {
+              ...prev.userAppConfig,
+              adEvents: {
+                ...prev.userAppConfig.adEvents,
+                'First Meme Swipe': true,
+              },
+            },
+          };
+        }
+      );
+      if (user?.gender === 'Female') {
+        AnalyticsManager.registerAdsEvent('female_first_meme_swipe');
+        mutateAsync({
+          adEvents: {
+            ...config.adEvents,
+            'Female First Meme Swipe': true,
+          },
+        });
+        queryClient.setQueryData(
+          QueryKeyGenerator.InitData(),
+          (prev: InitData) => {
+            return {
+              ...prev,
+              userAppConfig: {
+                ...prev.userAppConfig,
+                adEvents: {
+                  ...prev.userAppConfig.adEvents,
+                  'Female First Meme Swipe': true,
+                },
+              },
+            };
+          }
+        );
+      }
+    }
+  };
+
   const appState = useRef(AppState.currentState);
 
   AppState.addEventListener('change', (status) => {
@@ -740,6 +819,8 @@ const ContentContainer = ({
 
   const isEmptyAndLoading = (dataList?.length ?? 0) === 0 && isFetching;
 
+  const { data: user } = useUserDetailsQuery();
+
   const { mutateAsync } = useInitDataMutation();
 
   const { showSheet: showMemeShareSheet } = useMemeShareSheet();
@@ -749,11 +830,24 @@ const ContentContainer = ({
     shownAt: Date;
   }) => {
     if (config && !config.appsflyerPostbackSent) {
-      appsFlyer.logEvent('first_meme_swipe', {});
       mutateAsync({
         appsflyerPostbackSent: true,
       });
+      queryClient.setQueryData(
+        QueryKeyGenerator.InitData(),
+        (prevData: InitData) => {
+          return {
+            ...prevData,
+            userAppConfig: {
+              ...prevData.userAppConfig,
+              appsflyerPostbackSent: true,
+            },
+          };
+        }
+      );
     }
+
+    registerAdEventForMemeSwipe();
 
     const time =
       residualTime.current +

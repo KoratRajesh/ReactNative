@@ -74,6 +74,7 @@ const PhotoDump = ({ photos, name, index, onFocused, reactToMatch }: Props) => {
           return (
             <Image
               key={item.photoUrl}
+              contentFit="contain"
               source={item.photoUrl}
               style={[styles.image, { width: CARD_WIDTH, margin: 5 }]}
             />

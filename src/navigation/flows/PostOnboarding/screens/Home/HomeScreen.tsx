@@ -111,6 +111,8 @@ const HomeScreen = ({ navigation }: Props) => {
     textReviewRef.current?.dismiss();
   };
 
+  //Add this within the App component
+
   useEffect(() => {
     if (interventionData?.showChatIntervention) {
       setShowChatIntervention(true);

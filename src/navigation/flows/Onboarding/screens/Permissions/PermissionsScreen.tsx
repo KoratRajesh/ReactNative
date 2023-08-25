@@ -37,6 +37,9 @@ const PermissionsScreen = () => {
   const finishOnboarding = useFinishOnboardingHandler();
 
   const onPressSchmooze = async () => {
+    AnalyticsManager.registerAppsflyerEventForAttribution(
+      'Onboarding Completed'
+    );
     const isNotificationEnabled =
       await NotificationManager.getPermissionStatus();
     const isLocationEnabled = await LocationManager.getPermissionStatus();

@@ -9,7 +9,8 @@ import { truncateDecimal } from '@utils';
 const useLocation = () => {
   const [isEnabled, setIsEnabled] = useState(true);
 
-  const { mutate } = useUserDetailsMutation();
+  const [checkRouting, setCheckRouting] = useState(false);
+  const { mutateAsync } = useUserDetailsMutation();
   useEffect(() => {
     const updateLocationPreference = async () => {
       const status = await LocationManager.getPermissionStatus();
@@ -18,10 +19,11 @@ const useLocation = () => {
 
       if (isPermissionGranted) {
         const { latitude, longitude } = await LocationManager.getCoordinates();
-        mutate({
+        await mutateAsync({
           locationLat: truncateDecimal(latitude, 6),
           locationLon: truncateDecimal(longitude, 6),
         });
+        setCheckRouting(true);
       }
     };
 
@@ -33,7 +35,7 @@ const useLocation = () => {
     });
 
     return subscription.remove;
-  }, [mutate]);
+  }, [mutateAsync]);
 
   const enableLocation = async ({
     onError,
@@ -49,11 +51,11 @@ const useLocation = () => {
       setIsEnabled(isLocationEnabled);
       if (isLocationEnabled) {
         const { latitude, longitude } = await LocationManager.getCoordinates();
-        mutate({
+        await mutateAsync({
           locationLat: truncateDecimal(latitude, 6),
           locationLon: truncateDecimal(longitude, 6),
         });
-
+        setCheckRouting(true);
         if (onSuccess) {
           onSuccess();
         }
@@ -65,7 +67,7 @@ const useLocation = () => {
     }
   };
 
-  return { isEnabled, enableLocation };
+  return { isEnabled, enableLocation, checkRouting, setCheckRouting };
 };
 
 export default useLocation;
