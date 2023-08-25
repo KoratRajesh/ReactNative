@@ -86,7 +86,26 @@ const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
         const compliment = message.meta.matchUserActions.compliments[0];
         renderedMessage = (
           <View style={{ flexDirection: 'column', gap: 8 }}>
-            <Show when={!!compliment.complimentedOnAsset.url}>
+            <Show
+              when={compliment.section !== 'PROMPTS'}
+              fallback={
+                <View style={styles.promptsView}>
+                  <Image
+                    source={require('@images/common/quoteBlue.webp')}
+                    style={styles.quotes}
+                  />
+                  <StyledText
+                    style={[styles.text, { color: colors.onyxBlue }]}
+                    variant="b2-m"
+                  >
+                    {compliment.complimentedOnAsset.meta?.prompt}
+                  </StyledText>
+                  <StyledText style={styles.text} variant="h4">
+                    {compliment.complimentedOnAsset.meta?.bio}
+                  </StyledText>
+                </View>
+              }
+            >
               <Image
                 contentFit="cover"
                 source={compliment.complimentedOnAsset.url}

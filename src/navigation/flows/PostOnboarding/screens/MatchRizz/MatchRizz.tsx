@@ -155,7 +155,7 @@ const MatchRizz = ({ navigation, route }: Props) => {
   };
 
   const reactToMatch = (compliment: Compliment) => {
-    if (availableItems && availableItems.itemsAvailable.compliment < 1) {
+    if (!(availableItems && availableItems.itemsAvailable.compliment < 1)) {
       logEvents('Rizz Purchase Screen Appeared');
       navigation.navigate('Monetization', {
         screen: 'Pricing',
@@ -166,14 +166,16 @@ const MatchRizz = ({ navigation, route }: Props) => {
         },
       });
     } else {
-      const compliments: Compliment[] = [];
+      if (compliment.message.length > 0) {
+        const compliments: Compliment[] = [];
 
-      compliments.push(compliment);
-      schmoozedYouRef.current?.present();
-      setTimeout(() => {
-        schmoozedYouRef.current?.dismiss();
-      }, 2500);
-      setCompliments(compliments);
+        compliments.push(compliment);
+        schmoozedYouRef.current?.present();
+        setTimeout(() => {
+          schmoozedYouRef.current?.dismiss();
+        }, 2500);
+        setCompliments(compliments);
+      }
     }
   };
 

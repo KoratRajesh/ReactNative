@@ -187,6 +187,7 @@ const transformRawMessage = ({
         },
       };
     case 'match_user_actions':
+      console.log(rawMessage.sender);
       return {
         ...parsedCommonData,
         type: 'matchUserAction',

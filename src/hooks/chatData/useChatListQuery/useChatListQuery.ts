@@ -79,6 +79,7 @@ function useChatListQuery({
           room.archived?.includes(userId) ?? false,
       });
       const sortedChatRoomList = sortChatRoomList(chatRoomList);
+      console.log('sortedChatRoomList', sortedChatRoomList);
 
       writeChatroomsToDb({
         database,
