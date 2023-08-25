@@ -32,6 +32,8 @@ export enum EventEnum {
   ChatsScreen = 'Chats Screen',
   ChatsScreenFriends = 'Chats Screen : Friends',
 
+  ChatsArchivedScreen = 'Chats Archived Screen',
+
   // edit profile
   EditProfile = 'Edit Profile',
   EditProfileGender = 'Edit Profile - Gender',

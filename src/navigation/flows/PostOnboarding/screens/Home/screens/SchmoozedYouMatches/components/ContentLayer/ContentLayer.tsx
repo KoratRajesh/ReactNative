@@ -8,6 +8,7 @@ import { BaseButton, Show, StyledText } from '@components';
 import styles from './styles';
 import type { Props } from './types';
 import type { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const ContentLayer = ({
   openUgcSheet,
@@ -46,6 +47,12 @@ const NoSchmoozedYouMatchesLayer = () => {
 
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
   const openProfileEditOrMemeVibe = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouScreen,
+      eventName: isProfileUpdateTip
+        ? 'Update profile'
+        : 'Update meme preference',
+    });
     if (isProfileUpdateTip) {
       navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
     } else {
