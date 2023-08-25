@@ -212,6 +212,7 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
                     ugcMemeId: route.params.meme.ugcMemeId,
                     isFromFeed,
                     bookmarkId,
+                    screen: route.params.meme.screen,
                   }}
                 />
               </>

@@ -277,6 +277,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           action={action}
           metaText={`It's their turn now!`}
           name={localMatchData ? localMatchData.otherUserProfile.firstName : ''}
+          userId={localMatchData ? localMatchData.otherUserProfile.userId : -1}
           navigateToSwipeMemes={() => {
             allowBackActionRef.current = true;
             if (config.matchRecCount <= 2) {

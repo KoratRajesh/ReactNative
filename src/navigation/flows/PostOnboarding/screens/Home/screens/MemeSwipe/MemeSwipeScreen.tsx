@@ -228,6 +228,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   }, [config, user, mutateAsync]);
 
   const navigateToProfileScreen = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FeedScreen,
+      eventName: 'Profile Button',
+    });
     navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
   };
 
@@ -252,6 +256,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     if (forceUpdate && forceUpdate.show) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ForceUpdate,
+        eventName: 'Appeared',
+      });
       forceUpdateRef.current?.present();
     }
   }, [forceUpdate]);
@@ -260,6 +268,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     select: (data) => data.ugcUser,
   });
   const navigateToAddMemes = (images) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCPopUp,
+      eventName: 'Upload a meme',
+    });
     navigation.navigate('UGC', {
       screen: 'AddTag',
       params: { images },
@@ -321,6 +333,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       (data?.list.length ?? 0) > 0 &&
       !primitiveStorage.getBoolean(MetaInfoStorageKeys.MemeSwipeFUECompleted)
     ) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.FeedScreen,
+        eventName: 'Tutorial Appeared',
+      });
       setTimeout(() => {
         navigation.navigate('MemeSwipeFUE', { showRelate: true });
         primitiveStorage.set(MetaInfoStorageKeys.MemeSwipeFUECompleted, true);
@@ -363,10 +379,24 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setCurrentMeme(item);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeBottomSheet,
+      eventName: 'Appeared',
+      properties: {
+        memeId: item.id,
+      },
+    });
     memeOptionsSheetRef.current?.present();
   };
 
   const onPressMeme = (item: MemeSwipeableItem) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FeedScreen,
+      eventName: 'Expand meme',
+      properties: {
+        memeId: item.id,
+      },
+    });
     const meme = {
       id: item.id,
       shareUrl: item.shareUrl,
@@ -374,6 +404,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       type: item.type,
       bookmark: false,
       isFromFeed: true,
+      screen: 'Feed Screen',
     };
     navigation.navigate('Shared', {
       screen: 'SingleMeme',
@@ -479,6 +510,13 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             const timeInSec = time / 1000;
             residualTime.current = 0;
             trackingTime.current = new Date();
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.MemeBottomSheet,
+              eventName: 'Report meme reason?',
+              properties: {
+                memeId: currentMeme?.id ?? -1,
+              },
+            });
             if (!currentMeme) return;
             mutate({
               action: 'report',
@@ -546,6 +584,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       >
         <PhotoRejectedModal
           onClickEdit={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.VerificationFailedPrompt,
+              eventName: 'Edit Profile Button',
+            });
             navigation.navigate('UserProfile', {
               screen: 'UserProfileEdit',
             });
@@ -747,6 +789,7 @@ const ContentContainer = ({
             id: args.data.id,
             shareUrl: args.data.shareUrl,
             type: args.data.type,
+            screen: 'Feed Screen',
           });
         }
         break;

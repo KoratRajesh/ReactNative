@@ -81,6 +81,10 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
   };
 
   const navigateToEditProfile = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Early user card - Edit profile',
+    });
     navigation.navigate('UserProfileEdit');
   };
 
@@ -128,6 +132,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
       eventName: groupType.toLowerCase(),
       properties: {
         clicked_on: 'Card',
+        groupType,
       },
     });
     if (!isMonetizationEnabled) {

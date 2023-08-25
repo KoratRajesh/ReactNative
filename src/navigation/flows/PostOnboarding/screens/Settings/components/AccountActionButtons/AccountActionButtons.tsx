@@ -24,10 +24,17 @@ import styles from './styles';
 
 import type { DeleteSheetsRef } from './types';
 import { useDatabase, useQueryClient } from '@providers';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const AccountActionButtons = () => {
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
-  const openMenuSheet = () => menuSheetRef.current?.present();
+  const openMenuSheet = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PreferencesScreen,
+      eventName: 'Options button',
+    });
+    menuSheetRef.current?.present();
+  };
 
   const deleteSheetsRef = useRef<DeleteSheetsRef>(null);
   const closeMenuAndPresentDeleteSheet = () => {
@@ -76,6 +83,10 @@ const SignOutButton = () => {
   const signOutFromServer = useAuth((auth) => auth.signOut);
   const database = useDatabase();
   const signOut = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SettingsScreen,
+      eventName: 'Sign Out',
+    });
     try {
       setIsSigningOut(true);
       await signOutFromServer();
@@ -129,6 +140,13 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
 
   const deleteAccount = async (reason) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SettingsScreen,
+      eventName: 'Delete Account',
+      properties: {
+        reason,
+      },
+    });
     await deleteAccountFromServer(reason);
   };
 

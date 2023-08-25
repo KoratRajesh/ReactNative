@@ -111,14 +111,26 @@ const Header = ({ scrollOffset }: Props) => {
   };
 
   const navigateToProfileEditScreen = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Edit profile top button',
+    });
     navigation.navigate('UserProfileEdit');
   };
 
   const navigateToSettingsScreen = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Preferences screen',
+    });
     navigation.navigate('Settings');
   };
 
   const navigateToBookmark = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Bookmark button',
+    });
     navigation.navigate('UserProfileBookmarks');
   };
 
@@ -133,6 +145,7 @@ const Header = ({ scrollOffset }: Props) => {
       eventName: groupType.toLowerCase(),
       properties: {
         clicked_on: 'Chip',
+        groupType,
       },
     });
   };

@@ -12,6 +12,7 @@ import { useUserDetailsQuery } from '@hooks';
 import { Logger } from '@utils';
 
 import styles from './styles';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const appsFlyerOptions: Record<string, string> =
   Constants.expoConfig?.extra?.appsFlyerOptions;
@@ -19,6 +20,10 @@ const appsFlyerOptions: Record<string, string> =
 const InviteFriendsCard = () => {
   const { data } = useUserDetailsQuery();
   const onPress = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PreferencesScreen,
+      eventName: 'Invite friends',
+    });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     appsFlyer.generateInviteLink(
       {

@@ -11,6 +11,7 @@ import type { Props } from './types';
 import type { MemeSwipeableItem } from '@types';
 import type { MemeSwipeAction } from '../../types';
 import LastMemeCard from '../LastMemeCard';
+import { AnalyticsManager, EventEnum } from '@managers';
 const memeExhaustBucketList = [
   'exhaustion_prompt_for_purchase',
   // 'two_x_memes_activated',
@@ -45,9 +46,14 @@ const CardStack = ({
       memeExhaustBucketList.includes(itemData.bucket) || index != 0;
     let renderedCard: ReactNode;
     const sharePressHandler = () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.FeedScreen,
+        eventName: 'Share Button',
+        properties: { memeId: itemData.id },
+      });
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       if (!itemData.isPromo) {
-        onSharePress(itemData);
+        onSharePress({ ...itemData, screen: 'Feed Screen' });
       }
     };
 

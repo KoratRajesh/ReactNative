@@ -25,7 +25,7 @@ import { NavigationProp } from '../../types';
 
 const Footer = ({ meme, deleteMeme }: Props) => {
   const { showSheet } = useMemeShareSheet();
-  const { id, shareUrl, type, bookmark, isFromFeed } = meme;
+  const { id, shareUrl, type, bookmark, isFromFeed, screen } = meme;
 
   const { data: feedMeme } = useSwipeableContent({
     select: (queryData) => {
@@ -57,7 +57,15 @@ const Footer = ({ meme, deleteMeme }: Props) => {
 
   const onPressBookmark = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+
     if (isFromFeed) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.FeedScreen,
+        eventName: 'Expanded screen, bookmark button',
+        properties: {
+          memeId: meme.id,
+        },
+      });
       if (isBookmarked) {
         deleteBookmarkMutation.mutateAsync({
           bookmarkId: feedMeme?.bookmarkId ?? -1,
@@ -125,17 +133,12 @@ const Footer = ({ meme, deleteMeme }: Props) => {
   const onSharePress = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     if (meme.id) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.UGCExpanded,
-        eventName: 'Share Button',
-        properties: { ugcMemeId: meme.id },
-      }).then(() =>
-        showSheet({
-          id: id,
-          shareUrl: shareUrl,
-          type: type,
-        })
-      );
+      showSheet({
+        id: id,
+        shareUrl: shareUrl,
+        type,
+        screen,
+      });
     }
   };
 

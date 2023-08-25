@@ -6,6 +6,7 @@ import { BaseButton, Chip, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useState } from 'react';
 import { useFetchInitData, useRatingReviewMutation } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const RatingReviewModal = ({
   onDismiss,
@@ -50,6 +51,13 @@ const RatingReviewModal = ({
   });
 
   const onSubmit = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AppReview,
+      eventName: 'Dislike button',
+      properties: {
+        reason: selectedReason,
+      },
+    });
     if (
       textReasons?.filter((reason) => reason === selectedReason).length ??
       0 > 0
@@ -65,11 +73,19 @@ const RatingReviewModal = ({
   };
 
   const onPressYes = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AppReview,
+      eventName: 'Like button pressed',
+    });
     if (!yesSelected) {
       setNoSelected(false);
       setShowMoreOptions(false);
       mutate({
         status: 'YES',
+      });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AppReviewFeedback,
+        eventName: 'Appeared',
       });
 
       InAppReview.RequestInAppReview()

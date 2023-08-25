@@ -17,12 +17,14 @@ import { checkIsAppInstalled } from '../../utils';
 import styles from './styles';
 
 import type { PlatformList, Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const PlatformSection = ({
   contentId,
   contentType,
   contentUrl,
   onPlatformPress,
+  screen,
 }: Props) => {
   const shareMutation = useShareMemeMutation();
 
@@ -96,12 +98,32 @@ const PlatformSection = ({
              * but later on it has to be fetched from backend.
              */
             if (item.name === 'Download') {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.ShareBottomSheet,
+                eventName: 'Download meme',
+                properties: {
+                  postId: contentId,
+                  screen,
+                  shareUrl: contentUrl,
+                  platformName: item.name,
+                },
+              });
               downloadMutation.mutate({
                 contentType,
                 contentUrl,
                 memeId: contentId,
               });
             } else {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.ShareBottomSheet,
+                eventName: 'External Share',
+                properties: {
+                  postId: contentId,
+                  screen,
+                  shareUrl: contentUrl,
+                  platformName: item.name,
+                },
+              });
               shareMutation.mutate({
                 contentType,
                 contentUrl,
