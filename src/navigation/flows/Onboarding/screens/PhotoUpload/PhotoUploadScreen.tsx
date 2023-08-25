@@ -87,7 +87,7 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
   const cameraPress: () => void = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPictures,
-      eventName: 'Gallery Button',
+      eventName: 'Camera Button',
     });
     try {
       const profilePic = await getProfilePicFromCamera();

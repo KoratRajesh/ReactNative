@@ -20,6 +20,19 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     width: '100%',
   },
+  promptsView: {
+    backgroundColor: colors.white,
+    borderRadius: 20,
+    gap: 8,
+    padding: 12,
+  },
+  quotes: {
+    height: 15,
+    position: 'absolute',
+    right: 0,
+    top: -5,
+    width: 20,
+  },
   text: { color: colors.vampireBlack },
   textContentWrapper: { paddingHorizontal: dimensions[1] },
   videoOverlay: {

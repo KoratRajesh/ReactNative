@@ -41,6 +41,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useDatabase } from '@providers';
 import { Chatroom } from '@db';
 import { Q } from '@nozbe/watermelondb';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const ArchivedChatsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -52,6 +53,10 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
   });
 
   const navigateToPrevScreen = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ChatsArchivedScreen,
+      eventName: 'Navigate to Chats',
+    });
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
@@ -185,6 +190,11 @@ const NonEmptyChatsCard = ({
           }
           const isMessageSentBySelf = lastMessage?.senderId === userId;
           const pressHandler = () => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.ChatsArchivedScreen,
+              eventName: 'Open Chat',
+              properties: { chatRoomId: chatRoomDetails.chatroomId },
+            });
             onTilePress({
               chatRoomId: chatRoomDetails.chatroomId,
               lastMessage: chatRoomDetails.lastMessageDetails,
@@ -192,6 +202,11 @@ const NonEmptyChatsCard = ({
           };
 
           const unarchiveChatRoom = () => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.ChatsArchivedScreen,
+              eventName: 'Restore Chat',
+              properties: { chatRoomId: chatRoomDetails.chatroomId },
+            });
             if (swipeableRef.current) swipeableRef.current.close();
             mutate({
               chatRoomId: chatRoomDetails.chatroomId,

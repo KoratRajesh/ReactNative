@@ -100,7 +100,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const roomType = data?.lastMessageDetails != null ? 'nonEmpty' : 'empty';
 
-  const onPressArchive = () => {
+  const onPressArchive = (from: 'Bottom Sheet' | 'Top bar') => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'Archive Button',
+      properties: { chatRoomId, openedVia: from },
+    });
     bottomMenuSheetRef.current?.close();
     archiveMutate({
       chatRoomId: chatRoomId,
@@ -303,7 +308,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <BottomMenuSheet ref={bottomMenuSheetRef}>
           <BottomMenuSheetContent
             isArchived={data?.archived?.includes(selfUserId) ?? false}
-            onPressArchive={onPressArchive}
+            onPressArchive={() => onPressArchive('Bottom Sheet')}
             onPressReport={onPressReport}
             onPressUnmatch={onPressUnmatch}
             onPressViewProfile={() =>

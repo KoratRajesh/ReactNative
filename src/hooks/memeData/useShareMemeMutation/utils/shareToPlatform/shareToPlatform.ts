@@ -1,4 +1,4 @@
-import { Linking, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import Share from 'react-native-share';
 import RNFetchBlob from 'rn-fetch-blob';
 import Constants from 'expo-constants';
@@ -128,8 +128,18 @@ const shareToInstagramDirect = async ({
   shareUrl,
 }: ShareMethodArgs) => {
   if (shareUrl) {
-    await Linking.openURL('instagram://sharesheet?text=' + shareUrl);
-    return;
+    // await Linking.openURL('instagram://sharesheet?text=' + shareUrl);
+    const shareOptions = {
+      message: encodeURI(shareUrl),
+      social: Share.Social.INSTAGRAM,
+      type: 'text/plain',
+    };
+
+    try {
+      await Share.shareSingle(shareOptions);
+    } catch (error) {
+      console.log('Error =>', error);
+    }
   }
   if (isLocal) {
     const base64 = await FileSystem.readAsStringAsync(url, {

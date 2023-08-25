@@ -91,7 +91,7 @@ const SettingsScreen = ({ navigation }: Props) => {
             {/* Bottom Logo */}
             <View style={styles.bottomContainer}>
               <Image
-                resizeMode="contain"
+                contentFit="contain"
                 source={require('@images/UGCFlow/flyingDodge.webp')}
                 style={styles.logo}
               />

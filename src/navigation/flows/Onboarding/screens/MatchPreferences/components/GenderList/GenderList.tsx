@@ -6,7 +6,6 @@ import { GenderCard } from '@components';
 import styles from './styles';
 
 import type { Props } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { useFetchInitData } from '@hooks';
 
 const GenderList = ({ value, onToggle }: Props) => {
@@ -18,11 +17,6 @@ const GenderList = ({ value, onToggle }: Props) => {
     const genderValue = genders[genderLabel];
     const toggleGender = () => {
       onToggle(genderValue);
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.OnboardingDatingPreferences,
-        eventName: `${genderValue} Button`,
-        properties: { selected: value.has(genderValue) },
-      });
     };
 
     renderedGenders.push(

@@ -60,6 +60,7 @@ const AddTag = ({ navigation, route }: Props) => {
     onSuccess: () => {
       navigation.navigate('MemeProfile', { canGoBack: false });
       refetch();
+      emptyMemeQueue();
     },
   });
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
@@ -85,6 +86,7 @@ const AddTag = ({ navigation, route }: Props) => {
     addMeme,
     removeMeme,
     getMemeData,
+    emptyMemeQueue,
   } = useSelectedMemes(initialState);
 
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);

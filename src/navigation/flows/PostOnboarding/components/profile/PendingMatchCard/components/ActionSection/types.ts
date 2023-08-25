@@ -3,4 +3,5 @@ export interface Props {
   onSnooze: () => void;
   onSuperVibe: () => void;
   onReportPress?: () => void;
+  variant: 'blue' | 'green';
 }

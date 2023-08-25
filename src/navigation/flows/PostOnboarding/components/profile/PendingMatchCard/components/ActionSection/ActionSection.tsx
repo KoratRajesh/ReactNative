@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import { Image } from 'expo-image';
 
-import { ForwardIcon, TextButton } from '@components';
+import { ForwardIcon, Show, TextButton } from '@components';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -14,6 +14,7 @@ const ActionSection = ({
   onSnooze,
   onSuperVibe,
   onReportPress,
+  variant,
 }: Props) => {
   return (
     <View style={styles.wrapper}>
@@ -22,19 +23,21 @@ const ActionSection = ({
           <Pressable style={styles.button} onPress={onSnooze}>
             <Image
               source={require('@images/match-recommendation-screen/snooze.webp')}
-              style={{ width: 80, aspectRatio: 1 }}
+              style={{ width: variant == 'green' ? 80 : 100, aspectRatio: 1 }}
             />
           </Pressable>
-          <Pressable style={styles.button} onPress={onSuperVibe}>
-            <Image
-              source={require('@images/match-recommendation-screen/super.webp')}
-              style={{ width: 92, aspectRatio: 1 }}
-            />
-          </Pressable>
+          <Show when={variant == 'green'}>
+            <Pressable style={styles.button} onPress={onSuperVibe}>
+              <Image
+                source={require('@images/match-recommendation-screen/super.webp')}
+                style={{ width: 92, aspectRatio: 1 }}
+              />
+            </Pressable>
+          </Show>
           <Pressable style={styles.button} onPress={onSchmooze}>
             <Image
               source={require('@images/match-recommendation-screen/schmooze.webp')}
-              style={{ width: 80, aspectRatio: 1 }}
+              style={{ width: variant == 'green' ? 80 : 100, aspectRatio: 1 }}
             />
           </Pressable>
         </View>

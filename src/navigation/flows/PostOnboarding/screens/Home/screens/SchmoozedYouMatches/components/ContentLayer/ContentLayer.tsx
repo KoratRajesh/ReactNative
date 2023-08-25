@@ -8,6 +8,16 @@ import { BaseButton, Show, StyledText } from '@components';
 import styles from './styles';
 import type { Props } from './types';
 import type { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useUnfilledSections } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/hooks';
+
+const texts = {
+  PROMPT: `Write a bit about yourself. A catchy prompt can spark great conversations!`,
+  SHOWS:
+    'Schmoozers really hit it off talking about the shows they like. Add yours too!',
+  MUSIC:
+    'Schmoozers really hit it off talking about the music they like. Add yours too!',
+};
 
 const ContentLayer = ({
   openUgcSheet,
@@ -46,15 +56,34 @@ const NoSchmoozedYouMatchesLayer = () => {
 
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
   const openProfileEditOrMemeVibe = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouScreen,
+      eventName: isProfileUpdateTip
+        ? 'Update profile'
+        : 'Update meme preference',
+    });
     if (isProfileUpdateTip) {
       navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
     } else {
       navigation.navigate('MemePreferences');
     }
   };
+  const getRandomText = (options) => {
+    // Shuffle the array to make the selection random
+    const shuffledOptions = options.sort(() => Math.random() - 0.5);
 
+    // Pick the first item from the shuffled array
+    const selectedOption = shuffledOptions[0];
+
+    // Return the corresponding text
+    return texts[selectedOption];
+  };
+  const { list } = useUnfilledSections();
+  console.log({ list });
+
+  const randomText = getRandomText(list);
   const cardLabel = isProfileUpdateTip
-    ? 'Schmoozers really hit it off talking about the shows & music they like. Add yours too!'
+    ? randomText
     : 'You can tune the memes based on your preference';
   const buttonLabel = isProfileUpdateTip
     ? 'Update profile'

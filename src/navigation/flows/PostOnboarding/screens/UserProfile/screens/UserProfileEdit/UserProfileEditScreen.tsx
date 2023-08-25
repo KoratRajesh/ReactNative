@@ -56,6 +56,14 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
   const { data } = useUserDetailsQuery();
   const viewProfileRef = useRef<BottomSheetRef>(null);
 
+  const onPressFloatingButton = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'View Profile Button',
+    });
+    viewProfileRef.current?.present();
+  };
+
   const routeToProfileVerification = () => {
     if (data?.verificationState === 'REJECTED') {
       AnalyticsManager.logEvent({
@@ -177,7 +185,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
                   style={styles.floatingButtonIcon}
                 />
               }
-              onPress={() => viewProfileRef.current?.present()}
+              onPress={onPressFloatingButton}
             />
           </Animated.View>
         </ScreenFrame>

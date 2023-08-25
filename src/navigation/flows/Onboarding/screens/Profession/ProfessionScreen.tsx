@@ -37,10 +37,6 @@ const ProfessionScreen = ({ navigation }: Props) => {
     const isSelected = selectedProfession === profession.name;
     const selectProfession = () => {
       setSelectedProfession(profession.name);
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.OnboardingProfession,
-        eventName: `${profession.name} Button`,
-      });
     };
     return (
       <ProfessionCard
@@ -73,7 +69,7 @@ const ProfessionScreen = ({ navigation }: Props) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingProfession,
       eventName: `Work/Study Continue Button`,
-      properties: basicDetails,
+      properties: { basicDetails, selectedProfession },
     });
   };
 

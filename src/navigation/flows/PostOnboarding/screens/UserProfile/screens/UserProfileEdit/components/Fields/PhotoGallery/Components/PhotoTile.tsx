@@ -14,6 +14,7 @@ import type {
   RenderCardProps,
 } from './types';
 import { TransformedData } from '@navigation/flows/Onboarding/screens/PhotoUpload/types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const PLACEHOLDER_IMAGE =
   'https://res.cloudinary.com/schmooze/image/upload/v1687418646/app-assets/UserPlaceholder_nx0a90.png';
@@ -67,6 +68,14 @@ const RenderCard = ({
 }: RenderCardProps) => {
   const editImage = () => editPhoto(photoData);
 
+  const onPressPlus = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePictures,
+      eventName: 'Add Photo',
+    });
+    onPressPlusBotton();
+  };
+
   return (
     <Pressable
       style={[styles.card, styles.nonEmptyCard]}
@@ -80,10 +89,7 @@ const RenderCard = ({
         <EditButton onPress={editImage} />
       </Show>
       <Show when={photoData?.status !== 'success'}>
-        <PlusButton
-          picState={photoData}
-          onPressPlusBotton={onPressPlusBotton}
-        />
+        <PlusButton picState={photoData} onPressPlusBotton={onPressPlus} />
       </Show>
     </Pressable>
   );

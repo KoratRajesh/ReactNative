@@ -293,6 +293,7 @@ const PendingMatchCard = ({
           <ScrollIndicator scrollPercentProgress={scrollPercent} />
         </View>
         <Show
+          when={variant == 'blue'}
           fallback={
             <Fab
               floatingButtonOpacity={floatingButtonOpacity}
@@ -301,11 +302,6 @@ const PendingMatchCard = ({
               showRizz={showRizz}
               onModalPress={() => setIsModalVisible(true)}
             />
-          }
-          when={
-            data.matchUserActions
-              ? data.matchUserActions.compliments.length > 0
-              : false
           }
         >
           <Reanimated.View style={[styles.floatingButton, floatingButtonStyle]}>

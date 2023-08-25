@@ -54,7 +54,7 @@ const useInit = () => {
     if (isNewUser) AnalyticsManager.registerAdsEvent('first_open_install');
     AnalyticsManager.logEvent({
       eventType: EventEnum.AppOpen,
-      eventName: isNewUser ? 'Old User' : 'New User',
+      eventName: !isNewUser ? 'Old User' : 'New User',
     });
   };
 

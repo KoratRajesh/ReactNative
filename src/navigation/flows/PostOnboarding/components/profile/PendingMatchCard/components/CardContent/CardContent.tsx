@@ -84,6 +84,7 @@ const CardContent = ({
           openUgcSheet={openUgcSheet}
           povAnimationComplete={povAnimationComplete}
           povDetails={matchCompatibility.pov}
+          screen={variant == 'blue' ? 'MatchRec' : 'SchmoozedYou'}
           setShowRive={setShowRive}
           showRive={showRive}
           variant={variant}
@@ -153,6 +154,7 @@ const CardContent = ({
         <LocationField location={matchDetails.locationText} variant={variant} />
       </Show>
       <ActionSection
+        variant={variant}
         onReportPress={onReportPress}
         onSchmooze={schmoozeMatch}
         onSnooze={snoozeMatch}

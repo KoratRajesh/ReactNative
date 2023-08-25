@@ -61,7 +61,7 @@ const Form = ({ onSubmit }: Props) => {
       eventName: 'Meme Vibe L1 Tags',
       eventType: EventEnum.OnboardingMemeVibe,
       properties: {
-        tags: selectedSeeds,
+        tags: Array.from(selectedSeeds.keys()),
       },
     });
     if (selectedSeeds.size < MIN_MEME_VIBE_SELECTIONS) {

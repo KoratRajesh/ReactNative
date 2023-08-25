@@ -32,6 +32,8 @@ export enum EventEnum {
   ChatsScreen = 'Chats Screen',
   ChatsScreenFriends = 'Chats Screen : Friends',
 
+  ChatsArchivedScreen = 'Chats Archived Screen',
+
   // edit profile
   EditProfile = 'Edit Profile',
   EditProfileGender = 'Edit Profile - Gender',
@@ -57,7 +59,7 @@ export enum EventEnum {
   OnboardingProfession = 'Onboarding Work/Study',
   OnboardingPictures = 'Onboarding Pictures',
   OnboardingDatingPreferences = 'Onboarding Dating Preferences',
-  OnboardingMemeVibe = 'OOnboarding Meme Vibe',
+  OnboardingMemeVibe = 'Onboarding Meme Vibe',
   OnboardingPermissionsScreen = 'Onboarding Permissions Screen',
 
   //pre launch

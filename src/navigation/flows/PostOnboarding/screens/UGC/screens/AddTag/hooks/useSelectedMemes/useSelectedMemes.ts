@@ -35,7 +35,8 @@ type Action =
   | { type: 'SET_CURRENT'; meme: State }
   | { type: 'REMOVE'; key: string }
   | { type: 'REMOVE_SEARCH_TAG'; memeId: string; tag: SearchTag }
-  | { type: 'TOGGLE'; id: number; memeId: string; isMaxOne: boolean };
+  | { type: 'TOGGLE'; id: number; memeId: string; isMaxOne: boolean }
+  | { type: 'EMPTY_MEME_QUEUE' };
 
 const useSelectedMemes = (initialState: InitialState) => {
   const [{ selectedPhotos, currentMeme }, dispatch] = useReducer(
@@ -105,16 +106,22 @@ const useSelectedMemes = (initialState: InitialState) => {
     });
   };
 
+  // empty meme queue
+  const emptyMemeQueue = () => {
+    dispatch({ type: 'EMPTY_MEME_QUEUE' });
+  };
+
   return {
     addMeme,
     addSearchTag,
     currentMeme,
+    emptyMemeQueue,
+    getMemeData,
     isDataPublishable,
     removeMeme,
     removeSearchTag,
     selectedPhotos,
     setCurrentMeme,
-    getMemeData,
     toggleIsSelected,
   };
 };
@@ -244,6 +251,11 @@ const reducer = (
         },
       };
     }
+    case 'EMPTY_MEME_QUEUE':
+      return {
+        ...state,
+        selectedPhotos: [],
+      };
 
     default:
       return state;

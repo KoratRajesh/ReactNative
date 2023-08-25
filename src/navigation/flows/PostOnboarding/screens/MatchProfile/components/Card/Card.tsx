@@ -93,7 +93,21 @@ const CardContent = ({ userData }: Props) => {
           matchName={otherUserProfile.firstName}
           matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
           povDetails={matchCompatibility.pov}
+          screen="MatchProfile"
+          showRive={false}
           variant={variant}
+          openUgcSheet={() => {
+            console.log('open ugc sheet');
+          }}
+          povAnimationComplete={() => {
+            console.log('pov animation complete');
+          }}
+          setShowRive={() => {
+            console.log('set show rive');
+          }}
+          onSnapToItem={(number) => {
+            console.log(number);
+          }}
         />
 
         <Show when={!!profession.Work || !!profession.College}>
