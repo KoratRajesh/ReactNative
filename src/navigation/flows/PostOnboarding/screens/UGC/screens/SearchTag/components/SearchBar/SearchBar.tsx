@@ -1,6 +1,6 @@
 import { Fragment, useRef } from 'react';
-import { View } from 'react-native';
-import { FlatList, TouchableOpacity } from 'react-native-gesture-handler';
+import { View, Pressable } from 'react-native';
+import { FlatList } from 'react-native-gesture-handler';
 
 import {
   Chip,
@@ -43,7 +43,7 @@ const TagSearchBar = ({
                 const isNotLast = index !== tags.length - 1;
                 return (
                   <Fragment key={item.id}>
-                    <TouchableOpacity
+                    <Pressable
                       style={styles.searchMenuOption}
                       onPress={() => {
                         onSelect(item);
@@ -51,7 +51,7 @@ const TagSearchBar = ({
                       }}
                     >
                       <StyledText variant="b1-m">{item.name}</StyledText>
-                    </TouchableOpacity>
+                    </Pressable>
                     <Show when={isNotLast}>
                       <View style={styles.searchMenuDivider} />
                     </Show>

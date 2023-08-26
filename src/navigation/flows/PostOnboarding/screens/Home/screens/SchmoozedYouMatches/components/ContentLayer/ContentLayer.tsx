@@ -79,7 +79,6 @@ const NoSchmoozedYouMatchesLayer = () => {
     return texts[selectedOption];
   };
   const { list } = useUnfilledSections();
-  console.log({ list });
 
   const randomText = getRandomText(list);
   const cardLabel = isProfileUpdateTip

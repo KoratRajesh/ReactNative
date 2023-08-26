@@ -390,7 +390,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       if (
         getCanFetchMoreMatches(
           MemeSwipeCountManager.swipeCount + 1,
-          matchEquationData?.equation ?? [15, 10]
+          matchEquationData?.equation ?? [10, 10]
         )
       ) {
         queryClient.invalidateQueries({
@@ -739,7 +739,7 @@ const ContentContainer = ({
       if (
         getCanFetchMoreMatches(
           MemeSwipeCountManager.swipeCount + 1,
-          matchEquationData?.equation ?? [15, 10]
+          matchEquationData?.equation ?? [10, 10]
         )
       ) {
         queryClient.invalidateQueries({

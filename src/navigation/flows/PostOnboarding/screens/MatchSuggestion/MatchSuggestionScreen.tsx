@@ -27,13 +27,13 @@ import { colors, dimensions } from '@foundation';
 import type { MatchProfile } from './types';
 import type { MatchReaction } from '@types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   SchmoozedYouSheet,
   UgcProfileSheet,
   VerifiedBottomSheet,
 } from './components';
-import { Props } from './types';
+import type { Props, MatchWidget } from './types';
 import { ScrollToComponent } from '../MatchRizz/types';
 import {
   ReportOptionsSheetContent,
@@ -49,10 +49,18 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const { width, height } = Dimensions.get('screen');
   const snapPercent = ((width + 44 + 65) * 100) / height;
 
-  const { data: matchList = [], isLoading } = useMatchSuggestionsQuery({
-    select: (data) => data.pendingMatchList,
+  const { data, isLoading } = useMatchSuggestionsQuery({
+    select: (data) => ({
+      matchList: data.pendingMatchList,
+      matchWidget: data.matchWidget,
+    }),
     notifyOnChangeProps: ['data'],
   });
+  const matchList = useMemo(() => data?.matchList ?? [], [data]);
+  const widgetState: MatchWidget | undefined = useMemo(
+    () => data?.matchWidget,
+    [data]
+  );
 
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
@@ -78,7 +86,6 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onSuccess: () => {
       const matchId = localMatchData?.otherUserProfile.userId;
-      console.log({ matchId });
       queryClient.setQueryData<MatchSuggestionsQueryData>(
         QueryKeyGenerator.MatchUsers(),
         (data) => {
@@ -107,7 +114,6 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   });
 
   const reportProfile = (reason: string) => {
-    console.log('reason', reason);
     if (reason == 'Other') {
       otherReportOptionsRef.current?.present();
     } else {
@@ -135,7 +141,16 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const reactToMatch = async (type: MatchReaction) => {
     setAction(type);
     if (config && matchProfileData) {
+      const matchData =
+        type === 'schmooze' || type === 'superlike'
+          ? widgetState?.widgetDetails.reactedSchmooze
+          : widgetState?.widgetDetails.reactedSnooze;
+
       primitiveStorage.set(MetaInfoStorageKeys.LatestReactionOnMatchRec, type);
+      primitiveStorage.set(
+        MetaInfoStorageKeys.WidgetData,
+        JSON.stringify(matchData)
+      );
       if (type !== 'snooze') {
         if (config.matchRecCount > 2) {
           allowBackActionRef.current = true;
@@ -165,7 +180,6 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     () =>
       navigation.addListener('beforeRemove', (e) => {
         // Prevent default behavior of leaving the screen
-        console.log({ matchList });
         if (
           e.data.action.type === 'GO_BACK' &&
           matchList.length > 0 &&

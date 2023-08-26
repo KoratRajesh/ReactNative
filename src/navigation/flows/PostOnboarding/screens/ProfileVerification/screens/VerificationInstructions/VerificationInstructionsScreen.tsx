@@ -64,7 +64,6 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
         [
           {
             text: 'Not now',
-            onPress: () => console.log('Button 1 Pressed'),
             style: 'default',
           },
           {
