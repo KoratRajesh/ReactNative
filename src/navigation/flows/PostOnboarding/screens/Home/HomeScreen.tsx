@@ -26,6 +26,7 @@ import {
   useChatListQuery,
   useInterventionDataQuery,
   useMatchSuggestionsQuery,
+  useUserDetailsQuery,
 } from '@hooks';
 
 import styles from './styles';
@@ -36,7 +37,7 @@ import type {
   Props,
 } from './types';
 import { useIsFocused } from '@react-navigation/native';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ChatInterventionContent,
   EditProfileIntervention,
@@ -49,6 +50,7 @@ import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import messaging from '@react-native-firebase/messaging';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useLocation } from '@navigation/flows/Blockers/hooks';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -107,10 +109,49 @@ const HomeScreen = ({ navigation }: Props) => {
     textReviewRef.current?.present();
   };
 
+  const { checkRouting, setCheckRouting } = useLocation();
+
+  const { data: isWhitelistedUser } = useUserDetailsQuery({
+    select: (data) => data.isWhitelistedUser,
+    notifyOnChangeProps: ['data'],
+  });
+
   const onPressBack = () => {
     textReviewRef.current?.dismiss();
   };
 
+  const checkWhitelistedRouting = useCallback(() => {
+    if (checkRouting) {
+      if (!navigation.getState()) return;
+      setCheckRouting(false);
+      if (!(isWhitelistedUser ?? true)) {
+        navigation.reset({
+          index: 0,
+          routes: [
+            {
+              name: 'Invite',
+            },
+          ],
+        });
+      } else {
+        const { routes } = navigation.getState();
+        if (routes[routes.length - 1].name === 'Invite') {
+          navigation.reset({
+            index: 0,
+            routes: [
+              {
+                name: 'Home',
+              },
+            ],
+          });
+        }
+      }
+    }
+  }, [checkRouting, isWhitelistedUser, navigation, setCheckRouting]);
+
+  useEffect(() => {
+    checkWhitelistedRouting();
+  }, [checkWhitelistedRouting]);
   //Add this within the App component
 
   useEffect(() => {

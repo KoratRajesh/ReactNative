@@ -32,7 +32,7 @@ import * as RNUxcam from 'react-native-ux-cam';
 import navigatorOptions from '../navigatorOptions';
 
 import type { PostOnboardingFlowStackParamList } from './types';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   InterventionQueryData,
   useAuth,
@@ -67,56 +67,22 @@ const PostOnboardingFlow = () => {
 
   const navigation = useNavigation<NavigationProp>();
 
-  // const { checkRouting, setCheckRouting } = useLocation();
+  useFetchInitData();
+
+  const { data, refetch: refetchMatches } = useMatchSuggestionsQuery();
+  const navigationCheckedforSchmoozedYou = useRef<boolean>(false);
   const { refetch, data: user } = useUserDetailsQuery();
   // ...
 
   const [isInternetReachable, setIsInternetReachable] = useState(true);
 
   const { mutate: notificationMutate } = useNotificationReadMutation();
-  // const checkWhitelistedRouting = useCallback(() => {
-  //   if (checkRouting) {
-  //     console.log(navigation.getState());
-  //     if (!navigation.getState()) return;
-  //     setCheckRouting(false);
 
-  //     if (!(user?.isWhitelistedUser ?? true)) {
-  //       const { routes } = navigation.getState();
-  //       console.log(routes);
-  //       if (routes[routes.length - 1].name === 'Home') {
-  //         navigation.reset({
-  //           index: 0,
-  //           routes: [
-  //             {
-  //               name: 'Invite',
-  //             },
-  //           ],
-  //         });
-  //       }
-  //     } else {
-  //       const { routes } = navigation.getState();
-  //       if (routes[routes.length - 1].name === 'Invite') {
-  //         navigation.reset({
-  //           index: 0,
-  //           routes: [
-  //             {
-  //               name: 'Home',
-  //             },
-  //           ],
-  //         });
-  //       }
-  //     }
-  //   }
-  // }, [checkRouting, navigation, setCheckRouting, user?.isWhitelistedUser]);
   useEffect(() => {
     if (user?.allowUxCamRecording) {
       AnalyticsManager.startRecording();
     }
   }, [user?.allowUxCamRecording]);
-
-  // useEffect(() => {
-  //   checkWhitelistedRouting();
-  // }, [checkWhitelistedRouting]);
 
   useEffect(() => {
     if (user?.userId ?? 0 > 0) {
@@ -133,6 +99,19 @@ const PostOnboardingFlow = () => {
       unsubscribe();
     };
   }, []);
+  const checkForSchmoozedYouMatches = useCallback(() => {
+    if (data && !navigationCheckedforSchmoozedYou.current) {
+      navigationCheckedforSchmoozedYou.current = true;
+      if (data.schmoozedYouMatchList.length > 0) {
+        navigation.navigate('Home', {
+          screen: 'SchmoozedYouMatches',
+        });
+      }
+    }
+  }, [data, navigation]);
+  useEffect(() => {
+    checkForSchmoozedYouMatches();
+  }, [checkForSchmoozedYouMatches]);
 
   const updateFCMToken = useCallback(async () => {
     const status = await NotificationManager.requestPermission();
@@ -150,7 +129,6 @@ const PostOnboardingFlow = () => {
     updateFCMToken();
   }, [updateFCMToken]);
 
-  const { refetch: refetchMatches } = useMatchSuggestionsQuery();
   const handlePendingPurchases = () => {
     if (Platform.OS === 'ios') {
       getPendingPurchasesIOS().then(async (purchases) => {
@@ -390,7 +368,9 @@ const PostOnboardingFlow = () => {
       const type = message.data['type'];
       switch (type) {
         case 'match':
-          refetchMatches();
+          await refetchMatches();
+          navigationCheckedforSchmoozedYou.current = false;
+          checkForSchmoozedYouMatches();
           break;
         case 'chat':
           handleChatRouting(message.data, true);

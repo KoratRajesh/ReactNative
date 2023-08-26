@@ -351,7 +351,12 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   }, [data, navigation, screenshotMutate, isFocused]);
 
   useEffect(() => {
-    if (data && (data?.list.length ?? 0) > 0 && !config?.memeFUEShown) {
+    if (
+      data &&
+      (data?.list.length ?? 0) > 0 &&
+      !!config &&
+      !config?.memeFUEShown
+    ) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.FeedScreen,
         eventName: 'Tutorial Appeared',
@@ -359,6 +364,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       setTimeout(() => {
         navigation.navigate('MemeSwipeFUE', { showRelate: true });
         mutateAsync({ memeFUEShown: true });
+        if (!config) return;
         queryClient.setQueryData(
           QueryKeyGenerator.InitData(),
           (prev: InitData) => ({
@@ -368,7 +374,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         );
       }, 1000);
     }
-  }, [config?.memeFUEShown, data, mutateAsync, navigation, queryClient]);
+  }, [config, data, mutateAsync, navigation, queryClient]);
 
   const { data: matchEquationData } = useMatchEquationQuery();
 
@@ -747,7 +753,6 @@ const ContentContainer = ({
   });
 
   const registerAdEventForMemeSwipe = () => {
-    console.log(config?.adEvents);
     if (config && !config.adEvents['First Meme Swipe']) {
       AnalyticsManager.registerAppsflyerEventForAttribution('First Meme Swipe');
       AnalyticsManager.registerAdsEvent('first_meme_swipe');
