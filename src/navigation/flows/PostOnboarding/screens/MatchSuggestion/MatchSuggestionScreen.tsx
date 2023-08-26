@@ -78,7 +78,6 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onSuccess: () => {
       const matchId = localMatchData?.otherUserProfile.userId;
-      console.log({ matchId });
       queryClient.setQueryData<MatchSuggestionsQueryData>(
         QueryKeyGenerator.MatchUsers(),
         (data) => {
@@ -107,7 +106,6 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   });
 
   const reportProfile = (reason: string) => {
-    console.log('reason', reason);
     if (reason == 'Other') {
       otherReportOptionsRef.current?.present();
     } else {
@@ -165,7 +163,6 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     () =>
       navigation.addListener('beforeRemove', (e) => {
         // Prevent default behavior of leaving the screen
-        console.log({ matchList });
         if (
           e.data.action.type === 'GO_BACK' &&
           matchList.length > 0 &&

@@ -50,8 +50,6 @@ const InviteFlow = () => {
     notifyOnChangeProps: ['data'],
   });
 
-  console.log(navigation.getState());
-
   const checkWhitelistedRouting = useCallback(() => {
     if (checkRouting) {
       if (!navigation.getState()) return;

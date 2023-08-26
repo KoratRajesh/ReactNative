@@ -42,7 +42,6 @@ const ActionSection = ({
           </Pressable>
         </View>
         <View style={{ alignSelf: 'center' }}>
-          {/* TODO: Add press handler */}
           <TextButton
             colorScheme="black"
             icon={<ForwardIcon size={dimensions[3]} />}

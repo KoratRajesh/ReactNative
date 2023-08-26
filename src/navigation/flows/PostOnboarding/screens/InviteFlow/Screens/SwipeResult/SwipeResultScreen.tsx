@@ -1,13 +1,12 @@
 import {
   View,
   Text,
-  Pressable,
   FlatList,
   Linking,
   Platform,
   ScrollView,
   Modal,
-  TouchableWithoutFeedback,
+  Pressable,
   Dimensions,
 } from 'react-native';
 
@@ -667,7 +666,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
         visible={showModal}
         onRequestClose={closeModal}
       >
-        <TouchableWithoutFeedback onPress={closeModal}>
+        <Pressable onPress={closeModal}>
           <View style={styles.modal}>
             <View
               style={{
@@ -708,7 +707,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
               </View>
             </View>
           </View>
-        </TouchableWithoutFeedback>
+        </Pressable>
       </Modal>
     </BottomSheetProvider>
   );

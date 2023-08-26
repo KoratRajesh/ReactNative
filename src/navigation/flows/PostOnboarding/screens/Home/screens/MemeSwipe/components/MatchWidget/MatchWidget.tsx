@@ -91,7 +91,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
             <FirstLockedMatchesState
               percentComplete={getFetchMatchPercent(
                 memeSwipeCount,
-                matchEquationData?.equation ?? [15, 10]
+                matchEquationData?.equation ?? [10, 10]
               )}
               profilePicList={
                 widgetState?.widgetDetails.progressBarState?.widgetUserPhotos ??

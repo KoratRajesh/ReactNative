@@ -90,7 +90,12 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
           />
         </View>
         <Show when={!data.premiumDetails.autoRenewEnabled}>
-          <Show when={data.premiumDetails.validityType !== 'LIFETIME'}>
+          <Show
+            when={
+              data.premiumDetails.validityType !== 'LIFETIME' &&
+              !data.premiumDetails.availableOn.startsWith('Schmooze')
+            }
+          >
             <StyledText style={{ color: colors.onyxBlue, textAlign: 'center' }}>
               You have cancelled the auto-renewal of your subscription
             </StyledText>
