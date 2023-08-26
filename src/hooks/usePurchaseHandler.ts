@@ -67,7 +67,7 @@ const errorMessages: Record<ErrorCode, string> = {
 const usePurchaseHandler = (
   selectedPlan: SelectedPlan,
   onSuccess?: () => void,
-  onError?: (error: string) => void
+  onError?: (error: string, pending: boolean) => void
 ) => {
   const { finishTransaction, requestPurchase, requestSubscription } = useIAP();
   const { refetch } = useFetchProducts({});
@@ -83,7 +83,8 @@ const usePurchaseHandler = (
       onError: () => {
         if (onError) {
           onError(
-            'There was an issue verifying the payment. Please contact support.'
+            'There was an issue verifying the payment. Please contact support.',
+            false
           );
         }
       },
@@ -97,7 +98,8 @@ const usePurchaseHandler = (
     onError: () => {
       if (onError) {
         onError(
-          'There was an issue verifying the payment. Please contact support.'
+          'There was an issue verifying the payment. Please contact support.',
+          false
         );
       }
     },
@@ -159,7 +161,8 @@ const usePurchaseHandler = (
           console.log('finish transaction error', e);
           if (onError) {
             onError(
-              'There was an issue verifying the payment. Please contact support.'
+              'There was an issue verifying the payment. Please contact support.',
+              false
             );
           }
         }
@@ -193,7 +196,11 @@ const usePurchaseHandler = (
   const handlePaymentError = useCallback(
     (error: PurchaseError) => {
       if (onError) {
-        onError(errorMessages[error.code || ErrorCode.E_UNKNOWN]);
+        onError(
+          errorMessages[error.code || ErrorCode.E_UNKNOWN],
+          error.code === ErrorCode.E_DEFERRED_PAYMENT ||
+            error.code === ErrorCode.E_NOT_ENDED
+        );
       }
       console.log(error.message);
     },

@@ -59,7 +59,7 @@ const SchmoozedYouMatchesScreen = ({ navigation }: Props) => {
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onSuccess: () => {
       const matchId = matchList![0]?.otherUserProfile.userId;
-      console.log({ matchId });
+
       reportOptionsRef.current?.dismiss();
       otherReportOptionsRef.current?.dismiss();
       queryClient.setQueryData<MatchSuggestionsQueryData>(
@@ -121,6 +121,10 @@ const SchmoozedYouMatchesScreen = ({ navigation }: Props) => {
   };
 
   const onReportPress = () => reportOptionsRef.current?.present();
+  // const hasMatches = !!matchList && matchList.length > 0;
+  // useEffect(() => {
+
+  // },[])
 
   return (
     <>

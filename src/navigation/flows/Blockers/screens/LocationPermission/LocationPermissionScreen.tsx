@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BaseButton, OutlinedText, ScreenFrame, StyledText } from '@components';
+import { BaseButton, ScreenFrame, StyledText } from '@components';
 
 import { Logger } from '@utils';
 
@@ -14,46 +14,31 @@ import { dimensions } from '@foundation';
 import type { LocationPermissionButtonProps, Props } from './types';
 
 const LocationPermissionScreen = ({ onLocationEnable }: Props) => {
-  const { bottom, top } = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   const wrapperStyle = {
-    paddingBottom: Math.max(bottom, dimensions[6]),
     paddingTop: Math.max(top, dimensions[12]),
   };
 
   return (
     <ScreenFrame>
-      <View style={[styles.wrapper, wrapperStyle]}>
-        <Image
-          source={require('@images/common/logo.webp')}
-          style={styles.logo}
-        />
-
-        <View style={styles.innerWrapper}>
-          <View style={styles.contentWrapper}>
-            <View style={styles.locationDiskWrapper}>
-              <View style={[styles.locationRing, styles.locationRingOuter]}>
-                <View style={[styles.locationRing, styles.locationRingInner]}>
-                  <Image
-                    contentFit="contain"
-                    source={require('@images/location-permission-screen/location.webp')}
-                    style={styles.locationDisk}
-                  />
-                </View>
-              </View>
-            </View>
-
-            <OutlinedText shadowVariant="lg" variant="h2-pro">
-              LOCATION
-            </OutlinedText>
+      <View style={[styles.innerWrapper, wrapperStyle]}>
+        <View style={styles.contentWrapper}>
+          <Image
+            source={require('@images/location-permission-screen/location.webp')}
+            style={styles.locationDisk}
+          />
+          <View style={styles.contentText}>
+            <StyledText variant="h2">Location</StyledText>
 
             <StyledText style={styles.description} variant="h4">
               You’ll need to enable location services to use Schmooze. Your
               location will be used to find potential matches near you.
             </StyledText>
           </View>
-
-          <LocationPermissionButton onEnable={onLocationEnable} />
         </View>
+      </View>
+      <View style={styles.buttonWrapper}>
+        <LocationPermissionButton onEnable={onLocationEnable} />
       </View>
     </ScreenFrame>
   );
@@ -81,7 +66,7 @@ const LocationPermissionButton = ({
   return (
     <BaseButton
       isLoading={isLoading}
-      label="Continue"
+      label="Allow Location"
       onPress={enableLocation}
     />
   );

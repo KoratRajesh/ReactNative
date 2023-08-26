@@ -16,6 +16,7 @@ interface DataRaw {
   pending_matches: MatchRaw[];
   schmoozed_you_matches: MatchRaw[];
   match_widget: MatchWidgetRaw;
+  total_schmoozed_you_matches_count: number;
 }
 
 interface MatchWidgetRaw {

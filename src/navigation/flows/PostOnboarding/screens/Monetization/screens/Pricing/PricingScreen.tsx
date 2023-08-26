@@ -23,6 +23,7 @@ import {
   LoaderModal,
   Pagination,
   PaymentErrorModal,
+  PaymentPendingModal,
   PaymentSuccessModal,
 } from './components';
 import {
@@ -58,6 +59,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const successLottieRef = useRef<AnimatedLottieView>(null);
   const errorLottieRef = useRef<AnimatedLottieView>(null);
+  const pendingLottieRef = useRef<AnimatedLottieView>(null);
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
   const carouselRef = useRef<ICarouselInstance>(null);
   const isDataTransformed = useRef(false);
@@ -78,6 +80,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   );
   const [loading, setLoading] = useState(false);
   const [bulletYOffset, setBulletYOffset] = useState(0);
+  const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [isPlanChanged, setIsPlanChanged] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
@@ -104,9 +107,17 @@ const PricingScreen = ({ navigation, route }: Props) => {
     });
   };
 
-  const onError = (error: string) => {
+  const onError = (error: string, pending: boolean) => {
     if (error) {
       setLoading(false);
+      if (pending) {
+        setPendingModalVisivle(true);
+        logErrorEvents('Payment pending', {
+          groupType: selectedPlans[index].sku.groupType,
+          reason: errorMessage as string,
+        });
+        return;
+      }
       setErrorMessage(error);
       logErrorEvents('Appeared', {
         groupType: selectedPlans[index].sku.groupType,
@@ -377,6 +388,21 @@ const PricingScreen = ({ navigation, route }: Props) => {
           </View>
         </Show>
       </View>
+
+      {/* pending modal */}
+      <PaymentPendingModal
+        ref={pendingLottieRef}
+        isModalVisible={pendingModalVisivle}
+        onShow={() => pendingLottieRef.current?.play()}
+        onClose={() => {
+          logErrorEvents('Pending, okay button', {
+            groupType: selectedPlans[index].sku.groupType,
+          });
+          setIsPlanChanged(false);
+          setPendingModalVisivle(false);
+          setErrorMessage(undefined);
+        }}
+      />
 
       {/* error modal */}
       <PaymentErrorModal

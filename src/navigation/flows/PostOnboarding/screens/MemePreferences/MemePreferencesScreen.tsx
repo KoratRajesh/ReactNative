@@ -32,6 +32,11 @@ const MemeVibeScreen = ({ navigation }: Props) => {
   const listStyle = { paddingBottom: Math.max(dimensions[20], bottom) };
   const [isPreferenceChanged, setIsPreferenceChanged] = useState(false);
 
+  // const specificSeedsSectionRef = useRef(null);
+  // const languageSeedsSectionRef = useRef(null);
+  // const categorySeedsSectionRef = useRef(null);
+  // const vibeSeedsSectionRef = useRef(null);
+
   const queryClient = useQueryClient();
   // const { refetch } = useSwipeableContent({
   //   refetchOnWindowFocus: false,

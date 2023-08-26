@@ -19,6 +19,7 @@ const getAllMatches = async ({
       pending_matches,
       schmoozed_you_matches,
       successful_matches,
+      total_schmoozed_you_matches_count,
     },
   } = await fetcher<GetAllMatchesAPIResponse>(
     `${PATH_PREFIX}/all?user_app_state=${appState}`,
@@ -32,6 +33,7 @@ const getAllMatches = async ({
     pendingMatchList: transformMatchList(pending_matches),
     schmoozedYouMatchList: transformMatchList(schmoozed_you_matches),
     successfulMatchList: transformMatchList(successful_matches),
+    totalSchmoozedYouMatchesCount: total_schmoozed_you_matches_count,
   };
 };
 

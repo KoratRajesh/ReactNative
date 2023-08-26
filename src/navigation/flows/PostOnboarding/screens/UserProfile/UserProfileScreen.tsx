@@ -40,7 +40,7 @@ const UserProfileScreen = () => {
       <UserProfileScreenStack.Screen
         component={UserProfileBookmarksScreen}
         name="UserProfileBookmarks"
-        options={{ presentation: 'containedModal' }}
+        options={{ animation: 'slide_from_right' }}
       />
 
       <UserProfileScreenStack.Screen
