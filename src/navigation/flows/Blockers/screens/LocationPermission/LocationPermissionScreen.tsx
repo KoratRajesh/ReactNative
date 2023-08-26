@@ -23,24 +23,18 @@ const LocationPermissionScreen = ({ onLocationEnable }: Props) => {
     <ScreenFrame>
       <View style={[styles.innerWrapper, wrapperStyle]}>
         <View style={styles.contentWrapper}>
-          <View style={styles.locationDiskWrapper}>
-            <View style={[styles.locationRing, styles.locationRingOuter]}>
-              <View style={[styles.locationRing, styles.locationRingInner]}>
-                <Image
-                  contentFit="contain"
-                  source={require('@images/location-permission-screen/location.webp')}
-                  style={styles.locationDisk}
-                />
-              </View>
-            </View>
+          <Image
+            source={require('@images/location-permission-screen/location.webp')}
+            style={styles.locationDisk}
+          />
+          <View style={styles.contentText}>
+            <StyledText variant="h2">Location</StyledText>
+
+            <StyledText style={styles.description} variant="h4">
+              You’ll need to enable location services to use Schmooze. Your
+              location will be used to find potential matches near you.
+            </StyledText>
           </View>
-
-          <StyledText variant="h2">Location</StyledText>
-
-          <StyledText style={styles.description} variant="h4">
-            You’ll need to enable location services to use Schmooze. Your
-            location will be used to find potential matches near you.
-          </StyledText>
         </View>
       </View>
       <View style={styles.buttonWrapper}>

@@ -392,7 +392,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       {/* pending modal */}
       <PaymentPendingModal
         ref={pendingLottieRef}
-        isModalVisible={!pendingModalVisivle}
+        isModalVisible={pendingModalVisivle}
         onShow={() => pendingLottieRef.current?.play()}
         onClose={() => {
           logErrorEvents('Pending, okay button', {

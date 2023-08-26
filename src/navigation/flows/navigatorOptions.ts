@@ -4,10 +4,11 @@ import { colors } from '@foundation';
 
 const navigatorOptions: NativeStackNavigationOptions = {
   headerShown: false,
-  animation: 'fade',
+  animation: 'slide_from_left',
   contentStyle: { backgroundColor: colors.transparent },
   orientation: 'portrait',
   freezeOnBlur: true,
+  animationDuration: 300,
 };
 
 export default navigatorOptions;

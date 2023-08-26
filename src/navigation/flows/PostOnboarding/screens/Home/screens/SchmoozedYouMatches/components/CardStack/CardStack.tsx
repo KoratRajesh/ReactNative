@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Dimensions, View, ViewStyle } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
@@ -20,16 +20,37 @@ import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { AnimatedStyleProp, interpolate } from 'react-native-reanimated';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
+import { Show } from '@components';
+import AnimatedLottieView from 'lottie-react-native';
 
 type TAnimationStyle = (value: number) => AnimatedStyleProp<ViewStyle>;
 const CardStack = ({ list, openUgcSheet, onReportPress }: Props) => {
   const stackRef = useRef<ICarouselInstance>(null);
   const { height } = Dimensions.get('window');
   const PAGE_HEIGHT = height;
+  const [loading, setLoading] = useState(false);
 
   const actionRef = useRef<string>('');
   const queryClient = useQueryClient();
-  const { mutate } = useReactToMatchMutation({});
+  const { data: totalSchmoozedYouMatchesCount, refetch } =
+    useMatchSuggestionsQuery({
+      select: (data) => data.totalSchmoozedYouMatchesCount,
+    });
+
+  const [localCount, setLocalCount] = useState(totalSchmoozedYouMatchesCount);
+
+  const { mutate } = useReactToMatchMutation({
+    onMutate: () => {
+      setLoading(true);
+      if (list.length == 3) {
+        refetch();
+      }
+    },
+    onSuccess: () => {
+      setLocalCount((prev) => (prev as number) - 1);
+      setLoading(false);
+    },
+  });
 
   const { mutateAsync } = useInitDataMutation();
   const { data: config } = useFetchInitData({
@@ -74,7 +95,6 @@ const CardStack = ({ list, openUgcSheet, onReportPress }: Props) => {
   };
 
   const onAction = (action: string) => {
-    console.log('on action called', action);
     actionRef.current = action;
     fireReactMutation();
     // console.log(list);
@@ -97,29 +117,48 @@ const CardStack = ({ list, openUgcSheet, onReportPress }: Props) => {
 
   return (
     <View style={styles.wrapper}>
-      <Carousel
-        ref={stackRef}
-        vertical
-        customAnimation={animationStyle}
-        data={data?.schmoozedYouMatchList ?? []}
-        enabled={false}
-        height={height - 180} // TODO
-        loop={false}
-        renderItem={({ item, index }) => {
-          return (
-            <SwipeableCard
-              // TODO: correct it later
-              count={list.length}
-              data={item}
-              openUgcSheet={openUgcSheet}
-              position={index}
-              onReportPress={onReportPress}
-              onSwipe={onAction}
+      <Show
+        when={!loading}
+        fallback={
+          <View
+            style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
+          >
+            <AnimatedLottieView
+              autoPlay
+              loop
+              source={require('@lottie/common/loader.json')}
+              style={{
+                height: 80,
+                width: 80,
+                alignSelf: 'center',
+              }}
             />
-          );
-        }}
-        onScrollEnd={onScrollEnd}
-      />
+          </View>
+        }
+      >
+        <Carousel
+          ref={stackRef}
+          vertical
+          customAnimation={animationStyle}
+          data={data?.schmoozedYouMatchList ?? []}
+          enabled={false}
+          height={height - 180} // TODO
+          loop={false}
+          renderItem={({ item, index }) => {
+            return (
+              <SwipeableCard
+                count={localCount}
+                data={item}
+                openUgcSheet={openUgcSheet}
+                position={index}
+                onReportPress={onReportPress}
+                onSwipe={onAction}
+              />
+            );
+          }}
+          onScrollEnd={onScrollEnd}
+        />
+      </Show>
     </View>
   );
 };

@@ -1,57 +1,30 @@
 import { StyleSheet } from 'react-native';
 
-import {
-  borderRadii,
-  borderWidths,
-  colors,
-  dimensions,
-  gridSystem,
-} from '@foundation';
-
-const innerRingColor = '#C8ECF7';
-const outerRingColor = '#C8ECF78A';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
+  buttonWrapper: {
+    paddingBottom: dimensions[12],
+    paddingHorizontal: dimensions[5],
+  },
+  contentText: {
+    alignItems: 'center',
+    gap: dimensions[3],
+  },
   contentWrapper: {
     alignItems: 'center',
     gap: dimensions[7],
-    width: '100%',
   },
-  description: { textAlign: 'center' },
+  description: { color: colors.onyxBlue, textAlign: 'center' },
   innerWrapper: {
     flex: 1,
-    justifyContent: 'space-between',
+    justifyContent: 'center',
+    paddingHorizontal: dimensions[5],
   },
   locationDisk: {
     aspectRatio: 1 / 1,
-    backgroundColor: colors.white,
-    borderColor: colors.black,
     borderRadius: borderRadii.full,
-    borderWidth: borderWidths.thicker,
-    height: undefined,
-    width: '100%',
-  },
-  locationDiskWrapper: {
-    width:
-      gridSystem.screenGrid.getWidthByColumns(6) -
-      gridSystem.screenGrid.getWidthByColumns(2),
-  },
-  locationRing: {
-    borderRadius: borderRadii.full,
-    borderWidth: borderWidths.thicker * 1.08,
-    padding: dimensions[3],
-  },
-  locationRingInner: { borderColor: innerRingColor },
-  locationRingOuter: { borderColor: outerRingColor },
-  logo: {
-    aspectRatio: 172 / 48,
-    height: dimensions[12],
-  },
-  wrapper: {
-    alignItems: 'center',
-    flex: 1,
-    gap: dimensions[13],
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    width: dimensions[60],
   },
 });
 
