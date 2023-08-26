@@ -395,9 +395,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
         isModalVisible={!pendingModalVisivle}
         onShow={() => pendingLottieRef.current?.play()}
         onClose={() => {
-          logErrorEvents('Retry Button', {
+          logErrorEvents('Pending, okay button', {
             groupType: selectedPlans[index].sku.groupType,
-            reason: errorMessage as string,
           });
           setIsPlanChanged(false);
           setPendingModalVisivle(false);
