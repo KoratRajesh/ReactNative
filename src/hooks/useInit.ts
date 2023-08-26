@@ -30,9 +30,11 @@ import { useQueryClient } from '@providers';
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
 const GIPHY_API_KEY: string = Constants.expoConfig?.extra?.giphyApiKey;
+
 // const UXCAM_APP_KEY: string = Constants.expoConfig?.extra?.uxCamAppKey;
 
 /** Sets up initial resources such as fonts, previously-saved auth token, etc. */
+
 const useInit = () => {
   const [isCriticalInitCompleted, completeCriticalInit] = useReducer(
     () => true,
