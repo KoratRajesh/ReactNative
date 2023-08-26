@@ -30,4 +30,5 @@ export enum MetaInfoStorageKeys {
   UfoLaunched = 'meta.ufoLaunched',
   MemeSwipeFUECompleted = 'meta.memeSwipeFUECompleted',
   InviteMemeSwipeFUECompleted = 'meta.inviteMemeSwipeFUECompleted',
+  WidgetData = 'meta.widgetData',
 }
