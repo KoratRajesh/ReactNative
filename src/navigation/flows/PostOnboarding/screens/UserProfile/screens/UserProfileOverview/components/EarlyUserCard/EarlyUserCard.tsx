@@ -53,7 +53,7 @@ const EarlyUserCard = ({ onPress }) => {
       />
     </View>
   ) : config?.isEarlyUserFlowEnabled ? (
-    <View
+    <Pressable
       style={{
         borderRadius: 20,
         backgroundColor: colors.white,
@@ -61,6 +61,7 @@ const EarlyUserCard = ({ onPress }) => {
         margin: 20,
         gap: dimensions[4.5],
       }}
+      onPress={onPress}
     >
       <View
         style={{
@@ -177,7 +178,7 @@ const EarlyUserCard = ({ onPress }) => {
           </StyledText>
         </Pressable>
       </View>
-    </View>
+    </Pressable>
   ) : null;
 };
 

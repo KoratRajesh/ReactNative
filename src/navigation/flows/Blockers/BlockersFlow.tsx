@@ -24,7 +24,7 @@ const BlockersFlow = ({ children }: Props) => {
     <Show
       when={isLocationEnabled}
       fallback={
-        data?.restrictLocation ?? false ? (
+        data?.restrictLocation ?? true ? (
           <LocationPermissionScreen onLocationEnable={locationEnableHandler} />
         ) : (
           children

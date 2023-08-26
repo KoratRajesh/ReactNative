@@ -28,6 +28,7 @@ import {
   useFetchInitData,
   useFetchMemeOfficerData,
   useInviteSwipeContent,
+  useUserDetailsQuery,
 } from '@hooks';
 import type { Props } from './types';
 import { CreateHandleBottomSheet } from './components';
@@ -45,6 +46,12 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
   const { data: isMonetizationEnabled } = useFetchInitData({
     select: (data) => data.isMonetizationEnabled,
   });
+
+  const { data: isWhitelistedUser } = useUserDetailsQuery({
+    select: (data) => data.isWhitelistedUser,
+    notifyOnChangeProps: ['data'],
+  });
+
   const { data: availableItems } = useFetchAvailableItems();
   const { data: user } = useFetchMemeOfficerData({
     select: (data) => data.ugcUser,
@@ -180,40 +187,42 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
             style={styles.listWrapper}
           >
             <EarlyUserCard onPress={navigateToEditProfile} />
-            <ScrollView
-              horizontal
-              pagingEnabled
-              contentContainerStyle={styles.monetizationWrapper}
-              decelerationRate={0}
-              showsHorizontalScrollIndicator={false}
-              snapToAlignment="center"
-              snapToInterval={CARD_WIDTH + 25}
-            >
-              {/* Premium cards start */}
-              <Pressable onPress={onPressPremiumCard}>
-                <PremiumCard
-                  hasPremium={availableItems?.hasPremium ?? false}
-                  activeUntil={
-                    availableItems?.premiumDetails?.subscriptionEndDate.split(
-                      ','
-                    )[0] as string
-                  }
+            <Show when={isWhitelistedUser ?? true}>
+              <ScrollView
+                horizontal
+                pagingEnabled
+                contentContainerStyle={styles.monetizationWrapper}
+                decelerationRate={0}
+                showsHorizontalScrollIndicator={false}
+                snapToAlignment="center"
+                snapToInterval={CARD_WIDTH + 25}
+              >
+                {/* Premium cards start */}
+                <Pressable onPress={onPressPremiumCard}>
+                  <PremiumCard
+                    hasPremium={availableItems?.hasPremium ?? false}
+                    activeUntil={
+                      availableItems?.premiumDetails?.subscriptionEndDate.split(
+                        ','
+                      )[0] as string
+                    }
+                  />
+                </Pressable>
+                <MonetizationCard
+                  icon={require('@images/user-profile/SuperlikeCircle.webp')}
+                  metaText="Really like someone? Use Supervibe to let them know :)"
+                  title="SUPERVIBE"
+                  onPress={() => navigateToPricing('SUPERLIKE')}
                 />
-              </Pressable>
-              <MonetizationCard
-                icon={require('@images/user-profile/SuperlikeCircle.webp')}
-                metaText="Really like someone? Use Supervibe to let them know :)"
-                title="SUPERVIBE"
-                onPress={() => navigateToPricing('SUPERLIKE')}
-              />
-              <MonetizationCard
-                icon={require('@images/user-profile/ThunderCircle.webp')}
-                metaText="Tell them why you like them before you match."
-                title="COMPLIMENT"
-                onPress={() => navigateToPricing('COMPLIMENT')}
-              />
-              {/* Premium cards end */}
-            </ScrollView>
+                <MonetizationCard
+                  icon={require('@images/user-profile/ThunderCircle.webp')}
+                  metaText="Tell them why you like them before you match."
+                  title="COMPLIMENT"
+                  onPress={() => navigateToPricing('COMPLIMENT')}
+                />
+                {/* Premium cards end */}
+              </ScrollView>
+            </Show>
             <View
               style={{
                 paddingHorizontal: dimensions[5],

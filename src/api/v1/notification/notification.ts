@@ -17,6 +17,7 @@ const sendNotificationReadReceipt = async ({
     `${PATH_PREFIX}/read-receipt`,
     {
       headers: getHeaders({ authToken }),
+      method: 'POST',
       body: JSON.stringify({
         campaign_code: campaignCode,
         instance_code: instanceCode,

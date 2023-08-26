@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { useUserDetailsMutation } from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import { LocationManager } from '@managers';
 import { truncateDecimal } from '@utils';
 
 const useLocation = () => {
   const [isEnabled, setIsEnabled] = useState(true);
-
+  const { refetch } = useUserDetailsQuery();
   const [checkRouting, setCheckRouting] = useState(false);
   const { mutateAsync } = useUserDetailsMutation();
   useEffect(() => {
@@ -23,6 +23,7 @@ const useLocation = () => {
           locationLat: truncateDecimal(latitude, 6),
           locationLon: truncateDecimal(longitude, 6),
         });
+        await refetch();
         setCheckRouting(true);
       }
     };
@@ -35,7 +36,7 @@ const useLocation = () => {
     });
 
     return subscription.remove;
-  }, [mutateAsync]);
+  }, [mutateAsync, refetch]);
 
   const enableLocation = async ({
     onError,
@@ -55,6 +56,7 @@ const useLocation = () => {
           locationLat: truncateDecimal(latitude, 6),
           locationLon: truncateDecimal(longitude, 6),
         });
+        await refetch();
         setCheckRouting(true);
         if (onSuccess) {
           onSuccess();

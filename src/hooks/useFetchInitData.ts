@@ -4,7 +4,7 @@ import { getInitData } from '@api';
 
 import { Logger, QueryKeyGenerator } from '@utils';
 import { InitData } from '@types';
-import { useAuth } from './auth';
+import { useAuth, useSignInStatus } from './auth';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -22,7 +22,7 @@ const useFetchInitData = <T = InitData>({
   ...options
 }: Options<T> = {}) => {
   const authToken = useAuth((auth) => auth.token);
-
+  const { isSignedIn } = useSignInStatus();
   if (!authToken) {
     throw new Error('User not authenticated');
   }
@@ -33,7 +33,7 @@ const useFetchInitData = <T = InitData>({
       return data;
     },
     cacheTime: Infinity,
-    enabled: true,
+    enabled: isSignedIn,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
     retry: REQUEST_RETRY_COUNT,
