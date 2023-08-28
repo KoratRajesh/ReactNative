@@ -35,6 +35,17 @@ const PostOnboardingFlowRoutes = [
   'Monetization',
 ] as const;
 
+type ShareableItem = {
+  bookmark: boolean;
+  id: number;
+  shareUrl: string;
+  type: 'image' | 'video';
+  ugcMemeId?: number;
+  url: string;
+  bookmarkId?: number;
+  isFromFeed?: boolean;
+  screen: string;
+};
 type RizzedFrom = 'schmoozedYou' | 'profileRec';
 
 type PostOnboardingFlowRoute = typeof PostOnboardingFlowRoutes[number];
@@ -70,6 +81,7 @@ type PostOnboardingFlowStackParamList = {
     index?: number;
   };
   Monetization: NavigatorScreenParams<MonetizationFlowStackParamList>;
+  SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };
 };
 
 export { PostOnboardingFlowRoutes };

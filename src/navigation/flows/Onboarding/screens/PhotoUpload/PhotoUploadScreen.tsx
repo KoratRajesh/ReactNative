@@ -244,7 +244,7 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
                 source={require('@images/Onboarding/ProfEdit.webp')}
                 style={styles.taglineImage}
               />
-              <StyledText numberOfLines={2} style={styles.text} variant="c1">
+              <StyledText numberOfLines={2} style={styles.text} variant="c1-m">
                 Spice up your profile with a killer picture and score more
                 matches!
               </StyledText>

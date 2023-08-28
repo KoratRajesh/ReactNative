@@ -407,6 +407,7 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={Monetization}
             name="Monetization"
+            options={{ animation: 'slide_from_bottom' }}
           />
           <PostOnboardingFlowStack.Screen
             component={MatchProfileScreen}
@@ -458,9 +459,15 @@ const PostOnboardingFlow = () => {
             component={ProfileVerificationScreen}
             name="ProfileVerification"
           />
+
           <PostOnboardingFlowStack.Screen
             component={SharedScreen}
             name="Shared"
+            options={{
+              animation: 'fade_from_bottom',
+              gestureDirection: 'vertical',
+              presentation: 'card',
+            }}
           />
           <PostOnboardingFlowStack.Screen component={UGCScreen} name="UGC" />
         </PostOnboardingFlowStack.Navigator>

@@ -77,7 +77,7 @@ const MemeVibeScreen = ({ navigation }: Props) => {
           <View style={styles.headerRow}>
             <View style={styles.title}>
               <TopNavIconButton
-                icon={<CrossIcon size={dimensions[4]} />}
+                icon={<CrossIcon size={dimensions[5]} />}
                 size="md"
                 onPress={navigateToPreviousScreen}
               />

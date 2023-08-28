@@ -129,11 +129,14 @@ const Form = ({ onSubmit }: Props) => {
           <View style={[styles.bottomMenu, bottomMenuStyle]}>
             <View style={styles.bottomMenuLeftPlaceholder} />
             <StyledText>{selectedSeeds.size} Selected</StyledText>
-            <IconButton
-              icon={<ForwardIcon />}
-              isLoading={isSavingSeeds}
-              onPress={saveMemeSeeds}
-            />
+            <View style={{ paddingTop: 4 }}>
+              <IconButton
+                icon={<ForwardIcon />}
+                isLoading={isSavingSeeds}
+                size="lg"
+                onPress={saveMemeSeeds}
+              />
+            </View>
           </View>
         </Show>
       </View>

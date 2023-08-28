@@ -23,6 +23,7 @@ import { styles } from './styles';
 
 import type { Props } from './types';
 import type { AgeRefProps } from '../../types';
+import { dimensions } from '@foundation';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
@@ -134,7 +135,7 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
               }
             />
           </View>
-          <View style={styles.innerWrapper}>
+          <View style={[styles.innerWrapper, { minWidth: dimensions[20] }]}>
             <StyledText>Year</StyledText>
             <TextField
               ref={yearRef}

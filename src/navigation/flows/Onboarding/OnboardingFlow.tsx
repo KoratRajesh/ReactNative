@@ -81,6 +81,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
           <OnboardingFlowStack.Screen
             component={MatchPreferencesInitScreen}
             name="MatchPreferencesInit"
+            options={{ gestureEnabled: false }}
           />
           <OnboardingFlowStack.Screen
             component={MatchPreferencesScreen}
@@ -89,6 +90,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
           <OnboardingFlowStack.Screen
             component={MemeVibeScreen}
             name="MemeVibe"
+            options={{ gestureEnabled: false }}
           />
           <OnboardingFlowStack.Screen
             component={MemeLanguageScreen}

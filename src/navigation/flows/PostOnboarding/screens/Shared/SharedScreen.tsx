@@ -11,10 +11,13 @@ const SharedScreenStack =
 
 const SharedScreen = () => {
   return (
-    <SharedScreenStack.Navigator screenOptions={navigatorOptions}>
+    <SharedScreenStack.Navigator
+      screenOptions={{ ...navigatorOptions, animation: 'slide_from_bottom' }}
+    >
       <SharedScreenStack.Screen
         component={SingleMemeScreen}
         name="SingleMeme"
+        options={{ animation: 'fade' }}
       />
     </SharedScreenStack.Navigator>
   );

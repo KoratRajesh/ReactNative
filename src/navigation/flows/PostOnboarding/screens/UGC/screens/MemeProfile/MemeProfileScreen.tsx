@@ -141,7 +141,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
             <View style={styles.header}>
               <TopNavIconButton
                 icon={
-                  <CrossIcon color={colors.steelBlue} size={dimensions[4]} />
+                  <CrossIcon color={colors.steelBlue} size={dimensions[5]} />
                 }
                 onPress={navigateToPrevScreen}
               />

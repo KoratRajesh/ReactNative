@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
   footerText: { color: colors.white },
   pipe: {
     alignSelf: 'center',
-    borderColor: colors.white,
+    borderColor: colors.onyx,
     borderWidth: 1,
     height: 16,
   },

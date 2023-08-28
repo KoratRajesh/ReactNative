@@ -2,7 +2,6 @@ import { Pressable, View, Animated as Anim } from 'react-native';
 import {
   BottomSheetProvider,
   CrossIcon,
-  // DeleteMemeModal,
   Divider,
   MuteIcon,
   Show,
@@ -136,7 +135,7 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
         <View style={[styles.wrapper, wrapperStyles]}>
           <View style={styles.header}>
             <TopNavIconButton
-              icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
+              icon={<CrossIcon color={colors.steelBlue} size={dimensions[5]} />}
               onPress={closeModala}
             />
             <Show when={!!true}>
@@ -152,7 +151,7 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
                   isLooping
                   shouldPlay
                   isMuted={isMuted}
-                  resizeMode={ResizeMode.COVER}
+                  resizeMode={ResizeMode.CONTAIN}
                   source={{ uri: url }}
                 />
                 <AnimatedPressable
@@ -175,17 +174,17 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
                     }}
                   >
                     <TopNavIconButton
-                      size="lg"
+                      size="md"
                       icon={
                         isMuted ? (
                           <UnMuteIcon
                             color={colors.steelBlue}
-                            size={dimensions[4]}
+                            size={dimensions[4.5]}
                           />
                         ) : (
                           <MuteIcon
                             color={colors.steelBlue}
-                            size={dimensions[4]}
+                            size={dimensions[4.5]}
                           />
                         )
                       }
@@ -201,7 +200,7 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
           <View style={{ alignItems: 'center', marginTop: 44 }}>
             <Show when={id !== 0}>
               <>
-                <Divider />
+                <Divider color={colors.onyx} />
                 <Footer
                   deleteMeme={openModal}
                   meme={{
