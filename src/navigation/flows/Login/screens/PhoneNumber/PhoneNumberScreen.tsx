@@ -33,9 +33,6 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
   const showLoginButtons = remoteConfig()
     .getValue('is_secondary_login_option_enabled_ios')
     .asBoolean();
-
-  console.log(showLoginButtons);
-
   return (
     <ScreenFrame>
       <LinearGradient
