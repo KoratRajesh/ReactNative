@@ -42,6 +42,7 @@ import {
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
+import Toast from 'react-native-toast-message';
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
 const MatchSuggestionsScreen = ({ navigation }: Props) => {
@@ -84,7 +85,10 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const [hasReported, setHasReported] = useState(false);
   const [action, setAction] = useState('');
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
-    onSuccess: () => {
+    onMutate: () => {
+      otherReportOptionsRef.current?.close();
+      reportOptionsRef.current?.dismiss();
+      setHasReported(true);
       const matchId = localMatchData?.otherUserProfile.userId;
       queryClient.setQueryData<MatchSuggestionsQueryData>(
         QueryKeyGenerator.MatchUsers(),
@@ -107,9 +111,17 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           }
         }
       );
-      otherReportOptionsRef.current?.close();
-      reportOptionsRef.current?.dismiss();
-      setHasReported(true);
+      return true;
+    },
+    onSuccess: () => {
+      Toast.show({
+        type: 'success',
+        text1: 'Reported',
+        text2: 'We will review this profile and take appropriate action',
+        visibilityTime: 3000,
+        autoHide: true,
+        position: 'top',
+      });
     },
   });
 
@@ -309,7 +321,14 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         />
       </BottomSheet>
 
-      <BottomSheet ref={otherReportOptionsRef}>
+      <BottomSheet
+        ref={otherReportOptionsRef}
+        onDismiss={() => {
+          if (hasReported) {
+            navigateToPrevScreen();
+          }
+        }}
+      >
         <OtherOptionsSheet
           onPressBack={() => otherReportOptionsRef.current?.close()}
           onPressSubmit={reportProfile}
