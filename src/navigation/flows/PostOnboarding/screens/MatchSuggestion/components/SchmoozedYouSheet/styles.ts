@@ -21,6 +21,14 @@ const styles = StyleSheet.create({
     borderWidth: dimensions[2],
     height: 228,
   },
+  progressWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.darkGreen,
+    borderRadius: 40,
+    flexDirection: 'row',
+    gap: 8,
+    padding: 8,
+  },
   ringView: {
     alignItems: 'center',
     flex: 1,
