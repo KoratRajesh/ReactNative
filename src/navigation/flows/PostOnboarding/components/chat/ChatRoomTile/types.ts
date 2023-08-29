@@ -6,6 +6,7 @@ export interface Props {
   name: string;
   profilePicUrl: string;
   isUnread: boolean;
+  isDeleted?: boolean;
   lastMessageDetails?: UserSentMessage | null;
 }
 

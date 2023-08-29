@@ -1,7 +1,7 @@
 import firestore from '@react-native-firebase/firestore';
 
 interface Args {
-  chatListType: 'archived' | 'matchesAndOutreach' | 'friends';
+  chatListType: 'archived' | 'matchesAndOutreach' | 'friends' | 'deleted';
   userId: number;
   chatRoomType: 'empty' | 'nonEmpty' | 'both';
 }
@@ -9,8 +9,11 @@ interface Args {
 const createFirestoreQuery = ({ chatListType, chatRoomType, userId }: Args) => {
   let query = firestore()
     .collection('chatrooms_v2')
-    .where('user_ids', 'array-contains', userId)
-    .where('is_active', '==', true);
+    .where('user_ids', 'array-contains', userId);
+
+  if (chatListType != 'deleted') {
+    query = query.where('is_active', '==', true);
+  }
 
   switch (chatListType) {
     case 'archived':
@@ -29,6 +32,10 @@ const createFirestoreQuery = ({ chatListType, chatRoomType, userId }: Args) => {
         'OUTREACH',
       ]);
       break;
+    case 'deleted':
+      query = query
+        .where('is_deleted', '==', true)
+        .where('is_active', '==', false);
   }
 
   if (chatRoomType !== 'both') {

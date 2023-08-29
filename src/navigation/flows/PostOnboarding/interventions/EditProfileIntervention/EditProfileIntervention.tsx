@@ -48,8 +48,7 @@ const EditProfileIntervention = ({ onClose, onClickEdit }) => {
             textAlign: 'center',
           }}
         >
-          Completed profiles get up to 5x more Schmoozes from people. Tell
-          potential matches a little more about you :)
+          Get 5x more schmoozes by completing at least 80% of your profile
         </StyledText>
         <View
           style={{

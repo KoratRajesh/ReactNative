@@ -43,7 +43,6 @@ const useChatRoomDetailsQuery = <T = NonCustSupChatRoom>({
         .get();
 
       const chatRoomRaw = snapshot.data() as ChatRoomRaw;
-      console.log(chatRoomRaw);
 
       switch (chatRoomRaw.doc_type) {
         case 'BFF_MATCH':
@@ -51,7 +50,6 @@ const useChatRoomDetailsQuery = <T = NonCustSupChatRoom>({
         case 'GOLDEN_MATCH':
           return transformRawChatRoom(chatRoomRaw, 'GOLDEN_MATCH');
         case 'MATCH':
-          console.log('yes, it is a match');
           return transformRawChatRoom(chatRoomRaw, 'MATCH');
         case 'OUTREACH':
           return transformRawChatRoom(chatRoomRaw, 'OUTREACH');

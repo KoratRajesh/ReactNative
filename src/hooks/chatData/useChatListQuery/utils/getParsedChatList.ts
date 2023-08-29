@@ -8,7 +8,7 @@ import type { ChatRoomRaw, FriendChatRoom } from '@types';
 
 interface Args {
   chatRoomRawCollection: FirebaseFirestoreTypes.QuerySnapshot<FirebaseFirestoreTypes.DocumentData>;
-  listType: 'archived' | 'friends' | 'matchesAndOutreach';
+  listType: 'archived' | 'friends' | 'matchesAndOutreach' | 'deleted';
   getIsChatRoomArchived: (chatRoomRaw: ChatRoomRaw) => boolean;
 }
 
@@ -47,6 +47,20 @@ const getParsedChatList = ({
       return chatRoomList;
     }
     case 'matchesAndOutreach': {
+      const chatRoomList: MnOChatRoom[] = [];
+      chatRoomRawCollection.docs.forEach((doc) => {
+        const rawChatRoom = doc.data() as ChatRoomRaw;
+        if (getIsChatRoomArchived(rawChatRoom)) {
+          return;
+        }
+
+        const parsedChatRoom = parseMnOChatRoom(rawChatRoom);
+        chatRoomList.push(parsedChatRoom);
+      });
+
+      return chatRoomList;
+    }
+    case 'deleted': {
       const chatRoomList: MnOChatRoom[] = [];
       chatRoomRawCollection.docs.forEach((doc) => {
         const rawChatRoom = doc.data() as ChatRoomRaw;

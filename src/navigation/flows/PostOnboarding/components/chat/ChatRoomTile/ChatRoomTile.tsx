@@ -19,6 +19,7 @@ const ChatRoomTile = ({
   name,
   profilePicUrl,
   isUnread,
+  isDeleted,
 }: Props) => {
   /**
    * TODO: Handle the following cases
@@ -58,6 +59,10 @@ const ChatRoomTile = ({
     isTagVisible = true;
     tagColor = 'yellow';
     tagLabel = 'Reply';
+  }
+
+  if (isDeleted) {
+    isTagVisible = false;
   }
 
   return (

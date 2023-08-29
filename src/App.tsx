@@ -11,6 +11,10 @@ import { withIAPContext } from 'react-native-iap';
 import { Navigator } from '@navigation';
 import { Show, Toast as LocalToast, toastConfig } from '@components';
 
+import messaging, {
+  FirebaseMessagingTypes,
+} from '@react-native-firebase/messaging';
+
 import { DatabaseProvider, QueryProvider, ToastProvider } from '@providers';
 
 import { useInit } from '@hooks';
@@ -90,6 +94,12 @@ const App = () => {
     </>
   );
 };
+
+messaging().setBackgroundMessageHandler(
+  async (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {
+    console.log('Message handled in the background!', remoteMessage);
+  }
+);
 
 const AppWithProviders = () => {
   return (
