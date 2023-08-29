@@ -26,6 +26,7 @@ import useWelcomeApiMutation from './metaData/useWelcomeApiMutation';
 import { getDeviceKey, QueryKeyGenerator } from '@utils';
 import { endConnection, initConnection } from 'react-native-iap';
 import { useQueryClient } from '@providers';
+import { getInitData } from '@api';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -42,6 +43,8 @@ const useInit = () => {
   );
   const client = useQueryClient();
   const restoreData = useAuth((auth) => auth.restoreData);
+
+  const authToken = useAuth((auth) => auth.token);
 
   const { mutate } = useWelcomeApiMutation({});
   useFetchUgcTags();
@@ -76,14 +79,22 @@ const useInit = () => {
       });
       initConnection();
       // Read the saved value of "Auth Token" from storage and load it in memory/store.
-      await restoreData((profile) => {
+      await restoreData(async (profile) => {
         client.setQueryData(QueryKeyGenerator.SelfUser(), () => {
           return profile;
         });
+        if (!authToken) return;
+        try {
+          const data = await getInitData({ authToken: authToken });
+          console.log('init', data);
+          client.setQueryData(QueryKeyGenerator.InitData(), data);
+        } catch (e) {
+          return;
+        }
       });
 
       await fontLoadingPromise;
-
+      console.log('complete init');
       completeCriticalInit();
     };
 
@@ -92,7 +103,7 @@ const useInit = () => {
       deactivateKeepAwake('app');
       endConnection();
     };
-  }, [restoreData, client]);
+  }, [restoreData, client, authToken]);
 
   /**
    * Following effects perform all the remaining operations that can happen after the user
