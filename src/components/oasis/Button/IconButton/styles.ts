@@ -5,6 +5,7 @@ import { borderRadii, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   lgWrapper: {
     alignItems: 'center',
+    aspectRatio: 1,
     borderRadius: borderRadii['full'],
     height: dimensions[10],
     justifyContent: 'center',

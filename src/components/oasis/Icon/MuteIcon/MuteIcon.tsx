@@ -101,19 +101,19 @@ const IconPath = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
       <Path
         d="M10.981 2.884L5.5 8H3a1 1 0 00-1 1v5.5a1 1 0 001 1h3.5l4.451 4.451c.756.756 2.049.221 2.049-.848V3.76c0-1.049-1.252-1.593-2.019-.877z"
         stroke={color}
-        strokeWidth={1.6}
+        strokeWidth={2}
       />
       <Path
         d="M16.663 8c1.879 3.092 1.84 5.072 0 8.145"
         stroke={color}
         strokeLinecap="round"
-        strokeWidth={1.2}
+        strokeWidth={1.6}
       />
       <Path
         d="M19.943 5.489c3.104 4.712 3.031 7.336 0 12.023"
         stroke="#fff"
         strokeLinecap="round"
-        strokeWidth={1.3}
+        strokeWidth={1.7}
       />
     </>
   );

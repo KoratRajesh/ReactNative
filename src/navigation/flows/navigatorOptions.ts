@@ -4,7 +4,7 @@ import { colors } from '@foundation';
 
 const navigatorOptions: NativeStackNavigationOptions = {
   headerShown: false,
-  animation: 'slide_from_left',
+  animation: 'slide_from_right',
   contentStyle: { backgroundColor: colors.transparent },
   orientation: 'portrait',
   freezeOnBlur: true,

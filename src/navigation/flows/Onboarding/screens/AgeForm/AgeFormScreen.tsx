@@ -221,6 +221,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
               icon={<ArrowIcon />}
               isDisabled={!!isDisabled}
               isLoading={isLoading}
+              size="lg"
               onPress={onSubmit}
             />
           </View>

@@ -37,7 +37,14 @@ const IconPath = ({ color = colors.steelBlue }: { color?: ColorValue }) => {
         strokeLinejoin="round"
         strokeWidth={1.6}
       />
-      <Ellipse cx={7.99971} cy={3.99991} rx={2.8} ry={2.7999} stroke={color} />
+      <Ellipse
+        cx={7.99971}
+        cy={3.99991}
+        rx={2.8}
+        ry={2.7999}
+        stroke={color}
+        strokeWidth={1.6}
+      />
     </>
   );
 };

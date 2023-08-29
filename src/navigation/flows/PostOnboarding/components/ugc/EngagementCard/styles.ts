@@ -2,7 +2,7 @@ import { dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  badge: { aspectRatio: 1, height: 62 },
+  badge: { height: 60, width: 72 },
   engagementView: { flexDirection: 'row', gap: dimensions[3] },
   metricCard: {
     alignItems: 'center',

@@ -59,7 +59,7 @@ const SchmoozedYouSheet = ({
       <View style={[styles.wrapper, wrapperStyles]}>
         <View style={styles.headerWrapper}>
           <OutlinedText shadowVariant="lg" variant="h2-pro">
-            Schmoozed
+            {action === 'superlike' ? 'Supervibed' : 'Schmoozed'}
           </OutlinedText>
         </View>
         <Show
@@ -69,7 +69,8 @@ const SchmoozedYouSheet = ({
           <>
             <View style={{ gap: 20, flexDirection: 'column' }}>
               <StyledText style={{ textAlign: 'center' }} variant="h3">
-                You schmoozed {name}
+                You {action === 'superlike' ? 'supervibed with' : 'schmoozed'}{' '}
+                {name}
               </StyledText>
               <AnimatedRings colorScheme="green">
                 <Animated.View style={styles.ringView}>
@@ -112,17 +113,7 @@ const SchmoozedYouSheet = ({
           }}
         >
           <Show when={action === 'superlike'}>
-            <View
-              style={{
-                // flex: 1,
-                padding: 8,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 8,
-                backgroundColor: colors.darkGreen,
-                borderRadius: 40,
-              }}
-            >
+            <View style={styles.progressWrapper}>
               <CircularProgress
                 fill="white"
                 size={dimensions[9]}
