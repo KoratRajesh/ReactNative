@@ -1,0 +1,48 @@
+import { colors, dimensions } from '@foundation';
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  accountActions: {
+    gap: dimensions[3],
+  },
+  bottomContainer: {
+    alignItems: 'center',
+    paddingVertical: dimensions[8],
+  },
+  card: {
+    backgroundColor: colors.white,
+    borderRadius: dimensions[3],
+    gap: dimensions[5],
+    padding: dimensions[4],
+  },
+  headerRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[4],
+    paddingBottom: dimensions[5],
+  },
+  legal: {
+    gap: 16,
+  },
+  logo: {
+    alignSelf: 'center',
+    aspectRatio: 1 / 1,
+    height: dimensions[24],
+    position: 'relative',
+    width: dimensions[24],
+  },
+  providerMeta: {
+    gap: 12,
+  },
+  sectionTitle: { color: colors.steelBlue },
+  signout: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  wrapper: {
+    flex: 1,
+    paddingHorizontal: dimensions[5],
+  },
+});
+
+export default styles;

@@ -1,0 +1,158 @@
+import { useRef, useState } from 'react';
+import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Constants from 'expo-constants';
+import { Image } from 'expo-image';
+
+import {
+  BackWithShaftIcon,
+  BottomSheetProvider,
+  Divider,
+  OutlinedText,
+  ScreenFrame,
+  Show,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
+import { DeleteSheets } from './components';
+
+import { colors, dimensions } from '@foundation';
+
+import { AnalyticsManager, EventEnum } from '@managers';
+
+import { useAuth, useUserDetailsQuery } from '@hooks';
+
+import { useDatabase } from '@providers';
+
+import { Logger } from '@utils';
+
+import type { DeleteSheetsRef, Props } from './types';
+import styles from './styles';
+
+const VERSION: string = Constants.expoConfig?.version ?? '';
+const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
+const PP_URL: string = Constants.expoConfig?.extra?.privacyPolicyUrl;
+
+const PersonalSettingsScreen = ({ navigation }: Props) => {
+  const { top } = useSafeAreaInsets();
+  const { data: userLoginMethod } = useUserDetailsQuery({
+    select: (data) => data.userLoginMethod,
+  });
+  const wrapperStyle = { paddingTop: Math.max(dimensions[12], top) };
+  const [loading, setLoading] = useState(false);
+
+  const deleteSheetsRef = useRef<DeleteSheetsRef>(null);
+  const signOutFromServer = useAuth((auth) => auth.signOut);
+  const database = useDatabase();
+
+  const navigateToPreviousScreen = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
+
+  const onPressSignout = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SettingsScreen,
+      eventName: 'Sign Out',
+    });
+    try {
+      setLoading(true);
+      await signOutFromServer();
+      await database.write(async () => {
+        database.unsafeResetDatabase();
+      });
+    } catch (error) {
+      Logger.error({
+        error: new Error('Failed to sign out', { cause: error }),
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onPressDeleteAccount = () => {
+    deleteSheetsRef.current?.present();
+  };
+
+  const openTermsAndConditions = async () => {
+    const canOpenLink = await Linking.canOpenURL(TNC_URL);
+    if (canOpenLink) {
+      Linking.openURL(TNC_URL);
+    }
+  };
+
+  const openPrivacyPolicy = async () => {
+    const canOpenLink = await Linking.canOpenURL(PP_URL);
+    if (canOpenLink) {
+      Linking.openURL(PP_URL);
+    }
+  };
+
+  return (
+    <BottomSheetProvider>
+      <ScreenFrame>
+        <View style={[styles.wrapper, wrapperStyle]}>
+          <View style={styles.headerRow}>
+            <TopNavIconButton
+              icon={<BackWithShaftIcon size={dimensions[4]} />}
+              size="md"
+              onPress={navigateToPreviousScreen}
+            />
+            <OutlinedText variant="h2-pro">Settings</OutlinedText>
+          </View>
+          <View style={styles.card}>
+            <View style={styles.providerMeta}>
+              <StyledText style={styles.sectionTitle} variant="b1-m">
+                Login Method
+              </StyledText>
+              <StyledText style={{ color: colors.onyx }} variant="b1-m">
+                {userLoginMethod}
+              </StyledText>
+            </View>
+            <Divider color={colors.divider2} />
+            <View style={styles.legal}>
+              <StyledText style={styles.sectionTitle}>Legal</StyledText>
+              <StyledText>FAQs</StyledText>
+              <Pressable onPress={openPrivacyPolicy}>
+                <StyledText>Privacy Policy</StyledText>
+              </Pressable>
+              <Pressable onPress={openTermsAndConditions}>
+                <StyledText>Terms of use</StyledText>
+              </Pressable>
+            </View>
+            <Divider color={colors.divider2} />
+            <View style={styles.accountActions}>
+              <Pressable style={styles.signout} onPress={onPressSignout}>
+                <Show when={loading}>
+                  <ActivityIndicator />
+                </Show>
+                <StyledText>Sign out</StyledText>
+              </Pressable>
+              <Pressable>
+                <StyledText
+                  style={{ color: colors.red }}
+                  onPress={onPressDeleteAccount}
+                >
+                  Delete Account
+                </StyledText>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+        <View style={styles.bottomContainer}>
+          <Image
+            contentFit="contain"
+            source={require('@images/UGCFlow/flyingDodge.webp')}
+            style={styles.logo}
+          />
+          <StyledText variant="c1-m">Version {VERSION}</StyledText>
+          <StyledText variant="c1-m">Laugh your way to love</StyledText>
+        </View>
+      </ScreenFrame>
+      <DeleteSheets ref={deleteSheetsRef} />
+    </BottomSheetProvider>
+  );
+};
+
+export default PersonalSettingsScreen;
