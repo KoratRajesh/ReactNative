@@ -1,27 +1,27 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
 interface Init_Raw {
-  gender: string[];
-  match_with_gender: string[];
-  prompt: string[];
-  pronouns: string[];
-  delete_profile: DeleteProfile;
-  report_profile: ReportProfile;
-  report_post: string[];
-  share_platforms: SharePlatform[];
   ask_a_question_prompts: string[];
-  ugc_terms_and_conditions: UgcTermsAndCondition[];
-  user_app_config: UserAppConfig;
-  restrict_location: boolean;
-  is_launched: boolean;
+  cancel_subscription: string[];
+  delete_profile: DeleteProfile;
+  gender: string[];
   is_early_user_flow_enabled: boolean;
+  is_launched: boolean;
   is_monetization_enabled: boolean;
   is_ugc_enabled: boolean;
-  cancel_subscription: string[];
+  match_with_gender: string[];
+  pronouns: string[];
+  prompt: string[];
   rating_review_options: {
     options: string[];
     text_options: string[];
   };
+  report_post: string[];
+  report_profile: ReportProfile;
+  restrict_location: boolean;
+  share_platforms: SharePlatform[];
+  ugc_terms_and_conditions: UgcTermsAndCondition[];
+  user_app_config: UserAppConfig;
 }
 interface Options {
   [key: string]: boolean;
