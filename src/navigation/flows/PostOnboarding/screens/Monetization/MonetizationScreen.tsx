@@ -11,13 +11,13 @@ const MonetizationFlow = () => {
   return (
     <MonetizationFlowStack.Navigator
       initialRouteName="Pricing"
-      screenOptions={{ ...navigatorOptions, animation: 'fade' }}
+      screenOptions={{ ...navigatorOptions, animation: 'fade_from_bottom' }}
     >
       <MonetizationFlowStack.Screen
         component={PricingScreen}
         name="Pricing"
         options={{
-          animation: 'fade',
+          animation: 'fade_from_bottom',
           animationDuration: 300,
         }}
       />
