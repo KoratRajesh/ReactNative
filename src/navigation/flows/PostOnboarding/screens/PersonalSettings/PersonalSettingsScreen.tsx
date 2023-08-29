@@ -32,6 +32,9 @@ import styles from './styles';
 const VERSION: string = Constants.expoConfig?.version ?? '';
 const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
 const PP_URL: string = Constants.expoConfig?.extra?.privacyPolicyUrl;
+const FAQ_URL: string =
+  Constants.expoConfig?.extra?.faqUrl ??
+  'https://schmooze.notion.site/Schmooze-FAQs-8964f72fd55943fb9f292beca88fb4c3';
 
 const PersonalSettingsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -75,6 +78,13 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
     deleteSheetsRef.current?.present();
   };
 
+  const openFAQ = async () => {
+    const canOpenLink = await Linking.canOpenURL(FAQ_URL);
+    if (canOpenLink) {
+      Linking.openURL(FAQ_URL);
+    }
+  };
+
   const openTermsAndConditions = async () => {
     const canOpenLink = await Linking.canOpenURL(TNC_URL);
     if (canOpenLink) {
@@ -113,7 +123,9 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
             <Divider color={colors.divider2} />
             <View style={styles.legal}>
               <StyledText style={styles.sectionTitle}>Legal</StyledText>
-              <StyledText>FAQs</StyledText>
+              <Pressable onPress={openFAQ}>
+                <StyledText>FAQs</StyledText>
+              </Pressable>
               <Pressable onPress={openPrivacyPolicy}>
                 <StyledText>Privacy Policy</StyledText>
               </Pressable>
