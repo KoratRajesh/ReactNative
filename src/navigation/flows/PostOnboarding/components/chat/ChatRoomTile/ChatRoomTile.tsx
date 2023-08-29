@@ -45,6 +45,9 @@ const ChatRoomTile = ({
         break;
     }
   }
+  if (lastMessageDetails?.isDeleted) {
+    lastMessageLabel = 'This message was deleted';
+  }
 
   const renderedTimestamp = parseLastMessageTime(
     lastMessageDetails?.updatedAt ?? createdAtTimestamp
