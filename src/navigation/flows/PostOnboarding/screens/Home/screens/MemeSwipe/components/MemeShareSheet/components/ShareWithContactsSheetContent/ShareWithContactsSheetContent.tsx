@@ -75,7 +75,7 @@ const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
           contactNo: contact.phoneNumbers?.[0].number ?? '',
         });
       } else {
-        contactWithoutNameList.push(contact.phoneNumbers?.[0].digits ?? '');
+        contactWithoutNameList.push(contact.phoneNumbers?.[0].number ?? '');
       }
     });
     AnalyticsManager.logEvent({

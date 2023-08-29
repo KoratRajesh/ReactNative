@@ -86,7 +86,7 @@ const MIN_MEMES_COUNT: number =
 const MemeSwipeScreen = ({ navigation }: Props) => {
   const createHandleRef = useRef<BottomSheetRef>(null);
   const { top } = useSafeAreaInsets();
-  const wrapperStyle = { paddingTop: Math.max(top, dimensions[10]) };
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const { mutateAsync } = useInitDataMutation();
   const { mutate: screenshotMutate } = useScreenshotMemeMutation({});
   const {

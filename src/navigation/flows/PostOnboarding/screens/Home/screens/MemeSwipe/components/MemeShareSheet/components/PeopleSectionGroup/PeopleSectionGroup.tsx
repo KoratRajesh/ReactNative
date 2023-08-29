@@ -54,14 +54,7 @@ const PeopleSectionGroup = ({ data, onContactsOpen, onSubmit }: Props) => {
 
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
 
-  const { mutate, isLoading } = useShareMemeMutation({
-    onMutate: () => {
-      console.log('hey therererer');
-      setTimeout(() => {
-        console.log('time pass');
-      }, 300);
-    },
-  });
+  const { mutate, isLoading } = useShareMemeMutation();
 
   const shareMemeWithSelectedUsers = () => {
     const textPlatformData = SHAREABLE_PLATFORM_LIST.find(
@@ -77,11 +70,11 @@ const PeopleSectionGroup = ({ data, onContactsOpen, onSubmit }: Props) => {
       if (contact.name) {
         selectedContactList.push({
           contactName: contact.name,
-          contactNo: contact.phoneNumbers?.[0].digits ?? '',
+          contactNo: contact.phoneNumbers?.[0].number ?? '',
         });
       } else {
         selectedContactWithoutNameList.push(
-          contact.phoneNumbers?.[0].digits ?? ''
+          contact.phoneNumbers?.[0].number ?? ''
         );
       }
     });
