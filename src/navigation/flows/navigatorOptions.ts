@@ -1,6 +1,7 @@
 import { NativeStackNavigationOptions } from '@react-navigation/native-stack';
 
 import { colors } from '@foundation';
+import { Platform } from 'react-native';
 
 const navigatorOptions: NativeStackNavigationOptions = {
   headerShown: false,
@@ -8,7 +9,7 @@ const navigatorOptions: NativeStackNavigationOptions = {
   contentStyle: { backgroundColor: colors.transparent },
   orientation: 'portrait',
   freezeOnBlur: true,
-  animationDuration: 300,
+  animationDuration: Platform.OS === 'ios' ? 300 : 0,
 };
 
 export default navigatorOptions;
