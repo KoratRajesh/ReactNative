@@ -38,7 +38,7 @@ const ChatMessagesScreen = () => {
         <ChatMessagesScreenStack.Screen
           component={SelectedChatMessageScreen}
           name="SelectedChatMessage"
-          options={{ presentation: 'transparentModal' }}
+          options={{ presentation: 'transparentModal', animation: 'fade' }}
         />
       </ChatMessagesScreenStack.Navigator>
     </ReplyProvider>

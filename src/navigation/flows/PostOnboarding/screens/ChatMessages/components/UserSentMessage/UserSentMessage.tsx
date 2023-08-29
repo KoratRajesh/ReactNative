@@ -15,7 +15,7 @@ const UserSentMessage = forwardRef<View, Props>(
   ({ message, otherUserName, selfUserId }, ref) => {
     const isSentBySelf = message.senderId === selfUserId;
 
-    const hasReaction = false;
+    const hasReaction = message.reactions.length > 0;
 
     const navigation = useNavigation<NavigationProp>();
 
