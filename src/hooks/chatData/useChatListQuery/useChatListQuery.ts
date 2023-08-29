@@ -20,6 +20,8 @@ import { reorderChatRoom, transformRawChatRoom } from '../utils';
 import type {
   ArchivedQueryArgs,
   ArchivedQueryResult,
+  DeletedQueryArgs,
+  DeletedQueryResult,
   FriendsQueryArgs,
   FriendsQueryResult,
   MnOChatRoom,
@@ -35,15 +37,17 @@ const REQUEST_RETRY_COUNT: number =
 function useChatListQuery(args: ArchivedQueryArgs): ArchivedQueryResult;
 function useChatListQuery(args: FriendsQueryArgs): FriendsQueryResult;
 function useChatListQuery(args: MnOQueryArgs): MnOQueryResult;
+function useChatListQuery(args: DeletedQueryArgs): DeletedQueryResult;
 function useChatListQuery({
   chatListType,
   onError,
   chatRoomType,
   ...options
-}: ArchivedQueryArgs | FriendsQueryArgs | MnOQueryArgs):
+}: ArchivedQueryArgs | FriendsQueryArgs | MnOQueryArgs | DeletedQueryArgs):
   | ArchivedQueryResult
   | FriendsQueryResult
-  | MnOQueryResult {
+  | MnOQueryResult
+  | DeletedQueryResult {
   const { isSignedIn } = useSignInStatus();
   const { data: userId } = useUserDetailsQuery({
     select: (userDetails) => userDetails.userId,
@@ -225,6 +229,31 @@ function useChatListQuery({
                 break;
               }
               case 'matchesAndOutreach': {
+                if (!isArchiveRoom) {
+                  const queryData =
+                    queryClient.getQueryData<MnOChatRoom[]>(queryKey);
+
+                  const updatedRoom = parseMnOChatRoom(updatedRoomRaw);
+                  const reorderedList = reorderChatRoom(
+                    updatedRoom,
+                    queryData ?? []
+                  );
+
+                  await writeChatroomsToDb({
+                    database,
+                    chatrooms: reorderedList,
+                    chatListType: chatListType,
+                    queryType: chatRoomTypeValue,
+                    userId: userId,
+                  });
+                  queryClient.setQueryData<MnOChatRoom[]>(queryKey, () => {
+                    return reorderedList;
+                  });
+                }
+
+                break;
+              }
+              case 'deleted': {
                 if (!isArchiveRoom) {
                   const queryData =
                     queryClient.getQueryData<MnOChatRoom[]>(queryKey);

@@ -27,6 +27,12 @@ type MnOQueryArgs = BaseArgs<FriendChatRoom> & {
 };
 type MnOQueryResult = UseQueryResult<MnOChatRoom[]>;
 
+type DeletedQueryArgs = BaseArgs<FriendChatRoom> & {
+  chatListType: 'deleted';
+};
+
+type DeletedQueryResult = UseQueryResult<MnOChatRoom[]>;
+
 export type {
   ArchivedQueryArgs,
   ArchivedQueryResult,
@@ -35,4 +41,6 @@ export type {
   MnOChatRoom,
   MnOQueryArgs,
   MnOQueryResult,
+  DeletedQueryArgs,
+  DeletedQueryResult,
 };

@@ -65,8 +65,4 @@ export const NotificationHandler = async ({
     onMessage(remoteMessage);
     console.log('foreground', remoteMessage);
   });
-
-  messaging().setBackgroundMessageHandler(async (remoteMessage) => {
-    console.log('Message handled in the background!', remoteMessage);
-  });
 };

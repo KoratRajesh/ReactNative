@@ -81,6 +81,8 @@ interface ChatRoomRaw {
    * given user.
    */
   users: ChatRoomUserRaw[];
+
+  is_deleted?: boolean;
 }
 
 export type { ChatRoomRaw };
