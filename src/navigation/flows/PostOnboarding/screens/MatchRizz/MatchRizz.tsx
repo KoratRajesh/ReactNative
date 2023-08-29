@@ -155,7 +155,7 @@ const MatchRizz = ({ navigation, route }: Props) => {
   };
 
   const reactToMatch = (compliment: Compliment) => {
-    if (!(availableItems && availableItems.itemsAvailable.compliment < 1)) {
+    if (availableItems && availableItems.itemsAvailable.compliment < 1) {
       logEvents('Rizz Purchase Screen Appeared');
       navigation.navigate('Monetization', {
         screen: 'Pricing',

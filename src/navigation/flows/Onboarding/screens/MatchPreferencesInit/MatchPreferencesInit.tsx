@@ -46,6 +46,12 @@ const MatchPreferencesInit = ({ navigation }: Props) => {
     }, 2000);
   }, []);
 
+  useEffect(() => {
+    navigation.addListener('beforeRemove', (e) => {
+      e.preventDefault();
+    });
+  }, [navigation]);
+
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -56,6 +62,7 @@ const MatchPreferencesInit = ({ navigation }: Props) => {
               <AnimatedStyledText
                 key="ending-text"
                 entering={FadeInDown}
+                style={{ lineHeight: 30 }}
                 variant="h1"
               >
                 Everyone has a preference. What’s yours?

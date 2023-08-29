@@ -1,5 +1,5 @@
-import { useReducer } from 'react';
-import { View } from 'react-native';
+import { useReducer, useRef } from 'react';
+import { Modal, View } from 'react-native';
 
 import ContactsPermissionCard from '../ContactsPermissionCard';
 import DMSection from '../DMSection';
@@ -21,6 +21,8 @@ import styles from './styles';
 import type { Props } from './types';
 import type { ChatRoom } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import AnimatedLottieView from 'lottie-react-native';
+import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/components';
 
 const PeopleSectionGroup = ({ data, onContactsOpen, onSubmit }: Props) => {
   const { data: chatRooms } = useChatListQuery({
@@ -50,7 +52,17 @@ const PeopleSectionGroup = ({ data, onContactsOpen, onSubmit }: Props) => {
   const hasSelectedContacts = selectedUsersCount > 0;
   const submitButtonLabel = `Send separately (${selectedUsersCount})`;
 
-  const { mutate } = useShareMemeMutation();
+  const loaderLottieRef = useRef<AnimatedLottieView>(null);
+
+  const { mutate, isLoading } = useShareMemeMutation({
+    onMutate: () => {
+      console.log('hey therererer');
+      setTimeout(() => {
+        console.log('time pass');
+      }, 300);
+    },
+  });
+
   const shareMemeWithSelectedUsers = () => {
     const textPlatformData = SHAREABLE_PLATFORM_LIST.find(
       (platform) => platform.name === 'Text'
@@ -162,6 +174,14 @@ const PeopleSectionGroup = ({ data, onContactsOpen, onSubmit }: Props) => {
           />
         </View>
       </Show>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isLoading}
+        onShow={() => loaderLottieRef.current?.play()}
+      >
+        <LoaderModal ref={loaderLottieRef} />
+      </Modal>
     </>
   );
 };

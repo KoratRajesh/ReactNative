@@ -20,11 +20,13 @@ import { dimensions } from '@foundation';
 
 import styles from './styles';
 
-import type { Props } from './types';
-import { useState } from 'react';
+import type { Props, SeedRef } from './types';
+import { useRef, useState } from 'react';
 
 import { QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { MemeSeed } from '@types';
+import RNToast from 'react-native-toast-message';
 
 const MemeVibeScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
@@ -32,18 +34,24 @@ const MemeVibeScreen = ({ navigation }: Props) => {
   const listStyle = { paddingBottom: Math.max(dimensions[20], bottom) };
   const [isPreferenceChanged, setIsPreferenceChanged] = useState(false);
 
-  // const specificSeedsSectionRef = useRef(null);
-  // const languageSeedsSectionRef = useRef(null);
-  // const categorySeedsSectionRef = useRef(null);
-  // const vibeSeedsSectionRef = useRef(null);
+  const specificSeedsSectionRef = useRef<SeedRef>(null);
+  const languageSeedsSectionRef = useRef<SeedRef>(null);
+  const categorySeedsSectionRef = useRef<SeedRef>(null);
+  const vibeSeedsSectionRef = useRef<SeedRef>(null);
 
   const queryClient = useQueryClient();
-  // const { refetch } = useSwipeableContent({
-  //   refetchOnWindowFocus: false,
-  //   refetchOnMount: false,
-  // });
 
   const navigateToPreviousScreen = () => {
+    const selectedVibeSeeds =
+      vibeSeedsSectionRef.current?.getSelectedSeeds() as Map<number, MemeSeed>;
+    if (selectedVibeSeeds.size < 3) {
+      RNToast.show({
+        text1: 'Please select at least 3 vibe seeds',
+        type: 'error',
+        position: 'bottom',
+      });
+      return;
+    }
     if (navigation.canGoBack()) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MemeVibe,
@@ -57,7 +65,6 @@ const MemeVibeScreen = ({ navigation }: Props) => {
         queryClient.invalidateQueries({
           queryKey: QueryKeyGenerator.SwipeableMemes(),
         });
-        // refetch();
       }
       navigation.goBack();
     }
@@ -70,7 +77,7 @@ const MemeVibeScreen = ({ navigation }: Props) => {
           <View style={styles.headerRow}>
             <View style={styles.title}>
               <TopNavIconButton
-                icon={<CrossIcon size={dimensions[4]} />}
+                icon={<CrossIcon size={dimensions[5]} />}
                 size="md"
                 onPress={navigateToPreviousScreen}
               />
@@ -79,14 +86,20 @@ const MemeVibeScreen = ({ navigation }: Props) => {
           </View>
 
           <ScrollView contentContainerStyle={[styles.list, listStyle]}>
-            <VibeSeedsSection setIsPreferenceChanged={setIsPreferenceChanged} />
+            <VibeSeedsSection
+              ref={vibeSeedsSectionRef}
+              setIsPreferenceChanged={setIsPreferenceChanged}
+            />
             <SpecificSeedsSection
+              ref={specificSeedsSectionRef}
               setIsPreferenceChanged={setIsPreferenceChanged}
             />
             <LanguageSeedsSection
+              ref={languageSeedsSectionRef}
               setIsPreferenceChanged={setIsPreferenceChanged}
             />
             <CategorySeedsSection
+              ref={categorySeedsSectionRef}
               setIsPreferenceChanged={setIsPreferenceChanged}
             />
           </ScrollView>

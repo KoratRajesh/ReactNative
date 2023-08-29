@@ -65,6 +65,7 @@ const LoadingFallback = ({ onProceed }: Props) => {
             <AnimatedStyledText
               key="ending-text"
               entering={FadeInDown}
+              style={{ lineHeight: 30 }}
               variant="h1"
             >
               So we can suggest potential matches to you

@@ -104,14 +104,14 @@ const IconPath = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
         stroke={color}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth="1.6"
+        strokeWidth="2"
       />
       <Path
         d="M22.4 8.8L17 14.2M17 8.8l5.4 5.4"
         stroke={color}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth="1.62"
+        strokeWidth="2"
       />
     </>
   );

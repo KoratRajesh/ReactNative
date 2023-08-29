@@ -466,7 +466,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
           </View>
           <Show when={!!isUgcEnabled}>
             <TopNavIconButton
-              icon={<PlusIcon color={colors.steelBlue} size={dimensions[4]} />}
+              icon={<PlusIcon color={colors.steelBlue} size={dimensions[5]} />}
               onPress={onPressPlusIcon}
             />
           </Show>

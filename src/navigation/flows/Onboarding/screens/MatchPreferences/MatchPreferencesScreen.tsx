@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { OutlinedText, ScreenFrame, WavyBottomSheetHost } from '@components';
+import { ScreenFrame, WavyBottomSheetHost } from '@components';
 import { ProfileProgressBar } from '../../components';
 import { Form } from './components';
 
@@ -31,9 +31,6 @@ const MatchPreferencesScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
-        <OutlinedText shadowVariant="lg" variant="h2-pro">
-          MY PROFILE
-        </OutlinedText>
         <View style={styles.innerWrapper}>
           <ProfileProgressBar />
           <Form

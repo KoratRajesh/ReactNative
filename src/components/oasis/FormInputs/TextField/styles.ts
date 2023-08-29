@@ -7,6 +7,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[1],
+    paddingRight: 20,
   },
   feedbackText: { color: colors.cinnabarRed },
   wrapper: {

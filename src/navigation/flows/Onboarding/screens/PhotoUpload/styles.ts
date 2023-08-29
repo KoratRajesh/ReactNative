@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
     width: dimensions[7],
   },
   text: {
-    color: colors.onyx,
+    color: colors.onyxBlue,
     flexWrap: 'wrap',
     flex: 1,
   },

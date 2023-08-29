@@ -1,4 +1,4 @@
-import { useReducer } from 'react';
+import { useEffect, useReducer } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -29,6 +29,11 @@ const MemeVibeScreen = ({ navigation }: Props) => {
   };
 
   const [hasStartedForm, markFormAsStarted] = useReducer(() => true, false);
+  useEffect(() => {
+    navigation.addListener('beforeRemove', (e) => {
+      e.preventDefault();
+    });
+  }, [navigation]);
 
   return (
     <ScreenFrame>
