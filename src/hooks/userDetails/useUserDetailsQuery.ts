@@ -107,6 +107,10 @@ const saveUserDataToStorage = (data: UserProfile) => {
     UserInfoStorageKeys.UserMedia,
     JSON.stringify(data.userMedia)
   );
+  primitiveStorage.set(
+    UserInfoStorageKeys.UserLoginMethod,
+    data.userLoginMethod
+  );
 };
 
 /**
@@ -146,6 +150,7 @@ const getUserDataFromStorage = () => {
     shouldForceVerify: false,
     city: '',
     state: '',
+    userLoginMethod: '',
   };
 
   if (primitiveStorage.contains(UserInfoStorageKeys.Dob)) {
@@ -210,6 +215,11 @@ const getUserDataFromStorage = () => {
   if (primitiveStorage.contains(UserInfoStorageKeys.UserMedia)) {
     userData.userMedia = JSON.parse(
       primitiveStorage.getString(UserInfoStorageKeys.UserMedia) as string
+    );
+  }
+  if (primitiveStorage.contains(UserInfoStorageKeys.UserLoginMethod)) {
+    userData.userLoginMethod = JSON.parse(
+      primitiveStorage.getString(UserInfoStorageKeys.UserLoginMethod) as string
     );
   }
 

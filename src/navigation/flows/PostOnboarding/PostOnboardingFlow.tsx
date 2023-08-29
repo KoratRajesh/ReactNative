@@ -19,6 +19,7 @@ import {
   UGCScreen,
   SharedScreen,
   MatchRizzScreen,
+  PersonalSettingsScreen,
 } from './screens';
 /**
  *
@@ -446,6 +447,10 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={SettingsScreen}
             name="Settings"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={PersonalSettingsScreen}
+            name="PersonalSettings"
           />
           <PostOnboardingFlowStack.Screen
             component={UserProfileScreen}

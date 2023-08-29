@@ -11,6 +11,7 @@ export enum UserInfoStorageKeys {
   FirstName = 'user.firstName',
   Gender = 'user.gender',
   MatchWithMaxAge = 'user.matchWithMaxAge',
+  UserLoginMethod = 'user.userLoginMethod',
   MatchWithMinAge = 'user.matchWithMinAge',
   MatchWithGenders = 'user.matchWithGenders',
   ProfilePhoto = 'user.profilePhoto',

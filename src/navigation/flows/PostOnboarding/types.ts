@@ -82,6 +82,7 @@ type PostOnboardingFlowStackParamList = {
   };
   Monetization: NavigatorScreenParams<MonetizationFlowStackParamList>;
   SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };
+  PersonalSettings: undefined;
 };
 
 export { PostOnboardingFlowRoutes };

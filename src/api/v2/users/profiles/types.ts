@@ -111,6 +111,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   active_matches: number;
   bio_prompt_asset: string;
   country_code: string;
+  user_login_method: string;
   dob_ts: string;
   id: number;
   is_complete: boolean;

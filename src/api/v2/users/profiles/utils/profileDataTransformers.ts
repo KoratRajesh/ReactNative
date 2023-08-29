@@ -104,6 +104,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     verificationState: data.verification_state,
     city: data.city,
     state: data.state,
+    userLoginMethod: data.user_login_method,
     hasAnySuccessfulProfileVerification:
       data.has_any_successful_profile_verification,
     badges: data.badges.map((badge) => {
