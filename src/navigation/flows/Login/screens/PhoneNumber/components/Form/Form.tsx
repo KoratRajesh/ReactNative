@@ -101,9 +101,11 @@ const Form = ({ onSubmit }: Props) => {
       </View>
 
       <BaseButton
-        isDisabled={number.length !== NUMBER_LENGTH}
         isLoading={signingInData.isSavingNumber}
         label="Continue"
+        isDisabled={
+          number.length !== NUMBER_LENGTH || signingInData.isSavingNumber
+        }
         onPress={saveNumber}
       />
     </View>
