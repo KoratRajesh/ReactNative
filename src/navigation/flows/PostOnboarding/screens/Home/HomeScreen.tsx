@@ -26,7 +26,6 @@ import {
   useChatListQuery,
   useInterventionDataQuery,
   useMatchSuggestionsQuery,
-  useUserDetailsQuery,
 } from '@hooks';
 
 import styles from './styles';
@@ -114,45 +113,19 @@ const HomeScreen = ({ navigation }: Props) => {
     textReviewRef.current?.present();
   };
 
-  const { checkRouting, setCheckRouting } = useLocation();
-
-  const { data: isWhitelistedUser } = useUserDetailsQuery({
-    select: (data) => data.isWhitelistedUser,
-    notifyOnChangeProps: ['data'],
-  });
+  const { userRegion } = useLocation();
 
   const onPressBack = () => {
     textReviewRef.current?.dismiss();
   };
 
   const checkWhitelistedRouting = useCallback(() => {
-    if (checkRouting) {
-      if (!navigation.getState()) return;
-      setCheckRouting(false);
-      if (!(isWhitelistedUser ?? true)) {
-        navigation.reset({
-          index: 0,
-          routes: [
-            {
-              name: 'Invite',
-            },
-          ],
-        });
-      } else {
-        const { routes } = navigation.getState();
-        if (routes[routes.length - 1].name === 'Invite') {
-          navigation.reset({
-            index: 0,
-            routes: [
-              {
-                name: 'Home',
-              },
-            ],
-          });
-        }
+    if (userRegion) {
+      if (userRegion.case == 'TG_TO_NON_TG' || userRegion.case == 'TG_TO_TG') {
+        navigation.navigate('OtherTGLocations', { userRegion });
       }
     }
-  }, [checkRouting, isWhitelistedUser, navigation, setCheckRouting]);
+  }, [navigation, userRegion]);
 
   useEffect(() => {
     checkWhitelistedRouting();

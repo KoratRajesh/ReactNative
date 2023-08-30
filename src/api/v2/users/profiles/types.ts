@@ -241,11 +241,23 @@ interface SaveUserProfileAPIPayload extends BasePayload {
   userData: SaveUserProfileAPIInputData;
 }
 
+interface UserMoveRegionRaw {
+  current_city: string;
+  match_city: string;
+  case: 'TG_TO_TG' | 'TG_TO_NON_TG' | 'NA' | 'IN_TG' | 'NOT_IN_TG';
+}
+
+interface UserMoveRegion {
+  currentCity: string;
+  matchCity: string;
+  case: 'TG_TO_TG' | 'TG_TO_NON_TG' | 'NA' | 'IN_TG' | 'NOT_IN_TG';
+}
+
 interface SaveUserProfileAPIResponse {
   review_state: string;
   is_new_profile_complete: boolean;
   is_profile_verified: boolean;
-
+  user_moves_region: UserMoveRegionRaw;
   verification_state: string;
 }
 
@@ -253,6 +265,7 @@ type SaveUserProfileAPI = (payload: SaveUserProfileAPIPayload) => Promise<{
   reviewState: ReviewState;
   verificationState: string;
   isProfileVerified: boolean;
+  userMoveRegion: UserMoveRegion;
 }>;
 
 export type {
@@ -269,4 +282,5 @@ export type {
   UserProfilePayloadData,
   WatchlistItemRawData,
   WatchlistPayloadData,
+  UserMoveRegion,
 };

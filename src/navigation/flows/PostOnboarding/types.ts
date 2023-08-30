@@ -13,6 +13,7 @@ import type { ChatRoom } from '@types';
 import { InviteFlowStackParamList } from './screens/InviteFlow';
 import { ScrollToComponent } from './screens/MatchRizz/types';
 import { MonetizationFlowStackParamList } from './screens/Monetization';
+import { UserMoveRegion } from '@api/v2/users/profiles/types';
 
 const PostOnboardingFlowRoutes = [
   'AllChats',
@@ -82,6 +83,7 @@ type PostOnboardingFlowStackParamList = {
   };
   Monetization: NavigatorScreenParams<MonetizationFlowStackParamList>;
   SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };
+  OtherTGLocations: { userRegion: UserMoveRegion };
   PersonalSettings: undefined;
 };
 
