@@ -68,7 +68,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
               backgroundColor: colors.blueL5,
               padding: 16,
               flexDirection: 'row',
-              gap: 12,
+              gap: 8,
               alignItems: 'center',
             }}
           >

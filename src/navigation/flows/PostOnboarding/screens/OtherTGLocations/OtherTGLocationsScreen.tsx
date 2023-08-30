@@ -38,7 +38,9 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
         />
         <View style={styles.footerCard}>
           <StyledText variant="h4">
-            We will show you people from your city
+            {route.params.userRegion.case !== 'TG_TO_NON_TG'
+              ? `We will show you people from your city`
+              : `We will continue showing you people from`}
           </StyledText>
           <View style={styles.footerLocationWrapper}>
             <LocationIcon
@@ -51,7 +53,7 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
           </View>
           <View style={styles.buttonWrapper}>
             <BaseButton
-              label="Okay, got it!"
+              label="Okay, got it"
               onPress={() =>
                 navigation.navigate('Home', { screen: 'MemeSwipe' })
               }
