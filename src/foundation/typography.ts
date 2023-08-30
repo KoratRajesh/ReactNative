@@ -21,6 +21,12 @@ const textVariants = {
     letterSpacing: 0.25,
     lineHeight: 44,
   },
+  'a1-black': {
+    fontSize: 28,
+    fontFamily: GTMaruFont.Black,
+    letterSpacing: 0.25,
+    lineHeight: 44,
+  },
   h1: {
     fontSize: 24,
     fontFamily: GTMaruFont.Bold,
@@ -37,7 +43,7 @@ const textVariants = {
     fontSize: 20,
     fontFamily: GTMaruFont.Bold,
     letterSpacing: 0,
-    lineHeight: 23,
+    lineHeight: 28,
   },
   'h2-pro': {
     fontSize: 20,

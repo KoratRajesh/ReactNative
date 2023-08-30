@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
   AgeFormScreen,
+  LocationBlockerScreen,
   MatchPreferencesInitScreen,
   MatchPreferencesScreen,
   MemeLanguageScreen,
@@ -10,6 +11,7 @@ import {
   MemeVibeScreen,
   NameGenderFormScreen,
   OnboardingInitScreen,
+  OnboardingLocationScreen,
   PermissionsScreen,
   PhotoUploadScreen,
   ProfessionScreen,
@@ -47,9 +49,17 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     <ToastProvider toastComponent={Toast}>
       <FinishOnboardingProvider handler={onComplete}>
         <OnboardingFlowStack.Navigator
-          initialRouteName="OnboardingInit"
+          initialRouteName="OnboardingLocation"
           screenOptions={navigatorOptions}
         >
+          <OnboardingFlowStack.Screen
+            component={OnboardingLocationScreen}
+            name="OnboardingLocation"
+          />
+          <OnboardingFlowStack.Screen
+            component={LocationBlockerScreen}
+            name="LocationBlocker"
+          />
           <OnboardingFlowStack.Screen
             component={OnboardingInitScreen}
             name="OnboardingInit"
