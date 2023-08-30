@@ -86,7 +86,6 @@ const useInit = () => {
         if (!authToken) return;
         try {
           const data = await getInitData({ authToken: authToken });
-          console.log('init', data);
           client.setQueryData(QueryKeyGenerator.InitData(), data);
         } catch (e) {
           return;
