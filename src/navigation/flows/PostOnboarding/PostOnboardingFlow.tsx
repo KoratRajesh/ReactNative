@@ -20,6 +20,7 @@ import {
   SharedScreen,
   MatchRizzScreen,
   PersonalSettingsScreen,
+  OtherTGLocationsScreen,
 } from './screens';
 /**
  *
@@ -389,7 +390,7 @@ const PostOnboardingFlow = () => {
     <BottomSheetProvider>
       <ToastProvider toastComponent={Toast}>
         <PostOnboardingFlowStack.Navigator
-          initialRouteName={isWhitelistedUser ? 'Home' : 'Invite'}
+          initialRouteName={'Home'}
           screenOptions={navigatorOptions}
         >
           <PostOnboardingFlowStack.Screen
@@ -459,6 +460,10 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={InviteFlowScreen}
             name="Invite"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={OtherTGLocationsScreen}
+            name="OtherTGLocations"
           />
           <PostOnboardingFlowStack.Screen
             component={ProfileVerificationScreen}

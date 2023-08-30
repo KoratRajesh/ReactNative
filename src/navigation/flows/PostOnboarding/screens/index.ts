@@ -11,7 +11,7 @@ export { default as SettingsScreen } from './Settings';
 export { default as UserProfileScreen } from './UserProfile';
 export { default as PersonalSettingsScreen } from './PersonalSettings';
 export { default as ProfileVerificationScreen } from './ProfileVerification';
-
+export { default as OtherTGLocationsScreen } from './OtherTGLocations';
 export { default as InviteFlowScreen } from './InviteFlow';
 export { default as UGCScreen } from './UGC';
 export { default as SharedScreen } from './Shared';
