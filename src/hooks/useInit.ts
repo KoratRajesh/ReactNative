@@ -19,10 +19,10 @@ import {
   useFetchUgcTags,
   useFetchProducts,
   useFetchAvailableItems,
+  useWelcomeApiMutation,
 } from '@hooks';
 
 import { AnalyticsManager, EventEnum } from '@managers';
-import useWelcomeApiMutation from './metaData/useWelcomeApiMutation';
 import { getDeviceKey, QueryKeyGenerator } from '@utils';
 import { endConnection, initConnection } from 'react-native-iap';
 import { useQueryClient } from '@providers';
