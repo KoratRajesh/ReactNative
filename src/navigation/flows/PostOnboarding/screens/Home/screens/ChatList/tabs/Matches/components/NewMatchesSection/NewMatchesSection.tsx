@@ -45,7 +45,8 @@ const NewMatchesSection = () => {
         Q.and(
           Q.where('type', Q.oneOf(['MATCH', 'OUTREACH'])),
           Q.where('is_archived', false),
-          Q.where('last_message_details', Q.eq(null))
+          Q.where('last_message_details', Q.eq(null)),
+          Q.where('is_deleted', Q.notEq(true))
         )
       )
       .then((chatrooms) => {
@@ -110,13 +111,13 @@ const NewMatchesSection = () => {
   }, []);
 
   return (
-    <Show when={(chatList?.length ?? 0) > 0}>
+    <Show when={(data?.length ?? 0) > 0}>
       <View style={styles.wrapper}>
         <View style={styles.headingWrapper}>
           <View style={styles.titleWrapper}>
             <StyledText style={styles.heading} variant="h4">
               {`New Matches ` +
-                (isChatAvailable ? `(` + chatList?.length + `)` : '')}
+                (isChatAvailable ? `(` + data?.length + `)` : '')}
             </StyledText>
             {/* <Show when={isChatAvailable}> */}
             {/* <View style={styles.countBadge}> */}

@@ -1,7 +1,7 @@
 import { appSchema, tableSchema } from '@nozbe/watermelondb';
 
 const schema = appSchema({
-  version: 1,
+  version: 2,
   tables: [
     tableSchema({
       name: 'chatrooms',
@@ -12,6 +12,7 @@ const schema = appSchema({
         { name: 'type', type: 'string' },
         { name: 'is_archived', type: 'boolean' },
         { name: 'last_message_details', type: 'string', isOptional: true },
+        { name: 'is_deleted', type: 'boolean', isOptional: true },
       ],
     }),
     tableSchema({

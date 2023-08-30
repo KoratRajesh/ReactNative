@@ -6,7 +6,7 @@ import { ChatRoom } from '@types';
 interface Props {
   database: Database;
   chatrooms: ChatRoom[];
-  chatListType: 'archived' | 'friends' | 'matchesAndOutreach';
+  chatListType: 'archived' | 'friends' | 'matchesAndOutreach' | 'deleted';
   queryType: 'empty' | 'nonEmpty' | 'both';
   userId: number;
 }
@@ -31,6 +31,7 @@ const writeChatroomsToDb = async ({
             chatroom.lastMessageTime =
               room.lastMessageDetails?.createdAt ?? null;
             chatroom.type = room.type;
+            chatroom.isDeleted = room.isDeleted ?? false;
             chatroom.isArchived = chatListType === 'archived';
             if (room.lastMessageDetails) {
               chatroom.lastMessageDetails = JSON.stringify(
@@ -52,6 +53,7 @@ const writeChatroomsToDb = async ({
             chatroom.lastMessageTime =
               room.lastMessageDetails?.createdAt ?? null;
             chatroom.type = room.type;
+            chatroom.isDeleted = room.isDeleted ?? false;
             chatroom.isArchived = chatListType === 'archived';
             if (room.lastMessageDetails) {
               chatroom.lastMessageDetails = JSON.stringify(

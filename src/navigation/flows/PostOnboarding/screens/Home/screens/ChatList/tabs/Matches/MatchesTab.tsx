@@ -4,7 +4,11 @@ import { useChatListQuery } from '@hooks';
 import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
-import { ConversationsSection, NewMatchesSection } from './components';
+import {
+  ConversationsSection,
+  DeletedUsersSection,
+  NewMatchesSection,
+} from './components';
 
 import styles from './styles';
 
@@ -33,6 +37,12 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'empty',
   });
+
+  const { data: deleted } = useChatListQuery({
+    chatListType: 'deleted',
+    chatRoomType: 'both',
+  });
+
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
@@ -51,7 +61,6 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
       }
     >
       <Show
-        when={!(nonEmpty?.length === 0 && empty?.length === 0)}
         fallback={
           <View
             style={{
@@ -99,10 +108,18 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
             </View>
           </View>
         }
+        when={
+          !(
+            nonEmpty?.length === 0 &&
+            empty?.length === 0 &&
+            deleted?.length === 0
+          )
+        }
       >
         <>
           <NewMatchesSection />
           <ConversationsSection maxVisibleCount={maxVisibleConversations} />
+          <DeletedUsersSection />
         </>
       </Show>
     </ScrollView>

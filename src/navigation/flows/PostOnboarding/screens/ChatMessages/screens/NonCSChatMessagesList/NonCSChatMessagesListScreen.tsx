@@ -98,6 +98,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     ? 'matchesAndOutreach'
     : 'friends';
 
+  const isDeleted = data?.isDeleted ?? false;
+
   const roomType = data?.lastMessageDetails != null ? 'nonEmpty' : 'empty';
 
   const onPressArchive = (from: 'Bottom Sheet' | 'Top bar') => {
@@ -248,22 +250,32 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <View style={[styles.wrapper, wrapperStyle]}>
           <View style={styles.headerWrapper}>
             <MessagesPageHeader
-              avatarUrl={avatarUrl}
-              name={name}
+              name={isDeleted ? 'Deleted User' : name}
+              avatarUrl={
+                isDeleted
+                  ? require('@images/meme-swipe-screen/contact-icon.webp')
+                  : avatarUrl
+              }
               rightButton={
-                <TopNavIconButton
-                  size="md"
-                  icon={
-                    <MenuHorizontalIcon
-                      color={colors.tfBlue}
-                      size={dimensions[4]}
-                    />
-                  }
-                  onPress={() => bottomMenuSheetRef.current?.present()}
-                />
+                isDeleted ? null : (
+                  <TopNavIconButton
+                    size="md"
+                    icon={
+                      <MenuHorizontalIcon
+                        color={colors.tfBlue}
+                        size={dimensions[4]}
+                      />
+                    }
+                    onPress={() => bottomMenuSheetRef.current?.present()}
+                  />
+                )
               }
               onBackPress={navigateToPrevScreen}
-              onProfilePress={() => navigateToMatchProfileScreen('Top bar')}
+              onProfilePress={() => {
+                if (!isDeleted) {
+                  navigateToMatchProfileScreen('Top bar');
+                }
+              }}
             />
           </View>
           <KeyboardAdjustableFrame style={styles.keyboardFrame}>
@@ -286,22 +298,24 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               otherUserName={otherUserData?.firstName ?? ''}
               selfId={selfUserId}
             />
-            <Show
-              fallback={
-                <SuspiciousActivityPrompt
-                  onClickIgnore={onClickIgnore}
-                  onClickReport={onReportCatfish}
-                />
-              }
-              when={
-                !(
-                  (selfUserData &&
-                    selfUserData[0].showSuspiciousActivityPrompt) ??
-                  false
-                )
-              }
-            >
-              <InputBox chatRoomId={chatRoomId} selfUserId={selfUserId} />
+            <Show when={!isDeleted}>
+              <Show
+                fallback={
+                  <SuspiciousActivityPrompt
+                    onClickIgnore={onClickIgnore}
+                    onClickReport={onReportCatfish}
+                  />
+                }
+                when={
+                  !(
+                    (selfUserData &&
+                      selfUserData[0].showSuspiciousActivityPrompt) ??
+                    false
+                  )
+                }
+              >
+                <InputBox chatRoomId={chatRoomId} selfUserId={selfUserId} />
+              </Show>
             </Show>
           </KeyboardAdjustableFrame>
         </View>

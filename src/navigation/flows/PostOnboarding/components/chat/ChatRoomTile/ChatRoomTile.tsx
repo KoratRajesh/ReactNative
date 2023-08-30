@@ -19,6 +19,7 @@ const ChatRoomTile = ({
   name,
   profilePicUrl,
   isUnread,
+  isDeleted,
 }: Props) => {
   /**
    * TODO: Handle the following cases
@@ -44,6 +45,9 @@ const ChatRoomTile = ({
         break;
     }
   }
+  if (lastMessageDetails?.isDeleted) {
+    lastMessageLabel = 'This message was deleted';
+  }
 
   const renderedTimestamp = parseLastMessageTime(
     lastMessageDetails?.updatedAt ?? createdAtTimestamp
@@ -58,6 +62,10 @@ const ChatRoomTile = ({
     isTagVisible = true;
     tagColor = 'yellow';
     tagLabel = 'Reply';
+  }
+
+  if (isDeleted) {
+    isTagVisible = false;
   }
 
   return (

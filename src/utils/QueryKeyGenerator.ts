@@ -6,7 +6,7 @@ const QueryKeyGenerator = {
   ChatRoom: (roomId: ChatRoom['chatRoomId']) => ['chatRoom', roomId],
   AllChatRoomList: () => ['chatRoom', 'list'],
   ChatRoomList: (
-    listType: 'archived' | 'matchesAndOutreach' | 'friends',
+    listType: 'archived' | 'matchesAndOutreach' | 'friends' | 'deleted',
     roomType: 'empty' | 'nonEmpty' | 'both'
   ) => ['chatRoom', 'list', listType, roomType],
   AllChatMessages: () => ['chatMessages'],

@@ -11,4 +11,5 @@ export default class Chatroom extends Model {
   @text('type') type;
   @field('is_archived') isArchived;
   @json('last_message_details', sanitizeChatroom) lastMessageDetails;
+  @field('is_deleted') isDeleted;
 }
