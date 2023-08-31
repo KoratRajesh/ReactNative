@@ -119,7 +119,7 @@ const DescriptionInput = forwardRef<TextInput, Props>(
       borderColor,
       placeholderColor,
       color: textColor,
-    } = states['v1'][inputState];
+    } = states['experimental'][inputState];
 
     const wrapperStyle = useAnimatedStyle(() => {
       return {

@@ -73,11 +73,9 @@ const FeedbackBottomSheetContent = ({ onBackPress, onSubmit }: Props) => {
       </View>
 
       <BaseButton
-        backgroundColor={colors.flashWhite}
-        disabledBackgroundColor={colors.flashWhiteExtraLight}
         isDisabled={isDisabled}
         label="Delete my account"
-        pressedBackgroundColor={colors.flashWhiteLight}
+        variant="white"
         icon={
           <Show fallback={<ActivityIndicator />} when={!isDeleting}>
             <DeleteIcon

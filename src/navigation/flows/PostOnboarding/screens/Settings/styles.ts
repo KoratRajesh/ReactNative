@@ -2,41 +2,42 @@ import { StyleSheet } from 'react-native';
 
 import { dimensions, gridSystem } from '@foundation';
 
+const TITLE_COLOR = '#587B92';
+
 const styles = StyleSheet.create({
-  bottomContainer: {
-    alignItems: 'center',
-    paddingTop: dimensions[8],
+  doge: {
+    aspectRatio: 1 / 1,
+    height: dimensions[13],
   },
-  footer: {
-    alignItems: 'flex-start',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: dimensions[4],
+  footerCard: {
+    gap: dimensions[3],
+    paddingBottom: dimensions[8],
+    paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[6],
+  },
+  footerDoodle: {
+    ...StyleSheet.absoluteFillObject,
+    opacity: 0.7,
   },
   headerRow: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[5],
     justifyContent: 'space-between',
+    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     position: 'relative',
-  },
-  logo: {
-    alignSelf: 'center',
-    aspectRatio: 1 / 1,
-    height: dimensions[24],
-    position: 'relative',
-    width: dimensions[24],
   },
   scrollWrapper: { gap: dimensions[6] },
+  title: { color: TITLE_COLOR },
   titleAlign: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
   },
+
   wrapper: {
     flex: 1,
     gap: dimensions[4],
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     position: 'relative',
   },
 });

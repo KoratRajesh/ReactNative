@@ -5,14 +5,13 @@ import { BaseButton, StyledText, TextField } from '@components';
 import CountryCodeText from '../CountryCodeText';
 
 import { useOTPConfirmationSetter } from '../../../../providers';
-import { useAuth, useWelcomeApiQuery } from '@hooks';
+import { useAuth, useWelcomeApiQuery, useWelcomeApiMutation } from '@hooks';
 
 import { getDeviceKey, Logger } from '@utils';
 
 import styles from './styles';
 
 import type { Props } from './types';
-import useWelcomeApiMutation from '@hooks/metaData/useWelcomeApiMutation';
 
 const NUMBER_LENGTH = 10;
 
@@ -101,9 +100,11 @@ const Form = ({ onSubmit }: Props) => {
       </View>
 
       <BaseButton
-        isDisabled={number.length !== NUMBER_LENGTH}
         isLoading={signingInData.isSavingNumber}
         label="Continue"
+        isDisabled={
+          number.length !== NUMBER_LENGTH || signingInData.isSavingNumber
+        }
         onPress={saveNumber}
       />
     </View>

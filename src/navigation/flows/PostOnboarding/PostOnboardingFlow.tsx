@@ -19,6 +19,9 @@ import {
   UGCScreen,
   SharedScreen,
   MatchRizzScreen,
+  PersonalSettingsScreen,
+  OtherTGLocationsScreen,
+  LocationBlockerScreen,
 } from './screens';
 /**
  *
@@ -388,7 +391,7 @@ const PostOnboardingFlow = () => {
     <BottomSheetProvider>
       <ToastProvider toastComponent={Toast}>
         <PostOnboardingFlowStack.Navigator
-          initialRouteName={isWhitelistedUser ? 'Home' : 'Invite'}
+          initialRouteName={'Home'}
           screenOptions={navigatorOptions}
         >
           <PostOnboardingFlowStack.Screen
@@ -448,12 +451,27 @@ const PostOnboardingFlow = () => {
             name="Settings"
           />
           <PostOnboardingFlowStack.Screen
+            component={PersonalSettingsScreen}
+            name="PersonalSettings"
+          />
+          <PostOnboardingFlowStack.Screen
             component={UserProfileScreen}
             name="UserProfile"
           />
           <PostOnboardingFlowStack.Screen
             component={InviteFlowScreen}
             name="Invite"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={OtherTGLocationsScreen}
+            name="OtherTGLocations"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={LocationBlockerScreen}
+            name="LocationBlocker"
+            options={{
+              gestureEnabled: false,
+            }}
           />
           <PostOnboardingFlowStack.Screen
             component={ProfileVerificationScreen}

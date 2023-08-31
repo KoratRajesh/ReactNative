@@ -25,6 +25,7 @@ export { default as ProfileIcon } from './Profile';
 export { default as ReplyIcon } from './Reply';
 export { default as RestoreIcon } from './Restore';
 export { default as SearchIcon } from './Search';
+export { default as SettingsIcon } from './Settings';
 export { default as ShareIcon } from './Share';
 export { default as SoundIcon } from './Sound';
 export { default as ThunderBoltIcon } from './ThunderBolt';

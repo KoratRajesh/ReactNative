@@ -102,7 +102,7 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
           </Show>
         </Show>
       </View>
-      <Show when={!data.premiumDetails.autoRenewEnabled}>
+      <Show when={data.premiumDetails.autoRenewEnabled}>
         <View style={{ paddingHorizontal: 20, paddingBottom: 32 }}>
           <BaseButton
             label="Cancel Subscription"

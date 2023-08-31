@@ -17,7 +17,9 @@ const OnboardingInit = ({ navigation }: Props) => {
     <ScreenFrame>
       <View style={[styles.wrapper, contentWrapperStyle]}>
         <View style={styles.innerWrapperStyle}>
-          <OutlinedText variant="a1">{'Hi you,\nWe are Schmooze'}</OutlinedText>
+          <OutlinedText shadowVariant="lg" variant="a1">
+            {'Schmooze is live in your city!'}
+          </OutlinedText>
           <Image
             source={require('@gif/onboarding-screens/onboarding-hi.gif')}
             style={styles.image}

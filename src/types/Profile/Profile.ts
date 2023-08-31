@@ -67,6 +67,7 @@ interface UserProfile extends BaseProfile {
   hasAnySuccessfulProfileVerification: boolean;
   city: string;
   state: string;
+  userLoginMethod: string;
 }
 
 export type { MatchProfile, UserProfile };

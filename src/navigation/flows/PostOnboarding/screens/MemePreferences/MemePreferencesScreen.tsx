@@ -46,7 +46,7 @@ const MemeVibeScreen = ({ navigation }: Props) => {
       vibeSeedsSectionRef.current?.getSelectedSeeds() as Map<number, MemeSeed>;
     if (selectedVibeSeeds.size < 3) {
       RNToast.show({
-        text1: 'Please select at least 3 vibe seeds',
+        text1: 'Please select at least 3 topics',
         type: 'error',
         position: 'bottom',
       });

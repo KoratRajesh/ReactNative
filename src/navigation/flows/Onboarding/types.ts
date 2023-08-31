@@ -30,5 +30,7 @@ export type OnboardingFlowStackParamList = {
   PhotoUpload: undefined;
   Permissions: undefined;
   Profession: undefined;
+  OnboardingLocation: undefined;
   Schmoozer: { profilePic: string };
+  LocationBlocker: undefined;
 };

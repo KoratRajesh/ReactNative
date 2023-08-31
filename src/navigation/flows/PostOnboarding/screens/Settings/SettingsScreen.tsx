@@ -1,41 +1,29 @@
-import { Linking, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Constants from 'expo-constants';
 
 import {
+  SettingsIcon,
   BackWithShaftIcon,
   BottomSheetProvider,
   TopNavIconButton,
   ScreenFrame,
   StyledText,
-  TextButton,
   OutlinedText,
 } from '@components';
-import {
-  AccountActionButtons,
-  Form,
-  InviteFriendsCard,
-  PermissionsCard,
-} from './components';
+import { Form, InviteFriendsCard, PermissionsCard } from './components';
 
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import styles from './styles';
 
 import type { Props } from './types';
-import { useNavigationState } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
 
-const VERSION: string = Constants.expoConfig?.version ?? '';
-const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
-const PP_URL: string = Constants.expoConfig?.extra?.privacyPolicyUrl;
+const HEADER_GRADIENT = ['#0D476E', '#042337'];
 
 const SettingsScreen = ({ navigation }: Props) => {
-  const { bottom, top } = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(dimensions[12], top) };
-  const listStyle = { paddingBottom: Math.max(dimensions[5], bottom) };
-  const navigationState = useNavigationState((state) => state);
-  const previousRouteName =
-    navigationState.routes[navigationState.index - 1]?.name;
 
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
@@ -43,18 +31,8 @@ const SettingsScreen = ({ navigation }: Props) => {
     }
   };
 
-  const openTermsAndConditions = async () => {
-    const canOpenLink = await Linking.canOpenURL(TNC_URL);
-    if (canOpenLink) {
-      Linking.openURL(TNC_URL);
-    }
-  };
-
-  const openPrivacyPolicy = async () => {
-    const canOpenLink = await Linking.canOpenURL(PP_URL);
-    if (canOpenLink) {
-      Linking.openURL(PP_URL);
-    }
+  const navigateToPersonalSettingsScreen = () => {
+    navigation.navigate('PersonalSettings');
   };
 
   return (
@@ -71,47 +49,57 @@ const SettingsScreen = ({ navigation }: Props) => {
               />
               <OutlinedText variant="h2-pro">Preferences</OutlinedText>
             </View>
-            {previousRouteName === 'UserProfile' ? (
+            <TopNavIconButton
+              icon={<SettingsIcon size={dimensions[4]} />}
+              size="md"
+              onPress={navigateToPersonalSettingsScreen}
+            />
+
+            {/* {previousRouteName === 'UserProfile' ? (
               <AccountActionButtons />
-            ) : null}
+            ) : null} */}
           </View>
           <ScrollView
-            contentContainerStyle={[styles.scrollWrapper, listStyle]}
+            bounces={false}
+            contentContainerStyle={[styles.scrollWrapper]}
             showsVerticalScrollIndicator={false}
           >
             {/* Match Preferences Card */}
-            <Form />
-
+            <View style={{ paddingHorizontal: 20 }}>
+              <Form />
+            </View>
             {/* Permissions Card */}
-            <PermissionsCard />
-
+            <View style={{ paddingHorizontal: 20 }}>
+              <PermissionsCard />
+            </View>
             {/* Invite your friends card */}
-            <InviteFriendsCard />
-
-            {/* Bottom Logo */}
-            <View style={styles.bottomContainer}>
+            <View style={{ paddingHorizontal: 20 }}>
+              <InviteFriendsCard />
+            </View>
+            <LinearGradient colors={HEADER_GRADIENT} style={styles.footerCard}>
               <Image
-                contentFit="contain"
-                source={require('@images/UGCFlow/flyingDodge.webp')}
-                style={styles.logo}
+                source={require('@images/common/doodle-white.webp')}
+                style={styles.footerDoodle}
               />
-              <StyledText variant="c1-m">Version {VERSION}</StyledText>
-              <StyledText variant="c1-m">Laugh your way to love</StyledText>
-            </View>
-            <View style={styles.footer}>
-              <TextButton
-                colorScheme="black"
-                label="Terms & Conditions"
-                size="sm"
-                onPress={openTermsAndConditions}
+              <Image
+                source={require('@images/phone-number-screen/doge.webp')}
+                style={styles.doge}
               />
-              <TextButton
-                colorScheme="black"
-                label="Privacy Policy"
-                size="sm"
-                onPress={openPrivacyPolicy}
-              />
-            </View>
+              <View>
+                <StyledText style={styles.title} variant="h-ultra">
+                  swipe memes,
+                </StyledText>
+                <StyledText style={styles.title} variant="h-ultra">
+                  not people
+                </StyledText>
+                <StyledText
+                  style={{ color: colors.white, marginTop: 24 }}
+                  variant="b1-m"
+                >
+                  Made with sense of humor 🇮🇳
+                </StyledText>
+              </View>
+            </LinearGradient>
           </ScrollView>
         </View>
       </ScreenFrame>

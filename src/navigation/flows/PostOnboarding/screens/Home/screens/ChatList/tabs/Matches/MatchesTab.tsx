@@ -70,6 +70,7 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
           >
             <StyledText variant="b2-b">Conversations</StyledText>
             <Image
+              contentFit="contain"
               source={require('@images/chat-list-screen/loading.webp')}
               style={{
                 height: 130,

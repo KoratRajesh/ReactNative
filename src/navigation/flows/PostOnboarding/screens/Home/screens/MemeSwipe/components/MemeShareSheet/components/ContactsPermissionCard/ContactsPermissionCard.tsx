@@ -89,7 +89,7 @@ const ContactsPermissionCard = ({ onSharePress }: Props) => {
         />
       </View>
       <TextButton
-        colorScheme="purple"
+        colorScheme="blue"
         icon={<ForwardIcon size={dimensions[3]} />}
         label={buttonLabel}
         size="lg"

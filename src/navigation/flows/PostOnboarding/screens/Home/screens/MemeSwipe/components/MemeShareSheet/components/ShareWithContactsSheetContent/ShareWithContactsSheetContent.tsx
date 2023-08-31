@@ -72,10 +72,10 @@ const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
       if (contact.name) {
         selectedContactList.push({
           contactName: contact.name,
-          contactNo: contact.phoneNumbers?.[0].digits ?? '',
+          contactNo: contact.phoneNumbers?.[0].number ?? '',
         });
       } else {
-        contactWithoutNameList.push(contact.phoneNumbers?.[0].digits ?? '');
+        contactWithoutNameList.push(contact.phoneNumbers?.[0].number ?? '');
       }
     });
     AnalyticsManager.logEvent({

@@ -29,6 +29,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Easing } from 'react-native-reanimated';
 import { addScreenshotListener } from 'react-native-detector';
 import DeleteMemeModal from '@components/oasis/Modal/DeleteMemeModal';
+import { ReactNativeZoomableView } from '@openspacelabs/react-native-zoomable-view';
 
 const SingleMemeScreen = ({ navigation, route }: Props) => {
   const [isMuted, setIsMuted] = useState(false);
@@ -195,7 +196,18 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
               </Pressable>
             }
           >
-            <Image contentFit="contain" source={url} style={{ flex: 1 }} />
+            <ReactNativeZoomableView
+              contentHeight={300}
+              contentWidth={400}
+              maxZoom={30}
+              minZoom={1}
+            >
+              <Image
+                contentFit="contain"
+                source={url}
+                style={{ width: '100%', height: '100%' }}
+              />
+            </ReactNativeZoomableView>
           </Show>
           <View style={{ alignItems: 'center', marginTop: 44 }}>
             <Show when={id !== 0}>
