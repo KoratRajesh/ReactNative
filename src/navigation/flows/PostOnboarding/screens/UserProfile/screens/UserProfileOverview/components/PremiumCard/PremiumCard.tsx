@@ -30,7 +30,7 @@ const PremiumCard = ({ hasPremium = false, activeUntil }: Props) => {
       <View style={{ alignItems: 'center', gap: 8 }}>
         <OutlinedText variant="h3-pro">Schmooze Premium</OutlinedText>
         <Show
-          when={hasPremium || (user?.badges?.length ?? 0) > 0}
+          when={hasPremium}
           fallback={
             <StyledText style={styles.metaText} variant="b2-m">
               Get the best out of Schmooze with some exclusive features

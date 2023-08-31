@@ -93,9 +93,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
     }
   };
 
-  const { data: config } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-  });
+  const { data: config } = useFetchInitData({});
 
   const { data: overallConfig } = useFetchInitData();
 
@@ -103,7 +101,12 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     if (config) {
-      if (!!config && !config.earlyUserModalShown && percentComplete == 100) {
+      if (
+        !!config &&
+        !config.userAppConfig.earlyUserModalShown &&
+        percentComplete == 100 &&
+        config.isEarlyUserFlowEnabled
+      ) {
         mutateAsync({ earlyUserModalShown: true });
         setIsEarlyUserModalOpen(true);
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);

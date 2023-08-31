@@ -4,7 +4,7 @@ import { FlashList } from '@shopify/flash-list';
 import { Show } from '@components';
 import Message from '../Message';
 
-import { useChatMessagesQuery } from '@hooks';
+import { useChatMessagesQuery, useChatRoomDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import { colors, gridSystem } from '@foundation';
@@ -38,6 +38,10 @@ const MessageList = ({
   const { mutate } = useUpdateLastReadTimeMutation();
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const listRef = useRef<FlashList<ChatMessage> | null>(null);
+
+  const { data: chatroom } = useChatRoomDetailsQuery({
+    roomId: chatRoomId,
+  });
 
   // useEffect(() => {
   //   DeviceEventEmitter.addListener('sentMessage', (message: ChatMessage) => {
@@ -159,6 +163,7 @@ const MessageList = ({
                   avatarUrl={avatarUrl}
                   chatRoomId={chatRoomId}
                   data={lastMessage!}
+                  isDeletedChatroom={chatroom?.isDeleted ?? false}
                   otherUserName={otherUserName ?? ''}
                   selfUserId={selfId}
                 />

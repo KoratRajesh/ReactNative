@@ -3,4 +3,11 @@ export * from './InterfaceFeedbackMessage';
 export * from './Message';
 export * from './MessageBase';
 export * from './MessageRaw';
-export * from './UserSentMessage';
+export {
+  MediaMessage,
+  ReplyMediaMessage,
+  ReplyTextMessage,
+  TextMessage,
+  UserSentMessage,
+  MatchUserActionMessage,
+} from './UserSentMessage';

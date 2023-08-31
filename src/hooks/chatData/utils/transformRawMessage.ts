@@ -203,7 +203,16 @@ const transformRawMessage = ({
           },
         },
         senderId: rawMessage.sender,
-        content: 'something', // TODO: change it later
+        content:
+          rawMessage.meta.match_user_actions.compliments.length > 0
+            ? rawMessage.meta.match_user_actions.compliments.map(
+                (compliment) => ({
+                  complimentedOnAsset: compliment.complimented_on_asset,
+                  message: compliment.message,
+                  section: compliment.section,
+                })
+              )[0].message
+            : '',
         reactions: [],
       };
     default:

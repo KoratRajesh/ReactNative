@@ -13,10 +13,12 @@ interface Props {
   otherUserName: string;
   selfUserId: number;
   avatarUrl: string;
+  isDeletedChatroom?: boolean;
 }
 
 interface UserSentMessageWithGestureProps extends UserSentMessageProps {
   chatRoomId: ChatRoom['chatRoomId'];
+  isDeletedChatroom?: boolean;
 }
 
 type NavigationProp = CompositeScreenProps<

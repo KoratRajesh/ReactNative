@@ -309,7 +309,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 when={
                   !(
                     (selfUserData &&
-                      selfUserData[0].showSuspiciousActivityPrompt) ??
+                      (selfUserData[0]?.showSuspiciousActivityPrompt ??
+                        false)) ??
                     false
                   )
                 }

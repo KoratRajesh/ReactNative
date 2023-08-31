@@ -3,6 +3,7 @@ import useUserDetailsQuery from './useUserDetailsQuery';
 import { validateNonEmptyUserField } from '@utils';
 
 import { UserProfile } from '@types';
+import { useEffect, useState } from 'react';
 
 // 'prompt' removed because 'bio' and 'prompt' constitute the same field.
 const progressKeysWithVerification: Array<keyof Omit<UserProfile, 'prompt'>> = [
@@ -23,53 +24,56 @@ const progressKeys = progressKeysWithVerification.filter(
 );
 
 const useUserDetailsPercentComplete = () => {
+  const [percentComplete, setPercentComplete] = useState(0);
   const { data, isPlaceholderData } = useUserDetailsQuery({
     notifyOnChangeProps: ['data'],
   });
 
-  if (!isPlaceholderData && data) {
-    let completedCount = 0;
-    let isOptionalPresent = false;
-    progressKeysWithVerification.forEach((key) => {
-      const fieldData = data[key];
+  useEffect(() => {
+    if (!isPlaceholderData && data) {
+      console.log('calculating again');
 
-      if (key == 'isProfileVerified' && fieldData == true) {
-        ++completedCount;
-        return;
-      }
-      if (!fieldData || typeof fieldData === 'boolean') {
-        return;
-      }
+      let completedCount = 0;
+      let isOptionalPresent = false;
+      progressKeysWithVerification.forEach((key) => {
+        const fieldData = data[key];
 
-      if (key == 'work' && validateNonEmptyUserField(fieldData)) {
-        isOptionalPresent = true;
-      }
-      if (key == 'school' && validateNonEmptyUserField(fieldData)) {
-        isOptionalPresent = true;
-      }
+        if (key == 'isProfileVerified' && fieldData == true) {
+          ++completedCount;
+          return;
+        }
+        if (!fieldData || typeof fieldData === 'boolean') {
+          return;
+        }
 
-      if (validateNonEmptyUserField(fieldData)) {
-        ++completedCount;
+        if (key == 'work' && validateNonEmptyUserField(fieldData)) {
+          isOptionalPresent = true;
+        }
+        if (key == 'school' && validateNonEmptyUserField(fieldData)) {
+          isOptionalPresent = true;
+        }
+
+        if (validateNonEmptyUserField(fieldData)) {
+          ++completedCount;
+        }
+      });
+      if (isOptionalPresent) {
+        if (
+          !(
+            validateNonEmptyUserField(data['work']) &&
+            validateNonEmptyUserField(data['school'])
+          )
+        ) {
+          completedCount = completedCount + 1;
+        }
       }
-    });
-    if (isOptionalPresent) {
-      if (
-        !(
-          validateNonEmptyUserField(data['work']) &&
-          validateNonEmptyUserField(data['school'])
-        )
-      ) {
-        completedCount = completedCount + 1;
-      }
+      setPercentComplete(
+        Math.round((completedCount * 100) / progressKeysWithVerification.length)
+      );
     }
-    return {
-      percentComplete: Math.round(
-        (completedCount * 100) / progressKeysWithVerification.length
-      ),
-    };
-  }
+  }, [data, isPlaceholderData]);
 
-  return { percentComplete: 0 };
+  return { percentComplete };
 };
 
 const useUserDetailsPercentCompleteWithoutVerification = () => {

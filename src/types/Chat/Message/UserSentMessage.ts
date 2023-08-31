@@ -18,13 +18,13 @@ interface TextMessage extends MessageBase {
 }
 
 interface ReplyMediaMessage extends Omit<MediaMessage, 'type'> {
-  reply: TextMessage | MediaMessage;
+  reply: TextMessage | MediaMessage | MatchUserActionMessage;
   senderId: number;
   type: 'mediaReply';
 }
 
 interface ReplyTextMessage extends Omit<TextMessage, 'type'> {
-  reply: TextMessage | MediaMessage;
+  reply: TextMessage | MediaMessage | MatchUserActionMessage;
   senderId: number;
   type: 'textReply';
 }

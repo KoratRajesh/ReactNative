@@ -10,7 +10,7 @@ const getMemeFromGallery = async ({
 }: Props) => {
   const memes = await ImageCropPicker.openPicker({
     mediaType: canUploadVideo ? 'any' : 'photo',
-    compressImageQuality: 1,
+    compressImageQuality: 0.8,
     includeBase64: true,
     multiple: true,
     maxFiles,

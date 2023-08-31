@@ -67,6 +67,17 @@ const BubbleReplyTag = ({ isSentBySelf, message, senderName }: Props) => {
         </StyledText>
       </View>
     );
+  } else if (message.type === 'matchUserAction') {
+    const text =
+      message.content.length > REPLY_CHAR_LIMIT
+        ? `${message.content.substring(0, REPLY_CHAR_LIMIT)}...`
+        : message.content;
+
+    renderedMessage = (
+      <StyledText style={styles.text} variant="b2-m">
+        {text}
+      </StyledText>
+    );
   }
 
   return (

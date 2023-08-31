@@ -30,9 +30,14 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
 
   AnalyticsManager.startRecording();
 
-  const showLoginButtons = remoteConfig()
-    .getValue('is_secondary_login_option_enabled_ios')
-    .asBoolean();
+  let showLoginButtons;
+  try {
+    showLoginButtons = remoteConfig()
+      .getValue('is_secondary_login_option_enabled_ios')
+      .asBoolean();
+  } catch {
+    showLoginButtons = true;
+  }
   return (
     <ScreenFrame>
       <LinearGradient

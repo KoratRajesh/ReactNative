@@ -13,7 +13,7 @@ import { debounce } from '@utils';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
-import type { UserSentMessage } from '@types';
+import type { ChatRoom, UserSentMessage } from '@types';
 
 const TileList = ({ data, onTilePress }: Props) => {
   const { data: userId = -1 } = useUserDetailsQuery({
@@ -56,7 +56,7 @@ const TileList = ({ data, onTilePress }: Props) => {
         data={filteredData}
         estimatedItemSize={dimensions[21]}
         renderItem={({ item: chatRoomDetails }) => {
-          const chatroom = JSON.parse(chatRoomDetails.chatroom);
+          const chatroom = JSON.parse(chatRoomDetails.chatroom) as ChatRoom;
           const otherUser = chatroom.userList.find((user) => {
             return user.userId !== userId;
           });
@@ -92,7 +92,8 @@ const TileList = ({ data, onTilePress }: Props) => {
                 name={otherUser?.firstName ?? ''}
                 profilePicUrl={otherUser?.profilePicUrl ?? ''}
                 isUnread={
-                  selfUser.lastReadTime < (lastMessage?.createdAt ?? 0) &&
+                  (selfUser?.lastReadTime ?? 0) <
+                    (lastMessage?.createdAt ?? 0) &&
                   !(lastMessage?.senderId === userId)
                 }
               />

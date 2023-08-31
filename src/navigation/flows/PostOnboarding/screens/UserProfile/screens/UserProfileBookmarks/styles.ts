@@ -1,4 +1,4 @@
-import { dimensions, gridSystem } from '@foundation';
+import { colors, dimensions, gridSystem } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -20,6 +20,7 @@ const styles = StyleSheet.create({
   },
   mediaStyles: {
     alignSelf: 'center',
+    backgroundColor: colors.white,
     borderRadius: dimensions[3],
     height: dimensions[45],
     margin: dimensions[1],

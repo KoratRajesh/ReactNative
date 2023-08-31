@@ -27,6 +27,7 @@ const Message = ({
   otherUserName,
   avatarUrl,
   selfUserId,
+  isDeletedChatroom,
   ...props
 }: Props) => {
   // TODO: Handle other type cases.
@@ -74,6 +75,7 @@ const Message = ({
       } else {
         return (
           <UserSentMessageWithGesture
+            isDeletedChatroom={isDeletedChatroom}
             message={data}
             selfUserId={selfUserId}
             {...props}
@@ -120,6 +122,7 @@ const UserSentMessageWithGesture = ({
   message,
   otherUserName,
   selfUserId,
+  isDeletedChatroom,
 }: UserSentMessageWithGestureProps) => {
   const navigation = useNavigation<NavigationProp>();
   const messageBubbleRef = useRef<View>(null);
@@ -161,8 +164,20 @@ const UserSentMessageWithGesture = ({
           marginBottom: message.reactions.length > 0 ? 4 : 0,
         },
       }}
-      onLongPress={longPressHandler}
-      onSwipe={setReply}
+      onLongPress={
+        isDeletedChatroom ?? false
+          ? () => {
+              console.log('deleted chatroom');
+            }
+          : longPressHandler
+      }
+      onSwipe={
+        isDeletedChatroom ?? false
+          ? () => {
+              console.log('deleted chatroom');
+            }
+          : setReply
+      }
     >
       <UserSentMessage
         ref={messageBubbleRef}

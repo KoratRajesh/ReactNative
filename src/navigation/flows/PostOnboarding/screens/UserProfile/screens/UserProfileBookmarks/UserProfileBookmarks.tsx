@@ -1,5 +1,6 @@
 import {
   ActivityIndicator,
+  Dimensions,
   Pressable,
   RefreshControl,
   View,
@@ -128,6 +129,17 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
                       />
                     }
                     renderItem={({ item }) => {
+                      let displayUrl = '';
+                      if (item.type === 'video') {
+                        const lastIndex = item.contentUrl.lastIndexOf('.');
+                        const substring = item.contentUrl.substring(
+                          0,
+                          lastIndex
+                        );
+                        displayUrl = substring + '.png';
+                      } else {
+                        displayUrl = item.contentUrl;
+                      }
                       if (item.postId == 0) {
                         return (
                           <View
@@ -144,10 +156,24 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
                           onPress={() => expandMeme(item)}
                         >
                           <Image
-                            contentFit="fill"
-                            source={item.contentUrl}
+                            contentFit="contain"
+                            source={displayUrl}
                             style={styles.imageStyle}
                           />
+                          <Show when={item.type === 'video'}>
+                            <Image
+                              source={require('@images/invite-flow/play-large.webp')}
+                              style={{
+                                position: 'absolute',
+                                alignSelf: 'center',
+                                height: 24,
+                                width: 24,
+                                top:
+                                  (Dimensions.get('screen').width - 16) / 4 -
+                                  12,
+                              }}
+                            />
+                          </Show>
                         </Pressable>
                       );
                     }}

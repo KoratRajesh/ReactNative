@@ -107,7 +107,7 @@ const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
               }
             >
               <Image
-                contentFit="cover"
+                contentFit="contain"
                 source={compliment.complimentedOnAsset.url}
                 style={{ width: '100%', aspectRatio: 3 / 4, borderRadius: 12 }}
               />
@@ -175,7 +175,7 @@ const Gif = ({ id }: GifProps) => {
         autoPlay
         media={{ id }}
         renditionType={GiphyRendition.FixedWidth}
-        resizeMode={ResizeMode.Cover}
+        resizeMode={ResizeMode.Contain}
         style={styles.gif}
       />
       <View style={styles.gifCover} />

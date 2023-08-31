@@ -77,6 +77,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { addScreenshotListener } from 'react-native-detector';
 
 import { RejectedVerificationModal } from './components';
+import appsFlyer from 'react-native-appsflyer';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -835,6 +836,7 @@ const ContentContainer = ({
     shownAt: Date;
   }) => {
     if (config && !config.appsflyerPostbackSent) {
+      appsFlyer.logEvent('first_meme_swipe', {});
       mutateAsync({
         appsflyerPostbackSent: true,
       });

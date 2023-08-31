@@ -88,6 +88,7 @@ interface NonReplyMessageRaw extends MessageBaseRaw {
    * and other prompts.
    */
   meta: {
+    match_user_actions?: MatchUserActionsRaw;
     /** @description Contains information about all reactions on current message. */
     reactions?: ReactionRaw[];
   };

@@ -258,7 +258,11 @@ const usePurchaseHandler = (
         obfuscatedProfileIdAndroid: userUuid,
       });
     } else if (Platform.OS === 'ios') {
-      await requestPurchase({ appAccountToken: userUuid, ...itemSkus });
+      try {
+        await requestPurchase({ appAccountToken: userUuid, ...itemSkus });
+      } catch (e) {
+        handlePaymentError(e);
+      }
     }
   };
 

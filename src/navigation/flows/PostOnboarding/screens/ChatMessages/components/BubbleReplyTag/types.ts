@@ -1,7 +1,7 @@
-import type { MediaMessage, TextMessage } from '@types';
+import type { MatchUserActionMessage, MediaMessage, TextMessage } from '@types';
 
 export interface Props {
   isSentBySelf: boolean;
   senderName: string;
-  message: TextMessage | MediaMessage;
+  message: TextMessage | MediaMessage | MatchUserActionMessage;
 }

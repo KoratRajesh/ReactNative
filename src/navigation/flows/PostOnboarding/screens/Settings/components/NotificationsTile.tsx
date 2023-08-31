@@ -16,8 +16,9 @@ const NotificationsTile = () => {
     setIsEnabled(isEnabled);
 
     try {
+      const status = await NotificationManager.getPermissionStatus();
       // Only perform the work (requesting permissions) if the switch is enabled.
-      if (isEnabled && authToken) {
+      if (isEnabled && authToken && status === 'NOT_PROMPTED') {
         await NotificationManager.requestPermission();
         await NotificationManager.updatePreferencesOnServer({
           authToken,

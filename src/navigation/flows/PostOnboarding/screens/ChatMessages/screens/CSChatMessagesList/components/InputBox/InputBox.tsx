@@ -16,7 +16,12 @@ import styles from './styles';
 import { gridSystem } from '@foundation';
 
 import type { Props } from './types';
-import type { MediaMessage, TextMessage, UserSentMessage } from '@types';
+import type {
+  MatchUserActionMessage,
+  MediaMessage,
+  TextMessage,
+  UserSentMessage,
+} from '@types';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -54,7 +59,10 @@ const InputBox = ({ chatRoomId }: Props) => {
           content: messageText,
           senderId: userId,
           type: 'textReply',
-          reply: replyDetails.message as TextMessage | MediaMessage,
+          reply: replyDetails.message as
+            | TextMessage
+            | MediaMessage
+            | MatchUserActionMessage,
         })
       : createTextMessage({
           content: messageText,
@@ -87,7 +95,10 @@ const InputBox = ({ chatRoomId }: Props) => {
           content: [{ url: localImagePath, type: 'image' }],
           senderId: userId,
           type: 'mediaReply',
-          reply: replyDetails.message as TextMessage | MediaMessage,
+          reply: replyDetails.message as
+            | TextMessage
+            | MediaMessage
+            | MatchUserActionMessage,
           width: CHAT_BUBBLE_WIDTH,
         })
       : createMediaMessage({

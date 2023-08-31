@@ -31,7 +31,7 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
-import type { UserSentMessage } from '@types';
+import type { ChatRoom, UserSentMessage } from '@types';
 import type { ChatListScreenNavigationProp } from '../../../../types';
 import { Q } from '@nozbe/watermelondb';
 import { useDatabase } from '@providers';
@@ -137,7 +137,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
     const maxChatrooms = Math.min(maxVisibleCount, chatList.length);
 
     for (let index = 0; index < maxChatrooms; index++) {
-      const chatRoomDetails = JSON.parse(chatList[index].chatroom);
+      const chatRoomDetails = JSON.parse(chatList[index].chatroom) as ChatRoom;
 
       const matchUser = chatRoomDetails.userList.find((user) => {
         return user.userId !== userId;
@@ -215,10 +215,12 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
               <ChatRoomTile
                 createdAtTimestamp={chatRoomDetails.createdOn}
                 isMessageSentBySelf={isMessageSentBySelf}
-                isUnread={selfUser.lastReadTime < (lastMessage?.createdAt ?? 0)}
                 lastMessageDetails={lastMessage}
                 name={matchUser.firstName}
                 profilePicUrl={matchUser.profilePicUrl}
+                isUnread={
+                  (selfUser?.lastReadTime ?? 0) < (lastMessage?.createdAt ?? 0)
+                }
               />
             </Pressable>
           </AnimatedSwipeable>
