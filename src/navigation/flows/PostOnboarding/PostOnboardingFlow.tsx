@@ -21,6 +21,7 @@ import {
   MatchRizzScreen,
   PersonalSettingsScreen,
   OtherTGLocationsScreen,
+  LocationBlockerScreen,
 } from './screens';
 /**
  *
@@ -464,6 +465,13 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={OtherTGLocationsScreen}
             name="OtherTGLocations"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={LocationBlockerScreen}
+            name="LocationBlocker"
+            options={{
+              gestureEnabled: false,
+            }}
           />
           <PostOnboardingFlowStack.Screen
             component={ProfileVerificationScreen}

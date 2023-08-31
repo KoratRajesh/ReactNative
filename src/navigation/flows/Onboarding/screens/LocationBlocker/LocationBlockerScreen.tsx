@@ -11,12 +11,17 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { primitiveStorage } from '@storage';
+import Toast from 'react-native-toast-message';
+import { useCityInterestsMutation } from '@hooks';
 
 const LocationBlockerScreen = () => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const [isLoading, setIsLoading] = useState(false);
   const [isDisabled, setIsDisabled] = useState(false);
+  let registeredInterest = primitiveStorage.getBoolean('registeredInterest');
+  const { mutateAsync } = useCityInterestsMutation({});
   return (
     <ScreenFrame>
       <View style={[{ flex: 1 }, wrapperStyles]}>
@@ -68,18 +73,24 @@ const LocationBlockerScreen = () => {
             </StyledText>
             <BaseButton
               icon={<BellIcon />}
-              isDisabled={isDisabled}
+              isDisabled={isDisabled ? !!registeredInterest : false}
               isLoading={isLoading}
-              label="Notify me"
-              onPress={() => {
-                // TODO: Change the on press function before pushing to release
-
+              label={registeredInterest ? 'Will notify' : 'Notify me'}
+              onPress={async () => {
                 setIsLoading(true);
-                setTimeout(() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                  setIsDisabled(true);
-                  setIsLoading(false);
-                }, 2000);
+
+                // TODO: Change the on press function before pushing to release
+                await mutateAsync({ hasInvitedFriends: false });
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                registeredInterest = true;
+                setIsDisabled(true);
+                setIsLoading(false);
+                primitiveStorage.set('registeredInterest', true);
+                Toast.show({
+                  type: 'successToast',
+                  text1: 'Nice!',
+                  text2: 'We will notify you.',
+                });
               }}
             />
           </View>

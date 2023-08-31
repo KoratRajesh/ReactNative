@@ -123,6 +123,10 @@ const HomeScreen = ({ navigation }: Props) => {
     if (userRegion) {
       if (userRegion.case == 'TG_TO_NON_TG' || userRegion.case == 'TG_TO_TG') {
         navigation.navigate('OtherTGLocations', { userRegion });
+      } else {
+        if (userRegion.case === 'NOT_IN_TG') {
+          navigation.navigate('LocationBlocker');
+        }
       }
     }
   }, [navigation, userRegion]);

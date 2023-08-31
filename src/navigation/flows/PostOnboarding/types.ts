@@ -34,6 +34,7 @@ const PostOnboardingFlowRoutes = [
   'UGC',
   'MemeSwipeFUE',
   'Monetization',
+  'LocationBlocker',
 ] as const;
 
 type ShareableItem = {
@@ -84,6 +85,7 @@ type PostOnboardingFlowStackParamList = {
   Monetization: NavigatorScreenParams<MonetizationFlowStackParamList>;
   SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };
   OtherTGLocations: { userRegion: UserMoveRegion };
+  LocationBlocker: undefined;
   PersonalSettings: undefined;
 };
 

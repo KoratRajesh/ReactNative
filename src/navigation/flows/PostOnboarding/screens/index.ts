@@ -15,6 +15,7 @@ export { default as OtherTGLocationsScreen } from './OtherTGLocations';
 export { default as InviteFlowScreen } from './InviteFlow';
 export { default as UGCScreen } from './UGC';
 export { default as SharedScreen } from './Shared';
+export { default as LocationBlockerScreen } from './LocationBlocker';
 
 export * from './AllChats';
 export * from './ArchivedChats';
