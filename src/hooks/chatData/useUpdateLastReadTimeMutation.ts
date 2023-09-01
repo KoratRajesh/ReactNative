@@ -57,7 +57,7 @@ const useUpdateLastReadTimeMutation = ({
       const userIndex = users.findIndex((user) => user.user_id === userId);
       if (userIndex === -1) {
         throw new Error(
-          'Failed to update last read time: user not found in chatroom.'
+          `Failed to update last read time: user not found in chatroom. ${chatRoomId}`
         );
       }
       const user = users[userIndex];

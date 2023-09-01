@@ -250,7 +250,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <View style={[styles.wrapper, wrapperStyle]}>
           <View style={styles.headerWrapper}>
             <MessagesPageHeader
-              name={isDeleted ? 'Deleted User' : name}
+              isDeleted={isDeleted}
+              name={name}
               avatarUrl={
                 isDeleted
                   ? require('@images/meme-swipe-screen/contact-icon.webp')

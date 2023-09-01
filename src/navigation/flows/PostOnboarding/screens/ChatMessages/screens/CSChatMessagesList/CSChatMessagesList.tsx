@@ -43,6 +43,7 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
         <View style={styles.headerWrapper}>
           <MessagesPageHeader
             avatarUrl={require('@images/common/schmooze-boo.webp')}
+            isDeleted={false}
             name="Schmooze boo"
             onBackPress={navigateToPrevScreen}
           />

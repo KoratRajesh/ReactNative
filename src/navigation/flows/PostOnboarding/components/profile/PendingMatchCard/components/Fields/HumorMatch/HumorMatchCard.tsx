@@ -348,6 +348,7 @@ const HumorMatchCard = ({
                   ]}
                 >
                   <Image
+                    recyclingKey={matchName}
                     source={require('@images/match-recommendation-screen/starssdodge.webp')}
                     style={styles.dodgeImage}
                   />

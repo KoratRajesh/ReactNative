@@ -61,7 +61,9 @@ const Header = ({ scrollOffset }: Props) => {
   const chipsData = useMemo(() => {
     if (data) {
       const twoXMemes =
-        data.itemsAvailable.twoXMemes == 1
+        data.itemsAllocated.twoXMemes == 99999
+          ? 'Everyday'
+          : data.itemsAvailable.twoXMemes == 1
           ? 'Ends today'
           : `${data?.itemsAvailable.twoXMemes} days left`;
 

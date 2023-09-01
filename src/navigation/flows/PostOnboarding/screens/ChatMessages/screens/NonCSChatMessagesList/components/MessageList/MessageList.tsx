@@ -11,7 +11,7 @@ import { colors, gridSystem } from '@foundation';
 
 import type { Props } from './types';
 import { useDatabase } from '@providers';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Q } from '@nozbe/watermelondb';
 import { Message as DBMessage } from '@db';
 
@@ -60,7 +60,69 @@ const MessageList = ({
   //     }
   //   });
   // }, []);
+  const processMessages = useCallback(
+    (messages: DBMessage[]) => {
+      const parsedMessages: ChatMessage[] = [];
 
+      let nextMessageTime = null;
+      for (let index = 0; index < messages.length; index++) {
+        const doc = messages[index];
+
+        const currentMessageTime = doc.createdAt;
+        const isOnSameDay = nextMessageTime
+          ? getIsOnSameDay(nextMessageTime, currentMessageTime)
+          : false;
+
+        /**
+         * This block appends an extra object representing day breaks in messages if the
+         * current message was the first to be sent on a new day.
+         *
+         * If the current message is "humor match card", it is the first message in the
+         * chatroom. The first exchanged message comes after this message. So, if a
+         * message exists after humor match card, the date of first message also needs to
+         * be displayed.
+         *
+         * The second check ensures that timestamp data is added only if current message
+         * is not last in the chatroom and the current and next message are sent on
+         * different days.
+         */
+
+        if (index !== 0 && !isOnSameDay && nextMessageTime) {
+          parsedMessages.push({
+            type: 'dateStamp',
+            time: nextMessageTime ?? 0,
+          });
+        }
+        nextMessageTime = currentMessageTime;
+
+        parsedMessages.push(JSON.parse(doc.chatMessage) as ChatMessage);
+        if (doc.type === 'matchCompatibility') {
+          parsedMessages.push({
+            type: 'dateStamp',
+            time: chatroom?.createdOn ?? 0,
+          });
+        }
+      }
+
+      // if (Platform.OS === 'android') {
+      //   if (UIManager.setLayoutAnimationEnabledExperimental) {
+      //     UIManager.setLayoutAnimationEnabledExperimental(true);
+      //   }
+      // }
+      // if (parsedMessages.length > 0)
+      //   listRef.current?.prepareForLayoutAnimationRender();
+      // LayoutAnimation.configureNext({
+      //   duration: 200,
+      //   create: {
+      //     type: LayoutAnimation.Types.easeInEaseOut,
+      //     property: 'opacity',
+      //   },
+      // });
+
+      setChatMessages(parsedMessages);
+    },
+    [chatroom?.createdOn]
+  );
   useEffect(() => {
     database
       .get('messages')
@@ -75,65 +137,7 @@ const MessageList = ({
         });
         processMessages(messages as DBMessage[]);
       });
-  }, [database, chatRoomId, data, mutate]);
-
-  const processMessages = (messages: DBMessage[]) => {
-    // console.log('messages', messages);
-    const parsedMessages: ChatMessage[] = [];
-
-    let nextMessageTime = null;
-    for (let index = 0; index < messages.length; index++) {
-      const doc = messages[index];
-
-      const currentMessageTime = doc.createdAt;
-      const isOnSameDay = nextMessageTime
-        ? getIsOnSameDay(nextMessageTime, currentMessageTime)
-        : false;
-
-      /**
-       * This block appends an extra object representing day breaks in messages if the
-       * current message was the first to be sent on a new day.
-       *
-       * If the current message is "humor match card", it is the first message in the
-       * chatroom. The first exchanged message comes after this message. So, if a
-       * message exists after humor match card, the date of first message also needs to
-       * be displayed.
-       *
-       * The second check ensures that timestamp data is added only if current message
-       * is not last in the chatroom and the current and next message are sent on
-       * different days.
-       */
-      if (
-        nextMessageTime &&
-        (doc.type === 'humorMatchCard' || (index !== 0 && !isOnSameDay))
-      ) {
-        parsedMessages.push({
-          type: 'dateStamp',
-          time: nextMessageTime,
-        });
-      }
-      nextMessageTime = currentMessageTime;
-
-      parsedMessages.push(JSON.parse(doc.chatMessage) as ChatMessage);
-    }
-
-    // if (Platform.OS === 'android') {
-    //   if (UIManager.setLayoutAnimationEnabledExperimental) {
-    //     UIManager.setLayoutAnimationEnabledExperimental(true);
-    //   }
-    // }
-    // if (parsedMessages.length > 0)
-    //   listRef.current?.prepareForLayoutAnimationRender();
-    // LayoutAnimation.configureNext({
-    //   duration: 200,
-    //   create: {
-    //     type: LayoutAnimation.Types.easeInEaseOut,
-    //     property: 'opacity',
-    //   },
-    // });
-
-    setChatMessages(parsedMessages);
-  };
+  }, [database, chatRoomId, data, mutate, processMessages]);
 
   /**
    * TODO: Evaluate estimated item size. Current value is from list with 2
@@ -181,6 +185,7 @@ const MessageList = ({
             avatarUrl={avatarUrl}
             chatRoomId={chatRoomId}
             data={item}
+            isDeletedChatroom={chatroom?.isDeleted ?? false}
             otherUserName={otherUserName ?? ''}
             selfUserId={selfId}
           />

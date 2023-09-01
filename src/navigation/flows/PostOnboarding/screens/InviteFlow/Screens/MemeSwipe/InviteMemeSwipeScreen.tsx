@@ -44,7 +44,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { QueryKeyGenerator } from '@utils';
-import { AccountActionButtons } from '../../../Settings/components';
+
 import { InviteMemeInteraction } from '@api/v1/posts/types';
 import { QueryData } from '@hooks/memeData/useInviteResultQuery';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
@@ -122,7 +122,7 @@ const InviteMemeSwipeScreen = ({ navigation, route }: Props) => {
                   Schmooze
                 </OutlinedText>
               </View>
-              <AccountActionButtons />
+              {/* <AccountActionButtons /> */}
             </View>
             <ContentContainer
               routeToResults={routeToResults}

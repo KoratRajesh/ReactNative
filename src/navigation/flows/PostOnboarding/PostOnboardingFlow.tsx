@@ -439,6 +439,7 @@ const PostOnboardingFlow = () => {
             name="MemeSwipeFUE"
             options={{
               presentation: 'transparentModal',
+              animation: 'fade',
             }}
           />
           <PostOnboardingFlowStack.Screen

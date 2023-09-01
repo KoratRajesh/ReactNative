@@ -43,6 +43,7 @@ const Message = ({
           message={data}
           selfUserId={selfUserId}
           {...props}
+          isDeletedChatroom={isDeletedChatroom}
           otherUserName={otherUserName}
         />
       );

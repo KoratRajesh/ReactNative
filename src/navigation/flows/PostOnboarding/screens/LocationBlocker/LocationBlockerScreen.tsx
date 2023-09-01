@@ -54,7 +54,12 @@ const LocationBlockerScreen = ({ navigation }: Props) => {
         </View>
         <View
           style={{
-            paddingTop: 60,
+            flex: 1,
+          }}
+        />
+        <View
+          style={{
+            paddingBottom: 60,
             alignItems: 'center',
             paddingHorizontal: 20,
             borderRadius: 20,
@@ -64,7 +69,7 @@ const LocationBlockerScreen = ({ navigation }: Props) => {
             source={require('@gif/onboarding-screens/waiting.gif')}
             style={{
               width: '100%',
-              height: 240,
+              height: 220,
               borderTopLeftRadius: 20,
               borderTopRightRadius: 20,
             }}

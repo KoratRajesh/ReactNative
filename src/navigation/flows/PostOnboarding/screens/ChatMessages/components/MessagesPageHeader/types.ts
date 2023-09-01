@@ -6,4 +6,5 @@ export interface Props {
   rightButton?: ReactNode;
   onBackPress: () => void;
   onProfilePress?: () => void;
+  isDeleted: boolean;
 }
