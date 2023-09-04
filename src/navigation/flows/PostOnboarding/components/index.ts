@@ -3,3 +3,4 @@ export * from './profile';
 export * from './ugc';
 export * from './monetization';
 export * from './NoInternetBlocker';
+export * from './SchmoozedYouIntroduction';

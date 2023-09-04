@@ -60,6 +60,7 @@ import {
 
 import { colors, dimensions } from '@foundation';
 import styles from './styles';
+import Toast from 'react-native-toast-message';
 
 import type { MemeSwipeAction, Props } from './types';
 import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
@@ -126,6 +127,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   useEffect(() => {
     if (matches?.schmoozedYouMatchList?.length ?? 0 > 0) {
       mutateAsync({ firstSchmoozedYouShown: true });
+    } else if (matches?.pendingMatchList.length ?? 0 > 0) {
+      mutateAsync({ firstMatchShown: true });
     }
     if (config?.firstMatchShown || config?.firstSchmoozedYouShown) {
       if (!config) return;
@@ -193,7 +196,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     client,
     config,
     isFocused,
-    matches?.schmoozedYouMatchList.length,
+    matches?.pendingMatchList.length,
+    matches?.schmoozedYouMatchList?.length,
     mutateAsync,
     percentComplete,
   ]);
@@ -384,6 +388,11 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       console.log('mutatting');
 
       reportOptionsSheetRef.current?.dismiss();
+      memeOptionsSheetRef.current?.dismiss();
+      Toast.show({
+        type: 'warningToast',
+        text1: 'Meme has been reported. Appropriate action will be taken',
+      });
       if (dataList.length <= MIN_MEMES_COUNT && !isFetching) {
         refetch();
       }
@@ -452,7 +461,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   };
 
   const onPressReport = () => {
-    reportOptionsSheetRef.current?.present();
+    memeOptionsSheetRef.current?.close();
+    setTimeout(() => {
+      reportOptionsSheetRef.current?.present();
+    }, 600);
   };
 
   return (

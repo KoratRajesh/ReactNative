@@ -3,6 +3,8 @@ import {
   NativeStackScreenProps,
 } from '@react-navigation/native-stack';
 
+import Toast from 'react-native-toast-message';
+
 import {
   AllChatsScreen,
   ArchivedChatsScreen,
@@ -27,9 +29,13 @@ import {
  *
  */
 import { ToastProvider, useQueryClient } from '@providers';
-import { finishTransaction, getPendingPurchasesIOS } from 'react-native-iap';
+import {
+  finishTransaction,
+  getPendingPurchasesIOS,
+  getAvailablePurchases,
+} from 'react-native-iap';
 
-import { BottomSheetProvider, Toast } from '@components';
+import { BottomSheetProvider } from '@components';
 import * as RNUxcam from 'react-native-ux-cam';
 
 import navigatorOptions from '../navigatorOptions';
@@ -45,6 +51,8 @@ import {
   useUserDetailsQuery,
   useVerifyPendingPurchasesMutation,
   useNotificationReadMutation,
+  useInitDataMutation,
+  useVerifyPendingAndroidPurchasesMutation,
 } from '@hooks';
 import { AnalyticsManager, NotificationManager } from '@managers';
 import { MemeSwipeFUE } from './screens/MemeSwipeFUE';
@@ -56,7 +64,7 @@ import { Modal, Platform } from 'react-native';
 import { UserProfile } from '@types';
 
 import NetInfo from '@react-native-community/netinfo';
-import { NoInternetBlocker } from './components';
+import { NoInternetBlocker, SchmoozedYouIntroduction } from './components';
 type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
 type NavigationProp = Props['navigation'];
@@ -68,9 +76,18 @@ const PostOnboardingFlow = () => {
   const { isWhitelistedUser } = useOnboardingStatus();
   const { mutate } = useVerifyPendingPurchasesMutation({});
 
+  const { mutate: androidPendingMutate } =
+    useVerifyPendingAndroidPurchasesMutation({});
+
   const navigation = useNavigation<NavigationProp>();
 
-  useFetchInitData();
+  const schmoozedYouToastCountRef = useRef(0);
+
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+
+  const { mutate: initMutate } = useInitDataMutation();
 
   const { data, refetch: refetchMatches } = useMatchSuggestionsQuery();
   const navigationCheckedforSchmoozedYou = useRef<boolean>(false);
@@ -78,6 +95,9 @@ const PostOnboardingFlow = () => {
   // ...
 
   const [isInternetReachable, setIsInternetReachable] = useState(true);
+
+  const [showSchmoozedYouIntroduction, setShowSchmoozedYouIntroduction] =
+    useState(false);
 
   const { mutate: notificationMutate } = useNotificationReadMutation();
 
@@ -102,16 +122,57 @@ const PostOnboardingFlow = () => {
       unsubscribe();
     };
   }, []);
+  const onPressToastViewProfile = useCallback(() => {
+    Toast.hide();
+    navigation.navigate('Home', {
+      screen: 'SchmoozedYouMatches',
+    });
+  }, [navigation]);
   const checkForSchmoozedYouMatches = useCallback(() => {
-    if (data && !navigationCheckedforSchmoozedYou.current) {
-      navigationCheckedforSchmoozedYou.current = true;
-      if (data.schmoozedYouMatchList.length > 0) {
-        navigation.navigate('Home', {
-          screen: 'SchmoozedYouMatches',
-        });
+    if (data) {
+      if (!navigationCheckedforSchmoozedYou.current) {
+        navigationCheckedforSchmoozedYou.current = true;
+        if (data.schmoozedYouMatchList.length > 0) {
+          Toast.hide();
+          navigation.navigate('Home', {
+            screen: 'SchmoozedYouMatches',
+          });
+        }
+      } else if (data.schmoozedYouMatchList.length > 0) {
+        if (config && !config.schmoozedYouIntroductionShown) {
+          if (navigation.getState()) {
+            const routes = navigation.getState().routes;
+            if (routes[routes.length - 1].name === 'Home') {
+              setShowSchmoozedYouIntroduction(true);
+              initMutate({
+                schmoozedYouIntroductionShown: true,
+              });
+              return;
+            }
+          }
+          return;
+        } else if (schmoozedYouToastCountRef.current < 2) {
+          schmoozedYouToastCountRef.current =
+            schmoozedYouToastCountRef.current + 1;
+          Toast.show({
+            props: {
+              profilePicUrl:
+                data.schmoozedYouMatchList[0].otherUserProfile.userMedia[0]
+                  .photoUrl,
+              name: data.schmoozedYouMatchList[0].otherUserProfile.firstName,
+              onPressView: () => {
+                onPressToastViewProfile();
+              },
+            },
+            type: 'schmoozedYouToast',
+            autoHide: false,
+            topOffset: 60,
+          });
+          return;
+        }
       }
     }
-  }, [data, navigation]);
+  }, [config, data, initMutate, navigation, onPressToastViewProfile]);
   useEffect(() => {
     checkForSchmoozedYouMatches();
   }, [checkForSchmoozedYouMatches]);
@@ -132,7 +193,7 @@ const PostOnboardingFlow = () => {
     updateFCMToken();
   }, [updateFCMToken]);
 
-  const handlePendingPurchases = () => {
+  const handlePendingPurchases = async () => {
     if (Platform.OS === 'ios') {
       getPendingPurchasesIOS().then(async (purchases) => {
         if (purchases.length === 0) {
@@ -170,6 +231,24 @@ const PostOnboardingFlow = () => {
             console.log('finishTransaction Error:', error);
           }
         });
+      });
+    } else {
+      const purchases = await getAvailablePurchases();
+      const pendingPurchases = purchases.filter(
+        (purchase) => !purchase.isAcknowledgedAndroid
+      );
+      if (pendingPurchases.length === 0) return;
+
+      const pendingPurchasePayload = pendingPurchases.map((purchase) => {
+        return {
+          product_sku_id: purchase.productId,
+          order_id: purchase.transactionId ?? '',
+          purchase_token: purchase.purchaseToken ?? '',
+          purchase_time: purchase.transactionDate,
+        };
+      });
+      androidPendingMutate({
+        pending_purchases: pendingPurchasePayload,
       });
     }
   };
@@ -385,7 +464,6 @@ const PostOnboardingFlow = () => {
   };
 
   // post onboarding init
-  useFetchInitData();
 
   return (
     <BottomSheetProvider>
@@ -493,6 +571,21 @@ const PostOnboardingFlow = () => {
       </ToastProvider>
       <Modal transparent visible={!isInternetReachable}>
         <NoInternetBlocker />
+      </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={showSchmoozedYouIntroduction}
+      >
+        <SchmoozedYouIntroduction
+          onPressSchmoozeTab={() => {
+            setShowSchmoozedYouIntroduction(false);
+            Toast.hide();
+            navigation.navigate('Home', {
+              screen: 'SchmoozedYouMatches',
+            });
+          }}
+        />
       </Modal>
     </BottomSheetProvider>
   );

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { AccessibilityProps, ColorValue } from 'react-native';
 
-type ButtonSize = 'sm' | 'md' | 'lg';
+type ButtonSize = 'sm' | 'md' | 'lg' | 'xs';
 
 interface BaseProps extends AccessibilityProps {
   icon?: ReactNode;
@@ -31,7 +31,7 @@ export type ButtonBackgroundProps = {
   gradientColors: string[];
   disabledColor: string;
   isDisabled: boolean;
-  size: 'sm' | 'md' | 'lg';
+  size: 'sm' | 'md' | 'lg' | 'xs';
 };
 
 export type Props = NoCustomColorButtonProps | CustomColorButtonProps;

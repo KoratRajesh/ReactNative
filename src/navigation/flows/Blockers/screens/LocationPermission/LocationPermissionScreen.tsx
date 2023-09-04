@@ -28,11 +28,18 @@ const LocationPermissionScreen = ({ onLocationEnable }: Props) => {
             style={styles.locationDisk}
           />
           <View style={styles.contentText}>
-            <StyledText variant="h2">Location</StyledText>
+            <StyledText
+              variant="h2"
+              style={{
+                textAlign: 'center',
+              }}
+            >
+              You won’t get matches without sharing your location
+            </StyledText>
 
-            <StyledText style={styles.description} variant="h4">
-              You’ll need to enable location services to use Schmooze. Your
-              location will be used to find potential matches near you.
+            <StyledText style={styles.description} variant="b1-m">
+              Allow Schmooze to use your location “while using app” to keep
+              getting matches
             </StyledText>
           </View>
         </View>

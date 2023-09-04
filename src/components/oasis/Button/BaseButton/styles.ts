@@ -34,6 +34,11 @@ const styles = StyleSheet.create({
     // height: dimensions[13],
     justifyContent: 'center',
   },
+  xsWrapper: {
+    alignSelf: 'flex-start',
+    borderRadius: dimensions[4],
+    height: dimensions[7],
+  },
 });
 
 export default styles;

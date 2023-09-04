@@ -55,18 +55,19 @@ const useDeleteMessageMutation = ({
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
       let deletedMessages: Message[] = [];
 
+      const data = queryClient.getQueryData<InfiniteData<Message[]>>(query);
+      if (!data) return;
+      const { pages: updatedPages, deletedMessages: deletedMessagesList } =
+        deleteMessageFromPages(messageId, data.pages);
+      deletedMessages = deletedMessagesList;
+      await deleteMessageFromDB({
+        database,
+        messageId,
+      });
       queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
         if (!data) {
           return;
         }
-
-        const { pages: updatedPages, deletedMessages: deletedMessagesList } =
-          deleteMessageFromPages(messageId, data.pages);
-        deletedMessages = deletedMessagesList;
-        deleteMessageFromDB({
-          database,
-          messageId,
-        });
         return { ...data, pages: updatedPages };
       });
 

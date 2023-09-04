@@ -141,10 +141,20 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   const onUnmatch = async () => {
+    let otherUserId = otherUserData?.userId;
+    if (!otherUserId) {
+      const otherUserData = data?.userList.filter(
+        (user) => user.userId !== selfData?.userId
+      );
+      if (otherUserData && otherUserData?.length > 0) {
+        otherUserId = otherUserData[0].userId;
+      }
+    }
+
     await unmatchMutate({
       chatroomId: chatRoomId,
       chatroomType: chatroomType,
-      userId: otherUserData?.userId ?? -1,
+      userId: otherUserId ?? -1,
       isReport: false,
       roomType: roomType,
       reportedFromFlow: 'chat',

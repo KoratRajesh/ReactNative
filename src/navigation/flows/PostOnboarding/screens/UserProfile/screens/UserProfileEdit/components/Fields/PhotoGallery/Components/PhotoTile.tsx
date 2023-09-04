@@ -82,6 +82,7 @@ const RenderCard = ({
       onPress={!photoData.cloudinary ? onPressPlusBotton : null}
     >
       <Image
+        cachePolicy="memory-disk"
         source={photoData.local ?? photoData.cloudinary}
         style={styles.image}
       />

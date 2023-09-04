@@ -3,6 +3,9 @@ import StyledText from '../StyledText';
 import { Image } from 'expo-image';
 import { Dimensions, StyleSheet, View } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
+import { TextButton } from '../Button';
+import { ForwardIcon } from '../Icon';
+import { convertBase100ToHex } from '@utils';
 
 const toastConfig: ToastConfig = {
   tomatoToast: ({ text1, props }) => (
@@ -59,6 +62,60 @@ const toastConfig: ToastConfig = {
       </View>
     </View>
   ),
+  schmoozedYouToast: ({ props }) => (
+    <View style={styles.schmoozedYouWrapper}>
+      <Image
+        source={props.profilePicUrl}
+        style={{
+          height: '100%',
+          aspectRatio: 1,
+          borderBottomLeftRadius: 10,
+          borderTopLeftRadius: 10,
+        }}
+      />
+      <View
+        style={{
+          gap: 4,
+          padding: 4,
+
+          justifyContent: 'center',
+        }}
+      >
+        <StyledText variant="h4">ta-da 🎉</StyledText>
+        <StyledText variant="b2-m">{props.name} schmoozed you</StyledText>
+        {/* <BaseButton
+          label="View Profile"
+          size="xs"
+          onPress={() => {
+            props.onPressView();
+          }}
+        /> */}
+        <TextButton
+          icon={<ForwardIcon size={dimensions[2]} />}
+          label="View Profile"
+          size="md"
+          onPress={() => {
+            props.onPressView();
+          }}
+        />
+      </View>
+      <View
+        style={{
+          flex: 1,
+        }}
+      />
+      <Image
+        contentFit="contain"
+        source={require('@images/toast/schmoozed-stars.webp')}
+        style={{
+          height: dimensions[9.5],
+          width: dimensions[5],
+          marginRight: dimensions[2],
+          marginTop: dimensions[2],
+        }}
+      />
+    </View>
+  ),
 };
 
 const styles = StyleSheet.create({
@@ -76,6 +133,24 @@ const styles = StyleSheet.create({
   label: {
     color: colors.vampireBlack,
     flex: 1,
+  },
+  schmoozedYouWrapper: {
+    backgroundColor: colors.white,
+    borderColor: colors.blueB1,
+    borderRadius: borderRadii.sm,
+    borderWidth: 1.2,
+    flexDirection: 'row',
+    gap: 12,
+    height: 88,
+    justifyContent: 'center',
+    marginHorizontal: dimensions[4],
+    shadowColor: colors.black + convertBase100ToHex(40),
+    shadowOffset: {
+      height: 2,
+      width: 0,
+    },
+    shadowRadius: 4,
+    width: Dimensions.get('window').width - dimensions[8],
   },
   successImage: {
     aspectRatio: 1 / 1,

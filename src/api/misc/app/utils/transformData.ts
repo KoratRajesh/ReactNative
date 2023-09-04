@@ -55,6 +55,8 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.schmoozedYouChatroomId ?? null,
       memeFUEShown: rawData.user_app_config.memeFUEShown ?? false,
       adEvents: rawData.user_app_config.adEvents ?? {},
+      schmoozedYouIntroductionShown:
+        rawData.user_app_config.schmoozedYouIntroductionShown ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
   };

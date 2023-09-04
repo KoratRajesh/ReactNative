@@ -87,7 +87,7 @@ const Header = ({ scrollOffset }: Props) => {
           groupType: 'TWO_X_MEMES',
           label: twoXMemes,
           source: require('@images/user-profile/2xMeme.webp'),
-          isVisible: data.itemsAvailable.twoXMemes >= 0,
+          isVisible: data.itemsAvailable.twoXMemes > 0,
         },
       ];
     } else {

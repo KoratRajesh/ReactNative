@@ -63,6 +63,15 @@ interface VerifyPendingPurchasePayload extends BaseAPIPayload {
   };
 }
 
+interface VerifyPendingPurchasesAndroidPayload extends BaseAPIPayload {
+  pending_purchases: {
+    product_sku_id: string;
+    order_id: string;
+    purchase_token: string;
+    purchase_time: number;
+  }[];
+}
+
 interface FinishTransactionResponse {
   success: boolean;
 }
@@ -89,5 +98,6 @@ export {
   FinishTransactionResponse,
   VerifyPurchasePlayStorePayload,
   VerifyPendingPurchasePayload,
+  VerifyPendingPurchasesAndroidPayload,
   VerifyPendingPurchaseResponse,
 };

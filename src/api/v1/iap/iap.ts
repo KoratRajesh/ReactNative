@@ -6,6 +6,7 @@ import type {
   VerifyPurchasePlayStorePayload,
   VerifyPendingPurchasePayload,
   VerifyPendingPurchaseResponse,
+  VerifyPendingPurchasesAndroidPayload,
 } from './types';
 import { transformAvailableItemsData } from '../products/utils';
 
@@ -104,9 +105,36 @@ const verifyPendingPurchases = async ({
   };
 };
 
+const verifyPendingPurchasesAndroid = async ({
+  authToken,
+  pending_purchases,
+  abortSignal,
+}: VerifyPendingPurchasesAndroidPayload) => {
+  const data = await fetcher<VerifyPendingPurchaseResponse>(
+    `${PATH_PREFIX}/playstore/verify-pending-purchases`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ pending_purchases }),
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+    },
+    API_ORIGIN
+  );
+  return {
+    success: data.success,
+    data: {
+      ...data.data,
+      purchasedItemsDetails: transformAvailableItemsData(
+        data.data.purchased_item_details
+      ),
+    },
+  };
+};
+
 export {
   verifyPurchaseAppstore,
   finishTransaction,
   verifyPurchasePlaystore,
+  verifyPendingPurchasesAndroid,
   verifyPendingPurchases,
 };

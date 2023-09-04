@@ -120,6 +120,7 @@ const Icon = () => {
   return (
     <Show when={!!userMedia}>
       <Image
+        cachePolicy="memory-disk"
         contentFit="cover"
         source={userMedia?.[0]?.photoUrl ?? ''}
         style={styles.image}

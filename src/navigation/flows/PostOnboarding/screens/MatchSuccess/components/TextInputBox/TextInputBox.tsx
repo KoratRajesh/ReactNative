@@ -3,14 +3,13 @@ import { View } from 'react-native';
 import { IconButton, ThunderBoltIcon } from '@components';
 import { ChatInputBox } from '../../../../components';
 
-import { useToast } from '@providers';
 import { useSendMessageMutation, useUserDetailsQuery } from '@hooks';
 
 import { createTextMessage } from '@utils';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
-
+import Toast from 'react-native-toast-message';
 import type { BaseTextInputBoxProps, Props } from './types';
 
 const TextInputBox = ({
@@ -24,12 +23,14 @@ const TextInputBox = ({
     notifyOnChangeProps: ['data'],
   });
 
-  const showToast = useToast();
   const messageSentHandler = () => {
     onSendSuccess();
-    showToast({
-      label: `Message sent to ${matchName}`,
-      type: 'message',
+    Toast.show({
+      type: 'customToast',
+      text1: `Message sent to ${matchName}!`,
+      props: {
+        imageSource: require('@images/common/mail.webp'),
+      },
     });
   };
 
@@ -51,7 +52,7 @@ const BaseTextInputBox = ({
   onFocus,
   onSendSuccess,
 }: BaseTextInputBoxProps) => {
-  const { mutate } = useSendMessageMutation({ onSuccess: onSendSuccess });
+  const { mutate } = useSendMessageMutation({ onMutate: onSendSuccess });
   const sendTextMessage = (messageText: string) => {
     if (messageText.length > 0) {
       const message = createTextMessage({

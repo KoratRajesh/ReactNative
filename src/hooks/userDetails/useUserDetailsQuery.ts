@@ -218,9 +218,9 @@ const getUserDataFromStorage = () => {
     );
   }
   if (primitiveStorage.contains(UserInfoStorageKeys.UserLoginMethod)) {
-    userData.userLoginMethod = JSON.parse(
-      primitiveStorage.getString(UserInfoStorageKeys.UserLoginMethod) as string
-    );
+    userData.userLoginMethod = primitiveStorage.getString(
+      UserInfoStorageKeys.UserLoginMethod
+    ) as string;
   }
 
   return userData;

@@ -70,7 +70,12 @@ const ChatRoomTile = ({
 
   return (
     <View style={styles.wrapper}>
-      <Image contentFit="cover" source={profilePicUrl} style={styles.avatar} />
+      <Image
+        cachePolicy="memory-disk"
+        contentFit="cover"
+        source={profilePicUrl}
+        style={styles.avatar}
+      />
 
       <View style={styles.detailsWrapper}>
         <View style={styles.nameMessageWrapper}>

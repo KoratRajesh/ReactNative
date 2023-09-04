@@ -26,6 +26,7 @@ const NewMatchTile = ({ createdAt, name, profilePicUrl, onPress }: Props) => {
           </View>
 
           <Image
+            cachePolicy="memory-disk"
             contentFit="cover"
             source={profilePicUrl}
             style={styles.image}

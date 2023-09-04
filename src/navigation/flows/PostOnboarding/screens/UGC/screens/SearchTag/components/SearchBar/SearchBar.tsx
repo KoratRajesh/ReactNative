@@ -14,6 +14,7 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 import type { Props } from './types';
 import { TextInputRef } from '@components/oasis/SearchBar/types';
+import Toast from 'react-native-toast-message';
 
 const TagSearchBar = ({
   isMenuVisible,
@@ -29,8 +30,17 @@ const TagSearchBar = ({
       <SearchBar
         ref={searchRef}
         disabled={selectedTags.size == 3}
+        maxLength={64}
         placeholder="Elonmusk, bollywood, students.."
-        onChangeText={setLocalQuery}
+        onChangeText={(text) => {
+          if (text.length <= 64) setLocalQuery(text);
+          else {
+            Toast.show({
+              type: 'warningToast',
+              text1: 'Tag length should be less than 64 characters',
+            });
+          }
+        }}
       />
       <Show when={isMenuVisible}>
         <OuterShadowView shadowVariant="none">

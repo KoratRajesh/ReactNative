@@ -56,6 +56,7 @@ interface UserAppConfig {
   adEvents: {
     [key: string]: boolean;
   };
+  schmoozedYouIntroductionShown: boolean;
 }
 
 interface Chat {

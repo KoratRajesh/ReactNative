@@ -35,7 +35,7 @@ const BaseButton = ({
 
   const shadow = innerShadows[size === 'lg' ? 'md' : 'sm'];
 
-  const textVariant = size === 'sm' ? 'b1-m' : 'h4';
+  const textVariant = size === 'sm' ? 'b1-m' : size === 'xs' ? 'c1-m' : 'h4';
   const colors = colorSchemes[variant];
 
   const contentWrapperStyle = useAnimatedStyle(() => {

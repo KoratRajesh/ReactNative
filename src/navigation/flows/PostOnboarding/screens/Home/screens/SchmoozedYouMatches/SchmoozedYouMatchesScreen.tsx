@@ -16,7 +16,7 @@ import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { UgcProfileSheet } from '../../../MatchSuggestion/components';
 import {
   MatchSuggestionsQueryData,
@@ -50,6 +50,10 @@ const SchmoozedYouMatchesScreen = ({ navigation }: Props) => {
   const goToSettingsScreen = () => {
     navigation.navigate('Settings');
   };
+
+  useEffect(() => {
+    Toast.hide();
+  }, []);
 
   const [hasReported, setHasReported] = useState(false);
   const ugcRef = useRef<BottomSheetRef>(null);

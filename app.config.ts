@@ -20,7 +20,7 @@ const minute =
     : `0${currentDate.getUTCMinutes()}`;
 
 const IS_STAGING = process.env.APP_VARIANT === 'staging';
-const APP_VERSION = '4.1.10';
+const APP_VERSION = '4.1.11';
 const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
@@ -117,7 +117,7 @@ const config: ExpoConfig = {
     //   foregroundImage: ADAPTIVE_ICON_PATH,
     //   backgroundColor: '#00000000',
     // },
-    versionCode: 124,
+    versionCode: 125,
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/google-services.json`,
     icon: ICON_PATH,
     package: ANDROID_BUNDLE_IDENTIFIER,
@@ -199,23 +199,32 @@ const config: ExpoConfig = {
           extraProguardRules: `
             # Original Proguard rules
         
-            -keep public class * implements com.bumptech.glide.module.LibraryGlideModule
+            -keep public class * extends com.bumptech.glide.module.LibraryGlideModule
             -keep public class * implements com.bumptech.glide.module.GlideModule
-            -keep public class * extends com.bumptech.glide.module.AppGlideModule
-            -keep public enum com.bumptech.glide.load.ImageHeaderParser$** {
-                **[] $VALUES;
-                public *;
+            -keep class * extends com.bumptech.glide.module.AppGlideModule {
+            <init>(...);
             }
+            -keep public enum com.bumptech.glide.load.ImageHeaderParser$** {
+              **[] $VALUES;
+              public *;
+            }
+            -keep class com.bumptech.glide.load.data.ParcelFileDescriptorRewinder$InternalRewinder {
+              *** rewind();
+            }
+
+            -keep public class com.bumptech.glide.request.ThumbnailRequestCoordinator {
+              *;
+            }
+
             -dontwarn com.bumptech.glide.load.resource.bitmap.VideoDecoder
-            -keep public class * extends com.bumptech.glide.module.AppGlideModule
-            -keep public class expo.modules.image.svg.SVGModule
+
+            # https://bumptech.github.io/glide/doc/configuration.html#applications
+
             -keep class com.bumptech.glide.GeneratedAppGlideModuleImpl
+
             -keep public class com.bumptech.glide.integration.webp.WebpImage { *; }
             -keep public class com.bumptech.glide.integration.webp.WebpFrame { *; }
             -keep public class com.bumptech.glide.integration.webp.WebpBitmapFactory { *; }
-            -keep public class com.bumptech.glide.requestThumbnailRequestCoordinator {
-                *;
-            }
         
             # Additional Proguard rules for Expo Image
         

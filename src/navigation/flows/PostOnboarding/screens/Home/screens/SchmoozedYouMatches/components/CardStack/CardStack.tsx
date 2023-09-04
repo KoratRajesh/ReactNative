@@ -47,7 +47,13 @@ const CardStack = ({ list, openUgcSheet, onReportPress }: Props) => {
       }
     },
     onSuccess: () => {
-      setLocalCount((prev) => (prev as number) - 1);
+      setLocalCount((prev) => {
+        if ((prev as number) > 0) {
+          return (prev as number) - 1;
+        } else {
+          return 0;
+        }
+      });
       setLoading(false);
     },
   });

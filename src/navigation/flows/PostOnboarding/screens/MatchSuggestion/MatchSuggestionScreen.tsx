@@ -115,12 +115,9 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     },
     onSuccess: () => {
       Toast.show({
-        type: 'success',
-        text1: 'Reported',
-        text2: 'We will review this profile and take appropriate action',
-        visibilityTime: 3000,
-        autoHide: true,
-        position: 'top',
+        type: 'successToast',
+        text1: 'Profile reported',
+        text2: 'We will take appropriate actions',
       });
     },
   });
