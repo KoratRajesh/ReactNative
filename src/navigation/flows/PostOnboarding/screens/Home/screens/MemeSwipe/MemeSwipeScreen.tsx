@@ -125,11 +125,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const { data: matches } = useMatchSuggestionsQuery();
 
   useEffect(() => {
-    if (matches?.schmoozedYouMatchList?.length ?? 0 > 0) {
-      mutateAsync({ firstSchmoozedYouShown: true });
-    } else if (matches?.pendingMatchList.length ?? 0 > 0) {
-      mutateAsync({ firstMatchShown: true });
-    }
     if (config?.firstMatchShown || config?.firstSchmoozedYouShown) {
       if (!config) return;
       messaging()

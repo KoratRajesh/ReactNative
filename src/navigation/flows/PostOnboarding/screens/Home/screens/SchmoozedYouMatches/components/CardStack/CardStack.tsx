@@ -29,7 +29,7 @@ const CardStack = ({ list, openUgcSheet, onReportPress }: Props) => {
   const { height } = Dimensions.get('window');
   const PAGE_HEIGHT = height;
   const [loading, setLoading] = useState(false);
-
+  const { mutate: initMutate } = useInitDataMutation();
   const actionRef = useRef<string>('');
   const queryClient = useQueryClient();
   const { data: totalSchmoozedYouMatchesCount, refetch } =
@@ -41,6 +41,9 @@ const CardStack = ({ list, openUgcSheet, onReportPress }: Props) => {
 
   const { mutate } = useReactToMatchMutation({
     onMutate: () => {
+      initMutate({
+        firstSchmoozedYouShown: true,
+      });
       setLoading(true);
       if (list.length == 3) {
         refetch();

@@ -148,6 +148,9 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const onReportPress = () => reportOptionsRef.current?.present();
 
   const reactToMatch = async (type: MatchReaction) => {
+    initMutation.mutate({
+      firstMatchShown: true,
+    });
     setAction(type);
     if (config && matchProfileData) {
       const matchData =
