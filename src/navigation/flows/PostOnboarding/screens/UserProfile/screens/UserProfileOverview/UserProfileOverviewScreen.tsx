@@ -22,6 +22,7 @@ import { colors, dimensions } from '@foundation';
 import {
   MemeOfficerCard,
   PaymentInvoiceModal,
+  ReferralCard,
 } from '@navigation/flows/PostOnboarding/components';
 import {
   useFetchAvailableItems,
@@ -223,6 +224,9 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
                 {/* Premium cards end */}
               </ScrollView>
             </Show>
+            <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
+              <ReferralCard variant="blue" />
+            </View>
             <View
               style={{
                 paddingHorizontal: dimensions[5],

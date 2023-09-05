@@ -18,6 +18,7 @@ import styles from './styles';
 
 import type { Props } from './types';
 import { LinearGradient } from 'expo-linear-gradient';
+import { ReferralCard } from '../../components';
 
 const HEADER_GRADIENT = ['#0D476E', '#042337'];
 
@@ -75,6 +76,9 @@ const SettingsScreen = ({ navigation }: Props) => {
             {/* Invite your friends card */}
             <View style={{ paddingHorizontal: 20 }}>
               <InviteFriendsCard />
+            </View>
+            <View style={{ paddingHorizontal: 20 }}>
+              <ReferralCard variant="white" />
             </View>
             <LinearGradient colors={HEADER_GRADIENT} style={styles.footerCard}>
               <Image
