@@ -48,6 +48,10 @@ const SchmoozedYouMatchesScreen = ({ navigation }: Props) => {
   };
 
   const goToSettingsScreen = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouScreen,
+      eventName: 'Preferences screen',
+    });
     navigation.navigate('Settings');
   };
 
