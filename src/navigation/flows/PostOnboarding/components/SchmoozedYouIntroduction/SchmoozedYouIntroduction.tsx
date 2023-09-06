@@ -35,7 +35,7 @@ const SchmoozedYouIntroduction = ({ onPressSchmoozeTab }) => {
             alignSelf: 'center',
           }}
         >
-          Some one schmoozed you
+          Someone schmoozed you
         </StyledText>
         <Image
           source={require('@images/interventions/bg-rim.webp')}
@@ -80,7 +80,7 @@ const SchmoozedYouIntroduction = ({ onPressSchmoozeTab }) => {
             textAlign: 'center',
           }}
         >
-          Click Like tab & respond to first match to continue
+          Click Likes tab & respond to first match to continue
         </StyledText>
       </View>
       <AnimatedLottieView
