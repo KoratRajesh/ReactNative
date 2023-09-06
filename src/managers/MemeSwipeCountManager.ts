@@ -1,5 +1,4 @@
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { getIsOnSameDay } from '@utils';
 
 class MemeSwipeCountManager {
   constructor() {
@@ -9,14 +8,7 @@ class MemeSwipeCountManager {
   static #swipeCount = -1;
   static get swipeCount() {
     if (this.#swipeCount === -1) {
-      this.#swipeCount =
-        primitiveStorage.getNumber(MetaInfoStorageKeys.MemeSwipes) ?? 0;
-      const lastFetchTime =
-        primitiveStorage.getNumber(MetaInfoStorageKeys.MatchFetchTimeStamp) ??
-        0;
-      if (!getIsOnSameDay(lastFetchTime, Date.now())) {
-        this.reset();
-      }
+      this.#swipeCount = 0;
     }
 
     return this.#swipeCount;

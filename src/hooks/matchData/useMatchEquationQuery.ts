@@ -5,6 +5,7 @@ import { useAuth, useSignInStatus } from '../auth';
 
 import { getMatchEquation } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
+import { MemeSwipeCountManager } from '@managers';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -51,6 +52,9 @@ const useMatchEquationQuery = <T = QueryData>({
       }
 
       Logger.error({ error: error as Error });
+    },
+    onSuccess: () => {
+      MemeSwipeCountManager.reset();
     },
     ...options,
   });

@@ -25,7 +25,7 @@ import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { MatchProfile } from './types';
-import type { MatchReaction } from '@types';
+import type { InitData, MatchReaction } from '@types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -165,9 +165,24 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       );
       if (type !== 'snooze') {
         if (config.matchRecCount > 2) {
-          allowBackActionRef.current = true;
           setTimeout(() => {
+            allowBackActionRef.current = true;
             navigation.goBack();
+            queryClient.setQueryData(
+              QueryKeyGenerator.InitData(),
+              (data: InitData) => {
+                if (!data) {
+                  return;
+                }
+                return {
+                  ...data,
+                  userAppConfig: {
+                    ...data.userAppConfig,
+                    showSchmoozedYouIntervention: true,
+                  },
+                };
+              }
+            );
           }, 2500);
         }
         schmoozedYouRef.current?.present();
@@ -177,6 +192,21 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       } else {
         allowBackActionRef.current = true;
         navigation.goBack();
+        queryClient.setQueryData(
+          QueryKeyGenerator.InitData(),
+          (data: InitData) => {
+            if (!data) {
+              return;
+            }
+            return {
+              ...data,
+              userAppConfig: {
+                ...data.userAppConfig,
+                showSchmoozedYouIntervention: true,
+              },
+            };
+          }
+        );
       }
       mutate({
         matchId: matchProfileData.otherUserProfile.userId,
@@ -223,6 +253,21 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     if (navigation.canGoBack()) {
       allowBackActionRef.current = true;
       navigation.goBack();
+      queryClient.setQueryData(
+        QueryKeyGenerator.InitData(),
+        (data: InitData) => {
+          if (!data) {
+            return;
+          }
+          return {
+            ...data,
+            userAppConfig: {
+              ...data.userAppConfig,
+              showSchmoozedYouIntervention: true,
+            },
+          };
+        }
+      );
     }
   };
 
@@ -310,6 +355,21 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
               ? () => {
                   allowBackActionRef.current = true;
                   navigation.goBack();
+                  queryClient.setQueryData(
+                    QueryKeyGenerator.InitData(),
+                    (data: InitData) => {
+                      if (!data) {
+                        return;
+                      }
+                      return {
+                        ...data,
+                        userAppConfig: {
+                          ...data.userAppConfig,
+                          showSchmoozedYouIntervention: true,
+                        },
+                      };
+                    }
+                  );
                 }
               : undefined
           }
