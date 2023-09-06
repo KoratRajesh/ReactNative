@@ -33,6 +33,8 @@ import {
   finishTransaction,
   getPendingPurchasesIOS,
   getAvailablePurchases,
+  initConnection,
+  endConnection,
 } from 'react-native-iap';
 
 import { BottomSheetProvider } from '@components';
@@ -74,7 +76,7 @@ const PostOnboardingFlowStack =
 const PostOnboardingFlow = () => {
   const authToken = useAuth((auth) => auth.token);
   const { isWhitelistedUser } = useOnboardingStatus();
-  const { mutate } = useVerifyPendingPurchasesMutation({});
+  const { mutateAsync } = useVerifyPendingPurchasesMutation({});
 
   const { mutate: androidPendingMutate } =
     useVerifyPendingAndroidPurchasesMutation({});
@@ -177,6 +179,14 @@ const PostOnboardingFlow = () => {
     checkForSchmoozedYouMatches();
   }, [checkForSchmoozedYouMatches]);
 
+  useEffect(() => {
+    initConnection();
+
+    return () => {
+      endConnection();
+    };
+  }, []);
+
   const updateFCMToken = useCallback(async () => {
     const status = await NotificationManager.requestPermission();
     if (!authToken) {
@@ -213,7 +223,7 @@ const PostOnboardingFlow = () => {
           transactionsList.push(transactionDetails);
         });
         try {
-          const appStoreMutationResult = await mutate({
+          const appStoreMutationResult = await mutateAsync({
             payload: {
               transaction_details: transactionsList,
             },

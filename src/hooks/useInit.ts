@@ -24,7 +24,6 @@ import {
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import { getDeviceKey, QueryKeyGenerator } from '@utils';
-import { endConnection, initConnection } from 'react-native-iap';
 import { useQueryClient } from '@providers';
 import { getInitData } from '@api';
 
@@ -77,7 +76,6 @@ const useInit = () => {
         'BonaNova-Regular': require('@assets/fonts/BonaNova-Regular.ttf'),
         'BonaNova-Bold': require('@assets/fonts/BonaNova-Bold.ttf'),
       });
-      initConnection();
       // Read the saved value of "Auth Token" from storage and load it in memory/store.
       await restoreData(async (profile) => {
         client.setQueryData(QueryKeyGenerator.SelfUser(), () => {
@@ -100,7 +98,6 @@ const useInit = () => {
     loadCriticalContent();
     return () => {
       deactivateKeepAwake('app');
-      endConnection();
     };
   }, [restoreData, client, authToken]);
 

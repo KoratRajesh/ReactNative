@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { EmitterSubscription, Platform } from 'react-native';
 import {
   ErrorCode,
@@ -207,10 +207,10 @@ const usePurchaseHandler = (
     [onError]
   );
 
+  const purchaseSubscriptionRef = useRef<EmitterSubscription | null>();
+  const purchaseErrorSubscriptionRef = useRef<EmitterSubscription | null>();
   useEffect(() => {
-    console.log('reached use effect\npayment');
-    let purchaseSubscription = null as EmitterSubscription | null;
-    let purchaseErrorSubscription = null as EmitterSubscription | null;
+    console.log('reached use effect purchase handler');
 
     if (Platform.OS === 'android') {
       // flushFailedPurchasesCachedAsPendingAndroid()
@@ -218,31 +218,31 @@ const usePurchaseHandler = (
       //     console.log('flushing error', e);
       //   })
       //   .then(() => {
-      purchaseSubscription = purchaseUpdatedListener((purchase) =>
+      purchaseSubscriptionRef.current = purchaseUpdatedListener((purchase) =>
         handlePayment(purchase)
       );
-      purchaseErrorSubscription = purchaseErrorListener((error) =>
+      purchaseErrorSubscriptionRef.current = purchaseErrorListener((error) =>
         handlePaymentError(error)
       );
       // });
     } else {
       // TODO: implement for ios
-      purchaseSubscription = purchaseUpdatedListener((purchase) =>
+      purchaseSubscriptionRef.current = purchaseUpdatedListener((purchase) =>
         handlePayment(purchase)
       );
-      purchaseErrorSubscription = purchaseErrorListener((error) =>
+      purchaseErrorSubscriptionRef.current = purchaseErrorListener((error) =>
         handlePaymentError(error)
       );
     }
 
     return () => {
-      if (purchaseSubscription) {
-        purchaseSubscription.remove();
-        purchaseSubscription = null;
+      if (purchaseSubscriptionRef.current) {
+        purchaseSubscriptionRef.current.remove();
+        purchaseSubscriptionRef.current = null;
       }
-      if (purchaseErrorSubscription) {
-        purchaseErrorSubscription.remove();
-        purchaseErrorSubscription = null;
+      if (purchaseErrorSubscriptionRef.current) {
+        purchaseErrorSubscriptionRef.current.remove();
+        purchaseErrorSubscriptionRef.current = null;
       }
     };
   }, [handlePayment, handlePaymentError]);
