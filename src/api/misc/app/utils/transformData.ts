@@ -4,6 +4,7 @@ const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
     askAQuestionPrompts: rawData.ask_a_question_prompts,
+    premiumBoughtUserCount: rawData.premium_bought_user_count,
     deleteProfile: {
       headerText: delete_profile.header_text,
       options: delete_profile.options,
