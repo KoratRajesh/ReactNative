@@ -87,7 +87,7 @@ interface VerifyPendingPurchaseResponse {
 interface VerifyPurchaseResponse {
   success: boolean;
   data: {
-    status: 'VERIFICATION_PENDING' | 'VERIFIED' | 'INVALID';
+    status: 'PENDING' | 'VERIFIED' | 'INVALID';
     purchased_item_details: PurchasedItemDetailsRaw;
   };
 }

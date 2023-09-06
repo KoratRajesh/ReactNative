@@ -7,6 +7,19 @@ interface GetAllMatchesAPIPayload {
   appState: 'HAS_OPENED_APP' | 'IS_USING_APP';
 }
 
+interface GetSchmoozedYouAPIPayload {
+  abortSignal?: AbortSignal;
+  authToken: string;
+}
+
+interface GetSchmoozedYouAPIResponse {
+  success: boolean;
+  data: {
+    total_count: number;
+    schmoozed_you_matches: MatchRaw[];
+  };
+}
+
 interface GetAllMatchesAPIResponse {
   success: boolean;
   data: DataRaw;
@@ -138,4 +151,6 @@ export {
   MatchWidgetRaw,
   MatchUserActionsRaw,
   MatchUserActions,
+  GetSchmoozedYouAPIResponse,
+  GetSchmoozedYouAPIPayload,
 };
