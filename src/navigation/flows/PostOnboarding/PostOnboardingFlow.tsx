@@ -61,7 +61,7 @@ import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import { NotificationHandler, QueryKeyGenerator } from '@utils';
 import { useNavigation } from '@react-navigation/native';
 import { Modal, Platform } from 'react-native';
-import { UserProfile } from '@types';
+import { InitData, UserProfile } from '@types';
 
 import NetInfo from '@react-native-community/netinfo';
 import { NoInternetBlocker, SchmoozedYouIntroduction } from './components';
@@ -85,7 +85,10 @@ const PostOnboardingFlow = () => {
 
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
+    notifyOnChangeProps: ['data'],
   });
+
+  const client = useQueryClient();
 
   const { mutate: initMutate } = useInitDataMutation();
 
@@ -139,10 +142,26 @@ const PostOnboardingFlow = () => {
           });
         }
       } else if (data.schmoozedYouMatchList.length > 0) {
-        if (config && !config.schmoozedYouIntroductionShown) {
+        if (
+          config &&
+          !config.schmoozedYouIntroductionShown &&
+          config.showSchmoozedYouIntervention
+        ) {
           if (navigation.getState()) {
             const routes = navigation.getState().routes;
             if (routes[routes.length - 1].name === 'Home') {
+              client.setQueryData(
+                QueryKeyGenerator.InitData(),
+                (data: InitData) => {
+                  return {
+                    ...data,
+                    userAppConfig: {
+                      ...data.userAppConfig,
+                      showSchmoozedYouIntervention: false,
+                    },
+                  };
+                }
+              );
               setShowSchmoozedYouIntroduction(true);
               initMutate({
                 schmoozedYouIntroductionShown: true,
@@ -151,7 +170,23 @@ const PostOnboardingFlow = () => {
             }
           }
           return;
-        } else if (schmoozedYouToastCountRef.current < 2) {
+        } else if (
+          config &&
+          schmoozedYouToastCountRef.current < 2 &&
+          data.pendingMatchList.length == 0
+        ) {
+          client.setQueryData(
+            QueryKeyGenerator.InitData(),
+            (data: InitData) => {
+              return {
+                ...data,
+                userAppConfig: {
+                  ...data.userAppConfig,
+                  showSchmoozedYouIntervention: false,
+                },
+              };
+            }
+          );
           schmoozedYouToastCountRef.current =
             schmoozedYouToastCountRef.current + 1;
           Toast.show({
@@ -169,10 +204,23 @@ const PostOnboardingFlow = () => {
             topOffset: 60,
           });
           return;
+        } else {
+          client.setQueryData(
+            QueryKeyGenerator.InitData(),
+            (data: InitData) => {
+              return {
+                ...data,
+                userAppConfig: {
+                  ...data.userAppConfig,
+                  showSchmoozedYouIntervention: false,
+                },
+              };
+            }
+          );
         }
       }
     }
-  }, [config, data, initMutate, navigation, onPressToastViewProfile]);
+  }, [client, config, data, initMutate, navigation, onPressToastViewProfile]);
   useEffect(() => {
     checkForSchmoozedYouMatches();
   }, [checkForSchmoozedYouMatches]);
@@ -306,7 +354,6 @@ const PostOnboardingFlow = () => {
       });
     }
   };
-  const client = useQueryClient();
 
   const handleOnMessage = async (
     message: FirebaseMessagingTypes.RemoteMessage

@@ -734,7 +734,11 @@ const ContentContainer = ({
   const queryClient = useQueryClient();
   let backgroundTime = new Date();
 
-  const { data: matchEquationData } = useMatchEquationQuery();
+  const {
+    data: matchEquationData,
+
+    isFetching: matchEquationFetching,
+  } = useMatchEquationQuery();
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
@@ -830,7 +834,8 @@ const ContentContainer = ({
     }
   });
 
-  const isEmptyAndLoading = (dataList?.length ?? 0) === 0 && isFetching;
+  const isEmptyAndLoading =
+    ((dataList?.length ?? 0) === 0 && isFetching) || matchEquationFetching;
 
   const { data: user } = useUserDetailsQuery();
 

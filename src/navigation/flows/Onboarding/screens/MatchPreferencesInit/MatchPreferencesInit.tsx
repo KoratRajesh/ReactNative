@@ -65,7 +65,7 @@ const MatchPreferencesInit = ({ navigation }: Props) => {
                 style={{ lineHeight: 30 }}
                 variant="h1"
               >
-                Everyone has a preference. What’s yours?
+                Everyone has a preference. What’s your?
               </AnimatedStyledText>
             }
           >
@@ -74,7 +74,7 @@ const MatchPreferencesInit = ({ navigation }: Props) => {
               exiting={FadeOutUp}
               variant="h1"
             >
-              Everyone has a preference. What’s yours?
+              Everyone has a preference. What’s your?
             </AnimatedStyledText>
           </Show>
           <Animated.View style={[styles.videoWrapper, videoWrapperStyle]}>

@@ -57,6 +57,7 @@ interface UserAppConfig {
     [key: string]: boolean;
   };
   schmoozedYouIntroductionShown: boolean;
+  showSchmoozedYouIntervention: boolean;
 }
 
 interface Chat {
