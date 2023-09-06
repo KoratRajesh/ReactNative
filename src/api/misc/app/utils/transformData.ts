@@ -58,6 +58,8 @@ const transformInitData = (rawData: Init_Raw) => {
       adEvents: rawData.user_app_config.adEvents ?? {},
       schmoozedYouIntroductionShown:
         rawData.user_app_config.schmoozedYouIntroductionShown ?? false,
+      showSchmoozedYouIntervention:
+        rawData.user_app_config.showSchmoozedYouIntervention ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
   };

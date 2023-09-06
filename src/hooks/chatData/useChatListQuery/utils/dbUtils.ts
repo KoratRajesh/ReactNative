@@ -296,13 +296,18 @@ const checkIfAnyChatroomIsUnread = async ({ database, userId }) => {
   for (const chatroom of chatroomList) {
     const chatRoom = chatroom as Chatroom;
     if (chatRoom.chatroom) {
-      const parsedChatroom = JSON.parse(chatRoom.chatroom);
+      const parsedChatroom = JSON.parse(chatRoom.chatroom) as ChatRoom;
       const lastMessageDetails = parsedChatroom.lastMessageDetails;
       const users = parsedChatroom.userList;
       const user = users.find((user) => user.userId === userId);
       const lastReadTime = user?.lastReadTime ?? 0;
 
-      if (lastMessageDetails === null) continue;
+      if (
+        lastMessageDetails === null ||
+        parsedChatroom.isDeleted ||
+        lastMessageDetails?.type === 'memeDrop'
+      )
+        continue;
 
       if (
         !!lastMessageDetails &&
