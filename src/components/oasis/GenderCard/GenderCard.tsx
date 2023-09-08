@@ -1,5 +1,5 @@
 import { ColorValue, Pressable } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import Animated, {
   useAnimatedStyle,
   withTiming,
@@ -44,7 +44,7 @@ const GenderCard = ({ gender, onChange, isSelected }: Props) => {
   return (
     <Pressable style={styles.pressable} onPress={pressHandler}>
       <Animated.View style={[styles.container, contentWrapperStyles]}>
-        <Image source={imageSource} style={styles.image} />
+        <FastImage source={imageSource} style={styles.image} />
         <StyledText style={styles.text} variant="c1-m">
           {gender}
         </StyledText>

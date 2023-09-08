@@ -15,7 +15,7 @@ import styles from './styles';
 import { colors, innerShadows } from '@foundation';
 
 import type { Props } from './types';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 const ChatInputBox = ({
   children,
@@ -132,7 +132,7 @@ const ChatInputBox = ({
         {/* Right side icons */}
         <Show fallback={otherRenderedMessageOptions} when={!isTextEmpty}>
           <Pressable style={styles.sendButton} onPress={sendTextMessage}>
-            <Image
+            <FastImage
               source={require('@images/chat-screen/activesend.webp')}
               style={{
                 width: 24,

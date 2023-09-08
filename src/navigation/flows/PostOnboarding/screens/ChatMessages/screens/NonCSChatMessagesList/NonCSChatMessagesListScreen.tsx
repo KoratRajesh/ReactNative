@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import {
   BottomMenuSheet,
   BottomMenuSheetRef,
@@ -264,7 +264,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               name={name}
               avatarUrl={
                 isDeleted
-                  ? require('@images/meme-swipe-screen/contact-icon.webp')
+                  ? 'https://res.cloudinary.com/schmooze/image/upload/v1694091788/contact-icon_cxpuc6.webp'
                   : avatarUrl
               }
               rightButton={
@@ -290,7 +290,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             />
           </View>
           <KeyboardAdjustableFrame style={styles.keyboardFrame}>
-            <Image
+            <FastImage
               source={require('@images/common/doodle-black.webp')}
               style={{
                 position: 'absolute',

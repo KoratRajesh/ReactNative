@@ -1,7 +1,7 @@
 import { BaseButton, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { Pressable, View } from 'react-native';
 
 const NoInternetBlocker = () => {
@@ -25,8 +25,8 @@ const NoInternetBlocker = () => {
           padding: dimensions[5],
         }}
       >
-        <Image
-          contentFit="cover"
+        <FastImage
+          resizeMode="cover"
           source={require('@gif/common/no-internet.gif')}
           style={{
             width: '100%',

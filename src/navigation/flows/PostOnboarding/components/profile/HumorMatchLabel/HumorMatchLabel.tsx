@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { StyledText } from '@components';
 
@@ -11,7 +11,7 @@ import type { Props } from './types';
 const HumorMatchLabel = ({ matchPercent }: Props) => {
   return (
     <View style={styles.wrapper}>
-      <Image
+      <FastImage
         source={require('@images/common/smile.webp')}
         style={styles.smile}
       />

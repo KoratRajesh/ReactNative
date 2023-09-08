@@ -3,7 +3,7 @@ import { dimensions } from '@foundation';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { styles } from './styles';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { Props } from './types';
 
 const OnboardingInit = ({ navigation }: Props) => {
@@ -20,7 +20,7 @@ const OnboardingInit = ({ navigation }: Props) => {
           <OutlinedText shadowVariant="lg" variant="a1">
             {'Schmooze is live in your city!'}
           </OutlinedText>
-          <Image
+          <FastImage
             source={require('@gif/onboarding-screens/onboarding-hi.gif')}
             style={styles.image}
           />

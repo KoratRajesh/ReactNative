@@ -1,5 +1,5 @@
 import { Dimensions, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { OutlinedText, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
@@ -23,7 +23,7 @@ const PremiumCard = ({ hasPremium = false, activeUntil }: Props) => {
         },
       ]}
     >
-      <Image
+      <FastImage
         source={require('@images/user-profile/PremiumCrown.webp')}
         style={{ height: dimensions[13], aspectRatio: 1 }}
       />

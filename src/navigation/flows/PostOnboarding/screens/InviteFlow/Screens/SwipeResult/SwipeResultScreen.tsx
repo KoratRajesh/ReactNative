@@ -10,7 +10,7 @@ import {
   Dimensions,
 } from 'react-native';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import {
   BottomSheet,
@@ -294,7 +294,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
         <ScrollView showsVerticalScrollIndicator={false}>
           <View style={styles.resultWrapper}>
             <View style={{ flexDirection: 'row', gap: dimensions[1] }}>
-              <Image
+              <FastImage
                 source={require('@assets/images/invite-flow/result-star.webp')}
                 style={{
                   height: dimensions[6],
@@ -312,7 +312,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
             </StyledText>
             <View style={styles.shareWrapper}>
               <Pressable onPress={onPressCancel}>
-                <Image
+                <FastImage
                   source={require('@assets/images/invite-flow/retry.webp')}
                   style={{
                     height: dimensions[12],
@@ -328,14 +328,14 @@ const SwipeResultScreen = ({ navigation }: Props) => {
                 />
               </View>
             </View>
-            <Image
+            <FastImage
               source={require('@assets/images/invite-flow/result-doge.webp')}
               style={styles.dogeImage}
             />
           </View>
           {!data?.isWhitelistedRegion ? (
             <View style={styles.otherCityWrapper}>
-              <Image
+              <FastImage
                 source={require('@gif/common/not-in-city.gif')}
                 style={{
                   borderRadius: borderRadii['sm'],
@@ -379,11 +379,11 @@ const SwipeResultScreen = ({ navigation }: Props) => {
 
           {data?.inviteForLaunch ? (
             <View style={styles.eventWrapper}>
-              <Image
+              <FastImage
                 style={styles.eventImage}
-                source={
-                  'https://media.tenor.com/YS_3Ce0xQZUAAAAC/kid-dance.gif'
-                }
+                source={{
+                  uri: 'https://media.tenor.com/YS_3Ce0xQZUAAAAC/kid-dance.gif',
+                }}
               />
 
               <LinearGradient
@@ -573,14 +573,14 @@ const SwipeResultScreen = ({ navigation }: Props) => {
           ) : null}
           {data?.isWhitelistedRegion ? (
             <View style={styles.matchesWrapper}>
-              <Image source={asset} style={styles.gridImageWrapper} />
+              <FastImage source={asset!} style={styles.gridImageWrapper} />
               <View style={styles.countdownWrapper}>
                 <StyledText>
                   Schmooze officially launching in{'\n'}India in
                 </StyledText>
                 <View style={{ flex: 1 }} />
-                <Image
-                  contentFit="contain"
+                <FastImage
+                  resizeMode="contain"
                   source={require('@assets/images/invite-flow/calendar-countdown.webp')}
                   style={{ height: 45, width: 45 }}
                 />
@@ -610,7 +610,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
                 gap: dimensions[2],
               }}
             >
-              <Image
+              <FastImage
                 source={require('@assets/images/phone-number-screen/doge.webp')}
                 style={{ height: dimensions[8], aspectRatio: 1 / 1 }}
               />
@@ -619,7 +619,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
               </StyledText>
             </View>
             <Pressable onPress={onPressVideo}>
-              <Image
+              <FastImage
                 resizeMode={ResizeMode.COVER}
                 source={{
                   uri: 'https://res.cloudinary.com/schmooze/video/upload/v1688131703/app-assets/syd_video_tlo3li.jpg',
@@ -637,7 +637,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
                 }}
               />
 
-              <Image
+              <FastImage
                 source={require('@assets/images/invite-flow/play-large.webp')}
                 style={styles.playButton}
               />
@@ -684,7 +684,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
                   justifyContent: 'center',
                 }}
               >
-                <Image
+                <FastImage
                   source={require('@assets/images/phone-number-screen/doge.webp')}
                   style={{ height: dimensions[10], width: dimensions[10] }}
                 />
@@ -865,7 +865,7 @@ const BottomSheetContent = () => {
   return (
     <View>
       <View ref={imageRef} style={styles.shareCardWrapper}>
-        <Image
+        <FastImage
           source={require('@assets/images/invite-flow/background-rays.webp')}
           style={styles.backgroundRays}
         />
@@ -877,7 +877,7 @@ const BottomSheetContent = () => {
               marginHorizontal: dimensions[4],
             }}
           >
-            <Image
+            <FastImage
               source={require('@assets/images/invite-flow/result-star.webp')}
               style={{
                 height: dimensions[6],
@@ -896,13 +896,13 @@ const BottomSheetContent = () => {
           <View style={styles.shareInnerWrapper}>
             <Text style={styles.resultHeader}>{data?.personalityHeader}</Text>
             <Text style={styles.resultText}>{data?.personalityText}</Text>
-            <Image
+            <FastImage
               source={require('@assets/images/invite-flow/result-doge.webp')}
               style={styles.dogeShareImage}
             />
           </View>
         </View>
-        <Image
+        <FastImage
           source={require('@assets/images/invite-flow/watermark.webp')}
           style={styles.doodleImageWrapper}
         />

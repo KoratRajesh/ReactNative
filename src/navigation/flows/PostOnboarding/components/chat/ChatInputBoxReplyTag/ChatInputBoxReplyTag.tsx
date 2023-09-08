@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import Constants from 'expo-constants';
 import { GiphyMediaView, GiphyRendition } from '@giphy/react-native-sdk';
 
@@ -17,6 +17,7 @@ const REPLY_CHAR_LIMIT: number =
   Constants.expoConfig?.extra?.chatMessageReplyTextLimit;
 
 const ChatInputBoxReplyTag = ({ reply, senderName, onClear }: Props) => {
+  ///TODO Recycling key
   const isText = typeof reply.content === 'string';
   let text = isText ? (reply.content as string) : '';
   if (text.length > REPLY_CHAR_LIMIT) {
@@ -64,10 +65,10 @@ const ChatInputBoxReplyTag = ({ reply, senderName, onClear }: Props) => {
               </View>
             }
           >
-            <Image
-              contentFit="cover"
-              recyclingKey={mediaUrl}
-              source={mediaUrl}
+            <FastImage
+              resizeMode="cover"
+              //  recyclingKey={mediaUrl}
+              source={{ uri: mediaUrl ?? '' }}
               style={styles.media}
             />
           </Show>

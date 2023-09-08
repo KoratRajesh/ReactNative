@@ -2,7 +2,7 @@ import { BaseButton, ReportIcon, StyledText } from '@components';
 
 import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -35,7 +35,7 @@ const SuspiciousActivityPrompt = ({ onClickIgnore, onClickReport }) => {
           gap: dimensions[2],
         }}
       >
-        <Image
+        <FastImage
           source={require('@images/UGCFlow/flyingDodge.webp')}
           style={{
             height: 25,
@@ -59,7 +59,7 @@ const SuspiciousActivityPrompt = ({ onClickIgnore, onClickReport }) => {
             {`This profile looks fraudulent.\nWould you like to report?`}
           </StyledText>
         </View>
-        <Image
+        <FastImage
           source={require('@gif/chat-list/catfish.gif')}
           style={{
             height: 74,

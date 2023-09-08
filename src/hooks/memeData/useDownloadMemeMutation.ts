@@ -25,6 +25,7 @@ type Options = Omit<
 const useDownloadMemeMutation = ({
   onSuccess,
   onMutate,
+  onError,
   ...options
 }: Options) => {
   const authToken = useAuth((auth) => auth.token);
@@ -33,13 +34,14 @@ const useDownloadMemeMutation = ({
     onMutate: async (variables) => {
       if (onMutate) onMutate(variables);
     },
-    mutationFn: async ({ contentType, contentUrl }) => {
+    mutationFn: async ({ contentType, contentUrl, memeId }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-
-      saveMediaToGallery({ type: contentType, url: contentUrl });
-      return true;
+      if (onMutate) {
+        onMutate({ contentType, contentUrl, memeId });
+      }
+      return await saveMediaToGallery({ type: contentType, url: contentUrl });
     },
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
@@ -49,7 +51,13 @@ const useDownloadMemeMutation = ({
       if (authToken) {
         saveDownloadMemeInteraction({ authToken, memeId: id });
       }
-      if (onSuccess) onSuccess(data, variables, context);
+      console.log('success');
+      if (onSuccess) onSuccess(data ?? false, variables, context);
+    },
+    onError: (a, b, c) => {
+      if (onError) {
+        onError(a, b, c);
+      }
     },
     ...options,
   });

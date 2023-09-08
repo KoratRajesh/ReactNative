@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import Animated, {
   interpolate,
   useAnimatedStyle,
@@ -80,7 +80,7 @@ const CardContentOverlay = ({
             end={1}
             start={0.0132}
           >
-            <Image
+            <FastImage
               source={require('@assets/images/meme-swipe-screen/relate.webp')}
               style={{
                 height: dimensions[24],
@@ -98,7 +98,7 @@ const CardContentOverlay = ({
           end={0.9813}
           start={0.0223}
         >
-          <Image
+          <FastImage
             source={require('@assets/images/meme-swipe-screen/share.webp')}
           />
           <StyledText variant="h2">Share</StyledText>
@@ -112,7 +112,7 @@ const CardContentOverlay = ({
           end={1.0449}
           start={-0.014}
         >
-          <Image
+          <FastImage
             source={require('@assets/images/meme-swipe-screen/snooze.webp')}
             style={{
               height: dimensions[24],
@@ -130,7 +130,7 @@ const CardContentOverlay = ({
           end={1.0326}
           start={0.0162}
         >
-          <Image
+          <FastImage
             source={require('@assets/images/meme-swipe-screen/schmooze.webp')}
             style={{
               height: dimensions[24],

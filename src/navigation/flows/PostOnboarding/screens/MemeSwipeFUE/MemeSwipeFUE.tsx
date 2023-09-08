@@ -2,7 +2,7 @@ import { BaseButton, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useMatchSuggestionsQuery, useSwipeableContent } from '@hooks';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import * as Haptics from 'expo-haptics';
 
@@ -52,7 +52,7 @@ const MemeSwipeFUE = ({ navigation, route }: Props) => {
         when={!showSecondCard}
         fallback={
           <View style={styles.fueCard}>
-            <Image source={url} style={styles.imageWrapper} />
+            <FastImage source={{ uri: url }} style={styles.imageWrapper} />
             <LinearGradient
               end={{ x: 0, y: 0.4 }}
               start={{ x: 0, y: 0 }}
@@ -77,7 +77,7 @@ const MemeSwipeFUE = ({ navigation, route }: Props) => {
                   flex: 1,
                 }}
               >
-                <Image
+                <FastImage
                   source={require('@assets/images/meme-swipe-screen/relate.webp')}
                   style={{ height: dimensions[20], width: dimensions[20] }}
                 />
@@ -130,7 +130,7 @@ const MemeSwipeFUE = ({ navigation, route }: Props) => {
         }
       >
         <View style={styles.fueCard}>
-          <Image source={url} style={styles.imageWrapper} />
+          <FastImage source={{ uri: url }} style={styles.imageWrapper} />
           <LinearGradient
             end={{ x: 0, y: 0.5 }}
             start={{ x: 0, y: 0 }}
@@ -159,7 +159,7 @@ const MemeSwipeFUE = ({ navigation, route }: Props) => {
                 marginBottom: dimensions[16],
               }}
             >
-              <Image
+              <FastImage
                 source={require('@assets/images/meme-swipe-screen/snooze.webp')}
                 style={{ height: dimensions[20], width: dimensions[20] }}
               />
@@ -200,7 +200,7 @@ const MemeSwipeFUE = ({ navigation, route }: Props) => {
                 marginBottom: dimensions[16],
               }}
             >
-              <Image
+              <FastImage
                 source={require('@assets/images/meme-swipe-screen/schmooze.webp')}
                 style={{ height: dimensions[20], width: dimensions[20] }}
               />

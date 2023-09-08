@@ -1,5 +1,5 @@
 import { View, Modal, Pressable } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { BlurView, StyledText, TextButton } from '@components';
 
 import { styles } from './styles';
@@ -44,7 +44,7 @@ const DeleteMemeModal = ({
           <View style={styles.alertWrapper}>
             <StyledText>Delete meme?</StyledText>
             <View style={styles.dustbinView}>
-              <Image
+              <FastImage
                 source={require('@images/common/dustbin.webp')}
                 style={styles.dustbin}
               />

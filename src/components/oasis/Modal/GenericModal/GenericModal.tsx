@@ -1,6 +1,6 @@
 import StyledText from '@components/oasis/StyledText';
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import styles from './styles';
 import { BaseButton } from '@components/oasis/Button';
 import { ArrowIcon } from '@components/oasis/Icon';
@@ -36,8 +36,8 @@ const GenericModal = ({
       <View style={styles.wrapper}>
         <StyledText variant="h3">{mainHeading}</StyledText>
         <Show when={!!imageSource}>
-          <Image
-            source={imageSource}
+          <FastImage
+            source={{ uri: imageSource }}
             style={{
               height: 124,
               width: 124,

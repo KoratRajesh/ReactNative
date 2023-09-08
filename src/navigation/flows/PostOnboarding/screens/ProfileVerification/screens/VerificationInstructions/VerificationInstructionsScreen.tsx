@@ -1,7 +1,7 @@
 import { Alert, FlatList, Linking, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { ResizeMode, Video } from 'expo-av';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import {
   BackIcon,
@@ -91,11 +91,11 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
         </View>
         <StyledText variant="h4">To do</StyledText>
         <View style={styles.videoWrapper}>
-          <Image
+          <FastImage
             style={styles.videoImageWrapper}
-            source={
-              'https://res.cloudinary.com/schmooze/image/upload/v1687436052/sadfgdfas_e2lsbw.jpg'
-            }
+            source={{
+              uri: 'https://res.cloudinary.com/schmooze/image/upload/v1687436052/sadfgdfas_e2lsbw.jpg',
+            }}
           />
 
           <Video
@@ -110,8 +110,8 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
           />
         </View>
         <View style={styles.instructionWrapper}>
-          <Image
-            contentFit="contain"
+          <FastImage
+            resizeMode="contain"
             source={require('@assets/images/profile-verification-screen/instruction-note.webp')}
             style={styles.instructionImage}
           />

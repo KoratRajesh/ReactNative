@@ -12,7 +12,7 @@ import {
 import { colors, dimensions } from '@foundation';
 import { Animated, Keyboard, View } from 'react-native';
 import { styles } from './styles';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { useUserDetailsMutation, useValidateMemeHandle } from '@hooks';
 import { debounce } from '@utils';
 
@@ -84,12 +84,12 @@ const CreateHandleBottomSheet = ({
       </Show>
       <View style={styles.innerWrapper}>
         <View style={styles.titleView}>
-          <Image
+          <FastImage
             source={require('@images/UGCFlow/leaves.webp')}
             style={[styles.leaves, { transform: [{ scaleX: -1 }] }]}
           />
           <GradientText variant="h3">Featured Creator</GradientText>
-          <Image
+          <FastImage
             source={require('@images/UGCFlow/leaves.webp')}
             style={styles.leaves}
           />

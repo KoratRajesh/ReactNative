@@ -1,7 +1,7 @@
 import { forwardRef } from 'react';
 import { View } from 'react-native';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import {
   BottomSheet,
@@ -20,7 +20,7 @@ const HumorMatchInfoSheet = forwardRef<BottomSheetRef>((_, ref) => {
           Humor score
         </OutlinedText>
         <View style={styles.contentWrapper}>
-          <Image
+          <FastImage
             source={require('@images/common/humor-score-stamp.webp')}
             style={styles.stamp}
           />

@@ -26,7 +26,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ActionModal } from './components';
 import CountBadge from '@navigation/flows/PostOnboarding/screens/Home/screens/SchmoozedYouMatches/components/CountBadge/CountBadge';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/types';
 import { PaymentInvoiceModal } from '../../monetization';
@@ -307,7 +307,7 @@ const PendingMatchCard = ({
           <Reanimated.View style={[styles.floatingButton, floatingButtonStyle]}>
             <FloatingButton
               icon={
-                <Image
+                <FastImage
                   source={require('@images/common/SchmoozeNew.webp')}
                   style={styles.floatingButtonIcon}
                 />

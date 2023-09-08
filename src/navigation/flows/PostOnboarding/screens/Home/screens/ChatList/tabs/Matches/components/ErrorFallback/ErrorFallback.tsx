@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { BaseButton, StyledText } from '@components';
 
 import styles from './styles';
@@ -10,7 +10,7 @@ const ErrorFallback = ({ onRetryPress }: Props) => {
   return (
     <View style={styles.wrapper}>
       <View style={styles.contentWrapper}>
-        <Image
+        <FastImage
           source={require('@images/chat-list-screen/error-box.webp')}
           style={styles.image}
         />

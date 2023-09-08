@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import StyledText from '../../StyledText';
 
@@ -17,7 +17,7 @@ const SvgComponent = ({
 }: Props) => {
   return (
     <Pressable style={[styles.wrapper, style]} onPress={onPress} {...props}>
-      <Image
+      <FastImage
         style={styles.image}
         source={
           colorScheme === 'green'

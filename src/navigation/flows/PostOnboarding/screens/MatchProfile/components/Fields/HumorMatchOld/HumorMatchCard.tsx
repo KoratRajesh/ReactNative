@@ -7,7 +7,7 @@ import {
   OutlinedText,
   StyledText,
 } from '@components';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { styles } from './styles';
 import { colors, dimensions } from '@foundation';
 import type { Props } from './types';
@@ -97,9 +97,9 @@ const HumorMatchCard = ({
                   onPress={showModal}
                 />
               </View>
-              <Image
-                contentFit="contain"
-                source={povDetails[index - 1].contentUrl}
+              <FastImage
+                resizeMode="contain"
+                source={{ uri: povDetails[index - 1].contentUrl }}
                 style={styles.povMeme}
               />
             </View>
@@ -142,7 +142,7 @@ const HumorMatchCard = ({
                 style={styles.vectorContainer}
               >
                 <View style={styles.lowerDodgeContainer}>
-                  <Image
+                  <FastImage
                     source={require('@images/match-recommendation-screen/starssdodge.webp')}
                     style={styles.dodgeImage}
                   />

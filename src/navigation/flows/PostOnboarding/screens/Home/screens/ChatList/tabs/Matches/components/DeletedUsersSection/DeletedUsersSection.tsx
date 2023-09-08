@@ -122,7 +122,9 @@ const DeletedUsersSection = () => {
             isUnread={false}
             lastMessageDetails={lastMessage}
             name={'Deleted User'}
-            profilePicUrl={require('@images/meme-swipe-screen/contact-icon.webp')}
+            profilePicUrl={
+              'https://res.cloudinary.com/schmooze/image/upload/v1694091788/contact-icon_cxpuc6.webp'
+            }
           />
         </Pressable>
       );

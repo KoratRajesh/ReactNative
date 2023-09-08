@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 // import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 // import { Pagination } from './components';
 // import { useRef, useState } from 'react';
@@ -51,12 +51,12 @@ const FUEScreen = ({ navigation }: Props) => {
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyles]}>
         <View style={styles.titleContainer}>
-          <Image
+          <FastImage
             source={require('@images/fue-screen/logo-new.webp')}
             style={{ height: 72, width: 220 }}
           />
         </View>
-        {/* <Image
+        {/* <FastImage
           source={require('@images/fue-screen/BG_CIRCLE.webp')}
           style={styles.backgroundCircles}
         />
@@ -70,8 +70,8 @@ const FUEScreen = ({ navigation }: Props) => {
             vertical={false}
             width={screenWidth}
             renderItem={({ item }) => (
-              <Image
-                contentFit="contain"
+              <FastImage
+                resizeMode="contain"
                 source={item.imgSrc}
                 style={{ width: 286, height: 200, alignSelf: 'center' }}
               />
@@ -104,8 +104,8 @@ const FUEScreen = ({ navigation }: Props) => {
             </View>
           </View>
         </View> */}
-        <Image
-          contentFit="contain"
+        <FastImage
+          resizeMode="contain"
           source={require('@images/UGCFlow/flyingDodge.webp')}
           style={{
             width: '100%',

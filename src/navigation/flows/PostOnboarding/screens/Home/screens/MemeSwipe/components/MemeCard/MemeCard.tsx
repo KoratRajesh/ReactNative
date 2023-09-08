@@ -6,7 +6,7 @@ import CardContentOverlay from '../CardContentOverlay';
 import { BookmarkIcon, ShareIcon, StyledText } from '@components';
 import { styles } from './styles';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import type { Props } from './types';
 import MuteIcon from '@components/oasis/Icon/MuteIcon';
@@ -191,8 +191,8 @@ const MemeCard = ({
                   gap: dimensions[1],
                 }}
               >
-                <Image
-                  source={data.platformUrl}
+                <FastImage
+                  source={{ uri: data.platformUrl ?? '' }}
                   style={{ aspectRatio: 1, height: 16 }}
                 />
                 <StyledText style={{ color: colors.white }} variant="c1-m">

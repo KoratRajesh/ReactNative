@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -23,7 +23,7 @@ const LocationPermissionScreen = ({ onLocationEnable }: Props) => {
     <ScreenFrame>
       <View style={[styles.innerWrapper, wrapperStyle]}>
         <View style={styles.contentWrapper}>
-          <Image
+          <FastImage
             source={require('@images/location-permission-screen/location.webp')}
             style={styles.locationDisk}
           />

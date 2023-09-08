@@ -19,7 +19,7 @@ import type {
   UserSentMessageWithGestureProps,
 } from './types';
 import { colors } from '@foundation';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { HumorMatchCard } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 
 const Message = ({
@@ -66,7 +66,7 @@ const Message = ({
               marginTop: 20,
             }}
           >
-            <Image
+            <FastImage
               source={require('@images/user-profile/SuperlikeCircle.webp')}
               style={{ aspectRatio: 1, height: 28 }}
             />

@@ -1,5 +1,5 @@
 import { Dimensions, Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { OutlinedText, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
@@ -19,7 +19,10 @@ const MonetizationCard = ({ icon, metaText, title, onPress }: Props) => {
       ]}
       onPress={onPress}
     >
-      <Image source={icon} style={{ height: dimensions[13], aspectRatio: 1 }} />
+      <FastImage
+        source={icon}
+        style={{ height: dimensions[13], aspectRatio: 1 }}
+      />
       <View style={{ alignItems: 'center', gap: 8 }}>
         <OutlinedText variant="h3-pro">
           {capitalizeFirstLetter(title) + 's'}

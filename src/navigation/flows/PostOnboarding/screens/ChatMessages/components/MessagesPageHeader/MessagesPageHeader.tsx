@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { BackWithShaftIcon, StyledText, TopNavIconButton } from '@components';
 
@@ -25,7 +25,7 @@ const MessagesPageHeader = ({
       />
       <Pressable style={styles.headingWrapper} onPress={onProfilePress}>
         {/* TODO: Use image icon component here */}
-        {<Image source={avatarUrl} style={styles.image} />}
+        {<FastImage source={{ uri: avatarUrl }} style={styles.image} />}
         <View style={{ gap: dimensions[1] }}>
           <StyledText variant="h3">
             {isDeleted ? 'Deleted User' : name}

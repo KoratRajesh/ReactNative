@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import appsFlyer from 'react-native-appsflyer';
 import Share, { ShareOptions } from 'react-native-share';
 import Constants from 'expo-constants';
@@ -46,7 +46,7 @@ const InviteCard = () => {
     <CardFrame>
       <View style={styles.wrapper}>
         <View style={styles.contentWrapper}>
-          <Image
+          <FastImage
             source={require('@assets/images/meme-swipe-screen/minions.webp')}
             style={styles.image}
           />

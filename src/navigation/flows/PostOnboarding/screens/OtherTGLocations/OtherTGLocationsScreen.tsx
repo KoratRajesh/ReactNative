@@ -6,7 +6,7 @@ import {
   StyledText,
 } from '@components';
 import { colors } from '@foundation';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { View } from 'react-native';
 import styles from './styles';
 import type { Props } from './types';
@@ -16,7 +16,7 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
   return (
     <ScreenFrame>
       <View style={styles.header}>
-        <Image
+        <FastImage
           source={require('@images/location-permission-screen/location.webp')}
           style={styles.locationIcon}
         />
@@ -31,8 +31,8 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
         </Show>
       </View>
       <View style={{ flex: 1 }}>
-        <Image
-          contentFit="cover"
+        <FastImage
+          resizeMode="cover"
           source={require('@images/location-permission-screen/locationblur.webp')}
           style={styles.locationBlurImage}
         />

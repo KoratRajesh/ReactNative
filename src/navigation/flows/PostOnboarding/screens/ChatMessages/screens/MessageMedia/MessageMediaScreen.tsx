@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { AVPlaybackStatus, ResizeMode, Video } from 'expo-av';
 import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -43,9 +43,9 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
         <Show
           when={isVideo}
           fallback={
-            <Image
-              contentFit="contain"
-              source={media.url}
+            <FastImage
+              resizeMode="contain"
+              source={{ uri: media.url }}
               style={styles.image}
             />
           }

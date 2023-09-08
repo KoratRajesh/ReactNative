@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Pressable } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { LinearGradient } from 'expo-linear-gradient';
 import Reanimated, {
@@ -87,7 +87,7 @@ const FAB = ({
                   alignItems: 'center',
                 }}
               >
-                <Image
+                <FastImage
                   source={require('@images/match-recommendation-screen/thunder.webp')}
                   style={{ height: dimensions[8], width: dimensions[8] }}
                 />
@@ -117,7 +117,7 @@ const FAB = ({
               scrollAnimationDuration={1000}
               renderItem={({ item }) => {
                 return (
-                  <Image source={item} style={styles.floatingButtonIcon} />
+                  <FastImage source={item} style={styles.floatingButtonIcon} />
                 );
               }}
             />

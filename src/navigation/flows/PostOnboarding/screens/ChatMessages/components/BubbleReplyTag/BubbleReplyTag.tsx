@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import Constants from 'expo-constants';
 import {
   GiphyMediaView,
@@ -18,6 +18,8 @@ import type { Props } from './types';
 
 const REPLY_CHAR_LIMIT: number =
   Constants.expoConfig?.extra?.chatMessageReplyTextLimit;
+
+//TODO Recycling
 
 const BubbleReplyTag = ({ isSentBySelf, message, senderName }: Props) => {
   let renderedMessage: ReactNode | null = null;
@@ -51,13 +53,13 @@ const BubbleReplyTag = ({ isSentBySelf, message, senderName }: Props) => {
         <Show
           when={isGif}
           fallback={
-            <Image
+            <FastImage
               source={require('@images/common/image-icon.webp')}
               style={styles.mediaReplyIcon}
             />
           }
         >
-          <Image
+          <FastImage
             source={require('@images/common/video-icon.webp')}
             style={styles.mediaReplyIcon}
           />
@@ -109,11 +111,13 @@ const BubbleReplyTag = ({ isSentBySelf, message, senderName }: Props) => {
             </View>
           }
         >
-          <Image
-            contentFit="cover"
-            recyclingKey={contentUrl}
-            source={contentUrl}
+          <FastImage
+            resizeMode="cover"
+            // recyclingKey={contentUrl}
             style={styles.media}
+            source={{
+              uri: contentUrl ?? '',
+            }}
           />
         </Show>
       </Show>

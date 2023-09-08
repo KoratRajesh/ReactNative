@@ -1,4 +1,4 @@
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { useUserDetailsQuery } from '@hooks';
 
@@ -11,9 +11,9 @@ const ProfilePic = () => {
   });
 
   return (
-    <Image
-      contentFit="cover"
-      source={profilePhoto?.photoUrl}
+    <FastImage
+      resizeMode="cover"
+      source={{ uri: profilePhoto?.photoUrl }}
       style={styles.image}
     />
   );

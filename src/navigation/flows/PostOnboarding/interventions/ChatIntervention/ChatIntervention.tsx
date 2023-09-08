@@ -7,7 +7,7 @@ import {
 } from '@hooks';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 const MS_IN_HOUR = 3600000;
 const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
@@ -68,8 +68,8 @@ const ChatInterventionContent = ({
           gap: dimensions[4],
         }}
       >
-        <Image
-          source={otherUser?.profilePicUrl}
+        <FastImage
+          source={{ uri: otherUser?.profilePicUrl }}
           style={{
             height: 124,
             width: 124,
@@ -88,7 +88,7 @@ const ChatInterventionContent = ({
             gap: dimensions[1],
           }}
         >
-          <Image
+          <FastImage
             source={require('@images/interventions/alarm-clock.webp')}
             style={{
               height: dimensions[4],
@@ -126,7 +126,7 @@ const ChatInterventionContent = ({
             label="Chat"
             size="lg"
             icon={
-              <Image
+              <FastImage
                 source={require('@images/common/chat-icon-white.webp')}
                 style={{
                   height: 20,

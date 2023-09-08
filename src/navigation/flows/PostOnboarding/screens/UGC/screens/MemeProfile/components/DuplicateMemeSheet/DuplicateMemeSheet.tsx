@@ -7,7 +7,7 @@ import {
 } from '@components';
 import { View } from 'react-native';
 import type { Props } from './types';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 import { styles } from './styles';
 import {
@@ -58,13 +58,13 @@ const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
         <Show
           when={!isVideo}
           fallback={
-            <Image
-              source={meme.url.slice(0, -4) + '.png'}
+            <FastImage
+              source={{ uri: meme.url.slice(0, -4) + '.png' }}
               style={styles.memeImage}
             />
           }
         >
-          <Image source={meme.url} style={styles.memeImage} />
+          <FastImage source={{ uri: meme.url }} style={styles.memeImage} />
         </Show>
       </View>
       <Show

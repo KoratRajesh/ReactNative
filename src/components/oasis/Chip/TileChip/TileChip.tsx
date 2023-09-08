@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import StyledText from '../../StyledText';
 
@@ -23,8 +23,8 @@ const TileChip = ({ icon, imageUrl, label, variant = 'v1' }: Props) => {
       ]}
     >
       <View style={styles.contentWrapper}>
-        <Image
-          source={imageUrl}
+        <FastImage
+          source={{ uri: imageUrl ?? '' }}
           style={[
             styles.chipImage,
             isExperimental ? styles.experimentalChipImage : {},

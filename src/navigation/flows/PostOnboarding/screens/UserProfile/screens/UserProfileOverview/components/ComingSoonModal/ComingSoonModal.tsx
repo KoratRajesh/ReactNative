@@ -1,5 +1,5 @@
 import { View, Pressable } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { StyledText } from '@components';
 import { colors } from '@foundation';
 import styles from './styles';
@@ -21,7 +21,7 @@ const ComingSoonModal = ({ onClose }: Props) => {
         style={styles.comingSoonCard}
       >
         <View style={styles.comingSoonCardHeader}>
-          <Image
+          <FastImage
             source={require('@images/user-profile/clock-circle.webp')}
             style={styles.clock}
           />

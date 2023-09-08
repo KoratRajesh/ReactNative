@@ -2,7 +2,7 @@ import { Show, StyledText } from '@components';
 import { View } from 'react-native';
 import { styles } from './styles';
 import type { Props } from './types';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { colors } from '@foundation';
 
 const ProfessionField = ({ profession, variant }: Props) => {
@@ -15,7 +15,7 @@ const ProfessionField = ({ profession, variant }: Props) => {
       <Show when={!!profession.Work}>
         <>
           <View style={styles.profession}>
-            <Image
+            <FastImage
               source={require('@images/common/briefcase.webp')}
               style={styles.fieldIcon}
             />
@@ -33,7 +33,7 @@ const ProfessionField = ({ profession, variant }: Props) => {
       </Show>
       <Show when={!!profession.College}>
         <View style={styles.profession}>
-          <Image
+          <FastImage
             source={require('@images/common/school.webp')}
             style={styles.fieldIcon}
           />

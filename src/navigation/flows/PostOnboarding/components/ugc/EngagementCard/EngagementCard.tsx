@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { StyledText } from '@components';
 import { styles } from './styles';
 import type { Props } from './types';
@@ -17,7 +17,11 @@ const EngagementCard = ({
   };
   return (
     <View style={styles.engagementView}>
-      <Image source={badgeUrl} style={styles.badge} />
+      <FastImage
+        resizeMode="contain"
+        source={{ uri: badgeUrl }}
+        style={styles.badge}
+      />
       <View style={styles.metricCardView}>
         <>
           <View style={[styles.metricCard, backgroundStyles]}>
