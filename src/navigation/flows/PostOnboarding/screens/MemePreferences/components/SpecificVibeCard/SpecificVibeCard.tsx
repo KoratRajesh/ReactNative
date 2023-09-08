@@ -1,5 +1,5 @@
 import { Pressable, ColorValue } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { StyledText } from '@components';
@@ -36,7 +36,7 @@ const SpecificVibeCard = ({
   return (
     <Pressable onPress={pressHandler}>
       <Animated.View style={[styles.cardWrapper, contentWrapperStyles]}>
-        <Image source={imageSource} style={styles.gif} />
+        <FastImage source={{ uri: imageSource }} style={styles.gif} />
         <StyledText>{vibe}</StyledText>
       </Animated.View>
     </Pressable>

@@ -20,7 +20,7 @@ import {
   useFetchAvailableItems,
   useFetchInitData,
 } from '@hooks';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { useRef, useState } from 'react';
 import { OtherReasonsSheet } from './components';
 import { deepLinkToSubscriptions } from 'react-native-iap';
@@ -105,7 +105,7 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
             <OutlinedText variant="h2-pro">But why?</OutlinedText>
           </View>
           <View style={styles.cardWrapper}>
-            <Image
+            <FastImage
               source={require('@gif/user-profile/cancelCat.gif')}
               style={styles.catGif}
             />

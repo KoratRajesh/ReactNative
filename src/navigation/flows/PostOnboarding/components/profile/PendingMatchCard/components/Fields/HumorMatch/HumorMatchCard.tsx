@@ -15,7 +15,7 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { styles } from './styles';
 import { colors, dimensions } from '@foundation';
 import type { Props } from './types';
@@ -35,6 +35,7 @@ import { AVPlaybackStatus, ResizeMode, Video } from 'expo-av';
 
 import AnimatedLottieView from 'lottie-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Image } from 'react-native';
 
 const HumorMatchCard = ({
   variant,
@@ -119,7 +120,7 @@ const HumorMatchCard = ({
   const [showContent, setShowContent] = useState(true);
 
   const { data } = useVideoPlayQuery();
-
+  //TODO add recycling key
   useEffect(() => {
     if (videoRef.current && !!data) {
       setTimeout(() => {
@@ -240,17 +241,17 @@ const HumorMatchCard = ({
                   </View>
                   <Image
                     blurRadius={75}
-                    contentFit="cover"
-                    source={povDetails[index - 1].contentUrl}
+                    resizeMode="cover"
+                    source={{ uri: povDetails[index - 1].contentUrl }}
                     style={{
                       ...StyleSheet.absoluteFillObject,
                       borderTopLeftRadius: 12,
                       borderTopRightRadius: 12,
                     }}
                   />
-                  <Image
-                    contentFit="contain"
-                    source={povDetails[index - 1].contentUrl}
+                  <FastImage
+                    resizeMode="contain"
+                    source={{ uri: povDetails[index - 1].contentUrl }}
                     style={styles.povMeme}
                   />
                 </View>
@@ -267,7 +268,7 @@ const HumorMatchCard = ({
                   </StyledText>
                 </LinearGradient>
               </View>
-              <Image
+              <FastImage
                 source={require('@images/common/PredictionTooltip.webp')}
                 style={{
                   height: 25,
@@ -347,8 +348,7 @@ const HumorMatchCard = ({
                     { opacity: showContent ? 1 : 0 },
                   ]}
                 >
-                  <Image
-                    recyclingKey={matchName}
+                  <FastImage
                     source={require('@images/match-recommendation-screen/starssdodge.webp')}
                     style={styles.dodgeImage}
                   />
@@ -400,7 +400,7 @@ const HumorMatchCard = ({
                 ) : null}
               </LinearGradient>
 
-              <Image
+              <FastImage
                 source={require('@images/match-recommendation-screen/doddlecard.webp')}
                 style={{
                   width: imageWidth,

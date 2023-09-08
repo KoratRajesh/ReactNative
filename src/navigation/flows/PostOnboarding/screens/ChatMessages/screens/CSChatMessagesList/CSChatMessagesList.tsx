@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { ScreenFrame, Show } from '@components';
 import { InputBox, MessageList } from './components';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
@@ -42,14 +42,16 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.headerWrapper}>
           <MessagesPageHeader
-            avatarUrl={require('@images/common/schmooze-boo.webp')}
             isDeleted={false}
             name="Schmooze boo"
+            avatarUrl={
+              'https://res.cloudinary.com/schmooze/image/upload/v1694092229/schmooze-boo_qrpdr5.webp'
+            }
             onBackPress={navigateToPrevScreen}
           />
         </View>
         <KeyboardAdjustableFrame style={styles.keyboardFrame}>
-          <Image
+          <FastImage
             source={require('@images/common/doodle-black.webp')}
             style={{
               position: 'absolute',

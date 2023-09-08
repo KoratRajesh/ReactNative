@@ -69,6 +69,7 @@ const ViewProfileSheet = () => {
             data={data.userMedia.slice(1)}
             otherUserId={data.userId}
             ownerName={data.firstName}
+            variant={'blue'}
           />
         </Show>
         <Show when={getHasData(data.bio) && getHasData(data.prompt)}>

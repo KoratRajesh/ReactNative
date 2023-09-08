@@ -1,5 +1,5 @@
-import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import { Pressable, View, Image } from 'react-native';
+import FastImage from 'react-native-fast-image';
 
 import { BlurView, PlusIcon, Show, VideoContent } from '@components';
 
@@ -46,8 +46,8 @@ const ExtraMemes = ({
           fallback={
             <Image
               blurRadius={image.isValid ? 75 : 0}
-              contentFit="cover"
-              source={image.local.path}
+              resizeMode="cover"
+              source={{ uri: image.local.path }}
               style={styles.image}
             />
           }
@@ -63,7 +63,7 @@ const ExtraMemes = ({
           />
         </Show>
         <Show when={image.isValid}>
-          <Image
+          <FastImage
             source={require('@images/common/circular-checkbox.webp')}
             style={styles.tick}
           />

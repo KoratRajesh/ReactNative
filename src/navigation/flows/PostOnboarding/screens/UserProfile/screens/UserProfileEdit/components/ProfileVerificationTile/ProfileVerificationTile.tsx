@@ -1,6 +1,6 @@
 import { borderRadii, colors, dimensions } from '@foundation';
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { ArrowIcon, Show, StyledText } from '@components';
 import { Props } from './types';
 import { useUserDetailsQuery } from '@hooks';
@@ -53,7 +53,7 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
                 gap: dimensions[2],
               }}
             >
-              <Image
+              <FastImage
                 source={iconMap[state]}
                 style={{
                   height: 24,
@@ -82,7 +82,7 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
             marginTop: dimensions[1],
           }}
         >
-          <Image
+          <FastImage
             source={iconMap[state]}
             style={{
               height: 28,

@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 
 import {
@@ -90,7 +90,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const { mutateAsync } = useInitDataMutation();
-  const { mutate: screenshotMutate } = useScreenshotMemeMutation({});
+
   const {
     data: appAvailabilityStatus,
     isLoading: isAppAvailabilityStatusLoading,
@@ -336,21 +336,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    const userDidScreenshot = () => {
-      if (!data?.list || data.list.length == 0 || !isFocused) return;
-
-      screenshotMutate({
-        memeId: data?.list[0].id,
-        viewType: 'feed',
-      });
-    };
-    const unsubscribe = addScreenshotListener(userDidScreenshot);
-    return () => {
-      unsubscribe();
-    };
-  }, [data, navigation, screenshotMutate, isFocused]);
-
-  useEffect(() => {
     if (
       data &&
       (data?.list.length ?? 0) > 0 &&
@@ -481,7 +466,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
           <TopNavIconButton
             icon={
-              <Image
+              <FastImage
                 source={require('@assets/images/meme-swipe-screen/sparkles.webp')}
                 style={styles.headerIcon}
               />
@@ -579,7 +564,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
           }}
         >
           <StyledText variant="h4">Why am I seeing this meme?</StyledText>
-          <Image
+          <FastImage
             source={require('@images/meme-swipe-screen/confused.jpg')}
             style={{
               width: Dimensions.get('screen').width - 20,
@@ -729,6 +714,8 @@ const ContentContainer = ({
   trackingTime: React.MutableRefObject<Date>;
   setComingSoonModalVisible: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
+  const { mutate: screenshotMutate } = useScreenshotMemeMutation({});
+  const { showSheet: showMemeShareSheet } = useMemeShareSheet();
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataList = data?.list ?? [];
   const queryClient = useQueryClient();
@@ -763,6 +750,28 @@ const ContentContainer = ({
       MemeSwipeCountManager.increment();
     },
   });
+  const isFocused = useIsFocused();
+  useEffect(() => {
+    const userDidScreenshot = () => {
+      if (!data?.list || data.list.length == 0 || !isFocused) return;
+
+      screenshotMutate({
+        memeId: data?.list[0].id,
+        viewType: 'feed',
+      });
+      const meme = data.list[0];
+      showMemeShareSheet({
+        id: meme.id,
+        shareUrl: meme.shareUrl,
+        type: meme.type,
+        screen: 'Feed Screen',
+      });
+    };
+    const unsubscribe = addScreenshotListener(userDidScreenshot);
+    return () => {
+      unsubscribe();
+    };
+  }, [data, screenshotMutate, isFocused, showMemeShareSheet]);
 
   const registerAdEventForMemeSwipe = () => {
     if (config && !config.adEvents['First Meme Swipe']) {
@@ -841,7 +850,6 @@ const ContentContainer = ({
 
   const { mutateAsync } = useInitDataMutation();
 
-  const { showSheet: showMemeShareSheet } = useMemeShareSheet();
   const swipeHandler = async (args: {
     action: MemeSwipeAction;
     data: MemeSwipeableItem | PromoSwipeableItem;

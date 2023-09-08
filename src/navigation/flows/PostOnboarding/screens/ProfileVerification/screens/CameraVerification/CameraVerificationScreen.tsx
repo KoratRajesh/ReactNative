@@ -1,6 +1,6 @@
 import { Dimensions, Modal, Platform, View } from 'react-native';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import AnimatedLottieView from 'lottie-react-native';
 
@@ -660,12 +660,12 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
             }}
           >
             {state.faceDetected === 'yes' && state.faceTooBig === 'no' ? (
-              <Image
+              <FastImage
                 source={require('@assets/images/meme-swipe-screen/profile-pic-icon.webp')}
                 style={styles.faceImage}
               />
             ) : (
-              <Image
+              <FastImage
                 source={require('@assets/images/profile-verification-screen/warning.webp')}
                 style={{
                   height: 28,
@@ -726,7 +726,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
               />
             )}
             {state.currentDetectionIndex > 0 && (
-              <Image
+              <FastImage
                 source={require('@assets/images/common/circular-checkbox.webp')}
                 style={{
                   height: 24,
@@ -755,7 +755,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
               />
             )}
             {state.currentDetectionIndex > 1 && (
-              <Image
+              <FastImage
                 source={require('@assets/images/common/circular-checkbox.webp')}
                 style={{
                   height: 24,
@@ -786,7 +786,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
                 />
               )}
             {state.processComplete === true && (
-              <Image
+              <FastImage
                 source={require('@assets/images/common/circular-checkbox.webp')}
                 style={{
                   height: 24,

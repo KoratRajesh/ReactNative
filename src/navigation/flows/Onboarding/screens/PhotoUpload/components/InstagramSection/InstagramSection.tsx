@@ -1,5 +1,5 @@
 import { View, Pressable } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { StyledText } from '@components';
 import { styles } from './styles';
 import { colors } from '@foundation';
@@ -12,7 +12,7 @@ const InstagramSection = ({ fromBottomSheet = false }: Props) => {
   };
   return (
     <View style={[styles.instagram, extraStyles]}>
-      <Image
+      <FastImage
         source={require('@images/Onboarding/Instagram.webp')}
         style={styles.instagramImage}
       />

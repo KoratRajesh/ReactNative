@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { InnerShadowView, Show, StyledText, TickIcon } from '@components';
 
@@ -23,11 +23,16 @@ const SelectablePersonTile = ({
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
       <View style={styles.imageWrapper}>
-        <Image
+        <FastImage
           style={styles.image}
           source={
-            imageUrl ??
-            require('@assets/images/meme-swipe-screen/contact-icon.webp')
+            imageUrl
+              ? {
+                  uri:
+                    imageUrl ??
+                    require('@assets/images/meme-swipe-screen/contact-icon.webp'),
+                }
+              : require('@assets/images/meme-swipe-screen/contact-icon.webp')
           }
         />
       </View>

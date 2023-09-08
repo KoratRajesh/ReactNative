@@ -1,5 +1,5 @@
 import { View, Modal, Pressable } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { StyledText, Divider } from '@components';
 import { colors, dimensions } from '@foundation';
 import { styles } from './styles';
@@ -39,7 +39,7 @@ const ActionModal = ({
               onClose();
             }}
           >
-            <Image
+            <FastImage
               source={require('@images/match-recommendation-screen/blueThunder.webp')}
               style={styles.icon}
             />
@@ -57,7 +57,7 @@ const ActionModal = ({
             }}
           >
             <View>
-              <Image
+              <FastImage
                 source={require('@images/match-recommendation-screen/SuperlikeBlue.webp')}
                 style={styles.icon}
               />
@@ -74,7 +74,7 @@ const ActionModal = ({
             onPress={onSchmoozePress}
           >
             <View>
-              <Image
+              <FastImage
                 source={require('@images/common/SchmoozeNew.webp')}
                 style={styles.icon}
               />

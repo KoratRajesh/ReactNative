@@ -1,5 +1,5 @@
 import { BaseButton, Show, StyledText } from '@components';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import AnimatedLottieView from 'lottie-react-native';
@@ -25,8 +25,8 @@ const VerifiedBottomSheet = ({ onPressVerify }) => {
         Schmooze safe and honest
       </StyledText>
       <Show when={!user?.isProfileVerified}>
-        <Image
-          contentFit="contain"
+        <FastImage
+          resizeMode="contain"
           source={require('@images/interventions/verified-meme.webp')}
           style={{
             width: '60%',
@@ -38,7 +38,7 @@ const VerifiedBottomSheet = ({ onPressVerify }) => {
       <Show when={!user?.isProfileVerified}>
         <View style={styles.verifyTileWrapper}>
           <View style={styles.verifyIconWrapper}>
-            <Image
+            <FastImage
               source={require('@images/profile-verification-screen/verified-icon.webp')}
               style={{
                 alignSelf: 'center',

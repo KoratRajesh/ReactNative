@@ -1,6 +1,6 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { ArrowIcon, Show, StyledText } from '@components';
 import BottomSheets, { BottomSheetsRef } from './BottomSheets';
 
@@ -77,7 +77,7 @@ const PromptAnswerField = forwardRef<FieldRef>((_, ref) => {
         <View style={styles.wrapper}>
           <View style={styles.cardWrapper}>
             <Pressable style={styles.header} onPress={openMenu}>
-              <Image
+              <FastImage
                 source={require('@assets/images/user-profile-edit-screen/prompt.webp')}
                 style={{ width: 24, height: 19.2, marginRight: 8 }}
               />

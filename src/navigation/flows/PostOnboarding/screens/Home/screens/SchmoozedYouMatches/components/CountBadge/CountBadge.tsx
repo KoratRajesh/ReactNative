@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { BottomSheet, BottomSheetRef, InfoIcon, StyledText } from '@components';
 
 import styles from './styles';
@@ -27,7 +27,7 @@ const CountBadge = ({ count }: Props) => {
       </Pressable>
       <BottomSheet ref={bottomSheetRef}>
         <View style={styles.bottomSheetContent}>
-          <Image
+          <FastImage
             source={require('@images/schmoozed-you-matches-screen/schmoozed-you-badge.webp')}
             style={styles.schmoozedYouBadge}
           />

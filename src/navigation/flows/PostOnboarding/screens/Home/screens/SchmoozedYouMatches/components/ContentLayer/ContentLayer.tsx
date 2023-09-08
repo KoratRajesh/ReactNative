@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import CardStack from '../CardStack';
 import { LoadingMatchCard } from '../../../../../../components';
 import { BaseButton, Show, StyledText } from '@components';
@@ -91,7 +91,7 @@ const NoSchmoozedYouMatchesLayer = () => {
   return (
     <View style={styles.noMatchesWrapper}>
       <View style={styles.topSection}>
-        <Image
+        <FastImage
           source={require('@images/schmoozed-you-matches-screen/likes-you.webp')}
           style={styles.likesYouImage}
         />
@@ -106,7 +106,7 @@ const NoSchmoozedYouMatchesLayer = () => {
       <View style={styles.cardWrapper}>
         <View style={styles.card}>
           <View style={styles.cardHeader}>
-            <Image
+            <FastImage
               source={require('@images/schmoozed-you-matches-screen/Tips.webp')}
               style={{ height: 20, aspectRatio: 1 }}
             />
@@ -119,13 +119,13 @@ const NoSchmoozedYouMatchesLayer = () => {
               <Show
                 when={isProfileUpdateTip}
                 fallback={
-                  <Image
+                  <FastImage
                     source={require('@images/schmoozed-you-matches-screen/memesFrog.webp')}
                     style={styles.memesImage}
                   />
                 }
               >
-                <Image
+                <FastImage
                   source={require('@images/schmoozed-you-matches-screen/profile-edit.webp')}
                   style={styles.editProfileImage}
                 />

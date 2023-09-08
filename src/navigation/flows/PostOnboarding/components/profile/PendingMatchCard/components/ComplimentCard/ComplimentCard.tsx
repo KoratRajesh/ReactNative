@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import styles from './styles';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { Show, StyledText } from '@components';
 import type { Props } from './types';
 import { colors } from '@foundation';
@@ -21,7 +21,7 @@ const ComplimentCard = ({ compliment }: Props) => {
   };
   return (
     <View style={styles.wrapper}>
-      <Image
+      <FastImage
         source={require('@images/schmoozed-you-matches-screen/iceBreaker.webp')}
         style={styles.iceBreaker}
       />
@@ -37,7 +37,7 @@ const ComplimentCard = ({ compliment }: Props) => {
             paddingRight: 16,
           }}
         >
-          <Image
+          <FastImage
             source={require('@images/common/quoteBlue.webp')}
             style={{ height: 10, width: 16, transform: [{ scaleX: -1 }] }}
           />
@@ -54,8 +54,8 @@ const ComplimentCard = ({ compliment }: Props) => {
 
       <View style={styles.innerWrapper}>
         <Show when={compliment.section !== 'PROMPTS'}>
-          <Image
-            source={compliment.complimentedOnAsset.url}
+          <FastImage
+            source={{ uri: compliment.complimentedOnAsset.url }}
             style={[styles.image, imageStyles]}
           />
         </Show>

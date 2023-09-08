@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
 
 import { dimensions } from '@foundation';
@@ -36,9 +36,9 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
           </StyledText>
         </View>
         <View style={styles.card}>
-          <Image
-            contentFit="contain"
-            source={route.params.profilePic}
+          <FastImage
+            resizeMode="contain"
+            source={{ uri: route.params.profilePic }}
             style={styles.image}
           />
           <LinearGradient
@@ -74,7 +74,7 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
           <StyledText style={styles.name} variant="h2">{`${
             data?.firstName
           }, ${getAge(data?.dob as Date)}`}</StyledText>
-          <Image
+          <FastImage
             source={require('@images/Onboarding/stamp.webp')}
             style={styles.stamp}
           />

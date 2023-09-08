@@ -1,6 +1,6 @@
 import { Platform, ScrollView, View } from 'react-native';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -44,12 +44,12 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
         colors={HEADER_GRADIENT}
         style={[styles.header, headerStyle]}
       >
-        <Image
-          resizeMode="repeat"
+        <FastImage
+          // resizeMode="repeat"
           source={require('@images/common/doodle-white.webp')}
           style={styles.headerDoodle}
         />
-        <Image
+        <FastImage
           source={require('@images/phone-number-screen/doge.webp')}
           style={styles.doge}
         />

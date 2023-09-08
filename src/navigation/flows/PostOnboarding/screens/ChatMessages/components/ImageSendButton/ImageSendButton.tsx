@@ -1,5 +1,5 @@
 import { Pressable } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { getImageFromGallery, Logger } from '@utils';
 
 import styles from './styles';
@@ -25,7 +25,7 @@ const ImageSendButton = ({ onSend }: Props) => {
 
   return (
     <Pressable onPress={sendImageFromGallery}>
-      <Image
+      <FastImage
         source={require('@images/common/image-icon.webp')}
         style={styles.icon}
       />

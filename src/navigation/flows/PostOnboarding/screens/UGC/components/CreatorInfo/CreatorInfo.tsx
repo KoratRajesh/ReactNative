@@ -7,7 +7,7 @@ import {
   UptrendIcon,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { Animated, View } from 'react-native';
 import { styles } from './styles';
 import type { Props } from './types';
@@ -30,7 +30,7 @@ const CreatorInfo = ({
         >
           <ProfileIcon color={colors.steelBlue} />
           <StyledText variant="b2-m">@{handleName}</StyledText>
-          <Image
+          <FastImage
             source={require('@images/UGCFlow/flyingDodge.webp')}
             style={styles.dodge}
           />

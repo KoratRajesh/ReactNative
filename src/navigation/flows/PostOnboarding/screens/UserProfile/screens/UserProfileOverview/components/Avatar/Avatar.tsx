@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Dimensions, LayoutChangeEvent, Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import Animated, {
   interpolate,
   useAnimatedStyle,
@@ -92,13 +92,14 @@ const Avatar = ({ collapseProgress, selfRectRef, onPress }: Props) => {
         <View style={styles.circleWrapper}>
           <Animated.View style={[styles.imageWrapper, imageWrapperStyle]}>
             <ProfileProgressRing />
-            <Image
+            <FastImage
               style={styles.image}
-              source={
-                (data && data.userMedia.length > 0
-                  ? data.userMedia[0].photoUrl
-                  : '') ?? ''
-              }
+              source={{
+                uri:
+                  (data && data.userMedia.length > 0
+                    ? data.userMedia[0].photoUrl
+                    : '') ?? '',
+              }}
             />
             <View
               style={{
@@ -107,7 +108,7 @@ const Avatar = ({ collapseProgress, selfRectRef, onPress }: Props) => {
                 top: 12,
               }}
             >
-              <Image
+              <FastImage
                 source={require('@images/user-profile-edit-screen/edit-fab.webp')}
                 style={{
                   height: 24,
@@ -236,7 +237,7 @@ const NameAgeLabel = ({
           {name}, {age}
         </AnimatedStyledText>
         <Show when={isVerified ?? false}>
-          <Image
+          <FastImage
             source={require('@assets/images/profile-verification-screen/verified-icon.webp')}
             style={{
               height: 20,

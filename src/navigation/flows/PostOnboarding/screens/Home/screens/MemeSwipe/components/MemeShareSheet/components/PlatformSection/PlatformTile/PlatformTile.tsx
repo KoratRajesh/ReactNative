@@ -1,5 +1,5 @@
 import { Pressable } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { StyledText } from '@components';
 
@@ -23,7 +23,7 @@ const IMAGE_MAP = {
 const PlatformTile = ({ title, onPress }: Props) => {
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
-      <Image source={IMAGE_MAP[title.toLowerCase()]} style={styles.icon} />
+      <FastImage source={IMAGE_MAP[title.toLowerCase()]} style={styles.icon} />
       <StyledText style={styles.title} variant="c1-m">
         {title}
       </StyledText>

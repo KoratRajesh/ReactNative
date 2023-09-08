@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { BaseButton, PlusIcon, StyledText } from '@components';
 
 import styles from './styles';
@@ -39,7 +39,7 @@ const InviteFriendsCard = () => {
   };
   return (
     <View style={styles.wrapper}>
-      <Image
+      <FastImage
         source={require('@images/chat-list-screen/invite-friends.webp')}
         style={styles.image}
       />

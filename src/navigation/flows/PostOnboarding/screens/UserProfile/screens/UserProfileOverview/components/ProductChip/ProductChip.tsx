@@ -1,5 +1,5 @@
 import { Pressable } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import type { Props } from './types';
 import { StyledText } from '@components';
 import styles from './styles';
@@ -7,7 +7,7 @@ import styles from './styles';
 const ProductChip = ({ label, onPress, source }: Props) => {
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
-      <Image source={source} style={{ aspectRatio: 1, height: 16 }} />
+      <FastImage source={source} style={{ aspectRatio: 1, height: 16 }} />
       <StyledText variant="b2-m">{label}</StyledText>
     </Pressable>
   );

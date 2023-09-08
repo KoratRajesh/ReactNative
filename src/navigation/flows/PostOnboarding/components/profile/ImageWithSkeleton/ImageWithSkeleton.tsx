@@ -1,6 +1,6 @@
 import { useReducer } from 'react';
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
@@ -18,7 +18,7 @@ const SHIMMER_LOCATION = [0.4, 0.9];
 const ImageWithSkeleton = ({
   source,
   style,
-  contentFit = 'cover',
+  resizeMode = 'cover',
   imageStyle = {},
   ...props
 }: Props) => {
@@ -26,8 +26,8 @@ const ImageWithSkeleton = ({
 
   return (
     <View style={[styles.wrapper, style]} {...props}>
-      <Image
-        contentFit={contentFit}
+      <FastImage
+        resizeMode={resizeMode}
         source={source}
         style={[styles.image, imageStyle]}
         onLoad={markImageAsLoaded}

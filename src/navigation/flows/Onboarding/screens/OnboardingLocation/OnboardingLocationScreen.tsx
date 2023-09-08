@@ -1,7 +1,7 @@
 import { BaseButton, OutlinedText, ScreenFrame, StyledText } from '@components';
 import { colors } from '@foundation';
 import { Logger, truncateDecimal } from '@utils';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { useState } from 'react';
 import { View } from 'react-native';
 import type { Props } from './types';
@@ -54,8 +54,8 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
             borderRadius: 20,
           }}
         >
-          <Image
-            contentFit="contain"
+          <FastImage
+            resizeMode="contain"
             source={require('@images/Onboarding/Map.webp')}
             style={{
               width: '100%',
@@ -72,7 +72,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
               alignItems: 'center',
             }}
           >
-            <Image
+            <FastImage
               source={require('@images/location-permission-screen/location.webp')}
               style={{ aspectRatio: 1, height: 40 }}
             />

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import styles from './styles';
 import { borderRadii, dimensions } from '@foundation';
 import { StyledText } from '@components';
@@ -18,7 +18,8 @@ const ResultLoaderScreen = ({ navigation }: Props) => {
 
   return (
     <View style={styles.wrapper}>
-      <Image
+      <FastImage
+        resizeMode="contain"
         source={require('@assets/images/invite-flow/loading.gif')}
         style={{
           marginHorizontal: dimensions[5],
@@ -26,7 +27,6 @@ const ResultLoaderScreen = ({ navigation }: Props) => {
           width: 300,
           height: 300,
           alignSelf: 'center',
-          resizeMode: 'contain',
         }}
       />
       <StyledText style={{ marginTop: dimensions[2] }} variant="b1-m">

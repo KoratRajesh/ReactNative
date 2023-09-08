@@ -1,7 +1,7 @@
-import { ImageSource } from 'expo-image';
+import { FastImageProps } from 'react-native-fast-image';
 
 export type Props = {
   title: string;
   value: string;
-  source: ImageSource;
+  source: FastImageProps['source'];
 };

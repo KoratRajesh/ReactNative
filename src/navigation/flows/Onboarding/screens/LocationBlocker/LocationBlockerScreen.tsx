@@ -7,7 +7,7 @@ import {
 } from '@components';
 import * as Haptics from 'expo-haptics';
 import { colors, dimensions } from '@foundation';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -33,7 +33,7 @@ const LocationBlockerScreen = () => {
           SCHMOOZE
         </OutlinedText>
         <View style={{ paddingTop: 44, alignItems: 'center', gap: 16 }}>
-          <Image
+          <FastImage
             source={require('@images/location-permission-screen/location.webp')}
             style={{ aspectRatio: 1, height: 160 }}
           />
@@ -52,7 +52,7 @@ const LocationBlockerScreen = () => {
             borderRadius: 20,
           }}
         >
-          <Image
+          <FastImage
             source={require('@gif/onboarding-screens/waiting.gif')}
             style={{
               width: '100%',

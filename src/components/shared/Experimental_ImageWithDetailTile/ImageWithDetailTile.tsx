@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { StyledText } from '../../oasis';
@@ -18,13 +18,14 @@ const ImageWithDetailTile = ({
   title,
   isSelected = false,
 }: Props) => {
+  //TODO content position
   return (
     <View style={[styles.wrapper, isSelected ? styles.selectedWrapper : null]}>
       <View>
-        <Image
-          contentFit="cover"
-          contentPosition="center"
-          source={imageUrl}
+        <FastImage
+          resizeMode="cover"
+          // contentPosition="center"
+          source={{ uri: imageUrl }}
           style={[styles.image, isSelected ? styles.selectedImage : {}]}
         />
         <LinearGradient

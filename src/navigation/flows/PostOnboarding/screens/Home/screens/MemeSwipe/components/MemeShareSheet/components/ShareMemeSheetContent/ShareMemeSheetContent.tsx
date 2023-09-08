@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { StyledText } from '@components';
 import PeopleSectionGroup from '../PeopleSectionGroup';
@@ -14,7 +14,7 @@ const ShareMemeSheetContent = ({ data, onContactsOpen, onSubmit }: Props) => {
     <View style={styles.wrapper}>
       <View style={styles.header}>
         <View style={styles.headerTitleWrapper}>
-          <Image source={data.shareUrl} style={styles.image} />
+          <FastImage source={{ uri: data.shareUrl }} style={styles.image} />
           <StyledText style={styles.headerTitle} variant="b2-m">
             Laugh your way to love
           </StyledText>
