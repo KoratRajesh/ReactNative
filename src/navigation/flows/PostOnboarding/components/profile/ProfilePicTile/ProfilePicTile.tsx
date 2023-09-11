@@ -12,6 +12,8 @@ import type { Props } from './types';
 import { ComplimentCard } from '../PendingMatchCard/components';
 
 const TRANSPARENT_COLORS = [colors.transparent, colors.transparent];
+const UGC_FC_BADGE_RSTZNR =
+  'https://res.cloudinary.com/schmooze/image/upload/v1689060734/app-assets/ugc_fc_badge_rstznr.png';
 const colorsss = [
   'rgba(0, 0, 0, 0)',
   'rgba(0, 0, 0, 0.6)',
@@ -46,9 +48,7 @@ const ProfilePicTile = ({
             onPress={openUgcSheet}
           >
             <FastImage
-              source={{
-                uri: 'https://res.cloudinary.com/schmooze/image/upload/v1689060734/app-assets/ugc_fc_badge_rstznr.png',
-              }}
+              source={{ uri: UGC_FC_BADGE_RSTZNR }}
               style={{
                 width: 32,
                 height: 32,
