@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { TopNavIconButton, StyledText, BackWithShaftIcon } from '@components';
+import { TopNavIconButton, OutlinedText, BackWithShaftIcon } from '@components';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -15,7 +15,7 @@ const Header = ({ onBackPress }: Props) => {
         size="md"
         onPress={onBackPress}
       />
-      <StyledText variant="h2">Profile</StyledText>
+      <OutlinedText variant="h2">Profile</OutlinedText>
     </View>
   );
 };
