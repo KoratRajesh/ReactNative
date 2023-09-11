@@ -1,6 +1,6 @@
 import { ReactNode, useReducer } from 'react';
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { PortalHost } from '@gorhom/portal';
 
 import { BaseButton, CrossIcon, Show, StyledText } from '@components';
@@ -83,8 +83,8 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
 
           <Show when={hasListReachedLimit}>
             <View style={styles.limitMessage}>
-              <Image
-                contentFit="contain"
+              <FastImage
+                resizeMode="contain"
                 source={require('@images/user-profile-edit-screen/success.webp')}
                 style={styles.limitMessageImage}
               />
@@ -109,8 +109,8 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
 const NoItemPlaceholder = () => {
   return (
     <View style={styles.emptyBodyContent}>
-      <Image
-        contentFit="contain"
+      <FastImage
+        resizeMode="contain"
         source={require('@images/user-profile-edit-screen/tv.webp')}
         style={styles.bodyImage}
       />
@@ -130,7 +130,10 @@ const ItemRow = ({ items, maxItemsCount, onRemove }: ItemRowProps) => {
 
     renderedItems.push(
       <View key={item.externalId} style={styles.rowItem}>
-        <Image source={item.thumbnailUrl} style={styles.rowItemImage} />
+        <FastImage
+          source={{ uri: item.thumbnailUrl }}
+          style={styles.rowItemImage}
+        />
         <View style={styles.rowItemIconButton}>
           <Pressable onPress={removeItem}>
             <CrossIcon color={colors.white} size={dimensions[4]} />
@@ -143,8 +146,8 @@ const ItemRow = ({ items, maxItemsCount, onRemove }: ItemRowProps) => {
   for (let index = 0; index < maxItemsCount - items.size; index++) {
     renderedItems.push(
       <View key={`empty-${index + items.size}`} style={styles.emptyRowItem}>
-        <Image
-          contentFit="contain"
+        <FastImage
+          resizeMode="contain"
           source={require('@assets/images/user-profile-edit-screen/empty-movie.webp')}
           style={{
             alignSelf: 'center',

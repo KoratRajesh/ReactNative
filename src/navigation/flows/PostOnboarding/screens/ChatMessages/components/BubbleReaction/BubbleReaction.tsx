@@ -1,4 +1,4 @@
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 const BubbleReaction = ({ userSent }) => {
   return (
@@ -10,7 +10,8 @@ const BubbleReaction = ({ userSent }) => {
     //       : { borderColor: COLOR },
     //   ]}
     // >
-    <Image
+    <FastImage
+      resizeMode="contain"
       source={
         !userSent
           ? require('@images/chat-screen/greenheart.webp')
@@ -19,7 +20,6 @@ const BubbleReaction = ({ userSent }) => {
       style={{
         height: 20,
         width: 20,
-        resizeMode: 'contain',
       }}
     />
     // </View>

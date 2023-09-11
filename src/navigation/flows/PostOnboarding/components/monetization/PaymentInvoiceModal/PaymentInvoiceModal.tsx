@@ -4,7 +4,7 @@ import { styles } from './styles';
 import type { Props } from './types';
 import { BaseButton, Show, StyledText } from '@components';
 import { colors } from '@foundation';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
@@ -39,7 +39,7 @@ const PaymentInvoiceModal = ({ onClose, type, title }: Props) => {
         entering={FadeInDown.springify()}
         style={styles.actionView}
       >
-        <Image
+        <FastImage
           source={type !== '' ? metaData[type].source : ''}
           style={styles.lottie}
         />

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
 import * as Crypto from 'expo-crypto';
 
@@ -240,7 +240,7 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
           </View>
           <View style={styles.innerWrapper}>
             <View style={styles.tagline}>
-              <Image
+              <FastImage
                 source={require('@images/Onboarding/ProfEdit.webp')}
                 style={styles.taglineImage}
               />

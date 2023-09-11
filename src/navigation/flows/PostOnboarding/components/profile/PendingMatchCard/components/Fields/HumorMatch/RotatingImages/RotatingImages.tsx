@@ -2,7 +2,7 @@ import { styles } from './styles';
 import { useCallback, useEffect, useMemo } from 'react';
 import { Animated, View } from 'react-native';
 import { Easing } from 'react-native-reanimated';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { Props } from './types';
 import { colors } from '@foundation';
 const RotatingImages = ({ selfPhoto, matchPhoto, variant }: Props) => {
@@ -24,7 +24,7 @@ const RotatingImages = ({ selfPhoto, matchPhoto, variant }: Props) => {
 
   return (
     <View style={{ flexDirection: 'row' }}>
-      <Image
+      <FastImage
         source={{
           uri: selfPhoto,
         }}
@@ -36,7 +36,7 @@ const RotatingImages = ({ selfPhoto, matchPhoto, variant }: Props) => {
           },
         ]}
       />
-      <Image
+      <FastImage
         source={{
           uri: matchPhoto,
         }}

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { Portal } from '@gorhom/portal';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { FlatList } from 'react-native-gesture-handler';
@@ -90,10 +90,9 @@ const Divider = () => {
 const Tile = ({ name, posterUrl, onPress }: TileProps) => {
   return (
     <Pressable style={styles.tile} onPress={onPress}>
-      <Image
-        contentFit="cover"
-        recyclingKey={posterUrl}
-        source={posterUrl}
+      <FastImage
+        resizeMode="cover"
+        source={{ uri: posterUrl }}
         style={styles.tilePoster}
       />
 
@@ -102,8 +101,8 @@ const Tile = ({ name, posterUrl, onPress }: TileProps) => {
           {name}
         </StyledText>
       </View>
-      <Image
-        contentFit="contain"
+      <FastImage
+        resizeMode="contain"
         source={require('@assets/images/common/add-button-icon.webp')}
         style={{
           height: dimensions[6],

@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import styles from './styles';
 
@@ -7,7 +7,7 @@ const NoChatRoomFallback = () => {
   return (
     <View style={styles.wrapper}>
       {/* <View style={styles.contentWrapper}>
-        <Image
+        <FastImage
           source={require('@images/chat-list-screen/meme-swipe.webp')}
           style={styles.image}
         />
@@ -16,8 +16,8 @@ const NoChatRoomFallback = () => {
           schmooze.
         </StyledText>
       </View> */}
-      <Image
-        contentFit="contain"
+      <FastImage
+        resizeMode="contain"
         source={require('@images/chat-list-screen/loading.webp')}
         style={{
           width: '100%',

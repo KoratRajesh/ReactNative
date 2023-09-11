@@ -2,7 +2,7 @@ import { CrossIcon, IconButton } from '@components';
 import { colors, dimensions, gridSystem } from '@foundation';
 import { useIsFocused } from '@react-navigation/native';
 import { ResizeMode, Video } from 'expo-av';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { useState } from 'react';
 import { Dimensions, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -60,7 +60,7 @@ const VideoFullScreen = ({ navigation }: Props) => {
         />
       </View>
       {!play && (
-        <Image
+        <FastImage
           source={require('@assets/images/invite-flow/play-large.webp')}
           style={{
             height: 40,

@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { StyledText } from '@components';
 // import InstagramSection from '../InstagramSection';
@@ -21,7 +21,7 @@ const PhotoPicker = ({
       <View style={styles.photoPickerCards}>
         <Pressable style={[styles.card, extraStyles]} onPress={cameraPress}>
           <View style={styles.cardInnerWrapper}>
-            <Image
+            <FastImage
               source={require('@images/Onboarding/Camera.webp')}
               style={styles.camera}
             />
@@ -30,7 +30,7 @@ const PhotoPicker = ({
         </Pressable>
         <Pressable style={[styles.card, extraStyles]} onPress={galleryPress}>
           <View style={styles.cardInnerWrapper}>
-            <Image
+            <FastImage
               source={require('@images/Onboarding/Gallery.webp')}
               style={styles.gallery}
             />

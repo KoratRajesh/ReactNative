@@ -1,6 +1,6 @@
 import { View, Pressable } from 'react-native';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import InAppReview from 'react-native-in-app-review';
 import { BaseButton, Chip, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
@@ -146,8 +146,8 @@ const RatingReviewModal = ({
             }}
             onPress={onPressNo}
           >
-            <Image
-              contentFit="contain"
+            <FastImage
+              resizeMode="contain"
               style={{ flex: 1 }}
               source={
                 noSelected
@@ -172,8 +172,8 @@ const RatingReviewModal = ({
             }}
             onPress={onPressYes}
           >
-            <Image
-              contentFit="contain"
+            <FastImage
+              resizeMode="contain"
               style={{ flex: 1 }}
               source={
                 yesSelected

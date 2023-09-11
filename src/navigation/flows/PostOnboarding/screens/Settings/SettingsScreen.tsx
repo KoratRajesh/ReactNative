@@ -1,5 +1,5 @@
 import { ScrollView, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -81,11 +81,11 @@ const SettingsScreen = ({ navigation }: Props) => {
               <ReferralCard variant="white" />
             </View>
             <LinearGradient colors={HEADER_GRADIENT} style={styles.footerCard}>
-              <Image
+              <FastImage
                 source={require('@images/common/doodle-white.webp')}
                 style={styles.footerDoodle}
               />
-              <Image
+              <FastImage
                 source={require('@images/phone-number-screen/doge.webp')}
                 style={styles.doge}
               />

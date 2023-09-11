@@ -3,7 +3,7 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { Pressable, View, StyleSheet } from 'react-native';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { useUserDetailsPercentComplete, useUserDetailsQuery } from '@hooks';
 import { ProfileProgressRing } from '../../screens/UserProfile/screens/UserProfileOverview/components/Avatar';
@@ -26,13 +26,14 @@ const EditProfileIntervention = ({ onClose, onClickEdit }) => {
           <View style={styles.circleWrapper}>
             <View style={styles.imageWrapper}>
               <ProfileProgressRing />
-              <Image
+              <FastImage
                 style={styles.image}
-                source={
-                  (data && data.userMedia.length > 0
-                    ? data.userMedia[0].photoUrl
-                    : '') ?? ''
-                }
+                source={{
+                  uri:
+                    (data && data.userMedia.length > 0
+                      ? data.userMedia[0].photoUrl
+                      : '') ?? '',
+                }}
               />
             </View>
             <View style={styles.tagWrapper}>

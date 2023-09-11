@@ -1,7 +1,7 @@
 import { StyledText } from '@components';
 import { colors } from '@foundation';
 import { BottomSheetBackgroundProps } from '@gorhom/bottom-sheet';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -32,8 +32,8 @@ const UgcProfileSheet: React.FC<BottomSheetBackgroundProps & Props> = ({
       ]}
     >
       <View>
-        <Image
-          source={imageSource}
+        <FastImage
+          source={{ uri: imageSource }}
           style={{
             aspectRatio: 1,
             width: '100%',
@@ -52,8 +52,8 @@ const UgcProfileSheet: React.FC<BottomSheetBackgroundProps & Props> = ({
               '#031D24',
             ]}
           />
-          <Image
-            source={ugcData.badgeUrl}
+          <FastImage
+            source={{ uri: ugcData.badgeUrl }}
             style={{
               alignSelf: 'center',
               width: 102,
@@ -62,7 +62,7 @@ const UgcProfileSheet: React.FC<BottomSheetBackgroundProps & Props> = ({
             }}
           />
           <View style={styles.titleView}>
-            <Image
+            <FastImage
               source={require('@images/UGCFlow/blue-leaf.webp')}
               style={[styles.leaves, { transform: [{ scaleX: -1 }] }]}
             />
@@ -72,7 +72,7 @@ const UgcProfileSheet: React.FC<BottomSheetBackgroundProps & Props> = ({
             >
               Featured Creator
             </StyledText>
-            <Image
+            <FastImage
               source={require('@images/UGCFlow/blue-leaf.webp')}
               style={styles.leaves}
             />

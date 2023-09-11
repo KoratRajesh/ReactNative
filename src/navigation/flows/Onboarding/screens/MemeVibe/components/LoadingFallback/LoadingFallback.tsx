@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 import Animated, {
   FadeIn,
@@ -81,8 +81,8 @@ const LoadingFallback = ({ onProceed }: Props) => {
           </AnimatedStyledText>
         </Show>
         <Animated.View style={[styles.videoWrapper, videoWrapperStyle]}>
-          <Image
-            contentFit="cover"
+          <FastImage
+            resizeMode="cover"
             source={require('@gif/meme-vibe-screen/meme-vibe.gif')}
             style={styles.gif}
           />

@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
 
 import { BaseButton, CardFrame, StyledText } from '@components';
@@ -12,8 +12,8 @@ const BookmarkFallback = ({ navigateToHomeScreen }: Props) => {
       <CardFrame>
         <View style={styles.innerWrapper}>
           <View style={styles.imageContainer}>
-            <Image
-              contentFit="contain"
+            <FastImage
+              resizeMode="contain"
               source={require('@images/user-profile-edit-screen/monalisa.webp')}
               style={styles.image}
             />

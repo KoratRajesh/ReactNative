@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { ForwardIcon, Show, TextButton } from '@components';
 
@@ -21,21 +21,21 @@ const ActionSection = ({
       <View style={styles.buttonsWrapper}>
         <View style={styles.buttonsRow}>
           <Pressable style={styles.button} onPress={onSnooze}>
-            <Image
+            <FastImage
               source={require('@images/match-recommendation-screen/snooze.webp')}
               style={{ width: variant == 'green' ? 80 : 100, aspectRatio: 1 }}
             />
           </Pressable>
           <Show when={variant == 'green'}>
             <Pressable style={styles.button} onPress={onSuperVibe}>
-              <Image
+              <FastImage
                 source={require('@images/match-recommendation-screen/super.webp')}
                 style={{ width: 92, aspectRatio: 1 }}
               />
             </Pressable>
           </Show>
           <Pressable style={styles.button} onPress={onSchmooze}>
-            <Image
+            <FastImage
               source={require('@images/match-recommendation-screen/schmooze.webp')}
               style={{ width: variant == 'green' ? 80 : 100, aspectRatio: 1 }}
             />

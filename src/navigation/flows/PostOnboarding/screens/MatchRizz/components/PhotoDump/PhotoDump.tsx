@@ -1,6 +1,6 @@
 import { Dimensions, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { StyledText } from '@components';
 import { Props } from './types';
@@ -59,6 +59,7 @@ const PhotoDump = ({ photos, name, index, onFocused, reactToMatch }: Props) => {
         horizontal
         data={photos}
         decelerationRate={0}
+        keyExtractor={(item, index) => index.toString()}
         showsHorizontalScrollIndicator={false}
         snapToAlignment="center"
         snapToInterval={CARD_WIDTH + 10} // Calculate the size for a card including marginLeft and marginRight
@@ -72,10 +73,10 @@ const PhotoDump = ({ photos, name, index, onFocused, reactToMatch }: Props) => {
         }}
         renderItem={({ item }) => {
           return (
-            <Image
+            <FastImage
               key={item.photoUrl}
-              contentFit="contain"
-              source={item.photoUrl}
+              resizeMode="contain"
+              source={{ uri: item.photoUrl }}
               style={[styles.image, { width: CARD_WIDTH, margin: 5 }]}
             />
           );

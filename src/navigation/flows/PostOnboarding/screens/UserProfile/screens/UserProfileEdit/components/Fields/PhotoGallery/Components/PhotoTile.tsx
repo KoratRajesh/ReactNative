@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { colors, dimensions } from '@foundation';
 
@@ -81,9 +81,8 @@ const RenderCard = ({
       style={[styles.card, styles.nonEmptyCard]}
       onPress={!photoData.cloudinary ? onPressPlusBotton : null}
     >
-      <Image
-        cachePolicy="memory-disk"
-        source={photoData.local ?? photoData.cloudinary}
+      <FastImage
+        source={{ uri: photoData.local ?? photoData.cloudinary }}
         style={styles.image}
       />
       <Show when={photoData?.status === 'success'}>

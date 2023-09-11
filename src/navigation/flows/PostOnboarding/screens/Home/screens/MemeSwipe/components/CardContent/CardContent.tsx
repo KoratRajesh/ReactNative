@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { ResizeMode } from 'expo-av';
-
+import { Blurhash } from 'react-native-blurhash';
 import styles from './styles';
 
 import type { Props } from './types';
@@ -23,8 +23,8 @@ const CardContent = ({
       source={{ uri: contentUrl }}
     />
   ) : (
-    <Image
-      contentFit="contain"
+    <FastImage
+      resizeMode="contain"
       source={{ uri: contentUrl }}
       style={styles.media}
     />
@@ -32,7 +32,7 @@ const CardContent = ({
 
   return (
     <View style={styles.wrapper}>
-      <Image placeholder={blurhash} style={StyleSheet.absoluteFillObject} />
+      <Blurhash blurhash={blurhash} style={StyleSheet.absoluteFillObject} />
       {renderedContent}
     </View>
   );

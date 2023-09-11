@@ -25,6 +25,7 @@ const saveMediaToGallery = async ({ url, type }) => {
     return true;
   } catch (error) {
     console.log(error);
+    throw error;
   }
 };
 

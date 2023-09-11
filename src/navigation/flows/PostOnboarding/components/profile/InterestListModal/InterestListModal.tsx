@@ -1,5 +1,5 @@
 import { Dimensions, Modal, Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { BlurView, OutlinedText, PageCarousel, StyledText } from '@components';
 
@@ -23,9 +23,9 @@ const InterestListModal = ({
   const renderedTiles = list.map(({ contentUrl, title }) => {
     return (
       <View key={contentUrl} style={styles.tileWrapper}>
-        <Image
-          contentFit="cover"
-          source={contentUrl}
+        <FastImage
+          resizeMode="cover"
+          source={{ uri: contentUrl }}
           style={styles.tileImage}
         />
 

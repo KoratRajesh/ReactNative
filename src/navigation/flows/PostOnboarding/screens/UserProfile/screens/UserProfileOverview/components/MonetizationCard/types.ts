@@ -1,7 +1,7 @@
-import { ImageSource } from 'expo-image';
+import { FastImageProps } from 'react-native-fast-image';
 
 export type Props = {
-  icon: ImageSource | string;
+  icon: FastImageProps['source'];
   metaText: string;
   title: string;
   onPress: () => void;

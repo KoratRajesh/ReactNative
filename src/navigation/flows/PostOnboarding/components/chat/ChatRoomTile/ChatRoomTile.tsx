@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { Show, StyledText, Tag } from '@components';
 
@@ -70,11 +70,12 @@ const ChatRoomTile = ({
 
   return (
     <View style={styles.wrapper}>
-      <Image
-        cachePolicy="memory-disk"
-        contentFit="cover"
-        source={profilePicUrl}
+      <FastImage
+        resizeMode="cover"
         style={styles.avatar}
+        source={{
+          uri: profilePicUrl,
+        }}
       />
 
       <View style={styles.detailsWrapper}>
@@ -132,7 +133,7 @@ const MessageIconsRow = ({
     <Show when={isSentBySelf || isMediaMessage}>
       <View style={styles.iconRow}>
         <Show when={isSentBySelf}>
-          <Image
+          <FastImage
             source={require('@images/chat-list-screen/reply-icon.webp')}
             style={styles.replyIcon}
           />
@@ -141,13 +142,13 @@ const MessageIconsRow = ({
           <Show
             when={isImageMessage}
             fallback={
-              <Image
+              <FastImage
                 source={require('@images/common/video-icon.webp')}
                 style={styles.messageTextIcon}
               />
             }
           >
-            <Image
+            <FastImage
               source={require('@images/common/image-icon.webp')}
               style={styles.messageTextIcon}
             />

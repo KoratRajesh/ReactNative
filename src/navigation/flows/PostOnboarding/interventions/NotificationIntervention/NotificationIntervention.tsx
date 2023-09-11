@@ -3,7 +3,7 @@ import { colors, dimensions } from '@foundation';
 import { useAuth, useRefreshOnScreenFocus } from '@hooks';
 import { NotificationManager } from '@managers';
 import { Logger } from '@utils';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
 
@@ -53,8 +53,8 @@ const NotificationIntervention = ({ closeSheet }) => {
       }}
     >
       <StyledText variant="h3">Turn Notifications On</StyledText>
-      <Image
-        contentFit="contain"
+      <FastImage
+        resizeMode="contain"
         source={require('@images/interventions/notification.webp')}
         style={{
           width: '100%',

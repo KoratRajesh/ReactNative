@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable } from 'react-native';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { Show } from '@components';
 
@@ -40,7 +40,7 @@ const AppleSignInButton = () => {
   return (
     <Pressable style={styles.wrapper} onPress={signInUserWithApple}>
       <Show fallback={<ActivityIndicator />} when={!isLoading}>
-        <Image
+        <FastImage
           source={require('@images/phone-number-screen/apple-logo.webp')}
           style={styles.icon}
         />

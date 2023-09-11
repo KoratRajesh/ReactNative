@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { ActivityIndicator, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated from 'react-native-reanimated';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import {
   BottomSheet,
@@ -177,7 +177,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
                 marginBottom: 16,
               }}
             >
-              <Image
+              <FastImage
                 source={require('@images/UGCFlow/flashIcon.webp')}
                 style={{ height: 16, width: 12 }}
               />

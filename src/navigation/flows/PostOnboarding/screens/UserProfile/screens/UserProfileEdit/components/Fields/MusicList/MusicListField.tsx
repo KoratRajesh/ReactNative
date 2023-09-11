@@ -19,7 +19,7 @@ import {
 } from '@components';
 import BottomSheetContent from './BottomSheetContent';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import SectionHeader from '../../SectionHeader';
 
 import { useQueryClient, useToast } from '@providers';
@@ -205,7 +205,7 @@ const MusicListField = forwardRef<FieldRef>((_, ref) => {
 const AddArtistChip = ({ onPress }: AddArtistChipProps) => {
   return (
     <Pressable style={[styles.chip, styles.addChip]} onPress={onPress}>
-      <Image
+      <FastImage
         source={require('@assets/images/common/add-button-icon.webp')}
         style={{ height: dimensions[4], width: dimensions[4] }}
       />

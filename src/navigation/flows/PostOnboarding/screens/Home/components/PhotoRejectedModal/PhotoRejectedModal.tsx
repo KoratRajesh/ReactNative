@@ -1,5 +1,5 @@
 import { Dimensions, Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import styles from './styles';
 import { useUserDetailsQuery } from '@hooks';
@@ -12,13 +12,16 @@ const PhotoRejectedModal = ({ onClickEdit }) => {
   return (
     <Pressable style={styles.outerWrapper}>
       <View style={styles.wrapper}>
-        <Image
+        <FastImage
           style={styles.imageWrapper}
-          source={
-            user?.userMedia.length ?? 0 > 0 ? user?.userMedia[0].photoUrl : ''
-          }
+          source={{
+            uri:
+              user?.userMedia.length ?? 0 > 0
+                ? user?.userMedia[0].photoUrl
+                : '',
+          }}
         />
-        <Image
+        <FastImage
           source={require('@images/profile-verification-screen/na-verification.webp')}
           style={{
             height: dimensions[6],
@@ -50,14 +53,13 @@ const PhotoRejectedModal = ({ onClickEdit }) => {
             alignItems: 'center',
           }}
         >
-          <Image
+          <FastImage
             source={
               user?.hasApprovedGalleryMedia
                 ? require('@images/user-profile-edit-screen/step-complete.webp')
                 : require('@images/user-profile-edit-screen/step-incomplete.webp')
             }
             style={{
-              resizeMode: 'contain',
               height: dimensions[4],
               width: dimensions[4],
             }}
@@ -71,14 +73,14 @@ const PhotoRejectedModal = ({ onClickEdit }) => {
             alignItems: 'center',
           }}
         >
-          <Image
+          <FastImage
+            resizeMode="contain"
             source={
               user?.isProfileVerified
                 ? require('@images/user-profile-edit-screen/step-complete.webp')
                 : require('@images/user-profile-edit-screen/step-incomplete.webp')
             }
             style={{
-              resizeMode: 'contain',
               height: dimensions[4],
               width: dimensions[4],
             }}

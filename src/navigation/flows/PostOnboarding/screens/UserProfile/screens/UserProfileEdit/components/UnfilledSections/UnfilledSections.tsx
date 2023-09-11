@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { Show, StyledText } from '@components';
 
 import { useUnfilledSections } from '../../hooks';
@@ -59,15 +59,15 @@ const UnfilledSections = ({ pressHandler }: Props) => {
 const Tile = ({ label, imageSource, onPress }: TileProps) => {
   return (
     <Pressable style={[styles.tile, styles.nonEmptyTile]} onPress={onPress}>
-      <Image
-        contentFit="contain"
+      <FastImage
+        resizeMode="contain"
         source={imageSource}
         style={styles.tileImage}
       />
 
       <View style={styles.ctaWrapper}>
-        <Image
-          contentFit="contain"
+        <FastImage
+          resizeMode="contain"
           source={require('@assets/images/common/add-button-icon.webp')}
           style={{
             height: dimensions[5],

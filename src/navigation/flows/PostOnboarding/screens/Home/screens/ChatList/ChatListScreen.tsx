@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import firestore from '@react-native-firebase/firestore';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -124,7 +124,8 @@ const ChatListScreen = ({ navigation }: Props) => {
         </View>
 
         <Pressable style={styles.csButton} onPress={navigateToCSChatRoom}>
-          <Image
+          <FastImage
+            resizeMode="contain"
             source={require('@images/common/schmooze-boo-button.webp')}
             style={styles.csButtonImage}
           />

@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { Show, StyledText } from '@components';
 
@@ -32,7 +32,7 @@ const BasicDetails = ({
           </StyledText>
           <Show when={isVerified}>
             <Pressable onPress={onPressVerify}>
-              <Image
+              <FastImage
                 source={require('@assets/images/profile-verification-screen/verified-icon.webp')}
                 style={{
                   height: 20,
