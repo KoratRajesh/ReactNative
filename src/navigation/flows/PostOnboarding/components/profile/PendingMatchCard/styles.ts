@@ -7,6 +7,12 @@ import { convertBase100ToHex } from '@utils';
 const CARD_RADIUS = borderRadii['lg'];
 
 const styles = StyleSheet.create({
+  blockingView: {
+    backgroundColor: colors.transparent,
+    height: '100%',
+    position: 'absolute',
+    width: '100%',
+  },
   floatingButton: {
     borderRadius: dimensions[3],
     bottom: dimensions[7],

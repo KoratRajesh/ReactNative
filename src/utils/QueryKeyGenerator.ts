@@ -23,6 +23,7 @@ const QueryKeyGenerator = {
   // User data
   AllUsers: () => ['users'],
   MatchUsers: () => ['users', 'match'],
+  SchmoozedYouMatches: () => ['match', 'schmoozedYou'],
   OtherUser: (userId: number) => ['users', userId],
   SelfUser: () => ['users', 'self'],
   SelfUserMemeSeeds: () => ['users', 'self', 'seeds'],

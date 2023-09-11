@@ -1,6 +1,5 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import {
@@ -12,15 +11,16 @@ import {
   CircularProgress,
   Tooltip,
   Show,
+  BaseButton,
 } from '@components';
-import { AnimatedRings, TextInputBox, TileFrame } from './components';
+import { AnimatedRings, TileFrame } from './components';
 
-import { useFetchAvailableItems, useKeyboardInsets } from '@hooks';
+import { useFetchAvailableItems } from '@hooks';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
-import type { KeyboardAdjustableFrameProps, Props } from './types';
+import type { Props } from './types';
 import { useEffect, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 
@@ -49,8 +49,10 @@ const MatchSuccessScreen = ({ navigation, route }: Props) => {
         matchId: route.params.matchId,
       },
     });
+    console.log(navigation.canGoBack());
     if (navigation.canGoBack()) {
-      navigation.goBack();
+      // navigation.goBack();
+      navigation.navigate('Home', { screen: 'SchmoozedYouMatches' });
     }
   };
 
@@ -152,55 +154,28 @@ const MatchSuccessScreen = ({ navigation, route }: Props) => {
             </View>
           </View>
         </View>
-
-        <KeyboardAdjustableFrame>
-          <TextInputBox
-            chatRoomId={chatRoomId}
-            matchName={matchName}
-            onSendSuccess={() => navigateToPrevScreen('chat')}
-            onFocus={() => {
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.MatchSuccessScreen,
-                eventName: 'Chat box focused',
-                properties: {
-                  matchId: route.params.matchId,
+        <View style={{ paddingHorizontal: dimensions[16] }}>
+          <BaseButton
+            label="Start Chatting"
+            icon={
+              <Image
+                source={require('@images/common/chat-icon-white.webp')}
+                style={{ aspectRatio: 1, width: 16 }}
+              />
+            }
+            onPress={() =>
+              navigation.navigate('ChatMessages', {
+                screen: 'NonCSChatMessagesList',
+                params: {
+                  chatRoomId,
                 },
-              });
-            }}
+              })
+            }
           />
-        </KeyboardAdjustableFrame>
+        </View>
       </View>
     </ScreenFrame>
   );
-};
-
-const KeyboardAdjustableFrame = ({
-  children,
-}: KeyboardAdjustableFrameProps) => {
-  const { height } = useKeyboardInsets();
-
-  /**
-   * This block tightly couples the component to this screen. If this component is planned
-   * for re-use, kindly remove this block and adjust the `paddingBottom` in styles to only
-   * use `height` shared value.
-   */
-  const { bottom } = useSafeAreaInsets();
-  const noKeyboardBottomOffset = Math.max(MIN_BOTTOM_PADDING, bottom);
-
-  const wrapperStyle = useAnimatedStyle(() => {
-    return {
-      transform: [
-        {
-          translateY: -Math.max(
-            0,
-            height.value - noKeyboardBottomOffset + MIN_BOTTOM_PADDING
-          ),
-        },
-      ],
-    };
-  });
-
-  return <Animated.View style={wrapperStyle}>{children}</Animated.View>;
 };
 
 export default MatchSuccessScreen;

@@ -1,0 +1,122 @@
+import { View, Pressable } from 'react-native';
+import styles from './sstyles';
+import { useSchmoozedYouMatches } from '@hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors, dimensions } from '@foundation';
+import type { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { HeaderProfileButton } from '../../components';
+import {
+  OutlinedText,
+  PreferenceIcon,
+  Show,
+  TopNavIconButton,
+} from '@components';
+import CountBadge from './components/CountBadge';
+import {
+  MatchItem,
+  MoreMatchesCard,
+  NoSchmoozedYouMatchesLayer,
+} from './components';
+import { FlashList } from '@shopify/flash-list';
+import { useCallback, useMemo } from 'react';
+
+const SchmoozedYouScreen = ({ navigation }: Props) => {
+  const { data, hasNextPage, isFetchingNextPage } = useSchmoozedYouMatches();
+
+  const totalCount = data?.pages[0].totalCount ?? 0;
+
+  const hasMatches = data
+    ? data.pages[0].schmoozedYouMatches.length > 0
+    : false;
+  const { top } = useSafeAreaInsets();
+
+  const matchList = useMemo(() => {
+    if (!data) return [];
+    return data.pages.flatMap((page) => page.schmoozedYouMatches);
+  }, [data]);
+
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
+  const goToProfileScreen = () => {
+    navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
+  };
+
+  const goToSettingsScreen = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouScreen,
+      eventName: 'Preferences screen',
+    });
+    navigation.navigate('Settings');
+  };
+
+  const navigateToMatchScreen = useCallback(
+    (item) => {
+      navigation.navigate('ReactToMatch', {
+        item,
+      });
+    },
+    [navigation]
+  );
+
+  const renderFooter = () => {
+    if (!hasNextPage) return null;
+    if (matchList.length > 12) {
+      return <MoreMatchesCard />;
+    } else return null;
+  };
+
+  const renderMatch = useCallback(
+    ({ item }) => (
+      <Pressable onPress={() => navigateToMatchScreen(item)}>
+        <MatchItem item={item} />
+      </Pressable>
+    ),
+    [navigateToMatchScreen]
+  );
+
+  const dataToRender = useMemo(() => {
+    const sortedList = [...matchList].sort((a, b) => a.score - b.score);
+    return sortedList.slice(0, 12).map((item) => item.matchSuggestion);
+  }, [matchList]);
+
+  return (
+    <View style={[styles.wrapper, wrapperStyle]}>
+      <View style={styles.header}>
+        <HeaderProfileButton onPress={goToProfileScreen} />
+        <View style={styles.headingWrapper}>
+          <OutlinedText variant="h2-pro">Schmoozed you</OutlinedText>
+        </View>
+        <TopNavIconButton
+          size="md"
+          icon={
+            <PreferenceIcon color={colors.steelBlue} size={dimensions[4]} />
+          }
+          onPress={goToSettingsScreen}
+        />
+      </View>
+      <Show when={!!data}>
+        <Show
+          fallback={<NoSchmoozedYouMatchesLayer />}
+          when={hasMatches || isFetchingNextPage}
+        >
+          <>
+            <View style={{ paddingHorizontal: 20 }}>
+              <CountBadge count={totalCount ?? 0} />
+            </View>
+            <FlashList
+              ListFooterComponent={renderFooter}
+              contentContainerStyle={{ paddingHorizontal: 12 }}
+              data={dataToRender}
+              estimatedItemSize={40}
+              numColumns={2}
+              renderItem={renderMatch}
+              showsVerticalScrollIndicator={false}
+            />
+          </>
+        </Show>
+      </Show>
+    </View>
+  );
+};
+
+export default SchmoozedYouScreen;

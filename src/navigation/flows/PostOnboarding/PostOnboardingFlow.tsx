@@ -24,6 +24,7 @@ import {
   PersonalSettingsScreen,
   OtherTGLocationsScreen,
   LocationBlockerScreen,
+  ReactToMatchScreen,
 } from './screens';
 /**
  *
@@ -550,6 +551,10 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={MatchProfileScreen}
             name="MatchProfile"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={ReactToMatchScreen}
+            name="ReactToMatch"
           />
           <PostOnboardingFlowStack.Screen
             component={MatchSuccessScreen}

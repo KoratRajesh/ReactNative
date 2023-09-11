@@ -24,7 +24,6 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
-import type { MatchProfile } from './types';
 import type { InitData, MatchReaction } from '@types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -43,6 +42,7 @@ import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import Toast from 'react-native-toast-message';
+import { MatchProfile } from '@api/v3/matches/types';
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
 const MatchSuggestionsScreen = ({ navigation }: Props) => {
@@ -84,6 +84,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const { mutate } = useReactToMatchMutation({});
   const [hasReported, setHasReported] = useState(false);
   const [action, setAction] = useState('');
+
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
       otherReportOptionsRef.current?.close();
@@ -151,6 +152,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     initMutation.mutate({
       firstMatchShown: true,
     });
+
     setAction(type);
     if (config && matchProfileData) {
       const matchData =
@@ -218,23 +220,6 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[14]) };
 
-  useEffect(
-    () =>
-      navigation.addListener('beforeRemove', (e) => {
-        // Prevent default behavior of leaving the screen
-        if (
-          e.data.action.type === 'GO_BACK' &&
-          matchList.length > 0 &&
-          !allowBackActionRef.current
-        ) {
-          e.preventDefault();
-        }
-
-        // Prompt the user before leaving the screen
-      }),
-    [navigation, matchList]
-  );
-
   const openUgcSheet = () => {
     if (localMatchData) {
       AnalyticsManager.logEvent({
@@ -274,11 +259,59 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const openVerifiedSheet = () => {
     verifiedRef.current?.present();
   };
+
+  const navigateToSwipeMemes = () => {
+    allowBackActionRef.current = true;
+    navigation.goBack();
+    queryClient.setQueryData(QueryKeyGenerator.InitData(), (data: InitData) => {
+      if (!data) {
+        return;
+      }
+      return {
+        ...data,
+        userAppConfig: {
+          ...data.userAppConfig,
+          showSchmoozedYouIntervention: true,
+        },
+      };
+    });
+  };
+
+  const navigateToRizz = (component: ScrollToComponent) => {
+    navigation.navigate('MatchRizz', {
+      rizzedFrom: 'profileRec',
+      component: component,
+    });
+  };
+
+  const onDismissReportSheet = () => {
+    if (hasReported) {
+      navigateToPrevScreen();
+    }
+  };
+
   useEffect(() => {
     if (matchProfileData) {
       setLocalMatchData(matchProfileData);
     }
   }, [matchProfileData]);
+
+  useEffect(
+    () =>
+      navigation.addListener('beforeRemove', (e) => {
+        // Prevent default behavior of leaving the screen
+        if (
+          e.data.action.type === 'GO_BACK' &&
+          matchList.length > 0 &&
+          !allowBackActionRef.current
+        ) {
+          e.preventDefault();
+        }
+
+        // Prompt the user before leaving the screen
+      }),
+    [navigation, matchList]
+  );
 
   if (!config) {
     return null;
@@ -298,16 +331,10 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
               <PendingMatchCard
                 isOnTop
                 data={matchProfileData!}
+                navigateToRizz={navigateToRizz}
                 openUgcSheet={openUgcSheet}
                 openVerifiedSheet={openVerifiedSheet}
                 variant="green"
-                navigateToRizz={(component: ScrollToComponent) => {
-                  navigation.navigate('MatchRizz', {
-                    rizzedFrom: 'profileRec',
-                    component: component,
-                    // index: 2,
-                  });
-                }}
                 onAction={reactToMatch}
                 onReportPress={onReportPress}
               />
@@ -351,27 +378,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           name={localMatchData ? localMatchData.otherUserProfile.firstName : ''}
           userId={localMatchData ? localMatchData.otherUserProfile.userId : -1}
           navigateToSwipeMemes={
-            config.matchRecCount <= 2
-              ? () => {
-                  allowBackActionRef.current = true;
-                  navigation.goBack();
-                  queryClient.setQueryData(
-                    QueryKeyGenerator.InitData(),
-                    (data: InitData) => {
-                      if (!data) {
-                        return;
-                      }
-                      return {
-                        ...data,
-                        userAppConfig: {
-                          ...data.userAppConfig,
-                          showSchmoozedYouIntervention: true,
-                        },
-                      };
-                    }
-                  );
-                }
-              : undefined
+            config.matchRecCount <= 2 ? navigateToSwipeMemes : undefined
           }
           photoUrl={
             localMatchData
@@ -381,27 +388,13 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         />
       </BottomSheet>
 
-      <BottomSheet
-        ref={otherReportOptionsRef}
-        onDismiss={() => {
-          if (hasReported) {
-            navigateToPrevScreen();
-          }
-        }}
-      >
+      <BottomSheet ref={otherReportOptionsRef} onDismiss={onDismissReportSheet}>
         <OtherOptionsSheet
           onPressBack={() => otherReportOptionsRef.current?.close()}
           onPressSubmit={reportProfile}
         />
       </BottomSheet>
-      <BottomSheet
-        ref={reportOptionsRef}
-        onDismiss={() => {
-          if (hasReported) {
-            navigateToPrevScreen();
-          }
-        }}
-      >
+      <BottomSheet ref={reportOptionsRef} onDismiss={onDismissReportSheet}>
         <ReportOptionsSheetContent
           reportedFromFlow="match"
           onReport={reportProfile}

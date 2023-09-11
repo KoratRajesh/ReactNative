@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import { Image } from 'expo-image';
 
-import { ForwardIcon, Show, TextButton } from '@components';
+import { ForwardIcon, Show, TextButton, TrapezoidButton } from '@components';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -16,17 +16,37 @@ const ActionSection = ({
   onReportPress,
   variant,
 }: Props) => {
+  const isAMatchRec = variant == 'green';
   return (
     <View style={styles.wrapper}>
       <View style={styles.buttonsWrapper}>
         <View style={styles.buttonsRow}>
-          <Pressable style={styles.button} onPress={onSnooze}>
-            <Image
-              source={require('@images/match-recommendation-screen/snooze.webp')}
-              style={{ width: variant == 'green' ? 80 : 100, aspectRatio: 1 }}
-            />
-          </Pressable>
-          <Show when={variant == 'green'}>
+          <Show
+            when={isAMatchRec}
+            fallback={
+              <TrapezoidButton
+                colorScheme="red"
+                label="Snooze"
+                style={{ flex: 1 }}
+                icon={
+                  <Image
+                    source={require('@images/common/snooze.webp')}
+                    style={{ width: 28, aspectRatio: 1 }}
+                  />
+                }
+                onPress={onSnooze}
+              />
+            }
+          >
+            <Pressable style={styles.button} onPress={onSnooze}>
+              <Image
+                source={require('@images/match-recommendation-screen/snooze.webp')}
+                style={{ width: 80, aspectRatio: 1 }}
+              />
+            </Pressable>
+          </Show>
+
+          <Show when={isAMatchRec}>
             <Pressable style={styles.button} onPress={onSuperVibe}>
               <Image
                 source={require('@images/match-recommendation-screen/super.webp')}
@@ -34,12 +54,30 @@ const ActionSection = ({
               />
             </Pressable>
           </Show>
-          <Pressable style={styles.button} onPress={onSchmooze}>
-            <Image
-              source={require('@images/match-recommendation-screen/schmooze.webp')}
-              style={{ width: variant == 'green' ? 80 : 100, aspectRatio: 1 }}
-            />
-          </Pressable>
+          <Show
+            when={isAMatchRec}
+            fallback={
+              <TrapezoidButton
+                colorScheme="green"
+                label="Schmooze"
+                style={{ flex: 1 }}
+                icon={
+                  <Image
+                    source={require('@images/common/SchmoozeNew.webp')}
+                    style={{ width: 28, aspectRatio: 1 }}
+                  />
+                }
+                onPress={onSchmooze}
+              />
+            }
+          >
+            <Pressable style={styles.button} onPress={onSchmooze}>
+              <Image
+                source={require('@images/match-recommendation-screen/schmooze.webp')}
+                style={{ width: 80, aspectRatio: 1 }}
+              />
+            </Pressable>
+          </Show>
         </View>
         <View style={{ alignSelf: 'center' }}>
           <TextButton

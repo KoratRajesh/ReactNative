@@ -1,6 +1,4 @@
-import { MatchRaw } from '@api/v3/matches/types';
-import { CamelCasedPropertiesDeep } from 'type-fest';
-export type MatchProfile = CamelCasedPropertiesDeep<MatchRaw>;
+import { MatchProfile } from '@api/v3/matches/types';
 
 export type Props = {
   item: MatchProfile;

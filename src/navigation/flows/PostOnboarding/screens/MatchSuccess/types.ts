@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import type { PostOnboardingFlowStackParamList } from '../../types';
@@ -8,7 +7,3 @@ export type Props = NativeStackScreenProps<
   'MatchSuccess'
 >;
 export type MatchSuccessNavigationProp = Props['navigation'];
-
-export interface KeyboardAdjustableFrameProps {
-  children: ReactNode;
-}

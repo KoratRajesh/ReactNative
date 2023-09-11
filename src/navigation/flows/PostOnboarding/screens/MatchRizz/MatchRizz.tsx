@@ -24,13 +24,14 @@ import {
   useMatchSuggestionsQuery,
   useReactToMatchMutation,
 } from '@hooks';
-import { MatchProfile, Props, ScrollToComponent, ViewOffsets } from './types';
+import type { Props, ScrollToComponent, ViewOffsets } from './types';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { SchmoozedYouSheet } from '../MatchSuggestion/components';
 import { Compliment } from '@types';
 import { StackActions } from '@react-navigation/native';
 import { PaymentInvoiceModal } from '../../components';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { MatchProfile } from '@api/v3/matches/types';
 
 const MatchRizz = ({ navigation, route }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
