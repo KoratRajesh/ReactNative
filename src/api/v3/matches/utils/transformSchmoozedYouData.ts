@@ -1,7 +1,5 @@
-import { CamelCasedPropertiesDeep } from 'type-fest';
-import { MatchRaw } from '../types';
+import { MatchRaw, MatchProfile } from '../types';
 import transformSingleMatch from './transformSingleMatch';
-type MatchProfile = CamelCasedPropertiesDeep<MatchRaw>;
 export const transformSchmoozedYouData = (
   schmoozed_you_matches: { match_suggestion: MatchRaw; score: number }[]
 ) => {

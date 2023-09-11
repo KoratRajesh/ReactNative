@@ -145,7 +145,7 @@ interface WatchlistRaw {
 }
 
 type MatchUserActions = CamelCasedPropertiesDeep<MatchUserActionsRaw>;
-
+type MatchProfile = CamelCasedPropertiesDeep<MatchRaw>;
 export {
   GetAllMatchesAPIPayload,
   GetAllMatchesAPIResponse,
@@ -155,4 +155,5 @@ export {
   MatchUserActions,
   GetSchmoozedYouAPIResponse,
   GetSchmoozedYouAPIPayload,
+  MatchProfile,
 };

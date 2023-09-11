@@ -1,7 +1,5 @@
-import { CamelCasedPropertiesDeep } from 'type-fest';
-import { MatchRaw } from '../types';
+import { MatchRaw, MatchProfile } from '../types';
 import transformSingleMatch from './transformSingleMatch';
-type MatchProfile = CamelCasedPropertiesDeep<MatchRaw>;
 
 const transformMatchLists = (rawList: MatchRaw[]) => {
   const transformedList: MatchProfile[] = [];
