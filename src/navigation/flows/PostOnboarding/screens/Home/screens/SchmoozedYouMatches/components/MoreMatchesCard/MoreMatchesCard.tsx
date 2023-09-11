@@ -1,4 +1,4 @@
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { View } from 'react-native';
 
 import { StyledText } from '@components';
@@ -17,13 +17,13 @@ const MoreMatchesCard = () => {
             👆🏽 people!
           </StyledText>
         </View>
-        <Image
+        <FastImage
           source={require('@gif/common/unlock-people.gif')}
           style={styles.gif}
         />
       </View>
       <View style={styles.lock}>
-        <Image
+        <FastImage
           source={require('@images/schmoozed-you-matches-screen/lock.webp')}
           style={{ height: 24, width: 19 }}
         />

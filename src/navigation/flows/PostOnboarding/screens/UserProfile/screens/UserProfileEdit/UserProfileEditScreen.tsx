@@ -1,6 +1,6 @@
 import { Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import {
   BottomSheetProvider,
   CrossIcon,
@@ -161,7 +161,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
                 >
                   Complete & verify your profile
                 </StyledText>
-                <Image
+                <FastImage
                   source={require('@images/user-profile-edit-screen/crown.webp')}
                   style={{
                     position: 'absolute',
@@ -183,7 +183,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
               colorScheme="blue"
               colorVariant="gradient"
               icon={
-                <Image
+                <FastImage
                   source={require('@images/user-profile-edit-screen/Eye.webp')}
                   style={styles.floatingButtonIcon}
                 />

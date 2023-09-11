@@ -1,6 +1,6 @@
 import { ToastConfig } from 'react-native-toast-message';
 import StyledText from '../StyledText';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { Dimensions, StyleSheet, View } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { TextButton } from '../Button';
@@ -17,7 +17,7 @@ const toastConfig: ToastConfig = {
   customToast: ({ text1, props }) => (
     <View style={styles.wrapper}>
       <View style={styles.imageWrapper}>
-        <Image source={props.imageSource} style={styles.image} />
+        <FastImage source={props.imageSource} style={styles.image} />
       </View>
       <StyledText style={styles.label} variant="b1-m">
         {text1}
@@ -27,7 +27,7 @@ const toastConfig: ToastConfig = {
   successToast: ({ text1, text2 }) => (
     <View style={styles.successWrapper}>
       <View style={styles.imageWrapper}>
-        <Image
+        <FastImage
           source={require('@assets/images/toast/success-toast.webp')}
           style={styles.successImage}
         />
@@ -46,7 +46,7 @@ const toastConfig: ToastConfig = {
   warningToast: ({ text1 }) => (
     <View style={styles.warningWrapper}>
       <View style={styles.imageWrapper}>
-        <Image
+        <FastImage
           source={require('@assets/images/toast/warning-toast.webp')}
           style={styles.successImage}
         />
@@ -64,8 +64,10 @@ const toastConfig: ToastConfig = {
   ),
   schmoozedYouToast: ({ props }) => (
     <View style={styles.schmoozedYouWrapper}>
-      <Image
-        source={props.profilePicUrl}
+      <FastImage
+        source={{
+          uri: props.profilePicUrl as string,
+        }}
         style={{
           height: '100%',
           aspectRatio: 1,
@@ -104,8 +106,8 @@ const toastConfig: ToastConfig = {
           flex: 1,
         }}
       />
-      <Image
-        contentFit="contain"
+      <FastImage
+        resizeMode="contain"
         source={require('@images/toast/schmoozed-stars.webp')}
         style={{
           height: dimensions[9.5],

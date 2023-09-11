@@ -30,6 +30,7 @@ const colors = {
   flashWhite: '#f1f1f1',
   flashWhiteLight: '#ffffff',
   flashWhiteExtraLight: '#e0e0e0',
+  mediumGray: '#8B8B8B',
 
   // Typography colors
   vampireBlack: '#050505',

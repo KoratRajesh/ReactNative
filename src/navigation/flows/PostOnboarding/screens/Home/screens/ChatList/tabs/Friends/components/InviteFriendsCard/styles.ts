@@ -36,8 +36,10 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   image: {
-    aspectRatio: 90 / 82,
-    height: dimensions[23],
+    aspectRatio: 2,
+    borderRadius: dimensions[3],
+    flex: 1,
+    width: '100%',
   },
   wrapper: {
     alignItems: 'center',
@@ -49,7 +51,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
     paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[4],
-    paddingTop: dimensions[6],
+    paddingTop: dimensions[4],
     shadowColor: colors.black + convertBase100ToHex(10),
     shadowOffset: {
       width: 0,

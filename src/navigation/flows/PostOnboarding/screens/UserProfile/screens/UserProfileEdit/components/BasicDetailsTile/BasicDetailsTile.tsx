@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { ArrowIcon, StyledText } from '@components';
 
@@ -19,8 +19,8 @@ const BasicDetailsTile = ({ onPress, field, value }: Props) => {
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
       <View style={styles.headingWrapper}>
-        <Image
-          contentFit="contain"
+        <FastImage
+          resizeMode="contain"
           source={assetMapping[field]}
           style={{ height: dimensions[4.5], width: dimensions[4.5] }}
         />

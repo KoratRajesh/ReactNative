@@ -27,7 +27,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     position: 'relative',
   },
-  scrollWrapper: { gap: dimensions[6] },
+  innerScrollWrapper: { gap: dimensions[6] },
+  scrollWrapper: { gap: dimensions[20] },
   title: { color: TITLE_COLOR },
   titleAlign: {
     alignItems: 'center',

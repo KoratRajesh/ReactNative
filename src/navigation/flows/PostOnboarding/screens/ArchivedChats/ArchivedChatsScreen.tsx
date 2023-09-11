@@ -1,5 +1,5 @@
 import { Animated, Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Swipeable } from 'react-native-gesture-handler';
 import { FlashList } from '@shopify/flash-list';
@@ -24,7 +24,7 @@ import {
 import { renderSwipeActionButton } from '../../utils';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, gridSystem } from '@foundation';
 
 import type {
   EmptyChatsCardProps,
@@ -125,7 +125,7 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
 const EmptyChatsCard = ({ onButtonPress }: EmptyChatsCardProps) => {
   return (
     <View style={[styles.card, styles.emptyCard]}>
-      <Image
+      <FastImage
         source={require('@images/archived-chats-screen/no-chats-cover.webp')}
         style={styles.emptyCardImage}
       />
@@ -135,6 +135,7 @@ const EmptyChatsCard = ({ onButtonPress }: EmptyChatsCardProps) => {
       <View
         style={{
           width: '100%',
+          paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
         }}
       >
         <BaseButton label="Go to chats" onPress={onButtonPress} />

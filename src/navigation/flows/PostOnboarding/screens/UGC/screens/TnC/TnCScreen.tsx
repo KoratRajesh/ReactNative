@@ -10,7 +10,7 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { styles } from './styles';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import {
   useFetchInitData,
   useFetchMemeOfficerData,
@@ -56,7 +56,7 @@ const TnCScreen = ({ navigation }: Props) => {
           />
         </View>
         <View style={styles.innerWrapper}>
-          <Image
+          <FastImage
             source={require('@images/UGCFlow/TnCBadge.webp')}
             style={styles.image}
           />

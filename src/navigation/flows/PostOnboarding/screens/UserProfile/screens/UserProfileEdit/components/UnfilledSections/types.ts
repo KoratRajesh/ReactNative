@@ -1,4 +1,4 @@
-import type { ImageSourcePropType } from 'react-native';
+import type { FastImageProps } from 'react-native-fast-image';
 import { ExtraProfileSection } from '../../types';
 
 export interface Props {
@@ -7,7 +7,7 @@ export interface Props {
 
 export interface TileProps {
   label: string;
-  imageSource: ImageSourcePropType;
+  imageSource: FastImageProps['source'];
   onPress: () => void;
 }
 
@@ -21,6 +21,6 @@ export type ProfileSectionsDataMap = Record<
   ExtraProfileSection,
   {
     label: string;
-    imageSource: ImageSourcePropType;
+    imageSource: FastImageProps['source'];
   }
 >;

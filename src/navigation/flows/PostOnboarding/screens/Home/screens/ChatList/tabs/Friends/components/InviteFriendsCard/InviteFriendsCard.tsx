@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { BaseButton, PlusIcon, StyledText } from '@components';
 
 import styles from './styles';
@@ -39,16 +39,17 @@ const InviteFriendsCard = () => {
   };
   return (
     <View style={styles.wrapper}>
-      <Image
+      <FastImage
         source={require('@images/chat-list-screen/invite-friends.webp')}
         style={styles.image}
       />
 
       <View style={styles.contentWrapper}>
         <View style={styles.headerWrapper}>
-          <StyledText variant="h4">Bring your own friends!</StyledText>
+          <StyledText variant="h4">Chat with your friends!</StyledText>
           <StyledText style={styles.description} variant="b2-m">
-            Connect with friends already on Schmooze or invite them to join :)
+            We know you enjoy memes with your friends. So, chat with your
+            friends here!
           </StyledText>
         </View>
       </View>

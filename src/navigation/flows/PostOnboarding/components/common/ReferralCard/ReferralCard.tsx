@@ -1,5 +1,5 @@
 import { BaseButton, ShareIcon, StyledText } from '@components';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { View } from 'react-native';
 import appsFlyer from 'react-native-appsflyer';
 import Constants from 'expo-constants';
@@ -54,7 +54,7 @@ const ReferralCard = ({ variant }: Props) => {
   return (
     <View style={[styles.wrapper, backgroundStyles]}>
       <View style={styles.topContainer}>
-        <Image
+        <FastImage
           source={require('@images/common/referFriends.webp')}
           style={styles.logo}
         />
@@ -73,8 +73,8 @@ const ReferralCard = ({ variant }: Props) => {
         />
         <View style={styles.countContainer}>
           <View style={{ flexDirection: 'row' }}>
-            <Image
-              source={URL_MALE}
+            <FastImage
+              source={{ uri: URL_MALE }}
               style={[
                 styles.avatar,
                 {
@@ -83,7 +83,7 @@ const ReferralCard = ({ variant }: Props) => {
                 },
               ]}
             />
-            <Image source={URL_FEMALE} style={styles.avatar} />
+            <FastImage source={{ uri: URL_FEMALE }} style={styles.avatar} />
           </View>
           <StyledText variant="c1">
             {premiumBoughtUserCount}+ schmoozers won premium today

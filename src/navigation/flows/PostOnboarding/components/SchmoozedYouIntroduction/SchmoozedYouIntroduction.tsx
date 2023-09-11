@@ -2,7 +2,7 @@ import { StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useMatchSuggestionsQuery } from '@hooks';
 import { convertBase100ToHex, getAge } from '@utils';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
 import {
   Dimensions,
@@ -37,12 +37,13 @@ const SchmoozedYouIntroduction = ({ onPressSchmoozeTab }) => {
         >
           Someone schmoozed you
         </StyledText>
-        <Image
+        <FastImage
+          resizeMode="contain"
           source={require('@images/interventions/bg-rim.webp')}
           style={{
             flex: 1,
             aspectRatio: 1,
-            resizeMode: 'contain',
+
             justifyContent: 'center',
           }}
         />
@@ -60,8 +61,10 @@ const SchmoozedYouIntroduction = ({ onPressSchmoozeTab }) => {
             gap: dimensions[2],
           }}
         >
-          <Image
-            source={data[0].otherUserProfile.userMedia[0].photoUrl}
+          <FastImage
+            source={{
+              uri: data[0].otherUserProfile.userMedia[0].photoUrl,
+            }}
             style={{
               aspectRatio: 1,
               borderRadius: 8,
@@ -97,7 +100,7 @@ const SchmoozedYouIntroduction = ({ onPressSchmoozeTab }) => {
           }),
         }}
       />
-      <Image
+      <FastImage
         source={require('@images/interventions/tooltip.webp')}
         style={{
           height: 20,

@@ -114,6 +114,13 @@ const PostOnboardingFlow = () => {
   }, [user?.allowUxCamRecording]);
 
   useEffect(() => {
+    initConnection();
+    return () => {
+      endConnection();
+    };
+  }, []);
+
+  useEffect(() => {
     if (user?.userId ?? 0 > 0) {
       RNUxcam.default.setUserIdentity((user?.userId ?? 0).toString());
       AnalyticsManager.setInviteLink(user?.userId ?? 0);

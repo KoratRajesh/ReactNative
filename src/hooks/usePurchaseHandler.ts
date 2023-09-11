@@ -234,7 +234,6 @@ const usePurchaseHandler = (
         handlePaymentError(error)
       );
     }
-
     return () => {
       if (purchaseSubscriptionRef.current) {
         purchaseSubscriptionRef.current.remove();

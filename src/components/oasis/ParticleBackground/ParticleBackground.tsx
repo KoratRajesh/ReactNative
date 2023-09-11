@@ -1,7 +1,7 @@
 import { ReactNode, useEffect } from 'react';
 import { View } from 'react-native';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import Animated, {
   useAnimatedStyle,
@@ -110,8 +110,8 @@ const AnimatedParticle = ({
 
   return (
     <Animated.View style={[styles.particle, animatedStyles]}>
-      <Image
-        contentFit="contain"
+      <FastImage
+        resizeMode="contain"
         source={imageSource}
         style={{ height: size, width: size }}
       />

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 import {
   CrossIcon,
@@ -158,7 +158,7 @@ const MatchSuccessModal = ({
             </StyledText>
 
             <View style={styles.timerWrapper}>
-              <Image
+              <FastImage
                 source={require('@images/match-success-screen/alarm.webp')}
                 style={styles.timerIcon}
               />
@@ -173,7 +173,7 @@ const MatchSuccessModal = ({
             isDisabled={isLoading}
             label="Start Chatting"
             icon={
-              <Image
+              <FastImage
                 source={require('@images/common/chat-icon-white.webp')}
                 style={{ aspectRatio: 1, width: 16 }}
               />

@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { Show, StyledText, TickIcon } from '@components';
 
@@ -28,7 +28,7 @@ const RecentlySharedUserTile = ({
           isSelected ? styles.selectedImageWrapper : null,
         ]}
       >
-        <Image
+        <FastImage
           style={styles.image}
           source={
             isPhoneContact

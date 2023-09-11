@@ -1,5 +1,5 @@
 import { Dimensions, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { BaseButton, StyledText, UploadIcon } from '@components';
 import { colors } from '@foundation';
 
@@ -13,7 +13,7 @@ const MemeListFallback = ({ onAddMemes }) => {
         gap: 8,
       }}
     >
-      <Image
+      <FastImage
         source={require('@images/UGCFlow/catBox.webp')}
         style={{
           height: 138,

@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { styles } from './styles';
 import { BaseButton, StyledText, UploadIcon } from '@components';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 
@@ -16,7 +16,7 @@ const MemeFailBottomSheet = ({ onPressRetry }: Props) => {
   return (
     <View style={styles.wrapper}>
       <StyledText variant="h2">Upload Failed</StyledText>
-      <Image
+      <FastImage
         source={require('@images/UGCFlow/errorDodge.webp')}
         style={{ height: 110, width: 160 }}
       />

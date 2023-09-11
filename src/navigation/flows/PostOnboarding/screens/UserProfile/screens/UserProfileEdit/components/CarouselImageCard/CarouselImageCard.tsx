@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { CrossIcon } from '@components';
 
@@ -16,9 +16,9 @@ const CarouselImageCard = ({
 }: Props) => {
   const renderedBackground =
     resizeMode === 'contain' ? (
-      <Image
-        blurRadius={50}
-        source={localImageUrl ?? url}
+      <FastImage
+        //blurRadius={50}
+        source={{ uri: localImageUrl ?? url }}
         style={styles.cardImageBackground}
       />
     ) : null;
@@ -27,11 +27,11 @@ const CarouselImageCard = ({
     <View style={styles.card}>
       {renderedBackground}
 
-      <Image
-        contentFit={resizeMode}
-        placeholder={localImageUrl}
-        placeholderContentFit={resizeMode}
-        source={url}
+      <FastImage
+        resizeMode={resizeMode}
+        // placeholder={localImageUrl}
+        // placeholderContentFit={resizeMode}
+        source={{ uri: url }}
         style={styles.cardImage}
       />
 

@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 import { Defs, LinearGradient, Path, Stop, Svg } from 'react-native-svg';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { Show, StyledText } from '@components';
 
@@ -25,10 +25,9 @@ const NewMatchTile = ({ createdAt, name, profilePicUrl, onPress }: Props) => {
             <Ring percent={percentLeft} />
           </View>
 
-          <Image
-            cachePolicy="memory-disk"
-            contentFit="cover"
-            source={profilePicUrl}
+          <FastImage
+            resizeMode="cover"
+            source={{ uri: profilePicUrl }}
             style={styles.image}
           />
 

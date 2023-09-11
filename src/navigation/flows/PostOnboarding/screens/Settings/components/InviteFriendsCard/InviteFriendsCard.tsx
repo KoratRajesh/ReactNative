@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 import Share, { ShareOptions } from 'react-native-share';
 import Constants from 'expo-constants';
@@ -60,7 +60,7 @@ const InviteFriendsCard = () => {
           </StyledText>
         </View>
 
-        <Image
+        <FastImage
           source={require('@images/settings-screen/invite-friends-icon.webp')}
           style={styles.icon}
         />

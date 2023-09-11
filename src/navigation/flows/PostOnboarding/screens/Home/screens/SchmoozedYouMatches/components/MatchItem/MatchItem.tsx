@@ -1,7 +1,7 @@
 import { StyledText } from '@components';
 import { Dimensions, View } from 'react-native';
 import type { Props } from './types';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import styles from './styles';
 import { getAge } from '@utils';
 import { colors } from '@foundation';
@@ -11,9 +11,8 @@ const MatchItem = ({ item }: Props) => {
   const imageWidth = (Dimensions.get('screen').width - 56) / 2;
   return (
     <View style={{ borderRadius: 12 }}>
-      <Image
-        placeholder={require('@images/Onboarding/UserPlaceholder.png')}
-        source={item.otherUserProfile.userMedia[0].photoUrl}
+      <FastImage
+        source={{ uri: item.otherUserProfile.userMedia[0].photoUrl }}
         style={[styles.media, { width: imageWidth }]}
       />
       <View

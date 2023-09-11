@@ -19,7 +19,7 @@ import { colors, dimensions } from '@foundation';
 import { styles } from './styles';
 import type { Bookmark, Props } from './types';
 import { FlatList } from 'react-native-gesture-handler';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { useBookmarkQuery, useRefreshByUser } from '@hooks';
 import { BookmarkFallback } from './components';
 import { MemeShareSheet } from '../../../Home/screens/MemeSwipe/components';
@@ -155,13 +155,13 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
                           style={styles.mediaStyles}
                           onPress={() => expandMeme(item)}
                         >
-                          <Image
-                            contentFit="contain"
-                            source={displayUrl}
+                          <FastImage
+                            resizeMode="contain"
+                            source={{ uri: displayUrl }}
                             style={styles.imageStyle}
                           />
                           <Show when={item.type === 'video'}>
-                            <Image
+                            <FastImage
                               source={require('@images/invite-flow/play-large.webp')}
                               style={{
                                 position: 'absolute',

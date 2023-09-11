@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import type { ImageProps, StyleProp, ViewStyle } from 'react-native';
-
+import type { StyleProp, ViewStyle } from 'react-native';
+import type { FastImageProps } from 'react-native-fast-image';
 type DimensionlessViewStyle = Omit<ViewStyle, 'height' | 'width'>;
 
 export interface Props {
@@ -10,14 +10,14 @@ export interface Props {
   maxParticleSize?: number;
   minParticleSize?: number;
   particleCount?: number;
-  particleImageSource: ImageProps['source'];
+  particleImageSource: FastImageProps['source'];
   style?: StyleProp<DimensionlessViewStyle>;
   width: number;
 }
 
 export interface AnimatedParticleProps {
   hasHorizontalMotion?: boolean;
-  imageSource: ImageProps['source'];
+  imageSource: FastImageProps['source'];
   size: number;
   xRange: number;
   yRange: number;

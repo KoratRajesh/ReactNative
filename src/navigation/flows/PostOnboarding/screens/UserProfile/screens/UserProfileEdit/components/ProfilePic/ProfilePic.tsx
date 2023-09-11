@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { EditIcon, IconButton } from '@components';
 
@@ -49,8 +49,8 @@ const ProfilePic = () => {
 
   return (
     <View style={styles.wrapper}>
-      <Image
-        source={localPicUrl ?? profilePic?.photoUrl}
+      <FastImage
+        source={{ uri: localPicUrl ?? profilePic?.photoUrl }}
         style={styles.image}
       />
 

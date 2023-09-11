@@ -1,5 +1,5 @@
 import { ArrowIcon, BaseButton, Show, StyledText } from '@components';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { Dimensions, Pressable, View } from 'react-native';
 
@@ -39,12 +39,13 @@ const RejectedVerificationModal = ({ onClose, onClickVerify, onClickEdit }) => {
         }}
       >
         <Show when={!!user}>
-          <Image
-            source={
-              user && user.userMedia && user?.userMedia.length > 0
-                ? user.userMedia[0].photoUrl
-                : ''
-            }
+          <FastImage
+            source={{
+              uri:
+                user && user.userMedia && user?.userMedia.length > 0
+                  ? user.userMedia[0].photoUrl
+                  : '',
+            }}
             style={[
               {
                 alignSelf: 'center',
@@ -57,7 +58,7 @@ const RejectedVerificationModal = ({ onClose, onClickVerify, onClickEdit }) => {
             ]}
           />
         </Show>
-        <Image
+        <FastImage
           source={require('@assets/images/profile-verification-screen/rejected-icon-large.webp')}
           style={{
             height: 40,

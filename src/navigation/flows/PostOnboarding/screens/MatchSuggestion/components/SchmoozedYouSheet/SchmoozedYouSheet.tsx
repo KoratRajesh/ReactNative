@@ -11,7 +11,7 @@ import { ActivityIndicator, View } from 'react-native';
 import styles from './styles';
 import type { Props } from './types';
 import { AnimatedRings } from '../../../MatchSuccess/components';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import Animated, { Easing, FadeIn } from 'react-native-reanimated';
 import { useFetchAvailableItems } from '@hooks';
 import { useEffect } from 'react';
@@ -28,7 +28,7 @@ const SchmoozedYouSheet = ({
   userId,
 }: Props) => {
   const wrapperStyles = { paddingTop: dimensions[8] };
-  const AnimatedImage = Animated.createAnimatedComponent(Image);
+  const AnimatedImage: any = Animated.createAnimatedComponent(FastImage as any);
   const { data: availableItems } = useFetchAvailableItems();
 
   const navigateToMemes = () => {
@@ -74,7 +74,7 @@ const SchmoozedYouSheet = ({
               </StyledText>
               <AnimatedRings colorScheme="green">
                 <Animated.View style={styles.ringView}>
-                  <Image source={photoUrl} style={styles.image} />
+                  <FastImage source={{ uri: photoUrl }} style={styles.image} />
                   <AnimatedImage
                     style={styles.badge}
                     entering={FadeIn.easing(Easing.inOut(Easing.ease)).duration(

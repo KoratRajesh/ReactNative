@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -13,6 +13,7 @@ import colorSchemes from './colorScheme';
 import styles from './styles';
 
 import type { Props } from './types';
+import FastImage from 'react-native-fast-image';
 
 const AnimatedRings = ({ children, colorScheme = 'blue' }: Props) => {
   const progress = useSharedValue(0);
@@ -67,8 +68,8 @@ const AnimatedRings = ({ children, colorScheme = 'blue' }: Props) => {
           </Animated.View>
         </Animated.View>
         <View style={styles.starsBackgroundWrapper}>
-          <Image
-            contentFit="contain"
+          <FastImage
+            resizeMode="contain"
             source={require('@images/match-success-screen/stars.webp')}
             style={styles.starsBackground}
           />

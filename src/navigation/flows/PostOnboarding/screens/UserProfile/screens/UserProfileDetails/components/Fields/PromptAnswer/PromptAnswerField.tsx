@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { Show, StyledText, WavyDivider } from '@components';
 
 import { useUserDetailsQuery } from '@hooks';
@@ -24,8 +24,8 @@ const PromptAnswerField = () => {
         <WavyDivider />
 
         <View style={styles.innerWrapper}>
-          <Image
-            contentFit="contain"
+          <FastImage
+            resizeMode="contain"
             source={require('@images/common/quoteBlue.webp')}
             style={styles.quoteImage}
           />

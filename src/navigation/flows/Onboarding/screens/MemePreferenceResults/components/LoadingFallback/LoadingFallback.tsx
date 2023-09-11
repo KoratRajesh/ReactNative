@@ -2,7 +2,7 @@ import { Dimensions, View } from 'react-native';
 
 import { StyledText } from '@components';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import styles from './styles';
 import AnimatedLottieView from 'lottie-react-native';
@@ -26,7 +26,7 @@ const LoadingFallback = () => {
             },
           ]}
         />
-        <Image
+        <FastImage
           source={require('@images/UGCFlow/flyingDodge.webp')}
           style={{
             position: 'absolute',

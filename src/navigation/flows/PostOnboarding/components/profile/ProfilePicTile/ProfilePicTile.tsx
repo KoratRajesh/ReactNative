@@ -1,6 +1,6 @@
 import { useReducer, useRef, useState } from 'react';
 import { Dimensions, Modal, Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { BottomSheet, BottomSheetRef, Show, StyledText } from '@components';
@@ -45,10 +45,10 @@ const ProfilePicTile = ({
             }}
             onPress={openUgcSheet}
           >
-            <Image
-              source={
-                'https://res.cloudinary.com/schmooze/image/upload/v1689060734/app-assets/ugc_fc_badge_rstznr.png'
-              }
+            <FastImage
+              source={{
+                uri: 'https://res.cloudinary.com/schmooze/image/upload/v1689060734/app-assets/ugc_fc_badge_rstznr.png',
+              }}
               style={{
                 width: 32,
                 height: 32,
@@ -57,9 +57,9 @@ const ProfilePicTile = ({
           </Pressable>
         </Show>
         <Pressable onPress={() => setIsModalVisible(true)}>
-          <Image
-            contentFit="cover"
-            source={url}
+          <FastImage
+            resizeMode="cover"
+            source={{ uri: url }}
             style={styles.image}
             onLoad={markImageAsLoaded}
           />
@@ -79,8 +79,8 @@ const ProfilePicTile = ({
             }}
             onPress={() => supervibeSheetRef.current?.present()}
           >
-            <Image
-              contentFit="contain"
+            <FastImage
+              resizeMode="contain"
               source={require('@images/match-recommendation-screen/SupervibeTooltip.webp')}
               style={{ height: 60, width: 220 }}
             />
@@ -102,8 +102,8 @@ const ProfilePicTile = ({
             style={styles.backgroundWrapper}
             onPress={() => setIsModalVisible(false)}
           />
-          <Image
-            source={url}
+          <FastImage
+            source={{ uri: url }}
             style={{
               width: Dimensions.get('screen').width,
               aspectRatio: 3 / 4,
@@ -121,7 +121,7 @@ const ProfilePicTile = ({
             alignItems: 'center',
           }}
         >
-          <Image
+          <FastImage
             source={require('@images/match-recommendation-screen/SupervibeBatch.webp')}
             style={{ height: 138, aspectRatio: 1 }}
           />

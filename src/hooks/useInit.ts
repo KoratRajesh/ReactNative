@@ -24,6 +24,7 @@ import {
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import { getDeviceKey, QueryKeyGenerator } from '@utils';
+
 import { useQueryClient } from '@providers';
 import { getInitData } from '@api';
 
@@ -76,6 +77,7 @@ const useInit = () => {
         'BonaNova-Regular': require('@assets/fonts/BonaNova-Regular.ttf'),
         'BonaNova-Bold': require('@assets/fonts/BonaNova-Bold.ttf'),
       });
+
       // Read the saved value of "Auth Token" from storage and load it in memory/store.
       await restoreData(async (profile) => {
         client.setQueryData(QueryKeyGenerator.SelfUser(), () => {

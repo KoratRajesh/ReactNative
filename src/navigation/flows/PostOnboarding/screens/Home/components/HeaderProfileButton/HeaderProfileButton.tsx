@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useRef } from 'react';
 import { ActivityIndicator, Animated, Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { Show, StyledText, TopNavIconButton } from '@components';
 import { useUserDetailsPercentComplete, useUserDetailsQuery } from '@hooks';
@@ -119,10 +119,9 @@ const Icon = () => {
   });
   return (
     <Show when={!!userMedia}>
-      <Image
-        cachePolicy="memory-disk"
-        contentFit="cover"
-        source={userMedia?.[0]?.photoUrl ?? ''}
+      <FastImage
+        resizeMode="cover"
+        source={{ uri: userMedia?.[0]?.photoUrl ?? '' }}
         style={styles.image}
       />
     </Show>

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { ForwardIcon, StyledText, TextButton } from '@components';
 
 import { useChatListQuery, useRecentlySharedUserListQuery } from '@hooks';
@@ -78,8 +78,8 @@ const ContactsPermissionCard = ({ onSharePress }: Props) => {
             {desc}
           </StyledText>
         </View>
-        <Image
-          contentFit="contain"
+        <FastImage
+          resizeMode="contain"
           style={styles.inviteImage}
           source={
             isBlueCardVisible

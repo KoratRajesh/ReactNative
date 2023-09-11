@@ -9,7 +9,6 @@ import {
   FieldRef,
   GenderField,
   MusicListField,
-  PhotoDumpField,
   PromptAnswerField,
   PronounsField,
   SchoolField,
@@ -146,7 +145,7 @@ const Card = ({ routeToProfileVerification }: Props) => {
           </View>
           <View style={styles.sectionDivider} />
           <StyledText variant="h4">About you</StyledText>
-          <PhotoDumpField ref={photoDumpFieldRef} />
+          {/* <PhotoDumpField ref={photoDumpFieldRef} /> */}
           <PromptAnswerField ref={promptAnswerFieldRef} />
           {/* <MemesField ref={memesFieldRef} /> */}
           {/* <SchoolField ref={schoolFieldRef} /> */}

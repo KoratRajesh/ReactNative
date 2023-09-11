@@ -4,7 +4,7 @@ import { Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 
 import styles from './styles';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import type { Props } from './types';
 import { getPurchaseButtonLabel } from '../../utils';
 
@@ -95,7 +95,7 @@ export default PriceTile;
 const PopularChip = () => {
   return (
     <View style={styles.popularChip}>
-      <Image
+      <FastImage
         source={require('@images/user-profile/GoldenStar.webp')}
         style={styles.goldenStar}
       />

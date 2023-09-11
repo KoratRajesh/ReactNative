@@ -13,7 +13,7 @@ import {
   TopNavIconButton,
 } from '@components';
 import type { Props } from './types';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
@@ -62,7 +62,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
         </View>
         <View style={styles.cardWrapper}>
           <View style={styles.cardHeader}>
-            <Image
+            <FastImage
               source={require('@images/user-profile/StarCrown.webp')}
               style={styles.topIcon}
             />
@@ -88,7 +88,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
             </View>
             <View style={styles.consumableWrapper}>
               <View style={styles.consumableCard}>
-                <Image
+                <FastImage
                   source={require('@images/user-profile/SuperlikeCircle.webp')}
                   style={{ aspectRatio: 1, height: 32, alignSelf: 'center' }}
                 />
@@ -110,7 +110,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                 </View>
               </View>
               <View style={styles.consumableCard}>
-                <Image
+                <FastImage
                   source={require('@images/user-profile/ThunderCircle.webp')}
                   style={{ aspectRatio: 1, height: 32, alignSelf: 'center' }}
                 />
@@ -133,7 +133,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
               </View>
             </View>
             <View style={[styles.validityWrapper, styles.twoXValidity]}>
-              <Image
+              <FastImage
                 source={require('@images/user-profile/2xMeme.webp')}
                 style={{ aspectRatio: 1, height: 32 }}
               />

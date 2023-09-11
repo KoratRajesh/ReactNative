@@ -14,7 +14,7 @@ import { type Props } from './types';
 import { styles } from './styles';
 import { colors, dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { ResizeMode, Video } from 'expo-av';
 import { MemeShareSheetProvider } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/providers';
 import {
@@ -159,7 +159,7 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
                   style={[styles.pressablePlay, { opacity: playValueHolder }]}
                   onPress={handleOnPress}
                 >
-                  <Image
+                  <FastImage
                     source={require('@images/UGCFlow/MemePreview.webp')}
                     style={{
                       flex: 1,
@@ -202,9 +202,9 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
               maxZoom={30}
               minZoom={1}
             >
-              <Image
-                contentFit="contain"
-                source={url}
+              <FastImage
+                resizeMode="contain"
+                source={{ uri: url }}
                 style={{ width: '100%', height: '100%' }}
               />
             </ReactNativeZoomableView>

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { StyledText } from '@components';
 
@@ -9,7 +9,7 @@ import styles from './styles';
 const NoResultsFallback = () => {
   return (
     <View style={styles.wrapper}>
-      <Image
+      <FastImage
         source={require('@images/all-chats-screen/no-results.webp')}
         style={styles.image}
       />

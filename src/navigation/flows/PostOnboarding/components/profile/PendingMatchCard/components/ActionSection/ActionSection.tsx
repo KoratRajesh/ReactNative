@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { ForwardIcon, Show, TextButton, TrapezoidButton } from '@components';
 
@@ -29,7 +29,7 @@ const ActionSection = ({
                 label="Snooze"
                 style={{ flex: 1 }}
                 icon={
-                  <Image
+                  <FastImage
                     source={require('@images/common/snooze.webp')}
                     style={{ width: 28, aspectRatio: 1 }}
                   />
@@ -39,7 +39,7 @@ const ActionSection = ({
             }
           >
             <Pressable style={styles.button} onPress={onSnooze}>
-              <Image
+              <FastImage
                 source={require('@images/match-recommendation-screen/snooze.webp')}
                 style={{ width: 80, aspectRatio: 1 }}
               />
@@ -48,7 +48,7 @@ const ActionSection = ({
 
           <Show when={isAMatchRec}>
             <Pressable style={styles.button} onPress={onSuperVibe}>
-              <Image
+              <FastImage
                 source={require('@images/match-recommendation-screen/super.webp')}
                 style={{ width: 92, aspectRatio: 1 }}
               />
@@ -62,7 +62,7 @@ const ActionSection = ({
                 label="Schmooze"
                 style={{ flex: 1 }}
                 icon={
-                  <Image
+                  <FastImage
                     source={require('@images/common/SchmoozeNew.webp')}
                     style={{ width: 28, aspectRatio: 1 }}
                   />
@@ -72,7 +72,7 @@ const ActionSection = ({
             }
           >
             <Pressable style={styles.button} onPress={onSchmooze}>
-              <Image
+              <FastImage
                 source={require('@images/match-recommendation-screen/schmooze.webp')}
                 style={{ width: 80, aspectRatio: 1 }}
               />

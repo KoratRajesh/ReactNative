@@ -1,5 +1,4 @@
-import { View } from 'react-native';
-import { Image } from 'expo-image';
+import { Image, View } from 'react-native';
 
 import styles from './styles';
 
@@ -9,13 +8,13 @@ const DUMMY_PROFILE_URL =
   'https://res.cloudinary.com/schmooze/image/upload/v1655028899/Profile_Pics/emma.webp';
 
 const Avatar = ({ imageUrl, isBlurred = false }: Props) => {
+  ///TODO blur Avatar
   return (
     <View style={styles.avatarWrapper}>
       <Image
         blurRadius={isBlurred ? (imageUrl ? 130 : 15) : 0}
-        contentFit="cover"
-        contentPosition="center"
-        source={imageUrl ?? DUMMY_PROFILE_URL}
+        resizeMode="cover"
+        source={{ uri: imageUrl ?? DUMMY_PROFILE_URL }}
         style={styles.avatar}
       />
     </View>

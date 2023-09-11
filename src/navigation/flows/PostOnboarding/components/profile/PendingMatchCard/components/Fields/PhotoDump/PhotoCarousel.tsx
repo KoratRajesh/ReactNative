@@ -5,7 +5,7 @@ import { dimensions } from '@foundation';
 import { useRef } from 'react';
 // import Pagination from './Pagination';
 import styles from './styles';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 const PhotoCarousel = ({ data }: Props) => {
   const screenWidth = Dimensions.get('screen').width;
@@ -31,7 +31,7 @@ const PhotoCarousel = ({ data }: Props) => {
               flex: 1,
             }}
           >
-            <Image
+            <FastImage
               source={item}
               style={{
                 width: imageWidth,
