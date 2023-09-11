@@ -34,7 +34,7 @@ const MatchSuccessModal = ({
 }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
   const { isLoading } = useReactToMatchMutation({});
-  console.log({ isLoading });
+
   const background_gradient =
     routeParams.variant === 'blue'
       ? ['#CDE7F9', '#9FD2F4']
