@@ -308,7 +308,7 @@ const config: ExpoConfig = {
     otpLength: 6,
     privacyPolicyUrl: 'https://privacy-policy.schmooze.tech/',
     faqUrl:
-      'https://schmooze.notion.site/Schmooze-FAQs-8964f72fd55943fb9f292beca88fb4c3',
+      'https://schmooze.notion.site/FAQs-07af1551654647ca9cfba309e1624271',
     renderedSwipeableMemesCount: 3,
     requestRetryCount: 3,
     termsAndConditionsUrl: 'https://terms-of-use.schmooze.tech/',
