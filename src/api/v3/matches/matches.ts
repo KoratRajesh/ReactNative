@@ -7,6 +7,7 @@ import type {
   GetSchmoozedYouAPIPayload,
   GetSchmoozedYouAPIResponse,
 } from './types';
+import { transformSchmoozedYouData } from './utils/transformSchmoozedYouData';
 
 const PATH_PREFIX = '/v4/matches';
 
@@ -42,16 +43,18 @@ const getAllMatches = async ({
 const getSchmoozedYouMatches = async ({
   abortSignal,
   authToken,
+  limit,
+  offset,
 }: GetSchmoozedYouAPIPayload) => {
   const { data } = await fetcher<GetSchmoozedYouAPIResponse>(
-    `${PATH_PREFIX}/schmoozed-you`,
+    `${PATH_PREFIX}/schmoozed-you?offset=${offset}&limit=${limit}`,
     {
       headers: getHeaders({ authToken }),
       signal: abortSignal,
     }
   );
   return {
-    schmoozedYouMatches: transformMatchList(data.schmoozed_you_matches),
+    schmoozedYouMatches: transformSchmoozedYouData(data.schmoozed_you_matches),
     totalCount: data.total_count,
   };
 };

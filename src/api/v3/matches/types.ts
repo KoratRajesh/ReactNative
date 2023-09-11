@@ -10,13 +10,15 @@ interface GetAllMatchesAPIPayload {
 interface GetSchmoozedYouAPIPayload {
   abortSignal?: AbortSignal;
   authToken: string;
+  limit: number;
+  offset: number;
 }
 
 interface GetSchmoozedYouAPIResponse {
   success: boolean;
   data: {
     total_count: number;
-    schmoozed_you_matches: MatchRaw[];
+    schmoozed_you_matches: { match_suggestion: MatchRaw; score: number }[];
   };
 }
 
