@@ -12,7 +12,6 @@ const obtainPicFromGallery = async ({ aspectRatio, onImageSelect }: Args) => {
 
   try {
     const image = await getImageFromGallery({
-      pickerOptions: { includeBase64: true },
       cropperOptions: {
         height,
         compressImageQuality: 0.8,

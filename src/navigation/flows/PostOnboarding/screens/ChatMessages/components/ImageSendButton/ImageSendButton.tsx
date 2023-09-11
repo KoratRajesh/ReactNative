@@ -10,7 +10,6 @@ const ImageSendButton = ({ onSend }: Props) => {
   const sendImageFromGallery = async () => {
     try {
       const image = await getImageFromGallery({
-        pickerOptions: { includeBase64: true },
         cropperOptions: { includeBase64: true },
       });
 

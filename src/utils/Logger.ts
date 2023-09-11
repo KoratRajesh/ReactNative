@@ -1,3 +1,5 @@
+import crashlytics from '@react-native-firebase/crashlytics';
+
 type Service = null;
 
 interface ErrorArgs {
@@ -44,6 +46,7 @@ class Logger {
   }
 
   public static error(args: ErrorArgs) {
+    crashlytics().recordError(args.error);
     Logger.getInstance().error(args);
   }
 

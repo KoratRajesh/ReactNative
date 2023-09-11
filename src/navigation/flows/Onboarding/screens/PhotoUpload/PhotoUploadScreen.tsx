@@ -5,6 +5,8 @@ import FastImage from 'react-native-fast-image';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
 import * as Crypto from 'expo-crypto';
 
+import crashlytics from '@react-native-firebase/crashlytics';
+
 import { dimensions } from '@foundation';
 
 import {
@@ -81,6 +83,7 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
       Logger.error({
         error: new Error('Failed to obtain profile pic', { cause: error }),
       });
+      crashlytics().recordError(error);
     }
   };
 
@@ -101,6 +104,7 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
       Logger.error({
         error: new Error('Failed to obtain profile pic', { cause: error }),
       });
+      crashlytics().recordError(error);
     }
   };
 
@@ -113,15 +117,18 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     setShowUserImages(true);
     // Upload image to cloudinary.
     try {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.OnboardingPictures,
-        eventName: 'Pictures Uploaded - Cloudinary',
-      });
       const imageUrl = await uploadImageToCloudinary({
         type: 'USER_PIC',
         base64: `data:${
           image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
         };base64,${image.data}`,
+      });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingPictures,
+        eventName: 'Pictures Uploaded - Cloudinary',
+        properties: {
+          imageUrl,
+        },
       });
       updatePhoto({
         local: image.path,
@@ -135,6 +142,7 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
         status: 'failure',
         uuid: selectedPhoto?.uuid ?? '',
       });
+      crashlytics().recordError(error);
     }
   };
 
@@ -147,15 +155,18 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     });
     setShowUserImages(true);
     try {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.OnboardingPictures,
-        eventName: 'Pictures Uploaded - Cloudinary',
-      });
       const imageUrl = await uploadImageToCloudinary({
         type: 'USER_PIC',
         base64: `data:${
           image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
         };base64,${image.data}`,
+      });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingPictures,
+        eventName: 'Pictures Uploaded - Cloudinary',
+        properties: {
+          imageUrl,
+        },
       });
       addPhoto({
         local: image.path,
@@ -164,6 +175,7 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
         uuid,
       });
     } catch (error) {
+      crashlytics().recordError(error);
       addPhoto({ local: '', status: 'failure', uuid });
     }
   };
@@ -204,15 +216,18 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
   );
 
   const onSubmit = async () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingPictures,
-      eventName: 'Pictures Updated - Backend',
-    });
     const imagesArray = await getSelectedPhotosArray();
     const imageMap = imagesArray.map((url) => {
       return { mediaType: 'gallery', photoUrl: url, userMediaId: 0 };
     }) as UserMedia[];
     await mutateAsync({ userMedia: imageMap });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPictures,
+      eventName: 'Pictures Updated - Backend',
+      properties: {
+        imagesArray,
+      },
+    });
     const profileImage = getProfilePhoto();
     navigation.navigate('Schmoozer', {
       profilePic: profileImage,
