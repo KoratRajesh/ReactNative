@@ -4,6 +4,8 @@ import { fetcher, getHeaders } from '../../utils';
 import type {
   GetAllMatchesAPIPayload,
   GetAllMatchesAPIResponse,
+  GetPendingMatchAPIResponse,
+  GetPendingMatchedPayload,
   GetSchmoozedYouAPIPayload,
   GetSchmoozedYouAPIResponse,
 } from './types';
@@ -59,4 +61,21 @@ const getSchmoozedYouMatches = async ({
   };
 };
 
-export { getAllMatches, getSchmoozedYouMatches };
+const getPendingMatches = async ({
+  abortSignal,
+  authToken,
+}: GetPendingMatchedPayload) => {
+  const { data } = await fetcher<GetPendingMatchAPIResponse>(
+    `${PATH_PREFIX}/oending-match`,
+    {
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+    }
+  );
+  return {
+    matchWidget: transformWidgetState(data.match_widget),
+    pendingMatchList: transformMatchList(data.pending_matches),
+  };
+};
+
+export { getAllMatches, getSchmoozedYouMatches, getPendingMatches };
