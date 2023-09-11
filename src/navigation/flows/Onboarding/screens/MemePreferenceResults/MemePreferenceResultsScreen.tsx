@@ -1,6 +1,6 @@
 import { useEffect, useReducer } from 'react';
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -41,7 +41,7 @@ const MemePreferenceResultsScreen = ({ navigation }: Props) => {
     <ScreenFrame>
       <Show fallback={<LoadingFallback />} when={isNumberGenerated}>
         <View style={styles.wrapper}>
-          <Image
+          <FastImage
             source={require('@gif/meme-preference-results/people.gif')}
             style={styles.gif}
           />

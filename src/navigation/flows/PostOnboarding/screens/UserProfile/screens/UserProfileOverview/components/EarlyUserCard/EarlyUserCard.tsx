@@ -2,7 +2,7 @@ import { StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import { Pressable, View } from 'react-native';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { useUserDetailsPercentCompleteWithoutVerification } from '@hooks/userDetails/useUserDetailsPercentComplete';
 import { Line, Svg } from 'react-native-svg';
@@ -43,12 +43,12 @@ const EarlyUserCard = ({ onPress }) => {
           flex: 1,
         }}
       />
-      <Image
+      <FastImage
+        resizeMode="contain"
         source={require('@images/user-profile-edit-screen/early-user-badge.webp')}
         style={{
           height: dimensions[10],
           width: dimensions[10],
-          resizeMode: 'contain',
         }}
       />
     </View>
@@ -73,7 +73,7 @@ const EarlyUserCard = ({ onPress }) => {
         <StyledText variant="b2-b">
           Grab Early User Badge & Enjoy Schmooze Premium Free!
         </StyledText>
-        <Image
+        <FastImage
           source={require('@images/user-profile-edit-screen/crown.webp')}
           style={{
             position: 'absolute',
@@ -99,14 +99,14 @@ const EarlyUserCard = ({ onPress }) => {
           alignItems: 'center',
         }}
       >
-        <Image
+        <FastImage
+          resizeMode="contain"
           source={
             percentComplete == 100
               ? require('@images/user-profile-edit-screen/step-complete.webp')
               : require('@images/user-profile-edit-screen/step-incomplete.webp')
           }
           style={{
-            resizeMode: 'contain',
             height: dimensions[4],
             width: dimensions[4],
           }}
@@ -144,14 +144,14 @@ const EarlyUserCard = ({ onPress }) => {
           alignItems: 'center',
         }}
       >
-        <Image
+        <FastImage
+          resizeMode="contain"
           source={
             data?.isProfileVerified
               ? require('@images/user-profile-edit-screen/step-complete.webp')
               : require('@images/user-profile-edit-screen/step-incomplete.webp')
           }
           style={{
-            resizeMode: 'contain',
             height: dimensions[4],
             width: dimensions[4],
           }}

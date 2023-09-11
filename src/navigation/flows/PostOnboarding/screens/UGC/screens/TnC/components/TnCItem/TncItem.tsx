@@ -1,4 +1,4 @@
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { View } from 'react-native';
 
 import { StyledText } from '@components';
@@ -10,7 +10,11 @@ const TncItem = ({ item }: Props) => {
   return (
     <View style={styles.wrapper}>
       <View style={styles.imageWrapper}>
-        <Image source={item.iconUrl} style={styles.image} />
+        <FastImage
+          resizeMode="contain"
+          source={{ uri: item.iconUrl }}
+          style={styles.image}
+        />
       </View>
       <StyledText style={styles.text} variant="b2">
         {item.text}

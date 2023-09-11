@@ -1,5 +1,5 @@
 import { BaseButton, Show, StyledText } from '@components';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { borderRadii, colors } from '@foundation';
 import { Dimensions, Pressable, View } from 'react-native';
 import styles from './styles';
@@ -33,8 +33,8 @@ const PhotoReinstateModal = ({ onPressClose }) => {
         }}
       >
         <Show when={!!user}>
-          <Image
-            source={url.current}
+          <FastImage
+            source={{ uri: url.current }}
             style={[
               styles.verificationRejectionImage,
               {
@@ -43,7 +43,7 @@ const PhotoReinstateModal = ({ onPressClose }) => {
             ]}
           />
         </Show>
-        <Image
+        <FastImage
           source={require('@assets/images/profile-verification-screen/rejected-icon-large.webp')}
           style={{
             height: 40,

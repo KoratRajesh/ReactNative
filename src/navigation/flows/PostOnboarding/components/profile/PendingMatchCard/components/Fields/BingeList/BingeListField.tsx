@@ -45,7 +45,7 @@ const BingeListField = ({ data, ownerName }: Props) => {
                 <View style={styles.tile}>
                   <ImageWithSkeleton
                     imageStyle={styles.image}
-                    source={item.thumbnailUrl}
+                    source={{ uri: item.thumbnailUrl }}
                   />
                 </View>
                 <StyledText style={styles.tileName} variant="c1-m">

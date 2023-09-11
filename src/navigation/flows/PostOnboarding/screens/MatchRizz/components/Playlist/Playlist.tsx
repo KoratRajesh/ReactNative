@@ -1,6 +1,6 @@
 import { Dimensions, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { StyledText } from '@components';
 import { Props } from './types';
@@ -66,6 +66,7 @@ const Playlist = ({
         horizontal
         data={playlist}
         decelerationRate={0}
+        keyExtractor={(item, index) => index.toString()}
         showsHorizontalScrollIndicator={false}
         snapToAlignment="center"
         snapToInterval={CARD_WIDTH + 10} // Calculate the size for a card including marginLeft and marginRight
@@ -80,9 +81,9 @@ const Playlist = ({
         renderItem={({ item }) => {
           return (
             <View style={styles.bingeListItem}>
-              <Image
+              <FastImage
                 key={item.id}
-                source={item.thumbnailUrl}
+                source={{ uri: item.thumbnailUrl }}
                 style={[
                   styles.image,
                   { width: CARD_WIDTH, margin: 5, backgroundColor: colors.red },

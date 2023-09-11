@@ -6,7 +6,7 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import {
   BlurView,
@@ -25,6 +25,7 @@ import { colors, dimensions } from '@foundation';
 import type { Props } from './types';
 import { ResizeMode, Video } from 'expo-av';
 import { useMemo, useRef, useState } from 'react';
+import { Image } from 'react-native';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 
@@ -80,6 +81,7 @@ const ImageListModal = ({
       }
     });
   };
+  //TODO handle blur
   const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
   const renderedTiles = imageList.map((contentUrl) => {
@@ -94,14 +96,14 @@ const ImageListModal = ({
               <Show when={type !== 'image/gif'}>
                 <Image
                   blurRadius={75}
-                  contentFit="cover"
-                  source={contentUrl}
+                  resizeMode="cover"
+                  source={{ uri: contentUrl }}
                   style={styles.tileCover}
                 />
               </Show>
-              <Image
-                contentFit="contain"
-                source={contentUrl}
+              <FastImage
+                resizeMode="contain"
+                source={{ uri: contentUrl }}
                 style={styles.tileImage}
               />
             </>
@@ -120,7 +122,7 @@ const ImageListModal = ({
               style={[styles.pressablePlay, { opacity: playValueHolder }]}
               onPress={handleOnPress}
             >
-              <Image
+              <FastImage
                 source={require('@images/UGCFlow/MemePreview.webp')}
                 style={{
                   flex: 1,

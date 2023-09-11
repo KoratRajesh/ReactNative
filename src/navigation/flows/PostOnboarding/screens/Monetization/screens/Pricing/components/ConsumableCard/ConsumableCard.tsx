@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import styles from './styles';
 import { StyledText } from '@components';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { colors } from '@foundation';
 import type { Props } from './types';
 const cardData = {
@@ -25,7 +25,7 @@ const cardData = {
 const ConsumableCard = ({ groupType }: Props) => {
   return (
     <View style={styles.wrapper}>
-      <Image source={cardData[groupType].source} style={styles.image} />
+      <FastImage source={cardData[groupType].source} style={styles.image} />
       <View style={styles.textView}>
         <StyledText style={styles.text} variant="h3">
           {cardData[groupType].title}

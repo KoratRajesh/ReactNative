@@ -1,6 +1,6 @@
 import { ReactNode, useRef } from 'react';
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import {
   GiphyMediaView,
   GiphyRendition,
@@ -19,7 +19,7 @@ import { colors, dimensions } from '@foundation';
 
 import type { GifProps, Props } from './types';
 import type { ReplyMediaMessage, ReplyTextMessage } from '@types';
-
+///TODO  ADD recycling key
 const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
   // TODO: Handle messages based on `sendStatus` key.
   let renderedMessage: ReactNode | null = null;
@@ -51,26 +51,25 @@ const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
             break;
           }
           case 'image': {
-            const messageId = message.messageId;
             renderedMessage = (
-              <Image
-                contentFit="cover"
-                recyclingKey={messageId}
-                source={messageContent.previewUrl}
+              <FastImage
+                resizeMode="cover"
+                source={{ uri: messageContent.previewUrl, cache: 'immutable' }}
                 style={styles.media}
               />
             );
             break;
           }
           case 'video': {
-            const messageId = message.messageId;
             renderedMessage = (
               <>
-                <Image
-                  contentFit="cover"
-                  recyclingKey={messageId}
-                  source={messageContent.thumbnailUrl}
+                <FastImage
+                  resizeMode="cover"
                   style={styles.media}
+                  source={{
+                    uri: messageContent.thumbnailUrl,
+                    cache: 'immutable',
+                  }}
                 />
                 <View style={[styles.media, styles.videoOverlay]}>
                   <PlayIcon color={colors.white} size={dimensions[13]} />
@@ -90,7 +89,7 @@ const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
               when={compliment.section !== 'PROMPTS'}
               fallback={
                 <View style={styles.promptsView}>
-                  <Image
+                  <FastImage
                     source={require('@images/common/quoteBlue.webp')}
                     style={styles.quotes}
                   />
@@ -106,9 +105,9 @@ const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
                 </View>
               }
             >
-              <Image
-                contentFit="contain"
-                source={compliment.complimentedOnAsset.url}
+              <FastImage
+                resizeMode="contain"
+                source={{ uri: compliment.complimentedOnAsset.url }}
                 style={{ width: '100%', aspectRatio: 3 / 4, borderRadius: 12 }}
               />
             </Show>

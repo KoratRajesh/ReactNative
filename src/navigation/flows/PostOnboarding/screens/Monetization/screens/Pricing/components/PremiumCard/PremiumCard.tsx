@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyledText } from '@components';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import styles from './styles';
 
 const PremiumCard = () => {
@@ -12,7 +12,7 @@ const PremiumCard = () => {
       </StyledText>
       <View style={styles.consumablesView}>
         <View style={styles.consumable}>
-          <Image
+          <FastImage
             source={require('@images/common/YellowStar.webp')}
             style={styles.icon}
           />
@@ -21,7 +21,7 @@ const PremiumCard = () => {
           </StyledText>
         </View>
         <View style={styles.consumable}>
-          <Image
+          <FastImage
             source={require('@images/common/Thunder3D.webp')}
             style={styles.icon}
           />
@@ -34,7 +34,7 @@ const PremiumCard = () => {
         colors={['#1D5558', 'rgba(29, 85, 88, 0.22)']}
         style={styles.extraMemes}
       >
-        <Image
+        <FastImage
           source={require('@images/user-profile/2xMeme.webp')}
           style={styles.icon}
         />

@@ -1,5 +1,5 @@
 import { ColorValue, Pressable } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import Animated, {
   useAnimatedStyle,
   withTiming,
@@ -17,7 +17,7 @@ const imageSources = {
   Male: require('@assets/images/common/maleAvatar.webp'),
   'Non-Binary': require('@assets/images/common/non-binaryAvatar.webp'),
 };
-const GenderCard = ({ gender, onChange, isSelected }: Props) => {
+const GenderCard = ({ gender, onChange, isSelected, isOnboarding }: Props) => {
   const imageSource = imageSources[gender];
 
   const pressHandler = () => {
@@ -27,24 +27,36 @@ const GenderCard = ({ gender, onChange, isSelected }: Props) => {
   };
   const contentWrapperStyles = useAnimatedStyle(() => {
     let backgroundColor: ColorValue = colors.white;
-    let borderColor: ColorValue = colors.transparent;
+    let borderColor: ColorValue = isOnboarding
+      ? colors.transparent
+      : colors.black;
     let borderWidth = 0;
     if (isSelected) {
       borderWidth = borderWidths.normal;
       backgroundColor = colors.tidalGreen;
       borderColor = colors.fernGreen;
     }
+    const shadowStyles = {
+      shadowColor: colors.black,
+      shadowOffset: {
+        width: 0,
+        height: 0,
+      },
+      shadowOpacity: 0.12,
+      shadowRadius: 4,
+    };
 
     return {
       backgroundColor,
       borderColor,
       borderWidth: withTiming(borderWidth, { duration: 60 }),
+      ...(!isOnboarding && !isSelected && shadowStyles),
     };
   });
   return (
     <Pressable style={styles.pressable} onPress={pressHandler}>
       <Animated.View style={[styles.container, contentWrapperStyles]}>
-        <Image source={imageSource} style={styles.image} />
+        <FastImage source={imageSource} style={styles.image} />
         <StyledText style={styles.text} variant="c1-m">
           {gender}
         </StyledText>

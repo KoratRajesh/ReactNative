@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { BackWithShaftIcon, GradientText, Show, StyledText } from '@components';
 import { styles } from './styles';
 import type { Props } from './types';
@@ -22,14 +22,14 @@ const FeaturedTitle = ({ navigateToMemeProfile, type, showButton }: Props) => {
         when={type === 'UGC_FEATURED_CREATOR'}
       >
         <View style={styles.titleView}>
-          <Image
+          <FastImage
             source={require('@images/UGCFlow/leaves.webp')}
             style={[styles.leaves, { transform: [{ scaleX: -1 }] }]}
           />
           <GradientText style={styles.title} variant="h4">
             Featured Creator
           </GradientText>
-          <Image
+          <FastImage
             source={require('@images/UGCFlow/leaves.webp')}
             style={styles.leaves}
           />

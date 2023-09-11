@@ -1,6 +1,6 @@
-import { Dimensions, View } from 'react-native';
+import { Dimensions, Image, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { StyledText } from '@components';
 import { Props } from './types';
@@ -21,6 +21,7 @@ const BingeList = ({
   onFocused,
   reactToMatch,
 }: Props) => {
+  //TODO handle blur radius
   const flatListRef = useRef<FlatList>(null);
   const [visibleItems, setVisibleItems] = useState<RegisteredWatchlistItem[]>(
     []
@@ -69,6 +70,7 @@ const BingeList = ({
         horizontal
         data={bingeList}
         decelerationRate={0}
+        keyExtractor={(item, index) => index.toString()}
         showsHorizontalScrollIndicator={false}
         snapToAlignment="center"
         snapToInterval={CARD_WIDTH + 10} // Calculate the size for a card including marginLeft and marginRight
@@ -86,13 +88,13 @@ const BingeList = ({
               <>
                 <Image
                   blurRadius={75}
-                  contentFit="cover"
-                  source={item.thumbnailUrl}
+                  resizeMode="cover"
+                  source={{ uri: item.thumbnailUrl }}
                   style={[styles.image, { width: CARD_WIDTH, margin: 5 }]}
                 />
-                <Image
-                  contentFit="contain"
-                  source={item.thumbnailUrl}
+                <FastImage
+                  resizeMode="contain"
+                  source={{ uri: item.thumbnailUrl }}
                   style={[
                     styles.image,
                     {

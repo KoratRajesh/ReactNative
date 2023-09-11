@@ -16,8 +16,12 @@ const styles = StyleSheet.create({
     color: colors.onyx,
     textAlign: 'center',
   },
+  text: {
+    color: colors.mediumGray,
+    textAlign: 'center',
+  },
   wrapper: {
-    gap: dimensions[8],
+    gap: dimensions[4],
     paddingVertical: dimensions[2],
   },
 });

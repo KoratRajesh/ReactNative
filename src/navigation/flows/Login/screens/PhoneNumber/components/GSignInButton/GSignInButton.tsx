@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable } from 'react-native';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { InnerShadowView, Show } from '@components';
 
@@ -46,7 +46,7 @@ const GSignInButton = () => {
     <Pressable onPress={signInUserWithGoogle}>
       <InnerShadowView shadowOffset={innerShadows['xs']} style={styles.wrapper}>
         <Show fallback={<ActivityIndicator />} when={!isLoading}>
-          <Image
+          <FastImage
             source={require('@images/phone-number-screen/google-logo.webp')}
             style={styles.icon}
           />

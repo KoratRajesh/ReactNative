@@ -1,11 +1,12 @@
 import { Animated, Keyboard, Pressable, View } from 'react-native';
 import styles from './styles';
-import { Image } from 'expo-image';
+
 import { Show, StyledText } from '@components';
 import { Props } from './types';
 import { colors, dimensions } from '@foundation';
 import { useState } from 'react';
 import TextArea from '../TextArea';
+import FastImage from 'react-native-fast-image';
 
 const COMPLIMENT_MAX_LENGTH = 180;
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -17,9 +18,8 @@ const Compliment = ({ photo, onFocused, onPressSend }: Props) => {
   return (
     <View style={styles.wrapper}>
       <AnimatedPressable style={styles.innerWrapper}>
-        <Image
-          cachePolicy={'memory-disk'}
-          source={photo}
+        <FastImage
+          source={{ uri: photo }}
           style={[styles.image, { width: dimensions[8] }]}
         />
         <StyledText style={styles.text} variant="b1-m">

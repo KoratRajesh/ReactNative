@@ -9,17 +9,17 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['lg'],
 
     gap: dimensions[4],
-    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
   },
   emptyCard: {
     alignItems: 'center',
-    gap: dimensions[8],
+    gap: dimensions[6],
     justifyContent: 'center',
-    paddingVertical: dimensions[10],
+    paddingBottom: dimensions[6],
   },
   emptyCardImage: {
-    aspectRatio: 216.96 / 174.46,
-    height: dimensions[44],
+    aspectRatio: 1.4,
+    borderRadius: 20,
+    width: '100%',
   },
   emptyCardText: { color: colors.onyx },
   header: {

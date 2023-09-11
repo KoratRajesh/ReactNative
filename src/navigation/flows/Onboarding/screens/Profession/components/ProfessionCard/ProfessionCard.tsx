@@ -3,7 +3,7 @@ import Animated, {
   useAnimatedStyle,
   withTiming,
 } from 'react-native-reanimated';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { borderWidths, colors } from '@foundation';
 import { StyledText } from '@components';
@@ -39,7 +39,7 @@ const ProfessionCard = ({ isSelected, profession, onChange }: Props) => {
   return (
     <Pressable onPress={pressHandler}>
       <Animated.View style={[styles.cardWrapper, contentWrapperStyles]}>
-        <Image source={imageSource} style={styles.gif} />
+        <FastImage source={imageSource} style={styles.gif} />
         <StyledText>{profession}</StyledText>
       </Animated.View>
     </Pressable>

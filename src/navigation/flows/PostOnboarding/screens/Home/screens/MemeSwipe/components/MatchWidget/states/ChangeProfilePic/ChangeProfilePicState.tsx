@@ -1,4 +1,4 @@
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { StyledText } from '@components';
 
@@ -10,7 +10,7 @@ const ChangeProfilePicState = () => {
       <StyledText style={styles.text} variant="b2-m">
         Update your profile picture to unlock matchrecs
       </StyledText>
-      <Image
+      <FastImage
         source={require('@images/meme-swipe-screen/profile-pic-icon.webp')}
         style={styles.image}
       />

@@ -1,6 +1,6 @@
 import { Dimensions, Platform, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { StyledText } from '@components';
 import { PovMemes, Props } from './types';
@@ -61,6 +61,7 @@ const Pov = ({ index, name, povMemes, onFocused, reactToMatch }: Props) => {
         contentContainerStyle={extraStyles}
         data={povMemes}
         decelerationRate={0}
+        keyExtractor={(item, index) => index.toString()}
         showsHorizontalScrollIndicator={false}
         snapToAlignment="center"
         snapToInterval={CARD_WIDTH + 10} // Calculate the size for a card including marginLeft and marginRight
@@ -75,9 +76,9 @@ const Pov = ({ index, name, povMemes, onFocused, reactToMatch }: Props) => {
         renderItem={({ item }) => {
           return (
             <View>
-              <Image
+              <FastImage
                 key={item.contentUrl}
-                source={item.contentUrl}
+                source={{ uri: item.contentUrl }}
                 style={[styles.image, { width: CARD_WIDTH, margin: 5 }]}
               />
               {/* <StyledText> asasasa </StyledText> */}

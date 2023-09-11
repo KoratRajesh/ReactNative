@@ -1,5 +1,5 @@
 import { ActivityIndicator, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { colors, dimensions } from '@foundation';
 
@@ -69,7 +69,7 @@ const RenderCard = ({
 
   return (
     <View style={[styles.card, styles.nonEmptyCard]}>
-      <Image source={photoData.local} style={styles.image} />
+      <FastImage source={{ uri: photoData.local }} style={styles.image} />
       <Show when={photoData?.status === 'success'}>
         <EditButton onPress={editImage} />
       </Show>

@@ -1,5 +1,5 @@
-import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import { Pressable, View, Image } from 'react-native';
+import FastImage from 'react-native-fast-image';
 import {
   CrossIcon,
   IconButton,
@@ -21,7 +21,7 @@ const TopMeme = ({
   totalMemes,
 }: Props) => {
   const videoRef = useRef<Video>(null);
-
+  //TODO handle blur radius
   return (
     <View style={styles.memeContainer}>
       <Pressable onPress={onImagePress}>
@@ -32,16 +32,16 @@ const TopMeme = ({
               <Show when={currentMeme.local.mime !== 'image/gif'}>
                 <Image
                   blurRadius={75}
-                  contentFit="cover"
-                  source={currentMeme.local.path}
+                  resizeMode="cover"
+                  source={{ uri: currentMeme.local.path }}
                   style={[styles.topMeme, { position: 'absolute' }]}
                 />
               </Show>
 
-              <Image
-                source={currentMeme.local.path}
+              <FastImage
+                source={{ uri: currentMeme.local.path }}
                 style={styles.topMeme}
-                contentFit={
+                resizeMode={
                   currentMeme.local.mime !== 'image/gif' ? 'contain' : 'cover'
                 }
               />

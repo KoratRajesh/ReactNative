@@ -2,7 +2,7 @@ import CardFrame from '../CardFrame';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BaseButton, Show, StyledText } from '@components';
 import { colors } from '@foundation';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { Modal, View } from 'react-native';
 import styles from './styles';
 import type { Props, NavigationProp } from './types';
@@ -113,7 +113,7 @@ const LastMemeCard = ({ variant }: Props) => {
             >
               {title}
             </StyledText>
-            <Image source={imageSrc} style={styles.image} />
+            <FastImage source={imageSrc} style={styles.image} />
             <StyledText style={styles.metaText} variant="b1-m">
               {metaText}
             </StyledText>

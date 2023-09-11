@@ -2,7 +2,7 @@ import { BaseButton, StyledText } from '@components';
 import { borderRadii, colors } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import { convertBase100ToHex } from '@utils';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { Pressable, View, useWindowDimensions } from 'react-native';
 
 const VerificationResultModal = ({ onPressClose }) => {
@@ -40,8 +40,8 @@ const VerificationResultModal = ({ onPressClose }) => {
           bottom: 40,
         }}
       >
-        <Image
-          source={userMedia.length > 0 ? userMedia[0].photoUrl : ''}
+        <FastImage
+          source={{ uri: userMedia.length > 0 ? userMedia[0].photoUrl : '' }}
           style={{
             width: '100%',
             aspectRatio: 1 / 1,
@@ -50,7 +50,7 @@ const VerificationResultModal = ({ onPressClose }) => {
             marginTop: 20,
           }}
         />
-        <Image
+        <FastImage
           source={require('@assets/images/profile-verification-screen/pending-icon.webp')}
           style={{
             position: 'absolute',

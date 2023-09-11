@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { OuterShadowView } from '../ShadowView';
 import StyledText from '../StyledText';
 
@@ -20,7 +20,7 @@ const Toast = ({ label, type }: Props) => {
       shadowVariant="popUpCards"
     >
       <View style={styles.imageWrapper}>
-        <Image source={imageSource} style={styles.image} />
+        <FastImage source={imageSource} style={styles.image} />
       </View>
       <StyledText style={styles.label} variant="b1-m">
         {label}

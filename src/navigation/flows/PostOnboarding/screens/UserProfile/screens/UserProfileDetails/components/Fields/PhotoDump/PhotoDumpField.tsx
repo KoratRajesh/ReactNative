@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { Carousel, Show, StyledText, WavyDivider } from '@components';
 
@@ -18,7 +18,11 @@ const PhotoDumpField = () => {
   const renderedImages = gallery.map((imageUrl) => {
     return (
       <View key={imageUrl} style={styles.tile}>
-        <Image contentFit="contain" source={imageUrl} style={styles.image} />
+        <FastImage
+          resizeMode="contain"
+          source={{ uri: imageUrl }}
+          style={styles.image}
+        />
       </View>
     );
   });

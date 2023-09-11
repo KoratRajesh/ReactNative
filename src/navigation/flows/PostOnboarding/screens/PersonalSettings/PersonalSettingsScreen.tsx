@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import {
   BackWithShaftIcon,
@@ -153,12 +153,14 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
           </View>
         </View>
         <View style={styles.bottomContainer}>
-          <Image
-            contentFit="contain"
+          <FastImage
+            resizeMode="contain"
             source={require('@images/UGCFlow/flyingDodge.webp')}
             style={styles.logo}
           />
-          <StyledText variant="c1-m">Version {VERSION}</StyledText>
+          <StyledText style={{ marginBottom: 8 }} variant="c1-m">
+            Version {VERSION}
+          </StyledText>
           <StyledText variant="c1-m">Laugh your way to love</StyledText>
         </View>
       </ScreenFrame>

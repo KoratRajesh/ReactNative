@@ -1,5 +1,5 @@
 import { ScrollView, View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -18,7 +18,7 @@ import styles from './styles';
 
 import type { Props } from './types';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ReferralCard } from '../../components';
+// import { ReferralCard } from '../../components';
 
 const HEADER_GRADIENT = ['#0D476E', '#042337'];
 
@@ -65,27 +65,29 @@ const SettingsScreen = ({ navigation }: Props) => {
             contentContainerStyle={[styles.scrollWrapper]}
             showsVerticalScrollIndicator={false}
           >
-            {/* Match Preferences Card */}
-            <View style={{ paddingHorizontal: 20 }}>
-              <Form />
-            </View>
-            {/* Permissions Card */}
-            <View style={{ paddingHorizontal: 20 }}>
-              <PermissionsCard />
-            </View>
-            {/* Invite your friends card */}
-            <View style={{ paddingHorizontal: 20 }}>
-              <InviteFriendsCard />
-            </View>
-            <View style={{ paddingHorizontal: 20 }}>
+            <View style={styles.innerScrollWrapper}>
+              {/* Match Preferences Card */}
+              <View style={{ paddingHorizontal: 20 }}>
+                <Form />
+              </View>
+              {/* Permissions Card */}
+              <View style={{ paddingHorizontal: 20 }}>
+                <PermissionsCard />
+              </View>
+              {/* Invite your friends card */}
+              <View style={{ paddingHorizontal: 20 }}>
+                <InviteFriendsCard />
+              </View>
+              {/* <View style={{ paddingHorizontal: 20 }}>
               <ReferralCard variant="white" />
+            </View> */}
             </View>
             <LinearGradient colors={HEADER_GRADIENT} style={styles.footerCard}>
-              <Image
+              <FastImage
                 source={require('@images/common/doodle-white.webp')}
                 style={styles.footerDoodle}
               />
-              <Image
+              <FastImage
                 source={require('@images/phone-number-screen/doge.webp')}
                 style={styles.doge}
               />

@@ -5,7 +5,6 @@ import { FlatList } from 'react-native-gesture-handler';
 import PlatformTile from './PlatformTile';
 import { Show } from '@components';
 
-import { useToast } from '@providers';
 import {
   SHAREABLE_PLATFORM_LIST,
   useDownloadMemeMutation,
@@ -18,6 +17,7 @@ import styles from './styles';
 
 import type { PlatformList, Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import Toast from 'react-native-toast-message';
 
 const PlatformSection = ({
   contentId,
@@ -27,13 +27,35 @@ const PlatformSection = ({
   screen,
 }: Props) => {
   const shareMutation = useShareMemeMutation();
-
-  const showToast = useToast();
+  const onSuccess = () => {
+    Toast.hide();
+    Toast.show({
+      type: 'successToast',
+      text1: 'Meme downloaded!',
+      text2: 'You can access it in gallery',
+    });
+  };
   const downloadMutation = useDownloadMemeMutation({
-    onMutate: () => showToast({ label: 'Downloading', type: 'notification' }),
-    onSuccess: () => showToast({ label: 'Meme downloaded', type: 'success' }),
-    onError: () =>
-      showToast({ label: 'Failed to download meme', type: 'warning' }),
+    onMutate: () => {
+      Toast.show({
+        type: 'customToast',
+        text1: 'Meme downloading...',
+
+        props: {
+          imageSource: require('@images/common/bell.webp'),
+        },
+      });
+    },
+    onSuccess: () => {
+      onSuccess();
+    },
+    onError: () => {
+      Toast.hide();
+      Toast.show({
+        type: 'warningToast',
+        text1: 'Download failed! Please try again later!',
+      });
+    },
   });
 
   const [installedPlatformsData, setInstalledPlatformsData] = useState<{

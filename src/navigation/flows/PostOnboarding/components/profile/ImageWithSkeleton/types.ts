@@ -1,8 +1,8 @@
 import type { ViewProps } from 'react-native';
-import type { ImageProps, ImageStyle } from 'expo-image';
+import { FastImageProps } from 'react-native-fast-image';
 
 export interface Props extends ViewProps {
-  contentFit?: ImageProps['contentFit'];
-  source: ImageProps['source'];
-  imageStyle?: ImageStyle;
+  resizeMode?: FastImageProps['resizeMode'];
+  source: FastImageProps['source'];
+  imageStyle?: FastImageProps['style'];
 }

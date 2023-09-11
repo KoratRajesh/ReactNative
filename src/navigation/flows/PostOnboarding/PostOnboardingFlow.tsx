@@ -33,6 +33,8 @@ import {
   finishTransaction,
   getPendingPurchasesIOS,
   getAvailablePurchases,
+  initConnection,
+  endConnection,
 } from 'react-native-iap';
 
 import { BottomSheetProvider } from '@components';
@@ -109,6 +111,13 @@ const PostOnboardingFlow = () => {
       AnalyticsManager.startRecording();
     }
   }, [user?.allowUxCamRecording]);
+
+  useEffect(() => {
+    initConnection();
+    return () => {
+      endConnection();
+    };
+  }, []);
 
   useEffect(() => {
     if (user?.userId ?? 0 > 0) {

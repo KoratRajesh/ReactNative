@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { Carousel, Show, StyledText, WavyDivider } from '@components';
 
@@ -21,9 +21,9 @@ const BingeListField = () => {
     return (
       <View key={item.externalId} style={styles.tileWrapper}>
         <View key={item.externalId} style={styles.tile}>
-          <Image
-            contentFit="cover"
-            source={item.thumbnailUrl}
+          <FastImage
+            resizeMode="cover"
+            source={{ uri: item.thumbnailUrl }}
             style={styles.image}
           />
         </View>

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { Tooltip } from './components';
 import { InnerShadowView } from '../ShadowView';
@@ -32,7 +32,7 @@ const DogeContainer = ({
             <Tooltip message={message ?? ''} width={TOOLTIP_WIDTH} />
           </Show>
         </View>
-        <Image
+        <FastImage
           source={require('@images/common/doge.webp')}
           style={styles.doge}
         />

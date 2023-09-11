@@ -1,7 +1,7 @@
 import { FullScreenIcon, IconButton, Show } from '@components';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import * as React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 import type { ICarouselInstance } from 'react-native-reanimated-carousel';
 import Carousel from 'react-native-reanimated-carousel';
@@ -79,22 +79,26 @@ const InteractiveCarousel = ({
                   <>
                     <Image
                       blurRadius={50}
-                      contentFit="cover"
-                      source={item}
+                      resizeMode="cover"
                       style={[containerStyles, styles.coverImage]}
+                      source={{
+                        uri: item,
+                      }}
                     />
                     <ImageWithSkeleton
-                      contentFit="contain"
-                      source={item}
+                      resizeMode="contain"
+                      source={{ uri: item }}
                       style={containerStyles}
                     />
                   </>
                 }
               >
-                <Image
-                  contentFit="contain"
-                  source={item ?? ''}
+                <FastImage
+                  resizeMode="contain"
                   style={containerStyles}
+                  source={{
+                    uri: item ?? '',
+                  }}
                 />
               </Show>
               <Pressable style={styles.previousButton} onPress={onPressPrev} />

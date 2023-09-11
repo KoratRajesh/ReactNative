@@ -22,6 +22,7 @@ const GenderList = ({ value, onToggle }: Props) => {
     renderedGenders.push(
       <GenderCard
         key={genderLabel}
+        isOnboarding
         gender={genderValue}
         isSelected={value.has(genderValue)}
         onChange={toggleGender}

@@ -5,7 +5,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 
 import { Show, StyledText } from '@components';
 
@@ -23,7 +23,7 @@ const MemeItem = ({ item, onPressRejected }: Props) => {
   // }
   return (
     <Pressable onPress={() => onPressRejected(item)}>
-      <Image
+      <FastImage
         key={item.url}
         style={styles.media}
         source={
@@ -71,7 +71,7 @@ const MetaInfo = ({ item }: { item: UgcMeme }) => {
       />
       <Show when={item.state === 'IN_CONTENT_MODERATION'}>
         <View style={styles.memeModerationInfo}>
-          <Image
+          <FastImage
             source={require('@images/UGCFlow/clock-circle.webp')}
             style={styles.memeInfoIcon}
           />
@@ -84,7 +84,7 @@ const MetaInfo = ({ item }: { item: UgcMeme }) => {
         when={item.state === 'DUPLICATE' || item.state === 'REJECTED'}
         fallback={
           <View style={styles.memeInfoItem}>
-            <Image
+            <FastImage
               source={require('@images/UGCFlow/Eye.webp')}
               style={styles.memeInfoIcon}
             />
@@ -95,7 +95,7 @@ const MetaInfo = ({ item }: { item: UgcMeme }) => {
         }
       >
         <View style={styles.memeInfoItem}>
-          <Image
+          <FastImage
             source={require('@images/UGCFlow/Report.webp')}
             style={{
               height: 16,

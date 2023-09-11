@@ -1,7 +1,7 @@
 import { OutlinedText, StyledText } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
 import { Pressable, View } from 'react-native';
@@ -30,7 +30,7 @@ const EarlyUserBadgeModal = ({ onPressClose }: Props) => {
           borderRadius: borderRadii['lg'],
         }}
       >
-        <Image
+        <FastImage
           source={require('@images/user-profile-edit-screen/rays.webp')}
           style={{
             height: 200,
@@ -86,7 +86,7 @@ const EarlyUserBadgeModal = ({ onPressClose }: Props) => {
                 gap: 8,
               }}
             >
-              <Image
+              <FastImage
                 source={require('@images/user-profile-edit-screen/premium-logo.webp')}
                 style={{
                   height: 40,
@@ -112,13 +112,14 @@ const EarlyUserBadgeModal = ({ onPressClose }: Props) => {
           >
             👉️ Active from the day of launch
           </StyledText>
-          <Image
+          <FastImage
+            resizeMode="contain"
             source={require('@images/user-profile-edit-screen/early-user-badge.webp')}
             style={{
               height: 108,
               width: 108,
               position: 'absolute',
-              resizeMode: 'contain',
+
               top: -40,
             }}
           />

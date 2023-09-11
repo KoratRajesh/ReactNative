@@ -1,5 +1,5 @@
 import { Show, StyledText, BaseButton } from '@components';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import { useChatListQuery } from '@hooks';
 import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
@@ -13,7 +13,7 @@ import {
 import styles from './styles';
 
 import type { Props } from './types';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { useNavigation } from '@react-navigation/native';
 import { ChatListScreenNavigationProp } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -69,23 +69,13 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
             }}
           >
             <StyledText variant="b2-b">Conversations</StyledText>
-            <Image
-              contentFit="contain"
+            <FastImage
+              resizeMode="contain"
               source={require('@images/chat-list-screen/loading.webp')}
               style={{
                 height: 130,
                 marginTop: dimensions[2],
                 width: '100%',
-              }}
-            />
-            <Image
-              source={require('@assets/gif/chat-list/empty-chats.gif')}
-              style={{
-                borderRadius: borderRadii['sm'],
-                height: 150,
-                aspectRatio: 1,
-                marginTop: dimensions[2],
-                alignSelf: 'center',
               }}
             />
             <StyledText

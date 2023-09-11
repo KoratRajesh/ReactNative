@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
-import { Image } from 'expo-image';
+import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 import {
   CrossIcon,
@@ -142,7 +142,7 @@ const MatchSuccessScreen = ({ navigation, route }: Props) => {
             </StyledText>
 
             <View style={styles.timerWrapper}>
-              <Image
+              <FastImage
                 source={require('@images/match-success-screen/alarm.webp')}
                 style={styles.timerIcon}
               />
