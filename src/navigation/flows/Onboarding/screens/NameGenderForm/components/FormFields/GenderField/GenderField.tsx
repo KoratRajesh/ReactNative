@@ -61,6 +61,7 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props>(
       return (
         <GenderCard
           key={gender}
+          isOnboarding
           gender={gender}
           isSelected={isSelected}
           onChange={selectGender}

@@ -18,6 +18,7 @@ import styles from './styles';
 
 import type { Props } from './types';
 import { LinearGradient } from 'expo-linear-gradient';
+// import { ReferralCard } from '../../components';
 
 const HEADER_GRADIENT = ['#0D476E', '#042337'];
 
@@ -64,17 +65,22 @@ const SettingsScreen = ({ navigation }: Props) => {
             contentContainerStyle={[styles.scrollWrapper]}
             showsVerticalScrollIndicator={false}
           >
-            {/* Match Preferences Card */}
-            <View style={{ paddingHorizontal: 20 }}>
-              <Form />
-            </View>
-            {/* Permissions Card */}
-            <View style={{ paddingHorizontal: 20 }}>
-              <PermissionsCard />
-            </View>
-            {/* Invite your friends card */}
-            <View style={{ paddingHorizontal: 20 }}>
-              <InviteFriendsCard />
+            <View style={styles.innerScrollWrapper}>
+              {/* Match Preferences Card */}
+              <View style={{ paddingHorizontal: 20 }}>
+                <Form />
+              </View>
+              {/* Permissions Card */}
+              <View style={{ paddingHorizontal: 20 }}>
+                <PermissionsCard />
+              </View>
+              {/* Invite your friends card */}
+              <View style={{ paddingHorizontal: 20 }}>
+                <InviteFriendsCard />
+              </View>
+              {/* <View style={{ paddingHorizontal: 20 }}>
+              <ReferralCard variant="white" />
+            </View> */}
             </View>
             <LinearGradient colors={HEADER_GRADIENT} style={styles.footerCard}>
               <FastImage

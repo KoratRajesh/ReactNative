@@ -13,7 +13,7 @@ import {
 import styles from './styles';
 
 import type { Props } from './types';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { useNavigation } from '@react-navigation/native';
 import { ChatListScreenNavigationProp } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -76,16 +76,6 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
                 height: 130,
                 marginTop: dimensions[2],
                 width: '100%',
-              }}
-            />
-            <FastImage
-              source={require('@assets/gif/chat-list/empty-chats.gif')}
-              style={{
-                borderRadius: borderRadii['sm'],
-                height: 150,
-                aspectRatio: 1,
-                marginTop: dimensions[2],
-                alignSelf: 'center',
               }}
             />
             <StyledText

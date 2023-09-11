@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   accountActions: {
-    gap: dimensions[3],
+    gap: dimensions[5],
   },
   bottomContainer: {
     alignItems: 'center',
@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[5],
   },
   legal: {
-    gap: 16,
+    gap: dimensions[5],
   },
   logo: {
     alignSelf: 'center',

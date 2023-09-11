@@ -24,7 +24,7 @@ import {
 import { renderSwipeActionButton } from '../../utils';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, gridSystem } from '@foundation';
 
 import type {
   EmptyChatsCardProps,
@@ -135,6 +135,7 @@ const EmptyChatsCard = ({ onButtonPress }: EmptyChatsCardProps) => {
       <View
         style={{
           width: '100%',
+          paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
         }}
       >
         <BaseButton label="Go to chats" onPress={onButtonPress} />

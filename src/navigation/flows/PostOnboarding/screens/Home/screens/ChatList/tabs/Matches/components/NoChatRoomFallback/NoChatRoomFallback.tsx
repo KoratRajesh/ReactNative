@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
 import styles from './styles';
+import { StyledText } from '@components';
 
 const NoChatRoomFallback = () => {
   return (
@@ -20,10 +21,15 @@ const NoChatRoomFallback = () => {
         resizeMode="contain"
         source={require('@images/chat-list-screen/loading.webp')}
         style={{
-          width: '100%',
-          height: 140,
+          height: 108,
+          aspectRatio: 5,
+          alignSelf: 'center',
         }}
       />
+      <StyledText style={styles.text} variant="b2-m">
+        Swipe memes to reveal matches. Chat room will be created if both
+        schmooze
+      </StyledText>
     </View>
   );
 };

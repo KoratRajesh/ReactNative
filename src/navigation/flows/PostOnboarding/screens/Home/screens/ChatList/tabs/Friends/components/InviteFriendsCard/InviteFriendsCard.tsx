@@ -46,9 +46,10 @@ const InviteFriendsCard = () => {
 
       <View style={styles.contentWrapper}>
         <View style={styles.headerWrapper}>
-          <StyledText variant="h4">Bring your own friends!</StyledText>
+          <StyledText variant="h4">Chat with your friends!</StyledText>
           <StyledText style={styles.description} variant="b2-m">
-            Connect with friends already on Schmooze or invite them to join :)
+            We know you enjoy memes with your friends. So, chat with your
+            friends here!
           </StyledText>
         </View>
       </View>

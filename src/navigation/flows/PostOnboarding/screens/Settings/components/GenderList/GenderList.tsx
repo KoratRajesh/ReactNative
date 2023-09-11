@@ -45,6 +45,7 @@ const GenderList = () => {
       <GenderCard
         key={genderLabel}
         gender={genderValue}
+        isOnboarding={false}
         isSelected={selectedGenders.has(genderValue)}
         onChange={setToggleGender}
       />
