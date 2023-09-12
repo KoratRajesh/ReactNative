@@ -14,7 +14,11 @@ const findMessageInPages = (messageId: string, pages: Message[][]) => {
     for (let index = 0; index < page.length; index++) {
       const message = page[index];
 
-      if (message.type !== 'dateStamp' && message.messageId === messageId) {
+      if (
+        !!message &&
+        message.type !== 'dateStamp' &&
+        message.messageId === messageId
+      ) {
         pageIndex = currPageIndex;
         messageIndex = index;
         break outerLoop;

@@ -137,14 +137,10 @@ const HumorMatchCard = ({
   useEffect(() => {
     if (screen && screen == 'chat') {
       setShowContent(true);
-    }
-  }, [screen]);
-
-  useEffect(() => {
-    if (config && !config.ufoLaunched) {
+    } else if (config && !config.ufoLaunched) {
       setShowContent(false);
     }
-  }, [config]);
+  }, [config, screen]);
 
   useEffect(() => {
     if (showRive) {

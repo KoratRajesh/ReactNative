@@ -27,8 +27,7 @@ const NoChatRoomFallback = () => {
         }}
       />
       <StyledText style={styles.text} variant="b2-m">
-        Swipe memes to reveal matches. Chat room will be created if both
-        schmooze
+        Swipe memes to reveal matches. Chatroom will be created if both schmooze
       </StyledText>
     </View>
   );
