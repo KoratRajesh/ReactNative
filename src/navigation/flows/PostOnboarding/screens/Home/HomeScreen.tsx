@@ -25,7 +25,7 @@ import {
   InterventionQueryData,
   useChatListQuery,
   useInterventionDataQuery,
-  useMatchSuggestionsQuery,
+  usePendingMatches,
 } from '@hooks';
 
 import styles from './styles';
@@ -286,7 +286,7 @@ const HomeScreen = ({ navigation }: Props) => {
 const MatchSuggestionListener = ({
   onSuggestionReceived,
 }: MatchSuggestionListenerProps) => {
-  useMatchSuggestionsQuery({
+  usePendingMatches({
     select: (data) => data.pendingMatchList,
     notifyOnChangeProps: ['data'],
     onSuccess: (data) => {
