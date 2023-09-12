@@ -122,7 +122,7 @@ const ProfilePicTile = ({
           }}
         >
           <FastImage
-            source={require('@images/match-recommendation-screen/SupervibeBatch.webp')}
+            source={require('@images/match-recommendation-screen/SupervibeBadge.webp')}
             style={{ height: 138, aspectRatio: 1 }}
           />
           <StyledText style={{ textAlign: 'center' }} variant="b1-m">

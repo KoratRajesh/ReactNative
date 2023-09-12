@@ -26,7 +26,7 @@ const ActionSection = ({
             fallback={
               <TrapezoidButton
                 colorScheme="red"
-                label="Snooze"
+                label="SNOOZE"
                 style={{ flex: 1 }}
                 icon={
                   <FastImage
@@ -59,7 +59,7 @@ const ActionSection = ({
             fallback={
               <TrapezoidButton
                 colorScheme="green"
-                label="Schmooze"
+                label="SCHMOOZE"
                 style={{ flex: 1 }}
                 icon={
                   <FastImage
