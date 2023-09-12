@@ -44,7 +44,8 @@ import {
   useForceUpdateQuery,
   useInitDataMutation,
   useMatchEquationQuery,
-  useMatchSuggestionsQuery,
+  usePendingMatches,
+  useSchmoozedYouMatches,
   useScreenshotMemeMutation,
   useSwipeableContent,
   useSwipeContentMutation,
@@ -64,7 +65,7 @@ import Toast from 'react-native-toast-message';
 
 import type { MemeSwipeAction, Props } from './types';
 import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
 
 import {
@@ -124,7 +125,18 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const client = useQueryClient();
 
   // TODO: change it with usePendingMatches and useSchmoozedYouMatches
-  const { data: matches } = useMatchSuggestionsQuery();
+  const { data: pendingMatches } = usePendingMatches({
+    select: (data) => data.pendingMatchList,
+  });
+
+  const { data: schmoozedYouMatches } = useSchmoozedYouMatches();
+
+  const matchList = useMemo(() => {
+    if (!schmoozedYouMatches) return [];
+    return schmoozedYouMatches.pages.flatMap(
+      (page) => page.schmoozedYouMatches
+    );
+  }, [schmoozedYouMatches]);
 
   useEffect(() => {
     if (config?.firstMatchShown || config?.firstSchmoozedYouShown) {
@@ -193,8 +205,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     client,
     config,
     isFocused,
-    matches?.pendingMatchList.length,
-    matches?.schmoozedYouMatchList?.length,
+    pendingMatches?.length,
+    matchList.length,
     mutateAsync,
     percentComplete,
   ]);

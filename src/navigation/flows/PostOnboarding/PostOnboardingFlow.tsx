@@ -107,7 +107,6 @@ const PostOnboardingFlow = () => {
 
   const { mutate: initMutate } = useInitDataMutation();
 
-  // const { data, refetch: refetchMatches } = useMatchSuggestionsQuery();
   const { data: pendingMatchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
   });
