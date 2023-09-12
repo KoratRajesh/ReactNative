@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
-  button: { borderRadius: borderRadii.full, flex: 1 },
+  button: { borderRadius: borderRadii.full },
   buttonIcon: {
     aspectRatio: 1 / 1,
     height: dimensions[6],
@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.pompeiiGrey,
     borderRadius: dimensions[3],
     flex: 1,
-    marginBottom: dimensions[5],
+    marginBottom: dimensions[6],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingVertical: dimensions[6],
   },

@@ -29,6 +29,7 @@ import {
 } from '../ChatMessages/screens/NonCSChatMessagesList/components';
 import { MatchReaction } from '@types';
 import styles from './styles';
+import { InfiniteData } from '@tanstack/react-query';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -78,7 +79,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       }
     },
     onSuccess: () => {
-      if (matchList.length <= 14) {
+      if (matchList.length > 12 && matchList.length <= 16) {
         handleLoadMore();
       }
     },
@@ -98,24 +99,23 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       reportOptionsRef.current?.dismiss();
       otherReportOptionsRef.current?.dismiss();
 
-      queryClient.setQueryData<SchmoozedYouQueryData>(
+      queryClient.setQueryData<InfiniteData<SchmoozedYouQueryData>>(
         QueryKeyGenerator.SchmoozedYouMatches(),
         (data) => {
           if (data) {
-            const updatedMatchList = data.schmoozedYouMatches.filter(
-              (matchData) => {
-                return (
-                  matchData.matchSuggestion.otherUserProfile.userId !== matchId
-                );
-              }
-            );
-
-            if (updatedMatchList.length !== data.schmoozedYouMatches.length) {
-              return {
-                ...data,
-                schmoozedYouMatchList: updatedMatchList,
-              };
-            }
+            return {
+              ...data,
+              pages: data.pages.map((page) => {
+                return {
+                  ...page,
+                  totalCount: page.totalCount - 1,
+                  schmoozedYouMatches: page.schmoozedYouMatches.filter(
+                    (match) =>
+                      match.matchSuggestion.otherUserProfile.userId !== matchId
+                  ),
+                };
+              }),
+            };
           }
         }
       );

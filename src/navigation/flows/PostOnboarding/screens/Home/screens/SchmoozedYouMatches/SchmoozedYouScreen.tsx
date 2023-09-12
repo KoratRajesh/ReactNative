@@ -74,9 +74,19 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   );
 
   const dataToRender = useMemo(() => {
-    const sortedList = [...matchList].sort((a, b) => a.score - b.score);
-    return sortedList.slice(0, 12).map((item) => item.matchSuggestion);
+    if (matchList.length > 12) {
+      const firstNMatches = matchList.slice(0, 12);
+      const restOfMatches = matchList.slice(12);
+      const sortedList = [...restOfMatches].sort((a, b) => a.score - b.score);
+      return [...firstNMatches, ...sortedList]
+        .slice(0, 12)
+        .map((item) => item.matchSuggestion);
+    } else {
+      console.log('matchList', matchList);
+      return matchList.map((item) => item.matchSuggestion);
+    }
   }, [matchList]);
+  console.log({ asasa: matchList.length });
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>

@@ -20,7 +20,9 @@ const CountBadge = ({ count }: Props) => {
     <>
       <Pressable style={styles.wrapper} onPress={openBottomSheet}>
         <StyledText variant="c1">❤️</StyledText>
-        <StyledText variant="b2-m">{count} people Likes you</StyledText>
+        <StyledText variant="b2-m">
+          {count <= 12 ? count : '12+'} people like{count != 1 && 's'} you
+        </StyledText>
         <View style={styles.iconWrapper}>
           <InfoIcon color={colors.steelBlue} size={dimensions[3]} />
         </View>
@@ -33,7 +35,6 @@ const CountBadge = ({ count }: Props) => {
           />
           <View style={styles.bottomSheetTextWrapper}>
             <StyledText style={styles.bottomSheetDescription} variant="b1-m">
-              {/* TODO: Copy review */}
               New Schmoozes are in, Schmooze them back to connect instantly
             </StyledText>
           </View>

@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { InfiniteData, useInfiniteQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 
 import { useAuth, useSignInStatus } from '../auth';
@@ -11,7 +11,7 @@ import { QueryKeyGenerator } from '@utils';
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
-const LIMIT = 16;
+const LIMIT = 20;
 
 type APIResponse = Awaited<ReturnType<typeof getSchmoozedYouMatches>>;
 type QueryData = APIResponse;
@@ -24,13 +24,20 @@ const useSchmoozedYouMatches = () => {
 
   const queryClient = useQueryClient();
 
+  const oldData = queryClient.getQueryData<InfiniteData<QueryData>>(
+    QueryKeyGenerator.SchmoozedYouMatches()
+  );
+
   const matchSuggestionQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.SchmoozedYouMatches(),
-    queryFn: async ({ pageParam = 1, signal, queryKey }) => {
+    queryFn: async ({ pageParam = 1, signal }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-      const offset = (pageParam - 1) * LIMIT < 0 ? 0 : (pageParam - 1) * LIMIT; // this will never happen but just in case
+      const totalMatchesInCache =
+        oldData?.pages.map((page) => page.schmoozedYouMatches).length ?? 0;
+
+      const offset = pageParam == 0 ? LIMIT : totalMatchesInCache;
       const data = await getSchmoozedYouMatches({
         authToken,
         limit: LIMIT,
@@ -38,11 +45,12 @@ const useSchmoozedYouMatches = () => {
         abortSignal: signal,
       });
 
-      const oldData = queryClient.getQueryData<QueryData>(queryKey);
-
-      const updatedSchmoozedYouMatchList = [
-        ...(oldData?.schmoozedYouMatches ?? []),
+      const oldMatches = [
+        ...(oldData?.pages[pageParam - 1].schmoozedYouMatches ?? []),
       ];
+
+      const updatedSchmoozedYouMatchList = [...(oldMatches ?? [])];
+
       data.schmoozedYouMatches.forEach((matchData) => {
         if (
           !schmoozedYouMatchIdsRef.current.has(

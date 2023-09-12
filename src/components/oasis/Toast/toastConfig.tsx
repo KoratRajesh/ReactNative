@@ -1,7 +1,7 @@
 import { ToastConfig } from 'react-native-toast-message';
 import StyledText from '../StyledText';
 import FastImage from 'react-native-fast-image';
-import { Dimensions, StyleSheet, View } from 'react-native';
+import { Dimensions, Image, Pressable, StyleSheet, View } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { TextButton } from '../Button';
 import { ForwardIcon } from '../Icon';
@@ -63,8 +63,12 @@ const toastConfig: ToastConfig = {
     </View>
   ),
   schmoozedYouToast: ({ props }) => (
-    <View style={styles.schmoozedYouWrapper}>
-      <FastImage
+    <Pressable
+      style={styles.schmoozedYouWrapper}
+      onPress={() => props.onPressView()}
+    >
+      <Image
+        blurRadius={50}
         source={{
           uri: props.profilePicUrl as string,
         }}
@@ -84,17 +88,10 @@ const toastConfig: ToastConfig = {
         }}
       >
         <StyledText variant="h4">ta-da 🎉</StyledText>
-        <StyledText variant="b2-m">{props.name} schmoozed you</StyledText>
-        {/* <BaseButton
-          label="View Profile"
-          size="xs"
-          onPress={() => {
-            props.onPressView();
-          }}
-        /> */}
+        <StyledText variant="b2-m">Someone schmoozed you</StyledText>
         <TextButton
           icon={<ForwardIcon size={dimensions[2]} />}
-          label="View Profile"
+          label="View now"
           size="md"
           onPress={() => {
             props.onPressView();
@@ -116,7 +113,7 @@ const toastConfig: ToastConfig = {
           marginTop: dimensions[2],
         }}
       />
-    </View>
+    </Pressable>
   ),
 };
 

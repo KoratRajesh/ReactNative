@@ -44,18 +44,19 @@ import * as RNUxcam from 'react-native-ux-cam';
 import navigatorOptions from '../navigatorOptions';
 
 import type { PostOnboardingFlowStackParamList } from './types';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   InterventionQueryData,
   useAuth,
   useFetchInitData,
-  useMatchSuggestionsQuery,
   useOnboardingStatus,
   useUserDetailsQuery,
   useVerifyPendingPurchasesMutation,
   useNotificationReadMutation,
   useInitDataMutation,
   useVerifyPendingAndroidPurchasesMutation,
+  useSchmoozedYouMatches,
+  usePendingMatches,
 } from '@hooks';
 import { AnalyticsManager, NotificationManager } from '@managers';
 import { MemeSwipeFUE } from './screens/MemeSwipeFUE';
@@ -68,6 +69,10 @@ import { InitData, UserProfile } from '@types';
 
 import NetInfo from '@react-native-community/netinfo';
 import { NoInternetBlocker, SchmoozedYouIntroduction } from './components';
+import { updateSchmoozedYouMatches } from './utils';
+
+// import { MatchProfile } from '@api/v3/matches/types';
+
 type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
 type NavigationProp = Props['navigation'];
@@ -78,13 +83,20 @@ const PostOnboardingFlow = () => {
   const authToken = useAuth((auth) => auth.token);
   const { isWhitelistedUser } = useOnboardingStatus();
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
+  const { updateMatchesData } = updateSchmoozedYouMatches({ authToken });
 
   const { mutate: androidPendingMutate } =
     useVerifyPendingAndroidPurchasesMutation({});
 
   const navigation = useNavigation<NavigationProp>();
 
+  const notShowSuccessToast = useMemo(
+    () => ['SchmoozedYouMatches', 'ReactToMatch', 'MatchSuccess'],
+    []
+  );
+
   const schmoozedYouToastCountRef = useRef(0);
+  const showMatchToastRef = useRef(false);
 
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
@@ -95,7 +107,16 @@ const PostOnboardingFlow = () => {
 
   const { mutate: initMutate } = useInitDataMutation();
 
-  const { data, refetch: refetchMatches } = useMatchSuggestionsQuery();
+  // const { data, refetch: refetchMatches } = useMatchSuggestionsQuery();
+  const { data: pendingMatchList } = usePendingMatches({
+    select: (data) => data.pendingMatchList,
+  });
+  const { data: schmoozedYouList } = useSchmoozedYouMatches();
+  const schmoozedYouMatchList = useMemo(() => {
+    if (!schmoozedYouList) return null;
+    return schmoozedYouList.pages.flatMap((page) => page.schmoozedYouMatches);
+  }, [schmoozedYouList]);
+
   const navigationCheckedforSchmoozedYou = useRef<boolean>(false);
   const { refetch, data: user } = useUserDetailsQuery();
   // ...
@@ -135,23 +156,25 @@ const PostOnboardingFlow = () => {
       unsubscribe();
     };
   }, []);
+
   const onPressToastViewProfile = useCallback(() => {
     Toast.hide();
     navigation.navigate('Home', {
       screen: 'SchmoozedYouMatches',
     });
   }, [navigation]);
+
   const checkForSchmoozedYouMatches = useCallback(() => {
-    if (data) {
+    if (schmoozedYouMatchList) {
       if (!navigationCheckedforSchmoozedYou.current) {
         navigationCheckedforSchmoozedYou.current = true;
-        if (data.schmoozedYouMatchList.length > 0) {
+        if (schmoozedYouMatchList.length > 0) {
           Toast.hide();
           navigation.navigate('Home', {
             screen: 'SchmoozedYouMatches',
           });
         }
-      } else if (data.schmoozedYouMatchList.length > 0) {
+      } else if (schmoozedYouMatchList.length > 0) {
         if (
           config &&
           !config.schmoozedYouIntroductionShown &&
@@ -182,9 +205,13 @@ const PostOnboardingFlow = () => {
           return;
         } else if (
           config &&
+          pendingMatchList &&
           schmoozedYouToastCountRef.current < 2 &&
-          data.pendingMatchList.length == 0
+          pendingMatchList.length == 0 &&
+          showMatchToastRef.current
         ) {
+          showMatchToastRef.current = false;
+
           client.setQueryData(
             QueryKeyGenerator.InitData(),
             (data: InitData) => {
@@ -197,22 +224,30 @@ const PostOnboardingFlow = () => {
               };
             }
           );
-          schmoozedYouToastCountRef.current =
-            schmoozedYouToastCountRef.current + 1;
-          Toast.show({
-            props: {
-              profilePicUrl:
-                data.schmoozedYouMatchList[0].otherUserProfile.userMedia[0]
-                  .photoUrl,
-              name: data.schmoozedYouMatchList[0].otherUserProfile.firstName,
-              onPressView: () => {
-                onPressToastViewProfile();
+          const { routes } = navigation.getState();
+          schmoozedYouToastCountRef.current += 1;
+          const route = routes[routes.length - 1];
+          if (
+            !(route.name === 'Home' && route.state?.index == 1) &&
+            !notShowSuccessToast.includes(route.name)
+          ) {
+            Toast.show({
+              props: {
+                profilePicUrl:
+                  schmoozedYouMatchList[0].matchSuggestion.otherUserProfile
+                    .userMedia[0].photoUrl,
+                name: schmoozedYouMatchList[0].matchSuggestion.otherUserProfile
+                  .firstName,
+                onPressView: () => {
+                  onPressToastViewProfile();
+                },
               },
-            },
-            type: 'schmoozedYouToast',
-            autoHide: false,
-            topOffset: 60,
-          });
+              type: 'schmoozedYouToast',
+              autoHide: false,
+              topOffset: 60,
+            });
+          }
+
           return;
         } else {
           client.setQueryData(
@@ -230,7 +265,18 @@ const PostOnboardingFlow = () => {
         }
       }
     }
-  }, [client, config, data, initMutate, navigation, onPressToastViewProfile]);
+  }, [
+    client,
+    config,
+    initMutate,
+    navigation,
+    notShowSuccessToast,
+    onPressToastViewProfile,
+    pendingMatchList,
+
+    schmoozedYouMatchList,
+  ]);
+
   useEffect(() => {
     checkForSchmoozedYouMatches();
   }, [checkForSchmoozedYouMatches]);
@@ -279,12 +325,11 @@ const PostOnboardingFlow = () => {
           transactionsList.push(transactionDetails);
         });
         try {
-          const appStoreMutationResult = await mutateAsync({
+          await mutateAsync({
             payload: {
               transaction_details: transactionsList,
             },
           });
-          console.log('appStoreMutation Result:', appStoreMutationResult);
         } catch (error) {
           console.error('appStoreMutation Error:', error);
         }
@@ -469,8 +514,9 @@ const PostOnboardingFlow = () => {
     } else if (message.data['type']) {
       const type = message.data['type'];
       switch (type) {
-        case 'match':
-          refetchMatches();
+        case 'schmoozed-you-match':
+          showMatchToastRef.current = true;
+          await updateMatchesData();
           break;
       }
     }
@@ -514,8 +560,9 @@ const PostOnboardingFlow = () => {
     } else if (message.data['type']) {
       const type = message.data['type'];
       switch (type) {
-        case 'match':
-          await refetchMatches();
+        case 'schmoozed-you-match':
+          showMatchToastRef.current = true;
+          await updateMatchesData();
           navigationCheckedforSchmoozedYou.current = false;
           checkForSchmoozedYouMatches();
           break;

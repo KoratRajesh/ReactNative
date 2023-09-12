@@ -38,6 +38,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     marginBottom: dimensions[4],
+    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
   },
   editProfileImage: {
     aspectRatio: 80 / 92,
