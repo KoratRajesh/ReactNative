@@ -1,5 +1,5 @@
-import { StyledText } from '@components';
-import { Dimensions, View } from 'react-native';
+import { Show, StyledText } from '@components';
+import { View } from 'react-native';
 import type { Props } from './types';
 import FastImage from 'react-native-fast-image';
 import styles from './styles';
@@ -8,55 +8,93 @@ import { colors } from '@foundation';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const MatchItem = ({ item }: Props) => {
-  const imageWidth = (Dimensions.get('screen').width - 56) / 2;
+  const isSuperliked = item.matchUserActions.isSuperliked;
+  const isComplimented = item.matchUserActions.compliments.length > 0;
+  const compliment = isComplimented
+    ? item.matchUserActions.compliments[0].message
+    : '';
+  const isVerified = item.otherUserProfile.isProfileVerified;
+  const hasUserAction = isSuperliked || isComplimented;
+  const gradientColors = isSuperliked
+    ? ['#EED344', '#F1C633', '#F4B923']
+    : [colors.white, colors.white];
+
   return (
-    <View style={{ borderRadius: 12 }}>
-      <FastImage
-        source={{ uri: item.otherUserProfile.userMedia[0].photoUrl }}
-        style={[styles.media, { width: imageWidth }]}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          width: imageWidth,
-          left: 8,
-          bottom: 8,
-        }}
-      >
-        <MetaData
-          dob={item.otherUserProfile.dob}
-          humorMatchPercentage={item.matchDetails.humorMatchPercentage}
-          name={item.otherUserProfile.firstName}
+    <LinearGradient colors={gradientColors} style={styles.wrapper}>
+      <Show when={hasUserAction}>
+        <View style={styles.matchActionWrapper}>
+          <MatchAction compliment={compliment} isSuperLiked={isSuperliked} />
+        </View>
+      </Show>
+      <View style={{ flex: 1 }}>
+        <FastImage
+          source={{ uri: item.otherUserProfile.userMedia[0].photoUrl }}
+          style={styles.media}
         />
+        <View style={styles.metaDataWrapper}>
+          <MetaData
+            dob={item.otherUserProfile.dob}
+            humorMatchPercentage={item.matchDetails.humorMatchPercentage}
+            isVerified={isVerified}
+            name={item.otherUserProfile.firstName}
+          />
+        </View>
       </View>
+    </LinearGradient>
+  );
+};
+
+const MatchAction = ({
+  compliment,
+  isSuperLiked,
+}: {
+  compliment: string;
+  isSuperLiked: boolean;
+}) => {
+  const matchActionAsset = isSuperLiked
+    ? require('@images/match-recommendation-screen/SuperlikeBlue.webp')
+    : require('@images/match-recommendation-screen/blueThunder.webp');
+  return (
+    <View style={styles.matchAction}>
+      <FastImage source={matchActionAsset} style={styles.matchActionImage} />
+      <StyledText numberOfLines={1} variant="b2-m">
+        {isSuperLiked ? `Supervibed you` : compliment}
+      </StyledText>
     </View>
   );
 };
 
-const MetaData = ({ name, dob, humorMatchPercentage }) => {
+const MetaData = ({ name, dob, humorMatchPercentage, isVerified }) => {
   const age = getAge(new Date(dob));
   return (
     <LinearGradient
+      style={styles.metaData}
       colors={[
         'rgba(0, 0, 0, 0)',
         'rgba(0, 0, 0, 0.4)',
         'rgba(0, 0, 0, 0.5)',
         'rgba(0, 0, 0, 0.6)',
       ]}
-      style={{
-        borderBottomLeftRadius: 12,
-        borderBottomRightRadius: 12,
-        paddingLeft: 8,
-      }}
     >
-      <View style={{ flexDirection: 'column' }}>
+      <View style={styles.detailWrapper}>
+        <View style={styles.nameWrapper}>
+          <StyledText
+            ellipsizeMode="tail"
+            numberOfLines={1}
+            style={[styles.text, { maxWidth: '50%' }]}
+            variant="h4"
+          >{`${name}`}</StyledText>
+          <StyledText style={styles.text}>{`, ${age}`}</StyledText>
+          <Show when={isVerified}>
+            <FastImage
+              source={require('@images/profile-verification-screen/verified-icon.webp')}
+              style={styles.verifiedIcon}
+            />
+          </Show>
+        </View>
         <StyledText
-          style={{ color: colors.white }}
-          variant="h4"
-        >{`${name}, ${age}`}</StyledText>
-        <StyledText
-          style={{ color: colors.white }}
-          variant="h4"
+          style={styles.text}
+          variant="b2-m"
         >{`${humorMatchPercentage}% match`}</StyledText>
       </View>
     </LinearGradient>

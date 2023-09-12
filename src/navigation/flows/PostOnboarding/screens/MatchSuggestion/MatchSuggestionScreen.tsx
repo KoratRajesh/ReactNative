@@ -11,11 +11,11 @@ import {
 } from '@components';
 
 import {
-  MatchSuggestionsQueryData,
+  PendingMatchQueryData,
   useBlockUserMutation,
   useFetchInitData,
   useInitDataMutation,
-  useMatchSuggestionsQuery,
+  usePendingMatches,
   useReactToMatchMutation,
 } from '@hooks';
 
@@ -50,7 +50,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const { width, height } = Dimensions.get('screen');
   const snapPercent = ((width + 44 + 65) * 100) / height;
 
-  const { data, isLoading } = useMatchSuggestionsQuery({
+  const { data, isLoading } = usePendingMatches({
     select: (data) => ({
       matchList: data.pendingMatchList,
       matchWidget: data.matchWidget,
@@ -91,8 +91,8 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       reportOptionsRef.current?.dismiss();
       setHasReported(true);
       const matchId = localMatchData?.otherUserProfile.userId;
-      queryClient.setQueryData<MatchSuggestionsQueryData>(
-        QueryKeyGenerator.MatchUsers(),
+      queryClient.setQueryData<PendingMatchQueryData>(
+        QueryKeyGenerator.PendingMatches(),
         (data) => {
           if (data) {
             const updatedPendingMatchList = data.pendingMatchList.filter(
@@ -214,6 +214,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         matchId: matchProfileData.otherUserProfile.userId,
         status: type,
         userActions: { isSuperliked: type === 'superlike' },
+        type: 'pendingMatch',
       });
     }
   };
@@ -370,6 +371,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         ref={schmoozedYouRef}
         backgroundStyle={{ backgroundColor: colors.tidalGreen }}
         enablePanDownToClose={false}
+        handleIndicatorStyle={{ opacity: 0 }}
         snapPoints={['100%']}
       >
         <SchmoozedYouSheet

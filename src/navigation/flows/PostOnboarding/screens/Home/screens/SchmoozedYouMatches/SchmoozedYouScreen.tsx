@@ -22,7 +22,7 @@ import { FlashList } from '@shopify/flash-list';
 import { useCallback, useMemo } from 'react';
 
 const SchmoozedYouScreen = ({ navigation }: Props) => {
-  const { data, hasNextPage, isFetchingNextPage } = useSchmoozedYouMatches();
+  const { data, isFetchingNextPage } = useSchmoozedYouMatches();
 
   const totalCount = data?.pages[0].totalCount ?? 0;
 
@@ -59,7 +59,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   );
 
   const renderFooter = () => {
-    if (!hasNextPage) return null;
     if (matchList.length > 12) {
       return <MoreMatchesCard />;
     } else return null;

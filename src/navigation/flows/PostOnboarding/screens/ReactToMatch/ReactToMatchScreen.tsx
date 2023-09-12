@@ -8,14 +8,14 @@ import {
 } from '@components';
 import type { Props } from './types';
 import {
-  MatchSuggestionsQueryData,
+  SchmoozedYouQueryData,
   useBlockUserMutation,
   useInitDataMutation,
   useReactToMatchMutation,
   useSchmoozedYouMatches,
 } from '@hooks';
 import { ScrollToComponent } from '../MatchRizz/types';
-import { Dimensions, Modal, View } from 'react-native';
+import { Dimensions, View } from 'react-native';
 import { Header, MatchSuccessModal } from './components';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { UgcProfileSheet } from '../MatchSuggestion/components';
@@ -32,13 +32,11 @@ import styles from './styles';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
+const blue_bg = '#CDE7F9';
 
 const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const { item: localMatchData } = route.params;
-
-  const [isSuccessModalVisible, setIsSuccessModalVisible] =
-    useState<boolean>(false);
 
   const { hasNextPage, isFetchingNextPage, fetchNextPage, data } =
     useSchmoozedYouMatches();
@@ -55,13 +53,9 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   };
 
   const navigateToPrevScreen = () => {
-    setIsSuccessModalVisible(false);
-    // TODO: fix this approach later
-    setTimeout(() => {
-      if (navigation.canGoBack()) {
-        navigation.goBack();
-      }
-    }, 0);
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
   };
   const { mutate: initMutate } = useInitDataMutation();
   const actionRef = useRef<string>('');
@@ -79,7 +73,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         actionRef.current === 'schmooze' ||
         actionRef.current === 'superlike'
       ) {
-        setIsSuccessModalVisible(true);
+        successMatchRef.current?.present();
         return;
       }
     },
@@ -94,6 +88,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const ugcRef = useRef<BottomSheetRef>(null);
   const reportOptionsRef = useRef<BottomSheetRef>(null);
   const otherReportOptionsRef = useRef<BottomSheetRef>(null);
+  const successMatchRef = useRef<BottomSheetRef>(null);
 
   const queryClient = useQueryClient();
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
@@ -102,17 +97,20 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
 
       reportOptionsRef.current?.dismiss();
       otherReportOptionsRef.current?.dismiss();
-      queryClient.setQueryData<MatchSuggestionsQueryData>(
-        QueryKeyGenerator.MatchUsers(),
+
+      queryClient.setQueryData<SchmoozedYouQueryData>(
+        QueryKeyGenerator.SchmoozedYouMatches(),
         (data) => {
           if (data) {
-            const updatedMatchList = data.schmoozedYouMatchList.filter(
+            const updatedMatchList = data.schmoozedYouMatches.filter(
               (matchData) => {
-                return matchData.otherUserProfile.userId !== matchId;
+                return (
+                  matchData.matchSuggestion.otherUserProfile.userId !== matchId
+                );
               }
             );
 
-            if (updatedMatchList.length !== data.schmoozedYouMatchList.length) {
+            if (updatedMatchList.length !== data.schmoozedYouMatches.length) {
               return {
                 ...data,
                 schmoozedYouMatchList: updatedMatchList,
@@ -121,8 +119,6 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           }
         }
       );
-      otherReportOptionsRef.current?.close();
-      reportOptionsRef.current?.dismiss();
       setHasReported(true);
       Toast.show({
         type: 'successToast',
@@ -139,6 +135,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       matchId: localMatchData.otherUserProfile.userId,
       status: type,
       userActions: { isSuperliked: type === 'superlike' },
+      type: 'schmoozedYou',
     });
   };
 
@@ -167,13 +164,14 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const onReportPress = () => reportOptionsRef.current?.present();
 
   const navigateToChatScreen = () => {
-    setIsSuccessModalVisible(false);
     navigation.navigate('ChatMessages', {
       screen: 'NonCSChatMessagesList',
       params: {
         chatRoomId: localMatchData.matchDetails.chatroomId ?? '',
+        fromSchmoozedYou: true,
       },
     });
+    successMatchRef.current?.close();
   };
 
   const navigateToMatchProfile = () => {
@@ -225,7 +223,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           />
         )}
       >
-        {/* TODO: change it later. We do not want anything here and our bottom sheet should be able to handle it */}
+        {/* TODO: Rendering empty view is not the "ideal" solution */}
         <View />
       </BottomSheet>
 
@@ -248,7 +246,12 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           onReport={reportProfile}
         />
       </BottomSheet>
-      <Modal animationType="slide" visible={isSuccessModalVisible}>
+      <BottomSheet
+        ref={successMatchRef}
+        backgroundStyle={{ backgroundColor: blue_bg }}
+        handleIndicatorStyle={{ opacity: 0 }}
+        snapPoints={['100%']}
+      >
         <MatchSuccessModal
           navigateToChatScreen={navigateToChatScreen}
           navigateToMatchProfile={navigateToMatchProfile}
@@ -262,7 +265,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
             action: actionRef.current,
           }}
         />
-      </Modal>
+      </BottomSheet>
     </BottomSheetProvider>
   );
 };

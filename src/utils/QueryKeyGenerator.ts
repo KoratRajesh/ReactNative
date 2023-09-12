@@ -24,6 +24,7 @@ const QueryKeyGenerator = {
   AllUsers: () => ['users'],
   MatchUsers: () => ['users', 'match'],
   SchmoozedYouMatches: () => ['match', 'schmoozedYou'],
+  PendingMatches: () => ['match', 'pending'],
   OtherUser: (userId: number) => ['users', userId],
   SelfUser: () => ['users', 'self'],
   SelfUserMemeSeeds: () => ['users', 'self', 'seeds'],

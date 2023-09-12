@@ -82,7 +82,7 @@ const SchmoozedYouSheet = ({
                     )}
                     source={
                       action === 'superlike'
-                        ? require('@images/match-recommendation-screen/SupervibeBatch.webp')
+                        ? require('@images/match-recommendation-screen/SupervibeBadge.webp')
                         : require('@images/match-recommendation-screen/schmoozeBadge.webp')
                     }
                   />

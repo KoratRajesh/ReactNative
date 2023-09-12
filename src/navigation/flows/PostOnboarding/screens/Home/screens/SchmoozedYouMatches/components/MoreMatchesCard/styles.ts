@@ -33,6 +33,8 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     flex: 1,
+    marginBottom: 20,
+    marginTop: 60,
   },
 });
 

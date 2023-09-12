@@ -122,6 +122,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const { percentComplete } = useUserDetailsPercentComplete();
 
   const client = useQueryClient();
+
+  // TODO: change it with usePendingMatches and useSchmoozedYouMatches
   const { data: matches } = useMatchSuggestionsQuery();
 
   useEffect(() => {
@@ -385,7 +387,11 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       ) {
         queryClient.invalidateQueries({
           exact: true,
-          queryKey: QueryKeyGenerator.MatchUsers(),
+          queryKey: QueryKeyGenerator.SchmoozedYouMatches(),
+        });
+        queryClient.invalidateQueries({
+          exact: true,
+          queryKey: QueryKeyGenerator.PendingMatches(),
         });
       }
 
@@ -743,7 +749,11 @@ const ContentContainer = ({
       ) {
         queryClient.invalidateQueries({
           exact: true,
-          queryKey: QueryKeyGenerator.MatchUsers(),
+          queryKey: QueryKeyGenerator.SchmoozedYouMatches(),
+        });
+        queryClient.invalidateQueries({
+          exact: true,
+          queryKey: QueryKeyGenerator.PendingMatches(),
         });
       }
 

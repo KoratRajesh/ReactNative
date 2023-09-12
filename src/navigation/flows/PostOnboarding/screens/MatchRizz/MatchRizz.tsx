@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BottomSheet,
   BottomSheetProvider,
@@ -21,8 +21,9 @@ import {
 } from './components';
 import {
   useFetchAvailableItems,
-  useMatchSuggestionsQuery,
+  usePendingMatches,
   useReactToMatchMutation,
+  useSchmoozedYouMatches,
 } from '@hooks';
 import type { Props, ScrollToComponent, ViewOffsets } from './types';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
@@ -41,12 +42,22 @@ const MatchRizz = ({ navigation, route }: Props) => {
     paddingBottom: Math.max(bottom, dimensions[5]),
   };
 
-  const { data: matchList } = useMatchSuggestionsQuery({
-    select: (state) =>
-      route.params.rizzedFrom === 'profileRec'
-        ? state.pendingMatchList
-        : state.schmoozedYouMatchList,
-  });
+  /* This is done because react hooks can not be called conditionally and we need to call useSchmoozedYouMatches and usePendingMatches conditionally. 
+  This is a temporary fix and we need to find a better solution for this.
+   */
+
+  const { data: pendingMatchList } = usePendingMatches();
+  const { data: schmoozedYouList } = useSchmoozedYouMatches();
+
+  const schmoozedYouMatchList = useMemo(() => {
+    if (!schmoozedYouList) return [];
+    return schmoozedYouList.pages.flatMap((page) => page.schmoozedYouMatches);
+  }, [schmoozedYouList]);
+
+  const matchList =
+    route.params.rizzedFrom === 'profileRec'
+      ? pendingMatchList
+      : schmoozedYouMatchList;
 
   const { mutate } = useReactToMatchMutation({});
 
@@ -139,6 +150,10 @@ const MatchRizz = ({ navigation, route }: Props) => {
     mutate({
       matchId: localMatchData.otherUserProfile.userId,
       status: 'compliment',
+      type:
+        route.params.rizzedFrom === 'profileRec'
+          ? 'pendingMatch'
+          : 'schmoozedYou',
       userActions: {
         compliments,
       },
@@ -291,6 +306,7 @@ const MatchRizz = ({ navigation, route }: Props) => {
           ref={schmoozedYouRef}
           backgroundStyle={{ backgroundColor: colors.tidalGreen }}
           enablePanDownToClose={false}
+          handleIndicatorStyle={{ opacity: 0 }}
           snapPoints={['100%']}
           onDismiss={onDismiss}
         >

@@ -41,10 +41,10 @@ const MatchSuccessModal = ({
       : [colors.tidalGreen, colors.tidalGreen];
   const title = "IT'S A MATCH";
 
-  const { bottom, top } = useSafeAreaInsets();
+  const { bottom } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(MIN_BOTTOM_PADDING, bottom),
-    paddingTop: Math.max(dimensions[14], top),
+    paddingTop: dimensions[6],
   };
   const [alertOpacity, setAlertOpacity] = useState(1);
 

@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[3],
   },
   bottomSheetDescription: {
-    color: colors.onyx,
+    color: colors.black,
     textAlign: 'center',
   },
   bottomSheetTextWrapper: {
@@ -21,6 +21,7 @@ const styles = StyleSheet.create({
   iconWrapper: {
     backgroundColor: colors.white,
     borderRadius: borderRadii['full'],
+    transform: [{ scaleY: -1 }],
   },
   schmoozedYouBadge: {
     aspectRatio: 1 / 1,
