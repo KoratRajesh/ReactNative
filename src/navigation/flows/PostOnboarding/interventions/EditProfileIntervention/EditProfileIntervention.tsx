@@ -41,14 +41,7 @@ const EditProfileIntervention = ({ onClose, onClickEdit }) => {
             </View>
           </View>
         </View>
-        <StyledText
-          variant="b2-m"
-          style={{
-            color: colors.onyxBlue,
-            marginTop: dimensions[3],
-            textAlign: 'center',
-          }}
-        >
+        <StyledText style={styles.descriptionText} variant="b2-m">
           Get 5x more schmoozes by completing at least 80% of your profile
         </StyledText>
         <View
@@ -83,6 +76,11 @@ const styles = StyleSheet.create({
     padding: dimensions[5],
     position: 'absolute',
     width: '100%',
+  },
+  descriptionText: {
+    color: colors.onyxBlue,
+    marginTop: dimensions[3],
+    textAlign: 'center',
   },
   image: {
     aspectRatio: 1 / 1,

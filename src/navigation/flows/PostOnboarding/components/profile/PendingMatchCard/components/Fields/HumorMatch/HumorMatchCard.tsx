@@ -23,15 +23,11 @@ import {
   useFetchInitData,
   useModalDisclosure,
   useUserDetailsQuery,
-  useVideoPlayQuery,
 } from '@hooks';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ICarouselInstance } from 'react-native-reanimated-carousel';
 import ImageListModal from '../../../../ImageListModal/ImageListModal';
 import { AnalyticsManager, EventEnum } from '@managers';
-
-import { useAssets } from 'expo-asset';
-import { AVPlaybackStatus, ResizeMode, Video } from 'expo-av';
 
 import AnimatedLottieView from 'lottie-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -61,14 +57,14 @@ const HumorMatchCard = ({
 
   const opacityValue = useMemo(() => new Animated.Value(0.6), []);
 
-  const onAnimationStart = () => {
+  const onAnimationStart = useCallback(() => {
     Animated.timing(opacityValue, {
       toValue: 0,
       duration: 1000,
       easing: Easing.ease,
       useNativeDriver: false,
     }).start();
-  };
+  }, [opacityValue]);
 
   const AnimatedView = Animated.createAnimatedComponent(View);
 
@@ -113,75 +109,45 @@ const HumorMatchCard = ({
 
   const [showTapLottie, setShowTapLottie] = useState(false);
 
-  const videoRef = useRef<Video>(null);
-
   const [showVideo, setShowVideo] = useState(false);
 
   const [showContent, setShowContent] = useState(true);
 
-  const { data } = useVideoPlayQuery();
   //TODO add recycling key
-  useEffect(() => {
-    if (videoRef.current && !!data) {
-      setTimeout(() => {
-        videoRef.current?.playAsync();
-      }, 2000);
-    }
-  }, [data]);
+  const updatePlaybackProgress = useCallback(() => {
+    setTimeout(() => {
+      // hideVideo();
+      setShowVideo(false);
+      // onContentAnimationStart();
+      setShowContent(true);
+      setShowTapLottie(true);
+    }, 5500);
 
+    setTimeout(() => {
+      setShowRive(false);
+    }, 5400);
+
+    setTimeout(() => {
+      onAnimationStart();
+    }, 3000);
+    setTimeout(() => {
+      if (povAnimationComplete) povAnimationComplete();
+    }, 6000);
+  }, [onAnimationStart, povAnimationComplete, setShowRive]);
   useEffect(() => {
     if (screen && screen == 'chat') {
       setShowContent(true);
-    }
-  }, [screen]);
-
-  useEffect(() => {
-    if (config && !config.ufoLaunched) {
+    } else if (config && !config.ufoLaunched) {
       setShowContent(false);
     }
-  }, [config]);
+  }, [config, screen]);
 
   useEffect(() => {
     if (showRive) {
       setShowVideo(true);
+      updatePlaybackProgress();
     }
-  }, [showRive]);
-
-  let started = 1;
-  const updatePlaybackProgress = (status: AVPlaybackStatus) => {
-    if (status.isLoaded) {
-      const progressValue =
-        (status.positionMillis / (status.durationMillis ?? 1)) * 100;
-
-      if (progressValue > 1 && started == 1) {
-        started = 0;
-        setTimeout(() => {
-          // hideVideo();
-          setShowVideo(false);
-          // onContentAnimationStart();
-          setShowContent(true);
-          setShowTapLottie(true);
-        }, 5000);
-
-        setTimeout(() => {
-          setShowRive(false);
-        }, 5400);
-
-        setTimeout(() => {
-          onAnimationStart();
-        }, 3000);
-        setTimeout(() => {
-          if (povAnimationComplete) povAnimationComplete();
-        }, 6000);
-      }
-    }
-  };
-
-  const [videoAssets] = useAssets([
-    variant === 'blue'
-      ? require('@assets/videos/ufo-blue.mp4')
-      : require('@assets/videos/ufo.mp4'),
-  ]);
+  }, [showRive, updatePlaybackProgress]);
 
   return (
     <DynamicCarousel
@@ -296,6 +262,15 @@ const HumorMatchCard = ({
                     'rgba(0, 0, 0, 0)',
                   ]}
                 />
+                <FastImage
+                  source={require('@images/match-recommendation-screen/doddlecard.webp')}
+                  style={{
+                    width: imageWidth,
+                    height: imageHeight - 69,
+                    position: 'absolute',
+                    opacity: 0.1,
+                  }}
+                />
                 {!showContent ? (
                   <AnimatedView
                     style={{
@@ -358,25 +333,6 @@ const HumorMatchCard = ({
                 </LinearGradient>
                 {/* </ImageBackground> */}
 
-                <Show fallback={<View />} when={!!videoAssets && showVideo}>
-                  <Video
-                    key={'video'}
-                    ref={videoRef}
-                    progressUpdateIntervalMillis={16}
-                    resizeMode={ResizeMode.COVER}
-                    shouldPlay={showRive}
-                    style={[styles.background, { borderRadius: 12 }]}
-                    source={
-                      videoAssets
-                        ? videoAssets[0]
-                        : {
-                            uri: 'https://res.cloudinary.com/schmooze/video/upload/v1689413478/New_Artboard_-_Timeline_1_2_weva80.mp4',
-                          }
-                    }
-                    onPlaybackStatusUpdate={updatePlaybackProgress}
-                  />
-                </Show>
-
                 <ImageListModal
                   imageList={povDetails.map((p) => p.contentUrl)}
                   isVisible={isModalOpen}
@@ -387,28 +343,41 @@ const HumorMatchCard = ({
                 {showTapLottie ? (
                   <AnimatedLottieView
                     autoPlay
-                    source={require('@assets/lottie/common/tap.json')}
+                    source={require('@assets/lottie/match-recommendation/pov-tap.json')}
                     style={{
                       position: 'absolute',
-                      right: dimensions[3],
+                      right: dimensions[2],
                       alignSelf: 'center',
-                      top: imageHeight / 2 - 20,
-                      height: 80,
-                      width: 80,
+                      top: imageHeight / 2 - 30,
+                      height: 100,
+                      width: 100,
                     }}
                   />
                 ) : null}
               </LinearGradient>
 
-              <FastImage
-                source={require('@images/match-recommendation-screen/doddlecard.webp')}
-                style={{
-                  width: imageWidth,
-                  height: imageHeight - 69,
-                  position: 'absolute',
-                  opacity: 0.1,
-                }}
-              />
+              <Show fallback={<View />} when={showVideo}>
+                <View
+                  style={[
+                    styles.background,
+                    {
+                      borderRadius: 12,
+                      overflow: 'hidden',
+                    },
+                  ]}
+                >
+                  <AnimatedLottieView
+                    autoPlay={showRive}
+                    loop={false}
+                    style={[styles.background, { borderRadius: 12 }]}
+                    source={
+                      variant === 'blue'
+                        ? require('@lottie/match-recommendation/pov-intro-blue.json')
+                        : require('@lottie/match-recommendation/pov-intro.json')
+                    }
+                  />
+                </View>
+              </Show>
             </>
           );
         }

@@ -1,14 +1,14 @@
 import { Dimensions, Image, View } from 'react-native';
-import { FlatList } from 'react-native-gesture-handler';
-import FastImage from 'react-native-fast-image';
-
-import { StyledText } from '@components';
-import { Props } from './types';
-import styles from './styles';
-import Compliment from '../Compliment';
 import { useCallback, useEffect, useRef, useState } from 'react';
+
+import Compliment from '../Compliment';
+import FastImage from 'react-native-fast-image';
+import { FlatList } from 'react-native-gesture-handler';
+import { Props } from './types';
 import { RegisteredWatchlistItem } from '@types';
+import { StyledText } from '@components';
 import { colors } from '@foundation';
+import styles from './styles';
 
 const CARD_WIDTH = Dimensions.get('window').width * 0.7;
 const IMAGE_WIDTH = Dimensions.get('window').width * 0.5;
@@ -46,6 +46,11 @@ const BingeList = ({
       }, 1000);
     }
   }, [index]);
+
+  useEffect(() => {
+    setVisibleItems(bingeList.map((artist) => artist));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const onPressSend = (message: string) => {
     const { id, thumbnailUrl } = visibleItems[0];

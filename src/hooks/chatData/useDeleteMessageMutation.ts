@@ -98,7 +98,7 @@ const useDeleteMessageMutation = ({
           for (let index = 0; index < updatedPages.length; index++) {
             const page = updatedPages[index];
             const insertIndex = page.findIndex((message) => {
-              if (message.type === 'dateStamp') {
+              if (!!message && message.type === 'dateStamp') {
                 return message.time < deletedMessageTime;
               }
 

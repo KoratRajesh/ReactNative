@@ -2,19 +2,18 @@ import { DeleteIcon } from '@components';
 import MenuOption from '../MenuOption';
 
 import { useDeleteMessageMutation } from '@hooks';
-import { useToast } from '@providers';
 
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
+import Toast from 'react-native-toast-message';
 
 const DeleteMenuOption = ({ chatRoomId, messageId, onDelete }: Props) => {
-  const showToast = useToast();
   const { mutate } = useDeleteMessageMutation({
     onError: () => {
-      showToast({
-        label: 'Failed to delete message! Please try again later.',
-        type: 'warning',
+      Toast.show({
+        type: 'warningToast',
+        text1: 'Message could not be deleted',
       });
     },
   });

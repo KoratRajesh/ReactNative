@@ -1,12 +1,12 @@
 import { Dimensions, Platform, View } from 'react-native';
-import { FlatList } from 'react-native-gesture-handler';
-import FastImage from 'react-native-fast-image';
-
-import { StyledText } from '@components';
 import { PovMemes, Props } from './types';
-import styles from './styles';
-import Compliment from '../Compliment';
 import { useCallback, useEffect, useRef, useState } from 'react';
+
+import Compliment from '../Compliment';
+import FastImage from 'react-native-fast-image';
+import { FlatList } from 'react-native-gesture-handler';
+import { StyledText } from '@components';
+import styles from './styles';
 
 const CARD_WIDTH = Dimensions.get('window').width * 0.7;
 const SPACING_FOR_CARD_INSET = Dimensions.get('window').width * 0.1 - 10;
@@ -49,6 +49,11 @@ const Pov = ({ index, name, povMemes, onFocused, reactToMatch }: Props) => {
       }, 1000);
     }
   }, [index]);
+
+  useEffect(() => {
+    setVisibleItems(povMemes.map((povMeme) => povMeme));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <View style={styles.wrapper}>

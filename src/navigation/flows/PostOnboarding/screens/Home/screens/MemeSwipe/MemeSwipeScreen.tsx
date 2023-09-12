@@ -1,11 +1,4 @@
-import {
-  AppState,
-  Dimensions,
-  Linking,
-  Modal,
-  Platform,
-  View,
-} from 'react-native';
+import { AppState, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import FastImage from 'react-native-fast-image';
@@ -18,8 +11,6 @@ import {
   BottomSheetRef,
   BottomSheet,
   PlusIcon,
-  StyledText,
-  BaseButton,
 } from '@components';
 import {
   CardStack,
@@ -27,6 +18,7 @@ import {
   MatchWidget,
   MatchWidgetVisibilityDetector,
   MemeLoadingFallback,
+  MemeReasonBottomSheet,
   MemeShareSheet,
   MoreOptionsBottomSheet,
   ReportPostBottomSheet,
@@ -53,11 +45,7 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
-import {
-  convertBase100ToHex,
-  getCanFetchMoreMatches,
-  QueryKeyGenerator,
-} from '@utils';
+import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
 
 import { colors, dimensions } from '@foundation';
 import styles from './styles';
@@ -73,13 +61,13 @@ import {
   CreateHandleBottomSheet,
 } from '../../../UserProfile/screens/UserProfileOverview/components';
 
-import AnimatedLottieView from 'lottie-react-native';
 import { useIsFocused } from '@react-navigation/native';
-import { LinearGradient } from 'expo-linear-gradient';
+
 import { addScreenshotListener } from 'react-native-detector';
 
 import { RejectedVerificationModal } from './components';
 import appsFlyer from 'react-native-appsflyer';
+import { ForceUpdateIntervention } from '@navigation/flows/PostOnboarding/interventions';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -575,38 +563,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         />
       </BottomSheet>
       <BottomSheet ref={memeReasonSheetRef}>
-        <View
-          style={{
-            padding: 16,
-            gap: dimensions[2],
-          }}
-        >
-          <StyledText variant="h4">Why am I seeing this meme?</StyledText>
-          <FastImage
-            source={require('@images/meme-swipe-screen/confused.jpg')}
-            style={{
-              width: Dimensions.get('screen').width - 20,
-              height: Dimensions.get('screen').width - 20,
-              borderRadius: 12,
-              alignSelf: 'center',
-            }}
-          />
-          <LinearGradient
-            style={styles.memeReasonWrapper}
-            colors={[
-              colors.transparent,
-              colors.black + convertBase100ToHex(60),
-              colors.black + convertBase100ToHex(80),
-              colors.black,
-            ]}
-          >
-            <StyledText style={{ color: colors.white }}>
-              Our algorithm curates memes that you might like based on the type
-              of memes you have right swiped in the past, current trends, and
-              what others with similar preferences are liking.
-            </StyledText>
-          </LinearGradient>
-        </View>
+        <MemeReasonBottomSheet />
       </BottomSheet>
       <BottomSheet
         ref={forceUpdateRef}
@@ -615,7 +572,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         enablePanDownToClose={false}
         pressBehaviour="none"
       >
-        <ForceUpdateBottomSheetContent
+        <ForceUpdateIntervention
           header={forceUpdate?.header ?? ''}
           moreText={forceUpdate?.moreText ?? ''}
         />
@@ -669,53 +626,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         <ComingSoonModal onClose={() => setComingSoonModalVisible(false)} />
       </Modal>
     </MemeShareSheetProvider>
-  );
-};
-
-const ForceUpdateBottomSheetContent = ({ header, moreText }) => {
-  const openStore = () => {
-    Linking.openURL(
-      Platform.OS === 'ios'
-        ? 'https://apps.apple.com/in/app/schmooze/1551217274'
-        : 'https://play.google.com/store/apps/details?id=com.schmoozeapps.schmooze'
-    );
-  };
-
-  return (
-    <View
-      style={{
-        justifyContent: 'center',
-
-        flexDirection: 'column',
-        alignItems: 'center',
-        flex: 1,
-        width: '100%',
-        padding: dimensions[4],
-        gap: dimensions[3],
-      }}
-    >
-      <OutlinedText variant="h2-pro">Update Now!</OutlinedText>
-      <AnimatedLottieView
-        autoPlay
-        source={require('@assets/lottie/common/force-update.json')}
-        style={{ height: 200, width: 200 }}
-      />
-      <StyledText variant="h4">{header}</StyledText>
-      <StyledText
-        style={{ textAlign: 'center', color: colors.onyx }}
-        variant="b2-m"
-      >
-        {moreText}
-      </StyledText>
-      <View
-        style={{
-          width: Dimensions.get('screen').width - 40,
-          marginTop: dimensions[4],
-        }}
-      >
-        <BaseButton label={'Update Schmooze'} size="lg" onPress={openStore} />
-      </View>
-    </View>
   );
 };
 

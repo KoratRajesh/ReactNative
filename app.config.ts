@@ -20,7 +20,7 @@ const minute =
     : `0${currentDate.getUTCMinutes()}`;
 
 const IS_STAGING = process.env.APP_VARIANT === 'staging';
-const APP_VERSION = '4.1.15';
+const APP_VERSION = '4.1.14';
 const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
@@ -83,6 +83,7 @@ const config: ExpoConfig = {
       'applinks:link.schmooze.tech',
       'applinks:join.schmooze.tech',
     ],
+
     bundleIdentifier: IOS_BUNDLE_IDENTIFIER,
     buildNumber: BUILD_VERSION,
     config: { usesNonExemptEncryption: false },
@@ -117,7 +118,8 @@ const config: ExpoConfig = {
     //   foregroundImage: ADAPTIVE_ICON_PATH,
     //   backgroundColor: '#00000000',
     // },
-    versionCode: 137,
+    versionCode: 138,
+    userInterfaceStyle: 'light',
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/google-services.json`,
     icon: ICON_PATH,
     package: ANDROID_BUNDLE_IDENTIFIER,
@@ -162,6 +164,14 @@ const config: ExpoConfig = {
     '@react-native-google-signin/google-signin',
     'expo-apple-authentication',
     '@react-native-firebase/crashlytics',
+    [
+      'expo-notifications',
+      {
+        icon: './src/assets/images/notif_icon.png',
+        color: '#ffffff',
+        sounds: ['./src/assets/sounds/notif_sound.wav'],
+      },
+    ],
     [
       'expo-contacts',
       {

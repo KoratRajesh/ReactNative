@@ -22,7 +22,7 @@ const deleteMessageFromPages = (messageId: string, pages: Message[][]) => {
 
   // Delete message.
   updatedPages[pageIndex] = updatedPages[pageIndex].filter((message) => {
-    if (message.type !== 'dateStamp') {
+    if (!!message && message.type !== 'dateStamp') {
       const isDeletedMessage = message.messageId === messageId;
       if (isDeletedMessage) {
         deletedMessages.push(message);
