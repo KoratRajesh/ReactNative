@@ -9,16 +9,24 @@ import { useTabBarIconAnimation } from '../../hooks';
 
 import { animatedIconPropAdapter } from '@utils';
 
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 
 import type { TabBarIconProps } from '../types';
-import { useMatchSuggestionsQuery } from '@hooks';
+import { useSchmoozedYouMatches } from '@hooks';
+import { useMemo } from 'react';
+import styles from './styles';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const HeartIcon = ({ isActive }: TabBarIconProps) => {
   const activeAnimation = useTabBarIconAnimation({ isActive });
-  const { data } = useMatchSuggestionsQuery();
+  const { data } = useSchmoozedYouMatches();
+
+  const schmoozedYouMatchList = useMemo(() => {
+    if (!data) return [];
+    return data.pages.flatMap((page) => page.schmoozedYouMatches);
+  }, [data]);
+
   const shapeProps = useAnimatedProps(
     () => {
       return {
@@ -51,20 +59,8 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
           strokeWidth={1.2}
         />
       </Svg>
-      {(data?.schmoozedYouMatchList.length ?? 0) > 0 && (
-        <View
-          style={{
-            position: 'absolute',
-            backgroundColor: colors.cinnabarRed,
-            borderColor: colors.tidalGreen,
-            borderWidth: 1.6,
-            height: dimensions[3],
-            width: dimensions[3],
-            borderRadius: borderRadii['full'],
-            top: -2,
-            right: -1,
-          }}
-        />
+      {(schmoozedYouMatchList.length ?? 0) > 0 && (
+        <View style={styles.heartIcon} />
       )}
     </View>
   );
