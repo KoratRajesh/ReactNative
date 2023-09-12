@@ -34,7 +34,7 @@ const usePendingMatches = <T = QueryData>({
 
   const queryClient = useQueryClient();
   const pendingMatchQuery = useQuery({
-    queryKey: QueryKeyGenerator.MatchUsers(),
+    queryKey: QueryKeyGenerator.PendingMatches(),
     queryFn: async ({ queryKey, signal }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');

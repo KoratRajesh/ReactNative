@@ -2,7 +2,7 @@ import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import { fetchAvailableItems, reactToMatch } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
 import {
-  MatchSuggestionsQueryData,
+  PendingMatchQueryData,
   useAuth,
   useFetchInitData,
   useInitDataMutation,
@@ -22,7 +22,9 @@ type MemeDeleteApi = typeof reactToMatch;
 type ApiParams = Parameters<MemeDeleteApi>[0];
 type ApiReturnType = ReturnType<MemeDeleteApi>;
 
-type MutationArgs = Omit<ApiParams, 'authToken'>;
+type MutationArgs = Omit<ApiParams, 'authToken'> & {
+  type: 'schmoozedYou' | 'pendingMatch';
+};
 type FetchItemsApiResponse = Awaited<ReturnType<typeof fetchAvailableItems>>;
 type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
@@ -35,6 +37,19 @@ const useReactToMatchMutation = ({
   onMutate,
   ...options
 }: Options) => {
+  const updatePendingMatches = (matchId: number) => {
+    const oldData = queryClient.getQueryData<PendingMatchQueryData>(
+      QueryKeyGenerator.PendingMatches()
+    ) as PendingMatchQueryData;
+    const newData = { ...oldData };
+    queryClient.setQueryData(QueryKeyGenerator.PendingMatches(), () => ({
+      ...newData,
+      pendingMatchList: oldData.pendingMatchList.filter(
+        (match) => match.otherUserProfile.userId !== matchId
+      ),
+    }));
+  };
+
   const updateSchmoozedYouData = (matchId: number) => {
     const oldData = queryClient.getQueryData<InfiniteQueryData>(
       QueryKeyGenerator.SchmoozedYouMatches()
@@ -42,9 +57,11 @@ const useReactToMatchMutation = ({
     const newData = { ...oldData };
     queryClient.setQueryData(QueryKeyGenerator.SchmoozedYouMatches(), () => ({
       ...newData,
+
       pages: oldData.pages.map((page) => {
         return {
           ...page,
+          totalCount: page.totalCount - 1,
           schmoozedYouMatches: page.schmoozedYouMatches.filter(
             (match) => match.matchSuggestion.otherUserProfile.userId !== matchId
           ),
@@ -77,52 +94,12 @@ const useReactToMatchMutation = ({
       if (onMutate) {
         onMutate(variables);
       }
-      // TODO: functions will be different for pending match and schmoozed you matches
-      updateSchmoozedYouData(variables.matchId);
-      queryClient.setQueryData<MatchSuggestionsQueryData>(
-        QueryKeyGenerator.MatchUsers(),
-        (data) => {
-          if (!data) {
-            return;
-          }
-          const updatedPendingMatchList = data.pendingMatchList.filter(
-            (matchData) => {
-              return matchData.otherUserProfile.userId !== variables.matchId;
-            }
-          );
-
-          if (updatedPendingMatchList.length !== data.pendingMatchList.length) {
-            return {
-              ...data,
-              pendingMatchList: updatedPendingMatchList,
-            };
-          }
-        }
-      );
-      // }
-      // }
-      // );
+      if (variables.type === 'pendingMatch') {
+        updatePendingMatches(variables.matchId);
+      } else if (variables.type === 'schmoozedYou') {
+        updateSchmoozedYouData(variables.matchId);
+      }
     },
-    //   // queryClient.setQueryData<MatchSuggestionsQueryData>(
-    //   //   QueryKeyGenerator.MatchUsers(),
-    //   //   (data) => {
-    //   //     if (data) {
-    //   //       const updatedSchmoozedYouMatchList =
-    //   //         data.schmoozedYouMatchList.filter((matchData) => {
-    //   //           return matchData.otherUserProfile.userId !== variables.matchId;
-    //   //         });
-
-    //   //       if (
-    //   //         updatedSchmoozedYouMatchList.length !==
-    //   //         data.schmoozedYouMatchList.length
-    //   //       ) {
-    //   //         return {
-    //   //           ...data,
-    //   //           schmoozedYouMatchList: updatedSchmoozedYouMatchList,
-    //   //         };
-    //   //       }
-
-    // },
     onError(error, variables, context) {
       queryClient.setQueryData(
         QueryKeyGenerator.AvailableItems(),

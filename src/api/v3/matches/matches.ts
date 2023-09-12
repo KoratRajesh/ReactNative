@@ -66,7 +66,7 @@ const getPendingMatches = async ({
   authToken,
 }: GetPendingMatchedPayload) => {
   const { data } = await fetcher<GetPendingMatchAPIResponse>(
-    `${PATH_PREFIX}/oending-match`,
+    `${PATH_PREFIX}/pending-match`,
     {
       headers: getHeaders({ authToken }),
       signal: abortSignal,
