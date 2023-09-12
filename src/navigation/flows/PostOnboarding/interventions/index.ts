@@ -5,3 +5,4 @@ export {
   RatingReviewModal as RatingReviewInterventionContent,
   RatingReviewAnswerContent,
 } from './RatingReviewModal';
+export { default as ForceUpdateIntervention } from './ForceUpdateIntervention';

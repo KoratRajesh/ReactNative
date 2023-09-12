@@ -71,18 +71,6 @@ const styles = StyleSheet.create({
     width: dimensions[36],
   },
 
-  memeReasonWrapper: {
-    alignSelf: 'center',
-    borderBottomLeftRadius: 16,
-    borderBottomRightRadius: 16,
-    bottom: 16,
-    left: 0,
-    marginHorizontal: 10,
-    padding: 16,
-    position: 'absolute',
-    right: 0,
-  },
-
   progressWrapper: {
     borderRadius: borderRadii['xs'],
     flex: 1,
