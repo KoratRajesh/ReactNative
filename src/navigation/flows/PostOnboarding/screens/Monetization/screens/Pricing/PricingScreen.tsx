@@ -414,6 +414,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         ref={errorLottieRef}
         errorMessage={errorMessage as string}
         isModalVisible={errorModalVisivle}
+        label="Retry"
         onShow={() => errorLottieRef.current?.play()}
         onClose={() => {
           logErrorEvents('Retry Button', {

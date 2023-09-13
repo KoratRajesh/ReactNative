@@ -29,7 +29,7 @@ const metaData = {
     metaText: `You’ve successfully upgraded to Schmooze premium plan! Enjoy🎉`,
   },
 };
-const PaymentInvoiceModal = ({ onClose, type, title }: Props) => {
+const PaymentInvoiceModal = ({ onClose, type, title, body }: Props) => {
   const AnimatedGradient = Animated.createAnimatedComponent(LinearGradient);
   return (
     <View style={styles.wrapper}>
@@ -53,7 +53,7 @@ const PaymentInvoiceModal = ({ onClose, type, title }: Props) => {
             style={[styles.text, { color: colors.onyxBlue }]}
             variant="b1-m"
           >
-            {type !== '' ? metaData[type].metaText : ''}
+            {body ?? (type !== '' ? metaData[type].metaText : '')}
           </StyledText>
         </View>
         <View style={{ width: '100%', marginTop: 8 }}>

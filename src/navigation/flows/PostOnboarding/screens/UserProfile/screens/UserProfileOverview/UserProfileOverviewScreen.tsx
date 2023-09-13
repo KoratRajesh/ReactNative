@@ -33,15 +33,21 @@ import {
 } from '@hooks';
 import type { Props } from './types';
 import { CreateHandleBottomSheet } from './components';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
 
 // Duration of each frame if the app is run in 60 FPS.
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
+const CARDS_MAP = {
+  SUBSCRIPTION: 0,
+  SUPERLIKE: 1,
+  COMPLIMENT: 2,
+  TWO_X_MEMES: 0,
+};
 
-const UserProfileOverviewScreen = ({ navigation }: Props) => {
+const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const handleSheetRef = useRef<BottomSheetRef>(null);
   useInviteSwipeContent();
   const { data: isMonetizationEnabled } = useFetchInitData({
@@ -65,6 +71,8 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
   const { data: isUgcEnabled } = useFetchInitData({
     select: (data) => data.isUgcEnabled,
   });
+
+  const paymentCardsRef = useRef<ScrollView>(null);
   const [comingSoonModalVisible, setComingSoonModalVisible] = useState(false);
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const [type, setType] = useState<
@@ -177,6 +185,14 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
       }
     }
   };
+  useEffect(() => {
+    if (route.params && route.params.initialCard) {
+      paymentCardsRef.current?.scrollTo({
+        x: CARD_WIDTH * CARDS_MAP[route.params.initialCard] - 12.5,
+        animated: false,
+      });
+    }
+  }, [route.params]);
 
   return (
     <BottomSheetProvider>
@@ -190,6 +206,7 @@ const UserProfileOverviewScreen = ({ navigation }: Props) => {
             <EarlyUserCard onPress={navigateToEditProfile} />
             <Show when={isWhitelistedUser ?? true}>
               <ScrollView
+                ref={paymentCardsRef}
                 horizontal
                 pagingEnabled
                 contentContainerStyle={styles.monetizationWrapper}

@@ -3,4 +3,5 @@ export type Props = {
   onClose: () => void;
   errorMessage: string;
   onShow: () => void;
+  label: string;
 };

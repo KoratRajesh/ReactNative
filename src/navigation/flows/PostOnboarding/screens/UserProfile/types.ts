@@ -10,7 +10,9 @@ export type UserProfileScreenRoute = typeof UserProfileScreenRoutes[number];
 export type UserProfileScreenStackParamList = {
   UserProfileDetails: undefined;
   UserProfileEdit: undefined;
-  UserProfileOverview: undefined;
+  UserProfileOverview: {
+    initialCard?: 'SUBSCRIPTION' | 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES';
+  };
   UserProfileBookmarks: undefined;
   CreateHandle: undefined;
   UserPurchaseDetails: undefined;

@@ -15,7 +15,22 @@ import { ScrollToComponent } from './screens/MatchRizz/types';
 import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { UserMoveRegion } from '@api/v2/users/profiles/types';
 import { MatchProfile } from '@api/v3/matches/types';
-
+export type PurchaseNotification = {
+  body: string;
+  campaign_code: string;
+  instance_code: string;
+  item_type: ItemType;
+  purchase_modal_type: string;
+  show_purchase_modal: string;
+  title: string;
+  type: string;
+};
+export type ItemType =
+  | ''
+  | 'SUBSCRIPTION'
+  | 'COMPLIMENT'
+  | 'SUPERLIKE'
+  | 'TWO_X_MEMES';
 const PostOnboardingFlowRoutes = [
   'AllChats',
   'ArchivedChats',

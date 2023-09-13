@@ -44,7 +44,10 @@ const SchmoozedYouMatchesScreen = ({ navigation }: Props) => {
   const snapPercent = ((width + 44 + 65) * 100) / height;
 
   const goToProfileScreen = () => {
-    navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileOverview',
+      params: { initialCard: 'SUBSCRIPTION' },
+    });
   };
 
   const goToSettingsScreen = () => {
