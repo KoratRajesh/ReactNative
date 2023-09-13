@@ -39,12 +39,12 @@ const useUserDetailsQuery = <T = UserProfile>({
 
   const userDetailsQuery = useQuery({
     queryKey: QueryKeyGenerator.SelfUser(),
-    queryFn: async ({ signal }) => {
+    queryFn: async () => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
-      const data = await getUserProfile({ authToken, abortSignal: signal });
+      const data = await getUserProfile({ authToken });
       setTimeout(() => saveUserDataToStorage(data), 0);
 
       return data;

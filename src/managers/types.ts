@@ -94,6 +94,7 @@ export enum EventEnum {
   // Meme Bottom Sheet
   MemeBottomSheet = 'Meme Bottom Sheet',
 
+  MatchesTab = 'Matches Tab',
   // profile
 
   MyProfileScreen = 'My Profile Screen',

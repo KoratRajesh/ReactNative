@@ -6,6 +6,7 @@ import LocationTile from '../LocationTile';
 import NotificationsTile from '../NotificationsTile';
 
 import styles from './styles';
+import MediaTile from '../MediaTile';
 
 const PermissionsCard = () => {
   return (
@@ -15,6 +16,8 @@ const PermissionsCard = () => {
       <LocationTile />
       <Divider />
       <ContactsTile />
+      <Divider />
+      <MediaTile />
     </View>
   );
 };

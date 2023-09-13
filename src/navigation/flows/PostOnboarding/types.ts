@@ -88,7 +88,7 @@ type PostOnboardingFlowStackParamList = {
   OtherTGLocations: { userRegion: UserMoveRegion };
   LocationBlocker: undefined;
   PersonalSettings: undefined;
-  ReactToMatch: { item: MatchProfile };
+  ReactToMatch: { item: MatchProfile; indexOfMatch: number };
 };
 
 export { PostOnboardingFlowRoutes };

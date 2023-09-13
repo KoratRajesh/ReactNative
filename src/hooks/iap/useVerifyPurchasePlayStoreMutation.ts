@@ -29,10 +29,9 @@ const useVerifyPurchasePlayStoreMutation = ({
     throw Error('not auth');
   }
   const mutation = useMutation({
-    mutationFn: async ({ abortSignal, payload }) => {
+    mutationFn: async ({ payload }) => {
       return await verifyPurchasePlaystore({
         authToken,
-        abortSignal,
         payload,
       });
     },
