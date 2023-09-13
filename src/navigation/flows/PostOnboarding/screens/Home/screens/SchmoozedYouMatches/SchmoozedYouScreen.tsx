@@ -61,7 +61,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         properties: {
           index_of_match: index,
           screen: 'SchmoozedYou',
-          other_user_id: item.matchSuggestion.id,
+          other_user_id: item.otherUserProfile.userId,
         },
       });
     },
