@@ -92,11 +92,25 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
     if (route.params.fromSchmoozedYou) {
       navigation.dispatch(StackActions.pop(2));
-    }
-    if (navigation.canGoBack()) {
-      navigation.goBack();
+    } else {
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
     }
   };
+  useEffect(
+    () =>
+      navigation.addListener('beforeRemove', (e) => {
+        // Prevent default behavior of leaving the screen
+        if (e.data.action.type === 'GO_BACK' && route.params.fromSchmoozedYou) {
+          navigation.dispatch(StackActions.pop(2));
+        }
+
+        // Prompt the user before leaving the screen
+      }),
+    [navigation, route.params.fromSchmoozedYou]
+  );
+
   const type = data?.type;
   const isArchived = data?.archived?.includes(selfUserId) ?? false;
   const chatroomType = isArchived

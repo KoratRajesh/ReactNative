@@ -174,15 +174,6 @@ const HumorMatchCard = ({
           return (
             <>
               <View style={{ flex: 1 }}>
-                <LinearGradient
-                  locations={[0, 0.0556, 0.0845]}
-                  style={{ ...StyleSheet.absoluteFillObject, borderRadius: 12 }}
-                  colors={[
-                    'rgba(0, 0, 0, 0.414)',
-                    'rgba(0, 0, 0, 0.078)',
-                    'rgba(0, 0, 0, 0)',
-                  ]}
-                />
                 <View style={styles.povContainer}>
                   <Pressable
                     style={styles.previousButton}
@@ -219,6 +210,21 @@ const HumorMatchCard = ({
                     resizeMode="contain"
                     source={{ uri: povDetails[index - 1].contentUrl }}
                     style={styles.povMeme}
+                  />
+                  <LinearGradient
+                    end={[0, 1]}
+                    locations={[0, 0.0727, 0.1197, 0.1627]}
+                    start={[0, 0]}
+                    colors={[
+                      'rgba(0, 0, 0, 0.40)',
+                      'rgba(0, 0, 0, 0.08)',
+                      'rgba(0, 0, 0, 0.02)',
+                      'rgba(0, 0, 0, 0.00)',
+                    ]}
+                    style={{
+                      ...StyleSheet.absoluteFillObject,
+                      borderRadius: 12,
+                    }}
                   />
                 </View>
                 <LinearGradient
@@ -268,7 +274,7 @@ const HumorMatchCard = ({
                     width: imageWidth,
                     height: imageHeight - 69,
                     position: 'absolute',
-                    opacity: 0.1,
+                    opacity: 0.6,
                   }}
                 />
                 {!showContent ? (

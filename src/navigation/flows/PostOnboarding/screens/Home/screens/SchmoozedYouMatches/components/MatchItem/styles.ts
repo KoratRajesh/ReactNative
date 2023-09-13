@@ -5,6 +5,7 @@ const imageWidth = (Dimensions.get('screen').width - 56) / 2;
 const aspectRatio = 159 / 233;
 const styles = StyleSheet.create({
   detailWrapper: { flexDirection: 'column' },
+  flashText: { color: colors.flashWhiteExtraLight },
   matchAction: {
     alignItems: 'center',
     backgroundColor: colors.transparent,
@@ -12,8 +13,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: dimensions[3],
     flexDirection: 'row',
     gap: dimensions[1],
-    justifyContent: 'center',
-    paddingLeft: dimensions[3],
+    paddingLeft: dimensions[2],
     paddingRight: dimensions[4],
     paddingVertical: dimensions[2],
   },
@@ -29,15 +29,20 @@ const styles = StyleSheet.create({
   metaData: {
     borderBottomLeftRadius: dimensions[3],
     borderBottomRightRadius: dimensions[3],
-    paddingBottom: dimensions[1],
     paddingLeft: dimensions[2],
+    paddingVertical: dimensions[2],
   },
   metaDataWrapper: {
     bottom: 0,
     position: 'absolute',
     width: imageWidth,
   },
-  nameWrapper: { alignItems: 'center', flexDirection: 'row', flex: 1 },
+  nameWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    flex: 1,
+    paddingRight: 8,
+  },
   text: { color: colors.white },
   verifiedIcon: { aspectRatio: 1, marginLeft: 4, width: 12 },
   wrapper: {

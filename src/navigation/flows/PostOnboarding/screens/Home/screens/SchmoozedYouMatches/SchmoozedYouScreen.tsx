@@ -116,7 +116,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
               ListFooterComponent={renderFooter}
               contentContainerStyle={{ paddingHorizontal: 12 }}
               data={dataToRender}
-              estimatedItemSize={40}
+              estimatedItemSize={20}
               numColumns={2}
               renderItem={renderMatch}
               showsVerticalScrollIndicator={false}

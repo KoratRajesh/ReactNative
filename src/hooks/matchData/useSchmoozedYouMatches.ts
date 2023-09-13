@@ -35,7 +35,7 @@ const useSchmoozedYouMatches = () => {
         throw new Error('User not authenticated!');
       }
       const totalMatchesInCache =
-        oldData?.pages.map((page) => page.schmoozedYouMatches).length ?? 0;
+        oldData?.pages.flatMap((page) => page.schmoozedYouMatches).length ?? 0;
 
       const offset = pageParam == 0 ? LIMIT : totalMatchesInCache;
       const data = await getSchmoozedYouMatches({
@@ -45,9 +45,9 @@ const useSchmoozedYouMatches = () => {
         abortSignal: signal,
       });
 
-      const oldMatches = [
-        ...(oldData?.pages[pageParam - 1].schmoozedYouMatches ?? []),
-      ];
+      const oldMatches = oldData?.pages[pageParam - 1]
+        ? [...(oldData?.pages[pageParam - 1].schmoozedYouMatches ?? [])]
+        : [];
 
       const updatedSchmoozedYouMatchList = [...(oldMatches ?? [])];
 

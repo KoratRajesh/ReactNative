@@ -68,6 +68,7 @@ const MetaData = ({ name, dob, humorMatchPercentage, isVerified }) => {
   const age = getAge(new Date(dob));
   return (
     <LinearGradient
+      locations={[0, 0.3, 0.6, 1]}
       style={styles.metaData}
       colors={[
         'rgba(0, 0, 0, 0)',
@@ -81,7 +82,7 @@ const MetaData = ({ name, dob, humorMatchPercentage, isVerified }) => {
           <StyledText
             ellipsizeMode="tail"
             numberOfLines={1}
-            style={[styles.text, { maxWidth: '50%' }]}
+            style={[styles.text, { maxWidth: isVerified ? '70%' : '80%' }]}
             variant="h4"
           >{`${name}`}</StyledText>
           <StyledText style={styles.text}>{`, ${age}`}</StyledText>
@@ -93,7 +94,7 @@ const MetaData = ({ name, dob, humorMatchPercentage, isVerified }) => {
           </Show>
         </View>
         <StyledText
-          style={styles.text}
+          style={styles.flashText}
           variant="b2-m"
         >{`${humorMatchPercentage}% match`}</StyledText>
       </View>
