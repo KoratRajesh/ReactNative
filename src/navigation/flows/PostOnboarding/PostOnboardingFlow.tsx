@@ -181,7 +181,10 @@ const PostOnboardingFlow = () => {
         ) {
           if (navigation.getState()) {
             const routes = navigation.getState().routes;
-            if (routes[routes.length - 1].name === 'Home') {
+            if (
+              routes[routes.length - 1].name === 'Home' &&
+              routes[routes.length - 1].state?.index != 1
+            ) {
               client.setQueryData(
                 QueryKeyGenerator.InitData(),
                 (data: InitData) => {
