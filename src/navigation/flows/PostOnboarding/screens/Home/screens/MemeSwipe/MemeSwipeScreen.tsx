@@ -387,10 +387,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       ) {
         queryClient.invalidateQueries({
           exact: true,
-          queryKey: QueryKeyGenerator.SchmoozedYouMatches(),
-        });
-        queryClient.invalidateQueries({
-          exact: true,
           queryKey: QueryKeyGenerator.PendingMatches(),
         });
       }
@@ -669,10 +665,6 @@ const ContentContainer = ({
           matchEquationData?.equation ?? [10, 10]
         )
       ) {
-        queryClient.invalidateQueries({
-          exact: true,
-          queryKey: QueryKeyGenerator.SchmoozedYouMatches(),
-        });
         queryClient.invalidateQueries({
           exact: true,
           queryKey: QueryKeyGenerator.PendingMatches(),
