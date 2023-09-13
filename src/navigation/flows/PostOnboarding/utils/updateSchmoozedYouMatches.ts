@@ -62,7 +62,10 @@ const useUpdateSchmoozedYouMatches = ({
           if (i !== 0) return page;
           return {
             ...page,
-            totalCount: page.totalCount + 1,
+            totalCount:
+              page.schmoozedYouMatches.length < 12
+                ? [...uniqueNewMatches, ...existingMatches].length
+                : [...existingMatches, ...uniqueNewMatches].length,
             schmoozedYouMatches:
               page.schmoozedYouMatches.length < 12
                 ? [...uniqueNewMatches, ...existingMatches]
