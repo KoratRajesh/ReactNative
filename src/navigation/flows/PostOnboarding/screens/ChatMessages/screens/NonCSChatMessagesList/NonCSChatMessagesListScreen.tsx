@@ -98,11 +98,27 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       }
     }
   };
+  const checkRef = useRef(true);
   useEffect(
     () =>
       navigation.addListener('beforeRemove', (e) => {
         // Prevent default behavior of leaving the screen
-        if (e.data.action.type === 'GO_BACK' && route.params.fromSchmoozedYou) {
+        console.log('before remove', e);
+        if (
+          e.data.action.type === 'GO_BACK' &&
+          route.params.fromSchmoozedYou &&
+          checkRef.current
+        ) {
+          checkRef.current = false;
+          console.log('removing');
+          navigation.dispatch(StackActions.pop(2));
+        } else if (
+          e.data.action.type === 'POP' &&
+          route.params.fromSchmoozedYou &&
+          checkRef.current
+        ) {
+          checkRef.current = false;
+          e.preventDefault();
           navigation.dispatch(StackActions.pop(2));
         }
 
