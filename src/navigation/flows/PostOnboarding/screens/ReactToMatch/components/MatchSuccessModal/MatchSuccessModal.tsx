@@ -1,0 +1,189 @@
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import FastImage from 'react-native-fast-image';
+import * as Haptics from 'expo-haptics';
+import {
+  CrossIcon,
+  TopNavIconButton,
+  OutlinedText,
+  ScreenFrame,
+  StyledText,
+  CircularProgress,
+  Tooltip,
+  Show,
+  BaseButton,
+} from '@components';
+
+import { useFetchAvailableItems, useReactToMatchMutation } from '@hooks';
+
+import styles from './styles';
+import { colors, dimensions } from '@foundation';
+
+import { useEffect, useState } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
+import AnimatedRings from '../AnimatedRings';
+import TileFrame from '../TileFrame';
+import type { Props } from './types';
+const MIN_BOTTOM_PADDING = dimensions[5];
+
+const MatchSuccessModal = ({
+  navigateToPrevScreen,
+  navigateToChatScreen,
+  navigateToMatchProfile,
+  routeParams,
+}: Props) => {
+  const { data: availableItems } = useFetchAvailableItems();
+  const { isLoading } = useReactToMatchMutation({});
+
+  const background_gradient =
+    routeParams.variant === 'blue'
+      ? ['#CDE7F9', '#9FD2F4']
+      : [colors.tidalGreen, colors.tidalGreen];
+  const title = "IT'S A MATCH";
+
+  const { bottom } = useSafeAreaInsets();
+  const wrapperStyle = {
+    paddingBottom: Math.max(MIN_BOTTOM_PADDING, bottom),
+    paddingTop: dimensions[6],
+  };
+  const [alertOpacity, setAlertOpacity] = useState(1);
+
+  const onPressBack = () => {
+    navigateToPrevScreen();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchSuccessScreen,
+      eventName: 'Cross button',
+      properties: {
+        matchId: routeParams.matchId,
+      },
+    });
+  };
+
+  const onPressChat = () => {
+    navigateToChatScreen();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchSuccessScreen,
+      eventName: 'Chat sent',
+      properties: {
+        matchId: routeParams.matchId,
+      },
+    });
+  };
+
+  useEffect(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+
+    setTimeout(() => {
+      setAlertOpacity(0);
+    }, 3000);
+  }, []);
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchSuccessScreen,
+      eventName: 'Match Success appeared',
+      properties: {
+        matchId: routeParams.matchId,
+      },
+    });
+  }, [routeParams.matchId]);
+
+  const { matchId, matchProfilePicUrl, matchName } = routeParams;
+
+  return (
+    <ScreenFrame colors={background_gradient}>
+      <View style={[styles.wrapper, wrapperStyle]}>
+        <View style={styles.headerWrapper}>
+          <TopNavIconButton
+            icon={<CrossIcon size={dimensions[4]} />}
+            size="md"
+            onPress={onPressBack}
+          />
+          <View style={styles.headerTextWrapper}>
+            <OutlinedText shadowVariant="sm" variant="h2-pro">
+              {title}
+            </OutlinedText>
+          </View>
+          <Show
+            when={routeParams.action === 'superlike'}
+            fallback={
+              <View
+                style={{ height: 36, aspectRatio: 1, borderRadius: 9999 }}
+              />
+            }
+          >
+            <CircularProgress
+              size={36}
+              strokeWidth={4}
+              availableItems={
+                availableItems && availableItems?.itemsAvailable.superlike >= 0
+                  ? availableItems?.itemsAvailable.superlike - 1
+                  : 0
+              }
+              percentage={
+                availableItems && availableItems.itemsAvailable.superlike >= 0
+                  ? ((availableItems.itemsAvailable.superlike - 1) /
+                      availableItems.itemsAllocated.superlike) *
+                    100
+                  : 0
+              }
+            />
+          </Show>
+        </View>
+        <Show when={routeParams.action === 'superlike'}>
+          <View
+            style={{ alignSelf: 'flex-end', bottom: 20, opacity: alertOpacity }}
+          >
+            <Tooltip
+              colorScheme="black"
+              label="Supervibe left"
+              tipPosition="up"
+              tipXOffset={100}
+            />
+          </View>
+        </Show>
+
+        <View style={styles.innerWrapper}>
+          <AnimatedRings>
+            <TileFrame
+              matchId={matchId}
+              matchPicUrl={matchProfilePicUrl}
+              navigateToMatchProfile={navigateToMatchProfile}
+            />
+          </AnimatedRings>
+
+          <View style={styles.contentWrapper}>
+            <StyledText style={styles.caption} variant="h4">
+              Make the first move with {matchName} and save your match!
+            </StyledText>
+
+            <View style={styles.timerWrapper}>
+              <FastImage
+                source={require('@images/match-success-screen/alarm.webp')}
+                style={styles.timerIcon}
+              />
+              <StyledText style={styles.timerText} variant="b2-m">
+                48 hrs left!
+              </StyledText>
+            </View>
+          </View>
+        </View>
+        <View style={{ paddingHorizontal: dimensions[16] }}>
+          <BaseButton
+            isDisabled={isLoading}
+            label="Start Chatting"
+            icon={
+              <FastImage
+                source={require('@images/common/chat-icon-white.webp')}
+                style={{ aspectRatio: 1, width: 16 }}
+              />
+            }
+            onPress={onPressChat}
+          />
+        </View>
+      </View>
+    </ScreenFrame>
+  );
+};
+
+export default MatchSuccessModal;

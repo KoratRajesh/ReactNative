@@ -1,9 +1,6 @@
-import { MatchRaw } from '@api/v3/matches/types';
-import { CamelCasedPropertiesDeep } from 'type-fest';
-
-type MatchData = CamelCasedPropertiesDeep<MatchRaw>;
+import { MatchProfile } from '@api/v3/matches/types';
 export interface Props {
-  list: MatchData[];
+  list: MatchProfile[];
   openUgcSheet: () => void;
   onReportPress?: () => void;
 }
@@ -16,7 +13,7 @@ export type ScrollToComponent =
   | 'artists';
 
 export interface SwipeableCardProps {
-  data: MatchData;
+  data: MatchProfile;
   position: number;
   onSwipe?: (status: string) => void;
   openUgcSheet: () => void;

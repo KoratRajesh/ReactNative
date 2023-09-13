@@ -13,7 +13,7 @@
 
 // import {
 //   useMatchEquationQuery,
-//   useMatchSuggestionsQuery,
+//   usePendingMatches,
 //   useUserDetailsQuery,
 // } from '@hooks';
 
@@ -37,7 +37,7 @@
 //     profileReviewState === ReviewState.UnderReview;
 
 //   const { data: matchEquationData } = useMatchEquationQuery();
-//   const { data: widgetState, isFetching } = useMatchSuggestionsQuery({
+//   const { data: widgetState, isFetching } = usePendingMatches({
 //     select: (data) => data.matchWidget,
 //     onSuccess: ({ widgetDetails }) => {
 //       const { showProgressBar, progressBarState } = widgetDetails;
@@ -119,7 +119,7 @@ import {
 
 import {
   useMatchEquationQuery,
-  useMatchSuggestionsQuery,
+  usePendingMatches,
   useUserDetailsQuery,
 } from '@hooks';
 
@@ -143,7 +143,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
     profileReviewState === ReviewState.UnderReview;
 
   const { data: matchEquationData } = useMatchEquationQuery();
-  const { data: widgetState, isFetching } = useMatchSuggestionsQuery({
+  const { data: widgetState, isFetching } = usePendingMatches({
     select: (data) => data.matchWidget,
     onSuccess: ({ widgetDetails }) => {
       const { showProgressBar, progressBarState } = widgetDetails;

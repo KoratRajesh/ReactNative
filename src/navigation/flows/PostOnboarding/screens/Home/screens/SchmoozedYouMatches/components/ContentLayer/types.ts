@@ -1,10 +1,8 @@
-import { MatchRaw } from '@api/v3/matches/types';
-import { CamelCasedPropertiesDeep } from 'type-fest';
+import { MatchProfile } from '@api/v3/matches/types';
 
-type MatchData = CamelCasedPropertiesDeep<MatchRaw>;
 export type Props = {
   openUgcSheet: () => void;
-  matchList: MatchData[];
+  matchList: MatchProfile[];
   isFetching: boolean;
   onReportPress?: () => void;
 };

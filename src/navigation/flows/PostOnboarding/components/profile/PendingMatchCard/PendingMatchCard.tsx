@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Dimensions, Modal, View } from 'react-native';
 import Reanimated, {
   useAnimatedStyle,
@@ -25,7 +25,7 @@ import type { Props, ScrollToComponent } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ActionModal } from './components';
-import CountBadge from '@navigation/flows/PostOnboarding/screens/Home/screens/SchmoozedYouMatches/components/CountBadge/CountBadge';
+
 import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/types';
@@ -38,7 +38,6 @@ const PendingMatchCard = ({
   openUgcSheet,
   navigateToRizz,
   openVerifiedSheet,
-  count,
   onReportPress,
 }: Props) => {
   const [showRive, setShowRive] = useState(false);
@@ -60,6 +59,14 @@ const PendingMatchCard = ({
       viewsInFocus.current = viewKey;
     }
   };
+
+  const commonMixPanelProperties = useMemo(
+    () => ({
+      otherUserId: data.otherUserProfile.userId,
+      screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+    }),
+    [data.otherUserProfile.userId, variant]
+  );
 
   const onPaymentSuccess = (
     type: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '',
@@ -128,17 +135,16 @@ const PendingMatchCard = ({
     }
     setIsModalVisible(false);
     onAction('schmooze');
-    scrollRef.current?.scrollTo({ y: 0, animated: true });
   };
 
   const snoozeMatch = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchRecCard,
       eventName: 'Snooze Button',
-      properties: { otherUserId: data.otherUserProfile.userId },
+      properties: commonMixPanelProperties,
     });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    scrollRef.current?.scrollTo({ y: 0, animated: true });
+
     onAction('snooze');
   };
 
@@ -149,21 +155,15 @@ const PendingMatchCard = ({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Reaction Floating Action Button',
         properties: {
-          otherUserId: data.otherUserProfile.userId,
+          ...commonMixPanelProperties,
           button: 'superlike',
-          screen:
-            variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
         },
       });
     } else {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Superlike Button',
-        properties: {
-          otherUserId: data.otherUserProfile.userId,
-          screen:
-            variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
-        },
+        properties: commonMixPanelProperties,
       });
     }
     if (
@@ -171,7 +171,6 @@ const PendingMatchCard = ({
       purchasedItemsDetails?.itemsAvailable.superlike > 0
     ) {
       onAction('superlike');
-      scrollRef.current?.scrollTo({ y: 0, animated: true });
     } else {
       navigate('Monetization', {
         screen: 'Pricing',
@@ -189,20 +188,15 @@ const PendingMatchCard = ({
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Tap on expanded rizz button',
-        properties: {
-          otherUserId: data.otherUserProfile.userId,
-          screen:
-            variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
-        },
+        properties: commonMixPanelProperties,
       });
     }
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchRecCard,
       eventName: 'Reaction Floating Action Button',
       properties: {
-        otherUserId: data.otherUserProfile.userId,
+        ...commonMixPanelProperties,
         button: 'rizz',
-        screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
       },
     });
     navigateToRizz(viewsInFocus.current);
@@ -230,11 +224,21 @@ const PendingMatchCard = ({
     };
   });
 
+  const onCloseActionModal = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Close Reaction Options Button',
+      properties: commonMixPanelProperties,
+    });
+    setIsModalVisible(false);
+  };
+
   useEffect(() => {
     if (!!type && !!invoiceTitle) {
       setIsInvoiceModalVisible(true);
     }
   }, [invoiceTitle, type]);
+
   useEffect(() => {
     scrollTimeoutRef.current = setTimeout(() => {
       setShowRizz(true);
@@ -244,13 +248,14 @@ const PendingMatchCard = ({
       clearTimeout(scrollTimeoutRef.current as NodeJS.Timeout);
     };
   }, []);
+
   useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchRecCard,
       eventName: 'Match Rec Appeared',
-      properties: { otherUserId: data.otherUserProfile.userId },
+      properties: commonMixPanelProperties,
     });
-  }, [data.otherUserProfile.userId]);
+  }, [commonMixPanelProperties]);
 
   return (
     <Reanimated.View style={styles.wrapper}>
@@ -268,10 +273,6 @@ const PendingMatchCard = ({
           onScrollEndDrag={onScrollEnd}
           onTouchStart={onTouchStart}
         >
-          <Show when={variant === 'blue'}>
-            <CountBadge count={count ?? 0} />
-          </Show>
-
           <CardContent
             data={data}
             handleChange={handleViewChange}
@@ -316,35 +317,13 @@ const PendingMatchCard = ({
             />
           </Reanimated.View>
         </Show>
-        {showBlockingView ? (
-          <View
-            style={{
-              position: 'absolute',
-              height: '100%',
-              width: '100%',
-              backgroundColor: colors.transparent,
-            }}
-          />
-        ) : null}
+        {showBlockingView ? <View style={styles.blockingView} /> : null}
         <ActionModal
           isModalVisible={isModalVisible}
           navigateToRizz={onPressRizz}
+          onClose={onCloseActionModal}
           onSchmoozePress={() => schmoozeMatch(true)}
           onSupervibePress={() => superVibeMatch(true)}
-          onClose={() => {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.MatchRecCard,
-              eventName: 'Close Reaction Options Button',
-              properties: {
-                otherUserId: data.otherUserProfile.userId,
-                screen:
-                  variant == 'blue'
-                    ? 'Schmoozed you screen'
-                    : 'MatchRec Screen',
-              },
-            });
-            setIsModalVisible(false);
-          }}
         />
         <Modal transparent visible={isInvoiceModalVisible}>
           <PaymentInvoiceModal

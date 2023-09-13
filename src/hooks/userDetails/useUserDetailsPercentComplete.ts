@@ -31,8 +31,6 @@ const useUserDetailsPercentComplete = () => {
 
   useEffect(() => {
     if (!isPlaceholderData && data) {
-      console.log('calculating again');
-
       let completedCount = 0;
       let isOptionalPresent = false;
       progressKeysWithVerification.forEach((key) => {

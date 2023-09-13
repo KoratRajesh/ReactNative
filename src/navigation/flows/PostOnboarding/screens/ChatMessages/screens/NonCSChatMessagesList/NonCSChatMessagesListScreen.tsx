@@ -39,6 +39,7 @@ import { BottomMenuSheetContent, OtherOptionsSheet } from './components';
 import { useRef, useEffect } from 'react';
 import Toast from 'react-native-toast-message';
 import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
+import { StackActions } from '@react-navigation/native';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -49,9 +50,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     paddingBottom: Math.max(MIN_BOTTOM_PADDING, bottom),
     paddingTop: Math.max(dimensions[14], top),
   };
+
   const { mutate } = useUpdateLastReadTimeMutation();
+
   const chatRoomId = route.params.chatRoomId;
   const lastMessage = route.params.lastMessage;
+
   const bottomMenuSheetRef = useRef<BottomMenuSheetRef>(null);
   const unmatchSheetRef = useRef<BottomSheetRef>(null);
   const reportOptionsRef = useRef<BottomSheetRef>(null);
@@ -86,10 +90,27 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       chatRoomId: chatRoomId,
       isCustomerSupport: false,
     });
-    if (navigation.canGoBack()) {
-      navigation.goBack();
+    if (route.params.fromSchmoozedYou) {
+      navigation.dispatch(StackActions.pop(2));
+    } else {
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
     }
   };
+  useEffect(
+    () =>
+      navigation.addListener('beforeRemove', (e) => {
+        // Prevent default behavior of leaving the screen
+        if (e.data.action.type === 'GO_BACK' && route.params.fromSchmoozedYou) {
+          navigation.dispatch(StackActions.pop(2));
+        }
+
+        // Prompt the user before leaving the screen
+      }),
+    [navigation, route.params.fromSchmoozedYou]
+  );
+
   const type = data?.type;
   const isArchived = data?.archived?.includes(selfUserId) ?? false;
   const chatroomType = isArchived

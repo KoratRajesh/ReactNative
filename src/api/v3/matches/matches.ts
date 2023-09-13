@@ -4,7 +4,12 @@ import { fetcher, getHeaders } from '../../utils';
 import type {
   GetAllMatchesAPIPayload,
   GetAllMatchesAPIResponse,
+  GetPendingMatchAPIResponse,
+  GetPendingMatchedPayload,
+  GetSchmoozedYouAPIPayload,
+  GetSchmoozedYouAPIResponse,
 } from './types';
+import { transformSchmoozedYouData } from './utils/transformSchmoozedYouData';
 
 const PATH_PREFIX = '/v4/matches';
 
@@ -37,4 +42,40 @@ const getAllMatches = async ({
   };
 };
 
-export { getAllMatches };
+const getSchmoozedYouMatches = async ({
+  abortSignal,
+  authToken,
+  limit,
+  offset,
+}: GetSchmoozedYouAPIPayload) => {
+  const { data } = await fetcher<GetSchmoozedYouAPIResponse>(
+    `${PATH_PREFIX}/schmoozed-you?offset=${offset}&limit=${limit}`,
+    {
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+    }
+  );
+  return {
+    schmoozedYouMatches: transformSchmoozedYouData(data.schmoozed_you_matches),
+    totalCount: data.total_count,
+  };
+};
+
+const getPendingMatches = async ({
+  abortSignal,
+  authToken,
+}: GetPendingMatchedPayload) => {
+  const { data } = await fetcher<GetPendingMatchAPIResponse>(
+    `${PATH_PREFIX}/pending-match`,
+    {
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+    }
+  );
+  return {
+    matchWidget: transformWidgetState(data.match_widget),
+    pendingMatchList: transformMatchList(data.pending_matches),
+  };
+};
+
+export { getAllMatches, getSchmoozedYouMatches, getPendingMatches };

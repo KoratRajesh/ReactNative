@@ -14,6 +14,7 @@ type InternalChatMessagesScreenStackParamList = {
   NonCSChatMessagesList: {
     chatRoomId: string;
     lastMessage?: Exclude<Message, DateStampMessage> | null;
+    fromSchmoozedYou?: boolean;
   };
   SelectedChatMessage: {
     chatRoomId: string;

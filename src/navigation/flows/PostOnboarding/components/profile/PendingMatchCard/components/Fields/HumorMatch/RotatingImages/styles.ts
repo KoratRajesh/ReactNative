@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 4,
     position: 'relative',
-    width: 100,
+    width: '32%',
   },
 });
 

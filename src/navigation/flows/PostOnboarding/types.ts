@@ -14,6 +14,7 @@ import { InviteFlowStackParamList } from './screens/InviteFlow';
 import { ScrollToComponent } from './screens/MatchRizz/types';
 import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { UserMoveRegion } from '@api/v2/users/profiles/types';
+import { MatchProfile } from '@api/v3/matches/types';
 
 const PostOnboardingFlowRoutes = [
   'AllChats',
@@ -87,6 +88,7 @@ type PostOnboardingFlowStackParamList = {
   OtherTGLocations: { userRegion: UserMoveRegion };
   LocationBlocker: undefined;
   PersonalSettings: undefined;
+  ReactToMatch: { item: MatchProfile };
 };
 
 export { PostOnboardingFlowRoutes };

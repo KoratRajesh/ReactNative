@@ -1,7 +1,6 @@
 import type { MatchReaction } from '@types';
 
-import { MatchRaw } from '@api/v3/matches/types';
-import { CamelCasedPropertiesDeep } from 'type-fest';
+import { MatchProfile } from '@api/v3/matches/types';
 
 export type ScrollToComponent =
   | 'povMemes'
@@ -10,10 +9,9 @@ export type ScrollToComponent =
   | 'watchList'
   | 'artists';
 
-type MatchData = CamelCasedPropertiesDeep<MatchRaw>;
 export interface Props {
   isOnTop?: boolean;
-  data: MatchData;
+  data: MatchProfile;
   onAction: (type: MatchReaction) => Promise<void>;
   count?: number;
   openUgcSheet: () => void;

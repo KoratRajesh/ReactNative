@@ -98,6 +98,7 @@ const CardStack = ({ list, openUgcSheet, onReportPress }: Props) => {
       matchId: item.otherUserProfile.userId,
       status: actionRef.current as MatchReaction,
       userActions: { isSuperliked: actionRef.current === 'superlike' },
+      type: 'schmoozedYou',
     });
     if (!config?.schmoozedYouChatroomId && actionRef.current !== 'snooze')
       mutateAsync({ schmoozedYouChatroomId: item.matchDetails.chatroomId });

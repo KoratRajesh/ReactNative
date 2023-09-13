@@ -6,7 +6,7 @@ import Constants from 'expo-constants';
 import Share, { ShareOptions } from 'react-native-share';
 
 import styles from './styles';
-import { useUserDetailsQuery } from '@hooks';
+import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { Logger } from '@utils';
 import type { Props } from './types';
 import { colors } from '@foundation';
@@ -23,6 +23,10 @@ const ReferralCard = ({ variant }: Props) => {
     backgroundColor: variant === 'white' ? colors.white : colors.paleBlue,
   };
   const { data } = useUserDetailsQuery();
+
+  const { data: premiumBoughtUserCount } = useFetchInitData({
+    select: (state) => state.premiumBoughtUserCount,
+  });
 
   const onPressInviteFriends = () => {
     appsFlyer.generateInviteLink(
@@ -82,7 +86,7 @@ const ReferralCard = ({ variant }: Props) => {
             <FastImage source={{ uri: URL_FEMALE }} style={styles.avatar} />
           </View>
           <StyledText variant="c1">
-            432+ schmoozers won premium today
+            {premiumBoughtUserCount}+ schmoozers won premium today
           </StyledText>
         </View>
       </View>

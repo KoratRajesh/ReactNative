@@ -19,23 +19,23 @@ const CountBadge = ({ count }: Props) => {
   return (
     <>
       <Pressable style={styles.wrapper} onPress={openBottomSheet}>
-        <StyledText variant="c1">💗</StyledText>
-        <StyledText variant="b2-m">{count} people liked you</StyledText>
+        <StyledText variant="c1">❤️</StyledText>
+        <StyledText variant="b2-m">
+          {count <= 12 ? count : '12+'} people like{count != 1 && 's'} you
+        </StyledText>
         <View style={styles.iconWrapper}>
-          <InfoIcon color={colors.emeraldGreen} size={dimensions[3]} />
+          <InfoIcon color={colors.steelBlue} size={dimensions[3]} />
         </View>
       </Pressable>
       <BottomSheet ref={bottomSheetRef}>
         <View style={styles.bottomSheetContent}>
           <FastImage
-            source={require('@images/schmoozed-you-matches-screen/schmoozed-you-badge.webp')}
+            source={require('@images/match-recommendation-screen/schmoozeBadge.webp')}
             style={styles.schmoozedYouBadge}
           />
           <View style={styles.bottomSheetTextWrapper}>
-            <StyledText variant="h4">{count} people liked you</StyledText>
             <StyledText style={styles.bottomSheetDescription} variant="b1-m">
-              This person has already schmoozed you, schmooze back to connect
-              instantly
+              New Schmoozes are in, Schmooze them back to connect instantly
             </StyledText>
           </View>
         </View>

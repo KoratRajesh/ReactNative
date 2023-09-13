@@ -21,16 +21,17 @@ import {
 } from './components';
 import {
   useFetchAvailableItems,
-  useMatchSuggestionsQuery,
+  usePendingMatches,
   useReactToMatchMutation,
 } from '@hooks';
-import { MatchProfile, Props, ScrollToComponent, ViewOffsets } from './types';
+import type { Props, ScrollToComponent, ViewOffsets } from './types';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { SchmoozedYouSheet } from '../MatchSuggestion/components';
 import { Compliment } from '@types';
 import { StackActions } from '@react-navigation/native';
 import { PaymentInvoiceModal } from '../../components';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { MatchProfile } from '@api/v3/matches/types';
 
 const MatchRizz = ({ navigation, route }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
@@ -40,12 +41,9 @@ const MatchRizz = ({ navigation, route }: Props) => {
     paddingBottom: Math.max(bottom, dimensions[5]),
   };
 
-  const { data: matchList } = useMatchSuggestionsQuery({
-    select: (state) =>
-      route.params.rizzedFrom === 'profileRec'
-        ? state.pendingMatchList
-        : state.schmoozedYouMatchList,
-  });
+  const { data: pendingMatchList } = usePendingMatches();
+
+  const matchList = pendingMatchList?.pendingMatchList;
 
   const { mutate } = useReactToMatchMutation({});
 
@@ -138,6 +136,10 @@ const MatchRizz = ({ navigation, route }: Props) => {
     mutate({
       matchId: localMatchData.otherUserProfile.userId,
       status: 'compliment',
+      type:
+        route.params.rizzedFrom === 'profileRec'
+          ? 'pendingMatch'
+          : 'schmoozedYou',
       userActions: {
         compliments,
       },
@@ -290,6 +292,7 @@ const MatchRizz = ({ navigation, route }: Props) => {
           ref={schmoozedYouRef}
           backgroundStyle={{ backgroundColor: colors.tidalGreen }}
           enablePanDownToClose={false}
+          handleIndicatorStyle={{ opacity: 0 }}
           snapPoints={['100%']}
           onDismiss={onDismiss}
         >

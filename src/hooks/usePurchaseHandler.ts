@@ -206,10 +206,12 @@ const usePurchaseHandler = (
     },
     [onError]
   );
+
   const purchaseSubscriptionRef = useRef<EmitterSubscription | null>();
   const purchaseErrorSubscriptionRef = useRef<EmitterSubscription | null>();
   useEffect(() => {
     console.log('reached use effect purchase handler');
+
     if (Platform.OS === 'android') {
       // flushFailedPurchasesCachedAsPendingAndroid()
       //   .catch((e) => {

@@ -1,1 +1,1 @@
-export { default } from './SchmoozedYouMatchesScreen';
+export { default } from './SchmoozedYouScreen';

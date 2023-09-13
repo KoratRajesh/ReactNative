@@ -223,6 +223,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
         validityCount,
         validityType,
         groupType: selectedPlans[index].sku.groupType,
+        product_sku_id: sku.skuId,
+        base_pkan_identifier: plan.id,
       });
       setSelectedPlans((prevData) => {
         const newData = [...prevData];
@@ -243,10 +245,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label
     );
+    const { sku, id } = selectedPlans[index];
     logPurchaseScreenEvents('Buy Button', {
       groupType: selectedPlans[index].sku.groupType,
       validityCount,
       validityType,
+      product_sku_id: sku.skuId,
+      base_pkan_identifier: id,
     });
     setLoading(true);
     const currentPlan = selectedPlans[index];

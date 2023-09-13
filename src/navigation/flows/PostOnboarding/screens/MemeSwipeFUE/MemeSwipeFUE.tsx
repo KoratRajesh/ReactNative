@@ -1,6 +1,6 @@
 import { BaseButton, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useMatchSuggestionsQuery, useSwipeableContent } from '@hooks';
+import { usePendingMatches, useSwipeableContent } from '@hooks';
 
 import FastImage from 'react-native-fast-image';
 
@@ -19,7 +19,7 @@ import { Props } from './types';
 const MemeSwipeFUE = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const showRelate = route.params.showRelate;
-  const { data: isWidgetVisible = true } = useMatchSuggestionsQuery({
+  const { data: isWidgetVisible = true } = usePendingMatches({
     select: (data) => data.matchWidget.showWidget,
     notifyOnChangeProps: ['data'],
   });

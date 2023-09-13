@@ -13,7 +13,12 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: dimensions[1],
   },
-  container: { borderRadius: dimensions[3], flex: 1, gap: dimensions[6] },
+  container: {
+    alignItems: 'center',
+    borderRadius: dimensions[3],
+    flex: 1,
+    gap: dimensions[6],
+  },
   coverImage: { ...StyleSheet.absoluteFillObject },
   dodgeImage: { aspectRatio: 1 / 1, height: 36 },
   dodgeText: {
@@ -31,8 +36,10 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     alignItems: 'center',
+    alignSelf: 'center',
     justifyContent: 'center',
-    marginTop: dimensions[30],
+    marginLeft: 20,
+    marginTop: dimensions[24],
   },
   lowerDodgeContainer: {
     borderBottomLeftRadius: 12,
@@ -62,7 +69,12 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 12,
     flex: 1,
   },
-  povMeme: { flex: 1, marginHorizontal: 20 },
+  povMeme: {
+    flex: 1,
+    marginBottom: dimensions[6],
+    marginHorizontal: 20,
+    marginTop: dimensions[6.5],
+  },
   previousButton: {
     aspectRatio: 1 / 5,
     height: '100%',

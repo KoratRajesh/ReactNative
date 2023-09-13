@@ -1,12 +1,9 @@
-import { MatchRaw } from '@api/v3/matches/types';
+import { MatchProfile } from '@api/v3/matches/types';
 import { Dispatch, SetStateAction } from 'react';
-import { CamelCasedPropertiesDeep } from 'type-fest';
 import { ScrollToComponent } from '../../types';
 
-type MatchData = CamelCasedPropertiesDeep<MatchRaw>;
-
 export interface Props {
-  data: MatchData;
+  data: MatchProfile;
   variant: 'blue' | 'green';
   schmoozeMatch: () => void;
   snoozeMatch: () => void;

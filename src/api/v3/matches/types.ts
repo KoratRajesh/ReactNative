@@ -1,17 +1,45 @@
 import { ComplimentRaw, Gender } from '@types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
-interface GetAllMatchesAPIPayload {
+export interface GetAllMatchesAPIPayload {
   abortSignal?: AbortSignal;
   authToken: string;
   appState: 'HAS_OPENED_APP' | 'IS_USING_APP';
 }
 
-interface GetAllMatchesAPIResponse {
+export interface GetPendingMatchedPayload {
+  abortSignal?: AbortSignal;
+  authToken: string;
+}
+
+export interface GetPendingMatchAPIResponse {
+  success: boolean;
+  data: {
+    match_widget: MatchWidgetRaw;
+    pending_matches: MatchRaw[];
+  };
+}
+
+export interface GetSchmoozedYouAPIPayload {
+  abortSignal?: AbortSignal;
+  authToken: string;
+  limit: number;
+  offset: number;
+}
+
+export interface GetSchmoozedYouAPIResponse {
+  success: boolean;
+  data: {
+    total_count: number;
+    schmoozed_you_matches: { match_suggestion: MatchRaw; score: number }[];
+  };
+}
+
+export interface GetAllMatchesAPIResponse {
   success: boolean;
   data: DataRaw;
 }
-interface DataRaw {
+export interface DataRaw {
   successful_matches: MatchRaw[];
   pending_matches: MatchRaw[];
   schmoozed_you_matches: MatchRaw[];
@@ -19,52 +47,52 @@ interface DataRaw {
   total_schmoozed_you_matches_count: number;
 }
 
-interface MatchWidgetRaw {
+export interface MatchWidgetRaw {
   show_widget: boolean;
   widget_details: WidgetDetailsRaw;
 }
 
-interface WidgetDetailsRaw {
+export interface WidgetDetailsRaw {
   show_progress_bar?: boolean;
   progress_bar_state?: ProgressBarStateRaw;
   reacted_schmooze?: ReactedSoozeRaw;
   reacted_snooze?: ReactedSoozeRaw;
 }
 
-interface ProgressBarStateRaw {
+export interface ProgressBarStateRaw {
   widget_text?: string;
   meme_swipes?: number;
   widget_user_photos?: string[];
 }
 
-interface ReactedSoozeRaw {
+export interface ReactedSoozeRaw {
   widget_text?: string;
   widget_user_photos?: string[];
 }
 
-interface MatchRaw {
+export interface MatchRaw {
   other_user_profile: OtherUserProfileRaw;
   match_details: MatchDetailsRaw;
   match_compatibility: MatchCompatibilityRaw;
   match_user_actions: MatchUserActionsRaw;
 }
 
-interface MatchUserActionsRaw {
+export interface MatchUserActionsRaw {
   compliments: ComplimentRaw[];
   is_superliked: boolean;
 }
 
-interface MatchCompatibilityRaw {
+export interface MatchCompatibilityRaw {
   pov: PovRaw[];
 }
 
-interface PovRaw {
+export interface PovRaw {
   post_id: number;
   content_url: string;
   prompt: string;
 }
 
-interface MatchDetailsRaw {
+export interface MatchDetailsRaw {
   humor_match_percentage: number;
   chatroom_id: string;
   other_user_status: boolean;
@@ -72,11 +100,11 @@ interface MatchDetailsRaw {
   location_text: string;
 }
 
-interface OtherUserMetaRaw {
+export interface OtherUserMetaRaw {
   note_text: string;
 }
 
-interface OtherUserProfileRaw {
+export interface OtherUserProfileRaw {
   prompt: string;
   pronouns: string[];
   user_media: UserMediaRaw[];
@@ -95,7 +123,7 @@ interface OtherUserProfileRaw {
   school: string;
 }
 
-interface ArtistRaw {
+export interface ArtistRaw {
   id: number;
   external_id: string;
   external_source: string;
@@ -104,7 +132,7 @@ interface ArtistRaw {
   thumbnail_url: string;
 }
 
-interface UgcUserDataRaw {
+export interface UgcUserDataRaw {
   right_swipes: string;
   badge_url: string;
   total_memes: string;
@@ -113,13 +141,13 @@ interface UgcUserDataRaw {
   type: 'UGC_FEATURED_CREATOR' | 'UGC_NORMAL_CREATOR';
 }
 
-interface UserMediaRaw {
+export interface UserMediaRaw {
   photo_url: string;
   user_media_id: number;
   media_type: string;
 }
 
-interface WatchlistRaw {
+export interface WatchlistRaw {
   id: number;
   external_id: number;
   external_source: string;
@@ -129,13 +157,5 @@ interface WatchlistRaw {
   type: 'movies' | 'tv_shows';
 }
 
-type MatchUserActions = CamelCasedPropertiesDeep<MatchUserActionsRaw>;
-
-export {
-  GetAllMatchesAPIPayload,
-  GetAllMatchesAPIResponse,
-  MatchRaw,
-  MatchWidgetRaw,
-  MatchUserActionsRaw,
-  MatchUserActions,
-};
+export type MatchUserActions = CamelCasedPropertiesDeep<MatchUserActionsRaw>;
+export type MatchProfile = CamelCasedPropertiesDeep<MatchRaw>;
