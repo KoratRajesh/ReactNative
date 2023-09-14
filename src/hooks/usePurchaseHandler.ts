@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { EmitterSubscription, Platform } from 'react-native';
 import {
   ErrorCode,
@@ -71,6 +71,7 @@ const usePurchaseHandler = (
 ) => {
   const { finishTransaction, requestPurchase, requestSubscription } = useIAP();
   const { refetch } = useFetchProducts({});
+  const [isAPendingPayment, setIsAPendingPayment] = useState(false);
 
   const { mutateAsync: playStoreMutation } = useVerifyPurchasePlayStoreMutation(
     {
@@ -80,6 +81,7 @@ const usePurchaseHandler = (
           case 'PENDING':
             if (onError) {
               onError(text, true);
+              setIsAPendingPayment(true);
             }
             break;
           case 'CANCELLED':
@@ -89,7 +91,7 @@ const usePurchaseHandler = (
             }
             break;
           case 'VERIFIED':
-            if (onSuccess) {
+            if (onSuccess && !isAPendingPayment) {
               onSuccess();
             }
             break;
