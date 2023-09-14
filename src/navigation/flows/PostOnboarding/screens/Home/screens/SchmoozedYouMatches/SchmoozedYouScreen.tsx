@@ -40,7 +40,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const goToProfileScreen = () => {
     navigation.navigate('UserProfile', {
       screen: 'UserProfileOverview',
-      params: { initialCard: 'COMPLIMENT' },
+      params: { initialCard: 'SUBSCRIPTION' },
     });
   };
 
