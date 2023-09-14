@@ -103,7 +103,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     () =>
       navigation.addListener('beforeRemove', (e) => {
         // Prevent default behavior of leaving the screen
-        console.log('before remove', e);
         if (
           e.data.action.type === 'GO_BACK' &&
           route.params.fromSchmoozedYou &&

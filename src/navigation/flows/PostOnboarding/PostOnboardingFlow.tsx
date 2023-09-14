@@ -57,6 +57,7 @@ import {
   useVerifyPendingAndroidPurchasesMutation,
   useSchmoozedYouMatches,
   usePendingMatches,
+  useFetchAvailableItems,
 } from '@hooks';
 import { AnalyticsManager, NotificationManager } from '@managers';
 import { MemeSwipeFUE } from './screens/MemeSwipeFUE';
@@ -155,6 +156,8 @@ const PostOnboardingFlow = () => {
     useState(false);
 
   const { mutate: notificationMutate } = useNotificationReadMutation();
+
+  const { refetch: refetchAvailableItems } = useFetchAvailableItems();
 
   useEffect(() => {
     if (user?.allowUxCamRecording) {
@@ -411,6 +414,32 @@ const PostOnboardingFlow = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const handlePurchaseItemsRefetch = async (
+    message: FirebaseMessagingTypes.RemoteMessage
+  ) => {
+    if (message.data) {
+      if (message.data['purchase_modal_type'] == 'SUCCESS') {
+        setPaymentSuccessData({
+          item_type: message.data['item_type'] as ItemType,
+          title: message.data['title'],
+          showModal: JSON.parse(message.data['show_purchase_modal']),
+          body: message.data['body'],
+        });
+        refetchAvailableItems();
+      } else if (
+        message.data['purchase_modal_type'] == 'ERROR' ||
+        message.data['purchase_modal_type'] == 'CANCELLED'
+      ) {
+        setPaymentErrorData({
+          title: message.data['title'],
+          showModal: JSON.parse(message.data['show_purchase_modal']),
+          body: message.data['body'],
+          item_type: message.data['item_type'] as ItemType,
+        });
+      }
+    }
+  };
+
   const onErrorModalClose = (groupType) => {
     navigation.navigate('UserProfile', {
       screen: 'UserProfileOverview',
@@ -556,24 +585,7 @@ const PostOnboardingFlow = () => {
       const type = message.data['type'];
       switch (type) {
         case 'purchased-items-refetch':
-          if (message.data['purchase_modal_type'] == 'SUCCESS') {
-            setPaymentSuccessData({
-              item_type: message.data['item_type'] as ItemType,
-              title: message.data['title'],
-              showModal: JSON.parse(message.data['show_purchase_modal']),
-              body: message.data['body'],
-            });
-          } else if (
-            message.data['purchase_modal_type'] == 'ERROR' ||
-            message.data['purchase_modal_type'] == 'CANCELLED'
-          ) {
-            setPaymentErrorData({
-              title: message.data['title'],
-              showModal: JSON.parse(message.data['show_purchase_modal']),
-              body: message.data['body'],
-              item_type: message.data['item_type'] as ItemType,
-            });
-          }
+          handlePurchaseItemsRefetch(message);
           break;
         case 'schmoozed-you-match':
           showMatchToastRef.current = true;
@@ -599,6 +611,9 @@ const PostOnboardingFlow = () => {
       switch (type) {
         case 'chat':
           handleChatRouting(message.data, false);
+          break;
+        case 'purchased-items-refetch':
+          handlePurchaseItemsRefetch(message);
           break;
         case 'supportChat':
           handleSupportChatRouting();
@@ -628,24 +643,7 @@ const PostOnboardingFlow = () => {
           checkForSchmoozedYouMatches();
           break;
         case 'purchased-items-refetch':
-          if (message.data['purchase_modal_type'] == 'SUCCESS') {
-            setPaymentSuccessData({
-              item_type: message.data['item_type'] as ItemType,
-              title: message.data['title'],
-              showModal: JSON.parse(message.data['show_purchase_modal']),
-              body: message.data['body'],
-            });
-          } else if (
-            message.data['purchase_modal_type'] == 'ERROR' ||
-            message.data['purchase_modal_type'] == 'CANCELLED'
-          ) {
-            setPaymentErrorData({
-              title: message.data['title'],
-              showModal: JSON.parse(message.data['show_purchase_modal']),
-              body: message.data['body'],
-              item_type: message.data['item_type'] as ItemType,
-            });
-          }
+          handlePurchaseItemsRefetch(message);
           break;
         case 'chat':
           handleChatRouting(message.data, true);

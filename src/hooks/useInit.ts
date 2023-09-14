@@ -10,6 +10,7 @@ import { Audio } from 'expo-av';
 import remoteConfig from '@react-native-firebase/remote-config';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 // import UxCam from 'react-native-ux-cam';
+import WebEngage from 'react-native-webengage';
 
 import { useAuth } from './auth';
 
@@ -115,6 +116,7 @@ const useInit = () => {
      * deleted.
      */
     AnalyticsManager.initialize();
+    new WebEngage();
 
     const unsubscribeTokenChange = useAuth.subscribe(
       ({ token }, { token: oldToken }) => {

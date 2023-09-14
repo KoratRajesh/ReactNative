@@ -224,7 +224,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         validityType,
         groupType: selectedPlans[index].sku.groupType,
         product_sku_id: sku.skuId,
-        base_pkan_identifier: plan.id,
+        base_plan_identifier: plan.id,
       });
       setSelectedPlans((prevData) => {
         const newData = [...prevData];
