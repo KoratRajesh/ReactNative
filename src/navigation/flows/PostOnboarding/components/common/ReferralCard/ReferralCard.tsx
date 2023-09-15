@@ -1,4 +1,4 @@
-import { BaseButton, ShareIcon, StyledText } from '@components';
+import { BaseButton, ProgressBar, ShareIcon, StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
 import { View } from 'react-native';
 import appsFlyer from 'react-native-appsflyer';
@@ -17,6 +17,10 @@ const URL_FEMALE =
   'https://res.cloudinary.com/schmooze/image/upload/v1693912023/app-assets/IMG20221009154256_rf5aix.jpg';
 const appsFlyerOptions: Record<string, string> =
   Constants.expoConfig?.extra?.appsFlyerOptions;
+
+const invitedFriendsNum = [0, 1, 2];
+const randomCount = Math.floor(Math.random() * invitedFriendsNum.length);
+const total = invitedFriendsNum.length - 1;
 
 const ReferralCard = ({ variant }: Props) => {
   const backgroundStyles = {
@@ -64,6 +68,20 @@ const ReferralCard = ({ variant }: Props) => {
             Invite 2 friends and get free premium once they join Schmooze
           </StyledText>
         </View>
+      </View>
+      <View style={styles.progressBarWrapper}>
+        <View style={{ flex: 1 }}>
+          <ProgressBar
+            borderColor={colors.transparent}
+            color={colors.steelBlue}
+            progress={
+              invitedFriendsNum[randomCount] == 0
+                ? 10
+                : (invitedFriendsNum[randomCount] / total) * 100
+            }
+          />
+        </View>
+        <StyledText>{invitedFriendsNum[randomCount]}/2</StyledText>
       </View>
       <View style={styles.buttonContainer}>
         <BaseButton
