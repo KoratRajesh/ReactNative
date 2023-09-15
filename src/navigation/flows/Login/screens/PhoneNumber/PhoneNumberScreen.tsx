@@ -39,7 +39,7 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
     showLoginButtons = true;
   }
   return (
-    <ScreenFrame>
+    <ScreenFrame screenName="Phone number screen">
       <LinearGradient
         colors={HEADER_GRADIENT}
         style={[styles.header, headerStyle]}

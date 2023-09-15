@@ -30,7 +30,7 @@ const CountBadge = ({ count }: Props) => {
       <BottomSheet ref={bottomSheetRef}>
         <View style={styles.bottomSheetContent}>
           <FastImage
-            source={require('@images/match-recommendation-screen/schmoozeBadge.webp')}
+            source={require('@images/match-recommendation-screen/GreenSupervibe.webp')}
             style={styles.schmoozedYouBadge}
           />
           <View style={styles.bottomSheetTextWrapper}>

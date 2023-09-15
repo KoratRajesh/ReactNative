@@ -4,7 +4,6 @@ import {
 } from '@react-navigation/native-stack';
 
 import Toast from 'react-native-toast-message';
-import notifee, { AndroidImportance } from '@notifee/react-native';
 import {
   AllChatsScreen,
   ArchivedChatsScreen,
@@ -26,9 +25,7 @@ import {
   LocationBlockerScreen,
   ReactToMatchScreen,
 } from './screens';
-/**
- *
- */
+
 import { ToastProvider, useQueryClient } from '@providers';
 import {
   finishTransaction,
@@ -43,7 +40,7 @@ import * as RNUxcam from 'react-native-ux-cam';
 
 import navigatorOptions from '../navigatorOptions';
 
-import type { PostOnboardingFlowStackParamList } from './types';
+import type { ItemType, PostOnboardingFlowStackParamList } from './types';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   InterventionQueryData,
@@ -57,6 +54,7 @@ import {
   useVerifyPendingAndroidPurchasesMutation,
   useSchmoozedYouMatches,
   usePendingMatches,
+  useFetchAvailableItems,
 } from '@hooks';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { MemeSwipeFUE } from './screens/MemeSwipeFUE';
@@ -68,8 +66,14 @@ import { Modal, Platform } from 'react-native';
 import { InitData, UserProfile } from '@types';
 
 import NetInfo from '@react-native-community/netinfo';
-import { NoInternetBlocker, SchmoozedYouIntroduction } from './components';
+import {
+  NoInternetBlocker,
+  PaymentInvoiceModal,
+  SchmoozedYouIntroduction,
+} from './components';
 import { updateSchmoozedYouMatches } from './utils';
+import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
+import AnimatedLottieView from 'lottie-react-native';
 
 // import { MatchProfile } from '@api/v3/matches/types';
 
@@ -97,6 +101,7 @@ const PostOnboardingFlow = () => {
 
   const schmoozedYouToastCountRef = useRef(0);
   const showMatchToastRef = useRef(false);
+  const errorModalRef = useRef<AnimatedLottieView>(null);
 
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
@@ -117,15 +122,40 @@ const PostOnboardingFlow = () => {
   }, [schmoozedYouList]);
 
   const navigationCheckedforSchmoozedYou = useRef<boolean>(false);
+  const showPaymentModalFromBackground = useRef<boolean>(false);
   const { refetch, data: user } = useUserDetailsQuery();
   // ...
 
   const [isInternetReachable, setIsInternetReachable] = useState(true);
+  const [paymentSuccessData, setPaymentSuccessData] = useState<{
+    title: string;
+    showModal: boolean;
+    item_type: ItemType;
+    body: string;
+  }>({
+    title: '',
+    showModal: false,
+    item_type: '',
+    body: '',
+  });
+  const [paymentErrorData, setPaymentErrorData] = useState<{
+    title: string;
+    showModal: boolean;
+    item_type: ItemType;
+    body: string;
+  }>({
+    title: '',
+    showModal: false,
+    item_type: '',
+    body: '',
+  });
 
   const [showSchmoozedYouIntroduction, setShowSchmoozedYouIntroduction] =
     useState(false);
 
   const { mutate: notificationMutate } = useNotificationReadMutation();
+
+  const { refetch: refetchAvailableItems } = useFetchAvailableItems();
 
   useEffect(() => {
     if (user?.allowUxCamRecording) {
@@ -380,14 +410,6 @@ const PostOnboardingFlow = () => {
   };
   useEffect(() => {
     handlePendingPurchases();
-    notifee.createChannel({
-      id: 'high-priority',
-      name: 'Match and Chat Notifications',
-      sound: 'notif_sound',
-      importance: AndroidImportance.HIGH,
-      bypassDnd: true,
-      vibration: true,
-    });
 
     NotificationHandler({
       onMessage: (message) => {
@@ -403,6 +425,43 @@ const PostOnboardingFlow = () => {
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const handlePurchaseItemsRefetch = useCallback(
+    async (message: FirebaseMessagingTypes.RemoteMessage) => {
+      if (message.data) {
+        if (message.data['purchase_modal_type'] == 'SUCCESS') {
+          setPaymentSuccessData({
+            item_type: message.data['item_type'] as ItemType,
+            title: message.data['title'],
+            showModal: JSON.parse(message.data['show_purchase_modal']),
+            body: message.data['body'],
+          });
+          refetchAvailableItems();
+        } else if (
+          message.data['purchase_modal_type'] == 'ERROR' ||
+          message.data['purchase_modal_type'] == 'CANCELLED'
+        ) {
+          setPaymentErrorData({
+            title: message.data['title'],
+            showModal: JSON.parse(message.data['show_purchase_modal']),
+            body: message.data['body'],
+            item_type: message.data['item_type'] as ItemType,
+          });
+        }
+      }
+    },
+    [refetchAvailableItems]
+  );
+
+  const onErrorModalClose = (groupType) => {
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileOverview',
+      params: {
+        initialCard: groupType,
+      },
+    });
+    setPaymentErrorData({ ...paymentErrorData, showModal: false });
+  };
 
   const handleSupportChatRouting = () => {
     navigation.navigate('ChatMessages', {
@@ -538,6 +597,9 @@ const PostOnboardingFlow = () => {
     } else if (message.data['type']) {
       const type = message.data['type'];
       switch (type) {
+        case 'purchased-items-refetch':
+          handlePurchaseItemsRefetch(message);
+          break;
         case 'schmoozed-you-match':
           showMatchToastRef.current = true;
           await updateMatchesData();
@@ -562,6 +624,12 @@ const PostOnboardingFlow = () => {
       switch (type) {
         case 'chat':
           handleChatRouting(message.data, false);
+          break;
+        case 'purchased-items-refetch':
+          if (showPaymentModalFromBackground.current) {
+            handlePurchaseItemsRefetch(message);
+            showPaymentModalFromBackground.current = false;
+          }
           break;
         case 'supportChat':
           handleSupportChatRouting();
@@ -589,6 +657,9 @@ const PostOnboardingFlow = () => {
           await updateMatchesData();
           navigationCheckedforSchmoozedYou.current = false;
           checkForSchmoozedYouMatches();
+          break;
+        case 'purchased-items-refetch':
+          handlePurchaseItemsRefetch(message);
           break;
         case 'chat':
           handleChatRouting(message.data, true);
@@ -709,6 +780,25 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen component={UGCScreen} name="UGC" />
         </PostOnboardingFlowStack.Navigator>
       </ToastProvider>
+
+      <Modal transparent visible={paymentSuccessData.showModal}>
+        <PaymentInvoiceModal
+          body={paymentSuccessData.body}
+          title={paymentSuccessData.title}
+          type={paymentSuccessData.item_type}
+          onClose={() =>
+            setPaymentSuccessData({ ...paymentSuccessData, showModal: false })
+          }
+        />
+      </Modal>
+      <PaymentErrorModal
+        ref={errorModalRef}
+        errorMessage={paymentErrorData.body}
+        isModalVisible={paymentErrorData.showModal}
+        label="Retry"
+        onClose={() => onErrorModalClose(paymentErrorData.item_type)}
+        onShow={() => errorModalRef.current?.play()}
+      />
       <Modal transparent visible={!isInternetReachable}>
         <NoInternetBlocker />
       </Modal>

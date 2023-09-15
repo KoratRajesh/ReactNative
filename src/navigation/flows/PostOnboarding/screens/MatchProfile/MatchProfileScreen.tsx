@@ -29,7 +29,7 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
   return (
     <ChatRoomIdProvider chatRoomId={matchChatRoomId}>
       <BottomSheetProvider>
-        <ScreenFrame>
+        <ScreenFrame screenName="Chat-Other user profile screen">
           <View style={[styles.wrapper, wrapperStyle]}>
             <Header onBackPress={navigateToPrevScreen} />
             <Card userId={matchId} />

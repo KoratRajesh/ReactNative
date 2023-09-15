@@ -30,6 +30,8 @@ const verifyPurchaseAppstore = async ({
   );
   return {
     success: data.success,
+    status: data.data.status,
+    text: data.data.text,
     purchasedItemsDetails: transformAvailableItemsData(
       data.data.purchased_item_details
     ),
@@ -53,6 +55,8 @@ const verifyPurchasePlaystore = async ({
   );
   return {
     success: data.success,
+    status: data.data.status,
+    text: data.data.text,
     purchasedItemsDetails: transformAvailableItemsData(
       data.data.purchased_item_details
     ),

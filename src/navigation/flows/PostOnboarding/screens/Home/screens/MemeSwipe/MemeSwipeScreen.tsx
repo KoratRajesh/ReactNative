@@ -257,7 +257,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       eventType: EventEnum.FeedScreen,
       eventName: 'Profile Button',
     });
-    navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileOverview',
+      params: { initialCard: 'SUBSCRIPTION' },
+    });
   };
 
   const navigateToMemePreferencesScreen = () => {
@@ -456,6 +459,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       reportOptionsSheetRef.current?.present();
     }, 600);
   };
+
+  useEffect(() => {
+    AnalyticsManager.registerScreen('Feed Screen');
+  }, []);
 
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>

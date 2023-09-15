@@ -320,7 +320,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   return (
     <BottomSheetProvider>
-      <ScreenFrame colors={BACKGROUND}>
+      <ScreenFrame colors={BACKGROUND} screenName="Match Suggestion screen">
         <View style={[styles.wrapper, wrapperStyles]}>
           <View style={styles.headerWrapper}>
             <OutlinedText shadowVariant="sm" variant="h2-pro">

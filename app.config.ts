@@ -20,7 +20,7 @@ const minute =
     : `0${currentDate.getUTCMinutes()}`;
 
 const IS_STAGING = process.env.APP_VARIANT === 'staging';
-const APP_VERSION = '4.1.15';
+const APP_VERSION = '4.1.16';
 const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
@@ -164,14 +164,6 @@ const config: ExpoConfig = {
     '@react-native-google-signin/google-signin',
     'expo-apple-authentication',
     '@react-native-firebase/crashlytics',
-    [
-      'expo-notifications',
-      {
-        icon: './src/assets/images/notif_icon.png',
-        color: '#ffffff',
-        sounds: ['./src/assets/sounds/notif_sound.wav'],
-      },
-    ],
     [
       'expo-contacts',
       {

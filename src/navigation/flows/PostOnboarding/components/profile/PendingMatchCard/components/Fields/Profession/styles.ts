@@ -22,6 +22,8 @@ const styles = StyleSheet.create({
   professionTextWrapper: {
     alignItems: 'flex-start',
     flexDirection: 'column',
+    flexWrap: 'wrap',
+    flex: 1,
     gap: dimensions[1],
     justifyContent: 'center',
   },

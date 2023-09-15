@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { EmitterSubscription, Platform } from 'react-native';
 import {
   ErrorCode,
@@ -71,12 +71,32 @@ const usePurchaseHandler = (
 ) => {
   const { finishTransaction, requestPurchase, requestSubscription } = useIAP();
   const { refetch } = useFetchProducts({});
+  const [isAPendingPayment, setIsAPendingPayment] = useState(false);
 
   const { mutateAsync: playStoreMutation } = useVerifyPurchasePlayStoreMutation(
     {
-      onSuccess: () => {
-        if (onSuccess) {
-          onSuccess();
+      onSuccess: (data) => {
+        const { status, text } = data;
+        switch (status) {
+          case 'PENDING':
+            if (onError) {
+              onError(text, true);
+              setIsAPendingPayment(true);
+            }
+            break;
+          case 'CANCELLED':
+          case 'INVALID':
+            if (onError) {
+              onError(text, false);
+            }
+            break;
+          case 'VERIFIED':
+            if (onSuccess && !isAPendingPayment) {
+              onSuccess();
+            }
+            break;
+          default:
+            break;
         }
         refetch();
       },
@@ -92,7 +112,28 @@ const usePurchaseHandler = (
   );
 
   const { mutateAsync: appStoreMutation } = useVerifyPurchaseAppStoreMutation({
-    onSuccess: () => {
+    onSuccess: (data) => {
+      const { status, text } = data;
+      switch (status) {
+        case 'CANCELLED':
+        case 'INVALID':
+          if (onError) {
+            onError(text, false);
+          }
+          break;
+        case 'PENDING':
+          if (onError) {
+            onError(text, true);
+          }
+          break;
+        case 'VERIFIED':
+          if (onSuccess) {
+            onSuccess();
+          }
+          break;
+        default:
+          break;
+      }
       refetch();
     },
     onError: () => {

@@ -58,7 +58,7 @@ const PermissionsScreen = () => {
   };
 
   return (
-    <ScreenFrame>
+    <ScreenFrame screenName="Onboarding">
       <View style={[styles.wrapper, wrapperStyle]}>
         <OutlinedText shadowVariant="lg" style={styles.title} variant="h2-pro">
           Get the most out of{'\n'}Schmooze

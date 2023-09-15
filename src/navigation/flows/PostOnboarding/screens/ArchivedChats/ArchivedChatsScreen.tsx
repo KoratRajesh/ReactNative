@@ -88,7 +88,7 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
   };
 
   return (
-    <ScreenFrame>
+    <ScreenFrame screenName="Archived chats screen">
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.header}>
           <TopNavIconButton

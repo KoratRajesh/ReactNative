@@ -201,7 +201,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={styles.keyboardAvoidingView}
     >
-      <ScreenFrame shouldCloseKeyboard={false}>
+      <ScreenFrame screenName="Onboarding" shouldCloseKeyboard={false}>
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
           <ProfileProgressBar />
           <View style={styles.metaText}>

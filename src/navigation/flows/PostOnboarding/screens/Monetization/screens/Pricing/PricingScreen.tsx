@@ -278,7 +278,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
   }, [index, selectedPlans]);
 
   return (
-    <ScreenFrame colors={[colors.white, colors.white]}>
+    <ScreenFrame
+      colors={[colors.white, colors.white]}
+      screenName="Pricing screen"
+    >
       <View style={styles.wrapper}>
         <Carousel
           ref={carouselRef}
@@ -414,6 +417,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         ref={errorLottieRef}
         errorMessage={errorMessage as string}
         isModalVisible={errorModalVisivle}
+        label="Retry"
         onShow={() => errorLottieRef.current?.play()}
         onClose={() => {
           logErrorEvents('Retry Button', {

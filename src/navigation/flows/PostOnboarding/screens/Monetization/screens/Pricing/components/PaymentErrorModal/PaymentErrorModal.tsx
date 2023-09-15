@@ -8,7 +8,7 @@ import { BaseButton, StyledText } from '@components';
 import { colors } from '@foundation';
 
 const PaymentErrorModal = forwardRef<AnimatedLottieView, Props>(
-  ({ isModalVisible, onClose, onShow, errorMessage }, lottieRef) => {
+  ({ isModalVisible, onClose, onShow, errorMessage, label }, lottieRef) => {
     return (
       <Modal transparent visible={isModalVisible} onShow={onShow}>
         <View style={styles.wrapper}>
@@ -33,7 +33,7 @@ const PaymentErrorModal = forwardRef<AnimatedLottieView, Props>(
               </StyledText>
             </View>
             <View style={{ width: '100%' }}>
-              <BaseButton label="Retry" onPress={onClose} />
+              <BaseButton label={label} onPress={onClose} />
             </View>
           </View>
         </View>

@@ -72,7 +72,7 @@ const MemeVibeScreen = ({ navigation }: Props) => {
 
   return (
     <ToastProvider toastComponent={Toast}>
-      <ScreenFrame>
+      <ScreenFrame screenName="Memevibe screen">
         <View style={[styles.wrapper, wrapperStyle]}>
           <View style={styles.headerRow}>
             <View style={styles.title}>

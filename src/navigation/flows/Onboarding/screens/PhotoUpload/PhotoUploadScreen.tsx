@@ -244,7 +244,7 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
 
   return (
     <BottomSheetProvider>
-      <ScreenFrame>
+      <ScreenFrame screenName="Onboarding">
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
           <ProfileProgressBar />
           <View style={styles.metaText}>

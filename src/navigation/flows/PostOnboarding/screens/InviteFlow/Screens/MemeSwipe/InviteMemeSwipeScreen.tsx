@@ -99,7 +99,10 @@ const InviteMemeSwipeScreen = ({ navigation, route }: Props) => {
   };
 
   const navigateToProfileScreen = () => {
-    navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileOverview',
+      params: { initialCard: 'SUBSCRIPTION' },
+    });
   };
 
   return (

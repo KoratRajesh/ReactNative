@@ -19,7 +19,7 @@ import {
   NoSchmoozedYouMatchesLayer,
 } from './components';
 import { FlashList } from '@shopify/flash-list';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { data, isFetchingNextPage } = useSchmoozedYouMatches();
@@ -38,7 +38,10 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const goToProfileScreen = () => {
-    navigation.navigate('UserProfile', { screen: 'UserProfileOverview' });
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileOverview',
+      params: { initialCard: 'SUBSCRIPTION' },
+    });
   };
 
   const goToSettingsScreen = () => {
@@ -92,11 +95,13 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         .slice(0, 12)
         .map((item) => item.matchSuggestion);
     } else {
-      console.log('matchList', matchList);
       return matchList.map((item) => item.matchSuggestion);
     }
   }, [matchList]);
-  console.log({ asasa: matchList.length });
+
+  useEffect(() => {
+    AnalyticsManager.registerScreen('SchmoozedYou Matches Screen');
+  }, []);
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
