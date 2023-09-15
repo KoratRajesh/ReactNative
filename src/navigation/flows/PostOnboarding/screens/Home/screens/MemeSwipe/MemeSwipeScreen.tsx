@@ -287,15 +287,16 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       });
       forceUpdateRef.current?.present();
     }
+  }, [forceUpdate]);
+
+  useEffect(() => {
     if (user?.shouldForceVerify) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.ForceVerifyProfilePrompt,
         eventName: 'Appeared',
       });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [forceUpdate]);
-
+  }, [user?.shouldForceVerify]);
   const { data: ugcUser } = useFetchMemeOfficerData({
     select: (data) => data.ugcUser,
   });

@@ -58,7 +58,7 @@ import {
   useSchmoozedYouMatches,
   usePendingMatches,
 } from '@hooks';
-import { AnalyticsManager, NotificationManager } from '@managers';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { MemeSwipeFUE } from './screens/MemeSwipeFUE';
 import Monetization from './screens/Monetization';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
@@ -197,6 +197,10 @@ const PostOnboardingFlow = () => {
                   };
                 }
               );
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.SchmoozedYouTooltip,
+                eventName: 'appeared',
+              });
               setShowSchmoozedYouIntroduction(true);
               initMutate({
                 schmoozedYouIntroductionShown: true,
@@ -234,6 +238,10 @@ const PostOnboardingFlow = () => {
             !(route.name === 'Home' && route.state?.index == 1) &&
             !notShowSuccessToast.includes(route.name)
           ) {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.SchmoozedYouSnackbar,
+              eventName: 'appeared',
+            });
             Toast.show({
               props: {
                 profilePicUrl:
@@ -242,6 +250,10 @@ const PostOnboardingFlow = () => {
                 name: schmoozedYouMatchList[0].matchSuggestion.otherUserProfile
                   .firstName,
                 onPressView: () => {
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.SchmoozedYouSnackbar,
+                    eventName: 'clicked view profile',
+                  });
                   onPressToastViewProfile();
                 },
               },
@@ -707,6 +719,10 @@ const PostOnboardingFlow = () => {
       >
         <SchmoozedYouIntroduction
           onPressSchmoozeTab={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.SchmoozedYouTooltip,
+              eventName: 'Tapped on Heart',
+            });
             setShowSchmoozedYouIntroduction(false);
             Toast.hide();
             navigation.navigate('Home', {

@@ -6174,6 +6174,11 @@ ini@^1.3.4, ini@~1.3.0:
   resolved "https://registry.yarnpkg.com/ini/-/ini-1.3.8.tgz#a29da425b48806f34767a4efce397269af28432c"
   integrity sha512-JV/yugV2uzW5iMRSiZAyDtQd+nxtUnjeLt0acNdw98kKLrvuRVyB80tsREOE7yvGVgalhZ6RNXCmEHkUKBKxew==
 
+instabug-reactnative@^11.13.0:
+  version "11.13.0"
+  resolved "https://registry.yarnpkg.com/instabug-reactnative/-/instabug-reactnative-11.13.0.tgz#9be90661547a976a90287b952a5d144fbd77935f"
+  integrity sha512-e9/J5c7bPqEhiifC8Rj7t4N3MPpXqXrgFnyufnq5BZdr3b82Aq6odiBfyqr6Vy1i0YIkCNsmHrD7ozQu08R1VA==
+
 internal-ip@4.3.0:
   version "4.3.0"
   resolved "https://registry.yarnpkg.com/internal-ip/-/internal-ip-4.3.0.tgz#845452baad9d2ca3b69c635a137acb9a0dad0907"

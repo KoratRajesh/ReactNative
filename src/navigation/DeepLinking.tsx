@@ -4,6 +4,7 @@ import * as Linking from 'expo-linking';
 import Constants from 'expo-constants';
 
 import { PostOnboardingFlowRoute } from './flows';
+import Instabug from 'instabug-reactnative';
 
 interface Props {
   children: ReactNode;
@@ -26,7 +27,12 @@ const linking = {
 
 const DeepLinking = ({ children }: Props) => {
   return (
-    <NavigationContainer linking={linking}>{children}</NavigationContainer>
+    <NavigationContainer
+      linking={linking}
+      onStateChange={Instabug.onStateChange}
+    >
+      {children}
+    </NavigationContainer>
   );
 };
 
