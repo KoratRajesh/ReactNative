@@ -57,6 +57,15 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Back button',
+      properties: {
+        index_of_match: route.params.indexOfMatch,
+        screen: 'SchmoozedYou',
+        other_user_id: localMatchData?.otherUserProfile?.userId,
+      },
+    });
   };
   const { mutate: initMutate } = useInitDataMutation();
   const actionRef = useRef<string>('');

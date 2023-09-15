@@ -53,9 +53,19 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   };
 
   const navigateToMatchScreen = useCallback(
-    (item) => {
+    (item, index) => {
       navigation.navigate('ReactToMatch', {
         item,
+        indexOfMatch: index,
+      });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchesTab,
+        eventName: 'Match card',
+        properties: {
+          index_of_match: index,
+          screen: 'SchmoozedYou',
+          other_user_id: item.otherUserProfile.userId,
+        },
       });
     },
     [navigation]
@@ -68,8 +78,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   };
 
   const renderMatch = useCallback(
-    ({ item }) => (
-      <Pressable onPress={() => navigateToMatchScreen(item)}>
+    ({ item, index }) => (
+      <Pressable onPress={() => navigateToMatchScreen(item, index)}>
         <MatchItem item={item} />
       </Pressable>
     ),

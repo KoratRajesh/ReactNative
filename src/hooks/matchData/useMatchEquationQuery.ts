@@ -29,14 +29,13 @@ const useMatchEquationQuery = <T = QueryData>({
 
   const matchEquationQuery = useQuery({
     queryKey: QueryKeyGenerator.MatchEquation(),
-    queryFn: async ({ signal }) => {
+    queryFn: async () => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
       const { equation } = await getMatchEquation({
         authToken,
-        abortSignal: signal,
       });
       return { equation };
     },

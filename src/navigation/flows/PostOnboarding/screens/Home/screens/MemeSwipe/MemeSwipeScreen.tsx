@@ -66,8 +66,8 @@ import { useIsFocused } from '@react-navigation/native';
 import { addScreenshotListener } from 'react-native-detector';
 
 import { RejectedVerificationModal } from './components';
-import appsFlyer from 'react-native-appsflyer';
 import { ForceUpdateIntervention } from '@navigation/flows/PostOnboarding/interventions';
+import { primitiveStorage } from '@storage';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -726,6 +726,9 @@ const ContentContainer = ({
         }
       );
       if (user?.gender === 'Female') {
+        AnalyticsManager.registerAppsflyerEventForAttribution(
+          'Female First Meme Swipe'
+        );
         AnalyticsManager.registerAdsEvent('female_first_meme_swipe');
         mutateAsync({
           adEvents: {
@@ -748,6 +751,64 @@ const ContentContainer = ({
             };
           }
         );
+      }
+    }
+
+    if (config && !config.adEvents['10 Meme Swipes']) {
+      const swipeCount = primitiveStorage.getNumber('swipeCount') ?? 0;
+      if (swipeCount >= 10) {
+        AnalyticsManager.registerAppsflyerEventForAttribution('10 Meme Swipes');
+        AnalyticsManager.registerAdsEvent('10_meme_swipes');
+        mutateAsync({
+          adEvents: {
+            ...config.adEvents,
+            '10 Meme Swipes': true,
+          },
+        });
+        queryClient.setQueryData(
+          QueryKeyGenerator.InitData(),
+          (prev: InitData) => {
+            return {
+              ...prev,
+              userAppConfig: {
+                ...prev.userAppConfig,
+                adEvents: {
+                  ...prev.userAppConfig.adEvents,
+                  '10 Meme Swipes': true,
+                },
+              },
+            };
+          }
+        );
+        if (user?.gender === 'Female') {
+          AnalyticsManager.registerAppsflyerEventForAttribution(
+            'Female 10 Meme Swipes'
+          );
+          AnalyticsManager.registerAdsEvent('female_10_meme_swipes');
+          mutateAsync({
+            adEvents: {
+              ...config.adEvents,
+              'Female 10 Meme Swipes': true,
+            },
+          });
+          queryClient.setQueryData(
+            QueryKeyGenerator.InitData(),
+            (prev: InitData) => {
+              return {
+                ...prev,
+                userAppConfig: {
+                  ...prev.userAppConfig,
+                  adEvents: {
+                    ...prev.userAppConfig.adEvents,
+                    'Female 10 Meme Swipes': true,
+                  },
+                },
+              };
+            }
+          );
+        }
+      } else {
+        primitiveStorage.set('swipeCount', swipeCount + 1);
       }
     }
   };
@@ -782,25 +843,6 @@ const ContentContainer = ({
     data: MemeSwipeableItem | PromoSwipeableItem;
     shownAt: Date;
   }) => {
-    if (config && !config.appsflyerPostbackSent) {
-      appsFlyer.logEvent('first_meme_swipe', {});
-      mutateAsync({
-        appsflyerPostbackSent: true,
-      });
-      queryClient.setQueryData(
-        QueryKeyGenerator.InitData(),
-        (prevData: InitData) => {
-          return {
-            ...prevData,
-            userAppConfig: {
-              ...prevData.userAppConfig,
-              appsflyerPostbackSent: true,
-            },
-          };
-        }
-      );
-    }
-
     registerAdEventForMemeSwipe();
 
     const time =

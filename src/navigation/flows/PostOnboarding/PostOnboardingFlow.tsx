@@ -4,7 +4,7 @@ import {
 } from '@react-navigation/native-stack';
 
 import Toast from 'react-native-toast-message';
-
+import notifee, { AndroidImportance } from '@notifee/react-native';
 import {
   AllChatsScreen,
   ArchivedChatsScreen,
@@ -26,9 +26,7 @@ import {
   LocationBlockerScreen,
   ReactToMatchScreen,
 } from './screens';
-/**
- *
- */
+
 import { ToastProvider, useQueryClient } from '@providers';
 import {
   finishTransaction,
@@ -400,6 +398,15 @@ const PostOnboardingFlow = () => {
   };
   useEffect(() => {
     handlePendingPurchases();
+    notifee.createChannel({
+      id: 'high-priority',
+      name: 'Match and Chat Notifications',
+      sound: 'notif_sound',
+      importance: AndroidImportance.HIGH,
+      bypassDnd: true,
+      vibration: true,
+    });
+
     NotificationHandler({
       onMessage: (message) => {
         handleOnMessage(message);

@@ -8,7 +8,7 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
-import { ContactsTile, NotificationsTile } from './components';
+import { ContactsTile, MediaTile, NotificationsTile } from './components';
 
 import { useFinishOnboardingHandler } from '../../providers';
 import {
@@ -74,6 +74,8 @@ const PermissionsScreen = () => {
             <NotificationsTile />
             <View style={styles.divider} />
             <ContactsTile />
+            <View style={styles.divider} />
+            <MediaTile />
           </InnerShadowView>
 
           <BaseButton label="Start Schmoozing" onPress={onPressSchmooze} />
