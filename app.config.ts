@@ -171,6 +171,14 @@ const config: ExpoConfig = {
       },
     ],
     [
+      'expo-notifications',
+      {
+        icon: './src/assets/images/notif_icon.png',
+        color: '#FFFFFF',
+        sounds: ['./src/assets/sounds/notif_sound.wav'],
+      },
+    ],
+    [
       'react-native-iap',
       {
         paymentProvider: 'Play Store', // play ...
