@@ -125,6 +125,7 @@ const PostOnboardingFlow = () => {
   }, [schmoozedYouList]);
 
   const navigationCheckedforSchmoozedYou = useRef<boolean>(false);
+  const showPaymentModalFromBackground = useRef<boolean>(false);
   const { refetch, data: user } = useUserDetailsQuery();
   // ...
 
@@ -613,7 +614,10 @@ const PostOnboardingFlow = () => {
           handleChatRouting(message.data, false);
           break;
         case 'purchased-items-refetch':
-          handlePurchaseItemsRefetch(message);
+          if (showPaymentModalFromBackground.current) {
+            handlePurchaseItemsRefetch(message);
+            showPaymentModalFromBackground.current = false;
+          }
           break;
         case 'supportChat':
           handleSupportChatRouting();
