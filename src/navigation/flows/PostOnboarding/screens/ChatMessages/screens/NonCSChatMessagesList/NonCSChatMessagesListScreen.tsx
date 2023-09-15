@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
 import {
@@ -103,7 +103,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     () =>
       navigation.addListener('beforeRemove', (e) => {
         // Prevent default behavior of leaving the screen
-        console.log('before remove', e);
+        // console.log('before remove', e);
         if (
           e.data.action.type === 'GO_BACK' &&
           route.params.fromSchmoozedYou &&
@@ -111,12 +111,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         ) {
           checkRef.current = false;
           console.log('removing');
+          if (Platform.OS === 'android') e.preventDefault();
           navigation.dispatch(StackActions.pop(2));
         } else if (
           e.data.action.type === 'POP' &&
           route.params.fromSchmoozedYou &&
           checkRef.current
         ) {
+          console.log('removing 2');
           checkRef.current = false;
           e.preventDefault();
           navigation.dispatch(StackActions.pop(2));

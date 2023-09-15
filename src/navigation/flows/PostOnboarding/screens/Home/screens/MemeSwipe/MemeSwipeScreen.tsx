@@ -287,6 +287,13 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       });
       forceUpdateRef.current?.present();
     }
+    if (user?.shouldForceVerify) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ForceVerifyProfilePrompt,
+        eventName: 'Appeared',
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [forceUpdate]);
 
   const { data: ugcUser } = useFetchMemeOfficerData({
@@ -581,7 +588,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         <PhotoRejectedModal
           onClickEdit={() => {
             AnalyticsManager.logEvent({
-              eventType: EventEnum.VerificationFailedPrompt,
+              eventType: EventEnum.ForceVerifyProfilePrompt,
               eventName: 'Edit Profile Button',
             });
             navigation.navigate('UserProfile', {

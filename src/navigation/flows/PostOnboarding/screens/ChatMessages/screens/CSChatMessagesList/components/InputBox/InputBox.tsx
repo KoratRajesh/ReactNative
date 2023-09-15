@@ -43,7 +43,7 @@ const InputBox = ({ chatRoomId }: Props) => {
       );
       Logger.error({ error });
 
-      throw error;
+      // throw error;
     }
 
     if (!userId) {
@@ -51,13 +51,13 @@ const InputBox = ({ chatRoomId }: Props) => {
         'Cannot send message since self user ID is not available.'
       );
       Logger.error({ error });
-      throw error;
+      // throw error;
     }
 
     const message = hasReply
       ? createTextMessage({
           content: messageText,
-          senderId: userId,
+          senderId: userId ?? 0,
           type: 'textReply',
           reply: replyDetails.message as
             | TextMessage
@@ -66,11 +66,11 @@ const InputBox = ({ chatRoomId }: Props) => {
         })
       : createTextMessage({
           content: messageText,
-          senderId: userId,
+          senderId: userId ?? 0,
           type: 'text',
         });
 
-    mutate({ chatRoomId, message });
+    mutate({ chatRoomId: chatRoomId ?? '', message });
   };
 
   const sendImage = (localImagePath: string) => {

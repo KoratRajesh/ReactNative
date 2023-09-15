@@ -124,4 +124,12 @@ export enum EventEnum {
 
   // Catfish Alert Popup
   CatfishAlertPopup = 'Catfish Alert Popup',
+
+  // Interventions
+  ForceVerifyProfilePrompt = 'Force Verify Profile Prompt',
+  NotificationInterventionPrompt = 'Notification Intervention Prompt',
+  SchmoozedYouTooltip = 'Schmoozed You Tooltip',
+  VerifyProfilePrompt = 'Verify Profile Prompt',
+  SchmoozedYouSnackbar = 'Schmoozed You Snackbar',
+  EditProfileInterventionPrompt = 'Edit Profile Intervention Prompt',
 }

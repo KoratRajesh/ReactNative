@@ -226,7 +226,8 @@ const PostOnboardingFlow = () => {
               };
             }
           );
-          const { routes } = navigation.getState();
+          const routes = navigation.getState().routes ?? [];
+          if (!routes || routes.length == 0) return;
           schmoozedYouToastCountRef.current += 1;
           const route = routes[routes.length - 1];
           if (
