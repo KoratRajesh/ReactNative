@@ -37,6 +37,7 @@ const RatingReviewAnswerContent = ({
       status: 'NO',
       reason: reason,
     });
+    onPressBack();
   };
 
   const { mutate } = useRatingReviewMutation({});
