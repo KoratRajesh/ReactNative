@@ -115,8 +115,16 @@ const HomeScreen = ({ navigation }: Props) => {
 
   const { userRegion } = useLocation();
 
-  const onPressBack = () => {
-    textReviewRef.current?.dismiss();
+  const onPressBack = (shouldDismiss: boolean) => {
+    if (shouldDismiss) {
+      ratingReviewRef.current?.dismiss();
+    }
+    setTimeout(
+      () => {
+        textReviewRef.current?.dismiss();
+      },
+      shouldDismiss ? 500 : 0
+    );
   };
 
   const checkWhitelistedRouting = useCallback(() => {

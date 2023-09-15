@@ -15,7 +15,7 @@ const RatingReviewAnswerContent = ({
   onPressBack,
   reason,
 }: {
-  onPressBack: () => void;
+  onPressBack: (boolean) => void;
   reason: string;
 }) => {
   const [answer, setAnswer] = useState('');
@@ -37,7 +37,7 @@ const RatingReviewAnswerContent = ({
       status: 'NO',
       reason: reason,
     });
-    onPressBack();
+    onPressBack(true);
   };
 
   const { mutate } = useRatingReviewMutation({});
@@ -56,7 +56,10 @@ const RatingReviewAnswerContent = ({
           gap: dimensions[3],
         }}
       >
-        <TopNavIconButton icon={<BackWithShaftIcon />} onPress={onPressBack} />
+        <TopNavIconButton
+          icon={<BackWithShaftIcon />}
+          onPress={() => onPressBack(false)}
+        />
         <StyledText variant="h4">{`What didn't work for you?`}</StyledText>
       </View>
       <TextArea
