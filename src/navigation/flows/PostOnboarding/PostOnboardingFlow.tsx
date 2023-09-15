@@ -4,7 +4,6 @@ import {
 } from '@react-navigation/native-stack';
 
 import Toast from 'react-native-toast-message';
-import notifee, { AndroidImportance } from '@notifee/react-native';
 import {
   AllChatsScreen,
   ArchivedChatsScreen,
@@ -398,14 +397,6 @@ const PostOnboardingFlow = () => {
   };
   useEffect(() => {
     handlePendingPurchases();
-    notifee.createChannel({
-      id: 'high-priority',
-      name: 'Match and Chat Notifications',
-      sound: 'notif_sound',
-      importance: AndroidImportance.HIGH,
-      bypassDnd: true,
-      vibration: true,
-    });
 
     NotificationHandler({
       onMessage: (message) => {
@@ -422,31 +413,32 @@ const PostOnboardingFlow = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handlePurchaseItemsRefetch = async (
-    message: FirebaseMessagingTypes.RemoteMessage
-  ) => {
-    if (message.data) {
-      if (message.data['purchase_modal_type'] == 'SUCCESS') {
-        setPaymentSuccessData({
-          item_type: message.data['item_type'] as ItemType,
-          title: message.data['title'],
-          showModal: JSON.parse(message.data['show_purchase_modal']),
-          body: message.data['body'],
-        });
-        refetchAvailableItems();
-      } else if (
-        message.data['purchase_modal_type'] == 'ERROR' ||
-        message.data['purchase_modal_type'] == 'CANCELLED'
-      ) {
-        setPaymentErrorData({
-          title: message.data['title'],
-          showModal: JSON.parse(message.data['show_purchase_modal']),
-          body: message.data['body'],
-          item_type: message.data['item_type'] as ItemType,
-        });
+  const handlePurchaseItemsRefetch = useCallback(
+    async (message: FirebaseMessagingTypes.RemoteMessage) => {
+      if (message.data) {
+        if (message.data['purchase_modal_type'] == 'SUCCESS') {
+          setPaymentSuccessData({
+            item_type: message.data['item_type'] as ItemType,
+            title: message.data['title'],
+            showModal: JSON.parse(message.data['show_purchase_modal']),
+            body: message.data['body'],
+          });
+          refetchAvailableItems();
+        } else if (
+          message.data['purchase_modal_type'] == 'ERROR' ||
+          message.data['purchase_modal_type'] == 'CANCELLED'
+        ) {
+          setPaymentErrorData({
+            title: message.data['title'],
+            showModal: JSON.parse(message.data['show_purchase_modal']),
+            body: message.data['body'],
+            item_type: message.data['item_type'] as ItemType,
+          });
+        }
       }
-    }
-  };
+    },
+    [refetchAvailableItems]
+  );
 
   const onErrorModalClose = (groupType) => {
     navigation.navigate('UserProfile', {
@@ -778,6 +770,7 @@ const PostOnboardingFlow = () => {
 
       <Modal transparent visible={paymentSuccessData.showModal}>
         <PaymentInvoiceModal
+          body={paymentSuccessData.body}
           title={paymentSuccessData.title}
           type={paymentSuccessData.item_type}
           onClose={() =>
