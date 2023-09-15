@@ -80,7 +80,7 @@ const LocationBlockerScreen = () => {
               icon={<BellIcon />}
               isDisabled={isDisabled ? !!registeredInterest : false}
               isLoading={isLoading}
-              label={registeredInterest ? 'Will notify' : 'Notify me'}
+              label={registeredInterest ? 'Will notify' : "We'll let you know"}
               onPress={async () => {
                 setIsLoading(true);
 
