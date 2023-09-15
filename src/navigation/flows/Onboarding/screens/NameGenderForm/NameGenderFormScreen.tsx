@@ -64,7 +64,7 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
   };
 
   return (
-    <ScreenFrame>
+    <ScreenFrame screenName="Onboarding">
       <View style={[styles.contentWrapper, contentWrapperStyle]}>
         <ProfileProgressBar />
         <View style={styles.metaText}>

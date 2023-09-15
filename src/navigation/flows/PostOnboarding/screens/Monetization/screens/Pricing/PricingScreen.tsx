@@ -278,7 +278,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
   }, [index, selectedPlans]);
 
   return (
-    <ScreenFrame colors={[colors.white, colors.white]}>
+    <ScreenFrame
+      colors={[colors.white, colors.white]}
+      screenName="Pricing screen"
+    >
       <View style={styles.wrapper}>
         <Carousel
           ref={carouselRef}

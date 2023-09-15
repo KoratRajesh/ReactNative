@@ -97,6 +97,10 @@ const ChatListScreen = ({ navigation }: Props) => {
     navigation.navigate('ArchivedChats');
   };
 
+  useEffect(() => {
+    AnalyticsManager.registerScreen('Chatlist screen');
+  });
+
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
       <View style={styles.header}>

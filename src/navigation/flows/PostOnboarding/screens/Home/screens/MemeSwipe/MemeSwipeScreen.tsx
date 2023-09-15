@@ -452,6 +452,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     }, 600);
   };
 
+  useEffect(() => {
+    AnalyticsManager.registerScreen('Feed Screen');
+  }, []);
+
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
       <View style={[styles.wrapper, wrapperStyle]}>

@@ -38,7 +38,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
   };
 
   return (
-    <ScreenFrame>
+    <ScreenFrame screenName="Onboarding">
       <View
         style={{ paddingTop: 100, paddingHorizontal: 20, gap: 24, flex: 1 }}
       >

@@ -4,6 +4,8 @@ import styles from './styles';
 
 import type { Props } from './types';
 import { Keyboard } from 'react-native';
+import { useEffect } from 'react';
+import { AnalyticsManager } from '@managers';
 
 // TODO: Extract into design tokens after finalizing UI.
 const DEFAULT_BACKGROUND_GRADIENT = ['#CDE7F9', '#9FD2F4'];
@@ -12,6 +14,7 @@ const ScreenFrame = ({
   children,
   colors = DEFAULT_BACKGROUND_GRADIENT,
   shouldCloseKeyboard = true,
+  screenName,
 }: Props) => {
   const handleSetResponders = () => {
     if (shouldCloseKeyboard) {
@@ -19,6 +22,11 @@ const ScreenFrame = ({
     }
     return false;
   };
+  useEffect(() => {
+    if (screenName) {
+      AnalyticsManager.registerScreen(screenName);
+    }
+  }, [screenName]);
   return (
     <LinearGradient
       colors={colors}

@@ -293,7 +293,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   return (
     <BottomSheetProvider>
-      <ScreenFrame shouldCloseKeyboard={false}>
+      <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>
         <View style={[styles.wrapper, wrapperStyle]}>
           <View style={styles.headerWrapper}>
             <MessagesPageHeader

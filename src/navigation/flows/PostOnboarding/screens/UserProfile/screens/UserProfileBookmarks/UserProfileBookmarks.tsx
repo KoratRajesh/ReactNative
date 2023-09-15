@@ -85,7 +85,7 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
   return (
     <BottomSheetProvider>
       <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
-        <ScreenFrame>
+        <ScreenFrame screenName="Bookmarked Memes Screen">
           <View style={[styles.wrapper, wrapperStyles]}>
             <View style={styles.headerWrapper}>
               <TopNavIconButton

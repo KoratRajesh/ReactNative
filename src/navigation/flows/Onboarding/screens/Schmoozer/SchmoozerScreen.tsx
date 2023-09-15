@@ -27,7 +27,7 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
   };
 
   return (
-    <ScreenFrame>
+    <ScreenFrame screenName="Onboarding">
       <View style={[styles.contentWrapper, contentWrapperStyle]}>
         <View style={styles.metaText}>
           <StyledText variant="h1">You are awesome</StyledText>

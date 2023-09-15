@@ -91,7 +91,7 @@ const MatchSuccessModal = ({
   const { matchId, matchProfilePicUrl, matchName } = routeParams;
 
   return (
-    <ScreenFrame colors={background_gradient}>
+    <ScreenFrame colors={background_gradient} screenName="Match Success screen">
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.headerWrapper}>
           <TopNavIconButton
