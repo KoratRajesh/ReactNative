@@ -26,15 +26,17 @@ const PhotoDump = ({ photos, name, index, onFocused, reactToMatch }: Props) => {
   }, []);
 
   const onPressSend = (message: string) => {
-    const { photoUrl, userMediaId } = visibleItems[0];
-    reactToMatch({
-      complimentedOnAsset: {
-        id: userMediaId ?? 0,
-        url: photoUrl,
-      },
-      message,
-      section: 'PHOTO_DUMP',
-    });
+    if (visibleItems[0]) {
+      const { photoUrl, userMediaId } = visibleItems[0];
+      reactToMatch({
+        complimentedOnAsset: {
+          id: userMediaId ?? 0,
+          url: photoUrl ?? '',
+        },
+        message,
+        section: 'PHOTO_DUMP',
+      });
+    }
   };
 
   useEffect(() => {

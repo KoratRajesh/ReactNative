@@ -27,9 +27,9 @@ const Prompt = ({ answer, name, prompt, onFocused, reactToMatch }: Props) => {
       <StyledText variant="h4">{`${name}'s prompt`}</StyledText>
       <View style={styles.promptWrapper}>
         <StyledText style={styles.answer} variant="b2-m">
-          {answer}
+          {prompt}
         </StyledText>
-        <StyledText variant="h4">{prompt}</StyledText>
+        <StyledText variant="h4">{answer}</StyledText>
       </View>
 
       <View style={styles.compliment}>
