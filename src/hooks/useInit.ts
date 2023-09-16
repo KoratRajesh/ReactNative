@@ -61,6 +61,8 @@ const useInit = () => {
     token: '961d09bf1b0657085b7329461bcb8156',
     invocationEvents: [InvocationEvent.shake],
   });
+  Instabug.setTrackUserSteps(true);
+  Instabug.setSessionProfilerEnabled(true);
   Instabug.setWelcomeMessageMode(WelcomeMessageMode.disabled);
   APM.setEnabled(true);
   APM.setNetworkEnabledIOS(true);

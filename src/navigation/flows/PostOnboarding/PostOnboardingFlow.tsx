@@ -74,6 +74,7 @@ import {
 import { updateSchmoozedYouMatches } from './utils';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
 import AnimatedLottieView from 'lottie-react-native';
+import Instabug from 'instabug-reactnative';
 
 // import { MatchProfile } from '@api/v3/matches/types';
 
@@ -173,6 +174,7 @@ const PostOnboardingFlow = () => {
   useEffect(() => {
     if (user?.userId ?? 0 > 0) {
       RNUxcam.default.setUserIdentity((user?.userId ?? 0).toString());
+      Instabug.setUserData((user?.userId ?? -1).toString());
       AnalyticsManager.setInviteLink(user?.userId ?? 0);
     }
   }, [user?.userId]);
@@ -260,7 +262,9 @@ const PostOnboardingFlow = () => {
               };
             }
           );
-          const routes = navigation.getState().routes ?? [];
+          const routes = navigation.getState()
+            ? navigation.getState().routes
+            : [];
           if (!routes || routes.length == 0) return;
           schmoozedYouToastCountRef.current += 1;
           const route = routes[routes.length - 1];
@@ -474,7 +478,9 @@ const PostOnboardingFlow = () => {
 
     if (checkForOpenChatroom) {
       const state = navigation.getState();
-
+      if (!state) {
+        return;
+      }
       const { name, params } = state.routes[state.routes.length - 1] as any;
 
       if (
