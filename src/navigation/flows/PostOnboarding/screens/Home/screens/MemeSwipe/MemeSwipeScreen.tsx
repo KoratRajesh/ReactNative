@@ -267,13 +267,13 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   };
 
   const navigateToMemeProfile = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FeedScreen,
-      eventName: 'My Memes',
-    });
     navigation.navigate('UGC', {
       screen: 'MemeProfile',
       params: { canGoBack: true },
+    });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FeedScreen,
+      eventName: 'My Memes',
     });
   };
 
