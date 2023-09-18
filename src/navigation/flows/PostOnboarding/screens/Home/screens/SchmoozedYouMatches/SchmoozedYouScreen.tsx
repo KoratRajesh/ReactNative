@@ -1,25 +1,28 @@
+import { useCallback, useEffect, useMemo } from 'react';
 import { View, Pressable } from 'react-native';
-import styles from './sstyles';
-import { useSchmoozedYouMatches } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FlashList } from '@shopify/flash-list';
+
+import styles from './sstyles';
+
+import { useSchmoozedYouMatches } from '@hooks';
 import { colors, dimensions } from '@foundation';
-import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { HeaderProfileButton } from '../../components';
 import {
   OutlinedText,
   PreferenceIcon,
   Show,
   TopNavIconButton,
 } from '@components';
+
+import type { Props } from './types';
+import { HeaderProfileButton } from '../../components';
 import CountBadge from './components/CountBadge';
 import {
   MatchItem,
   MoreMatchesCard,
   NoSchmoozedYouMatchesLayer,
 } from './components';
-import { FlashList } from '@shopify/flash-list';
-import { useCallback, useEffect, useMemo } from 'react';
 
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { data, isFetchingNextPage } = useSchmoozedYouMatches();
