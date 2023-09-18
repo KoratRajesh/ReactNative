@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Linking } from 'react-native';
+import { AppState, Linking } from 'react-native';
 import * as MediaLibrary from 'expo-media-library';
 import Tile from './Tile';
 
@@ -20,6 +20,13 @@ const MediaTile = () => {
       }
     };
     getCurrentStatus();
+    const subscription = AppState.addEventListener('change', (status) => {
+      if (status === 'active') {
+        getCurrentStatus();
+      }
+    });
+
+    return subscription.remove;
   }, []);
 
   const changeMediaPreference = async (isEnabled: boolean) => {
@@ -29,8 +36,9 @@ const MediaTile = () => {
       // Only perform the work (requesting permissions) if the switch is enabled.
       if (isEnabled) {
         const { status, canAskAgain } =
-          await MediaLibrary.requestPermissionsAsync();
-        if (status === 'denied' && canAskAgain) {
+          await MediaLibrary.getPermissionsAsync();
+        console.log(status, canAskAgain);
+        if (status === 'undetermined' && canAskAgain) {
           await MediaLibrary.requestPermissionsAsync();
         } else {
           await Linking.openSettings();
