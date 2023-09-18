@@ -15,7 +15,8 @@ import { getMemeFromGallery } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { CreatorInfo } from '@navigation/flows/PostOnboarding/screens/UGC/components';
 import { useFetchInitData } from '@hooks';
-
+import { useNavigation } from '@react-navigation/native';
+import { NavigationProp } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/types';
 const MemeOfficerCard = ({
   user,
   navigateToCreateHandle,
@@ -23,6 +24,8 @@ const MemeOfficerCard = ({
   navigateToMemeProfile,
   parent = 'user profile',
 }: Props) => {
+  const navigation = useNavigation<NavigationProp>();
+
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
@@ -68,6 +71,8 @@ const MemeOfficerCard = ({
   const onPressCard = () => {
     if (showButton) {
       navigateToMemeProfile();
+    } else if (!config?.ugcTncAccepted) {
+      navigation.navigate('UGC', { screen: 'TnC' });
     }
   };
 

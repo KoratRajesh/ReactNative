@@ -58,8 +58,8 @@ const AddTag = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const { mutateAsync } = useUploadMemeMutation({
     onSuccess: () => {
-      navigation.navigate('MemeProfile', { canGoBack: false });
       refetch();
+      navigation.navigate('MemeProfile', { canGoBack: false });
       emptyMemeQueue();
     },
   });
@@ -154,25 +154,25 @@ const AddTag = ({ navigation, route }: Props) => {
   const onPressRemovePhoto = () => {
     menuSheetRef.current?.dismiss();
     // navigate to prev screen
+    setTimeout(() => {
+      navigateToPrevScreen();
+    }, 200);
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCMemeTagScreen,
       eventName: 'Remove this meme Button',
     });
-    setTimeout(() => {
-      navigateToPrevScreen();
-    }, 200);
   };
 
   const crossButtonPress = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.UGCMemeTagScreen,
-      eventName: 'Meme Cross Button',
-    });
     if (selectedPhotos.length > 1) {
       removeMeme(currentMeme.uuid);
     } else {
       menuSheetRef.current?.present();
     }
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCMemeTagScreen,
+      eventName: 'Meme Cross Button',
+    });
   };
 
   const onPressUpload = async () => {
@@ -217,6 +217,9 @@ const AddTag = ({ navigation, route }: Props) => {
       errorSheetRef.current?.present();
     }
 
+    setIsLoading(false);
+    await mutateAsync({ payload: { user_memes } });
+
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCMemeTagScreen,
       eventName: 'Publish Your memes',
@@ -226,14 +229,33 @@ const AddTag = ({ navigation, route }: Props) => {
         ),
       },
     });
-
-    setIsLoading(false);
-    await mutateAsync({ payload: { user_memes } });
   };
 
   const currentIndex = selectedPhotos.findIndex(
     (item) => item.uuid === currentMeme.uuid
   );
+
+  const onImagePress = () => {
+    const meme = {
+      bookmark: true,
+      id: 0,
+      shareUrl: currentMeme.local.path,
+      type:
+        currentMeme.local.mime.slice(0, 5) === 'image'
+          ? 'image'
+          : ('video' as 'image' | 'video'),
+      url: currentMeme.local.path,
+      ugcMemeId: 0,
+      screen: 'UGC meme tag Screen',
+    };
+
+    navigation.navigate('Shared', {
+      screen: 'SingleMeme',
+      params: {
+        meme: meme,
+      },
+    });
+  };
 
   const renderSelectableTags = filteredMemes.map((item) =>
     item.tags.map((tag, index) => {
@@ -287,26 +309,8 @@ const AddTag = ({ navigation, route }: Props) => {
               currentIndex={currentIndex}
               currentMeme={currentMeme}
               totalMemes={selectedPhotos.length}
+              onImagePress={onImagePress}
               onPressRemove={crossButtonPress}
-              onImagePress={() => {
-                navigation.navigate('Shared', {
-                  screen: 'SingleMeme',
-                  params: {
-                    meme: {
-                      bookmark: true,
-                      id: 0,
-                      shareUrl: currentMeme.local.path,
-                      type:
-                        currentMeme.local.mime.slice(0, 5) === 'image'
-                          ? 'image'
-                          : 'video',
-                      url: currentMeme.local.path,
-                      ugcMemeId: 0,
-                      screen: 'UGC meme tag Screen',
-                    },
-                  },
-                });
-              }}
             />
             <AddTagSection
               navigateToSearchScreen={navigateToSearchScreen}

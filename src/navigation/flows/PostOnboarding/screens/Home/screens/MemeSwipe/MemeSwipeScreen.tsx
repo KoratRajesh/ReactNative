@@ -149,6 +149,9 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
               client.setQueryData(
                 QueryKeyGenerator.InitData(),
                 (data: InitData) => {
+                  if (!data) {
+                    return;
+                  }
                   return {
                     ...data,
                     userAppConfig: {
@@ -176,6 +179,9 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
               client.setQueryData(
                 QueryKeyGenerator.InitData(),
                 (data: InitData) => {
+                  if (!data) {
+                    return;
+                  }
                   return {
                     ...data,
                     userAppConfig: {
