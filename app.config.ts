@@ -315,6 +315,11 @@ const config: ExpoConfig = {
     userPlaylistMaxCount: 4,
     userPromptAnswerMaxLength: 200,
     workMaxCharacter: 60,
+    snapchatToken:
+      'eyJhbGciOiJIUzI1NiIsImtpZCI6IkNhbnZhc1MyU0hNQUNQcm9kIiwidHlwIjoiSldUIn0.eyJhdWQiOiJjYW52YXMtY2FudmFzYXBpIiwiaXNzIjoiY2FudmFzLXMyc3Rva2VuIiwibmJmIjoxNjk1MTIwMTE1LCJzdWIiOiJjNDJjMzM1NC1mMTc2LTQwMGItYjg4NC01MmMyY2FmYzk3Mzl-UFJPRFVDVElPTn43ZWFiMzE2NS1kNjYwLTQ4YjItYTJjMS1mZWU2MmExNzhhOTUifQ.4y51zb_RPqT1mBQRKQt4TR-AVmWDq9uvcPi9r9xLSZw',
+    pixelId: '16b898ff-5c4d-4748-8ad7-1084b6b61a92',
+    fbAccessToken:
+      'EAAhsO9CmEB8BO5EqGgOakK066rVJ44nLSxcyeZAJYILEFhg5lX0Tuat212DBeGnW0r3KSFm87RE2ZCJYX90kwIs7yOUZB5iXLvZCImOOxIll5z5sFbX6yI3QSnKWAcuVNkp7mfG3ncaUebzRJLEzo56Q6NIE0XqoICIHpx16fesBkPqXKWFPYClCIxVguZAetYwZDZD',
   },
 };
 

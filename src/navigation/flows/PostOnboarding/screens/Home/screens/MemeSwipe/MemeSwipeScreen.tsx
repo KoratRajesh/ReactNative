@@ -39,6 +39,8 @@ import {
   usePendingMatches,
   useSchmoozedYouMatches,
   useScreenshotMemeMutation,
+  useSendSnapchatEventMutation,
+  useSendFacebookEventMutation,
   useSwipeableContent,
   useSwipeContentMutation,
   useUserDetailsPercentComplete,
@@ -660,6 +662,8 @@ const ContentContainer = ({
   setComingSoonModalVisible: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
   const { mutate: screenshotMutate } = useScreenshotMemeMutation({});
+  const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
+  const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
   const { showSheet: showMemeShareSheet } = useMemeShareSheet();
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataList = data?.list ?? [];
@@ -718,7 +722,7 @@ const ContentContainer = ({
     };
   }, [data, screenshotMutate, isFocused, showMemeShareSheet]);
 
-  const registerAdEventForMemeSwipe = () => {
+  const registerAdEventForMemeSwipe = async () => {
     if (config && !config.adEvents['First Meme Swipe']) {
       AnalyticsManager.registerAppsflyerEventForAttribution('First Meme Swipe');
       AnalyticsManager.registerAdsEvent('first_meme_swipe');
@@ -783,6 +787,12 @@ const ContentContainer = ({
             '10 Meme Swipes': true,
           },
         });
+        snapchatMutate({
+          eventName: 'CUSTOM_EVENT_2',
+        });
+        facebookMutate({
+          eventName: 'ten_meme_swipes',
+        });
         queryClient.setQueryData(
           QueryKeyGenerator.InitData(),
           (prev: InitData) => {
@@ -803,6 +813,12 @@ const ContentContainer = ({
             'Female 10 Meme Swipes'
           );
           AnalyticsManager.registerAdsEvent('female_10_meme_swipes');
+          snapchatMutate({
+            eventName: 'CUSTOM_EVENT_1',
+          });
+          facebookMutate({
+            eventName: 'female_ten_meme_swipes',
+          });
           mutateAsync({
             adEvents: {
               ...config.adEvents,

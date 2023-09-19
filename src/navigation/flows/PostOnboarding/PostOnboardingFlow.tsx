@@ -175,9 +175,11 @@ const PostOnboardingFlow = () => {
     if (user?.userId ?? 0 > 0) {
       RNUxcam.default.setUserIdentity((user?.userId ?? 0).toString());
       Instabug.setUserData((user?.userId ?? -1).toString());
+      Instabug.setUserAttribute('user_id', (user?.userId ?? -1).toString());
+      Instabug.setUserAttribute('name', user?.firstName ?? '');
       AnalyticsManager.setInviteLink(user?.userId ?? 0);
     }
-  }, [user?.userId]);
+  }, [user?.firstName, user?.userId]);
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener((state) => {
@@ -203,6 +205,10 @@ const PostOnboardingFlow = () => {
           Toast.hide();
           navigation.navigate('Home', {
             screen: 'SchmoozedYouMatches',
+          });
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.SchmoozedYouAutoOpen,
+            eventName: 'appeared',
           });
         }
       } else if (schmoozedYouMatchList.length > 0) {
