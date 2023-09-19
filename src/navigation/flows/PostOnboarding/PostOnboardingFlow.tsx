@@ -206,6 +206,10 @@ const PostOnboardingFlow = () => {
           navigation.navigate('Home', {
             screen: 'SchmoozedYouMatches',
           });
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.SchmoozedYouAutoOpen,
+            eventName: 'appeared',
+          });
         }
       } else if (schmoozedYouMatchList.length > 0) {
         if (
