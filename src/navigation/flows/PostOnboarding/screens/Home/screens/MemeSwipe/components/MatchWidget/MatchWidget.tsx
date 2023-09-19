@@ -106,6 +106,7 @@
 // };
 
 // export default MatchWidget;
+
 import { View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
@@ -174,10 +175,12 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
           <Show
             when={widgetState?.widgetDetails.showProgressBar ?? false}
             fallback={
-              <PostMatchReactionState
-                profilePicList={widget ? widget.widgetUserPhotos : []}
-                title={widget ? widget.widgetText : ''}
-              />
+              <Show when={!!(widget && widget.widgetUserPhotos)}>
+                <PostMatchReactionState
+                  profilePicList={widget ? widget.widgetUserPhotos : []}
+                  title={widget ? widget.widgetText : ''}
+                />
+              </Show>
             }
           >
             <FirstLockedMatchesState
