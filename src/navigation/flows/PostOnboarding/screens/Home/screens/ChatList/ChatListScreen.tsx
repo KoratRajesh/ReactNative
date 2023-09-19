@@ -104,7 +104,7 @@ const ChatListScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     AnalyticsManager.registerScreen('Chatlist screen');
-  });
+  }, []);
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>

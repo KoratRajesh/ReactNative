@@ -277,6 +277,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
       });
   }, [index, selectedPlans]);
 
+  const buttonLabel = selectedPlans[index]?.isDisabled
+    ? 'Your plan is currently active'
+    : selectedPlans[index]?.label ?? '';
+
   return (
     <ScreenFrame
       colors={[colors.white, colors.white]}
@@ -364,16 +368,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
         </Show>
         <BaseButton
           isLoading={loading}
+          label={buttonLabel ?? ''}
           variant="white"
           isDisabled={
             loading || selectedPlans[index]
               ? selectedPlans[index].isDisabled
               : false
-          }
-          label={
-            selectedPlans[index]?.isDisabled
-              ? 'Your plan is currently active'
-              : selectedPlans[index]?.label ?? ''
           }
           onPress={onPressPurchase}
         />

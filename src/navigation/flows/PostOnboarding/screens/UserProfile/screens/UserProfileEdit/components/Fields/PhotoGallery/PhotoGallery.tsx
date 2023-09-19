@@ -117,7 +117,7 @@ const PhotoGallery = () => {
     updatePhoto({
       local: image.path,
       status: 'loading',
-      uuid: selectedPhoto?.uuid ?? '',
+      uuid: selectedPhoto ? selectedPhoto.uuid : '',
     });
 
     // Upload image to cloudinary.
@@ -132,14 +132,14 @@ const PhotoGallery = () => {
         local: image.path,
         status: 'success',
         cloudinary: imageUrl,
-        uuid: selectedPhoto?.uuid ?? '',
+        uuid: selectedPhoto ? selectedPhoto.uuid : '',
       });
       onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
     } catch (error) {
       addPhoto({
         local: '',
         status: 'failure',
-        uuid: selectedPhoto?.uuid ?? '',
+        uuid: selectedPhoto ? selectedPhoto.uuid : '',
       });
     }
   };

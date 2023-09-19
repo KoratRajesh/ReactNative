@@ -226,6 +226,9 @@ const PostOnboardingFlow = () => {
               client.setQueryData(
                 QueryKeyGenerator.InitData(),
                 (data: InitData) => {
+                  if (!data) {
+                    return;
+                  }
                   return {
                     ...data,
                     userAppConfig: {
@@ -259,6 +262,9 @@ const PostOnboardingFlow = () => {
           client.setQueryData(
             QueryKeyGenerator.InitData(),
             (data: InitData) => {
+              if (!data) {
+                return;
+              }
               return {
                 ...data,
                 userAppConfig: {
@@ -308,6 +314,9 @@ const PostOnboardingFlow = () => {
           client.setQueryData(
             QueryKeyGenerator.InitData(),
             (data: InitData) => {
+              if (!data) {
+                return;
+              }
               return {
                 ...data,
                 userAppConfig: {

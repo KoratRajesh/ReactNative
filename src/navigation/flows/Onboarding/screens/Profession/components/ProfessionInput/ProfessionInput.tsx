@@ -18,7 +18,10 @@ const ProfessionInput = ({ name, selectedProfession, setName }: Props) => {
       <View style={styles.inputWrapper}>
         <StyledText>{textTitle}</StyledText>
         <TextField
-          maxLength={30}
+          multiline
+          // TODO: Fetch it from app config instead of
+          maxLength={60}
+          numberOfLines={2}
           placeholder={inputLabel}
           value={name}
           variant="experimental"

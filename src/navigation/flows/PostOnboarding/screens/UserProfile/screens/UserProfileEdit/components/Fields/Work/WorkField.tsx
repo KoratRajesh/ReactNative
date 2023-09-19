@@ -161,7 +161,8 @@ const BottomSheetContent = ({
             blurOnSubmit={false}
             defaultValue={initialValue}
             label="I work at"
-            maxLength={50}
+            // TODO: Fetch it from app config instead of
+            maxLength={60}
             onBlur={blurHandler}
             onChangeText={setWorkplace}
             onFocus={focusHandler}

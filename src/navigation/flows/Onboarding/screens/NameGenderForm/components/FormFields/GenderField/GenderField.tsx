@@ -43,7 +43,13 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props>(
       () => ({
         getValue: () => selectedGender,
         setIsValid: (isValid) => setIsInvalid(!isValid),
-        getIsValid: () => selectedGender.length > 0,
+        getIsValid: () => {
+          if (selectedGender) {
+            return selectedGender.length > 0;
+          } else {
+            return false;
+          }
+        },
       }),
       [selectedGender]
     );

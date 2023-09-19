@@ -115,7 +115,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         handleSheetRef.current?.present();
       }
     } else if (user.type === 'UGC_NORMAL_CREATOR') {
-      if (!config?.ugcTncAccepted) {
+      if (config && !config?.ugcTncAccepted) {
         navigation.navigate('UGC', { screen: 'TnC' });
       } else {
         navigateToMemeProfile();
