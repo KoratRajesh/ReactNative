@@ -314,6 +314,7 @@ const config: ExpoConfig = {
     userPhotoDumpMaxCount: 4,
     userPlaylistMaxCount: 4,
     userPromptAnswerMaxLength: 200,
+    workMaxCharacter: 60,
   },
 };
 

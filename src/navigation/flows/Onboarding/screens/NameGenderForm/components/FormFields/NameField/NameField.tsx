@@ -37,9 +37,10 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
       const reservedWords = ['admin', 'root', 'system'];
       let feedback = '';
 
-      if (name.length === 0) {
+      if (!name || name.length === 0) {
         feedback = 'Please provide a name.';
         setInvalidFeedbackText(feedback);
+        setIsInvalid(true);
         return false;
       }
 
