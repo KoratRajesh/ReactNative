@@ -52,15 +52,15 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const { isRefetchingByUser, refetchByUser } = useRefreshByUser(refetchData);
 
   const navigateToPrevScreen = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.UGCMyMemeScreen,
-      eventName: 'Back Button',
-    });
     if (navigation.canGoBack() && route.params.canGoBack) {
       navigation.goBack();
     } else {
       navigation.navigate('Home', { screen: 'MemeSwipe' });
     }
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCMyMemeScreen,
+      eventName: 'Back Button',
+    });
   };
 
   // Function to handle loading more data on reaching the end of the list

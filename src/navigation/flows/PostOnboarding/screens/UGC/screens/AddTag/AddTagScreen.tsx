@@ -45,7 +45,6 @@ import { uploadImageToCloudinary } from '@api';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const AddTag = ({ navigation, route }: Props) => {
-  console.log('reached re render');
   const { data: tags } = useFetchUgcTags({
     select: (data) =>
       data.filter((section) => section.sectionType === 'SELECTABLE'),
@@ -60,7 +59,12 @@ const AddTag = ({ navigation, route }: Props) => {
   const { mutateAsync } = useUploadMemeMutation({
     onSuccess: () => {
       refetch();
-      navigation.replace('MemeProfile', { canGoBack: false });
+      const routes = navigation.getState().routes.map((route) => route.name);
+      if (routes.includes('MemeProfile')) {
+        navigation.goBack();
+      } else {
+        navigation.replace('MemeProfile', { canGoBack: false });
+      }
       emptyMemeQueue();
     },
   });
