@@ -1,6 +1,6 @@
 import { Chatroom, Message as DBMessage } from '@db';
 import { Message } from '@types';
-import { Database, Q } from '@nozbe/watermelondb';
+import { Database, Model, Q } from '@nozbe/watermelondb';
 import { ChatRoom } from '@types';
 
 interface Props {
@@ -17,57 +17,57 @@ const writeChatroomsToDb = async ({
   chatListType,
 }: Props) => {
   await database.write(async () => {
+    const operations = [] as Model[];
+
     for (const room of chatrooms) {
       try {
-        const chatroom = await database
+        const chatroomCount = await database
           .get('chatrooms')
           .query(Q.where('chatroom_id', room.chatRoomId))
           .fetchCount();
 
-        if (chatroom == 0) {
-          await database.get('chatrooms').create((chatroom: Chatroom) => {
-            chatroom.chatroomId = room.chatRoomId;
-            chatroom.chatroom = JSON.stringify(room);
-            chatroom.lastMessageTime =
-              room.lastMessageDetails?.createdAt ?? null;
-            chatroom.type = room.type;
-            chatroom.isDeleted = room.isDeleted ?? false;
-            chatroom.isArchived = chatListType === 'archived';
-            if (room.lastMessageDetails) {
-              chatroom.lastMessageDetails = JSON.stringify(
-                room.lastMessageDetails
-              );
-            } else {
-              chatroom.lastMessageDetails = null;
-            }
-          });
+        if (chatroomCount == 0) {
+          const newChatroom = database
+            .get('chatrooms')
+            .prepareCreate((chatroom: Chatroom) => {
+              chatroom.chatroomId = room.chatRoomId;
+              chatroom.chatroom = JSON.stringify(room);
+              chatroom.lastMessageTime =
+                room.lastMessageDetails?.createdAt ?? null;
+              chatroom.type = room.type;
+              chatroom.isDeleted = room.isDeleted ?? false;
+              chatroom.isArchived = chatListType === 'archived';
+              chatroom.lastMessageDetails = room.lastMessageDetails
+                ? JSON.stringify(room.lastMessageDetails)
+                : null;
+            });
+          operations.push(newChatroom);
         } else {
           const chatroomList = await database
             .get('chatrooms')
             .query(Q.where('chatroom_id', room.chatRoomId))
             .fetch();
-          const chatroom = chatroomList[0] as Chatroom;
 
-          await chatroom.update(() => {
+          const chatroom = chatroomList[0] as Chatroom;
+          const updatedChatroom = chatroom.prepareUpdate(() => {
             chatroom.chatroom = JSON.stringify(room);
             chatroom.lastMessageTime =
               room.lastMessageDetails?.createdAt ?? null;
             chatroom.type = room.type;
             chatroom.isDeleted = room.isDeleted ?? false;
             chatroom.isArchived = chatListType === 'archived';
-            if (room.lastMessageDetails) {
-              chatroom.lastMessageDetails = JSON.stringify(
-                room.lastMessageDetails
-              );
-            } else {
-              chatroom.lastMessageDetails = null;
-            }
+            chatroom.lastMessageDetails = room.lastMessageDetails
+              ? JSON.stringify(room.lastMessageDetails)
+              : null;
           });
+          operations.push(updatedChatroom);
         }
       } catch (err) {
         console.log(err);
       }
     }
+
+    await database.batch(...operations);
   });
 };
 
@@ -147,6 +147,7 @@ const addMessagesToDB = async ({
   chatroomId: string;
 }) => {
   await database.write(async () => {
+    const operations = [] as Model[];
     for (const message of messages) {
       if (message.type === 'dateStamp' || message.isDeleted) continue;
       try {
@@ -154,21 +155,24 @@ const addMessagesToDB = async ({
           .get('messages')
           .query(Q.where('message_id', message.messageId))
           .fetch();
+
         if (messageList.length === 0) {
-          await database.get('messages').create((msg: DBMessage) => {
-            msg.chatroomId = chatroomId;
-            msg.chatMessage = JSON.stringify(message);
-            msg.messageId = message.messageId;
-            msg.status = message.sendStatus;
-            msg.createdAt = message.createdAt;
-            msg.updatedAt = message.updatedAt;
-            msg.type = message.type;
-          });
+          const newMessage = database
+            .get('messages')
+            .prepareCreate((msg: DBMessage) => {
+              msg.chatroomId = chatroomId;
+              msg.chatMessage = JSON.stringify(message);
+              msg.messageId = message.messageId;
+              msg.status = message.sendStatus;
+              msg.createdAt = message.createdAt;
+              msg.updatedAt = message.updatedAt;
+              msg.type = message.type;
+            });
+          operations.push(newMessage);
         } else {
           const msg = messageList[0] as DBMessage;
-
           if (msg.updatedAt === message.updatedAt) continue;
-          await msg.update(() => {
+          const updatedMessage = msg.prepareUpdate(() => {
             msg.chatMessage = JSON.stringify(message);
             msg.messageId = message.messageId;
             msg.status = message.sendStatus;
@@ -176,12 +180,14 @@ const addMessagesToDB = async ({
             msg.updatedAt = message.updatedAt;
             msg.type = message.type;
           });
+          operations.push(updatedMessage);
         }
       } catch (err) {
         console.log('error storing to db');
         console.log(err);
       }
     }
+    await database.batch(...operations);
   });
 };
 

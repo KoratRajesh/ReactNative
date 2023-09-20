@@ -791,7 +791,7 @@ const ContentContainer = ({
           eventName: 'CUSTOM_EVENT_2',
         });
         facebookMutate({
-          eventName: 'ten_meme_swipes',
+          eventName: 'meme_swipes_ten',
         });
         queryClient.setQueryData(
           QueryKeyGenerator.InitData(),
@@ -817,7 +817,7 @@ const ContentContainer = ({
             eventName: 'CUSTOM_EVENT_1',
           });
           facebookMutate({
-            eventName: 'female_ten_meme_swipes',
+            eventName: 'meme_swipes_female_ten',
           });
           mutateAsync({
             adEvents: {

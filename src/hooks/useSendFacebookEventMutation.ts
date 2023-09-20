@@ -46,10 +46,23 @@ const useSendSnapchatMutation = ({ onError, ...options }: Options) => {
           hashedEmail
         );
       }
+      const hashedName = await Crypto.digestStringAsync(
+        Crypto.CryptoDigestAlgorithm.SHA256,
+        data?.firstName
+          .toLowerCase()
+          .replace(/[&/\\#, +()$~%.'":*?<>{}]/g, '') ?? ''
+      );
+      const hashedGender = await Crypto.digestStringAsync(
+        Crypto.CryptoDigestAlgorithm.SHA256,
+        data?.gender == 'Female' ? 'f' : data?.gender === 'Male' ? 'm' : 'nb'
+      );
+
       return sendFacebookConversionEvent({
         eventName,
         hashedEmail: hashedEmail,
         hashedPhoneNo: hashedPhoneNo,
+        hashedName,
+        hashedGender,
       });
     },
     onError(error, variables, context) {

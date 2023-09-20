@@ -28,7 +28,18 @@ const MatchesList = ({ onTilePress }: Props) => {
         )
       )
       .then((chatrooms) => {
-        setChatList(chatrooms as Chatroom[]);
+        const list = chatrooms as Chatroom[];
+        const sortedList = list.sort((firstChatRoom, secondChatRoom) => {
+          const first = JSON.parse(firstChatRoom.chatroom);
+          const second = JSON.parse(secondChatRoom.chatroom);
+          const firstRoomTimestamp =
+            first.lastMessageDetails?.updatedAt ?? first.createdOn;
+          const secondRoomTimestamp =
+            second.lastMessageDetails?.updatedAt ?? second.createdOn;
+
+          return secondRoomTimestamp - firstRoomTimestamp;
+        });
+        setChatList(sortedList as Chatroom[]);
       });
   }, [database, data]);
 

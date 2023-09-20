@@ -82,8 +82,11 @@ const RenderCard = ({
       onPress={!photoData.cloudinary ? onPressPlusBotton : null}
     >
       <FastImage
-        source={{ uri: photoData.local ?? photoData.cloudinary }}
         style={styles.image}
+        source={{
+          uri: photoData.local ?? photoData.cloudinary,
+          cache: 'immutable',
+        }}
       />
       <Show when={photoData?.status === 'success'}>
         <EditButton onPress={editImage} />

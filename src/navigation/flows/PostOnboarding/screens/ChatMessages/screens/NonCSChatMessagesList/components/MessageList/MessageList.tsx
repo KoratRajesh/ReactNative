@@ -150,6 +150,7 @@ const MessageList = ({
       contentContainerStyle={styles.list}
       data={chatMessages}
       estimatedItemSize={40}
+      getItemType={(item) => item.type}
       initialScrollIndex={0}
       showsVerticalScrollIndicator={false}
       ListFooterComponent={() => {
@@ -176,9 +177,17 @@ const MessageList = ({
           </Show>
         );
       }}
-      keyExtractor={(item) =>
-        item.type === 'dateStamp' ? item.time.toString() : item.messageId
-      }
+      keyExtractor={(item) => {
+        if (item.type === 'dateStamp') {
+          return item.time.toString();
+        } else {
+          if (item.messageId) {
+            return item.messageId;
+          } else {
+            return item.createdAt.toString();
+          }
+        }
+      }}
       renderItem={({ item }) => {
         return (
           <Message

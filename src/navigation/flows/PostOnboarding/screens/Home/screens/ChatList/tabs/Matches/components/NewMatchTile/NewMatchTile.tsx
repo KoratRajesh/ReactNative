@@ -27,7 +27,7 @@ const NewMatchTile = ({ createdAt, name, profilePicUrl, onPress }: Props) => {
 
           <FastImage
             resizeMode="cover"
-            source={{ uri: profilePicUrl }}
+            source={{ uri: profilePicUrl, cache: 'immutable' }}
             style={styles.image}
           />
 

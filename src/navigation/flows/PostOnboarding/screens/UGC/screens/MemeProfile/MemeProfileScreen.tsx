@@ -135,7 +135,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
 
   return (
     <BottomSheetProvider>
-      <ScreenFrame>
+      <ScreenFrame screenName="Meme Profile Screen">
         <Show when={!!data}>
           <View style={[styles.wrapper, wrapperStyles]}>
             <View style={styles.header}>

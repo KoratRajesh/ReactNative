@@ -1,9 +1,13 @@
 import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 
+import DeviceInfo from 'react-native-device-info';
 const sendFacebookConversionEvent = async ({
   eventName,
   hashedEmail,
   hashedPhoneNo,
+  hashedName,
+  hashedGender,
 }) => {
   const formData = new FormData();
   const phArray = [] as string[];
@@ -20,6 +24,11 @@ const sendFacebookConversionEvent = async ({
 
   const timestampInSeconds = Math.floor(new Date().getTime() / 1000);
   const emString = emArray.join(',');
+
+  const osVersion = DeviceInfo.getSystemVersion();
+  const carrier = await DeviceInfo.getCarrier();
+  const deviceId = DeviceInfo.getDeviceId();
+
   formData.append(
     'data',
     `[\n      
@@ -34,9 +43,36 @@ const sendFacebookConversionEvent = async ({
                 ],\n 
                 "ph": [\n 
                     ${phString}
-                    ],\n           
+                    ],\n 
+                    "fn":"${hashedName}"\n,
+                    "ge":"${hashedGender}"\n             
                     },\n 
-                    \n 
+            "app_data":{\n
+              "advertiser_tracking_enabled":"1",\n
+                    "application_tracking_enabled":"1",\n
+                    "extinfo":[
+                      "${Platform.OS === 'android' ? 'a2' : 'i2'}",\n
+                      "${
+                        Platform.OS === 'android'
+                          ? 'com.schmoozeapps.schmooze'
+                          : 'com.schmoozeapps.v1'
+                      }",\n
+                      "${Platform.Version}",\n
+                      "Version ${Platform.Version}",\n
+                      "${osVersion}",\n
+                      "${deviceId}",\n
+                      "en_IN",\n
+                      "GMT+5:30",\n
+                      "${carrier}",\n
+                      "",\n
+                      "",\n
+                      "",\n
+                      "",\n
+                      "",\n
+                      "",\n
+                      "India/Kolkata"\n
+                    ]
+                  },
                     "action_source": "app"\n 
                 }\n
             ]`
