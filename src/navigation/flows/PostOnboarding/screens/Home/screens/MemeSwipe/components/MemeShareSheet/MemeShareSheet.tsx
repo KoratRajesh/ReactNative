@@ -28,6 +28,7 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
           ref={ref}
           backdropOpacity={0.8}
           name="MemeShareSheet"
+          snapPoints={['90%']}
           onDismiss={dismissHandler}
         >
           <Show when={!!data}>
