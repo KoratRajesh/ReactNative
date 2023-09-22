@@ -9,13 +9,13 @@ export type ReferralRaw = {
   body: string;
   progress_bar_details: {
     invited_count: number;
-    total_count: number;
+    max_count: number;
   };
   premium_bought_user_count: number;
 };
 
 export type FetchReferralCardResponse = {
-  success: true;
+  success: boolean;
   data: ReferralRaw;
 };
 

@@ -11,7 +11,7 @@ const transformReferralCardData = (rawData: ReferralRaw): Referral => {
     body: rawData.body,
     progressBarDetails: {
       invitedCount: rawData.progress_bar_details.invited_count,
-      totalCount: rawData.progress_bar_details.total_count,
+      maxCount: rawData.progress_bar_details.max_count,
     },
     premiumBoughtUserCount: rawData.premium_bought_user_count,
   };
