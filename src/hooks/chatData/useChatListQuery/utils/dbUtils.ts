@@ -37,7 +37,8 @@ const writeChatroomsToDb = async ({
                 room.lastMessageDetails?.createdAt ?? null;
               chatroom.type = room.type;
               chatroom.isDeleted =
-                room.invisibleToUserIds?.includes(userId) ?? false;
+                (room.invisibleToUserIds?.includes(userId) || room.isClosed) ??
+                false;
               chatroom.isArchived = chatListType === 'archived';
               chatroom.lastMessageDetails = room.lastMessageDetails
                 ? JSON.stringify(room.lastMessageDetails)
@@ -57,7 +58,8 @@ const writeChatroomsToDb = async ({
               room.lastMessageDetails?.createdAt ?? null;
             chatroom.type = room.type;
             chatroom.isDeleted =
-              room.invisibleToUserIds?.includes(userId) ?? false;
+              (room.invisibleToUserIds?.includes(userId) || room.isClosed) ??
+              false;
             chatroom.isArchived = chatListType === 'archived';
             chatroom.lastMessageDetails = room.lastMessageDetails
               ? JSON.stringify(room.lastMessageDetails)
