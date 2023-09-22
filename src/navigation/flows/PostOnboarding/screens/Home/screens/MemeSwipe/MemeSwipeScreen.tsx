@@ -291,7 +291,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const forceUpdateRef = useRef<BottomSheetRef>(null);
 
   useEffect(() => {
-    if (forceUpdate && forceUpdate.show) {
+    if (forceUpdate && !forceUpdate.show) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.ForceUpdate,
         eventName: 'Appeared',

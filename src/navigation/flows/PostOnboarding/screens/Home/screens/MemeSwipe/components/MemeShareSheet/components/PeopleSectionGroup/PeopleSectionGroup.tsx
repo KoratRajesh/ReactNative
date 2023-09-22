@@ -1,9 +1,8 @@
 import { useReducer, useRef } from 'react';
 import { Modal, View } from 'react-native';
 
-import ContactsPermissionCard from '../ContactsPermissionCard';
 import DMSection from '../DMSection';
-import RecentlySharedUsersSection from '../RecentlySharedUsersSection';
+
 import { BaseButton, Show } from '@components';
 
 import {
@@ -22,9 +21,10 @@ import type { Props } from './types';
 import type { ChatRoom } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import AnimatedLottieView from 'lottie-react-native';
+
 import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/components';
 
-const PeopleSectionGroup = ({ data, onContactsOpen, onSubmit }: Props) => {
+const PeopleSectionGroup = ({ data, onSubmit }: Props) => {
   const { data: chatRooms } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'both',
@@ -37,9 +37,6 @@ const PeopleSectionGroup = ({ data, onContactsOpen, onSubmit }: Props) => {
     >(),
     chatRooms: new Map<ChatRoom['chatRoomId'], ChatRoom>(),
   });
-  const recentsSelectHandler = (item: RecentlySharedUser) => {
-    setSelectedData({ item, type: 'recents' });
-  };
 
   const chatRoomsSelectHandler = (item: ChatRoom) => {
     setSelectedData({ item, type: 'chatRooms' });
@@ -144,23 +141,15 @@ const PeopleSectionGroup = ({ data, onContactsOpen, onSubmit }: Props) => {
   return (
     <>
       <View style={styles.contentWrapper}>
-        <View style={styles.recentsSectionWrapper}>
-          <RecentlySharedUsersSection
-            selectedUsers={selectedData.recents}
-            onSelect={recentsSelectHandler}
-          />
-        </View>
         <DMSection
           chatList={chatRooms ?? []}
           selectedRooms={selectedData.chatRooms}
           onSelect={chatRoomsSelectHandler}
-        >
-          <ContactsPermissionCard onSharePress={onContactsOpen} />
-        </DMSection>
+        />
       </View>
 
       <Show when={hasSelectedContacts}>
-        <View style={[styles.buttonWrapper, { bottom: 15 }]}>
+        <View style={[styles.buttonWrapper, { bottom: 40 }]}>
           <BaseButton
             label={submitButtonLabel}
             onPress={shareMemeWithSelectedUsers}
