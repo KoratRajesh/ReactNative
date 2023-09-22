@@ -1,25 +1,29 @@
+import { useCallback, useEffect, useMemo } from 'react';
 import { View, Pressable } from 'react-native';
-import styles from './sstyles';
-import { useSchmoozedYouMatches } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FlashList } from '@shopify/flash-list';
+
+import { useSchmoozedYouMatches } from '@hooks';
 import { colors, dimensions } from '@foundation';
-import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { HeaderProfileButton } from '../../components';
 import {
   OutlinedText,
   PreferenceIcon,
   Show,
   TopNavIconButton,
 } from '@components';
-import CountBadge from './components/CountBadge';
+
+import type { Props } from './types';
+
+import { HeaderProfileButton } from '../../components';
 import {
   MatchItem,
   MoreMatchesCard,
   NoSchmoozedYouMatchesLayer,
+  CountBadge,
 } from './components';
-import { FlashList } from '@shopify/flash-list';
-import { useCallback, useEffect, useMemo } from 'react';
+
+import styles from './sstyles';
 
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { data, isFetchingNextPage } = useSchmoozedYouMatches();
@@ -45,11 +49,11 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   };
 
   const goToSettingsScreen = () => {
+    navigation.navigate('Settings');
     AnalyticsManager.logEvent({
       eventType: EventEnum.SchmoozedYouScreen,
       eventName: 'Preferences screen',
     });
-    navigation.navigate('Settings');
   };
 
   const navigateToMatchScreen = useCallback(
