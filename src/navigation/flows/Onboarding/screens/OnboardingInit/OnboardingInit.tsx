@@ -14,7 +14,7 @@ const OnboardingInit = ({ navigation }: Props) => {
   const onProceed = () => navigation.navigate('NameGenderForm');
 
   return (
-    <ScreenFrame>
+    <ScreenFrame screenName="Onboarding">
       <View style={[styles.wrapper, contentWrapperStyle]}>
         <View style={styles.innerWrapperStyle}>
           <OutlinedText shadowVariant="lg" variant="a1">

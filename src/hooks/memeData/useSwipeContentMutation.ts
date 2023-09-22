@@ -21,7 +21,7 @@ type ApiReturnType = ReturnType<SaveMemeStatusAPI>;
 type MutationData = Awaited<ApiReturnType>;
 
 type PromoMutationArg = { isPromoItem: true; memeId: number };
-type MemeMutationArg = Omit<ApiParams, 'authToken'> & {
+type MemeMutationArg = Omit<ApiParams, 'authToken' | 'abortSignal'> & {
   isPromoItem: false;
   memeId: number;
 };

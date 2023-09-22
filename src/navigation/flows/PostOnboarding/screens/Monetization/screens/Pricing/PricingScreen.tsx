@@ -107,26 +107,30 @@ const PricingScreen = ({ navigation, route }: Props) => {
     });
   };
 
-  const onError = (error: string, pending: boolean) => {
-    if (error) {
-      setLoading(false);
-      if (pending) {
-        setPendingModalVisivle(true);
-        logErrorEvents('Payment pending', {
+  const onError = useCallback(
+    (error: string, pending: boolean) => {
+      if (error) {
+        setLoading(false);
+        if (pending) {
+          setPendingModalVisivle(true);
+          logErrorEvents('Payment pending', {
+            groupType: selectedPlans[index].sku.groupType,
+            reason: errorMessage as string,
+          });
+          return;
+        }
+        setErrorMessage(error);
+        logErrorEvents('Appeared', {
           groupType: selectedPlans[index].sku.groupType,
           reason: errorMessage as string,
         });
-        return;
+        setErrorModalVisivle(true);
       }
-      setErrorMessage(error);
-      logErrorEvents('Appeared', {
-        groupType: selectedPlans[index].sku.groupType,
-        reason: errorMessage as string,
-      });
-      setErrorModalVisivle(true);
-    }
-  };
-  const onSuccess = () => {
+    },
+    [errorMessage, index, selectedPlans]
+  );
+
+  const onSuccess = useCallback(() => {
     setLoading(false);
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label
@@ -141,7 +145,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       },
     });
     setSuccessModalVisivle(true);
-  };
+  }, [index, selectedPlans]);
 
   const onSuccessAnimationFinish = () => {
     setSuccessModalVisivle(false);
@@ -277,8 +281,15 @@ const PricingScreen = ({ navigation, route }: Props) => {
       });
   }, [index, selectedPlans]);
 
+  const buttonLabel = selectedPlans[index]?.isDisabled
+    ? 'Your plan is currently active'
+    : selectedPlans[index]?.label ?? '';
+
   return (
-    <ScreenFrame colors={[colors.white, colors.white]}>
+    <ScreenFrame
+      colors={[colors.white, colors.white]}
+      screenName="Pricing screen"
+    >
       <View style={styles.wrapper}>
         <Carousel
           ref={carouselRef}
@@ -361,16 +372,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
         </Show>
         <BaseButton
           isLoading={loading}
+          label={buttonLabel ?? ''}
           variant="white"
           isDisabled={
             loading || selectedPlans[index]
               ? selectedPlans[index].isDisabled
               : false
-          }
-          label={
-            selectedPlans[index]?.isDisabled
-              ? 'Your plan is currently active'
-              : selectedPlans[index]?.label ?? ''
           }
           onPress={onPressPurchase}
         />

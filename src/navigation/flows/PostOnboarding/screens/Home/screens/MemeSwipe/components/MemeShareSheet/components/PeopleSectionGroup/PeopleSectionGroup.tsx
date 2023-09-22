@@ -154,13 +154,16 @@ const PeopleSectionGroup = ({ data, onContactsOpen, onSubmit }: Props) => {
           chatList={chatRooms ?? []}
           selectedRooms={selectedData.chatRooms}
           onSelect={chatRoomsSelectHandler}
-        >
+        />
+        <View style={{ paddingHorizontal: 20 }}>
           <ContactsPermissionCard onSharePress={onContactsOpen} />
-        </DMSection>
+        </View>
       </View>
 
       <Show when={hasSelectedContacts}>
-        <View style={[styles.buttonWrapper, { bottom: 15 }]}>
+        <View
+          style={[styles.buttonWrapper, { bottom: 15, position: 'absolute' }]}
+        >
           <BaseButton
             label={submitButtonLabel}
             onPress={shareMemeWithSelectedUsers}

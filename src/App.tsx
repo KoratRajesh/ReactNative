@@ -27,6 +27,7 @@ import SQLiteAdapter from '@nozbe/watermelondb/adapters/sqlite';
 import { migrations, schema, Message, Chatroom } from '@db';
 
 import DeepLinking from '@navigation/DeepLinking';
+import { APM } from 'instabug-reactnative';
 
 // Keep the splash screen visible till we hide it...
 SplashScreen.preventAutoHideAsync();
@@ -78,6 +79,7 @@ const App = () => {
   useEffect(() => {
     if (isInitComplete) {
       SplashScreen.hideAsync();
+      APM.endAppLaunch();
     }
   }, [isInitComplete]);
 

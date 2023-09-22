@@ -20,7 +20,7 @@ const minute =
     : `0${currentDate.getUTCMinutes()}`;
 
 const IS_STAGING = process.env.APP_VARIANT === 'staging';
-const APP_VERSION = '4.1.15';
+const APP_VERSION = '4.1.20';
 const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
@@ -118,9 +118,10 @@ const config: ExpoConfig = {
     //   foregroundImage: ADAPTIVE_ICON_PATH,
     //   backgroundColor: '#00000000',
     // },
-    versionCode: 138,
+    versionCode: 145,
     userInterfaceStyle: 'light',
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/google-services.json`,
+    softwareKeyboardLayoutMode: 'pan',
     icon: ICON_PATH,
     package: ANDROID_BUNDLE_IDENTIFIER,
     intentFilters: [
@@ -164,18 +165,19 @@ const config: ExpoConfig = {
     '@react-native-google-signin/google-signin',
     'expo-apple-authentication',
     '@react-native-firebase/crashlytics',
-    [
-      'expo-notifications',
-      {
-        icon: './src/assets/images/notif_icon.png',
-        color: '#ffffff',
-        sounds: ['./src/assets/sounds/notif_sound.wav'],
-      },
-    ],
+    './plugin/manifest-edit',
     [
       'expo-contacts',
       {
         contactsPermission: `${APP_NAME} needs your contacts permission to share memes with your friends in your contact list and have fun together.`,
+      },
+    ],
+    [
+      'expo-notifications',
+      {
+        icon: './src/assets/images/notif_icon.png',
+        color: '#FFFFFF',
+        sounds: ['./src/assets/sounds/notif_sound.wav'],
       },
     ],
     [
@@ -312,6 +314,12 @@ const config: ExpoConfig = {
     userPhotoDumpMaxCount: 4,
     userPlaylistMaxCount: 4,
     userPromptAnswerMaxLength: 200,
+    workMaxCharacter: 60,
+    snapchatToken:
+      'eyJhbGciOiJIUzI1NiIsImtpZCI6IkNhbnZhc1MyU0hNQUNQcm9kIiwidHlwIjoiSldUIn0.eyJhdWQiOiJjYW52YXMtY2FudmFzYXBpIiwiaXNzIjoiY2FudmFzLXMyc3Rva2VuIiwibmJmIjoxNjk1MTIwMTE1LCJzdWIiOiJjNDJjMzM1NC1mMTc2LTQwMGItYjg4NC01MmMyY2FmYzk3Mzl-UFJPRFVDVElPTn43ZWFiMzE2NS1kNjYwLTQ4YjItYTJjMS1mZWU2MmExNzhhOTUifQ.4y51zb_RPqT1mBQRKQt4TR-AVmWDq9uvcPi9r9xLSZw',
+    pixelId: '16b898ff-5c4d-4748-8ad7-1084b6b61a92',
+    fbAccessToken:
+      'EAAhsO9CmEB8BO5EqGgOakK066rVJ44nLSxcyeZAJYILEFhg5lX0Tuat212DBeGnW0r3KSFm87RE2ZCJYX90kwIs7yOUZB5iXLvZCImOOxIll5z5sFbX6yI3QSnKWAcuVNkp7mfG3ncaUebzRJLEzo56Q6NIE0XqoICIHpx16fesBkPqXKWFPYClCIxVguZAetYwZDZD',
   },
 };
 

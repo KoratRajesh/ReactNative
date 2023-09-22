@@ -52,15 +52,15 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const { isRefetchingByUser, refetchByUser } = useRefreshByUser(refetchData);
 
   const navigateToPrevScreen = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.UGCMyMemeScreen,
-      eventName: 'Back Button',
-    });
     if (navigation.canGoBack() && route.params.canGoBack) {
       navigation.goBack();
     } else {
       navigation.navigate('Home', { screen: 'MemeSwipe' });
     }
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCMyMemeScreen,
+      eventName: 'Back Button',
+    });
   };
 
   // Function to handle loading more data on reaching the end of the list
@@ -71,10 +71,6 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   };
 
   const onAddMemes = async () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.UGCMyMemeScreen,
-      eventName: 'Upload a meme',
-    });
     const images = await getMemeFromGallery({
       maxFiles: 4,
       canUploadVideo: data?.ugcUser.permissions.uploads.video,
@@ -82,15 +78,19 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     setTimeout(() => {
       navigation.navigate('AddTag', { images: images.slice(0, 4) });
     }, 0);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCMyMemeScreen,
+      eventName: 'Upload a meme',
+    });
   };
 
   const onPressDuplicate = () => {
+    duplicateSheetRef.current?.dismiss();
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCDuplicateMeme,
       eventName: 'Appeared',
       properties: { ugcMemeId: currentMeme?.ugcMemeId },
     });
-    duplicateSheetRef.current?.dismiss();
   };
 
   const onPressMeme = (item) => {
@@ -98,11 +98,6 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       setCurrentMeme(item);
       duplicateSheetRef.current?.present();
     } else {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.UGCMyMemeScreen,
-        eventName: 'Expand a meme',
-        properties: { ugcMemeId: item.ugcMemeId },
-      });
       navigation.navigate('Shared', {
         screen: 'SingleMeme',
         params: {
@@ -116,6 +111,11 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
             screen: 'UGC My Meme Screen',
           },
         },
+      });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.UGCMyMemeScreen,
+        eventName: 'Expand a meme',
+        properties: { ugcMemeId: item.ugcMemeId },
       });
     }
   };
@@ -135,7 +135,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
 
   return (
     <BottomSheetProvider>
-      <ScreenFrame>
+      <ScreenFrame screenName="Meme Profile Screen">
         <Show when={!!data}>
           <View style={[styles.wrapper, wrapperStyles]}>
             <View style={styles.header}>
@@ -183,37 +183,33 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
               />
               <StyledText variant="h4">Your recent memes</StyledText>
             </View>
-            <Show
-              fallback={<MemeListFallback onAddMemes={onAddMemes} />}
-              when={ugcMemes.length > 0 || isFetchingNextPage}
-            >
-              <FlatList
-                ref={scrollRef}
-                ListFooterComponent={renderFooter}
-                data={ugcMemes}
-                keyExtractor={(item) => item.ugcMemeId.toString()}
-                numColumns={2}
-                scrollEventThrottle={16}
-                showsVerticalScrollIndicator={false}
-                refreshControl={
-                  <RefreshControl
-                    refreshing={isRefetchingByUser}
-                    onRefresh={refetchByUser}
+            <FlatList
+              ref={scrollRef}
+              ListEmptyComponent={<MemeListFallback onAddMemes={onAddMemes} />}
+              ListFooterComponent={renderFooter}
+              data={ugcMemes}
+              keyExtractor={(item) => item.ugcMemeId.toString()}
+              numColumns={2}
+              scrollEventThrottle={16}
+              showsVerticalScrollIndicator={false}
+              refreshControl={
+                <RefreshControl
+                  refreshing={isRefetchingByUser}
+                  onRefresh={refetchByUser}
+                />
+              }
+              renderItem={({ item, index }) => {
+                return (
+                  <MemeItem
+                    index={index}
+                    item={item}
+                    onPressRejected={() => onPressMeme(item)}
                   />
-                }
-                renderItem={({ item, index }) => {
-                  return (
-                    <MemeItem
-                      index={index}
-                      item={item}
-                      onPressRejected={() => onPressMeme(item)}
-                    />
-                  );
-                }}
-                onEndReached={handleLoadMore}
-                onEndReachedThreshold={0.3}
-              />
-            </Show>
+                );
+              }}
+              onEndReached={handleLoadMore}
+              onEndReachedThreshold={0.3}
+            />
             <Show when={ugcMemes.length > 0}>
               <Animated.View style={styles.floatingButton}>
                 <FloatingButton

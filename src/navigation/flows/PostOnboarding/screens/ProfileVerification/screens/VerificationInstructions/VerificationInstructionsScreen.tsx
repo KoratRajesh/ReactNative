@@ -78,7 +78,7 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
   };
 
   return (
-    <ScreenFrame>
+    <ScreenFrame screenName="Verification screen">
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.header}>
           <IconButton

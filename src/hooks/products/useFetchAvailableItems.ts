@@ -28,14 +28,13 @@ const useFetchAvailableItems = <T = QueryData>({
   const authToken = useAuth((auth) => auth.token);
   const fetchAvailableItemsQuery = useQuery({
     queryKey: QueryKeyGenerator.AvailableItems(),
-    queryFn: async ({ signal }) => {
+    queryFn: async () => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
       const { data } = await fetchAvailableItems({
         authToken,
-        abortSignal: signal,
       });
       return data;
     },

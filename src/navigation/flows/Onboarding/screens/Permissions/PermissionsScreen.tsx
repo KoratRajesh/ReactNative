@@ -8,7 +8,7 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
-import { ContactsTile, NotificationsTile } from './components';
+import { ContactsTile, MediaTile, NotificationsTile } from './components';
 
 import { useFinishOnboardingHandler } from '../../providers';
 import {
@@ -58,7 +58,7 @@ const PermissionsScreen = () => {
   };
 
   return (
-    <ScreenFrame>
+    <ScreenFrame screenName="Onboarding">
       <View style={[styles.wrapper, wrapperStyle]}>
         <OutlinedText shadowVariant="lg" style={styles.title} variant="h2-pro">
           Get the most out of{'\n'}Schmooze
@@ -74,6 +74,8 @@ const PermissionsScreen = () => {
             <NotificationsTile />
             <View style={styles.divider} />
             <ContactsTile />
+            <View style={styles.divider} />
+            <MediaTile />
           </InnerShadowView>
 
           <BaseButton label="Start Schmoozing" onPress={onPressSchmooze} />

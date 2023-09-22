@@ -133,7 +133,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
   return (
     <ToastProvider toastComponent={Toast}>
       <BottomSheetProvider>
-        <ScreenFrame>
+        <ScreenFrame screenName="Edit profile screen">
           <View style={[styles.wrapper, wrapperStyle]}>
             <View style={styles.headerWrapper}>
               <View style={styles.titleWrapper}>

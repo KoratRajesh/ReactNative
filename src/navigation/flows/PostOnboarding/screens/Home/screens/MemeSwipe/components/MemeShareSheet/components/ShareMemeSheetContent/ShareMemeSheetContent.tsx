@@ -8,8 +8,13 @@ import PlatformSection from '../PlatformSection';
 import styles from './styles';
 
 import type { Props } from './types';
+import { useEffect } from 'react';
+import { AnalyticsManager } from '@managers';
 
 const ShareMemeSheetContent = ({ data, onContactsOpen, onSubmit }: Props) => {
+  useEffect(() => {
+    AnalyticsManager.registerScreen('Share meme screen');
+  }, []);
   return (
     <View style={styles.wrapper}>
       <View style={styles.header}>

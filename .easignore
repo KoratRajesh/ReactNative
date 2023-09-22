@@ -17,3 +17,4 @@ lint-staged.config.mjs
 .storybook/
 .vscode/
 dev-clients/
+*.ipa

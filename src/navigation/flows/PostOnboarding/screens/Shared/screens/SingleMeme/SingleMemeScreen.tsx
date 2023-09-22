@@ -30,6 +30,7 @@ import { Easing } from 'react-native-reanimated';
 import { addScreenshotListener } from 'react-native-detector';
 import DeleteMemeModal from '@components/oasis/Modal/DeleteMemeModal';
 import { ReactNativeZoomableView } from '@openspacelabs/react-native-zoomable-view';
+import { AnalyticsManager } from '@managers';
 
 const SingleMemeScreen = ({ navigation, route }: Props) => {
   const [isMuted, setIsMuted] = useState(false);
@@ -130,6 +131,9 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
   const deleteMeme = async () => {
     await mutateAsync({ id: route.params.meme.ugcMemeId as number });
   };
+  useEffect(() => {
+    AnalyticsManager.registerScreen(`Expand meme-${route.params.meme.screen}`);
+  }, [route.params]);
   return (
     <BottomSheetProvider>
       <MemeShareSheetProvider SheetComponent={MemeShareSheet}>

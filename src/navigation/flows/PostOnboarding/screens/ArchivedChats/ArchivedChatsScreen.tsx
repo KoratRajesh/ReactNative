@@ -88,7 +88,7 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
   };
 
   return (
-    <ScreenFrame>
+    <ScreenFrame screenName="Archived chats screen">
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.header}>
           <TopNavIconButton
@@ -170,7 +170,7 @@ const NonEmptyChatsCard = ({
         data={list}
         estimatedItemSize={dimensions[21]}
         renderItem={({ item: chatRoomDetails }) => {
-          const chatroom = JSON.parse(chatRoomDetails.chatroom);
+          const chatroom = JSON.parse(chatRoomDetails.chatroom) as ChatRoom;
           const otherUser = chatroom.userList.find((user) => {
             return user.userId !== userId;
           });
@@ -244,7 +244,8 @@ const NonEmptyChatsCard = ({
                   name={otherUser?.firstName ?? ''}
                   profilePicUrl={otherUser?.profilePicUrl ?? ''}
                   isUnread={
-                    selfUser.lastReadTime < (lastMessage?.createdAt ?? 0)
+                    (selfUser?.lastReadTime ?? 0) <
+                    (lastMessage?.createdAt ?? 0)
                   }
                 />
               </Pressable>

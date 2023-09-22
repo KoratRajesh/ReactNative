@@ -38,7 +38,7 @@ const MemePreferenceResultsScreen = ({ navigation }: Props) => {
   }, []);
 
   return (
-    <ScreenFrame>
+    <ScreenFrame screenName="Onboarding">
       <Show fallback={<LoadingFallback />} when={isNumberGenerated}>
         <View style={styles.wrapper}>
           <FastImage

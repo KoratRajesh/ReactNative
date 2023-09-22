@@ -14,6 +14,7 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { getDeviceKey } from '@utils';
 import Toast from 'react-native-toast-message';
+import { queryClient } from '@providers';
 
 const useAuth = create<Auth>((set, get) => ({
   token: null,
@@ -293,8 +294,8 @@ const useAuth = create<Auth>((set, get) => ({
     }
     await signOut({ authToken: token });
     primitiveStorage.clearAll();
-
     set({ token: null, meta: { isOnboardingComplete: null } });
+    queryClient.clear();
   },
   deleteAccount: async (reason, moreText) => {
     const { token } = get();
@@ -307,6 +308,7 @@ const useAuth = create<Auth>((set, get) => ({
       await deleteUser({ authToken: token, reason, moreText });
       primitiveStorage.clearAll();
       set({ token: null, meta: { isOnboardingComplete: null } });
+      queryClient.clear();
     }
   },
 }));

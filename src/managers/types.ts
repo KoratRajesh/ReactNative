@@ -94,6 +94,7 @@ export enum EventEnum {
   // Meme Bottom Sheet
   MemeBottomSheet = 'Meme Bottom Sheet',
 
+  MatchesTab = 'Matches Tab',
   // profile
 
   MyProfileScreen = 'My Profile Screen',
@@ -123,4 +124,13 @@ export enum EventEnum {
 
   // Catfish Alert Popup
   CatfishAlertPopup = 'Catfish Alert Popup',
+
+  // Interventions
+  ForceVerifyProfilePrompt = 'Force Verify Profile Prompt',
+  NotificationInterventionPrompt = 'Notification Intervention Prompt',
+  SchmoozedYouTooltip = 'Schmoozed You Tooltip',
+  VerifyProfilePrompt = 'Verify Profile Prompt',
+  SchmoozedYouSnackbar = 'Schmoozed You Snackbar',
+  EditProfileInterventionPrompt = 'Edit Profile Intervention Prompt',
+  SchmoozedYouAutoOpen = 'Schmoozed You Auto Open',
 }

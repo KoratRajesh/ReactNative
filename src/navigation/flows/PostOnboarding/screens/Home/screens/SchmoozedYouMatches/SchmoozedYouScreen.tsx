@@ -1,25 +1,29 @@
+import { useCallback, useEffect, useMemo } from 'react';
 import { View, Pressable } from 'react-native';
-import styles from './sstyles';
-import { useSchmoozedYouMatches } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FlashList } from '@shopify/flash-list';
+
+import { useSchmoozedYouMatches } from '@hooks';
 import { colors, dimensions } from '@foundation';
-import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { HeaderProfileButton } from '../../components';
 import {
   OutlinedText,
   PreferenceIcon,
   Show,
   TopNavIconButton,
 } from '@components';
-import CountBadge from './components/CountBadge';
+
+import type { Props } from './types';
+
+import { HeaderProfileButton } from '../../components';
 import {
   MatchItem,
   MoreMatchesCard,
   NoSchmoozedYouMatchesLayer,
+  CountBadge,
 } from './components';
-import { FlashList } from '@shopify/flash-list';
-import { useCallback, useMemo } from 'react';
+
+import styles from './sstyles';
 
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { data, isFetchingNextPage } = useSchmoozedYouMatches();
@@ -45,17 +49,27 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   };
 
   const goToSettingsScreen = () => {
+    navigation.navigate('Settings');
     AnalyticsManager.logEvent({
       eventType: EventEnum.SchmoozedYouScreen,
       eventName: 'Preferences screen',
     });
-    navigation.navigate('Settings');
   };
 
   const navigateToMatchScreen = useCallback(
-    (item) => {
+    (item, index) => {
       navigation.navigate('ReactToMatch', {
         item,
+        indexOfMatch: index,
+      });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchesTab,
+        eventName: 'Match card',
+        properties: {
+          index_of_match: index,
+          screen: 'SchmoozedYou',
+          other_user_id: item.otherUserProfile.userId,
+        },
       });
     },
     [navigation]
@@ -68,8 +82,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   };
 
   const renderMatch = useCallback(
-    ({ item }) => (
-      <Pressable onPress={() => navigateToMatchScreen(item)}>
+    ({ item, index }) => (
+      <Pressable onPress={() => navigateToMatchScreen(item, index)}>
         <MatchItem item={item} />
       </Pressable>
     ),
@@ -85,11 +99,13 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         .slice(0, 12)
         .map((item) => item.matchSuggestion);
     } else {
-      console.log('matchList', matchList);
       return matchList.map((item) => item.matchSuggestion);
     }
   }, [matchList]);
-  console.log({ asasa: matchList.length });
+
+  useEffect(() => {
+    AnalyticsManager.registerScreen('SchmoozedYou Matches Screen');
+  }, []);
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>

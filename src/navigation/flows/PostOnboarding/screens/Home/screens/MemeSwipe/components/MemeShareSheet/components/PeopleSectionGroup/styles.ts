@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     elevation: 10,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
-    paddingTop: dimensions[4],
+    paddingVertical: 16,
     shadowColor: colors.vampireBlack + convertBase100ToHex(12),
     shadowOffset: {
       height: -6,
@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
   },
   contentWrapper: {
     flex: 1,
-    gap: dimensions[6],
+    gap: dimensions[3],
     paddingVertical: dimensions[5],
   },
   recentsSectionWrapper: {

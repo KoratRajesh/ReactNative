@@ -38,7 +38,7 @@ const SettingsScreen = ({ navigation }: Props) => {
 
   return (
     <BottomSheetProvider>
-      <ScreenFrame>
+      <ScreenFrame screenName="Preferences screen">
         <View style={[styles.wrapper, wrapperStyle]}>
           {/* Header Row */}
           <View style={styles.headerRow}>

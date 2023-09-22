@@ -48,7 +48,7 @@ const FUEScreen = ({ navigation }: Props) => {
   };
 
   return (
-    <ScreenFrame>
+    <ScreenFrame screenName="Landing Page">
       <View style={[styles.wrapper, wrapperStyles]}>
         <View style={styles.titleContainer}>
           <FastImage

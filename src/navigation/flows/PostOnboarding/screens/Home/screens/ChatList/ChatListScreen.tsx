@@ -54,6 +54,11 @@ const ChatListScreen = ({ navigation }: Props) => {
   };
 
   const navigateToCSChatRoom = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ChatsScreen,
+      eventName: 'Chatroom opened - Schmooze boo',
+      properties: { chatroomId: chatroomid },
+    });
     if (chatroomid) {
       mutate({
         chatRoomId: chatroomid,
@@ -96,6 +101,10 @@ const ChatListScreen = ({ navigation }: Props) => {
   const navigateToArchiveScreen = () => {
     navigation.navigate('ArchivedChats');
   };
+
+  useEffect(() => {
+    AnalyticsManager.registerScreen('Chatlist screen');
+  }, []);
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>

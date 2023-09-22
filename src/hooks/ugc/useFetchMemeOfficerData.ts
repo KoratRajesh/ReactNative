@@ -28,14 +28,13 @@ const useFetchMemeOfficerData = <T = MemeOfficerCard>({
 
   const ugcMemeOfficerQuery = useQuery({
     queryKey: QueryKeyGenerator.UgcMemeOfficer(),
-    queryFn: async ({ signal }) => {
+    queryFn: async () => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
       const data = await fetchMemeOfficerCard({
         authToken,
-        abortSignal: signal,
       });
       return data;
     },

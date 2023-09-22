@@ -8,7 +8,7 @@ import {
   Show,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { Modal, View } from 'react-native';
+import { Modal, Platform, View } from 'react-native';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -188,7 +188,9 @@ const MatchRizz = ({ navigation, route }: Props) => {
           <Header navigateToPrevScreen={navigateToPrevScreen} />
           <KeyboardAwareScrollView
             ref={scrollRef}
+            enableOnAndroid
             contentContainerStyle={styles.innerWrapper}
+            enableAutomaticScroll={Platform.OS === 'ios'}
             extraScrollHeight={50}
             keyboardDismissMode="none" // to avoid keyboard dismiss by drag
             keyboardShouldPersistTaps={'always'}

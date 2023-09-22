@@ -4,7 +4,6 @@ import {
 } from '@react-navigation/native-stack';
 
 import Toast from 'react-native-toast-message';
-
 import {
   AllChatsScreen,
   ArchivedChatsScreen,
@@ -26,9 +25,7 @@ import {
   LocationBlockerScreen,
   ReactToMatchScreen,
 } from './screens';
-/**
- *
- */
+
 import { ToastProvider, useQueryClient } from '@providers';
 import {
   finishTransaction,
@@ -59,7 +56,7 @@ import {
   usePendingMatches,
   useFetchAvailableItems,
 } from '@hooks';
-import { AnalyticsManager, NotificationManager } from '@managers';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { MemeSwipeFUE } from './screens/MemeSwipeFUE';
 import Monetization from './screens/Monetization';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
@@ -77,6 +74,7 @@ import {
 import { updateSchmoozedYouMatches } from './utils';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
 import AnimatedLottieView from 'lottie-react-native';
+import Instabug from 'instabug-reactnative';
 
 // import { MatchProfile } from '@api/v3/matches/types';
 
@@ -125,6 +123,7 @@ const PostOnboardingFlow = () => {
   }, [schmoozedYouList]);
 
   const navigationCheckedforSchmoozedYou = useRef<boolean>(false);
+  const showPaymentModalFromBackground = useRef<boolean>(false);
   const { refetch, data: user } = useUserDetailsQuery();
   // ...
 
@@ -175,9 +174,12 @@ const PostOnboardingFlow = () => {
   useEffect(() => {
     if (user?.userId ?? 0 > 0) {
       RNUxcam.default.setUserIdentity((user?.userId ?? 0).toString());
+      Instabug.setUserData((user?.userId ?? -1).toString());
+      Instabug.setUserAttribute('user_id', (user?.userId ?? -1).toString());
+      Instabug.setUserAttribute('name', user?.firstName ?? '');
       AnalyticsManager.setInviteLink(user?.userId ?? 0);
     }
-  }, [user?.userId]);
+  }, [user?.firstName, user?.userId]);
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener((state) => {
@@ -204,6 +206,10 @@ const PostOnboardingFlow = () => {
           navigation.navigate('Home', {
             screen: 'SchmoozedYouMatches',
           });
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.SchmoozedYouAutoOpen,
+            eventName: 'appeared',
+          });
         }
       } else if (schmoozedYouMatchList.length > 0) {
         if (
@@ -220,6 +226,9 @@ const PostOnboardingFlow = () => {
               client.setQueryData(
                 QueryKeyGenerator.InitData(),
                 (data: InitData) => {
+                  if (!data) {
+                    return;
+                  }
                   return {
                     ...data,
                     userAppConfig: {
@@ -229,6 +238,10 @@ const PostOnboardingFlow = () => {
                   };
                 }
               );
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.SchmoozedYouTooltip,
+                eventName: 'appeared',
+              });
               setShowSchmoozedYouIntroduction(true);
               initMutate({
                 schmoozedYouIntroductionShown: true,
@@ -249,6 +262,9 @@ const PostOnboardingFlow = () => {
           client.setQueryData(
             QueryKeyGenerator.InitData(),
             (data: InitData) => {
+              if (!data) {
+                return;
+              }
               return {
                 ...data,
                 userAppConfig: {
@@ -258,13 +274,20 @@ const PostOnboardingFlow = () => {
               };
             }
           );
-          const { routes } = navigation.getState();
+          const routes = navigation.getState()
+            ? navigation.getState().routes
+            : [];
+          if (!routes || routes.length == 0) return;
           schmoozedYouToastCountRef.current += 1;
           const route = routes[routes.length - 1];
           if (
             !(route.name === 'Home' && route.state?.index == 1) &&
             !notShowSuccessToast.includes(route.name)
           ) {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.SchmoozedYouSnackbar,
+              eventName: 'appeared',
+            });
             Toast.show({
               props: {
                 profilePicUrl:
@@ -273,6 +296,10 @@ const PostOnboardingFlow = () => {
                 name: schmoozedYouMatchList[0].matchSuggestion.otherUserProfile
                   .firstName,
                 onPressView: () => {
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.SchmoozedYouSnackbar,
+                    eventName: 'clicked view profile',
+                  });
                   onPressToastViewProfile();
                 },
               },
@@ -287,6 +314,9 @@ const PostOnboardingFlow = () => {
           client.setQueryData(
             QueryKeyGenerator.InitData(),
             (data: InitData) => {
+              if (!data) {
+                return;
+              }
               return {
                 ...data,
                 userAppConfig: {
@@ -399,6 +429,7 @@ const PostOnboardingFlow = () => {
   };
   useEffect(() => {
     handlePendingPurchases();
+
     NotificationHandler({
       onMessage: (message) => {
         handleOnMessage(message);
@@ -414,31 +445,32 @@ const PostOnboardingFlow = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handlePurchaseItemsRefetch = async (
-    message: FirebaseMessagingTypes.RemoteMessage
-  ) => {
-    if (message.data) {
-      if (message.data['purchase_modal_type'] == 'SUCCESS') {
-        setPaymentSuccessData({
-          item_type: message.data['item_type'] as ItemType,
-          title: message.data['title'],
-          showModal: JSON.parse(message.data['show_purchase_modal']),
-          body: message.data['body'],
-        });
-        refetchAvailableItems();
-      } else if (
-        message.data['purchase_modal_type'] == 'ERROR' ||
-        message.data['purchase_modal_type'] == 'CANCELLED'
-      ) {
-        setPaymentErrorData({
-          title: message.data['title'],
-          showModal: JSON.parse(message.data['show_purchase_modal']),
-          body: message.data['body'],
-          item_type: message.data['item_type'] as ItemType,
-        });
+  const handlePurchaseItemsRefetch = useCallback(
+    async (message: FirebaseMessagingTypes.RemoteMessage) => {
+      if (message.data) {
+        if (message.data['purchase_modal_type'] == 'SUCCESS') {
+          setPaymentSuccessData({
+            item_type: message.data['item_type'] as ItemType,
+            title: message.data['title'],
+            showModal: JSON.parse(message.data['show_purchase_modal']),
+            body: message.data['body'],
+          });
+          refetchAvailableItems();
+        } else if (
+          message.data['purchase_modal_type'] == 'ERROR' ||
+          message.data['purchase_modal_type'] == 'CANCELLED'
+        ) {
+          setPaymentErrorData({
+            title: message.data['title'],
+            showModal: JSON.parse(message.data['show_purchase_modal']),
+            body: message.data['body'],
+            item_type: message.data['item_type'] as ItemType,
+          });
+        }
       }
-    }
-  };
+    },
+    [refetchAvailableItems]
+  );
 
   const onErrorModalClose = (groupType) => {
     navigation.navigate('UserProfile', {
@@ -461,7 +493,9 @@ const PostOnboardingFlow = () => {
 
     if (checkForOpenChatroom) {
       const state = navigation.getState();
-
+      if (!state) {
+        return;
+      }
       const { name, params } = state.routes[state.routes.length - 1] as any;
 
       if (
@@ -613,7 +647,10 @@ const PostOnboardingFlow = () => {
           handleChatRouting(message.data, false);
           break;
         case 'purchased-items-refetch':
-          handlePurchaseItemsRefetch(message);
+          if (showPaymentModalFromBackground.current) {
+            handlePurchaseItemsRefetch(message);
+            showPaymentModalFromBackground.current = false;
+          }
           break;
         case 'supportChat':
           handleSupportChatRouting();
@@ -767,6 +804,7 @@ const PostOnboardingFlow = () => {
 
       <Modal transparent visible={paymentSuccessData.showModal}>
         <PaymentInvoiceModal
+          body={paymentSuccessData.body}
           title={paymentSuccessData.title}
           type={paymentSuccessData.item_type}
           onClose={() =>
@@ -792,6 +830,10 @@ const PostOnboardingFlow = () => {
       >
         <SchmoozedYouIntroduction
           onPressSchmoozeTab={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.SchmoozedYouTooltip,
+              eventName: 'Tapped on Heart',
+            });
             setShowSchmoozedYouIntroduction(false);
             Toast.hide();
             navigation.navigate('Home', {

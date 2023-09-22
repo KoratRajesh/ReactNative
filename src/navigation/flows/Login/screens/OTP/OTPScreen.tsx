@@ -32,7 +32,7 @@ const OTPScreen = ({ navigation, route }: Props) => {
   };
 
   return (
-    <ScreenFrame>
+    <ScreenFrame screenName="OTP screen">
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.header}>
           <TopNavIconButton

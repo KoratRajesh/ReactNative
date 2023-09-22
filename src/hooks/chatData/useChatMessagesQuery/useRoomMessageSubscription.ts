@@ -80,7 +80,7 @@ const useRoomMessageSubscription = (
               updatedPages = updateMessageInPages(messageUpdate, updatedPages);
             }
 
-            if (messageUpdate.isDeleted) {
+            if (messageUpdate.isDeleted || changedSnapshot.type === 'removed') {
               removeMessageFromDB({
                 database,
                 messageId: messageUpdate.messageId,

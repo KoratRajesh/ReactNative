@@ -23,7 +23,7 @@ const LocationBlockerScreen = () => {
   let registeredInterest = primitiveStorage.getBoolean('registeredInterest');
   const { mutateAsync } = useCityInterestsMutation({});
   return (
-    <ScreenFrame>
+    <ScreenFrame screenName="Onboarding">
       <View style={[{ flex: 1 }, wrapperStyles]}>
         <OutlinedText
           shadowVariant="lg"

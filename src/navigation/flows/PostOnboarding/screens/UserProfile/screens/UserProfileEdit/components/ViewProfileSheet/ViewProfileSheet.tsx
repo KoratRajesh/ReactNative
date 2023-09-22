@@ -34,7 +34,7 @@ const ViewProfileSheet = () => {
   };
 
   return (
-    <ScreenFrame>
+    <ScreenFrame screenName="View Self Profile">
       <OutlinedText
         style={{ alignSelf: 'center', paddingBottom: 16 }}
         variant="h2-pro"

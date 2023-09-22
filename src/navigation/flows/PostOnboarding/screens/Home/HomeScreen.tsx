@@ -115,8 +115,16 @@ const HomeScreen = ({ navigation }: Props) => {
 
   const { userRegion } = useLocation();
 
-  const onPressBack = () => {
-    textReviewRef.current?.dismiss();
+  const onPressBack = (shouldDismiss: boolean) => {
+    if (shouldDismiss) {
+      ratingReviewRef.current?.dismiss();
+    }
+    setTimeout(
+      () => {
+        textReviewRef.current?.dismiss();
+      },
+      shouldDismiss ? 500 : 0
+    );
   };
 
   const checkWhitelistedRouting = useCallback(() => {
@@ -159,11 +167,19 @@ const HomeScreen = ({ navigation }: Props) => {
           };
         }
       );
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfileInterventionPrompt,
+        eventName: 'Appeared',
+      });
     } else if (interventionData?.showNotificationIntervention) {
       messaging()
         .hasPermission()
         .then((status) => {
           if (status === messaging.AuthorizationStatus.DENIED) {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.NotificationInterventionPrompt,
+              eventName: 'Appeared',
+            });
             notificationInterventionRef.current?.present();
             client.setQueryData(
               QueryKeyGenerator.Intervention(),
@@ -221,6 +237,10 @@ const HomeScreen = ({ navigation }: Props) => {
         <BottomSheet ref={notificationInterventionRef}>
           <NotificationIntervention
             closeSheet={() => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.NotificationInterventionPrompt,
+                eventName: 'Switched On',
+              });
               notificationInterventionRef.current?.dismiss();
             }}
           />
@@ -254,11 +274,19 @@ const HomeScreen = ({ navigation }: Props) => {
           <EditProfileIntervention
             onClickEdit={() => {
               setEditProfileModal(false);
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.EditProfileInterventionPrompt,
+                eventName: 'Edit Profile',
+              });
               navigation.navigate('UserProfile', {
                 screen: 'UserProfileEdit',
               });
             }}
             onClose={() => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.EditProfileInterventionPrompt,
+                eventName: 'Dismissed',
+              });
               setEditProfileModal(false);
             }}
           />

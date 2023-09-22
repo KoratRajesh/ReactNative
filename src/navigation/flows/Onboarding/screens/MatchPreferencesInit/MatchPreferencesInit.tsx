@@ -53,7 +53,7 @@ const MatchPreferencesInit = ({ navigation }: Props) => {
   }, [navigation]);
 
   return (
-    <ScreenFrame>
+    <ScreenFrame screenName="Onboarding">
       <View style={styles.wrapper}>
         <View style={styles.innerWrapper}>
           <Show

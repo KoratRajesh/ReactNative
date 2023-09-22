@@ -134,6 +134,7 @@ const useReactToMatchMutation = ({
         queryClient.setQueryData(
           QueryKeyGenerator.InitData(),
           (prevData: InitData) => {
+            if (!prevData) return;
             return {
               ...prevData,
               userAppConfig: {
@@ -165,6 +166,7 @@ const useReactToMatchMutation = ({
         queryClient.setQueryData(
           QueryKeyGenerator.InitData(),
           (prevData: InitData) => {
+            if (!prevData) return;
             return {
               ...prevData,
               userAppConfig: {

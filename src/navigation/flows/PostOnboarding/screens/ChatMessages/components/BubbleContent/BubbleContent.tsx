@@ -27,18 +27,13 @@ const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
     switch (message.type) {
       case 'text':
       case 'textReply': {
-        renderedMessage =
-          message.senderId === 0 || message.senderId === 18868 ? (
-            <Hyperlink linkDefault linkStyle={{ color: colors.blueTypo }}>
-              <StyledText style={styles.text} variant="b2-m">
-                {message.content}
-              </StyledText>
-            </Hyperlink>
-          ) : (
+        renderedMessage = (
+          <Hyperlink linkDefault linkStyle={{ color: colors.blueTypo }}>
             <StyledText style={styles.text} variant="b2-m">
               {message.content}
             </StyledText>
-          );
+          </Hyperlink>
+        );
         break;
       }
       case 'media':
@@ -54,8 +49,12 @@ const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
             renderedMessage = (
               <FastImage
                 resizeMode="cover"
-                source={{ uri: messageContent.previewUrl, cache: 'immutable' }}
                 style={styles.media}
+                source={{
+                  uri: messageContent.previewUrl,
+                  cache: 'immutable',
+                  priority: 'high',
+                }}
               />
             );
             break;

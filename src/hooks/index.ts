@@ -27,3 +27,5 @@ export {
   InterventionQueryData,
 } from './useInterventionData';
 export { default as useCityInterestsMutation } from './useCityInterestsMutation';
+export { default as useSendSnapchatEventMutation } from './useSendSnapchatEventMutation';
+export { default as useSendFacebookEventMutation } from './useSendFacebookEventMutation';
