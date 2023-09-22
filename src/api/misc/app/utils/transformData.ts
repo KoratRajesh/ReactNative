@@ -5,7 +5,6 @@ const transformInitData = (rawData: Init_Raw) => {
   const transformedData: InitData = {
     isReferralFlowEnabled: rawData.is_referral_flow_enabled,
     askAQuestionPrompts: rawData.ask_a_question_prompts,
-    premiumBoughtUserCount: rawData.premium_bought_user_count,
     deleteProfile: {
       headerText: delete_profile.header_text,
       options: delete_profile.options,

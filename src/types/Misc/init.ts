@@ -22,7 +22,6 @@ interface Init_Raw {
   share_platforms: SharePlatform[];
   ugc_terms_and_conditions: UgcTermsAndCondition[];
   user_app_config: UserAppConfig;
-  premium_bought_user_count: number;
   is_referral_flow_enabled: boolean;
 }
 interface Options {
