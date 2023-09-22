@@ -1,4 +1,10 @@
-import { BaseButton, ProgressBar, ShareIcon, StyledText } from '@components';
+import {
+  BaseButton,
+  ProgressBar,
+  ShareIcon,
+  Show,
+  StyledText,
+} from '@components';
 import FastImage from 'react-native-fast-image';
 import { View } from 'react-native';
 
@@ -35,22 +41,29 @@ const ReferralCard = ({ variant, onPressInvite }: Props) => {
           </StyledText>
         </View>
       </View>
-      <View style={styles.progressBarWrapper}>
-        <View style={{ flex: 1 }}>
-          <ProgressBar
-            borderColor={colors.transparent}
-            color={colors.steelBlue}
-            progress={
-              data.progressBarDetails.invitedCount == 0
-                ? 10
-                : (data.progressBarDetails.invitedCount /
-                    data.progressBarDetails.totalCount) *
-                  100
-            }
-          />
+      <Show
+        when={
+          data.progressBarDetails.invitedCount <
+          data.progressBarDetails.maxCount
+        }
+      >
+        <View style={styles.progressBarWrapper}>
+          <View style={{ flex: 1 }}>
+            <ProgressBar
+              borderColor={colors.transparent}
+              color={colors.steelBlue}
+              progress={
+                data.progressBarDetails.invitedCount == 0
+                  ? 10
+                  : (data.progressBarDetails.invitedCount /
+                      data.progressBarDetails.maxCount) *
+                    100
+              }
+            />
+          </View>
+          <StyledText>{data.progressBarDetails.invitedCount}/2</StyledText>
         </View>
-        <StyledText>{data.progressBarDetails.invitedCount}/2</StyledText>
-      </View>
+      </Show>
       <View style={styles.buttonContainer}>
         <BaseButton
           icon={<ShareIcon />}

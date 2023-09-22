@@ -2,7 +2,7 @@ import {
   createNativeStackNavigator,
   NativeStackScreenProps,
 } from '@react-navigation/native-stack';
-
+import firestore from '@react-native-firebase/firestore';
 import Toast from 'react-native-toast-message';
 import {
   AllChatsScreen,
@@ -63,7 +63,7 @@ import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import { NotificationHandler, QueryKeyGenerator } from '@utils';
 import { useNavigation } from '@react-navigation/native';
 import { Modal, Platform } from 'react-native';
-import { InitData, UserProfile } from '@types';
+import { InitData, Intervention, UserProfile } from '@types';
 
 import NetInfo from '@react-native-community/netinfo';
 import {
@@ -133,6 +133,7 @@ const PostOnboardingFlow = () => {
     showModal: boolean;
     item_type: ItemType;
     body: string;
+    body2?: string;
   }>({
     title: '',
     showModal: false,
@@ -444,6 +445,46 @@ const PostOnboardingFlow = () => {
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const userId = user?.userId ?? 0;
+    if (userId === 0) return;
+    const query = firestore()
+      .collection('user_interventions')
+      .doc(userId.toString())
+      .collection('interventions')
+      .where('is_consumed', '==', false)
+      .where('is_deleted', '==', false);
+    const unsubscribe = query.onSnapshot((querySnapshot) => {
+      for (const docChange of querySnapshot.docChanges()) {
+        if (docChange.type === 'added' || docChange.type === 'modified') {
+          const interventionData = docChange.doc.data() as Intervention;
+          console.log('interventionData', interventionData.type);
+          if (interventionData.type === 'REFERRAL') {
+            console.log(interventionData);
+            setPaymentSuccessData({
+              body: interventionData.modal_meta.body_1,
+              item_type: interventionData.subtype as ItemType,
+              showModal: interventionData.modal_meta.show_modal,
+              title: interventionData.modal_meta.title,
+              body2: interventionData.modal_meta.body_2 ?? undefined,
+            });
+          }
+
+          if (!interventionData.is_consumed) {
+            const currentTimeStamp = Date.now();
+            docChange.doc.ref.update({
+              is_consumed: true,
+              consumed_at: currentTimeStamp,
+            });
+          }
+        }
+      }
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, [user?.userId]);
 
   const handlePurchaseItemsRefetch = useCallback(
     async (message: FirebaseMessagingTypes.RemoteMessage) => {
@@ -805,6 +846,7 @@ const PostOnboardingFlow = () => {
       <Modal transparent visible={paymentSuccessData.showModal}>
         <PaymentInvoiceModal
           body={paymentSuccessData.body}
+          body2={paymentSuccessData.body2}
           title={paymentSuccessData.title}
           type={paymentSuccessData.item_type}
           onClose={() =>

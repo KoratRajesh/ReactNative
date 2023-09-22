@@ -1,11 +1,15 @@
 import { Platform, View } from 'react-native';
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
 
 import styles from './styles';
 import { useEffect, useState } from 'react';
 import { PlatformList } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/components/PlatformSection/types';
-import { SHAREABLE_PLATFORM_LIST, useUserDetailsQuery } from '@hooks';
+import {
+  SHAREABLE_PLATFORM_LIST,
+  useFetchReferralCard,
+  useUserDetailsQuery,
+} from '@hooks';
 import { checkIsAppInstalled } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/utils';
 import { FlatList } from 'react-native-gesture-handler';
 
@@ -30,6 +34,9 @@ Join through my referral link, and we both get some SuperVibes to help us matchð
 Download the app and join me.\n`;
 const ReferralBottomSheet = () => {
   const { data } = useUserDetailsQuery();
+  const { data: progressBarDetails } = useFetchReferralCard({
+    select: (data) => data.progressBarDetails,
+  });
 
   const [installedPlatformsData, setInstalledPlatformsData] = useState<{
     list: PlatformList;
@@ -62,6 +69,7 @@ const ReferralBottomSheet = () => {
     checkAllPlatforms();
   }, []);
 
+  if (!progressBarDetails) return null;
   return (
     <View style={styles.wrapper}>
       <View style={styles.header}>
@@ -71,19 +79,23 @@ const ReferralBottomSheet = () => {
           style={{ width: 105, height: 98 }}
         />
       </View>
-      <View style={styles.claimSection}>
-        <View style={{ flexDirection: 'row', gap: 4 }}>
-          <FastImage
-            source={require('@images/common/question.webp')}
-            style={{ height: 20, aspectRatio: 1 }}
-          />
-          <StyledText variant="h4">How to Claim?</StyledText>
+      <Show
+        when={progressBarDetails.invitedCount < progressBarDetails.maxCount}
+      >
+        <View style={styles.claimSection}>
+          <View style={{ flexDirection: 'row', gap: 4 }}>
+            <FastImage
+              source={require('@images/common/question.webp')}
+              style={{ height: 20, aspectRatio: 1 }}
+            />
+            <StyledText variant="h4">How to Claim?</StyledText>
+          </View>
+          <StyledText variant="b2-m">
+            You get your reward once 2 friends complete the profile by 100% and
+            start swiping memes.
+          </StyledText>
         </View>
-        <StyledText variant="b2-m">
-          You get your reward once 2 friends complete the profile by 100% and
-          start swiping memes.
-        </StyledText>
-      </View>
+      </Show>
       <View style={{ padding: 20 }}>
         <FlatList
           horizontal
