@@ -1,13 +1,9 @@
 import { BaseButton, ProgressBar, ShareIcon, StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
 import { View } from 'react-native';
-import appsFlyer from 'react-native-appsflyer';
-import Constants from 'expo-constants';
-import Share, { ShareOptions } from 'react-native-share';
 
 import styles from './styles';
-import { useFetchInitData, useUserDetailsQuery } from '@hooks';
-import { Logger } from '@utils';
+import { useFetchInitData } from '@hooks';
 import type { Props } from './types';
 import { colors } from '@foundation';
 
@@ -15,45 +11,19 @@ const URL_MALE =
   'https://res.cloudinary.com/schmooze/image/upload/v1693912021/app-assets/Rectangle_5686_wv496n.jpg';
 const URL_FEMALE =
   'https://res.cloudinary.com/schmooze/image/upload/v1693912023/app-assets/IMG20221009154256_rf5aix.jpg';
-const appsFlyerOptions: Record<string, string> =
-  Constants.expoConfig?.extra?.appsFlyerOptions;
 
 const invitedFriendsNum = [0, 1, 2];
 const randomCount = Math.floor(Math.random() * invitedFriendsNum.length);
 const total = invitedFriendsNum.length - 1;
 
-const ReferralCard = ({ variant }: Props) => {
+const ReferralCard = ({ variant, onPressInvite }: Props) => {
   const backgroundStyles = {
     backgroundColor: variant === 'white' ? colors.white : colors.paleBlue,
   };
-  const { data } = useUserDetailsQuery();
 
   const { data: premiumBoughtUserCount } = useFetchInitData({
     select: (state) => state.premiumBoughtUserCount,
   });
-
-  const onPressInviteFriends = () => {
-    appsFlyer.generateInviteLink(
-      {
-        brandDomain: appsFlyerOptions.brandDomain,
-        channel: '',
-        campaign: appsFlyerOptions.campaign,
-        customerID: data ? data.userId.toString() : '0000',
-      },
-      async (link: string) => {
-        const options: ShareOptions = {
-          url: link,
-          message: `Yo! I joined Schmooze. Such an amazing app to be on. You should definitely check it out. You can download the app from here: `,
-        };
-        await Share.open(options);
-      },
-      async (err) => {
-        Logger.error({
-          error: new Error('Failed to share invite link', { cause: err }),
-        });
-      }
-    );
-  };
 
   return (
     <View style={[styles.wrapper, backgroundStyles]}>
@@ -87,7 +57,7 @@ const ReferralCard = ({ variant }: Props) => {
         <BaseButton
           icon={<ShareIcon />}
           label="Invite Friends"
-          onPress={onPressInviteFriends}
+          onPress={onPressInvite}
         />
         <View style={styles.countContainer}>
           <View style={{ flexDirection: 'row' }}>

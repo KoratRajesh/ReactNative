@@ -3,6 +3,7 @@ import { InitData, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    isReferralFlowEnabled: rawData.is_referral_flow_enabled,
     askAQuestionPrompts: rawData.ask_a_question_prompts,
     premiumBoughtUserCount: rawData.premium_bought_user_count,
     deleteProfile: {
