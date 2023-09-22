@@ -82,19 +82,25 @@ const TileList = ({ data, onTilePress }: Props) => {
               lastMessage: chatroom.lastMessageDetails,
             });
           };
+          const isDeleted = (chatroom.invisibleToUserIds?.length ?? 0) > 0;
 
           return (
             <Pressable onPress={pressHandler}>
               <ChatRoomTile
                 createdAtTimestamp={chatroom.createdOn}
+                isDeleted={isDeleted}
                 isMessageSentBySelf={isMessageSentBySelf}
                 lastMessageDetails={lastMessage}
                 name={otherUser?.firstName ?? ''}
-                profilePicUrl={otherUser?.profilePicUrl ?? ''}
                 isUnread={
                   (selfUser?.lastReadTime ?? 0) <
                     (lastMessage?.createdAt ?? 0) &&
                   !(lastMessage?.senderId === userId)
+                }
+                profilePicUrl={
+                  isDeleted
+                    ? 'https://res.cloudinary.com/schmooze/image/upload/v1694091788/contact-icon_cxpuc6.webp'
+                    : otherUser?.profilePicUrl ?? ''
                 }
               />
             </Pressable>

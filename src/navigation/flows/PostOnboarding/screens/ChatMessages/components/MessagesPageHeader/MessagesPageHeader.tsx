@@ -14,7 +14,6 @@ const MessagesPageHeader = ({
   rightButton,
   onBackPress,
   onProfilePress,
-  isDeleted,
 }: Props) => {
   return (
     <View style={styles.header}>
@@ -27,10 +26,7 @@ const MessagesPageHeader = ({
         {/* TODO: Use image icon component here */}
         {<FastImage source={{ uri: avatarUrl }} style={styles.image} />}
         <View style={{ gap: dimensions[1] }}>
-          <StyledText variant="h3">
-            {isDeleted ? 'Deleted User' : name}
-          </StyledText>
-          {isDeleted ? <StyledText variant="c1-m">{name}</StyledText> : null}
+          <StyledText variant="h3">{name}</StyledText>
         </View>
       </Pressable>
       {rightButton}

@@ -83,6 +83,10 @@ interface ChatRoomRaw {
   users: ChatRoomUserRaw[];
 
   is_deleted?: boolean;
+
+  invisible_to_user_ids?: number[];
+
+  is_closed: boolean;
 }
 
 export type { ChatRoomRaw };
