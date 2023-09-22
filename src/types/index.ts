@@ -10,3 +10,4 @@ export * from './Profile';
 export * from './Misc';
 export * from './UGC';
 export * from './Product';
+export * from './Intervention';

@@ -1,0 +1,28 @@
+export interface Intervention {
+  api_fetch_meta: ApiFetchMeta;
+  created_at: number;
+  consumed_at: number;
+  expire_at: number;
+  intervention_id: string;
+  is_consumed: boolean;
+  is_deleted: boolean;
+  modal_meta: ModalMeta;
+  priority: number;
+  subtype: string;
+  type: string;
+  updated_at: number;
+  deleted_at?: number;
+}
+
+export interface ApiFetchMeta {
+  api_type: string;
+  fetch_api: boolean;
+}
+
+export interface ModalMeta {
+  body_1: string;
+  body_2: string;
+  body_3: string;
+  show_modal: boolean;
+  title: string;
+}
