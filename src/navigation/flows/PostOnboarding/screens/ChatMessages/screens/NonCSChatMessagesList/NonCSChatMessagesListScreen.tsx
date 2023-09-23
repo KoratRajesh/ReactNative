@@ -204,6 +204,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
     bottomMenuSheetRef.current?.dismiss();
     unmatchSheetRef.current?.close();
+    deletedBottomMenuSheetRef.current?.close();
     Toast.show({
       type: 'successToast',
       text1: isDelete
@@ -403,11 +404,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             isArchived={data?.archived?.includes(selfUserId) ?? false}
             onPressArchive={() => {
               onPressArchive('Bottom Sheet');
-              deletedBottomMenuSheetRef.current?.close();
             }}
             onPressDelete={() => {
               onUnmatch({ isDelete: true });
-              deletedBottomMenuSheetRef.current?.close();
             }}
           />
         </BottomMenuSheet>

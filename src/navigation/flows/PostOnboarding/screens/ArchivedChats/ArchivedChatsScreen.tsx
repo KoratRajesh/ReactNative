@@ -68,7 +68,12 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
   useEffect(() => {
     database
       .get('chatrooms')
-      .query(Q.and(Q.where('is_archived', true)))
+      .query(
+        Q.and(
+          Q.where('is_archived', true),
+          Q.where('is_deleted', Q.notEq(true))
+        )
+      )
       .then((chatrooms) => {
         setChatList(chatrooms as Chatroom[]);
       });
