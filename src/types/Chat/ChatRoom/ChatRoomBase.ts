@@ -22,6 +22,8 @@ interface ChatRoomBase extends CommonChatRoomAttributes {
   userList: ChatRoomUser[];
   archived?: number[];
   isDeleted?: boolean;
+  invisibleToUserIds?: number[];
+  isClosed: boolean;
 }
 
 export type { ChatRoomBase };

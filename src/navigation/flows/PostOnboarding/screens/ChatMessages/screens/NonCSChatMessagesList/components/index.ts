@@ -4,3 +4,4 @@ export { default as BottomMenuSheetContent } from './BottomMenuSheetContent';
 export { default as UnmatchBottomSheetContent } from './UnmatchBottomSheetContent';
 export { default as ReportOptionsSheetContent } from './ReportOptionssheetContent';
 export { default as OtherOptionsSheet } from './OtherOptionsSheet';
+export { default as DeletedBottomMenuSheetContent } from './DeletedBottomMenuSheet';

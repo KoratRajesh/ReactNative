@@ -12,14 +12,13 @@ const createFirestoreQuery = ({ chatListType, chatRoomType, userId }: Args) => {
     .where('user_ids', 'array-contains', userId);
 
   if (chatListType != 'deleted') {
-    query = query.where('is_active', '==', true);
+    query = query.where('is_closed', '==', false);
   }
 
   switch (chatListType) {
     case 'archived':
       query = firestore()
         .collection('chatrooms_v2')
-        .where('is_active', '==', true)
         .where('archived', 'array-contains', userId);
       break;
     case 'friends':
