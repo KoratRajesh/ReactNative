@@ -70,24 +70,31 @@ const ReferralCard = ({ variant, onPressInvite }: Props) => {
           label="Invite Friends"
           onPress={onPressInvite}
         />
-        <View style={styles.countContainer}>
-          <View style={{ flexDirection: 'row' }}>
-            <FastImage
-              source={{ uri: URL_MALE }}
-              style={[
-                styles.avatar,
-                {
-                  position: 'relative',
-                  left: 7,
-                },
-              ]}
-            />
-            <FastImage source={{ uri: URL_FEMALE }} style={styles.avatar} />
+        <Show
+          when={
+            data.progressBarDetails.invitedCount <
+            data.progressBarDetails.maxCount
+          }
+        >
+          <View style={styles.countContainer}>
+            <View style={{ flexDirection: 'row' }}>
+              <FastImage
+                source={{ uri: URL_MALE }}
+                style={[
+                  styles.avatar,
+                  {
+                    position: 'relative',
+                    left: 7,
+                  },
+                ]}
+              />
+              <FastImage source={{ uri: URL_FEMALE }} style={styles.avatar} />
+            </View>
+            <StyledText variant="b2-m">
+              {data.premiumBoughtUserCount}+ schmoozers won rewards today
+            </StyledText>
           </View>
-          <StyledText variant="b2-m">
-            {data.premiumBoughtUserCount}+ schmoozers won rewards today
-          </StyledText>
-        </View>
+        </Show>
       </View>
     </View>
   );
