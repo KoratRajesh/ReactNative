@@ -107,26 +107,30 @@ const PricingScreen = ({ navigation, route }: Props) => {
     });
   };
 
-  const onError = (error: string, pending: boolean) => {
-    if (error) {
-      setLoading(false);
-      if (pending) {
-        setPendingModalVisivle(true);
-        logErrorEvents('Payment pending', {
+  const onError = useCallback(
+    (error: string, pending: boolean) => {
+      if (error) {
+        setLoading(false);
+        if (pending) {
+          setPendingModalVisivle(true);
+          logErrorEvents('Payment pending', {
+            groupType: selectedPlans[index].sku.groupType,
+            reason: errorMessage as string,
+          });
+          return;
+        }
+        setErrorMessage(error);
+        logErrorEvents('Appeared', {
           groupType: selectedPlans[index].sku.groupType,
           reason: errorMessage as string,
         });
-        return;
+        setErrorModalVisivle(true);
       }
-      setErrorMessage(error);
-      logErrorEvents('Appeared', {
-        groupType: selectedPlans[index].sku.groupType,
-        reason: errorMessage as string,
-      });
-      setErrorModalVisivle(true);
-    }
-  };
-  const onSuccess = () => {
+    },
+    [errorMessage, index, selectedPlans]
+  );
+
+  const onSuccess = useCallback(() => {
     setLoading(false);
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label
@@ -141,7 +145,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       },
     });
     setSuccessModalVisivle(true);
-  };
+  }, [index, selectedPlans]);
 
   const onSuccessAnimationFinish = () => {
     setSuccessModalVisivle(false);
