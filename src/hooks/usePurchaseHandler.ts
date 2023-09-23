@@ -41,25 +41,26 @@ const errorMessages: Record<ErrorCode, string> = {
   [ErrorCode.E_REMOTE_ERROR]:
     'We are experiencing technical difficulties. Please try again later.',
   [ErrorCode.E_NETWORK_ERROR]:
-    'There is a problem with the network. Please check your connection and try again.',
+    'There is a problem with your internet connection. Please check your connection and try again.',
   [ErrorCode.E_SERVICE_ERROR]:
-    'Our services are currently unavailable. Please try again later.',
+    'Oops! Something went wrong. Please try again later.',
   [ErrorCode.E_RECEIPT_FAILED]:
     'There was an issue verifying the payment. Please contact support.',
   [ErrorCode.E_RECEIPT_FINISHED_FAILED]:
     'Payment verification failed. Please contact support.',
   [ErrorCode.E_NOT_PREPARED]:
-    'The payment is not ready. Please try again later.',
+    'Oops! Something went wrong. Please try again later.',
   [ErrorCode.E_NOT_ENDED]:
     "You transaction is currently being processed. We'll notify you about the status soon",
-  [ErrorCode.E_ALREADY_OWNED]: 'You already own this item. Enjoy!',
+  [ErrorCode.E_ALREADY_OWNED]:
+    'You already have an active premium subscription. Enjoy!',
   [ErrorCode.E_DEVELOPER_ERROR]:
-    'Oops! We made a mistake. Please contact support.',
+    'Oops! Something went wrong. Please try again later.',
   [ErrorCode.E_BILLING_RESPONSE_JSON_PARSE_ERROR]:
-    'There was a problem processing your payment. Please contact support.',
+    'There was a problem processing your payment. Please try again later.',
   [ErrorCode.E_DEFERRED_PAYMENT]:
-    "You transaction is currently being processed. We'll notify you about the status soon",
-  [ErrorCode.E_INTERRUPTED]: 'Payment interrupted. Please try again later.',
+    "Your transaction is currently being processed. We'll notify you about the status soon",
+  [ErrorCode.E_INTERRUPTED]: 'Payment cancelled. No charges were made.',
   [ErrorCode.E_IAP_NOT_AVAILABLE]:
     'In-app purchases are not available on your device.',
 };

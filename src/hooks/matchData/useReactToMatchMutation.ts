@@ -61,7 +61,9 @@ const useReactToMatchMutation = ({
       pages: oldData.pages.map((page) => {
         return {
           ...page,
-          totalCount: page.totalCount - 1,
+          totalCount: page.schmoozedYouMatches.filter(
+            (match) => match.matchSuggestion.otherUserProfile.userId !== matchId
+          ).length,
           schmoozedYouMatches: page.schmoozedYouMatches.filter(
             (match) => match.matchSuggestion.otherUserProfile.userId !== matchId
           ),

@@ -68,6 +68,9 @@ const QueryKeyGenerator = {
   // Products
   AllProducts: () => ['products', 'all'],
   AvailableItems: () => ['products', 'available', 'purchased'],
+
+  // Referral
+  ReferralCard: () => ['referral', 'card'],
 } as const;
 
 export default QueryKeyGenerator;

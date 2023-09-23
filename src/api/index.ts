@@ -6,6 +6,7 @@ export * from './v1/matches';
 export * from './v1/notification';
 export * from './v1/posts';
 export * from './v1/products';
+export * from './v1/referral';
 export * from './v1/users';
 export * from './v2/tags';
 export * from './v2/users';
