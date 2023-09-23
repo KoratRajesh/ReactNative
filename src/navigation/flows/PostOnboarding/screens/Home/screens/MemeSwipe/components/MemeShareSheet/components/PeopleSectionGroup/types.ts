@@ -11,6 +11,7 @@ export interface Props {
   };
   onContactsOpen: () => void;
   onSubmit: () => void;
+  onSearchOpen: () => void;
 }
 
 export type ReducerState = {

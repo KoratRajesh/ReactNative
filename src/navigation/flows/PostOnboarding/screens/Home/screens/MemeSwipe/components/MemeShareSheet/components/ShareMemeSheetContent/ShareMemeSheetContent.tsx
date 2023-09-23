@@ -12,7 +12,12 @@ import { useEffect } from 'react';
 import { AnalyticsManager } from '@managers';
 import { dimensions } from '@foundation';
 import Clipboard from '@react-native-clipboard/clipboard';
-const ShareMemeSheetContent = ({ data, onContactsOpen, onSubmit }: Props) => {
+const ShareMemeSheetContent = ({
+  data,
+  onContactsOpen,
+  onSubmit,
+  onSearchOpen,
+}: Props) => {
   useEffect(() => {
     AnalyticsManager.registerScreen('Share meme screen');
   }, []);
@@ -56,6 +61,7 @@ const ShareMemeSheetContent = ({ data, onContactsOpen, onSubmit }: Props) => {
       <PeopleSectionGroup
         data={data}
         onContactsOpen={onContactsOpen}
+        onSearchOpen={onSearchOpen}
         onSubmit={onSubmit}
       />
     </View>

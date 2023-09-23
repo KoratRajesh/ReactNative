@@ -26,7 +26,7 @@ import { Chatroom } from '@db';
 import { useDatabase } from '@providers';
 import { Q } from '@nozbe/watermelondb';
 
-const PeopleSectionGroup = ({ data, onSubmit }: Props) => {
+const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   const database = useDatabase();
 
   const [chatList, setChatList] = useState<Chatroom[]>([]);
@@ -174,9 +174,13 @@ const PeopleSectionGroup = ({ data, onSubmit }: Props) => {
       <View style={styles.contentWrapper}>
         <DMSection
           selectedRooms={selectedData.chatRooms}
+          totalCount={chatList.length}
           chatList={
-            chatList.map((chatroom) => JSON.parse(chatroom.chatroom)) ?? []
+            chatList
+              .map((chatroom) => JSON.parse(chatroom.chatroom))
+              .splice(0, Math.min(10, chatList.length)) ?? []
           }
+          onPressSearch={onSearchOpen}
           onSelect={chatRoomsSelectHandler}
         />
       </View>

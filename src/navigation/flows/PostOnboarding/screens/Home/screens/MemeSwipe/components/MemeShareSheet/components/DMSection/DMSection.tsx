@@ -1,13 +1,20 @@
 import { Dimensions, View } from 'react-native';
-import { Show, StyledText } from '@components';
+import { ArrowIcon, Show, StyledText, TextButton } from '@components';
 import SelectablePersonTile from '../SelectablePersonTile';
 import { useUserDetailsQuery } from '@hooks';
 import styles from './styles';
 import type { Props } from './types';
 import { useCallback } from 'react';
 import { FlatList } from 'react-native-gesture-handler';
+import { colors } from '@foundation';
 
-const DMSection = ({ chatList, selectedRooms, onSelect }: Props) => {
+const DMSection = ({
+  chatList,
+  selectedRooms,
+  onSelect,
+  onPressSearch,
+  totalCount,
+}: Props) => {
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
@@ -42,6 +49,13 @@ const DMSection = ({ chatList, selectedRooms, onSelect }: Props) => {
         <View style={styles.wrapper}>
           <View style={styles.headerWrapper}>
             <StyledText variant="h4">Schmooze DM&apos;s</StyledText>
+            <Show when={totalCount > 10}>
+              <TextButton
+                icon={<ArrowIcon color={colors.blueTypo} />}
+                label="Search"
+                onPress={onPressSearch}
+              />
+            </Show>
           </View>
           <FlatList
             contentContainerStyle={styles.listWrapper}

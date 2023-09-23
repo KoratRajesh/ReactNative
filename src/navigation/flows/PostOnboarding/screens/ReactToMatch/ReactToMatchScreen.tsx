@@ -10,6 +10,7 @@ import type { Props } from './types';
 import {
   SchmoozedYouQueryData,
   useBlockUserMutation,
+  useFetchInitData,
   useInitDataMutation,
   useReactToMatchMutation,
   useSchmoozedYouMatches,
@@ -38,6 +39,8 @@ const blue_bg = '#CDE7F9';
 const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const { item: localMatchData } = route.params;
+
+  const { data: config } = useFetchInitData();
 
   const { hasNextPage, isFetchingNextPage, fetchNextPage, data } =
     useSchmoozedYouMatches();
@@ -72,9 +75,11 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
 
   const { mutate } = useReactToMatchMutation({
     onMutate: () => {
-      initMutate({
-        firstSchmoozedYouShown: true,
-      });
+      if (!!config && !config?.userAppConfig.firstSchmoozedYouShown) {
+        initMutate({
+          firstSchmoozedYouShown: true,
+        });
+      }
       if (actionRef.current === 'snooze') {
         navigation.goBack();
         return;

@@ -1,12 +1,14 @@
 import { forwardRef, useRef } from 'react';
 
 import {
+  SearchMatchesBottomSheet,
   ShareMemeSheetContent,
   ShareWithContactsSheetContent,
 } from './components';
 import { BottomSheet, BottomSheetRef, Show } from '@components';
 
 import type { Props } from './types';
+import { useChatListQuery } from '@hooks';
 
 const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
   ({ data, onDismiss }, ref) => {
@@ -17,10 +19,22 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
     const contactSheetRef = useRef<BottomSheetRef>(null);
     const showContactSheet = () => contactSheetRef.current?.present();
 
+    const searchMatchesRef = useRef<BottomSheetRef>(null);
+
+    const showMatchesSearch = () => {
+      console.log('show');
+      searchMatchesRef.current?.present();
+    };
+
     const closeAllSheets = () => {
       onDismiss();
       contactSheetRef.current?.dismiss();
     };
+
+    const { data: list } = useChatListQuery({
+      chatListType: 'matchesAndOutreach',
+      chatRoomType: 'both',
+    });
 
     return (
       <>
@@ -28,13 +42,14 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
           ref={ref}
           backdropOpacity={0.8}
           name="MemeShareSheet"
-          snapPoints={['90%']}
+          snapPoints={[(list?.length ?? 0) < 4 ? '70%' : '90%']}
           onDismiss={dismissHandler}
         >
           <Show when={!!data}>
             <ShareMemeSheetContent
               data={data!}
               onContactsOpen={showContactSheet}
+              onSearchOpen={showMatchesSearch}
               onSubmit={closeAllSheets}
             />
           </Show>
@@ -49,6 +64,15 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
               data={data!}
               onSubmit={closeAllSheets}
             />
+          </Show>
+        </BottomSheet>
+        <BottomSheet
+          ref={searchMatchesRef}
+          name="MemeShareContactSheet"
+          snapPoints={['90%']}
+        >
+          <Show when={!!data}>
+            <SearchMatchesBottomSheet data={data!} onSubmit={closeAllSheets} />
           </Show>
         </BottomSheet>
       </>
