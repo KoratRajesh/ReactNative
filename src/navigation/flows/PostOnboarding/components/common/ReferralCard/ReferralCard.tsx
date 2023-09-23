@@ -84,8 +84,8 @@ const ReferralCard = ({ variant, onPressInvite }: Props) => {
             />
             <FastImage source={{ uri: URL_FEMALE }} style={styles.avatar} />
           </View>
-          <StyledText variant="c1">
-            {data.premiumBoughtUserCount}+ schmoozers won premium today
+          <StyledText variant="b2-m">
+            {data.premiumBoughtUserCount}+ schmoozers won rewards today
           </StyledText>
         </View>
       </View>

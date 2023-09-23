@@ -69,9 +69,13 @@ import NetInfo from '@react-native-community/netinfo';
 import {
   NoInternetBlocker,
   PaymentInvoiceModal,
+  ReferredModal,
   SchmoozedYouIntroduction,
 } from './components';
-import { updateSchmoozedYouMatches } from './utils';
+import {
+  updateSchmoozedYouMatches,
+  useFetchApiFromIntervention,
+} from './utils';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
 import AnimatedLottieView from 'lottie-react-native';
 import Instabug from 'instabug-reactnative';
@@ -104,9 +108,15 @@ const PostOnboardingFlow = () => {
   const showMatchToastRef = useRef(false);
   const errorModalRef = useRef<AnimatedLottieView>(null);
 
+  const { fetchApiFromIntervention } = useFetchApiFromIntervention();
+
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
     notifyOnChangeProps: ['data'],
+  });
+
+  const { data: isReferralFlowEnabled } = useFetchInitData({
+    select: (data) => data.isReferralFlowEnabled,
   });
 
   const client = useQueryClient();
@@ -128,6 +138,12 @@ const PostOnboardingFlow = () => {
   // ...
 
   const [isInternetReachable, setIsInternetReachable] = useState(true);
+  const [isReferralModalVisible, setIsReferralModalVisible] = useState({
+    title: '',
+    showModal: false,
+    item_type: '',
+    body: '',
+  });
   const [paymentSuccessData, setPaymentSuccessData] = useState<{
     title: string;
     showModal: boolean;
@@ -449,6 +465,11 @@ const PostOnboardingFlow = () => {
   useEffect(() => {
     const userId = user?.userId ?? 0;
     if (userId === 0) return;
+
+    /* When other interventions are shifted to firestore, move this check to referral specific block. For now, just because we have only referral, we are declaring it here so that we don't query our firebase datastore unnecessarily
+     */
+
+    if (!isReferralFlowEnabled) return;
     const query = firestore()
       .collection('user_interventions')
       .doc(userId.toString())
@@ -459,16 +480,31 @@ const PostOnboardingFlow = () => {
       for (const docChange of querySnapshot.docChanges()) {
         if (docChange.type === 'added' || docChange.type === 'modified') {
           const interventionData = docChange.doc.data() as Intervention;
-          console.log('interventionData', interventionData.type);
           if (interventionData.type === 'REFERRAL') {
-            console.log(interventionData);
-            setPaymentSuccessData({
-              body: interventionData.modal_meta.body_1,
-              item_type: interventionData.subtype as ItemType,
-              showModal: interventionData.modal_meta.show_modal,
-              title: interventionData.modal_meta.title,
-              body2: interventionData.modal_meta.body_2 ?? undefined,
-            });
+            const { api_type, fetch_api } = interventionData.api_fetch_meta;
+            switch (interventionData.subtype) {
+              case 'REFERRER_USERS_JOINED':
+                fetchApiFromIntervention({ api_type, fetch_api });
+                setIsReferralModalVisible((prev) => ({
+                  ...prev,
+                  body: interventionData.modal_meta.body_1,
+                  showModal: interventionData.modal_meta.show_modal,
+                  title: interventionData.modal_meta.title,
+                }));
+                break;
+              case 'SUPERLIKE':
+                fetchApiFromIntervention({ api_type, fetch_api });
+                setPaymentSuccessData({
+                  body: interventionData.modal_meta.body_1,
+                  item_type: interventionData.subtype as ItemType,
+                  showModal: interventionData.modal_meta.show_modal,
+                  title: interventionData.modal_meta.title,
+                  body2: interventionData.modal_meta.body_2 ?? undefined,
+                });
+                break;
+              default:
+                break;
+            }
           }
 
           if (!interventionData.is_consumed) {
@@ -484,7 +520,7 @@ const PostOnboardingFlow = () => {
     return () => {
       unsubscribe();
     };
-  }, [user?.userId]);
+  }, [fetchApiFromIntervention, isReferralFlowEnabled, user?.userId]);
 
   const handlePurchaseItemsRefetch = useCallback(
     async (message: FirebaseMessagingTypes.RemoteMessage) => {
@@ -862,6 +898,15 @@ const PostOnboardingFlow = () => {
         onClose={() => onErrorModalClose(paymentErrorData.item_type)}
         onShow={() => errorModalRef.current?.play()}
       />
+      <Modal transparent visible={isReferralModalVisible.showModal}>
+        <ReferredModal
+          body1={isReferralModalVisible.body}
+          title={isReferralModalVisible.title}
+          onClose={() =>
+            setIsReferralModalVisible((prev) => ({ ...prev, showModal: false }))
+          }
+        />
+      </Modal>
       <Modal transparent visible={!isInternetReachable}>
         <NoInternetBlocker />
       </Modal>

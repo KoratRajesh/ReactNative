@@ -10,14 +10,19 @@ import {
   ScreenFrame,
   StyledText,
   OutlinedText,
+  BottomSheet,
+  BottomSheetRef,
 } from '@components';
-import { Form, InviteFriendsCard, PermissionsCard } from './components';
+import { Form, PermissionsCard } from './components';
 
 import { colors, dimensions } from '@foundation';
 import styles from './styles';
 
 import type { Props } from './types';
 import { LinearGradient } from 'expo-linear-gradient';
+import { ReferralCard } from '../../components';
+import { useRef } from 'react';
+import { ReferralBottomSheet } from '../UserProfile/screens/UserProfileOverview/components';
 // import { ReferralCard } from '../../components';
 
 const HEADER_GRADIENT = ['#0D476E', '#042337'];
@@ -25,6 +30,8 @@ const HEADER_GRADIENT = ['#0D476E', '#042337'];
 const SettingsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(dimensions[12], top) };
+
+  const referralSheetRef = useRef<BottomSheetRef>(null);
 
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
@@ -34,6 +41,10 @@ const SettingsScreen = ({ navigation }: Props) => {
 
   const navigateToPersonalSettingsScreen = () => {
     navigation.navigate('PersonalSettings');
+  };
+
+  const presentRefSheet = () => {
+    referralSheetRef.current?.present();
   };
 
   return (
@@ -75,12 +86,12 @@ const SettingsScreen = ({ navigation }: Props) => {
                 <PermissionsCard />
               </View>
               {/* Invite your friends card */}
-              <View style={{ paddingHorizontal: 20 }}>
-                <InviteFriendsCard />
-              </View>
               {/* <View style={{ paddingHorizontal: 20 }}>
-              <ReferralCard variant="white" />
-            </View> */}
+                <InviteFriendsCard />
+              </View> */}
+              <View style={{ paddingHorizontal: 20 }}>
+                <ReferralCard variant="white" onPressInvite={presentRefSheet} />
+              </View>
             </View>
             <LinearGradient colors={HEADER_GRADIENT} style={styles.footerCard}>
               <FastImage
@@ -109,6 +120,9 @@ const SettingsScreen = ({ navigation }: Props) => {
           </ScrollView>
         </View>
       </ScreenFrame>
+      <BottomSheet ref={referralSheetRef}>
+        <ReferralBottomSheet />
+      </BottomSheet>
     </BottomSheetProvider>
   );
 };

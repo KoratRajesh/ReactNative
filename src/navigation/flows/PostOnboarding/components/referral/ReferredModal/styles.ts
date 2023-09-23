@@ -1,0 +1,27 @@
+import { colors, dimensions } from '@foundation';
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  backgroundWrapper: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: colors.black,
+    opacity: 0.6,
+  },
+  progressBarWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.chillGrey2,
+    borderRadius: dimensions[2],
+    flex: 1,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    padding: dimensions[3],
+  },
+  wrapper: {
+    flex: 1,
+    gap: dimensions[7],
+    justifyContent: 'flex-end',
+    paddingHorizontal: dimensions[5],
+  },
+});
+
+export default styles;
