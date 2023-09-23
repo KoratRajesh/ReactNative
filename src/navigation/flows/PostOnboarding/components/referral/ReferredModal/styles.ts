@@ -7,6 +7,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.black,
     opacity: 0.6,
   },
+  modalWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.white,
+    borderRadius: 20,
+    gap: 24,
+    paddingHorizontal: 16,
+    paddingVertical: 24,
+  },
   progressBarWrapper: {
     alignItems: 'center',
     backgroundColor: colors.chillGrey2,

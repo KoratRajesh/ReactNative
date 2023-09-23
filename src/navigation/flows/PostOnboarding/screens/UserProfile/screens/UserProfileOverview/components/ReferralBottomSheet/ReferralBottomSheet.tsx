@@ -3,7 +3,7 @@ import { Show, StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
 
 import styles from './styles';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { PlatformList } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/components/PlatformSection/types';
 import {
   SHAREABLE_PLATFORM_LIST,
@@ -45,6 +45,98 @@ const ReferralBottomSheet = () => {
     list: [],
     isInitialized: false,
   });
+
+  const pressHandler = useCallback(
+    async (item) => {
+      appsFlyer.generateInviteLink(
+        {
+          brandDomain: appsFlyerOptions.brandDomain,
+          channel: '',
+          campaign: appsFlyerOptions.campaign,
+          customerID: data ? data.userId.toString() : '0000',
+        },
+
+        async (url: string) => {
+          if (url) {
+            switch (item.name) {
+              case 'Download':
+                saveToLibraryAsync(
+                  Platform.OS === 'android' ? `file:///${url}` : url ?? ''
+                );
+                break;
+              case 'Instagram_Direct':
+                shareToInstagramDirect({
+                  shareUrl: url,
+                  type: 'image',
+                  isLocal: true,
+                  message,
+                  url,
+                });
+                break;
+              case 'WhatsApp':
+                shareToWhatsapp({
+                  url,
+                  type: 'image',
+                  isLocal: true,
+                  message,
+                  shareUrl: url,
+                });
+                break;
+              case 'Instagram_Stories':
+                shareToInstagramStory({
+                  shareUrl: url,
+                  url,
+                  type: 'image',
+                  isLocal: true,
+                  message,
+                });
+                break;
+              case 'Text':
+                shareAsSMS({
+                  url,
+                  message,
+                  type: 'image',
+                  isLocal: true,
+                  contacts: [],
+                });
+                break;
+              case 'Twitter':
+                shareToTwitter({
+                  url,
+                  type: 'image',
+                  isLocal: true,
+                  message,
+                  shareUrl: url,
+                });
+                break;
+              case 'Snapchat':
+                shareToSnapchat({
+                  url,
+                  type: 'image',
+                  isLocal: true,
+                  message,
+                  shareUrl: url,
+                });
+                break;
+              case 'Others':
+                openNativeShareSheet({
+                  url,
+                  type: 'image',
+                  isLocal: true,
+                  message,
+                });
+                break;
+            }
+          }
+        },
+        async (error) => {
+          console.log(error);
+        }
+      );
+    },
+    [data]
+  );
+
   useEffect(() => {
     const checkAllPlatforms = async () => {
       const installedPlatformList: PlatformList = [];
@@ -52,7 +144,10 @@ const ReferralBottomSheet = () => {
       for (const platform of SHAREABLE_PLATFORM_LIST) {
         const isInstalled = await checkIsAppInstalled(platform, false);
         if (isInstalled) {
-          installedPlatformList.push(platform);
+          const platformsToIgnore = ['Instagram_Stories', 'Snapchat'];
+          if (!platformsToIgnore.includes(platform.name)) {
+            installedPlatformList.push(platform);
+          }
         }
       }
 
@@ -88,9 +183,11 @@ const ReferralBottomSheet = () => {
               source={require('@images/common/question.webp')}
               style={{ height: 20, aspectRatio: 1 }}
             />
-            <StyledText variant="h4">How to Claim?</StyledText>
+            <StyledText style={{ textAlign: 'left' }} variant="h4">
+              How to Claim?
+            </StyledText>
           </View>
-          <StyledText variant="b2-m">
+          <StyledText style={{ textAlign: 'left' }} variant="b2-m">
             You get your reward once 2 friends complete the profile by 100% and
             start swiping memes.
           </StyledText>
@@ -105,100 +202,10 @@ const ReferralBottomSheet = () => {
           showsHorizontalScrollIndicator={false}
           renderItem={({ item }) => {
             const nameFragments = item.name.split('_');
-            const pressHandler = async () => {
-              appsFlyer.generateInviteLink(
-                {
-                  brandDomain: appsFlyerOptions.brandDomain,
-                  channel: '',
-                  campaign: appsFlyerOptions.campaign,
-                  customerID: data ? data.userId.toString() : '0000',
-                },
-
-                async (url: string) => {
-                  if (url) {
-                    switch (item.name) {
-                      case 'Download':
-                        saveToLibraryAsync(
-                          Platform.OS === 'android'
-                            ? `file:///${url}`
-                            : url ?? ''
-                        );
-                        break;
-                      case 'Instagram_Direct':
-                        shareToInstagramDirect({
-                          shareUrl: url,
-                          type: 'image',
-                          isLocal: true,
-                          message,
-                          url,
-                        });
-                        break;
-                      case 'WhatsApp':
-                        shareToWhatsapp({
-                          url,
-                          type: 'image',
-                          isLocal: true,
-                          message,
-                          shareUrl: url,
-                        });
-                        break;
-                      case 'Instagram_Stories':
-                        shareToInstagramStory({
-                          shareUrl: url,
-                          url,
-                          type: 'image',
-                          isLocal: true,
-                          message,
-                        });
-                        break;
-                      case 'Text':
-                        shareAsSMS({
-                          url,
-                          message,
-                          type: 'image',
-                          isLocal: true,
-                          contacts: [],
-                        });
-                        break;
-                      case 'Twitter':
-                        shareToTwitter({
-                          url,
-                          type: 'image',
-                          isLocal: true,
-                          message,
-                          shareUrl: url,
-                        });
-                        break;
-                      case 'Snapchat':
-                        shareToSnapchat({
-                          url,
-                          type: 'image',
-                          isLocal: true,
-                          message,
-                          shareUrl: url,
-                        });
-                        break;
-                      case 'Others':
-                        openNativeShareSheet({
-                          url,
-                          type: 'image',
-                          isLocal: true,
-                          message,
-                        });
-                        break;
-                    }
-                  }
-                },
-                async (error) => {
-                  console.log(error);
-                }
-              );
-            };
-
             return (
               <PlatformTile
                 title={nameFragments[1] ?? nameFragments[0]}
-                onPress={pressHandler}
+                onPress={() => pressHandler(item)}
               />
             );
           }}

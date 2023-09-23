@@ -45,16 +45,7 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
-      <View
-        style={{
-          paddingVertical: 24,
-          paddingHorizontal: 16,
-          alignItems: 'center',
-          backgroundColor: colors.white,
-          borderRadius: 20,
-          gap: 24,
-        }}
-      >
+      <View style={styles.modalWrapper}>
         <FastImage
           source={require('@images/common/referFriends.webp')}
           style={{ width: 105, height: 98 }}

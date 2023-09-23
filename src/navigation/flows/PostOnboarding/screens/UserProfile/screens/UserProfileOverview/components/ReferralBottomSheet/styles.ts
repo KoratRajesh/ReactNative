@@ -5,6 +5,7 @@ const styles = StyleSheet.create({
   claimSection: {
     backgroundColor: colors.white,
     borderRadius: 16,
+    elevation: 5,
     flex: 1,
     flexDirection: 'column',
     gap: 8,
@@ -13,7 +14,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 16,
     shadowColor: colors.black,
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.3,
     shadowRadius: 3,
   },
   header: {
