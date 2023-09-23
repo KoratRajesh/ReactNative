@@ -6,8 +6,10 @@ import { View } from 'react-native';
 import styles from './styles';
 
 import { Props } from './types';
+import { useState } from 'react';
 
 const UnmatchBottomSheetContent = ({ onUnmatch }: Props) => {
+  const [loading, setLoading] = useState(false);
   return (
     <View style={styles.wrapper}>
       <FastImage
@@ -36,7 +38,14 @@ const UnmatchBottomSheetContent = ({ onUnmatch }: Props) => {
         again
       </StyledText>
       <View style={styles.buttonWrapper}>
-        <BaseButton label="Unmatch" onPress={onUnmatch} />
+        <BaseButton
+          isLoading={loading}
+          label="Unmatch"
+          onPress={() => {
+            onUnmatch();
+            setLoading(true);
+          }}
+        />
       </View>
     </View>
   );
