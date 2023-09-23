@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
   },
   contentWrapper: {
     flex: 1,
-    gap: dimensions[6],
+    gap: dimensions[3],
     paddingVertical: dimensions[5],
   },
   recentsSectionWrapper: {
