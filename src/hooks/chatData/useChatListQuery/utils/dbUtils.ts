@@ -15,6 +15,7 @@ const writeChatroomsToDb = async ({
   database,
   chatrooms,
   chatListType,
+  userId,
 }: Props) => {
   await database.write(async () => {
     const operations = [] as Model[];
@@ -35,7 +36,9 @@ const writeChatroomsToDb = async ({
               chatroom.lastMessageTime =
                 room.lastMessageDetails?.createdAt ?? null;
               chatroom.type = room.type;
-              chatroom.isDeleted = room.isDeleted ?? false;
+              chatroom.isDeleted =
+                (room.invisibleToUserIds?.includes(userId) || room.isClosed) ??
+                false;
               chatroom.isArchived = chatListType === 'archived';
               chatroom.lastMessageDetails = room.lastMessageDetails
                 ? JSON.stringify(room.lastMessageDetails)
@@ -54,7 +57,9 @@ const writeChatroomsToDb = async ({
             chatroom.lastMessageTime =
               room.lastMessageDetails?.createdAt ?? null;
             chatroom.type = room.type;
-            chatroom.isDeleted = room.isDeleted ?? false;
+            chatroom.isDeleted =
+              (room.invisibleToUserIds?.includes(userId) || room.isClosed) ??
+              false;
             chatroom.isArchived = chatListType === 'archived';
             chatroom.lastMessageDetails = room.lastMessageDetails
               ? JSON.stringify(room.lastMessageDetails)

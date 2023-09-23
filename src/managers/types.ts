@@ -133,4 +133,6 @@ export enum EventEnum {
   SchmoozedYouSnackbar = 'Schmoozed You Snackbar',
   EditProfileInterventionPrompt = 'Edit Profile Intervention Prompt',
   SchmoozedYouAutoOpen = 'Schmoozed You Auto Open',
+
+  CustomEvent = '',
 }

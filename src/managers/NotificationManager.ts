@@ -4,7 +4,9 @@ import * as Application from 'expo-application';
 
 import { saveNotificationPreferences } from '@api';
 
-import { PermissionManager } from './types';
+import { EventEnum, PermissionManager } from './types';
+import Instabug from 'instabug-reactnative';
+import AnalyticsManager from './AnalyticsManager';
 
 interface NotificationPermissionManager extends PermissionManager {
   updatePreferencesOnServer: (params: {
@@ -41,18 +43,32 @@ const NotificationManager: NotificationPermissionManager = {
   },
 
   updatePreferencesOnServer: async ({ isNotificationEnabled, authToken }) => {
-    const token = await messaging().getToken();
-    const { isSaved } = await saveNotificationPreferences({
-      authToken,
-      data: {
-        isNotificationEnabled,
-        fcmToken: token,
-        platform: Platform.OS,
-        version: Application.nativeApplicationVersion ?? 'VERSION_UNAVAILABLE',
-      },
-    });
+    try {
+      await messaging().registerDeviceForRemoteMessages();
+      const token = await messaging().getToken();
+      const { isSaved } = await saveNotificationPreferences({
+        authToken,
+        data: {
+          isNotificationEnabled,
+          fcmToken: token,
+          platform: Platform.OS,
+          version:
+            Application.nativeApplicationVersion ?? 'VERSION_UNAVAILABLE',
+        },
+      });
 
-    return { isUpdated: isSaved };
+      return { isUpdated: isSaved };
+    } catch (error) {
+      Instabug.logUserEvent('Fcm token failed');
+      AnalyticsManager.logEvent({
+        eventName: 'FCM Failed',
+        eventType: EventEnum.CustomEvent,
+        properties: {
+          error: error.toString(),
+        },
+      });
+      return { isUpdated: false };
+    }
   },
 };
 

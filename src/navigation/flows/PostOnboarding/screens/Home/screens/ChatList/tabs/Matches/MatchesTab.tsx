@@ -4,11 +4,7 @@ import { useChatListQuery } from '@hooks';
 import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
-import {
-  ConversationsSection,
-  DeletedUsersSection,
-  NewMatchesSection,
-} from './components';
+import { ConversationsSection, NewMatchesSection } from './components';
 
 import styles from './styles';
 
@@ -109,7 +105,6 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
         <>
           <NewMatchesSection />
           <ConversationsSection maxVisibleCount={maxVisibleConversations} />
-          <DeletedUsersSection />
         </>
       </Show>
     </ScrollView>
