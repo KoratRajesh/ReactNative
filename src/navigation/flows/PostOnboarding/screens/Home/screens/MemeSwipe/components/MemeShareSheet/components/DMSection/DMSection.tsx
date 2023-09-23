@@ -35,7 +35,7 @@ const DMSection = ({ chatList, selectedRooms, onSelect }: Props) => {
       <View
         style={{
           overflow: 'hidden',
-          maxHeight: Dimensions.get('screen').height * 0.9 - 450,
+          maxHeight: Dimensions.get('screen').height * 0.9 - 310,
           paddingBottom: 40,
         }}
       >

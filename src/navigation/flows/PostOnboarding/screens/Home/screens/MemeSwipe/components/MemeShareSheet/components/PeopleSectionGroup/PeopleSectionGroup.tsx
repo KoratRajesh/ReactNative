@@ -1,4 +1,4 @@
-import { useReducer, useRef } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import { Modal, View } from 'react-native';
 
 import DMSection from '../DMSection';
@@ -9,7 +9,6 @@ import {
   ContactListQueryPageItem,
   RecentlySharedUser,
   SHAREABLE_PLATFORM_LIST,
-  useChatListQuery,
   useShareMemeMutation,
 } from '@hooks';
 
@@ -23,12 +22,41 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import AnimatedLottieView from 'lottie-react-native';
 
 import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/components';
+import { Chatroom } from '@db';
+import { useDatabase } from '@providers';
+import { Q } from '@nozbe/watermelondb';
 
 const PeopleSectionGroup = ({ data, onSubmit }: Props) => {
-  const { data: chatRooms } = useChatListQuery({
-    chatListType: 'matchesAndOutreach',
-    chatRoomType: 'both',
-  });
+  const database = useDatabase();
+
+  const [chatList, setChatList] = useState<Chatroom[]>([]);
+
+  useEffect(() => {
+    database
+      .get('chatrooms')
+      .query(
+        Q.and(
+          Q.where('type', Q.oneOf(['MATCH', 'OUTREACH'])),
+          Q.where('is_archived', false),
+          Q.where('is_deleted', Q.notEq(true))
+        )
+      )
+      .then((chatrooms) => {
+        const list = chatrooms as Chatroom[];
+        const sortedList = list.sort((firstChatRoom, secondChatRoom) => {
+          const first = JSON.parse(firstChatRoom.chatroom);
+          const second = JSON.parse(secondChatRoom.chatroom);
+          const firstRoomTimestamp =
+            first.lastMessageDetails?.updatedAt ?? first.createdOn;
+          const secondRoomTimestamp =
+            second.lastMessageDetails?.updatedAt ?? second.createdOn;
+
+          return secondRoomTimestamp - firstRoomTimestamp;
+        });
+        setChatList(sortedList as Chatroom[]);
+      });
+  }, [database, data]);
+
   const [selectedData, setSelectedData] = useReducer(reducer, {
     recents: new Map<number, RecentlySharedUser>(),
     contacts: new Map<
@@ -110,11 +138,14 @@ const PeopleSectionGroup = ({ data, onSubmit }: Props) => {
       selectedChatRoomList.push(chatRoom.chatRoomId);
     });
     selectedData.recents.forEach((recentMatch) => {
-      const chatRoom = chatRooms?.find((chatRoom) =>
-        chatRoom.userIds.includes(recentMatch.internalShareMeta.shareWithUserId)
-      );
+      const chatRoom = chatList?.find((chatRoom) => {
+        const chatroomData = JSON.parse(chatRoom.chatroom) as ChatRoom;
+        chatroomData.userIds.includes(
+          recentMatch.internalShareMeta.shareWithUserId
+        );
+      });
       if (chatRoom) {
-        selectedChatRoomList.push(chatRoom.chatRoomId);
+        selectedChatRoomList.push(chatRoom.chatroomId);
       }
     });
     AnalyticsManager.logEvent({
@@ -142,14 +173,16 @@ const PeopleSectionGroup = ({ data, onSubmit }: Props) => {
     <>
       <View style={styles.contentWrapper}>
         <DMSection
-          chatList={chatRooms ?? []}
           selectedRooms={selectedData.chatRooms}
+          chatList={
+            chatList.map((chatroom) => JSON.parse(chatroom.chatroom)) ?? []
+          }
           onSelect={chatRoomsSelectHandler}
         />
       </View>
 
       <Show when={hasSelectedContacts}>
-        <View style={[styles.buttonWrapper, { bottom: 40 }]}>
+        <View style={[styles.buttonWrapper, { bottom: -16 }]}>
           <BaseButton
             label={submitButtonLabel}
             onPress={shareMemeWithSelectedUsers}
