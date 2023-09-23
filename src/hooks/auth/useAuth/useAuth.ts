@@ -34,8 +34,11 @@ const useAuth = create<Auth>((set, get) => ({
     if (!authToken) {
       return;
     }
+    let profile;
+    let count = 0;
     try {
-      const profile = await getUserProfile({
+      count += 1;
+      profile = await getUserProfile({
         authToken: authToken as string,
       });
       AnalyticsManager.registerUserProperties({ user_id: profile.userId });
@@ -48,7 +51,9 @@ const useAuth = create<Auth>((set, get) => ({
       });
       fetched(profile);
     } catch (e) {
-      crashlytics().recordError(e);
+      crashlytics().recordError(
+        new Error(`Init fetch profile failed : ${e.toString()}`)
+      );
       if (e.message === 'Unauthorized') {
         await primitiveStorage.clearAll();
         set({ token: null, meta: { isOnboardingComplete: null } });
@@ -57,7 +62,23 @@ const useAuth = create<Auth>((set, get) => ({
         await GoogleSignin.signOut();
         return;
       }
-      set({ token: authToken, meta: { isOnboardingComplete: false } });
+      if (count < 2) {
+        count += 1;
+        profile = await getUserProfile({
+          authToken: authToken as string,
+        });
+        AnalyticsManager.registerUserProperties({ user_id: profile.userId });
+        set({
+          token: authToken,
+          meta: {
+            isOnboardingComplete: profile.isOnboardingComplete ?? false,
+            isWhitelistedUser: profile.isWhitelistedUser ?? true,
+          },
+        });
+        fetched(profile);
+      } else {
+        set({ token: authToken, meta: { isOnboardingComplete: false } });
+      }
     }
   },
   listenToFirebaseAuthState: (callback) => auth().onAuthStateChanged(callback),

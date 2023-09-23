@@ -81,6 +81,8 @@ function useChatListQuery({
         listType: chatListType,
         getIsChatRoomArchived: (room) =>
           room.archived?.includes(userId) ?? false,
+        getIsChatRoomDeleted: (room) =>
+          room.invisible_to_user_ids?.includes(userId) ?? false,
       });
       const sortedChatRoomList = sortChatRoomList(chatRoomList);
 

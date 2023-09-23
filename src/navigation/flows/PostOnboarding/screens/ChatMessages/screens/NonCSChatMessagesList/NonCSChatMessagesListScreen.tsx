@@ -10,9 +10,11 @@ import {
   MenuHorizontalIcon,
   ScreenFrame,
   Show,
+  StyledText,
   TopNavIconButton,
 } from '@components';
 import {
+  DeletedBottomMenuSheetContent,
   InputBox,
   MessageList,
   ReportOptionsSheetContent,
@@ -57,6 +59,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const lastMessage = route.params.lastMessage;
 
   const bottomMenuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const deletedBottomMenuSheetRef = useRef<BottomMenuSheetRef>(null);
   const unmatchSheetRef = useRef<BottomSheetRef>(null);
   const reportOptionsRef = useRef<BottomSheetRef>(null);
   const otherReportOptionsRef = useRef<BottomSheetRef>(null);
@@ -137,7 +140,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     ? 'matchesAndOutreach'
     : 'friends';
 
-  const isDeleted = data?.isDeleted ?? false;
+  const isDeleted = (data?.invisibleToUserIds?.length ?? 0) > 0;
 
   const roomType = data?.lastMessageDetails != null ? 'nonEmpty' : 'empty';
 
@@ -179,7 +182,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     unmatchSheetRef.current?.present();
   };
 
-  const onUnmatch = async () => {
+  const onUnmatch = async ({ isDelete }) => {
     let otherUserId = otherUserData?.userId;
     if (!otherUserId) {
       const otherUserData = data?.userList.filter(
@@ -201,9 +204,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
     bottomMenuSheetRef.current?.dismiss();
     unmatchSheetRef.current?.close();
+    deletedBottomMenuSheetRef.current?.close();
     Toast.show({
       type: 'successToast',
-      text1: `You unmatched ${otherUserData?.firstName ?? ''}`,
+      text1: isDelete
+        ? `You deleted ${otherUserData?.firstName ?? ''}`
+        : `You unmatched ${otherUserData?.firstName ?? ''}`,
       text2: `You won't see this user again`,
     });
     if (navigation.canGoBack()) {
@@ -299,7 +305,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <View style={[styles.wrapper, wrapperStyle]}>
           <View style={styles.headerWrapper}>
             <MessagesPageHeader
-              isDeleted={isDeleted}
               name={name}
               avatarUrl={
                 isDeleted
@@ -307,18 +312,20 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   : avatarUrl
               }
               rightButton={
-                isDeleted ? null : (
-                  <TopNavIconButton
-                    size="md"
-                    icon={
-                      <MenuHorizontalIcon
-                        color={colors.tfBlue}
-                        size={dimensions[4]}
-                      />
-                    }
-                    onPress={() => bottomMenuSheetRef.current?.present()}
-                  />
-                )
+                <TopNavIconButton
+                  size="md"
+                  icon={
+                    <MenuHorizontalIcon
+                      color={colors.tfBlue}
+                      size={dimensions[4]}
+                    />
+                  }
+                  onPress={() =>
+                    isDeleted
+                      ? deletedBottomMenuSheetRef.current?.present()
+                      : bottomMenuSheetRef.current?.present()
+                  }
+                />
               }
               onBackPress={navigateToPrevScreen}
               onProfilePress={() => {
@@ -348,7 +355,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               otherUserName={otherUserData?.firstName ?? ''}
               selfId={selfUserId}
             />
-            <Show when={!isDeleted}>
+            <Show
+              when={!isDeleted}
+              fallback={
+                <StyledText
+                  style={{
+                    alignSelf: 'center',
+                  }}
+                >
+                  {otherUserData?.firstName ?? ''} left the chat
+                </StyledText>
+              }
+            >
               <Show
                 fallback={
                   <SuspiciousActivityPrompt
@@ -381,8 +399,23 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             }
           />
         </BottomMenuSheet>
+        <BottomMenuSheet ref={deletedBottomMenuSheetRef}>
+          <DeletedBottomMenuSheetContent
+            isArchived={data?.archived?.includes(selfUserId) ?? false}
+            onPressArchive={() => {
+              onPressArchive('Bottom Sheet');
+            }}
+            onPressDelete={() => {
+              onUnmatch({ isDelete: true });
+            }}
+          />
+        </BottomMenuSheet>
         <BottomSheet ref={unmatchSheetRef}>
-          <UnmatchBottomSheetContent onUnmatch={onUnmatch} />
+          <UnmatchBottomSheetContent
+            onUnmatch={() => {
+              onUnmatch({ isDelete: false });
+            }}
+          />
         </BottomSheet>
         <BottomSheet ref={otherReportOptionsRef}>
           <OtherOptionsSheet

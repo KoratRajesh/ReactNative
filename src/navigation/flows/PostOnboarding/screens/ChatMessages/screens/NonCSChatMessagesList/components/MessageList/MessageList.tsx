@@ -194,9 +194,13 @@ const MessageList = ({
             avatarUrl={avatarUrl}
             chatRoomId={chatRoomId}
             data={item}
-            isDeletedChatroom={chatroom?.isDeleted ?? false}
             otherUserName={otherUserName ?? ''}
             selfUserId={selfId}
+            isDeletedChatroom={
+              (chatroom?.isClosed ||
+                (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
+              false
+            }
           />
         );
       }}

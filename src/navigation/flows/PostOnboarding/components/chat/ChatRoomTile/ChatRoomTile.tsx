@@ -53,6 +53,10 @@ const ChatRoomTile = ({
     lastMessageDetails?.updatedAt ?? createdAtTimestamp
   );
 
+  if (isDeleted) {
+    lastMessageLabel = '... left the chat';
+  }
+
   let isTagVisible = false;
   let tagColor: 'green' | 'yellow' = 'green';
   let tagLabel = 'New';

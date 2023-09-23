@@ -20,7 +20,7 @@ const minute =
     : `0${currentDate.getUTCMinutes()}`;
 
 const IS_STAGING = process.env.APP_VARIANT === 'staging';
-const APP_VERSION = '4.1.20';
+const APP_VERSION = '4.1.21';
 const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
@@ -118,7 +118,7 @@ const config: ExpoConfig = {
     //   foregroundImage: ADAPTIVE_ICON_PATH,
     //   backgroundColor: '#00000000',
     // },
-    versionCode: 145,
+    versionCode: 148,
     userInterfaceStyle: 'light',
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/google-services.json`,
     softwareKeyboardLayoutMode: 'pan',
@@ -320,6 +320,7 @@ const config: ExpoConfig = {
     pixelId: '16b898ff-5c4d-4748-8ad7-1084b6b61a92',
     fbAccessToken:
       'EAAhsO9CmEB8BO5EqGgOakK066rVJ44nLSxcyeZAJYILEFhg5lX0Tuat212DBeGnW0r3KSFm87RE2ZCJYX90kwIs7yOUZB5iXLvZCImOOxIll5z5sFbX6yI3QSnKWAcuVNkp7mfG3ncaUebzRJLEzo56Q6NIE0XqoICIHpx16fesBkPqXKWFPYClCIxVguZAetYwZDZD',
+    snapAppId: 'e41fe7bc-f5a2-426e-8027-51366a6b850e',
   },
 };
 

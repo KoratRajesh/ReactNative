@@ -23,6 +23,7 @@ import {
 
 import {
   InterventionQueryData,
+  useAuth,
   useChatListQuery,
   useInterventionDataQuery,
   usePendingMatches,
@@ -48,7 +49,7 @@ import { Modal } from 'react-native';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import messaging from '@react-native-firebase/messaging';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
@@ -143,6 +144,22 @@ const HomeScreen = ({ navigation }: Props) => {
     checkWhitelistedRouting();
   }, [checkWhitelistedRouting]);
   //Add this within the App component
+  const authToken = useAuth((auth) => auth.token);
+  const updateFCMToken = useCallback(async () => {
+    const status = await NotificationManager.requestPermission();
+    if (!authToken) {
+      return;
+    }
+
+    await NotificationManager.updatePreferencesOnServer({
+      isNotificationEnabled: status === 'GRANTED' ? true : false,
+      authToken,
+    });
+  }, [authToken]);
+
+  useEffect(() => {
+    updateFCMToken();
+  }, [updateFCMToken]);
 
   useEffect(() => {
     if (interventionData?.showChatIntervention) {

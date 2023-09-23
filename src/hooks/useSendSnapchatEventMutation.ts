@@ -47,12 +47,19 @@ const useSendSnapchatMutation = ({ onError, ...options }: Options) => {
           hashedEmail
         );
       }
+      const hashedName = await Crypto.digestStringAsync(
+        Crypto.CryptoDigestAlgorithm.SHA256,
+        data?.firstName
+          .toLowerCase()
+          .replace(/[&/\\#, +()$~%.'":*?<>{}]/g, '') ?? ''
+      );
       console.log(hashedEmail);
       return sendSnapchatConversionEvent({
         eventName,
         timestamp: Date.now(),
         hashedEmail: hashedEmail,
         hashedPhoneNo: hashedPhoneNo,
+        hashedName,
       });
     },
     onError(error, variables, context) {

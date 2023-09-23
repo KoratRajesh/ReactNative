@@ -65,9 +65,9 @@ import { useNavigation } from '@react-navigation/native';
 import { Modal, Platform } from 'react-native';
 import { InitData, Intervention, UserProfile } from '@types';
 
-import NetInfo from '@react-native-community/netinfo';
+// import NetInfo from '@react-native-community/netinfo';
 import {
-  NoInternetBlocker,
+  // NoInternetBlocker,
   PaymentInvoiceModal,
   ReferredModal,
   SchmoozedYouIntroduction,
@@ -135,15 +135,14 @@ const PostOnboardingFlow = () => {
   const navigationCheckedforSchmoozedYou = useRef<boolean>(false);
   const showPaymentModalFromBackground = useRef<boolean>(false);
   const { refetch, data: user } = useUserDetailsQuery();
-  // ...
 
-  const [isInternetReachable, setIsInternetReachable] = useState(true);
   const [isReferralModalVisible, setIsReferralModalVisible] = useState({
     title: '',
     showModal: false,
     item_type: '',
     body: '',
   });
+  // const [isInternetReachable, setIsInternetReachable] = useState(true);
   const [paymentSuccessData, setPaymentSuccessData] = useState<{
     title: string;
     showModal: boolean;
@@ -198,14 +197,14 @@ const PostOnboardingFlow = () => {
     }
   }, [user?.firstName, user?.userId]);
 
-  useEffect(() => {
-    const unsubscribe = NetInfo.addEventListener((state) => {
-      setIsInternetReachable(state.isInternetReachable ?? true);
-    });
-    return () => {
-      unsubscribe();
-    };
-  }, []);
+  // useEffect(() => {
+  //   const unsubscribe = NetInfo.addEventListener((state) => {
+  //     setIsInternetReachable(state.isInternetReachable ?? true);
+  //   });
+  //   return () => {
+  //     unsubscribe();
+  //   };
+  // }, []);
 
   const onPressToastViewProfile = useCallback(() => {
     Toast.hide();
@@ -907,9 +906,9 @@ const PostOnboardingFlow = () => {
           }
         />
       </Modal>
-      <Modal transparent visible={!isInternetReachable}>
+      {/* <Modal transparent visible={!isInternetReachable}>
         <NoInternetBlocker />
-      </Modal>
+      </Modal> */}
       <Modal
         transparent
         animationType="fade"

@@ -68,7 +68,12 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
   useEffect(() => {
     database
       .get('chatrooms')
-      .query(Q.and(Q.where('is_archived', true)))
+      .query(
+        Q.and(
+          Q.where('is_archived', true),
+          Q.where('is_deleted', Q.notEq(true))
+        )
+      )
       .then((chatrooms) => {
         setChatList(chatrooms as Chatroom[]);
       });
@@ -229,6 +234,7 @@ const NonEmptyChatsCard = ({
             });
           };
 
+          const isDeleted = (chatroom.invisibleToUserIds?.length ?? 0) > 0;
           return (
             <AnimatedSwipeable
               ref={swipeableRef}
@@ -239,13 +245,18 @@ const NonEmptyChatsCard = ({
               <Pressable onPress={pressHandler}>
                 <ChatRoomTile
                   createdAtTimestamp={chatroom.createdOn}
+                  isDeleted={isDeleted}
                   isMessageSentBySelf={isMessageSentBySelf}
                   lastMessageDetails={lastMessage}
                   name={otherUser?.firstName ?? ''}
-                  profilePicUrl={otherUser?.profilePicUrl ?? ''}
                   isUnread={
                     (selfUser?.lastReadTime ?? 0) <
                     (lastMessage?.createdAt ?? 0)
+                  }
+                  profilePicUrl={
+                    isDeleted
+                      ? 'https://res.cloudinary.com/schmooze/image/upload/v1694091788/contact-icon_cxpuc6.webp'
+                      : otherUser?.profilePicUrl ?? ''
                   }
                 />
               </Pressable>

@@ -59,7 +59,7 @@ const useRoomMessageSubscription = (
             const latestMessage = updatedPages[0][0];
 
             // Delete message if update (`messageUpdate`) has `isDeleted` flag as true.
-            if (messageUpdate.isDeleted) {
+            if (messageUpdate.isDeleted || changedSnapshot.type === 'removed') {
               const { pages: updatedPagesList } = deleteMessageFromPages(
                 messageUpdate.messageId,
                 updatedPages
