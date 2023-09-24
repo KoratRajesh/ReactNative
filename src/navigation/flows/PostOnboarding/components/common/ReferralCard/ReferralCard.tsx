@@ -47,7 +47,15 @@ const ReferralCard = ({ variant, onPressInvite }: Props) => {
           data.progressBarDetails.maxCount
         }
       >
-        <View style={styles.progressBarWrapper}>
+        <View
+          style={[
+            styles.progressBarWrapper,
+            {
+              backgroundColor:
+                variant == 'blue' ? colors.blueL3 : colors.chillGrey2,
+            },
+          ]}
+        >
           <View style={{ flex: 1 }}>
             <ProgressBar
               borderColor={colors.transparent}

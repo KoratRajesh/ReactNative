@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[2],
     flex: 1,
     flexDirection: 'row',
-    gap: dimensions[2],
+    gap: dimensions[3],
     padding: dimensions[3],
   },
   wrapper: {
