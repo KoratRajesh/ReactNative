@@ -1,6 +1,4 @@
-import { Platform, StyleSheet } from 'react-native';
-
-import { convertBase100ToHex } from '@utils';
+import { StyleSheet } from 'react-native';
 
 import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 
@@ -10,25 +8,13 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.white,
     borderRadius: CARD_RADIUS,
-    elevation: 10,
     flex: 1,
     gap: dimensions[4],
-    shadowColor: Platform.select({
-      ios: colors.black + convertBase100ToHex(12),
-      android: colors.black + convertBase100ToHex(60),
-    }),
-    shadowOffset: {
-      height: 0,
-      width: 0,
-    },
-    shadowOpacity: 1,
-    shadowRadius: 8,
   },
   cardContentWrapper: {
     flex: 1,
     // paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
   },
-  // eslint-disable-next-line react-native/no-color-literals
   csButton: {
     aspectRatio: 1 / 1,
 
@@ -40,11 +26,9 @@ const styles = StyleSheet.create({
     right: dimensions[3],
   },
   csButtonImage: {
-    resizeMode: 'contain',
-    //aspectRatio: 1 / 1,
-    // eslint-disable-next-line react-native/sort-styles
-    height: dimensions[16],
     flex: 1,
+    height: dimensions[16],
+    resizeMode: 'contain',
   },
   header: {
     alignItems: 'center',

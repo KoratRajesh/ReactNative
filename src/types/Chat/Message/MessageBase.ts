@@ -20,7 +20,8 @@ interface MessageBase extends BaseAttributes {
     | 'reply'
     | 'text'
     | 'matchCompatibility'
-    | 'matchUserAction';
+    | 'matchUserAction'
+    | 'bffMatch';
 }
 
 export type { MessageBase };

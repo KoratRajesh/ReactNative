@@ -135,13 +135,13 @@ const ChatListScreen = ({ navigation }: Props) => {
           </Show>
         </View>
 
-        <Pressable style={styles.csButton} onPress={navigateToCSChatRoom}>
-          <FastImage
-            resizeMode="contain"
-            source={require('@images/common/schmooze-boo-button.webp')}
-            style={styles.csButtonImage}
-          />
-          {
+        <Show when={selectedTab !== 'Friends'}>
+          <Pressable style={styles.csButton} onPress={navigateToCSChatRoom}>
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/common/schmooze-boo-button.webp')}
+              style={styles.csButtonImage}
+            />
             <Show when={isUnread}>
               <View
                 style={{
@@ -157,8 +157,8 @@ const ChatListScreen = ({ navigation }: Props) => {
                 }}
               />
             </Show>
-          }
-        </Pressable>
+          </Pressable>
+        </Show>
       </View>
     </View>
   );

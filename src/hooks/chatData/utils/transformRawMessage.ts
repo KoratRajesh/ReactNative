@@ -186,6 +186,15 @@ const transformRawMessage = ({
           },
         },
       };
+    case 'bff_match_card':
+      return {
+        ...parsedCommonData,
+        type: 'bffMatch',
+        meta: {
+          text: rawMessage.meta.text,
+        },
+      };
+
     case 'match_user_actions':
       return {
         ...parsedCommonData,

@@ -4,10 +4,9 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   avatar: {
     aspectRatio: 1,
-    borderColor: colors.paleBlue,
     borderRadius: dimensions[5],
     borderWidth: 1.5,
-    width: dimensions[7],
+    width: dimensions[5],
   },
   buttonContainer: { flexDirection: 'column', gap: dimensions[3] },
   countContainer: {
@@ -23,7 +22,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     gap: dimensions[2],
-    padding: dimensions[3],
+    padding: dimensions[2],
   },
   title: { color: colors.onyxBlue, flexWrap: 'wrap' },
   titleTextContainer: { flexDirection: 'column', flex: 1, gap: dimensions[1] },

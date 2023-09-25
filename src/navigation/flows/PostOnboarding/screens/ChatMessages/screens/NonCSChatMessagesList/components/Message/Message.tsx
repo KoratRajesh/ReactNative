@@ -47,6 +47,15 @@ const Message = ({
           otherUserName={otherUserName}
         />
       );
+    case 'bffMatch':
+      return (
+        <View>
+          <FastImage
+            source={require('@images/chat-screen/bffCardBg.webp')}
+            style={{ width: '100%', aspectRatio: 4, borderRadius: 16 }}
+          />
+        </View>
+      );
     case 'matchUserAction':
       if (data.meta.matchUserActions.isSuperliked) {
         const textToRender =
