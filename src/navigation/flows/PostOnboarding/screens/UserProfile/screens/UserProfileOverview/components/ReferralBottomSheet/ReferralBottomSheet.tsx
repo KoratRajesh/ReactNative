@@ -26,11 +26,12 @@ import {
 import { PlatformTile } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/components';
 import appsFlyer from 'react-native-appsflyer';
 import Constants from 'expo-constants';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const appsFlyerOptions: Record<string, string> =
   Constants.expoConfig?.extra?.appsFlyerOptions;
-
+const message = `Did you hear about this app called Schmooze? You get to swipe memes and match with people. It’s been so different and fun dating this way. I feel you should totally try it out!🥳\n
+Join through my referral link, and we both get some SuperVibes to help us match😄\n
+Download the app and join me.\n`;
 const ReferralBottomSheet = () => {
   const { data } = useUserDetailsQuery();
   const { data: progressBarDetails } = useFetchReferralCard({
@@ -44,13 +45,6 @@ const ReferralBottomSheet = () => {
     list: [],
     isInitialized: false,
   });
-
-  const message =
-    progressBarDetails && progressBarDetails.invitedCount < 2
-      ? `Did you hear about this app called Schmooze? You get to swipe memes and match with people. It’s been so different and fun dating this way. I feel you should totally try it out!🥳\n
-Join through my referral link, and we both get some SuperVibes to help you match if you are in the first 10 to join! 😄\n
-Download the app and join me.\n`
-      : 'Yo! I joined Schmooze. Such an amazing app to be on. You should definitely check it out. You can download the app from here\n';
 
   const pressHandler = useCallback(
     async (item) => {
@@ -126,20 +120,13 @@ Download the app and join me.\n`
                 break;
               case 'Others':
                 openNativeShareSheet({
-                  shareUrl: url,
-                  type: 'image',
                   url,
+                  type: 'image',
+                  isLocal: true,
                   message,
                 });
                 break;
             }
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.InviteFriendsShareLinkBottomSheet,
-              eventName: 'Clicked platform',
-              properties: {
-                platform: item.name,
-              },
-            });
           }
         },
         async (error) => {
@@ -147,7 +134,7 @@ Download the app and join me.\n`
         }
       );
     },
-    [data, message]
+    [data]
   );
 
   useEffect(() => {
@@ -155,7 +142,7 @@ Download the app and join me.\n`
       const installedPlatformList: PlatformList = [];
 
       for (const platform of SHAREABLE_PLATFORM_LIST) {
-        const isInstalled = await checkIsAppInstalled(platform, false);
+        const isInstalled = await checkIsAppInstalled(platform);
         if (isInstalled) {
           const platformsToIgnore = [
             'Instagram_Stories',
