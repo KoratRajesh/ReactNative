@@ -82,7 +82,8 @@ const TileList = ({ data, onTilePress }: Props) => {
               lastMessage: chatroom.lastMessageDetails,
             });
           };
-          const isDeleted = (chatroom.invisibleToUserIds?.length ?? 0) > 0;
+          const isDeleted =
+            (chatroom.invisibleToUserIds?.length ?? 0) > 0 || chatroom.isClosed;
 
           return (
             <Pressable onPress={pressHandler}>
