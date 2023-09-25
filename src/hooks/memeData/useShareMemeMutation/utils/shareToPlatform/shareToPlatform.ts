@@ -21,7 +21,7 @@ const openNativeShareSheet = async ({
   if (shareUrl) {
     await Share.open({
       url: shareUrl,
-      message: message,
+      message: message ?? '',
     });
     return;
   }
@@ -101,7 +101,7 @@ const shareToFacebookStory = async ({
     });
     await Share.shareSingle({
       social: Share.Social.FACEBOOK,
-      message,
+      message: message ?? '',
       forceDialog: true,
       type: type === 'image' ? 'image/png' : 'video/mp4',
       url:
@@ -189,7 +189,7 @@ const shareToInstagramStory = async ({
       forceDialog: true,
       type: 'image/png',
       backgroundImage: 'file://' + url,
-      message: message,
+      message: message ?? '',
     });
     return;
   }
@@ -229,7 +229,7 @@ const shareToSnapchat = Platform.select({
       });
       await Share.shareSingle({
         social: Share.Social.SNAPCHAT,
-        message: message,
+        message: message ?? '',
         forceDialog: true,
         type: type === 'image' ? 'image/png' : 'video/mp4',
         url:
@@ -273,8 +273,8 @@ const shareToTwitter = async ({
   if (shareUrl) {
     await Share.shareSingle({
       social: Share.Social.TWITTER,
-      url,
-      message: message,
+      url: shareUrl,
+      message: message ?? '',
     });
     return;
   }
@@ -318,7 +318,7 @@ const shareToWhatsapp = async ({
   if (shareUrl) {
     await Share.shareSingle({
       social: Share.Social.WHATSAPP,
-      message: message + '\n',
+      message: (message ?? '') + '\n',
       url: shareUrl,
     });
     return;

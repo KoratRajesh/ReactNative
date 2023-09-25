@@ -24,7 +24,8 @@ const FriendsList = ({ onTilePress }: Props) => {
         Q.and(
           Q.where('type', Q.oneOf(['FRIEND'])),
           Q.where('is_archived', false),
-          Q.where('last_message_details', Q.notEq(null))
+          Q.where('last_message_details', Q.notEq(null)),
+          Q.where('is_deleted', Q.notEq(true))
         )
       )
       .then((chatrooms) => {

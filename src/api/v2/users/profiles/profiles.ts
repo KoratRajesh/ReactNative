@@ -18,15 +18,11 @@ import transformOtherProfile from './utils/otherProfileTransformer';
 
 const PATH_PREFIX = '/v2/users/profiles';
 
-const getUserProfile: GetUserProfileAPI = async ({
-  abortSignal,
-  authToken,
-}) => {
+const getUserProfile: GetUserProfileAPI = async ({ authToken }) => {
   const { data } = await fetcher<{ data: UserProfileRawData }>(
     `${PATH_PREFIX}/me`,
     {
       headers: getHeaders({ authToken }),
-      signal: abortSignal,
     }
   );
   return convertResToProfileData(data);

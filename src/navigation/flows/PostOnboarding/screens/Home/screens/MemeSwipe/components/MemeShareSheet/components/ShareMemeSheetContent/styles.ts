@@ -20,6 +20,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
+    padding: 12,
   },
   image: {
     aspectRatio: 1 / 1,
