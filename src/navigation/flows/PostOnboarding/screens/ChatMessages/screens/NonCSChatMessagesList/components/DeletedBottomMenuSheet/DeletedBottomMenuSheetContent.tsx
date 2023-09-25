@@ -1,6 +1,7 @@
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
+import { useState } from 'react';
 
-import { Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
 
@@ -9,6 +10,7 @@ const BottomMenuSheetContent = ({
   onPressDelete,
   isArchived,
 }: Props) => {
+  const [loading, setLoading] = useState(false);
   return (
     <View
       style={{
@@ -22,8 +24,19 @@ const BottomMenuSheetContent = ({
         </StyledText>
       </Pressable>
       <View style={styles.divider} />
-      <Pressable style={styles.buttonWrapper} onPress={onPressDelete}>
-        <StyledText variant="b1-m">Delete</StyledText>
+      <Pressable
+        style={styles.buttonWrapper}
+        onPress={() => {
+          onPressDelete();
+          setLoading(true);
+        }}
+      >
+        <Show when={loading}>
+          <ActivityIndicator />
+        </Show>
+        <StyledText variant="b1-m">
+          {loading ? 'Deleting' : 'Delete'}
+        </StyledText>
       </Pressable>
     </View>
   );

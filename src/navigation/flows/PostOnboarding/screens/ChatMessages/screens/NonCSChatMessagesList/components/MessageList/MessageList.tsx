@@ -198,7 +198,7 @@ const MessageList = ({
             selfUserId={selfId}
             isDeletedChatroom={
               (chatroom?.isClosed ||
-                chatroom?.invisibleToUserIds?.includes(selfId)) ??
+                (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
               false
             }
           />

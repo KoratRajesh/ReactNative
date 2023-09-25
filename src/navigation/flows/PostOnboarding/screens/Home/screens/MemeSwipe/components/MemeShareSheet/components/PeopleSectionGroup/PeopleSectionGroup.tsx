@@ -25,6 +25,7 @@ import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/compo
 import { Chatroom } from '@db';
 import { useDatabase } from '@providers';
 import { Q } from '@nozbe/watermelondb';
+import Toast from 'react-native-toast-message';
 
 const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   const database = useDatabase();
@@ -75,7 +76,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
     selectedData.contacts.size +
     selectedData.recents.size;
   const hasSelectedContacts = selectedUsersCount > 0;
-  const submitButtonLabel = `Send separately (${selectedUsersCount})`;
+  const submitButtonLabel = `Send (${selectedUsersCount})`;
 
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
 
@@ -165,7 +166,11 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
       type: 'internal',
       chatroomList: selectedChatRoomList,
     });
-
+    Toast.show({
+      type: 'successToast',
+      text1: 'Woohoo!',
+      text2: 'Meme shared successfully',
+    });
     onSubmit();
   };
 

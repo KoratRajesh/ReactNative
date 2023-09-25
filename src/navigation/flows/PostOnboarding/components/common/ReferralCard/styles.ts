@@ -17,6 +17,14 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   logo: { height: dimensions[20], width: dimensions[19] },
+  progressBarWrapper: {
+    alignItems: 'center',
+    borderRadius: dimensions[2],
+    flex: 1,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    padding: dimensions[3],
+  },
   title: { color: colors.onyxBlue, flexWrap: 'wrap' },
   titleTextContainer: { flexDirection: 'column', flex: 1, gap: dimensions[1] },
   topContainer: {

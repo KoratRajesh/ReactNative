@@ -16,10 +16,12 @@ const openNativeShareSheet = async ({
   type,
   isLocal,
   shareUrl,
+  message,
 }: ShareMethodArgs) => {
   if (shareUrl) {
     await Share.open({
       url: shareUrl,
+      message: message,
     });
     return;
   }
@@ -91,6 +93,7 @@ const shareToFacebookStory = async ({
   url,
   type,
   isLocal,
+  message,
 }: ShareMethodArgs) => {
   if (isLocal) {
     const base64 = await FileSystem.readAsStringAsync(url, {
@@ -98,6 +101,7 @@ const shareToFacebookStory = async ({
     });
     await Share.shareSingle({
       social: Share.Social.FACEBOOK,
+      message,
       forceDialog: true,
       type: type === 'image' ? 'image/png' : 'video/mp4',
       url:
@@ -137,6 +141,7 @@ const shareToInstagramDirect = async ({
 
     try {
       await Share.shareSingle(shareOptions);
+      return;
     } catch (error) {
       console.log('Error =>', error);
     }
@@ -174,6 +179,7 @@ const shareToInstagramDirect = async ({
 const shareToInstagramStory = async ({
   url,
   type,
+  message,
   isLocal,
 }: ShareMethodArgs) => {
   if (isLocal) {
@@ -183,6 +189,7 @@ const shareToInstagramStory = async ({
       forceDialog: true,
       type: 'image/png',
       backgroundImage: 'file://' + url,
+      message: message,
     });
     return;
   }
@@ -215,13 +222,14 @@ const shareToInstagramStory = async ({
 };
 
 const shareToSnapchat = Platform.select({
-  android: async ({ url, type, isLocal }: ShareMethodArgs) => {
+  android: async ({ url, type, isLocal, message }: ShareMethodArgs) => {
     if (isLocal) {
       const base64 = await FileSystem.readAsStringAsync(url, {
         encoding: FileSystem.EncodingType.Base64,
       });
       await Share.shareSingle({
         social: Share.Social.SNAPCHAT,
+        message: message,
         forceDialog: true,
         type: type === 'image' ? 'image/png' : 'video/mp4',
         url:
@@ -260,11 +268,13 @@ const shareToTwitter = async ({
   type,
   isLocal,
   shareUrl,
+  message,
 }: ShareMethodArgs) => {
   if (shareUrl) {
     await Share.shareSingle({
       social: Share.Social.TWITTER,
       url,
+      message: message,
     });
     return;
   }
@@ -303,12 +313,13 @@ const shareToWhatsapp = async ({
   type,
   isLocal,
   shareUrl,
+  message,
 }: ShareMethodArgs) => {
   if (shareUrl) {
     await Share.shareSingle({
       social: Share.Social.WHATSAPP,
-      message: shareUrl,
-      url: '',
+      message: message + '\n',
+      url: shareUrl,
     });
     return;
   }

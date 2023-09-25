@@ -24,6 +24,7 @@ import { useDatabase } from '@providers';
 import { ChatRoom } from '@types';
 import { Q } from '@nozbe/watermelondb';
 import { Chatroom } from '@db';
+import Toast from 'react-native-toast-message';
 
 const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
   const { bottom } = useSafeAreaInsets();
@@ -65,6 +66,7 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
         )
       )
       .then((chatrooms) => {
+        console.log(chatrooms.length);
         const list = chatrooms as Chatroom[];
         const sortedList = list.sort((firstChatRoom, secondChatRoom) => {
           const first = JSON.parse(firstChatRoom.chatroom);
@@ -79,6 +81,7 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
         const chatroomList = sortedList.map(
           (chatroom) => JSON.parse(chatroom.chatroom) as ChatRoom
         );
+        console.log(chatroomList.length);
         setChatList(chatroomList);
       });
   }, [database, data]);
@@ -88,8 +91,10 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
   );
 
   useEffect(() => {
+    console.log(searchTerm.length, 'search');
     if (searchTerm === '') {
       setSearchList(chatList);
+      console.log('returning');
       return;
     }
     if (!chatList) return;
@@ -131,10 +136,14 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
       type: 'internal',
       chatroomList: [...selectedChatrooms.data.keys()],
     });
-
+    Toast.show({
+      type: 'successToast',
+      text1: 'Woohoo!',
+      text2: 'Meme shared successfully',
+    });
     onSubmit();
   };
-
+  console.log('searchList length', searchList?.length);
   return (
     <View
       style={[
@@ -150,58 +159,69 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
         onFocus={focusHandler}
       />
       <View style={{ height: '90%' }}>
-        <FlatList
-          contentContainerStyle={styles.listWrapper}
-          data={searchList}
-          keyExtractor={(_, index) => index.toString()}
-          keyboardShouldPersistTaps={'handled'}
-          showsVerticalScrollIndicator={false}
-          ListEmptyComponent={
+        <Show
+          when={(searchList?.length ?? 0) > 0}
+          fallback={
             <StyledText style={{ textAlign: 'center' }}>
               No Contacts found with that name😔
             </StyledText>
           }
-          renderItem={({ item }) => {
-            if (!item) {
-              return null;
+        >
+          <FlatList
+            contentContainerStyle={styles.listWrapper}
+            data={searchList}
+            initialNumToRender={searchList?.length}
+            keyExtractor={(item) => item.chatRoomId}
+            keyboardShouldPersistTaps={'handled'}
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={
+              <StyledText style={{ textAlign: 'center' }}>
+                No Contacts found with that name😔
+              </StyledText>
             }
-
-            const chatroomData = item.userList;
-
-            const otherUser = chatroomData.find(
-              (item) => item.userId !== userId
-            );
-
-            const toggleSelection = () => {
-              if (selectedChatrooms.data.has(item.chatRoomId)) {
-                setSelectedChatrooms(({ data }) => {
-                  data.delete(item.chatRoomId);
-                  return { data };
-                });
-              } else {
-                blurHandler();
-                setSelectedChatrooms(({ data }) => {
-                  data.set(item.chatRoomId, item);
-                  return { data };
-                });
+            renderItem={({ item, index }) => {
+              console.log(index);
+              if (!item) {
+                return null;
               }
-            };
-            const isSelected = selectedChatrooms.data.has(item.chatRoomId);
-            return (
-              <SelectablePersonTile
-                imageUrl={otherUser?.profilePicUrl}
-                isSelected={isSelected}
-                name={otherUser?.firstName ?? ''}
-                onPress={toggleSelection}
-              />
-            );
-          }}
-          onScroll={() => {
-            Keyboard.dismiss();
-          }}
-          //   onEndReached={() => fetchNextPage()}
-          //   onEndReachedThreshold={0.1}
-        />
+
+              const chatroomData = item.userList;
+
+              const otherUser = chatroomData.find(
+                (item) => item.userId !== userId
+              );
+
+              const toggleSelection = () => {
+                if (selectedChatrooms.data.has(item.chatRoomId)) {
+                  setSelectedChatrooms(({ data }) => {
+                    data.delete(item.chatRoomId);
+                    return { data };
+                  });
+                } else {
+                  blurHandler();
+                  setSelectedChatrooms(({ data }) => {
+                    data.set(item.chatRoomId, item);
+                    return { data };
+                  });
+                }
+              };
+              const isSelected = selectedChatrooms.data.has(item.chatRoomId);
+              return (
+                <SelectablePersonTile
+                  imageUrl={otherUser?.profilePicUrl}
+                  isSelected={isSelected}
+                  name={otherUser?.firstName ?? ''}
+                  onPress={toggleSelection}
+                />
+              );
+            }}
+            onScroll={() => {
+              Keyboard.dismiss();
+            }}
+            //   onEndReached={() => fetchNextPage()}
+            //   onEndReachedThreshold={0.1}
+          />
+        </Show>
       </View>
       <Show when={hasSelectedContacts}>
         <View style={[styles.buttonWrapper, buttonWrapperStyle]}>

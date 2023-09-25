@@ -183,7 +183,10 @@ const MatchRizz = ({ navigation, route }: Props) => {
 
   return (
     <BottomSheetProvider>
-      <ScreenFrame colors={[colors.white, colors.white]}>
+      <ScreenFrame
+        colors={[colors.white, colors.white]}
+        screenName="Compliment screen"
+      >
         <View style={[styles.wrapper, wrapperStyles]}>
           <Header navigateToPrevScreen={navigateToPrevScreen} />
           <KeyboardAwareScrollView

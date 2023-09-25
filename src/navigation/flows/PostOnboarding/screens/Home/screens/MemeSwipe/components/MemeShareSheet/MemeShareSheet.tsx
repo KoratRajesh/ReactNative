@@ -28,7 +28,7 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
 
     const closeAllSheets = () => {
       onDismiss();
-      contactSheetRef.current?.dismiss();
+      searchMatchesRef.current?.dismiss();
     };
 
     const { data: list } = useChatListQuery({
@@ -68,7 +68,7 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
         </BottomSheet>
         <BottomSheet
           ref={searchMatchesRef}
-          name="MemeShareContactSheet"
+          name="SearchMatchesBottomSheet"
           snapPoints={['90%']}
         >
           <Show when={!!data}>

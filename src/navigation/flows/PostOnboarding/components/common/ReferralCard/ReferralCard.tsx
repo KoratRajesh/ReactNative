@@ -1,13 +1,15 @@
-import { BaseButton, ShareIcon, StyledText } from '@components';
+import {
+  BaseButton,
+  ProgressBar,
+  ShareIcon,
+  Show,
+  StyledText,
+} from '@components';
 import FastImage from 'react-native-fast-image';
 import { View } from 'react-native';
-import appsFlyer from 'react-native-appsflyer';
-import Constants from 'expo-constants';
-import Share, { ShareOptions } from 'react-native-share';
 
 import styles from './styles';
-import { useFetchInitData, useUserDetailsQuery } from '@hooks';
-import { Logger } from '@utils';
+import { useFetchReferralCard } from '@hooks';
 import type { Props } from './types';
 import { colors } from '@foundation';
 
@@ -15,41 +17,15 @@ const URL_MALE =
   'https://res.cloudinary.com/schmooze/image/upload/v1693912021/app-assets/Rectangle_5686_wv496n.jpg';
 const URL_FEMALE =
   'https://res.cloudinary.com/schmooze/image/upload/v1693912023/app-assets/IMG20221009154256_rf5aix.jpg';
-const appsFlyerOptions: Record<string, string> =
-  Constants.expoConfig?.extra?.appsFlyerOptions;
 
-const ReferralCard = ({ variant }: Props) => {
+const ReferralCard = ({ variant, onPressInvite }: Props) => {
   const backgroundStyles = {
     backgroundColor: variant === 'white' ? colors.white : colors.paleBlue,
   };
-  const { data } = useUserDetailsQuery();
 
-  const { data: premiumBoughtUserCount } = useFetchInitData({
-    select: (state) => state.premiumBoughtUserCount,
-  });
+  const { data } = useFetchReferralCard();
 
-  const onPressInviteFriends = () => {
-    appsFlyer.generateInviteLink(
-      {
-        brandDomain: appsFlyerOptions.brandDomain,
-        channel: '',
-        campaign: appsFlyerOptions.campaign,
-        customerID: data ? data.userId.toString() : '0000',
-      },
-      async (link: string) => {
-        const options: ShareOptions = {
-          url: link,
-          message: `Yo! I joined Schmooze. Such an amazing app to be on. You should definitely check it out. You can download the app from here: `,
-        };
-        await Share.open(options);
-      },
-      async (err) => {
-        Logger.error({
-          error: new Error('Failed to share invite link', { cause: err }),
-        });
-      }
-    );
-  };
+  if (!data) return null;
 
   return (
     <View style={[styles.wrapper, backgroundStyles]}>
@@ -59,36 +35,74 @@ const ReferralCard = ({ variant }: Props) => {
           style={styles.logo}
         />
         <View style={styles.titleTextContainer}>
-          <StyledText variant="h4">Get Free Premium</StyledText>
+          <StyledText variant="h4">{data.title}</StyledText>
           <StyledText style={styles.title} variant="b2-m">
-            Invite 2 friends and get free premium once they join Schmooze
+            {data.body}
           </StyledText>
         </View>
       </View>
+      <Show
+        when={
+          data.progressBarDetails.invitedCount <
+          data.progressBarDetails.maxCount
+        }
+      >
+        <View
+          style={[
+            styles.progressBarWrapper,
+            {
+              backgroundColor:
+                variant == 'blue' ? colors.blueL3 : colors.chillGrey2,
+            },
+          ]}
+        >
+          <View style={{ flex: 1 }}>
+            <ProgressBar
+              borderColor={colors.transparent}
+              color={colors.steelBlue}
+              progress={
+                data.progressBarDetails.invitedCount == 0
+                  ? 10
+                  : (data.progressBarDetails.invitedCount /
+                      data.progressBarDetails.maxCount) *
+                    100
+              }
+            />
+          </View>
+          <StyledText>{data.progressBarDetails.invitedCount}/2</StyledText>
+        </View>
+      </Show>
       <View style={styles.buttonContainer}>
         <BaseButton
           icon={<ShareIcon />}
           label="Invite Friends"
-          onPress={onPressInviteFriends}
+          onPress={onPressInvite}
         />
-        <View style={styles.countContainer}>
-          <View style={{ flexDirection: 'row' }}>
-            <FastImage
-              source={{ uri: URL_MALE }}
-              style={[
-                styles.avatar,
-                {
-                  position: 'relative',
-                  left: 7,
-                },
-              ]}
-            />
-            <FastImage source={{ uri: URL_FEMALE }} style={styles.avatar} />
+        <Show
+          when={
+            data.progressBarDetails.invitedCount <
+            data.progressBarDetails.maxCount
+          }
+        >
+          <View style={styles.countContainer}>
+            <View style={{ flexDirection: 'row' }}>
+              <FastImage
+                source={{ uri: URL_MALE }}
+                style={[
+                  styles.avatar,
+                  {
+                    position: 'relative',
+                    left: 7,
+                  },
+                ]}
+              />
+              <FastImage source={{ uri: URL_FEMALE }} style={styles.avatar} />
+            </View>
+            <StyledText variant="b2-m">
+              {data.premiumBoughtUserCount}+ schmoozers won rewards today
+            </StyledText>
           </View>
-          <StyledText variant="c1">
-            {premiumBoughtUserCount}+ schmoozers won premium today
-          </StyledText>
-        </View>
+        </Show>
       </View>
     </View>
   );

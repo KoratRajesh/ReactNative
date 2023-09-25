@@ -6,6 +6,7 @@ import {
   EarlyUserCard,
   MonetizationCard,
   PremiumCard,
+  ReferralBottomSheet,
 } from './components';
 import {
   BottomSheet,
@@ -22,7 +23,7 @@ import { colors, dimensions } from '@foundation';
 import {
   MemeOfficerCard,
   PaymentInvoiceModal,
-  // ReferralCard,
+  ReferralCard,
 } from '@navigation/flows/PostOnboarding/components';
 import {
   useFetchAvailableItems,
@@ -49,6 +50,7 @@ const CARDS_MAP = {
 
 const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const handleSheetRef = useRef<BottomSheetRef>(null);
+  const referralSheetRef = useRef<BottomSheetRef>(null);
   useInviteSwipeContent();
   const { data: isMonetizationEnabled } = useFetchInitData({
     select: (data) => data.isMonetizationEnabled,
@@ -70,6 +72,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   });
   const { data: isUgcEnabled } = useFetchInitData({
     select: (data) => data.isUgcEnabled,
+  });
+  const { data: isReferralFlowEnabled } = useFetchInitData({
+    select: (data) => data.isReferralFlowEnabled,
   });
 
   const paymentCardsRef = useRef<ScrollView>(null);
@@ -241,9 +246,14 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                 {/* Premium cards end */}
               </ScrollView>
             </Show>
-            {/* <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
-              <ReferralCard variant="blue" />
-            </View> */}
+            <Show when={!!isReferralFlowEnabled}>
+              <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
+                <ReferralCard
+                  variant="blue"
+                  onPressInvite={() => referralSheetRef.current?.present()}
+                />
+              </View>
+            </Show>
             <View
               style={{
                 paddingHorizontal: dimensions[5],
@@ -280,6 +290,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             closeBottomSheet={() => handleSheetRef.current?.dismiss()}
             onSuccess={onSuccess}
           />
+        </BottomSheet>
+        <BottomSheet ref={referralSheetRef}>
+          <ReferralBottomSheet />
         </BottomSheet>
         {comingSoonModalVisible ? (
           <View

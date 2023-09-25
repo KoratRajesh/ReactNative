@@ -12,6 +12,7 @@ import { useEffect } from 'react';
 import { AnalyticsManager } from '@managers';
 import { dimensions } from '@foundation';
 import Clipboard from '@react-native-clipboard/clipboard';
+import Toast from 'react-native-toast-message';
 const ShareMemeSheetContent = ({
   data,
   onContactsOpen,
@@ -36,6 +37,11 @@ const ShareMemeSheetContent = ({
         <Pressable
           onPress={() => {
             Clipboard.setString(data.shareUrl);
+            Toast.show({
+              type: 'successToast',
+              text1: 'Link copied to clipboard',
+              text2: 'You can now share it with your friends!',
+            });
           }}
         >
           <FastImage
