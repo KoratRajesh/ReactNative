@@ -9,6 +9,7 @@ import appsFlyer from 'react-native-appsflyer';
 import Constants from 'expo-constants';
 import Share, { ShareOptions } from 'react-native-share';
 import { Logger } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 const appsFlyerOptions = Constants.expoConfig?.extra?.appsFlyerOptions;
 const ReferredModal = ({ title, body1, onClose }: Props) => {
   const { data: userId } = useUserDetailsQuery({
@@ -34,6 +35,16 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
           Download the app and join me.\n`,
         };
         await Share.open(options);
+        if (progressBarDetails) {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.InviteFriendsPopup,
+            eventName: 'Invite Friends Button',
+            properties: {
+              inviteCount: progressBarDetails.invitedCount,
+              maxCount: progressBarDetails.maxCount,
+            },
+          });
+        }
       },
       async (err) => {
         Logger.error({

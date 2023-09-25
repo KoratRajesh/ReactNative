@@ -490,6 +490,13 @@ const PostOnboardingFlow = () => {
                   showModal: interventionData.modal_meta.show_modal,
                   title: interventionData.modal_meta.title,
                 }));
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.InviteFriendsPopup,
+                  eventName: 'Appeared',
+                  properties: {
+                    event: 'Friends Joined',
+                  },
+                });
                 break;
               case 'SUPERLIKE':
                 fetchApiFromIntervention({ api_type, fetch_api });
@@ -499,6 +506,14 @@ const PostOnboardingFlow = () => {
                   showModal: interventionData.modal_meta.show_modal,
                   title: interventionData.modal_meta.title,
                   body2: interventionData.modal_meta.body_2 ?? undefined,
+                });
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.InviteFriendsPopup,
+                  eventName: 'Appeared',
+                  properties: {
+                    event: 'Reward Granted',
+                    identifier: interventionData.identifier,
+                  },
                 });
                 break;
               default:

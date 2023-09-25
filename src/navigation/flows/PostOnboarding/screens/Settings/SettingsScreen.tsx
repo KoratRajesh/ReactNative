@@ -23,6 +23,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ReferralCard } from '../../components';
 import { useRef } from 'react';
 import { ReferralBottomSheet } from '../UserProfile/screens/UserProfileOverview/components';
+import { AnalyticsManager, EventEnum } from '@managers';
 // import { ReferralCard } from '../../components';
 
 const HEADER_GRADIENT = ['#0D476E', '#042337'];
@@ -41,10 +42,18 @@ const SettingsScreen = ({ navigation }: Props) => {
 
   const navigateToPersonalSettingsScreen = () => {
     navigation.navigate('PersonalSettings');
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PreferencesScreen,
+      eventName: 'Personal Settings screen',
+    });
   };
 
   const presentRefSheet = () => {
     referralSheetRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PreferencesScreen,
+      eventName: 'Invite friends',
+    });
   };
 
   return (

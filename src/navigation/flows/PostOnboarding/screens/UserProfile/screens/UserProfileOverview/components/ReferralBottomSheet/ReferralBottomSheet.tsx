@@ -26,6 +26,7 @@ import {
 import { PlatformTile } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/components';
 import appsFlyer from 'react-native-appsflyer';
 import Constants from 'expo-constants';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const appsFlyerOptions: Record<string, string> =
   Constants.expoConfig?.extra?.appsFlyerOptions;
@@ -127,6 +128,13 @@ const ReferralBottomSheet = () => {
                 });
                 break;
             }
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.InviteFriendsShareLinkBottomSheet,
+              eventName: 'Clicked platform',
+              properties: {
+                platform: item.name,
+              },
+            });
           }
         },
         async (error) => {
