@@ -1,4 +1,4 @@
-import { Dimensions, View } from 'react-native';
+import { Dimensions, Image, View } from 'react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import Compliment from '../Compliment';
@@ -80,12 +80,24 @@ const PhotoDump = ({ photos, name, index, onFocused, reactToMatch }: Props) => {
         }}
         renderItem={({ item }) => {
           return (
-            <FastImage
-              key={item.photoUrl}
-              resizeMode="contain"
-              source={{ uri: item.photoUrl }}
-              style={[styles.image, { width: CARD_WIDTH, margin: 5 }]}
-            />
+            <>
+              <Image
+                blurRadius={75}
+                resizeMode="cover"
+                source={{ uri: item.photoUrl }}
+                style={[
+                  styles.image,
+                  { position: 'absolute' },
+                  { width: CARD_WIDTH, margin: 5 },
+                ]}
+              />
+              <FastImage
+                key={item.photoUrl}
+                resizeMode="contain"
+                source={{ uri: item.photoUrl }}
+                style={[styles.image, { width: CARD_WIDTH, margin: 5 }]}
+              />
+            </>
           );
         }}
         onViewableItemsChanged={onViewableItemsChanged}
