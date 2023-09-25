@@ -84,6 +84,7 @@ export interface MatchUserActionsRaw {
 
 export interface MatchCompatibilityRaw {
   pov: PovRaw[];
+  show_card: boolean;
 }
 
 export interface PovRaw {
