@@ -35,7 +35,6 @@ const useFetchUgcMemes = () => {
         return false;
       }
       const nextPageIndex = allPages.length + 1;
-      console.log({ nextPageIndex });
       return nextPageIndex;
     },
     enabled: isSignedIn,

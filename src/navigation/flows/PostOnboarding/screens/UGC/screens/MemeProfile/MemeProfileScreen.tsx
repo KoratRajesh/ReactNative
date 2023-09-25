@@ -1,5 +1,10 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, RefreshControl, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Platform,
+  RefreshControl,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated from 'react-native-reanimated';
 import FastImage from 'react-native-fast-image';
@@ -157,6 +162,24 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     },
     [onPressMeme]
   );
+
+  const checkRef = useRef(true);
+  const handleBackPress = () =>
+    navigation.addListener('beforeRemove', (event) => {
+      const isGoBackAction = event.data.action.type === 'GO_BACK';
+      const isPopAction = event.data.action.type === 'POP';
+      const shouldPreventDefault = Platform.OS === 'android' && isGoBackAction;
+
+      if (isGoBackAction || isPopAction) {
+        checkRef.current = false;
+        if (shouldPreventDefault) {
+          event.preventDefault();
+        }
+        navigation.navigate('Home', { screen: 'MemeSwipe' });
+      }
+    });
+
+  useEffect(handleBackPress, [navigation]);
 
   if (!ugcMemes || !data) {
     return <ScreenFrame />;

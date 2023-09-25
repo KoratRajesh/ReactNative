@@ -10,6 +10,10 @@ type MemeDeleteApi = typeof deleteUgcMemes;
 type ApiParams = Parameters<MemeDeleteApi>[0];
 type ApiReturnType = ReturnType<MemeDeleteApi>;
 
+type InfiniteQueryData = {
+  pages: { memes: UgcMeme[] }[];
+  pageParams: unknown[];
+};
 type MutationArgs = Omit<ApiParams, 'authToken'>;
 
 type Options = Omit<
@@ -18,6 +22,23 @@ type Options = Omit<
 >;
 
 const useDeleteMemeMutation = ({ onError, onSuccess, ...options }: Options) => {
+  const updateMemesData = (memeId: number) => {
+    const oldData = queryClient.getQueryData<InfiniteQueryData>(
+      QueryKeyGenerator.MyUgcMemesData()
+    ) as InfiniteQueryData;
+    const newData = { ...oldData };
+    queryClient.setQueryData(QueryKeyGenerator.MyUgcMemesData(), () => ({
+      ...newData,
+      pages: oldData.pages.map((page) => {
+        return {
+          ...page,
+          totalCount: page.memes.filter((meme) => meme.ugcMemeId !== memeId)
+            .length,
+          memes: page.memes.filter((meme) => meme.ugcMemeId !== memeId),
+        };
+      }),
+    }));
+  };
   const queryClient = useQueryClient();
 
   const authToken = useAuth((auth) => auth.token);
@@ -31,7 +52,6 @@ const useDeleteMemeMutation = ({ onError, onSuccess, ...options }: Options) => {
         abortSignal,
         id,
       });
-      return { success: true };
     },
     onError(error, variables, context) {
       if (onError) {
@@ -40,21 +60,7 @@ const useDeleteMemeMutation = ({ onError, onSuccess, ...options }: Options) => {
       Logger.error({ error: error as Error });
     },
     onSuccess: (data, { id }, context) => {
-      queryClient.setQueryData<{
-        pages: { memes: UgcMeme[] }[];
-        pageParams: unknown[];
-      }>(QueryKeyGenerator.MyUgcMemesData(), (oldData) => {
-        if (!oldData) {
-          return oldData;
-        }
-        const newData = oldData.pages
-          .flatMap((page) => page.memes)
-          .filter((meme) => meme.ugcMemeId !== id);
-        return {
-          pages: [{ memes: newData }],
-          pageParams: oldData.pageParams,
-        };
-      });
+      updateMemesData(id);
       if (onSuccess) {
         onSuccess(data, { id }, context);
       }
