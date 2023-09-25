@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[3],
     height: dimensions[45],
     margin: dimensions[1],
-    width: (Dimensions.get('screen').width - 16) / 2,
+    width: (Dimensions.get('screen').width - 20) / 2,
   },
   memeInfoIcon: { aspectRatio: 1, height: 12 },
   memeInfoItem: {

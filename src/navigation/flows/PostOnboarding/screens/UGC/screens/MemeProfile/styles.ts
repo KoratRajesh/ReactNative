@@ -35,6 +35,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   metrics: { gap: dimensions[2] },
+  recentHeader: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 5,
+    marginBottom: 16,
+    paddingHorizontal: 20,
+  },
   wrapper: {
     flex: 1,
   },
