@@ -96,16 +96,17 @@ const useSendMessageMutation = ({
     retryDelay: (attempt) => attempt * 1000,
     onMutate: async ({ chatRoomId, message }) => {
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
+      await addMessageToDB({
+        database,
+        message: message,
+        chatroomId: chatRoomId,
+      });
       queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
         if (!data) {
           return;
         }
         const updatedPages = addNewMessageToPages(message, data.pages);
-        addMessageToDB({
-          database,
-          message: message,
-          chatroomId: chatRoomId,
-        });
+
         updateLastMessageForChatroom({
           database,
           chatroomId: chatRoomId,

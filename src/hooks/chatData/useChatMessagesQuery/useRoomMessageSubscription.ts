@@ -15,7 +15,8 @@ import { QueryKeyGenerator } from '@utils';
 
 import type { Message, MessageRaw } from '@types';
 import {
-  addMessagesToDB,
+  // addMessagesToDB,
+  addMessageToDB,
   removeMessageFromDB,
 } from '../useChatListQuery/utils';
 
@@ -48,7 +49,7 @@ const useRoomMessageSubscription = (
         }
 
         let updatedPages = currentQueryData.pages;
-        snapshot.docChanges().forEach((changedSnapshot) => {
+        snapshot.docChanges().forEach(async (changedSnapshot) => {
           const messageUpdateRaw = changedSnapshot.doc.data() as MessageRaw;
 
           const messageUpdate = transformRawMessage({
@@ -85,14 +86,16 @@ const useRoomMessageSubscription = (
                 database,
                 messageId: messageUpdate.messageId,
               });
+            } else {
+              await addMessageToDB({
+                database,
+                message: messageUpdate,
+                chatroomId: chatRoomId,
+              });
             }
           }
         });
-        await addMessagesToDB({
-          database,
-          messages: updatedPages.flat(1),
-          chatroomId: chatRoomId,
-        });
+
         queryClient.setQueryData(queryKey, {
           ...currentQueryData,
           pages: updatedPages,
