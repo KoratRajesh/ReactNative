@@ -77,10 +77,7 @@ const PlatformSection = ({
       const installedPlatformList: PlatformList = [];
 
       for (const platform of SHAREABLE_PLATFORM_LIST) {
-        const isInstalled = await checkIsAppInstalled(
-          platform,
-          contentType === 'video'
-        );
+        const isInstalled = await checkIsAppInstalled(platform);
         if (isInstalled) {
           installedPlatformList.push(platform);
         }

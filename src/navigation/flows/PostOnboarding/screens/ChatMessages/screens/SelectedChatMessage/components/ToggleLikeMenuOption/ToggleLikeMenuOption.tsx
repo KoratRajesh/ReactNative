@@ -2,7 +2,6 @@ import { HeartIcon } from '@components';
 import MenuOption from '../MenuOption';
 
 import { useReactToMessageMutation, useUnreactToMessageMutation } from '@hooks';
-import { useToast } from '@providers';
 
 import { colors, dimensions } from '@foundation';
 
@@ -15,21 +14,14 @@ const ToggleLikeMenuOption = ({
   reactionId,
   onToggle,
 }: Props) => {
-  const showToast = useToast();
   const { mutate: mutateLike } = useReactToMessageMutation({
     onError: () => {
-      showToast({
-        label: 'Failed to like message! Please try again later.',
-        type: 'warning',
-      });
+      console.log('liking');
     },
   });
   const { mutate: mutateUnlike } = useUnreactToMessageMutation({
     onError: () => {
-      showToast({
-        label: 'Failed to unlike message! Please try again later.',
-        type: 'warning',
-      });
+      console.log('error while unliking');
     },
   });
 

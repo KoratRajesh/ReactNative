@@ -13,6 +13,8 @@ import { AnalyticsManager } from '@managers';
 import { dimensions } from '@foundation';
 import Clipboard from '@react-native-clipboard/clipboard';
 import Toast from 'react-native-toast-message';
+import { useAuth, useShareShortcodeMutation } from '@hooks';
+import { primitiveStorage, UserInfoStorageKeys } from '@storage';
 const ShareMemeSheetContent = ({
   data,
   onContactsOpen,
@@ -22,6 +24,9 @@ const ShareMemeSheetContent = ({
   useEffect(() => {
     AnalyticsManager.registerScreen('Share meme screen');
   }, []);
+  const { mutateAsync } = useShareShortcodeMutation({});
+  const token = useAuth((auth) => auth.token);
+
   return (
     <View style={styles.wrapper}>
       <View style={styles.headerTitleWrapper}>
@@ -35,8 +40,16 @@ const ShareMemeSheetContent = ({
           }}
         />
         <Pressable
-          onPress={() => {
-            Clipboard.setString(data.shareUrl);
+          onPress={async () => {
+            const { shareUrl } = await mutateAsync({
+              platformId: 7,
+              postId: data.id,
+              inviteUrl:
+                primitiveStorage.getString(UserInfoStorageKeys.MemeShareUrl) ??
+                '',
+              authToken: token ?? '',
+            });
+            Clipboard.setString(shareUrl);
             Toast.show({
               type: 'successToast',
               text1: 'Link copied to clipboard',
