@@ -19,7 +19,6 @@ const styles = StyleSheet.create({
   logo: { height: dimensions[20], width: dimensions[19] },
   progressBarWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.blueL3,
     borderRadius: dimensions[2],
     flex: 1,
     flexDirection: 'row',

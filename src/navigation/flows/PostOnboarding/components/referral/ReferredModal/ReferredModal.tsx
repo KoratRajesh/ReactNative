@@ -73,7 +73,7 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
                 }
               />
             </View>
-            <StyledText style={{ height: 20 }}>
+            <StyledText style={{ height: 15 }}>
               {progressBarDetails.invitedCount}/{progressBarDetails.maxCount}
             </StyledText>
           </View>

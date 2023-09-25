@@ -120,9 +120,9 @@ const ReferralBottomSheet = () => {
                 break;
               case 'Others':
                 openNativeShareSheet({
-                  url,
+                  shareUrl: url,
                   type: 'image',
-                  isLocal: true,
+                  url,
                   message,
                 });
                 break;
