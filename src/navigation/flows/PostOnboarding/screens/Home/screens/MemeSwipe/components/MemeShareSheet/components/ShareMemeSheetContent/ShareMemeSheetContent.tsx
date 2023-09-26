@@ -6,7 +6,7 @@ import PeopleSectionGroup from '../PeopleSectionGroup';
 import PlatformSection from '../PlatformSection';
 
 import styles from './styles';
-
+import * as Haptics from 'expo-haptics';
 import type { Props } from './types';
 import { useEffect } from 'react';
 import { AnalyticsManager } from '@managers';
@@ -42,7 +42,7 @@ const ShareMemeSheetContent = ({
         <Pressable
           onPress={async () => {
             const { shareUrl } = await mutateAsync({
-              platformId: 7,
+              platformId: 10,
               postId: data.id,
               inviteUrl:
                 primitiveStorage.getString(UserInfoStorageKeys.MemeShareUrl) ??
@@ -50,6 +50,7 @@ const ShareMemeSheetContent = ({
               authToken: token ?? '',
             });
             Clipboard.setString(shareUrl);
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
             Toast.show({
               type: 'successToast',
               text1: 'Link copied to clipboard',

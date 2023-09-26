@@ -37,7 +37,6 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
       .get('chatrooms')
       .query(
         Q.and(
-          Q.where('type', Q.oneOf(['MATCH', 'OUTREACH'])),
           Q.where('is_archived', false),
           Q.where('is_deleted', Q.notEq(true))
         )
