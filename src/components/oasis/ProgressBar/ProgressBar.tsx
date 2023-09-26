@@ -11,6 +11,7 @@ const ProgressBar = ({
   progress,
   borderColor = colors.black,
   color = colors.lilacPurple,
+  variant = 'md',
 }: Props) => {
   const progressAnimation = useSharedValue(0);
   useEffect(() => {
@@ -24,6 +25,7 @@ const ProgressBar = ({
       borderColor={borderColor}
       color={color}
       progress={progressAnimation}
+      variant={variant}
     />
   );
 };

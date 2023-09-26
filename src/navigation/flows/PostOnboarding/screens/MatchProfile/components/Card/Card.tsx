@@ -87,28 +87,30 @@ const CardContent = ({ userData }: Props) => {
         </ProfilePicTile>
 
         {/* TODO: Add "X factor card" card, give dummy values later */}
-        <HumorMatchCard
-          humorScore={matchDetails.humorMatchPercentage}
-          matchID={otherUserProfile.userId}
-          matchName={otherUserProfile.firstName}
-          matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
-          povDetails={matchCompatibility.pov}
-          screen="MatchProfile"
-          showRive={false}
-          variant={variant}
-          openUgcSheet={() => {
-            console.log('open ugc sheet');
-          }}
-          povAnimationComplete={() => {
-            console.log('pov animation complete');
-          }}
-          setShowRive={() => {
-            console.log('set show rive');
-          }}
-          onSnapToItem={(number) => {
-            console.log(number);
-          }}
-        />
+        <Show when={matchCompatibility.showCard}>
+          <HumorMatchCard
+            humorScore={matchDetails.humorMatchPercentage}
+            matchID={otherUserProfile.userId}
+            matchName={otherUserProfile.firstName}
+            matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+            povDetails={matchCompatibility.pov}
+            screen="MatchProfile"
+            showRive={false}
+            variant={variant}
+            openUgcSheet={() => {
+              console.log('open ugc sheet');
+            }}
+            povAnimationComplete={() => {
+              console.log('pov animation complete');
+            }}
+            setShowRive={() => {
+              console.log('set show rive');
+            }}
+            onSnapToItem={(number) => {
+              console.log(number);
+            }}
+          />
+        </Show>
 
         <Show when={!!profession.Work || !!profession.College}>
           <ProfessionField profession={profession} variant={variant} />

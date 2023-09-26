@@ -7,7 +7,7 @@ import { dimensions } from '@foundation';
 import appsFlyer from 'react-native-appsflyer';
 import Constants from 'expo-constants';
 import Share, { ShareOptions } from 'react-native-share';
-import { useUserDetailsQuery } from '@hooks';
+import { useFetchReferralCard, useUserDetailsQuery } from '@hooks';
 
 import { Logger } from '@utils';
 
@@ -15,7 +15,18 @@ const appsFlyerOptions: Record<string, string> =
   Constants.expoConfig?.extra?.appsFlyerOptions;
 const InviteFriendsCard = () => {
   const { data } = useUserDetailsQuery();
+  const { data: progressBarDetails } = useFetchReferralCard({
+    select: (data) => data.progressBarDetails,
+  });
+
   const onPressInviteFriends = () => {
+    const message =
+      progressBarDetails && progressBarDetails.invitedCount < 2
+        ? `Did you hear about this app called Schmooze? You get to swipe memes and match with people. It’s been so different and fun dating this way. I feel you should totally try it out!🥳\n
+Join through my referral link, and we both get some SuperVibes to help you match if you are in the first 10 to join! 😄\n
+Download the app and join me.\n`
+        : 'Yo! I joined Schmooze. Such an amazing app to be on. You should definitely check it out. You can download the app from here\n';
+
     appsFlyer.generateInviteLink(
       {
         brandDomain: appsFlyerOptions.brandDomain,
@@ -26,7 +37,7 @@ const InviteFriendsCard = () => {
       async (link: string) => {
         const options: ShareOptions = {
           url: link,
-          message: `Yo! I joined Schmooze. Such an amazing app to be on. You should definitely check it out. You can download the app from here: `,
+          message,
         };
         await Share.open(options);
       },

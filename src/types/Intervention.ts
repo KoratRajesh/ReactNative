@@ -12,6 +12,7 @@ export interface Intervention {
   type: string;
   updated_at: number;
   deleted_at?: number;
+  identifier: string;
 }
 
 export interface ApiFetchMeta {

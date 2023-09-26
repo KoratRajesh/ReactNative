@@ -250,7 +250,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
                 <ReferralCard
                   variant="blue"
-                  onPressInvite={() => referralSheetRef.current?.present()}
+                  onPressInvite={() => {
+                    AnalyticsManager.logEvent({
+                      eventType: EventEnum.MyProfileScreen,
+                      eventName: 'Invite friends',
+                    });
+                    referralSheetRef.current?.present();
+                  }}
                 />
               </View>
             </Show>

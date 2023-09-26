@@ -74,25 +74,28 @@ const CardContent = ({
           />
         </ProfilePicTile>
       </InViewPort>
-
-      <InViewPort onChange={(isVisible) => handleChange('povMemes', isVisible)}>
-        <HumorMatchCard
-          humorScore={matchDetails.humorMatchPercentage}
-          matchID={otherUserProfile.userId}
-          matchName={otherUserProfile.firstName}
-          matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
-          openUgcSheet={openUgcSheet}
-          povAnimationComplete={povAnimationComplete}
-          povDetails={matchCompatibility.pov}
-          screen={variant == 'blue' ? 'MatchRec' : 'SchmoozedYou'}
-          setShowRive={setShowRive}
-          showRive={showRive}
-          variant={variant}
-          onSnapToItem={(index) => {
-            console.log('index', index);
-          }}
-        />
-      </InViewPort>
+      <Show when={matchCompatibility.showCard}>
+        <InViewPort
+          onChange={(isVisible) => handleChange('povMemes', isVisible)}
+        >
+          <HumorMatchCard
+            humorScore={matchDetails.humorMatchPercentage}
+            matchID={otherUserProfile.userId}
+            matchName={otherUserProfile.firstName}
+            matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+            openUgcSheet={openUgcSheet}
+            povAnimationComplete={povAnimationComplete}
+            povDetails={matchCompatibility.pov}
+            screen={variant == 'blue' ? 'MatchRec' : 'SchmoozedYou'}
+            setShowRive={setShowRive}
+            showRive={showRive}
+            variant={variant}
+            onSnapToItem={(index) => {
+              console.log('index', index);
+            }}
+          />
+        </InViewPort>
+      </Show>
 
       <Show when={!!profession.Work || !!profession.College}>
         <ProfessionField profession={profession} variant={variant} />

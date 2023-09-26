@@ -160,6 +160,15 @@ interface MatchCompatibilityMessageRaw extends MessageBaseRaw {
   type: 'match_compatibility_card';
 }
 
+interface BFFMessageRaw extends MessageBaseRaw {
+  type: 'bff_match_card';
+  meta: {
+    bff_match_card: {
+      text: string;
+    };
+  };
+}
+
 interface MatchUserActionMessageRaw extends MessageBaseRaw {
   type: 'match_user_actions';
   meta: {
@@ -174,6 +183,7 @@ type MessageRaw =
   | NonReplyMessageRaw
   | ReplyMessageRaw
   | MatchCompatibilityMessageRaw
-  | MatchUserActionMessageRaw;
+  | MatchUserActionMessageRaw
+  | BFFMessageRaw;
 
 export type { MessageRaw };

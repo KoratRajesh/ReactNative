@@ -60,6 +60,57 @@ const MessageList = ({
   //     }
   //   });
   // }, []);
+  const listFooterComponent = () => {
+    const isLastMessageVisible = messagesList.length === 0 && !!lastMessage;
+
+    return (
+      <Show when={isFetching}>
+        <View>
+          <ActivityIndicator
+            color={colors.vampireBlack}
+            style={styles.spinnerWrapper}
+          />
+          <Show when={isLastMessageVisible}>
+            <Message
+              avatarUrl={avatarUrl}
+              chatRoomId={chatRoomId}
+              data={lastMessage!}
+              isDeletedChatroom={chatroom?.isDeleted ?? false}
+              otherUserName={otherUserName ?? ''}
+              selfUserId={selfId}
+            />
+          </Show>
+        </View>
+      </Show>
+    );
+  };
+  const renderItem = ({ item }) => {
+    return (
+      <Message
+        avatarUrl={avatarUrl}
+        chatRoomId={chatRoomId}
+        data={item}
+        otherUserName={otherUserName ?? ''}
+        selfUserId={selfId}
+        isDeletedChatroom={
+          (chatroom?.isClosed ||
+            (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
+          false
+        }
+      />
+    );
+  };
+  const keyExtractor = (item) => {
+    if (item.type === 'dateStamp') {
+      return item.time.toString();
+    } else {
+      if (item.messageId) {
+        return item.messageId;
+      } else {
+        return item.createdAt.toString();
+      }
+    }
+  };
   const processMessages = useCallback(
     (messages: DBMessage[]) => {
       const parsedMessages: ChatMessage[] = [];
@@ -147,63 +198,15 @@ const MessageList = ({
     <FlashList
       ref={listRef}
       inverted
+      ListFooterComponent={listFooterComponent}
       contentContainerStyle={styles.list}
       data={chatMessages}
       estimatedItemSize={40}
       getItemType={(item) => item.type}
       initialScrollIndex={0}
+      keyExtractor={keyExtractor}
+      renderItem={renderItem}
       showsVerticalScrollIndicator={false}
-      ListFooterComponent={() => {
-        const isLastMessageVisible = messagesList.length === 0 && !!lastMessage;
-
-        return (
-          <Show when={isFetching}>
-            <View>
-              <ActivityIndicator
-                color={colors.vampireBlack}
-                style={styles.spinnerWrapper}
-              />
-              <Show when={isLastMessageVisible}>
-                <Message
-                  avatarUrl={avatarUrl}
-                  chatRoomId={chatRoomId}
-                  data={lastMessage!}
-                  isDeletedChatroom={chatroom?.isDeleted ?? false}
-                  otherUserName={otherUserName ?? ''}
-                  selfUserId={selfId}
-                />
-              </Show>
-            </View>
-          </Show>
-        );
-      }}
-      keyExtractor={(item) => {
-        if (item.type === 'dateStamp') {
-          return item.time.toString();
-        } else {
-          if (item.messageId) {
-            return item.messageId;
-          } else {
-            return item.createdAt.toString();
-          }
-        }
-      }}
-      renderItem={({ item }) => {
-        return (
-          <Message
-            avatarUrl={avatarUrl}
-            chatRoomId={chatRoomId}
-            data={item}
-            otherUserName={otherUserName ?? ''}
-            selfUserId={selfId}
-            isDeletedChatroom={
-              (chatroom?.isClosed ||
-                (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
-              false
-            }
-          />
-        );
-      }}
       onEndReached={fetchNextPage}
     />
   );

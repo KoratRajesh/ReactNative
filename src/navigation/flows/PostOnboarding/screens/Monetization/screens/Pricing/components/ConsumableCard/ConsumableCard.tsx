@@ -7,7 +7,7 @@ import type { Props } from './types';
 const cardData = {
   COMPLIMENT: {
     title: 'Break the ice with Compliments',
-    metaText: 'Tell them why you like them before you match',
+    metaText: 'Let them know why you like them before you match',
     source: require('@images/user-profile/ThunderCircle.webp'),
   },
   SUPERLIKE: {

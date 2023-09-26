@@ -217,6 +217,9 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
 
   const onSubmit = async () => {
     const imagesArray = await getSelectedPhotosArray();
+    if (imagesArray.length <= 0) {
+      return;
+    }
     const imageMap = imagesArray.map((url) => {
       return { mediaType: 'gallery', photoUrl: url, userMediaId: 0 };
     }) as UserMedia[];
