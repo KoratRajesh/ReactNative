@@ -1,301 +1,266 @@
-// import { ReactNode, useEffect, useRef, useState } from 'react';
-// import { Animated as RNAnimated, Pressable, View } from 'react-native';
-// import Animated, { Layout } from 'react-native-reanimated';
-// import Swipeable from 'react-native-gesture-handler/Swipeable';
-// import { useNavigation } from '@react-navigation/native';
+import { ReactNode, useRef } from 'react';
+import { Animated as RNAnimated, Pressable, View } from 'react-native';
+import Animated, { Layout } from 'react-native-reanimated';
+import Swipeable from 'react-native-gesture-handler/Swipeable';
+import { useNavigation } from '@react-navigation/native';
 
-// import {
-//   ArchiveIcon,
-//   ForwardIcon,
-//   Show,
-//   StyledText,
-//   TextButton,
-// } from '@components';
-// import ErrorFallback from '../ErrorFallback';
-// import NoChatRoomFallback from '../NoChatRoomFallback';
-// import {
-//   ChatRoomTile,
-//   ChatRoomTileDivider,
-// } from '../../../../../../../../components';
+import {
+  ArchiveIcon,
+  ForwardIcon,
+  Show,
+  StyledText,
+  TextButton,
+} from '@components';
 
-// import {
-//   useArchiveChatRoomMutation,
-//   useChatListQuery,
-//   useRefreshOnScreenFocus,
-//   useUserDetailsQuery,
-// } from '@hooks';
+import NoChatRoomFallback from '../NoChatRoomFallback';
+import {
+  ChatRoomTile,
+  ChatRoomTileDivider,
+} from '../../../../../../../../components';
 
-// import { renderSwipeActionButton } from '../../../../../../../../utils';
+import { useArchiveChatRoomMutation, useUserDetailsQuery } from '@hooks';
 
-// import styles from './styles';
-// import { dimensions } from '@foundation';
+import { renderSwipeActionButton } from '../../../../../../../../utils';
 
-// import type { Props } from './types';
-// import type { ChatRoom, UserSentMessage } from '@types';
-// import type { ChatListScreenNavigationProp } from '../../../../types';
-// import { Q } from '@nozbe/watermelondb';
-// import { useDatabase } from '@providers';
-// import { Chatroom } from '@db';
-// import { useUpdateLastReadTimeMutation } from '@hooks';
-// import withObservables from '@nozbe/with-observables';
+import styles from './styles';
+import { dimensions } from '@foundation';
 
-// const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
+import type { Props } from './types';
+import type { ChatRoom, UserSentMessage } from '@types';
+import type { ChatListScreenNavigationProp } from '../../../../types';
+import { Q } from '@nozbe/watermelondb';
+import { useDatabase } from '@providers';
+import { Chatroom } from '@db';
+import { useUpdateLastReadTimeMutation } from '@hooks';
+import withObservables from '@nozbe/with-observables';
 
-// const ObservableConversationsSection = ({ maxVisibleCount }: Props) => {
-//   const database = useDatabase();
+const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 
-//   const chatroomsCollection = database.collections.get('chatrooms');
-//   const chatroomsQuery = chatroomsCollection.query(
-//     Q.and(
-//       Q.where('type', Q.oneOf(['MATCH', 'OUTREACH'])),
-//       Q.where('is_archived', false),
-//       Q.where('last_message_details', Q.notEq(null)),
-//       Q.where('is_deleted', Q.notEq(true))
-//     )
-//   );
+const ObservableConversationsSection = ({ maxVisibleCount }: Props) => {
+  const database = useDatabase();
 
-//   // TODO: Handle cases of archived/deleted chatrooms.
-//   const { data, isError, refetch, isRefetching } = useChatListQuery({
-//     chatListType: 'matchesAndOutreach',
-//     chatRoomType: 'nonEmpty',
-//   });
+  console.log('rerender');
+  //   useChatListQuery({
+  //     chatListType: 'matchesAndOutreach',
+  //     chatRoomType: 'nonEmpty',
+  //   });
+  const chatroomsCollection = database.collections.get('chatrooms');
+  const chatroomsQuery = chatroomsCollection.query(
+    Q.and(
+      Q.where('type', Q.oneOf(['MATCH', 'OUTREACH'])),
+      Q.where('is_archived', false),
+      Q.where('last_message_details', Q.notEq(null)),
+      Q.where('is_deleted', Q.notEq(true))
+    )
+  );
 
-//   const [isChatAvailable, setIsChatAvailable] = useState(false);
+  // TODO: Handle cases of archived/deleted chatrooms.
 
-//   useRefreshOnScreenFocus(refetch);
+  return (
+    <View style={styles.wrapper}>
+      <StyledText style={styles.heading} variant="b2-b">
+        Conversations
+      </StyledText>
+      {/* TODO: Add loading state. */}
 
-//   const [chatList, setChatList] = useState<Chatroom[]>([]);
+      <ChatListObserver
+        chatroomsQuery={chatroomsQuery}
+        maxVisibleCount={maxVisibleCount}
+      />
+    </View>
+  );
+};
 
-//   const isDataAvailable = isChatAvailable && !isError && !!chatList;
-//   const isListEmpty = isDataAvailable && chatList.length === 0;
-//   const isErrorWithNoData = isError && !chatList;
-//   const hasMoreThan10Rooms = chatList ? chatList.length > 10 : false;
+const ChatListObserver = withObservables(
+  ['chatroomsQuery'],
+  ({ chatroomsQuery }) => ({
+    chatrooms: chatroomsQuery,
+  })
+)(
+  ({
+    chatrooms,
+    maxVisibleCount,
+  }: {
+    chatrooms: Chatroom[];
+    maxVisibleCount: number;
+  }) => {
+    const { data: userId } = useUserDetailsQuery({
+      select: (data) => data.userId,
+      notifyOnChangeProps: ['data'],
+    });
 
-//   const refetchChatList = () => {
-//     database
-//       .get('chatrooms')
-//       .query(
-//         Q.and(
-//           Q.where('type', Q.oneOf(['MATCH', 'OUTREACH'])),
-//           Q.where('is_archived', false),
-//           Q.where('last_message_details', Q.notEq(null)),
-//           Q.where('is_deleted', Q.notEq(true))
-//         )
-//       )
-//       .then((chatrooms) => {
-//         const list = chatrooms as Chatroom[];
-//         const sortedList = list.sort((firstChatRoom, secondChatRoom) => {
-//           const first = JSON.parse(firstChatRoom.chatroom);
-//           const second = JSON.parse(secondChatRoom.chatroom);
-//           const firstRoomTimestamp =
-//             first.lastMessageDetails?.updatedAt ?? first.createdOn;
-//           const secondRoomTimestamp =
-//             second.lastMessageDetails?.updatedAt ?? second.createdOn;
+    const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
+    const navigation = useNavigation<ChatListScreenNavigationProp>();
 
-//           return secondRoomTimestamp - firstRoomTimestamp;
-//         });
-//         setChatList(sortedList as Chatroom[]);
-//         setIsChatAvailable(true);
-//       });
-//   };
+    const { mutate } = useArchiveChatRoomMutation({
+      onSuccess: () => {
+        //   refetchChatList();
+      },
+    });
 
-//   return (
-//     <View style={styles.wrapper}>
-//       <StyledText style={styles.heading} variant="b2-b">
-//         Conversations
-//       </StyledText>
-//       {/* TODO: Add loading state. */}
-//       <Show
-//         when={!isErrorWithNoData}
-//         fallback={
-//           <ErrorFallback
-//             onRetryPress={() => {
-//               refetchChatList();
-//             }}
-//           />
-//         }
-//       >
-//         <Show fallback={<NoChatRoomFallback />} when={true}>
-//           <Show when={true}>
-//             <>
-//               <ChatListObserver chatroomsQuery={chatroomsQuery} />
-//               <Show when={hasMoreThan10Rooms}>
-//                 <SeeMoreButton />
-//               </Show>
-//             </>
-//           </Show>
-//         </Show>
-//       </Show>
-//     </View>
-//   );
-// };
+    // Sort the chatrooms
+    const sortedChatrooms = chatrooms.sort((firstChatRoom, secondChatRoom) => {
+      const first = JSON.parse(firstChatRoom.chatroom);
+      const second = JSON.parse(secondChatRoom.chatroom);
+      const firstRoomTimestamp =
+        first.lastMessageDetails?.updatedAt ?? first.createdOn;
+      const secondRoomTimestamp =
+        second.lastMessageDetails?.updatedAt ?? second.createdOn;
 
-// const ChatListObserver = withObservables(
-//   ['chatroomsQuery'],
-//   ({ chatroomsQuery }) => ({
-//     chatrooms: chatroomsQuery,
-//   })
-// )(({ chatrooms }: { chatrooms: Chatroom[] }) => {
-//   const { data: userId } = useUserDetailsQuery({
-//     select: (data) => data.userId,
-//     notifyOnChangeProps: ['data'],
-//   });
+      return secondRoomTimestamp - firstRoomTimestamp;
+    });
 
-//   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
-//   const navigation = useNavigation<ChatListScreenNavigationProp>();
+    const renderedList: ReactNode[] = [];
 
-//   const { mutate } = useArchiveChatRoomMutation({
-//     onSuccess: () => {
-//       //   refetchChatList();
-//     },
-//   });
+    if (userId) {
+      const maxChatrooms = Math.min(10, sortedChatrooms.length);
+      const swipeableRef = useRef<Swipeable>(null);
+      for (let index = 0; index < maxChatrooms; index++) {
+        const chatRoomDetails = JSON.parse(
+          sortedChatrooms[index].chatroom
+        ) as ChatRoom;
 
-//   // Sort the chatrooms
-//   const sortedChatrooms = chatrooms.sort((firstChatRoom, secondChatRoom) => {
-//     const first = JSON.parse(firstChatRoom.chatroom);
-//     const second = JSON.parse(secondChatRoom.chatroom);
-//     const firstRoomTimestamp =
-//       first.lastMessageDetails?.updatedAt ?? first.createdOn;
-//     const secondRoomTimestamp =
-//       second.lastMessageDetails?.updatedAt ?? second.createdOn;
+        const matchUser = chatRoomDetails.userList.find((user) => {
+          return user.userId !== userId;
+        });
 
-//     return secondRoomTimestamp - firstRoomTimestamp;
-//   });
-//   console.log('rerender');
-//   const renderedList: ReactNode[] = [];
+        const selfUser = chatRoomDetails.userList.find((user) => {
+          return user.userId === userId;
+        });
 
-//   if (userId) {
-//     const maxChatrooms = Math.min(10, sortedChatrooms.length);
-//     const swipeableRef = useRef<Swipeable>(null);
-//     for (let index = 0; index < maxChatrooms; index++) {
-//       const chatRoomDetails = JSON.parse(
-//         sortedChatrooms[index].chatroom
-//       ) as ChatRoom;
+        let lastMessage: UserSentMessage | null = null;
+        if (chatRoomDetails.lastMessageDetails) {
+          switch (chatRoomDetails.lastMessageDetails.type) {
+            case 'media':
+            case 'mediaReply':
+            case 'text':
+            case 'textReply':
+              lastMessage = chatRoomDetails.lastMessageDetails;
+          }
+        }
 
-//       const matchUser = chatRoomDetails.userList.find((user) => {
-//         return user.userId !== userId;
-//       });
+        const hasDivider = index !== maxChatrooms - 1;
+        const isMessageSentBySelf = lastMessage?.senderId === userId;
 
-//       const selfUser = chatRoomDetails.userList.find((user) => {
-//         return user.userId === userId;
-//       });
+        const navigateToChatScreen = () => {
+          lastReadMutate({
+            chatRoomId: chatRoomDetails.chatRoomId,
+            isCustomerSupport: false,
+          });
+          navigation.navigate('ChatMessages', {
+            screen: 'NonCSChatMessagesList',
+            params: {
+              chatRoomId: chatRoomDetails.chatRoomId,
+              lastMessage: chatRoomDetails.lastMessageDetails,
+            },
+          });
+        };
 
-//       let lastMessage: UserSentMessage | null = null;
-//       if (chatRoomDetails.lastMessageDetails) {
-//         switch (chatRoomDetails.lastMessageDetails.type) {
-//           case 'media':
-//           case 'mediaReply':
-//           case 'text':
-//           case 'textReply':
-//             lastMessage = chatRoomDetails.lastMessageDetails;
-//         }
-//       }
+        const archiveChatRoom = () => {
+          if (swipeableRef.current) {
+            swipeableRef.current.close();
+          }
+          mutate({
+            chatRoomId: chatRoomDetails.chatRoomId,
+            chatRoomType: 'matchesAndOutreach',
+            chatType: 'nonEmpty',
+          });
+        };
 
-//       const hasDivider = index !== maxChatrooms - 1;
-//       const isMessageSentBySelf = lastMessage?.senderId === userId;
+        const renderArchiveButton = (
+          _,
+          dragAnimatedValue: RNAnimated.AnimatedInterpolation<number | string>
+        ) => {
+          return renderSwipeActionButton({
+            dragAnimatedValue,
+            onPress: archiveChatRoom,
+            IconComponent: ArchiveIcon,
+            label: 'Archive',
+          });
+        };
 
-//       const navigateToChatScreen = () => {
-//         lastReadMutate({
-//           chatRoomId: chatRoomDetails.chatRoomId,
-//           isCustomerSupport: false,
-//         });
-//         navigation.navigate('ChatMessages', {
-//           screen: 'NonCSChatMessagesList',
-//           params: {
-//             chatRoomId: chatRoomDetails.chatRoomId,
-//             lastMessage: chatRoomDetails.lastMessageDetails,
-//           },
-//         });
-//       };
+        const isDeleted =
+          (chatRoomDetails?.invisibleToUserIds?.length ?? 0) > 0;
 
-//       const archiveChatRoom = () => {
-//         if (swipeableRef.current) {
-//           swipeableRef.current.close();
-//         }
-//         mutate({
-//           chatRoomId: chatRoomDetails.chatRoomId,
-//           chatRoomType: 'matchesAndOutreach',
-//           chatType: 'nonEmpty',
-//         });
-//       };
+        if (matchUser) {
+          renderedList.push(
+            <AnimatedSwipeable
+              key={matchUser.userId}
+              ref={swipeableRef}
+              friction={2}
+              layout={Layout}
+              overshootFriction={3}
+              renderRightActions={renderArchiveButton}
+            >
+              <Pressable
+                style={styles.tileWrapper}
+                onPress={navigateToChatScreen}
+              >
+                <ChatRoomTile
+                  createdAtTimestamp={chatRoomDetails.createdOn}
+                  isDeleted={isDeleted}
+                  isMessageSentBySelf={isMessageSentBySelf}
+                  lastMessageDetails={lastMessage}
+                  name={matchUser.firstName}
+                  isUnread={
+                    (selfUser?.lastReadTime ?? 0) <
+                    (lastMessage?.createdAt ?? 0)
+                  }
+                  profilePicUrl={
+                    isDeleted
+                      ? 'https://res.cloudinary.com/schmooze/image/upload/v1694091788/contact-icon_cxpuc6.webp'
+                      : matchUser.profilePicUrl
+                  }
+                />
+              </Pressable>
+            </AnimatedSwipeable>
+          );
 
-//       const renderArchiveButton = (
-//         _,
-//         dragAnimatedValue: RNAnimated.AnimatedInterpolation<number | string>
-//       ) => {
-//         return renderSwipeActionButton({
-//           dragAnimatedValue,
-//           onPress: archiveChatRoom,
-//           IconComponent: ArchiveIcon,
-//           label: 'Archive',
-//         });
-//       };
+          if (hasDivider) {
+            renderedList.push(<ChatRoomTileDivider key={`divider-${index}`} />);
+          }
+        }
+      }
+    }
+    return (
+      <Show
+        fallback={<NoChatRoomFallback />}
+        when={sortedChatrooms.length !== 0}
+      >
+        <Show when={!!sortedChatrooms}>
+          <>
+            <View>{renderedList}</View>
+            <Show when={sortedChatrooms.length > maxVisibleCount}>
+              <SeeMoreButton />
+            </Show>
+          </>
+        </Show>
+      </Show>
+    );
+    // Use the sorted chatrooms to render your component
+  }
+);
 
-//       const isDeleted = (chatRoomDetails?.invisibleToUserIds?.length ?? 0) > 0;
+const SeeMoreButton = () => {
+  const navigation = useNavigation<ChatListScreenNavigationProp>();
+  const navigateToAllChatsScreen = () => {
+    navigation.navigate('AllChats', {
+      type: 'matches',
+    });
+  };
 
-//       if (matchUser) {
-//         renderedList.push(
-//           <AnimatedSwipeable
-//             key={matchUser.userId}
-//             ref={swipeableRef}
-//             friction={2}
-//             layout={Layout}
-//             overshootFriction={3}
-//             renderRightActions={renderArchiveButton}
-//           >
-//             <Pressable
-//               style={styles.tileWrapper}
-//               onPress={navigateToChatScreen}
-//             >
-//               <ChatRoomTile
-//                 createdAtTimestamp={chatRoomDetails.createdOn}
-//                 isDeleted={isDeleted}
-//                 isMessageSentBySelf={isMessageSentBySelf}
-//                 lastMessageDetails={lastMessage}
-//                 name={matchUser.firstName}
-//                 isUnread={
-//                   (selfUser?.lastReadTime ?? 0) < (lastMessage?.createdAt ?? 0)
-//                 }
-//                 profilePicUrl={
-//                   isDeleted
-//                     ? 'https://res.cloudinary.com/schmooze/image/upload/v1694091788/contact-icon_cxpuc6.webp'
-//                     : matchUser.profilePicUrl
-//                 }
-//               />
-//             </Pressable>
-//           </AnimatedSwipeable>
-//         );
+  return (
+    <View style={styles.footerWrapper}>
+      <View>
+        <TextButton
+          icon={<ForwardIcon size={dimensions[2]} />}
+          label="See more"
+          size="md"
+          onPress={navigateToAllChatsScreen}
+        />
+      </View>
+    </View>
+  );
+};
 
-//         if (hasDivider) {
-//           renderedList.push(<ChatRoomTileDivider key={`divider-${index}`} />);
-//         }
-//       }
-//     }
-//   }
-//   return <View>{renderedList}</View>;
-//   // Use the sorted chatrooms to render your component
-// });
-
-// const SeeMoreButton = () => {
-//   const navigation = useNavigation<ChatListScreenNavigationProp>();
-//   const navigateToAllChatsScreen = () => {
-//     navigation.navigate('AllChats', {
-//       type: 'matches',
-//     });
-//   };
-
-//   return (
-//     <View style={styles.footerWrapper}>
-//       <View>
-//         <TextButton
-//           icon={<ForwardIcon size={dimensions[2]} />}
-//           label="See more"
-//           size="md"
-//           onPress={navigateToAllChatsScreen}
-//         />
-//       </View>
-//     </View>
-//   );
-// };
-
-// export default ObservableConversationsSection;
+export default ObservableConversationsSection;

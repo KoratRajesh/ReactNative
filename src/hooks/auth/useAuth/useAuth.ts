@@ -30,7 +30,8 @@ const useAuth = create<Auth>((set, get) => ({
     });
   },
   restoreData: async (fetched) => {
-    const authToken = primitiveStorage.getString(StorageKeys.AuthToken) ?? null;
+    const authToken =
+      'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE2OTU2NTAyMzUsImV4cCI6MTcxMTcyMDYzNSwicHJvdmlkZXJfbWV0YSI6Iis5MTg2NjAxOTIxNzAiLCJ1c2VyX2lkIjoxNzAyMjMsImlzX2FkbWluIjpmYWxzZX0.UeynWEwyflO2D46UT9u8faCIxMgDEUU-JoeGLtrd_LY';
     if (!authToken) {
       return;
     }

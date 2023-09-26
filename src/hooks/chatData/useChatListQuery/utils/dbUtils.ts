@@ -53,7 +53,6 @@ const writeChatroomsToDb = async ({
 
           const chatroom = chatroomList[0] as Chatroom;
           if (chatroom.chatroom === JSON.stringify(room)) {
-            console.log('skipping update,same chatroom');
             continue;
           }
           const updatedChatroom = chatroom.prepareUpdate(() => {
@@ -101,7 +100,6 @@ const writeChatroomToDb = async ({
   if (chatroomList.length > 0) {
     const dbChatroom = chatroomList[0] as Chatroom;
     if (dbChatroom.chatroom === JSON.stringify(chatroom)) {
-      console.log('skipping update,same chatroom single function from top');
       return;
     }
   }
@@ -137,7 +135,6 @@ const writeChatroomToDb = async ({
 
         const dbchatroom = chatroomList[0] as Chatroom;
         if (dbchatroom.chatroom === JSON.stringify(chatroom)) {
-          console.log('skipping update,same chatroom single function');
           return;
         }
         await dbchatroom.update(() => {
