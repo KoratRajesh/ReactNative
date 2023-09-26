@@ -198,7 +198,9 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         });
       };
 
-      const isDeleted = (chatRoomDetails?.invisibleToUserIds?.length ?? 0) > 0;
+      const isDeleted =
+        (chatRoomDetails.invisibleToUserIds?.length ?? 0) > 0 ||
+        chatRoomDetails.isClosed;
 
       if (matchUser) {
         renderedList.push(
