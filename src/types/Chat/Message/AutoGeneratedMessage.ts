@@ -43,7 +43,9 @@ interface MatchCompatibilityMessage extends MessageBase {
 interface BFFMessage extends MessageBase {
   type: 'bffMatch';
   meta: {
-    text: string;
+    bffMatchCard: {
+      text: string;
+    };
   };
 }
 interface MatchUserActionMessage extends MessageBase {

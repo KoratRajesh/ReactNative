@@ -191,7 +191,7 @@ const transformRawMessage = ({
         ...parsedCommonData,
         type: 'bffMatch',
         meta: {
-          text: rawMessage.meta.text,
+          bffMatchCard: rawMessage.meta.bff_match_card,
         },
       };
 

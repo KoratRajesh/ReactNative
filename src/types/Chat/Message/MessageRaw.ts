@@ -163,7 +163,9 @@ interface MatchCompatibilityMessageRaw extends MessageBaseRaw {
 interface BFFMessageRaw extends MessageBaseRaw {
   type: 'bff_match_card';
   meta: {
-    text: string;
+    bff_match_card: {
+      text: string;
+    };
   };
 }
 

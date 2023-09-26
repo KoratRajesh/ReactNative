@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 import {
@@ -21,6 +21,7 @@ import type {
 import { colors } from '@foundation';
 import FastImage from 'react-native-fast-image';
 import { HumorMatchCard } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const Message = ({
   data,
@@ -48,13 +49,28 @@ const Message = ({
         />
       );
     case 'bffMatch':
+      console.log('date', data);
       return (
-        <View>
+        <LinearGradient
+          colors={['#437DA3', '#296A7E', '#164151']}
+          style={{
+            backgroundColor: colors.black,
+            aspectRatio: 4,
+            width: '100%',
+            borderRadius: 16,
+            alignItems: 'center',
+          }}
+        >
           <FastImage
             source={require('@images/chat-screen/bffCardBg.webp')}
-            style={{ width: '100%', aspectRatio: 4, borderRadius: 16 }}
+            style={{ flex: 1, ...StyleSheet.absoluteFillObject }}
           />
-        </View>
+          <StyledText
+            style={{ color: colors.white, textAlign: 'center', top: '25%' }}
+          >
+            {data.meta.bffMatchCard.text}
+          </StyledText>
+        </LinearGradient>
       );
     case 'matchUserAction':
       if (data.meta.matchUserActions.isSuperliked) {
