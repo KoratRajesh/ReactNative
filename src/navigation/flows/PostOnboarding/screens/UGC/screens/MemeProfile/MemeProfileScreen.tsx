@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Platform,
   RefreshControl,
+  FlatList,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -36,7 +37,6 @@ import { UgcMeme } from '@types';
 import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { getMemeFromGallery } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { FlatList } from 'react-native-gesture-handler';
 import { CreatorInfo } from '../../components';
 
 const MemeProfileScreen = ({ navigation, route }: Props) => {
@@ -243,7 +243,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
                 />
               }
               onEndReached={handleLoadMore}
-              onEndReachedThreshold={0}
+              onEndReachedThreshold={0.1}
             />
             <Show when={ugcMemes.length > 0}>
               <Animated.View style={styles.floatingButton}>

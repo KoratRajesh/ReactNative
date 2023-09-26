@@ -1,4 +1,9 @@
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  RefreshControl,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   BackWithShaftIcon,
@@ -19,14 +24,20 @@ import { MemeShareSheet } from '../../../Home/screens/MemeSwipe/components';
 import { MemeShareSheetProvider } from '../../../Home/screens/MemeSwipe/providers';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCallback, useMemo } from 'react';
-import { FlatList } from 'react-native-gesture-handler';
+import { FlatList } from 'react-native';
 
 const UserProfileBookmarks = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
 
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
-  const { fetchNextPage, hasNextPage, isFetchingNextPage, data } =
-    useBookmarkQuery();
+  const {
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    data,
+    refetch,
+    isFetching,
+  } = useBookmarkQuery();
   const bookmarks = useMemo(() => {
     if (data) {
       return data.pages.flatMap((page) => page.bookmarks);
@@ -154,8 +165,14 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
                   numColumns={2}
                   renderItem={renderItem}
                   showsVerticalScrollIndicator={false}
+                  refreshControl={
+                    <RefreshControl
+                      refreshing={isFetching || isFetchingNextPage}
+                      onRefresh={refetch}
+                    />
+                  }
                   onEndReached={handleLoadMore}
-                  onEndReachedThreshold={0.1}
+                  onEndReachedThreshold={0.3}
                 />
               </Show>
             </View>
