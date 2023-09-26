@@ -72,7 +72,7 @@ const writeChatroomsToDb = async ({
       }
     }
 
-    await database.batch(...operations);
+    await database.batch(operations);
   });
 };
 
@@ -192,7 +192,7 @@ const addMessagesToDB = async ({
         console.log(err);
       }
     }
-    await database.batch(...operations);
+    await database.batch(operations);
   });
 };
 
