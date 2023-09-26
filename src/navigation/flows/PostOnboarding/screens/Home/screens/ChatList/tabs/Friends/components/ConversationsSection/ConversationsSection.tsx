@@ -128,6 +128,10 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         });
       };
 
+      const isDeleted =
+        (chatRoomDetails.invisibleToUserIds?.length ?? 0) > 0 ||
+        chatRoomDetails.isClosed;
+
       if (friendUser) {
         renderedList.push(
           <AnimatedSwipeable
@@ -144,12 +148,17 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
             >
               <ChatRoomTile
                 createdAtTimestamp={chatRoomDetails.createdOn}
+                isDeleted={isDeleted}
                 isMessageSentBySelf={isMessageSentBySelf}
                 lastMessageDetails={lastMessage}
                 name={friendUser.firstName}
-                profilePicUrl={friendUser.profilePicUrl}
                 isUnread={
                   (selfUser?.lastReadTime ?? 0) < (lastMessage?.createdAt ?? 0)
+                }
+                profilePicUrl={
+                  isDeleted
+                    ? 'https://res.cloudinary.com/schmooze/image/upload/v1694091788/contact-icon_cxpuc6.webp'
+                    : friendUser.profilePicUrl
                 }
               />
             </Pressable>

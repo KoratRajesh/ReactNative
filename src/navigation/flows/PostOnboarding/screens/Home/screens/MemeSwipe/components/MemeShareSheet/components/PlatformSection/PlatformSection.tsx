@@ -84,8 +84,12 @@ const PlatformSection = ({
       }
 
       setInstalledPlatformsData((data) => {
-        installedPlatformList.push(...data.list);
-
+        // installedPlatformList.push(...data.list);
+        installedPlatformList.splice(
+          installedPlatformList.length - 1,
+          0,
+          ...data.list
+        );
         return {
           isInitialized: true,
           list: installedPlatformList,

@@ -1,48 +1,56 @@
 import { useQuery, UseQueryOptions } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 
-import { getCountryCode } from '@api';
-
 import { useQueryClient } from '@providers';
+
+import { Logger, QueryKeyGenerator } from '@utils';
+import { useSignInStatus } from './auth';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
-type ApiReturnType = Awaited<ReturnType<typeof getCountryCode>>;
-type BaseOptions = Omit<
-  UseQueryOptions<
-    ApiReturnType['countryCode'],
-    unknown,
-    ApiReturnType['countryCode'],
-    string[]
-  >,
-  'queryKey' | 'queryFn' | 'select'
->;
+export type QueryData = {
+  playVideo: boolean;
+};
+interface Options<TData>
+  extends Omit<
+    UseQueryOptions<QueryData, unknown, TData, string[]>,
+    'queryKey' | 'queryFn' | 'cacheTime' | 'select'
+  > {
+  select?: (data: QueryData) => TData;
+}
 
-const useVideoPlayQuery = ({ onError, ...options }: BaseOptions = {}) => {
-  const client = useQueryClient();
-  const countryCodeQuery = useQuery({
-    queryKey: ['playVideo'],
-    queryFn: async () => {
-      const previousData = client.getQueryData(['playVideo']);
+const useVideoPlayQuery = <T = QueryData>(options?: Options<T>) => {
+  const { isSignedIn } = useSignInStatus();
+  const queryClient = useQueryClient();
+
+  const memeVideoPlay = useQuery({
+    queryKey: QueryKeyGenerator.MemeVideoPlay(),
+    queryFn: async ({ queryKey }) => {
+      const previousData = queryClient.getQueryData<QueryData>(queryKey);
 
       // TODO: Handle de-duplication.
       if (previousData) {
         return previousData;
       } else {
-        return null;
+        return {
+          playVideo: true,
+        };
       }
     },
+    enabled: isSignedIn,
+    refetchOnWindowFocus: true,
     retry: REQUEST_RETRY_COUNT,
     onError: (error) => {
-      if (onError) {
-        onError(error);
-      }
+      Logger.error({
+        error: new Error('Failed to fetch swipeable memes', { cause: error }),
+      });
     },
     ...options,
   });
 
-  return countryCodeQuery;
+  return memeVideoPlay;
 };
 
 export default useVideoPlayQuery;
+export type { QueryData as VideoPlayQueryData };

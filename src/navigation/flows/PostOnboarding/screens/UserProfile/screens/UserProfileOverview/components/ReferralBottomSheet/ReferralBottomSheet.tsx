@@ -142,7 +142,7 @@ const ReferralBottomSheet = () => {
       const installedPlatformList: PlatformList = [];
 
       for (const platform of SHAREABLE_PLATFORM_LIST) {
-        const isInstalled = await checkIsAppInstalled(platform, false);
+        const isInstalled = await checkIsAppInstalled(platform);
         if (isInstalled) {
           const platformsToIgnore = [
             'Instagram_Stories',
