@@ -66,7 +66,12 @@ const Message = ({
             style={{ flex: 1, ...StyleSheet.absoluteFillObject }}
           />
           <StyledText
-            style={{ color: colors.white, textAlign: 'center', top: '25%' }}
+            style={{
+              color: colors.white,
+              textAlign: 'center',
+              top: '25%',
+              marginHorizontal: 16,
+            }}
           >
             {data.meta.bffMatchCard.text}
           </StyledText>

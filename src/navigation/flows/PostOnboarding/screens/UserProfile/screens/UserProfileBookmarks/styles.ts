@@ -12,7 +12,9 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[3],
     flex: 1,
   },
-  innerWrapper: {},
+  innerWrapper: {
+    flex: 1,
+  },
   loadingStyles: {
     alignItems: 'center',
     flex: 1,
@@ -25,6 +27,13 @@ const styles = StyleSheet.create({
     height: dimensions[45],
     margin: dimensions[1],
     width: (Dimensions.get('screen').width - 16) / 2,
+  },
+  playButton: {
+    alignSelf: 'center',
+    height: 24,
+    position: 'absolute',
+    top: (Dimensions.get('screen').width - 16) / 4 - 12,
+    width: 24,
   },
   wrapper: {
     flex: 1,
