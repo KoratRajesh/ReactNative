@@ -24,8 +24,11 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[1],
   },
   searchMenuWrapper: {
-    ...StyleSheet.absoluteFillObject,
-    top: dimensions[2],
+    backgroundColor: colors.white,
+    borderRadius: dimensions[4],
+    maxHeight: dimensions[72],
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[1],
   },
   selectedButton: {
     alignContent: 'center',

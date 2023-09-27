@@ -1,8 +1,6 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { Portal } from '@gorhom/portal';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { FlatList } from 'react-native-gesture-handler';
 
 import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
@@ -27,64 +25,45 @@ const BottomSheetSearchBar = ({ selectedItems, onAdd }: Props) => {
   } = useArtistSearchQuery({ searchTerm, keepPreviousData: true });
   const hasSearchResults = !isLoading && !isError && artistList.length > 0;
   const isSearchResultsVisible = isSearchTermNotEmpty && hasSearchResults;
+  const renderItem = useCallback(
+    ({ item }) => {
+      console.log(item);
+      const addMediaItemAndCloseMenu = () => {
+        onAdd(item);
+        searchBarRef.current?.clear();
+      };
 
-  /**
-   * Based on Bottom sheet keyboard handling guide for custom text inputs.
-   * @see {@link https://gorhom.github.io/react-native-bottom-sheet/keyboard-handling}
-   */
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
-  const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = true;
-  };
-  const blurHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
-  };
+      return (
+        <Tile
+          isSelected={selectedItems.has(item.externalId)}
+          name={item.name}
+          posterUrl={item.thumbnailUrl}
+          onPress={addMediaItemAndCloseMenu}
+        />
+      );
+    },
+    [onAdd, selectedItems]
+  );
+  console.log(isSearchResultsVisible);
 
   return (
     <>
       <SearchBar
         ref={searchBarRef}
-        autoFocus
         placeholder="Search & add artists"
-        onBlur={blurHandler}
         onChangeText={setSearchTerm}
-        onFocus={focusHandler}
       />
       <Show when={isSearchResultsVisible}>
-        <Portal hostName="artistSearchMenu">
-          <View style={styles.searchMenuWrapper}>
-            <View style={[styles.searchMenu, styles.searchMenuContainer]}>
-              <FlatList
-                ItemSeparatorComponent={Divider}
-                contentContainerStyle={styles.searchMenuList}
-                data={artistList}
-                keyboardShouldPersistTaps="handled"
-                renderItem={({ item }) => {
-                  const addMediaItemAndCloseMenu = () => {
-                    onAdd(item);
-                    searchBarRef.current?.clear();
-                  };
-
-                  return (
-                    <Tile
-                      isSelected={selectedItems.has(item.externalId)}
-                      name={item.name}
-                      posterUrl={item.thumbnailUrl}
-                      onPress={addMediaItemAndCloseMenu}
-                    />
-                  );
-                }}
-              />
-            </View>
-          </View>
-        </Portal>
+        <View style={styles.searchMenuWrapper}>
+          <FlatList
+            data={artistList}
+            renderItem={renderItem}
+            showsVerticalScrollIndicator={false}
+          />
+        </View>
       </Show>
     </>
   );
-};
-
-const Divider = () => {
-  return <View style={styles.divider} />;
 };
 
 const Tile = ({ name, posterUrl, onPress }: TileProps) => {
@@ -115,3 +94,17 @@ const Tile = ({ name, posterUrl, onPress }: TileProps) => {
 };
 
 export default BottomSheetSearchBar;
+
+{
+  /* <View style={styles.searchMenuWrapper}>
+            <View style={[styles.searchMenu, styles.searchMenuContainer]}>
+              <FlatList
+                ItemSeparatorComponent={Divider}
+                contentContainerStyle={styles.searchMenuList}
+                data={artistList}
+                keyboardShouldPersistTaps="handled"
+                renderItem={renderItem}
+                />
+            </View>
+          </View> */
+}

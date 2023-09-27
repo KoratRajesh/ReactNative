@@ -244,7 +244,6 @@ const usePurchaseHandler = (
             error.code === ErrorCode.E_NOT_ENDED
         );
       }
-      console.log(error.message);
     },
     [onError]
   );

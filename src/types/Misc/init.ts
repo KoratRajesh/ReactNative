@@ -23,6 +23,10 @@ interface Init_Raw {
   ugc_terms_and_conditions: UgcTermsAndCondition[];
   user_app_config: UserAppConfig;
   is_referral_flow_enabled: boolean;
+  suggested_interests: {
+    artists: string[];
+    watchlist: string[];
+  };
 }
 interface Options {
   [key: string]: boolean;

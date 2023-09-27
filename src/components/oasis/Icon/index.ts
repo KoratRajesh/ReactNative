@@ -27,6 +27,7 @@ export { default as RestoreIcon } from './Restore';
 export { default as SearchIcon } from './Search';
 export { default as SettingsIcon } from './Settings';
 export { default as ShareIcon } from './Share';
+export { default as ShuffleIcon } from './Shuffle';
 export { default as SoundIcon } from './Sound';
 export { default as ThunderBoltIcon } from './ThunderBolt';
 export { default as TickIcon } from './Tick';

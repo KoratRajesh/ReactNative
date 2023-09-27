@@ -2,9 +2,14 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
-import { ScreenFrame, StyledText } from '@components';
+import {
+  ScreenFrame,
+  ShuffleIcon,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
 import { ProfileProgressBar } from '../../components';
 
 import { useProfileProgress } from '../../hooks';
@@ -12,7 +17,7 @@ import { useProfileProgress } from '../../hooks';
 import { type Props } from './types';
 
 import styles from './styles';
-import { SearchArtists } from './components';
+import { ItemRow } from './components';
 import interestReducer, {
   InterestReducerPayload,
   InterestReducerState,
@@ -55,7 +60,6 @@ const MediaPreferenceScreen = ({ navigation }: Props) => {
     { items: new Map() }
   );
   // Remove this when we have a better way to handle this
-  console.log(musicItems.size, navigation.getState(), increaseProgress);
   const updateOnServer = (artistsDataMap: Map<string, UnregisteredArtist>) => {
     /**
      * TODO: Enable passing the array of artists to mutation and move all this logic
@@ -102,6 +106,13 @@ const MediaPreferenceScreen = ({ navigation }: Props) => {
       callback: updateOnServer,
     });
   };
+  console.log(
+    musicItems.size,
+    replaceItemsAndCloseSheet,
+    increaseProgress,
+    ITEMS_MAX_COUNT,
+    navigation.getState()
+  );
   return (
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.wrapper, wrapperStyle]}>
@@ -111,11 +122,37 @@ const MediaPreferenceScreen = ({ navigation }: Props) => {
             <StyledText>🎬 Your go-to binge list</StyledText>
             <StyledText style={styles.extraMetaText}>0 of 4 added</StyledText>
           </View>
-          <SearchArtists
-            initialItems={musicItems}
-            maxItemsCount={ITEMS_MAX_COUNT}
-            onSave={replaceItemsAndCloseSheet}
-          />
+
+          {/* <SearchArtists
+              initialItems={musicItems}
+              maxItemsCount={ITEMS_MAX_COUNT}
+              onSave={replaceItemsAndCloseSheet}
+            /> */}
+          <View style={styles.dividerWrapper}>
+            <View style={styles.divider} />
+            <StyledText style={styles.dividerOR} variant="b2-m">
+              or
+            </StyledText>
+            <View style={styles.divider} />
+          </View>
+          <View style={styles.suggestionWrapper}>
+            <View style={styles.suggestionTopBar}>
+              <StyledText style={styles.suggestionHeader}>
+                Pick through suggestion
+              </StyledText>
+              <TopNavIconButton icon={<ShuffleIcon />} />
+            </View>
+            <View style={styles.suggestionBody}>
+              <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+                Select movies/shows you like
+              </StyledText>
+              <ItemRow
+                items={musicItems}
+                maxItemsCount={4}
+                onRemove={(i) => console.log(i)}
+              />
+            </View>
+          </View>
         </View>
       </View>
     </ScreenFrame>

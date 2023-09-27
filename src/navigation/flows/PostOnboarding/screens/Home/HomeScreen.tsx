@@ -9,7 +9,7 @@ import {
  */
 import {
   ChatListScreen,
-  MemeSwipeScreen,
+  // MemeSwipeScreen,
   SchmoozedYouMatchesScreen,
 } from './screens';
 
@@ -51,6 +51,7 @@ import { QueryKeyGenerator } from '@utils';
 import messaging from '@react-native-firebase/messaging';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
+import MediaPreferenceScreen from '@navigation/flows/Onboarding/screens/MediaPreferences/MediaPreferenceScreen';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -241,7 +242,7 @@ const HomeScreen = ({ navigation }: Props) => {
           >
             {/* TODO: Add screen for other tabs */}
             <HomeScreenTabs.Screen
-              component={MemeSwipeScreen}
+              component={MediaPreferenceScreen}
               name="MemeSwipe"
             />
             <HomeScreenTabs.Screen
