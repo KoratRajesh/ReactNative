@@ -4,8 +4,7 @@ import Share from 'react-native-share';
 import { SHAREABLE_PLATFORM_LIST } from '@hooks';
 
 const checkIsAppInstalled = async (
-  platform: typeof SHAREABLE_PLATFORM_LIST[number],
-  isVideo: boolean
+  platform: typeof SHAREABLE_PLATFORM_LIST[number]
 ) => {
   if (platform.name === 'Text') {
     return false;
@@ -16,9 +15,9 @@ const checkIsAppInstalled = async (
   }
 
   // Sharing videos does not work with Twitter.
-  if (platform.name === 'Twitter' && isVideo) {
-    return false;
-  }
+  // if (platform.name === 'Twitter' && isVideo) {
+  //   return false;
+  // }
 
   const isValidPackage = platform.packageName.startsWith('com.');
   if (!isValidPackage) {

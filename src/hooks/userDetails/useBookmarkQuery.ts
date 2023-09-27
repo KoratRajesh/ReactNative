@@ -16,16 +16,10 @@ const useBookmarkQuery = () => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
 
-  const {
-    data,
-    isFetching,
-    isFetchingNextPage,
-    hasNextPage,
-    fetchNextPage,
-    refetch,
-  } = useInfiniteQuery({
+  const bookamrkQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.BookmarkData(),
     queryFn: async ({ pageParam = 1, signal }) => {
+      console.log({ pageParam });
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
@@ -52,16 +46,7 @@ const useBookmarkQuery = () => {
     retry: REQUEST_RETRY_COUNT,
   });
 
-  const bookmarks = data ? data.pages.flatMap((page) => page.bookmarks) : [];
-
-  return {
-    bookmarks, // Array of bookmarks
-    fetchNextPage, // Function to fetch the next page of data
-    hasNextPage, // Boolean indicating if there are more pages to fetch
-    isFetchingNextPage, // Boolean indicating if the next page is currently being fetched
-    isFetching, // Boolean indicating if the query is currently fetching
-    refetch, // Function to refetch the data
-  };
+  return bookamrkQuery;
 };
 
 export default useBookmarkQuery;

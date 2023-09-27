@@ -1,10 +1,11 @@
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   claimSection: {
-    backgroundColor: colors.white,
-    borderRadius: 16,
+    backgroundColor: colors.blueL5,
+    borderColor: colors.black,
+    borderRadius: dimensions[4],
     elevation: 5,
     flex: 1,
     flexDirection: 'column',
@@ -13,9 +14,6 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
     paddingHorizontal: 16,
     paddingTop: 16,
-    shadowColor: colors.black,
-    shadowOpacity: 0.3,
-    shadowRadius: 3,
   },
   header: {
     alignItems: 'center',

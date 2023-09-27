@@ -58,6 +58,7 @@ const QueryKeyGenerator = {
   InitData: () => ['misc', 'init'],
   ContactSearch: (searchTerm: string) => ['misc', 'contactList', searchTerm],
   Intervention: () => ['intervention'],
+  MemeVideoPlay: () => ['meme', 'video', 'play'],
 
   // UGC
   UgcTags: () => ['ugc', 'tags'],

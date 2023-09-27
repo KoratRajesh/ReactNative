@@ -5,10 +5,12 @@ export interface Props {
   borderColor?: ColorValue;
   color?: ColorValue;
   progress: number;
+  variant?: 'sm' | 'md' | 'lg';
 }
 
 export interface ProgressBarBaseProps {
   borderColor?: ColorValue;
   color?: ColorValue;
   progress: SharedValue<number>;
+  variant: 'sm' | 'md' | 'lg';
 }

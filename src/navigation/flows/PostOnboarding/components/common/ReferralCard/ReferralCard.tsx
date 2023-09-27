@@ -60,6 +60,7 @@ const ReferralCard = ({ variant, onPressInvite }: Props) => {
             <ProgressBar
               borderColor={colors.transparent}
               color={colors.steelBlue}
+              variant="sm"
               progress={
                 data.progressBarDetails.invitedCount == 0
                   ? 10
@@ -69,7 +70,10 @@ const ReferralCard = ({ variant, onPressInvite }: Props) => {
               }
             />
           </View>
-          <StyledText>{data.progressBarDetails.invitedCount}/2</StyledText>
+          <StyledText variant="b2-m">
+            {data.progressBarDetails.invitedCount}/
+            {data.progressBarDetails.maxCount}
+          </StyledText>
         </View>
       </Show>
       <View style={styles.buttonContainer}>
@@ -93,12 +97,23 @@ const ReferralCard = ({ variant, onPressInvite }: Props) => {
                   {
                     position: 'relative',
                     left: 7,
+                    borderColor:
+                      variant == 'blue' ? colors.paleBlue : colors.white,
                   },
                 ]}
               />
-              <FastImage source={{ uri: URL_FEMALE }} style={styles.avatar} />
+              <FastImage
+                source={{ uri: URL_FEMALE }}
+                style={[
+                  styles.avatar,
+                  {
+                    borderColor:
+                      variant == 'blue' ? colors.paleBlue : colors.white,
+                  },
+                ]}
+              />
             </View>
-            <StyledText variant="b2-m">
+            <StyledText variant="c1-m">
               {data.premiumBoughtUserCount}+ schmoozers won rewards today
             </StyledText>
           </View>

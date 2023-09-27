@@ -78,6 +78,10 @@ export enum EventEnum {
   // bottom navigation
   BottomNavigation = 'Bottom Navigation',
 
+  // Invite friends
+  InviteFriendsShareLinkBottomSheet = 'Invite Friends Share Link Bottom Sheet',
+  InviteFriendsPopup = 'Invite Friends Popup',
+
   // ugc
   UGC = 'UGC',
   UGCPopUp = 'UGC Popup',

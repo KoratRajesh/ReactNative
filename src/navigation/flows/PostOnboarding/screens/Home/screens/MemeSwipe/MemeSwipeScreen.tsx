@@ -70,6 +70,8 @@ const MIN_MEMES_COUNT: number =
 const MemeSwipeScreen = ({ navigation }: Props) => {
   const createHandleRef = useRef<BottomSheetRef>(null);
   const { top } = useSafeAreaInsets();
+  const queryClient = useQueryClient();
+
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const { mutateAsync } = useInitDataMutation();
 
@@ -93,11 +95,21 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   useEffect(() => {
     if (isFocused) {
       trackingTime.current = new Date();
+      queryClient.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
+        return {
+          playVideo: true,
+        };
+      });
     } else {
       residualTime.current +=
         new Date().getTime() - trackingTime.current.getTime();
+      queryClient.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
+        return {
+          playVideo: false,
+        };
+      });
     }
-  }, [isFocused]);
+  }, [isFocused, queryClient]);
 
   const appState = useRef(AppState.currentState);
 
@@ -345,7 +357,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
   const { data, isFetching, refetch } = useSwipeableContent();
   const dataList = data?.list ?? [];
-  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (

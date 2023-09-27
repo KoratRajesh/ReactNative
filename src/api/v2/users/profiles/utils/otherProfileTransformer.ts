@@ -11,6 +11,7 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
           prompt: p.prompt,
         };
       }),
+      showCard: match_compatibility.show_card ?? true,
     },
     matchDetails: {
       chatroomId: match_details.chatroom_id,

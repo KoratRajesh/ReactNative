@@ -6,6 +6,7 @@ import styles from './styles';
 
 import type { Props } from './types';
 import { VideoContent } from '@components';
+import { useVideoPlayQuery } from '@hooks';
 
 const CardContent = ({
   blurhash,
@@ -14,12 +15,14 @@ const CardContent = ({
   isVideo,
   shouldPlayVideo,
 }: Props) => {
+  const { data } = useVideoPlayQuery();
+  const shouldPlay = shouldPlayVideo && data?.playVideo;
   const renderedContent = isVideo ? (
     <VideoContent
       isLooping
       isMuted={isMuted}
       resizeMode={ResizeMode.CONTAIN}
-      shouldPlay={shouldPlayVideo}
+      shouldPlay={shouldPlay}
       source={{ uri: contentUrl }}
     />
   ) : (

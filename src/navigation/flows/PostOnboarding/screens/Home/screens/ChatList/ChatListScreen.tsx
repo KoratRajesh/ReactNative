@@ -141,23 +141,21 @@ const ChatListScreen = ({ navigation }: Props) => {
             source={require('@images/common/schmooze-boo-button.webp')}
             style={styles.csButtonImage}
           />
-          {
-            <Show when={isUnread}>
-              <View
-                style={{
-                  position: 'absolute',
-                  backgroundColor: colors.cinnabarRed,
-                  borderWidth: 1.2,
-                  borderColor: colors.white,
-                  height: dimensions[3],
-                  width: dimensions[3],
-                  borderRadius: borderRadii['full'],
-                  top: dimensions[0],
-                  right: dimensions[0],
-                }}
-              />
-            </Show>
-          }
+          <Show when={isUnread}>
+            <View
+              style={{
+                position: 'absolute',
+                backgroundColor: colors.cinnabarRed,
+                borderWidth: 1.2,
+                borderColor: colors.white,
+                height: dimensions[3],
+                width: dimensions[3],
+                borderRadius: borderRadii['full'],
+                top: dimensions[0],
+                right: dimensions[0],
+              }}
+            />
+          </Show>
         </Pressable>
       </View>
     </View>

@@ -57,7 +57,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
   const onPressSignout = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.SettingsScreen,
-      eventName: 'Sign Out',
+      eventName: 'Pressed Sign Out',
     });
     try {
       setLoading(true);
@@ -76,6 +76,10 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
 
   const onPressDeleteAccount = () => {
     deleteSheetsRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SettingsScreen,
+      eventName: 'Pressed delete account',
+    });
   };
 
   const openFAQ = async () => {
@@ -83,6 +87,10 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
     if (canOpenLink) {
       Linking.openURL(FAQ_URL);
     }
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SettingsScreen,
+      eventName: 'Pressed FAQ',
+    });
   };
 
   const openTermsAndConditions = async () => {
@@ -90,6 +98,10 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
     if (canOpenLink) {
       Linking.openURL(TNC_URL);
     }
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SettingsScreen,
+      eventName: 'Pressed Terms and condition',
+    });
   };
 
   const openPrivacyPolicy = async () => {
@@ -97,6 +109,10 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
     if (canOpenLink) {
       Linking.openURL(PP_URL);
     }
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SettingsScreen,
+      eventName: 'Pressed Privacy policy',
+    });
   };
 
   return (

@@ -9,6 +9,7 @@ import appsFlyer from 'react-native-appsflyer';
 import Constants from 'expo-constants';
 import Share, { ShareOptions } from 'react-native-share';
 import { Logger } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 const appsFlyerOptions = Constants.expoConfig?.extra?.appsFlyerOptions;
 const ReferredModal = ({ title, body1, onClose }: Props) => {
   const { data: userId } = useUserDetailsQuery({
@@ -29,11 +30,24 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
       async (link: string) => {
         const options: ShareOptions = {
           url: link,
-          message: `Did you hear about this app called Schmooze? You get to swipe memes and match with people. It’s been so different and fun dating this way. I feel you should totally try it out!🥳\n
-          Join through my referral link, and we both get some SuperVibes to help us match😄\n
-          Download the app and join me.\n`,
+          message:
+            progressBarDetails && progressBarDetails.invitedCount < 2
+              ? `Did you hear about this app called Schmooze? You get to swipe memes and match with people. It’s been so different and fun dating this way. I feel you should totally try it out!🥳\n
+          Join through my referral link, and we both get some SuperVibes to help you match if you are in the first 10 to join! 😄\n
+          Download the app and join me.\n`
+              : 'Yo! I joined Schmooze. Such an amazing app to be on. You should definitely check it out. You can download the app from here:  https://link.schmooze.tech/q0DU/7t9sg37w',
         };
         await Share.open(options);
+        if (progressBarDetails) {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.InviteFriendsPopup,
+            eventName: 'Invite Friends Button',
+            properties: {
+              inviteCount: progressBarDetails.invitedCount,
+              maxCount: progressBarDetails.maxCount,
+            },
+          });
+        }
       },
       async (err) => {
         Logger.error({
@@ -64,6 +78,7 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
               <ProgressBar
                 borderColor={colors.transparent}
                 color={colors.steelBlue}
+                variant="sm"
                 progress={
                   progressBarDetails.invitedCount == 0
                     ? 10

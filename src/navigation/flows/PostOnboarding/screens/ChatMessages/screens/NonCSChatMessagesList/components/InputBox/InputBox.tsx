@@ -25,6 +25,7 @@ import { dimensions, gridSystem } from '@foundation';
 
 import type { GifSendButtonProps, Props } from './types';
 import type { MediaMessage, TextMessage, UserSentMessage } from '@types';
+import Toast from 'react-native-toast-message';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -33,7 +34,17 @@ const InputBox = ({ chatRoomId, selfUserId }: Props) => {
   const hasReply = Object.keys(replyDetails).length > 0;
   const clearReply = () => dispatchReply({ type: 'clear' });
 
-  const { mutate } = useSendMessageMutation({ onMutate: clearReply });
+  const showErrorToast = () => {
+    Toast.show({
+      type: 'warningToast',
+      text1: 'Failed to send message! Please try again',
+    });
+  };
+
+  const { mutate } = useSendMessageMutation({
+    onMutate: clearReply,
+    onError: showErrorToast,
+  });
   const sendMessage = (messageText: string) => {
     const message = hasReply
       ? createTextMessage({

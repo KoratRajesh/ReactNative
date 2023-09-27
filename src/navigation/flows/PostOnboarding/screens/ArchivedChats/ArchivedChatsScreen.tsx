@@ -234,7 +234,8 @@ const NonEmptyChatsCard = ({
             });
           };
 
-          const isDeleted = (chatroom.invisibleToUserIds?.length ?? 0) > 0;
+          const isDeleted =
+            (chatroom.invisibleToUserIds?.length ?? 0) > 0 || chatroom.isClosed;
           return (
             <AnimatedSwipeable
               ref={swipeableRef}

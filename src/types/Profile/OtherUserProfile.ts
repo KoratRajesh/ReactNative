@@ -3,6 +3,7 @@ import { Gender } from './Gender';
 
 interface MatchCompatibilityRaw {
   pov: PovRaw[];
+  show_card: boolean;
 }
 
 interface PovRaw {

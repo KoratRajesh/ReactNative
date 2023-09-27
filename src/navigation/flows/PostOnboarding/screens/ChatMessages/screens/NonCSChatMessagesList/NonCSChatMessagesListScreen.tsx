@@ -140,7 +140,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     ? 'matchesAndOutreach'
     : 'friends';
 
-  const isDeleted = (data?.invisibleToUserIds?.length ?? 0) > 0;
+  const isDeleted =
+    (data?.invisibleToUserIds?.length ?? 0) > 0 || data?.isClosed;
 
   const roomType = data?.lastMessageDetails != null ? 'nonEmpty' : 'empty';
 

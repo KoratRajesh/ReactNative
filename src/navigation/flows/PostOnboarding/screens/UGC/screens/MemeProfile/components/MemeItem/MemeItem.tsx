@@ -66,7 +66,7 @@ const MetaInfo = ({ item }: { item: UgcMeme }) => {
           marginLeft: 4,
           bottom: 1,
           top: -dimensions[3],
-          width: (Dimensions.get('screen').width - 16) / 2,
+          width: (Dimensions.get('screen').width - 20) / 2,
         }}
       />
       <Show when={item.state === 'IN_CONTENT_MODERATION'}>

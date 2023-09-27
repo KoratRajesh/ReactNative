@@ -17,6 +17,10 @@ const writeChatroomsToDb = async ({
   chatListType,
   userId,
 }: Props) => {
+  console.log('writers for multiple chatrooms');
+  if (chatrooms.length == 0) {
+    return;
+  }
   await database.write(async () => {
     const operations = [] as Model[];
 
@@ -76,7 +80,7 @@ const writeChatroomsToDb = async ({
       }
     }
 
-    await database.batch(...operations);
+    await database.batch(operations);
   });
 };
 
@@ -233,6 +237,10 @@ const addMessagesToDB = async ({
   messages: Message[];
   chatroomId: string;
 }) => {
+  console.log('writers for multiple messages');
+  if (messages.length == 0) {
+    return;
+  }
   await database.write(async () => {
     const operations = [] as Model[];
     for (const message of messages) {
@@ -274,17 +282,23 @@ const addMessagesToDB = async ({
         console.log(err);
       }
     }
-    await database.batch(...operations);
+    await database.batch(operations);
   });
 };
 
 const addMessageToDB = async ({ database, chatroomId, message }) => {
+  console.log('writers for single message');
+  const messageList = await database
+    .get('messages')
+    .query(Q.where('message_id', message.messageId))
+    .fetch();
+  if (messageList.length > 0) {
+    const msg = messageList[0] as DBMessage;
+    if (msg.updatedAt === message.updatedAt) return;
+  }
+
   await database.write(async () => {
     try {
-      const messageList = await database
-        .get('messages')
-        .query(Q.where('message_id', message.messageId))
-        .fetch();
       if (messageList.length === 0) {
         await database.get('messages').create((msg: DBMessage) => {
           msg.chatroomId = chatroomId;
@@ -298,6 +312,7 @@ const addMessageToDB = async ({ database, chatroomId, message }) => {
       } else {
         const msg = messageList[0] as DBMessage;
         if (msg.updatedAt === message.updatedAt) return;
+
         await msg.update(() => {
           msg.chatMessage = JSON.stringify(message);
           msg.messageId = message.messageId;

@@ -11,6 +11,7 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
           prompt: p.prompt,
         };
       }),
+      showCard: match.match_compatibility.show_card ?? true,
     },
     matchDetails: {
       chatroomId: match_details.chatroom_id,

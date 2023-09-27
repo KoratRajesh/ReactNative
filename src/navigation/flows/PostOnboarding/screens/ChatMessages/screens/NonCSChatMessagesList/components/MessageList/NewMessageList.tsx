@@ -1,229 +1,288 @@
-// import { ActivityIndicator, View } from 'react-native';
-// import { FlashList } from '@shopify/flash-list';
+import { ActivityIndicator, View } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 
-// import { Show } from '@components';
-// import Message from '../Message';
+import { Show } from '@components';
+import Message from '../Message';
 
-// import { useChatMessagesQuery, useChatRoomDetailsQuery } from '@hooks';
+import { useChatMessagesQuery, useChatRoomDetailsQuery } from '@hooks';
 
-// import styles from './styles';
-// import { colors, gridSystem } from '@foundation';
+import styles from './styles';
+import { colors, gridSystem } from '@foundation';
 
-// import type { Props } from './types';
-// import { useDatabase } from '@providers';
-// import { useCallback, useEffect, useRef, useState } from 'react';
-// import { Q } from '@nozbe/watermelondb';
-// import { Message as DBMessage } from '@db';
+import type { Props } from './types';
+import { useDatabase } from '@providers';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Q } from '@nozbe/watermelondb';
+import { Message as DBMessage } from '@db';
 
-// import { Message as ChatMessage } from '@types';
-// import { getIsOnSameDay } from '@utils';
-// import { useUpdateLastReadTimeMutation } from '@hooks';
-// import withObservables from '@nozbe/with-observables';
+import { Message as ChatMessage } from '@types';
+import { getIsOnSameDay } from '@utils';
+import { useUpdateLastReadTimeMutation } from '@hooks';
+import withObservables from '@nozbe/with-observables';
 
-// const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
+const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
-// const MessageList = ({
-//   chatRoomId,
-//   lastMessage,
-//   otherUserName,
-//   selfId,
-//   avatarUrl,
-// }: Props) => {
-//   const { data, fetchNextPage, isFetching } = useChatMessagesQuery({
-//     chatRoomId,
-//     mediaPreviewWidth: MESSAGE_BUBBLE_WIDTH,
-//   });
-//   const messagesList = data?.pages.flat(1) ?? [];
-//   const database = useDatabase();
-//   return (
-//     <EnhancedMessagesComponent chatRoomId={chatRoomId} database={database} />
-//   );
-// };
+const MessageList = ({
+  chatRoomId,
+  lastMessage,
+  otherUserName,
+  selfId,
+  avatarUrl,
+}: Props) => {
+  const { fetchNextPage } = useChatMessagesQuery({
+    chatRoomId,
+    mediaPreviewWidth: MESSAGE_BUBBLE_WIDTH,
+  });
 
-// const MessagesComponent = ({ messages, setOffset, chatRoomId }) => {
-//   const { mutate } = useUpdateLastReadTimeMutation();
-//   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
-//   const listRef = useRef<FlashList<ChatMessage> | null>(null);
+  const database = useDatabase();
 
-//   const { data: chatroom } = useChatRoomDetailsQuery({
-//     roomId: chatRoomId,
-//   });
+  const { data: chatroom } = useChatRoomDetailsQuery({
+    roomId: chatRoomId,
+  });
+  const { mutate } = useUpdateLastReadTimeMutation();
+  const messagesCollection = database.collections.get('messages');
 
-//   useEffect(()=>{
-//     processMessages(messages);
-//   },[messages]);
+  const [pageCount, setPageCount] = useState(1);
 
-//   // useEffect(() => {
-//   //   DeviceEventEmitter.addListener('sentMessage', (message: ChatMessage) => {
-//   //     const newMessage = message as ChatMessage;
-//   //     if (newMessage.type === 'dateStamp') return;
-//   //     console.log('newMessage', newMessage);
-//   //     const contains =
-//   //       chatMessages.length === 0
-//   //         ? false
-//   //         : chatMessages[0].type === 'dateStamp'
-//   //         ? false
-//   //         : chatMessages[0].messageId === newMessage.messageId;
-//   //     if (!contains) {
-//   //       setChatMessages((prevMessages) => [newMessage, ...prevMessages]);
-//   //       console.log('adding');
-//   //     }
-//   //   });
-//   // }, []);
-//   const processMessages = useCallback(
-//     (messages: DBMessage[]) => {
-//       const parsedMessages: ChatMessage[] = [];
+  const messagesQuery = messagesCollection.query(
+    Q.where('chatroom_id', Q.eq(chatRoomId)),
+    Q.sortBy('created_at', Q.desc),
+    Q.take(pageCount * 20)
+  );
+  console.log('rerender');
+  console.log(pageCount);
+  const onFetchNextPage = () => {
+    fetchNextPage();
+    console.log('next page');
+    setPageCount((prev) => {
+      return prev + 1;
+    });
+  };
+  useEffect(() => {
+    mutate({
+      chatRoomId: chatRoomId,
+      isCustomerSupport: false,
+    });
+  }, [chatRoomId, mutate]);
+  return (
+    <MessagesObserver
+      avatarUrl={avatarUrl}
+      chatRoomId={chatRoomId}
+      createdOn={chatroom?.createdOn}
+      lastMessage={lastMessage}
+      messagesQuery={messagesQuery}
+      mutate={mutate}
+      otherUserName={otherUserName}
+      selfId={selfId}
+      isDeleted={
+        (chatroom?.isClosed ||
+          (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
+        false
+      }
+      onFetchNextPage={onFetchNextPage}
+    />
+  );
+};
 
-//       let nextMessageTime = null;
-//       for (let index = 0; index < messages.length; index++) {
-//         const doc = messages[index];
+const MessagesObserver = withObservables(
+  ['messagesQuery'],
+  ({ messagesQuery }) => ({
+    messages: messagesQuery,
+  })
+)(
+  ({
+    messages,
+    createdOn,
+    lastMessage,
+    chatRoomId,
+    otherUserName,
+    selfId,
+    avatarUrl,
+    isDeleted,
+    onFetchNextPage,
+  }: {
+    messages: DBMessage[];
+    createdOn: number;
+    chatRoomId;
+    lastMessage;
+    otherUserName;
+    selfId;
+    avatarUrl;
+    isDeleted;
+    onFetchNextPage;
+  }) => {
+    const isclosetobottom = ({
+      layoutmeasurement,
+      contentoffset,
+      contentsize,
+    }) => {
+      const paddingtobottom = 90; //distance from the bottom you want it to trigger.
+      return (
+        layoutmeasurement.height + contentoffset.y >=
+        contentsize.height - paddingtobottom
+      );
+    };
+    const dataMap = useMemo(() => {
+      return {};
+    }, []);
+    const processMessages = useCallback(
+      (messages: DBMessage[]) => {
+        const parsedMessages: ChatMessage[] = [];
 
-//         const currentMessageTime = doc.createdAt;
-//         const isOnSameDay = nextMessageTime
-//           ? getIsOnSameDay(nextMessageTime, currentMessageTime)
-//           : false;
+        let nextMessageTime = null;
+        for (let index = 0; index < messages.length; index++) {
+          const doc = messages[index];
 
-//         /**
-//          * This block appends an extra object representing day breaks in messages if the
-//          * current message was the first to be sent on a new day.
-//          *
-//          * If the current message is "humor match card", it is the first message in the
-//          * chatroom. The first exchanged message comes after this message. So, if a
-//          * message exists after humor match card, the date of first message also needs to
-//          * be displayed.
-//          *
-//          * The second check ensures that timestamp data is added only if current message
-//          * is not last in the chatroom and the current and next message are sent on
-//          * different days.
-//          */
+          const currentMessageTime = doc.createdAt;
+          const isOnSameDay = nextMessageTime
+            ? getIsOnSameDay(nextMessageTime, currentMessageTime)
+            : false;
 
-//         if (index !== 0 && !isOnSameDay && nextMessageTime) {
-//           parsedMessages.push({
-//             type: 'dateStamp',
-//             time: nextMessageTime ?? 0,
-//           });
-//         }
-//         nextMessageTime = currentMessageTime;
+          if (index !== 0 && !isOnSameDay && nextMessageTime) {
+            parsedMessages.push({
+              type: 'dateStamp',
+              time: nextMessageTime ?? 0,
+            });
+          }
+          nextMessageTime = currentMessageTime;
+          const data = JSON.parse(doc.chatMessage) as ChatMessage;
+          parsedMessages.push(data);
+          if (data.type !== 'dateStamp') dataMap[data.messageId] = doc;
+          if (doc.type === 'matchCompatibility' || doc.type === 'bffMatch') {
+            parsedMessages.push({
+              type: 'dateStamp',
+              time: createdOn ?? 0,
+            });
+          }
+        }
 
-//         parsedMessages.push(JSON.parse(doc.chatMessage) as ChatMessage);
-//         if (doc.type === 'matchCompatibility') {
-//           parsedMessages.push({
-//             type: 'dateStamp',
-//             time: chatroom?.createdOn ?? 0,
-//           });
-//         }
-//       }
+        return parsedMessages;
+      },
+      [createdOn, dataMap]
+    );
+    const messageList = processMessages(messages);
 
-//       // if (Platform.OS === 'android') {
-//       //   if (UIManager.setLayoutAnimationEnabledExperimental) {
-//       //     UIManager.setLayoutAnimationEnabledExperimental(true);
-//       //   }
-//       // }
-//       // if (parsedMessages.length > 0)
-//       //   listRef.current?.prepareForLayoutAnimationRender();
-//       // LayoutAnimation.configureNext({
-//       //   duration: 200,
-//       //   create: {
-//       //     type: LayoutAnimation.Types.easeInEaseOut,
-//       //     property: 'opacity',
-//       //   },
-//       // });
+    return (
+      <FlashList
+        // ref={listRef}
+        inverted
+        contentContainerStyle={styles.list}
+        data={messageList}
+        estimatedItemSize={40}
+        getItemType={(item) => item.type}
+        initialScrollIndex={0}
+        scrollEventThrottle={1000}
+        showsVerticalScrollIndicator={false}
+        ListFooterComponent={() => {
+          const isLastMessageVisible =
+            messageList.length === 0 && !!lastMessage;
 
-//       setChatMessages(parsedMessages);
-//     },
-//     [chatroom?.createdOn]
-//   );
+          return (
+            <Show when={false}>
+              <View>
+                <ActivityIndicator
+                  color={colors.vampireBlack}
+                  style={styles.spinnerWrapper}
+                />
+                <Show when={isLastMessageVisible}>
+                  <Message
+                    avatarUrl={avatarUrl}
+                    chatRoomId={chatRoomId}
+                    data={lastMessage!}
+                    isDeletedChatroom={isDeleted ?? false}
+                    otherUserName={otherUserName ?? ''}
+                    selfUserId={selfId}
+                  />
+                </Show>
+              </View>
+            </Show>
+          );
+        }}
+        keyExtractor={(item) => {
+          if (item.type === 'dateStamp') {
+            return item.time.toString();
+          } else {
+            if (item.messageId) {
+              return item.messageId;
+            } else {
+              return item.createdAt.toString();
+            }
+          }
+        }}
+        renderItem={({ item }) => {
+          if (item.type === 'dateStamp') {
+            return (
+              <Message
+                avatarUrl={avatarUrl}
+                chatRoomId={chatRoomId}
+                data={item}
+                isDeletedChatroom={isDeleted}
+                otherUserName={otherUserName ?? ''}
+                selfUserId={selfId}
+              />
+            );
+          }
+          return (
+            <MessageObserver
+              avatarUrl={avatarUrl}
+              chatRoomId={chatRoomId}
+              isDeletedChatroom={isDeleted}
+              message={dataMap[item.messageId]}
+              otherUserName={otherUserName ?? ''}
+              selfUserId={selfId}
+            />
+          );
+        }}
+        onScroll={(event) => {
+          if (
+            isclosetobottom({
+              contentoffset: event.nativeEvent.contentOffset,
+              contentsize: event.nativeEvent.contentSize,
+              layoutmeasurement: event.nativeEvent.layoutMeasurement,
+            })
+          ) {
+            console.log('fetching next page');
+            onFetchNextPage();
+          }
+        }}
+        // onEndReached={onFetchNextPage}
+      />
+    );
+  }
+);
 
-//   /**
-//    * TODO: Evaluate estimated item size. Current value is from list with 2
-//    * messages
-//    */
-//   return (
-//     <FlashList
-//       ref={listRef}
-//       inverted
-//       contentContainerStyle={styles.list}
-//       data={chatMessages}
-//       estimatedItemSize={40}
-//       getItemType={(item) => item.type}
-//       initialScrollIndex={0}
-//       showsVerticalScrollIndicator={false}
-//       ListFooterComponent={() => {
-//         const isLastMessageVisible = messagesList.length === 0 && !!lastMessage;
+const MessageObserver = withObservables(['message'], ({ message }) => ({
+  message,
+}))(
+  ({
+    message,
+    avatarUrl,
+    chatRoomId,
 
-//         return (
-//           <Show when={isFetching}>
-//             <View>
-//               <ActivityIndicator
-//                 color={colors.vampireBlack}
-//                 style={styles.spinnerWrapper}
-//               />
-//               <Show when={isLastMessageVisible}>
-//                 <Message
-//                   avatarUrl={avatarUrl}
-//                   chatRoomId={chatRoomId}
-//                   data={lastMessage!}
-//                   isDeletedChatroom={chatroom?.isDeleted ?? false}
-//                   otherUserName={otherUserName ?? ''}
-//                   selfUserId={selfId}
-//                 />
-//               </Show>
-//             </View>
-//           </Show>
-//         );
-//       }}
-//       keyExtractor={(item) => {
-//         if (item.type === 'dateStamp') {
-//           return item.time.toString();
-//         } else {
-//           if (item.messageId) {
-//             return item.messageId;
-//           } else {
-//             return item.createdAt.toString();
-//           }
-//         }
-//       }}
-//       renderItem={({ item }) => {
-//         return (
-//           <Message
-//             avatarUrl={avatarUrl}
-//             chatRoomId={chatRoomId}
-//             data={item}
-//             otherUserName={otherUserName ?? ''}
-//             selfUserId={selfId}
-//             isDeletedChatroom={
-//               (chatroom?.isClosed ||
-//                 (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
-//               false
-//             }
-//           />
-//         );
-//       }}
-//       onEndReached={fetchNextPage}
-//     />
-//   );
-//   // Render messages
-// };
+    isDeletedChatroom,
+    otherUserName,
+    selfUserId,
+  }: {
+    message;
+    avatarUrl;
+    chatRoomId;
 
-// // Enhance your component to observe changes
-// const EnhancedMessagesComponent = withObservables(
-//   ['chatRoomId', 'database', 'chatRoomId'],
-//   ({ chatRoomId, database }) => {
-//     const [offset, setOffset] = useState(0);
-//     const PAGE_SIZE = 20;
-//     return {
-//       messages: database.collections
-//         .get('messages')
-//         .query(
-//           Q.where('chatroom_id', Q.eq(chatRoomId)),
-//           Q.sortBy('created_at', Q.desc),
-//           Q.skip(offset), // Skip the number of messages already fetched
-//           Q.take(PAGE_SIZE) // Limit the number of messages fetched
-//         )
-//         .fetch(),
-//       setOffset,
-//     };
-//   }
-// )(MessagesComponent);
+    isDeletedChatroom;
+    otherUserName;
+    selfUserId;
+  }) => {
+    const messageData = JSON.parse(message.chatMessage) as ChatMessage;
+    return (
+      <Message
+        avatarUrl={avatarUrl}
+        chatRoomId={chatRoomId}
+        data={messageData}
+        isDeletedChatroom={isDeletedChatroom}
+        otherUserName={otherUserName}
+        selfUserId={selfUserId}
+      />
+    );
+  }
+);
 
-// export default MessageList;
+export default MessageList;

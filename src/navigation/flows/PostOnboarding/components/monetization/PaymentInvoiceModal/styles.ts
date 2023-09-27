@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: dimensions[3],
     bottom: dimensions[8],
-    gap: dimensions[3],
+    gap: dimensions[7],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[6],
   },
