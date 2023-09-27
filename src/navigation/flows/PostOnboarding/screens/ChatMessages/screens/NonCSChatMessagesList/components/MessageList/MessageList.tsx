@@ -147,7 +147,7 @@ const MessageList = ({
         nextMessageTime = currentMessageTime;
 
         parsedMessages.push(JSON.parse(doc.chatMessage) as ChatMessage);
-        if (doc.type === 'matchCompatibility') {
+        if (doc.type === 'matchCompatibility' || doc.type == 'bffMatch') {
           parsedMessages.push({
             type: 'dateStamp',
             time: chatroom?.createdOn ?? 0,
