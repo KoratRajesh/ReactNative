@@ -6,19 +6,19 @@ import { useAuth, useSignInStatus } from '../auth';
 import { fetchMyMemes } from '@api';
 import { QueryKeyGenerator } from '@utils';
 
-type ApiResponse = Awaited<ReturnType<typeof fetchMyMemes>>;
-
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 const LIMIT = 10;
-const useFetchUgcMemes = () => {
+type FetchMemesAPI = typeof fetchMyMemes;
+type MemesData = Awaited<ReturnType<FetchMemesAPI>>;
+
+const useMemesQuery = () => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
 
-  const ugcQuery = useInfiniteQuery<ApiResponse, Error, ApiResponse>({
+  const memesQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.MyUgcMemesData(),
     queryFn: async ({ pageParam = 1, signal }) => {
-      console.log('pageParam', pageParam);
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
@@ -31,20 +31,22 @@ const useFetchUgcMemes = () => {
       return { memes };
     },
     getNextPageParam: (lastPage, allPages) => {
-      if (lastPage.memes.length === 0) {
-        return false;
-      }
+      // If there is no data, it means there are no more pages to fetch.
+      if (lastPage.memes.length === 0) return false;
       const nextPageIndex = allPages.length + 1;
       return nextPageIndex;
     },
+    keepPreviousData: true,
     enabled: isSignedIn,
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
-    refetchOnMount: true,
+    staleTime: Infinity,
+    cacheTime: Infinity,
+    refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
     retry: REQUEST_RETRY_COUNT,
   });
 
-  return ugcQuery;
+  return memesQuery;
 };
 
-export default useFetchUgcMemes;
+export default useMemesQuery;
+export type { MemesData };
