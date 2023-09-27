@@ -1,11 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Platform,
-  RefreshControl,
-  FlatList,
-  View,
-} from 'react-native';
+import { Platform, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated from 'react-native-reanimated';
 import FastImage from 'react-native-fast-image';
@@ -38,12 +32,13 @@ import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfil
 import { getMemeFromGallery } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { CreatorInfo } from '../../components';
+import AnimatedLottieView from 'lottie-react-native';
+import { FlashList } from '@shopify/flash-list';
 
 const MemeProfileScreen = ({ navigation, route }: Props) => {
   const [currentMeme, setCurrentMeme] = useState<UgcMeme>();
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
-  const scrollRef = useRef<FlatList<UgcMeme>>(null);
   const duplicateSheetRef = useRef<BottomSheetRef>(null);
   const editHandleRef = useRef<BottomSheetRef>(null);
 
@@ -80,7 +75,6 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
 
   // Function to handle loading more data on reaching the end of the list
   const handleLoadMore = () => {
-    console.log('handleLoadMore');
     console.log({ hasNextPage, isFetchingNextPage });
     if (hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
@@ -144,7 +138,16 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     return (
       <View style={{ padding: 16 }}>
         {isFetchingNextPage ? (
-          <ActivityIndicator color={colors.black} size="small" />
+          <AnimatedLottieView
+            autoPlay
+            loop
+            source={require('@lottie/common/loader.json')}
+            style={{
+              height: 80,
+              width: 80,
+              alignSelf: 'center',
+            }}
+          />
         ) : null}
       </View>
     );
@@ -227,8 +230,8 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
               />
               <StyledText variant="h4">Your recent memes</StyledText>
             </View>
-            <FlatList
-              ref={scrollRef}
+
+            <FlashList
               ListEmptyComponent={<MemeListFallback onAddMemes={onAddMemes} />}
               ListFooterComponent={renderFooter}
               data={ugcMemes}
@@ -243,7 +246,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
                 />
               }
               onEndReached={handleLoadMore}
-              onEndReachedThreshold={0.1}
+              onEndReachedThreshold={0.3}
             />
             <Show when={ugcMemes.length > 0}>
               <Animated.View style={styles.floatingButton}>

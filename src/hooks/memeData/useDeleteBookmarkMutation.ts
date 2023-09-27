@@ -35,10 +35,9 @@ const useBookmarkMemeMutation = ({
       pages: oldData.pages.map((page) => {
         return {
           ...page,
-          totalCount: page.bookmarks.filter(
-            (meme) => meme.bookmarkId !== memeId
-          ).length,
-          memes: page.bookmarks.filter((meme) => meme.bookmarkId !== memeId),
+          bookmarks: page.bookmarks.filter(
+            (item) => item.bookmarkId !== memeId
+          ),
         };
       }),
     }));
