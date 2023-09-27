@@ -1,5 +1,4 @@
-import { ActivityIndicator, View } from 'react-native';
-import { FlashList } from '@shopify/flash-list';
+import { ActivityIndicator, FlatList, View } from 'react-native';
 
 import { Show } from '@components';
 import Message from '../Message';
@@ -163,13 +162,11 @@ const MessagesObserver = withObservables(
     const messageList = processMessages(messages);
 
     return (
-      <FlashList
+      <FlatList
         // ref={listRef}
         inverted
         contentContainerStyle={styles.list}
         data={messageList}
-        estimatedItemSize={40}
-        getItemType={(item) => item.type}
         initialScrollIndex={0}
         scrollEventThrottle={1000}
         showsVerticalScrollIndicator={false}
