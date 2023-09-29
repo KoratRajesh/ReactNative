@@ -23,7 +23,7 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
   const { data } = useUserDetailsQuery();
 
   const onSubmit = () => {
-    navigation.navigate('MatchPreferencesInit');
+    navigation.navigate('WatchlistPreferences');
   };
 
   return (

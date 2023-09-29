@@ -24,8 +24,8 @@ interface Init_Raw {
   user_app_config: UserAppConfig;
   is_referral_flow_enabled: boolean;
   suggested_interests: {
-    artists: string[];
-    watchlist: string[];
+    artists: ArtistRaw[];
+    watchlist: WatchlistItemRaw[];
   };
 }
 interface Options {
@@ -81,6 +81,23 @@ interface SharePlatform {
 interface UgcTermsAndCondition {
   icon_url: string;
   text: string;
+}
+
+interface WatchlistItemRaw {
+  external_source: string;
+  name: string;
+  thumbnail_url: string;
+  title: string;
+  external_id: number;
+  type: 'movies' | 'tv_shows';
+}
+
+interface ArtistRaw {
+  external_source: string;
+  name: string;
+  thumbnail_url: string;
+  title: string;
+  external_id: string;
 }
 
 type InitData = CamelCasedPropertiesDeep<Init_Raw>;

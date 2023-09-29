@@ -1,0 +1,50 @@
+import { PlusIcon, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
+import { ReactNode } from 'react';
+import { Pressable, View } from 'react-native';
+import FastImage from 'react-native-fast-image';
+import { ItemRowProps } from './types';
+import styles from './styles';
+
+const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
+  const renderedItems: ReactNode[] = [];
+  items.forEach((item) => {
+    const onClickItem = () => {
+      onClick(item);
+    };
+    renderedItems.push(
+      <View key={item.externalId} style={styles.rowItem}>
+        <Pressable style={styles.rowItemImage} onPress={onClickItem}>
+          <FastImage
+            source={{ uri: item.thumbnailUrl }}
+            style={{ aspectRatio: 0.7, width: '100%', borderRadius: 6 }}
+          />
+          <StyledText numberOfLines={1} variant="c1-m">
+            {item.name}
+          </StyledText>
+        </Pressable>
+
+        <View style={styles.rowItemIconButton}>
+          <Pressable onPress={onClickItem}>
+            <PlusIcon color={colors.white} size={dimensions[3]} />
+          </Pressable>
+        </View>
+      </View>
+    );
+  });
+
+  for (let index = 0; index < maxItemsCount - items.length; index++) {
+    renderedItems.push(
+      <View key={`empty-${index + items.length}`} style={styles.emptyRowItem}>
+        <FastImage
+          source={require('@assets/images/user-profile-edit-screen/empty-music.webp')}
+          style={{ height: dimensions[4], width: dimensions[4] }}
+        />
+      </View>
+    );
+  }
+
+  return <View style={styles.row}>{renderedItems}</View>;
+};
+
+export default SuggestionItems;

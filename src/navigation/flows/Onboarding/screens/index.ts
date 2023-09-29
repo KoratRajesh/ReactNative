@@ -10,7 +10,8 @@ export { default as AgeFormScreen } from './AgeForm';
 export { default as ProfessionScreen } from './Profession';
 export { default as PhotoUploadScreen } from './PhotoUpload';
 export { default as SchmoozerScreen } from './Schmoozer';
-export { default as MediaPreferencesScreen } from './MediaPreferences';
+export { default as ArtistPreferencesScreen } from './ArtistPreferences';
+export { default as WatchlistPreferencesScreen } from './WatchlistPreferences';
 export { default as OnboardingLocationScreen } from './OnboardingLocation';
 export { default as LocationBlockerScreen } from './LocationBlocker';
 

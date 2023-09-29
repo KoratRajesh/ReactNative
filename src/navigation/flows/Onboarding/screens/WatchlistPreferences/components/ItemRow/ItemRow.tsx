@@ -1,0 +1,45 @@
+import { CrossIcon } from '@components';
+import { colors, dimensions } from '@foundation';
+import { ReactNode } from 'react';
+import { Pressable, View } from 'react-native';
+import FastImage from 'react-native-fast-image';
+import { ItemRowProps } from './types';
+import styles from './styles';
+
+const ItemRow = ({ items, maxItemsCount, onRemove }: ItemRowProps) => {
+  const renderedItems: ReactNode[] = [];
+  items.forEach((item) => {
+    const removeItem = () => {
+      onRemove(item);
+    };
+    renderedItems.push(
+      <View key={item.externalId} style={styles.rowItem}>
+        <FastImage
+          source={{ uri: item.thumbnailUrl }}
+          style={styles.rowItemImage}
+        />
+
+        <View style={styles.rowItemIconButton}>
+          <Pressable onPress={removeItem}>
+            <CrossIcon color={colors.white} size={dimensions[4]} />
+          </Pressable>
+        </View>
+      </View>
+    );
+  });
+
+  for (let index = 0; index < maxItemsCount - items.size; index++) {
+    renderedItems.push(
+      <View key={`empty-${index + items.size}`} style={styles.emptyRowItem}>
+        <FastImage
+          source={require('@assets/images/user-profile-edit-screen/empty-movie.webp')}
+          style={{ height: dimensions[4], width: dimensions[4] }}
+        />
+      </View>
+    );
+  }
+
+  return <View style={styles.row}>{renderedItems}</View>;
+};
+
+export default ItemRow;

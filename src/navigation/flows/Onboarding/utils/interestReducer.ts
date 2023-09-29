@@ -34,6 +34,7 @@ const interestReducer = <T extends Interest>(
   data: Data<T>,
   payload: Payload<T>
 ) => {
+  console.log({ action: payload.action });
   switch (payload.action) {
     case 'ADD':
       if (data.items.has(payload.item.externalId as KeyType<T>)) {

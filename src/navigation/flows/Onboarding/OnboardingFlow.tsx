@@ -6,7 +6,7 @@ import {
   LocationBlockerScreen,
   MatchPreferencesInitScreen,
   MatchPreferencesScreen,
-  MediaPreferencesScreen,
+  ArtistPreferencesScreen,
   MemeLanguageScreen,
   MemePreferenceResultsScreen,
   MemeVibeScreen,
@@ -17,6 +17,7 @@ import {
   PhotoUploadScreen,
   ProfessionScreen,
   SchmoozerScreen,
+  WatchlistPreferencesScreen,
 } from './screens';
 
 import { FinishOnboardingProvider } from './providers';
@@ -88,9 +89,15 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             component={SchmoozerScreen}
             name="Schmoozer"
           />
+
           <OnboardingFlowStack.Screen
-            component={MediaPreferencesScreen}
-            name="MediaPreferences"
+            component={WatchlistPreferencesScreen}
+            name="WatchlistPreferences"
+          />
+
+          <OnboardingFlowStack.Screen
+            component={ArtistPreferencesScreen}
+            name="ArtistPreferences"
           />
 
           <OnboardingFlowStack.Screen

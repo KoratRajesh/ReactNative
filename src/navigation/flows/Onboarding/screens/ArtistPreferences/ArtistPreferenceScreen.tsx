@@ -1,15 +1,10 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
 import { colors, dimensions } from '@foundation';
 
-import {
-  ScreenFrame,
-  ShuffleIcon,
-  StyledText,
-  TopNavIconButton,
-} from '@components';
+import { ArrowIcon, BaseButton, ScreenFrame, StyledText } from '@components';
 import { ProfileProgressBar } from '../../components';
 
 import { useProfileProgress } from '../../hooks';
@@ -17,23 +12,25 @@ import { useProfileProgress } from '../../hooks';
 import { type Props } from './types';
 
 import styles from './styles';
-import { ItemRow } from './components';
 import interestReducer, {
   InterestReducerPayload,
   InterestReducerState,
 } from '../../utils/interestReducer';
 import { UnregisteredArtist, UserProfile } from '@types';
-import { useReducer } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import { useUserDetailsMutation } from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import Toast from 'react-native-toast-message';
+import FastImage from 'react-native-fast-image';
+import { SearchArtists, SuggestionContainer } from './components';
 
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
 
-const MediaPreferenceScreen = ({ navigation }: Props) => {
+const ArtistPreferencesScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
+  const [loading, setLoading] = useState(false);
   const queryClient = useQueryClient();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
   const { mutate } = useUserDetailsMutation({
@@ -47,6 +44,11 @@ const MediaPreferenceScreen = ({ navigation }: Props) => {
         type: 'warning',
       });
     },
+    onSuccess: () => {
+      increaseProgress();
+      setLoading(false);
+      navigation.navigate('MatchPreferencesInit');
+    },
   });
 
   const increaseProgress = useProfileProgress(
@@ -59,7 +61,6 @@ const MediaPreferenceScreen = ({ navigation }: Props) => {
     ) => interestReducer<UnregisteredArtist>(state, payload),
     { items: new Map() }
   );
-  // Remove this when we have a better way to handle this
   const updateOnServer = (artistsDataMap: Map<string, UnregisteredArtist>) => {
     /**
      * TODO: Enable passing the array of artists to mutation and move all this logic
@@ -88,7 +89,6 @@ const MediaPreferenceScreen = ({ navigation }: Props) => {
         };
       }
     );
-
     mutate({
       artists: {
         externalIds: artistIdList,
@@ -100,19 +100,31 @@ const MediaPreferenceScreen = ({ navigation }: Props) => {
   const replaceItemsAndCloseSheet = (
     items: Map<string, UnregisteredArtist>
   ) => {
+    setLoading(true);
     dispatch({
       items,
       action: 'REPLACE_ALL',
       callback: updateOnServer,
     });
   };
-  console.log(
-    musicItems.size,
-    replaceItemsAndCloseSheet,
-    increaseProgress,
-    ITEMS_MAX_COUNT,
-    navigation.getState()
-  );
+  const { data: artistList } = useUserDetailsQuery({
+    select: (userData) => userData.artists ?? [],
+    notifyOnChangeProps: ['data'],
+  });
+
+  const addArtist = (item: UnregisteredArtist) => {
+    dispatch({ item, action: 'ADD' });
+  };
+
+  const removeArtist = (item: UnregisteredArtist) => {
+    dispatch({ item, action: 'REMOVE' });
+  };
+
+  useEffect(() => {
+    if (artistList) {
+      dispatch({ action: 'INITIALIZE', list: artistList });
+    }
+  }, [artistList]);
   return (
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.wrapper, wrapperStyle]}>
@@ -120,43 +132,55 @@ const MediaPreferenceScreen = ({ navigation }: Props) => {
           <ProfileProgressBar />
           <View style={styles.headerText}>
             <StyledText>🎬 Your go-to binge list</StyledText>
-            <StyledText style={styles.extraMetaText}>0 of 4 added</StyledText>
+            <StyledText style={styles.extraMetaText}>
+              {musicItems.size} of {ITEMS_MAX_COUNT} added
+            </StyledText>
           </View>
-
-          {/* <SearchArtists
-              initialItems={musicItems}
-              maxItemsCount={ITEMS_MAX_COUNT}
-              onSave={replaceItemsAndCloseSheet}
-            /> */}
+          <SearchArtists
+            initialItems={musicItems}
+            maxItemsCount={ITEMS_MAX_COUNT}
+            onAdd={addArtist}
+            onRemove={removeArtist}
+          />
           <View style={styles.dividerWrapper}>
             <View style={styles.divider} />
-            <StyledText style={styles.dividerOR} variant="b2-m">
+            <StyledText style={styles.dividerText} variant="b2-m">
               or
             </StyledText>
             <View style={styles.divider} />
           </View>
-          <View style={styles.suggestionWrapper}>
-            <View style={styles.suggestionTopBar}>
-              <StyledText style={styles.suggestionHeader}>
-                Pick through suggestion
-              </StyledText>
-              <TopNavIconButton icon={<ShuffleIcon />} />
-            </View>
-            <View style={styles.suggestionBody}>
-              <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
-                Select movies/shows you like
-              </StyledText>
-              <ItemRow
-                items={musicItems}
-                maxItemsCount={4}
-                onRemove={(i) => console.log(i)}
+          <SuggestionContainer
+            items={musicItems}
+            screenName="artists"
+            onAdd={addArtist}
+          />
+          <Pressable
+            style={styles.spotifyContainer}
+            onPress={async () => {
+              console.log({ res: 'res' });
+            }}
+          >
+            <View style={styles.spotifyTitle}>
+              <FastImage
+                source={require('@images/common/Spotify.webp')}
+                style={styles.spotifyIcon}
               />
+              <StyledText>Add more artists</StyledText>
             </View>
-          </View>
+            <ArrowIcon color={colors.steelBlue} />
+          </Pressable>
         </View>
+      </View>
+      <View style={styles.buttonWrapper}>
+        <BaseButton
+          isDisabled={loading}
+          isLoading={loading}
+          label="Continue"
+          onPress={() => replaceItemsAndCloseSheet(musicItems)}
+        />
       </View>
     </ScreenFrame>
   );
 };
 
-export default MediaPreferenceScreen;
+export default ArtistPreferencesScreen;

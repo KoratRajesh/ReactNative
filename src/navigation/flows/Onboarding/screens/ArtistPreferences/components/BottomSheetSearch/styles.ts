@@ -8,27 +8,17 @@ const styles = StyleSheet.create({
     height: stroke['md'],
     width: '100%',
   },
-  searchMenu: { height: '100%' },
-  searchMenuContainer: {
-    backgroundColor: colors.white,
-    borderRadius: borderRadii['sm'],
-    flex: 1,
-    shadowColor: colors.black,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.2,
-    shadowRadius: 5,
-  },
-
-  searchMenuList: {
-    paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[1],
-  },
   searchMenuWrapper: {
     backgroundColor: colors.white,
     borderRadius: dimensions[4],
+    left: 0,
     maxHeight: dimensions[72],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[1],
+    position: 'relative',
+    right: 0,
+    top: -dimensions[5],
+    zIndex: 2,
   },
   selectedButton: {
     alignContent: 'center',

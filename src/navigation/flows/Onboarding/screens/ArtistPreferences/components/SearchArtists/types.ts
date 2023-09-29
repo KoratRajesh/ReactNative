@@ -3,7 +3,8 @@ import type { Artist, UnregisteredArtist } from '@types';
 export interface Props {
   initialItems: Map<string, UnregisteredArtist>;
   maxItemsCount: number;
-  onSave: (items: Map<string, UnregisteredArtist>) => void;
+  onAdd: (item: UnregisteredArtist) => void;
+  onRemove: (item: UnregisteredArtist) => void;
 }
 
 export interface ItemRowProps {

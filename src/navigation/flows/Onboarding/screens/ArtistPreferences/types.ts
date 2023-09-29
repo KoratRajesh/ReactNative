@@ -4,5 +4,5 @@ import type { OnboardingFlowStackParamList } from '../../types';
 
 export type Props = NativeStackScreenProps<
   OnboardingFlowStackParamList,
-  'MediaPreferences'
+  'ArtistPreferences'
 >;
