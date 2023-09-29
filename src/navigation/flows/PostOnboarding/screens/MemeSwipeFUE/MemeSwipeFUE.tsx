@@ -214,26 +214,23 @@ const MemeSwipeFUE = ({ navigation, route }: Props) => {
             </View>
           </LinearGradient>
           <View
-            style={{
-              justifyContent: 'center',
-              position: 'absolute',
-              bottom: 36,
-
-              left: Dimensions.get('window').width / 2 - 72,
-            }}
+            style={{ alignSelf: 'center', position: 'absolute', bottom: 36 }}
           >
-            <BaseButton
-              label="Ok, got it"
-              size="sm"
-              onPress={() => {
-                Haptics.selectionAsync();
-                if (showRelate) {
-                  setShowSecondCard(true);
-                } else {
-                  navigation.goBack();
-                }
-              }}
-            />
+            <StyledText>Swipe right if you like it & left if not</StyledText>
+            <View style={{ alignItems: 'center' }}>
+              <BaseButton
+                label="Ok, got it"
+                size="sm"
+                onPress={() => {
+                  Haptics.selectionAsync();
+                  if (showRelate) {
+                    setShowSecondCard(true);
+                  } else {
+                    navigation.goBack();
+                  }
+                }}
+              />
+            </View>
           </View>
         </View>
       </Show>

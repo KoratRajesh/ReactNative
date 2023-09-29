@@ -68,7 +68,7 @@ const errorMessages: Record<ErrorCode, string> = {
 const usePurchaseHandler = (
   selectedPlan: SelectedPlan,
   onSuccess?: () => void,
-  onError?: (error: string, pending: boolean) => void
+  onError?: (error: string, pending: boolean, errorCode: string) => void
 ) => {
   const { finishTransaction, requestPurchase, requestSubscription } = useIAP();
   const { refetch } = useFetchProducts({});
@@ -81,14 +81,14 @@ const usePurchaseHandler = (
         switch (status) {
           case 'PENDING':
             if (onError) {
-              onError(text, true);
+              onError(text, true, 'PENDING_BACKEND');
               setIsAPendingPayment(true);
             }
             break;
           case 'CANCELLED':
           case 'INVALID':
             if (onError) {
-              onError(text, false);
+              onError(text, false, 'INVALID_BACKEND');
             }
             break;
           case 'VERIFIED':
@@ -105,7 +105,8 @@ const usePurchaseHandler = (
         if (onError) {
           onError(
             'There was an issue verifying the payment. Please contact support.',
-            false
+            false,
+            'INVALID_BACKEND_PLAYSTORE'
           );
         }
       },
@@ -119,12 +120,12 @@ const usePurchaseHandler = (
         case 'CANCELLED':
         case 'INVALID':
           if (onError) {
-            onError(text, false);
+            onError(text, false, 'INVALID_BACKEND');
           }
           break;
         case 'PENDING':
           if (onError) {
-            onError(text, true);
+            onError(text, true, 'PENDING_BACKEND');
           }
           break;
         case 'VERIFIED':
@@ -141,7 +142,8 @@ const usePurchaseHandler = (
       if (onError) {
         onError(
           'There was an issue verifying the payment. Please contact support.',
-          false
+          false,
+          'INVALID_BACKEND_APPSTORE'
         );
       }
     },
@@ -204,7 +206,8 @@ const usePurchaseHandler = (
           if (onError) {
             onError(
               'There was an issue verifying the payment. Please contact support.',
-              false
+              false,
+              'FINISH_TRANSACTION_ERROR'
             );
           }
         }
@@ -241,7 +244,8 @@ const usePurchaseHandler = (
         onError(
           errorMessages[error.code || ErrorCode.E_UNKNOWN],
           error.code === ErrorCode.E_DEFERRED_PAYMENT ||
-            error.code === ErrorCode.E_NOT_ENDED
+            error.code === ErrorCode.E_NOT_ENDED,
+          error.code ?? ''
         );
       }
       console.log(error.message);
