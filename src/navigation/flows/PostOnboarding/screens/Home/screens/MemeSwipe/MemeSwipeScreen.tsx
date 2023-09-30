@@ -264,13 +264,16 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   }, [config, user, mutateAsync]);
 
   const navigateToProfileScreen = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FeedScreen,
-      eventName: 'Profile Button',
-    });
     navigation.navigate('UserProfile', {
       screen: 'UserProfileOverview',
       params: { initialCard: 'SUBSCRIPTION' },
+    });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FeedScreen,
+      eventName: 'Profile Button',
+      properties: {
+        screen: 'Feed screen',
+      },
     });
   };
 
