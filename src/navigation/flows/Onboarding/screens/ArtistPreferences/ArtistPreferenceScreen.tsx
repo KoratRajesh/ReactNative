@@ -1,6 +1,5 @@
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Constants from 'expo-constants';
 
 import { colors, dimensions } from '@foundation';
 
@@ -25,10 +24,48 @@ import Toast from 'react-native-toast-message';
 import FastImage from 'react-native-fast-image';
 import { SearchArtists, SuggestionContainer } from './components';
 
+import * as AuthSession from 'expo-auth-session';
+
+import Constants from 'expo-constants';
+
+const discovery = {
+  authorizationEndpoint: 'https://accounts.spotify.com/authorize',
+  tokenEndpoint: 'https://accounts.spotify.com/api/token',
+};
+
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
+const spotifyKeys = Constants.expoConfig?.extra?.spotifyKets;
 
 const ArtistPreferencesScreen = ({ navigation }: Props) => {
+  const { clientId } = spotifyKeys;
+  const [request, response, promptAsync] = AuthSession.useAuthRequest(
+    {
+      responseType: AuthSession.ResponseType.Code,
+      clientId: clientId,
+      scopes: [
+        'user-read-currently-playing',
+        'user-read-recently-played',
+        'user-read-playback-state',
+        'user-top-read',
+        'user-modify-playback-state',
+        'streaming',
+        'user-read-email',
+        'user-read-private',
+      ],
+      usePKCE: true,
+      redirectUri: 'exp://127.0.0.1:19000/',
+    },
+    discovery
+  );
+  useEffect(() => {
+    console.log('response', response);
+    console.log(request);
+    if (response?.type === 'success') {
+      const { code } = response.params;
+      console.log(code);
+    }
+  }, [response, request]);
   const { top } = useSafeAreaInsets();
   const [loading, setLoading] = useState(false);
   const queryClient = useQueryClient();
@@ -157,7 +194,7 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
           <Pressable
             style={styles.spotifyContainer}
             onPress={async () => {
-              console.log({ res: 'res' });
+              promptAsync();
             }}
           >
             <View style={styles.spotifyTitle}>
