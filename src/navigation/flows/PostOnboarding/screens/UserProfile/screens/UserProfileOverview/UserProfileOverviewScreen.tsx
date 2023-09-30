@@ -1,4 +1,4 @@
-import { Dimensions, Modal, Pressable, View } from 'react-native';
+import { Dimensions, Modal, Platform, Pressable, View } from 'react-native';
 
 import {
   ComingSoonModal,
@@ -14,6 +14,7 @@ import {
   BottomSheetRef,
   ScreenFrame,
   Show,
+  StyledText,
 } from '@components';
 
 import * as Haptics from 'expo-haptics';
@@ -38,6 +39,17 @@ import { useEffect, useRef, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
+import * as AuthSession from 'expo-auth-session';
+import Constants from 'expo-constants';
+const discovery = {
+  authorizationEndpoint: 'https://accounts.spotify.com/authorize',
+  tokenEndpoint: 'https://accounts.spotify.com/api/token',
+};
+
+const spotifyKeys = Constants.expoConfig?.extra?.spotifyKets;
+const SCHEME = Constants.manifest?.scheme;
+const useProxy = Constants.appOwnership === 'expo' && Platform.OS !== 'web';
+console.log(SCHEME, useProxy);
 
 // Duration of each frame if the app is run in 60 FPS.
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -47,8 +59,35 @@ const CARDS_MAP = {
   COMPLIMENT: 2,
   TWO_X_MEMES: 0,
 };
-
 const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
+  const { clientId } = spotifyKeys;
+  const [request, response, promptAsync] = AuthSession.useAuthRequest(
+    {
+      responseType: AuthSession.ResponseType.Code,
+      clientId: clientId,
+      scopes: [
+        'user-read-currently-playing',
+        'user-read-recently-played',
+        'user-read-playback-state',
+        'user-top-read',
+        'user-modify-playback-state',
+        'streaming',
+        'user-read-email',
+        'user-read-private',
+      ],
+      usePKCE: true,
+      redirectUri: 'exp://127.0.0.1:19000/',
+    },
+    discovery
+  );
+  useEffect(() => {
+    console.log('response', response);
+    console.log(request);
+    if (response?.type === 'success') {
+      const { code } = response.params;
+      console.log(code);
+    }
+  }, [response, request]);
   const handleSheetRef = useRef<BottomSheetRef>(null);
   const referralSheetRef = useRef<BottomSheetRef>(null);
   useInviteSwipeContent();
@@ -260,6 +299,17 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                 />
               </View>
             </Show>
+            <Pressable
+              style={{
+                paddingHorizontal: dimensions[5],
+                paddingTop: dimensions[24],
+                backgroundColor: colors.red,
+                alignItems: 'center',
+              }}
+              onPress={() => promptAsync({})}
+            >
+              <StyledText>Hey there</StyledText>
+            </Pressable>
             <View
               style={{
                 paddingHorizontal: dimensions[5],

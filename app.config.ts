@@ -20,7 +20,7 @@ const minute =
     : `0${currentDate.getUTCMinutes()}`;
 
 const IS_STAGING = process.env.APP_VARIANT === 'staging';
-const APP_VERSION = '4.1.12';
+const APP_VERSION = '4.1.22';
 const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
@@ -259,6 +259,10 @@ const config: ExpoConfig = {
       appId: '1551217274',
       devKey: 'sgS8abVHhAeHMXafzVAzXT',
       oneLinkId: 'q0DU',
+    },
+    spotifyKets: {
+      clientId: '035ddb3d35ac42dfbf2d42e3de76b51d',
+      clientSecret: '41ae5cbc044945648105b997ddd060b6',
     },
     appsFlyerOptions: {
       brandDomain: 'link.schmooze.tech',
