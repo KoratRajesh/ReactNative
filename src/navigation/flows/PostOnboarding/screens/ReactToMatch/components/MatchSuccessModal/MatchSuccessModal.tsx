@@ -14,7 +14,7 @@ import {
   BaseButton,
 } from '@components';
 
-import { useFetchAvailableItems, useReactToMatchMutation } from '@hooks';
+import { useFetchAvailableItems } from '@hooks';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
@@ -33,7 +33,6 @@ const MatchSuccessModal = ({
   routeParams,
 }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
-  const { isLoading } = useReactToMatchMutation({});
 
   const background_gradient =
     routeParams.variant === 'blue'
@@ -47,6 +46,7 @@ const MatchSuccessModal = ({
     paddingTop: dimensions[6],
   };
   const [alertOpacity, setAlertOpacity] = useState(1);
+  const [isDisabled, setIsDisabled] = useState(true);
 
   const onPressBack = () => {
     navigateToPrevScreen();
@@ -75,6 +75,7 @@ const MatchSuccessModal = ({
 
     setTimeout(() => {
       setAlertOpacity(0);
+      setIsDisabled(false);
     }, 3000);
   }, []);
 
@@ -170,8 +171,9 @@ const MatchSuccessModal = ({
         </View>
         <View style={{ paddingHorizontal: dimensions[16] }}>
           <BaseButton
-            isDisabled={isLoading}
+            isDisabled={isDisabled}
             label="Start Chatting"
+            variant="white"
             icon={
               <FastImage
                 source={require('@images/common/chat-icon-white.webp')}
