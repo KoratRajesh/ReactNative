@@ -181,13 +181,6 @@ const PostOnboardingFlow = () => {
   }, [user?.allowUxCamRecording]);
 
   useEffect(() => {
-    initConnection();
-    return () => {
-      endConnection();
-    };
-  }, []);
-
-  useEffect(() => {
     if (user?.userId ?? 0 > 0) {
       RNUxcam.default.setUserIdentity((user?.userId ?? 0).toString());
       Instabug.setUserData((user?.userId ?? -1).toString());
@@ -361,14 +354,6 @@ const PostOnboardingFlow = () => {
     checkForSchmoozedYouMatches();
   }, [checkForSchmoozedYouMatches]);
 
-  useEffect(() => {
-    initConnection();
-
-    return () => {
-      endConnection();
-    };
-  }, []);
-
   const updateFCMToken = useCallback(async () => {
     const status = await NotificationManager.requestPermission();
     if (!authToken) {
@@ -385,7 +370,7 @@ const PostOnboardingFlow = () => {
     updateFCMToken();
   }, [updateFCMToken]);
 
-  const handlePendingPurchases = async () => {
+  const handlePendingPurchases = useCallback(async () => {
     if (Platform.OS === 'ios') {
       getPendingPurchasesIOS().then(async (purchases) => {
         if (purchases.length === 0) {
@@ -442,10 +427,16 @@ const PostOnboardingFlow = () => {
         pending_purchases: pendingPurchasePayload,
       });
     }
-  };
-  useEffect(() => {
-    handlePendingPurchases();
+  }, [androidPendingMutate, mutateAsync]);
 
+  useEffect(() => {
+    initConnection().then(() => handlePendingPurchases());
+    return () => {
+      endConnection();
+    };
+  }, [handlePendingPurchases]);
+
+  useEffect(() => {
     NotificationHandler({
       onMessage: (message) => {
         handleOnMessage(message);

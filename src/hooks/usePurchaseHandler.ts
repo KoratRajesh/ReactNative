@@ -35,32 +35,32 @@ const errorMessages: Record<ErrorCode, string> = {
   [ErrorCode.E_UNKNOWN]: 'Oops! Something went wrong. Please try again later.',
   [ErrorCode.E_USER_CANCELLED]: 'Payment cancelled. No charges were made.',
   [ErrorCode.E_USER_ERROR]:
-    'There seems to be an issue with your input. Please check and try again.',
+    'There is a problem with your payment method. Please check your settings and try again.',
   [ErrorCode.E_ITEM_UNAVAILABLE]:
-    'The item you requested is not currently available.',
+    'The item you requested is not available for purchase at this time.',
   [ErrorCode.E_REMOTE_ERROR]:
     'We are experiencing technical difficulties. Please try again later.',
   [ErrorCode.E_NETWORK_ERROR]:
-    'There is a problem with your internet connection. Please check your connection and try again.',
+    'There is a problem with your internet connection. Please check and try again.',
   [ErrorCode.E_SERVICE_ERROR]:
     'Oops! Something went wrong. Please try again later.',
   [ErrorCode.E_RECEIPT_FAILED]:
     'There was an issue verifying the payment. Please contact support.',
   [ErrorCode.E_RECEIPT_FINISHED_FAILED]:
-    'Payment verification failed. Please contact support.',
+    'There was an issue verifying the payment. Please contact support.',
   [ErrorCode.E_NOT_PREPARED]:
     'Oops! Something went wrong. Please try again later.',
   [ErrorCode.E_NOT_ENDED]:
-    "You transaction is currently being processed. We'll notify you about the status soon",
+    "Your transaction is currently being processed. We'll notify you about the status soon",
   [ErrorCode.E_ALREADY_OWNED]:
-    'You already have an active premium subscription. Enjoy!',
+    'You have an existing purchase in progress or already have an active subscription. Please contact support.',
   [ErrorCode.E_DEVELOPER_ERROR]:
     'Oops! Something went wrong. Please try again later.',
   [ErrorCode.E_BILLING_RESPONSE_JSON_PARSE_ERROR]:
     'There was a problem processing your payment. Please try again later.',
   [ErrorCode.E_DEFERRED_PAYMENT]:
     "Your transaction is currently being processed. We'll notify you about the status soon",
-  [ErrorCode.E_INTERRUPTED]: 'Payment cancelled. No charges were made.',
+  [ErrorCode.E_INTERRUPTED]: 'Payment interrupted. No charges were made.',
   [ErrorCode.E_IAP_NOT_AVAILABLE]:
     'In-app purchases are not available on your device.',
 };
@@ -68,7 +68,7 @@ const errorMessages: Record<ErrorCode, string> = {
 const usePurchaseHandler = (
   selectedPlan: SelectedPlan,
   onSuccess?: () => void,
-  onError?: (error: string, pending: boolean) => void
+  onError?: (error: string, pending: boolean, errorCode: string) => void
 ) => {
   const { finishTransaction, requestPurchase, requestSubscription } = useIAP();
   const { refetch } = useFetchProducts({});
@@ -81,14 +81,14 @@ const usePurchaseHandler = (
         switch (status) {
           case 'PENDING':
             if (onError) {
-              onError(text, true);
+              onError(text, true, 'PENDING_BACKEND');
               setIsAPendingPayment(true);
             }
             break;
           case 'CANCELLED':
           case 'INVALID':
             if (onError) {
-              onError(text, false);
+              onError(text, false, 'INVALID_BACKEND');
             }
             break;
           case 'VERIFIED':
@@ -105,7 +105,8 @@ const usePurchaseHandler = (
         if (onError) {
           onError(
             'There was an issue verifying the payment. Please contact support.',
-            false
+            false,
+            'INVALID_BACKEND_PLAYSTORE'
           );
         }
       },
@@ -119,12 +120,12 @@ const usePurchaseHandler = (
         case 'CANCELLED':
         case 'INVALID':
           if (onError) {
-            onError(text, false);
+            onError(text, false, 'INVALID_BACKEND');
           }
           break;
         case 'PENDING':
           if (onError) {
-            onError(text, true);
+            onError(text, true, 'PENDING_BACKEND');
           }
           break;
         case 'VERIFIED':
@@ -141,7 +142,8 @@ const usePurchaseHandler = (
       if (onError) {
         onError(
           'There was an issue verifying the payment. Please contact support.',
-          false
+          false,
+          'INVALID_BACKEND_APPSTORE'
         );
       }
     },
@@ -204,7 +206,8 @@ const usePurchaseHandler = (
           if (onError) {
             onError(
               'There was an issue verifying the payment. Please contact support.',
-              false
+              false,
+              'FINISH_TRANSACTION_ERROR'
             );
           }
         }
@@ -241,7 +244,8 @@ const usePurchaseHandler = (
         onError(
           errorMessages[error.code || ErrorCode.E_UNKNOWN],
           error.code === ErrorCode.E_DEFERRED_PAYMENT ||
-            error.code === ErrorCode.E_NOT_ENDED
+            error.code === ErrorCode.E_NOT_ENDED,
+          error.code ?? ''
         );
       }
     },

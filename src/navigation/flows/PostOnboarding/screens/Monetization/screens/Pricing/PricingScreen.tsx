@@ -84,6 +84,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [isPlanChanged, setIsPlanChanged] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorCode, setErrorCode] = useState<string>();
 
   const logErrorEvents = (
     eventName: string,
@@ -108,7 +109,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   };
 
   const onError = useCallback(
-    (error: string, pending: boolean) => {
+    (error: string, pending: boolean, errorCode: string) => {
       if (error) {
         setLoading(false);
         if (pending) {
@@ -116,10 +117,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
           logErrorEvents('Payment pending', {
             groupType: selectedPlans[index].sku.groupType,
             reason: errorMessage as string,
+            errorCode,
           });
           return;
         }
         setErrorMessage(error);
+        setErrorCode(errorCode);
         logErrorEvents('Appeared', {
           groupType: selectedPlans[index].sku.groupType,
           reason: errorMessage as string,
@@ -413,6 +416,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           setIsPlanChanged(false);
           setPendingModalVisivle(false);
           setErrorMessage(undefined);
+          setErrorCode(undefined);
         }}
       />
 
@@ -427,10 +431,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
           logErrorEvents('Retry Button', {
             groupType: selectedPlans[index].sku.groupType,
             reason: errorMessage as string,
+            errorCode: errorCode ?? '',
           });
           setIsPlanChanged(false);
           setErrorModalVisivle(false);
           setErrorMessage(undefined);
+          setErrorCode(undefined);
         }}
       />
 
