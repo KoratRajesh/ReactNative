@@ -66,10 +66,10 @@ const transformRawDataToUserMedia = (
   });
 };
 const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
-  const artists = transformRawDataToInterest(data.artists);
-  const watchlist = transformRawDataToInterest(data.watchlist);
+  const artists = transformRawDataToInterest(data.artists ?? []);
+  const watchlist = transformRawDataToInterest(data.watchlist ?? []);
   const reviewState = mapValueToReviewState(data.review_state);
-  const userMedia = transformRawDataToUserMedia(data.user_media);
+  const userMedia = transformRawDataToUserMedia(data.user_media ?? []);
 
   return {
     artists,
@@ -87,7 +87,9 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     isDeleted: data.is_deleted,
     isOnboardingComplete: data.is_profile_complete,
     location: data.location_text,
-    matchWithGenders: data.match_with_gender.split(',') as Gender[],
+    matchWithGenders: data.match_with_gender
+      ? (data.match_with_gender.split(',') as Gender[])
+      : [],
     matchWithMaxAge: data.match_with_max_age,
     matchWithMinAge: data.match_with_min_age,
     maxMatchDistance: data.max_match_distance,
@@ -113,13 +115,15 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     userLoginMethod: data.user_login_method,
     hasAnySuccessfulProfileVerification:
       data.has_any_successful_profile_verification,
-    badges: data.badges.map((badge) => {
-      return {
-        id: badge.id,
-        type: badge.type,
-        url: badge.url,
-      };
-    }) as Badge[],
+    badges: data.badges
+      ? (data.badges.map((badge) => {
+          return {
+            id: badge.id,
+            type: badge.type,
+            url: badge.url,
+          };
+        }) as Badge[])
+      : [],
   };
 };
 
