@@ -46,7 +46,7 @@ const MessageList = ({
   const messagesQuery = messagesCollection.query(
     Q.where('chatroom_id', Q.eq(chatRoomId)),
     Q.sortBy('created_at', Q.desc),
-    Q.take(pageCount * 20)
+    Q.take(pageCount * 50)
   );
   console.log('rerender');
   console.log(pageCount);
@@ -115,7 +115,7 @@ const MessagesObserver = withObservables(
       contentoffset,
       contentsize,
     }) => {
-      const paddingtobottom = 90; //distance from the bottom you want it to trigger.
+      const paddingtobottom = 180; //distance from the bottom you want it to trigger.
       return (
         layoutmeasurement.height + contentoffset.y >=
         contentsize.height - paddingtobottom
@@ -124,6 +124,69 @@ const MessagesObserver = withObservables(
     const dataMap = useMemo(() => {
       return {};
     }, []);
+
+    const listFooterComponent = () => {
+      const isLastMessageVisible = messageList.length === 0 && !!lastMessage;
+
+      return (
+        <Show when={false}>
+          <View>
+            <ActivityIndicator
+              color={colors.vampireBlack}
+              style={styles.spinnerWrapper}
+            />
+            <Show when={isLastMessageVisible}>
+              <Message
+                avatarUrl={avatarUrl}
+                chatRoomId={chatRoomId}
+                data={lastMessage!}
+                isDeletedChatroom={isDeleted ?? false}
+                otherUserName={otherUserName ?? ''}
+                selfUserId={selfId}
+              />
+            </Show>
+          </View>
+        </Show>
+      );
+    };
+
+    const renderItem = ({ item }: { item: ChatMessage }) => {
+      if (item.type === 'dateStamp') {
+        return (
+          <Message
+            avatarUrl={avatarUrl}
+            chatRoomId={chatRoomId}
+            data={item}
+            isDeletedChatroom={isDeleted}
+            otherUserName={otherUserName ?? ''}
+            selfUserId={selfId}
+          />
+        );
+      }
+      return (
+        <MessageObserver
+          avatarUrl={avatarUrl}
+          chatRoomId={chatRoomId}
+          isDeletedChatroom={isDeleted}
+          message={dataMap[item.messageId]}
+          otherUserName={otherUserName ?? ''}
+          selfUserId={selfId}
+        />
+      );
+    };
+
+    const keyExtractor = (item: ChatMessage) => {
+      if (item.type === 'dateStamp') {
+        return item.time.toString();
+      } else {
+        if (item.messageId) {
+          return item.messageId;
+        } else {
+          return item.createdAt.toString();
+        }
+      }
+    };
+
     const processMessages = useCallback(
       (messages: DBMessage[]) => {
         const parsedMessages: ChatMessage[] = [];
@@ -165,71 +228,14 @@ const MessagesObserver = withObservables(
       <FlatList
         // ref={listRef}
         inverted
+        ListFooterComponent={listFooterComponent}
         contentContainerStyle={styles.list}
         data={messageList}
         initialScrollIndex={0}
+        keyExtractor={keyExtractor}
+        renderItem={renderItem}
         scrollEventThrottle={1000}
         showsVerticalScrollIndicator={false}
-        ListFooterComponent={() => {
-          const isLastMessageVisible =
-            messageList.length === 0 && !!lastMessage;
-
-          return (
-            <Show when={false}>
-              <View>
-                <ActivityIndicator
-                  color={colors.vampireBlack}
-                  style={styles.spinnerWrapper}
-                />
-                <Show when={isLastMessageVisible}>
-                  <Message
-                    avatarUrl={avatarUrl}
-                    chatRoomId={chatRoomId}
-                    data={lastMessage!}
-                    isDeletedChatroom={isDeleted ?? false}
-                    otherUserName={otherUserName ?? ''}
-                    selfUserId={selfId}
-                  />
-                </Show>
-              </View>
-            </Show>
-          );
-        }}
-        keyExtractor={(item) => {
-          if (item.type === 'dateStamp') {
-            return item.time.toString();
-          } else {
-            if (item.messageId) {
-              return item.messageId;
-            } else {
-              return item.createdAt.toString();
-            }
-          }
-        }}
-        renderItem={({ item }) => {
-          if (item.type === 'dateStamp') {
-            return (
-              <Message
-                avatarUrl={avatarUrl}
-                chatRoomId={chatRoomId}
-                data={item}
-                isDeletedChatroom={isDeleted}
-                otherUserName={otherUserName ?? ''}
-                selfUserId={selfId}
-              />
-            );
-          }
-          return (
-            <MessageObserver
-              avatarUrl={avatarUrl}
-              chatRoomId={chatRoomId}
-              isDeletedChatroom={isDeleted}
-              message={dataMap[item.messageId]}
-              otherUserName={otherUserName ?? ''}
-              selfUserId={selfId}
-            />
-          );
-        }}
         onScroll={(event) => {
           if (
             isclosetobottom({
