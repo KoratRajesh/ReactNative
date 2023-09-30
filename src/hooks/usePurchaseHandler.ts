@@ -53,7 +53,7 @@ const errorMessages: Record<ErrorCode, string> = {
   [ErrorCode.E_NOT_ENDED]:
     "Your transaction is currently being processed. We'll notify you about the status soon",
   [ErrorCode.E_ALREADY_OWNED]:
-    'You cannot purchase this item as you already have an active premium subscription. Enjoy!',
+    'You have an existing purchase in progress or already have an active subscription. Please contact support.',
   [ErrorCode.E_DEVELOPER_ERROR]:
     'Oops! Something went wrong. Please try again later.',
   [ErrorCode.E_BILLING_RESPONSE_JSON_PARSE_ERROR]:
