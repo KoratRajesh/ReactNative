@@ -51,6 +51,13 @@ const ChatListScreen = ({ navigation }: Props) => {
       screen: 'UserProfileOverview',
       params: { initialCard: 'SUBSCRIPTION' },
     });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FeedScreen,
+      eventName: 'Profile Button',
+      properties: {
+        screen: 'Chatlist screen',
+      },
+    });
   };
 
   const navigateToCSChatRoom = () => {
