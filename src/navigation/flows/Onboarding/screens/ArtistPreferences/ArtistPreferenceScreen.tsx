@@ -27,6 +27,7 @@ import { SearchArtists, SuggestionContainer } from './components';
 import * as AuthSession from 'expo-auth-session';
 
 import Constants from 'expo-constants';
+import { useAuthorizeSpotifyMutation } from '@hooks';
 
 const discovery = {
   authorizationEndpoint: 'https://accounts.spotify.com/authorize',
@@ -38,6 +39,7 @@ const ITEMS_MAX_COUNT: number =
 const spotifyKeys = Constants.expoConfig?.extra?.spotifyKets;
 
 const ArtistPreferencesScreen = ({ navigation }: Props) => {
+  const { mutate: authorizeSpotifyMutation } = useAuthorizeSpotifyMutation({});
   const { clientId } = spotifyKeys;
   const [request, response, promptAsync] = AuthSession.useAuthRequest(
     {
@@ -59,17 +61,21 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
     discovery
   );
   useEffect(() => {
-    console.log('response', response);
-    console.log(request);
-    if (response?.type === 'success') {
+    if (response?.type === 'success' && request?.codeVerifier) {
       const { code } = response.params;
-      console.log(code);
+      authorizeSpotifyMutation({
+        authCode: code,
+        codeVerifier: request?.codeVerifier,
+        // TODO: Change based on platform
+        redirectType: 1,
+      });
     }
-  }, [response, request]);
+  }, [response, request, authorizeSpotifyMutation]);
   const { top } = useSafeAreaInsets();
   const [loading, setLoading] = useState(false);
   const queryClient = useQueryClient();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
+
   const { mutate } = useUserDetailsMutation({
     onError: (_, __, oldData) => {
       if (oldData?.artists) {
@@ -162,6 +168,7 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
       dispatch({ action: 'INITIALIZE', list: artistList });
     }
   }, [artistList]);
+
   return (
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.wrapper, wrapperStyle]}>

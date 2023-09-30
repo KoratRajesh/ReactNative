@@ -21,13 +21,15 @@ import { UnregisteredWatchlistItem, UserProfile } from '@types';
 import { useEffect, useReducer, useState } from 'react';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery, useAuth } from '@hooks';
 import Toast from 'react-native-toast-message';
 
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
 
 const ArtistPreferencesScreen = ({ navigation }: Props) => {
+  const authToken = useAuth((auth) => auth.token);
+  console.log(authToken);
   const { top } = useSafeAreaInsets();
   const [loading, setLoading] = useState(false);
   const queryClient = useQueryClient();

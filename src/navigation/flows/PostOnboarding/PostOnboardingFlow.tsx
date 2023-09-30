@@ -90,6 +90,7 @@ const PostOnboardingFlowStack =
 
 const PostOnboardingFlow = () => {
   const authToken = useAuth((auth) => auth.token);
+  console.log(authToken);
   const { isWhitelistedUser } = useOnboardingStatus();
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
   const { updateMatchesData } = updateSchmoozedYouMatches({ authToken });
@@ -365,6 +366,7 @@ const PostOnboardingFlow = () => {
       authToken,
     });
   }, [authToken]);
+  useAuth();
 
   useEffect(() => {
     updateFCMToken();
