@@ -46,7 +46,7 @@ const MessageList = ({
   const messagesQuery = messagesCollection.query(
     Q.where('chatroom_id', Q.eq(chatRoomId)),
     Q.sortBy('created_at', Q.desc),
-    Q.take(pageCount * 50)
+    Q.take(pageCount * 20)
   );
   console.log('rerender');
   console.log(pageCount);

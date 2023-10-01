@@ -279,7 +279,7 @@ const config: ExpoConfig = {
       ? 'https://viserion.schmooze.tech'
       : 'https://drogon.schmooze.tech',
     appDomain: 'https://schmooze.app/',
-    chatMessagesBatchSize: 50,
+    chatMessagesBatchSize: 20,
     chatMessageReplyTextLimit: 60,
     cloudinaryCloudName: CLOUDINARY_CLOUD_NAME,
     cloudinaryDomain: `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}`,
