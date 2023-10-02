@@ -3,82 +3,43 @@ import Constants from 'expo-constants';
 
 import { useAuth, useSignInStatus } from '../auth';
 
-import { getSpotifyToken, searchArtist } from '@api';
+import { fetchTopArtists } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
-
-import { UnregisteredArtist } from '@types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
+type ApiReturnType = Awaited<ReturnType<typeof fetchTopArtists>>;
+
 type BaseOptions = Omit<
-  UseQueryOptions<
-    UnregisteredArtist[],
-    unknown,
-    UnregisteredArtist[],
-    string[]
-  >,
+  UseQueryOptions<ApiReturnType, unknown, ApiReturnType, string[]>,
   'queryKey' | 'queryFn' | 'select'
 >;
 
 interface Options extends BaseOptions {
-  searchTerm: string;
+  accessToken: string;
 }
 
-const useSpotifyToken = () => {
+const useFetchTpArtists = ({ accessToken, onError, ...options }: Options) => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
 
-  const spotifyTokenQuery = useQuery({
-    queryKey: QueryKeyGenerator.ArtistSearchToken(),
-    queryFn: async ({ signal }) => {
+  const useFetchTpArtists = useQuery({
+    queryKey: QueryKeyGenerator.SpotifyTopArtists(),
+    queryFn: async () => {
       if (!authToken) {
-        throw new Error('User not authenticated');
+        throw new Error('User not authenticated!');
       }
 
-      const { spotifyToken } = await getSpotifyToken({
-        abortSignal: signal,
-        authToken,
-      });
-      return spotifyToken;
-    },
-    enabled: isSignedIn,
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
-    retry: REQUEST_RETRY_COUNT,
-
-    // Infinite stale time because this token does not expire.
-    staleTime: Infinity,
-    onError: (error) => {
-      Logger.error({
-        error: new Error('Failed to fetch Spotify token', { cause: error }),
-      });
-    },
-  });
-
-  return spotifyTokenQuery;
-};
-
-const useArtistSearchQuery = ({ searchTerm, onError, ...options }: Options) => {
-  const { data: spotifyToken, isLoading: isSpotifyTokenLoading } =
-    useSpotifyToken();
-
-  const artistsSearchQuery = useQuery({
-    queryKey: QueryKeyGenerator.ArtistSearch(searchTerm),
-    queryFn: async ({ signal }) => {
-      if (!spotifyToken) {
-        throw new Error('Spotify token not available');
-      }
-
-      const { artistList } = await searchArtist({
-        searchTerm,
-        abortSignal: signal,
-        authToken: spotifyToken,
+      const data = await fetchTopArtists({
+        accessToken,
+        offset: 0,
+        limit: 20,
       });
 
-      return artistList;
+      return data;
     },
-    enabled: !isSpotifyTokenLoading && searchTerm.length > 0,
+    enabled: isSignedIn && accessToken.length > 0,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
     retry: REQUEST_RETRY_COUNT,
@@ -88,13 +49,13 @@ const useArtistSearchQuery = ({ searchTerm, onError, ...options }: Options) => {
       }
 
       Logger.error({
-        error: new Error('Failed to search artists', { cause: error }),
+        error: new Error('Failed to fetch artist list', { cause: error }),
       });
     },
     ...options,
   });
 
-  return artistsSearchQuery;
+  return useFetchTpArtists;
 };
 
-export default useArtistSearchQuery;
+export default useFetchTpArtists;

@@ -82,13 +82,13 @@ const fetchTopArtists = async ({ accessToken, limit, offset }) => {
       },
     }
   );
+
   const { artists }: SearchArtistApiRawResponse = await response.json();
   const artistList: UnregisteredArtist[] = artists.items.map((artist) => {
     return {
       externalId: artist.id,
       externalSource: 'SPOTIFY',
       name: artist.name,
-
       // TODO: Add URL for empty/placeholder image.
       thumbnailUrl: artist.images.length > 0 ? artist.images[0].url : '',
       title: artist.name,

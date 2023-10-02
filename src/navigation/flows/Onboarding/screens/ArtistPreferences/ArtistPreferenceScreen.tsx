@@ -19,7 +19,11 @@ import { UnregisteredArtist, UserProfile } from '@types';
 import { useEffect, useReducer, useState } from 'react';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchTopArtists,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import Toast from 'react-native-toast-message';
 import FastImage from 'react-native-fast-image';
 import { SearchArtists, SuggestionContainer } from './components';
@@ -39,7 +43,14 @@ const ITEMS_MAX_COUNT: number =
 const spotifyKeys = Constants.expoConfig?.extra?.spotifyKets;
 
 const ArtistPreferencesScreen = ({ navigation }: Props) => {
-  const { mutate: authorizeSpotifyMutation } = useAuthorizeSpotifyMutation({});
+  const { mutate: authorizeSpotifyMutation } = useAuthorizeSpotifyMutation({
+    onSuccess: (data) => {
+      setAccessToken(data.data.accessToken);
+    },
+  });
+  const [accessToken, setAccessToken] = useState('');
+  const { data: artists } = useFetchTopArtists({ accessToken });
+  console.log({ artists });
   const { clientId } = spotifyKeys;
   const [request, response, promptAsync] = AuthSession.useAuthRequest(
     {
