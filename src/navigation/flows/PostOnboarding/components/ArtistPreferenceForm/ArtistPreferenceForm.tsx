@@ -1,0 +1,228 @@
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useReducer,
+} from 'react';
+import { Keyboard, View } from 'react-native';
+import * as AuthSession from 'expo-auth-session';
+import Constants from 'expo-constants';
+import Toast from 'react-native-toast-message';
+
+import styles from './styles';
+import {
+  SearchArtists,
+  SpotifyContainer,
+  SuggestionContainer,
+} from './components';
+import {
+  useAuthorizeSpotifyMutation,
+  //   useFetchTopArtists,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import { UnregisteredArtist, UserProfile } from '@types';
+import { StyledText } from '@components';
+import { QueryKeyGenerator } from '@utils';
+
+import { useQueryClient } from '@providers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { interestReducer } from '@navigation/flows/Onboarding/utils';
+import {
+  InterestReducerPayload,
+  InterestReducerState,
+} from '@navigation/flows/Onboarding/utils/interestReducer';
+import type { ArtistPreferenceRef, Props } from './types';
+const discovery = {
+  authorizationEndpoint: 'https://accounts.spotify.com/authorize',
+  tokenEndpoint: 'https://accounts.spotify.com/api/token',
+};
+
+const ITEMS_MAX_COUNT: number =
+  Constants.expoConfig?.extra?.userPlaylistMaxCount;
+const spotifyKeys = Constants.expoConfig?.extra?.spotifyKets;
+
+const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
+  ({ onSuccess }, ref) => {
+    console.log('component re render');
+    const { mutate: authorizeSpotifyMutation } = useAuthorizeSpotifyMutation({
+      onSuccess: (data) => {
+        primitiveStorage.set(
+          MetaInfoStorageKeys.SpotifyToken,
+          data.data.accessToken
+        );
+      },
+    });
+
+    // AuthSession.startAsync()
+    const { clientId } = spotifyKeys;
+    const [request, response, promptAsync] = AuthSession.useAuthRequest(
+      {
+        responseType: AuthSession.ResponseType.Code,
+        clientId: clientId,
+        scopes: [
+          'user-read-currently-playing',
+          'user-read-recently-played',
+          'user-read-playback-state',
+          'user-top-read',
+          'user-modify-playback-state',
+          'streaming',
+          'user-read-email',
+          'user-read-private',
+        ],
+        usePKCE: true,
+        redirectUri: 'exp://127.0.0.1:19000/',
+      },
+      discovery
+    );
+    useEffect(() => {
+      console.log('reached effect');
+      if (response?.type === 'success' && request?.codeVerifier) {
+        const { code } = response.params;
+        authorizeSpotifyMutation({
+          authCode: code,
+          codeVerifier: request?.codeVerifier,
+          // TODO: Change based on platform
+          redirectType: 1,
+        });
+      }
+    }, [response, request, authorizeSpotifyMutation]);
+    const queryClient = useQueryClient();
+
+    const { mutate } = useUserDetailsMutation({
+      onError: (_, __, oldData) => {
+        if (oldData?.artists) {
+          dispatch({ action: 'RE_INITIALIZE', list: oldData.artists });
+        }
+
+        Toast.show({
+          text1: 'Failed to save artists. Please try again later.',
+          type: 'warning',
+        });
+      },
+      onSuccess: () => {
+        if (onSuccess) {
+          onSuccess();
+        }
+      },
+    });
+
+    const [{ items: musicItems }, dispatch] = useReducer(
+      (
+        state: InterestReducerState<UnregisteredArtist>,
+        payload: InterestReducerPayload<UnregisteredArtist>
+      ) => interestReducer<UnregisteredArtist>(state, payload),
+      { items: new Map() }
+    );
+    const updateOnServer = useCallback(
+      (artistsDataMap: Map<string, UnregisteredArtist>) => {
+        /**
+         * TODO: Enable passing the array of artists to mutation and move all this logic
+         * inside the mutation hook.
+         */
+        const artistIdList: string[] = [];
+        let artistDataSource: string | undefined;
+        artistsDataMap.forEach((artist) => {
+          artistIdList.push(artist.externalId);
+
+          /**
+           * Currently, it is assumed that only one source is used for fetching artists data.
+           * In case it happens to have multiple sources, a batching mechanism is needed where
+           * data is grouped into batches based on their source and updated on server as per
+           * backend allows.
+           */
+          artistDataSource = artist.externalSource;
+        });
+
+        queryClient.setQueryData(
+          QueryKeyGenerator.SelfUser(),
+          (oldData: UserProfile) => {
+            return {
+              ...oldData,
+              artists: Array.from(artistsDataMap.values()),
+            };
+          }
+        );
+        mutate({
+          artists: {
+            externalIds: artistIdList,
+            externalSource: artistDataSource,
+          },
+        });
+      },
+      [mutate, queryClient]
+    );
+
+    const replaceItemsAndCloseSheet = useCallback(
+      (items: Map<string, UnregisteredArtist>) => {
+        console.log('replacing items');
+        dispatch({
+          items,
+          action: 'REPLACE_ALL',
+          callback: updateOnServer,
+        });
+      },
+      [updateOnServer]
+    );
+    const { data: artistList } = useUserDetailsQuery({
+      select: (userData) => userData.artists ?? [],
+      notifyOnChangeProps: ['data'],
+    });
+
+    const addArtist = (item: UnregisteredArtist) => {
+      dispatch({ item, action: 'ADD' });
+    };
+
+    const removeArtist = (item: UnregisteredArtist) => {
+      Keyboard.dismiss();
+      dispatch({ item, action: 'REMOVE' });
+    };
+
+    useImperativeHandle(
+      ref,
+      () => ({
+        onSubmit: () => replaceItemsAndCloseSheet(musicItems),
+      }),
+      [musicItems, replaceItemsAndCloseSheet]
+    );
+
+    useEffect(() => {
+      if (artistList) {
+        dispatch({ action: 'INITIALIZE', list: artistList });
+      }
+    }, [artistList]);
+
+    return (
+      <>
+        <View style={styles.headerText}>
+          <StyledText>🎬 Your go-to binge list</StyledText>
+          <StyledText style={styles.extraMetaText}>
+            {musicItems.size} of {ITEMS_MAX_COUNT} added
+          </StyledText>
+        </View>
+        <SearchArtists
+          initialItems={musicItems}
+          maxItemsCount={ITEMS_MAX_COUNT}
+          onAdd={addArtist}
+          onRemove={removeArtist}
+        />
+        <View style={styles.dividerWrapper}>
+          <View style={styles.divider} />
+          <StyledText style={styles.dividerText} variant="b2-m">
+            or
+          </StyledText>
+          <View style={styles.divider} />
+        </View>
+        <SuggestionContainer
+          items={musicItems}
+          screenName="artists"
+          onAdd={addArtist}
+        />
+        <SpotifyContainer onPress={() => promptAsync()} />
+      </>
+    );
+  }
+);
+
+export default ArtistPreferenceForm;
