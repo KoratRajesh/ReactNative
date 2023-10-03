@@ -48,7 +48,7 @@ const BottomSheetSearchBar = ({ selectedItems, onAdd }: Props) => {
     <>
       <SearchBar
         ref={searchBarRef}
-        placeholder="Search & add artists"
+        placeholder="search & add movies/shows"
         onChangeText={setSearchTerm}
       />
       <Show when={isSearchResultsVisible}>

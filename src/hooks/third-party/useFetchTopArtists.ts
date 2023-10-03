@@ -23,6 +23,7 @@ interface Options extends BaseOptions {
 const useFetchTpArtists = ({ accessToken, onError, ...options }: Options) => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
+  console.log({ isSignedIn, accessToken });
 
   const useFetchTpArtists = useQuery({
     queryKey: QueryKeyGenerator.SpotifyTopArtists(),

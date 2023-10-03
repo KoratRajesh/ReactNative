@@ -46,14 +46,6 @@ const SuggestionContainer = ({ onAdd, items }: Props) => {
       });
       return;
     }
-    const musicKeysMap = Array.from(items.keys());
-    if (musicKeysMap.includes(item.externalId)) {
-      Toast.show({
-        text1: 'You have already added this artist',
-        type: 'warningToast',
-      });
-      return;
-    }
     const artistsCopy = [...currentItems];
     const indexToReplace = currentItems.findIndex(
       (artist) => artist.externalId === item.externalId

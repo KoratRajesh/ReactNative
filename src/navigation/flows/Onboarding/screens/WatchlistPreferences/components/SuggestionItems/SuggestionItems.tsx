@@ -1,4 +1,4 @@
-import { PlusIcon, StyledText } from '@components';
+import { PlusIcon } from '@components';
 import { colors, dimensions } from '@foundation';
 import { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
@@ -19,9 +19,6 @@ const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
             source={{ uri: item.thumbnailUrl }}
             style={{ aspectRatio: 0.7, width: '100%', borderRadius: 6 }}
           />
-          <StyledText numberOfLines={1} variant="c1-m">
-            {item.name}
-          </StyledText>
         </Pressable>
 
         <View style={styles.rowItemIconButton}>

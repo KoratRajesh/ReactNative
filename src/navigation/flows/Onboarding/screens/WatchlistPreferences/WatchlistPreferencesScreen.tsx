@@ -120,6 +120,14 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
   });
 
   const addArtist = (item: UnregisteredWatchlistItem) => {
+    const musicKeysMap = Array.from(musicItems.keys());
+    if (musicKeysMap.includes(item.externalId)) {
+      Toast.show({
+        text1: 'You have already added this artist',
+        type: 'warningToast',
+      });
+      return;
+    }
     dispatch({ item, action: 'ADD' });
   };
 

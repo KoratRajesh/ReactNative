@@ -51,7 +51,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     <ToastProvider toastComponent={Toast}>
       <FinishOnboardingProvider handler={onComplete}>
         <OnboardingFlowStack.Navigator
-          initialRouteName="ArtistPreferences"
+          initialRouteName="WatchlistPreferences"
           screenOptions={navigatorOptions}
         >
           <OnboardingFlowStack.Screen
