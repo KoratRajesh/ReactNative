@@ -12,3 +12,5 @@ export type Props = CompositeScreenProps<
 export const EXTRA_PROFILE_SECTIONS = ['MUSIC', 'PROMPT', 'SHOWS'] as const;
 
 export type ExtraProfileSection = typeof EXTRA_PROFILE_SECTIONS[number];
+
+export type EditProfileNavigationProp = Props['navigation'];

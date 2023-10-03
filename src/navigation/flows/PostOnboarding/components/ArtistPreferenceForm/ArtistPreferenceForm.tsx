@@ -21,9 +21,10 @@ import {
   //   useFetchTopArtists,
   useUserDetailsMutation,
   useUserDetailsQuery,
+  useFetchInitData,
 } from '@hooks';
 import { UnregisteredArtist, UserProfile } from '@types';
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
 import { QueryKeyGenerator } from '@utils';
 
 import { useQueryClient } from '@providers';
@@ -46,6 +47,9 @@ const spotifyKeys = Constants.expoConfig?.extra?.spotifyKets;
 const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
   ({ onSuccess }, ref) => {
     console.log('component re render');
+    const { data: isSpotifyConnectEnabled } = useFetchInitData({
+      select: (data) => data.isSpotifyConnectEnabled,
+    });
     const { mutate: authorizeSpotifyMutation } = useAuthorizeSpotifyMutation({
       onSuccess: (data) => {
         primitiveStorage.set(
@@ -183,6 +187,10 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
       ref,
       () => ({
         onSubmit: () => replaceItemsAndCloseSheet(musicItems),
+        getMusicItems: () => {
+          console.log(musicItems);
+          return musicItems;
+        },
       }),
       [musicItems, replaceItemsAndCloseSheet]
     );
@@ -196,7 +204,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
     return (
       <>
         <View style={styles.headerText}>
-          <StyledText>🎬 Your go-to binge list</StyledText>
+          <StyledText>🎵 Who’s in your playlist?</StyledText>
           <StyledText style={styles.extraMetaText}>
             {musicItems.size} of {ITEMS_MAX_COUNT} added
           </StyledText>
@@ -219,7 +227,9 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
           screenName="artists"
           onAdd={addArtist}
         />
-        <SpotifyContainer onPress={() => promptAsync()} />
+        <Show when={!!isSpotifyConnectEnabled}>
+          <SpotifyContainer onPress={() => promptAsync()} />
+        </Show>
       </>
     );
   }

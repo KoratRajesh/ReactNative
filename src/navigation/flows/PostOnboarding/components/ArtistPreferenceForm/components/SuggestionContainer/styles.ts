@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: dimensions[3],
     flexDirection: 'column',
     gap: dimensions[4],
-    paddingBottom: dimensions[4],
+    paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[3],
     paddingTop: dimensions[3],
   },

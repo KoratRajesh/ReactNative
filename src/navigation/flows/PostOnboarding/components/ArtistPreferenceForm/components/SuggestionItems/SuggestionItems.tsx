@@ -1,23 +1,41 @@
 import { PlusIcon, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { ItemRowProps } from './types';
 import styles from './styles';
 
 const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
+  const [isImageLoadedArray, setIsImageLoadedArray] = useState(
+    Array(items.length).fill(false)
+  );
   const renderedItems: ReactNode[] = [];
-  items.forEach((item) => {
+  items.forEach((item, index) => {
     const onClickItem = () => {
       onClick(item);
     };
+    const onImageLoad = () => {
+      setIsImageLoadedArray((prevArray) => {
+        const newArray = [...prevArray];
+        newArray[index] = true;
+        return newArray;
+      });
+    };
+
+    const placeholderURI =
+      'https://res.cloudinary.com/schmooze/image/upload/v1696354318/app-assets/Loading_a428hj.png';
+
+    const imgSource = isImageLoadedArray[index]
+      ? item.thumbnailUrl
+      : placeholderURI;
     renderedItems.push(
       <View key={item.externalId} style={styles.rowItem}>
         <Pressable style={styles.rowItemImage} onPress={onClickItem}>
           <FastImage
-            source={{ uri: item.thumbnailUrl }}
+            source={{ uri: imgSource }}
             style={{ aspectRatio: 0.7, width: '100%', borderRadius: 6 }}
+            onLoad={onImageLoad}
           />
           <StyledText numberOfLines={1} variant="c1-m">
             {item.name}

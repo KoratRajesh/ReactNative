@@ -23,6 +23,7 @@ interface Init_Raw {
   ugc_terms_and_conditions: UgcTermsAndCondition[];
   user_app_config: UserAppConfig;
   is_referral_flow_enabled: boolean;
+  is_spotify_connect_enabled: boolean;
   suggested_interests: {
     artists: ArtistRaw[];
     watchlist: WatchlistItemRaw[];

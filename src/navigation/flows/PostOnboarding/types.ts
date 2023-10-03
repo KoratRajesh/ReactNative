@@ -104,6 +104,8 @@ type PostOnboardingFlowStackParamList = {
   LocationBlocker: undefined;
   PersonalSettings: undefined;
   ReactToMatch: { item: MatchProfile; indexOfMatch: number };
+  EditArtistPreferences: undefined;
+  EditWatchlistPreferences: undefined;
 };
 
 export { PostOnboardingFlowRoutes };

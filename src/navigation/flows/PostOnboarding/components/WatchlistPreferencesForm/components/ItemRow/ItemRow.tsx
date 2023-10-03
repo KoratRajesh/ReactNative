@@ -33,7 +33,7 @@ const ItemRow = ({ items, maxItemsCount, onRemove }: ItemRowProps) => {
       <View key={`empty-${index + items.size}`} style={styles.emptyRowItem}>
         <FastImage
           source={require('@assets/images/user-profile-edit-screen/empty-movie.webp')}
-          style={{ height: dimensions[4], width: dimensions[4] }}
+          style={{ height: dimensions[5], width: dimensions[5] }}
         />
       </View>
     );

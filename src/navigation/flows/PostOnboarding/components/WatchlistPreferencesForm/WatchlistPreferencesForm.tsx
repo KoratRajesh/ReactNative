@@ -132,6 +132,7 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
       ref,
       () => ({
         onSubmit: () => onPressContinue(musicItems),
+        getWatchlistItems: () => musicItems,
       }),
       [musicItems, onPressContinue]
     );

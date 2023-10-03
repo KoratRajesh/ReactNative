@@ -37,6 +37,18 @@ const UserProfileScreen = () => {
         name="UserProfileEdit"
         options={{ presentation: 'containedModal' }}
       />
+
+      {/* <UserProfileScreenStack.Screen
+        component={EditArtistPreferencesScreen}
+        name="EditArtistPreferences"
+      /> */}
+
+      {/* <UserProfileScreenStack.Screen
+        component={EditWatchlistPreferencesScreen}
+        name="EditWatchlistPreferences"
+        options={{ presentation: 'containedModal' }}
+      /> */}
+
       <UserProfileScreenStack.Screen
         component={UserProfileBookmarksScreen}
         name="UserProfileBookmarks"

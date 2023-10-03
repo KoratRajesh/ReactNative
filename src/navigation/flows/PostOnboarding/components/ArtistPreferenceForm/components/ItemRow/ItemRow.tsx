@@ -32,8 +32,8 @@ const ItemRow = ({ items, maxItemsCount, onRemove }: ItemRowProps) => {
     renderedItems.push(
       <View key={`empty-${index + items.size}`} style={styles.emptyRowItem}>
         <FastImage
-          source={require('@assets/images/user-profile-edit-screen/empty-music.webp')}
-          style={{ height: dimensions[4], width: dimensions[4] }}
+          source={require('@assets/images/user-profile-edit-screen/music.webp')}
+          style={{ height: dimensions[4], width: dimensions[4], opacity: 0.8 }}
         />
       </View>
     );
