@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 
 import { ShuffleIcon, StyledText, TopNavIconButton } from '@components';
 import { colors } from '@foundation';
@@ -32,6 +32,7 @@ const SuggestionContainer = ({ onAdd, items }: Props) => {
   if (!watchList) return null;
 
   const handleShuffle = () => {
+    Keyboard.dismiss();
     const newStartIndex = (startIndex + itemsPerPage) % watchList.length;
     const newEndIndex = newStartIndex + itemsPerPage;
     setStartIndex(newStartIndex);

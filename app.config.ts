@@ -261,7 +261,7 @@ const config: ExpoConfig = {
       oneLinkId: 'q0DU',
     },
     spotifyKets: {
-      clientId: '035ddb3d35ac42dfbf2d42e3de76b51d',
+      clientId: '381591b000874ffc8027752197621f5e',
       clientSecret: '41ae5cbc044945648105b997ddd060b6',
     },
     appsFlyerOptions: {

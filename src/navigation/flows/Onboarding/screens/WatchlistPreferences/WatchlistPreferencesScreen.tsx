@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
@@ -21,15 +21,13 @@ import { UnregisteredWatchlistItem, UserProfile } from '@types';
 import { useEffect, useReducer, useState } from 'react';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import { useUserDetailsMutation, useUserDetailsQuery, useAuth } from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import Toast from 'react-native-toast-message';
 
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
 
 const ArtistPreferencesScreen = ({ navigation }: Props) => {
-  const authToken = useAuth((auth) => auth.token);
-  console.log(authToken);
   const { top } = useSafeAreaInsets();
   const [loading, setLoading] = useState(false);
   const queryClient = useQueryClient();
@@ -39,7 +37,6 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
       if (oldData?.watchlist) {
         dispatch({ action: 'RE_INITIALIZE', list: oldData.watchlist });
       }
-
       Toast.show({
         text1: 'Failed to save artists. Please try again later.',
         type: 'warning',
@@ -132,6 +129,7 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
   };
 
   const removeArtist = (item: UnregisteredWatchlistItem) => {
+    Keyboard.dismiss();
     dispatch({ item, action: 'REMOVE' });
   };
 

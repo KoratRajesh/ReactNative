@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 
 import { ShuffleIcon, StyledText, TopNavIconButton } from '@components';
 import { colors } from '@foundation';
@@ -32,6 +32,7 @@ const SuggestionContainer = ({ onAdd, items }: Props) => {
   if (!artists) return null;
 
   const handleShuffle = () => {
+    Keyboard.dismiss();
     const newStartIndex = (startIndex + artistsPerPage) % artists.length;
     const newEndIndex = newStartIndex + artistsPerPage;
     setStartIndex(newStartIndex);
@@ -76,7 +77,7 @@ const SuggestionContainer = ({ onAdd, items }: Props) => {
       </View>
       <View style={styles.suggestionBody}>
         <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
-          Select movies/shows you like
+          Select artists you like
         </StyledText>
         <SuggestionItems
           items={currentArtists}

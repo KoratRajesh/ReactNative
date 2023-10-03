@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { Keyboard, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, dimensions } from '@foundation';
@@ -32,6 +32,7 @@ import * as AuthSession from 'expo-auth-session';
 
 import Constants from 'expo-constants';
 import { useAuthorizeSpotifyMutation } from '@hooks';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const discovery = {
   authorizationEndpoint: 'https://accounts.spotify.com/authorize',
@@ -43,14 +44,19 @@ const ITEMS_MAX_COUNT: number =
 const spotifyKeys = Constants.expoConfig?.extra?.spotifyKets;
 
 const ArtistPreferencesScreen = ({ navigation }: Props) => {
+  console.log('component re render');
   const { mutate: authorizeSpotifyMutation } = useAuthorizeSpotifyMutation({
     onSuccess: (data) => {
-      setAccessToken(data.data.accessToken);
+      primitiveStorage.set(
+        MetaInfoStorageKeys.SpotifyToken,
+        data.data.accessToken
+      );
     },
   });
-  const [accessToken, setAccessToken] = useState('');
-  const { data: artists } = useFetchTopArtists({ accessToken });
-  console.log({ artists });
+
+  const { data: spotifyArtists } = useFetchTopArtists({});
+  console.log(spotifyArtists);
+  // AuthSession.startAsync()
   const { clientId } = spotifyKeys;
   const [request, response, promptAsync] = AuthSession.useAuthRequest(
     {
@@ -72,6 +78,7 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
     discovery
   );
   useEffect(() => {
+    console.log('reached effect');
     if (response?.type === 'success' && request?.codeVerifier) {
       const { code } = response.params;
       authorizeSpotifyMutation({
@@ -171,6 +178,7 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
   };
 
   const removeArtist = (item: UnregisteredArtist) => {
+    Keyboard.dismiss();
     dispatch({ item, action: 'REMOVE' });
   };
 
@@ -220,7 +228,7 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
                 source={require('@images/common/Spotify.webp')}
                 style={styles.spotifyIcon}
               />
-              <StyledText>Add more artists</StyledText>
+              <StyledText>Add via Spotify</StyledText>
             </View>
             <ArrowIcon color={colors.steelBlue} />
           </Pressable>

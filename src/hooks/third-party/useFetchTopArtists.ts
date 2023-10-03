@@ -5,6 +5,7 @@ import { useAuth, useSignInStatus } from '../auth';
 
 import { fetchTopArtists } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -16,14 +17,14 @@ type BaseOptions = Omit<
   'queryKey' | 'queryFn' | 'select'
 >;
 
-interface Options extends BaseOptions {
-  accessToken: string;
-}
-
-const useFetchTpArtists = ({ accessToken, onError, ...options }: Options) => {
+const useFetchTpArtists = ({ onError, ...options }: BaseOptions) => {
   const authToken = useAuth((auth) => auth.token);
+
   const { isSignedIn } = useSignInStatus();
-  console.log({ isSignedIn, accessToken });
+  const accessToken =
+    primitiveStorage.getString(MetaInfoStorageKeys.SpotifyToken) ?? '';
+
+  console.log(isSignedIn, accessToken);
 
   const useFetchTpArtists = useQuery({
     queryKey: QueryKeyGenerator.SpotifyTopArtists(),
@@ -43,7 +44,10 @@ const useFetchTpArtists = ({ accessToken, onError, ...options }: Options) => {
     enabled: isSignedIn && accessToken.length > 0,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
+    keepPreviousData: true,
     retry: REQUEST_RETRY_COUNT,
+    staleTime: Infinity,
+    cacheTime: Infinity,
     onError: (error) => {
       if (onError) {
         onError(error);
