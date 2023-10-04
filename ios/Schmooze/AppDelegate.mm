@@ -20,8 +20,32 @@
   self.initialProps = @{};
   [[WebEngage sharedInstance] application:application
             didFinishLaunchingWithOptions:launchOptions];
+  if (@available(iOS 10.0, *)) {
+  [UNUserNotificationCenter currentNotificationCenter].delegate = (id<UNUserNotificationCenterDelegate>) self;
+}
   return [super application:application didFinishLaunchingWithOptions:launchOptions];
 }
+// - (void)userNotificationCenter:(UNUserNotificationCenter *)center
+//        willPresentNotification:(UNNotification *)notification
+//          withCompletionHandler:(void (^)(UNNotificationPresentationOptions))completionHandler{
+    
+//     NSLog(@"center: %@, notification: %@", center, notification);
+    
+//     [WEGManualIntegration userNotificationCenter:center willPresentNotification:notification];
+    
+//     completionHandler(UNNotificationPresentationOptionAlert | UNNotificationPresentationOptionSound | UNNotificationPresentationOptionBadge);
+// }
+
+m// - (void)userNotificationCenter:(UNUserNotificationCenter *)center
+// didReceiveNotificationResponse:(UNNotificationResponse *)response
+//          withCompletionHandler:(void (^)(void))completionHandler {
+    
+//     NSLog(@"center: %@, response: %@", center, response);
+    
+//     [WEGManualIntegration userNotificationCenter:center didReceiveNotificationResponse:response];
+    
+//     completionHandler();
+// }
 
 - (NSURL *)sourceURLForBridge:(RCTBridge *)bridge
 {
