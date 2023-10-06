@@ -12,7 +12,7 @@ import { dimensions } from '@foundation';
 
 import type { Props, TileProps } from './types';
 
-const BottomSheetSearchBar = ({ selectedItems, onAdd }: Props) => {
+const BottomSheetSearch = ({ selectedItems, onAdd }: Props) => {
   const [searchTerm, setSearchTerm] = useState('');
   const isSearchTermNotEmpty = searchTerm.length > 0;
 
@@ -90,4 +90,4 @@ const Tile = ({ name, posterUrl, onPress }: TileProps) => {
   );
 };
 
-export default BottomSheetSearchBar;
+export default BottomSheetSearch;
