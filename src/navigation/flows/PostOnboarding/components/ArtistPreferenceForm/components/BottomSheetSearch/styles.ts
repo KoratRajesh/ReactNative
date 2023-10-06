@@ -8,12 +8,21 @@ const styles = StyleSheet.create({
     height: stroke['md'],
     width: '100%',
   },
+
   searchMenuWrapper: {
     backgroundColor: colors.white,
     borderRadius: dimensions[4],
-    maxHeight: dimensions[72],
+    left: 0,
+    maxHeight: dimensions[64],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[1],
+    position: 'absolute',
+    right: 0,
+    top: -dimensions[5],
+  },
+  searchResultsWrapper: {
+    position: 'relative',
+    zIndex: 2,
   },
   selectedButton: {
     alignContent: 'center',

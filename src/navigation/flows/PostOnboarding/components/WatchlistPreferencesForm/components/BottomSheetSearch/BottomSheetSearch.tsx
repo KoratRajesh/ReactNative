@@ -52,12 +52,14 @@ const BottomSheetSearch = ({ selectedItems, onAdd }: Props) => {
         onChangeText={setSearchTerm}
       />
       <Show when={isSearchResultsVisible}>
-        <View style={styles.searchMenuWrapper}>
-          <FlatList
-            data={artistList}
-            renderItem={renderItem}
-            showsVerticalScrollIndicator={false}
-          />
+        <View style={styles.searchResultsWrapper}>
+          <View style={styles.searchMenuWrapper}>
+            <FlatList
+              data={artistList}
+              renderItem={renderItem}
+              showsVerticalScrollIndicator={false}
+            />
+          </View>
         </View>
       </Show>
     </>

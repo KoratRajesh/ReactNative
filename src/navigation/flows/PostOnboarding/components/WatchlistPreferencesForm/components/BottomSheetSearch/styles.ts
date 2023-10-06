@@ -12,12 +12,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: dimensions[4],
     left: 0,
-    maxHeight: dimensions[72],
+    maxHeight: dimensions[64],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[1],
-    position: 'relative',
+    position: 'absolute',
     right: 0,
     top: -dimensions[5],
+  },
+  searchResultsWrapper: {
+    position: 'relative',
     zIndex: 2,
   },
   selectedButton: {

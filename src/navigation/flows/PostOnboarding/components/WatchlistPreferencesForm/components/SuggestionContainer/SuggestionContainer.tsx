@@ -55,7 +55,7 @@ const SuggestionContainer = ({ onAdd, items }: Props) => {
 
   const showWarningToast = useCallback(() => {
     Toast.show({
-      text1: 'You have already added the maximum number of movies',
+      text1: `You have already added ${itemsPerPage} movies`,
       type: 'warningToast',
     });
   }, []);
