@@ -71,6 +71,7 @@ const EditWatchlistPreferencesScreen = ({ navigation }) => {
         </View>
         <WatchlistPreferencesForm
           ref={watchlistRef}
+          flow="edit-profile"
           onSuccess={onUploadSuccess}
         />
       </View>

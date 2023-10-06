@@ -28,7 +28,7 @@ const BottomSheetSearchBar = ({ selectedItems, onAdd }: Props) => {
   const renderItem = useCallback(
     ({ item }) => {
       const addMediaItemAndCloseMenu = () => {
-        onAdd(item);
+        onAdd({ ...item, selectedFrom: 'search' });
         searchBarRef.current?.clear();
       };
 
@@ -66,9 +66,15 @@ const BottomSheetSearchBar = ({ selectedItems, onAdd }: Props) => {
   );
 };
 
-const Tile = ({ name, posterUrl, onPress }: TileProps) => {
+const Tile = ({ name, posterUrl, onPress, isSelected }: TileProps) => {
+  const onActualPress = () => {
+    console.log('touched');
+    if (onPress) {
+      onPress();
+    }
+  };
   return (
-    <Pressable style={styles.tile} onPress={onPress}>
+    <Pressable style={styles.tile} onPress={onActualPress}>
       <FastImage
         resizeMode="cover"
         source={{ uri: posterUrl, cache: 'immutable' }}
@@ -82,7 +88,11 @@ const Tile = ({ name, posterUrl, onPress }: TileProps) => {
       </View>
       <FastImage
         resizeMode="contain"
-        source={require('@assets/images/common/add-button-icon.webp')}
+        source={
+          isSelected
+            ? require('@images/common/GreenTick.webp')
+            : require('@assets/images/common/add-button-icon.webp')
+        }
         style={{
           aspectRatio: 1,
           width: dimensions[6],

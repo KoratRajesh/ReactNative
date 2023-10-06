@@ -28,6 +28,7 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
     );
     const [listToRender, setListToRender] = useState<Array<WatchlistCopy>>([]);
     const [displayIndex, setDisplayIndex] = useState(itemsPerPage);
+    const [shuffleClickCount, setShuffleClickCount] = useState(0);
 
     const setInitialState = useCallback(() => {
       // set inital state so that the list never looks empty
@@ -52,6 +53,7 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
      * @returns {void}
      */
     const shuffleItems = () => {
+      setShuffleClickCount((prevCount) => prevCount + 1);
       Keyboard.dismiss();
 
       // Calculate the new index by adding 4 to the display index
@@ -76,6 +78,34 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
       });
     }, []);
 
+    const updateSelectedState = useCallback(
+      (clickedItem: WatchlistCopy, updatedState: boolean) => {
+        const updatedListToRender = listToRender.map((movie) => {
+          if (movie.externalId === clickedItem.externalId) {
+            return {
+              ...movie,
+              isSelected: updatedState,
+            };
+          } else {
+            return movie;
+          }
+        });
+        const updatedArtistsCopy = watchListCopy.map((movie) => {
+          if (movie.externalId === clickedItem.externalId) {
+            return {
+              ...movie,
+              isSelected: updatedState,
+            };
+          } else {
+            return movie;
+          }
+        });
+        setWatchListCopy(updatedArtistsCopy);
+        setListToRender(updatedListToRender);
+      },
+      [listToRender, watchListCopy]
+    );
+
     const onClick = (clickedItem: WatchlistCopy) => {
       const musicKeysMap = Array.from(items.keys());
       if (musicKeysMap.includes(clickedItem.externalId)) {
@@ -86,33 +116,14 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
         showWarningToast();
         return;
       }
-      const updatedListToRender = listToRender.map((movie) => {
-        if (movie.externalId === clickedItem.externalId) {
-          return {
-            ...movie,
-            isSelected: true,
-          };
-        } else {
-          return movie;
-        }
-      });
-      setListToRender(updatedListToRender);
-      onAdd(clickedItem);
+      updateSelectedState(clickedItem, true);
+      onAdd({ ...clickedItem, selectedFrom: 'suggestion' });
     };
     useImperativeHandle(ref, () => ({
       onRemoveItem: (item: WatchlistCopy) => {
-        const updatedListToRender = listToRender.map((movie) => {
-          if (movie.externalId === item.externalId) {
-            return {
-              ...movie,
-              isSelected: false,
-            };
-          } else {
-            return movie;
-          }
-        });
-        setListToRender(updatedListToRender);
+        updateSelectedState(item, false);
       },
+      shuffleCount: shuffleClickCount,
     }));
 
     return (

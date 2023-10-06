@@ -28,7 +28,7 @@ const BottomSheetSearch = ({ selectedItems, onAdd }: Props) => {
   const renderItem = useCallback(
     ({ item }) => {
       const addMediaItemAndCloseMenu = () => {
-        onAdd(item);
+        onAdd({ ...item, selectedFrom: 'search' });
         searchBarRef.current?.clear();
       };
 

@@ -1,14 +1,15 @@
-import type { Artist, UnregisteredArtist } from '@types';
+import type { Artist } from '@types';
+import { ArtistItem } from '../../types';
 
 export interface Props {
-  initialItems: Map<string, UnregisteredArtist>;
+  initialItems: Map<string, ArtistItem>;
   maxItemsCount: number;
-  onAdd: (item: UnregisteredArtist) => void;
-  onRemove: (item: UnregisteredArtist) => void;
+  onAdd: (item: ArtistItem) => void;
+  onRemove: (item: ArtistItem) => void;
 }
 
 export interface ItemRowProps {
-  items: Map<string, UnregisteredArtist>;
+  items: Map<string, ArtistItem>;
   maxItemsCount: number;
   onRemove: (item: Artist) => void;
 }

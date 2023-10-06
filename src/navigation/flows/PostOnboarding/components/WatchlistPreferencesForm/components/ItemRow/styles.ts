@@ -8,7 +8,7 @@ const ROW_ITEM_CARD_RADIUS = borderRadii['xs'];
 const styles = StyleSheet.create({
   emptyRowItem: {
     alignItems: 'center',
-    aspectRatio: 75 / 104,
+    aspectRatio: 1 / 1.5,
     backgroundColor: colors.paleBlue,
     borderColor: colors.blueB1,
     borderRadius: ROW_ITEM_CARD_RADIUS,
@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
   },
   rowItem: {
-    aspectRatio: 75 / 104,
+    aspectRatio: 1 / 1.5,
     borderRadius: ROW_ITEM_CARD_RADIUS,
     flex: 1,
     position: 'relative',
@@ -40,6 +40,7 @@ const styles = StyleSheet.create({
     width: dimensions[4],
   },
   rowItemImage: {
+    aspectRatio: 1 / 1.5,
     borderRadius: ROW_ITEM_CARD_RADIUS - ROW_ITEM_CARD_PADDING,
     height: '100%',
     overflow: 'hidden',

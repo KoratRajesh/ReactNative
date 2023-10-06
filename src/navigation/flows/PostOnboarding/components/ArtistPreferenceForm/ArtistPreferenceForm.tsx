@@ -25,7 +25,7 @@ import {
   useFetchInitData,
 } from '@hooks';
 
-import { UnregisteredArtist, UserProfile } from '@types';
+import { UserProfile } from '@types';
 import { Show, StyledText } from '@components';
 import { QueryKeyGenerator } from '@utils';
 
@@ -37,8 +37,9 @@ import {
   InterestReducerState,
 } from '@navigation/flows/Onboarding/utils/interestReducer';
 
-import type { ArtistPreferenceRef, Props } from './types';
+import type { ArtistPreferenceRef, Props, ArtistItem } from './types';
 import { SuggestionRef } from './components/SuggestionContainer/types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const discovery = {
   authorizationEndpoint: 'https://accounts.spotify.com/authorize',
@@ -50,7 +51,7 @@ const ITEMS_MAX_COUNT: number =
 const spotifyKeys = Constants.expoConfig?.extra?.spotifyKets;
 
 const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
-  ({ onSuccess }, ref) => {
+  ({ onSuccess, flow }, ref) => {
     const { data: isSpotifyConnectEnabled } = useFetchInitData({
       select: (data) => data.isSpotifyConnectEnabled,
     });
@@ -99,10 +100,50 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
     }, [response, request, authorizeSpotifyMutation]);
     const queryClient = useQueryClient();
 
+    const [{ items: musicItems }, dispatch] = useReducer(
+      (
+        state: InterestReducerState<ArtistItem>,
+        payload: InterestReducerPayload<ArtistItem>
+      ) => interestReducer<ArtistItem>(state, payload),
+      { items: new Map() }
+    );
+
+    const onSuccessMutation = useCallback(() => {
+      if (onSuccess) {
+        onSuccess();
+        const artists: {
+          externalId: string;
+          selectedFrom: 'search' | 'initial' | 'suggestion';
+        }[] = [];
+        musicItems.forEach((value) => {
+          artists.push({
+            externalId: value.externalId,
+            selectedFrom: value.selectedFrom,
+          });
+        });
+        AnalyticsManager.logEvent({
+          eventType:
+            flow == 'onboarding'
+              ? EventEnum.OnboardingPlaylist
+              : EventEnum.EditProfilePlaylist,
+          eventName:
+            flow == 'onboarding' ? 'Artist continue button' : 'Save button',
+          properties: {
+            artistList: artists,
+            shuffleClickCount: suggestionRef.current?.shuffleCount,
+          },
+        });
+      }
+    }, [flow, musicItems, onSuccess]);
+
     const { mutate } = useUserDetailsMutation({
       onError: (_, __, oldData) => {
         if (oldData?.artists) {
-          dispatch({ action: 'RE_INITIALIZE', list: oldData.artists });
+          const list: ArtistItem[] = [];
+          oldData.artists.forEach((item) => {
+            list.push({ ...item, selectedFrom: 'initial' });
+          });
+          dispatch({ action: 'RE_INITIALIZE', list });
         }
 
         Toast.show({
@@ -111,21 +152,12 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
         });
       },
       onSuccess: () => {
-        if (onSuccess) {
-          onSuccess();
-        }
+        onSuccessMutation();
       },
     });
 
-    const [{ items: musicItems }, dispatch] = useReducer(
-      (
-        state: InterestReducerState<UnregisteredArtist>,
-        payload: InterestReducerPayload<UnregisteredArtist>
-      ) => interestReducer<UnregisteredArtist>(state, payload),
-      { items: new Map() }
-    );
     const updateOnServer = useCallback(
-      (artistsDataMap: Map<string, UnregisteredArtist>) => {
+      (artistsDataMap: Map<string, ArtistItem>) => {
         /**
          * TODO: Enable passing the array of artists to mutation and move all this logic
          * inside the mutation hook.
@@ -164,7 +196,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
     );
 
     const replaceItemsAndCloseSheet = useCallback(
-      (items: Map<string, UnregisteredArtist>) => {
+      (items: Map<string, ArtistItem>) => {
         console.log('replacing items');
         dispatch({
           items,
@@ -179,11 +211,11 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
       notifyOnChangeProps: ['data'],
     });
 
-    const addArtist = (item: UnregisteredArtist) => {
+    const addArtist = (item: ArtistItem) => {
       dispatch({ item, action: 'ADD' });
     };
 
-    const removeArtist = (item: UnregisteredArtist) => {
+    const removeArtist = (item: ArtistItem) => {
       Keyboard.dismiss();
       dispatch({ item, action: 'REMOVE' });
       suggestionRef.current?.onRemoveItem({ ...item, isSelected: false });
@@ -203,7 +235,11 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
 
     useEffect(() => {
       if (artistList) {
-        dispatch({ action: 'INITIALIZE', list: artistList });
+        const list: ArtistItem[] = [];
+        artistList.forEach((item) => {
+          list.push({ ...item, selectedFrom: 'initial' });
+        });
+        dispatch({ action: 'INITIALIZE', list });
       }
     }, [artistList]);
 
@@ -215,28 +251,30 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
             {musicItems.size} of {ITEMS_MAX_COUNT} added
           </StyledText>
         </View>
-        <SearchArtists
-          initialItems={musicItems}
-          maxItemsCount={ITEMS_MAX_COUNT}
-          onAdd={addArtist}
-          onRemove={removeArtist}
-        />
-        <View style={styles.dividerWrapper}>
-          <View style={styles.divider} />
-          <StyledText style={styles.dividerText} variant="b2-m">
-            or
-          </StyledText>
-          <View style={styles.divider} />
+        <View style={{ gap: 32 }}>
+          <SearchArtists
+            initialItems={musicItems}
+            maxItemsCount={ITEMS_MAX_COUNT}
+            onAdd={addArtist}
+            onRemove={removeArtist}
+          />
+          <View style={styles.dividerWrapper}>
+            <View style={styles.divider} />
+            <StyledText style={styles.dividerText} variant="b2-m">
+              or
+            </StyledText>
+            <View style={styles.divider} />
+          </View>
+          <SuggestionContainer
+            ref={suggestionRef}
+            items={musicItems}
+            screenName="artists"
+            onAdd={addArtist}
+          />
+          <Show when={!!isSpotifyConnectEnabled}>
+            <SpotifyContainer onPress={() => promptAsync()} />
+          </Show>
         </View>
-        <SuggestionContainer
-          ref={suggestionRef}
-          items={musicItems}
-          screenName="artists"
-          onAdd={addArtist}
-        />
-        <Show when={!!isSpotifyConnectEnabled}>
-          <SpotifyContainer onPress={() => promptAsync()} />
-        </Show>
       </>
     );
   }

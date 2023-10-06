@@ -1,8 +1,8 @@
-import type { UnregisteredArtist } from '@types';
+import { ArtistItem } from '../../types';
 
 export interface Props {
-  selectedItems: Map<string, UnregisteredArtist>;
-  onAdd: (mediaItem: UnregisteredArtist) => void;
+  selectedItems: Map<string, ArtistItem>;
+  onAdd: (mediaItem: ArtistItem) => void;
 }
 
 export interface TileProps {

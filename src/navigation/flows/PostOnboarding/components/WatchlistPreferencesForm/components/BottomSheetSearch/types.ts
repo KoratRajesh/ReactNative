@@ -1,8 +1,8 @@
-import type { UnregisteredWatchlistItem } from '@types';
+import { WatchlistItem } from '../../types';
 
 export interface Props {
-  selectedItems: Map<number, UnregisteredWatchlistItem>;
-  onAdd: (mediaItem: UnregisteredWatchlistItem) => void;
+  selectedItems: Map<number, WatchlistItem>;
+  onAdd: (mediaItem: WatchlistItem) => void;
 }
 
 export interface TileProps {

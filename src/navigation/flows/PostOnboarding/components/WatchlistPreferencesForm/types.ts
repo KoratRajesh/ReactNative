@@ -5,6 +5,11 @@ export type WatchlistPreferenceRef = {
   getWatchlistItems: () => Map<number, UnregisteredWatchlistItem>;
 };
 
+export type WatchlistItem = UnregisteredWatchlistItem & {
+  selectedFrom: 'search' | 'suggestion' | 'initial';
+};
+
 export type Props = {
   onSuccess?: () => void;
+  flow: string;
 };

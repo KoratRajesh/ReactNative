@@ -19,11 +19,9 @@ const ItemRow = ({ items, maxItemsCount, onRemove }: ItemRowProps) => {
           style={styles.rowItemImage}
         />
 
-        <View style={styles.rowItemIconButton}>
-          <Pressable onPress={removeItem}>
-            <CrossIcon color={colors.white} size={dimensions[4]} />
-          </Pressable>
-        </View>
+        <Pressable style={styles.rowItemIconButton} onPress={removeItem}>
+          <CrossIcon color={colors.white} size={dimensions[4]} />
+        </Pressable>
       </View>
     );
   });

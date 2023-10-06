@@ -25,6 +25,8 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
     });
     const [artistsCopy, setArtistsCopy] = useState<Array<ArtistsCopy>>([]);
     const [listToRender, setListToRender] = useState<Array<ArtistsCopy>>([]);
+    const [shuffleClickCount, setShuffleClickCount] = useState(0);
+
     const [displayIndex, setDisplayIndex] = useState(itemsPerPage);
 
     const setInitialState = useCallback(() => {
@@ -50,6 +52,7 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
      * @returns {void}
      */
     const shuffleItems = () => {
+      setShuffleClickCount((prevCount) => prevCount + 1);
       Keyboard.dismiss();
 
       // Calculate the new index by adding 4 to the display index
@@ -73,57 +76,35 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
         type: 'warningToast',
       });
     }, []);
-    /*
-  const onClickArtist = (clickedItem) => {
-    // Check if the maximum number of items has already been reached
-    if (items.size >= itemsPerPage) {
-      showWarningToast();
-      return;
-    }
 
-    // Find the index of the clicked item in listToRender
-    const indexToReplace = listToRender.findIndex(
-      (item) => item.externalId === clickedItem.externalId
+    const updateSelectedState = useCallback(
+      (clickedItem: ArtistsCopy, updatedState: boolean) => {
+        const updatedListToRender = listToRender.map((movie) => {
+          if (movie.externalId === clickedItem.externalId) {
+            return {
+              ...movie,
+              isSelected: updatedState,
+            };
+          } else {
+            return movie;
+          }
+        });
+        const updatedArtistsCopy = artistsCopy.map((movie) => {
+          if (movie.externalId === clickedItem.externalId) {
+            return {
+              ...movie,
+              isSelected: updatedState,
+            };
+          } else {
+            return movie;
+          }
+        });
+        setArtistsCopy(updatedArtistsCopy);
+        setListToRender(updatedListToRender);
+      },
+      [artistsCopy, listToRender]
     );
 
-    // Create an array of valid replacement candidates
-    const validReplacements = artistsCopy.filter((item, index) => {
-      const isInRange =
-        index < indexToReplace - itemsPerPage ||
-        index > indexToReplace + itemsPerPage;
-      return isInRange && item.externalId !== clickedItem.externalId;
-    });
-
-    // Ensure there are valid replacements available (just a null check)
-    if (validReplacements.length === 0) {
-      Toast.show({
-        text1: 'No valid replacements available',
-        type: 'warningToast',
-      });
-      return;
-    }
-
-    // Randomly select a replacement item
-    const randomReplacement =
-      validReplacements[Math.floor(Math.random() * validReplacements.length)];
-
-    // Update listToRender and artistsCopy with the new items
-    const updatedListToRender = [...listToRender];
-    const updatedWatchListCopy = [...artistsCopy];
-
-    updatedListToRender[indexToReplace] = randomReplacement;
-    const indexToReplaceInWatchListCopy = updatedWatchListCopy.findIndex(
-      (item) => item.externalId === randomReplacement.externalId
-    );
-    updatedWatchListCopy[indexToReplaceInWatchListCopy] = clickedItem;
-
-    setListToRender(updatedListToRender);
-    setArtistsCopy(updatedWatchListCopy);
-
-    // Call onAdd to handle the selected item
-    onAdd(clickedItem);
-  };
-*/
     const onClick = (clickedItem: ArtistsCopy) => {
       const musicKeysMap = Array.from(items.keys());
       if (musicKeysMap.includes(clickedItem.externalId)) {
@@ -134,33 +115,14 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
         showWarningToast();
         return;
       }
-      const updatedListToRender = listToRender.map((movie) => {
-        if (movie.externalId === clickedItem.externalId) {
-          return {
-            ...movie,
-            isSelected: true,
-          };
-        } else {
-          return movie;
-        }
-      });
-      setListToRender(updatedListToRender);
-      onAdd(clickedItem);
+      updateSelectedState(clickedItem, true);
+      onAdd({ ...clickedItem, selectedFrom: 'suggestion' });
     };
     useImperativeHandle(ref, () => ({
       onRemoveItem: (item: ArtistsCopy) => {
-        const updatedListToRender = listToRender.map((movie) => {
-          if (movie.externalId === item.externalId) {
-            return {
-              ...movie,
-              isSelected: false,
-            };
-          } else {
-            return movie;
-          }
-        });
-        setListToRender(updatedListToRender);
+        updateSelectedState(item, false);
       },
+      shuffleCount: shuffleClickCount,
     }));
 
     return (

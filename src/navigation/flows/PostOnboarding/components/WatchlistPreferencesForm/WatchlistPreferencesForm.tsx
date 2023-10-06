@@ -3,7 +3,7 @@ import { Keyboard, View } from 'react-native';
 import { StyledText } from '@components';
 import styles from './styles';
 import Constants from 'expo-constants';
-import { UnregisteredWatchlistItem, UserProfile } from '@types';
+import { UserProfile } from '@types';
 import { interestReducer } from '@navigation/flows/Onboarding/utils';
 import {
   InterestReducerPayload,
@@ -21,20 +21,62 @@ import Toast from 'react-native-toast-message';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import type { Props, WatchlistPreferenceRef } from './types';
+import type { Props, WatchlistItem, WatchlistPreferenceRef } from './types';
 import { SearchArtists, SuggestionContainer } from './components';
 import { SuggestionRef } from './components/SuggestionContainer/types';
+import { AnalyticsManager, EventEnum } from '@managers';
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
 
 const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
-  ({ onSuccess }, ref) => {
+  ({ onSuccess, flow }, ref) => {
     const queryClient = useQueryClient();
     const suggestionRef = useRef<SuggestionRef>(null);
+
+    const [{ items: musicItems }, dispatch] = useReducer(
+      (
+        state: InterestReducerState<WatchlistItem>,
+        payload: InterestReducerPayload<WatchlistItem>
+      ) => interestReducer<WatchlistItem>(state, payload),
+      { items: new Map() }
+    );
+
+    const onSuccessMutation = useCallback(() => {
+      if (onSuccess) {
+        onSuccess();
+        const watchList: {
+          externalId: number;
+          selectedFrom: 'search' | 'initial' | 'suggestion';
+        }[] = [];
+        musicItems.forEach((value) => {
+          watchList.push({
+            externalId: value.externalId,
+            selectedFrom: value.selectedFrom,
+          });
+        });
+        AnalyticsManager.logEvent({
+          eventType:
+            flow == 'onboarding'
+              ? EventEnum.OnboardingBingelist
+              : EventEnum.EditProfileBingelist,
+          eventName:
+            flow == 'onboarding' ? 'Bingelist continue button' : 'Save button',
+          properties: {
+            watchList,
+            shuffleClickCount: suggestionRef.current?.shuffleCount,
+          },
+        });
+      }
+    }, [musicItems, onSuccess, flow]);
+
     const { mutate } = useUserDetailsMutation({
       onError: (_, __, oldData) => {
         if (oldData?.watchlist) {
-          dispatch({ action: 'RE_INITIALIZE', list: oldData.watchlist });
+          const list: WatchlistItem[] = [];
+          oldData.watchlist.forEach((item) => {
+            list.push({ ...item, selectedFrom: 'initial' });
+          });
+          dispatch({ action: 'RE_INITIALIZE', list });
         }
         Toast.show({
           text1: 'Failed to save artists. Please try again later.',
@@ -42,21 +84,12 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
         });
       },
       onSuccess: () => {
-        if (onSuccess) {
-          onSuccess();
-        }
+        onSuccessMutation();
       },
     });
 
-    const [{ items: musicItems }, dispatch] = useReducer(
-      (
-        state: InterestReducerState<UnregisteredWatchlistItem>,
-        payload: InterestReducerPayload<UnregisteredWatchlistItem>
-      ) => interestReducer<UnregisteredWatchlistItem>(state, payload),
-      { items: new Map() }
-    );
     const updateOnServer = useCallback(
-      (watchlistDataMap: Map<number, UnregisteredWatchlistItem>) => {
+      (watchlistDataMap: Map<number, WatchlistItem>) => {
         const watchlistItemList: {
           externalId: number;
           type: string;
@@ -101,7 +134,7 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
     );
 
     const onPressContinue = useCallback(
-      (items: Map<number, UnregisteredWatchlistItem>) => {
+      (items: Map<number, WatchlistItem>) => {
         dispatch({
           items,
           action: 'REPLACE_ALL',
@@ -110,12 +143,12 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
       },
       [updateOnServer]
     );
-    const { data: artistList } = useUserDetailsQuery({
+    const { data: watchList } = useUserDetailsQuery({
       select: (userData) => userData.watchlist ?? [],
       notifyOnChangeProps: ['data'],
     });
 
-    const addArtist = (item: UnregisteredWatchlistItem) => {
+    const addArtist = (item: WatchlistItem) => {
       const musicKeysMap = Array.from(musicItems.keys());
       if (musicKeysMap.includes(item.externalId)) {
         Toast.show({
@@ -127,7 +160,7 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
       }
     };
 
-    const removeArtist = (item: UnregisteredWatchlistItem) => {
+    const removeArtist = (item: WatchlistItem) => {
       Keyboard.dismiss();
       dispatch({ item, action: 'REMOVE' });
       suggestionRef.current?.onRemoveItem({ ...item, isSelected: false });
@@ -143,10 +176,14 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
     );
 
     useEffect(() => {
-      if (artistList) {
-        dispatch({ action: 'INITIALIZE', list: artistList });
+      if (watchList) {
+        const list: WatchlistItem[] = [];
+        watchList.forEach((item) => {
+          list.push({ ...item, selectedFrom: 'initial' });
+        });
+        dispatch({ action: 'INITIALIZE', list });
       }
-    }, [artistList]);
+    }, [watchList]);
     return (
       <>
         <View style={styles.headerText}>

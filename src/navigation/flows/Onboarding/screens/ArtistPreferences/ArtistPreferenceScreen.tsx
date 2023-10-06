@@ -42,7 +42,11 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.innerWrapper}>
           <ProfileProgressBar />
-          <ArtistPreferenceForm ref={artistRef} onSuccess={onUploadSuccess} />
+          <ArtistPreferenceForm
+            ref={artistRef}
+            flow="onboarding"
+            onSuccess={onUploadSuccess}
+          />
         </View>
       </View>
       <View style={styles.buttonWrapper}>

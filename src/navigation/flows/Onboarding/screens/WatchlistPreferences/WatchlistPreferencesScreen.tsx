@@ -42,6 +42,7 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
           <ProfileProgressBar />
           <WatchlistPreferencesForm
             ref={watchListRef}
+            flow="onboarding"
             onSuccess={onUploadSuccess}
           />
         </View>

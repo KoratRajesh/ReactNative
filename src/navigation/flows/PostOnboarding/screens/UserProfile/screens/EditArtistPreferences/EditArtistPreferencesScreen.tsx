@@ -68,7 +68,11 @@ const EditArtistPreferences = ({ navigation }) => {
             <OutlinedText variant="h2-pro">Add Artists</OutlinedText>
           </View>
         </View>
-        <ArtistPreferenceForm ref={artistRef} onSuccess={onUploadSuccess} />
+        <ArtistPreferenceForm
+          ref={artistRef}
+          flow="edit-profile"
+          onSuccess={onUploadSuccess}
+        />
       </View>
       <View style={styles.buttonWrapper}>
         <BaseButton
