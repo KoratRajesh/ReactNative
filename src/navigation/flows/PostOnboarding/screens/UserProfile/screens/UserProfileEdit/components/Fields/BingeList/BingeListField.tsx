@@ -65,7 +65,7 @@ const BingeListField = forwardRef<FieldRef, Props>(
 
     useEffect(() => {
       if (watchList) {
-        dispatch({ action: 'INITIALIZE', list: watchList });
+        dispatch({ action: 'RE_INITIALIZE', list: watchList });
       }
     }, [watchList]);
 

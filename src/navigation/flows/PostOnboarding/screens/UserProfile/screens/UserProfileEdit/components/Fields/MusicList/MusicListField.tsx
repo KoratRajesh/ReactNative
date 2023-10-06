@@ -53,8 +53,7 @@ const MusicListField = forwardRef<FieldRef, Props>(
     });
     useEffect(() => {
       if (artistList) {
-        console.log('artistList', artistList.length);
-        dispatch({ action: 'INITIALIZE', list: artistList });
+        dispatch({ action: 'RE_INITIALIZE', list: artistList });
       }
     }, [artistList]);
     const queryClient = useQueryClient();
