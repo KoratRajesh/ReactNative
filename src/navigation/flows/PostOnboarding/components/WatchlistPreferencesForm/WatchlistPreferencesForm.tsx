@@ -15,6 +15,7 @@ import {
   useReducer,
   useImperativeHandle,
   useCallback,
+  useRef,
 } from 'react';
 import Toast from 'react-native-toast-message';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
@@ -22,11 +23,14 @@ import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import type { Props, WatchlistPreferenceRef } from './types';
 import { SearchArtists, SuggestionContainer } from './components';
+import { SuggestionRef } from './components/SuggestionContainer/types';
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
+
 const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
   ({ onSuccess }, ref) => {
     const queryClient = useQueryClient();
+    const suggestionRef = useRef<SuggestionRef>(null);
     const { mutate } = useUserDetailsMutation({
       onError: (_, __, oldData) => {
         if (oldData?.watchlist) {
@@ -118,14 +122,15 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
           text1: 'You have already added this artist',
           type: 'warningToast',
         });
-        return;
+      } else {
+        dispatch({ item, action: 'ADD' });
       }
-      dispatch({ item, action: 'ADD' });
     };
 
     const removeArtist = (item: UnregisteredWatchlistItem) => {
       Keyboard.dismiss();
       dispatch({ item, action: 'REMOVE' });
+      suggestionRef.current?.onRemoveItem({ ...item, isSelected: false });
     };
 
     useImperativeHandle(
@@ -145,7 +150,7 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
     return (
       <>
         <View style={styles.headerText}>
-          <StyledText>🎬 Your go-to binge list</StyledText>
+          <StyledText variant="h3">🎬 Your go-to binge list</StyledText>
           <StyledText style={styles.extraMetaText}>
             {musicItems.size} of {ITEMS_MAX_COUNT} added
           </StyledText>
@@ -164,6 +169,7 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
           <View style={styles.divider} />
         </View>
         <SuggestionContainer
+          ref={suggestionRef}
           items={musicItems}
           screenName="watchList"
           onAdd={addArtist}

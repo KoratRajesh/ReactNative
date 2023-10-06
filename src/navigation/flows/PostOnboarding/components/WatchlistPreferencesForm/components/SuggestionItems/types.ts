@@ -1,7 +1,7 @@
-import { UnregisteredWatchlistItem, WatchlistItem } from '@types';
+import { WatchlistCopy } from '../SuggestionContainer/types';
 
 export interface ItemRowProps {
-  items: UnregisteredWatchlistItem[];
+  items: WatchlistCopy[];
   maxItemsCount: number;
-  onClick: (item: WatchlistItem) => void;
+  onClick: (item: WatchlistCopy) => void;
 }

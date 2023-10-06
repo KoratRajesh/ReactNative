@@ -1,7 +1,8 @@
-import { Artist, UnregisteredArtist } from '@types';
+import { Artist } from '@types';
+import { ArtistsCopy } from '../SuggestionContainer/types';
 
 export interface ItemRowProps {
-  items: UnregisteredArtist[];
+  items: ArtistsCopy[];
   maxItemsCount: number;
   onClick: (item: Artist) => void;
 }

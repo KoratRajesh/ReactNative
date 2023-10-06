@@ -10,9 +10,6 @@ import { QueryKeyGenerator } from '@utils';
 import type { InitData } from '@types';
 import { useAuth } from './auth';
 
-// const REQUEST_RETRY_COUNT: number =
-// Constants.expoConfig?.extra?.requestRetryCount;
-
 type SaveUserProfileAPI = typeof updateInitData;
 type ApiParams = Parameters<SaveUserProfileAPI>[0];
 type UserData = ApiParams['payload'];

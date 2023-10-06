@@ -42,8 +42,13 @@ const styles = StyleSheet.create({
   rowItemImage: {
     borderRadius: ROW_ITEM_CARD_RADIUS - ROW_ITEM_CARD_PADDING,
     height: '100%',
-    // overflow: 'hidden',
     width: '100%',
+  },
+  selectedItem: {
+    backgroundColor: colors.black,
+    borderRadius: 8,
+    opacity: 0.5,
+    position: 'absolute',
   },
   wrapper: {
     flex: 1,

@@ -4,6 +4,7 @@ import {
   useEffect,
   useImperativeHandle,
   useReducer,
+  useRef,
 } from 'react';
 import { Keyboard, View } from 'react-native';
 import * as AuthSession from 'expo-auth-session';
@@ -16,13 +17,14 @@ import {
   SpotifyContainer,
   SuggestionContainer,
 } from './components';
+
 import {
   useAuthorizeSpotifyMutation,
-  //   useFetchTopArtists,
   useUserDetailsMutation,
   useUserDetailsQuery,
   useFetchInitData,
 } from '@hooks';
+
 import { UnregisteredArtist, UserProfile } from '@types';
 import { Show, StyledText } from '@components';
 import { QueryKeyGenerator } from '@utils';
@@ -34,7 +36,10 @@ import {
   InterestReducerPayload,
   InterestReducerState,
 } from '@navigation/flows/Onboarding/utils/interestReducer';
+
 import type { ArtistPreferenceRef, Props } from './types';
+import { SuggestionRef } from './components/SuggestionContainer/types';
+
 const discovery = {
   authorizationEndpoint: 'https://accounts.spotify.com/authorize',
   tokenEndpoint: 'https://accounts.spotify.com/api/token',
@@ -46,10 +51,10 @@ const spotifyKeys = Constants.expoConfig?.extra?.spotifyKets;
 
 const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
   ({ onSuccess }, ref) => {
-    console.log('component re render');
     const { data: isSpotifyConnectEnabled } = useFetchInitData({
       select: (data) => data.isSpotifyConnectEnabled,
     });
+    const suggestionRef = useRef<SuggestionRef>(null);
     const { mutate: authorizeSpotifyMutation } = useAuthorizeSpotifyMutation({
       onSuccess: (data) => {
         primitiveStorage.set(
@@ -181,6 +186,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
     const removeArtist = (item: UnregisteredArtist) => {
       Keyboard.dismiss();
       dispatch({ item, action: 'REMOVE' });
+      suggestionRef.current?.onRemoveItem({ ...item, isSelected: false });
     };
 
     useImperativeHandle(
@@ -223,6 +229,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
           <View style={styles.divider} />
         </View>
         <SuggestionContainer
+          ref={suggestionRef}
           items={musicItems}
           screenName="artists"
           onAdd={addArtist}

@@ -1,10 +1,11 @@
-import { PlusIcon, StyledText } from '@components';
+import { PlusIcon, Show, StyledText, TickIcon } from '@components';
 import { colors, dimensions } from '@foundation';
 import { ReactNode, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { ItemRowProps } from './types';
 import styles from './styles';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
   const [isImageLoadedArray, setIsImageLoadedArray] = useState(
@@ -32,21 +33,34 @@ const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
     renderedItems.push(
       <View key={item.externalId} style={styles.rowItem}>
         <Pressable style={styles.rowItemImage} onPress={onClickItem}>
-          <FastImage
-            source={{ uri: imgSource }}
-            style={{ aspectRatio: 0.7, width: '100%', borderRadius: 6 }}
-            onLoad={onImageLoad}
-          />
+          <View>
+            <FastImage
+              source={{ uri: imgSource }}
+              style={{ aspectRatio: 0.7, width: '100%', borderRadius: 6 }}
+              onLoad={onImageLoad}
+            />
+            <Show when={item.isSelected}>
+              <View
+                style={{
+                  aspectRatio: 0.7,
+                  width: '100%',
+                  borderRadius: 6,
+                  ...styles.selectedItem,
+                }}
+              />
+            </Show>
+          </View>
           <StyledText numberOfLines={1} variant="c1-m">
             {item.name}
           </StyledText>
         </Pressable>
 
-        <View style={styles.rowItemIconButton}>
-          <Pressable onPress={onClickItem}>
-            <PlusIcon color={colors.white} size={dimensions[3]} />
-          </Pressable>
-        </View>
+        <Show
+          fallback={<PlusButton onClickItem={onClickItem} />}
+          when={item.isSelected}
+        >
+          <TickButton />
+        </Show>
       </View>
     );
   });
@@ -66,3 +80,22 @@ const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
 };
 
 export default SuggestionItems;
+
+const TickButton = () => (
+  <LinearGradient
+    colors={['#219557', '#3DB41F']}
+    style={styles.rowItemIconButton}
+  >
+    <View>
+      <TickIcon color={colors.white} size={dimensions[3]} />
+    </View>
+  </LinearGradient>
+);
+
+const PlusButton = ({ onClickItem }) => (
+  <View style={styles.rowItemIconButton}>
+    <Pressable onPress={onClickItem}>
+      <PlusIcon color={colors.white} size={dimensions[3]} />
+    </Pressable>
+  </View>
+);
