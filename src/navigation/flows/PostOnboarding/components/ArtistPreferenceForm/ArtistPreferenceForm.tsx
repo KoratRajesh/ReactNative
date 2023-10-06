@@ -54,7 +54,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
       onSuccess: (data) => {
         primitiveStorage.set(
           MetaInfoStorageKeys.SpotifyToken,
-          data.data.accessToken
+          data.data.accessToken ?? ''
         );
       },
     });
