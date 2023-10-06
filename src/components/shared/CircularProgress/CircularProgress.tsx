@@ -16,7 +16,6 @@ const CircularProgress = ({
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const progressValue = (circumference * percentage) / 100;
-  console.log(percentage);
 
   return (
     <View>
