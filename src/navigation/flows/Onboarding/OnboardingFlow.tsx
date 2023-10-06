@@ -40,7 +40,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
   useFetchInitData();
   AnalyticsManager.startRecording();
   useEffect(() => {
-    const stepsCount = 9;
+    const stepsCount = 11;
 
     // TODO: Initialize current step based on the data previously filled by user.
     initializeProgress(0, stepsCount);
@@ -51,7 +51,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     <ToastProvider toastComponent={Toast}>
       <FinishOnboardingProvider handler={onComplete}>
         <OnboardingFlowStack.Navigator
-          initialRouteName="WatchlistPreferences"
+          initialRouteName="OnboardingLocation"
           screenOptions={navigatorOptions}
         >
           <OnboardingFlowStack.Screen
