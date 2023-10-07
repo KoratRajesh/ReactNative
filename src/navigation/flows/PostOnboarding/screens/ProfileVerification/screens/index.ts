@@ -1,2 +1,3 @@
 export { default as CameraVerificationScreen } from './CameraVerification';
 export { default as VerificationInstructionsScreen } from './VerificationInstructions';
+export { default as PoseVerificationInstructionsScreen } from './PoseVerificationInstructions';

@@ -2,7 +2,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
   CameraVerificationScreen,
-  VerificationInstructionsScreen,
+  PoseVerificationInstructionsScreen,
+  // VerificationInstructionsScreen,
 } from './screens';
 
 import navigatorOptions from '../../../navigatorOptions';
@@ -19,7 +20,7 @@ const ProfileVerificationScreen = () => {
       screenOptions={navigatorOptions}
     >
       <ProfileVerificationScreenStack.Screen
-        component={VerificationInstructionsScreen}
+        component={PoseVerificationInstructionsScreen}
         name="VerificationInstructions"
       />
       <ProfileVerificationScreenStack.Screen
