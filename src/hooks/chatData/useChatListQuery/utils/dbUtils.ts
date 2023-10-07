@@ -17,7 +17,6 @@ const writeChatroomsToDb = async ({
   chatListType,
   userId,
 }: Props) => {
-  console.log('writers for multiple chatrooms');
   if (chatrooms.length == 0) {
     return;
   }
@@ -237,7 +236,6 @@ const addMessagesToDB = async ({
   messages: Message[];
   chatroomId: string;
 }) => {
-  console.log('writers for multiple messages');
   if (messages.length == 0) {
     return;
   }
@@ -287,7 +285,6 @@ const addMessagesToDB = async ({
 };
 
 const addMessageToDB = async ({ database, chatroomId, message }) => {
-  console.log('writers for single message');
   const messageList = await database
     .get('messages')
     .query(Q.where('message_id', message.messageId))

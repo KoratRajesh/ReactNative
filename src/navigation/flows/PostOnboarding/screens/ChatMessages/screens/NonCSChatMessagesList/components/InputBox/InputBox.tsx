@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Pressable, View } from 'react-native';
+import { Keyboard, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import {
   GiphyDialog,
@@ -163,7 +163,15 @@ const GifSendButton = ({
   }, [chatRoomId, reply, selfUserId, onSend]);
 
   return (
-    <Pressable onPress={GiphyDialog.show}>
+    <Pressable
+      onPress={() => {
+        Keyboard.dismiss();
+        console.log('dismiss');
+        setTimeout(() => {
+          GiphyDialog.show();
+        }, 300);
+      }}
+    >
       <FastImage
         source={require('@images/chat-screen/gif-icon.webp')}
         style={styles.imageIcon}

@@ -1,1 +1,1 @@
-export { default } from './NewMessageList';
+export { default } from './MessageList';

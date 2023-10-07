@@ -1,5 +1,4 @@
-import { ActivityIndicator, View } from 'react-native';
-import { FlashList } from '@shopify/flash-list';
+import { ActivityIndicator, FlatList, View } from 'react-native';
 
 import { Show } from '@components';
 import Message from '../Message';
@@ -30,7 +29,7 @@ const MessageList = ({
   });
   const messagesList = data?.pages.flat(1) ?? [];
 
-  const listRef = useRef<FlashList<ChatMessage> | null>(null);
+  const listRef = useRef<FlatList<ChatMessage> | null>(null);
 
   const { data: chatroom } = useChatRoomDetailsQuery({
     roomId: chatRoomId,
@@ -110,20 +109,22 @@ const MessageList = ({
    * messages
    */
   return (
-    <FlashList
+    <FlatList
       ref={listRef}
       inverted
       ListFooterComponent={listFooterComponent}
       contentContainerStyle={styles.list}
       data={messagesList}
-      estimatedItemSize={40}
-      getItemType={(item) => item.type}
+      // estimatedItemSize={80}
+      //  getItemType={(item) => item.type}
       initialScrollIndex={0}
       keyExtractor={keyExtractor}
       renderItem={renderItem}
       showsVerticalScrollIndicator={false}
-      onEndReached={fetchNextPage}
       onEndReachedThreshold={0.3}
+      onEndReached={() => {
+        fetchNextPage();
+      }}
     />
   );
 };

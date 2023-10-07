@@ -28,7 +28,7 @@ const MessageList = ({
   selfId,
   avatarUrl,
 }: Props) => {
-  const { fetchNextPage } = useChatMessagesQuery({
+  const { fetchNextPage, isFetching } = useChatMessagesQuery({
     chatRoomId,
     mediaPreviewWidth: MESSAGE_BUBBLE_WIDTH,
   });
@@ -46,7 +46,7 @@ const MessageList = ({
   const messagesQuery = messagesCollection.query(
     Q.where('chatroom_id', Q.eq(chatRoomId)),
     Q.sortBy('created_at', Q.desc),
-    Q.take(pageCount * 20)
+    Q.take(pageCount * 100)
   );
   console.log('rerender');
   console.log(pageCount);
@@ -68,6 +68,7 @@ const MessageList = ({
       avatarUrl={avatarUrl}
       chatRoomId={chatRoomId}
       createdOn={chatroom?.createdOn}
+      isFetching={isFetching}
       lastMessage={lastMessage}
       messagesQuery={messagesQuery}
       mutate={mutate}
@@ -99,6 +100,7 @@ const MessagesObserver = withObservables(
     avatarUrl,
     isDeleted,
     onFetchNextPage,
+    isFetching,
   }: {
     messages: DBMessage[];
     createdOn: number;
@@ -109,6 +111,7 @@ const MessagesObserver = withObservables(
     avatarUrl;
     isDeleted;
     onFetchNextPage;
+    isFetching;
   }) => {
     const isclosetobottom = ({
       layoutmeasurement,
@@ -129,7 +132,7 @@ const MessagesObserver = withObservables(
       const isLastMessageVisible = messageList.length === 0 && !!lastMessage;
 
       return (
-        <Show when={false}>
+        <Show when={isFetching}>
           <View>
             <ActivityIndicator
               color={colors.vampireBlack}
