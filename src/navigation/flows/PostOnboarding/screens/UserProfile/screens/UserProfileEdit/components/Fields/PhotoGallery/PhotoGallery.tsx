@@ -3,7 +3,6 @@ import { Modal, Pressable, View } from 'react-native';
 
 import * as Crypto from 'expo-crypto';
 
-import { uploadImageToCloudinary } from '@api';
 import {
   BottomMenuSheet,
   BottomMenuSheetRef,
@@ -14,7 +13,8 @@ import {
 } from '@components';
 
 import { Image as PickerImage } from 'react-native-image-crop-picker';
-
+import { upload } from 'cloudinary-react-native';
+import { Cloudinary } from '@cloudinary/url-gen';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { PhotoPicker } from '@navigation/flows/Onboarding/screens/PhotoUpload/components';
 import { useSelectedGalleryPhotos } from '@navigation/flows/Onboarding/screens/PhotoUpload/hooks';
@@ -122,19 +122,55 @@ const PhotoGallery = () => {
 
     // Upload image to cloudinary.
     try {
-      const imageUrl = await uploadImageToCloudinary({
-        type: 'USER_PIC',
-        base64: `data:${
-          image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
-        };base64,${image.data}`,
+      const cld = new Cloudinary({
+        cloud: {
+          cloudName: 'schmooze',
+        },
+        url: {
+          secure: true,
+        },
       });
-      updatePhoto({
-        local: image.path,
-        status: 'success',
-        cloudinary: imageUrl,
-        uuid: selectedPhoto ? selectedPhoto.uuid : '',
+
+      const options = {
+        upload_preset: 'rwzwfavz-user-profile-pics',
+        unsigned: true,
+      };
+
+      await upload(cld, {
+        file: image.path,
+        options: options,
+        callback: (error, response) => {
+          if (response) {
+            updatePhoto({
+              local: image.path,
+              status: 'success',
+              cloudinary: response?.url,
+              uuid: selectedPhoto ? selectedPhoto.uuid : '',
+            });
+            onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
+          } else {
+            addPhoto({
+              local: '',
+              status: 'failure',
+              uuid: selectedPhoto ? selectedPhoto.uuid : '',
+            });
+          }
+          //.. handle response
+        },
       });
-      onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
+      // const imageUrl = await uploadImageToCloudinary({
+      //   type: 'USER_PIC',
+      //   base64: `data:${
+      //     image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
+      //   };base64,${image.data}`,
+      // });
+      // updatePhoto({
+      //   local: image.path,
+      //   status: 'success',
+      //   cloudinary: imageUrl,
+      //   uuid: selectedPhoto ? selectedPhoto.uuid : '',
+      // });
+      // onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
     } catch (error) {
       addPhoto({
         local: '',
@@ -155,20 +191,43 @@ const PhotoGallery = () => {
 
     // Upload image to cloudinary.
     try {
-      const imageUrl = await uploadImageToCloudinary({
-        type: 'USER_PIC',
-        base64: `data:${
-          image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
-        };base64,${image.data}`,
+      const cld = new Cloudinary({
+        cloud: {
+          cloudName: 'schmooze',
+        },
+        url: {
+          secure: true,
+        },
       });
 
-      addPhoto({
-        local: image.path,
-        status: 'success',
-        cloudinary: imageUrl,
-        uuid,
+      const options = {
+        upload_preset: 'rwzwfavz-user-profile-pics',
+        unsigned: true,
+      };
+
+      await upload(cld, {
+        file: image.path,
+        options: options,
+        callback: (error, response) => {
+          console.log(error);
+          console.log(response);
+
+          addPhoto({
+            local: image.path,
+            status: 'success',
+            cloudinary: response?.url,
+            uuid,
+          });
+          onSubmit({ isUpdate: false });
+          //.. handle response
+        },
       });
-      onSubmit({ isUpdate: false });
+      // const imageUrl = await uploadImageToCloudinary({
+      //   type: 'USER_PIC',
+      //   base64: `data:${
+      //     image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
+      //   };base64,${image.data}`,
+      // });
     } catch (error) {
       addPhoto({ local: '', status: 'failure', uuid });
     }

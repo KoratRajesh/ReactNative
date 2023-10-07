@@ -9,13 +9,13 @@ import crashlytics from '@react-native-firebase/crashlytics';
 
 import { dimensions } from '@foundation';
 
+import { upload } from 'cloudinary-react-native';
+import { Cloudinary } from '@cloudinary/url-gen';
 import {
   Logger,
   getProfilePicFromCamera,
   getProfilePicFromGallery,
 } from '@utils';
-
-import { uploadImageToCloudinary } from '@api';
 
 import {
   BaseButton,
@@ -117,25 +117,61 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     setShowUserImages(true);
     // Upload image to cloudinary.
     try {
-      const imageUrl = await uploadImageToCloudinary({
-        type: 'USER_PIC',
-        base64: `data:${
-          image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
-        };base64,${image.data}`,
-      });
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.OnboardingPictures,
-        eventName: 'Pictures Uploaded - Cloudinary',
-        properties: {
-          imageUrl,
+      const cld = new Cloudinary({
+        cloud: {
+          cloudName: 'schmooze',
+        },
+        url: {
+          secure: true,
         },
       });
-      updatePhoto({
-        local: image.path,
-        status: 'success',
-        cloudinary: imageUrl,
-        uuid: selectedPhoto?.uuid ?? '',
+
+      const options = {
+        upload_preset: 'rwzwfavz-user-profile-pics',
+        unsigned: true,
+      };
+      await upload(cld, {
+        file: image.path,
+        options: options,
+        callback: (error, response) => {
+          if (response) {
+            updatePhoto({
+              local: image.path,
+              status: 'success',
+              cloudinary: response?.secure_url,
+              uuid: selectedPhoto?.uuid ?? '',
+            });
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.OnboardingPictures,
+              eventName: 'Pictures Uploaded - Cloudinary',
+              properties: {
+                imageUrl: response?.secure_url,
+              },
+            });
+          } else {
+            addPhoto({
+              local: '',
+              status: 'failure',
+              uuid: selectedPhoto?.uuid ?? '',
+            });
+            crashlytics().recordError(new Error(error?.message));
+          }
+          //.. handle response
+        },
       });
+      // const imageUrl = await uploadImageToCloudinary({
+      //   type: 'USER_PIC',
+      //   base64: `data:${
+      //     image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
+      //   };base64,${image.data}`,
+      // });
+
+      // updatePhoto({
+      //   local: image.path,
+      //   status: 'success',
+      //   cloudinary: imageUrl,
+      //   uuid: selectedPhoto?.uuid ?? '',
+      // });
     } catch (error) {
       addPhoto({
         local: '',
@@ -155,25 +191,49 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     });
     setShowUserImages(true);
     try {
-      const imageUrl = await uploadImageToCloudinary({
-        type: 'USER_PIC',
-        base64: `data:${
-          image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
-        };base64,${image.data}`,
-      });
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.OnboardingPictures,
-        eventName: 'Pictures Uploaded - Cloudinary',
-        properties: {
-          imageUrl,
+      const cld = new Cloudinary({
+        cloud: {
+          cloudName: 'schmooze',
+        },
+        url: {
+          secure: true,
         },
       });
-      addPhoto({
-        local: image.path,
-        status: 'success',
-        cloudinary: imageUrl,
-        uuid,
+
+      const options = {
+        upload_preset: 'rwzwfavz-user-profile-pics',
+        unsigned: true,
+      };
+      await upload(cld, {
+        file: image.path,
+        options: options,
+        callback: (error, response) => {
+          if (response) {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.OnboardingPictures,
+              eventName: 'Pictures Uploaded - Cloudinary',
+              properties: {
+                imageUrl: response.secure_url,
+              },
+            });
+            addPhoto({
+              local: image.path,
+              status: 'success',
+              cloudinary: response.secure_url,
+              uuid,
+            });
+          } else {
+            crashlytics().recordError(new Error(error?.message));
+            addPhoto({ local: '', status: 'failure', uuid });
+          }
+        },
       });
+      // const imageUrl = await uploadImageToCloudinary({
+      //   type: 'USER_PIC',
+      //   base64: `data:${
+      //     image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
+      //   };base64,${image.data}`,
+      // });
     } catch (error) {
       crashlytics().recordError(error);
       addPhoto({ local: '', status: 'failure', uuid });
