@@ -14,6 +14,7 @@ import {
   removeChatroomFromDb,
   sortChatRoomList,
   writeChatroomsToDb,
+  writeChatroomToDb,
 } from './utils';
 import { reorderChatRoom, transformRawChatRoom } from '../utils';
 
@@ -182,9 +183,9 @@ function useChatListQuery({
                   queryData ?? []
                 );
 
-                await writeChatroomsToDb({
+                await writeChatroomToDb({
                   database,
-                  chatrooms: reorderedList,
+                  chatroom: updatedRoom,
                   chatListType: chatListType,
                   queryType: chatRoomTypeValue,
                   userId: userId,
@@ -216,9 +217,9 @@ function useChatListQuery({
                     updatedRoom,
                     queryData ?? []
                   );
-                  await writeChatroomsToDb({
+                  await writeChatroomToDb({
                     database,
-                    chatrooms: reorderedList,
+                    chatroom: updatedRoom,
                     chatListType: chatListType,
                     queryType: chatRoomTypeValue,
                     userId: userId,
@@ -241,9 +242,9 @@ function useChatListQuery({
                     queryData ?? []
                   );
 
-                  await writeChatroomsToDb({
+                  await writeChatroomToDb({
                     database,
-                    chatrooms: reorderedList,
+                    chatroom: updatedRoom,
                     chatListType: chatListType,
                     queryType: chatRoomTypeValue,
                     userId: userId,
@@ -266,9 +267,9 @@ function useChatListQuery({
                     queryData ?? []
                   );
 
-                  await writeChatroomsToDb({
+                  await writeChatroomToDb({
                     database,
-                    chatrooms: reorderedList,
+                    chatroom: updatedRoom,
                     chatListType: chatListType,
                     queryType: chatRoomTypeValue,
                     userId: userId,

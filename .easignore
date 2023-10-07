@@ -9,7 +9,6 @@ npm-debug.*
 *.mobileprovision
 *.orig.*
 web-build/
-android/
 ios/
 .DS_Store
 lint-staged.config.mjs

@@ -80,11 +80,6 @@ const HomeScreen = ({ navigation }: Props) => {
     chatRoomType: 'nonEmpty',
   });
 
-  useChatListQuery({
-    chatListType: 'deleted',
-    chatRoomType: 'both',
-  });
-
   const showMatchSuggestionModal = () => {
     navigation.navigate('MatchSuggestion');
   };

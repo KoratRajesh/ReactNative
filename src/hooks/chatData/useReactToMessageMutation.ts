@@ -88,7 +88,7 @@ const useReactToMessageMutation = ({
                 sender: userDetails?.userId ?? -1,
               },
             ];
-
+            messageToUpdate.updatedAt = messageToUpdate.updatedAt - 1;
             const updatedPages = updateMessageInPages(
               messageToUpdate,
               data.pages

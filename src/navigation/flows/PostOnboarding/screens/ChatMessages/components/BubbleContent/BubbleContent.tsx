@@ -51,7 +51,7 @@ const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
                 resizeMode="cover"
                 style={styles.media}
                 source={{
-                  uri: messageContent.previewUrl,
+                  uri: messageContent.url,
                   cache: 'immutable',
                   priority: 'high',
                 }}

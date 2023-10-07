@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Pressable, View } from 'react-native';
+import { Keyboard, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import {
   GiphyDialog,
@@ -25,6 +25,7 @@ import { dimensions, gridSystem } from '@foundation';
 
 import type { GifSendButtonProps, Props } from './types';
 import type { MediaMessage, TextMessage, UserSentMessage } from '@types';
+import Toast from 'react-native-toast-message';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -33,7 +34,17 @@ const InputBox = ({ chatRoomId, selfUserId }: Props) => {
   const hasReply = Object.keys(replyDetails).length > 0;
   const clearReply = () => dispatchReply({ type: 'clear' });
 
-  const { mutate } = useSendMessageMutation({ onMutate: clearReply });
+  const showErrorToast = () => {
+    Toast.show({
+      type: 'warningToast',
+      text1: 'Failed to send message! Please try again',
+    });
+  };
+
+  const { mutate } = useSendMessageMutation({
+    onMutate: clearReply,
+    onError: showErrorToast,
+  });
   const sendMessage = (messageText: string) => {
     const message = hasReply
       ? createTextMessage({
@@ -152,7 +163,15 @@ const GifSendButton = ({
   }, [chatRoomId, reply, selfUserId, onSend]);
 
   return (
-    <Pressable onPress={GiphyDialog.show}>
+    <Pressable
+      onPress={() => {
+        Keyboard.dismiss();
+        console.log('dismiss');
+        setTimeout(() => {
+          GiphyDialog.show();
+        }, 300);
+      }}
+    >
       <FastImage
         source={require('@images/chat-screen/gif-icon.webp')}
         style={styles.imageIcon}
