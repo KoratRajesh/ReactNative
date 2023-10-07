@@ -20,6 +20,7 @@ const styles = StyleSheet.create({
     top: -dimensions[5],
   },
   searchResultsWrapper: {
+    overflow: 'visible',
     position: 'relative',
     zIndex: 2,
   },

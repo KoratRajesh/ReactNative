@@ -43,7 +43,7 @@ const MusicListField = forwardRef<FieldRef, Props>(
       ) => interestReducer<UnregisteredArtist>(state, payload),
       { items: new Map() }
     );
-    console.log('musicItems.size', musicItems.size);
+
     const hasData = musicItems.size > 0;
     const sectionSubHeading = `Added ${musicItems.size} of ${ITEMS_MAX_COUNT} artists`;
 

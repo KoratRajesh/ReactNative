@@ -20,7 +20,7 @@ const minute =
     : `0${currentDate.getUTCMinutes()}`;
 
 const IS_STAGING = process.env.APP_VARIANT === 'staging';
-const APP_VERSION = '4.1.23';
+const APP_VERSION = '4.1.24';
 const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
@@ -118,7 +118,7 @@ const config: ExpoConfig = {
     //   foregroundImage: ADAPTIVE_ICON_PATH,
     //   backgroundColor: '#00000000',
     // },
-    versionCode: 153,
+    versionCode: 161,
     userInterfaceStyle: 'light',
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/google-services.json`,
     softwareKeyboardLayoutMode: 'pan',
@@ -304,7 +304,7 @@ const config: ExpoConfig = {
     otpLength: 6,
     privacyPolicyUrl: 'https://privacy-policy.schmooze.tech/',
     faqUrl:
-      'https://schmooze.notion.site/Got-questions-8964f72fd55943fb9f292beca88fb4c3',
+      'https://schmooze.notion.site/Got-questions-8964f72fd55943fb9f292beca88fb4c3?pvs=4',
     renderedSwipeableMemesCount: 3,
     requestRetryCount: 3,
     termsAndConditionsUrl: 'https://terms-of-use.schmooze.tech/',

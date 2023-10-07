@@ -56,6 +56,7 @@ const BottomSheetSearchBar = ({ selectedItems, onAdd }: Props) => {
           <View style={styles.searchMenuWrapper}>
             <FlatList
               data={artistList}
+              keyboardShouldPersistTaps="handled"
               renderItem={renderItem}
               showsVerticalScrollIndicator={false}
             />
