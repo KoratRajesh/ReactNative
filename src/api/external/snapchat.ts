@@ -21,7 +21,6 @@ const sendSnapchatConversionEvent = async ({
   hashedName,
 }: SnapchatEventPayload) => {
   const osVersion = DeviceInfo.getSystemVersion();
-  console.log(snapAppId);
   const response = await fetch(`https://tr.snapchat.com/v2/conversion`, {
     method: 'POST',
     headers: {
@@ -42,9 +41,6 @@ const sendSnapchatConversionEvent = async ({
       hashed_first_name_sha: hashedName,
     }),
   });
-
-  const data = await response.json();
-  console.log(data);
 
   return response;
 };

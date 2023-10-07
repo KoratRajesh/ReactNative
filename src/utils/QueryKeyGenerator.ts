@@ -72,6 +72,9 @@ const QueryKeyGenerator = {
 
   // Referral
   ReferralCard: () => ['referral', 'card'],
+
+  //spotify
+  SpotifyTopArtists: () => ['spotify', 'topArtists'],
 } as const;
 
 export default QueryKeyGenerator;

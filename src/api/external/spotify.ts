@@ -71,4 +71,31 @@ const searchArtist: SearchArtistApi = async ({
   return { artistList };
 };
 
-export { searchArtist };
+const fetchTopArtists = async ({ accessToken, limit, offset }) => {
+  const response = await fetch(
+    `${API}/me/top/artists?offset=${offset}&limit=${limit}`,
+    {
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+    }
+  );
+
+  const { artists }: SearchArtistApiRawResponse = await response.json();
+  const artistList: UnregisteredArtist[] = artists.items.map((artist) => {
+    return {
+      externalId: artist.id,
+      externalSource: 'SPOTIFY',
+      name: artist.name,
+      // TODO: Add URL for empty/placeholder image.
+      thumbnailUrl: artist.images.length > 0 ? artist.images[0].url : '',
+      title: artist.name,
+    };
+  });
+
+  return { artistList };
+};
+
+export { searchArtist, fetchTopArtists };

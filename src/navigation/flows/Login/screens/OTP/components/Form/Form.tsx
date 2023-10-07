@@ -105,7 +105,7 @@ const Form = ({ phoneNumber }: Props) => {
         <ResendOTPField countryCode={countryCode} phoneNumber={phoneNumber} />
       </View>
       <BaseButton
-        isDisabled={otp.length !== OTP_LENGTH}
+        isDisabled={otp.length !== OTP_LENGTH || signingInData.isSigningIn}
         isLoading={signingInData.isSigningIn}
         label="Verify & Proceed"
         size="lg"

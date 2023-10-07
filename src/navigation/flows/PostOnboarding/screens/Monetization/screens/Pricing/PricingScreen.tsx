@@ -126,6 +126,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         logErrorEvents('Appeared', {
           groupType: selectedPlans[index].sku.groupType,
           reason: errorMessage as string,
+          errorCode,
         });
         setErrorModalVisivle(true);
       }

@@ -79,6 +79,10 @@ import {
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
 import AnimatedLottieView from 'lottie-react-native';
 import Instabug from 'instabug-reactnative';
+import {
+  EditArtistPreferencesScreen,
+  EditWatchlistPreferencesScreen,
+} from './screens/UserProfile/screens';
 
 // import { MatchProfile } from '@api/v3/matches/types';
 
@@ -365,6 +369,7 @@ const PostOnboardingFlow = () => {
       authToken,
     });
   }, [authToken]);
+  useAuth();
 
   useEffect(() => {
     updateFCMToken();
@@ -793,6 +798,15 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={ChatMessagesScreen}
             name="ChatMessages"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={EditWatchlistPreferencesScreen}
+            name="EditWatchlistPreferences"
+          />
+
+          <PostOnboardingFlowStack.Screen
+            component={EditArtistPreferencesScreen}
+            name="EditArtistPreferences"
           />
           <PostOnboardingFlowStack.Screen component={HomeScreen} name="Home" />
           <PostOnboardingFlowStack.Screen

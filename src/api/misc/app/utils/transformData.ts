@@ -3,8 +3,28 @@ import { InitData, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    isMovieTvMusicEnabledInOnboarding:
+      rawData.is_movie_tv_music_enabled_in_onboarding,
+    isSpotifyConnectEnabled: rawData.is_spotify_connect_enabled,
     isReferralFlowEnabled: rawData.is_referral_flow_enabled,
     askAQuestionPrompts: rawData.ask_a_question_prompts,
+    suggestedInterests: {
+      artists: rawData.suggested_interests.artists.map((artist) => ({
+        externalId: artist.external_id,
+        externalSource: artist.external_source,
+        name: artist.name,
+        thumbnailUrl: artist.thumbnail_url,
+        title: artist.title,
+      })),
+      watchlist: rawData.suggested_interests.watchlist.map((item) => ({
+        externalId: item.external_id,
+        type: item.type,
+        externalSource: item.external_source,
+        name: item.name,
+        thumbnailUrl: item.thumbnail_url,
+        title: item.title,
+      })),
+    },
     deleteProfile: {
       headerText: delete_profile.header_text,
       options: delete_profile.options,

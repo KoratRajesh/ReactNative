@@ -6,6 +6,7 @@ import {
   LocationBlockerScreen,
   MatchPreferencesInitScreen,
   MatchPreferencesScreen,
+  ArtistPreferencesScreen,
   MemeLanguageScreen,
   MemePreferenceResultsScreen,
   MemeVibeScreen,
@@ -16,6 +17,7 @@ import {
   PhotoUploadScreen,
   ProfessionScreen,
   SchmoozerScreen,
+  WatchlistPreferencesScreen,
 } from './screens';
 
 import { FinishOnboardingProvider } from './providers';
@@ -35,14 +37,17 @@ const OnboardingFlowStack =
 
 const OnboardingFlow = ({ onComplete }: Props) => {
   const initializeProgress = useProfileProgress((state) => state.initialize);
+  const { data: isMovieTvMusicEnabledInOnboarding } = useFetchInitData({
+    select: (data) => data.isMovieTvMusicEnabledInOnboarding,
+  });
   useFetchInitData();
   AnalyticsManager.startRecording();
   useEffect(() => {
-    const stepsCount = 9;
+    const stepsCount = isMovieTvMusicEnabledInOnboarding ? 11 : 9;
 
     // TODO: Initialize current step based on the data previously filled by user.
     initializeProgress(0, stepsCount);
-  }, [initializeProgress]);
+  }, [initializeProgress, isMovieTvMusicEnabledInOnboarding]);
 
   // While adding new screens, arrange according to the UX flow
   return (
@@ -86,6 +91,16 @@ const OnboardingFlow = ({ onComplete }: Props) => {
           <OnboardingFlowStack.Screen
             component={SchmoozerScreen}
             name="Schmoozer"
+          />
+
+          <OnboardingFlowStack.Screen
+            component={WatchlistPreferencesScreen}
+            name="WatchlistPreferences"
+          />
+
+          <OnboardingFlowStack.Screen
+            component={ArtistPreferencesScreen}
+            name="ArtistPreferences"
           />
 
           <OnboardingFlowStack.Screen

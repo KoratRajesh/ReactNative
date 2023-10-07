@@ -248,7 +248,6 @@ const usePurchaseHandler = (
           error.code ?? ''
         );
       }
-      console.log(error.message);
     },
     [onError]
   );

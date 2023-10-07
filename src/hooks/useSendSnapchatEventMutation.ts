@@ -41,7 +41,6 @@ const useSendSnapchatMutation = ({ onError, ...options }: Options) => {
         );
       } else {
         hashedEmail = loginMethod?.toLowerCase();
-        console.log(hashedEmail);
         hashedEmail = await Crypto.digestStringAsync(
           Crypto.CryptoDigestAlgorithm.SHA256,
           hashedEmail
@@ -53,7 +52,6 @@ const useSendSnapchatMutation = ({ onError, ...options }: Options) => {
           .toLowerCase()
           .replace(/[&/\\#, +()$~%.'":*?<>{}]/g, '') ?? ''
       );
-      console.log(hashedEmail);
       return sendSnapchatConversionEvent({
         eventName,
         timestamp: Date.now(),

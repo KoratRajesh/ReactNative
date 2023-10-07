@@ -59,7 +59,7 @@ const interestReducer = <T extends Interest>(
       if (data.items.size > 0) {
         return data;
       }
-
+      console.log('payload.list.length', payload.list.length);
       payload.list.forEach((item) => {
         data.items.set(item.externalId as KeyType<T>, item);
       });
