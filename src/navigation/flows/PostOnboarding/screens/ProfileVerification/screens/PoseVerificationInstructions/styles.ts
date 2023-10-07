@@ -1,17 +1,35 @@
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
-
+const DIVIDER_COLOR = '#A7CFEB';
 const styles = StyleSheet.create({
+  divider: {
+    backgroundColor: DIVIDER_COLOR,
+    height: 1.2,
+    width: '100%',
+  },
   header: {
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    alignSelf: 'flex-start',
     flexDirection: 'row',
     gap: dimensions[3],
   },
+  instructionBox: {
+    backgroundColor: colors.cardColor,
+    borderRadius: 12,
+    gap: dimensions[3],
+    marginHorizontal: 20,
+    padding: 20,
+    width: '100%',
+  },
+  poseImage: {
+    height: 300,
+    width: '80%',
+  },
   wrapper: {
-    alignItems: 'flex-start',
+    alignItems: 'center',
     flexDirection: 'column',
     flex: 1,
-    gap: dimensions[3],
+    gap: dimensions[4],
     padding: dimensions[5],
   },
 });

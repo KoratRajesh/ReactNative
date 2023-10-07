@@ -1,4 +1,10 @@
-import { BackIcon, IconButton, ScreenFrame } from '@components';
+import {
+  BackIcon,
+  BaseButton,
+  IconButton,
+  ScreenFrame,
+  StyledText,
+} from '@components';
 import { colors, dimensions } from '@foundation';
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
@@ -35,10 +41,41 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
           style={{
             width: '80%',
             height: 60,
-            alignSelf: 'center',
           }}
         />
-        <FastImage resizeMode="contain" source={{}} />
+        <FastImage
+          resizeMode="contain"
+          style={styles.poseImage}
+          source={{
+            uri: 'https://res.cloudinary.com/schmooze/image/upload/v1696680319/IMG_683337_1_fa9gr0.png',
+          }}
+        />
+        <View style={styles.instructionBox}>
+          <StyledText
+            variant="b1-m"
+            style={{
+              textAlign: 'center',
+            }}
+          >
+            Let’s get a perfect shot in this pose! We’ll compare it with the
+            photos in your profile for verification
+          </StyledText>
+          <View style={styles.divider} />
+          <StyledText variant="b2-m">
+            🔒 This photo will be used only for verification
+          </StyledText>
+        </View>
+
+        <View
+          style={{
+            width: '100%',
+            marginHorizontal: 20,
+            position: 'absolute',
+            bottom: 20 + bottom,
+          }}
+        >
+          <BaseButton label={`I'm ready`} />
+        </View>
       </View>
     </ScreenFrame>
   );

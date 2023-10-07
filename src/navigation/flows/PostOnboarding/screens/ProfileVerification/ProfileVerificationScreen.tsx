@@ -4,6 +4,7 @@ import {
   CameraVerificationScreen,
   PoseVerificationInstructionsScreen,
   // VerificationInstructionsScreen,
+  PhotoConfirmationScreen,
 } from './screens';
 
 import navigatorOptions from '../../../navigatorOptions';
@@ -16,7 +17,7 @@ const ProfileVerificationScreenStack =
 const ProfileVerificationScreen = () => {
   return (
     <ProfileVerificationScreenStack.Navigator
-      initialRouteName="VerificationInstructions"
+      initialRouteName="PhotoConfirmation"
       screenOptions={navigatorOptions}
     >
       <ProfileVerificationScreenStack.Screen
@@ -26,6 +27,10 @@ const ProfileVerificationScreen = () => {
       <ProfileVerificationScreenStack.Screen
         component={CameraVerificationScreen}
         name="CameraVerification"
+      />
+      <ProfileVerificationScreenStack.Screen
+        component={PhotoConfirmationScreen}
+        name="PhotoConfirmation"
       />
     </ProfileVerificationScreenStack.Navigator>
   );
