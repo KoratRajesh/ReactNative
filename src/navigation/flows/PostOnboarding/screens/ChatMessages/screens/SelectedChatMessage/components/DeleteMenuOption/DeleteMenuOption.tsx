@@ -13,7 +13,7 @@ const DeleteMenuOption = ({ chatRoomId, messageId, onDelete }: Props) => {
     onError: () => {
       Toast.show({
         type: 'warningToast',
-        text1: 'Message could not be deleted',
+        text1: 'Message could not be deleted! Please try again',
       });
     },
   });

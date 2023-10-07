@@ -246,7 +246,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
                 />
               }
               onEndReached={handleLoadMore}
-              onEndReachedThreshold={0.3}
+              onEndReachedThreshold={0.1}
             />
             <Show when={ugcMemes.length > 0}>
               <Animated.View style={styles.floatingButton}>

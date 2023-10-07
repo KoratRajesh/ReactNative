@@ -32,8 +32,9 @@ const useMemesQuery = () => {
       return { memes };
     },
     getNextPageParam: (lastPage, allPages) => {
-      // If there is no data, it means there are no more pages to fetch.
-      if (lastPage.memes.length === 0) return false;
+      if (lastPage.memes.length === 0) {
+        return false;
+      }
       const nextPageIndex = allPages.length + 1;
       return nextPageIndex;
     },

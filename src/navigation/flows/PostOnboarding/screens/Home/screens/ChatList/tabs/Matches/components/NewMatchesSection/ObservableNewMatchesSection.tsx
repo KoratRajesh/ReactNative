@@ -1,0 +1,165 @@
+import { ReactNode, useEffect, useReducer } from 'react';
+import { ScrollView, View } from 'react-native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+
+import { Show, StyledText } from '@components';
+import EmptyNewMatchTile from '../EmptyNewMatchTile';
+import NewMatchTile from '../NewMatchTile';
+
+import {
+  useChatListQuery,
+  useRefreshOnScreenFocus,
+  useUserDetailsQuery,
+} from '@hooks';
+
+import styles from './styles';
+
+import type { ChatListScreenNavigationProp } from '../../../../types';
+import { useDatabase } from '@providers';
+import { Chatroom } from '@db';
+import { Q } from '@nozbe/watermelondb';
+import withObservables from '@nozbe/with-observables';
+
+const NewMatchesSection = () => {
+  const navigation = useNavigation<ChatListScreenNavigationProp>();
+  const { refetch } = useChatListQuery({
+    chatListType: 'matchesAndOutreach',
+    chatRoomType: 'empty',
+  });
+  const database = useDatabase();
+  const chatroomsCollection = database.collections.get('chatrooms');
+  const chatroomsQuery = chatroomsCollection.query(
+    Q.and(
+      Q.where('type', Q.oneOf(['MATCH', 'OUTREACH'])),
+      Q.where('is_archived', false),
+      Q.where('last_message_details', Q.eq(null)),
+      Q.where('is_deleted', Q.notEq(true))
+    )
+  );
+  const { data: selfUserId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
+
+  useRefreshOnScreenFocus(refetch);
+
+  return (
+    <ChatListObserver
+      chatroomsQuery={chatroomsQuery}
+      navigation={navigation}
+      selfUserId={selfUserId}
+    />
+  );
+};
+
+const ChatListObserver = withObservables(
+  ['chatroomsQuery'],
+  ({ chatroomsQuery }) => ({
+    chatrooms: chatroomsQuery,
+  })
+)(
+  ({
+    chatrooms,
+    selfUserId,
+    navigation,
+  }: {
+    chatrooms: Chatroom[];
+    selfUserId;
+    navigation;
+  }) => {
+    const isEmpty = chatrooms ? chatrooms.length === 0 : true;
+
+    const sortedList = chatrooms.sort((a, b) => {
+      const firstChatroom = a as Chatroom;
+      const secondChatroom = b as Chatroom;
+
+      const firstCreatedOn = JSON.parse(firstChatroom.chatroom).createdOn;
+      const secondCreatedOn = JSON.parse(secondChatroom.chatroom).createdOn;
+
+      return secondCreatedOn - firstCreatedOn;
+    });
+    const renderedTiles: ReactNode[] | null =
+      selfUserId && chatrooms
+        ? sortedList.map((chatRoomData) => {
+            const chatRoomDetails = JSON.parse(chatRoomData.chatroom);
+            const matchDetails = chatRoomDetails.userList.find(
+              (userData) => userData.userId !== selfUserId
+            );
+
+            if (!matchDetails) {
+              return null;
+            }
+
+            const navigateToChatScreen = () => {
+              navigation.navigate('ChatMessages', {
+                screen: 'NonCSChatMessagesList',
+                params: {
+                  chatRoomId: chatRoomData.chatroomId,
+                  lastMessage: chatRoomData.lastMessageDetails,
+                },
+              });
+            };
+
+            return (
+              <NewMatchTile
+                key={matchDetails.userId}
+                createdAt={chatRoomDetails.createdOn}
+                name={matchDetails.firstName}
+                profilePicUrl={matchDetails.profilePicUrl}
+                onPress={navigateToChatScreen}
+              />
+            );
+          })
+        : null;
+
+    // To update the displayed timer whenever the user comes to the same screen.
+    const [, rerender] = useReducer((value) => !value, false);
+    useFocusEffect(rerender);
+
+    // To update the displayed timer after every half hour.
+    useEffect(() => {
+      const intervalId = setInterval(rerender, 30 * 60 * 1000);
+      return () => clearInterval(intervalId);
+    }, []);
+
+    return (
+      <Show when={(sortedList?.length ?? 0) > 0}>
+        <View style={styles.wrapper}>
+          <View style={styles.headingWrapper}>
+            <View style={styles.titleWrapper}>
+              <StyledText style={styles.heading} variant="h4">
+                {`New Matches ` +
+                  (sortedList.length > 0 ? `(` + sortedList?.length + `)` : '')}
+              </StyledText>
+              {/* <Show when={isChatAvailable}> */}
+              {/* <View style={styles.countBadge}> */}
+              {/* <StyledText variant="c1-m">{chatList?.length}</StyledText> */}
+              {/* </View> */}
+              {/* </Show> */}
+            </View>
+            <StyledText style={styles.subHeading} variant="b2-m">
+              Make your move before time runs out
+            </StyledText>
+          </View>
+
+          <ScrollView
+            horizontal
+            contentContainerStyle={styles.list}
+            showsHorizontalScrollIndicator={false}
+          >
+            <Show when={isEmpty}>
+              <>
+                <EmptyNewMatchTile />
+                <EmptyNewMatchTile />
+                <EmptyNewMatchTile />
+              </>
+            </Show>
+            {renderedTiles}
+          </ScrollView>
+        </View>
+      </Show>
+    );
+  }
+);
+
+export default NewMatchesSection;

@@ -1,4 +1,4 @@
-import { Pressable } from 'react-native';
+import { Keyboard, Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { getImageFromGallery, Logger } from '@utils';
 
@@ -8,6 +8,8 @@ import type { Props } from './types';
 
 const ImageSendButton = ({ onSend }: Props) => {
   const sendImageFromGallery = async () => {
+    Keyboard.dismiss();
+
     try {
       const image = await getImageFromGallery({
         cropperOptions: { includeBase64: true },

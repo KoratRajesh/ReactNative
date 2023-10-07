@@ -9,6 +9,7 @@ const parseMnOChatRoom = (chatRoomRaw: ChatRoomRaw) => {
     chatRoomRaw.doc_type !== 'MATCH' &&
     chatRoomRaw.doc_type !== 'OUTREACH'
   ) {
+    console.log(chatRoomRaw.doc_type);
     throw new Error('Only matches and outreach chatrooms (raw) can be parsed.');
   }
 
