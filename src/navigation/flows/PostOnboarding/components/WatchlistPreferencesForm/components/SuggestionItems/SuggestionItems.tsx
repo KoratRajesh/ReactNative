@@ -82,9 +82,7 @@ const TickButton = () => (
 );
 
 const PlusButton = ({ onClickItem }) => (
-  <View style={styles.rowItemIconButton}>
-    <Pressable onPress={onClickItem}>
-      <PlusIcon color={colors.white} size={dimensions[3]} />
-    </Pressable>
-  </View>
+  <Pressable style={styles.rowItemIconButton} onPress={onClickItem}>
+    <PlusIcon color={colors.white} size={dimensions[3]} />
+  </Pressable>
 );

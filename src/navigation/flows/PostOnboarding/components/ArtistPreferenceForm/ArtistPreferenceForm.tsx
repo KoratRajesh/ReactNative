@@ -1,12 +1,13 @@
 import {
   forwardRef,
   useCallback,
+  useContext,
   useEffect,
   useImperativeHandle,
   useReducer,
   useRef,
 } from 'react';
-import { Keyboard, View } from 'react-native';
+import { Keyboard, TouchableWithoutFeedback, View } from 'react-native';
 import * as AuthSession from 'expo-auth-session';
 import Constants from 'expo-constants';
 import Toast from 'react-native-toast-message';
@@ -40,6 +41,7 @@ import {
 import type { ArtistPreferenceRef, Props, ArtistItem } from './types';
 import { SuggestionRef } from './components/SuggestionContainer/types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { SearchTermSetterContext } from '@navigation/flows/Onboarding/screens/ArtistPreferences/providers/SearchTermValueContext';
 
 const discovery = {
   authorizationEndpoint: 'https://accounts.spotify.com/authorize',
@@ -51,7 +53,8 @@ const ITEMS_MAX_COUNT: number =
 const spotifyKeys = Constants.expoConfig?.extra?.spotifyKets;
 
 const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
-  ({ onSuccess, flow }, ref) => {
+  ({ onSuccess, flow, handleCountChange }, ref) => {
+    const setSearchTerm = useContext(SearchTermSetterContext);
     const { data: isSpotifyConnectEnabled } = useFetchInitData({
       select: (data) => data.isSpotifyConnectEnabled,
     });
@@ -212,12 +215,22 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
     });
 
     const addArtist = (item: ArtistItem) => {
-      dispatch({ item, action: 'ADD' });
+      const musicKeysMap = Array.from(musicItems.keys());
+      if (musicKeysMap.includes(item.externalId)) {
+        Toast.show({
+          text1: 'You have already added this artist',
+          type: 'warningToast',
+        });
+      } else {
+        dispatch({ item, action: 'ADD' });
+        handleCountChange(musicItems.size + 1);
+      }
     };
 
     const removeArtist = (item: ArtistItem) => {
       Keyboard.dismiss();
       dispatch({ item, action: 'REMOVE' });
+      handleCountChange(musicItems.size - 1);
       suggestionRef.current?.onRemoveItem({ ...item, isSelected: false });
     };
 
@@ -242,40 +255,50 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
         dispatch({ action: 'INITIALIZE', list });
       }
     }, [artistList]);
+    const onScreenPress = () => {
+      if (setSearchTerm) {
+        setSearchTerm('');
+      }
+    };
 
     return (
-      <>
-        <View style={styles.headerText}>
-          <StyledText>🎵 Who’s in your playlist?</StyledText>
-          <StyledText style={styles.extraMetaText}>
-            {musicItems.size} of {ITEMS_MAX_COUNT} added
-          </StyledText>
-        </View>
-        <View style={{ gap: 32 }}>
-          <SearchArtists
-            initialItems={musicItems}
-            maxItemsCount={ITEMS_MAX_COUNT}
-            onAdd={addArtist}
-            onRemove={removeArtist}
-          />
-          <View style={styles.dividerWrapper}>
-            <View style={styles.divider} />
-            <StyledText style={styles.dividerText} variant="b2-m">
-              or
+      <TouchableWithoutFeedback onPress={onScreenPress}>
+        <View style={{ flex: 1, gap: 24 }}>
+          <View style={styles.headerText}>
+            <StyledText>🎵 Tell ‘em who’s in your playlist</StyledText>
+            <StyledText style={styles.extraMetaText}>
+              {musicItems.size} of {ITEMS_MAX_COUNT} added to your profile
             </StyledText>
-            <View style={styles.divider} />
           </View>
-          <SuggestionContainer
-            ref={suggestionRef}
-            items={musicItems}
-            screenName="artists"
-            onAdd={addArtist}
-          />
-          <Show when={!!isSpotifyConnectEnabled}>
-            <SpotifyContainer onPress={() => promptAsync()} />
-          </Show>
+          <View style={{ gap: 32 }}>
+            <SearchArtists
+              initialItems={musicItems}
+              maxItemsCount={ITEMS_MAX_COUNT}
+              onAdd={addArtist}
+              onRemove={removeArtist}
+              onScreenPress={onScreenPress}
+            />
+            <View style={styles.dividerWrapper}>
+              <View style={styles.divider} />
+              <StyledText style={styles.dividerText} variant="b2-m">
+                or
+              </StyledText>
+              <View style={styles.divider} />
+            </View>
+            <View style={{ zIndex: -1 }}>
+              <SuggestionContainer
+                ref={suggestionRef}
+                items={musicItems}
+                screenName="artists"
+                onAdd={addArtist}
+              />
+            </View>
+            <Show when={!!isSpotifyConnectEnabled}>
+              <SpotifyContainer onPress={() => promptAsync()} />
+            </Show>
+          </View>
         </View>
-      </>
+      </TouchableWithoutFeedback>
     );
   }
 );

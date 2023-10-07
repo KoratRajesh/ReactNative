@@ -14,12 +14,14 @@ import styles from './styles';
 import { useRef, useState } from 'react';
 import WatchlistPreferencesForm from '@navigation/flows/PostOnboarding/components/WatchlistPreferencesForm';
 import { WatchlistPreferenceRef } from '@navigation/flows/PostOnboarding/components/WatchlistPreferencesForm/types';
+import SearchTermProvider from '../ArtistPreferences/providers/SearchTermValueContext';
 
-const ArtistPreferencesScreen = ({ navigation }: Props) => {
+const WatchlistPreferencesScreen = ({ navigation }: Props) => {
   const watchListRef = useRef<WatchlistPreferenceRef>(null);
   const { top } = useSafeAreaInsets();
   const [loading, setLoading] = useState(false);
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
+  const [watchlistLength, setWatchlistLength] = useState(0);
   const increaseProgress = useProfileProgress(
     (progress) => progress.increaseProgress
   );
@@ -30,6 +32,10 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
     setLoading(false);
   };
 
+  const handleCountChange = (mapSize: number) => {
+    setWatchlistLength(mapSize);
+  };
+
   const onPressContinue = () => {
     setLoading(true);
     watchListRef.current?.onSubmit();
@@ -37,26 +43,35 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
 
   return (
     <ScreenFrame screenName="Onboarding">
-      <View style={[styles.wrapper, wrapperStyle]}>
-        <View style={styles.innerWrapper}>
+      <View style={{ flex: 1 }}>
+        <View style={[styles.wrapper, wrapperStyle]}>
           <ProfileProgressBar />
           <WatchlistPreferencesForm
             ref={watchListRef}
             flow="onboarding"
+            handleCountChange={handleCountChange}
             onSuccess={onUploadSuccess}
           />
         </View>
-      </View>
-      <View style={styles.buttonWrapper}>
-        <BaseButton
-          isDisabled={loading}
-          isLoading={loading}
-          label="Continue"
-          onPress={() => onPressContinue()}
-        />
+        <View style={styles.buttonWrapper}>
+          <BaseButton
+            isDisabled={watchlistLength == 0 || loading}
+            isLoading={loading}
+            label="Continue"
+            onPress={() => onPressContinue()}
+          />
+        </View>
       </View>
     </ScreenFrame>
   );
 };
 
-export default ArtistPreferencesScreen;
+const WatchlistScreenWithContext = (props: Props) => {
+  return (
+    <SearchTermProvider>
+      <WatchlistPreferencesScreen {...props} />
+    </SearchTermProvider>
+  );
+};
+
+export default WatchlistScreenWithContext;

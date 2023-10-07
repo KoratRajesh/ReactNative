@@ -11,6 +11,7 @@ const styles = StyleSheet.create({
   searchMenuWrapper: {
     backgroundColor: colors.white,
     borderRadius: dimensions[4],
+    elevation: 50,
     left: 0,
     maxHeight: dimensions[64],
     paddingHorizontal: dimensions[4],
@@ -20,9 +21,9 @@ const styles = StyleSheet.create({
     top: -dimensions[5],
   },
   searchResultsWrapper: {
-    overflow: 'visible',
-    position: 'relative',
-    zIndex: 2,
+    ...StyleSheet.absoluteFillObject,
+    top: 68,
+    zIndex: 4,
   },
   selectedButton: {
     alignContent: 'center',

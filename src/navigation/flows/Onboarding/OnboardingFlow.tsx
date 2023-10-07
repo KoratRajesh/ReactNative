@@ -37,14 +37,17 @@ const OnboardingFlowStack =
 
 const OnboardingFlow = ({ onComplete }: Props) => {
   const initializeProgress = useProfileProgress((state) => state.initialize);
+  const { data: isMovieTvMusicEnabledInOnboarding } = useFetchInitData({
+    select: (data) => data.isMovieTvMusicEnabledInOnboarding,
+  });
   useFetchInitData();
   AnalyticsManager.startRecording();
   useEffect(() => {
-    const stepsCount = 11;
+    const stepsCount = isMovieTvMusicEnabledInOnboarding ? 11 : 9;
 
     // TODO: Initialize current step based on the data previously filled by user.
     initializeProgress(0, stepsCount);
-  }, [initializeProgress]);
+  }, [initializeProgress, isMovieTvMusicEnabledInOnboarding]);
 
   // While adding new screens, arrange according to the UX flow
   return (

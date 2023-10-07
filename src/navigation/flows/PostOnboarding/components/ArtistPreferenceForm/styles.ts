@@ -15,6 +15,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     gap: dimensions[3],
+    zIndex: -1,
   },
   extraMetaText: {
     color: colors.onyx,

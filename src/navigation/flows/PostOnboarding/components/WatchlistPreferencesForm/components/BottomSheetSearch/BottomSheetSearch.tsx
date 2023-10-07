@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useContext, useRef } from 'react';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
@@ -11,9 +11,26 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props, TileProps } from './types';
+import {
+  SearchTermSetterContext,
+  SearchTermValueContext,
+} from '@navigation/flows/Onboarding/screens/ArtistPreferences/providers/SearchTermValueContext';
+import ItemRow from '../ItemRow';
 
-const BottomSheetSearch = ({ selectedItems, onAdd }: Props) => {
-  const [searchTerm, setSearchTerm] = useState('');
+const BottomSheetSearch = ({
+  selectedItems,
+  onAdd,
+  maxItemsCount,
+  onRemove,
+}: Props) => {
+  const setSearchTerm = useContext(SearchTermSetterContext);
+  const searchTerm = useContext(SearchTermValueContext);
+  const handleTermChange = (text: string) => {
+    if (setSearchTerm) {
+      setSearchTerm(text);
+    }
+  };
+
   const isSearchTermNotEmpty = searchTerm.length > 0;
 
   const searchBarRef = useRef<SearchBarRef>(null);
@@ -43,13 +60,21 @@ const BottomSheetSearch = ({ selectedItems, onAdd }: Props) => {
     },
     [onAdd, selectedItems]
   );
+  const hasListReachedLimit = selectedItems.size === maxItemsCount;
 
   return (
     <>
-      <SearchBar
-        ref={searchBarRef}
-        placeholder="search & add movies/shows"
-        onChangeText={setSearchTerm}
+      <Show when={!hasListReachedLimit}>
+        <SearchBar
+          ref={searchBarRef}
+          placeholder="Search & add artists / band"
+          onChangeText={handleTermChange}
+        />
+      </Show>
+      <ItemRow
+        items={selectedItems}
+        maxItemsCount={maxItemsCount}
+        onRemove={onRemove}
       />
       <Show when={isSearchResultsVisible}>
         <View style={styles.searchResultsWrapper}>

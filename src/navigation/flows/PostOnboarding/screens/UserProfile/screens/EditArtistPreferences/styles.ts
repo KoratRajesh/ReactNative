@@ -19,6 +19,7 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
   },
   wrapper: {
+    flex: 1,
     gap: dimensions[6],
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
   },

@@ -129,13 +129,13 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
       <View style={styles.suggestionWrapper}>
         <View style={styles.suggestionTopBar}>
           <StyledText style={styles.suggestionHeader}>
-            💡 Pick through suggestion
+            💡 Popular on Schmooze
           </StyledText>
           <TopNavIconButton icon={<ShuffleIcon />} onPress={shuffleItems} />
         </View>
         <View style={styles.suggestionBody}>
           <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
-            Select artists you like
+            Select your favourite artists & bands
           </StyledText>
           <SuggestionItems
             items={listToRender}

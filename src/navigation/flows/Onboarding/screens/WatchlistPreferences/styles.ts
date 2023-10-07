@@ -27,11 +27,9 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: dimensions[2],
   },
-  innerWrapper: {
-    gap: dimensions[6],
-  },
   wrapper: {
     flex: 1,
+    gap: dimensions[6],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
 });

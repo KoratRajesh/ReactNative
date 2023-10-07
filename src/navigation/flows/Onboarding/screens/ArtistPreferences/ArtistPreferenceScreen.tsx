@@ -14,11 +14,13 @@ import styles from './styles';
 import { useRef, useState } from 'react';
 import { ArtistPreferenceForm } from '@navigation/flows/PostOnboarding/components/ArtistPreferenceForm';
 import { ArtistPreferenceRef } from '@navigation/flows/PostOnboarding/components/ArtistPreferenceForm/types';
+import SearchTermProvider from './providers/SearchTermValueContext';
 
 const ArtistPreferencesScreen = ({ navigation }: Props) => {
   const artistRef = useRef<ArtistPreferenceRef>(null);
   const { top } = useSafeAreaInsets();
   const [loading, setLoading] = useState(false);
+  const [watchlistLength, setWatchlistLength] = useState(0);
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
 
   const increaseProgress = useProfileProgress(
@@ -28,8 +30,11 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
   const onUploadSuccess = () => {
     console.log('upload success');
     increaseProgress();
-    navigation.navigate('MatchPreferencesInit');
+    navigation.navigate('PhotoUpload');
     setLoading(false);
+  };
+  const handleCountChange = (mapSize: number) => {
+    setWatchlistLength(mapSize);
   };
 
   const onPressContinue = () => {
@@ -38,27 +43,38 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
   };
 
   return (
-    <ScreenFrame screenName="Onboarding">
-      <View style={[styles.wrapper, wrapperStyle]}>
-        <View style={styles.innerWrapper}>
-          <ProfileProgressBar />
-          <ArtistPreferenceForm
-            ref={artistRef}
-            flow="onboarding"
-            onSuccess={onUploadSuccess}
-          />
+    <SearchTermProvider>
+      <ScreenFrame screenName="Onboarding">
+        <View style={{ flex: 1 }}>
+          <View style={[styles.wrapper, wrapperStyle]}>
+            <ProfileProgressBar />
+            <ArtistPreferenceForm
+              ref={artistRef}
+              flow="onboarding"
+              handleCountChange={handleCountChange}
+              onSuccess={onUploadSuccess}
+            />
+          </View>
+          <View style={styles.buttonWrapper}>
+            <BaseButton
+              isDisabled={watchlistLength == 0 || loading}
+              isLoading={loading}
+              label="Continue"
+              onPress={onPressContinue}
+            />
+          </View>
         </View>
-      </View>
-      <View style={styles.buttonWrapper}>
-        <BaseButton
-          isDisabled={loading}
-          isLoading={loading}
-          label="Continue"
-          onPress={onPressContinue}
-        />
-      </View>
-    </ScreenFrame>
+      </ScreenFrame>
+    </SearchTermProvider>
   );
 };
 
-export default ArtistPreferencesScreen;
+const ArtistScreenWithContext = (props: Props) => {
+  return (
+    <SearchTermProvider>
+      <ArtistPreferencesScreen {...props} />
+    </SearchTermProvider>
+  );
+};
+
+export default ArtistScreenWithContext;

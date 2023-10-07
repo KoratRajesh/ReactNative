@@ -6,6 +6,7 @@ export interface Props {
   maxItemsCount: number;
   onAdd: (item: ArtistItem) => void;
   onRemove: (item: ArtistItem) => void;
+  onScreenPress: () => void;
 }
 
 export interface ItemRowProps {

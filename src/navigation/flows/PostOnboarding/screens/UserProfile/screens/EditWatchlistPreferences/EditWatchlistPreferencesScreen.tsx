@@ -13,6 +13,8 @@ import { useRef, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { WatchlistPreferenceRef } from '@navigation/flows/PostOnboarding/components/WatchlistPreferencesForm/types';
 import WatchlistPreferencesForm from '@navigation/flows/PostOnboarding/components/WatchlistPreferencesForm';
+import SearchTermProvider from '@navigation/flows/Onboarding/screens/ArtistPreferences/providers/SearchTermValueContext';
+import type { Props } from './types';
 
 const EditWatchlistPreferencesScreen = ({ navigation }) => {
   const [loading, setLoading] = useState(false);
@@ -32,6 +34,10 @@ const EditWatchlistPreferencesScreen = ({ navigation }) => {
     console.log('upload success');
     navigateToPreviousScreen();
     setLoading(false);
+  };
+
+  const handleCountChange = (mapSize: number) => {
+    console.log({ mapSize });
   };
 
   const onPressContinue = () => {
@@ -72,6 +78,7 @@ const EditWatchlistPreferencesScreen = ({ navigation }) => {
         <WatchlistPreferencesForm
           ref={watchlistRef}
           flow="edit-profile"
+          handleCountChange={handleCountChange}
           onSuccess={onUploadSuccess}
         />
       </View>
@@ -87,4 +94,10 @@ const EditWatchlistPreferencesScreen = ({ navigation }) => {
   );
 };
 
-export default EditWatchlistPreferencesScreen;
+const EditWatchWithContext = (props: Props) => (
+  <SearchTermProvider>
+    <EditWatchlistPreferencesScreen {...props} />
+  </SearchTermProvider>
+);
+
+export default EditWatchWithContext;

@@ -24,6 +24,7 @@ interface Init_Raw {
   user_app_config: UserAppConfig;
   is_referral_flow_enabled: boolean;
   is_spotify_connect_enabled: boolean;
+  is_movie_tv_music_enabled_in_onboarding: boolean;
   suggested_interests: {
     artists: ArtistRaw[];
     watchlist: WatchlistItemRaw[];

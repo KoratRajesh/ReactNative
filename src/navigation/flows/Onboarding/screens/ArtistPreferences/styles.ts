@@ -27,9 +27,6 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: dimensions[2],
   },
-  innerWrapper: {
-    gap: dimensions[6],
-  },
   spotifyContainer: {
     alignItems: 'center',
     backgroundColor: colors.white,
@@ -43,6 +40,7 @@ const styles = StyleSheet.create({
   spotifyTitle: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   wrapper: {
     flex: 1,
+    gap: dimensions[6],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
 });

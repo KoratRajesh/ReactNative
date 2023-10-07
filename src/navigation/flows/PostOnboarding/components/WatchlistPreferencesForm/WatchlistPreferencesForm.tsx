@@ -1,4 +1,4 @@
-import { Keyboard, View } from 'react-native';
+import { Keyboard, TouchableWithoutFeedback, View } from 'react-native';
 
 import { StyledText } from '@components';
 import styles from './styles';
@@ -16,6 +16,7 @@ import {
   useImperativeHandle,
   useCallback,
   useRef,
+  useContext,
 } from 'react';
 import Toast from 'react-native-toast-message';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
@@ -25,11 +26,14 @@ import type { Props, WatchlistItem, WatchlistPreferenceRef } from './types';
 import { SearchArtists, SuggestionContainer } from './components';
 import { SuggestionRef } from './components/SuggestionContainer/types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { SearchTermSetterContext } from '@navigation/flows/Onboarding/screens/ArtistPreferences/providers/SearchTermValueContext';
+
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
 
 const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
-  ({ onSuccess, flow }, ref) => {
+  ({ onSuccess, flow, handleCountChange }, ref) => {
+    const setSearchTerm = useContext(SearchTermSetterContext);
     const queryClient = useQueryClient();
     const suggestionRef = useRef<SuggestionRef>(null);
 
@@ -152,17 +156,19 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
       const musicKeysMap = Array.from(musicItems.keys());
       if (musicKeysMap.includes(item.externalId)) {
         Toast.show({
-          text1: 'You have already added this artist',
+          text1: 'You have already added this movie',
           type: 'warningToast',
         });
       } else {
         dispatch({ item, action: 'ADD' });
+        handleCountChange(musicItems.size + 1);
       }
     };
 
     const removeArtist = (item: WatchlistItem) => {
       Keyboard.dismiss();
       dispatch({ item, action: 'REMOVE' });
+      handleCountChange(musicItems.size - 1);
       suggestionRef.current?.onRemoveItem({ ...item, isSelected: false });
     };
 
@@ -184,34 +190,47 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
         dispatch({ action: 'INITIALIZE', list });
       }
     }, [watchList]);
+    const onScreenPress = () => {
+      Keyboard.dismiss();
+      if (setSearchTerm) {
+        setSearchTerm('');
+      }
+    };
+
     return (
-      <>
-        <View style={styles.headerText}>
-          <StyledText variant="h3">🎬 Your go-to binge list</StyledText>
-          <StyledText style={styles.extraMetaText}>
-            {musicItems.size} of {ITEMS_MAX_COUNT} added
-          </StyledText>
+      <TouchableWithoutFeedback onPress={onScreenPress}>
+        <View style={{ gap: 24 }}>
+          <View style={styles.headerText}>
+            <StyledText variant="h3">🎬 Flaunt your binge list</StyledText>
+            <StyledText style={styles.extraMetaText}>
+              {musicItems.size} of {ITEMS_MAX_COUNT} added to your profile
+            </StyledText>
+          </View>
+          <View style={{ gap: 32 }}>
+            <SearchArtists
+              initialItems={musicItems}
+              maxItemsCount={ITEMS_MAX_COUNT}
+              onAdd={addArtist}
+              onRemove={removeArtist}
+            />
+            <View style={styles.dividerWrapper}>
+              <View style={styles.divider} />
+              <StyledText style={styles.dividerText} variant="b2-m">
+                or
+              </StyledText>
+              <View style={styles.divider} />
+            </View>
+            <View style={{ zIndex: -1 }}>
+              <SuggestionContainer
+                ref={suggestionRef}
+                items={musicItems}
+                screenName="watchList"
+                onAdd={addArtist}
+              />
+            </View>
+          </View>
         </View>
-        <SearchArtists
-          initialItems={musicItems}
-          maxItemsCount={ITEMS_MAX_COUNT}
-          onAdd={addArtist}
-          onRemove={removeArtist}
-        />
-        <View style={styles.dividerWrapper}>
-          <View style={styles.divider} />
-          <StyledText style={styles.dividerText} variant="b2-m">
-            or
-          </StyledText>
-          <View style={styles.divider} />
-        </View>
-        <SuggestionContainer
-          ref={suggestionRef}
-          items={musicItems}
-          screenName="watchList"
-          onAdd={addArtist}
-        />
-      </>
+      </TouchableWithoutFeedback>
     );
   }
 );

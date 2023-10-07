@@ -2,6 +2,7 @@ import { UnregisteredArtist } from '@types';
 
 export type Props = {
   onSuccess?: () => void;
+  handleCountChange: (mapSize: number) => void;
   flow: string;
 };
 

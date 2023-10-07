@@ -86,16 +86,12 @@ const TickButton = () => (
     colors={['#219557', '#3DB41F']}
     style={styles.rowItemIconButton}
   >
-    <View>
-      <TickIcon color={colors.white} size={dimensions[3]} />
-    </View>
+    <TickIcon color={colors.white} size={dimensions[3]} />
   </LinearGradient>
 );
 
 const PlusButton = ({ onClickItem }) => (
-  <View style={styles.rowItemIconButton}>
-    <Pressable onPress={onClickItem}>
-      <PlusIcon color={colors.white} size={dimensions[3]} />
-    </Pressable>
-  </View>
+  <Pressable style={styles.rowItemIconButton} onPress={onClickItem}>
+    <PlusIcon color={colors.white} size={dimensions[3]} />
+  </Pressable>
 );

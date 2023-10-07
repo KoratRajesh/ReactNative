@@ -13,8 +13,10 @@ import { ArtistPreferenceForm } from '@navigation/flows/PostOnboarding/component
 import { useRef, useState } from 'react';
 import { ArtistPreferenceRef } from '@navigation/flows/PostOnboarding/components/ArtistPreferenceForm/types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import SearchTermProvider from '@navigation/flows/Onboarding/screens/ArtistPreferences/providers/SearchTermValueContext';
+import type { Props } from './types';
 
-const EditArtistPreferences = ({ navigation }) => {
+const EditArtistPreferences = ({ navigation }: Props) => {
   const [loading, setLoading] = useState(false);
   const artistRef = useRef<ArtistPreferenceRef>(null);
   const { top } = useSafeAreaInsets();
@@ -71,6 +73,9 @@ const EditArtistPreferences = ({ navigation }) => {
         <ArtistPreferenceForm
           ref={artistRef}
           flow="edit-profile"
+          handleCountChange={(n) => {
+            console.log({ n });
+          }}
           onSuccess={onUploadSuccess}
         />
       </View>
@@ -86,4 +91,12 @@ const EditArtistPreferences = ({ navigation }) => {
   );
 };
 
-export default EditArtistPreferences;
+const ArtistScreenWithContext = (props: Props) => {
+  return (
+    <SearchTermProvider>
+      <EditArtistPreferences {...props} />
+    </SearchTermProvider>
+  );
+};
+
+export default ArtistScreenWithContext;

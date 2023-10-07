@@ -5,8 +5,11 @@ const DIVIDER_COLOR = '#A7CFEB';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    paddingBottom: dimensions[8],
-    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
+    bottom: 0,
+    left: 0,
+    paddingHorizontal: 20,
+    position: 'absolute',
+    right: 0,
   },
   divider: {
     backgroundColor: DIVIDER_COLOR,
@@ -19,6 +22,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     gap: 12,
+    zIndex: -12,
   },
   extraMetaText: {
     color: colors.onyx,
