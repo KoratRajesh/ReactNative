@@ -262,7 +262,9 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
       <TouchableWithoutFeedback onPress={onScreenPress}>
         <View style={{ flex: 1, gap: 24 }}>
           <View style={styles.headerText}>
-            <StyledText>🎵 Tell ‘em who’s in your playlist</StyledText>
+            <StyledText variant="h3">
+              🎵 Tell ‘em who’s in your playlist
+            </StyledText>
             <StyledText style={styles.extraMetaText}>
               {musicItems.size} of {ITEMS_MAX_COUNT} added to your profile
             </StyledText>

@@ -10,7 +10,6 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
 import { useRef, useState } from 'react';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { WatchlistPreferenceRef } from '@navigation/flows/PostOnboarding/components/WatchlistPreferencesForm/types';
 import WatchlistPreferencesForm from '@navigation/flows/PostOnboarding/components/WatchlistPreferencesForm';
 import SearchTermProvider from '@navigation/flows/Onboarding/screens/ArtistPreferences/providers/SearchTermValueContext';
@@ -42,18 +41,6 @@ const EditWatchlistPreferencesScreen = ({ navigation }) => {
   const onPressContinue = () => {
     setLoading(true);
     watchlistRef.current?.onSubmit();
-    const items = watchlistRef.current?.getWatchlistItems();
-    if (items) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.EditProfileBingelist,
-        eventName: 'Save Button',
-        properties: {
-          watchlist: Array.from(items.values())
-            .map((item) => item.externalId)
-            .join(','),
-        },
-      });
-    }
   };
 
   return (
