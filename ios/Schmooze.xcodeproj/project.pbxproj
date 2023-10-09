@@ -29,7 +29,7 @@
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = Schmooze/Info.plist; sourceTree = "<group>"; };
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = Schmooze/main.m; sourceTree = "<group>"; };
 		3C8E58A5688F423C9CC9B64F /* GoogleService-Info.plist */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "Schmooze/GoogleService-Info.plist"; sourceTree = "<group>"; };
-		6268270A1751401EA4B1B2B7 /* notif_sound.wav */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = notif_sound.wav; path = Schmooze/notif_sound.wav; sourceTree = "<group>"; };
+		6268270A1751401EA4B1B2B7 /* notif_sound.wav */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = notif_sound.wav; path = Schmooze/notif_sound.wav; sourceTree = "<group>"; };
 		877E525FA41216CF82884EE1 /* Pods_Schmooze.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Schmooze.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		9AC3B082F0E7567EC442E4A9 /* Pods-Schmooze.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Schmooze.release.xcconfig"; path = "Target Support Files/Pods-Schmooze/Pods-Schmooze.release.xcconfig"; sourceTree = "<group>"; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = Schmooze/SplashScreen.storyboard; sourceTree = "<group>"; };
@@ -178,6 +178,7 @@
 				LastUpgradeCheck = 1130;
 				TargetAttributes = {
 					13B07F861A680F5B00A75B9A = {
+						DevelopmentTeam = 2LT7Q9Y27K;
 						LastSwiftMigration = 1250;
 					};
 				};
@@ -379,6 +380,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Schmooze/Schmooze.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2LT7Q9Y27K;
 				ENABLE_BITCODE = NO;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = arm64;
 				GCC_PREPROCESSOR_DEFINITIONS = (
@@ -412,6 +414,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Schmooze/Schmooze.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2LT7Q9Y27K;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = arm64;
 				INFOPLIST_FILE = Schmooze/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 14.0;

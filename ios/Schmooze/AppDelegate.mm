@@ -25,27 +25,28 @@
 }
   return [super application:application didFinishLaunchingWithOptions:launchOptions];
 }
-// - (void)userNotificationCenter:(UNUserNotificationCenter *)center
-//        willPresentNotification:(UNNotification *)notification
-//          withCompletionHandler:(void (^)(UNNotificationPresentationOptions))completionHandler{
-    
-//     NSLog(@"center: %@, notification: %@", center, notification);
-    
-//     [WEGManualIntegration userNotificationCenter:center willPresentNotification:notification];
-    
-//     completionHandler(UNNotificationPresentationOptionAlert | UNNotificationPresentationOptionSound | UNNotificationPresentationOptionBadge);
-// }
 
-m// - (void)userNotificationCenter:(UNUserNotificationCenter *)center
-// didReceiveNotificationResponse:(UNNotificationResponse *)response
-//          withCompletionHandler:(void (^)(void))completionHandler {
+- (void)userNotificationCenter:(UNUserNotificationCenter *)center
+       willPresentNotification:(UNNotification *)notification
+         withCompletionHandler:(void (^)(UNNotificationPresentationOptions))completionHandler{
     
-//     NSLog(@"center: %@, response: %@", center, response);
+    NSLog(@"center: %@, notification: %@", center, notification);
     
-//     [WEGManualIntegration userNotificationCenter:center didReceiveNotificationResponse:response];
+    [WEGManualIntegration userNotificationCenter:center willPresentNotification:notification];
     
-//     completionHandler();
-// }
+    completionHandler(UNNotificationPresentationOptionAlert | UNNotificationPresentationOptionSound | UNNotificationPresentationOptionBadge);
+}
+
+- (void)userNotificationCenter:(UNUserNotificationCenter *)center
+didReceiveNotificationResponse:(UNNotificationResponse *)response
+         withCompletionHandler:(void (^)(void))completionHandler {
+    
+    NSLog(@"center: %@, response: %@", center, response);
+    
+    [WEGManualIntegration userNotificationCenter:center didReceiveNotificationResponse:response];
+    
+    completionHandler();
+}
 
 - (NSURL *)sourceURLForBridge:(RCTBridge *)bridge
 {
