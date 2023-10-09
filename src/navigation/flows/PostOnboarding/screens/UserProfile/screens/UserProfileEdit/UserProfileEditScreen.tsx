@@ -65,7 +65,6 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
   };
 
   const routeToProfileVerification = () => {
-    console.log('route to profile verification');
     if (data?.verificationState === 'REJECTED') {
       AnalyticsManager.logEvent({
         eventType: EventEnum.EditProfile,

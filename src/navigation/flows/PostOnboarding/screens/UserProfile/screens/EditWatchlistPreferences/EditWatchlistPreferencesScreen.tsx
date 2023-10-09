@@ -31,7 +31,6 @@ const EditWatchlistPreferencesScreen = ({ navigation }) => {
   };
 
   const onUploadSuccess = () => {
-    console.log('upload success');
     navigateToPreviousScreen();
     setLoading(false);
   };

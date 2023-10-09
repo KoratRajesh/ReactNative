@@ -35,7 +35,6 @@ const ChatListScreen = ({ navigation }: Props) => {
   const [selectedTab, setSelectedTab] = useState<typeof TABS[number]>(TABS[0]);
   const changeSelectedTab = (tab: string) => {
     if (tab === 'Matches' || tab === 'Friends') {
-      console.log(tab);
       if (tab == 'Friends') {
         AnalyticsManager.logEvent({
           eventType: EventEnum.ChatsScreenFriends,

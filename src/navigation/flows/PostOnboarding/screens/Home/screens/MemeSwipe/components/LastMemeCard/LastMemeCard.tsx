@@ -88,7 +88,6 @@ const LastMemeCard = ({ variant }: Props) => {
 
   useEffect(() => {
     if (!!type && !!invoiceTitle) {
-      console.log(type, invoiceTitle);
       setIsInvoiceModalVisible(true);
     }
   }, [invoiceTitle, type]);

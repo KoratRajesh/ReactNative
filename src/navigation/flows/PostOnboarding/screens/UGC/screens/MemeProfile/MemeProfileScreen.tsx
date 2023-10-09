@@ -75,7 +75,6 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
 
   // Function to handle loading more data on reaching the end of the list
   const handleLoadMore = () => {
-    console.log({ hasNextPage, isFetchingNextPage });
     if (hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }

@@ -39,7 +39,6 @@ const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 const ObservableConversationsSection = ({ maxVisibleCount }: Props) => {
   const database = useDatabase();
 
-  console.log('rerender');
   //   useChatListQuery({
   //     chatListType: 'matchesAndOutreach',
   //     chatRoomType: 'nonEmpty',

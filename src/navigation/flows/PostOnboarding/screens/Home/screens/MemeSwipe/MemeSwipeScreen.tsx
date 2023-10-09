@@ -391,8 +391,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
   const { mutate } = useSwipeContentMutation({
     onMutate: () => {
-      console.log('mutatting');
-
       reportOptionsSheetRef.current?.dismiss();
       memeOptionsSheetRef.current?.dismiss();
       Toast.show({
@@ -460,7 +458,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         meme,
         onNavigateBack: (time) => {
           residualTime.current += time;
-          console.log('time', residualTime.current);
         },
       },
     });
