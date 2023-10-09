@@ -49,7 +49,6 @@ const Message = ({
         />
       );
     case 'bffMatch':
-      console.log('date', data);
       return (
         <LinearGradient
           colors={['#437DA3', '#296A7E', '#164151']}

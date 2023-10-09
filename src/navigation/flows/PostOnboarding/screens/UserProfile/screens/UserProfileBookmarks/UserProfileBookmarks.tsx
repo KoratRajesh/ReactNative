@@ -48,7 +48,6 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
 
   // Function to handle loading more data on reaching the end of the list
   const handleLoadMore = () => {
-    console.log('hey there', hasNextPage);
     if (hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }

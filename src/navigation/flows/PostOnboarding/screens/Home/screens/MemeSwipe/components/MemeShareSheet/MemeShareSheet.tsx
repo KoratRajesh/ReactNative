@@ -22,7 +22,6 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
     const searchMatchesRef = useRef<BottomSheetRef>(null);
 
     const showMatchesSearch = () => {
-      console.log('show');
       searchMatchesRef.current?.present();
     };
 

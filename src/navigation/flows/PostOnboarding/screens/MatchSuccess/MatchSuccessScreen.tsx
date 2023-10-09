@@ -50,7 +50,6 @@ const MatchSuccessScreen = ({ navigation, route }: Props) => {
         matchId: route.params.matchId,
       },
     });
-    console.log(navigation.canGoBack());
     if (navigation.canGoBack()) {
       // navigation.goBack();
       navigation.navigate('Home', { screen: 'SchmoozedYouMatches' });

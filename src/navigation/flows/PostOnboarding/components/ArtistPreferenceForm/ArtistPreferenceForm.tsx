@@ -90,7 +90,6 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
       discovery
     );
     useEffect(() => {
-      console.log('reached effect');
       if (response?.type === 'success' && request?.codeVerifier) {
         const { code } = response.params;
         authorizeSpotifyMutation({
@@ -200,7 +199,6 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
 
     const replaceItemsAndCloseSheet = useCallback(
       (items: Map<string, ArtistItem>) => {
-        console.log('replacing items');
         dispatch({
           items,
           action: 'REPLACE_ALL',
@@ -239,7 +237,6 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
       () => ({
         onSubmit: () => replaceItemsAndCloseSheet(musicItems),
         getMusicItems: () => {
-          console.log(musicItems);
           return musicItems;
         },
       }),
