@@ -12,7 +12,6 @@ import styles from './styles';
 import { ArtistPreferenceForm } from '@navigation/flows/PostOnboarding/components/ArtistPreferenceForm';
 import { useRef, useState } from 'react';
 import { ArtistPreferenceRef } from '@navigation/flows/PostOnboarding/components/ArtistPreferenceForm/types';
-import { AnalyticsManager, EventEnum } from '@managers';
 import SearchTermProvider from '@navigation/flows/Onboarding/screens/ArtistPreferences/providers/SearchTermValueContext';
 import type { Props } from './types';
 
@@ -38,18 +37,6 @@ const EditArtistPreferences = ({ navigation }: Props) => {
   const onPressContinue = () => {
     setLoading(true);
     artistRef.current?.onSubmit();
-    const items = artistRef.current?.getMusicItems();
-    if (items) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.EditProfilePlaylist,
-        eventName: 'Save Button',
-        properties: {
-          watchlist: Array.from(items.values())
-            .map((item) => item.externalId)
-            .join(','),
-        },
-      });
-    }
   };
 
   return (

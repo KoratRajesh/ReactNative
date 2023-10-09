@@ -101,7 +101,14 @@ const PendingMatchCard = ({
   const floatingButtonOpacity = useSharedValue(1);
 
   const { scrollPercent, updateScrollPercent } = useScrollPercent({
-    onUpdate: (percent) => {
+    onUpdate: (percent, event) => {
+      const stopOffset = (4 / 3) * (Dimensions.get('screen').width - 40);
+      const currentOffset = event.nativeEvent.contentOffset.y;
+
+      if (!config?.ufoLaunched && currentOffset > stopOffset) {
+        // Prevent further scrolling past the stop offset
+        scrollRef.current?.scrollTo({ y: stopOffset, animated: false });
+      }
       const isVisible = percent < 85;
       floatingButtonOpacity.value = withTiming(isVisible ? 1 : 0, {
         duration: 100,

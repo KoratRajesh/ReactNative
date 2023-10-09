@@ -395,7 +395,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       memeOptionsSheetRef.current?.dismiss();
       Toast.show({
         type: 'warningToast',
-        text1: 'Meme has been reported. Appropriate action will be taken',
+        text1: 'You have reported this meme',
       });
       if (dataList.length <= MIN_MEMES_COUNT && !isFetching) {
         refetch();
