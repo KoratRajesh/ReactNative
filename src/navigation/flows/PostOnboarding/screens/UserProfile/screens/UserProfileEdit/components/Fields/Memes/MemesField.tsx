@@ -93,6 +93,7 @@ const MemesField = forwardRef<FieldRef>((_, ref) => {
         base64: `data:${
           image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
         };base64,${image.data}`,
+        filePath: image.path,
       });
 
       dispatch({
