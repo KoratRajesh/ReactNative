@@ -66,6 +66,7 @@ const useSendMessageMutation = ({
         const imageUrl = await uploadImageToCloudinary({
           type: 'CHAT_IMAGE',
           base64,
+          filePath: localPath,
         });
 
         /**
