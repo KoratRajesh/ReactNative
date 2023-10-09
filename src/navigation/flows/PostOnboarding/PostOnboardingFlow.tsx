@@ -4,6 +4,7 @@ import {
 } from '@react-navigation/native-stack';
 import firestore from '@react-native-firebase/firestore';
 import Toast from 'react-native-toast-message';
+import { setCustomUserId } from 'react-native-clarity';
 import {
   AllChatsScreen,
   ArchivedChatsScreen,
@@ -191,6 +192,7 @@ const PostOnboardingFlow = () => {
       Instabug.setUserAttribute('user_id', (user?.userId ?? -1).toString());
       Instabug.setUserAttribute('name', user?.firstName ?? '');
       AnalyticsManager.setInviteLink(user?.userId ?? 0);
+      setCustomUserId((user?.userId ?? -1).toString());
     }
   }, [user?.firstName, user?.userId]);
 

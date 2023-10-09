@@ -170,7 +170,7 @@ const ContentContainer = ({
           },
         });
         snapchatMutate({
-          eventName: 'CUSTOM_EVENT_2',
+          eventName: 'ADD_CART',
         });
         facebookMutate({
           eventName: 'ten_meme_swipes',
@@ -196,7 +196,7 @@ const ContentContainer = ({
           );
           AnalyticsManager.registerAdsEvent('female_10_meme_swipes');
           snapchatMutate({
-            eventName: 'CUSTOM_EVENT_1',
+            eventName: 'SIGN_UP',
           });
           facebookMutate({
             eventName: 'female_ten_meme_swipes',

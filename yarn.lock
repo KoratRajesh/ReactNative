@@ -11347,6 +11347,11 @@ react-native-blurhash@^1.1.11:
   resolved "https://registry.yarnpkg.com/react-native-blurhash/-/react-native-blurhash-1.1.11.tgz#cef102cc0239eb30c184235caf3fcb0b1f3ce33d"
   integrity sha512-lYFf0C6vBz+wr5p81ABlzT9vSWmg4qTrtYGObBzhPOFIM8T0BHXbz0cCIE/gWgKFohLEWrwXFQ78GgHLlw7Jig==
 
+react-native-clarity@^1.0.1:
+  version "1.0.1"
+  resolved "https://registry.yarnpkg.com/react-native-clarity/-/react-native-clarity-1.0.1.tgz#d100926f508517ebbb6a3b9c267acdb6155674e0"
+  integrity sha512-ah7MQDHyde8P0YQ4P1pce/1Z1iyKqm7VfudBMXi35MZ4R9nMOCeaP+grEC4eDrpC9rwuoGa7yxpflV3dHJI/OA==
+
 react-native-codegen@^0.71.5:
   version "0.71.5"
   resolved "https://registry.yarnpkg.com/react-native-codegen/-/react-native-codegen-0.71.5.tgz#454a42a891cd4ca5fc436440d301044dc1349c14"
