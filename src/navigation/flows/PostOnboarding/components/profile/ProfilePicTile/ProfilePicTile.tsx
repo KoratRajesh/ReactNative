@@ -9,12 +9,15 @@ import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
-import { ComplimentCard } from '../PendingMatchCard/components';
+import {
+  ComplimentCard,
+  ComplimentSection,
+} from '../PendingMatchCard/components';
 
 const TRANSPARENT_COLORS = [colors.transparent, colors.transparent];
 const UGC_FC_BADGE_RSTZNR =
   'https://res.cloudinary.com/schmooze/image/upload/v1689060734/app-assets/ugc_fc_badge_rstznr.png';
-const colorsss = [
+const gradientColors = [
   'rgba(0, 0, 0, 0)',
   'rgba(0, 0, 0, 0.6)',
   'rgba(0, 0, 0, 0.9)',
@@ -26,33 +29,26 @@ const ProfilePicTile = ({
   showUGCBadge,
   compliment,
   isSuperLiked,
+  variant,
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
   const [isModalVisible, setIsModalVisible] = useState(false);
-  const visibleGradient = isImageLoaded ? colorsss : TRANSPARENT_COLORS;
+  const visibleGradient = isImageLoaded ? gradientColors : TRANSPARENT_COLORS;
   const supervibeSheetRef = useRef<BottomSheetRef>(null);
 
+  const gradientBorderStyles = {
+    borderBottomLeftRadius: dimensions[5],
+    borderBottomRightRadius: dimensions[5],
+  };
+
   return (
-    <View>
+    <>
       <View style={[styles.wrapper, { marginBottom: isSuperLiked ? 20 : 0 }]}>
         <Show when={showUGCBadge}>
-          <Pressable
-            style={{
-              paddingRight: 45,
-              paddingBottom: 45,
-              position: 'absolute',
-              left: 12,
-              top: 20,
-              zIndex: 4,
-            }}
-            onPress={openUgcSheet}
-          >
+          <Pressable style={styles.ugcBadge} onPress={openUgcSheet}>
             <FastImage
               source={{ uri: UGC_FC_BADGE_RSTZNR }}
-              style={{
-                width: 32,
-                height: 32,
-              }}
+              style={styles.ugcBadgeImage}
             />
           </Pressable>
         </Show>
@@ -67,37 +63,40 @@ const ProfilePicTile = ({
         <Show when={!isImageLoaded}>
           <View style={[styles.image, styles.imageFallback]} />
         </Show>
-        <LinearGradient colors={visibleGradient} style={styles.gradient}>
+        <LinearGradient
+          colors={visibleGradient}
+          style={[
+            styles.gradient,
+            variant == 'blue' ? gradientBorderStyles : null,
+          ]}
+        >
           {children}
         </LinearGradient>
         <Show when={isSuperLiked}>
           <Pressable
-            style={{
-              bottom: -40,
-              left: 0,
-              position: 'absolute',
-            }}
+            style={styles.supervibeToolTip}
             onPress={() => supervibeSheetRef.current?.present()}
           >
             <FastImage
               resizeMode="contain"
               source={require('@images/match-recommendation-screen/SupervibeTooltip.webp')}
-              style={{ height: 60, width: 220 }}
+              style={styles.tooltipImage}
             />
           </Pressable>
         </Show>
       </View>
+      <Show when={variant == 'green'}>
+        <ComplimentSection
+          borderRadius={dimensions[5]}
+          section="PHOTO_DUMP"
+          variant={variant}
+        />
+      </Show>
       <Show when={!!compliment}>
         <ComplimentCard compliment={compliment!} />
       </Show>
       <Modal transparent visible={isModalVisible}>
-        <View
-          style={{
-            flex: 1,
-            gap: dimensions[7],
-            justifyContent: 'center',
-          }}
-        >
+        <View style={styles.fullScreenModal}>
           <Pressable
             style={styles.backgroundWrapper}
             onPress={() => setIsModalVisible(false)}
@@ -112,15 +111,7 @@ const ProfilePicTile = ({
         </View>
       </Modal>
       <BottomSheet ref={supervibeSheetRef}>
-        <View
-          style={{
-            backgroundColor: colors.white,
-            padding: 20,
-            flexDirection: 'column',
-            gap: 20,
-            alignItems: 'center',
-          }}
-        >
+        <View style={styles.supervibeSheet}>
           <FastImage
             source={require('@images/match-recommendation-screen/SupervibeBadge.webp')}
             style={{ height: 138, aspectRatio: 1 }}
@@ -132,7 +123,7 @@ const ProfilePicTile = ({
           </StyledText>
         </View>
       </BottomSheet>
-    </View>
+    </>
   );
 };
 

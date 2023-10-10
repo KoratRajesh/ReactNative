@@ -61,6 +61,7 @@ const CardContent = ({
           isSuperLiked={isSuperliked}
           openUgcSheet={openUgcSheet}
           url={otherUserProfile.userMedia[0].photoUrl ?? ''}
+          variant={variant}
           showUGCBadge={
             otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
           }

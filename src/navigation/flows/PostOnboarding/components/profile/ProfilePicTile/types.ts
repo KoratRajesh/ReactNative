@@ -9,4 +9,5 @@ export interface Props {
   compliment: Compliment | null;
   isSuperLiked: boolean;
   viewProfile?: boolean;
+  variant: 'blue' | 'green';
 }

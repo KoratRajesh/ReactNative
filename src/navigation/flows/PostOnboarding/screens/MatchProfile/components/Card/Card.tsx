@@ -70,6 +70,7 @@ const CardContent = ({ userData }: Props) => {
           compliment={null}
           isSuperLiked={false}
           url={otherUserProfile.userMedia[0].photoUrl ?? ''}
+          variant="blue"
           openUgcSheet={() => {
             console.log('open ugc sheet');
           }}
