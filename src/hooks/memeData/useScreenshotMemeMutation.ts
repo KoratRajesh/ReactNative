@@ -28,7 +28,6 @@ const useScreenshotMemeMutation = ({
 
   const memeScreenshotMutation = useMutation({
     onMutate: async (variables) => {
-      console.log('variables', variables);
       if (onMutate) onMutate(variables);
     },
     mutationFn: async ({ memeId, viewType }) => {

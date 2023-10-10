@@ -48,11 +48,8 @@ const MessageList = ({
     Q.sortBy('created_at', Q.desc),
     Q.take(pageCount * 100)
   );
-  console.log('rerender');
-  console.log(pageCount);
   const onFetchNextPage = () => {
     fetchNextPage();
-    console.log('next page');
     setPageCount((prev) => {
       return prev + 1;
     });
@@ -247,7 +244,6 @@ const MessagesObserver = withObservables(
               layoutmeasurement: event.nativeEvent.layoutMeasurement,
             })
           ) {
-            console.log('fetching next page');
             onFetchNextPage();
           }
         }}

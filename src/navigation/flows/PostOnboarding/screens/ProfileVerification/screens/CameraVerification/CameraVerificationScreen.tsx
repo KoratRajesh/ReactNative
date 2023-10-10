@@ -301,7 +301,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
             if (!prev) {
               return [
                 {
-                  imgData: picture.base64,
+                  imgData: picture.uri,
                   side,
                 },
               ];
@@ -309,7 +309,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
               return [
                 ...prev,
                 {
-                  imgData: picture.base64,
+                  imgData: picture.uri,
                   side,
                 },
               ];
@@ -428,12 +428,14 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
                 return uploadImageToCloudinary({
                   base64: `data:image/png;base64,${mediaData.imgData ?? ''}`,
                   type: 'USER_PIC',
+                  filePath: mediaData.imgData ?? '',
                 });
               });
               requests.push(
                 uploadImageToCloudinary({
                   base64: `data:image/png;base64,${picture.base64 ?? ''}`,
                   type: 'USER_PIC',
+                  filePath: picture.uri,
                 })
               );
             } else {
@@ -441,6 +443,7 @@ const CameraVerificationScreen = ({ navigation }: Props) => {
                 return uploadImageToCloudinary({
                   base64: `data:image/png;base64,${mediaData.imgData ?? ''}`,
                   type: 'USER_PIC',
+                  filePath: mediaData.imgData ?? '',
                 });
               });
             }

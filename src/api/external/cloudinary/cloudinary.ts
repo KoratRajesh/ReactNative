@@ -11,14 +11,19 @@ const CLOUDINARY_DOMAIN: string = Constants.expoConfig?.extra?.cloudinaryDomain;
 const uploadImageToCloudinary = async ({
   abortSignal,
   type,
-  base64,
+  filePath,
 }: UploadImageAPIOptions): Promise<string> => {
   // TODO: Use with useMutation of React Query.
   const formData = new FormData();
-  formData.append('file', base64);
+  formData.append('file', {
+    name: 'file',
+    uri: filePath,
+    type: 'image/png',
+  } as any);
+
   formData.append('upload_preset', mapImageTypeToPreset(type));
   formData.append('cloud_name', CLOUDINARY_CLOUD_NAME);
-
+  console.log(formData);
   const response = await fetch(`${CLOUDINARY_DOMAIN}/upload`, {
     method: 'POST',
     body: formData,

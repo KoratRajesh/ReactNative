@@ -4,6 +4,7 @@ import {
 } from '@react-navigation/native-stack';
 import firestore from '@react-native-firebase/firestore';
 import Toast from 'react-native-toast-message';
+import { setCustomUserId } from 'react-native-clarity';
 import {
   AllChatsScreen,
   ArchivedChatsScreen,
@@ -25,6 +26,7 @@ import {
   LocationBlockerScreen,
   ReactToMatchScreen,
 } from './screens';
+import { initialize } from 'react-native-clarity';
 
 import { ToastProvider, useQueryClient } from '@providers';
 import {
@@ -79,6 +81,10 @@ import {
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
 import AnimatedLottieView from 'lottie-react-native';
 import Instabug from 'instabug-reactnative';
+import {
+  EditArtistPreferencesScreen,
+  EditWatchlistPreferencesScreen,
+} from './screens/UserProfile/screens';
 
 // import { MatchProfile } from '@api/v3/matches/types';
 
@@ -177,6 +183,8 @@ const PostOnboardingFlow = () => {
   useEffect(() => {
     if (user?.allowUxCamRecording) {
       AnalyticsManager.startRecording();
+    } else {
+      initialize('j7sxqxevi0');
     }
   }, [user?.allowUxCamRecording]);
 
@@ -187,6 +195,7 @@ const PostOnboardingFlow = () => {
       Instabug.setUserAttribute('user_id', (user?.userId ?? -1).toString());
       Instabug.setUserAttribute('name', user?.firstName ?? '');
       AnalyticsManager.setInviteLink(user?.userId ?? 0);
+      setCustomUserId((user?.userId ?? -1).toString());
     }
   }, [user?.firstName, user?.userId]);
 
@@ -365,6 +374,7 @@ const PostOnboardingFlow = () => {
       authToken,
     });
   }, [authToken]);
+  useAuth();
 
   useEffect(() => {
     updateFCMToken();
@@ -793,6 +803,15 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={ChatMessagesScreen}
             name="ChatMessages"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={EditWatchlistPreferencesScreen}
+            name="EditWatchlistPreferences"
+          />
+
+          <PostOnboardingFlowStack.Screen
+            component={EditArtistPreferencesScreen}
+            name="EditArtistPreferences"
           />
           <PostOnboardingFlowStack.Screen component={HomeScreen} name="Home" />
           <PostOnboardingFlowStack.Screen

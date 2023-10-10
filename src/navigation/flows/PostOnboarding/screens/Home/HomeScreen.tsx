@@ -10,6 +10,7 @@ import {
 import {
   ChatListScreen,
   MemeSwipeScreen,
+  // MemeSwipeScreen,
   SchmoozedYouMatchesScreen,
 } from './screens';
 

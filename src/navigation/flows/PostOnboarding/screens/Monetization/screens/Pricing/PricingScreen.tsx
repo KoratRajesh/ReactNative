@@ -116,7 +116,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           setPendingModalVisivle(true);
           logErrorEvents('Payment pending', {
             groupType: selectedPlans[index].sku.groupType,
-            reason: errorMessage as string,
+            reason: error ?? '',
             errorCode,
           });
           return;
@@ -125,12 +125,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
         setErrorCode(errorCode);
         logErrorEvents('Appeared', {
           groupType: selectedPlans[index].sku.groupType,
-          reason: errorMessage as string,
+          reason: error ?? '',
+          errorCode,
         });
         setErrorModalVisivle(true);
       }
     },
-    [errorMessage, index, selectedPlans]
+    [index, selectedPlans]
   );
 
   const onSuccess = useCallback(() => {

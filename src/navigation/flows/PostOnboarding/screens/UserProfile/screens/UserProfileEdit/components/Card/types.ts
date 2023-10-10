@@ -13,4 +13,6 @@ export type RefMap = {
 
 export type Props = {
   routeToProfileVerification: () => void;
+  navigateToEditArtistPreferences: () => void;
+  navigateToWatchlistPreferences: () => void;
 };

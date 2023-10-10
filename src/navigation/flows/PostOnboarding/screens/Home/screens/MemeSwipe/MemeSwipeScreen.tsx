@@ -391,13 +391,11 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
   const { mutate } = useSwipeContentMutation({
     onMutate: () => {
-      console.log('mutatting');
-
       reportOptionsSheetRef.current?.dismiss();
       memeOptionsSheetRef.current?.dismiss();
       Toast.show({
         type: 'warningToast',
-        text1: 'Meme has been reported. Appropriate action will be taken',
+        text1: 'You have reported this meme',
       });
       if (dataList.length <= MIN_MEMES_COUNT && !isFetching) {
         refetch();
@@ -460,7 +458,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         meme,
         onNavigateBack: (time) => {
           residualTime.current += time;
-          console.log('time', residualTime.current);
         },
       },
     });

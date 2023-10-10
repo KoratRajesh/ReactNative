@@ -30,7 +30,6 @@ const MemeLanguageScreen = ({ navigation }: Props) => {
       categorySectionRef.current?.getSelectedSeeds();
     const selectedLanguageSeeds =
       languageSectionRef.current?.getSelectedSeeds();
-    console.log(selectedCategorySeeds, selectedLanguageSeeds);
     AnalyticsManager.logEvent({
       eventName: 'Language Seeds',
       eventType: EventEnum.OnboardingMemeVibe,

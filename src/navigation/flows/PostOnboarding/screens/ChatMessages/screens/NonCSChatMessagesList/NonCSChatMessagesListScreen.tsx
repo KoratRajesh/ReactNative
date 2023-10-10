@@ -113,7 +113,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           checkRef.current
         ) {
           checkRef.current = false;
-          console.log('removing');
           if (Platform.OS === 'android') e.preventDefault();
           navigation.dispatch(StackActions.pop(2));
         } else if (
@@ -121,7 +120,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           route.params.fromSchmoozedYou &&
           checkRef.current
         ) {
-          console.log('removing 2');
           checkRef.current = false;
           e.preventDefault();
           navigation.dispatch(StackActions.pop(2));

@@ -8,3 +8,4 @@ export * from './users';
 export * from './iap';
 export * from './notification';
 export * from './referral';
+export * from './third-party';

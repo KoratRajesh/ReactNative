@@ -122,6 +122,7 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
         base64: `data:${
           image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
         };base64,${image.data}`,
+        filePath: image.path,
       });
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingPictures,
@@ -160,6 +161,7 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
         base64: `data:${
           image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
         };base64,${image.data}`,
+        filePath: image.path,
       });
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingPictures,

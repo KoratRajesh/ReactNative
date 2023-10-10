@@ -196,6 +196,7 @@ const AddTag = ({ navigation, route }: Props) => {
           base64: `data:${
             localMeme.url.mime.startsWith('image') ? 'image/png' : 'video/mp4'
           };base64,${localMeme.url.data}`,
+          filePath: localMeme.url.path,
         });
 
         const user_meme = {

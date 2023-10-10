@@ -166,7 +166,6 @@ const GifSendButton = ({
     <Pressable
       onPress={() => {
         Keyboard.dismiss();
-        console.log('dismiss');
         setTimeout(() => {
           GiphyDialog.show();
         }, 300);
