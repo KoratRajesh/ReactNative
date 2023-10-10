@@ -30,6 +30,7 @@ const ProfilePicTile = ({
   compliment,
   isSuperLiked,
   variant,
+  handleComplimentPress,
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -88,6 +89,7 @@ const ProfilePicTile = ({
       <Show when={variant == 'green'}>
         <ComplimentSection
           borderRadius={dimensions[5]}
+          handleComplimentPress={handleComplimentPress}
           section="PHOTO_DUMP"
           variant={variant}
         />

@@ -16,9 +16,15 @@ export const textMap = {
   ARTISTS: 'playlist',
 };
 
-const ComplimentSection = ({ section, borderRadius, variant }: Props) => {
+const ComplimentSection = ({
+  section,
+  borderRadius,
+  variant,
+  handleComplimentPress,
+}: Props) => {
   const onPressCompliment = () => {
     console.log('Compliment', textMap[section]);
+    handleComplimentPress(section);
   };
 
   const wrapeprStyles: ViewStyle = {
@@ -42,6 +48,7 @@ const ComplimentSection = ({ section, borderRadius, variant }: Props) => {
               style={styles.complimentButton}
             />
           }
+          onPress={onPressCompliment}
         />
       </Pressable>
     </View>
