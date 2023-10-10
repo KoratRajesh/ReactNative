@@ -1,11 +1,12 @@
 import { Dimensions, View } from 'react-native';
-import { InteractiveCarousel, StyledText } from '@components';
+import { InteractiveCarousel, Show, StyledText } from '@components';
 
 import styles from './styles';
 
 import type { Props } from './types';
 import { dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
+import ComplimentSection from '../../ComplimentSection';
 
 const PhotoDumpField = ({ data, ownerName, otherUserId, variant }: Props) => {
   const modalTitle = `${ownerName}'s photo dump`;
@@ -49,6 +50,14 @@ const PhotoDumpField = ({ data, ownerName, otherUserId, variant }: Props) => {
         imageWidth={imageWidth}
         modalTitle={modalTitle}
       />
+
+      <Show when={variant == 'green'}>
+        <ComplimentSection
+          borderRadius={12}
+          section="PHOTO_DUMP"
+          variant={variant}
+        />
+      </Show>
     </View>
   );
 };
