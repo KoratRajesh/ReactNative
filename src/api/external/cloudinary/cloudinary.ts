@@ -11,7 +11,6 @@ const CLOUDINARY_DOMAIN: string = Constants.expoConfig?.extra?.cloudinaryDomain;
 const uploadImageToCloudinary = async ({
   abortSignal,
   type,
-
   filePath,
 }: UploadImageAPIOptions): Promise<string> => {
   // TODO: Use with useMutation of React Query.

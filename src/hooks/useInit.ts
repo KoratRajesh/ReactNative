@@ -8,7 +8,7 @@ import appsFlyer from 'react-native-appsflyer';
 import { GiphySDK } from '@giphy/react-native-sdk';
 import { Audio } from 'expo-av';
 import remoteConfig from '@react-native-firebase/remote-config';
-import { initialize } from 'react-native-clarity';
+
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 // import UxCam from 'react-native-ux-cam';
 
@@ -67,7 +67,7 @@ const useInit = () => {
   Instabug.setWelcomeMessageMode(WelcomeMessageMode.disabled);
   APM.setEnabled(true);
   APM.setNetworkEnabledIOS(true);
-  initialize('j7sxqxevi0');
+
   NetworkLogger.setEnabled(true);
 
   remoteConfig().fetchAndActivate();

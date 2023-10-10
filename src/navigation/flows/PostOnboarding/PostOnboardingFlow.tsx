@@ -26,6 +26,7 @@ import {
   LocationBlockerScreen,
   ReactToMatchScreen,
 } from './screens';
+import { initialize } from 'react-native-clarity';
 
 import { ToastProvider, useQueryClient } from '@providers';
 import {
@@ -182,6 +183,8 @@ const PostOnboardingFlow = () => {
   useEffect(() => {
     if (user?.allowUxCamRecording) {
       AnalyticsManager.startRecording();
+    } else {
+      initialize('j7sxqxevi0');
     }
   }, [user?.allowUxCamRecording]);
 
