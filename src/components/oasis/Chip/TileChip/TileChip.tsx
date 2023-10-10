@@ -6,10 +6,15 @@ import StyledText from '../../StyledText';
 import styles from './styles';
 
 import type { Props } from './types';
+import { colors } from '@foundation';
 
 const TileChip = ({ icon, imageUrl, label, variant = 'v1' }: Props) => {
   const isExperimental = variant === 'experimental';
   const pendingMatchVariant = variant === 'pending-match';
+
+  const imageBorderStyles = {
+    borderColor: variant == 'pending-match' ? colors.darkGreen : colors.blueL2,
+  };
 
   return (
     <View
@@ -28,6 +33,7 @@ const TileChip = ({ icon, imageUrl, label, variant = 'v1' }: Props) => {
           style={[
             styles.chipImage,
             isExperimental ? styles.experimentalChipImage : {},
+            imageBorderStyles,
           ]}
         />
         <StyledText style={styles.chipTitle} variant="b2-m">

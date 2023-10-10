@@ -44,7 +44,8 @@ const InteractiveCarousel = ({
   const containerStyles = {
     width: imageWidth,
     height: imageHeight,
-    borderRadius: 12,
+    borderTopRightRadius: 12,
+    borderTopLeftRadius: 12,
   };
 
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =

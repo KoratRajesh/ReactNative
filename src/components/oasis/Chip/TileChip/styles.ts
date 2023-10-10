@@ -2,13 +2,12 @@ import { StyleSheet } from 'react-native';
 
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
-const EXPERIMENTAL_BACKGROUND_COLOR = '#D9EEFB';
 const EXPERIMENTAL_TILE_BORDER_COLOR = '#B6DDF7';
+const PENDING_BG_COLOR = '#F5FFD6';
 
 const styles = StyleSheet.create({
   chipImage: {
     aspectRatio: 1 / 1,
-    borderColor: colors.blueL2,
     borderRadius: borderRadii['2xs'],
     borderWidth: borderWidths['thick'],
     height: 30,
@@ -20,8 +19,8 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   experimentalChipImage: { borderColor: EXPERIMENTAL_TILE_BORDER_COLOR },
-  experimentalWrapper: { backgroundColor: EXPERIMENTAL_BACKGROUND_COLOR },
-  pendingMatchWrapper: { backgroundColor: colors.darkGreen },
+  experimentalWrapper: { backgroundColor: colors.white },
+  pendingMatchWrapper: { backgroundColor: PENDING_BG_COLOR },
   wrapper: {
     alignItems: 'center',
     backgroundColor: colors.white,

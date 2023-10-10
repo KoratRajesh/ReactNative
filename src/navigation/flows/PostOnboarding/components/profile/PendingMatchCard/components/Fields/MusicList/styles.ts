@@ -19,12 +19,14 @@ const styles = StyleSheet.create({
     height: dimensions[6],
   },
   chipTitle: { color: colors.vampireBlack },
-  chipsWrapper: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  contentWrapper: {
+    borderTopLeftRadius: dimensions[4],
+    borderTopRightRadius: dimensions[4],
     gap: dimensions[3],
+    paddingBottom: dimensions[5],
+    paddingLeft: dimensions[4],
+    paddingTop: dimensions[3],
   },
-  contentWrapper: { gap: dimensions[3] },
   title: { color: colors.vampireBlack },
 });
 

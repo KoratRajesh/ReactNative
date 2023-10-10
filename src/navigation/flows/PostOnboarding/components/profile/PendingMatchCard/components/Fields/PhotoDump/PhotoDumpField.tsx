@@ -39,18 +39,19 @@ const PhotoDumpField = ({ data, ownerName, otherUserId, variant }: Props) => {
     }
   };
   return (
-    <View style={styles.contentWrapper}>
-      <StyledText variant="h4">My photo dump</StyledText>
-      <InteractiveCarousel
-        loop
-        paginationEnabled
-        analyticsFn={analyticsFn}
-        data={photos}
-        imageHeight={(imageWidth * 4) / 3}
-        imageWidth={imageWidth}
-        modalTitle={modalTitle}
-      />
-
+    <>
+      <View style={styles.contentWrapper}>
+        <StyledText variant="h4">My photo dump</StyledText>
+        <InteractiveCarousel
+          loop
+          paginationEnabled
+          analyticsFn={analyticsFn}
+          data={photos}
+          imageHeight={(imageWidth * 4) / 3}
+          imageWidth={imageWidth}
+          modalTitle={modalTitle}
+        />
+      </View>
       <Show when={variant == 'green'}>
         <ComplimentSection
           borderRadius={12}
@@ -58,7 +59,7 @@ const PhotoDumpField = ({ data, ownerName, otherUserId, variant }: Props) => {
           variant={variant}
         />
       </Show>
-    </View>
+    </>
   );
 };
 

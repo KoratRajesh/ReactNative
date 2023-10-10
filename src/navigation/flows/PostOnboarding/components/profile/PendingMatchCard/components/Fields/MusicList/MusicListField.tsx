@@ -1,6 +1,6 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, View, ViewStyle } from 'react-native';
 
-import { StyledText, TileChip } from '@components';
+import { Show, StyledText, TileChip } from '@components';
 
 import { useModalDisclosure } from '@hooks';
 
@@ -8,6 +8,9 @@ import styles from './styles';
 
 import type { Props } from './types';
 import ImageListModal from '../../../../ImageListModal';
+import { ScrollView } from 'react-native-gesture-handler';
+import { colors } from '@foundation';
+import ComplimentSection from '../../ComplimentSection';
 
 const MusicListField = ({ data, ownerName, variant }: Props) => {
   const modalTitle = `${ownerName}'s artists`;
@@ -32,14 +35,33 @@ const MusicListField = ({ data, ownerName, variant }: Props) => {
       </Pressable>
     );
   });
+  const backgroundStyles = {
+    backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
+  };
+  const bottomBorderStyles: ViewStyle = {
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 16,
+  };
 
   return (
-    <>
-      <View style={styles.contentWrapper}>
+    <View style={{ gap: 1.5 }}>
+      <View
+        style={[
+          styles.contentWrapper,
+          backgroundStyles,
+          variant == 'blue' ? bottomBorderStyles : null,
+        ]}
+      >
         <StyledText style={styles.title} variant="h4">
           My playlist
         </StyledText>
-        <View style={styles.chipsWrapper}>{renderedChips}</View>
+        <ScrollView
+          horizontal
+          contentContainerStyle={{ gap: 12 }}
+          showsHorizontalScrollIndicator={false}
+        >
+          {renderedChips}
+        </ScrollView>
       </View>
       <ImageListModal
         imageList={interestList.map((interest) => interest.contentUrl)}
@@ -48,7 +70,14 @@ const MusicListField = ({ data, ownerName, variant }: Props) => {
         visibleTileIndex={initialVisibleIndex}
         onClose={closeModal}
       />
-    </>
+      <Show when={variant == 'green'}>
+        <ComplimentSection
+          borderRadius={16}
+          section="ARTISTS"
+          variant={variant}
+        />
+      </Show>
+    </View>
   );
 };
 
