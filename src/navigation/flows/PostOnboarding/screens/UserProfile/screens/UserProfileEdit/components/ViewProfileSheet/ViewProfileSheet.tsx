@@ -85,6 +85,7 @@ const ViewProfileSheet = () => {
           <BingeListField
             data={data.watchlist as WatchList}
             ownerName={data.firstName}
+            variant={'blue'}
           />
         </Show>
 

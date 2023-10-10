@@ -139,6 +139,7 @@ const CardContent = ({
           <BingeListField
             data={otherUserProfile.watchlist}
             ownerName={otherUserProfile.firstName}
+            variant={variant}
           />
         </InViewPort>
       </Show>

@@ -145,6 +145,7 @@ const CardContent = ({ userData }: Props) => {
           <BingeListField
             data={otherUserProfile.watchlist}
             ownerName={otherUserProfile.firstName}
+            variant="blue"
           />
         </Show>
 

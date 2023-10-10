@@ -1,7 +1,7 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, View, ViewStyle } from 'react-native';
 
 import ImageWithSkeleton from '../../../../ImageWithSkeleton';
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
 
 import { useModalDisclosure } from '@hooks';
 
@@ -10,8 +10,10 @@ import styles from './styles';
 import type { Props } from './types';
 import { FlatList } from 'react-native-gesture-handler';
 import ImageListModal from '../../../../ImageListModal';
+import ComplimentSection from '../../ComplimentSection';
+import { colors } from '@foundation';
 
-const BingeListField = ({ data, ownerName }: Props) => {
+const BingeListField = ({ data, ownerName, variant }: Props) => {
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
     useModalDisclosure();
   const modalTitle = `${ownerName}'s binge list`;
@@ -23,9 +25,23 @@ const BingeListField = ({ data, ownerName }: Props) => {
       };
     }
   );
+  const backgroundStyles = {
+    backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
+  };
+  const bottomBorderStyles: ViewStyle = {
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 16,
+  };
+
   return (
-    <>
-      <View style={styles.contentWrapper}>
+    <View style={{ gap: 1.5 }}>
+      <View
+        style={[
+          styles.contentWrapper,
+          backgroundStyles,
+          variant == 'blue' ? bottomBorderStyles : null,
+        ]}
+      >
         <StyledText style={styles.title} variant="h4">
           My binge list
         </StyledText>
@@ -65,7 +81,14 @@ const BingeListField = ({ data, ownerName }: Props) => {
         visibleTileIndex={initialVisibleIndex}
         onClose={closeModal}
       />
-    </>
+      <Show when={variant == 'green'}>
+        <ComplimentSection
+          borderRadius={16}
+          section="WATCHLIST"
+          variant={variant}
+        />
+      </Show>
+    </View>
   );
 };
 
