@@ -1,3 +1,4 @@
+import { uploadImageToCloudinary } from '@api';
 import {
   BackIcon,
   BaseButton,
@@ -6,18 +7,24 @@ import {
   StyledText,
 } from '@components';
 import { colors, dimensions } from '@foundation';
+import { useVerificationPoseMutation, useVerificationPoseQuery } from '@hooks';
 import { FlatList, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
 import { Props } from './types';
 
-const PhotoConfirmationScreen = ({ navigation }: Props) => {
+const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
   };
+
+  const { mutateAsync, isLoading } = useVerificationPoseMutation({});
+
+  const { data } = useVerificationPoseQuery({});
+  const { photoPath } = route.params;
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(dimensions[10], bottom),
@@ -38,6 +45,17 @@ const PhotoConfirmationScreen = ({ navigation }: Props) => {
         variant="b2-m"
       >{`\u2022 ${item}`}</StyledText>
     );
+  };
+
+  const onSubmit = async () => {
+    const url = await uploadImageToCloudinary({
+      base64: '',
+      filePath: photoPath,
+      type: 'USER_PIC',
+    });
+    mutateAsync({
+      url: url,
+    });
   };
 
   return (
@@ -76,20 +94,22 @@ const PhotoConfirmationScreen = ({ navigation }: Props) => {
         >
           <FastImage
             source={{
-              uri: 'https://res.cloudinary.com/schmooze/image/upload/v1696680319/IMG_683337_1_fa9gr0.png',
+              uri: data ?? '',
             }}
             style={{
               width: '50%',
               aspectRatio: 0.75,
+              borderRadius: 12,
             }}
           />
           <FastImage
             source={{
-              uri: 'https://res.cloudinary.com/schmooze/image/upload/v1696680319/IMG_683337_1_fa9gr0.png',
+              uri: photoPath,
             }}
             style={{
               width: '50%',
               aspectRatio: 0.75,
+              borderRadius: 12,
             }}
           />
         </View>
@@ -116,7 +136,11 @@ const PhotoConfirmationScreen = ({ navigation }: Props) => {
             marginTop: dimensions[4],
           }}
         >
-          <BaseButton label="Submit for verification" />
+          <BaseButton
+            isLoading={isLoading}
+            label="Submit for verification"
+            onPress={onSubmit}
+          />
         </View>
       </View>
     </ScreenFrame>

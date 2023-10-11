@@ -22,8 +22,10 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   poseImage: {
+    backgroundColor: colors.white,
+    borderRadius: 12,
     height: 300,
-    width: '80%',
+    width: 225,
   },
   wrapper: {
     alignItems: 'center',

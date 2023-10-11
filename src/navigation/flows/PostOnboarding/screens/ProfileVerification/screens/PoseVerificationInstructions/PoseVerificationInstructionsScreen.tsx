@@ -6,6 +6,7 @@ import {
   StyledText,
 } from '@components';
 import { colors, dimensions } from '@foundation';
+import { useVerificationPoseQuery } from '@hooks';
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +14,7 @@ import styles from './styles';
 import { Props } from './types';
 
 const PoseVerificationInstructions = ({ navigation }: Props) => {
+  const { data } = useVerificationPoseQuery({});
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -22,6 +24,10 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
   const wrapperStyle = {
     paddingBottom: Math.max(dimensions[10], bottom),
     paddingTop: Math.max(top, dimensions[8]),
+  };
+
+  const onPress = () => {
+    navigation.navigate('PoseCameraVerification');
   };
 
   return (
@@ -47,7 +53,7 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
           resizeMode="contain"
           style={styles.poseImage}
           source={{
-            uri: 'https://res.cloudinary.com/schmooze/image/upload/v1696680319/IMG_683337_1_fa9gr0.png',
+            uri: data ?? '',
           }}
         />
         <View style={styles.instructionBox}>
@@ -74,7 +80,7 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
             bottom: 20 + bottom,
           }}
         >
-          <BaseButton label={`I'm ready`} />
+          <BaseButton label={`I'm ready`} onPress={onPress} />
         </View>
       </View>
     </ScreenFrame>

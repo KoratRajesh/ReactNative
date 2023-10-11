@@ -1,24 +1,22 @@
-import { uploadImageToCloudinary } from '@api';
 import { borderRadii, colors } from '@foundation';
+import { useVerificationPoseQuery } from '@hooks';
 import { convertBase100ToHex } from '@utils';
 import { useRef } from 'react';
 import { View, StyleSheet, Dimensions, Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { Camera, useCameraDevice } from 'react-native-vision-camera';
+import { Props } from './types';
 
-const PoseCameraVerificationScreen = () => {
+const PoseCameraVerificationScreen = ({ navigation }: Props) => {
   const device = useCameraDevice('front');
   const ref = useRef<Camera>(null);
-
+  const { data } = useVerificationPoseQuery({});
   const takePhoto = async () => {
     const photo = await ref.current?.takePhoto();
     if (!photo) return;
-    const url = await uploadImageToCloudinary({
-      base64: '',
-      filePath: photo?.path,
-      type: 'USER_PIC',
+    navigation.navigate('PhotoConfirmation', {
+      photoPath: photo.path,
     });
-    console.log(url);
   };
 
   return (
@@ -54,7 +52,7 @@ const PoseCameraVerificationScreen = () => {
         >
           <FastImage
             source={{
-              uri: 'https://res.cloudinary.com/schmooze/image/upload/v1687436052/sadfgdfas_e2lsbw.jpg',
+              uri: data ?? '',
             }}
             style={{
               width: 80,

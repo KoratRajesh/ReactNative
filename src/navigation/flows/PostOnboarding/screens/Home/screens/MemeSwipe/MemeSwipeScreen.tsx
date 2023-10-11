@@ -634,7 +634,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             });
             setIsModalOpen(false);
             navigation.navigate('ProfileVerification', {
-              screen: 'VerificationInstructions',
+              screen: 'PoseVerificationInstructions',
             });
           }}
           onClose={() => {

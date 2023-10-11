@@ -6,7 +6,7 @@ import { ProfileVerificationScreenStackParamList } from '../../types';
 export type Props = CompositeScreenProps<
   NativeStackScreenProps<
     ProfileVerificationScreenStackParamList,
-    'VerificationInstructions'
+    'PhotoConfirmation'
   >,
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;

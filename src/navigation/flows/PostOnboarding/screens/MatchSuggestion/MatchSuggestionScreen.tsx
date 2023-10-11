@@ -364,7 +364,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         <VerifiedBottomSheet
           onPressVerify={() => {
             navigation.navigate('ProfileVerification', {
-              screen: 'VerificationInstructions',
+              screen: 'PoseVerificationInstructions',
             });
           }}
         />
