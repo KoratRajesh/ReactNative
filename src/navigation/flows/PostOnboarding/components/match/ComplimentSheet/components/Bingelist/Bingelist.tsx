@@ -1,0 +1,99 @@
+import { Dimensions, View } from 'react-native';
+import FastImage from 'react-native-fast-image';
+import Compliment from '../Compliment';
+import { Props } from './types';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import * as Haptics from 'expo-haptics';
+import { RegisteredWatchlistItem } from '@types';
+import { FlatList } from 'react-native-gesture-handler';
+import styles from './styles';
+
+const { width } = Dimensions.get('window');
+
+const smallW = (width - 159) / 8;
+const gutter = 17;
+const itemWidth = 4 * smallW + 3 * gutter;
+const gap = gutter;
+
+const TileScrolling = ({ bingeList, reactToMatch }: Props) => {
+  const index = 0;
+  const flatlistRef = useRef<FlatList>(null);
+  const [visibleItems, setVisibleItems] = useState<RegisteredWatchlistItem[]>(
+    []
+  );
+
+  const onPressSend = (message: string) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    const { id, thumbnailUrl } = visibleItems[0];
+    console.log({ id, thumbnailUrl });
+    reactToMatch({
+      complimentedOnAsset: {
+        id,
+        url: thumbnailUrl,
+      },
+      message,
+      section: 'WATCHLIST',
+    });
+  };
+  const viewabilityConfig = useRef({
+    minimumViewTime: 100,
+    itemVisiblePercentThreshold: '70%',
+  }).current;
+
+  const onViewableItemsChanged = useCallback(({ viewableItems }) => {
+    setVisibleItems(viewableItems.map(({ item }) => item));
+  }, []);
+
+  useEffect(() => {
+    setVisibleItems(bingeList.map((artist) => artist));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (index > 0) {
+      setTimeout(() => {
+        flatlistRef.current?.scrollToIndex({
+          animated: true,
+          index,
+        });
+      }, 1000);
+    }
+  }, [index]);
+
+  const renderTile = ({ item }) => (
+    <View style={styles.item}>
+      <FastImage
+        source={{ uri: item.thumbnailUrl }}
+        style={{
+          width: itemWidth,
+          aspectRatio: 1 / 1.5,
+          borderRadius: 20,
+        }}
+      />
+    </View>
+  );
+
+  return (
+    <View style={{ gap: 12 }}>
+      <FlatList
+        ref={flatlistRef}
+        horizontal
+        pagingEnabled
+        contentContainerStyle={styles.scrollView}
+        data={bingeList}
+        decelerationRate={0.8}
+        keyboardShouldPersistTaps="handled"
+        renderItem={renderTile}
+        showsHorizontalScrollIndicator={false}
+        snapToInterval={itemWidth + gap}
+        viewabilityConfig={viewabilityConfig}
+        onViewableItemsChanged={onViewableItemsChanged}
+      />
+      <View style={styles.compliment}>
+        <Compliment photo={''} section="watchList" onPressSend={onPressSend} />
+      </View>
+    </View>
+  );
+};
+
+export default TileScrolling;
