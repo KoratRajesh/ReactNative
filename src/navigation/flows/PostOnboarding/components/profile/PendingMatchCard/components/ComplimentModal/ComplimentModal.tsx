@@ -1,23 +1,28 @@
 import { View } from 'react-native';
 import { BingeList as ComplimentBingeList } from '../../../../../screens/MatchRizz/components';
 import { type Props } from './types';
-import { colors } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-const ComplimentModal = ({ bingeList, name }: Props) => {
+import ComplimentHeader from '../ComplimentHeader';
+const ComplimentModal = ({ bingeList, name, closeModal }: Props) => {
+  const navigateToPrevScreen = () => {
+    console.log('navigate to next screen');
+    closeModal();
+  };
   const { top } = useSafeAreaInsets();
   return (
     <View
       style={{
-        backgroundColor: colors.red,
-        flex: 1,
         paddingTop: Math.max(top, 48),
+        flex: 1,
+        flexDirection: 'column',
       }}
     >
+      <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
       <ComplimentBingeList
         bingeList={bingeList}
         index={0}
         name={name}
-        reactToMatch={() => () => console.log('pppp')}
+        reactToMatch={(compliment) => () => console.log('pppp', compliment)}
         onFocused={() => console.log('popp')}
       />
     </View>

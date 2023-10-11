@@ -188,12 +188,14 @@ const CardContent = ({
         />
       </View>
       <Modal
+        statusBarTranslucent // To allow the modal to go under the system statusbar in android
         animationType="slide"
         presentationStyle="fullScreen"
         visible={complimentState}
       >
         <ComplimentModal
           bingeList={otherUserProfile.watchlist}
+          closeModal={() => setComplimentState(false)}
           name={otherUserProfile.firstName}
         />
       </Modal>

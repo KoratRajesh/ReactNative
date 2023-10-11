@@ -13,14 +13,14 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const TEXT_LIMIT = 180;
 
-const Compliment = ({ photo, onFocused, onPressSend }: Props) => {
+const Compliment = ({ onFocused, onPressSend }: Props) => {
   const [complimentText, setComplimentText] = useState('');
   return (
     <View style={styles.wrapper}>
       <AnimatedPressable style={styles.innerWrapper}>
         <FastImage
-          source={{ uri: photo }}
-          style={[styles.image, { width: dimensions[8] }]}
+          source={require('@images/common/GreenFlash.webp')}
+          style={[styles.image, { width: dimensions[3.5] }]}
         />
         <StyledText style={styles.text} variant="b1-m">
           Add your compliment
@@ -31,6 +31,7 @@ const Compliment = ({ photo, onFocused, onPressSend }: Props) => {
       </AnimatedPressable>
       <View style={{ flexDirection: 'row' }}>
         <TextArea
+          autoFocus
           blurOnSubmit
           isTextEmpty={complimentText.length === 0}
           maxLength={COMPLIMENT_MAX_LENGTH}
