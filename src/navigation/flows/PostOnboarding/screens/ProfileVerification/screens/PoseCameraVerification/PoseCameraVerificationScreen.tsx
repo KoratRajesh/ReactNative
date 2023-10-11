@@ -1,3 +1,4 @@
+import { CrossIcon, IconButton } from '@components';
 import { borderRadii, colors } from '@foundation';
 import { useVerificationPoseQuery } from '@hooks';
 import { convertBase100ToHex } from '@utils';
@@ -38,7 +39,16 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
             height: 92,
             backgroundColor: colors.black + convertBase100ToHex(80),
           }}
-        />
+        >
+          <View
+            style={{
+              top: 40,
+              left: 20,
+            }}
+          >
+            <IconButton colorScheme="white" icon={<CrossIcon />} />
+          </View>
+        </View>
         <View
           style={{
             width: '100%',
