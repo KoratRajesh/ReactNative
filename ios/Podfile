@@ -38,6 +38,19 @@ elsif podfile_properties.key?('ios.flipper') then
   end
 end
 
+def find_and_replace(dir, findstr, replacestr)
+  Dir[dir].each do |name|
+      text = File.read(name)
+      replace = text.gsub(findstr,replacestr)
+      if text != replace
+          puts "Fix: " + name
+          File.open(name, "w") { |file| file.puts replace }
+          STDOUT.flush
+      end
+  end
+  Dir[dir + '*/'].each(&method(:find_and_replace))
+end
+
 target 'Schmooze' do
 # @generated begin AppsFlyer Strict Mode - expo prebuild (DO NOT MODIFY) sync-b29372208dd0dbd1274e957795cd756926086c3a
 $RNAppsFlyerStrictMode=false
@@ -77,7 +90,23 @@ $RNAppsFlyerStrictMode=false
       :mac_catalyst_enabled => false
     )
     __apply_Xcode_12_5_M1_post_install_workaround(installer)
+    
+    find_and_replace("../node_modules/react-native/React/Base/RCTKeyCommands.m",
+                                   "_modifierFlags",
+                                   "_modifierEventFlags")
+    find_and_replace("../node_modules/react-native/React/Base/RCTKeyCommands.m",
+                                   "_modifiedInput",
+                                   "_modifiedEventInput")
+    find_and_replace("../node_modules/react-native/React/Base/RCTKeyCommands.m",
+                                   "_isKeyDown",
+                                   "_isKeyEventDown")
+    find_and_replace("../node_modules/react-native/React/DevSupport/RCTPackagerClient.h",
+                                   "handleNotification",
+                                   "handlePackageNotification")
 
+    find_and_replace("../node_modules/react-native/React/DevSupport/RCTPackagerConnection.mm",
+                                   "handleNotification",
+                                   "handlePackageNotification")
     # This is necessary for Xcode 14, because it signs resource bundles by default
     # when building for devices.
     installer.target_installation_results.pod_target_installation_results
