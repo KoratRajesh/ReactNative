@@ -2,7 +2,7 @@
   "name": "schmooze",
   "private": true,
   "version": "1.0.0",
-  "main": "./src/App.tsx",
+  "main": "./index.tsx",
   "scripts": {
     "start": "expo start --dev-client",
     "start:stag": "EXPO_USE_CUSTOM_NETWORK_PROXY=true APP_VARIANT=staging expo start --dev-client",
