@@ -15,7 +15,7 @@ import {
 
 import { Image as PickerImage } from 'react-native-image-crop-picker';
 
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import { useUserDetailsQuery, useUserMediaMutation } from '@hooks';
 import { PhotoPicker } from '@navigation/flows/Onboarding/screens/PhotoUpload/components';
 import { useSelectedGalleryPhotos } from '@navigation/flows/Onboarding/screens/PhotoUpload/hooks';
 import { TransformedData } from '@navigation/flows/Onboarding/screens/PhotoUpload/types';
@@ -33,7 +33,7 @@ import SectionHeader from '../../SectionHeader';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const PhotoGallery = () => {
-  const { mutateAsync } = useUserDetailsMutation();
+  const { mutateAsync } = useUserMediaMutation({});
 
   const [isLoading, setIsLoading] = useState(false);
 

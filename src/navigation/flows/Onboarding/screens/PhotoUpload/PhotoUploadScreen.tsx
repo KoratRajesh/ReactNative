@@ -33,7 +33,7 @@ import { MenuSheetContent, PhotoPicker, PhotoRender } from './components';
 
 import { styles } from './styles';
 
-import { useUserDetailsMutation } from '@hooks';
+import { useUserMediaMutation } from '@hooks';
 import { useSelectedGalleryPhotos } from './hooks';
 
 import type { Props, TransformedData } from './types';
@@ -43,7 +43,8 @@ import { useProfileProgress } from '../../hooks';
 
 const PhotoUploadScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
-  const { isLoading, mutateAsync } = useUserDetailsMutation();
+  // const { isLoading, mutateAsync } = useUserDetailsMutation();
+  const { mutateAsync, isLoading } = useUserMediaMutation({});
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
@@ -226,6 +227,9 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
       return { mediaType: 'gallery', photoUrl: url, userMediaId: 0 };
     }) as UserMedia[];
     await mutateAsync({ userMedia: imageMap });
+    //  if(response.data.human_face_review_state === 'REJECTED'){
+
+    //  }
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPictures,
       eventName: 'Pictures Updated - Backend',

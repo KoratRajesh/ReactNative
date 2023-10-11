@@ -21,3 +21,4 @@ export { default as useUserDetailsPercentComplete } from './useUserDetailsPercen
 export { default as useUserDetailsQuery } from './useUserDetailsQuery';
 export { default as useVerificationPoseMutation } from './useVerificationPoseMutation';
 export { default as useVerificationPoseQuery } from './useVerificationPoseQuery';
+export { default as useUserMediaMutation } from './useUserMediaMutation';
