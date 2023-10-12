@@ -2,12 +2,12 @@ import { Dimensions, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Compliment from '../Compliment';
 import { Props } from './types';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import { RegisteredArtist } from '@types';
 import { FlatList } from 'react-native-gesture-handler';
 import styles from './styles';
-import { colors } from '@foundation';
+import { ComplimentContext } from '../../ComplimentSheet';
 
 const { width } = Dimensions.get('window');
 
@@ -16,8 +16,8 @@ const gutter = 17;
 const itemWidth = 4 * smallW + 3 * gutter;
 const gap = gutter;
 
-const Bingelist = ({ playlist, reactToMatch }: Props) => {
-  const index = 0;
+const Playlist = ({ playlist, reactToMatch }: Props) => {
+  const { index } = useContext(ComplimentContext);
   const flatlistRef = useRef<FlatList>(null);
   const [visibleItems, setVisibleItems] = useState<RegisteredArtist[]>([]);
 
@@ -39,6 +39,7 @@ const Bingelist = ({ playlist, reactToMatch }: Props) => {
   }).current;
 
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setVisibleItems(viewableItems.map(({ item }) => item));
   }, []);
 
@@ -50,9 +51,9 @@ const Bingelist = ({ playlist, reactToMatch }: Props) => {
   useEffect(() => {
     if (index > 0) {
       setTimeout(() => {
-        flatlistRef.current?.scrollToIndex({
+        flatlistRef.current?.scrollToOffset({
           animated: true,
-          index,
+          offset: (itemWidth + gap) * index,
         });
       }, 1000);
     }
@@ -72,7 +73,7 @@ const Bingelist = ({ playlist, reactToMatch }: Props) => {
   );
 
   return (
-    <View style={{ gap: 12, backgroundColor: colors.red }}>
+    <View style={{ gap: 12 }}>
       <FlatList
         ref={flatlistRef}
         horizontal
@@ -94,4 +95,4 @@ const Bingelist = ({ playlist, reactToMatch }: Props) => {
   );
 };
 
-export default Bingelist;
+export default Playlist;

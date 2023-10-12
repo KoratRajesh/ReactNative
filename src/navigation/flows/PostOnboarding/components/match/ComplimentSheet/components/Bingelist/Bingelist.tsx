@@ -2,11 +2,12 @@ import { Dimensions, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Compliment from '../Compliment';
 import { Props } from './types';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import { RegisteredWatchlistItem } from '@types';
 import { FlatList } from 'react-native-gesture-handler';
 import styles from './styles';
+import { ComplimentContext } from '../../ComplimentSheet';
 
 const { width } = Dimensions.get('window');
 
@@ -16,7 +17,7 @@ const itemWidth = 4 * smallW + 3 * gutter;
 const gap = gutter;
 
 const Bingelist = ({ bingeList, reactToMatch }: Props) => {
-  const index = 0;
+  const { index } = useContext(ComplimentContext);
   const flatlistRef = useRef<FlatList>(null);
   const [visibleItems, setVisibleItems] = useState<RegisteredWatchlistItem[]>(
     []
@@ -41,23 +42,21 @@ const Bingelist = ({ bingeList, reactToMatch }: Props) => {
   }).current;
 
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setVisibleItems(viewableItems.map(({ item }) => item));
   }, []);
 
   useEffect(() => {
     setVisibleItems(bingeList.map((artist) => artist));
-    setTimeout(() => {
-      //
-    }, 1000);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (index > 0) {
       setTimeout(() => {
-        flatlistRef.current?.scrollToIndex({
+        flatlistRef.current?.scrollToOffset({
           animated: true,
-          index,
+          offset: (itemWidth + gap) * index,
         });
       }, 1000);
     }

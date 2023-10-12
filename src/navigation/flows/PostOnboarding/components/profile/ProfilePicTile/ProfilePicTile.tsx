@@ -30,7 +30,6 @@ const ProfilePicTile = ({
   compliment,
   isSuperLiked,
   variant,
-  handleComplimentPress,
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -43,7 +42,7 @@ const ProfilePicTile = ({
   };
 
   return (
-    <>
+    <View>
       <View style={[styles.wrapper, { marginBottom: isSuperLiked ? 20 : 0 }]}>
         <Show when={showUGCBadge}>
           <Pressable style={styles.ugcBadge} onPress={openUgcSheet}>
@@ -89,7 +88,6 @@ const ProfilePicTile = ({
       <Show when={variant == 'green'}>
         <ComplimentSection
           borderRadius={dimensions[5]}
-          handleComplimentPress={handleComplimentPress}
           section="PHOTO_DUMP"
           variant={variant}
         />
@@ -125,7 +123,7 @@ const ProfilePicTile = ({
           </StyledText>
         </View>
       </BottomSheet>
-    </>
+    </View>
   );
 };
 

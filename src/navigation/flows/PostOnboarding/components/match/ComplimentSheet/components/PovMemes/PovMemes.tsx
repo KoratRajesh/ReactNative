@@ -2,10 +2,11 @@ import { Dimensions, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Compliment from '../Compliment';
 import { PovMemes, Props } from './types';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import { FlatList } from 'react-native-gesture-handler';
 import styles from './styles';
+import { ComplimentContext } from '../../ComplimentSheet';
 
 const { width } = Dimensions.get('window');
 
@@ -15,8 +16,7 @@ const itemWidth = 6 * smallW + 5 * gutter;
 const gap = gutter;
 
 const Memes = ({ povMemes, reactToMatch }: Props) => {
-  console.log(povMemes);
-  const index = 0;
+  const { index } = useContext(ComplimentContext);
   const flatlistRef = useRef<FlatList>(null);
   const [visibleItems, setVisibleItems] = useState<PovMemes[]>([]);
 
@@ -50,9 +50,9 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
   useEffect(() => {
     if (index > 0) {
       setTimeout(() => {
-        flatlistRef.current?.scrollToIndex({
+        flatlistRef.current?.scrollToOffset({
           animated: true,
-          index,
+          offset: (itemWidth + gap) * index,
         });
       }, 1000);
     }

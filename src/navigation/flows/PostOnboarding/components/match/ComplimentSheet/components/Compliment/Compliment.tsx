@@ -4,16 +4,25 @@ import styles from './styles';
 import { Show, StyledText } from '@components';
 import { Props } from './types';
 import { colors, dimensions } from '@foundation';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import TextArea from '../TextArea';
 import FastImage from 'react-native-fast-image';
+import { ComplimentContext } from '../../ComplimentSheet';
 
 const COMPLIMENT_MAX_LENGTH = 180;
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const TEXT_LIMIT = 180;
+export const textMap = {
+  POV_MEMES: 'compatibility memes',
+  PHOTO_DUMP: 'photo dump',
+  PROMPTS: 'prompt',
+  WATCHLIST: 'bingelist',
+  ARTISTS: 'playlist',
+};
 
 const Compliment = ({ onPressSend }: Props) => {
+  const { name, section } = useContext(ComplimentContext);
   const [complimentText, setComplimentText] = useState('');
   return (
     <View style={styles.wrapper}>
@@ -23,7 +32,7 @@ const Compliment = ({ onPressSend }: Props) => {
           style={[styles.image, { width: dimensions[3.5] }]}
         />
         <StyledText style={styles.text} variant="b1-m">
-          Add your compliment
+          {`${name}'s ${textMap[section]}`}
         </StyledText>
         <Show when={complimentText.length >= 130}>
           <StyledText>{TEXT_LIMIT - complimentText.length}</StyledText>

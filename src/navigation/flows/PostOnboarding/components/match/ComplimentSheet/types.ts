@@ -12,3 +12,9 @@ export type Props = {
   closeModal: () => void;
   index: number;
 };
+
+export type ComplimentGetter = {
+  name: string;
+  index: number;
+  section: SectionType | '';
+};

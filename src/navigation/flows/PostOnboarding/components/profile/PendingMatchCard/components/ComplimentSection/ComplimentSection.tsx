@@ -7,6 +7,8 @@ import { IconButton, StyledText } from '@components';
 
 import type { Props } from './types';
 import styles from './styles';
+import { useContext } from 'react';
+import { ComplimentSectionContext } from '../CardContent/CardContent';
 
 export const textMap = {
   POV_MEMES: 'memes',
@@ -16,12 +18,8 @@ export const textMap = {
   ARTISTS: 'playlist',
 };
 
-const ComplimentSection = ({
-  section,
-  borderRadius,
-  variant,
-  handleComplimentPress,
-}: Props) => {
+const ComplimentSection = ({ section, borderRadius, variant }: Props) => {
+  const handleComplimentPress = useContext(ComplimentSectionContext);
   const onPressCompliment = () => {
     console.log('Compliment', textMap[section]);
     handleComplimentPress(section);

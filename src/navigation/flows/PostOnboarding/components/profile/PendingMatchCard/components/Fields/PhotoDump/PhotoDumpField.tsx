@@ -39,7 +39,7 @@ const PhotoDumpField = ({ data, ownerName, otherUserId, variant }: Props) => {
     }
   };
   return (
-    <>
+    <View>
       <View style={styles.contentWrapper}>
         <StyledText variant="h4">My photo dump</StyledText>
         <InteractiveCarousel
@@ -59,7 +59,7 @@ const PhotoDumpField = ({ data, ownerName, otherUserId, variant }: Props) => {
           variant={variant}
         />
       </Show>
-    </>
+    </View>
   );
 };
 

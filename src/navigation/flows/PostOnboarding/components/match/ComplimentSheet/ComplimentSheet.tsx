@@ -1,17 +1,98 @@
-import { Keyboard, View } from 'react-native';
-import { Bingelist, PhotoDump, Playlist, PovMemes } from './components';
-import { type Props } from './types';
+import { Keyboard, Modal, View } from 'react-native';
+import { Bingelist, PhotoDump, Playlist, PovMemes, Prompt } from './components';
+import { ComplimentGetter, type Props } from './types';
 import ComplimentHeader from '../../profile/PendingMatchCard/components/ComplimentHeader';
-import { usePendingMatches } from '@hooks';
-import { ReactNode, useMemo } from 'react';
+import {
+  useFetchAvailableItems,
+  usePendingMatches,
+  useReactToMatchMutation,
+} from '@hooks';
+import {
+  ReactNode,
+  createContext,
+  useCallback,
+  useMemo,
+  useState,
+} from 'react';
 import styles from './styles';
-import { ScreenFrame } from '@components';
-import { colors } from '@foundation';
+import { SchmoozedYouSheet } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/components';
+import { Compliment } from '@types';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { StackActions, useNavigation } from '@react-navigation/native';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/types';
+import { PaymentInvoiceModal } from '../../monetization';
+import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
+
+export const ComplimentContext = createContext<ComplimentGetter>({
+  name: '',
+  index: 0,
+  section: '',
+});
+
 const ComplimentSheet = ({ closeModal, section, index }: Props) => {
+  const { data: availableItems } = useFetchAvailableItems();
+  const [isModalVisible, setIsModalVisible] = useState(false);
+
+  const [compliments, setCompliments] = useState<Compliment[]>();
+  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+
+  const { mutate } = useReactToMatchMutation({});
+
+  const [type, setType] = useState<
+    'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
+  >('');
+  const [invoiceTitle, setInvoiceTitle] = useState('');
+  const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const { data: matchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
     notifyOnChangeProps: ['data'],
   });
+
+  const logEvents = useCallback(
+    (eventName: string, properties?: Record<string, unknown>) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.RizzCenter,
+        eventName,
+        properties: properties ?? undefined,
+      });
+    },
+    []
+  );
+
+  const onPaymentSuccess = (
+    type: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '',
+    label: string
+  ) => {
+    setType(type);
+    setInvoiceTitle(label);
+    setIsInvoiceModalVisible(true);
+  };
+
+  const reactToMatch = (compliment: Compliment) => {
+    if (availableItems && availableItems.itemsAvailable.compliment < 1) {
+      logEvents('Rizz Purchase Screen Appeared');
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'COMPLIMENT',
+          isSwipeable: false,
+          onSuccess: onPaymentSuccess,
+        },
+      });
+    } else {
+      if (compliment.message.length > 0) {
+        const compliments: Compliment[] = [];
+
+        compliments.push(compliment);
+        setIsModalVisible(true);
+        setTimeout(() => {
+          setIsModalVisible(false);
+        }, 2500);
+        setCompliments(compliments);
+      }
+    }
+  };
+
   const localMatchData = useMemo(() => {
     if (matchList) {
       return matchList;
@@ -27,7 +108,7 @@ const ComplimentSheet = ({ closeModal, section, index }: Props) => {
         <Bingelist
           bingeList={localMatchData[0].otherUserProfile.watchlist}
           index={index}
-          reactToMatch={(compliment) => console.log(compliment)}
+          reactToMatch={reactToMatch}
         />
       );
       break;
@@ -36,7 +117,7 @@ const ComplimentSheet = ({ closeModal, section, index }: Props) => {
         <Playlist
           index={index}
           playlist={localMatchData[0].otherUserProfile.artists}
-          reactToMatch={(compliment) => console.log(compliment)}
+          reactToMatch={reactToMatch}
         />
       );
       break;
@@ -45,7 +126,7 @@ const ComplimentSheet = ({ closeModal, section, index }: Props) => {
         <PovMemes
           index={index}
           povMemes={localMatchData[0].matchCompatibility.pov}
-          reactToMatch={(compliment) => console.log(compliment)}
+          reactToMatch={reactToMatch}
         />
       );
       break;
@@ -54,7 +135,16 @@ const ComplimentSheet = ({ closeModal, section, index }: Props) => {
         <PhotoDump
           index={index}
           photos={localMatchData[0].otherUserProfile.userMedia}
-          reactToMatch={(compliment) => console.log(compliment)}
+          reactToMatch={reactToMatch}
+        />
+      );
+      break;
+    case 'PROMPTS':
+      componentToRender = (
+        <Prompt
+          answer={localMatchData[0].otherUserProfile.bio}
+          prompt={localMatchData[0].otherUserProfile.prompt}
+          reactToMatch={reactToMatch}
         />
       );
       break;
@@ -67,16 +157,76 @@ const ComplimentSheet = ({ closeModal, section, index }: Props) => {
     closeModal();
   };
 
+  const contextValue = useMemo(() => {
+    return {
+      index,
+      name: localMatchData[0].otherUserProfile.firstName,
+      section,
+    };
+  }, [index, localMatchData, section]);
+
+  const onDismissSuccessModal = useCallback(() => {
+    console.log('reached dismiss modal');
+    logEvents('Complement sent', {
+      userId: localMatchData[0].otherUserProfile.userId,
+      section,
+      availableItems: availableItems?.itemsAvailable.compliment,
+    });
+    mutate({
+      matchId: localMatchData[0].otherUserProfile.userId,
+      status: 'compliment',
+      type: 'pendingMatch',
+      userActions: {
+        compliments,
+      },
+    });
+    navigation.dispatch(StackActions.popToTop());
+  }, [
+    availableItems,
+    compliments,
+    localMatchData,
+    logEvents,
+    mutate,
+    navigation,
+    section,
+  ]);
+
   return (
-    <ScreenFrame
-      colors={[colors.white, colors.white]}
-      shouldCloseKeyboard={false}
-    >
+    <ComplimentContext.Provider value={contextValue}>
       <View style={styles.wrapper}>
         <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
-        {componentToRender}
+        <KeyboardAdjustableFrame style={{ justifyContent: 'flex-end' }}>
+          <View style={{ marginBottom: 20 }}>{componentToRender}</View>
+        </KeyboardAdjustableFrame>
       </View>
-    </ScreenFrame>
+      <Modal
+        statusBarTranslucent // determines whether the modal should go under the system statusbar.
+        animationType="slide"
+        presentationStyle="fullScreen"
+        visible={isModalVisible}
+        onShow={onDismissSuccessModal}
+      >
+        <SchmoozedYouSheet
+          metaText={`Compliment sent! It’s their turn now :)`}
+          userId={localMatchData[0].otherUserProfile.userId}
+          name={
+            localMatchData ? localMatchData[0].otherUserProfile.firstName : ''
+          }
+          photoUrl={
+            localMatchData
+              ? localMatchData[0].otherUserProfile.userMedia[0].photoUrl
+              : ''
+          }
+        />
+      </Modal>
+      <Modal transparent visible={isInvoiceModalVisible}>
+        <PaymentInvoiceModal
+          title={invoiceTitle}
+          type={type}
+          onClose={() => setIsInvoiceModalVisible(false)}
+        />
+      </Modal>
+    </ComplimentContext.Provider>
   );
 };
 

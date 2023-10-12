@@ -161,7 +161,7 @@ const HumorMatchCard = ({
   }, [showRive, updatePlaybackProgress]);
 
   return (
-    <>
+    <View>
       <DynamicCarousel
         ref={ref}
         loop
@@ -425,7 +425,7 @@ const HumorMatchCard = ({
           variant={variant}
         />
       </Show>
-    </>
+    </View>
   );
 };
 
