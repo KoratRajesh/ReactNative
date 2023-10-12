@@ -33,4 +33,5 @@ export enum MetaInfoStorageKeys {
   InviteMemeSwipeFUECompleted = 'meta.inviteMemeSwipeFUECompleted',
   WidgetData = 'meta.widgetData',
   SpotifyToken = 'meta.spotifyToken',
+  DeviceKeyboardHeight = 'meta.keyboardHeight',
 }
