@@ -58,7 +58,7 @@ import {
 } from '../../../UserProfile/screens/UserProfileOverview/components';
 
 import { useIsFocused } from '@react-navigation/native';
-
+import WebEngage from 'react-native-webengage';
 import { RejectedVerificationModal } from './components';
 import { ForceUpdateIntervention } from '@navigation/flows/PostOnboarding/interventions';
 
@@ -109,6 +109,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         };
       });
     }
+    const webEngage = new WebEngage();
+    webEngage.track('opened meme screen');
   }, [isFocused, queryClient]);
 
   const appState = useRef(AppState.currentState);
