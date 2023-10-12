@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import {
-  BackWithShaftIcon,
   CircularProgress,
+  CrossIcon,
   StyledText,
   TopNavIconButton,
 } from '@components';
@@ -15,7 +15,7 @@ const Header = ({ navigateToPrevScreen }: Props) => {
   return (
     <View style={styles.headerWrapper}>
       <TopNavIconButton
-        icon={<BackWithShaftIcon size={dimensions[4]} />}
+        icon={<CrossIcon size={dimensions[5]} />}
         onPress={navigateToPrevScreen}
       />
       <StyledText variant="h2">Add compliment</StyledText>
