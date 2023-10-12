@@ -67,7 +67,7 @@ const BottomSheetSearch = ({
       <Show when={!hasListReachedLimit}>
         <SearchBar
           ref={searchBarRef}
-          placeholder="Search & add artists / band"
+          placeholder="Search & add movies/shows"
           onChangeText={handleTermChange}
         />
       </Show>
