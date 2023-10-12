@@ -15,7 +15,7 @@ const gutter = 17;
 const itemWidth = 4 * smallW + 3 * gutter;
 const gap = gutter;
 
-const TileScrolling = ({ bingeList, reactToMatch }: Props) => {
+const Bingelist = ({ bingeList, reactToMatch }: Props) => {
   const index = 0;
   const flatlistRef = useRef<FlatList>(null);
   const [visibleItems, setVisibleItems] = useState<RegisteredWatchlistItem[]>(
@@ -46,6 +46,9 @@ const TileScrolling = ({ bingeList, reactToMatch }: Props) => {
 
   useEffect(() => {
     setVisibleItems(bingeList.map((artist) => artist));
+    setTimeout(() => {
+      //
+    }, 1000);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -90,10 +93,10 @@ const TileScrolling = ({ bingeList, reactToMatch }: Props) => {
         onViewableItemsChanged={onViewableItemsChanged}
       />
       <View style={styles.compliment}>
-        <Compliment photo={''} section="watchList" onPressSend={onPressSend} />
+        <Compliment section="watchList" onPressSend={onPressSend} />
       </View>
     </View>
   );
 };
 
-export default TileScrolling;
+export default Bingelist;
