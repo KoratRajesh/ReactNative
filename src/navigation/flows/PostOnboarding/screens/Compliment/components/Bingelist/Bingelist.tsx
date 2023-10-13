@@ -69,7 +69,7 @@ const Bingelist = ({ bingeList, reactToMatch }: Props) => {
         style={{
           width: itemWidth,
           aspectRatio: 1 / 1.5,
-          borderRadius: 20,
+          borderRadius: 12,
         }}
       />
     </View>

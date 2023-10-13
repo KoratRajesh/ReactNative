@@ -24,6 +24,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PaymentInvoiceModal } from '../../components';
 import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
 import { ScreenFrame } from '@components';
+import Toast from 'react-native-toast-message';
 
 export const ComplimentContext = createContext<ComplimentGetter>({
   name: '',
@@ -39,7 +40,18 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const [compliments, setCompliments] = useState<Compliment[]>();
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
 
-  const { mutate } = useReactToMatchMutation({});
+  const { mutate } = useReactToMatchMutation({
+    onSuccess: (data) => {
+      const complimentsLeft = data.itemsAvailable.compliment;
+      Toast.show({
+        topOffset: top * 2,
+        type: 'infoToast',
+        props: {
+          text1: `${complimentsLeft} Compliments left`,
+        },
+      });
+    },
+  });
 
   const [type, setType] = useState<
     'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''

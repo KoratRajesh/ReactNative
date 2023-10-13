@@ -66,7 +66,7 @@ const PhotoDump = ({ photos, reactToMatch }: Props) => {
         style={{
           width: itemWidth,
           aspectRatio: 1 / 1.5,
-          borderRadius: 16,
+          borderRadius: 12,
         }}
       />
     </View>

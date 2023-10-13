@@ -23,14 +23,16 @@ const Prompt = ({ answer, prompt, reactToMatch }: Props) => {
   return (
     <View style={styles.wrapper}>
       <FastImage
-        source={require('@images/common/quoteGreen.webp')}
+        source={require('@images/common/greenGradientQuote.webp')}
         style={styles.quoteImage}
       />
       <View style={styles.promptWrapper}>
         <StyledText style={styles.answer} variant="b2-m">
           {prompt}
         </StyledText>
-        <StyledText variant="h4">{answer}</StyledText>
+        <StyledText numberOfLines={5} variant="h4">
+          {answer}
+        </StyledText>
       </View>
 
       <View style={styles.compliment}>

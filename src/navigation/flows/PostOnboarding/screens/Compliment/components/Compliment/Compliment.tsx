@@ -56,7 +56,6 @@ const Compliment = ({ onPressSend }: Props) => {
           placeholder={`Say something nice :)`}
           placeholderTextColor={colors.dGray}
           onChangeText={setComplimentText}
-          onFocus={() => console.log('focused')}
           onPress={() => {
             onPressSend(complimentText);
           }}

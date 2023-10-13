@@ -65,7 +65,7 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
         style={{
           width: itemWidth,
           aspectRatio: 1,
-          borderRadius: 16,
+          borderRadius: 12,
         }}
       />
     </View>
