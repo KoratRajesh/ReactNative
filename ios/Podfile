@@ -91,22 +91,7 @@ $RNAppsFlyerStrictMode=false
     )
     __apply_Xcode_12_5_M1_post_install_workaround(installer)
     
-    find_and_replace("../node_modules/react-native/React/Base/RCTKeyCommands.m",
-                                   "_modifierFlags",
-                                   "_modifierEventFlags")
-    find_and_replace("../node_modules/react-native/React/Base/RCTKeyCommands.m",
-                                   "_modifiedInput",
-                                   "_modifiedEventInput")
-    find_and_replace("../node_modules/react-native/React/Base/RCTKeyCommands.m",
-                                   "_isKeyDown",
-                                   "_isKeyEventDown")
-    find_and_replace("../node_modules/react-native/React/DevSupport/RCTPackagerClient.h",
-                                   "handleNotification",
-                                   "handlePackageNotification")
 
-    find_and_replace("../node_modules/react-native/React/DevSupport/RCTPackagerConnection.mm",
-                                   "handleNotification",
-                                   "handlePackageNotification")
     # This is necessary for Xcode 14, because it signs resource bundles by default
     # when building for devices.
     installer.target_installation_results.pod_target_installation_results
