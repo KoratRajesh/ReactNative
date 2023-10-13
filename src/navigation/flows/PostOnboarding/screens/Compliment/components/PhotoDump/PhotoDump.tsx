@@ -65,7 +65,7 @@ const PhotoDump = ({ photos, reactToMatch }: Props) => {
         source={{ uri: item.photoUrl }}
         style={{
           width: itemWidth,
-          aspectRatio: 1 / 1.5,
+          aspectRatio: 1,
           borderRadius: 12,
         }}
       />

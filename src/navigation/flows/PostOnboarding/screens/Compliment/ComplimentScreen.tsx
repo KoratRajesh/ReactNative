@@ -25,6 +25,7 @@ import { PaymentInvoiceModal } from '../../components';
 import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
 import { ScreenFrame } from '@components';
 import Toast from 'react-native-toast-message';
+import Animated from 'react-native-reanimated';
 
 export const ComplimentContext = createContext<ComplimentGetter>({
   name: '',
@@ -213,8 +214,16 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       <ScreenFrame colors={[colors.white, colors.white]}>
         <View style={[styles.wrapper, wrapperStyles]}>
           <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
-          <KeyboardAdjustableFrame style={{ justifyContent: 'flex-end' }}>
-            <View style={{ marginBottom: 20 }}>{componentToRender}</View>
+          <KeyboardAdjustableFrame style={{ marginBottom: 20 }}>
+            <Animated.ScrollView
+              style={{ flex: 1 }}
+              contentContainerStyle={{
+                justifyContent: 'flex-end',
+                flexGrow: 1,
+              }}
+            >
+              {componentToRender}
+            </Animated.ScrollView>
           </KeyboardAdjustableFrame>
         </View>
         <Modal
