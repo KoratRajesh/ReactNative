@@ -24,10 +24,9 @@ const styles = StyleSheet.create({
     borderTopRightRadius: dimensions[4],
     gap: dimensions[3],
     paddingBottom: dimensions[5],
-    paddingLeft: dimensions[4],
     paddingTop: dimensions[3],
   },
-  title: { color: colors.vampireBlack },
+  title: { color: colors.vampireBlack, paddingLeft: dimensions[4] },
 });
 
 export default styles;

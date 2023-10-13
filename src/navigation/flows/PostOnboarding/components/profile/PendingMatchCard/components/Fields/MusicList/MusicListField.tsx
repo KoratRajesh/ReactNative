@@ -9,7 +9,7 @@ import styles from './styles';
 import type { Props } from './types';
 import ImageListModal from '../../../../ImageListModal';
 import { ScrollView } from 'react-native-gesture-handler';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import ComplimentSection from '../../ComplimentSection';
 
 const MusicListField = ({ data, ownerName, variant }: Props) => {
@@ -57,7 +57,7 @@ const MusicListField = ({ data, ownerName, variant }: Props) => {
         </StyledText>
         <ScrollView
           horizontal
-          contentContainerStyle={{ gap: 12 }}
+          contentContainerStyle={{ gap: 12, paddingHorizontal: dimensions[4] }}
           showsHorizontalScrollIndicator={false}
         >
           {renderedChips}
