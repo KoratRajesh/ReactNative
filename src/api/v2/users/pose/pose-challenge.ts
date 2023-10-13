@@ -22,7 +22,7 @@ const postPoseChallengePhoto = async ({ authToken, userImage }) => {
     }),
   });
   console.log('response', response);
-  return 'response.verification_status';
+  return response;
 };
 
 export { postPoseChallengePhoto, getPoseChallengeImage };

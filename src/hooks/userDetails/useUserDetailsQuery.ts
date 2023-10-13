@@ -144,6 +144,7 @@ const getUserDataFromStorage = () => {
     isProfileVerified: false,
     verificationState: 'NA',
     hasAnySuccessfulProfileVerification: false,
+    poseChallengeState: 'NA',
     badges: [],
     userUuid: '',
     hasApprovedGalleryMedia: false,

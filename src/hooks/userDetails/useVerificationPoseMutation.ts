@@ -1,8 +1,10 @@
 import { postPoseChallengePhoto } from '@api';
 import { useAuth } from '@hooks/auth';
+import { useQueryClient } from '@providers';
 
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import { Logger } from '@utils';
+import { UserProfile } from '@types';
+import { Logger, QueryKeyGenerator } from '@utils';
 
 type PoseVerification = typeof postPoseChallengePhoto;
 type ApiParams = Parameters<PoseVerification>[0];
@@ -18,6 +20,7 @@ type Options = Omit<
 >;
 const useVerificationPoseMutation = ({ onError, ...options }: Options) => {
   const token = useAuth((auth) => auth.token);
+  const client = useQueryClient();
   if (!token) {
     throw Error('not auth');
   }
@@ -27,6 +30,17 @@ const useVerificationPoseMutation = ({ onError, ...options }: Options) => {
         authToken: token,
         userImage: url,
       });
+    },
+    onSuccess(data) {
+      client.setQueryData(
+        QueryKeyGenerator.SelfUser(),
+        (profile: UserProfile) => {
+          return {
+            ...profile,
+            verificationState: data.data.profile_verification_state,
+          };
+        }
+      );
     },
     onError(error, variables, context) {
       if (onError) {

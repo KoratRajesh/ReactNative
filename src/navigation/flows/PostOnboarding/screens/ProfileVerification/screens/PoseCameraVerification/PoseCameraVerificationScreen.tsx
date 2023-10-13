@@ -17,6 +17,7 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
     if (!photo) return;
     navigation.navigate('PhotoConfirmation', {
       photoPath: photo.path,
+      isRejectedPose: false,
     });
   };
 

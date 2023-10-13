@@ -1,5 +1,7 @@
 import { fetcher, getHeaders } from '@api/utils';
 
+const BASE_URL = '/v2/users/user-media/gallery';
+
 const uploadUserMedia = async ({
   userMedia,
   authToken,
@@ -10,7 +12,7 @@ const uploadUserMedia = async ({
       is_profile_verified: boolean;
       human_face_review_state: string;
     };
-  }>('/v1/users/user-media/gallery', {
+  }>(`${BASE_URL}`, {
     method: 'POST',
     headers: getHeaders({ authToken }),
     body: JSON.stringify({
@@ -26,7 +28,18 @@ const uploadUserMedia = async ({
   return response;
 };
 
-export { uploadUserMedia };
+const challengeProfilePhoto = async ({ authToken }) => {
+  const response = await fetcher<{ data: { success: boolean } }>(
+    `${BASE_URL}/challenge/face-review`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return response;
+};
+
+export { uploadUserMedia, challengeProfilePhoto };
 
 interface UploadMediaPayload {
   authToken: string;

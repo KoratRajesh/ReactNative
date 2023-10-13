@@ -218,6 +218,10 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     (state) => state.increaseProgress
   );
 
+  const onClickRejectedUploadPhoto = () => {
+    bottomSheetRef.current?.present();
+  };
+
   const onSubmit = async () => {
     const imagesArray = await getSelectedPhotosArray();
     if (imagesArray.length <= 0) {
@@ -226,26 +230,32 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     const imageMap = imagesArray.map((url) => {
       return { mediaType: 'gallery', photoUrl: url, userMediaId: 0 };
     }) as UserMedia[];
-    await mutateAsync({ userMedia: imageMap });
-    //  if(response.data.human_face_review_state === 'REJECTED'){
-
-    //  }
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingPictures,
-      eventName: 'Pictures Updated - Backend',
-      properties: {
-        imagesArray,
-      },
-    });
-    const profileImage = getProfilePhoto();
-    navigation.navigate('Schmoozer', {
-      profilePic: profileImage,
-    });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingPictures,
-      eventName: 'Pictures Continue Button',
-    });
-    increaseProgress();
+    const response = await mutateAsync({ userMedia: imageMap });
+    if (response.data.human_face_review_state === 'REJECTED') {
+      navigation.navigate('RejectedPhotoUpload', {
+        canChallenge: true,
+        profilePic: '',
+        rejectedState: '',
+        onClickUploadPhoto: onClickRejectedUploadPhoto,
+      });
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingPictures,
+        eventName: 'Pictures Updated - Backend',
+        properties: {
+          imagesArray,
+        },
+      });
+      const profileImage = getProfilePhoto();
+      navigation.navigate('Schmoozer', {
+        profilePic: profileImage,
+      });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingPictures,
+        eventName: 'Pictures Continue Button',
+      });
+      increaseProgress();
+    }
   };
 
   const isDisabled =

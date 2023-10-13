@@ -15,6 +15,7 @@ export const OnboardingFlowRoutes = [
   'PhotoUpload',
   'Profession',
   'Schmoozer',
+  'RejectedPhotoUpload',
 ] as const;
 export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 
@@ -35,4 +36,10 @@ export type OnboardingFlowStackParamList = {
   LocationBlocker: undefined;
   ArtistPreferences: undefined;
   WatchlistPreferences: undefined;
+  RejectedPhotoUpload: {
+    profilePic: string;
+    canChallenge: boolean;
+    rejectedState: string;
+    onClickUploadPhoto: () => void;
+  };
 };

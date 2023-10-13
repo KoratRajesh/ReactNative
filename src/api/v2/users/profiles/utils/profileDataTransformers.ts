@@ -113,6 +113,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     city: data.city,
     state: data.state,
     userLoginMethod: data.user_login_method,
+    poseChallengeState: data.pose_challenge_state ?? 'NA',
     hasAnySuccessfulProfileVerification:
       data.has_any_successful_profile_verification,
     badges: data.badges

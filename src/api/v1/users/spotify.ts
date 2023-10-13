@@ -1,6 +1,6 @@
 import { fetcher, getHeaders } from '../../utils';
 
-const PATH_PREFIX = '/v1/users/spotify';
+const PATH_PREFIX = '/v2/users/spotify';
 
 type GetSpotifyTokenAPI = (params: {
   abortSignal?: AbortSignal;

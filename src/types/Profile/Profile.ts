@@ -61,6 +61,7 @@ interface UserProfile extends BaseProfile {
     | 'VERIFIED'
     | 'REJECTED'
     | 'OLD_PROFILE_PHOTO_REINSTATED';
+  poseChallengeState: string;
   showVerificationModal?: boolean;
   shouldForceVerify: boolean;
   hasApprovedGalleryMedia: boolean;

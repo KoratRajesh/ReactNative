@@ -9,7 +9,7 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
   const { data } = useUserDetailsQuery();
 
   const state = data?.verificationState ?? 'NA';
-
+  const poseState = data?.poseChallengeState ?? 'NA';
   const iconMap = {
     NA: require('@images/profile-verification-screen/na-verification.webp'),
     UNDER_REVIEW: require('@images/profile-verification-screen/pending-icon.webp'),
@@ -72,41 +72,58 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
       >
         <View
           style={{
-            padding: dimensions[3],
-            flexDirection: 'row',
             backgroundColor: colors.white,
             borderRadius: borderRadii['sm'],
             alignContent: 'center',
             alignItems: 'center',
             gap: dimensions[1],
             marginTop: dimensions[1],
+            padding: dimensions[3],
           }}
         >
-          <FastImage
-            source={iconMap[state]}
-            style={{
-              height: 28,
-              width: 28,
-            }}
-          />
-          <StyledText variant="b1-m">{ctaText[state]}</StyledText>
           <View
             style={{
               flexDirection: 'row',
-              marginLeft: 'auto',
+              alignContent: 'center',
               alignItems: 'center',
-              gap: 2,
+              width: '100%',
             }}
           >
-            <Show when={state === 'REJECTED'}>
-              <StyledText style={{ color: colors.blueTypo }} variant="b1-m">
-                Reverify
-              </StyledText>
-            </Show>
-            <Show when={state === 'REJECTED'}>
-              <ArrowIcon color={colors.blueTypo} strokeWidth={2.4} />
-            </Show>
+            <FastImage
+              source={iconMap[state]}
+              style={{
+                height: 28,
+                width: 28,
+              }}
+            />
+            <StyledText variant="b1-m">{ctaText[state]}</StyledText>
+            <View
+              style={{
+                flexDirection: 'row',
+                marginLeft: 'auto',
+                alignItems: 'center',
+                gap: 2,
+              }}
+            >
+              <Show when={state === 'REJECTED'}>
+                <StyledText style={{ color: colors.blueTypo }} variant="b1-m">
+                  Retry
+                </StyledText>
+              </Show>
+              <Show when={state === 'REJECTED'}>
+                <ArrowIcon color={colors.blueTypo} strokeWidth={2.4} />
+              </Show>
+            </View>
           </View>
+          <StyledText
+            style={{
+              color: colors.onyxBlue,
+            }}
+          >
+            {poseState === 'REJECTED'
+              ? 'Copy the pose correctly and make sure your face is clearly visible'
+              : 'Please update your profile with photos that match your face'}
+          </StyledText>
         </View>
       </Show>
     </Pressable>

@@ -5,10 +5,14 @@ import {
   IconButton,
   ScreenFrame,
   StyledText,
+  UploadIcon,
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useVerificationPoseMutation, useVerificationPoseQuery } from '@hooks';
-import { FlatList, View } from 'react-native';
+import { convertBase100ToHex } from '@utils';
+import AnimatedLottieView from 'lottie-react-native';
+import { useState } from 'react';
+import { FlatList, Modal, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
@@ -21,10 +25,12 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const { mutateAsync, isLoading } = useVerificationPoseMutation({});
+  const { mutateAsync } = useVerificationPoseMutation({});
+
+  const [loading, setLoading] = useState(false);
 
   const { data } = useVerificationPoseQuery({});
-  const { photoPath } = route.params;
+  const { photoPath, isRejectedPose } = route.params;
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(dimensions[10], bottom),
@@ -48,14 +54,20 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   };
 
   const onSubmit = async () => {
-    const url = await uploadImageToCloudinary({
-      base64: '',
-      filePath: photoPath,
-      type: 'USER_PIC',
-    });
-    mutateAsync({
-      url: url,
-    });
+    if (isRejectedPose) {
+      navigation.replace('PoseCameraVerification');
+    } else {
+      setLoading(true);
+      const url = await uploadImageToCloudinary({
+        base64: '',
+        filePath: photoPath,
+        type: 'USER_PIC',
+      });
+      await mutateAsync({
+        url: url,
+      });
+      setLoading(false);
+    }
   };
 
   return (
@@ -72,7 +84,11 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
 
         <FastImage
           resizeMode="contain"
-          source={require('@images/profile-verification-screen/confirm-image-tooltip.webp')}
+          source={
+            isRejectedPose
+              ? require('@images/profile-verification-screen/rejected-pose-tooltip.webp')
+              : require('@images/profile-verification-screen/confirm-image-tooltip.webp')
+          }
           style={{
             width: '80%',
             height: 60,
@@ -111,7 +127,20 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
               aspectRatio: 0.75,
               borderRadius: 12,
             }}
-          />
+          >
+            {isRejectedPose ? (
+              <FastImage
+                source={require('@images/profile-verification-screen/warning.webp')}
+                style={{
+                  width: 20,
+                  height: 20,
+                  position: 'absolute',
+                  bottom: 8,
+                  right: 8,
+                }}
+              />
+            ) : null}
+          </FastImage>
         </View>
         <View style={styles.instructionWrapper}>
           <FastImage
@@ -137,12 +166,54 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           }}
         >
           <BaseButton
-            isLoading={isLoading}
-            label="Submit for verification"
+            icon={
+              isRejectedPose ? (
+                <FastImage
+                  source={require('@images/profile-verification-screen/retry-icon.webp')}
+                />
+              ) : (
+                <UploadIcon color={colors.white} />
+              )
+            }
+            label={
+              isRejectedPose ? 'Retake my photo' : 'Submit for verification'
+            }
             onPress={onSubmit}
           />
         </View>
       </View>
+      <Modal transparent animationType="fade" visible={loading}>
+        <Pressable
+          style={{
+            height: '100%',
+            width: '100%',
+            backgroundColor: colors.black + convertBase100ToHex(80),
+            flexDirection: 'column',
+            alignContent: 'center',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <AnimatedLottieView
+            autoPlay
+            loop
+            source={require('@lottie/common/loader.json')}
+            style={{
+              height: 80,
+              width: 80,
+              alignSelf: 'center',
+            }}
+          />
+          <StyledText
+            variant="h3"
+            style={{
+              color: colors.white,
+            }}
+          >
+            Submitting for verification
+          </StyledText>
+        </Pressable>
+      </Modal>
     </ScreenFrame>
   );
 };

@@ -316,10 +316,6 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     [navigation, matchList]
   );
 
-  if (!config) {
-    return null;
-  }
-
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={BACKGROUND} screenName="Match Suggestion screen">
@@ -382,7 +378,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           name={localMatchData ? localMatchData.otherUserProfile.firstName : ''}
           userId={localMatchData ? localMatchData.otherUserProfile.userId : -1}
           navigateToSwipeMemes={
-            config.matchRecCount <= 2 ? navigateToSwipeMemes : undefined
+            (config?.matchRecCount ?? 0) <= 2 ? navigateToSwipeMemes : undefined
           }
           photoUrl={
             localMatchData

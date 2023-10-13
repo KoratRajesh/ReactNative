@@ -7,9 +7,10 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useVerificationPoseQuery } from '@hooks';
-import { View } from 'react-native';
+import { Alert, Linking, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCameraPermission } from 'react-native-vision-camera';
 import styles from './styles';
 import { Props } from './types';
 
@@ -26,8 +27,33 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
     paddingTop: Math.max(top, dimensions[8]),
   };
 
-  const onPress = () => {
-    navigation.navigate('PoseCameraVerification');
+  const { hasPermission, requestPermission } = useCameraPermission();
+
+  const onPress = async () => {
+    if (!hasPermission) {
+      const status = await requestPermission();
+      if (!status) {
+        Alert.alert(
+          'This feature requires camera access',
+          'In phone settings, tap Schmooze and turn on camera',
+          [
+            {
+              text: 'Not now',
+            },
+            {
+              text: 'Open Settings',
+              onPress: () => {
+                Linking.openSettings();
+              },
+            },
+          ]
+        );
+      } else {
+        navigation.navigate('PoseCameraVerification');
+      }
+    } else {
+      navigation.navigate('PoseCameraVerification');
+    }
   };
 
   return (

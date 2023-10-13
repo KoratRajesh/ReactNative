@@ -18,6 +18,7 @@ import {
   ProfessionScreen,
   SchmoozerScreen,
   WatchlistPreferencesScreen,
+  RejectedPhotoUploadScreen,
 } from './screens';
 
 import { FinishOnboardingProvider } from './providers';
@@ -128,6 +129,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
           <OnboardingFlowStack.Screen
             component={PermissionsScreen}
             name="Permissions"
+          />
+          <OnboardingFlowStack.Screen
+            component={RejectedPhotoUploadScreen}
+            name="RejectedPhotoUpload"
           />
         </OnboardingFlowStack.Navigator>
       </FinishOnboardingProvider>

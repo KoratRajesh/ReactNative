@@ -5,7 +5,7 @@ import {
   NotificationPreferenceRawPayload,
 } from './types';
 
-const PATH_PREFIX = '/v1/users/devices';
+const PATH_PREFIX = '/v2/users/devices';
 
 /**
  * @description
