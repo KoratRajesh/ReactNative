@@ -4,10 +4,10 @@ import Compliment from '../Compliment';
 import { Props } from './types';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
-import { RegisteredArtist } from '@types';
+import { RegisteredWatchlistItem } from '@types';
 import { FlatList } from 'react-native-gesture-handler';
 import styles from './styles';
-import { ComplimentContext } from '../../ComplimentSheet';
+import { ComplimentContext } from '../../ComplimentScreen';
 
 const { width } = Dimensions.get('window');
 
@@ -16,14 +16,17 @@ const gutter = 17;
 const itemWidth = 4 * smallW + 3 * gutter;
 const gap = gutter;
 
-const Playlist = ({ playlist, reactToMatch }: Props) => {
+const Bingelist = ({ bingeList, reactToMatch }: Props) => {
   const { index } = useContext(ComplimentContext);
   const flatlistRef = useRef<FlatList>(null);
-  const [visibleItems, setVisibleItems] = useState<RegisteredArtist[]>([]);
+  const [visibleItems, setVisibleItems] = useState<RegisteredWatchlistItem[]>(
+    []
+  );
 
   const onPressSend = (message: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     const { id, thumbnailUrl } = visibleItems[0];
+    console.log({ id, thumbnailUrl });
     reactToMatch({
       complimentedOnAsset: {
         id,
@@ -44,7 +47,7 @@ const Playlist = ({ playlist, reactToMatch }: Props) => {
   }, []);
 
   useEffect(() => {
-    setVisibleItems(playlist.map((artist) => artist));
+    setVisibleItems(bingeList.map((artist) => artist));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -65,8 +68,8 @@ const Playlist = ({ playlist, reactToMatch }: Props) => {
         source={{ uri: item.thumbnailUrl }}
         style={{
           width: itemWidth,
-          aspectRatio: 1,
-          borderRadius: 16,
+          aspectRatio: 1 / 1.5,
+          borderRadius: 20,
         }}
       />
     </View>
@@ -79,7 +82,7 @@ const Playlist = ({ playlist, reactToMatch }: Props) => {
         horizontal
         pagingEnabled
         contentContainerStyle={styles.scrollView}
-        data={playlist}
+        data={bingeList}
         decelerationRate={0.8}
         keyboardShouldPersistTaps="handled"
         renderItem={renderTile}
@@ -95,4 +98,4 @@ const Playlist = ({ playlist, reactToMatch }: Props) => {
   );
 };
 
-export default Playlist;
+export default Bingelist;

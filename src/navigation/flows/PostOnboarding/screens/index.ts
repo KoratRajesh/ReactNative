@@ -17,6 +17,7 @@ export { default as UGCScreen } from './UGC';
 export { default as SharedScreen } from './Shared';
 export { default as LocationBlockerScreen } from './LocationBlocker';
 export { default as ReactToMatchScreen } from './ReactToMatch';
+export { default as ComplimentScreen } from './Compliment';
 
 export * from './AllChats';
 export * from './ArchivedChats';

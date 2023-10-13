@@ -20,11 +20,13 @@ import {
   InviteFlowScreen,
   UGCScreen,
   SharedScreen,
-  MatchRizzScreen,
+  // MatchRizzScreen,
   PersonalSettingsScreen,
   OtherTGLocationsScreen,
   LocationBlockerScreen,
   ReactToMatchScreen,
+  ComplimentScreen,
+  MatchRizzScreen,
 } from './screens';
 
 import { ToastProvider, useQueryClient } from '@providers';
@@ -831,11 +833,6 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={MatchRizzScreen}
             name="MatchRizz"
-            options={{
-              animation: 'slide_from_bottom',
-              animationDuration: 300,
-              gestureEnabled: false,
-            }}
           />
           <PostOnboardingFlowStack.Screen
             component={MatchSuggestionScreen}
@@ -875,6 +872,15 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={InviteFlowScreen}
             name="Invite"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={ComplimentScreen}
+            name="Compliment"
+            options={{
+              animation: 'slide_from_bottom',
+              animationDuration: 300,
+              gestureEnabled: false,
+            }}
           />
           <PostOnboardingFlowStack.Screen
             component={OtherTGLocationsScreen}

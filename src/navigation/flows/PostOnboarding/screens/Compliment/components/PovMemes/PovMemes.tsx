@@ -1,12 +1,12 @@
 import { Dimensions, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Compliment from '../Compliment';
-import { Photo, Props } from './types';
+import { PovMemes, Props } from './types';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import { FlatList } from 'react-native-gesture-handler';
 import styles from './styles';
-import { ComplimentContext } from '../../ComplimentSheet';
+import { ComplimentContext } from '../../ComplimentScreen';
 
 const { width } = Dimensions.get('window');
 
@@ -15,24 +15,23 @@ const gutter = 17;
 const itemWidth = 6 * smallW + 5 * gutter;
 const gap = gutter;
 
-const PhotoDump = ({ photos, reactToMatch }: Props) => {
+const Memes = ({ povMemes, reactToMatch }: Props) => {
   const { index } = useContext(ComplimentContext);
   const flatlistRef = useRef<FlatList>(null);
-  const [visibleItems, setVisibleItems] = useState<Photo[]>([]);
+  const [visibleItems, setVisibleItems] = useState<PovMemes[]>([]);
 
   const onPressSend = (message: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    const { photoUrl, userMediaId } = visibleItems[0];
+    const { contentUrl, postId } = visibleItems[0];
     reactToMatch({
       complimentedOnAsset: {
-        id: userMediaId ?? 0,
-        url: photoUrl ?? '',
+        id: postId ?? 0,
+        url: contentUrl,
       },
       message,
-      section: 'PHOTO_DUMP',
+      section: 'WATCHLIST',
     });
   };
-
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
     itemVisiblePercentThreshold: '70%',
@@ -44,7 +43,7 @@ const PhotoDump = ({ photos, reactToMatch }: Props) => {
   }, []);
 
   useEffect(() => {
-    setVisibleItems(photos.map((artist) => artist));
+    setVisibleItems(povMemes.map((artist) => artist));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -62,10 +61,10 @@ const PhotoDump = ({ photos, reactToMatch }: Props) => {
   const renderTile = ({ item }) => (
     <View style={styles.item}>
       <FastImage
-        source={{ uri: item.photoUrl }}
+        source={{ uri: item.contentUrl }}
         style={{
           width: itemWidth,
-          aspectRatio: 1 / 1.5,
+          aspectRatio: 1,
           borderRadius: 16,
         }}
       />
@@ -79,7 +78,7 @@ const PhotoDump = ({ photos, reactToMatch }: Props) => {
         horizontal
         pagingEnabled
         contentContainerStyle={styles.scrollView}
-        data={photos}
+        data={povMemes}
         decelerationRate={0.8}
         keyboardShouldPersistTaps="handled"
         renderItem={renderTile}
@@ -95,4 +94,4 @@ const PhotoDump = ({ photos, reactToMatch }: Props) => {
   );
 };
 
-export default PhotoDump;
+export default Memes;

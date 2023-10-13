@@ -1,7 +1,6 @@
-import { Keyboard, Modal, View } from 'react-native';
+import { Modal, View } from 'react-native';
 import { Bingelist, PhotoDump, Playlist, PovMemes, Prompt } from './components';
 import { ComplimentGetter, type Props } from './types';
-import ComplimentHeader from '../../profile/PendingMatchCard/components/ComplimentHeader';
 import {
   useFetchAvailableItems,
   usePendingMatches,
@@ -18,12 +17,13 @@ import styles from './styles';
 import { SchmoozedYouSheet } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/components';
 import { Compliment } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { StackActions, useNavigation } from '@react-navigation/native';
-import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/types';
-import { PaymentInvoiceModal } from '../../monetization';
+import { StackActions } from '@react-navigation/native';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PaymentInvoiceModal } from '../../components';
+import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
+import { ScreenFrame } from '@components';
 
 export const ComplimentContext = createContext<ComplimentGetter>({
   name: '',
@@ -31,7 +31,8 @@ export const ComplimentContext = createContext<ComplimentGetter>({
   section: '',
 });
 
-const ComplimentSheet = ({ closeModal, section, index }: Props) => {
+const ComplimentScreen = ({ navigation, route }: Props) => {
+  const { index, section } = route.params;
   const { data: availableItems } = useFetchAvailableItems();
   const [isModalVisible, setIsModalVisible] = useState(false);
   const { top } = useSafeAreaInsets();
@@ -44,7 +45,6 @@ const ComplimentSheet = ({ closeModal, section, index }: Props) => {
     'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
   >('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
-  const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const { data: matchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
     notifyOnChangeProps: ['data'],
@@ -154,9 +154,10 @@ const ComplimentSheet = ({ closeModal, section, index }: Props) => {
       break;
   }
   const navigateToPrevScreen = () => {
-    Keyboard.dismiss();
-    console.log('navigate to next screen');
-    closeModal();
+    console.log(navigation.canGoBack());
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
   };
 
   const contextValue = useMemo(() => {
@@ -197,41 +198,43 @@ const ComplimentSheet = ({ closeModal, section, index }: Props) => {
 
   return (
     <ComplimentContext.Provider value={contextValue}>
-      <View style={[styles.wrapper, wrapperStyles]}>
-        <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
-        <KeyboardAdjustableFrame style={{ justifyContent: 'flex-end' }}>
-          <View style={{ marginBottom: 20 }}>{componentToRender}</View>
-        </KeyboardAdjustableFrame>
-      </View>
-      <Modal
-        statusBarTranslucent // determines whether the modal should go under the system statusbar.
-        animationType="slide"
-        presentationStyle="fullScreen"
-        visible={isModalVisible}
-        onShow={onDismissSuccessModal}
-      >
-        <SchmoozedYouSheet
-          metaText={`Compliment sent! It’s their turn now :)`}
-          userId={localMatchData[0].otherUserProfile.userId}
-          name={
-            localMatchData ? localMatchData[0].otherUserProfile.firstName : ''
-          }
-          photoUrl={
-            localMatchData
-              ? localMatchData[0].otherUserProfile.userMedia[0].photoUrl
-              : ''
-          }
-        />
-      </Modal>
-      <Modal transparent visible={isInvoiceModalVisible}>
-        <PaymentInvoiceModal
-          title={invoiceTitle}
-          type={type}
-          onClose={() => setIsInvoiceModalVisible(false)}
-        />
-      </Modal>
+      <ScreenFrame colors={[colors.white, colors.white]}>
+        <View style={[styles.wrapper, wrapperStyles]}>
+          <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
+          <KeyboardAdjustableFrame style={{ justifyContent: 'flex-end' }}>
+            <View style={{ marginBottom: 20 }}>{componentToRender}</View>
+          </KeyboardAdjustableFrame>
+        </View>
+        <Modal
+          statusBarTranslucent // determines whether the modal should go under the system statusbar.
+          animationType="slide"
+          presentationStyle="fullScreen"
+          visible={isModalVisible}
+          onShow={onDismissSuccessModal}
+        >
+          <SchmoozedYouSheet
+            metaText={`Compliment sent! It’s their turn now :)`}
+            userId={localMatchData[0].otherUserProfile.userId}
+            name={
+              localMatchData ? localMatchData[0].otherUserProfile.firstName : ''
+            }
+            photoUrl={
+              localMatchData
+                ? localMatchData[0].otherUserProfile.userMedia[0].photoUrl
+                : ''
+            }
+          />
+        </Modal>
+        <Modal transparent visible={isInvoiceModalVisible}>
+          <PaymentInvoiceModal
+            title={invoiceTitle}
+            type={type}
+            onClose={() => setIsInvoiceModalVisible(false)}
+          />
+        </Modal>
+      </ScreenFrame>
     </ComplimentContext.Provider>
   );
 };
 
-export default ComplimentSheet;
+export default ComplimentScreen;

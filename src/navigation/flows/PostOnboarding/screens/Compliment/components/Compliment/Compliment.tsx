@@ -7,7 +7,7 @@ import { colors, dimensions } from '@foundation';
 import { useContext, useEffect, useRef, useState } from 'react';
 import TextArea from '../TextArea';
 import FastImage from 'react-native-fast-image';
-import { ComplimentContext } from '../../ComplimentSheet';
+import { ComplimentContext } from '../../ComplimentScreen';
 
 const COMPLIMENT_MAX_LENGTH = 180;
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -29,7 +29,7 @@ const Compliment = ({ onPressSend }: Props) => {
   useEffect(() => {
     setTimeout(() => {
       ref.current?.focus();
-    }, 500);
+    }, 200);
   }, []);
   return (
     <View style={styles.wrapper}>

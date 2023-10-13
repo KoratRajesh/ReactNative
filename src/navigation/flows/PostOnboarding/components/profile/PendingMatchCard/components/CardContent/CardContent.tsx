@@ -1,4 +1,4 @@
-import { createContext, useCallback, useRef, useState } from 'react';
+import { createContext, useCallback, useState } from 'react';
 import { View } from 'react-native';
 import {
   BingeListField,
@@ -11,7 +11,7 @@ import {
 } from '../Fields';
 import ProfilePicTile from '../../../ProfilePicTile';
 import BasicUserDetails from '../../../BasicUserDetails';
-import { BottomSheet, BottomSheetRef, Show } from '@components';
+import { Show } from '@components';
 
 import { getAge } from '@utils';
 
@@ -20,7 +20,6 @@ import styles from './styles';
 import type { Props } from './types';
 import ActionSection from '../ActionSection';
 import { SectionType } from '../../types';
-import { ComplimentSheet } from '@navigation/flows/PostOnboarding/components/match';
 import { MatchSuggestionScreenNavigationProp } from '../../../../../screens/MatchSuggestion/types';
 import { useNavigation } from '@react-navigation/native';
 const getHasData = (field?: string | Array<unknown>) => {
@@ -50,8 +49,6 @@ const CardContent = ({
     matchUserActions,
   } = data;
 
-  const complimentSheetRef = useRef<BottomSheetRef>(null);
-  const [complimentSection, setComplimentSection] = useState<SectionType>();
   const [indexToCompliment, setIndexToCompliment] = useState<number>(0);
 
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
@@ -66,10 +63,8 @@ const CardContent = ({
   const handleComplimentPress = useCallback(
     (section: SectionType) => {
       console.log(indexToCompliment);
-      setComplimentSection(section);
-      navigation.navigate('MatchRizz', {
-        component: 'povMemes',
-        rizzedFrom: 'profileRec',
+      navigation.navigate('Compliment', {
+        section,
         index: indexToCompliment,
       });
     },
@@ -170,22 +165,6 @@ const CardContent = ({
           onSuperVibe={superVibeMatch}
         />
       </View>
-      <BottomSheet
-        ref={complimentSheetRef}
-        enablePanDownToClose={false}
-        handleIndicatorStyle={{ opacity: 0 }}
-        snapPoints={['100%']}
-      >
-        <View style={{ flex: 1 }}>
-          <ComplimentSheet
-            index={1}
-            section={complimentSection as SectionType}
-            closeModal={() => {
-              complimentSheetRef.current?.dismiss();
-            }}
-          />
-        </View>
-      </BottomSheet>
     </ComplimentSectionContext.Provider>
   );
 };
