@@ -9,7 +9,6 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[3],
     paddingBottom: dimensions[5],
-    paddingLeft: dimensions[4],
     paddingTop: dimensions[3],
   },
   image: {
@@ -27,7 +26,7 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[2],
   },
-  title: { color: colors.vampireBlack },
+  title: { color: colors.vampireBlack, paddingLeft: dimensions[4] },
   wrapperStyles: { height: dimensions[40] },
 });
 

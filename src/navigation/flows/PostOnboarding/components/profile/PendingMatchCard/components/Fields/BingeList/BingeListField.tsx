@@ -11,7 +11,7 @@ import type { Props } from './types';
 import { FlatList } from 'react-native-gesture-handler';
 import ImageListModal from '../../../../ImageListModal';
 import ComplimentSection from '../../ComplimentSection';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 const BingeListField = ({ data, ownerName, variant }: Props) => {
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
@@ -33,6 +33,28 @@ const BingeListField = ({ data, ownerName, variant }: Props) => {
     borderBottomRightRadius: 16,
   };
 
+  const renderItem = ({ item, index }) => {
+    const showModal = () => openModal(index);
+
+    return (
+      <Pressable
+        key={item.externalId}
+        style={styles.tileWrapper}
+        onPress={showModal}
+      >
+        <View style={styles.tile}>
+          <ImageWithSkeleton
+            imageStyle={styles.image}
+            source={{ uri: item.thumbnailUrl }}
+          />
+        </View>
+        <StyledText style={styles.tileName} variant="c1-m">
+          {item.name.length > 18 ? item.name.slice(0, 18) + '...' : item.name}
+        </StyledText>
+      </Pressable>
+    );
+  };
+
   return (
     <View style={{ gap: 1.5 }}>
       <View
@@ -47,31 +69,10 @@ const BingeListField = ({ data, ownerName, variant }: Props) => {
         </StyledText>
         <FlatList
           horizontal
-          data={data}
+          contentContainerStyle={{ paddingHorizontal: dimensions[4] }}
+          data={[...data, ...data]}
+          renderItem={renderItem}
           showsHorizontalScrollIndicator={false}
-          renderItem={({ item, index }) => {
-            const showModal = () => openModal(index);
-
-            return (
-              <Pressable
-                key={item.externalId}
-                style={styles.tileWrapper}
-                onPress={showModal}
-              >
-                <View style={styles.tile}>
-                  <ImageWithSkeleton
-                    imageStyle={styles.image}
-                    source={{ uri: item.thumbnailUrl }}
-                  />
-                </View>
-                <StyledText style={styles.tileName} variant="c1-m">
-                  {item.name.length > 18
-                    ? item.name.slice(0, 18) + '...'
-                    : item.name}
-                </StyledText>
-              </Pressable>
-            );
-          }}
         />
       </View>
       <ImageListModal
