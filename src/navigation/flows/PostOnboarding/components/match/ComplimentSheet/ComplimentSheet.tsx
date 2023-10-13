@@ -22,6 +22,8 @@ import { StackActions, useNavigation } from '@react-navigation/native';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/types';
 import { PaymentInvoiceModal } from '../../monetization';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
+import { dimensions } from '@foundation';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const ComplimentContext = createContext<ComplimentGetter>({
   name: '',
@@ -32,7 +34,7 @@ export const ComplimentContext = createContext<ComplimentGetter>({
 const ComplimentSheet = ({ closeModal, section, index }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
   const [isModalVisible, setIsModalVisible] = useState(false);
-
+  const { top } = useSafeAreaInsets();
   const [compliments, setCompliments] = useState<Compliment[]>();
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
 
@@ -191,9 +193,11 @@ const ComplimentSheet = ({ closeModal, section, index }: Props) => {
     section,
   ]);
 
+  const wrapperStyles = { paddingTop: Math.max(dimensions[12], top) };
+
   return (
     <ComplimentContext.Provider value={contextValue}>
-      <View style={styles.wrapper}>
+      <View style={[styles.wrapper, wrapperStyles]}>
         <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
         <KeyboardAdjustableFrame style={{ justifyContent: 'flex-end' }}>
           <View style={{ marginBottom: 20 }}>{componentToRender}</View>

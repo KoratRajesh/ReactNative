@@ -1,10 +1,10 @@
-import { Animated, Pressable, View } from 'react-native';
+import { Animated, Pressable, TextInput, View } from 'react-native';
 import styles from './styles';
 
 import { Show, StyledText } from '@components';
 import { Props } from './types';
 import { colors, dimensions } from '@foundation';
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import TextArea from '../TextArea';
 import FastImage from 'react-native-fast-image';
 import { ComplimentContext } from '../../ComplimentSheet';
@@ -24,6 +24,13 @@ export const textMap = {
 const Compliment = ({ onPressSend }: Props) => {
   const { name, section } = useContext(ComplimentContext);
   const [complimentText, setComplimentText] = useState('');
+  const ref = useRef<TextInput>(null);
+
+  useEffect(() => {
+    setTimeout(() => {
+      ref.current?.focus();
+    }, 500);
+  }, []);
   return (
     <View style={styles.wrapper}>
       <AnimatedPressable style={styles.innerWrapper}>
@@ -40,13 +47,16 @@ const Compliment = ({ onPressSend }: Props) => {
       </AnimatedPressable>
       <View style={{ flexDirection: 'row' }}>
         <TextArea
-          autoFocus
-          blurOnSubmit
+          ref={ref}
+          enablesReturnKeyAutomatically
+          scrollEnabled
           isTextEmpty={complimentText.length === 0}
+          keyboardType="name-phone-pad"
           maxLength={COMPLIMENT_MAX_LENGTH}
           placeholder={`Say something nice :)`}
           placeholderTextColor={colors.dGray}
           onChangeText={setComplimentText}
+          onFocus={() => console.log('focused')}
           onPress={() => {
             onPressSend(complimentText);
           }}

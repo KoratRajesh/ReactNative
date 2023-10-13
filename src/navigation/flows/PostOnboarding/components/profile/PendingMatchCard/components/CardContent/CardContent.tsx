@@ -21,6 +21,8 @@ import type { Props } from './types';
 import ActionSection from '../ActionSection';
 import { SectionType } from '../../types';
 import { ComplimentSheet } from '@navigation/flows/PostOnboarding/components/match';
+import { MatchSuggestionScreenNavigationProp } from '../../../../../screens/MatchSuggestion/types';
+import { useNavigation } from '@react-navigation/native';
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
 };
@@ -50,6 +52,9 @@ const CardContent = ({
 
   const complimentSheetRef = useRef<BottomSheetRef>(null);
   const [complimentSection, setComplimentSection] = useState<SectionType>();
+  const [indexToCompliment, setIndexToCompliment] = useState<number>(0);
+
+  const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
 
   const profession = {
     Work: otherUserProfile.work,
@@ -58,10 +63,18 @@ const CardContent = ({
 
   const { compliments, isSuperliked } = matchUserActions;
 
-  const handleComplimentPress = useCallback((section: SectionType) => {
-    setComplimentSection(section);
-    complimentSheetRef.current?.present();
-  }, []);
+  const handleComplimentPress = useCallback(
+    (section: SectionType) => {
+      console.log(indexToCompliment);
+      setComplimentSection(section);
+      navigation.navigate('MatchRizz', {
+        component: 'povMemes',
+        rizzedFrom: 'profileRec',
+        index: indexToCompliment,
+      });
+    },
+    [navigation, indexToCompliment]
+  );
 
   return (
     <ComplimentSectionContext.Provider value={handleComplimentPress}>
@@ -97,9 +110,7 @@ const CardContent = ({
             setShowRive={setShowRive}
             showRive={showRive}
             variant={variant}
-            onSnapToItem={(index) => {
-              console.log('index', index);
-            }}
+            onSnapToItem={setIndexToCompliment}
           />
         </Show>
 
@@ -113,6 +124,7 @@ const CardContent = ({
             otherUserId={otherUserProfile.userId}
             ownerName={otherUserProfile.firstName}
             variant={variant}
+            onSnapToIndex={setIndexToCompliment}
           />
         </Show>
 
@@ -164,13 +176,15 @@ const CardContent = ({
         handleIndicatorStyle={{ opacity: 0 }}
         snapPoints={['100%']}
       >
-        <ComplimentSheet
-          index={1}
-          section={complimentSection as SectionType}
-          closeModal={() => {
-            complimentSheetRef.current?.dismiss();
-          }}
-        />
+        <View style={{ flex: 1 }}>
+          <ComplimentSheet
+            index={1}
+            section={complimentSection as SectionType}
+            closeModal={() => {
+              complimentSheetRef.current?.dismiss();
+            }}
+          />
+        </View>
       </BottomSheet>
     </ComplimentSectionContext.Provider>
   );

@@ -8,7 +8,13 @@ import { dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 import ComplimentSection from '../../ComplimentSection';
 
-const PhotoDumpField = ({ data, ownerName, otherUserId, variant }: Props) => {
+const PhotoDumpField = ({
+  data,
+  ownerName,
+  otherUserId,
+  variant,
+  onSnapToIndex,
+}: Props) => {
   const modalTitle = `${ownerName}'s photo dump`;
   const imageWidth = Dimensions.get('screen').width - dimensions[10];
   const photos = data.map((pic) => pic.photoUrl);
@@ -50,6 +56,7 @@ const PhotoDumpField = ({ data, ownerName, otherUserId, variant }: Props) => {
           imageHeight={(imageWidth * 4) / 3}
           imageWidth={imageWidth}
           modalTitle={modalTitle}
+          onSnapToIndex={onSnapToIndex}
         />
       </View>
       <Show when={variant == 'green'}>

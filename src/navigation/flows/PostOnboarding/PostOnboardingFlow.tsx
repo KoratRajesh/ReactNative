@@ -831,6 +831,11 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={MatchRizzScreen}
             name="MatchRizz"
+            options={{
+              animation: 'slide_from_bottom',
+              animationDuration: 300,
+              gestureEnabled: false,
+            }}
           />
           <PostOnboardingFlowStack.Screen
             component={MatchSuggestionScreen}

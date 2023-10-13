@@ -1,1 +1,1 @@
-export { default } from './MatchRizz';
+export { default } from './RizzPro';

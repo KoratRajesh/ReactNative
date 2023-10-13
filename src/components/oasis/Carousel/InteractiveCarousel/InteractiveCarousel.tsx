@@ -26,6 +26,7 @@ const InteractiveCarousel = ({
   modalTitle,
   paginationEnabled = true,
   variant = 'normal',
+  onSnapToIndex,
 }: Props) => {
   const condition = paginationEnabled && data.length > 1;
   const ref = React.useRef<ICarouselInstance>(null);
@@ -51,6 +52,11 @@ const InteractiveCarousel = ({
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
     useModalDisclosure();
 
+  const onSnapToItem = (index: number) => {
+    if (onSnapToIndex) {
+      onSnapToIndex(index);
+    }
+  };
   return (
     <View style={[styles.container, containerStyles]}>
       <Carousel
@@ -132,6 +138,7 @@ const InteractiveCarousel = ({
             </View>
           );
         }}
+        onSnapToItem={onSnapToItem}
         onProgressChange={(_, absoluteProgress) =>
           (progressValue.value = absoluteProgress)
         }

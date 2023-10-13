@@ -13,7 +13,7 @@ const gap = gutter;
 const styles = StyleSheet.create({
   compliment: { marginTop: 8, paddingHorizontal: dimensions[5] },
   item: {
-    aspectRatio: 1,
+    aspectRatio: 1 / 1.5,
     backgroundColor: colors.transparent,
     borderRadius: 20,
     marginRight: gap,
