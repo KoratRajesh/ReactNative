@@ -22,6 +22,7 @@ import { colors } from '@foundation';
 import FastImage from 'react-native-fast-image';
 import { HumorMatchCard } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useSendMessageMutation } from '@hooks';
 
 const Message = ({
   data,
@@ -29,6 +30,7 @@ const Message = ({
   avatarUrl,
   selfUserId,
   isDeletedChatroom,
+  onRetry,
   ...props
 }: Props) => {
   // TODO: Handle other type cases.
@@ -46,6 +48,7 @@ const Message = ({
           {...props}
           isDeletedChatroom={isDeletedChatroom}
           otherUserName={otherUserName}
+          onRetry={onRetry}
         />
       );
     case 'bffMatch':
@@ -110,6 +113,7 @@ const Message = ({
             selfUserId={selfUserId}
             {...props}
             otherUserName={otherUserName}
+            onRetry={onRetry}
           />
         );
       }
@@ -156,7 +160,7 @@ const UserSentMessageWithGesture = ({
 }: UserSentMessageWithGestureProps) => {
   const navigation = useNavigation<NavigationProp>();
   const messageBubbleRef = useRef<View>(null);
-
+  const { mutate } = useSendMessageMutation();
   const longPressHandler = () => {
     setTimeout(() => {
       if (messageBubbleRef.current) {
@@ -214,6 +218,13 @@ const UserSentMessageWithGesture = ({
         message={message}
         otherUserName={otherUserName}
         selfUserId={selfUserId}
+        onRetry={() => {
+          mutate({
+            chatRoomId: chatRoomId,
+            message: message,
+            isRetry: true,
+          });
+        }}
       />
     </ChatGestureDetector>
   );

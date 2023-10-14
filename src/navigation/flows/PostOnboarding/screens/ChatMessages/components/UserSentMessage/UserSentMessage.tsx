@@ -10,9 +10,10 @@ import { Show } from '@components';
 import styles from './styles';
 
 import type { NavigationProp, Props } from './types';
+import FastImage from 'react-native-fast-image';
 
 const UserSentMessage = forwardRef<View, Props>(
-  ({ message, otherUserName, selfUserId }, ref) => {
+  ({ message, otherUserName, selfUserId, onRetry }, ref) => {
     const isSentBySelf = message.senderId === selfUserId;
 
     const hasReaction = message.reactions.length > 0;
@@ -52,6 +53,25 @@ const UserSentMessage = forwardRef<View, Props>(
           >
             <BubbleReaction userSent={isSentBySelf} />
           </View>
+        </Show>
+        <Show when={message.sendStatus === 'failed'}>
+          <Pressable
+            style={[
+              styles.reactionWrapper,
+              isSentBySelf
+                ? styles.selfReactionWrapper
+                : styles.otherUserReactionWrapper,
+            ]}
+            onPress={onRetry}
+          >
+            <FastImage
+              source={require('@images/chat-screen/retry-send.webp')}
+              style={{
+                height: 20,
+                width: 20,
+              }}
+            />
+          </Pressable>
         </Show>
       </Pressable>
     );
