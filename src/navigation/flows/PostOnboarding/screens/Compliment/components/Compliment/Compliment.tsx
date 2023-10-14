@@ -1,4 +1,4 @@
-import { Animated, Pressable, TextInput, View } from 'react-native';
+import { Animated, Keyboard, Pressable, TextInput, View } from 'react-native';
 import styles from './styles';
 
 import { Show, StyledText } from '@components';
@@ -24,13 +24,25 @@ export const textMap = {
 const Compliment = ({ onPressSend }: Props) => {
   const { name, section } = useContext(ComplimentContext);
   const [complimentText, setComplimentText] = useState('');
-  const ref = useRef<TextInput>(null);
+  const inputRef = useRef<TextInput>(null);
+  const shouldFocusRef = useRef<boolean>(true);
+
+  const focusInput = () => {
+    if (shouldFocusRef.current) {
+      inputRef.current?.focus();
+    }
+  };
+
+  useEffect(() => {
+    Keyboard.addListener('keyboardDidHide', focusInput);
+  }, []);
 
   useEffect(() => {
     setTimeout(() => {
-      ref.current?.focus();
+      focusInput();
     }, 200);
   }, []);
+
   return (
     <View style={styles.wrapper}>
       <AnimatedPressable style={styles.innerWrapper}>
@@ -41,22 +53,20 @@ const Compliment = ({ onPressSend }: Props) => {
         <StyledText style={styles.text} variant="b1-m">
           {`${name}'s ${textMap[section]}`}
         </StyledText>
-        <Show when={complimentText.length >= 130}>
+        <Show when={complimentText.length >= TEXT_LIMIT - 50}>
           <StyledText>{TEXT_LIMIT - complimentText.length}</StyledText>
         </Show>
       </AnimatedPressable>
       <View style={{ flexDirection: 'row' }}>
         <TextArea
-          ref={ref}
-          enablesReturnKeyAutomatically
-          scrollEnabled
+          ref={inputRef}
           isTextEmpty={complimentText.length === 0}
-          keyboardType="name-phone-pad"
           maxLength={COMPLIMENT_MAX_LENGTH}
           placeholder={`Say something nice :)`}
           placeholderTextColor={colors.dGray}
           onChangeText={setComplimentText}
           onPress={() => {
+            shouldFocusRef.current = false;
             onPressSend(complimentText);
           }}
         />

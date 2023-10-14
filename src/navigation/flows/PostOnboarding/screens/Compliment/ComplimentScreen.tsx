@@ -1,4 +1,4 @@
-import { Modal, View } from 'react-native';
+import { ActivityIndicator, Keyboard, Modal, View } from 'react-native';
 import { Bingelist, PhotoDump, Playlist, PovMemes, Prompt } from './components';
 import { ComplimentGetter, type Props } from './types';
 import {
@@ -10,7 +10,9 @@ import {
   ReactNode,
   createContext,
   useCallback,
+  useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import styles from './styles';
@@ -23,10 +25,10 @@ import { colors, dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PaymentInvoiceModal } from '../../components';
 import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
-import { ScreenFrame } from '@components';
+import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
 import Toast from 'react-native-toast-message';
-import Animated from 'react-native-reanimated';
-
+import { ScrollView } from 'react-native-gesture-handler';
+import { MatchProfile } from '@api/v3/matches/types';
 export const ComplimentContext = createContext<ComplimentGetter>({
   name: '',
   index: 0,
@@ -36,21 +38,24 @@ export const ComplimentContext = createContext<ComplimentGetter>({
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const { index, section } = route.params;
   const { data: availableItems } = useFetchAvailableItems();
-  const [isModalVisible, setIsModalVisible] = useState(false);
+  const successSheetRef = useRef<BottomSheetRef>(null);
   const { top } = useSafeAreaInsets();
   const [compliments, setCompliments] = useState<Compliment[]>();
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const [localMatch, setLocalMatch] = useState<MatchProfile>();
 
   const { mutate } = useReactToMatchMutation({
     onSuccess: (data) => {
       const complimentsLeft = data.itemsAvailable.compliment;
-      Toast.show({
-        topOffset: top * 2,
-        type: 'infoToast',
-        props: {
-          text1: `${complimentsLeft} Compliments left`,
-        },
-      });
+      setTimeout(() => {
+        Toast.show({
+          topOffset: top * 2,
+          type: 'infoToast',
+          props: {
+            text1: `${complimentsLeft} Compliments left`,
+          },
+        });
+      }, 1500);
     },
   });
 
@@ -99,29 +104,64 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         const compliments: Compliment[] = [];
 
         compliments.push(compliment);
-        setIsModalVisible(true);
+        Keyboard.dismiss();
+        successSheetRef.current?.present();
         setTimeout(() => {
-          setIsModalVisible(false);
+          navigation.dispatch(StackActions.popToTop());
         }, 2500);
         setCompliments(compliments);
       }
     }
   };
 
-  const localMatchData = useMemo(() => {
+  const navigateToPrevScreen = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
+
+  const contextValue = useMemo(() => {
+    return {
+      index,
+      name: localMatch?.otherUserProfile.firstName ?? '',
+      section,
+    };
+  }, [index, localMatch?.otherUserProfile.firstName, section]);
+
+  const onDismissSuccessModal = () => {
+    console.log('reached dismiss modal');
+    logEvents('Complement sent', {
+      userId: localMatch?.otherUserProfile.userId,
+      section,
+      availableItems: availableItems?.itemsAvailable.compliment,
+    });
+    mutate({
+      matchId: localMatch?.otherUserProfile.userId ?? 0,
+      status: 'compliment',
+      type: 'pendingMatch',
+      userActions: {
+        compliments,
+      },
+    });
+  };
+
+  const wrapperStyles = { paddingTop: Math.max(dimensions[12], top) };
+  useEffect(() => {
     if (matchList) {
-      return matchList;
-    } else {
-      return [];
+      setLocalMatch(matchList[0]);
     }
   }, [matchList]);
+
+  if (!localMatch) {
+    return <ActivityIndicator />;
+  }
 
   let componentToRender: ReactNode = null;
   switch (section) {
     case 'WATCHLIST':
       componentToRender = (
         <Bingelist
-          bingeList={localMatchData[0].otherUserProfile.watchlist}
+          bingeList={localMatch.otherUserProfile.watchlist}
           index={index}
           reactToMatch={reactToMatch}
         />
@@ -131,7 +171,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       componentToRender = (
         <Playlist
           index={index}
-          playlist={localMatchData[0].otherUserProfile.artists}
+          playlist={localMatch.otherUserProfile.artists}
           reactToMatch={reactToMatch}
         />
       );
@@ -140,7 +180,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       componentToRender = (
         <PovMemes
           index={index}
-          povMemes={localMatchData[0].matchCompatibility.pov}
+          povMemes={localMatch.matchCompatibility.pov}
           reactToMatch={reactToMatch}
         />
       );
@@ -149,7 +189,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       componentToRender = (
         <PhotoDump
           index={index}
-          photos={localMatchData[0].otherUserProfile.userMedia}
+          photos={localMatch.otherUserProfile.userMedia}
           reactToMatch={reactToMatch}
         />
       );
@@ -157,8 +197,8 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     case 'PROMPTS':
       componentToRender = (
         <Prompt
-          answer={localMatchData[0].otherUserProfile.bio}
-          prompt={localMatchData[0].otherUserProfile.prompt}
+          answer={localMatch.otherUserProfile.bio}
+          prompt={localMatch.otherUserProfile.prompt}
           reactToMatch={reactToMatch}
         />
       );
@@ -166,56 +206,18 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     default:
       break;
   }
-  const navigateToPrevScreen = () => {
-    console.log(navigation.canGoBack());
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-    }
-  };
-
-  const contextValue = useMemo(() => {
-    return {
-      index,
-      name: localMatchData[0].otherUserProfile.firstName,
-      section,
-    };
-  }, [index, localMatchData, section]);
-
-  const onDismissSuccessModal = useCallback(() => {
-    console.log('reached dismiss modal');
-    logEvents('Complement sent', {
-      userId: localMatchData[0].otherUserProfile.userId,
-      section,
-      availableItems: availableItems?.itemsAvailable.compliment,
-    });
-    mutate({
-      matchId: localMatchData[0].otherUserProfile.userId,
-      status: 'compliment',
-      type: 'pendingMatch',
-      userActions: {
-        compliments,
-      },
-    });
-    navigation.dispatch(StackActions.popToTop());
-  }, [
-    availableItems,
-    compliments,
-    localMatchData,
-    logEvents,
-    mutate,
-    navigation,
-    section,
-  ]);
-
-  const wrapperStyles = { paddingTop: Math.max(dimensions[12], top) };
-
   return (
     <ComplimentContext.Provider value={contextValue}>
-      <ScreenFrame colors={[colors.white, colors.white]}>
+      <ScreenFrame
+        colors={[colors.white, colors.white]}
+        shouldCloseKeyboard={false}
+      >
         <View style={[styles.wrapper, wrapperStyles]}>
           <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
           <KeyboardAdjustableFrame style={{ marginBottom: 20 }}>
-            <Animated.ScrollView
+            <ScrollView
+              keyboardDismissMode="none"
+              keyboardShouldPersistTaps={'always'}
               style={{ flex: 1 }}
               contentContainerStyle={{
                 justifyContent: 'flex-end',
@@ -223,29 +225,28 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
               }}
             >
               {componentToRender}
-            </Animated.ScrollView>
+            </ScrollView>
           </KeyboardAdjustableFrame>
         </View>
-        <Modal
-          statusBarTranslucent // determines whether the modal should go under the system statusbar.
-          animationType="slide"
-          presentationStyle="fullScreen"
-          visible={isModalVisible}
-          onShow={onDismissSuccessModal}
+        <BottomSheet
+          ref={successSheetRef}
+          backgroundStyle={{ backgroundColor: colors.tidalGreen }}
+          enablePanDownToClose={false}
+          handleIndicatorStyle={{ opacity: 0 }}
+          snapPoints={['100%']}
+          onDismiss={onDismissSuccessModal}
         >
           <SchmoozedYouSheet
             metaText={`Compliment sent! It’s their turn now :)`}
-            userId={localMatchData[0].otherUserProfile.userId}
-            name={
-              localMatchData ? localMatchData[0].otherUserProfile.firstName : ''
-            }
+            name={localMatch ? localMatch.otherUserProfile.firstName : ''}
+            userId={localMatch.otherUserProfile.userId}
             photoUrl={
-              localMatchData
-                ? localMatchData[0].otherUserProfile.userMedia[0].photoUrl
+              localMatch
+                ? localMatch.otherUserProfile.userMedia[0].photoUrl
                 : ''
             }
           />
-        </Modal>
+        </BottomSheet>
         <Modal transparent visible={isInvoiceModalVisible}>
           <PaymentInvoiceModal
             title={invoiceTitle}

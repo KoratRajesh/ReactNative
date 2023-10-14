@@ -70,7 +70,7 @@ const BingeListField = ({ data, ownerName, variant }: Props) => {
         <FlatList
           horizontal
           contentContainerStyle={{ paddingHorizontal: dimensions[4] }}
-          data={[...data, ...data]}
+          data={data}
           renderItem={renderItem}
           showsHorizontalScrollIndicator={false}
         />

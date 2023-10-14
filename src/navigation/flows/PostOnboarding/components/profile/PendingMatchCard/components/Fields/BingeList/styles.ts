@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   tile: {
-    height: dimensions[40],
+    aspectRatio: 1 / 1.5,
     marginRight: dimensions[3],
     width: 115,
   },

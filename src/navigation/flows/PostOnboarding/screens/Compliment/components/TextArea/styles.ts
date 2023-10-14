@@ -10,9 +10,9 @@ const styles = StyleSheet.create({
   input: {
     ...TEXT_STYLE,
     flex: 1,
+    height: NO_OF_LINES * TEXT_STYLE.lineHeight,
     marginTop: 0,
-    maxHeight: (NO_OF_LINES + 1) * TEXT_STYLE.lineHeight,
-    minHeight: NO_OF_LINES * TEXT_STYLE.lineHeight,
+    // maxHeight: (NO_OF_LINES + 1) * TEXT_STYLE.lineHeight,
     paddingTop: 0,
   },
   wrapper: {

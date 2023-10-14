@@ -105,7 +105,7 @@ const CardContent = ({
             setShowRive={setShowRive}
             showRive={showRive}
             variant={variant}
-            onSnapToItem={setIndexToCompliment}
+            onSnapToItem={(i) => setIndexToCompliment(i - 1)}
           />
         </Show>
 
@@ -119,7 +119,7 @@ const CardContent = ({
             otherUserId={otherUserProfile.userId}
             ownerName={otherUserProfile.firstName}
             variant={variant}
-            onSnapToIndex={setIndexToCompliment}
+            onSnapToIndex={(i) => setIndexToCompliment(i + 1)}
           />
         </Show>
 
@@ -130,8 +130,8 @@ const CardContent = ({
           }
         >
           <PromptAnswerField
-            answer={otherUserProfile.bio!}
-            prompt={otherUserProfile.prompt!}
+            answer={otherUserProfile.bio}
+            prompt={otherUserProfile.prompt}
             variant={variant}
           />
         </Show>

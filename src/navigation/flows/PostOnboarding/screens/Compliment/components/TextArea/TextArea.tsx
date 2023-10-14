@@ -19,11 +19,9 @@ const TextArea = forwardRef<TextInput, Props>(
         <TextInput
           ref={ref}
           multiline
-          blurOnSubmit={false}
           numberOfLines={numberOfLines}
           style={[styles.input, isSingleLine ? { minHeight: 20 } : null]}
           textAlignVertical="top"
-          // onSubmitEditing={onPress}
           {...props}
         />
         <Pressable style={styles.iconView} onPress={onPress}>

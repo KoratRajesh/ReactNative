@@ -1,4 +1,4 @@
-import { Dimensions, View } from 'react-native';
+import { Dimensions, Platform, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Compliment from '../Compliment';
 import { Props } from './types';
@@ -8,6 +8,7 @@ import { RegisteredWatchlistItem } from '@types';
 import { FlatList } from 'react-native-gesture-handler';
 import styles from './styles';
 import { ComplimentContext } from '../../ComplimentScreen';
+import { Animated } from 'react-native';
 
 const { width } = Dimensions.get('window');
 
@@ -77,15 +78,18 @@ const Bingelist = ({ bingeList, reactToMatch }: Props) => {
 
   return (
     <View style={{ gap: 12 }}>
-      <FlatList
+      <Animated.FlatList
         ref={flatlistRef}
+        disableIntervalMomentum // to scroll items one by one [VIMP]
         horizontal
         pagingEnabled
+        bounces={false}
         contentContainerStyle={styles.scrollView}
         data={bingeList}
-        decelerationRate={0.8}
+        decelerationRate={Platform.OS === 'ios' ? 0 : 'fast'}
         keyboardShouldPersistTaps="handled"
         renderItem={renderTile}
+        scrollEventThrottle={16}
         showsHorizontalScrollIndicator={false}
         snapToInterval={itemWidth + gap}
         viewabilityConfig={viewabilityConfig}

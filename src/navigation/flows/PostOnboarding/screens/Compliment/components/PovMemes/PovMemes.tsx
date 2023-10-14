@@ -1,4 +1,4 @@
-import { Dimensions, View } from 'react-native';
+import { Animated, Dimensions, Platform, View, ViewToken } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Compliment from '../Compliment';
 import { PovMemes, Props } from './types';
@@ -37,10 +37,15 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
     itemVisiblePercentThreshold: '70%',
   }).current;
 
-  const onViewableItemsChanged = useCallback(({ viewableItems }) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setVisibleItems(viewableItems.map(({ item }) => item));
-  }, []);
+  const onViewableItemsChanged = useCallback(
+    ({ viewableItems }: { viewableItems: ViewToken[] }) => {
+      if (viewableItems.length > 0) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        setVisibleItems(viewableItems.map(({ item }) => item));
+      }
+    },
+    []
+  );
 
   useEffect(() => {
     setVisibleItems(povMemes.map((artist) => artist));
@@ -73,15 +78,18 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
 
   return (
     <View style={{ gap: 12 }}>
-      <FlatList
+      <Animated.FlatList
         ref={flatlistRef}
+        disableIntervalMomentum // to scroll items one by one [VIMP]
         horizontal
         pagingEnabled
+        bounces={false}
         contentContainerStyle={styles.scrollView}
         data={povMemes}
-        decelerationRate={0.8}
+        decelerationRate={Platform.OS === 'ios' ? 0 : 'fast'}
         keyboardShouldPersistTaps="handled"
         renderItem={renderTile}
+        scrollEventThrottle={16}
         showsHorizontalScrollIndicator={false}
         snapToInterval={itemWidth + gap}
         viewabilityConfig={viewabilityConfig}

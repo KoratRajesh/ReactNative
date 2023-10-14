@@ -1,4 +1,4 @@
-import { Dimensions, View } from 'react-native';
+import { Animated, Dimensions, Platform, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Compliment from '../Compliment';
 import { Photo, Props } from './types';
@@ -38,7 +38,9 @@ const PhotoDump = ({ photos, reactToMatch }: Props) => {
     itemVisiblePercentThreshold: '70%',
   }).current;
 
+  console.log(visibleItems);
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
+    console.log(viewableItems);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setVisibleItems(viewableItems.map(({ item }) => item));
   }, []);
@@ -74,15 +76,18 @@ const PhotoDump = ({ photos, reactToMatch }: Props) => {
 
   return (
     <View style={{ gap: 12 }}>
-      <FlatList
+      <Animated.FlatList
         ref={flatlistRef}
+        disableIntervalMomentum // to scroll items one by one [VIMP]
         horizontal
         pagingEnabled
+        bounces={false}
         contentContainerStyle={styles.scrollView}
         data={photos}
-        decelerationRate={0.8}
+        decelerationRate={Platform.OS === 'ios' ? 0 : 'fast'}
         keyboardShouldPersistTaps="handled"
         renderItem={renderTile}
+        scrollEventThrottle={16}
         showsHorizontalScrollIndicator={false}
         snapToInterval={itemWidth + gap}
         viewabilityConfig={viewabilityConfig}
