@@ -51,6 +51,7 @@ const PostOnboardingFlowRoutes = [
   'MemeSwipeFUE',
   'Monetization',
   'LocationBlocker',
+  'RejectedPhotoBlocker',
 ] as const;
 
 type ShareableItem = {
@@ -106,6 +107,7 @@ type PostOnboardingFlowStackParamList = {
   ReactToMatch: { item: MatchProfile; indexOfMatch: number };
   EditArtistPreferences: undefined;
   EditWatchlistPreferences: undefined;
+  RejectedPhotoBlocker: undefined;
 };
 
 export { PostOnboardingFlowRoutes };

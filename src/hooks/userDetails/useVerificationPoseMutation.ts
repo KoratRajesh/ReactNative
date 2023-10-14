@@ -38,9 +38,15 @@ const useVerificationPoseMutation = ({ onError, ...options }: Options) => {
           return {
             ...profile,
             verificationState: data.data.profile_verification_state,
+            poseChallengeLog: {
+              poseChallengeState:
+                data.data.pose_challenge_log.pose_challenge_state,
+              url: data.data.pose_challenge_log.url,
+            },
           };
         }
       );
+      return data;
     },
     onError(error, variables, context) {
       if (onError) {

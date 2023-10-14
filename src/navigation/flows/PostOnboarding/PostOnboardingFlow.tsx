@@ -25,6 +25,7 @@ import {
   OtherTGLocationsScreen,
   LocationBlockerScreen,
   ReactToMatchScreen,
+  RejectedPhotoBlocker,
 } from './screens';
 import { initialize } from 'react-native-clarity';
 
@@ -889,7 +890,16 @@ const PostOnboardingFlow = () => {
             component={ProfileVerificationScreen}
             name="ProfileVerification"
           />
-
+          <PostOnboardingFlowStack.Screen
+            component={RejectedPhotoBlocker}
+            name="RejectedPhotoBlocker"
+            options={{
+              animation: 'fade_from_bottom',
+              gestureDirection: 'vertical',
+              presentation: 'card',
+              gestureEnabled: false,
+            }}
+          />
           <PostOnboardingFlowStack.Screen
             component={SharedScreen}
             name="Shared"

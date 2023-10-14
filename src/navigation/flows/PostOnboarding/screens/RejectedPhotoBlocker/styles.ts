@@ -1,0 +1,34 @@
+import { colors, dimensions } from '@foundation';
+import { Dimensions, StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  cardWrapper: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    backgroundColor: colors.paleBlue,
+    borderRadius: 12,
+    gap: dimensions[4],
+    justifyContent: 'center',
+    padding: dimensions[5],
+    top: 100,
+    width: Dimensions.get('screen').width - 40,
+  },
+  csButton: {
+    aspectRatio: 1 / 1,
+
+    elevation: 10,
+
+    height: dimensions[13],
+    position: 'absolute',
+    right: dimensions[3],
+  },
+  warningIcon: {
+    height: 32,
+    left: Dimensions.get('screen').width / 2 + 20,
+    position: 'absolute',
+    top: 140,
+    width: 32,
+  },
+});
+
+export default styles;

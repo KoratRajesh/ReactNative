@@ -125,6 +125,11 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
           };
         }) as Badge[])
       : [],
+    poseChallengeLog: {
+      poseChallengeState: data.pose_challenge_log?.pose_challenge_state,
+      url: data.pose_challenge_log?.url,
+    },
+    humanFaceReviewState: data.human_face_review_state,
   };
 };
 

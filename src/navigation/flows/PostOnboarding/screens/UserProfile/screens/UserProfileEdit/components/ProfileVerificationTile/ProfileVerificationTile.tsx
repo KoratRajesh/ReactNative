@@ -9,12 +9,16 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
   const { data } = useUserDetailsQuery();
 
   const state = data?.verificationState ?? 'NA';
-  const poseState = data?.poseChallengeState ?? 'NA';
+
   const iconMap = {
     NA: require('@images/profile-verification-screen/na-verification.webp'),
     UNDER_REVIEW: require('@images/profile-verification-screen/pending-icon.webp'),
     VERIFIED: require('@images/profile-verification-screen/verified-icon.webp'),
     REJECTED: require('@images/profile-verification-screen/rejected-icon.webp'),
+    UNDER_REVIEW__FACE_NOT_MATCH: require('@images/profile-verification-screen/pending-icon.webp'),
+    UNDER_REVIEW__POSE_NOT_MATCH: require('@images/profile-verification-screen/pending-icon.webp'),
+    REJECTED__FACE_NOT_MATCH: require('@images/profile-verification-screen/rejected-icon.webp'),
+    REJECTED__POSE_NOT_MATCH: require('@images/profile-verification-screen/rejected-icon.webp'),
   };
 
   const ctaText = {
@@ -22,12 +26,23 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
     UNDER_REVIEW: 'Verification under review',
     VERIFIED: 'Your profile is verified',
     REJECTED: 'Verification failed',
+    UNDER_REVIEW__FACE_NOT_MATCH: 'Under Review',
+    UNDER_REVIEW__POSE_NOT_MATCH: 'Under Review',
+    REJECTED__FACE_NOT_MATCH: 'Verification failed',
+    REJECTED__POSE_NOT_MATCH: 'Verification failed',
   };
 
   return (
     <Pressable
       onPress={() => {
-        if (state === 'NA' || state === 'REJECTED') {
+        if (
+          ![
+            'UNDER_REVIEW',
+            'UNDER_REVIEW__POSE_NOT_MATCH',
+            'UNDER_REVIEW__FACE_NOT_MATCH',
+            'VERIFIED',
+          ].includes(state)
+        ) {
           onPress();
         }
       }}
@@ -86,6 +101,7 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
               flexDirection: 'row',
               alignContent: 'center',
               alignItems: 'center',
+              gap: dimensions[1],
               width: '100%',
             }}
           >
@@ -105,25 +121,44 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
                 gap: 2,
               }}
             >
-              <Show when={state === 'REJECTED'}>
+              <Show
+                when={[
+                  'REJECTED',
+                  'REJECTED__FACE_NOT_MATCH',
+                  'REJECTED__POSE_NOT_MATCH',
+                ].includes(state)}
+              >
                 <StyledText style={{ color: colors.blueTypo }} variant="b1-m">
                   Retry
                 </StyledText>
               </Show>
-              <Show when={state === 'REJECTED'}>
+              <Show
+                when={[
+                  'REJECTED',
+                  'REJECTED__FACE_NOT_MATCH',
+                  'REJECTED__POSE_NOT_MATCH',
+                ].includes(state)}
+              >
                 <ArrowIcon color={colors.blueTypo} strokeWidth={2.4} />
               </Show>
             </View>
           </View>
-          <StyledText
-            style={{
-              color: colors.onyxBlue,
-            }}
+          <Show
+            when={
+              state === 'REJECTED__POSE_NOT_MATCH' ||
+              state === 'REJECTED__FACE_NOT_MATCH'
+            }
           >
-            {poseState === 'REJECTED'
-              ? 'Copy the pose correctly and make sure your face is clearly visible'
-              : 'Please update your profile with photos that match your face'}
-          </StyledText>
+            <StyledText
+              style={{
+                color: colors.onyxBlue,
+              }}
+            >
+              {state === 'REJECTED__POSE_NOT_MATCH'
+                ? 'Copy the pose correctly and make sure your face is clearly visible'
+                : 'Please update your profile with photos that match your face'}
+            </StyledText>
+          </Show>
         </View>
       </Show>
     </Pressable>

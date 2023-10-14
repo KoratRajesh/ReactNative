@@ -261,7 +261,14 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       });
       setIsModalOpen(true);
     }
-  }, [config, user, mutateAsync]);
+    if (
+      ['PARTIAL_HUMAN_FACE', 'NO_HUMAN_FACE', 'REJECTED'].includes(
+        user.humanFaceReviewState
+      )
+    ) {
+      navigation.navigate('RejectedPhotoBlocker');
+    }
+  }, [config, user, mutateAsync, navigation]);
 
   const navigateToProfileScreen = () => {
     navigation.navigate('UserProfile', {

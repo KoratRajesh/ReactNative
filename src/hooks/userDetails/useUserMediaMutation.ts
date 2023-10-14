@@ -44,6 +44,20 @@ const useUserMediaMutation = ({ onError, ...options }: Options) => {
       );
     },
     onSuccess: ({ data }) => {
+      queryClient.setQueryData(
+        QueryKeyGenerator.SelfUser(),
+        (prev: UserProfile) => {
+          return {
+            ...prev,
+            poseChallengeLog: {
+              poseChallengeState: data.pose_challenge_log.pose_challenge_state,
+              url: data.pose_challenge_log.url,
+            },
+            verificationState: data.verification_state,
+            humanFaceReviewState: data.human_face_review_state,
+          };
+        }
+      );
       return data;
     },
     onError(error, variables, context) {

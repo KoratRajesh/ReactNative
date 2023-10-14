@@ -19,6 +19,7 @@ const GenericModal = ({
   secondaryCTA,
   onPressSecondaryCTA,
   onClose,
+  isAlignedToBottom = false,
 }: Props) => {
   return (
     <Pressable
@@ -33,7 +34,12 @@ const GenericModal = ({
       }}
       onPress={onClose}
     >
-      <View style={styles.wrapper}>
+      <View
+        style={[
+          styles.wrapper,
+          isAlignedToBottom ? { bottom: 30, position: 'absolute' } : {},
+        ]}
+      >
         <StyledText variant="h3">{mainHeading}</StyledText>
         <Show when={!!imageSource}>
           <FastImage
@@ -50,7 +56,7 @@ const GenericModal = ({
         </Show>
         <Show when={!!description}>
           <StyledText
-            variant="b2-m"
+            variant="b1-m"
             style={{
               textAlign: 'center',
             }}

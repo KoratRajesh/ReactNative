@@ -39,6 +39,7 @@ const Card = ({
   routeToProfileVerification,
   navigateToEditArtistPreferences,
   navigateToWatchlistPreferences,
+  routeToRejectedPose,
 }: Props) => {
   const bingeListFieldRef = useRef<FieldRef>(null);
   const memesFieldRef = useRef<FieldRef>(null);
@@ -131,6 +132,14 @@ const Card = ({
               } else if (!!config && !config.verificationDisclaimerShown) {
                 setIsDisclaimerModalOpen(true);
                 mutate({ verificationDisclaimerShown: true });
+              } else if (
+                user?.verificationState === 'REJECTED__POSE_NOT_MATCH'
+              ) {
+                routeToRejectedPose();
+              } else if (
+                user?.verificationState === 'REJECTED__FACE_NOT_MATCH'
+              ) {
+                setShowRejectedModal(true);
               } else {
                 routeToProfileVerification();
               }
@@ -178,8 +187,9 @@ const Card = ({
       </Modal>
       <Modal transparent animationType="fade" visible={showRejectedModal}>
         <GenericModal
-          description="Please update your profile with photos that match your face"
-          mainHeading="Verification rejected"
+          isAlignedToBottom
+          description="Ensure your face is clearly visible in one of the photos on your profile"
+          mainHeading="Verification failed"
           imageSource={
             (user?.userMedia?.length ?? 0) > 0
               ? user?.userMedia[0].photoUrl

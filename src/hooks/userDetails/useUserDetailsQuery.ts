@@ -152,6 +152,11 @@ const getUserDataFromStorage = () => {
     city: '',
     state: '',
     userLoginMethod: '',
+    poseChallengeLog: {
+      poseChallengeState: 'NA',
+      url: '',
+    },
+    humanFaceReviewState: 'NA',
   };
 
   if (primitiveStorage.contains(UserInfoStorageKeys.Dob)) {

@@ -231,11 +231,11 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
       return { mediaType: 'gallery', photoUrl: url, userMediaId: 0 };
     }) as UserMedia[];
     const response = await mutateAsync({ userMedia: imageMap });
-    if (response.data.human_face_review_state === 'REJECTED') {
+    if (response.data.human_face_review_state !== 'APPROVED') {
       navigation.navigate('RejectedPhotoUpload', {
-        canChallenge: true,
-        profilePic: '',
-        rejectedState: '',
+        canChallenge:
+          response.data.human_face_review_state === 'PARTIAL_HUMAN_FACE',
+        profilePics: imageMap.map((im) => im.photoUrl),
         onClickUploadPhoto: onClickRejectedUploadPhoto,
       });
     } else {

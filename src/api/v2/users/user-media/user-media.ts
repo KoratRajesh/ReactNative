@@ -1,6 +1,6 @@
 import { fetcher, getHeaders } from '@api/utils';
 
-const BASE_URL = '/v2/users/user-media/gallery';
+const BASE_URL = '/v2/users/user-media';
 
 const uploadUserMedia = async ({
   userMedia,
@@ -8,11 +8,31 @@ const uploadUserMedia = async ({
 }: UploadMediaPayload) => {
   const response = await fetcher<{
     data: {
-      verification_state: string;
+      human_face_review_state:
+        | 'APPROVED'
+        | 'UNDER_REVIEW'
+        | 'CHALLENGED'
+        | 'NA'
+        | 'PARTIAL_HUMAN_FACE'
+        | 'NO_HUMAN_FACE'
+        | 'REJECTED';
       is_profile_verified: boolean;
-      human_face_review_state: string;
+      pose_challenge_log: {
+        pose_challenge_state: 'NA' | 'UNDER_REVIEW' | 'VERIFIED' | 'REJECTED';
+        url: string;
+      };
+      verification_state:
+        | 'NA'
+        | 'UNDER_REVIEW'
+        | 'UNDER_REVIEW__FACE_NOT_MATCH'
+        | 'UNDER_REVIEW__POSE_NOT_MATCH'
+        | 'REJECTED__FACE_NOT_MATCH'
+        | 'REJECTED__POSE_NOT_MATCH'
+        | 'VERIFIED'
+        | 'REJECTED'
+        | 'OLD_PROFILE_PHOTO_REINSTATED';
     };
-  }>(`${BASE_URL}`, {
+  }>(`${BASE_URL}/gallery`, {
     method: 'POST',
     headers: getHeaders({ authToken }),
     body: JSON.stringify({
@@ -25,10 +45,12 @@ const uploadUserMedia = async ({
       }),
     }),
   });
+  console.log(response);
   return response;
 };
 
 const challengeProfilePhoto = async ({ authToken }) => {
+  console.log('challenge');
   const response = await fetcher<{ data: { success: boolean } }>(
     `${BASE_URL}/challenge/face-review`,
     {

@@ -1,20 +1,34 @@
-import { BaseButton, ScreenFrame, StyledText, UploadIcon } from '@components';
+import {
+  BaseButton,
+  ScreenFrame,
+  Show,
+  StyledText,
+  UploadIcon,
+} from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { useChallengePhotoMutation } from '@hooks';
+import { useChallengePhotoMutation, useCSChatRoomIdQuery } from '@hooks';
 import { Alert, Dimensions, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useProfileProgress } from '../../hooks';
 import styles from './styles';
 import { Props } from './types';
 
-const RejectedPhotoUploadScreen = ({ navigation }: Props) => {
+const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   const navigateToCSChatRoom = () => {
     // navigat
+    // navigation.navigate('');
+    navigation.navigate('CustomerSupportChat');
   };
   const { bottom } = useSafeAreaInsets();
 
-  const { mutateAsync } = useChallengePhotoMutation({});
+  const { profilePics, canChallenge, onClickUploadPhoto } = route.params;
 
+  const { mutateAsync } = useChallengePhotoMutation({});
+  const increaseProgress = useProfileProgress(
+    (state) => state.increaseProgress
+  );
+  useCSChatRoomIdQuery();
   const onClickChallenge = () => {
     Alert.alert(
       'You are challenging the profile photo',
@@ -30,14 +44,18 @@ const RejectedPhotoUploadScreen = ({ navigation }: Props) => {
           text: 'Confirm',
           onPress: async () => {
             await mutateAsync({});
+            navigation.navigate('Schmoozer', {
+              profilePic: profilePics[0],
+            });
+            increaseProgress();
           },
         },
       ]
     );
   };
 
-  const onClickUploadPhoto = () => {
-    // route.params.onClickUploadPhoto();
+  const onClickUpload = () => {
+    onClickUploadPhoto();
     navigation.goBack();
   };
 
@@ -46,7 +64,7 @@ const RejectedPhotoUploadScreen = ({ navigation }: Props) => {
       <View style={styles.cardWrapper}>
         <FastImage
           source={{
-            uri: 'https://res.cloudinary.com/schmooze/image/upload/v1687436052/sadfgdfas_e2lsbw.jpg',
+            uri: profilePics[0],
           }}
           style={{
             borderRadius: borderRadii['full'],
@@ -69,7 +87,11 @@ const RejectedPhotoUploadScreen = ({ navigation }: Props) => {
           style={{
             textAlign: 'center',
           }}
-        >{`Your photos don't follow Schmooze Guidelines`}</StyledText>
+        >
+          {profilePics.length === 1
+            ? 'Your photo doesn’t follow Schmooze Guidelines'
+            : `Your photos don't follow Schmooze Guidelines`}
+        </StyledText>
         <StyledText
           variant="b1-m"
           style={{
@@ -87,67 +109,72 @@ const RejectedPhotoUploadScreen = ({ navigation }: Props) => {
           <BaseButton
             icon={<UploadIcon />}
             label="Upload your photo"
-            onPress={onClickUploadPhoto}
+            onPress={onClickUpload}
           />
         </View>
-        <View
-          style={{
-            height: 1.2,
-            width: '100%',
-            backgroundColor: colors.dividerColor,
-          }}
-        />
-        <View
-          style={{
-            backgroundColor: colors.blueL5,
-            width: '100%',
-            // width: Dimensions.get('screen').width - 40,
-            borderRadius: dimensions[3],
-          }}
-        >
+        <Show when={canChallenge}>
           <View
             style={{
-              flexDirection: 'row',
-              gap: dimensions[3],
-              padding: dimensions[4],
+              height: 1.2,
+              width: '100%',
+              backgroundColor: colors.dividerColor,
+            }}
+          />
+        </Show>
+        <Show when={canChallenge}>
+          <View
+            style={{
+              backgroundColor: colors.blueL5,
+              width: '100%',
+              // width: Dimensions.get('screen').width - 40,
+              borderRadius: dimensions[3],
             }}
           >
-            <FastImage
-              source={require('@images/profile-verification-screen/challenge-icon.webp')}
+            <View
               style={{
-                height: 32,
-                width: 32,
+                flexDirection: 'row',
+                gap: dimensions[3],
+                padding: dimensions[4],
+              }}
+            >
+              <FastImage
+                source={require('@images/profile-verification-screen/challenge-icon.webp')}
+                style={{
+                  height: 32,
+                  width: 32,
+                }}
+              />
+              <StyledText
+                style={{
+                  flex: 1,
+                  flexWrap: 'wrap',
+                }}
+              >
+                If you think your face is clearly visible, try challenging our
+                AI
+              </StyledText>
+            </View>
+            <View
+              style={{
+                height: 0.8,
+                width: '100%',
+                backgroundColor: colors.chillGrey4,
               }}
             />
-            <StyledText
-              style={{
-                flex: 1,
-                flexWrap: 'wrap',
-              }}
-            >
-              If you think your face is clearly visible, try challenging our AI
-            </StyledText>
+            <Pressable onPress={onClickChallenge}>
+              <StyledText
+                variant="b1-m"
+                style={{
+                  alignSelf: 'center',
+                  paddingVertical: 12,
+                  color: colors.blueTypo,
+                }}
+              >
+                Challenge
+              </StyledText>
+            </Pressable>
           </View>
-          <View
-            style={{
-              height: 0.8,
-              width: '100%',
-              backgroundColor: colors.chillGrey4,
-            }}
-          />
-          <Pressable onPress={onClickChallenge}>
-            <StyledText
-              variant="b1-m"
-              style={{
-                alignSelf: 'center',
-                paddingVertical: 12,
-                color: colors.blueTypo,
-              }}
-            >
-              Challenge
-            </StyledText>
-          </Pressable>
-        </View>
+        </Show>
       </View>
       <Pressable
         style={{

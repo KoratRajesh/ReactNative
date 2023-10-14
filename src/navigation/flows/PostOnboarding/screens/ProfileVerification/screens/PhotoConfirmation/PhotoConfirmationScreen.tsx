@@ -8,7 +8,11 @@ import {
   UploadIcon,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useVerificationPoseMutation, useVerificationPoseQuery } from '@hooks';
+import {
+  useUserDetailsQuery,
+  useVerificationPoseMutation,
+  useVerificationPoseQuery,
+} from '@hooks';
 import { convertBase100ToHex } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
 import { useState } from 'react';
@@ -24,6 +28,8 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   };
+
+  const { data: profile } = useUserDetailsQuery();
 
   const { mutateAsync } = useVerificationPoseMutation({});
 
@@ -63,10 +69,20 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
         filePath: photoPath,
         type: 'USER_PIC',
       });
-      await mutateAsync({
+      const response = await mutateAsync({
         url: url,
       });
       setLoading(false);
+      navigation.pop();
+      navigation.pop();
+      if (
+        response.data.pose_challenge_log.pose_challenge_state === 'REJECTED'
+      ) {
+        navigation.navigate('PhotoConfirmation', {
+          isRejectedPose: true,
+          photoPath: '',
+        });
+      }
     }
   };
 
@@ -120,7 +136,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           />
           <FastImage
             source={{
-              uri: photoPath,
+              uri: isRejectedPose ? profile?.poseChallengeLog.url : photoPath,
             }}
             style={{
               width: '50%',
@@ -170,6 +186,10 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
               isRejectedPose ? (
                 <FastImage
                   source={require('@images/profile-verification-screen/retry-icon.webp')}
+                  style={{
+                    height: 16,
+                    width: 16,
+                  }}
                 />
               ) : (
                 <UploadIcon color={colors.white} />

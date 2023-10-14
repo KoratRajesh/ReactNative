@@ -65,6 +65,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
   };
 
   const routeToProfileVerification = () => {
+    console.log('called');
     if (data?.verificationState === 'REJECTED') {
       AnalyticsManager.logEvent({
         eventType: EventEnum.EditProfile,
@@ -182,6 +183,15 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
                 }}
                 navigateToWatchlistPreferences={() => {
                   navigation.navigate('EditWatchlistPreferences');
+                }}
+                routeToRejectedPose={() => {
+                  navigation.navigate('ProfileVerification', {
+                    screen: 'PhotoConfirmation',
+                    params: {
+                      isRejectedPose: true,
+                      photoPath: '',
+                    },
+                  });
                 }}
               />
             </View>

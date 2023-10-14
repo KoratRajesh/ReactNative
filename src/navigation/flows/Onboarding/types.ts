@@ -16,6 +16,7 @@ export const OnboardingFlowRoutes = [
   'Profession',
   'Schmoozer',
   'RejectedPhotoUpload',
+  'CustomerSupportChat',
 ] as const;
 export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 
@@ -37,9 +38,10 @@ export type OnboardingFlowStackParamList = {
   ArtistPreferences: undefined;
   WatchlistPreferences: undefined;
   RejectedPhotoUpload: {
-    profilePic: string;
+    profilePics: string[];
     canChallenge: boolean;
-    rejectedState: string;
+
     onClickUploadPhoto: () => void;
   };
+  CustomerSupportChat: undefined;
 };
