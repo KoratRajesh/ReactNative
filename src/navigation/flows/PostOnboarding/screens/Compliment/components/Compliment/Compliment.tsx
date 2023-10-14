@@ -34,7 +34,7 @@ const Compliment = ({ onPressSend }: Props) => {
   };
 
   useEffect(() => {
-    Keyboard.addListener('keyboardDidHide', focusInput);
+    Keyboard.addListener('keyboardWillHide', focusInput);
   }, []);
 
   useEffect(() => {
