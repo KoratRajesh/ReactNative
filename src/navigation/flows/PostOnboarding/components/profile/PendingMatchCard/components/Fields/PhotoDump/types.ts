@@ -6,6 +6,7 @@ export interface Props {
   otherUserId: number;
   ownerName: string;
   variant: 'blue' | 'green';
+  onSnapToIndex?: (index: number) => void;
 }
 
 export type PaginationProps = {

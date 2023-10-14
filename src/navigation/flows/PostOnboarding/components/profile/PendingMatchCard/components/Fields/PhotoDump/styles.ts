@@ -3,12 +3,6 @@ import { StyleSheet } from 'react-native';
 import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  container: {
-    alignSelf: 'center',
-    backgroundColor: colors.red,
-    borderRadius: dimensions[3],
-    height: 400,
-  },
   contentWrapper: { gap: dimensions[3] },
   image: {
     aspectRatio: 1 / 1,

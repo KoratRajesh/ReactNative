@@ -42,8 +42,6 @@ const styles = StyleSheet.create({
     marginTop: dimensions[24],
   },
   lowerDodgeContainer: {
-    borderBottomLeftRadius: 12,
-    borderBottomRightRadius: 12,
     flexDirection: 'row',
     gap: 8,
     height: 69,
@@ -84,31 +82,13 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
 
-  renderItemContainer: {
-    flex: 1,
-  },
-
   upperDodgeContainer: {
     alignItems: 'center',
-    borderBottomLeftRadius: 12,
-    borderBottomRightRadius: 12,
     flexDirection: 'row',
     fontSize: 16,
     gap: dimensions[2],
     height: 69,
     padding: 16,
-  },
-
-  vectorContainer: {
-    alignSelf: 'center',
-    borderRadius: dimensions[3],
-    height: dimensions[25],
-    justifyContent: 'center',
-    width: '100%',
-  },
-  vectorImageContainer: {
-    borderRadius: dimensions[3],
-    height: 69,
   },
 });
 

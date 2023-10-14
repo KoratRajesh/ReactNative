@@ -1,1 +1,1 @@
-export { default } from './BingeList';
+export { default } from './Scroll';

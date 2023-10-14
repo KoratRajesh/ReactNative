@@ -1,7 +1,7 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, View, ViewStyle } from 'react-native';
 
 import ImageWithSkeleton from '../../../../ImageWithSkeleton';
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
 
 import { useModalDisclosure } from '@hooks';
 
@@ -10,8 +10,10 @@ import styles from './styles';
 import type { Props } from './types';
 import { FlatList } from 'react-native-gesture-handler';
 import ImageListModal from '../../../../ImageListModal';
+import ComplimentSection from '../../ComplimentSection';
+import { colors, dimensions } from '@foundation';
 
-const BingeListField = ({ data, ownerName }: Props) => {
+const BingeListField = ({ data, ownerName, variant }: Props) => {
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
     useModalDisclosure();
   const modalTitle = `${ownerName}'s binge list`;
@@ -23,39 +25,54 @@ const BingeListField = ({ data, ownerName }: Props) => {
       };
     }
   );
+  const backgroundStyles = {
+    backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
+  };
+  const bottomBorderStyles: ViewStyle = {
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 16,
+  };
+
+  const renderItem = ({ item, index }) => {
+    const showModal = () => openModal(index);
+
+    return (
+      <Pressable
+        key={item.externalId}
+        style={styles.tileWrapper}
+        onPress={showModal}
+      >
+        <View style={styles.tile}>
+          <ImageWithSkeleton
+            imageStyle={styles.image}
+            source={{ uri: item.thumbnailUrl }}
+          />
+        </View>
+        <StyledText style={styles.tileName} variant="c1-m">
+          {item.name.length > 18 ? item.name.slice(0, 18) + '...' : item.name}
+        </StyledText>
+      </Pressable>
+    );
+  };
+
   return (
-    <>
-      <View style={styles.contentWrapper}>
+    <View style={{ gap: 1.5 }}>
+      <View
+        style={[
+          styles.contentWrapper,
+          backgroundStyles,
+          variant == 'blue' ? bottomBorderStyles : null,
+        ]}
+      >
         <StyledText style={styles.title} variant="h4">
           My binge list
         </StyledText>
         <FlatList
           horizontal
+          contentContainerStyle={{ paddingHorizontal: dimensions[4] }}
           data={data}
+          renderItem={renderItem}
           showsHorizontalScrollIndicator={false}
-          renderItem={({ item, index }) => {
-            const showModal = () => openModal(index);
-
-            return (
-              <Pressable
-                key={item.externalId}
-                style={styles.tileWrapper}
-                onPress={showModal}
-              >
-                <View style={styles.tile}>
-                  <ImageWithSkeleton
-                    imageStyle={styles.image}
-                    source={{ uri: item.thumbnailUrl }}
-                  />
-                </View>
-                <StyledText style={styles.tileName} variant="c1-m">
-                  {item.name.length > 18
-                    ? item.name.slice(0, 18) + '...'
-                    : item.name}
-                </StyledText>
-              </Pressable>
-            );
-          }}
         />
       </View>
       <ImageListModal
@@ -65,7 +82,14 @@ const BingeListField = ({ data, ownerName }: Props) => {
         visibleTileIndex={initialVisibleIndex}
         onClose={closeModal}
       />
-    </>
+      <Show when={variant == 'green'}>
+        <ComplimentSection
+          borderRadius={16}
+          section="WATCHLIST"
+          variant={variant}
+        />
+      </Show>
+    </View>
   );
 };
 
