@@ -12,6 +12,7 @@ import type { Args } from './types';
 import type { Message, MessageRaw, UserSentMessage } from '@types';
 import { addMessagesToDB } from '../useChatListQuery/utils';
 import { useDatabase } from '@providers';
+import { useRef } from 'react';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -19,6 +20,8 @@ const MESSAGES_BATCH_SIZE: number =
   Constants.expoConfig?.extra?.chatMessagesBatchSize;
 
 const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
+  const messagesRef = useRef<Set<string>>(new Set<string>());
+
   const { isSignedIn } = useSignInStatus();
   const database = useDatabase();
   // TODO: Update stale time and cache time to minimum when storage layer is added.
@@ -86,6 +89,7 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
         database,
         messages: parsedMessages,
         chatroomId: chatRoomId,
+        messagesRef: messagesRef,
       });
       return parsedMessages;
     },
@@ -154,7 +158,7 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
     },
   });
 
-  useRoomMessageSubscription(chatRoomId, mediaPreviewWidth);
+  useRoomMessageSubscription(chatRoomId, mediaPreviewWidth, messagesRef);
 
   return chatMessagesQuery;
 };
