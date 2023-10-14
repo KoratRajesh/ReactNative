@@ -105,6 +105,7 @@ const useSendMessageMutation = ({
         database,
         message: message,
         chatroomId: chatRoomId,
+        messagesRef: null,
       });
       queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
         if (!data) {

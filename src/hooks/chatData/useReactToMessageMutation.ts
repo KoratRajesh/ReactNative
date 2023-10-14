@@ -97,6 +97,7 @@ const useReactToMessageMutation = ({
               database,
               chatroomId: chatRoomId,
               message: messageToUpdate,
+              messagesRef: null,
             });
             return { ...data, pages: updatedPages };
           }
@@ -147,6 +148,7 @@ const useReactToMessageMutation = ({
               database,
               chatroomId: chatRoomId,
               message: messageToRevert,
+              messagesRef: null,
             });
             return { ...data, pages: updatedPages };
           }

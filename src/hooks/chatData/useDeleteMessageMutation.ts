@@ -84,6 +84,7 @@ const useDeleteMessageMutation = ({
           chatroomId: chatRoomId,
           database: database,
           message: deletedMessages[0],
+          messagesRef: null,
         });
       }
       queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {

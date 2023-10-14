@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import firestore from '@react-native-firebase/firestore';
 import { InfiniteData } from '@tanstack/react-query';
 
@@ -27,7 +27,8 @@ import {
  */
 const useRoomMessageSubscription = (
   chatRoomId: string,
-  mediaPreviewWidth: number
+  mediaPreviewWidth: number,
+  messagesRef: React.RefObject<Set<string>>
 ) => {
   const { isSignedIn } = useSignInStatus();
   const queryClient = useQueryClient();
@@ -91,6 +92,7 @@ const useRoomMessageSubscription = (
                 database,
                 message: messageUpdate,
                 chatroomId: chatRoomId,
+                messagesRef: messagesRef,
               });
             }
           }
@@ -104,7 +106,14 @@ const useRoomMessageSubscription = (
 
       return unsubscribe;
     }
-  }, [chatRoomId, isSignedIn, queryClient, mediaPreviewWidth, database]);
+  }, [
+    chatRoomId,
+    isSignedIn,
+    queryClient,
+    mediaPreviewWidth,
+    database,
+    messagesRef,
+  ]);
 };
 
 export default useRoomMessageSubscription;
