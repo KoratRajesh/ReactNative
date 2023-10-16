@@ -78,6 +78,8 @@ const MessageList = ({
               isDeletedChatroom={chatroom?.isDeleted ?? false}
               otherUserName={otherUserName ?? ''}
               selfUserId={selfId}
+              // eslint-disable-next-line @typescript-eslint/no-empty-function
+              onRetry={() => {}}
             />
           </Show>
         </View>
@@ -97,6 +99,8 @@ const MessageList = ({
             (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
           false
         }
+        // eslint-disable-next-line @typescript-eslint/no-empty-function
+        onRetry={() => {}}
       />
     );
   };
@@ -182,7 +186,7 @@ const MessageList = ({
       .query(
         Q.where('chatroom_id', Q.eq(chatRoomId)),
         Q.sortBy('created_at', Q.desc),
-        Q.take(20 * (data?.pages.length ?? 1))
+        Q.take(data?.pages.flat(1).length ?? 0)
       )
       .then((messages) => {
         mutate({

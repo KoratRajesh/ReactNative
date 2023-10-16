@@ -50,7 +50,7 @@ const useRoomMessageSubscription = (
         }
 
         let updatedPages = currentQueryData.pages;
-        snapshot.docChanges().forEach(async (changedSnapshot) => {
+        for (const changedSnapshot of snapshot.docChanges()) {
           const messageUpdateRaw = changedSnapshot.doc.data() as MessageRaw;
 
           const messageUpdate = transformRawMessage({
@@ -96,7 +96,7 @@ const useRoomMessageSubscription = (
               });
             }
           }
-        });
+        }
 
         queryClient.setQueryData(queryKey, {
           ...currentQueryData,

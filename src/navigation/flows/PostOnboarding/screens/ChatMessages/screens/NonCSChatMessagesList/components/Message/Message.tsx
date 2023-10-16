@@ -30,7 +30,6 @@ const Message = ({
   avatarUrl,
   selfUserId,
   isDeletedChatroom,
-  onRetry,
   ...props
 }: Props) => {
   // TODO: Handle other type cases.
@@ -48,7 +47,6 @@ const Message = ({
           {...props}
           isDeletedChatroom={isDeletedChatroom}
           otherUserName={otherUserName}
-          onRetry={onRetry}
         />
       );
     case 'bffMatch':
@@ -113,7 +111,6 @@ const Message = ({
             selfUserId={selfUserId}
             {...props}
             otherUserName={otherUserName}
-            onRetry={onRetry}
           />
         );
       }
