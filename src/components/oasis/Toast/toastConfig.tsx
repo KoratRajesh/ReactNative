@@ -115,6 +115,13 @@ const toastConfig: ToastConfig = {
       />
     </Pressable>
   ),
+  infoToast: ({ props }) => {
+    return (
+      <View style={styles.infoWrapper}>
+        <StyledText style={styles.infoText}>{props.text1}</StyledText>
+      </View>
+    );
+  },
 };
 
 const styles = StyleSheet.create({
@@ -128,6 +135,12 @@ const styles = StyleSheet.create({
     aspectRatio: 1 / 1,
     justifyContent: 'center',
     width: dimensions[9],
+  },
+  infoText: { color: colors.white },
+  infoWrapper: {
+    backgroundColor: colors.blueTypo,
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1],
   },
   label: {
     color: colors.vampireBlack,

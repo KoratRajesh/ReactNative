@@ -16,7 +16,6 @@ import { Logger, QueryKeyGenerator } from '@utils';
 import type { Message } from '@types';
 import {
   addMessageToDB,
-  deleteMessageFromDB,
   updateLastMessageForChatroom,
 } from './useChatListQuery/utils';
 
@@ -31,6 +30,7 @@ type ApiMessageParam = ApiParams['message'];
 type MutationArgs = {
   chatRoomId: ApiParams['chatRoomId'];
   message: ApiMessageParam;
+  isRetry?: boolean;
 };
 
 type Options = Omit<
@@ -47,7 +47,7 @@ const useSendMessageMutation = ({
   const queryClient = useQueryClient();
   const database = useDatabase();
   const chatMessageMutation = useMutation({
-    mutationFn: async ({ chatRoomId, message }) => {
+    mutationFn: async ({ chatRoomId, message, isRetry }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
@@ -74,7 +74,7 @@ const useSendMessageMutation = ({
          * reason, the image sending mechanism was designed to work for sending a single
          * image.
          */
-        await sendMessage({
+        return await sendMessage({
           authToken,
           chatRoomId,
           message: {
@@ -86,15 +86,17 @@ const useSendMessageMutation = ({
               },
             ],
           },
+          isRetry: isRetry,
         });
 
         return;
       }
 
-      await sendMessage({
+      return await sendMessage({
         authToken,
         chatRoomId,
         message,
+        isRetry: isRetry,
       });
     },
     retry: REQUEST_RETRY_COUNT,
@@ -105,6 +107,7 @@ const useSendMessageMutation = ({
         database,
         message: message,
         chatroomId: chatRoomId,
+        messagesRef: null,
       });
       queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
         if (!data) {
@@ -126,21 +129,35 @@ const useSendMessageMutation = ({
     },
     onError: async (error, { chatRoomId, message }, context) => {
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
-      await deleteMessageFromDB({
-        database,
-        messageId: message.messageId,
+      message.sendStatus = 'failed';
+      message.updatedAt = message.updatedAt - 1;
+      await addMessageToDB({
+        chatroomId: chatRoomId,
+        database: database,
+        message: message,
+        messagesRef: null,
       });
+      // await deleteMessageFromDB({
+      //   database,
+      //   messageId: message.messageId,
+      // });
       queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
         if (!data) {
           return;
         }
 
         const updatedPages = [...data.pages];
-        updatedPages[0] = data.pages[0].filter((storedMessage) => {
+        updatedPages[0] = data.pages[0].map((storedMessage) => {
           if (storedMessage.type === 'dateStamp') {
-            return true;
+            return storedMessage;
           }
-          return storedMessage.messageId !== message.messageId;
+          if (storedMessage.messageId === message.messageId) {
+            return {
+              ...storedMessage,
+              sendStatus: 'failed',
+            };
+          }
+          return storedMessage;
         });
 
         return { ...data, pages: updatedPages };

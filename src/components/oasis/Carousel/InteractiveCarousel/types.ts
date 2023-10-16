@@ -7,4 +7,5 @@ export type Props = {
   modalTitle?: string;
   variant?: 'shadow' | 'normal';
   analyticsFn?: (index: number, showModalFn?: boolean) => void;
+  onSnapToIndex?: (index: number) => void;
 };

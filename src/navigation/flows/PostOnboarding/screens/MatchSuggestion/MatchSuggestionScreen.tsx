@@ -26,7 +26,7 @@ import { colors, dimensions } from '@foundation';
 
 import type { InitData, MatchReaction } from '@types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   SchmoozedYouSheet,
   UgcProfileSheet,
@@ -84,6 +84,23 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const { mutate } = useReactToMatchMutation({});
   const [hasReported, setHasReported] = useState(false);
   const [action, setAction] = useState('');
+
+  const updateInitData = useCallback(() => {
+    allowBackActionRef.current = true;
+    navigation.goBack();
+    queryClient.setQueryData(QueryKeyGenerator.InitData(), (data: InitData) => {
+      if (!data) {
+        return;
+      }
+      return {
+        ...data,
+        userAppConfig: {
+          ...data.userAppConfig,
+          showSchmoozedYouIntervention: true,
+        },
+      };
+    });
+  }, [navigation, queryClient]);
 
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
@@ -170,23 +187,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       if (type !== 'snooze') {
         if (config.matchRecCount > 2) {
           setTimeout(() => {
-            allowBackActionRef.current = true;
-            navigation.goBack();
-            queryClient.setQueryData(
-              QueryKeyGenerator.InitData(),
-              (data: InitData) => {
-                if (!data) {
-                  return;
-                }
-                return {
-                  ...data,
-                  userAppConfig: {
-                    ...data.userAppConfig,
-                    showSchmoozedYouIntervention: true,
-                  },
-                };
-              }
-            );
+            updateInitData();
           }, 2500);
         }
         schmoozedYouRef.current?.present();
@@ -194,23 +195,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           matchRecCount: (config.matchRecCount ?? 0) + 1,
         });
       } else {
-        allowBackActionRef.current = true;
-        navigation.goBack();
-        queryClient.setQueryData(
-          QueryKeyGenerator.InitData(),
-          (data: InitData) => {
-            if (!data) {
-              return;
-            }
-            return {
-              ...data,
-              userAppConfig: {
-                ...data.userAppConfig,
-                showSchmoozedYouIntervention: true,
-              },
-            };
-          }
-        );
+        updateInitData();
       }
       mutate({
         matchId: matchProfileData.otherUserProfile.userId,

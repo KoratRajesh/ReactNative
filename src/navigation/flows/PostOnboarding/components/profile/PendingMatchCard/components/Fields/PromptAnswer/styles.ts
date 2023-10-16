@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   answer: { color: colors.vampireBlack },
   innerWrapper: {
-    borderRadius: borderRadii['sm'],
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
     gap: dimensions[2],
     padding: dimensions[4],
     position: 'relative',

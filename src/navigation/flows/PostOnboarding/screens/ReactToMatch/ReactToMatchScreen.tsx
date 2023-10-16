@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { PendingMatchCard } from '../../components';
 import {
   BottomSheet,
@@ -15,7 +15,6 @@ import {
   useReactToMatchMutation,
   useSchmoozedYouMatches,
 } from '@hooks';
-import { ScrollToComponent } from '../MatchRizz/types';
 import { Dimensions, View } from 'react-native';
 import { Header, MatchSuccessModal } from './components';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -197,18 +196,6 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       userId: localMatchData.otherUserProfile.userId,
     });
   };
-
-  const navigateToRizz = useCallback(
-    (component: ScrollToComponent) => {
-      navigation.navigate('MatchRizz', {
-        rizzedFrom: 'schmoozedYou',
-        component: component,
-        // index: 2,
-      });
-    },
-    [navigation]
-  );
-
   return (
     <BottomSheetProvider>
       <ScreenFrame>
@@ -217,7 +204,6 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           <PendingMatchCard
             data={localMatchData}
             isOnTop={false}
-            navigateToRizz={navigateToRizz}
             openUgcSheet={() => ugcRef.current?.present()}
             variant="blue"
             openVerifiedSheet={() => {
