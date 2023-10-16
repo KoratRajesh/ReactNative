@@ -13,7 +13,9 @@ import {
   useVerificationPoseMutation,
   useVerificationPoseQuery,
 } from '@hooks';
-import { convertBase100ToHex } from '@utils';
+import { useQueryClient } from '@providers';
+import { UserProfile } from '@types';
+import { convertBase100ToHex, QueryKeyGenerator } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
 import { useState } from 'react';
 import { FlatList, Modal, Pressable, View } from 'react-native';
@@ -34,7 +36,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   const { mutateAsync } = useVerificationPoseMutation({});
 
   const [loading, setLoading] = useState(false);
-
+  const client = useQueryClient();
   const { data } = useVerificationPoseQuery({});
   const { photoPath, isRejectedPose } = route.params;
   const { bottom, top } = useSafeAreaInsets();
@@ -75,6 +77,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       setLoading(false);
       navigation.pop();
       navigation.pop();
+      navigation.pop();
       if (
         response.data.pose_challenge_log.pose_challenge_state === 'REJECTED'
       ) {
@@ -82,6 +85,16 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           isRejectedPose: true,
           photoPath: '',
         });
+      } else if (response.data.profile_verification_state === 'VERIFIED') {
+        client.setQueryData(
+          QueryKeyGenerator.SelfUser(),
+          (prev: UserProfile) => {
+            return {
+              ...prev,
+              showVerificationModal: true,
+            };
+          }
+        );
       }
     }
   };

@@ -27,70 +27,76 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
         flex: 1,
       }}
     >
-      <Camera
-        ref={ref}
-        isActive
-        photo
-        device={device!}
-        style={StyleSheet.absoluteFillObject}
+      <View
+        style={{
+          flex: 1,
+        }}
+      >
+        <Camera
+          ref={ref}
+          isActive
+          photo
+          device={device!}
+          style={StyleSheet.absoluteFillObject}
+        />
+      </View>
+      <View
+        style={{
+          width: '100%',
+          height: 92,
+          backgroundColor: colors.black + convertBase100ToHex(80),
+          position: 'absolute',
+        }}
       >
         <View
           style={{
-            width: '100%',
-            height: 92,
-            backgroundColor: colors.black + convertBase100ToHex(80),
+            top: 40,
+            left: 20,
           }}
         >
-          <View
-            style={{
-              top: 40,
-              left: 20,
-            }}
-          >
-            <IconButton colorScheme="white" icon={<CrossIcon />} />
-          </View>
+          <IconButton colorScheme="white" icon={<CrossIcon />} />
         </View>
-        <View
-          style={{
-            width: '100%',
-            height: 144,
-            position: 'absolute',
-            bottom: 0,
-            flexDirection: 'row',
-            backgroundColor: colors.black + convertBase100ToHex(80),
-            padding: 16,
+      </View>
+      <View
+        style={{
+          width: '100%',
+          height: 144,
+          position: 'absolute',
+          bottom: 0,
+          flexDirection: 'row',
+          backgroundColor: colors.black + convertBase100ToHex(80),
+          padding: 16,
+        }}
+      >
+        <FastImage
+          source={{
+            uri: data ?? '',
           }}
+          style={{
+            width: 80,
+            height: 112,
+            borderRadius: borderRadii['sm'],
+          }}
+        />
+        <Pressable
+          style={{
+            height: 52,
+            width: 52,
+            position: 'absolute',
+            left: Dimensions.get('screen').width / 2 - 26,
+            top: 56,
+          }}
+          onPress={takePhoto}
         >
           <FastImage
-            source={{
-              uri: data ?? '',
-            }}
-            style={{
-              width: 80,
-              height: 112,
-              borderRadius: borderRadii['sm'],
-            }}
-          />
-          <Pressable
+            source={require('@images/profile-verification-screen/shutter.webp')}
             style={{
               height: 52,
               width: 52,
-              position: 'absolute',
-              left: Dimensions.get('screen').width / 2 - 26,
-              top: 56,
             }}
-            onPress={takePhoto}
-          >
-            <FastImage
-              source={require('@images/profile-verification-screen/shutter.webp')}
-              style={{
-                height: 52,
-                width: 52,
-              }}
-            />
-          </Pressable>
-        </View>
-      </Camera>
+          />
+        </Pressable>
+      </View>
     </View>
   );
 };

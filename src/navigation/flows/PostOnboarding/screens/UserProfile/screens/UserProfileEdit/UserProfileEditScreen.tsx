@@ -42,6 +42,8 @@ import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
 import Animated from 'react-native-reanimated';
 
+import { default as RNToast } from 'react-native-toast-message';
+
 const BOTTOM_SHEEET_BG = '#CDE7F9';
 
 const UserProfileEditScreen = ({ navigation }: Props) => {
@@ -118,7 +120,15 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
   const client = useQueryClient();
   useEffect(() => {
     if (data?.showVerificationModal ?? false) {
-      setIsModalOpen(true);
+      RNToast.show({
+        type: 'customToast',
+        text1:
+          'Verification successful. A badge will be added to your profile!',
+
+        props: {
+          imageSource: require('@images/profile-verification-screen/verified-icon.webp'),
+        },
+      });
       client.setQueryData(QueryKeyGenerator.SelfUser(), (prev: UserProfile) => {
         return {
           ...prev,
