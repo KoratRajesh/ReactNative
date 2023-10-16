@@ -29,7 +29,7 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
         url: contentUrl,
       },
       message,
-      section: 'WATCHLIST',
+      section: 'POV_MEMES',
     });
   };
   const viewabilityConfig = useRef({

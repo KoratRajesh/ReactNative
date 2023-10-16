@@ -30,7 +30,7 @@ const Playlist = ({ playlist, reactToMatch }: Props) => {
         url: thumbnailUrl,
       },
       message,
-      section: 'WATCHLIST',
+      section: 'ARTISTS',
     });
   };
   const viewabilityConfig = useRef({
