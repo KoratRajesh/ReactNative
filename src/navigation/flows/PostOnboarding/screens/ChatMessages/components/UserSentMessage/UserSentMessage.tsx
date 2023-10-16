@@ -1,5 +1,5 @@
-import { forwardRef } from 'react';
-import { Pressable, View } from 'react-native';
+import { forwardRef, useState } from 'react';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 import Bubble from '../Bubble';
@@ -14,6 +14,8 @@ import FastImage from 'react-native-fast-image';
 
 const UserSentMessage = forwardRef<View, Props>(
   ({ message, otherUserName, selfUserId, onRetry }, ref) => {
+    const [isResending, setIsResending] = useState(false);
+
     const isSentBySelf = message.senderId === selfUserId;
 
     const hasReaction = message.reactions.length > 0;
@@ -54,7 +56,7 @@ const UserSentMessage = forwardRef<View, Props>(
             <BubbleReaction userSent={isSentBySelf} />
           </View>
         </Show>
-        <Show when={message.sendStatus === 'failed'}>
+        <Show when={message.sendStatus === 'failed' && !isResending}>
           <Pressable
             style={[
               styles.reactionWrapper,
@@ -62,7 +64,11 @@ const UserSentMessage = forwardRef<View, Props>(
                 ? styles.selfReactionWrapper
                 : styles.otherUserReactionWrapper,
             ]}
-            onPress={onRetry}
+            onPress={async () => {
+              setIsResending(true);
+              await onRetry();
+              setIsResending(false);
+            }}
           >
             <FastImage
               source={require('@images/chat-screen/retry-send.webp')}
@@ -71,6 +77,18 @@ const UserSentMessage = forwardRef<View, Props>(
                 width: 20,
               }}
             />
+          </Pressable>
+        </Show>
+        <Show when={isResending}>
+          <Pressable
+            style={[
+              styles.reactionWrapper,
+              isSentBySelf
+                ? styles.selfReactionWrapper
+                : styles.otherUserReactionWrapper,
+            ]}
+          >
+            <ActivityIndicator />
           </Pressable>
         </Show>
       </Pressable>

@@ -157,7 +157,7 @@ const UserSentMessageWithGesture = ({
 }: UserSentMessageWithGestureProps) => {
   const navigation = useNavigation<NavigationProp>();
   const messageBubbleRef = useRef<View>(null);
-  const { mutate } = useSendMessageMutation();
+  const { mutateAsync } = useSendMessageMutation();
   const longPressHandler = () => {
     setTimeout(() => {
       if (messageBubbleRef.current) {
@@ -215,8 +215,8 @@ const UserSentMessageWithGesture = ({
         message={message}
         otherUserName={otherUserName}
         selfUserId={selfUserId}
-        onRetry={() => {
-          mutate({
+        onRetry={async () => {
+          await mutateAsync({
             chatRoomId: chatRoomId,
             message: message,
             isRetry: true,
