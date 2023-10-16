@@ -19,6 +19,7 @@ import java.util.List;
 import com.nozbe.watermelondb.WatermelonDBPackage;
 
 import com.webengage.sdk.android.WebEngageConfig;
+import com.webengage.WebengageBridge;
 import com.webengage.sdk.android.WebEngageActivityLifeCycleCallbacks;
 
 public class MainApplication extends Application implements ReactApplication {
@@ -70,6 +71,7 @@ public class MainApplication extends Application implements ReactApplication {
       DefaultNewArchitectureEntryPoint.load();
     }
     ReactNativeFlipper.initializeFlipper(this, getReactNativeHost().getReactInstanceManager());
+    WebengageBridge.getInstance();
     WebEngageConfig webEngageConfig = new WebEngageConfig.Builder()
         .setWebEngageKey("in~~99199205")
         .setAutoGCMRegistrationFlag(false)

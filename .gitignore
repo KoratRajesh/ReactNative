@@ -18,4 +18,4 @@ web-build/
 .npmrc
 
 *error.log
-build*
+*.ipa
