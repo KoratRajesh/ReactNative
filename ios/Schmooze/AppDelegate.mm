@@ -73,7 +73,7 @@ static NSString *const kRNConcurrentRoot = @"concurrentRoot";
 
     self.bridge = [WEGWebEngageBridge new];
     [[WebEngage sharedInstance] application:application
-                didFinishLaunchingWithOptions:launchOptions notificationDelegate:self.bridge];
+                didFinishLaunchingWithOptions:launchOptions notificationDelegate:self.bridge autoRegister:false];
     [WebEngage sharedInstance].pushNotificationDelegate = self.bridge;
   if (@available(iOS 10.0, *)) {
   [UNUserNotificationCenter currentNotificationCenter].delegate = (id<UNUserNotificationCenterDelegate>) self;
