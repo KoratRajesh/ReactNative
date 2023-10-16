@@ -22,6 +22,7 @@ import type {
   TextMessage,
   UserSentMessage,
 } from '@types';
+import { BaseButton } from '@components';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -124,6 +125,7 @@ const InputBox = ({ chatRoomId }: Props) => {
 
   return (
     <View style={styles.wrapper}>
+      <BaseButton label="🙋🏻 I have a query" size="sm" />
       <ChatInputBox
         otherRenderedMessageOptions={
           <View style={styles.imageIconWrapper}>
