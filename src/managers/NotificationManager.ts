@@ -7,7 +7,7 @@ import { saveNotificationPreferences } from '@api';
 import { EventEnum, PermissionManager } from './types';
 import Instabug from 'instabug-reactnative';
 import AnalyticsManager from './AnalyticsManager';
-
+import WebEngage from 'react-native-webengage';
 interface NotificationPermissionManager extends PermissionManager {
   updatePreferencesOnServer: (params: {
     isNotificationEnabled: boolean;
@@ -56,7 +56,10 @@ const NotificationManager: NotificationPermissionManager = {
             Application.nativeApplicationVersion ?? 'VERSION_UNAVAILABLE',
         },
       });
-
+      const webEngage = new WebEngage();
+      if (Platform.OS === 'android') {
+        webEngage.user.setDevicePushOptIn(isNotificationEnabled);
+      }
       return { isUpdated: isSaved };
     } catch (error) {
       Instabug.logUserEvent('Fcm token failed');
