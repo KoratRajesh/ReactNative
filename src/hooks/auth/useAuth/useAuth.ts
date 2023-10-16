@@ -64,18 +64,22 @@ const useAuth = create<Auth>((set, get) => ({
       }
       if (count < 2) {
         count += 1;
-        profile = await getUserProfile({
-          authToken: authToken as string,
-        });
-        AnalyticsManager.registerUserProperties({ user_id: profile.userId });
-        set({
-          token: authToken,
-          meta: {
-            isOnboardingComplete: profile.isOnboardingComplete ?? false,
-            isWhitelistedUser: profile.isWhitelistedUser ?? true,
-          },
-        });
-        fetched(profile);
+        try {
+          profile = await getUserProfile({
+            authToken: authToken as string,
+          });
+          AnalyticsManager.registerUserProperties({ user_id: profile.userId });
+          set({
+            token: authToken,
+            meta: {
+              isOnboardingComplete: profile.isOnboardingComplete ?? false,
+              isWhitelistedUser: profile.isWhitelistedUser ?? true,
+            },
+          });
+          fetched(profile);
+        } catch (e) {
+          set({ token: null, meta: { isOnboardingComplete: null } });
+        }
       } else {
         set({ token: authToken, meta: { isOnboardingComplete: false } });
       }

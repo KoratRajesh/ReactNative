@@ -22,6 +22,7 @@ import { colors } from '@foundation';
 import FastImage from 'react-native-fast-image';
 import { HumorMatchCard } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useSendMessageMutation } from '@hooks';
 
 const Message = ({
   data,
@@ -156,7 +157,7 @@ const UserSentMessageWithGesture = ({
 }: UserSentMessageWithGestureProps) => {
   const navigation = useNavigation<NavigationProp>();
   const messageBubbleRef = useRef<View>(null);
-
+  const { mutate } = useSendMessageMutation();
   const longPressHandler = () => {
     setTimeout(() => {
       if (messageBubbleRef.current) {
@@ -214,6 +215,13 @@ const UserSentMessageWithGesture = ({
         message={message}
         otherUserName={otherUserName}
         selfUserId={selfUserId}
+        onRetry={() => {
+          mutate({
+            chatRoomId: chatRoomId,
+            message: message,
+            isRetry: true,
+          });
+        }}
       />
     </ChatGestureDetector>
   );

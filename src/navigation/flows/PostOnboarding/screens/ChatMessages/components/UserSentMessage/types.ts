@@ -9,6 +9,7 @@ export interface Props {
   message: UserSentMessage;
   otherUserName: string;
   selfUserId: number;
+  onRetry: () => void;
 }
 
 export type NavigationProp = CompositeScreenProps<

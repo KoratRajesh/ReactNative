@@ -15,7 +15,8 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[3],
     flexDirection: 'column',
     gap: dimensions[2],
-    padding: dimensions[2.5],
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[2],
   },
 });
 

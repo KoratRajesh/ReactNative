@@ -7,6 +7,8 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useVerificationPoseQuery } from '@hooks';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 import { Alert, Linking, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,6 +18,8 @@ import { Props } from './types';
 
 const PoseVerificationInstructions = ({ navigation }: Props) => {
   const { data } = useVerificationPoseQuery({});
+  const client = useQueryClient();
+  client.invalidateQueries({ queryKey: QueryKeyGenerator.VerificationPose() });
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();

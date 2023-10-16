@@ -44,6 +44,7 @@ type SendMessageAPIPayload = {
   authToken: string;
   chatRoomId: string;
   message: SendMessageAPIMessage;
+  isRetry?: boolean;
 };
 
 type SendMessageAPIResponse = { success: boolean };

@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { View, ViewStyle } from 'react-native';
 
 import FastImage from 'react-native-fast-image';
 
@@ -8,6 +8,7 @@ import styles from './styles';
 
 import type { Props } from './types';
 import { colors } from '@foundation';
+import ComplimentSection from '../../ComplimentSection';
 
 const PromptAnswerField = ({ answer, prompt, variant }: Props) => {
   const backgroundStyles = {
@@ -17,20 +18,39 @@ const PromptAnswerField = ({ answer, prompt, variant }: Props) => {
     variant === 'blue'
       ? require('@images/common/quoteBlue.webp')
       : require('@images/common/quoteGreen.webp');
-  return (
-    <View style={[styles.innerWrapper, backgroundStyles]}>
-      <FastImage
-        resizeMode="contain"
-        source={source}
-        style={styles.quoteImage}
-      />
 
-      <StyledText style={styles.prompt} variant="b2-m">
-        {prompt}
-      </StyledText>
-      <StyledText style={styles.answer} variant="h4">
-        {answer}
-      </StyledText>
+  const bottomBorderStyles: ViewStyle = {
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 16,
+  };
+
+  return (
+    <View style={{ gap: 1.5 }}>
+      <View
+        style={[
+          styles.innerWrapper,
+          backgroundStyles,
+          variant == 'blue' ? bottomBorderStyles : null,
+        ]}
+      >
+        <FastImage
+          resizeMode="contain"
+          source={source}
+          style={styles.quoteImage}
+        />
+
+        <StyledText style={styles.prompt} variant="b2-m">
+          {prompt}
+        </StyledText>
+        <StyledText style={styles.answer} variant="h4">
+          {answer}
+        </StyledText>
+      </View>
+      <ComplimentSection
+        borderRadius={16}
+        section="PROMPTS"
+        variant={variant}
+      />
     </View>
   );
 };

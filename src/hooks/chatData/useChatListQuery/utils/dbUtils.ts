@@ -2,6 +2,7 @@ import { Chatroom, Message as DBMessage } from '@db';
 import { Message } from '@types';
 import { Database, Model, Q } from '@nozbe/watermelondb';
 import { ChatRoom } from '@types';
+import React from 'react';
 
 interface Props {
   database: Database;
@@ -231,10 +232,12 @@ const addMessagesToDB = async ({
   database,
   messages,
   chatroomId,
+  messagesRef,
 }: {
   database: Database;
   messages: Message[];
   chatroomId: string;
+  messagesRef: React.RefObject<Set<string>>;
 }) => {
   if (messages.length == 0) {
     return;
@@ -250,18 +253,36 @@ const addMessagesToDB = async ({
           .fetch();
 
         if (messageList.length === 0) {
-          const newMessage = database
-            .get('messages')
-            .prepareCreate((msg: DBMessage) => {
-              msg.chatroomId = chatroomId;
-              msg.chatMessage = JSON.stringify(message);
-              msg.messageId = message.messageId;
-              msg.status = message.sendStatus;
-              msg.createdAt = message.createdAt;
-              msg.updatedAt = message.updatedAt;
-              msg.type = message.type;
-            });
-          operations.push(newMessage);
+          if (messagesRef) {
+            if (!messagesRef.current?.has(message.messageId)) {
+              messagesRef.current?.add(message.messageId);
+              const newMessage = database
+                .get('messages')
+                .prepareCreate((msg: DBMessage) => {
+                  msg.chatroomId = chatroomId;
+                  msg.chatMessage = JSON.stringify(message);
+                  msg.messageId = message.messageId;
+                  msg.status = message.sendStatus;
+                  msg.createdAt = message.createdAt;
+                  msg.updatedAt = message.updatedAt;
+                  msg.type = message.type;
+                });
+              operations.push(newMessage);
+            }
+          } else {
+            const newMessage = database
+              .get('messages')
+              .prepareCreate((msg: DBMessage) => {
+                msg.chatroomId = chatroomId;
+                msg.chatMessage = JSON.stringify(message);
+                msg.messageId = message.messageId;
+                msg.status = message.sendStatus;
+                msg.createdAt = message.createdAt;
+                msg.updatedAt = message.updatedAt;
+                msg.type = message.type;
+              });
+            operations.push(newMessage);
+          }
         } else {
           const msg = messageList[0] as DBMessage;
           if (msg.updatedAt === message.updatedAt) continue;
@@ -284,7 +305,12 @@ const addMessagesToDB = async ({
   });
 };
 
-const addMessageToDB = async ({ database, chatroomId, message }) => {
+const addMessageToDB = async ({
+  database,
+  chatroomId,
+  message,
+  messagesRef,
+}) => {
   const messageList = await database
     .get('messages')
     .query(Q.where('message_id', message.messageId))
@@ -297,15 +323,30 @@ const addMessageToDB = async ({ database, chatroomId, message }) => {
   await database.write(async () => {
     try {
       if (messageList.length === 0) {
-        await database.get('messages').create((msg: DBMessage) => {
-          msg.chatroomId = chatroomId;
-          msg.chatMessage = JSON.stringify(message);
-          msg.messageId = message.messageId;
-          msg.status = message.sendStatus;
-          msg.createdAt = message.createdAt;
-          msg.updatedAt = message.updatedAt;
-          msg.type = message.type;
-        });
+        if (messagesRef) {
+          if (!messagesRef.current?.has(message.messageId)) {
+            messagesRef.current?.add(message.messageId);
+            await database.get('messages').create((msg: DBMessage) => {
+              msg.chatroomId = chatroomId;
+              msg.chatMessage = JSON.stringify(message);
+              msg.messageId = message.messageId;
+              msg.status = message.sendStatus;
+              msg.createdAt = message.createdAt;
+              msg.updatedAt = message.updatedAt;
+              msg.type = message.type;
+            });
+          }
+        } else {
+          await database.get('messages').create((msg: DBMessage) => {
+            msg.chatroomId = chatroomId;
+            msg.chatMessage = JSON.stringify(message);
+            msg.messageId = message.messageId;
+            msg.status = message.sendStatus;
+            msg.createdAt = message.createdAt;
+            msg.updatedAt = message.updatedAt;
+            msg.type = message.type;
+          });
+        }
       } else {
         const msg = messageList[0] as DBMessage;
         if (msg.updatedAt === message.updatedAt) return;

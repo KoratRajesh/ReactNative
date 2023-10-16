@@ -160,7 +160,7 @@ const ContentContainer = ({
 
     if (config && !config.adEvents['10 Meme Swipes']) {
       const swipeCount = primitiveStorage.getNumber('swipeCount') ?? 0;
-      if (swipeCount >= 10) {
+      if (swipeCount == 10) {
         AnalyticsManager.registerAppsflyerEventForAttribution('10 Meme Swipes');
         AnalyticsManager.registerAdsEvent('10_meme_swipes');
         mutateAsync({

@@ -15,6 +15,7 @@ import { ScrollToComponent } from './screens/MatchRizz/types';
 import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { UserMoveRegion } from '@api/v2/users/profiles/types';
 import { MatchProfile } from '@api/v3/matches/types';
+import { SectionType } from './screens/Compliment/types';
 export type PurchaseNotification = {
   body: string;
   campaign_code: string;
@@ -108,6 +109,7 @@ type PostOnboardingFlowStackParamList = {
   EditArtistPreferences: undefined;
   EditWatchlistPreferences: undefined;
   RejectedPhotoBlocker: undefined;
+  Compliment: { section: SectionType; index: number };
 };
 
 export { PostOnboardingFlowRoutes };

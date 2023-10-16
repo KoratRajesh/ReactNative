@@ -23,11 +23,20 @@ const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
     backgroundColor: colors.pompeiiGrey,
+    borderColor: colors.paleBlue,
     borderRadius: dimensions[3],
+    elevation: 10,
     flex: 1,
     marginBottom: dimensions[6],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingVertical: dimensions[6],
+    shadowColor: colors.black,
+    shadowOffset: {
+      width: 12,
+      height: 4,
+    },
+    shadowOpacity: 0.5,
+    shadowRadius: 6,
   },
 });
 

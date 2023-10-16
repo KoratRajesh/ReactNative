@@ -18,6 +18,8 @@ export { default as SharedScreen } from './Shared';
 export { default as LocationBlockerScreen } from './LocationBlocker';
 export { default as ReactToMatchScreen } from './ReactToMatch';
 export { default as RejectedPhotoBlocker } from './RejectedPhotoBlocker';
+export { default as ComplimentScreen } from './Compliment';
+
 export * from './AllChats';
 export * from './ArchivedChats';
 export * from './ChatMessages';

@@ -20,12 +20,14 @@ import {
   InviteFlowScreen,
   UGCScreen,
   SharedScreen,
-  MatchRizzScreen,
+  // MatchRizzScreen,
   PersonalSettingsScreen,
   OtherTGLocationsScreen,
   LocationBlockerScreen,
   ReactToMatchScreen,
   RejectedPhotoBlocker,
+  ComplimentScreen,
+  MatchRizzScreen,
 } from './screens';
 import { initialize } from 'react-native-clarity';
 
@@ -874,6 +876,15 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={InviteFlowScreen}
             name="Invite"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={ComplimentScreen}
+            name="Compliment"
+            options={{
+              animation: 'slide_from_bottom',
+              animationDuration: 300,
+              gestureEnabled: false,
+            }}
           />
           <PostOnboardingFlowStack.Screen
             component={OtherTGLocationsScreen}
