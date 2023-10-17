@@ -29,6 +29,7 @@ import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
 import Toast from 'react-native-toast-message';
 import { ScrollView } from 'react-native-gesture-handler';
 import { MatchProfile } from '@api/v3/matches/types';
+
 export const ComplimentContext = createContext<ComplimentGetter>({
   name: '',
   index: 0,

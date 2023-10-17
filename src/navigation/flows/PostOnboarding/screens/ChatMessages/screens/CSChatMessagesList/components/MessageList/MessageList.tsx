@@ -63,6 +63,8 @@ const MessageList = ({ chatRoomId }: Props) => {
                 data={item}
                 otherUserName="Schmooze Boo"
                 selfUserId={userId}
+                // eslint-disable-next-line @typescript-eslint/no-empty-function
+                onRetry={async () => {}}
               />
             );
         }

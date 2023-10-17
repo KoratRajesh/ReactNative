@@ -79,7 +79,7 @@ const MessageList = ({
               otherUserName={otherUserName ?? ''}
               selfUserId={selfId}
               // eslint-disable-next-line @typescript-eslint/no-empty-function
-              onRetry={() => {}}
+              onRetry={async () => {}}
             />
           </Show>
         </View>
@@ -100,7 +100,7 @@ const MessageList = ({
           false
         }
         // eslint-disable-next-line @typescript-eslint/no-empty-function
-        onRetry={() => {}}
+        onRetry={async () => {}}
       />
     );
   };
@@ -222,6 +222,7 @@ const MessageList = ({
       getItemType={(item) => item.type}
       initialScrollIndex={0}
       keyExtractor={keyExtractor}
+      keyboardShouldPersistTaps="handled"
       renderItem={renderItem}
       scrollEventThrottle={1000}
       showsVerticalScrollIndicator={false}

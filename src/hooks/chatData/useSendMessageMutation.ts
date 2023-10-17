@@ -14,6 +14,8 @@ import { addNewMessageToPages } from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { Message } from '@types';
+
+import * as Haptics from 'expo-haptics';
 import {
   addMessageToDB,
   updateLastMessageForChatroom,
@@ -129,6 +131,7 @@ const useSendMessageMutation = ({
     },
     onError: async (error, { chatRoomId, message }, context) => {
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       message.sendStatus = 'failed';
       message.updatedAt = message.updatedAt - 1;
       await addMessageToDB({
