@@ -76,7 +76,11 @@ const useArtistSearchQuery = ({ searchTerm, onError, ...options }: Options) => {
         authToken: spotifyToken,
       });
 
-      return artistList;
+      const filteredList = artistList.filter(
+        (artist) => artist.thumbnailUrl.length > 0
+      );
+
+      return filteredList;
     },
     enabled: !isSpotifyTokenLoading && searchTerm.length > 0,
     refetchOnReconnect: true,

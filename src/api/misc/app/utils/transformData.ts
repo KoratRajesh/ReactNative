@@ -3,6 +3,7 @@ import { InitData, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    faqList: rawData.faq_list,
     customerSupportDefaultMessages: {
       queryMessage: rawData.customer_support_default_messages.query_message,
     },
