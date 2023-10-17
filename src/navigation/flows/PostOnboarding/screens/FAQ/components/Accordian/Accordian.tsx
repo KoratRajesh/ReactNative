@@ -9,6 +9,7 @@ import {
   Pressable,
 } from 'react-native';
 import type { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 if (Platform.OS === 'android') {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -27,12 +28,21 @@ const Accordian = ({ title, body }: Props) => {
   const [expanded, setExpanded] = useState(false);
   const [degrees, setDegrees] = useState(90);
 
+  const logEvents = (eventName: string, properties: Record<string, string>) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FaqScreen,
+      eventName,
+      properties,
+    });
+  };
+
   const toggleExpand = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setExpanded(!expanded);
     if (expanded) {
       setDegrees(90);
     } else {
+      logEvents('Expand FAQ', { faq_title: title });
       setDegrees(-90);
     }
   };

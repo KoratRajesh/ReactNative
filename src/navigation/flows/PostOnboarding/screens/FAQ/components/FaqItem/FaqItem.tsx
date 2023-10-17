@@ -17,9 +17,8 @@ const FaqItem = ({ faq, i, totalItems }: Props) => {
       Linking.openURL(FAQ_URL);
     }
     AnalyticsManager.logEvent({
-      eventType: EventEnum.SettingsScreen,
-      eventName: 'Pressed FAQ',
-      properties: { screen: 'faq screen' },
+      eventType: EventEnum.FaqScreen,
+      eventName: 'For more queries',
     });
   };
 

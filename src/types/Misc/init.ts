@@ -29,6 +29,9 @@ interface Init_Raw {
     artists: ArtistRaw[];
     watchlist: WatchlistItemRaw[];
   };
+  customer_support_default_messages: {
+    query_message: string;
+  };
 }
 interface Options {
   [key: string]: boolean;

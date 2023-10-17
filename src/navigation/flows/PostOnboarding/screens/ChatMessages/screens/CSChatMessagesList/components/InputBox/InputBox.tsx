@@ -23,6 +23,8 @@ import type {
   UserSentMessage,
 } from '@types';
 import { BaseButton } from '@components';
+import { useNavigation } from '@react-navigation/native';
+import { NavigationProp } from '../../types';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -30,6 +32,7 @@ const InputBox = ({ chatRoomId }: Props) => {
   const [replyDetails, dispatchReply] = useReply();
   const hasReply = Object.keys(replyDetails).length > 0;
   const clearReply = () => dispatchReply({ type: 'clear' });
+  const navigation = useNavigation<NavigationProp>();
 
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
@@ -71,7 +74,7 @@ const InputBox = ({ chatRoomId }: Props) => {
           type: 'text',
         });
 
-    mutate({ chatRoomId: chatRoomId ?? '', message });
+    mutate({ chatRoomId: chatRoomId ?? '', message, sentFrom: 'CHATROOM' });
   };
 
   const sendImage = (localImagePath: string) => {
@@ -109,7 +112,7 @@ const InputBox = ({ chatRoomId }: Props) => {
           width: CHAT_BUBBLE_WIDTH,
         });
 
-    mutate({ chatRoomId, message });
+    mutate({ chatRoomId, message, sentFrom: 'CHATROOM' });
   };
 
   const renderedReplyTag = hasReply ? (
@@ -123,9 +126,13 @@ const InputBox = ({ chatRoomId }: Props) => {
     </View>
   ) : null;
 
+  const navigateToFAQ = () => {
+    navigation.navigate('FAQ');
+  };
+
   return (
     <View style={styles.wrapper}>
-      <BaseButton label="🙋🏻 I have a query" size="sm" />
+      <BaseButton label="🙋🏻 I have a query" size="sm" onPress={navigateToFAQ} />
       <ChatInputBox
         otherRenderedMessageOptions={
           <View style={styles.imageIconWrapper}>

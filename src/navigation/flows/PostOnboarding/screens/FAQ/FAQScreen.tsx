@@ -12,6 +12,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
 import { ScrollView } from 'react-native-gesture-handler';
 import { FaqItem } from './components';
+import {
+  useCSChatRoomIdQuery,
+  useFetchInitData,
+  useSendCSMessageMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import { createTextMessage } from '@utils';
+import type { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 if (Platform.OS === 'android') {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -40,10 +49,41 @@ const data = [
   },
 ];
 
-const FAQScreen = () => {
+const FAQScreen = ({ navigation }: Props) => {
+  const { data: chatRoomId } = useCSChatRoomIdQuery();
+  const navigateToCSChat = () => {
+    navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
+  };
+  const logEvents = (eventName: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FaqScreen,
+      eventName,
+    });
+  };
+  const { data: customerSupportDefaultMessages } = useFetchInitData({
+    select: (data) => data.customerSupportDefaultMessages,
+  });
+  const { mutate } = useSendCSMessageMutation({
+    onMutate: () => navigateToCSChat(),
+  });
   const { top } = useSafeAreaInsets();
+  const { data: userId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+  });
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[12]),
+  };
+  const sendCSMEssage = () => {
+    mutate({
+      chatRoomId: chatRoomId ?? '',
+      sentFrom: 'FAQ',
+      message: createTextMessage({
+        content: customerSupportDefaultMessages?.queryMessage ?? '',
+        senderId: userId ?? 0,
+        type: 'text',
+      }),
+    });
+    logEvents('Chat with us button');
   };
 
   return (
@@ -68,7 +108,11 @@ const FAQScreen = () => {
           </View>
           <View style={styles.extraQuery}>
             <StyledText>You have a different query?</StyledText>
-            <BaseButton label="Chat with us" size="sm" />
+            <BaseButton
+              label="Chat with us"
+              size="sm"
+              onPress={sendCSMEssage}
+            />
           </View>
         </ScrollView>
       </View>

@@ -3,6 +3,9 @@ import { InitData, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    customerSupportDefaultMessages: {
+      queryMessage: rawData.customer_support_default_messages.query_message,
+    },
     isMovieTvMusicEnabledInOnboarding:
       rawData.is_movie_tv_music_enabled_in_onboarding,
     isSpotifyConnectEnabled: rawData.is_spotify_connect_enabled,
