@@ -22,7 +22,6 @@ const uploadImageToCloudinary = async ({
 
   formData.append('upload_preset', mapImageTypeToPreset(type));
   formData.append('cloud_name', CLOUDINARY_CLOUD_NAME);
-  console.log(formData);
 
   const RETRY_COUNT = 3;
   let attempts = 0;

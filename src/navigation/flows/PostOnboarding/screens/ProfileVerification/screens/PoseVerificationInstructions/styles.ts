@@ -8,10 +8,11 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   header: {
-    alignItems: 'flex-start',
+    alignItems: 'center',
     alignSelf: 'flex-start',
     flexDirection: 'row',
     gap: dimensions[3],
+    justifyContent: 'center',
   },
   instructionBox: {
     backgroundColor: colors.cardColor,

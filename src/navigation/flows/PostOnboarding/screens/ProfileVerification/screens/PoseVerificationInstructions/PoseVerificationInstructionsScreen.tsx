@@ -1,7 +1,8 @@
 import {
-  BackIcon,
+  BackWithShaftIcon,
   BaseButton,
   IconButton,
+  OutlinedText,
   ScreenFrame,
   StyledText,
 } from '@components';
@@ -66,10 +67,13 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
         <View style={styles.header}>
           <IconButton
             colorScheme="white"
-            icon={<BackIcon color={colors.blueTypo} size={dimensions[4]} />}
             size="md"
+            icon={
+              <BackWithShaftIcon color={colors.tfBlue} size={dimensions[4]} />
+            }
             onPress={navigateToPreviousScreen}
           />
+          <OutlinedText>Steps</OutlinedText>
         </View>
         <FastImage
           resizeMode="contain"

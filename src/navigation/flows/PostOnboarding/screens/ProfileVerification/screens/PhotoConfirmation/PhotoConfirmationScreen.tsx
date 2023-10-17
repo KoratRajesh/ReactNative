@@ -3,8 +3,11 @@ import {
   BackIcon,
   BaseButton,
   IconButton,
+  RestoreIcon,
   ScreenFrame,
+  Show,
   StyledText,
+  TextButton,
   UploadIcon,
 } from '@components';
 import { colors, dimensions } from '@foundation';
@@ -49,7 +52,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
     'Show your face clearly',
     'Match the pose perfectly',
     'No sunglasses, caps, and masks',
-    'Ensure your face matches one of the photos on your profile',
+    `Ensure your face matches one of the \n  photos on your profile`,
   ];
 
   const renderBulletList = ({ item }) => {
@@ -75,16 +78,25 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
         url: url,
       });
       setLoading(false);
+      const { routes } = navigation.getState();
+
       navigation.pop();
       navigation.pop();
-      navigation.pop();
+      if (routes.length > 2) {
+        navigation.pop();
+      }
       if (
         response.data.pose_challenge_log.pose_challenge_state === 'REJECTED'
       ) {
-        navigation.navigate('PhotoConfirmation', {
-          isRejectedPose: true,
-          photoPath: '',
-        });
+        client.setQueryData(
+          QueryKeyGenerator.SelfUser(),
+          (prev: UserProfile) => {
+            return {
+              ...prev,
+              showVerificationModal: true,
+            };
+          }
+        );
       } else if (response.data.profile_verification_state === 'VERIFIED') {
         client.setQueryData(
           QueryKeyGenerator.SelfUser(),
@@ -123,13 +135,15 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
             height: 60,
           }}
         />
-        <StyledText
-          style={{
-            textAlign: 'center',
-          }}
-        >
-          Make sure your pose is as similar as possible to the original photo
-        </StyledText>
+        <Show when={!isRejectedPose}>
+          <StyledText
+            style={{
+              textAlign: 'center',
+            }}
+          >
+            Make sure your pose is as similar as possible to the original photo
+          </StyledText>
+        </Show>
         <View
           style={{
             flexDirection: 'row',
@@ -185,14 +199,20 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           </View>
         </View>
         <View
-          style={{
-            width: '100%',
-            // position: 'absolute',
-            // bottom: 0,
-            // alignSelf: 'center',
-            // marginBottom: dimensions[8],
-            marginTop: dimensions[4],
-          }}
+          style={[
+            {
+              width: '100%',
+
+              marginTop: dimensions[4],
+            },
+
+            {
+              position: 'absolute',
+              bottom: 0,
+              alignSelf: 'center',
+              marginBottom: dimensions[8],
+            },
+          ]}
         >
           <BaseButton
             icon={
@@ -213,6 +233,24 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
             }
             onPress={onSubmit}
           />
+          <Show when={!isRejectedPose}>
+            <View
+              style={{
+                alignSelf: 'center',
+                marginTop: 8,
+              }}
+            >
+              <TextButton
+                colorScheme="blue"
+                icon={<RestoreIcon />}
+                iconPosition={'right'}
+                label="Retake my photo"
+                onPress={() => {
+                  navigation.goBack();
+                }}
+              />
+            </View>
+          </Show>
         </View>
       </View>
       <Modal transparent animationType="fade" visible={loading}>

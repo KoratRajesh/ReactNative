@@ -1,9 +1,16 @@
-import { CrossIcon, IconButton } from '@components';
+import { CrossIcon, IconButton, ScreenFrame, Show } from '@components';
 import { borderRadii, colors } from '@foundation';
 import { useVerificationPoseQuery } from '@hooks';
+import { useIsFocused } from '@react-navigation/native';
 import { convertBase100ToHex } from '@utils';
 import { useRef } from 'react';
-import { View, StyleSheet, Dimensions, Pressable } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  Dimensions,
+  Pressable,
+  Platform,
+} from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { Camera, useCameraDevice } from 'react-native-vision-camera';
 import { Props } from './types';
@@ -11,34 +18,35 @@ import { Props } from './types';
 const PoseCameraVerificationScreen = ({ navigation }: Props) => {
   const device = useCameraDevice('front');
   const ref = useRef<Camera>(null);
+
+  const isFocused = useIsFocused();
   const { data } = useVerificationPoseQuery({});
   const takePhoto = async () => {
     const photo = await ref.current?.takePhoto();
     if (!photo) return;
     navigation.navigate('PhotoConfirmation', {
-      photoPath: photo.path,
+      photoPath:
+        Platform.OS === 'android' ? 'file://' + photo.path : photo.path,
       isRejectedPose: false,
     });
   };
 
   return (
-    <View
-      style={{
-        flex: 1,
-      }}
-    >
+    <ScreenFrame>
       <View
         style={{
           flex: 1,
         }}
       >
-        <Camera
-          ref={ref}
-          isActive
-          photo
-          device={device!}
-          style={StyleSheet.absoluteFillObject}
-        />
+        <Show when={isFocused}>
+          <Camera
+            ref={ref}
+            isActive
+            photo
+            device={device!}
+            style={StyleSheet.absoluteFillObject}
+          />
+        </Show>
       </View>
       <View
         style={{
@@ -54,7 +62,13 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
             left: 20,
           }}
         >
-          <IconButton colorScheme="white" icon={<CrossIcon />} />
+          <IconButton
+            colorScheme="white"
+            icon={<CrossIcon />}
+            onPress={() => {
+              navigation.goBack();
+            }}
+          />
         </View>
       </View>
       <View
@@ -97,7 +111,7 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
           />
         </Pressable>
       </View>
-    </View>
+    </ScreenFrame>
   );
 };
 

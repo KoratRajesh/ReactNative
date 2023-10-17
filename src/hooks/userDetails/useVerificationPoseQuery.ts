@@ -26,7 +26,7 @@ const useVerificationPoseQuery = ({ onError, ...options }: BaseOptions) => {
       return pose;
     },
     enabled: isSignedIn,
-    staleTime: 0,
+    staleTime: Infinity,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
     retry: REQUEST_RETRY_COUNT,

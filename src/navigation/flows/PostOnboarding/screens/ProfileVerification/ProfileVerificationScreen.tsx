@@ -34,6 +34,7 @@ const ProfileVerificationScreen = () => {
       <ProfileVerificationScreenStack.Screen
         component={PhotoConfirmationScreen}
         name="PhotoConfirmation"
+        options={{ animation: 'slide_from_bottom' }}
       />
       <ProfileVerificationScreenStack.Screen
         component={PoseCameraVerificationScreen}
