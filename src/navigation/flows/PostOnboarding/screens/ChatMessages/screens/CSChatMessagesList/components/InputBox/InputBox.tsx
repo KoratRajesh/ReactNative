@@ -25,6 +25,7 @@ import type {
 import { BaseButton } from '@components';
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '../../types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -127,6 +128,10 @@ const InputBox = ({ chatRoomId }: Props) => {
   ) : null;
 
   const navigateToFAQ = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'Schmooze boo - query button',
+    });
     navigation.navigate('FAQ');
   };
 
