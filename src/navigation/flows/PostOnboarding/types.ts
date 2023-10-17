@@ -108,6 +108,7 @@ type PostOnboardingFlowStackParamList = {
   EditArtistPreferences: undefined;
   EditWatchlistPreferences: undefined;
   Compliment: { section: SectionType; index: number };
+  FAQ: undefined;
 };
 
 export { PostOnboardingFlowRoutes };

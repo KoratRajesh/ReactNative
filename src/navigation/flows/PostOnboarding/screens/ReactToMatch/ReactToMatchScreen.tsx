@@ -190,6 +190,12 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     successMatchRef.current?.close();
   };
 
+  const onDismissReportSheet = () => {
+    if (hasReported) {
+      navigateToPrevScreen();
+    }
+  };
+
   const navigateToMatchProfile = () => {
     navigation.navigate('MatchProfile', {
       chatRoomId: localMatchData.matchDetails.chatroomId,
@@ -230,20 +236,13 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         <View />
       </BottomSheet>
 
-      <BottomSheet ref={otherReportOptionsRef}>
+      <BottomSheet ref={otherReportOptionsRef} onDismiss={onDismissReportSheet}>
         <OtherOptionsSheet
           onPressBack={() => otherReportOptionsRef.current?.close()}
           onPressSubmit={reportProfile}
         />
       </BottomSheet>
-      <BottomSheet
-        ref={reportOptionsRef}
-        onDismiss={() => {
-          if (hasReported) {
-            navigation.goBack();
-          }
-        }}
-      >
+      <BottomSheet ref={reportOptionsRef} onDismiss={onDismissReportSheet}>
         <ReportOptionsSheetContent
           reportedFromFlow="match"
           onReport={reportProfile}

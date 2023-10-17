@@ -16,6 +16,7 @@ import {
   SearchTermValueContext,
 } from '@navigation/flows/Onboarding/screens/ArtistPreferences/providers/SearchTermValueContext';
 import ItemRow from '../ItemRow';
+import { UnregisteredArtist } from '@types';
 
 const BottomSheetSearchBar = ({
   selectedItems,
@@ -43,7 +44,7 @@ const BottomSheetSearchBar = ({
   const hasSearchResults = !isLoading && !isError && artistList.length > 0;
   const isSearchResultsVisible = isSearchTermNotEmpty && hasSearchResults;
   const renderItem = useCallback(
-    ({ item }) => {
+    ({ item }: { item: UnregisteredArtist }) => {
       const addMediaItemAndCloseMenu = () => {
         onAdd({ ...item, selectedFrom: 'search' });
         searchBarRef.current?.clear();
