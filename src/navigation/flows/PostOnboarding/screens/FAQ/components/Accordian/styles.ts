@@ -7,6 +7,7 @@ const styles = StyleSheet.create({
     fontFamily: GTMaruFont.Medium,
     fontSize: 14,
     lineHeight: 20,
+    marginVertical: 6,
   },
 });
 

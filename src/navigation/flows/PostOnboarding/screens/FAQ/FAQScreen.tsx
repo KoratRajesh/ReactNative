@@ -30,6 +30,11 @@ const FAQScreen = ({ navigation }: Props) => {
   const navigateToCSChat = () => {
     navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
   };
+  const navigateToPrevScreen = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
   const logEvents = (eventName: string) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.FaqScreen,
@@ -68,10 +73,11 @@ const FAQScreen = ({ navigation }: Props) => {
         <View style={styles.headerWrapper}>
           <TopNavIconButton
             icon={<BackWithShaftIcon color={colors.steelBlue} />}
+            onPress={navigateToPrevScreen}
           />
           <OutlinedText>Frequently Asked</OutlinedText>
         </View>
-        <ScrollView showsVerticalScrollIndicator={false}>
+        <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
           <View style={styles.faqWrapper}>
             {faqList?.map((faq, i) => (
               <FaqItem

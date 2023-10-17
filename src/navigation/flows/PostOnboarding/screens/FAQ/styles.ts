@@ -2,7 +2,12 @@ import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  extraQuery: { alignItems: 'center', gap: 12, marginVertical: 24 },
+  extraQuery: {
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 36,
+    marginTop: 24,
+  },
   faqWrapper: {
     backgroundColor: colors.white,
     borderRadius: dimensions[3],

@@ -1,12 +1,25 @@
 import { ArrowIcon, Show, StyledText } from '@components';
-import { colors } from '@foundation';
+import { GTMaruFont, colors } from '@foundation';
 import { useState } from 'react';
-import { View, Pressable } from 'react-native';
+import {
+  View,
+  Pressable,
+  Platform,
+  Dimensions,
+  UIManager,
+  LayoutAnimation,
+} from 'react-native';
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import RenderHTML from 'react-native-render-html';
-import Animated, { FadeInUp } from 'react-native-reanimated';
 import styles from './styles';
+
+const systemFont =
+  Platform.OS === 'ios' ? [GTMaruFont.Medium] : [GTMaruFont.Medium];
+
+if (Platform.OS === 'android') {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
 
 const Accordian = ({ title, body }: Props) => {
   const [expanded, setExpanded] = useState(false);
@@ -21,6 +34,7 @@ const Accordian = ({ title, body }: Props) => {
   };
 
   const toggleExpand = () => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setExpanded(!expanded);
     if (expanded) {
       setDegrees(90);
@@ -31,7 +45,7 @@ const Accordian = ({ title, body }: Props) => {
   };
 
   return (
-    <>
+    <View>
       <Pressable
         style={{
           flexDirection: 'row',
@@ -39,32 +53,34 @@ const Accordian = ({ title, body }: Props) => {
         }}
         onPress={toggleExpand}
       >
-        <StyledText style={{ flex: 1 }}>{title}</StyledText>
+        <StyledText style={{ flex: 1, marginRight: 12 }}>{title}</StyledText>
         <View
           style={{
             transform: [{ rotate: `${degrees}deg` }],
             alignItems: 'flex-end',
           }}
         >
-          <ArrowIcon color={colors.steelBlue} />
+          <ArrowIcon color={colors.steelBlue} strokeWidth={2} />
         </View>
       </Pressable>
       <Show when={expanded}>
-        <Animated.View
-          entering={FadeInUp}
-          style={{ backgroundColor: colors.white }}
-        >
+        <View style={{ backgroundColor: colors.white }}>
+          {/* <StyledText style={styles.text}>{body}</StyledText> */}
           <RenderHTML
             baseStyle={{ color: colors.onyx }}
-            contentWidth={300}
-            source={{ html: body }}
+            contentWidth={Dimensions.get('screen').width}
+            systemFonts={systemFont}
+            source={{
+              html: body,
+            }}
             tagsStyles={{
               p: styles.text,
+              li: { fontFamily: GTMaruFont.Medium, margin: 4 },
             }}
           />
-        </Animated.View>
+        </View>
       </Show>
-    </>
+    </View>
   );
 };
 

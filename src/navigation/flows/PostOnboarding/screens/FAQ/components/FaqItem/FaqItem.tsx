@@ -1,10 +1,12 @@
-import { Linking, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 import Accordian from '../Accordian';
-import { Divider, Show, TextButton } from '@components';
+import { Divider, Show, StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
 import Constants from 'expo-constants';
 import { AnalyticsManager, EventEnum } from '@managers';
 import type { Props } from './types';
+import styles from './styles';
+import { colors } from '@foundation';
 
 const FAQ_URL: string =
   Constants.expoConfig?.extra?.faqUrl ??
@@ -23,26 +25,21 @@ const FaqItem = ({ faq, i, totalItems }: Props) => {
   };
 
   return (
-    <View key={faq.title} style={{ gap: 12 }}>
+    <View key={faq.title} style={{ gap: 20 }}>
       <Accordian body={faq.body} title={faq.title} />
       <Show
         when={i !== totalItems - 1}
         fallback={
-          <View style={{ alignSelf: 'center' }}>
-            <TextButton
-              label="For more queries"
-              icon={
-                <FastImage
-                  source={require('@images/common/openLink.webp')}
-                  style={{ aspectRatio: 1, height: 12 }}
-                />
-              }
-              onPress={openFAQ}
+          <Pressable style={styles.textButton} onPress={openFAQ}>
+            <StyledText style={styles.text}>For more queries</StyledText>
+            <FastImage
+              source={require('@images/common/openLink.webp')}
+              style={styles.openLinkIcon}
             />
-          </View>
+          </Pressable>
         }
       >
-        <Divider />
+        <Divider color={colors.divider2} />
       </Show>
     </View>
   );

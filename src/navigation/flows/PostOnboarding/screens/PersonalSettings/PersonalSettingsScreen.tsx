@@ -32,9 +32,6 @@ import styles from './styles';
 const VERSION: string = Constants.expoConfig?.version ?? '';
 const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
 const PP_URL: string = Constants.expoConfig?.extra?.privacyPolicyUrl;
-const FAQ_URL: string =
-  Constants.expoConfig?.extra?.faqUrl ??
-  'https://schmooze.notion.site/Got-questions-8964f72fd55943fb9f292beca88fb4c3?pvs=4';
 
 const PersonalSettingsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -83,14 +80,11 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
   };
 
   const openFAQ = async () => {
-    const canOpenLink = await Linking.canOpenURL(FAQ_URL);
-    if (canOpenLink) {
-      Linking.openURL(FAQ_URL);
-    }
+    navigation.navigate('FAQ');
     AnalyticsManager.logEvent({
       eventType: EventEnum.SettingsScreen,
       eventName: 'Pressed FAQ',
-      properties: { screen: 'personal settings screen' },
+      properties: { screen: 'settings screen' },
     });
   };
 
