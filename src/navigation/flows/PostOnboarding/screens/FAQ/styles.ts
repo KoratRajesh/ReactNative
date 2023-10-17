@@ -4,14 +4,15 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   extraQuery: {
     alignItems: 'center',
-    gap: 12,
-    marginBottom: 36,
-    marginTop: 24,
+    gap: dimensions[3],
+    marginBottom: dimensions[9],
+    marginTop: dimensions[6],
   },
   faqWrapper: {
     backgroundColor: colors.white,
     borderRadius: dimensions[3],
     gap: dimensions[4],
+    marginTop: dimensions[3],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[5],
   },
