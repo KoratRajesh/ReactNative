@@ -14,7 +14,7 @@ interface Props {
   selfUserId: number;
   avatarUrl: string;
   isDeletedChatroom?: boolean;
-  onRetry: () => void;
+  onRetry: () => Promise<void>;
 }
 
 interface UserSentMessageWithGestureProps extends UserSentMessageProps {

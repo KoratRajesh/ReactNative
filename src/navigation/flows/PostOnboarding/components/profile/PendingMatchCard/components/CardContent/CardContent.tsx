@@ -22,6 +22,7 @@ import ActionSection from '../ActionSection';
 import { SectionType } from '../../types';
 import { MatchSuggestionScreenNavigationProp } from '../../../../../screens/MatchSuggestion/types';
 import { useNavigation } from '@react-navigation/native';
+import { AnalyticsManager, EventEnum } from '@managers';
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
 };
@@ -62,7 +63,11 @@ const CardContent = ({
 
   const handleComplimentPress = useCallback(
     (section: SectionType) => {
-      console.log(indexToCompliment);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Add compliments',
+        properties: { section },
+      });
       navigation.navigate('Compliment', {
         section,
         index: indexToCompliment,
