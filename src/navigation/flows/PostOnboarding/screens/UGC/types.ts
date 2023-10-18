@@ -26,4 +26,5 @@ export type UGCScreenStackParamList = {
   };
   MemeProfile: { canGoBack: boolean };
   CategoryTags: undefined;
+  SpecificSeeds: undefined;
 };

@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[3],
     paddingVertical: dimensions[2],
   },
-  categoryList: { gap: dimensions[4] },
+  categoryList: { gap: dimensions[4], paddingBottom: 32 },
 });
 
 export default styles;
