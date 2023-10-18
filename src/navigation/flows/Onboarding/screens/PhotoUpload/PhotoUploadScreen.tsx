@@ -33,7 +33,7 @@ import { MenuSheetContent, PhotoPicker, PhotoRender } from './components';
 
 import { styles } from './styles';
 
-import { useUserDetailsMutation } from '@hooks';
+import { useFetchInitData, useUserDetailsMutation } from '@hooks';
 import { useSelectedGalleryPhotos } from './hooks';
 
 import type { Props, TransformedData } from './types';
@@ -46,6 +46,10 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
   const { isLoading, mutateAsync } = useUserDetailsMutation();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
+
+  const { data: isMovieTvMusicEnabledInOnboarding } = useFetchInitData({
+    select: (data) => data.isMovieTvMusicEnabledInOnboarding,
+  });
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
@@ -234,9 +238,13 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
       },
     });
     const profileImage = getProfilePhoto();
-    navigation.navigate('Schmoozer', {
-      profilePic: profileImage,
-    });
+    if (isMovieTvMusicEnabledInOnboarding) {
+      navigation.navigate('WatchlistPreferences');
+    } else {
+      navigation.navigate('Schmoozer', {
+        profilePic: profileImage,
+      });
+    }
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPictures,
       eventName: 'Pictures Continue Button',
