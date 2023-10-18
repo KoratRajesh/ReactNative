@@ -7,6 +7,7 @@ import {
 } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useChallengePhotoMutation, useCSChatRoomIdQuery } from '@hooks';
+import { useEffect, useState } from 'react';
 import { Alert, Dimensions, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,13 +17,18 @@ import { Props } from './types';
 
 const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   const navigateToCSChatRoom = () => {
+    setIsUnread(false);
     // navigat
     // navigation.navigate('');
     navigation.navigate('CustomerSupportChat');
   };
   const { bottom } = useSafeAreaInsets();
 
-  const { profilePics, canChallenge, onClickUploadPhoto } = route.params;
+  const [isUnread, setIsUnread] = useState(true);
+
+  const [isTooltipVisible, setIsTooltipVisible] = useState(false);
+
+  const { profilePics, canChallenge } = route.params;
 
   const { mutateAsync } = useChallengePhotoMutation({});
   const increaseProgress = useProfileProgress(
@@ -54,8 +60,16 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
     );
   };
 
+  useEffect(() => {
+    setTimeout(() => {
+      setIsTooltipVisible(true);
+    }, 5000);
+    setTimeout(() => {
+      setIsTooltipVisible(false);
+    }, 9000);
+  }, []);
+
   const onClickUpload = () => {
-    onClickUploadPhoto();
     navigation.goBack();
   };
 
@@ -86,6 +100,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
           variant="h3"
           style={{
             textAlign: 'center',
+            marginTop: 16,
           }}
         >
           {profilePics.length === 1
@@ -104,6 +119,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
         <View
           style={{
             width: '100%',
+            marginTop: 16,
           }}
         >
           <BaseButton
@@ -126,6 +142,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
             style={{
               backgroundColor: colors.blueL5,
               width: '100%',
+              marginTop: 16,
               // width: Dimensions.get('screen').width - 40,
               borderRadius: dimensions[3],
             }}
@@ -191,13 +208,41 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
       >
         <FastImage
           resizeMode="contain"
-          source={require('@images/common/schmooze-boo-button.webp')}
+          source={require('@images/Onboarding/boo-bubble-white.webp')}
           style={{
             flex: 1,
             height: dimensions[16],
           }}
         />
+        <Show when={isUnread}>
+          <View
+            style={{
+              position: 'absolute',
+              backgroundColor: colors.cinnabarRed,
+              borderWidth: 1.2,
+              borderColor: colors.white,
+              height: dimensions[3],
+              width: dimensions[3],
+              borderRadius: borderRadii['full'],
+              top: dimensions[1.5],
+              right: dimensions[1.5],
+            }}
+          />
+        </Show>
       </Pressable>
+      <Show when={isTooltipVisible}>
+        <FastImage
+          resizeMode="contain"
+          source={require('@images/Onboarding/talk-to-us-tooltip.webp')}
+          style={{
+            width: 100,
+            height: 50,
+            position: 'absolute',
+            bottom: dimensions[3] + bottom,
+            right: 68,
+          }}
+        />
+      </Show>
     </ScreenFrame>
   );
 };

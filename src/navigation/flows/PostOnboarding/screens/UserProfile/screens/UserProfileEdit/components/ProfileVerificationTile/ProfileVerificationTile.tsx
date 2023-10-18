@@ -24,7 +24,7 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
   const ctaText = {
     NA: 'Verify your profile',
     UNDER_REVIEW: 'Verification under review',
-    VERIFIED: 'Your profile is verified',
+    VERIFIED: 'You are verified',
     REJECTED: 'Verification failed',
     UNDER_REVIEW__FACE_NOT_MATCH: 'Under Review',
     UNDER_REVIEW__POSE_NOT_MATCH: 'Under Review',
@@ -112,7 +112,7 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
                 width: 28,
               }}
             />
-            <StyledText variant="b1-m">{ctaText[state]}</StyledText>
+            <StyledText variant="h4">{ctaText[state]}</StyledText>
             <View
               style={{
                 flexDirection: 'row',

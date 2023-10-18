@@ -25,7 +25,6 @@ import {
   OtherTGLocationsScreen,
   LocationBlockerScreen,
   ReactToMatchScreen,
-  RejectedPhotoBlocker,
   ComplimentScreen,
   MatchRizzScreen,
 } from './screens';
@@ -900,8 +899,11 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={ProfileVerificationScreen}
             name="ProfileVerification"
+            options={{
+              animation: 'slide_from_bottom',
+            }}
           />
-          <PostOnboardingFlowStack.Screen
+          {/* <PostOnboardingFlowStack.Screen
             component={RejectedPhotoBlocker}
             name="RejectedPhotoBlocker"
             options={{
@@ -910,7 +912,7 @@ const PostOnboardingFlow = () => {
               presentation: 'card',
               gestureEnabled: false,
             }}
-          />
+          /> */}
           <PostOnboardingFlowStack.Screen
             component={SharedScreen}
             name="Shared"

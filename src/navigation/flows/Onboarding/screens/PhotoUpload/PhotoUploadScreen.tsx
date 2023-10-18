@@ -1,5 +1,11 @@
 import { useRef, useState } from 'react';
-import { View } from 'react-native';
+import {
+  Alert,
+  Linking,
+  PermissionsAndroid,
+  Platform,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
@@ -40,6 +46,11 @@ import type { Props, TransformedData } from './types';
 import { UserMedia } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useProfileProgress } from '../../hooks';
+import { useCameraPermission } from 'react-native-vision-camera';
+import {
+  getPermissionsAsync,
+  requestPermissionsAsync,
+} from 'expo-media-library';
 
 const PhotoUploadScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -72,40 +83,133 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
       eventType: EventEnum.OnboardingPictures,
       eventName: 'Gallery Button',
     });
-    try {
-      const profilePic = await getProfilePicFromGallery();
-      bottomSheetRef.current?.close();
-      if (operation === 'ADD') {
-        await saveImageUriAndUpload(profilePic);
-      } else {
-        await uploadImageAndUpdate(profilePic);
+    let status;
+    if (Platform.OS === 'ios') {
+      const permission = await getPermissionsAsync();
+      status = permission.granted;
+    } else {
+      status = await PermissionsAndroid.check(
+        'android.permission.READ_MEDIA_IMAGES'
+      );
+    }
+
+    if (status) {
+      try {
+        const profilePic = await getProfilePicFromGallery();
+        bottomSheetRef.current?.close();
+        if (operation === 'ADD') {
+          await saveImageUriAndUpload(profilePic);
+        } else {
+          await uploadImageAndUpdate(profilePic);
+        }
+      } catch (error) {
+        Logger.error({
+          error: new Error('Failed to obtain profile pic', { cause: error }),
+        });
+        crashlytics().recordError(error);
       }
-    } catch (error) {
-      Logger.error({
-        error: new Error('Failed to obtain profile pic', { cause: error }),
-      });
-      crashlytics().recordError(error);
+    } else {
+      let status;
+      if (Platform.OS === 'ios') {
+        const permission = await requestPermissionsAsync();
+        status = permission.granted;
+      } else {
+        const permission = await PermissionsAndroid.request(
+          'android.permission.READ_MEDIA_IMAGES'
+        );
+        status = permission === 'granted';
+      }
+      if (status) {
+        try {
+          const profilePic = await getProfilePicFromGallery();
+          bottomSheetRef.current?.close();
+          if (operation === 'ADD') {
+            await saveImageUriAndUpload(profilePic);
+          } else {
+            await uploadImageAndUpdate(profilePic);
+          }
+        } catch (error) {
+          Logger.error({
+            error: new Error('Failed to obtain profile pic', { cause: error }),
+          });
+          crashlytics().recordError(error);
+        }
+      } else {
+        Alert.alert(
+          'This feature requires gallery access',
+          'In phone settings, tap Schmooze and turn on gallery access',
+          [
+            {
+              text: 'Not now',
+            },
+            {
+              text: 'Open Settings',
+              onPress: () => {
+                Linking.openSettings();
+              },
+            },
+          ]
+        );
+      }
     }
   };
+
+  const { hasPermission, requestPermission } = useCameraPermission();
 
   const cameraPress: () => void = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPictures,
       eventName: 'Camera Button',
     });
-    try {
-      const profilePic = await getProfilePicFromCamera();
-      bottomSheetRef.current?.close();
-      if (operation === 'ADD') {
-        await saveImageUriAndUpload(profilePic);
-      } else {
-        await uploadImageAndUpdate(profilePic);
+    if (hasPermission) {
+      try {
+        const profilePic = await getProfilePicFromCamera();
+        bottomSheetRef.current?.close();
+        if (operation === 'ADD') {
+          await saveImageUriAndUpload(profilePic);
+        } else {
+          await uploadImageAndUpdate(profilePic);
+        }
+      } catch (error) {
+        Logger.error({
+          error: new Error('Failed to obtain profile pic', { cause: error }),
+        });
+        crashlytics().recordError(error);
       }
-    } catch (error) {
-      Logger.error({
-        error: new Error('Failed to obtain profile pic', { cause: error }),
-      });
-      crashlytics().recordError(error);
+    } else {
+      const status = await requestPermission();
+      if (!status) {
+        Alert.alert(
+          'This feature requires camera access',
+          'In phone settings, tap Schmooze and turn on camera',
+          [
+            {
+              text: 'Not now',
+            },
+            {
+              text: 'Open Settings',
+              onPress: () => {
+                Linking.openSettings();
+              },
+            },
+          ]
+        );
+      } else {
+        try {
+          const profilePic = await getProfilePicFromCamera();
+          bottomSheetRef.current?.close();
+          if (operation === 'ADD') {
+            await saveImageUriAndUpload(profilePic);
+          } else {
+            await uploadImageAndUpdate(profilePic);
+          }
+        } catch (error) {
+          Logger.error({
+            error: new Error('Failed to obtain profile pic', { cause: error }),
+          });
+          crashlytics().recordError(error);
+        }
+      }
     }
   };
 
@@ -218,10 +322,6 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     (state) => state.increaseProgress
   );
 
-  const onClickRejectedUploadPhoto = () => {
-    bottomSheetRef.current?.present();
-  };
-
   const onSubmit = async () => {
     const imagesArray = await getSelectedPhotosArray();
     if (imagesArray.length <= 0) {
@@ -236,7 +336,6 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
         canChallenge:
           response.data.human_face_review_state === 'PARTIAL_HUMAN_FACE',
         profilePics: imageMap.map((im) => im.photoUrl),
-        onClickUploadPhoto: onClickRejectedUploadPhoto,
       });
     } else {
       AnalyticsManager.logEvent({

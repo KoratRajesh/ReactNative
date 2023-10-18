@@ -3,32 +3,77 @@ import { borderRadii, colors } from '@foundation';
 import { useVerificationPoseQuery } from '@hooks';
 import { useIsFocused } from '@react-navigation/native';
 import { convertBase100ToHex } from '@utils';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import {
   View,
   StyleSheet,
   Dimensions,
   Pressable,
-  Platform,
+  ActivityIndicator,
 } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { Camera, useCameraDevice } from 'react-native-vision-camera';
+import { Camera, CameraType } from 'react-native-camera-kit';
 import { Props } from './types';
 
 const PoseCameraVerificationScreen = ({ navigation }: Props) => {
-  const device = useCameraDevice('front');
   const ref = useRef<Camera>(null);
+
+  const [loading, setLoading] = useState(false);
 
   const isFocused = useIsFocused();
   const { data } = useVerificationPoseQuery({});
+
   const takePhoto = async () => {
-    const photo = await ref.current?.takePhoto();
+    setLoading(true);
+    const photo = await ref.current.capture();
+    setLoading(false);
+    console.log(photo);
     if (!photo) return;
-    navigation.navigate('PhotoConfirmation', {
-      photoPath:
-        Platform.OS === 'android' ? 'file://' + photo.path : photo.path,
+
+    // const angleToRotate =
+    //   photo.orientation === 'landscape-left'
+    //     ? 90
+    //     : photo.orientation === 'landscape-right'
+    //     ? -90
+    //     : 0;
+    navigation.replace('PhotoConfirmation', {
+      photoPath: photo.uri,
       isRejectedPose: false,
     });
+    setLoading(false);
+    // if (photo.orientation !== 'portrait') {
+    //   navigation.navigate('PhotoConfirmation', {
+    //     photoPath:
+    //       Platform.OS === 'android' ? 'file://' + photo.path : photo.path,
+    //     isRejectedPose: false,
+    //   });
+    // } else {
+    //   ImageResizer.createResizedImage(
+    //     photo.path,
+    //     photo.width,
+    //     photo.height,
+    //     'PNG',
+    //     1,
+    //     angleToRotate
+    //   )
+    //     .then((response) => {
+    //       navigation.navigate('PhotoConfirmation', {
+    //         photoPath:
+    //           Platform.OS === 'android'
+    //             ? 'file://' + response.path
+    //             : photo.path,
+    //         isRejectedPose: false,
+    //       });
+    //       // response.uri is the URI of the new image that can now be displayed, uploaded...
+    //       // response.path is the path of the new image
+    //       // response.name is the name of the new image with the extension
+    //       // response.size is the size of the new image
+    //     })
+    //     .catch((err) => {
+    //       // Oops, something went wrong. Check that the filename is correct and
+    //       // inspect err to get more details.
+    //     });
+    // }
   };
 
   return (
@@ -41,9 +86,8 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
         <Show when={isFocused}>
           <Camera
             ref={ref}
-            isActive
-            photo
-            device={device!}
+            cameraType={CameraType.Front}
+            shutterPhotoSound={false}
             style={StyleSheet.absoluteFillObject}
           />
         </Show>
@@ -92,24 +136,41 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
             borderRadius: borderRadii['sm'],
           }}
         />
-        <Pressable
-          style={{
-            height: 52,
-            width: 52,
-            position: 'absolute',
-            left: Dimensions.get('screen').width / 2 - 26,
-            top: 56,
-          }}
-          onPress={takePhoto}
+        <Show
+          when={!loading}
+          fallback={
+            <View
+              style={{
+                height: 52,
+                width: 52,
+                position: 'absolute',
+                left: Dimensions.get('screen').width / 2 - 26,
+                top: 56,
+              }}
+            >
+              <ActivityIndicator />
+            </View>
+          }
         >
-          <FastImage
-            source={require('@images/profile-verification-screen/shutter.webp')}
+          <Pressable
             style={{
               height: 52,
               width: 52,
+              position: 'absolute',
+              left: Dimensions.get('screen').width / 2 - 26,
+              top: 56,
             }}
-          />
-        </Pressable>
+            onPress={takePhoto}
+          >
+            <FastImage
+              source={require('@images/profile-verification-screen/shutter.webp')}
+              style={{
+                height: 52,
+                width: 52,
+              }}
+            />
+          </Pressable>
+        </Show>
       </View>
     </ScreenFrame>
   );

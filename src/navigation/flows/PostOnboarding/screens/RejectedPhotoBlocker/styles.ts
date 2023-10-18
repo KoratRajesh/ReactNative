@@ -7,10 +7,10 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     backgroundColor: colors.paleBlue,
     borderRadius: 12,
-    gap: dimensions[4],
+    gap: dimensions[3],
     justifyContent: 'center',
     padding: dimensions[5],
-    top: 100,
+    top: Dimensions.get('screen').height / 4,
     width: Dimensions.get('screen').width - 40,
   },
   csButton: {

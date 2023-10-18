@@ -40,8 +40,6 @@ export type OnboardingFlowStackParamList = {
   RejectedPhotoUpload: {
     profilePics: string[];
     canChallenge: boolean;
-
-    onClickUploadPhoto: () => void;
   };
   CustomerSupportChat: undefined;
 };

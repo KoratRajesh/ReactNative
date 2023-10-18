@@ -1,7 +1,7 @@
 import { uploadImageToCloudinary } from '@api';
 import {
-  BackIcon,
   BaseButton,
+  CrossIcon,
   IconButton,
   RestoreIcon,
   ScreenFrame,
@@ -21,9 +21,11 @@ import { UserProfile } from '@types';
 import { convertBase100ToHex, QueryKeyGenerator } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
 import { useState } from 'react';
-import { FlatList, Modal, Pressable, View } from 'react-native';
+import { Alert, FlatList, Linking, Modal, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCameraPermission } from 'react-native-vision-camera';
+
 import styles from './styles';
 import { Props } from './types';
 
@@ -35,7 +37,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   };
 
   const { data: profile } = useUserDetailsQuery();
-
+  const { hasPermission, requestPermission } = useCameraPermission();
   const { mutateAsync } = useVerificationPoseMutation({});
 
   const [loading, setLoading] = useState(false);
@@ -66,7 +68,30 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
 
   const onSubmit = async () => {
     if (isRejectedPose) {
-      navigation.replace('PoseCameraVerification');
+      if (!hasPermission) {
+        const status = await requestPermission();
+        if (!status) {
+          Alert.alert(
+            'This feature requires camera access',
+            'In phone settings, tap Schmooze and turn on camera',
+            [
+              {
+                text: 'Not now',
+              },
+              {
+                text: 'Open Settings',
+                onPress: () => {
+                  Linking.openSettings();
+                },
+              },
+            ]
+          );
+        } else {
+          navigation.replace('PoseCameraVerification');
+        }
+      } else {
+        navigation.replace('PoseCameraVerification');
+      }
     } else {
       setLoading(true);
       const url = await uploadImageToCloudinary({
@@ -81,8 +106,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       const { routes } = navigation.getState();
 
       navigation.pop();
-      navigation.pop();
-      if (routes.length > 2) {
+      if (routes.length > 1) {
         navigation.pop();
       }
       if (
@@ -117,7 +141,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
         <View style={styles.header}>
           <IconButton
             colorScheme="white"
-            icon={<BackIcon color={colors.blueTypo} size={dimensions[4]} />}
+            icon={<CrossIcon color={colors.blueTypo} size={dimensions[4]} />}
             size="md"
             onPress={navigateToPreviousScreen}
           />
@@ -246,7 +270,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
                 iconPosition={'right'}
                 label="Retake my photo"
                 onPress={() => {
-                  navigation.goBack();
+                  navigation.replace('PoseCameraVerification');
                 }}
               />
             </View>

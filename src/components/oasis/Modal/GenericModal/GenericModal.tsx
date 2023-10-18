@@ -1,5 +1,5 @@
 import StyledText from '@components/oasis/StyledText';
-import { Pressable, View } from 'react-native';
+import { Dimensions, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import styles from './styles';
 import { BaseButton } from '@components/oasis/Button';
@@ -45,9 +45,9 @@ const GenericModal = ({
           <FastImage
             source={{ uri: imageSource }}
             style={{
-              height: 124,
-              width: 124,
-              borderRadius: 62,
+              height: 160,
+              width: 160,
+              borderRadius: 80,
             }}
           />
         </Show>
@@ -64,6 +64,16 @@ const GenericModal = ({
             {description}
           </StyledText>
         </Show>
+        <FastImage
+          source={require('@images/profile-verification-screen/warning.webp')}
+          style={{
+            height: 40,
+            width: 40,
+            position: 'absolute',
+            top: 180,
+            left: Dimensions.get('screen').width / 2,
+          }}
+        />
         <Show when={!!buttonText}>
           <View
             style={{

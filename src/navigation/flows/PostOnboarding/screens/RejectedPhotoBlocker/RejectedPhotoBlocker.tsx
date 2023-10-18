@@ -10,21 +10,25 @@ import { useChallengePhotoMutation, useUserDetailsQuery } from '@hooks';
 import { useQueryClient } from '@providers';
 import { UserProfile } from '@types';
 import { QueryKeyGenerator } from '@utils';
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import styles from './styles';
-import { Props } from './types';
 
-const RejectedPhotoBlocker = ({ navigation }: Props) => {
+const RejectedPhotoBlocker = ({
+  onClickChallengeDismiss,
+  onClickCustomerSupport,
+  onClickUploadCallback,
+}) => {
   const navigateToCSChatRoom = () => {
     // navigat
     // navigation.navigate('');
-    navigation.navigate('ChatMessages', {
-      screen: 'CSChatMessagesList',
-    });
+    // navigation.navigate('ChatMessages', {
+    //   screen: 'CSChatMessagesList',
+    // });
+    onClickCustomerSupport();
   };
 
   const { data: user } = useUserDetailsQuery();
@@ -37,21 +41,21 @@ const RejectedPhotoBlocker = ({ navigation }: Props) => {
 
   const canGoBackRef = useRef(false);
 
-  useEffect(
-    () =>
-      navigation.addListener('beforeRemove', (e) => {
-        // Prevent default behavior of leaving the screen
+  // useEffect(
+  //   () =>
+  //     navigation.addListener('beforeRemove', (e) => {
+  //       // Prevent default behavior of leaving the screen
 
-        if (
-          (e.data.action.type === 'GO_BACK' || e.data.action.type === 'POP') &&
-          !canGoBackRef.current
-        )
-          e.preventDefault();
+  //       if (
+  //         (e.data.action.type === 'GO_BACK' || e.data.action.type === 'POP') &&
+  //         !canGoBackRef.current
+  //       )
+  //         e.preventDefault();
 
-        // Prompt the user before leaving the screen
-      }),
-    [navigation]
-  );
+  //       // Prompt the user before leaving the screen
+  //     }),
+  //   [navigation]
+  // );
 
   const onClickChallenge = () => {
     Alert.alert(
@@ -78,7 +82,7 @@ const RejectedPhotoBlocker = ({ navigation }: Props) => {
               }
             );
             canGoBackRef.current = true;
-            navigation.goBack();
+            onClickChallengeDismiss();
             // navigation.navigate('Schmoozer', {
             //   profilePic: profilePics[0],
             // });
@@ -91,9 +95,10 @@ const RejectedPhotoBlocker = ({ navigation }: Props) => {
   const onClickUpload = () => {
     // onClickUploadPhoto();
     // navigation.goBack();
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileEdit',
-    });
+    // navigation.navigate('UserProfile', {
+    //   screen: 'UserProfileEdit',
+    // });
+    onClickUploadCallback();
   };
 
   return (
@@ -117,6 +122,7 @@ const RejectedPhotoBlocker = ({ navigation }: Props) => {
           variant="h3"
           style={{
             textAlign: 'center',
+            marginTop: 16,
           }}
         >
           {user?.userMedia.length === 1
@@ -135,6 +141,7 @@ const RejectedPhotoBlocker = ({ navigation }: Props) => {
         <View
           style={{
             width: '100%',
+            marginTop: 16,
           }}
         >
           <BaseButton
@@ -148,6 +155,7 @@ const RejectedPhotoBlocker = ({ navigation }: Props) => {
             style={{
               height: 1.2,
               width: '100%',
+              marginTop: 16,
               backgroundColor: colors.dividerColor,
             }}
           />
@@ -155,6 +163,7 @@ const RejectedPhotoBlocker = ({ navigation }: Props) => {
         <Show when={canChallenge}>
           <View
             style={{
+              marginTop: 16,
               backgroundColor: colors.blueL5,
               width: '100%',
               // width: Dimensions.get('screen').width - 40,
@@ -213,7 +222,7 @@ const RejectedPhotoBlocker = ({ navigation }: Props) => {
       >
         <FastImage
           resizeMode="contain"
-          source={require('@images/common/schmooze-boo-button.webp')}
+          source={require('@images/Onboarding/boo-bubble-white.webp')}
           style={{
             flex: 1,
             height: dimensions[16],

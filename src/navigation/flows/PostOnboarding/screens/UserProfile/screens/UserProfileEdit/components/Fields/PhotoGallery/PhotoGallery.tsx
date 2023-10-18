@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, View } from 'react-native';
+import {
+  Alert,
+  Linking,
+  Modal,
+  PermissionsAndroid,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
 
 import * as Crypto from 'expo-crypto';
 
@@ -31,7 +39,11 @@ import { SubmitProps } from './types';
 import { PhotoTile } from './Components';
 import SectionHeader from '../../SectionHeader';
 import { AnalyticsManager, EventEnum } from '@managers';
-
+import { useCameraPermission } from 'react-native-vision-camera';
+import {
+  getPermissionsAsync,
+  requestPermissionsAsync,
+} from 'expo-media-library';
 const PhotoGallery = () => {
   const { mutateAsync } = useUserMediaMutation({});
 
@@ -41,6 +53,8 @@ const PhotoGallery = () => {
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],
   });
+
+  const { hasPermission, requestPermission } = useCameraPermission();
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
@@ -78,18 +92,71 @@ const PhotoGallery = () => {
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Gallery Button',
     });
-    try {
-      const profilePic = await getProfilePicFromGallery();
-      bottomSheetRef.current?.close();
-      if (operation === 'ADD') {
-        await saveImageUriAndUpload(profilePic);
-      } else {
-        await uploadImageAndUpdate(profilePic);
+    let status;
+    if (Platform.OS === 'ios') {
+      const permission = await getPermissionsAsync();
+      status = permission.granted;
+    } else {
+      status = await PermissionsAndroid.check(
+        'android.permission.READ_MEDIA_IMAGES'
+      );
+    }
+    if (status) {
+      try {
+        const profilePic = await getProfilePicFromGallery();
+        bottomSheetRef.current?.close();
+        if (operation === 'ADD') {
+          await saveImageUriAndUpload(profilePic);
+        } else {
+          await uploadImageAndUpdate(profilePic);
+        }
+      } catch (error) {
+        Logger.error({
+          error: new Error('Failed to obtain profile pic', { cause: error }),
+        });
       }
-    } catch (error) {
-      Logger.error({
-        error: new Error('Failed to obtain profile pic', { cause: error }),
-      });
+    } else {
+      let status;
+      if (Platform.OS === 'ios') {
+        const permission = await requestPermissionsAsync();
+        status = permission.granted;
+      } else {
+        const permission = await PermissionsAndroid.request(
+          'android.permission.READ_MEDIA_IMAGES'
+        );
+        status = permission === 'granted';
+      }
+      if (status) {
+        try {
+          const profilePic = await getProfilePicFromGallery();
+          bottomSheetRef.current?.close();
+          if (operation === 'ADD') {
+            await saveImageUriAndUpload(profilePic);
+          } else {
+            await uploadImageAndUpdate(profilePic);
+          }
+        } catch (error) {
+          Logger.error({
+            error: new Error('Failed to obtain profile pic', { cause: error }),
+          });
+        }
+      } else {
+        Alert.alert(
+          'This feature requires gallery access',
+          'In phone settings, tap Schmooze and turn on gallery access',
+          [
+            {
+              text: 'Not now',
+            },
+            {
+              text: 'Open Settings',
+              onPress: () => {
+                Linking.openSettings();
+              },
+            },
+          ]
+        );
+      }
     }
   };
 
@@ -98,18 +165,53 @@ const PhotoGallery = () => {
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Camera Button',
     });
-    try {
-      const profilePic = await getProfilePicFromCamera();
-      bottomSheetRef.current?.close();
-      if (operation === 'ADD') {
-        await saveImageUriAndUpload(profilePic);
-      } else {
-        await uploadImageAndUpdate(profilePic);
+    if (hasPermission) {
+      try {
+        const profilePic = await getProfilePicFromCamera();
+        bottomSheetRef.current?.close();
+        if (operation === 'ADD') {
+          await saveImageUriAndUpload(profilePic);
+        } else {
+          await uploadImageAndUpdate(profilePic);
+        }
+      } catch (error) {
+        Logger.error({
+          error: new Error('Failed to obtain profile pic', { cause: error }),
+        });
       }
-    } catch (error) {
-      Logger.error({
-        error: new Error('Failed to obtain profile pic', { cause: error }),
-      });
+    } else {
+      const status = await requestPermission();
+      if (!status) {
+        Alert.alert(
+          'This feature requires camera access',
+          'In phone settings, tap Schmooze and turn on camera',
+          [
+            {
+              text: 'Not now',
+            },
+            {
+              text: 'Open Settings',
+              onPress: () => {
+                Linking.openSettings();
+              },
+            },
+          ]
+        );
+      } else {
+        try {
+          const profilePic = await getProfilePicFromCamera();
+          bottomSheetRef.current?.close();
+          if (operation === 'ADD') {
+            await saveImageUriAndUpload(profilePic);
+          } else {
+            await uploadImageAndUpdate(profilePic);
+          }
+        } catch (error) {
+          Logger.error({
+            error: new Error('Failed to obtain profile pic', { cause: error }),
+          });
+        }
+      }
     }
   };
 

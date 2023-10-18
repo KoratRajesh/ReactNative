@@ -10,9 +10,8 @@ import {
   PoseVerificationInstructionsScreen,
 } from './screens';
 
-import navigatorOptions from '../../../navigatorOptions';
-
 import type { ProfileVerificationScreenStackParamList } from './types';
+import { Platform } from 'react-native';
 
 const ProfileVerificationScreenStack =
   createNativeStackNavigator<ProfileVerificationScreenStackParamList>();
@@ -21,7 +20,13 @@ const ProfileVerificationScreen = () => {
   return (
     <ProfileVerificationScreenStack.Navigator
       initialRouteName="PoseVerificationInstructions"
-      screenOptions={navigatorOptions}
+      screenOptions={{
+        headerShown: false,
+
+        orientation: 'portrait',
+        freezeOnBlur: true,
+        animationDuration: Platform.OS === 'ios' ? 300 : 0,
+      }}
     >
       <ProfileVerificationScreenStack.Screen
         component={PoseCameraVerificationScreen}
@@ -34,7 +39,11 @@ const ProfileVerificationScreen = () => {
       <ProfileVerificationScreenStack.Screen
         component={PhotoConfirmationScreen}
         name="PhotoConfirmation"
-        options={{ animation: 'slide_from_bottom' }}
+        options={{
+          animation: 'slide_from_bottom',
+          animationDuration: 300,
+          presentation: 'containedModal',
+        }}
       />
       <ProfileVerificationScreenStack.Screen
         component={PoseCameraVerificationScreen}
