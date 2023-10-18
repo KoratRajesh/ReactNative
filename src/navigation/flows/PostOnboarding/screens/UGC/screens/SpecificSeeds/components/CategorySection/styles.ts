@@ -20,6 +20,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[3],
   },
+  seedsSection: {
+    backgroundColor: colors.white,
+    borderBottomLeftRadius: dimensions[2],
+    borderBottomRightRadius: dimensions[2],
+    borderColor: colors.dGray,
+    borderWidth: 0.5,
+    elevation: 5,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: dimensions[3],
+    paddingBottom: dimensions[5],
+    paddingHorizontal: dimensions[4],
+    paddingTop: dimensions[4],
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.8,
+    shadowRadius: 2,
+  },
 });
 
 export default styles;

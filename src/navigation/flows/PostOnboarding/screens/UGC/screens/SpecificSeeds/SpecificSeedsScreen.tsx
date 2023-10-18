@@ -20,11 +20,12 @@ const SpecificSeedsScreen = ({ navigation }: Props) => {
       <View style={[styles.wrapper, wrapperStyles]}>
         <Header onPressNext={onPressNext} />
         <ScrollView
-          contentContainerStyle={{ marginTop: 8, gap: 28 }}
+          contentContainerStyle={{ marginTop: 8, gap: 28, paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
         >
           <MemeInfo imageUri="https://source.unsplash.com/random" />
           <View style={{ gap: 24 }}>
+            <CategorySection />
             <CategorySection />
           </View>
         </ScrollView>
