@@ -87,7 +87,7 @@ const AddTag = ({ navigation, route }: Props) => {
     toggleIsSelected,
     isDataPublishable,
     removeSearchTag,
-    addSearchTag,
+    // addSearchTag,
     addMeme,
     removeMeme,
     getMemeData,
@@ -130,12 +130,13 @@ const AddTag = ({ navigation, route }: Props) => {
   };
 
   const navigateToSearchScreen = () => {
-    navigation.navigate('SearchTag', {
-      tags: currentMeme.searchTags,
-      onAddCallback: (tags) => {
-        addSearchTag(currentMeme.uuid, tags);
-      },
-    });
+    // navigation.navigate('SearchTag', {
+    //   tags: currentMeme.searchTags,
+    //   onAddCallback: (tags) => {
+    //     addSearchTag(currentMeme.uuid, tags);
+    //   },
+    // });
+    navigation.navigate('CategoryTags');
   };
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
