@@ -6,7 +6,7 @@ import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import RenderHTML from 'react-native-render-html';
 import styles from './styles';
-import Animated, { FadeInUp } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 const systemFont =
   Platform.OS === 'ios' ? [GTMaruFont.Medium] : [GTMaruFont.Medium];
@@ -54,7 +54,7 @@ const Accordian = ({ title, body }: Props) => {
       </Pressable>
       <Show when={expanded}>
         <Animated.View
-          entering={FadeInUp}
+          entering={FadeIn.duration(250)}
           style={{ backgroundColor: colors.white }}
         >
           <RenderHTML
