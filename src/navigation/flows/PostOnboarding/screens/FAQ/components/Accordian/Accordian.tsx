@@ -1,25 +1,15 @@
 import { ArrowIcon, Show, StyledText } from '@components';
 import { GTMaruFont, colors } from '@foundation';
 import { useState } from 'react';
-import {
-  View,
-  Pressable,
-  Platform,
-  Dimensions,
-  UIManager,
-  LayoutAnimation,
-} from 'react-native';
+import { View, Pressable, Platform, Dimensions } from 'react-native';
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import RenderHTML from 'react-native-render-html';
 import styles from './styles';
+import Animated, { FadeInUp } from 'react-native-reanimated';
 
 const systemFont =
   Platform.OS === 'ios' ? [GTMaruFont.Medium] : [GTMaruFont.Medium];
-
-if (Platform.OS === 'android') {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
-}
 
 const Accordian = ({ title, body }: Props) => {
   const [expanded, setExpanded] = useState(false);
@@ -34,7 +24,6 @@ const Accordian = ({ title, body }: Props) => {
   };
 
   const toggleExpand = () => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setExpanded(!expanded);
     if (expanded) {
       setDegrees(90);
@@ -64,8 +53,10 @@ const Accordian = ({ title, body }: Props) => {
         </View>
       </Pressable>
       <Show when={expanded}>
-        <View style={{ backgroundColor: colors.white }}>
-          {/* <StyledText style={styles.text}>{body}</StyledText> */}
+        <Animated.View
+          entering={FadeInUp}
+          style={{ backgroundColor: colors.white }}
+        >
           <RenderHTML
             baseStyle={{ color: colors.onyx }}
             contentWidth={Dimensions.get('screen').width}
@@ -78,7 +69,7 @@ const Accordian = ({ title, body }: Props) => {
               li: { fontFamily: GTMaruFont.Medium, margin: 4 },
             }}
           />
-        </View>
+        </Animated.View>
       </Show>
     </View>
   );
