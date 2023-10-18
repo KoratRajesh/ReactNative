@@ -10,7 +10,7 @@ import { ProfileProgressBar } from '../../components';
 
 import { styles } from './styles';
 import type { Props, RenderProfessions } from './types';
-import { useFetchInitData, useUserDetailsMutation } from '@hooks';
+import { useUserDetailsMutation } from '@hooks';
 import { useProfileProgress } from '../../hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
@@ -21,10 +21,6 @@ const renderProfessions: RenderProfessions = [
 
 const ProfessionScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
-
-  const { data: isMovieTvMusicEnabledInOnboarding } = useFetchInitData({
-    select: (data) => data.isMovieTvMusicEnabledInOnboarding,
-  });
 
   const { isLoading, mutateAsync } = useUserDetailsMutation();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
@@ -68,9 +64,7 @@ const ProfessionScreen = ({ navigation }: Props) => {
       ...basicDetails,
     });
 
-    navigation.navigate(
-      isMovieTvMusicEnabledInOnboarding ? 'WatchlistPreferences' : 'PhotoUpload'
-    );
+    navigation.navigate('PhotoUpload');
 
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingProfession,

@@ -15,6 +15,7 @@ import { useRef, useState } from 'react';
 import { ArtistPreferenceForm } from '@navigation/flows/PostOnboarding/components/ArtistPreferenceForm';
 import { ArtistPreferenceRef } from '@navigation/flows/PostOnboarding/components/ArtistPreferenceForm/types';
 import SearchTermProvider from './providers/SearchTermValueContext';
+import { useUserDetailsQuery } from '@hooks';
 
 const ArtistPreferencesScreen = ({ navigation }: Props) => {
   const artistRef = useRef<ArtistPreferenceRef>(null);
@@ -22,6 +23,9 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
   const [loading, setLoading] = useState(false);
   const [watchlistLength, setWatchlistLength] = useState(0);
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
+  const { data: firstImage } = useUserDetailsQuery({
+    select: (data) => data.userMedia[0],
+  });
 
   const increaseProgress = useProfileProgress(
     (progress) => progress.increaseProgress
@@ -30,7 +34,9 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
   const onUploadSuccess = () => {
     console.log('upload success');
     increaseProgress();
-    navigation.navigate('PhotoUpload');
+    navigation.navigate('Schmoozer', {
+      profilePic: firstImage?.photoUrl ?? '',
+    });
     setLoading(false);
   };
   const handleCountChange = (mapSize: number) => {
