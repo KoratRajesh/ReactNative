@@ -2,7 +2,7 @@ import { ScreenFrame } from '@components';
 import { colors, dimensions } from '@foundation';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Header } from './components';
+import { CategorySection, Header } from './components';
 import { Props } from './types';
 import styles from './styles';
 import { MemeInfo } from './components';
@@ -24,7 +24,9 @@ const SpecificSeedsScreen = ({ navigation }: Props) => {
           showsVerticalScrollIndicator={false}
         >
           <MemeInfo imageUri="https://source.unsplash.com/random" />
-          <View style={{ gap: 24 }}>{/* <CategorySection  */}</View>
+          <View style={{ gap: 24 }}>
+            <CategorySection />
+          </View>
         </ScrollView>
       </View>
     </ScreenFrame>
