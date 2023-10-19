@@ -6,15 +6,16 @@ import { colors, dimensions } from '@foundation';
 import { Props } from './types';
 
 const CategorySection = ({ category }: Props) => {
-  const renderTags = category.groups.map((tag) => (
-    <Chip
-      key={tag.id}
-      isSelected
-      icon={<CrossIcon />}
-      label={tag.name}
-      onIconPress={() => console.log('remove tag icon')}
-    />
-  ));
+  const renderTags = category.groups.map((tag) => {
+    return (
+      <Chip
+        key={tag.id}
+        isSelected={false}
+        label={tag.name}
+        onIconPress={() => console.log('remove tag icon')}
+      />
+    );
+  });
   return (
     <View>
       <View style={styles.header}>

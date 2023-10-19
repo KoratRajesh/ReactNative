@@ -7,3 +7,5 @@ export type Props = CompositeScreenProps<
   NativeStackScreenProps<UGCScreenStackParamList, 'SpecificSeeds'>,
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
+
+export type SpecificSeedsNavigationProp = Props['navigation'];

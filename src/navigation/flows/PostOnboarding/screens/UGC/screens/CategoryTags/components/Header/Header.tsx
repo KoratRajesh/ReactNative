@@ -5,8 +5,16 @@ import styles from './styles';
 import { Props } from './types';
 import { UgcTagContext } from '../../../../providers';
 import { useContext } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { CategorySeedNavigationProp } from '../../types';
 
 const Header = ({ onPressNext }: Props) => {
+  const navigation = useNavigation<CategorySeedNavigationProp>();
+  const navigateToPrevScreen = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
   const selectedCategories = useContext(UgcTagContext);
   return (
     <View style={styles.wrapper}>
@@ -14,6 +22,7 @@ const Header = ({ onPressNext }: Props) => {
         icon={
           <BackWithShaftIcon color={colors.steelBlue} size={dimensions[4]} />
         }
+        onPress={navigateToPrevScreen}
       />
       <BaseButton
         label="Next"
