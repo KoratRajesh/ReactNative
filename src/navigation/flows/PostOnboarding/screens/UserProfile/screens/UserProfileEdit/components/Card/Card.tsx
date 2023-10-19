@@ -3,7 +3,7 @@ import { Modal, View, Text, Pressable, Linking } from 'react-native';
 
 import Animated from 'react-native-reanimated';
 
-import { BaseButton, GenericModal, StyledText } from '@components';
+import { BaseButton, GenericModal, Show, StyledText } from '@components';
 import {
   BingeListField,
   FieldRef,
@@ -146,26 +146,32 @@ const Card = ({
 
         <View style={styles.formWrapper}>
           <PhotoGallery />
-          <ProfileVerificationTile
-            onPress={() => {
-              if (user?.hasAnySuccessfulProfileVerification) {
-                setShowRejectedModal(true);
-              } else if (!!config && !config.verificationDisclaimerShown) {
-                setIsDisclaimerModalOpen(true);
-                mutate({ verificationDisclaimerShown: true });
-              } else if (
-                user?.verificationState === 'REJECTED__POSE_NOT_MATCH'
-              ) {
-                routeToRejectedPose();
-              } else if (
-                user?.verificationState === 'REJECTED__FACE_NOT_MATCH'
-              ) {
-                setShowRejectedModal(true);
-              } else {
-                routeToProfileVerification();
-              }
-            }}
-          />
+          <Show
+            when={['APPROVED', 'UNDER_REVIEW', 'CHALLENGED'].includes(
+              user?.humanFaceReviewState ?? 'NA'
+            )}
+          >
+            <ProfileVerificationTile
+              onPress={() => {
+                if (user?.hasAnySuccessfulProfileVerification) {
+                  setShowRejectedModal(true);
+                } else if (!!config && !config.verificationDisclaimerShown) {
+                  setIsDisclaimerModalOpen(true);
+                  mutate({ verificationDisclaimerShown: true });
+                } else if (
+                  user?.verificationState === 'REJECTED__POSE_NOT_MATCH'
+                ) {
+                  routeToRejectedPose();
+                } else if (
+                  user?.verificationState === 'REJECTED__FACE_NOT_MATCH'
+                ) {
+                  setShowRejectedModal(true);
+                } else {
+                  routeToProfileVerification();
+                }
+              }}
+            />
+          </Show>
           <View style={styles.sectionDivider} />
           <StyledText variant="h4">Basic details</StyledText>
           <View style={styles.primaryDetailsWrapper}>

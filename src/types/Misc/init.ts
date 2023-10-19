@@ -29,6 +29,7 @@ interface Init_Raw {
     artists: ArtistRaw[];
     watchlist: WatchlistItemRaw[];
   };
+  match_user_count: string;
 }
 interface Options {
   [key: string]: boolean;

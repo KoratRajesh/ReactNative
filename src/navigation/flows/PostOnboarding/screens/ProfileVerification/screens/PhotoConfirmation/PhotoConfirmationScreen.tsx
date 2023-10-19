@@ -229,6 +229,8 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
               width: '50%',
               aspectRatio: 0.75,
               borderRadius: 12,
+              borderWidth: 2.4,
+              borderColor: colors.tidalGreen,
             }}
           >
             {isRejectedPose ? (

@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     gap: dimensions[3],
     marginHorizontal: 20,
-    padding: 20,
+    padding: 16,
     width: '100%',
   },
   poseImage: {

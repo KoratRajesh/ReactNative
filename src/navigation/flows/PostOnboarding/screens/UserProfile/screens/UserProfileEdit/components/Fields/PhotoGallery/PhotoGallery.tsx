@@ -31,9 +31,10 @@ import {
   getProfilePicFromCamera,
   getProfilePicFromGallery,
   Logger,
+  QueryKeyGenerator,
 } from '@utils';
 
-import { UserMedia } from '@types';
+import { UserMedia, UserProfile } from '@types';
 import { styles } from './styles';
 import { SubmitProps } from './types';
 import { PhotoTile } from './Components';
@@ -44,6 +45,7 @@ import {
   getPermissionsAsync,
   requestPermissionsAsync,
 } from 'expo-media-library';
+import { useQueryClient } from '@providers';
 
 const PhotoGallery = () => {
   const { mutateAsync } = useUserMediaMutation({});
@@ -54,12 +56,15 @@ const PhotoGallery = () => {
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],
   });
-
+  const { data: faceReviewState } = useUserDetailsQuery({
+    select: (data) => data.humanFaceReviewState,
+    notifyOnChangeProps: ['data'],
+  });
   const { hasPermission, requestPermission } = useCameraPermission();
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
-
+  const client = useQueryClient();
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
 
@@ -331,7 +336,23 @@ const PhotoGallery = () => {
     setIsLoading(true);
     await mutateAsync({ userMedia: isUpdate ? updateImageMap : imageMap });
     setIsLoading(false);
-    refetch();
+    await refetch();
+    console.log(faceReviewState);
+    if (
+      faceReviewState === 'NO_HUMAN_FACE' ||
+      faceReviewState === 'PARTIAL_HUMAN_FACE' ||
+      faceReviewState === 'REJECTED'
+    ) {
+      client.setQueryData(
+        QueryKeyGenerator.SelfUser(),
+        (profile: UserProfile) => {
+          return {
+            ...profile,
+            showBadPhotoBlocker: true,
+          };
+        }
+      );
+    }
   };
 
   return (

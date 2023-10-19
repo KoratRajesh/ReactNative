@@ -43,6 +43,7 @@ import { UserProfile } from '@types';
 import Animated from 'react-native-reanimated';
 
 import { default as RNToast } from 'react-native-toast-message';
+import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
 
 const BOTTOM_SHEEET_BG = '#CDE7F9';
 
@@ -52,6 +53,8 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
     paddingBottom: 0,
     paddingTop: Math.max(top, dimensions[12]),
   };
+
+  const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
 
   const [isEarlyUserModalOpen, setIsEarlyUserModalOpen] = useState(false);
 
@@ -149,6 +152,15 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
         return {
           ...prev,
           showVerificationModal: false,
+        };
+      });
+    }
+    if (data?.showBadPhotoBlocker === true) {
+      setIsBlockerModalVisible(true);
+      client.setQueryData(QueryKeyGenerator.SelfUser(), (prev: UserProfile) => {
+        return {
+          ...prev,
+          showBadPhotoBlocker: false,
         };
       });
     }
@@ -257,6 +269,21 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
           <EarlyUserBadgeModal
             onPressClose={() => {
               setIsEarlyUserModalOpen(false);
+            }}
+          />
+        </Modal>
+        <Modal animationType="fade" visible={isBlockerModalVisible}>
+          <RejectedPhotoBlocker
+            onClickChallengeDismiss={() => {
+              setIsBlockerModalVisible(false);
+            }}
+            onClickCustomerSupport={() => {
+              navigation.navigate('ChatMessages', {
+                screen: 'CSChatMessagesList',
+              });
+            }}
+            onClickUploadCallback={() => {
+              setIsBlockerModalVisible(false);
             }}
           />
         </Modal>

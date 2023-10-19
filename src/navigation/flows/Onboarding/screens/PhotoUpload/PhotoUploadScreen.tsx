@@ -344,13 +344,10 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
       };
     }) as UserMedia[];
     const response = await mutateAsync({ userMedia: imageMap });
-    if (response.data.human_face_review_state !== 'APPROVED') {
-      navigation.navigate('RejectedPhotoUpload', {
-        canChallenge:
-          response.data.human_face_review_state === 'PARTIAL_HUMAN_FACE',
-        profilePics: imageMap.map((im) => im.photoUrl),
-      });
-    } else {
+    if (
+      response.data.human_face_review_state === 'APPROVED' ||
+      response.data.human_face_review_state === 'UNDER_REVIEW'
+    ) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingPictures,
         eventName: 'Pictures Updated - Backend',
@@ -367,6 +364,12 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
         eventName: 'Pictures Continue Button',
       });
       increaseProgress();
+    } else {
+      navigation.navigate('RejectedPhotoUpload', {
+        canChallenge:
+          response.data.human_face_review_state === 'PARTIAL_HUMAN_FACE',
+        profilePics: imageMap.map((im) => im.photoUrl),
+      });
     }
   };
 

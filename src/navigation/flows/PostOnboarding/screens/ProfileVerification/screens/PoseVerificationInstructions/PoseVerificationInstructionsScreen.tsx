@@ -106,7 +106,12 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
             photos in your profile for verification
           </StyledText>
           <View style={styles.divider} />
-          <StyledText variant="b2-m">
+          <StyledText
+            variant="b2-m"
+            style={{
+              textAlign: 'center',
+            }}
+          >
             🔒 This photo will be used only for verification
           </StyledText>
         </View>
