@@ -5,8 +5,13 @@ import styles from './styles';
 import { Props } from './types';
 import { useNavigation } from '@react-navigation/native';
 import { SpecificSeedsNavigationProp } from '../../types';
+import { useContext } from 'react';
+import { UgcTagContext } from '../../../../providers';
+import { countSelectedGroups } from '../../../../utils';
 
-const Header = ({ onPressNext }: Props) => {
+const Header = ({ onPressSave }: Props) => {
+  const selectedCategories = useContext(UgcTagContext)?.categories;
+
   const navigation = useNavigation<SpecificSeedsNavigationProp>();
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
@@ -21,7 +26,15 @@ const Header = ({ onPressNext }: Props) => {
         }
         onPress={navigateToPrevScreen}
       />
-      <BaseButton label="Next" size="sm" onPress={onPressNext} />
+      <BaseButton
+        label="Save"
+        size="sm"
+        variant="white"
+        isDisabled={
+          !selectedCategories || countSelectedGroups(selectedCategories) < 1
+        }
+        onPress={onPressSave}
+      />
     </View>
   );
 };

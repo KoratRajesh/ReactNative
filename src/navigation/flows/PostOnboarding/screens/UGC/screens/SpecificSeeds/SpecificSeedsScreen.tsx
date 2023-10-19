@@ -9,19 +9,20 @@ import { MemeInfo } from './components';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useContext } from 'react';
 import { UgcTagContext } from '../../providers';
+import { StackActions } from '@react-navigation/native';
 
 const SpecificSeedsScreen = ({ navigation }: Props) => {
   const selectedCategories = useContext(UgcTagContext);
 
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
-  const onPressNext = () => {
-    navigation.navigate('SpecificSeeds');
+  const onPressSave = () => {
+    navigation.dispatch(StackActions.pop(2));
   };
   return (
     <ScreenFrame colors={[colors.white, colors.white]}>
       <View style={[styles.wrapper, wrapperStyles]}>
-        <Header onPressNext={onPressNext} />
+        <Header onPressSave={onPressSave} />
         <ScrollView
           contentContainerStyle={{ marginTop: 8, gap: 28, paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
