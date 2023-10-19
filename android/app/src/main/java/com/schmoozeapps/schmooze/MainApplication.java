@@ -75,7 +75,7 @@ public class MainApplication extends Application implements ReactApplication {
     WebEngageConfig webEngageConfig = new WebEngageConfig.Builder()
         .setWebEngageKey("in~~99199205")
         .setAutoGCMRegistrationFlag(false)
-        .setDebugMode(true) // only in development mode
+        .setDebugMode(false) // only in development mode
         .build();
     registerActivityLifecycleCallbacks(new WebEngageActivityLifeCycleCallbacks(this, webEngageConfig));
     ApplicationLifecycleDispatcher.onApplicationCreate(this);
