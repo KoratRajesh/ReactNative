@@ -1,8 +1,8 @@
-import { Chip, CrossIcon, StyledText } from '@components';
+import { Chip, CrossIcon, PlusIcon, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 const seeds = [
   'Avengers: Endgame',
@@ -43,7 +43,17 @@ const CategorySection = () => {
           <CrossIcon size={dimensions[5]} />
         </Pressable>
       </View>
-      <View style={styles.seedsSection}>{renderTags}</View>
+      <View style={styles.seedsSection}>
+        {renderTags}
+        <Chip
+          isSelected
+          colorScheme="paleBlue"
+          icon={<PlusIcon color={colors.blueTypo} />}
+          iconPosition="left"
+          label="Add"
+          onPress={() => console.log('point')}
+        />
+      </View>
     </View>
   );
 };

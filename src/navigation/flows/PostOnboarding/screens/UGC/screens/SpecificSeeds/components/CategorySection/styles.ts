@@ -11,8 +11,6 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     backgroundColor: colors.chillGrey1,
-    borderBottomColor: colors.dGray,
-    borderBottomWidth: 0.8,
     borderTopLeftRadius: dimensions[2],
     borderTopRightRadius: dimensions[2],
     flexDirection: 'row',
@@ -34,7 +32,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[4],
     paddingTop: dimensions[4],
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.8,
+    shadowOpacity: 0.3,
     shadowRadius: 2,
   },
 });
