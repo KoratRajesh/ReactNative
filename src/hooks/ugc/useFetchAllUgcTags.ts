@@ -27,7 +27,7 @@ const useFetchUgcTags = <T = QueryData>({
   const authToken = useAuth((auth) => auth.token);
 
   const fetchTagsQuery = useQuery({
-    queryKey: QueryKeyGenerator.AllProducts(),
+    queryKey: QueryKeyGenerator.AllUgcTags(),
     queryFn: async () => {
       if (!authToken) {
         throw new Error('User not authenticated!');
