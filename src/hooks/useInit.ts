@@ -11,7 +11,6 @@ import remoteConfig from '@react-native-firebase/remote-config';
 
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 // import UxCam from 'react-native-ux-cam';
-import WebEngage from 'react-native-webengage';
 
 import { useAuth } from './auth';
 
@@ -134,13 +133,6 @@ const useInit = () => {
      * deleted.
      */
     AnalyticsManager.initialize();
-    const webengage = new WebEngage();
-    webengage.push.onClick(function (notificationData) {
-      console.log(
-        'App: push-notiifcation clicked with deeplink: ' +
-          notificationData['deeplink']
-      );
-    });
 
     const unsubscribeTokenChange = useAuth.subscribe(
       ({ token }, { token: oldToken }) => {

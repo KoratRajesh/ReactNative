@@ -33,6 +33,9 @@ import { APM } from 'instabug-reactnative';
 SplashScreen.preventAutoHideAsync();
 
 if (__DEV__) {
+  import('./reactotron.config').then(() =>
+    console.log('Reactotron Configured')
+  );
   LogBox.ignoreLogs([
     'Warning: findNodeHandle is deprecated in StrictMode.',
     'findNodeHandle is deprecated in StrictMode',
