@@ -67,7 +67,6 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
   };
 
   const routeToProfileVerification = () => {
-    console.log('called');
     if (data?.verificationState === 'REJECTED') {
       AnalyticsManager.logEvent({
         eventType: EventEnum.EditProfile,
@@ -131,6 +130,13 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
           },
         });
       } else if (data?.verificationState === 'REJECTED__POSE_NOT_MATCH') {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.VerificationFailedPrompt,
+          eventName: 'Appeared',
+          properties: {
+            reason_of_failure: 'pose_not_match',
+          },
+        });
         navigation.navigate('ProfileVerification', {
           screen: 'PhotoConfirmation',
           params: {

@@ -63,7 +63,7 @@ export enum EventEnum {
   OnboardingPermissionsScreen = 'Onboarding Permissions Screen',
   OnboardingPlaylist = 'Onboarding Playlist',
   OnboardingBingelist = 'Onboarding Bingelist',
-
+  OnboardingReUpload = 'Onboarding Pictures Re-upload',
   //pre launch
   PreLaunch = 'Pre-Launch',
 

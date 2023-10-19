@@ -7,6 +7,7 @@ import {
 } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useChallengePhotoMutation, useCSChatRoomIdQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { useEffect, useState } from 'react';
 import { Alert, Dimensions, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
@@ -34,8 +35,17 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   const increaseProgress = useProfileProgress(
     (state) => state.increaseProgress
   );
+
+  const logEvent = (eventName: string) => {
+    AnalyticsManager.logEvent({
+      eventName: eventName,
+      eventType: EventEnum.OnboardingReUpload,
+    });
+  };
+
   useCSChatRoomIdQuery();
   const onClickChallenge = () => {
+    logEvent('Challenge Button');
     Alert.alert(
       'You are challenging the profile photo',
       'Our team will review the photo and get back to you soon',
@@ -43,13 +53,14 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
         {
           text: 'Cancel',
           onPress: () => {
-            console.log('cancel');
+            logEvent('Challenge Cancel Button');
           },
         },
         {
           text: 'Confirm',
           onPress: async () => {
             await mutateAsync({});
+            logEvent('Challenge Confirm Button');
             navigation.navigate('Schmoozer', {
               profilePic: profilePics[0],
             });
@@ -70,6 +81,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   }, []);
 
   const onClickUpload = () => {
+    logEvent('Upload your photo');
     navigation.goBack();
   };
 

@@ -42,6 +42,7 @@ class AnalyticsManager {
     user_id,
   }: AnalyticsUserProperties) => {
     this.mixpanel.identify(user_id.toString());
+    this.mixpanel.reset();
     RNUxcam.default.setUserIdentity(user_id.toString());
     crashlytics().setUserId(user_id.toString());
     if (name) {

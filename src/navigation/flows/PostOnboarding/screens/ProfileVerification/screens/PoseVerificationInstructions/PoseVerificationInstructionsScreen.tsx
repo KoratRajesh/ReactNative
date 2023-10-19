@@ -8,6 +8,7 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useVerificationPoseQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { Alert, Linking, View } from 'react-native';
@@ -35,6 +36,10 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
   const { hasPermission, requestPermission } = useCameraPermission();
 
   const onPress = async () => {
+    AnalyticsManager.logEvent({
+      eventName: 'Verify Me Button',
+      eventType: EventEnum.VerificationScreen,
+    });
     if (!hasPermission) {
       const status = await requestPermission();
       if (!status) {

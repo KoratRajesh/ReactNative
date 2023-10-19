@@ -16,6 +16,7 @@ import {
   useVerificationPoseMutation,
   useVerificationPoseQuery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { useQueryClient } from '@providers';
 import { UserProfile } from '@types';
 import { convertBase100ToHex, QueryKeyGenerator } from '@utils';
@@ -24,6 +25,7 @@ import { useState } from 'react';
 import { Alert, FlatList, Linking, Modal, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
 import { useCameraPermission } from 'react-native-vision-camera';
 
 import styles from './styles';
@@ -38,7 +40,15 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
 
   const { data: profile } = useUserDetailsQuery();
   const { hasPermission, requestPermission } = useCameraPermission();
-  const { mutateAsync } = useVerificationPoseMutation({});
+  const { mutateAsync } = useVerificationPoseMutation({
+    onError: () => {
+      setLoading(false);
+      Toast.show({
+        type: 'warningToast',
+        text1: 'Verification failed! Please try again.',
+      });
+    },
+  });
 
   const [loading, setLoading] = useState(false);
   const client = useQueryClient();
@@ -68,6 +78,13 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
 
   const onSubmit = async () => {
     if (isRejectedPose) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.VerificationScreen,
+        eventName: 'Retake my photo',
+        properties: {
+          rejected: true,
+        },
+      });
       if (!hasPermission) {
         const status = await requestPermission();
         if (!status) {
@@ -93,23 +110,41 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
         navigation.replace('PoseCameraVerification');
       }
     } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.VerificationScreen,
+        eventName: 'Submit for Verification',
+      });
       setLoading(true);
       const data = await uploadImageToCloudinary({
         base64: '',
         filePath: photoPath,
         type: 'USER_PIC',
       });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.VerificationScreen,
+        eventName: 'Pic Uploaded - Cloudinary',
+      });
       const response = await mutateAsync({
         url: data?.url,
         publicId: data?.publicId,
       });
       setLoading(false);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.VerificationScreen,
+        eventName: 'Verification Process Completed',
+      });
       const { routes } = navigation.getState();
 
       navigation.pop();
       if (routes.length > 1) {
         navigation.pop();
       }
+      client.setQueryData(QueryKeyGenerator.SelfUser(), (prev: UserProfile) => {
+        return {
+          ...prev,
+          showVerificationModal: true,
+        };
+      });
       if (
         response.data.pose_challenge_log.pose_challenge_state === 'REJECTED'
       ) {
@@ -271,6 +306,10 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
                 iconPosition={'right'}
                 label="Retake my photo"
                 onPress={() => {
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.VerificationScreen,
+                    eventName: 'Retake my photo',
+                  });
                   navigation.replace('PoseCameraVerification');
                 }}
               />

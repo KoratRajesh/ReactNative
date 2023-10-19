@@ -76,8 +76,29 @@ const Card = ({
           };
         }
       );
+    } else if (
+      user?.verificationState === 'REJECTED__FACE_NOT_MATCH' &&
+      user.showVerificationModal
+    ) {
+      setShowRejectedModal(true);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.VerificationFailedPrompt,
+        eventName: 'Appeared',
+        properties: {
+          reason_of_failure: 'face_not_match',
+        },
+      });
+      queryClient.setQueryData(
+        QueryKeyGenerator.SelfUser(),
+        (profile: UserProfile) => {
+          return {
+            ...profile,
+            showVerificationModal: false,
+          };
+        }
+      );
     }
-  }, [queryClient, user?.verificationState]);
+  }, [queryClient, user]);
 
   const refMap = {
     Memes: memesFieldRef,

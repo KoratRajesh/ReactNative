@@ -27,7 +27,7 @@ const useVerificationPoseMutation = ({ onError, ...options }: Options) => {
   }
   const mutation = useMutation({
     mutationFn: async ({ url, publicId }) => {
-      return postPoseChallengePhoto({
+      return await postPoseChallengePhoto({
         authToken: token,
         userImage: url,
         publicId: publicId,
