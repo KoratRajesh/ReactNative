@@ -2,12 +2,12 @@ import { uploadImageToCloudinary } from '@api';
 import {
   BaseButton,
   CrossIcon,
-  IconButton,
   RestoreIcon,
   ScreenFrame,
   Show,
   StyledText,
   TextButton,
+  TopNavIconButton,
   UploadIcon,
 } from '@components';
 import { colors, dimensions } from '@foundation';
@@ -57,7 +57,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(dimensions[10], bottom),
-    paddingTop: Math.max(top, dimensions[8]),
+    paddingTop: Math.max(top, dimensions[12]),
   };
 
   const instructions = [
@@ -175,7 +175,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.header}>
-          <IconButton
+          <TopNavIconButton
             colorScheme="white"
             icon={<CrossIcon color={colors.blueTypo} size={dimensions[4]} />}
             size="md"

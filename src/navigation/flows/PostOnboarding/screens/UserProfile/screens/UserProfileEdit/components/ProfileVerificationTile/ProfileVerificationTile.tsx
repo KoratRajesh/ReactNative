@@ -112,7 +112,7 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
                 width: 28,
               }}
             />
-            <StyledText variant="h4">{ctaText[state]}</StyledText>
+            <StyledText variant="b1-m">{ctaText[state]}</StyledText>
             <View
               style={{
                 flexDirection: 'row',

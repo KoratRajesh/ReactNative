@@ -56,10 +56,7 @@ const PhotoGallery = () => {
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],
   });
-  const { data: faceReviewState } = useUserDetailsQuery({
-    select: (data) => data.humanFaceReviewState,
-    notifyOnChangeProps: ['data'],
-  });
+
   const { hasPermission, requestPermission } = useCameraPermission();
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
@@ -334,25 +331,29 @@ const PhotoGallery = () => {
       };
     }) as UserMedia[];
     setIsLoading(true);
-    await mutateAsync({ userMedia: isUpdate ? updateImageMap : imageMap });
+    const res = await mutateAsync({
+      userMedia: isUpdate ? updateImageMap : imageMap,
+    });
     setIsLoading(false);
     await refetch();
-    console.log(faceReviewState);
-    if (
-      faceReviewState === 'NO_HUMAN_FACE' ||
-      faceReviewState === 'PARTIAL_HUMAN_FACE' ||
-      faceReviewState === 'REJECTED'
-    ) {
-      client.setQueryData(
-        QueryKeyGenerator.SelfUser(),
-        (profile: UserProfile) => {
-          return {
-            ...profile,
-            showBadPhotoBlocker: true,
-          };
-        }
-      );
-    }
+    const humanFaceReviewState = res.data.human_face_review_state;
+    setTimeout(() => {
+      if (
+        humanFaceReviewState === 'NO_HUMAN_FACE' ||
+        humanFaceReviewState === 'PARTIAL_HUMAN_FACE' ||
+        humanFaceReviewState === 'REJECTED'
+      ) {
+        client.setQueryData(
+          QueryKeyGenerator.SelfUser(),
+          (profile: UserProfile) => {
+            return {
+              ...profile,
+              showBadPhotoBlocker: true,
+            };
+          }
+        );
+      }
+    }, 500);
   };
 
   return (

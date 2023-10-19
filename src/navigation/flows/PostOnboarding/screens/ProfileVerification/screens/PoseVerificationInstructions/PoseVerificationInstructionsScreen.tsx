@@ -1,10 +1,10 @@
 import {
   BackWithShaftIcon,
   BaseButton,
-  IconButton,
   OutlinedText,
   ScreenFrame,
   StyledText,
+  TopNavIconButton,
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useVerificationPoseQuery } from '@hooks';
@@ -21,6 +21,7 @@ import { Props } from './types';
 const PoseVerificationInstructions = ({ navigation }: Props) => {
   const { data } = useVerificationPoseQuery({});
   const client = useQueryClient();
+
   client.invalidateQueries({ queryKey: QueryKeyGenerator.VerificationPose() });
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
@@ -30,7 +31,7 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(dimensions[10], bottom),
-    paddingTop: Math.max(top, dimensions[8]),
+    paddingTop: Math.max(top, dimensions[12]),
   };
 
   const { hasPermission, requestPermission } = useCameraPermission();
@@ -70,7 +71,7 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.header}>
-          <IconButton
+          <TopNavIconButton
             colorScheme="white"
             size="md"
             icon={

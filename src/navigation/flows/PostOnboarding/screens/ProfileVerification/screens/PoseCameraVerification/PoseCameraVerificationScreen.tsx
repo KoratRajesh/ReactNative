@@ -1,4 +1,4 @@
-import { CrossIcon, IconButton, ScreenFrame, Show } from '@components';
+import { CrossIcon, ScreenFrame, Show, TopNavIconButton } from '@components';
 import { borderRadii, colors } from '@foundation';
 import { useVerificationPoseQuery } from '@hooks';
 import { useIsFocused } from '@react-navigation/native';
@@ -106,7 +106,7 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
             left: 20,
           }}
         >
-          <IconButton
+          <TopNavIconButton
             colorScheme="white"
             icon={<CrossIcon />}
             onPress={() => {
