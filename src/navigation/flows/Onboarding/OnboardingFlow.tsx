@@ -18,6 +18,8 @@ import {
   ProfessionScreen,
   SchmoozerScreen,
   WatchlistPreferencesScreen,
+  RejectedPhotoUploadScreen,
+  CustomerSupportChat,
 } from './screens';
 
 import { FinishOnboardingProvider } from './providers';
@@ -31,6 +33,7 @@ import { ToastProvider } from '@providers';
 import { Toast } from '@components';
 import { useFetchInitData } from '@hooks';
 import { AnalyticsManager } from '@managers';
+import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -53,83 +56,93 @@ const OnboardingFlow = ({ onComplete }: Props) => {
   return (
     <ToastProvider toastComponent={Toast}>
       <FinishOnboardingProvider handler={onComplete}>
-        <OnboardingFlowStack.Navigator
-          initialRouteName="OnboardingLocation"
-          screenOptions={navigatorOptions}
-        >
-          <OnboardingFlowStack.Screen
-            component={OnboardingLocationScreen}
-            name="OnboardingLocation"
-          />
-          <OnboardingFlowStack.Screen
-            component={LocationBlockerScreen}
-            name="LocationBlocker"
-          />
-          <OnboardingFlowStack.Screen
-            component={OnboardingInitScreen}
-            name="OnboardingInit"
-          />
+        <ReplyProvider>
+          <OnboardingFlowStack.Navigator
+            initialRouteName="OnboardingLocation"
+            screenOptions={navigatorOptions}
+          >
+            <OnboardingFlowStack.Screen
+              component={OnboardingLocationScreen}
+              name="OnboardingLocation"
+            />
+            <OnboardingFlowStack.Screen
+              component={LocationBlockerScreen}
+              name="LocationBlocker"
+            />
+            <OnboardingFlowStack.Screen
+              component={OnboardingInitScreen}
+              name="OnboardingInit"
+            />
 
-          <OnboardingFlowStack.Screen
-            component={NameGenderFormScreen}
-            name="NameGenderForm"
-          />
-          <OnboardingFlowStack.Screen
-            component={AgeFormScreen}
-            name="AgeForm"
-          />
-          <OnboardingFlowStack.Screen
-            component={ProfessionScreen}
-            name="Profession"
-            options={{ gestureEnabled: false }}
-          />
-          <OnboardingFlowStack.Screen
-            component={PhotoUploadScreen}
-            name="PhotoUpload"
-          />
+            <OnboardingFlowStack.Screen
+              component={NameGenderFormScreen}
+              name="NameGenderForm"
+            />
+            <OnboardingFlowStack.Screen
+              component={AgeFormScreen}
+              name="AgeForm"
+            />
+            <OnboardingFlowStack.Screen
+              component={ProfessionScreen}
+              name="Profession"
+              options={{ gestureEnabled: false }}
+            />
+            <OnboardingFlowStack.Screen
+              component={PhotoUploadScreen}
+              name="PhotoUpload"
+            />
 
-          <OnboardingFlowStack.Screen
-            component={SchmoozerScreen}
-            name="Schmoozer"
-          />
+            <OnboardingFlowStack.Screen
+              component={SchmoozerScreen}
+              name="Schmoozer"
+            />
 
-          <OnboardingFlowStack.Screen
-            component={WatchlistPreferencesScreen}
-            name="WatchlistPreferences"
-          />
+            <OnboardingFlowStack.Screen
+              component={WatchlistPreferencesScreen}
+              name="WatchlistPreferences"
+            />
 
-          <OnboardingFlowStack.Screen
-            component={ArtistPreferencesScreen}
-            name="ArtistPreferences"
-          />
+            <OnboardingFlowStack.Screen
+              component={ArtistPreferencesScreen}
+              name="ArtistPreferences"
+            />
 
-          <OnboardingFlowStack.Screen
-            component={MatchPreferencesInitScreen}
-            name="MatchPreferencesInit"
-            options={{ gestureEnabled: false }}
-          />
-          <OnboardingFlowStack.Screen
-            component={MatchPreferencesScreen}
-            name="MatchPreferences"
-          />
-          <OnboardingFlowStack.Screen
-            component={MemeVibeScreen}
-            name="MemeVibe"
-            options={{ gestureEnabled: false }}
-          />
-          <OnboardingFlowStack.Screen
-            component={MemeLanguageScreen}
-            name="MemeLanguage"
-          />
-          <OnboardingFlowStack.Screen
-            component={MemePreferenceResultsScreen}
-            name="MemePreferenceResults"
-          />
-          <OnboardingFlowStack.Screen
-            component={PermissionsScreen}
-            name="Permissions"
-          />
-        </OnboardingFlowStack.Navigator>
+            <OnboardingFlowStack.Screen
+              component={MatchPreferencesInitScreen}
+              name="MatchPreferencesInit"
+              options={{ gestureEnabled: false }}
+            />
+            <OnboardingFlowStack.Screen
+              component={MatchPreferencesScreen}
+              name="MatchPreferences"
+            />
+            <OnboardingFlowStack.Screen
+              component={MemeVibeScreen}
+              name="MemeVibe"
+              options={{ gestureEnabled: false }}
+            />
+            <OnboardingFlowStack.Screen
+              component={MemeLanguageScreen}
+              name="MemeLanguage"
+            />
+            <OnboardingFlowStack.Screen
+              component={MemePreferenceResultsScreen}
+              name="MemePreferenceResults"
+            />
+            <OnboardingFlowStack.Screen
+              component={PermissionsScreen}
+              name="Permissions"
+            />
+            <OnboardingFlowStack.Screen
+              component={RejectedPhotoUploadScreen}
+              name="RejectedPhotoUpload"
+            />
+            <OnboardingFlowStack.Screen
+              component={CustomerSupportChat}
+              name="CustomerSupportChat"
+            />
+          </OnboardingFlowStack.Navigator>
+        </ReplyProvider>
       </FinishOnboardingProvider>
     </ToastProvider>
   );

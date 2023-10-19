@@ -16,7 +16,7 @@ import {
 import { OtherProfileRaw } from '@types';
 import transformOtherProfile from './utils/otherProfileTransformer';
 
-const PATH_PREFIX = '/v2/users/profiles';
+const PATH_PREFIX = '/v3/users/profiles';
 
 const getUserProfile: GetUserProfileAPI = async ({ authToken }) => {
   const { data } = await fetcher<{ data: UserProfileRawData }>(

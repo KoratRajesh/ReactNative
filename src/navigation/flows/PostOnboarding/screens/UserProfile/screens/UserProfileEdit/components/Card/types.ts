@@ -15,4 +15,5 @@ export type Props = {
   routeToProfileVerification: () => void;
   navigateToEditArtistPreferences: () => void;
   navigateToWatchlistPreferences: () => void;
+  routeToRejectedPose: () => void;
 };

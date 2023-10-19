@@ -118,6 +118,7 @@ const colors = {
   mossGreen: '#617C0D',
   widgetColor: '#CDE8F9',
   widgetShadowColor: '#A5CAE4',
+  dividerColor: '#A7CFEB',
 } as const;
 
 export default colors;

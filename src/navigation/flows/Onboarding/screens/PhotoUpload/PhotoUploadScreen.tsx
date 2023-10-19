@@ -1,5 +1,11 @@
 import { useRef, useState } from 'react';
-import { View } from 'react-native';
+import {
+  Alert,
+  Linking,
+  PermissionsAndroid,
+  Platform,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
@@ -33,17 +39,24 @@ import { MenuSheetContent, PhotoPicker, PhotoRender } from './components';
 
 import { styles } from './styles';
 
-import { useFetchInitData, useUserDetailsMutation } from '@hooks';
+import { useUserMediaMutation, useFetchInitData } from '@hooks';
+
 import { useSelectedGalleryPhotos } from './hooks';
 
 import type { Props, TransformedData } from './types';
 import { UserMedia } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useProfileProgress } from '../../hooks';
+import { useCameraPermission } from 'react-native-vision-camera';
+import {
+  getPermissionsAsync,
+  requestPermissionsAsync,
+} from 'expo-media-library';
 
 const PhotoUploadScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
-  const { isLoading, mutateAsync } = useUserDetailsMutation();
+  // const { isLoading, mutateAsync } = useUserDetailsMutation();
+  const { mutateAsync, isLoading } = useUserMediaMutation({});
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
@@ -75,40 +88,133 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
       eventType: EventEnum.OnboardingPictures,
       eventName: 'Gallery Button',
     });
-    try {
-      const profilePic = await getProfilePicFromGallery();
-      bottomSheetRef.current?.close();
-      if (operation === 'ADD') {
-        await saveImageUriAndUpload(profilePic);
-      } else {
-        await uploadImageAndUpdate(profilePic);
+    let status;
+    if (Platform.OS === 'ios') {
+      const permission = await getPermissionsAsync();
+      status = permission.granted;
+    } else {
+      status = await PermissionsAndroid.check(
+        'android.permission.READ_MEDIA_IMAGES'
+      );
+    }
+
+    if (status) {
+      try {
+        const profilePic = await getProfilePicFromGallery();
+        bottomSheetRef.current?.close();
+        if (operation === 'ADD') {
+          await saveImageUriAndUpload(profilePic);
+        } else {
+          await uploadImageAndUpdate(profilePic);
+        }
+      } catch (error) {
+        Logger.error({
+          error: new Error('Failed to obtain profile pic', { cause: error }),
+        });
+        crashlytics().recordError(error);
       }
-    } catch (error) {
-      Logger.error({
-        error: new Error('Failed to obtain profile pic', { cause: error }),
-      });
-      crashlytics().recordError(error);
+    } else {
+      let status;
+      if (Platform.OS === 'ios') {
+        const permission = await requestPermissionsAsync();
+        status = permission.granted;
+      } else {
+        const permission = await PermissionsAndroid.request(
+          'android.permission.READ_MEDIA_IMAGES'
+        );
+        status = permission === 'granted';
+      }
+      if (status) {
+        try {
+          const profilePic = await getProfilePicFromGallery();
+          bottomSheetRef.current?.close();
+          if (operation === 'ADD') {
+            await saveImageUriAndUpload(profilePic);
+          } else {
+            await uploadImageAndUpdate(profilePic);
+          }
+        } catch (error) {
+          Logger.error({
+            error: new Error('Failed to obtain profile pic', { cause: error }),
+          });
+          crashlytics().recordError(error);
+        }
+      } else {
+        Alert.alert(
+          'This feature requires gallery access',
+          'In phone settings, tap Schmooze and turn on gallery access',
+          [
+            {
+              text: 'Not now',
+            },
+            {
+              text: 'Open Settings',
+              onPress: () => {
+                Linking.openSettings();
+              },
+            },
+          ]
+        );
+      }
     }
   };
+
+  const { hasPermission, requestPermission } = useCameraPermission();
 
   const cameraPress: () => void = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPictures,
       eventName: 'Camera Button',
     });
-    try {
-      const profilePic = await getProfilePicFromCamera();
-      bottomSheetRef.current?.close();
-      if (operation === 'ADD') {
-        await saveImageUriAndUpload(profilePic);
-      } else {
-        await uploadImageAndUpdate(profilePic);
+    if (hasPermission) {
+      try {
+        const profilePic = await getProfilePicFromCamera();
+        bottomSheetRef.current?.close();
+        if (operation === 'ADD') {
+          await saveImageUriAndUpload(profilePic);
+        } else {
+          await uploadImageAndUpdate(profilePic);
+        }
+      } catch (error) {
+        Logger.error({
+          error: new Error('Failed to obtain profile pic', { cause: error }),
+        });
+        crashlytics().recordError(error);
       }
-    } catch (error) {
-      Logger.error({
-        error: new Error('Failed to obtain profile pic', { cause: error }),
-      });
-      crashlytics().recordError(error);
+    } else {
+      const status = await requestPermission();
+      if (!status) {
+        Alert.alert(
+          'This feature requires camera access',
+          'In phone settings, tap Schmooze and turn on camera',
+          [
+            {
+              text: 'Not now',
+            },
+            {
+              text: 'Open Settings',
+              onPress: () => {
+                Linking.openSettings();
+              },
+            },
+          ]
+        );
+      } else {
+        try {
+          const profilePic = await getProfilePicFromCamera();
+          bottomSheetRef.current?.close();
+          if (operation === 'ADD') {
+            await saveImageUriAndUpload(profilePic);
+          } else {
+            await uploadImageAndUpdate(profilePic);
+          }
+        } catch (error) {
+          Logger.error({
+            error: new Error('Failed to obtain profile pic', { cause: error }),
+          });
+          crashlytics().recordError(error);
+        }
+      }
     }
   };
 
@@ -121,25 +227,29 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     setShowUserImages(true);
     // Upload image to cloudinary.
     try {
-      const imageUrl = await uploadImageToCloudinary({
+      const data = await uploadImageToCloudinary({
         type: 'USER_PIC',
         base64: `data:${
           image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
         };base64,${image.data}`,
         filePath: image.path,
       });
+      if (!data) {
+        return;
+      }
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingPictures,
         eventName: 'Pictures Uploaded - Cloudinary',
         properties: {
-          imageUrl,
+          url: data.url,
         },
       });
       updatePhoto({
         local: image.path,
         status: 'success',
-        cloudinary: imageUrl,
+        cloudinary: data.url,
         uuid: selectedPhoto?.uuid ?? '',
+        publicId: data.publicId,
       });
     } catch (error) {
       addPhoto({
@@ -160,24 +270,28 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     });
     setShowUserImages(true);
     try {
-      const imageUrl = await uploadImageToCloudinary({
+      const data = await uploadImageToCloudinary({
         type: 'USER_PIC',
         base64: `data:${
           image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
         };base64,${image.data}`,
         filePath: image.path,
       });
+      if (!data) {
+        return;
+      }
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingPictures,
         eventName: 'Pictures Uploaded - Cloudinary',
         properties: {
-          imageUrl,
+          imageUrl: data.url,
         },
       });
       addPhoto({
         local: image.path,
         status: 'success',
-        cloudinary: imageUrl,
+        cloudinary: data.url,
+        publicId: data.publicId,
         uuid,
       });
     } catch (error) {
@@ -226,30 +340,46 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     if (imagesArray.length <= 0) {
       return;
     }
-    const imageMap = imagesArray.map((url) => {
-      return { mediaType: 'gallery', photoUrl: url, userMediaId: 0 };
+    const imageMap = imagesArray.map((image) => {
+      return {
+        mediaType: 'gallery',
+        photoUrl: image.cloudinary,
+        userMediaId: 0,
+        publicId: image.publicId ?? '',
+      };
     }) as UserMedia[];
-    await mutateAsync({ userMedia: imageMap });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingPictures,
-      eventName: 'Pictures Updated - Backend',
-      properties: {
-        imagesArray,
-      },
-    });
-    const profileImage = getProfilePhoto();
-    if (isMovieTvMusicEnabledInOnboarding) {
-      navigation.navigate('WatchlistPreferences');
+    const response = await mutateAsync({ userMedia: imageMap });
+    if (
+      response.data.human_face_review_state === 'APPROVED' ||
+      response.data.human_face_review_state === 'UNDER_REVIEW'
+    ) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingPictures,
+        eventName: 'Pictures Updated - Backend',
+        properties: {
+          imagesArray,
+        },
+      });
+      const profileImage = getProfilePhoto();
+      if (isMovieTvMusicEnabledInOnboarding) {
+        navigation.navigate('WatchlistPreferences');
+      } else {
+        navigation.navigate('Schmoozer', {
+          profilePic: profileImage,
+        });
+      }
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingPictures,
+        eventName: 'Pictures Continue Button',
+      });
+      increaseProgress();
     } else {
-      navigation.navigate('Schmoozer', {
-        profilePic: profileImage,
+      navigation.navigate('RejectedPhotoUpload', {
+        canChallenge:
+          response.data.human_face_review_state === 'PARTIAL_HUMAN_FACE',
+        profilePics: imageMap.map((im) => im.photoUrl),
       });
     }
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingPictures,
-      eventName: 'Pictures Continue Button',
-    });
-    increaseProgress();
   };
 
   const isDisabled =

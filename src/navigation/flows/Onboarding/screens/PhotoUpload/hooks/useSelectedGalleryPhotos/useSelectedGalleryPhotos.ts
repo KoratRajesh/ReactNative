@@ -57,7 +57,7 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData[]) => {
         (photoData) =>
           'cloudinary' in photoData && photoData.status === 'success'
       )
-      .map((photoData) => photoData.cloudinary);
+      .map((photoData) => photoData);
 
     return cloudinaryList;
   };

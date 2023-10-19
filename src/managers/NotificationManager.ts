@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { PermissionsAndroid, Platform } from 'react-native';
 import messaging from '@react-native-firebase/messaging';
 import * as Application from 'expo-application';
 
@@ -7,7 +7,7 @@ import { saveNotificationPreferences } from '@api';
 import { EventEnum, PermissionManager } from './types';
 import Instabug from 'instabug-reactnative';
 import AnalyticsManager from './AnalyticsManager';
-import WebEngage from 'react-native-webengage';
+
 interface NotificationPermissionManager extends PermissionManager {
   updatePreferencesOnServer: (params: {
     isNotificationEnabled: boolean;
@@ -30,21 +30,31 @@ const NotificationManager: NotificationPermissionManager = {
   },
 
   requestPermission: async () => {
-    const updatedStatus = await messaging().requestPermission();
+    if (Platform.OS === 'ios') {
+      const updatedStatus = await messaging().requestPermission();
 
-    switch (updatedStatus) {
-      case messaging.AuthorizationStatus.AUTHORIZED:
+      switch (updatedStatus) {
+        case messaging.AuthorizationStatus.AUTHORIZED:
+          return 'GRANTED';
+        case messaging.AuthorizationStatus.DENIED:
+          return 'DENIED';
+        default:
+          return 'NOT_PROMPTED';
+      }
+    } else {
+      const status = await PermissionsAndroid.request(
+        'android.permission.POST_NOTIFICATIONS'
+      );
+      if (status === 'granted') {
         return 'GRANTED';
-      case messaging.AuthorizationStatus.DENIED:
+      } else {
         return 'DENIED';
-      default:
-        return 'NOT_PROMPTED';
+      }
     }
   },
 
   updatePreferencesOnServer: async ({ isNotificationEnabled, authToken }) => {
     try {
-      await messaging().registerDeviceForRemoteMessages();
       const token = await messaging().getToken();
       const { isSaved } = await saveNotificationPreferences({
         authToken,
@@ -56,9 +66,8 @@ const NotificationManager: NotificationPermissionManager = {
             Application.nativeApplicationVersion ?? 'VERSION_UNAVAILABLE',
         },
       });
-      const webEngage = new WebEngage();
       if (Platform.OS === 'android') {
-        webEngage.user.setDevicePushOptIn(isNotificationEnabled);
+        AnalyticsManager.setWebengageDeviceOptIn(isNotificationEnabled);
       }
       return { isUpdated: isSaved };
     } catch (error) {

@@ -58,15 +58,33 @@ interface UserProfile extends BaseProfile {
   verificationState:
     | 'NA'
     | 'UNDER_REVIEW'
+    | 'UNDER_REVIEW__FACE_NOT_MATCH'
+    | 'UNDER_REVIEW__POSE_NOT_MATCH'
+    | 'REJECTED__FACE_NOT_MATCH'
+    | 'REJECTED__POSE_NOT_MATCH'
     | 'VERIFIED'
     | 'REJECTED'
     | 'OLD_PROFILE_PHOTO_REINSTATED';
+  poseChallengeState: string;
   showVerificationModal?: boolean;
+  showBadPhotoBlocker?: boolean;
   shouldForceVerify: boolean;
   hasApprovedGalleryMedia: boolean;
   hasAnySuccessfulProfileVerification: boolean;
   city: string;
   state: string;
+  poseChallengeLog: {
+    url: string;
+    poseChallengeState: 'REJECTED' | 'NA' | 'UNDER_REVIEW' | 'VERIFIED';
+  };
+  humanFaceReviewState:
+    | 'APPROVED'
+    | 'UNDER_REVIEW'
+    | 'CHALLENGED'
+    | 'NA'
+    | 'PARTIAL_HUMAN_FACE'
+    | 'NO_HUMAN_FACE'
+    | 'REJECTED';
   userLoginMethod: string;
 }
 

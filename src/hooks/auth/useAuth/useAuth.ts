@@ -102,6 +102,7 @@ const useAuth = create<Auth>((set, get) => ({
         meta: { isOnboardingComplete, isWhitelistedUser },
       });
     } catch (e) {
+      console.log(e);
       crashlytics().recordError(e);
       if (e.message === 'Blacklisted') {
         Toast.show({

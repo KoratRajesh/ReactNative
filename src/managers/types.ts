@@ -63,7 +63,7 @@ export enum EventEnum {
   OnboardingPermissionsScreen = 'Onboarding Permissions Screen',
   OnboardingPlaylist = 'Onboarding Playlist',
   OnboardingBingelist = 'Onboarding Bingelist',
-
+  OnboardingReUpload = 'Onboarding Pictures Re-upload',
   //pre launch
   PreLaunch = 'Pre-Launch',
 
@@ -142,6 +142,6 @@ export enum EventEnum {
   SchmoozedYouSnackbar = 'Schmoozed You Snackbar',
   EditProfileInterventionPrompt = 'Edit Profile Intervention Prompt',
   SchmoozedYouAutoOpen = 'Schmoozed You Auto Open',
-
+  RejectedFaceBlocker = 'Rejected Face Blocker',
   CustomEvent = '',
 }

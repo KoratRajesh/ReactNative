@@ -2,7 +2,7 @@ import { fetcher, getHeaders } from '../../../utils';
 
 import type { AppAvailabilityResponse } from './types';
 
-const PATH_PREFIX = '/v1/users/op-status';
+const PATH_PREFIX = '/v2/users/op-status';
 
 const getAppAvailabilityStatus = async ({ abortSignal, authToken }) => {
   const { data } = await fetcher<AppAvailabilityResponse>(`${PATH_PREFIX}`, {

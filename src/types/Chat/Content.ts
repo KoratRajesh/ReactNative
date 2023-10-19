@@ -4,6 +4,7 @@ interface ImageRaw {
   is_deleted: boolean;
   type: 'image';
   url: string;
+  cloudinary_public_id: string;
 }
 
 interface GifRaw {

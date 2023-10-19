@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, View } from 'react-native';
+import {
+  Alert,
+  Linking,
+  Modal,
+  PermissionsAndroid,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
 
 import * as Crypto from 'expo-crypto';
 
@@ -15,7 +23,7 @@ import {
 
 import { Image as PickerImage } from 'react-native-image-crop-picker';
 
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import { useUserDetailsQuery, useUserMediaMutation } from '@hooks';
 import { PhotoPicker } from '@navigation/flows/Onboarding/screens/PhotoUpload/components';
 import { useSelectedGalleryPhotos } from '@navigation/flows/Onboarding/screens/PhotoUpload/hooks';
 import { TransformedData } from '@navigation/flows/Onboarding/screens/PhotoUpload/types';
@@ -23,17 +31,24 @@ import {
   getProfilePicFromCamera,
   getProfilePicFromGallery,
   Logger,
+  QueryKeyGenerator,
 } from '@utils';
 
-import { UserMedia } from '@types';
+import { UserMedia, UserProfile } from '@types';
 import { styles } from './styles';
 import { SubmitProps } from './types';
 import { PhotoTile } from './Components';
 import SectionHeader from '../../SectionHeader';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useCameraPermission } from 'react-native-vision-camera';
+import {
+  getPermissionsAsync,
+  requestPermissionsAsync,
+} from 'expo-media-library';
+import { useQueryClient } from '@providers';
 
 const PhotoGallery = () => {
-  const { mutateAsync } = useUserDetailsMutation();
+  const { mutateAsync } = useUserMediaMutation({});
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -42,9 +57,11 @@ const PhotoGallery = () => {
     notifyOnChangeProps: ['data'],
   });
 
+  const { hasPermission, requestPermission } = useCameraPermission();
+
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
-
+  const client = useQueryClient();
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
 
@@ -78,18 +95,71 @@ const PhotoGallery = () => {
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Gallery Button',
     });
-    try {
-      const profilePic = await getProfilePicFromGallery();
-      bottomSheetRef.current?.close();
-      if (operation === 'ADD') {
-        await saveImageUriAndUpload(profilePic);
-      } else {
-        await uploadImageAndUpdate(profilePic);
+    let status;
+    if (Platform.OS === 'ios') {
+      const permission = await getPermissionsAsync();
+      status = permission.granted;
+    } else {
+      status = await PermissionsAndroid.check(
+        'android.permission.READ_MEDIA_IMAGES'
+      );
+    }
+    if (status) {
+      try {
+        const profilePic = await getProfilePicFromGallery();
+        bottomSheetRef.current?.close();
+        if (operation === 'ADD') {
+          await saveImageUriAndUpload(profilePic);
+        } else {
+          await uploadImageAndUpdate(profilePic);
+        }
+      } catch (error) {
+        Logger.error({
+          error: new Error('Failed to obtain profile pic', { cause: error }),
+        });
       }
-    } catch (error) {
-      Logger.error({
-        error: new Error('Failed to obtain profile pic', { cause: error }),
-      });
+    } else {
+      let status;
+      if (Platform.OS === 'ios') {
+        const permission = await requestPermissionsAsync();
+        status = permission.granted;
+      } else {
+        const permission = await PermissionsAndroid.request(
+          'android.permission.READ_MEDIA_IMAGES'
+        );
+        status = permission === 'granted';
+      }
+      if (status) {
+        try {
+          const profilePic = await getProfilePicFromGallery();
+          bottomSheetRef.current?.close();
+          if (operation === 'ADD') {
+            await saveImageUriAndUpload(profilePic);
+          } else {
+            await uploadImageAndUpdate(profilePic);
+          }
+        } catch (error) {
+          Logger.error({
+            error: new Error('Failed to obtain profile pic', { cause: error }),
+          });
+        }
+      } else {
+        Alert.alert(
+          'This feature requires gallery access',
+          'In phone settings, tap Schmooze and turn on gallery access',
+          [
+            {
+              text: 'Not now',
+            },
+            {
+              text: 'Open Settings',
+              onPress: () => {
+                Linking.openSettings();
+              },
+            },
+          ]
+        );
+      }
     }
   };
 
@@ -98,18 +168,53 @@ const PhotoGallery = () => {
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Camera Button',
     });
-    try {
-      const profilePic = await getProfilePicFromCamera();
-      bottomSheetRef.current?.close();
-      if (operation === 'ADD') {
-        await saveImageUriAndUpload(profilePic);
-      } else {
-        await uploadImageAndUpdate(profilePic);
+    if (hasPermission) {
+      try {
+        const profilePic = await getProfilePicFromCamera();
+        bottomSheetRef.current?.close();
+        if (operation === 'ADD') {
+          await saveImageUriAndUpload(profilePic);
+        } else {
+          await uploadImageAndUpdate(profilePic);
+        }
+      } catch (error) {
+        Logger.error({
+          error: new Error('Failed to obtain profile pic', { cause: error }),
+        });
       }
-    } catch (error) {
-      Logger.error({
-        error: new Error('Failed to obtain profile pic', { cause: error }),
-      });
+    } else {
+      const status = await requestPermission();
+      if (!status) {
+        Alert.alert(
+          'This feature requires camera access',
+          'In phone settings, tap Schmooze and turn on camera',
+          [
+            {
+              text: 'Not now',
+            },
+            {
+              text: 'Open Settings',
+              onPress: () => {
+                Linking.openSettings();
+              },
+            },
+          ]
+        );
+      } else {
+        try {
+          const profilePic = await getProfilePicFromCamera();
+          bottomSheetRef.current?.close();
+          if (operation === 'ADD') {
+            await saveImageUriAndUpload(profilePic);
+          } else {
+            await uploadImageAndUpdate(profilePic);
+          }
+        } catch (error) {
+          Logger.error({
+            error: new Error('Failed to obtain profile pic', { cause: error }),
+          });
+        }
+      }
     }
   };
 
@@ -122,17 +227,21 @@ const PhotoGallery = () => {
 
     // Upload image to cloudinary.
     try {
-      const imageUrl = await uploadImageToCloudinary({
+      const data = await uploadImageToCloudinary({
         type: 'USER_PIC',
         base64: `data:${
           image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
         };base64,${image.data}`,
         filePath: image.path,
       });
+      if (!data) {
+        return;
+      }
       updatePhoto({
         local: image.path,
         status: 'success',
-        cloudinary: imageUrl,
+        cloudinary: data.url,
+        publicId: data.publicId,
         uuid: selectedPhoto ? selectedPhoto.uuid : '',
       });
       onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
@@ -156,7 +265,7 @@ const PhotoGallery = () => {
 
     // Upload image to cloudinary.
     try {
-      const imageUrl = await uploadImageToCloudinary({
+      const data = await uploadImageToCloudinary({
         type: 'USER_PIC',
         base64: `data:${
           image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
@@ -164,10 +273,12 @@ const PhotoGallery = () => {
         filePath: image.path,
       });
 
+      if (!data) return;
       addPhoto({
         local: image.path,
         status: 'success',
-        cloudinary: imageUrl,
+        cloudinary: data.url,
+        publicId: data.publicId,
         uuid,
       });
       onSubmit({ isUpdate: false });
@@ -205,6 +316,7 @@ const PhotoGallery = () => {
         mediaType: 'gallery',
         photoUrl: item.cloudinary,
         userMediaId: item.id != null ? item.id : 0,
+        publicId: item.publicId,
       };
     }) as UserMedia[];
     const updateImageMap = imagesArray.map((item) => {
@@ -215,12 +327,33 @@ const PhotoGallery = () => {
         mediaType: 'gallery',
         photoUrl: item.cloudinary,
         userMediaId: id,
+        publicId: item.publicId,
       };
     }) as UserMedia[];
     setIsLoading(true);
-    await mutateAsync({ userMedia: isUpdate ? updateImageMap : imageMap });
+    const res = await mutateAsync({
+      userMedia: isUpdate ? updateImageMap : imageMap,
+    });
     setIsLoading(false);
-    refetch();
+    await refetch();
+    const humanFaceReviewState = res.data.human_face_review_state;
+    setTimeout(() => {
+      if (
+        humanFaceReviewState === 'NO_HUMAN_FACE' ||
+        humanFaceReviewState === 'PARTIAL_HUMAN_FACE' ||
+        humanFaceReviewState === 'REJECTED'
+      ) {
+        client.setQueryData(
+          QueryKeyGenerator.SelfUser(),
+          (profile: UserProfile) => {
+            return {
+              ...profile,
+              showBadPhotoBlocker: true,
+            };
+          }
+        );
+      }
+    }, 500);
   };
 
   return (
