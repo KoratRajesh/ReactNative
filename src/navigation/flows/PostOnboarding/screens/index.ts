@@ -19,6 +19,7 @@ export { default as LocationBlockerScreen } from './LocationBlocker';
 export { default as ReactToMatchScreen } from './ReactToMatch';
 export { default as RejectedPhotoBlocker } from './RejectedPhotoBlocker';
 export { default as ComplimentScreen } from './Compliment';
+export { default as FAQScreen } from './FAQ';
 
 export * from './AllChats';
 export * from './ArchivedChats';

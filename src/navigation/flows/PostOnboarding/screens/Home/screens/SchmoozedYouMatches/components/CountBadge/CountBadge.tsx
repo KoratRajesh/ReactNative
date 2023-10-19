@@ -22,7 +22,7 @@ const CountBadge = ({ count }: Props) => {
         <StyledText variant="c1">❤️</StyledText>
         <StyledText variant="b2-m">
           {count <= 12 ? count : '12+'} {count != 1 ? 'people' : 'person'}{' '}
-          {count != 1 ? 'likes' : 'like'} you
+          {count != 1 ? 'like' : 'likes'} you
         </StyledText>
         <View style={styles.iconWrapper}>
           <InfoIcon color={colors.steelBlue} size={dimensions[3]} />

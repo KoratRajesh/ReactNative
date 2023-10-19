@@ -16,6 +16,7 @@ const sendCSMessage = async ({
   authToken,
   chatRoomId,
   message,
+  sentFrom,
 }: SendCSMessageAPIPayload) => {
   const contentType = getRawContentType(message.type);
 
@@ -25,6 +26,7 @@ const sendCSMessage = async ({
     content_type: contentType,
     message_id: message.messageId,
     type: contentType,
+    source_meta: { sent_from: sentFrom },
   };
 
   const { success } = await fetcher<SendCSMessageAPIResponse>(

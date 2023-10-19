@@ -4,7 +4,7 @@ interface Props {
   data: UserSentMessage;
   otherUserName: string;
   selfUserId: number;
-  onRetry: () => void;
+  onRetry: () => Promise<void>;
 }
 
 export type { Props };

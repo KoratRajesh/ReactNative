@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { colors, dimensions, gridSystem, stroke } from '@foundation';
-
+const BG_COLOR = '#9FD2F5';
 const styles = StyleSheet.create({
   divider: {
     backgroundColor: colors.chillGrey2,
@@ -13,7 +13,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[1],
   },
   replyAndDividerWrapper: { gap: dimensions[3] },
-  wrapper: { paddingHorizontal: gridSystem.screenGrid.horizontalPadding },
+  wrapper: {
+    backgroundColor: BG_COLOR,
+    flexDirection: 'column',
+    gap: 16,
+    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    paddingTop: dimensions[3],
+  },
 });
 
 export default styles;

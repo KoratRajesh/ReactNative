@@ -118,7 +118,7 @@ const config: ExpoConfig = {
     //   foregroundImage: ADAPTIVE_ICON_PATH,
     //   backgroundColor: '#00000000',
     // },
-    versionCode: 171,
+    versionCode: 176,
     userInterfaceStyle: 'light',
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/google-services.json`,
     softwareKeyboardLayoutMode: 'pan',

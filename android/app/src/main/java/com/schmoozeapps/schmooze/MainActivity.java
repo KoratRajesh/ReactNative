@@ -2,6 +2,7 @@ package com.schmoozeapps.schmooze;
 
 import android.os.Build;
 import android.os.Bundle;
+import androidx.annotation.NonNull;
 
 import com.facebook.react.ReactActivity;
 import com.facebook.react.ReactActivityDelegate;
@@ -10,6 +11,10 @@ import com.facebook.react.defaults.DefaultReactActivityDelegate;
 
 import expo.modules.ReactActivityDelegateWrapper;
 
+import com.webengage.sdk.android.WebEngage;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
+import com.google.firebase.messaging.FirebaseMessaging;
 public class MainActivity extends ReactActivity {
   @Override
   protected void onCreate(Bundle savedInstanceState) {
@@ -18,6 +23,21 @@ public class MainActivity extends ReactActivity {
     // This is required for expo-splash-screen.
     setTheme(R.style.AppTheme);
     super.onCreate(null);
+    try {
+      FirebaseMessaging.getInstance().getToken().addOnCompleteListener(new OnCompleteListener<String>() {
+          @Override
+          public void onComplete(@NonNull Task<String> task) {
+              try {
+                  String token = task.getResult();
+                  WebEngage.get().setRegistrationID(token);
+              } catch (Exception e) {
+                  e.printStackTrace();
+              }
+          }
+      });
+  } catch (Exception e) {
+      // Handle exception
+  }
   }
 
   /**

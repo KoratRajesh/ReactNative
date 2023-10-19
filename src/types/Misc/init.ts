@@ -30,6 +30,13 @@ interface Init_Raw {
     watchlist: WatchlistItemRaw[];
   };
   match_user_count: string;
+  customer_support_default_messages: {
+    query_message: string;
+  };
+  faq_list: {
+    title: string;
+    body: string; // The body will be a html string and we will parse it accordingly
+  }[];
 }
 interface Options {
   [key: string]: boolean;

@@ -9,9 +9,6 @@ npm-debug.*
 *.mobileprovision
 *.orig.*
 web-build/
-# android/
-ios/
-# android/
 # macOS
 .DS_Store
 
@@ -21,4 +18,4 @@ ios/
 .npmrc
 
 *error.log
-build*
+*.ipa

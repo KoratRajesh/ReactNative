@@ -1,4 +1,4 @@
-import { Dimensions, View } from 'react-native';
+import { Dimensions, Keyboard, View } from 'react-native';
 
 import { LoadingMatchCard, PendingMatchCard } from '../../components';
 import {
@@ -33,7 +33,6 @@ import {
   VerifiedBottomSheet,
 } from './components';
 import type { Props, MatchWidget } from './types';
-import { ScrollToComponent } from '../MatchRizz/types';
 import {
   ReportOptionsSheetContent,
   OtherOptionsSheet,
@@ -104,6 +103,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
+      Keyboard.dismiss();
       otherReportOptionsRef.current?.close();
       reportOptionsRef.current?.dismiss();
       setHasReported(true);
@@ -265,13 +265,6 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     });
   };
 
-  const navigateToRizz = (component: ScrollToComponent) => {
-    navigation.navigate('MatchRizz', {
-      rizzedFrom: 'profileRec',
-      component: component,
-    });
-  };
-
   const onDismissReportSheet = () => {
     if (hasReported) {
       navigateToPrevScreen();
@@ -315,7 +308,6 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
               <PendingMatchCard
                 isOnTop
                 data={matchProfileData!}
-                navigateToRizz={navigateToRizz}
                 openUgcSheet={openUgcSheet}
                 openVerifiedSheet={openVerifiedSheet}
                 variant="green"

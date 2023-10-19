@@ -12,6 +12,7 @@ import Constants from 'expo-constants';
 import { primitiveStorage, UserInfoStorageKeys } from '@storage';
 
 import analytics from '@react-native-firebase/analytics';
+import WebEngage from 'react-native-webengage';
 
 const MIXPANEL_TOKEN = '7b414a1e6aa10efb010c33d5dbd01bf3';
 
@@ -19,12 +20,14 @@ const appsFlyerOptions: Record<string, string> =
   Constants.expoConfig?.extra?.appsFlyerOptions;
 class AnalyticsManager {
   static mixpanel: Mixpanel;
+  static webEngage: WebEngage;
   static sessionId: string;
   static dateTime = new Date();
   static eventCount = 0;
   static startedRecording = false;
   static initialize = () => {
     AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, true);
+    AnalyticsManager.webEngage = new WebEngage();
     AnalyticsManager.mixpanel.init();
     AnalyticsManager.sessionId = Crypto.randomUUID();
     AnalyticsManager.mixpanel.setFlushOnBackground(true);
@@ -49,12 +52,14 @@ class AnalyticsManager {
       this.mixpanel.registerSuperProperties({
         firstName: name,
       });
+      this.webEngage.user.setFirstName(name);
       RNUxcam.default.setUserProperty('name', name);
       crashlytics().setAttributes({
         name,
         sessionURL: (await RNUxcam.default.urlForCurrentSession()) ?? '',
       });
     }
+    this.webEngage.user.login(user_id.toString());
   };
 
   static logEvent = async ({
@@ -87,6 +92,16 @@ class AnalyticsManager {
 
   static resetProperties = () => {
     this.mixpanel.reset();
+  };
+
+  static registerWebEngageNotificationOnClickCallback = ({
+    onClick,
+  }: {
+    onClick: (data) => void;
+  }) => {
+    this.webEngage.push.onClick(function (notificationData) {
+      onClick(notificationData);
+    });
   };
 
   static registerScreen = (screenName: string) => {
@@ -142,6 +157,12 @@ class AnalyticsManager {
 
   static stopRecording = () => {
     RNUxcam.default.stopSessionAndUploadData();
+  };
+
+  static setWebengageDeviceOptIn = (isNotificationEnabled: boolean) => {
+    if (Platform.OS === 'android') {
+      this.webEngage.user.setDevicePushOptIn(isNotificationEnabled);
+    }
   };
 
   static registerAppsflyerEventForAttribution = (eventName: string) => {

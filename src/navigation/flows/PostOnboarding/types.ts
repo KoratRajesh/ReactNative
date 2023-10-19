@@ -110,6 +110,7 @@ type PostOnboardingFlowStackParamList = {
   EditWatchlistPreferences: undefined;
   RejectedPhotoBlocker: undefined;
   Compliment: { section: SectionType; index: number };
+  FAQ: undefined;
 };
 
 export { PostOnboardingFlowRoutes };
