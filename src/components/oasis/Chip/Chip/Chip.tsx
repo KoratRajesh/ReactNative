@@ -95,7 +95,10 @@ const Chip = ({
   if (isDisabled) {
     contentColor = colors.dGray;
   }
-  const textStyle = { color: contentColor };
+  const textStyle = {
+    color: contentColor,
+    paddingLeft: iconPosition == 'left' ? 5 : 0,
+  };
 
   const renderedIcon = isValidElement(icon)
     ? cloneElement(icon, { color: contentColor })

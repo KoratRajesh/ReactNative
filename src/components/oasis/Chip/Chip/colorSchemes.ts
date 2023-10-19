@@ -18,6 +18,11 @@ const colorSchemes = {
     borderColor: '#CCDC9C',
     contentColor: colors.black,
   },
+  paleBlue: {
+    backgroundColor: colors.paleBlue,
+    borderColor: colors.paleBlue,
+    contentColor: colors.blueTypo,
+  },
   steelBlue: {
     backgroundColor: colors.steelBlue,
     borderColor: colors.steelBlue,
