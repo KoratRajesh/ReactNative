@@ -1,28 +1,79 @@
-import { View, FlatList } from 'react-native';
+import { useContext, useMemo } from 'react';
+import { FlatList, Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
+import * as Haptics from 'expo-haptics';
 
 import { StyledText } from '@components';
 import styles from './styles';
+import { useFetchAllUgcTags } from '@hooks';
+import { CategorySeed } from '@api/v3/ugc/types';
+import { UgcTagContext, UgcTagSetterContext } from '../../../../providers';
+import { colors } from '@foundation';
 
 const CategoryList = () => {
-  const renderItem = () => {
+  const selectedCategories = useContext(UgcTagContext);
+  const setSelectedCategories = useContext(UgcTagSetterContext);
+
+  const { data: categories } = useFetchAllUgcTags({
+    select: (data) => data.categories,
+  });
+  const categorieToRender = useMemo(() => {
+    if (categories) {
+      return categories.seeds;
+    } else {
+      return [];
+    }
+  }, [categories]);
+  const renderItem = ({ item }: { item: CategorySeed }) => {
+    const onItemPress = () => {
+      if (setSelectedCategories && selectedCategories) {
+        if (
+          !selectedCategories.categories.has(item.id) &&
+          selectedCategories.categories.size == 2
+        ) {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+          return;
+        }
+        setSelectedCategories((prev) => {
+          const categoriesCopy = new Map(prev.categories);
+
+          if (categoriesCopy.has(item.id)) {
+            categoriesCopy.delete(item.id); // Remove the item
+          } else {
+            categoriesCopy.set(item.id, item); // Add the item
+          }
+
+          return {
+            categories: categoriesCopy,
+          };
+        });
+      }
+    };
+
+    const isSelected = selectedCategories?.categories.has(item.id);
+    const backgroundStyles = {
+      backgroundColor: isSelected ? colors.tidalGreen : colors.chillGrey1,
+    };
     return (
-      <View style={styles.categoryItem}>
+      <Pressable
+        style={[styles.categoryItem, backgroundStyles]}
+        onPress={onItemPress}
+      >
         <FastImage
           style={styles.categoryImage}
           source={{
-            uri: 'https://res.cloudinary.com/schmooze/image/upload/v1697624448/app-assets/globe-with-lights_1_s60e2v.png',
+            uri: item.url,
           }}
         />
-        <StyledText>Relationship & Dating</StyledText>
-      </View>
+        <StyledText>{item.name}</StyledText>
+      </Pressable>
     );
   };
   return (
     <FlatList
       bounces={false}
       contentContainerStyle={styles.categoryList}
-      data={[1, 2, 3, 4, 5, 6, 7, 8, 9]}
+      data={categorieToRender}
       renderItem={renderItem}
       showsVerticalScrollIndicator={false}
     />

@@ -7,12 +7,15 @@ import { Props } from './types';
 import styles from './styles';
 import { MemeInfo } from './components';
 import { ScrollView } from 'react-native-gesture-handler';
+import { useContext } from 'react';
+import { UgcTagContext } from '../../providers';
 
 const SpecificSeedsScreen = ({ navigation }: Props) => {
+  const selectedCategories = useContext(UgcTagContext);
+
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const onPressNext = () => {
-    console.log('onPressNext');
     navigation.navigate('SpecificSeeds');
   };
   return (
@@ -25,8 +28,14 @@ const SpecificSeedsScreen = ({ navigation }: Props) => {
         >
           <MemeInfo imageUri="https://source.unsplash.com/random" />
           <View style={{ gap: 24 }}>
-            <CategorySection />
-            <CategorySection />
+            {selectedCategories
+              ? Array.from(selectedCategories.categories).map((category) => (
+                  <CategorySection
+                    key={category[1].id}
+                    category={category[1]}
+                  />
+                ))
+              : null}
           </View>
         </ScrollView>
       </View>

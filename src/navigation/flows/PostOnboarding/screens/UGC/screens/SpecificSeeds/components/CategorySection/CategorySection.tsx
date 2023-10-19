@@ -3,27 +3,15 @@ import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
+import { Props } from './types';
 
-const seeds = [
-  'Avengers: Endgame',
-  'The Shawshank Redemption',
-  'The Godfather',
-  'Pulp Fiction',
-  'The Dark Knight',
-  'Fight Club',
-  'Inception',
-  'The Matrix',
-  'Goodfellas',
-  'Interstellar',
-];
-
-const CategorySection = () => {
-  const renderTags = seeds.map((tag) => (
+const CategorySection = ({ category }: Props) => {
+  const renderTags = category.groups.map((tag) => (
     <Chip
-      key={tag}
+      key={tag.id}
       isSelected
       icon={<CrossIcon />}
-      label={tag}
+      label={tag.name}
       onIconPress={() => console.log('remove tag icon')}
     />
   ));
@@ -34,10 +22,10 @@ const CategorySection = () => {
           <FastImage
             style={styles.categoryImage}
             source={{
-              uri: 'https://res.cloudinary.com/schmooze/image/upload/v1697624448/app-assets/globe-with-lights_1_s60e2v.png',
+              uri: category.url,
             }}
           />
-          <StyledText>Relationship & Dating</StyledText>
+          <StyledText>{category.name}</StyledText>
         </View>
         <Pressable onPress={() => console.log('remove icon')}>
           <CrossIcon size={dimensions[5]} />

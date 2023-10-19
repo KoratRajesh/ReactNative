@@ -1,11 +1,10 @@
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   categoryImage: { height: dimensions[6], width: dimensions[6] },
   categoryItem: {
     alignItems: 'center',
-    backgroundColor: colors.chillGrey1,
     borderRadius: dimensions[2],
     flexDirection: 'row',
     gap: dimensions[2],
