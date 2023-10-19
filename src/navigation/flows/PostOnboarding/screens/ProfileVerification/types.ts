@@ -1,5 +1,4 @@
 export const ProfileVerificationScreenRoutes = [
-  'CameraVerification',
   'VerificationInstructions',
   'PhotoConfirmation',
   'PoseCameraVerification',
@@ -9,7 +8,6 @@ export type ProfileVerificationScreenRoute =
   typeof ProfileVerificationScreenRoutes[number];
 
 export type ProfileVerificationScreenStackParamList = {
-  CameraVerification: undefined;
   VerificationInstructions: undefined;
   PoseVerificationInstructions: undefined;
   PoseCameraVerification: undefined;

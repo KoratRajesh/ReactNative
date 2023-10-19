@@ -99,7 +99,7 @@ const MemesField = forwardRef<FieldRef>((_, ref) => {
       dispatch({
         action: 'UPDATE_REMOTE_URL',
         localFileUrl: image.path,
-        remoteUrl: imageUrl,
+        remoteUrl: imageUrl?.url ?? '',
         callback: updateOnServer,
       });
     } catch (error) {

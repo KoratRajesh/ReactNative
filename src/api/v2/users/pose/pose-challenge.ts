@@ -8,7 +8,7 @@ const getPoseChallengeImage = async ({ authToken }) => {
   return response.data.url;
 };
 
-const postPoseChallengePhoto = async ({ authToken, userImage }) => {
+const postPoseChallengePhoto = async ({ authToken, userImage, publicId }) => {
   const response = await fetcher<{
     data: {
       pose_challenge_log: {
@@ -31,6 +31,7 @@ const postPoseChallengePhoto = async ({ authToken, userImage }) => {
     headers: getHeaders({ authToken }),
     body: JSON.stringify({
       url: userImage,
+      cloudinary_public_id: publicId,
     }),
   });
   console.log('response', response);

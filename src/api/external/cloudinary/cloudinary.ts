@@ -39,7 +39,7 @@ const uploadImageToCloudinary = async ({
       }
 
       const data = await response.json();
-      return data.secure_url ?? data.url;
+      return { url: data.secure_url ?? data.url, publicId: data.public_id };
     } catch (error) {
       attempts++;
       if (attempts >= RETRY_COUNT) {
@@ -51,4 +51,39 @@ const uploadImageToCloudinary = async ({
   }
 };
 
-export { uploadImageToCloudinary };
+const uploadToCloudinaryWithProgress = async ({
+  type,
+  filePath,
+}: UploadImageAPIOptions) => {
+  const xhr = new XMLHttpRequest();
+  xhr.open(
+    'POST',
+    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/upload`,
+    true
+  );
+  xhr.setRequestHeader('Content-Type', 'multipart/form-data');
+  xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+  const formData = new FormData();
+  formData.append('file', {
+    name: 'file',
+    uri: filePath,
+    type: 'image/png',
+  } as any);
+
+  formData.append('upload_preset', mapImageTypeToPreset(type));
+  formData.append('cloud_name', CLOUDINARY_CLOUD_NAME);
+  xhr.upload.addEventListener(
+    'progress',
+    function (e) {
+      if (e.lengthComputable) {
+        const percentComplete = (e.loaded / e.total) * 100;
+        console.log(percentComplete);
+      }
+    },
+    false
+  );
+
+  xhr.send(formData);
+};
+
+export { uploadImageToCloudinary, uploadToCloudinaryWithProgress };

@@ -44,6 +44,7 @@ import {
   getPermissionsAsync,
   requestPermissionsAsync,
 } from 'expo-media-library';
+
 const PhotoGallery = () => {
   const { mutateAsync } = useUserMediaMutation({});
 
@@ -224,17 +225,21 @@ const PhotoGallery = () => {
 
     // Upload image to cloudinary.
     try {
-      const imageUrl = await uploadImageToCloudinary({
+      const data = await uploadImageToCloudinary({
         type: 'USER_PIC',
         base64: `data:${
           image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
         };base64,${image.data}`,
         filePath: image.path,
       });
+      if (!data) {
+        return;
+      }
       updatePhoto({
         local: image.path,
         status: 'success',
-        cloudinary: imageUrl,
+        cloudinary: data.url,
+        publicId: data.publicId,
         uuid: selectedPhoto ? selectedPhoto.uuid : '',
       });
       onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
@@ -258,7 +263,7 @@ const PhotoGallery = () => {
 
     // Upload image to cloudinary.
     try {
-      const imageUrl = await uploadImageToCloudinary({
+      const data = await uploadImageToCloudinary({
         type: 'USER_PIC',
         base64: `data:${
           image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
@@ -266,10 +271,12 @@ const PhotoGallery = () => {
         filePath: image.path,
       });
 
+      if (!data) return;
       addPhoto({
         local: image.path,
         status: 'success',
-        cloudinary: imageUrl,
+        cloudinary: data.url,
+        publicId: data.publicId,
         uuid,
       });
       onSubmit({ isUpdate: false });
@@ -307,6 +314,7 @@ const PhotoGallery = () => {
         mediaType: 'gallery',
         photoUrl: item.cloudinary,
         userMediaId: item.id != null ? item.id : 0,
+        publicId: item.publicId,
       };
     }) as UserMedia[];
     const updateImageMap = imagesArray.map((item) => {
@@ -317,6 +325,7 @@ const PhotoGallery = () => {
         mediaType: 'gallery',
         photoUrl: item.cloudinary,
         userMediaId: id,
+        publicId: item.publicId,
       };
     }) as UserMedia[];
     setIsLoading(true);

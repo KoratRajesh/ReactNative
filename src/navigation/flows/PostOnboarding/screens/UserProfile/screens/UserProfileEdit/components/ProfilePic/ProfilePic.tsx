@@ -44,7 +44,7 @@ const ProfilePic = () => {
           filePath: image.path,
         });
 
-        mutate({ profilePhoto: imageUrl });
+        mutate({ profilePhoto: imageUrl?.url ?? '' });
       },
     });
 

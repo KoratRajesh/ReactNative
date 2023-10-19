@@ -94,13 +94,14 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       }
     } else {
       setLoading(true);
-      const url = await uploadImageToCloudinary({
+      const data = await uploadImageToCloudinary({
         base64: '',
         filePath: photoPath,
         type: 'USER_PIC',
       });
       const response = await mutateAsync({
-        url: url,
+        url: data?.url,
+        publicId: data?.publicId,
       });
       setLoading(false);
       const { routes } = navigation.getState();

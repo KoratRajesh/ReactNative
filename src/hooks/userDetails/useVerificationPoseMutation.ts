@@ -12,6 +12,7 @@ type ApiReturnType = ReturnType<PoseVerification>;
 
 interface MutationArgs {
   url: ApiParams['userImage'];
+  publicId: ApiParams['publicId'];
 }
 
 type Options = Omit<
@@ -25,10 +26,11 @@ const useVerificationPoseMutation = ({ onError, ...options }: Options) => {
     throw Error('not auth');
   }
   const mutation = useMutation({
-    mutationFn: async ({ url }) => {
+    mutationFn: async ({ url, publicId }) => {
       return postPoseChallengePhoto({
         authToken: token,
         userImage: url,
+        publicId: publicId,
       });
     },
     onSuccess(data) {

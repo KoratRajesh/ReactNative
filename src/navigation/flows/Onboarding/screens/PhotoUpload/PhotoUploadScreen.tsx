@@ -222,25 +222,29 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     setShowUserImages(true);
     // Upload image to cloudinary.
     try {
-      const imageUrl = await uploadImageToCloudinary({
+      const data = await uploadImageToCloudinary({
         type: 'USER_PIC',
         base64: `data:${
           image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
         };base64,${image.data}`,
         filePath: image.path,
       });
+      if (!data) {
+        return;
+      }
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingPictures,
         eventName: 'Pictures Uploaded - Cloudinary',
         properties: {
-          imageUrl,
+          url: data.url,
         },
       });
       updatePhoto({
         local: image.path,
         status: 'success',
-        cloudinary: imageUrl,
+        cloudinary: data.url,
         uuid: selectedPhoto?.uuid ?? '',
+        publicId: data.publicId,
       });
     } catch (error) {
       addPhoto({
@@ -261,24 +265,28 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     });
     setShowUserImages(true);
     try {
-      const imageUrl = await uploadImageToCloudinary({
+      const data = await uploadImageToCloudinary({
         type: 'USER_PIC',
         base64: `data:${
           image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
         };base64,${image.data}`,
         filePath: image.path,
       });
+      if (!data) {
+        return;
+      }
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingPictures,
         eventName: 'Pictures Uploaded - Cloudinary',
         properties: {
-          imageUrl,
+          imageUrl: data.url,
         },
       });
       addPhoto({
         local: image.path,
         status: 'success',
-        cloudinary: imageUrl,
+        cloudinary: data.url,
+        publicId: data.publicId,
         uuid,
       });
     } catch (error) {
@@ -327,8 +335,13 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     if (imagesArray.length <= 0) {
       return;
     }
-    const imageMap = imagesArray.map((url) => {
-      return { mediaType: 'gallery', photoUrl: url, userMediaId: 0 };
+    const imageMap = imagesArray.map((image) => {
+      return {
+        mediaType: 'gallery',
+        photoUrl: image.cloudinary,
+        userMediaId: 0,
+        publicId: image.publicId ?? '',
+      };
     }) as UserMedia[];
     const response = await mutateAsync({ userMedia: imageMap });
     if (response.data.human_face_review_state !== 'APPROVED') {

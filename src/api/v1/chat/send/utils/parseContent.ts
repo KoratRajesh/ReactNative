@@ -22,6 +22,7 @@ const parseContent = (
                 is_deleted: mediaItem.isDeleted,
                 type: mediaItem.type,
                 url: mediaItem.url,
+                cloudinary_public_id: mediaItem.cloudinaryPublicId,
               };
             case 'video':
               return {
