@@ -160,7 +160,7 @@ const ContentContainer = ({
 
     if (config && !config.adEvents['10 Meme Swipes']) {
       const swipeCount = primitiveStorage.getNumber('swipeCount') ?? 0;
-      if (swipeCount >= 10) {
+      if (swipeCount == 10) {
         AnalyticsManager.registerAppsflyerEventForAttribution('10 Meme Swipes');
         AnalyticsManager.registerAdsEvent('10_meme_swipes');
         mutateAsync({
@@ -170,7 +170,7 @@ const ContentContainer = ({
           },
         });
         snapchatMutate({
-          eventName: 'CUSTOM_EVENT_2',
+          eventName: 'ADD_CART',
         });
         facebookMutate({
           eventName: 'ten_meme_swipes',
@@ -196,7 +196,7 @@ const ContentContainer = ({
           );
           AnalyticsManager.registerAdsEvent('female_10_meme_swipes');
           snapchatMutate({
-            eventName: 'CUSTOM_EVENT_1',
+            eventName: 'SIGN_UP',
           });
           facebookMutate({
             eventName: 'female_ten_meme_swipes',

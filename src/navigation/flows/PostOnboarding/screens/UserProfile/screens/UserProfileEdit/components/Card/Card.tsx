@@ -35,7 +35,11 @@ import PhotoReinstateModal from '../PhotoReinstateModal';
 import { useQueryClient } from '@providers';
 import { UserProfile } from '@types';
 
-const Card = ({ routeToProfileVerification }: Props) => {
+const Card = ({
+  routeToProfileVerification,
+  navigateToEditArtistPreferences,
+  navigateToWatchlistPreferences,
+}: Props) => {
   const bingeListFieldRef = useRef<FieldRef>(null);
   const memesFieldRef = useRef<FieldRef>(null);
   const musicListFieldRef = useRef<FieldRef>(null);
@@ -149,8 +153,14 @@ const Card = ({ routeToProfileVerification }: Props) => {
           <PromptAnswerField ref={promptAnswerFieldRef} />
           {/* <MemesField ref={memesFieldRef} /> */}
           {/* <SchoolField ref={schoolFieldRef} /> */}
-          <BingeListField ref={bingeListFieldRef} />
-          <MusicListField ref={musicListFieldRef} />
+          <BingeListField
+            ref={bingeListFieldRef}
+            navigateToWatchlistPreferences={navigateToWatchlistPreferences}
+          />
+          <MusicListField
+            ref={musicListFieldRef}
+            navigateToEditArtistPreferences={navigateToEditArtistPreferences}
+          />
 
           <UnfilledSections pressHandler={onPress} />
         </View>

@@ -75,7 +75,6 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
 
   // Function to handle loading more data on reaching the end of the list
   const handleLoadMore = () => {
-    console.log({ hasNextPage, isFetchingNextPage });
     if (hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }
@@ -246,7 +245,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
                 />
               }
               onEndReached={handleLoadMore}
-              onEndReachedThreshold={0.3}
+              onEndReachedThreshold={0.1}
             />
             <Show when={ugcMemes.length > 0}>
               <Animated.View style={styles.floatingButton}>

@@ -21,7 +21,8 @@ const CountBadge = ({ count }: Props) => {
       <Pressable style={styles.wrapper} onPress={openBottomSheet}>
         <StyledText variant="c1">❤️</StyledText>
         <StyledText variant="b2-m">
-          {count <= 12 ? count : '12+'} people like{count != 1 && 's'} you
+          {count <= 12 ? count : '12+'} {count != 1 ? 'people' : 'person'}{' '}
+          {count != 1 ? 'like' : 'likes'} you
         </StyledText>
         <View style={styles.iconWrapper}>
           <InfoIcon color={colors.steelBlue} size={dimensions[3]} />

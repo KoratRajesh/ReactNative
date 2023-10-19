@@ -175,7 +175,15 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
             ) : null}
             <View style={styles.innerWrapper}>
               <ProfileProgressBar />
-              <Card routeToProfileVerification={routeToProfileVerification} />
+              <Card
+                routeToProfileVerification={routeToProfileVerification}
+                navigateToEditArtistPreferences={() => {
+                  navigation.navigate('EditArtistPreferences');
+                }}
+                navigateToWatchlistPreferences={() => {
+                  navigation.navigate('EditWatchlistPreferences');
+                }}
+              />
             </View>
           </View>
           <Animated.View style={styles.floatingButton}>

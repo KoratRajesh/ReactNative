@@ -34,28 +34,21 @@ class Logger {
   }
 
   public error({ error }: ErrorArgs) {
-    fetch('https://ngrok.schmooze.tech/error', {
-      method: 'POST',
-      body: JSON.stringify({
-        message: error.message,
-        cause: error.cause?.toString(),
-        stack: error.stack,
-      }),
-      headers: { 'Content-Type': 'application/json' },
-    });
+    console.log(error);
   }
 
   public static error(args: ErrorArgs) {
     crashlytics().recordError(args.error);
-    Logger.getInstance().error(args);
+    //  Logger.getInstance().error(args);
   }
 
   public log(data: unknown) {
-    fetch('https://ngrok.schmooze.tech/log', {
-      method: 'POST',
-      body: JSON.stringify(data),
-      headers: { 'Content-Type': 'application/json' },
-    });
+    // fetch('https://ngrok.schmooze.tech/log', {
+    //   method: 'POST',
+    //   body: JSON.stringify(data),
+    //   headers: { 'Content-Type': 'application/json' },
+    // });
+    console.log(data);
   }
 
   public static log(data: unknown) {

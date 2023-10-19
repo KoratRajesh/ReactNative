@@ -1,1 +1,1 @@
-export { default } from './NewMatchesSection';
+export { default } from './ObservableNewMatchesSection';

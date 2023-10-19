@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Pressable, View } from 'react-native';
+import { Keyboard, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import {
   GiphyDialog,
@@ -33,7 +33,9 @@ const InputBox = ({ chatRoomId, selfUserId }: Props) => {
   const hasReply = Object.keys(replyDetails).length > 0;
   const clearReply = () => dispatchReply({ type: 'clear' });
 
-  const { mutate } = useSendMessageMutation({ onMutate: clearReply });
+  const { mutate } = useSendMessageMutation({
+    onMutate: clearReply,
+  });
   const sendMessage = (messageText: string) => {
     const message = hasReply
       ? createTextMessage({
@@ -152,7 +154,14 @@ const GifSendButton = ({
   }, [chatRoomId, reply, selfUserId, onSend]);
 
   return (
-    <Pressable onPress={GiphyDialog.show}>
+    <Pressable
+      onPress={() => {
+        Keyboard.dismiss();
+        setTimeout(() => {
+          GiphyDialog.show();
+        }, 300);
+      }}
+    >
       <FastImage
         source={require('@images/chat-screen/gif-icon.webp')}
         style={styles.imageIcon}

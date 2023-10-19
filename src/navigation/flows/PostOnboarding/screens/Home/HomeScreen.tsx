@@ -10,6 +10,7 @@ import {
 import {
   ChatListScreen,
   MemeSwipeScreen,
+  // MemeSwipeScreen,
   SchmoozedYouMatchesScreen,
 } from './screens';
 
@@ -77,11 +78,6 @@ const HomeScreen = ({ navigation }: Props) => {
   useChatListQuery({
     chatListType: 'friends',
     chatRoomType: 'nonEmpty',
-  });
-
-  useChatListQuery({
-    chatListType: 'deleted',
-    chatRoomType: 'both',
   });
 
   const showMatchSuggestionModal = () => {

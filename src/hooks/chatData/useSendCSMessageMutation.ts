@@ -25,6 +25,7 @@ type ApiMessageParam = ApiParams['message'];
 type MutationArgs = {
   chatRoomId: ApiParams['chatRoomId'];
   message: ApiMessageParam;
+  sentFrom: string;
 };
 
 type Options = Omit<
@@ -41,7 +42,7 @@ const useSendCSMessageMutation = ({
   const queryClient = useQueryClient();
 
   const chatMessageMutation = useMutation({
-    mutationFn: async ({ chatRoomId, message }) => {
+    mutationFn: async ({ chatRoomId, message, sentFrom }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
@@ -57,6 +58,7 @@ const useSendCSMessageMutation = ({
         const imageUrl = await uploadImageToCloudinary({
           type: 'CHAT_IMAGE',
           base64,
+          filePath: localPath,
         });
 
         /**
@@ -65,6 +67,7 @@ const useSendCSMessageMutation = ({
          * image.
          */
         await sendCSMessage({
+          sentFrom,
           authToken,
           chatRoomId,
           message: {
@@ -85,11 +88,12 @@ const useSendCSMessageMutation = ({
         authToken,
         chatRoomId,
         message,
+        sentFrom,
       });
     },
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
-    onMutate: async ({ chatRoomId, message }) => {
+    onMutate: async ({ chatRoomId, message, sentFrom }) => {
       const query = QueryKeyGenerator.CSChatMessages(chatRoomId);
       queryClient.setQueryData<InfiniteData<CSChatRoomMessage[]>>(
         query,
@@ -106,10 +110,10 @@ const useSendCSMessageMutation = ({
       );
 
       if (onMutate) {
-        onMutate({ chatRoomId, message });
+        onMutate({ chatRoomId, message, sentFrom });
       }
     },
-    onError: (error, { chatRoomId, message }, context) => {
+    onError: (error, { chatRoomId, message, sentFrom }, context) => {
       const query = QueryKeyGenerator.CSChatMessages(chatRoomId);
       queryClient.setQueryData<InfiniteData<CSChatRoomMessage[]>>(
         query,
@@ -139,7 +143,7 @@ const useSendCSMessageMutation = ({
 
       Logger.error({ error: error as Error });
       if (onError) {
-        onError(error, { chatRoomId, message }, context);
+        onError(error, { chatRoomId, message, sentFrom }, context);
       }
     },
     ...options,

@@ -33,4 +33,6 @@ export type OnboardingFlowStackParamList = {
   OnboardingLocation: undefined;
   Schmoozer: { profilePic: string };
   LocationBlocker: undefined;
+  ArtistPreferences: undefined;
+  WatchlistPreferences: undefined;
 };

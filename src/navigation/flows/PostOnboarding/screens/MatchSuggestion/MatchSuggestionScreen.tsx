@@ -1,4 +1,4 @@
-import { Dimensions, View } from 'react-native';
+import { Dimensions, Keyboard, View } from 'react-native';
 
 import { LoadingMatchCard, PendingMatchCard } from '../../components';
 import {
@@ -26,14 +26,13 @@ import { colors, dimensions } from '@foundation';
 
 import type { InitData, MatchReaction } from '@types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   SchmoozedYouSheet,
   UgcProfileSheet,
   VerifiedBottomSheet,
 } from './components';
 import type { Props, MatchWidget } from './types';
-import { ScrollToComponent } from '../MatchRizz/types';
 import {
   ReportOptionsSheetContent,
   OtherOptionsSheet,
@@ -85,8 +84,26 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const [hasReported, setHasReported] = useState(false);
   const [action, setAction] = useState('');
 
+  const updateInitData = useCallback(() => {
+    allowBackActionRef.current = true;
+    navigation.goBack();
+    queryClient.setQueryData(QueryKeyGenerator.InitData(), (data: InitData) => {
+      if (!data) {
+        return;
+      }
+      return {
+        ...data,
+        userAppConfig: {
+          ...data.userAppConfig,
+          showSchmoozedYouIntervention: true,
+        },
+      };
+    });
+  }, [navigation, queryClient]);
+
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
+      Keyboard.dismiss();
       otherReportOptionsRef.current?.close();
       reportOptionsRef.current?.dismiss();
       setHasReported(true);
@@ -170,23 +187,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       if (type !== 'snooze') {
         if (config.matchRecCount > 2) {
           setTimeout(() => {
-            allowBackActionRef.current = true;
-            navigation.goBack();
-            queryClient.setQueryData(
-              QueryKeyGenerator.InitData(),
-              (data: InitData) => {
-                if (!data) {
-                  return;
-                }
-                return {
-                  ...data,
-                  userAppConfig: {
-                    ...data.userAppConfig,
-                    showSchmoozedYouIntervention: true,
-                  },
-                };
-              }
-            );
+            updateInitData();
           }, 2500);
         }
         schmoozedYouRef.current?.present();
@@ -194,23 +195,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           matchRecCount: (config.matchRecCount ?? 0) + 1,
         });
       } else {
-        allowBackActionRef.current = true;
-        navigation.goBack();
-        queryClient.setQueryData(
-          QueryKeyGenerator.InitData(),
-          (data: InitData) => {
-            if (!data) {
-              return;
-            }
-            return {
-              ...data,
-              userAppConfig: {
-                ...data.userAppConfig,
-                showSchmoozedYouIntervention: true,
-              },
-            };
-          }
-        );
+        updateInitData();
       }
       mutate({
         matchId: matchProfileData.otherUserProfile.userId,
@@ -280,13 +265,6 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     });
   };
 
-  const navigateToRizz = (component: ScrollToComponent) => {
-    navigation.navigate('MatchRizz', {
-      rizzedFrom: 'profileRec',
-      component: component,
-    });
-  };
-
   const onDismissReportSheet = () => {
     if (hasReported) {
       navigateToPrevScreen();
@@ -334,7 +312,6 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
               <PendingMatchCard
                 isOnTop
                 data={matchProfileData!}
-                navigateToRizz={navigateToRizz}
                 openUgcSheet={openUgcSheet}
                 openVerifiedSheet={openVerifiedSheet}
                 variant="green"

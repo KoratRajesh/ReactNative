@@ -1,8 +1,10 @@
-import { View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import {
   BackWithShaftIcon,
   BaseButton,
+  ReportIcon,
+  Show,
   StyledText,
   TopNavIconButton,
 } from '@components';
@@ -14,6 +16,7 @@ import TextArea from '../TextArea';
 
 const OtherOptionsSheet = ({ onPressBack, onPressSubmit }: Props) => {
   const [reason, setReason] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
   const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
 
   const focusHandler = () => {
@@ -22,6 +25,14 @@ const OtherOptionsSheet = ({ onPressBack, onPressSubmit }: Props) => {
 
   const blurHandler = () => {
     shouldHandleKeyboardEvents.value = false;
+  };
+  const submitHandler = async () => {
+    setIsDeleting(true);
+    try {
+      await onPressSubmit(reason);
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   return (
@@ -43,10 +54,20 @@ const OtherOptionsSheet = ({ onPressBack, onPressSubmit }: Props) => {
         onFocus={focusHandler}
       />
       <BaseButton
-        isDisabled={!reason}
+        isDisabled={!reason || isDeleting}
+        isLoading={isDeleting}
         label="Report Profile"
         variant="white"
-        onPress={() => onPressSubmit(reason)}
+        icon={
+          <Show fallback={<ActivityIndicator />} when={!isDeleting}>
+            <ReportIcon
+              color={!reason ? colors.dGray : colors.white}
+              fillColor={colors.transparent}
+              size={dimensions[4]}
+            />
+          </Show>
+        }
+        onPress={submitHandler}
       />
     </View>
   );

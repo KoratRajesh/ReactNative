@@ -65,7 +65,6 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
         )
       )
       .then((chatrooms) => {
-        console.log(chatrooms.length);
         const list = chatrooms as Chatroom[];
         const sortedList = list.sort((firstChatRoom, secondChatRoom) => {
           const first = JSON.parse(firstChatRoom.chatroom);
@@ -80,7 +79,6 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
         const chatroomList = sortedList.map(
           (chatroom) => JSON.parse(chatroom.chatroom) as ChatRoom
         );
-        console.log(chatroomList.length);
         setChatList(chatroomList);
       });
   }, [database, data]);
@@ -90,10 +88,8 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
   );
 
   useEffect(() => {
-    console.log(searchTerm.length, 'search');
     if (searchTerm === '') {
       setSearchList(chatList);
-      console.log('returning');
       return;
     }
     if (!chatList) return;
@@ -142,7 +138,6 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
     });
     onSubmit();
   };
-  console.log('searchList length', searchList?.length);
   return (
     <View
       style={[
@@ -178,8 +173,7 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
                 No Contacts found with that name😔
               </StyledText>
             }
-            renderItem={({ item, index }) => {
-              console.log(index);
+            renderItem={({ item }) => {
               if (!item) {
                 return null;
               }

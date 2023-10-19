@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
   backgroundWrapper: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: colors.black,
-    opacity: 0.9,
+    opacity: 0.75,
   },
   closeButton: {
     bottom: 0,

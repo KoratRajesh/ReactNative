@@ -13,7 +13,7 @@ import { primitiveStorage, UserInfoStorageKeys } from '@storage';
 
 import analytics from '@react-native-firebase/analytics';
 
-const MIXPANEL_TOKEN = 'b80bfe936283f06cd234ed01c99feebf';
+const MIXPANEL_TOKEN = '7b414a1e6aa10efb010c33d5dbd01bf3';
 
 const appsFlyerOptions: Record<string, string> =
   Constants.expoConfig?.extra?.appsFlyerOptions;

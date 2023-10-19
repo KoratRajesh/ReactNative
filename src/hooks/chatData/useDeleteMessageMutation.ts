@@ -13,7 +13,7 @@ import { deleteMessageFromPages } from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { Message } from '@types';
-import { deleteMessageFromDB } from './useChatListQuery';
+import { addMessageToDB, deleteMessageFromDB } from './useChatListQuery';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -77,8 +77,16 @@ const useDeleteMessageMutation = ({
 
       return deletedMessages;
     },
-    onError: (error, { chatRoomId, messageId }, deletedMessages) => {
+    onError: async (error, { chatRoomId, messageId }, deletedMessages) => {
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
+      if (deletedMessages && deletedMessages.length > 0) {
+        await addMessageToDB({
+          chatroomId: chatRoomId,
+          database: database,
+          message: deletedMessages[0],
+          messagesRef: null,
+        });
+      }
       queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
         if (!data) {
           return;

@@ -37,7 +37,6 @@ const MediaTile = () => {
       if (isEnabled) {
         const { status, canAskAgain } =
           await MediaLibrary.getPermissionsAsync();
-        console.log(status, canAskAgain);
         if (status === 'undetermined' && canAskAgain) {
           await MediaLibrary.requestPermissionsAsync();
         } else {

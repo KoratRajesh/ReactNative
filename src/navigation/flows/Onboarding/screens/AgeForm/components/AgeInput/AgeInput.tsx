@@ -24,6 +24,7 @@ import { styles } from './styles';
 import type { Props } from './types';
 import type { AgeRefProps } from '../../types';
 import { dimensions } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
@@ -59,6 +60,11 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
       if (!isValid) {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         feedback = 'Please enter a valid age';
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.OnboardingBasicDetails,
+          eventName: 'Age Pop-Up Invalid Date',
+          properties: { feedback, day, month, year },
+        });
         setInvalidFeedbackText(feedback);
         return false;
       }
@@ -66,6 +72,11 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
       const age = getAge(date);
       if (age > maxAge || age < minAge) {
         feedback = `Age must be within ${minAge} and ${maxAge} years`;
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.OnboardingBasicDetails,
+          eventName: 'Age Pop-Up Invalid Date',
+          properties: { feedback, day, month, year },
+        });
         setInvalidFeedbackText(feedback);
         return false;
       }

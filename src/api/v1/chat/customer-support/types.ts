@@ -18,6 +18,7 @@ type SendCSMessageAPIMessage =
   | IceBreakerMessage;
 
 interface SendCSMessageAPIRawPayload {
+  source_meta: { sent_from: string };
   chatroom_id: string;
   content: {
     text: string | null;
@@ -31,6 +32,7 @@ interface SendCSMessageAPIRawPayload {
 interface SendCSMessageAPIPayload extends BasePayload {
   chatRoomId: string;
   message: SendCSMessageAPIMessage;
+  sentFrom: string;
 }
 
 type SendCSMessageAPIResponse = { success: boolean };

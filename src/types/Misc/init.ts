@@ -23,6 +23,19 @@ interface Init_Raw {
   ugc_terms_and_conditions: UgcTermsAndCondition[];
   user_app_config: UserAppConfig;
   is_referral_flow_enabled: boolean;
+  is_spotify_connect_enabled: boolean;
+  is_movie_tv_music_enabled_in_onboarding: boolean;
+  suggested_interests: {
+    artists: ArtistRaw[];
+    watchlist: WatchlistItemRaw[];
+  };
+  customer_support_default_messages: {
+    query_message: string;
+  };
+  faq_list: {
+    title: string;
+    body: string; // The body will be a html string and we will parse it accordingly
+  }[];
 }
 interface Options {
   [key: string]: boolean;
@@ -77,6 +90,23 @@ interface SharePlatform {
 interface UgcTermsAndCondition {
   icon_url: string;
   text: string;
+}
+
+interface WatchlistItemRaw {
+  external_source: string;
+  name: string;
+  thumbnail_url: string;
+  title: string;
+  external_id: number;
+  type: 'movies' | 'tv_shows';
+}
+
+interface ArtistRaw {
+  external_source: string;
+  name: string;
+  thumbnail_url: string;
+  title: string;
+  external_id: string;
 }
 
 type InitData = CamelCasedPropertiesDeep<Init_Raw>;

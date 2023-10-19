@@ -88,7 +88,7 @@ const useReactToMessageMutation = ({
                 sender: userDetails?.userId ?? -1,
               },
             ];
-
+            messageToUpdate.updatedAt = messageToUpdate.updatedAt - 1;
             const updatedPages = updateMessageInPages(
               messageToUpdate,
               data.pages
@@ -97,6 +97,7 @@ const useReactToMessageMutation = ({
               database,
               chatroomId: chatRoomId,
               message: messageToUpdate,
+              messagesRef: null,
             });
             return { ...data, pages: updatedPages };
           }
@@ -147,6 +148,7 @@ const useReactToMessageMutation = ({
               database,
               chatroomId: chatRoomId,
               message: messageToRevert,
+              messagesRef: null,
             });
             return { ...data, pages: updatedPages };
           }

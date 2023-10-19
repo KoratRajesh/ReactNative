@@ -33,7 +33,7 @@ const MessageList = ({
     mediaPreviewWidth: MESSAGE_BUBBLE_WIDTH,
   });
   const messagesList = data?.pages.flat(1) ?? [];
-
+  const [isLoadingFromDB, setIsLoadingFromDB] = useState(false);
   const database = useDatabase();
   const { mutate } = useUpdateLastReadTimeMutation();
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
@@ -64,7 +64,7 @@ const MessageList = ({
     const isLastMessageVisible = messagesList.length === 0 && !!lastMessage;
 
     return (
-      <Show when={isFetching}>
+      <Show when={isFetching || isLoadingFromDB}>
         <View>
           <ActivityIndicator
             color={colors.vampireBlack}
@@ -78,6 +78,8 @@ const MessageList = ({
               isDeletedChatroom={chatroom?.isDeleted ?? false}
               otherUserName={otherUserName ?? ''}
               selfUserId={selfId}
+              // eslint-disable-next-line @typescript-eslint/no-empty-function
+              onRetry={async () => {}}
             />
           </Show>
         </View>
@@ -97,6 +99,8 @@ const MessageList = ({
             (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
           false
         }
+        // eslint-disable-next-line @typescript-eslint/no-empty-function
+        onRetry={async () => {}}
       />
     );
   };
@@ -171,15 +175,18 @@ const MessageList = ({
       // });
 
       setChatMessages(parsedMessages);
+      setIsLoadingFromDB(false);
     },
     [chatroom?.createdOn]
   );
   useEffect(() => {
+    setIsLoadingFromDB(true);
     database
       .get('messages')
       .query(
         Q.where('chatroom_id', Q.eq(chatRoomId)),
-        Q.sortBy('created_at', Q.desc)
+        Q.sortBy('created_at', Q.desc),
+        Q.take(data?.pages.flat(1).length ?? 0)
       )
       .then((messages) => {
         mutate({
@@ -189,7 +196,17 @@ const MessageList = ({
         processMessages(messages as DBMessage[]);
       });
   }, [database, chatRoomId, data, mutate, processMessages]);
-
+  const isclosetobottom = ({
+    layoutmeasurement,
+    contentoffset,
+    contentsize,
+  }) => {
+    const paddingtobottom = 180; //distance from the bottom you want it to trigger.
+    return (
+      layoutmeasurement.height + contentoffset.y >=
+      contentsize.height - paddingtobottom
+    );
+  };
   /**
    * TODO: Evaluate estimated item size. Current value is from list with 2
    * messages
@@ -201,13 +218,27 @@ const MessageList = ({
       ListFooterComponent={listFooterComponent}
       contentContainerStyle={styles.list}
       data={chatMessages}
-      estimatedItemSize={40}
+      estimatedItemSize={60}
       getItemType={(item) => item.type}
       initialScrollIndex={0}
       keyExtractor={keyExtractor}
+      keyboardShouldPersistTaps="handled"
       renderItem={renderItem}
+      scrollEventThrottle={1000}
       showsVerticalScrollIndicator={false}
-      onEndReached={fetchNextPage}
+      // onEndReached={fetchNextPage}
+      onScroll={(event) => {
+        if (
+          isclosetobottom({
+            contentoffset: event.nativeEvent.contentOffset,
+            contentsize: event.nativeEvent.contentSize,
+            layoutmeasurement: event.nativeEvent.layoutMeasurement,
+          })
+        ) {
+          // console.log('fetching next page');
+          fetchNextPage();
+        }
+      }}
     />
   );
 };

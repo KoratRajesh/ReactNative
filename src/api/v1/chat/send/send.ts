@@ -22,6 +22,7 @@ const sendMessage = async ({
   authToken,
   chatRoomId,
   message,
+  isRetry,
 }: SendMessageAPIPayload) => {
   const contentType = getRawContentType(message.type);
   const metaType = getRawMetaType(message.type);
@@ -35,6 +36,10 @@ const sendMessage = async ({
     meta_type: metaType,
     type: metaType ?? contentType,
   };
+  if (isRetry) {
+    payload['created_at'] = message.createdAt;
+    payload['updated_at'] = message.createdAt;
+  }
 
   const { success } = await fetcher<SendMessageAPIResponse>(`${PATH_PREFIX}`, {
     body: JSON.stringify(payload),

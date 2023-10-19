@@ -2,7 +2,6 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
   UserProfileBookmarksScreen,
-  UserProfileDetailsScreen,
   UserProfileEditScreen,
   UserProfileOverviewScreen,
   UserPurchaseCancelScreen,
@@ -26,11 +25,6 @@ const UserProfileScreen = () => {
       <UserProfileScreenStack.Screen
         component={UserProfileOverviewScreen}
         name="UserProfileOverview"
-      />
-      <UserProfileScreenStack.Screen
-        component={UserProfileDetailsScreen}
-        name="UserProfileDetails"
-        options={{ presentation: 'transparentModal' }}
       />
       <UserProfileScreenStack.Screen
         component={UserProfileEditScreen}

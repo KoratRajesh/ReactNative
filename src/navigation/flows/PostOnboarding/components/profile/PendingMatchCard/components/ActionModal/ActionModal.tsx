@@ -10,7 +10,6 @@ import { useSharedValue } from 'react-native-reanimated';
 const ActionModal = ({
   isModalVisible,
   onClose,
-  navigateToRizz,
   onSchmoozePress,
   onSupervibePress,
 }: Props) => {
@@ -23,29 +22,10 @@ const ActionModal = ({
           <Fab
             isModalVisible
             floatingButtonOpacity={opacity}
-            navigateToRizz={onClose}
-            showRizz={false}
             onModalPress={onClose}
           />
         </View>
         <View style={styles.actionView}>
-          <Pressable
-            style={{
-              flexDirection: 'row',
-              gap: dimensions[3],
-            }}
-            onPress={() => {
-              navigateToRizz();
-              onClose();
-            }}
-          >
-            <FastImage
-              source={require('@images/match-recommendation-screen/blueThunder.webp')}
-              style={styles.icon}
-            />
-            <StyledText variant="b1-m">Compliments</StyledText>
-          </Pressable>
-          <Divider color={colors.divider2} />
           <Pressable
             style={{
               flexDirection: 'row',

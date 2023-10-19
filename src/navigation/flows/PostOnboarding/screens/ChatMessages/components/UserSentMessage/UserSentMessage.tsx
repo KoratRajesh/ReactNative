@@ -1,5 +1,5 @@
-import { forwardRef } from 'react';
-import { Pressable, View } from 'react-native';
+import { forwardRef, useState } from 'react';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 import Bubble from '../Bubble';
@@ -10,9 +10,12 @@ import { Show } from '@components';
 import styles from './styles';
 
 import type { NavigationProp, Props } from './types';
+import FastImage from 'react-native-fast-image';
 
 const UserSentMessage = forwardRef<View, Props>(
-  ({ message, otherUserName, selfUserId }, ref) => {
+  ({ message, otherUserName, selfUserId, onRetry }, ref) => {
+    const [isResending, setIsResending] = useState(false);
+
     const isSentBySelf = message.senderId === selfUserId;
 
     const hasReaction = message.reactions.length > 0;
@@ -52,6 +55,41 @@ const UserSentMessage = forwardRef<View, Props>(
           >
             <BubbleReaction userSent={isSentBySelf} />
           </View>
+        </Show>
+        <Show when={message.sendStatus === 'failed' && !isResending}>
+          <Pressable
+            style={[
+              styles.reactionWrapper,
+              isSentBySelf
+                ? styles.selfReactionWrapper
+                : styles.otherUserReactionWrapper,
+            ]}
+            onPress={async () => {
+              setIsResending(true);
+              await onRetry();
+              setIsResending(false);
+            }}
+          >
+            <FastImage
+              source={require('@images/chat-screen/retry-send.webp')}
+              style={{
+                height: 20,
+                width: 20,
+              }}
+            />
+          </Pressable>
+        </Show>
+        <Show when={isResending}>
+          <Pressable
+            style={[
+              styles.reactionWrapper,
+              isSentBySelf
+                ? styles.selfReactionWrapper
+                : styles.otherUserReactionWrapper,
+            ]}
+          >
+            <ActivityIndicator />
+          </Pressable>
         </Show>
       </Pressable>
     );

@@ -1,6 +1,5 @@
 import { MatchProfile } from '@api/v3/matches/types';
 import { Dispatch, SetStateAction } from 'react';
-import { ScrollToComponent } from '../../types';
 
 export interface Props {
   data: MatchProfile;
@@ -10,11 +9,6 @@ export interface Props {
   superVibeMatch: () => void;
   showRive: boolean;
   setShowRive: Dispatch<SetStateAction<boolean>>;
-  handleChange: (
-    view: ScrollToComponent,
-    isVisible: boolean,
-    index?: number
-  ) => void;
   povAnimationComplete: () => void;
   openUgcSheet: () => void;
   openVerifiedSheet: () => void;

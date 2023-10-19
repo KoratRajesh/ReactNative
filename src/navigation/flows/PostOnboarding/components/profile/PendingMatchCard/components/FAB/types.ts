@@ -4,6 +4,4 @@ export type Props = {
   floatingButtonOpacity: SharedValue<number>;
   isModalVisible: boolean;
   onModalPress: () => void;
-  showRizz: boolean;
-  navigateToRizz: () => void;
 };

@@ -61,6 +61,8 @@ export enum EventEnum {
   OnboardingDatingPreferences = 'Onboarding Dating Preferences',
   OnboardingMemeVibe = 'Onboarding Meme Vibe',
   OnboardingPermissionsScreen = 'Onboarding Permissions Screen',
+  OnboardingPlaylist = 'Onboarding Playlist',
+  OnboardingBingelist = 'Onboarding Bingelist',
 
   //pre launch
   PreLaunch = 'Pre-Launch',
@@ -97,6 +99,9 @@ export enum EventEnum {
 
   // Meme Bottom Sheet
   MemeBottomSheet = 'Meme Bottom Sheet',
+
+  // Faq screen
+  FaqScreen = 'FAQ Screen',
 
   MatchesTab = 'Matches Tab',
   // profile

@@ -4,6 +4,7 @@ import {
 } from '@react-navigation/native-stack';
 import firestore from '@react-native-firebase/firestore';
 import Toast from 'react-native-toast-message';
+import { setCustomUserId } from 'react-native-clarity';
 import {
   AllChatsScreen,
   ArchivedChatsScreen,
@@ -19,14 +20,18 @@ import {
   InviteFlowScreen,
   UGCScreen,
   SharedScreen,
-  MatchRizzScreen,
+  // MatchRizzScreen,
   PersonalSettingsScreen,
   OtherTGLocationsScreen,
   LocationBlockerScreen,
   ReactToMatchScreen,
+  ComplimentScreen,
+  MatchRizzScreen,
+  FAQScreen,
 } from './screens';
-
-import { ToastProvider, useQueryClient } from '@providers';
+import { initialize } from 'react-native-clarity';
+import messaging from '@react-native-firebase/messaging';
+import { ToastProvider, useDatabase, useQueryClient } from '@providers';
 import {
   finishTransaction,
   getPendingPurchasesIOS,
@@ -79,6 +84,10 @@ import {
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
 import AnimatedLottieView from 'lottie-react-native';
 import Instabug from 'instabug-reactnative';
+import {
+  EditArtistPreferencesScreen,
+  EditWatchlistPreferencesScreen,
+} from './screens/UserProfile/screens';
 
 // import { MatchProfile } from '@api/v3/matches/types';
 
@@ -94,6 +103,7 @@ const PostOnboardingFlow = () => {
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
   const { updateMatchesData } = updateSchmoozedYouMatches({ authToken });
 
+  const database = useDatabase();
   const { mutate: androidPendingMutate } =
     useVerifyPendingAndroidPurchasesMutation({});
 
@@ -177,6 +187,8 @@ const PostOnboardingFlow = () => {
   useEffect(() => {
     if (user?.allowUxCamRecording) {
       AnalyticsManager.startRecording();
+    } else {
+      initialize('j7sxqxevi0');
     }
   }, [user?.allowUxCamRecording]);
 
@@ -190,6 +202,7 @@ const PostOnboardingFlow = () => {
       AnalyticsManager.setInviteLink(user?.userId ?? 0);
       webEngage.user.login((user?.userId ?? -1).toString());
       webEngage.user.setFirstName(user?.firstName ?? '');
+      setCustomUserId((user?.userId ?? -1).toString());
     }
   }, [user?.firstName, user?.userId]);
 
@@ -368,6 +381,7 @@ const PostOnboardingFlow = () => {
       authToken,
     });
   }, [authToken]);
+  useAuth();
 
   useEffect(() => {
     updateFCMToken();
@@ -454,6 +468,16 @@ const PostOnboardingFlow = () => {
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  messaging().setBackgroundMessageHandler(
+    async (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {
+      if (!remoteMessage.data) return;
+      if (remoteMessage.data['type']) {
+        if (remoteMessage.data['type'] === 'database-reset-messages')
+          resetMessagesDB();
+      }
+    }
+  );
 
   useEffect(() => {
     const userId = user?.userId ?? 0;
@@ -611,12 +635,13 @@ const PostOnboardingFlow = () => {
     message: FirebaseMessagingTypes.RemoteMessage
   ) => {
     if (!message.data) return;
-    if (message.data['campaign_code'])
+    if (message.data['campaign_code']) {
       notificationMutate({
         campaignCode: message.data['campaign_code'],
         instanceCode: message.data['instance_code'],
         openBy: 'foreground',
       });
+    }
     if (message.data && message.data['check_whitelist_status']) {
       await refetch();
       const data = client.getQueryData<UserProfile>(
@@ -710,20 +735,35 @@ const PostOnboardingFlow = () => {
           showMatchToastRef.current = true;
           await updateMatchesData();
           break;
+        case 'database-reset-messages':
+          resetMessagesDB();
       }
     }
+  };
+
+  const resetMessagesDB = async () => {
+    const collection = database.get('messages');
+    await database.write(async () => {
+      const allRecords = await collection.query().fetch();
+
+      const deleted = allRecords.map((message) =>
+        message.prepareDestroyPermanently()
+      );
+      database.batch(deleted);
+    });
   };
 
   const handleGetInitialNotification = async (
     message: FirebaseMessagingTypes.RemoteMessage
   ) => {
     if (!message.data) return;
-    if (message.data['campaign_code'])
+    if (message.data['campaign_code']) {
       notificationMutate({
         campaignCode: message.data['campaign_code'],
         instanceCode: message.data['instance_code'],
         openBy: 'appClosed',
       });
+    }
     if (message.data['type']) {
       const type = message.data['type'];
 
@@ -747,12 +787,13 @@ const PostOnboardingFlow = () => {
     message: FirebaseMessagingTypes.RemoteMessage
   ) => {
     if (!message.data) return;
-    if (message.data['campaign_code'])
+    if (message.data['campaign_code']) {
       notificationMutate({
         campaignCode: message.data['campaign_code'] ?? '',
         instanceCode: message.data['instance_code'] ?? '',
         openBy: 'appBackground',
       });
+    }
     if (message.data && message.data['is_profile_verification_complete']) {
       refetch();
     } else if (message.data['type']) {
@@ -796,6 +837,17 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={ChatMessagesScreen}
             name="ChatMessages"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={EditWatchlistPreferencesScreen}
+            name="EditWatchlistPreferences"
+          />
+
+          <PostOnboardingFlowStack.Screen component={FAQScreen} name="FAQ" />
+
+          <PostOnboardingFlowStack.Screen
+            component={EditArtistPreferencesScreen}
+            name="EditArtistPreferences"
           />
           <PostOnboardingFlowStack.Screen component={HomeScreen} name="Home" />
           <PostOnboardingFlowStack.Screen
@@ -857,6 +909,15 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={InviteFlowScreen}
             name="Invite"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={ComplimentScreen}
+            name="Compliment"
+            options={{
+              animation: 'slide_from_bottom',
+              animationDuration: 300,
+              gestureEnabled: false,
+            }}
           />
           <PostOnboardingFlowStack.Screen
             component={OtherTGLocationsScreen}

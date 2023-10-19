@@ -8,7 +8,6 @@ import { Pressable, View } from 'react-native';
 
 const SuspiciousActivityPrompt = ({ onClickIgnore, onClickReport }) => {
   useEffect(() => {
-    console.log('SuspiciousActivityPrompt');
     AnalyticsManager.logEvent({
       eventType: EventEnum.CatfishAlertPopup,
       eventName: 'Appeared',

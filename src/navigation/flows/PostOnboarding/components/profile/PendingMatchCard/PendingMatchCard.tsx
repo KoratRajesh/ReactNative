@@ -21,7 +21,7 @@ import {
 import styles from './styles';
 import { colors } from '@foundation';
 
-import type { Props, ScrollToComponent } from './types';
+import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ActionModal } from './components';
@@ -36,14 +36,12 @@ const PendingMatchCard = ({
   variant,
   onAction,
   openUgcSheet,
-  navigateToRizz,
   openVerifiedSheet,
   onReportPress,
 }: Props) => {
   const [showRive, setShowRive] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const [type, setType] = useState<
     'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
@@ -51,14 +49,6 @@ const PendingMatchCard = ({
   const [invoiceTitle, setInvoiceTitle] = useState('');
 
   const { navigate } = useNavigation<MatchSuggestionScreenNavigationProp>();
-
-  const [showRizz, setShowRizz] = useState(false);
-  const viewsInFocus = useRef<ScrollToComponent>('photoDump');
-  const handleViewChange = (viewKey: ScrollToComponent, isVisible: boolean) => {
-    if (isVisible && viewsInFocus.current !== viewKey) {
-      viewsInFocus.current = viewKey;
-    }
-  };
 
   const commonMixPanelProperties = useMemo(
     () => ({
@@ -101,7 +91,14 @@ const PendingMatchCard = ({
   const floatingButtonOpacity = useSharedValue(1);
 
   const { scrollPercent, updateScrollPercent } = useScrollPercent({
-    onUpdate: (percent) => {
+    onUpdate: (percent, event) => {
+      const stopOffset = (4 / 3) * (Dimensions.get('screen').width - 40);
+      const currentOffset = event.nativeEvent.contentOffset.y;
+
+      if (!config?.ufoLaunched && currentOffset > stopOffset) {
+        // Prevent further scrolling past the stop offset
+        scrollRef.current?.scrollTo({ y: stopOffset, animated: false });
+      }
       const isVisible = percent < 85;
       floatingButtonOpacity.value = withTiming(isVisible ? 1 : 0, {
         duration: 100,
@@ -183,25 +180,6 @@ const PendingMatchCard = ({
     }
   };
 
-  const onPressRizz = () => {
-    if (showRizz) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
-        eventName: 'Tap on expanded rizz button',
-        properties: commonMixPanelProperties,
-      });
-    }
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchRecCard,
-      eventName: 'Reaction Floating Action Button',
-      properties: {
-        ...commonMixPanelProperties,
-        button: 'rizz',
-      },
-    });
-    navigateToRizz(viewsInFocus.current);
-  };
-
   const scrollRef = useRef<ScrollView>(null);
 
   const gradientColors =
@@ -209,14 +187,6 @@ const PendingMatchCard = ({
       ? ['#CDE7F9', '#9FD2F4']
       : [colors.transparent, colors.transparent];
 
-  const onScrollEnd = () => {
-    if (scrollTimeoutRef.current) {
-      clearTimeout(scrollTimeoutRef.current);
-    }
-    scrollTimeoutRef.current = setTimeout(() => {
-      setShowRizz(true);
-    }, 5000);
-  };
   const floatingButtonStyle = useAnimatedStyle(() => {
     return {
       display: floatingButtonOpacity.value === 0 ? 'none' : 'flex',
@@ -240,16 +210,6 @@ const PendingMatchCard = ({
   }, [invoiceTitle, type]);
 
   useEffect(() => {
-    scrollTimeoutRef.current = setTimeout(() => {
-      setShowRizz(true);
-    }, 5000);
-
-    return () => {
-      clearTimeout(scrollTimeoutRef.current as NodeJS.Timeout);
-    };
-  }, []);
-
-  useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchRecCard,
       eventName: 'Match Rec Appeared',
@@ -266,16 +226,11 @@ const PendingMatchCard = ({
           scrollEnabled={!showBlockingView}
           scrollEventThrottle={8}
           showsVerticalScrollIndicator={false}
-          onMomentumScrollBegin={() => setShowRizz(false)}
-          onMomentumScrollEnd={onScrollEnd}
           onScroll={updateScrollPercent}
-          onScrollBeginDrag={() => setShowRizz(false)}
-          onScrollEndDrag={onScrollEnd}
           onTouchStart={onTouchStart}
         >
           <CardContent
             data={data}
-            handleChange={handleViewChange}
             openUgcSheet={openUgcSheet}
             openVerifiedSheet={openVerifiedSheet}
             schmoozeMatch={() => schmoozeMatch(false)}
@@ -299,8 +254,6 @@ const PendingMatchCard = ({
             <Fab
               floatingButtonOpacity={floatingButtonOpacity}
               isModalVisible={isModalVisible}
-              navigateToRizz={onPressRizz}
-              showRizz={showRizz}
               onModalPress={() => setIsModalVisible(true)}
             />
           }
@@ -320,7 +273,6 @@ const PendingMatchCard = ({
         {showBlockingView ? <View style={styles.blockingView} /> : null}
         <ActionModal
           isModalVisible={isModalVisible}
-          navigateToRizz={onPressRizz}
           onClose={onCloseActionModal}
           onSchmoozePress={() => schmoozeMatch(true)}
           onSupervibePress={() => superVibeMatch(true)}

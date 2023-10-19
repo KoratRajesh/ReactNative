@@ -1,0 +1,263 @@
+import { ActivityIndicator, Keyboard, Modal, View } from 'react-native';
+import { Bingelist, PhotoDump, Playlist, PovMemes, Prompt } from './components';
+import { ComplimentGetter, type Props } from './types';
+import {
+  useFetchAvailableItems,
+  usePendingMatches,
+  useReactToMatchMutation,
+} from '@hooks';
+import {
+  ReactNode,
+  createContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import styles from './styles';
+import { SchmoozedYouSheet } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/components';
+import { Compliment } from '@types';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { StackActions } from '@react-navigation/native';
+import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
+import { colors, dimensions } from '@foundation';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PaymentInvoiceModal } from '../../components';
+import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
+import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
+import Toast from 'react-native-toast-message';
+import { ScrollView } from 'react-native-gesture-handler';
+import { MatchProfile } from '@api/v3/matches/types';
+
+export const ComplimentContext = createContext<ComplimentGetter>({
+  name: '',
+  index: 0,
+  section: '',
+});
+
+const ComplimentScreen = ({ navigation, route }: Props) => {
+  const { index, section } = route.params;
+  const { data: availableItems } = useFetchAvailableItems();
+  const successSheetRef = useRef<BottomSheetRef>(null);
+  const { top } = useSafeAreaInsets();
+  const [compliments, setCompliments] = useState<Compliment[]>();
+  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const [localMatch, setLocalMatch] = useState<MatchProfile>();
+
+  const { mutate } = useReactToMatchMutation({
+    onSuccess: (data) => {
+      const complimentsLeft = data.itemsAvailable.compliment;
+      setTimeout(() => {
+        Toast.show({
+          topOffset: top * 2,
+          type: 'infoToast',
+          props: {
+            text1: `${complimentsLeft} Compliments left`,
+          },
+        });
+      }, 1500);
+    },
+  });
+
+  const [type, setType] = useState<
+    'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
+  >('');
+  const [invoiceTitle, setInvoiceTitle] = useState('');
+  const { data: matchList } = usePendingMatches({
+    select: (data) => data.pendingMatchList,
+    notifyOnChangeProps: ['data'],
+  });
+
+  const logEvents = useCallback(
+    (eventName: string, properties?: Record<string, unknown>) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.RizzCenter,
+        eventName,
+        properties: properties ?? undefined,
+      });
+    },
+    []
+  );
+
+  const onPaymentSuccess = (
+    type: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '',
+    label: string
+  ) => {
+    setType(type);
+    setInvoiceTitle(label);
+    setIsInvoiceModalVisible(true);
+  };
+
+  const reactToMatch = (compliment: Compliment) => {
+    if (availableItems && availableItems.itemsAvailable.compliment < 1) {
+      logEvents('Rizz Purchase Screen Appeared');
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'COMPLIMENT',
+          isSwipeable: false,
+          onSuccess: onPaymentSuccess,
+        },
+      });
+    } else {
+      if (compliment.message.length > 0) {
+        const compliments: Compliment[] = [];
+
+        compliments.push(compliment);
+        Keyboard.dismiss();
+        successSheetRef.current?.present();
+        setTimeout(() => {
+          navigation.dispatch(StackActions.popToTop());
+        }, 2500);
+        setCompliments(compliments);
+      }
+    }
+  };
+
+  const navigateToPrevScreen = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
+
+  const contextValue = useMemo(() => {
+    return {
+      index,
+      name: localMatch?.otherUserProfile.firstName ?? '',
+      section,
+    };
+  }, [index, localMatch?.otherUserProfile.firstName, section]);
+
+  const onDismissSuccessModal = () => {
+    console.log('reached dismiss modal');
+    logEvents('Complement sent', {
+      userId: localMatch?.otherUserProfile.userId,
+      section,
+      availableItems: availableItems?.itemsAvailable.compliment,
+    });
+    mutate({
+      matchId: localMatch?.otherUserProfile.userId ?? 0,
+      status: 'compliment',
+      type: 'pendingMatch',
+      userActions: {
+        compliments,
+      },
+    });
+  };
+
+  const wrapperStyles = { paddingTop: Math.max(dimensions[12], top) };
+  useEffect(() => {
+    if (matchList) {
+      setLocalMatch(matchList[0]);
+    }
+  }, [matchList]);
+
+  if (!localMatch) {
+    return <ActivityIndicator />;
+  }
+
+  let componentToRender: ReactNode = null;
+  switch (section) {
+    case 'WATCHLIST':
+      componentToRender = (
+        <Bingelist
+          bingeList={localMatch.otherUserProfile.watchlist}
+          index={index}
+          reactToMatch={reactToMatch}
+        />
+      );
+      break;
+    case 'ARTISTS':
+      componentToRender = (
+        <Playlist
+          index={index}
+          playlist={localMatch.otherUserProfile.artists}
+          reactToMatch={reactToMatch}
+        />
+      );
+      break;
+    case 'POV_MEMES':
+      componentToRender = (
+        <PovMemes
+          index={index}
+          povMemes={localMatch.matchCompatibility.pov}
+          reactToMatch={reactToMatch}
+        />
+      );
+      break;
+    case 'PHOTO_DUMP':
+      componentToRender = (
+        <PhotoDump
+          index={index}
+          photos={localMatch.otherUserProfile.userMedia}
+          reactToMatch={reactToMatch}
+        />
+      );
+      break;
+    case 'PROMPTS':
+      componentToRender = (
+        <Prompt
+          answer={localMatch.otherUserProfile.bio}
+          prompt={localMatch.otherUserProfile.prompt}
+          reactToMatch={reactToMatch}
+        />
+      );
+      break;
+    default:
+      break;
+  }
+  return (
+    <ComplimentContext.Provider value={contextValue}>
+      <ScreenFrame
+        colors={[colors.white, colors.white]}
+        shouldCloseKeyboard={false}
+      >
+        <View style={[styles.wrapper, wrapperStyles]}>
+          <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
+          <KeyboardAdjustableFrame style={{ marginBottom: 20 }}>
+            <ScrollView
+              keyboardDismissMode="none"
+              keyboardShouldPersistTaps={'always'}
+              style={{ flex: 1 }}
+              contentContainerStyle={{
+                justifyContent: 'flex-end',
+                flexGrow: 1,
+              }}
+            >
+              {componentToRender}
+            </ScrollView>
+          </KeyboardAdjustableFrame>
+        </View>
+        <BottomSheet
+          ref={successSheetRef}
+          backgroundStyle={{ backgroundColor: colors.tidalGreen }}
+          enablePanDownToClose={false}
+          handleIndicatorStyle={{ opacity: 0 }}
+          snapPoints={['100%']}
+          onDismiss={onDismissSuccessModal}
+        >
+          <SchmoozedYouSheet
+            metaText={`Compliment sent! It’s their turn now :)`}
+            name={localMatch ? localMatch.otherUserProfile.firstName : ''}
+            userId={localMatch.otherUserProfile.userId}
+            photoUrl={
+              localMatch
+                ? localMatch.otherUserProfile.userMedia[0].photoUrl
+                : ''
+            }
+          />
+        </BottomSheet>
+        <Modal transparent visible={isInvoiceModalVisible}>
+          <PaymentInvoiceModal
+            title={invoiceTitle}
+            type={type}
+            onClose={() => setIsInvoiceModalVisible(false)}
+          />
+        </Modal>
+      </ScreenFrame>
+    </ComplimentContext.Provider>
+  );
+};
+
+export default ComplimentScreen;

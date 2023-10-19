@@ -14,6 +14,8 @@ import { addNewMessageToPages } from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { Message } from '@types';
+
+import * as Haptics from 'expo-haptics';
 import {
   addMessageToDB,
   updateLastMessageForChatroom,
@@ -30,6 +32,7 @@ type ApiMessageParam = ApiParams['message'];
 type MutationArgs = {
   chatRoomId: ApiParams['chatRoomId'];
   message: ApiMessageParam;
+  isRetry?: boolean;
 };
 
 type Options = Omit<
@@ -46,12 +49,15 @@ const useSendMessageMutation = ({
   const queryClient = useQueryClient();
   const database = useDatabase();
   const chatMessageMutation = useMutation({
-    mutationFn: async ({ chatRoomId, message }) => {
+    mutationFn: async ({ chatRoomId, message, isRetry }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
-      if (message.type === 'media' && message.content[0].type === 'image') {
+      if (
+        (message.type === 'media' || message.type === 'mediaReply') &&
+        message.content[0].type === 'image'
+      ) {
         const localPath = message.content[0].url;
         const base64raw = await readAsStringAsync(localPath, {
           encoding: 'base64',
@@ -62,6 +68,7 @@ const useSendMessageMutation = ({
         const imageUrl = await uploadImageToCloudinary({
           type: 'CHAT_IMAGE',
           base64,
+          filePath: localPath,
         });
 
         /**
@@ -69,7 +76,7 @@ const useSendMessageMutation = ({
          * reason, the image sending mechanism was designed to work for sending a single
          * image.
          */
-        await sendMessage({
+        return await sendMessage({
           authToken,
           chatRoomId,
           message: {
@@ -81,31 +88,35 @@ const useSendMessageMutation = ({
               },
             ],
           },
+          isRetry: isRetry,
         });
 
         return;
       }
 
-      await sendMessage({
+      return await sendMessage({
         authToken,
         chatRoomId,
         message,
+        isRetry: isRetry,
       });
     },
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
     onMutate: async ({ chatRoomId, message }) => {
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
+      await addMessageToDB({
+        database,
+        message: message,
+        chatroomId: chatRoomId,
+        messagesRef: null,
+      });
       queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
         if (!data) {
           return;
         }
         const updatedPages = addNewMessageToPages(message, data.pages);
-        addMessageToDB({
-          database,
-          message: message,
-          chatroomId: chatRoomId,
-        });
+
         updateLastMessageForChatroom({
           database,
           chatroomId: chatRoomId,
@@ -118,8 +129,21 @@ const useSendMessageMutation = ({
         onMutate({ chatRoomId, message });
       }
     },
-    onError: (error, { chatRoomId, message }, context) => {
+    onError: async (error, { chatRoomId, message }, context) => {
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      message.sendStatus = 'failed';
+      message.updatedAt = message.updatedAt - 1;
+      await addMessageToDB({
+        chatroomId: chatRoomId,
+        database: database,
+        message: message,
+        messagesRef: null,
+      });
+      // await deleteMessageFromDB({
+      //   database,
+      //   messageId: message.messageId,
+      // });
       queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
         if (!data) {
           return;
@@ -127,16 +151,15 @@ const useSendMessageMutation = ({
 
         const updatedPages = [...data.pages];
         updatedPages[0] = data.pages[0].map((storedMessage) => {
-          if (
-            storedMessage.type !== 'dateStamp' &&
-            storedMessage.messageId === message.messageId
-          ) {
+          if (storedMessage.type === 'dateStamp') {
+            return storedMessage;
+          }
+          if (storedMessage.messageId === message.messageId) {
             return {
               ...storedMessage,
               sendStatus: 'failed',
             };
           }
-
           return storedMessage;
         });
 
