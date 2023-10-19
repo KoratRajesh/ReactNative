@@ -9,8 +9,11 @@ npm-debug.*
 *.mobileprovision
 *.orig.*
 web-build/
+<<<<<<< HEAD
+=======
 ios/
 android/
+>>>>>>> main
 .DS_Store
 lint-staged.config.mjs
 .husky/

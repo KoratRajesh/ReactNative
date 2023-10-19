@@ -69,7 +69,7 @@ import { NotificationHandler, QueryKeyGenerator } from '@utils';
 import { useNavigation } from '@react-navigation/native';
 import { Modal, Platform } from 'react-native';
 import { InitData, Intervention, UserProfile } from '@types';
-
+import WebEngage from 'react-native-webengage';
 // import NetInfo from '@react-native-community/netinfo';
 import {
   // NoInternetBlocker,
@@ -194,11 +194,14 @@ const PostOnboardingFlow = () => {
 
   useEffect(() => {
     if (user?.userId ?? 0 > 0) {
+      const webEngage = new WebEngage();
       RNUxcam.default.setUserIdentity((user?.userId ?? 0).toString());
       Instabug.setUserData((user?.userId ?? -1).toString());
       Instabug.setUserAttribute('user_id', (user?.userId ?? -1).toString());
       Instabug.setUserAttribute('name', user?.firstName ?? '');
       AnalyticsManager.setInviteLink(user?.userId ?? 0);
+      webEngage.user.login((user?.userId ?? -1).toString());
+      webEngage.user.setFirstName(user?.firstName ?? '');
       setCustomUserId((user?.userId ?? -1).toString());
     }
   }, [user?.firstName, user?.userId]);

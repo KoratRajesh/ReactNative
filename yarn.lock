@@ -11676,6 +11676,10 @@ react-native-view-shot@3.5.0:
   resolved "https://registry.yarnpkg.com/react-native-view-shot/-/react-native-view-shot-3.5.0.tgz#129e92b893aca25918c6ecddc08ff44f29d70c27"
   integrity sha512-+/a0zcEcCzAwuzQTU7CmwR1/bDcuy3Yj7093xI3Dhcjccb3FwxNiRyIBonsMSj3fQMmBcqV5d8DGCAeOJ5Ij3A==
 
+react-native-webengage@^1.3.0:
+  version "1.3.0"
+  resolved "https://registry.yarnpkg.com/react-native-webengage/-/react-native-webengage-1.3.0.tgz#bb3485dd067b67945fe5d2d8116be04effa7c5d1"
+  integrity sha512-qxrfeIRzgaaO91efs5PR8So/4m2tVxfcT72W5kAKlOEIcnY/2/gUuwey+pUDmPXqmpqrL+yZ/thf/Yef+57qeg==
 react-native-web@~0.19.6:
   version "0.19.9"
   resolved "https://registry.yarnpkg.com/react-native-web/-/react-native-web-0.19.9.tgz#6ee43e6c64d886b1d739f100fed07927541ee003"
