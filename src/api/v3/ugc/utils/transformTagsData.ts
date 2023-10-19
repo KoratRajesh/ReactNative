@@ -43,6 +43,7 @@ const transformCategoryTags = (category: CategoryRaw): Category => {
         name: group.name,
         type: group.type,
         typeMeta: group.type_meta,
+        isSelected: group.is_selected ?? false,
       })),
       id: seed.id,
       name: seed.name,

@@ -1,18 +1,68 @@
-import { Chip, CrossIcon, PlusIcon, StyledText } from '@components';
+import { useCallback, useContext } from 'react';
 import { Pressable, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import FastImage from 'react-native-fast-image';
-import styles from './styles';
+
+import { CategorySeed, Group } from '@api/v3/ugc/types';
 import { colors, dimensions } from '@foundation';
+import { Chip, CrossIcon, PlusIcon, StyledText } from '@components';
+
+import styles from './styles';
 import { Props } from './types';
 
+import { UgcTagContext, UgcTagSetterContext } from '../../../../providers';
+import { countSelectedGroups } from '../../../../utils';
+
 const CategorySection = ({ category }: Props) => {
+  const setSelectedCategories = useContext(UgcTagSetterContext);
+  const selectedCategories = useContext(UgcTagContext);
+
+  /**
+   * Handle the onPress event for a seed in a category.
+   * @param {Group} seed - The seed group to be handled.
+   */
+  const onPressSeed = useCallback(
+    (seed: Group) => {
+      if (setSelectedCategories) {
+        const selectedSeedsCount = countSelectedGroups(
+          selectedCategories?.categories as Map<number, CategorySeed>
+        );
+        if (selectedSeedsCount >= 3 && !seed.isSelected) {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+          return;
+        }
+        setSelectedCategories((prev) => {
+          const updatedCategories = new Map(prev.categories);
+          const updatedCategory = { ...updatedCategories.get(category.id) };
+
+          updatedCategory.groups = updatedCategory.groups?.map((group) => {
+            if (group.id === seed.id) {
+              return {
+                ...group,
+                isSelected: !group.isSelected,
+              };
+            }
+            return group;
+          });
+
+          updatedCategories.set(category.id, updatedCategory as CategorySeed);
+
+          return {
+            categories: updatedCategories,
+          };
+        });
+      }
+    },
+    [category.id, selectedCategories?.categories, setSelectedCategories]
+  );
+
   const renderTags = category.groups.map((tag) => {
     return (
       <Chip
         key={tag.id}
-        isSelected={false}
+        isSelected={tag.isSelected ?? false}
         label={tag.name}
-        onIconPress={() => console.log('remove tag icon')}
+        onPress={() => onPressSeed(tag)}
       />
     );
   });
