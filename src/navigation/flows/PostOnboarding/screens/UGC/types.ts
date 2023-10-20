@@ -25,6 +25,6 @@ export type UGCScreenStackParamList = {
     onAddCallback: (tags: Tag[]) => void;
   };
   MemeProfile: { canGoBack: boolean };
-  CategoryTags: undefined;
-  SpecificSeeds: undefined;
+  CategoryTags: { imageUri: string };
+  SpecificSeeds: { imageUri: string };
 };

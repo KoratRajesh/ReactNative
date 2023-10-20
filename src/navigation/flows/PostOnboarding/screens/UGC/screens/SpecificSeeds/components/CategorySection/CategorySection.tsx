@@ -90,7 +90,7 @@ const CategorySection = ({ category }: Props) => {
           icon={<PlusIcon color={colors.blueTypo} />}
           iconPosition="left"
           label="Add"
-          onPress={() => console.log('point')}
+          onPress={() => console.log('open bottom sheet')}
         />
       </View>
     </View>

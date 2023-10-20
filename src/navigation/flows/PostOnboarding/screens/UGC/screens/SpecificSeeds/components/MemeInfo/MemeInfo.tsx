@@ -10,7 +10,7 @@ const MemeInfo = ({ imageUri }: Props) => {
       <FastImage source={{ uri: imageUri }} style={styles.memeImage} />
       <View style={styles.textGroup}>
         <StyledText variant="h4">What is this meme about?</StyledText>
-        <StyledText variant="b2-m">Select 1 or 2 categories</StyledText>
+        <StyledText variant="b2-m">Select upto 3 categories</StyledText>
       </View>
     </View>
   );

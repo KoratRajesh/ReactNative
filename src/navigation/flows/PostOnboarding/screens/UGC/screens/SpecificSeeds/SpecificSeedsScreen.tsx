@@ -1,4 +1,4 @@
-import { ScreenFrame } from '@components';
+import { BottomSheetProvider, ScreenFrame } from '@components';
 import { colors, dimensions } from '@foundation';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,7 +11,7 @@ import { useContext } from 'react';
 import { UgcTagContext } from '../../providers';
 import { StackActions } from '@react-navigation/native';
 
-const SpecificSeedsScreen = ({ navigation }: Props) => {
+const SpecificSeedsScreen = ({ navigation, route }: Props) => {
   const selectedCategories = useContext(UgcTagContext);
 
   const { top } = useSafeAreaInsets();
@@ -20,27 +20,29 @@ const SpecificSeedsScreen = ({ navigation }: Props) => {
     navigation.dispatch(StackActions.pop(2));
   };
   return (
-    <ScreenFrame colors={[colors.white, colors.white]}>
-      <View style={[styles.wrapper, wrapperStyles]}>
-        <Header onPressSave={onPressSave} />
-        <ScrollView
-          contentContainerStyle={{ marginTop: 8, gap: 28, paddingBottom: 32 }}
-          showsVerticalScrollIndicator={false}
-        >
-          <MemeInfo imageUri="https://source.unsplash.com/random" />
-          <View style={{ gap: 24 }}>
-            {selectedCategories
-              ? Array.from(selectedCategories.categories).map((category) => (
-                  <CategorySection
-                    key={category[1].id}
-                    category={category[1]}
-                  />
-                ))
-              : null}
-          </View>
-        </ScrollView>
-      </View>
-    </ScreenFrame>
+    <BottomSheetProvider>
+      <ScreenFrame colors={[colors.white, colors.white]}>
+        <View style={[styles.wrapper, wrapperStyles]}>
+          <Header onPressSave={onPressSave} />
+          <ScrollView
+            contentContainerStyle={{ marginTop: 8, gap: 28, paddingBottom: 32 }}
+            showsVerticalScrollIndicator={false}
+          >
+            <MemeInfo imageUri={route.params.imageUri} />
+            <View style={{ gap: 24 }}>
+              {selectedCategories
+                ? Array.from(selectedCategories.categories).map((category) => (
+                    <CategorySection
+                      key={category[1].id}
+                      category={category[1]}
+                    />
+                  ))
+                : null}
+            </View>
+          </ScrollView>
+        </View>
+      </ScreenFrame>
+    </BottomSheetProvider>
   );
 };
 export default SpecificSeedsScreen;

@@ -24,6 +24,7 @@ const UGCScreen = () => {
         screenOptions={navigatorOptions}
       >
         <UGCScreenStack.Screen component={TnCScreen} name="TnC" />
+
         <UGCScreenStack.Screen component={AddTagScreen} name="AddTag" />
         <UGCScreenStack.Screen
           component={CategoryTagsScreen}
