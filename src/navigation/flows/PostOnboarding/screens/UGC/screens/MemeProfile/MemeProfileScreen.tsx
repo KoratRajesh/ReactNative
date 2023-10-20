@@ -85,8 +85,9 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       maxFiles: 4,
       canUploadVideo: data?.ugcUser.permissions.uploads.video,
     });
+
     setTimeout(() => {
-      navigation.navigate('AddTag', { images: images.slice(0, 4) });
+      navigation.navigate('MemeTagging', { images: images.slice(0, 4) });
     }, 0);
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCMyMemeScreen,
@@ -234,6 +235,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
               ListEmptyComponent={<MemeListFallback onAddMemes={onAddMemes} />}
               ListFooterComponent={renderFooter}
               data={ugcMemes}
+              estimatedItemSize={50}
               keyExtractor={(item) => item.ugcMemeId.toString()}
               numColumns={2}
               renderItem={renderItem}

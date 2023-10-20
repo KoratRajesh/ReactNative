@@ -1,3 +1,5 @@
+import { type LocalImageData } from '@hooks';
+
 export const UGCScreenRoutes = [
   'TnC',
   'AddTag',
@@ -5,12 +7,7 @@ export const UGCScreenRoutes = [
   'MemeProfile',
 ] as const;
 export type UGCScreenRoute = typeof UGCScreenRoutes[number];
-// import { Image } from "react-native-image-crop-picker";
-export type ImageData = {
-  path: string;
-  mime: string;
-  data: string | null | undefined;
-};
+
 export type Tag = {
   id: number;
   name: string;
@@ -19,7 +16,7 @@ export type Tag = {
 };
 export type UGCScreenStackParamList = {
   TnC: undefined;
-  AddTag: { images?: ImageData[]; searchTags?: Tag[] };
+  AddTag: { images?: LocalImageData[]; searchTags?: Tag[] };
   SearchTag: {
     tags: Tag[];
     onAddCallback: (tags: Tag[]) => void;
@@ -27,4 +24,5 @@ export type UGCScreenStackParamList = {
   MemeProfile: { canGoBack: boolean };
   CategoryTags: { imageUri: string };
   SpecificSeeds: { imageUri: string };
+  MemeTagging: { images?: LocalImageData[] };
 };

@@ -20,9 +20,10 @@ type MemeData = {
   local: LocalImageData;
   status: MemeTagStatus;
   categories: Map<number, CategorySeed>;
+  uuid: string;
 };
 
-type QueryData = { ugcMemes: MemeData[] };
+type QueryData = { ugcMemes: MemeData[]; currentMeme: MemeData };
 
 interface Options<TData>
   extends Omit<

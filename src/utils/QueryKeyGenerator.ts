@@ -56,6 +56,7 @@ const QueryKeyGenerator = {
   // Misc
   ContactList: () => ['misc', 'contactList'],
   InitData: () => ['misc', 'init'],
+  MemeTaggingData: () => ['misc', 'memeTaggingData'],
   ContactSearch: (searchTerm: string) => ['misc', 'contactList', searchTerm],
   Intervention: () => ['intervention'],
   MemeVideoPlay: () => ['meme', 'video', 'play'],

@@ -4,11 +4,22 @@ import { View } from 'react-native';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { MemeTaggingNavigationProp } from '../../types';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
 const Header = () => {
   const navigation = useNavigation<MemeTaggingNavigationProp>();
+  const queryClient = useQueryClient();
+  const queryData = queryClient.getQueryData(
+    QueryKeyGenerator.MemeTaggingData()
+  );
+  console.log(queryData);
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
+      queryClient.invalidateQueries({
+        exact: true,
+        queryKey: QueryKeyGenerator.MemeTaggingData(),
+      });
       navigation.goBack();
     }
   };

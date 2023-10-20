@@ -6,3 +6,6 @@ export { default as useValidateMemeHandle } from './useValidateMemeHandle';
 export { default as useFetchUgcMemes } from './useFetchUgcMemes';
 export { default as useDeleteMemeMutation } from './useDeleteMemeMutation';
 export { default as useFetchAllUgcTags } from './useFetchAllUgcTags';
+export { default as useMemeTaggingData } from './useMemeTaggingData';
+
+export * from './useMemeTaggingData';

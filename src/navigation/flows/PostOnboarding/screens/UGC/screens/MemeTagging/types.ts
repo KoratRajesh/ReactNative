@@ -7,3 +7,5 @@ export type Props = CompositeScreenProps<
   NativeStackScreenProps<UGCScreenStackParamList, 'MemeTagging'>,
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
+
+export type MemeTaggingNavigationProp = Props['navigation'];
