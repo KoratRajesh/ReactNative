@@ -42,6 +42,9 @@ import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
 import Animated from 'react-native-reanimated';
 
+import { default as RNToast } from 'react-native-toast-message';
+import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
+
 const BOTTOM_SHEEET_BG = '#CDE7F9';
 
 const UserProfileEditScreen = ({ navigation }: Props) => {
@@ -50,6 +53,8 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
     paddingBottom: 0,
     paddingTop: Math.max(top, dimensions[12]),
   };
+
+  const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
 
   const [isEarlyUserModalOpen, setIsEarlyUserModalOpen] = useState(false);
 
@@ -77,7 +82,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
       });
     }
     navigation.navigate('ProfileVerification', {
-      screen: 'VerificationInstructions',
+      screen: 'PoseVerificationInstructions',
     });
   };
 
@@ -117,7 +122,32 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
   const client = useQueryClient();
   useEffect(() => {
     if (data?.showVerificationModal ?? false) {
-      setIsModalOpen(true);
+      if (data?.verificationState === 'VERIFIED') {
+        RNToast.show({
+          type: 'customToast',
+          text1:
+            'Verification successful. A badge will be added to your profile!',
+
+          props: {
+            imageSource: require('@images/profile-verification-screen/verified-icon.webp'),
+          },
+        });
+      } else if (data?.verificationState === 'REJECTED__POSE_NOT_MATCH') {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.VerificationFailedPrompt,
+          eventName: 'Appeared',
+          properties: {
+            reason_of_failure: 'pose_not_match',
+          },
+        });
+        navigation.navigate('ProfileVerification', {
+          screen: 'PhotoConfirmation',
+          params: {
+            isRejectedPose: true,
+            photoPath: '',
+          },
+        });
+      }
       client.setQueryData(QueryKeyGenerator.SelfUser(), (prev: UserProfile) => {
         return {
           ...prev,
@@ -125,7 +155,16 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
         };
       });
     }
-  }, [data, client]);
+    if (data?.showBadPhotoBlocker === true) {
+      setIsBlockerModalVisible(true);
+      client.setQueryData(QueryKeyGenerator.SelfUser(), (prev: UserProfile) => {
+        return {
+          ...prev,
+          showBadPhotoBlocker: false,
+        };
+      });
+    }
+  }, [data, client, navigation]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -183,6 +222,15 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
                 navigateToWatchlistPreferences={() => {
                   navigation.navigate('EditWatchlistPreferences');
                 }}
+                routeToRejectedPose={() => {
+                  navigation.navigate('ProfileVerification', {
+                    screen: 'PhotoConfirmation',
+                    params: {
+                      isRejectedPose: true,
+                      photoPath: '',
+                    },
+                  });
+                }}
               />
             </View>
           </View>
@@ -221,6 +269,21 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
           <EarlyUserBadgeModal
             onPressClose={() => {
               setIsEarlyUserModalOpen(false);
+            }}
+          />
+        </Modal>
+        <Modal animationType="fade" visible={isBlockerModalVisible}>
+          <RejectedPhotoBlocker
+            onClickChallengeDismiss={() => {
+              setIsBlockerModalVisible(false);
+            }}
+            onClickCustomerSupport={() => {
+              navigation.navigate('ChatMessages', {
+                screen: 'CSChatMessagesList',
+              });
+            }}
+            onClickUploadCallback={() => {
+              setIsBlockerModalVisible(false);
             }}
           />
         </Modal>

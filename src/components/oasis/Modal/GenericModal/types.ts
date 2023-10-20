@@ -8,4 +8,5 @@ export type Props = {
   secondaryCTA?: string;
   onPressSecondaryCTA?: () => void;
   onClose?: () => void;
+  isAlignedToBottom?: boolean;
 };

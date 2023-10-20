@@ -17,4 +17,5 @@ export type SingleMeme = {
   }[];
   type: string;
   url: string;
+  publicId?: string;
 };

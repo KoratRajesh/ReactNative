@@ -1,6 +1,6 @@
 import { fetcher, getHeaders } from '../../utils';
 
-const PATH = '/v1/users/search-university';
+const PATH = '/v2/users/search-university';
 
 type GetUniversityListAPI = (params: {
   abortSignal?: AbortSignal;

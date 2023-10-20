@@ -191,7 +191,7 @@ const AddTag = ({ navigation, route }: Props) => {
       for (let i = 0; i < memeData.length; i++) {
         const localMeme = memeData[i];
 
-        const url = await uploadImageToCloudinary({
+        const data = await uploadImageToCloudinary({
           type: 'USER_MEME',
           base64: `data:${
             localMeme.url.mime.startsWith('image') ? 'image/png' : 'video/mp4'
@@ -202,7 +202,8 @@ const AddTag = ({ navigation, route }: Props) => {
         const user_meme = {
           tags: localMeme.tags,
           type: localMeme.type,
-          url,
+          url: data?.url,
+          cloudinary_public_id: data?.publicId,
         };
 
         user_memes.push(user_meme);

@@ -1,5 +1,5 @@
 import StyledText from '@components/oasis/StyledText';
-import { Pressable, View } from 'react-native';
+import { Dimensions, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import styles from './styles';
 import { BaseButton } from '@components/oasis/Button';
@@ -19,6 +19,7 @@ const GenericModal = ({
   secondaryCTA,
   onPressSecondaryCTA,
   onClose,
+  isAlignedToBottom = false,
 }: Props) => {
   return (
     <Pressable
@@ -33,15 +34,20 @@ const GenericModal = ({
       }}
       onPress={onClose}
     >
-      <View style={styles.wrapper}>
+      <View
+        style={[
+          styles.wrapper,
+          isAlignedToBottom ? { bottom: 30, position: 'absolute' } : {},
+        ]}
+      >
         <StyledText variant="h3">{mainHeading}</StyledText>
         <Show when={!!imageSource}>
           <FastImage
             source={{ uri: imageSource }}
             style={{
-              height: 124,
-              width: 124,
-              borderRadius: 62,
+              height: 160,
+              width: 160,
+              borderRadius: 80,
             }}
           />
         </Show>
@@ -50,7 +56,7 @@ const GenericModal = ({
         </Show>
         <Show when={!!description}>
           <StyledText
-            variant="b2-m"
+            variant="b1-m"
             style={{
               textAlign: 'center',
             }}
@@ -58,6 +64,16 @@ const GenericModal = ({
             {description}
           </StyledText>
         </Show>
+        <FastImage
+          source={require('@images/profile-verification-screen/warning.webp')}
+          style={{
+            height: 40,
+            width: 40,
+            position: 'absolute',
+            top: 180,
+            left: Dimensions.get('screen').width / 2,
+          }}
+        />
         <Show when={!!buttonText}>
           <View
             style={{

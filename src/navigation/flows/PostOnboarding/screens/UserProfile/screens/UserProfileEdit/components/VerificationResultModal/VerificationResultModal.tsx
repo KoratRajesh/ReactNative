@@ -1,9 +1,9 @@
-import { BaseButton, StyledText } from '@components';
+import { StyledText } from '@components';
 import { borderRadii, colors } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import { convertBase100ToHex } from '@utils';
 import FastImage from 'react-native-fast-image';
-import { Pressable, View, useWindowDimensions } from 'react-native';
+import { Pressable, View, Dimensions } from 'react-native';
 
 const VerificationResultModal = ({ onPressClose }) => {
   const { data: userMedia } = useUserDetailsQuery({
@@ -11,7 +11,6 @@ const VerificationResultModal = ({ onPressClose }) => {
     notifyOnChangeProps: ['data'],
   });
 
-  const { width } = useWindowDimensions();
   if (!userMedia) {
     return <View />;
   }
@@ -40,34 +39,28 @@ const VerificationResultModal = ({ onPressClose }) => {
           bottom: 40,
         }}
       >
+        <StyledText variant="h3">Verification Failed</StyledText>
         <FastImage
           source={{ uri: userMedia.length > 0 ? userMedia[0].photoUrl : '' }}
           style={{
-            width: '100%',
-            aspectRatio: 1 / 1,
+            width: 160,
+            height: 160,
             borderRadius: borderRadii['full'],
             padding: 20,
             marginTop: 20,
           }}
         />
         <FastImage
-          source={require('@assets/images/profile-verification-screen/pending-icon.webp')}
+          source={require('@assets/images/profile-verification-screen/warning.webp')}
           style={{
             position: 'absolute',
-            right: 40,
-            top: width - 120,
-            height: 60,
-            width: 60,
+            left: Dimensions.get('screen').width / 2 + 20,
+            top: 190,
+            height: 24,
+            width: 24,
           }}
         />
-        <StyledText
-          variant="h3"
-          style={{
-            marginTop: 20,
-          }}
-        >
-          Verification under review
-        </StyledText>
+
         <StyledText
           variant="b2-m"
           style={{
@@ -75,18 +68,10 @@ const VerificationResultModal = ({ onPressClose }) => {
             marginTop: 8,
           }}
         >
-          We are currently reviewing your video. This should take few minutes to
-          verify
+          Ensure your face is clearly visible in one of the photos in your
+          profile
         </StyledText>
-        <View style={{ width: '100%', marginTop: 20 }}>
-          <BaseButton
-            label="Continue"
-            size="lg"
-            onPress={() => {
-              onPressClose();
-            }}
-          />
-        </View>
+
         {/* <Button title="Close" onPress={() => setModalVisible(false)} /> */}
       </View>
     </Pressable>

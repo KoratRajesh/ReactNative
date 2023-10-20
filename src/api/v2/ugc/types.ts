@@ -43,6 +43,7 @@ export interface UserMeme {
   tags: Tag[];
   type: string;
   url: string;
+  cloudinary_public_id?: string;
 }
 
 export interface UploadMemeResponse {

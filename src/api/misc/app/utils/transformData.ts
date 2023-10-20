@@ -86,6 +86,8 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.showSchmoozedYouIntervention ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
+
+    matchUserCount: rawData.match_user_count ?? '50k+',
   };
   return transformedData;
 };

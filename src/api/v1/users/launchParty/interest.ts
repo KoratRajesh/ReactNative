@@ -1,7 +1,7 @@
 import { fetcher, getHeaders } from '../../../utils';
 import { InterestResponse } from './types';
 
-const PATH_PREFIX = '/v1/users/launch-party';
+const PATH_PREFIX = '/v2/users/launch-party';
 
 const registerLaunchPartyInterest = async ({
   hasInvitedFriends,
@@ -35,7 +35,7 @@ const registerCityInterest = async ({
   abortSignal?: AbortSignal;
 }) => {
   const { success } = await fetcher<InterestResponse>(
-    `/v1/users/open-city/interests`,
+    `/v2/users/open-city/interests`,
     {
       headers: getHeaders({ authToken }),
       signal: abortSignal,

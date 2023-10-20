@@ -2,7 +2,7 @@ import { fetcher, getHeaders } from '../../../utils';
 
 import type { ForceUpdateResponse } from './types';
 
-const PATH_PREFIX = '/v1/users/force-update';
+const PATH_PREFIX = '/v2/users/force-update';
 
 const getForceUpdateVersion = async ({ abortSignal, authToken }) => {
   const { data } = await fetcher<ForceUpdateResponse>(`${PATH_PREFIX}`, {
