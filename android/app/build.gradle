@@ -120,8 +120,8 @@ missingDimensionStrategy "store", "play"
         applicationId 'com.schmoozeapps.schmooze'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 160
-        versionName "4.1.23"
+        versionCode 178
+        versionName "4.1.29"
     }
 
     splits {
@@ -139,6 +139,12 @@ missingDimensionStrategy "store", "play"
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        release {
+            storeFile file('key.jks')
+            storePassword 'schmooze!@#$'
+            keyAlias 'key'
+            keyPassword 'schmooze!@#$'
+        }
     }
     buildTypes {
         debug {
@@ -147,7 +153,7 @@ missingDimensionStrategy "store", "play"
         release {
             // Caution! In production, you need to generate your own keystore file.
             // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
             shrinkResources (findProperty('android.enableShrinkResourcesInReleaseBuilds')?.toBoolean() ?: false)
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"

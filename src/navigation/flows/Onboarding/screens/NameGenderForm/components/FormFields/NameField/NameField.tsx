@@ -33,7 +33,7 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
     }, [userDetails]);
 
     const isValidName = useCallback(() => {
-      const regex = /^[a-zA-Z]+(([',.-][a-zA-Z])?[a-zA-Z]*)*$/;
+      // const regex = /^[a-zA-Z]+(([',.-][a-zA-Z])?[a-zA-Z]*)*$/;
       const reservedWords = ['admin', 'root', 'system'];
       let feedback = '';
 
@@ -44,11 +44,11 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
         return false;
       }
 
-      if (!regex.test(name)) {
-        feedback = 'Name cannot contain special characters, numbers and spaces';
-        setInvalidFeedbackText(feedback);
-        return false;
-      }
+      // if (!regex.test(name)) {
+      //   feedback = 'Name cannot contain special characters, numbers and spaces';
+      //   setInvalidFeedbackText(feedback);
+      //   return false;
+      // }
 
       if (reservedWords.includes(name.toLowerCase())) {
         feedback = 'Name cannot be a reserved word.';
