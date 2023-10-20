@@ -15,9 +15,7 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
   });
-  const { data: progressBarDetails } = useFetchReferralCard({
-    select: (data) => data.progressBarDetails,
-  });
+  const { data: referralData } = useFetchReferralCard();
 
   const onPressInviteFriends = () => {
     appsFlyer.generateInviteLink(
@@ -30,21 +28,16 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
       async (link: string) => {
         const options: ShareOptions = {
           url: link,
-          message:
-            progressBarDetails && progressBarDetails.invitedCount < 2
-              ? `Did you hear about this app called Schmooze? You get to swipe memes and match with people. It’s been so different and fun dating this way. I feel you should totally try it out!🥳\n
-          Join through my referral link, and we both get some SuperVibes to help you match if you are in the first 10 to join! 😄\n
-          Download the app and join me.\n`
-              : 'Yo! I joined Schmooze. Such an amazing app to be on. You should definitely check it out. You can download the app from here:  https://link.schmooze.tech/q0DU/7t9sg37w',
+          message: referralData?.shareMessage,
         };
         await Share.open(options);
-        if (progressBarDetails) {
+        if (referralData?.progressBarDetails) {
           AnalyticsManager.logEvent({
             eventType: EventEnum.InviteFriendsPopup,
             eventName: 'Invite Friends Button',
             properties: {
-              inviteCount: progressBarDetails.invitedCount,
-              maxCount: progressBarDetails.maxCount,
+              inviteCount: referralData.progressBarDetails.invitedCount,
+              maxCount: referralData.progressBarDetails.maxCount,
             },
           });
         }
@@ -72,7 +65,7 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
             {body1}
           </StyledText>
         </View>
-        {progressBarDetails ? (
+        {referralData?.progressBarDetails ? (
           <View style={styles.progressBarWrapper}>
             <View style={{ flex: 1 }}>
               <ProgressBar
@@ -80,16 +73,17 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
                 color={colors.steelBlue}
                 variant="sm"
                 progress={
-                  progressBarDetails.invitedCount == 0
+                  referralData?.progressBarDetails.invitedCount == 0
                     ? 10
-                    : (progressBarDetails.invitedCount /
-                        progressBarDetails.maxCount) *
+                    : (referralData?.progressBarDetails.invitedCount /
+                        referralData?.progressBarDetails.maxCount) *
                       100
                 }
               />
             </View>
             <StyledText style={{ height: 15 }}>
-              {progressBarDetails.invitedCount}/{progressBarDetails.maxCount}
+              {referralData?.progressBarDetails.invitedCount}/
+              {referralData?.progressBarDetails.maxCount}
             </StyledText>
           </View>
         ) : null}
