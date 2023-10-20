@@ -79,7 +79,7 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
             }
             onPress={navigateToPreviousScreen}
           />
-          <OutlinedText>Steps</OutlinedText>
+          <OutlinedText>Photo Verification</OutlinedText>
         </View>
         <FastImage
           resizeMode="contain"
@@ -113,7 +113,8 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
               textAlign: 'center',
             }}
           >
-            🔒 This photo will be used only for verification
+            🔒 This photo will be used only for verification and will be deleted
+            later
           </StyledText>
         </View>
 

@@ -215,7 +215,7 @@ const Card = ({
       <Modal transparent animationType="fade" visible={showRejectedModal}>
         <GenericModal
           isAlignedToBottom
-          description="Ensure your face is clearly visible in one of the photos on your profile"
+          description="Ensure your face is clearly visible in one of the photos in your profile"
           mainHeading="Verification failed"
           imageSource={
             (user?.userMedia?.length ?? 0) > 0

@@ -64,7 +64,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
     'Show your face clearly',
     'Match the pose perfectly',
     'No sunglasses, caps, and masks',
-    `Ensure your face matches one of the \n  photos on your profile`,
+    `Ensure your face matches one of the \n  photos in your profile`,
   ];
 
   const renderBulletList = ({ item }) => {

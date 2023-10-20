@@ -6,11 +6,7 @@ import {
   UploadIcon,
 } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
-import {
-  useChallengePhotoMutation,
-  useFetchInitData,
-  useUserDetailsQuery,
-} from '@hooks';
+import { useChallengePhotoMutation, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useQueryClient } from '@providers';
 import { UserProfile } from '@types';
@@ -27,10 +23,6 @@ const RejectedPhotoBlocker = ({
   onClickCustomerSupport,
   onClickUploadCallback,
 }) => {
-  const URL_MALE =
-    'https://res.cloudinary.com/schmooze/image/upload/v1693912021/app-assets/Rectangle_5686_wv496n.jpg';
-  const URL_FEMALE =
-    'https://res.cloudinary.com/schmooze/image/upload/v1693912023/app-assets/IMG20221009154256_rf5aix.jpg';
   const navigateToCSChatRoom = () => {
     // navigat
     // navigation.navigate('');
@@ -52,8 +44,6 @@ const RejectedPhotoBlocker = ({
   }, []);
 
   const { data: user } = useUserDetailsQuery();
-
-  const { data } = useFetchInitData();
 
   const client = useQueryClient();
   const canChallenge = user?.humanFaceReviewState === 'PARTIAL_HUMAN_FACE';
@@ -164,8 +154,8 @@ const RejectedPhotoBlocker = ({
               textAlign: 'center',
             }}
           >
-            Upload a photo of your real face! Help us keep Schmooze safe &
-            authentic!
+            Upload a photo showing your face to get matches. And help us keep
+            Schmooze safe & authentic :)
           </StyledText>
           <View
             style={{
@@ -179,33 +169,7 @@ const RejectedPhotoBlocker = ({
               onPress={onClickUpload}
             />
           </View>
-          <View style={styles.countContainer}>
-            <View style={{ flexDirection: 'row' }}>
-              <FastImage
-                source={{ uri: URL_MALE }}
-                style={[
-                  styles.avatar,
-                  {
-                    position: 'relative',
-                    left: 7,
-                    borderColor: colors.paleBlue,
-                  },
-                ]}
-              />
-              <FastImage
-                source={{ uri: URL_FEMALE }}
-                style={[
-                  styles.avatar,
-                  {
-                    borderColor: colors.paleBlue,
-                  },
-                ]}
-              />
-            </View>
-            <StyledText variant="c1-m">
-              {data?.matchUserCount} schmoozers won rewards today
-            </StyledText>
-          </View>
+
           <Show when={canChallenge}>
             <View
               style={{
