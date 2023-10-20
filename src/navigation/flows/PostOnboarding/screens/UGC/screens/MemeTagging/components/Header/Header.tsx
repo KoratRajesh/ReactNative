@@ -10,10 +10,6 @@ import { QueryKeyGenerator } from '@utils';
 const Header = () => {
   const navigation = useNavigation<MemeTaggingNavigationProp>();
   const queryClient = useQueryClient();
-  const queryData = queryClient.getQueryData(
-    QueryKeyGenerator.MemeTaggingData()
-  );
-  console.log(queryData);
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
       queryClient.invalidateQueries({

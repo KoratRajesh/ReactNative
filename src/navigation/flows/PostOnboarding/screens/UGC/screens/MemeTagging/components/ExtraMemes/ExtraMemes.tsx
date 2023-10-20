@@ -10,11 +10,33 @@ import Animated from 'react-native-reanimated';
 import { ResizeMode, Video } from 'expo-av';
 import { useRef } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useMemeTaggingData } from '@hooks';
+import { MemeTaggingData, TagMemeItemData, useMemeTaggingData } from '@hooks';
 import { Props } from './types';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
 const ExtraMemes = ({ onAddPress }: Props) => {
-  const { data } = useMemeTaggingData();
+  const { data: selectedMemes } = useMemeTaggingData({
+    select: (data) => data.ugcMemes,
+  });
+  const { data: currentMeme } = useMemeTaggingData({
+    select: (data) => data.currentMeme,
+  });
+  const queryClient = useQueryClient();
+
+  const setCurrentMeme = (image) => {
+    queryClient.setQueryData<MemeTaggingData>(
+      QueryKeyGenerator.MemeTaggingData(),
+      (previous) => {
+        return {
+          ...previous,
+          currentMeme: image,
+          ugcMemes: selectedMemes as TagMemeItemData[],
+        };
+      }
+    );
+  };
+
   const onAddTilePress = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCMemeTagScreen,
@@ -28,15 +50,15 @@ const ExtraMemes = ({ onAddPress }: Props) => {
     borderColor: colors.steelBlue,
     borderWidth: 2,
   };
-  const renderedExtraMemes = data?.ugcMemes.map((image) => {
+  const renderedExtraMemes = selectedMemes?.map((image) => {
     return (
       <Pressable
         key={image.local.path}
         style={[
           styles.imageView,
-          data?.currentMeme.uuid === image.uuid ? selectedMemeStyles : null,
+          currentMeme?.uuid === image.uuid ? selectedMemeStyles : null,
         ]}
-        onPress={() => console.log(image)}
+        onPress={() => setCurrentMeme(image)}
       >
         <Show
           when={image.local.mime === 'video/mp4'}
@@ -76,7 +98,7 @@ const ExtraMemes = ({ onAddPress }: Props) => {
       </View>
       <View style={styles.container}>
         {renderedExtraMemes}
-        <Show when={data ? data?.ugcMemes.length < 4 : false}>
+        <Show when={selectedMemes ? selectedMemes.length < 4 : false}>
           <AnimatedPressable style={styles.addTile} onPress={onAddTilePress}>
             <PlusIcon color={colors.steelBlue} size={dimensions[6]} />
           </AnimatedPressable>
