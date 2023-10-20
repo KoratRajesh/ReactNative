@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   sliderView: {
-    gap: dimensions[4],
+    gap: dimensions[5],
   },
 
   switchView: {
@@ -34,13 +34,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[7],
     justifyContent: 'space-between',
-    marginTop: dimensions[6],
+    marginTop: dimensions[1.5],
   },
 
   textContainer: {
     flex: 0.8, // 80% width
   },
-  wrapper: { gap: dimensions[3] },
+  wrapper: { gap: dimensions[2] },
 });
 
 export default styles;

@@ -130,6 +130,11 @@ const PricingScreen = ({ navigation, route }: Props) => {
         });
         if (errorCode !== 'E_USER_CANCELLED') {
           setErrorModalVisivle(true);
+        } else {
+          setIsPlanChanged(false);
+          setErrorModalVisivle(false);
+          setErrorMessage(undefined);
+          setErrorCode(undefined);
         }
       }
     },

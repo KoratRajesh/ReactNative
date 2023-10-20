@@ -90,7 +90,7 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
         <View style={{ width: '100%' }}>
           <BaseButton
             icon={<ShareIcon color={colors.white} />}
-            label="Invite Friends"
+            label={referralData?.ctaText ?? ''}
             onPress={onPressInviteFriends}
           />
         </View>
