@@ -20,7 +20,7 @@ const minute =
     : `0${currentDate.getUTCMinutes()}`;
 
 const IS_STAGING = process.env.APP_VARIANT === 'staging';
-const APP_VERSION = '4.1.28';
+const APP_VERSION = '4.1.17';
 const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
@@ -118,7 +118,7 @@ const config: ExpoConfig = {
     //   foregroundImage: ADAPTIVE_ICON_PATH,
     //   backgroundColor: '#00000000',
     // },
-    versionCode: 172,
+    versionCode: 176,
     userInterfaceStyle: 'light',
     googleServicesFile: `${FIREBASE_CONFIG_DIR}/google-services.json`,
     softwareKeyboardLayoutMode: 'pan',
@@ -261,7 +261,7 @@ const config: ExpoConfig = {
       oneLinkId: 'q0DU',
     },
     spotifyKets: {
-      clientId: '381591b000874ffc8027752197621f5e',
+      clientId: '035ddb3d35ac42dfbf2d42e3de76b51d',
       clientSecret: '41ae5cbc044945648105b997ddd060b6',
     },
     appsFlyerOptions: {

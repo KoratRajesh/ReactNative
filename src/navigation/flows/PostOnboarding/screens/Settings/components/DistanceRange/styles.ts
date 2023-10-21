@@ -10,9 +10,10 @@ const styles = StyleSheet.create({
   distanceHeaderWrapper: {
     alignItems: 'flex-start',
     flexDirection: 'column',
+    gap: dimensions[2],
     justifyContent: 'space-between',
   },
-  distanceRangeWrapper: { gap: dimensions[1.5] },
+  distanceRangeWrapper: { gap: dimensions[3] },
   distanceText: { color: TEXT_COLOR },
   radioTileWrapper: { flexDirection: 'row', flex: 1 },
   rangeText: { color: colors.black },
@@ -27,8 +28,8 @@ const styles = StyleSheet.create({
   textContainer: {
     flex: 0.8, // 80% width
   },
-  title: { color: colors.onyx },
-  wrapper: { gap: dimensions[5.5] },
+  title: { color: colors.vampireBlack },
+  wrapper: { gap: dimensions[5] },
 });
 
 export default styles;

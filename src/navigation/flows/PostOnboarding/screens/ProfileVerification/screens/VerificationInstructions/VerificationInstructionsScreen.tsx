@@ -56,7 +56,7 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
 
     const { status } = await Camera.requestCameraPermissionsAsync();
     if (status === PermissionStatus.GRANTED) {
-      navigation.navigate('CameraVerification');
+      // navigation.navigate('CameraVerification');
     } else {
       Alert.alert(
         'This feature requires camera acess',

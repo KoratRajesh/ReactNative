@@ -29,6 +29,7 @@ interface Init_Raw {
     artists: ArtistRaw[];
     watchlist: WatchlistItemRaw[];
   };
+  match_user_count: string;
   customer_support_default_messages: {
     query_message: string;
   };

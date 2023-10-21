@@ -1,7 +1,7 @@
 import { fetcher, getHeaders } from '@api/utils';
 import { BlockReportPayload } from './types';
 
-const PATH_PREFIX = '/v1/users';
+const PATH_PREFIX = '/v2/users';
 
 const blockAndReportUser = async ({
   userId,

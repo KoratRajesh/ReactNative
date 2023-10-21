@@ -50,7 +50,13 @@ const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
               />
             </Show>
           </View>
-          <StyledText numberOfLines={1} variant="c1-m">
+          <StyledText
+            numberOfLines={2}
+            variant="c1-m"
+            style={{
+              textAlign: 'center',
+            }}
+          >
             {item.name}
           </StyledText>
         </Pressable>

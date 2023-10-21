@@ -33,8 +33,9 @@ class Logger {
     return Logger.instance;
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   public error({ error }: ErrorArgs) {
-    console.log(error);
+    // console.log(error);
   }
 
   public static error(args: ErrorArgs) {

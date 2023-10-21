@@ -30,8 +30,8 @@ import {
   FAQScreen,
 } from './screens';
 import { initialize } from 'react-native-clarity';
-
-import { ToastProvider, useQueryClient } from '@providers';
+import messaging from '@react-native-firebase/messaging';
+import { ToastProvider, useDatabase, useQueryClient } from '@providers';
 import {
   finishTransaction,
   getPendingPurchasesIOS,
@@ -103,6 +103,7 @@ const PostOnboardingFlow = () => {
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
   const { updateMatchesData } = updateSchmoozedYouMatches({ authToken });
 
+  const database = useDatabase();
   const { mutate: androidPendingMutate } =
     useVerifyPendingAndroidPurchasesMutation({});
 
@@ -198,6 +199,7 @@ const PostOnboardingFlow = () => {
       Instabug.setUserAttribute('user_id', (user?.userId ?? -1).toString());
       Instabug.setUserAttribute('name', user?.firstName ?? '');
       AnalyticsManager.setInviteLink(user?.userId ?? 0);
+
       setCustomUserId((user?.userId ?? -1).toString());
     }
   }, [user?.firstName, user?.userId]);
@@ -465,6 +467,21 @@ const PostOnboardingFlow = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  messaging().setBackgroundMessageHandler(
+    async (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {
+      if (!remoteMessage.data) return;
+      if (remoteMessage.data['type']) {
+        if (remoteMessage.data['type'] === 'database-reset-messages')
+          resetMessagesDB();
+      }
+    }
+  );
+  AnalyticsManager.registerWebEngageNotificationOnClickCallback({
+    onClick(data) {
+      console.log(data);
+    },
+  });
+
   useEffect(() => {
     const userId = user?.userId ?? 0;
     if (userId === 0) return;
@@ -503,6 +520,9 @@ const PostOnboardingFlow = () => {
                 });
                 break;
               case 'SUPERLIKE':
+              case 'COMPLIMENT':
+              case 'TWO_X_MEMES':
+              case 'SUBSCRIPTION':
                 fetchApiFromIntervention({ api_type, fetch_api });
                 setPaymentSuccessData({
                   body: interventionData.modal_meta.body_1,
@@ -621,12 +641,13 @@ const PostOnboardingFlow = () => {
     message: FirebaseMessagingTypes.RemoteMessage
   ) => {
     if (!message.data) return;
-    if (message.data['campaign_code'])
+    if (message.data['campaign_code']) {
       notificationMutate({
         campaignCode: message.data['campaign_code'],
         instanceCode: message.data['instance_code'],
         openBy: 'foreground',
       });
+    }
     if (message.data && message.data['check_whitelist_status']) {
       await refetch();
       const data = client.getQueryData<UserProfile>(
@@ -720,20 +741,35 @@ const PostOnboardingFlow = () => {
           showMatchToastRef.current = true;
           await updateMatchesData();
           break;
+        case 'database-reset-messages':
+          resetMessagesDB();
       }
     }
+  };
+
+  const resetMessagesDB = async () => {
+    const collection = database.get('messages');
+    await database.write(async () => {
+      const allRecords = await collection.query().fetch();
+
+      const deleted = allRecords.map((message) =>
+        message.prepareDestroyPermanently()
+      );
+      database.batch(deleted);
+    });
   };
 
   const handleGetInitialNotification = async (
     message: FirebaseMessagingTypes.RemoteMessage
   ) => {
     if (!message.data) return;
-    if (message.data['campaign_code'])
+    if (message.data['campaign_code']) {
       notificationMutate({
         campaignCode: message.data['campaign_code'],
         instanceCode: message.data['instance_code'],
         openBy: 'appClosed',
       });
+    }
     if (message.data['type']) {
       const type = message.data['type'];
 
@@ -757,12 +793,13 @@ const PostOnboardingFlow = () => {
     message: FirebaseMessagingTypes.RemoteMessage
   ) => {
     if (!message.data) return;
-    if (message.data['campaign_code'])
+    if (message.data['campaign_code']) {
       notificationMutate({
         campaignCode: message.data['campaign_code'] ?? '',
         instanceCode: message.data['instance_code'] ?? '',
         openBy: 'appBackground',
       });
+    }
     if (message.data && message.data['is_profile_verification_complete']) {
       refetch();
     } else if (message.data['type']) {
@@ -902,8 +939,20 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={ProfileVerificationScreen}
             name="ProfileVerification"
+            options={{
+              animation: 'slide_from_bottom',
+            }}
           />
-
+          {/* <PostOnboardingFlowStack.Screen
+            component={RejectedPhotoBlocker}
+            name="RejectedPhotoBlocker"
+            options={{
+              animation: 'fade_from_bottom',
+              gestureDirection: 'vertical',
+              presentation: 'card',
+              gestureEnabled: false,
+            }}
+          /> */}
           <PostOnboardingFlowStack.Screen
             component={SharedScreen}
             name="Shared"

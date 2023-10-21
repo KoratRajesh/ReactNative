@@ -79,7 +79,7 @@ const ReferralCard = ({ variant, onPressInvite }: Props) => {
       <View style={styles.buttonContainer}>
         <BaseButton
           icon={<ShareIcon />}
-          label="Invite Friends"
+          label={data.ctaText}
           onPress={onPressInvite}
         />
         <Show

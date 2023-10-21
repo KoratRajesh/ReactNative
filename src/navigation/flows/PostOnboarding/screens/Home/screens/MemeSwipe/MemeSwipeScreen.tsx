@@ -20,7 +20,7 @@ import {
   MoreOptionsBottomSheet,
   ReportPostBottomSheet,
 } from './components';
-import { HeaderProfileButton, PhotoRejectedModal } from '../../components';
+import { HeaderProfileButton } from '../../components';
 
 import { MemeShareSheetProvider } from './providers';
 import { useQueryClient } from '@providers';
@@ -61,6 +61,7 @@ import { useIsFocused } from '@react-navigation/native';
 
 import { RejectedVerificationModal } from './components';
 import { ForceUpdateIntervention } from '@navigation/flows/PostOnboarding/interventions';
+import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -74,6 +75,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const { mutateAsync } = useInitDataMutation();
+
+  const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
 
   const {
     data: appAvailabilityStatus,
@@ -261,7 +264,17 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       });
       setIsModalOpen(true);
     }
-  }, [config, user, mutateAsync]);
+    if (
+      ['PARTIAL_HUMAN_FACE', 'NO_HUMAN_FACE', 'REJECTED'].includes(
+        user.humanFaceReviewState
+      )
+    ) {
+      setIsBlockerModalVisible(true);
+      // navigation.navigate('RejectedPhotoBlocker');
+    } else {
+      setIsBlockerModalVisible(false);
+    }
+  }, [config, user, mutateAsync, navigation]);
 
   const navigateToProfileScreen = () => {
     navigation.navigate('UserProfile', {
@@ -598,7 +611,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
           moreText={forceUpdate?.moreText ?? ''}
         />
       </BottomSheet>
-      <Modal
+      {/* <Modal
         transparent
         animationType="fade"
         visible={user?.shouldForceVerify ? isFocused : false}
@@ -614,7 +627,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             });
           }}
         />
-      </Modal>
+      </Modal> */}
       <Modal transparent animationType="fade" visible={isModalOpen}>
         <RejectedVerificationModal
           onClickEdit={() => {
@@ -634,11 +647,32 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             });
             setIsModalOpen(false);
             navigation.navigate('ProfileVerification', {
-              screen: 'VerificationInstructions',
+              screen: 'PoseVerificationInstructions',
             });
           }}
           onClose={() => {
             setIsModalOpen(false);
+          }}
+        />
+      </Modal>
+      <Modal
+        animationType="fade"
+        visible={isBlockerModalVisible ? isFocused : false}
+      >
+        <RejectedPhotoBlocker
+          onClickChallengeDismiss={() => {
+            setIsBlockerModalVisible(false);
+          }}
+          onClickCustomerSupport={() => {
+            console.log('onClick');
+            navigation.navigate('ChatMessages', {
+              screen: 'CSChatMessagesList',
+            });
+          }}
+          onClickUploadCallback={() => {
+            navigation.navigate('UserProfile', {
+              screen: 'UserProfileEdit',
+            });
           }}
         />
       </Modal>

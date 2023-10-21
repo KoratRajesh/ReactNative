@@ -15,18 +15,11 @@ const appsFlyerOptions: Record<string, string> =
   Constants.expoConfig?.extra?.appsFlyerOptions;
 const InviteFriendsCard = () => {
   const { data } = useUserDetailsQuery();
-  const { data: progressBarDetails } = useFetchReferralCard({
-    select: (data) => data.progressBarDetails,
+  const { data: shareMessage } = useFetchReferralCard({
+    select: (data) => data.shareMessage,
   });
 
   const onPressInviteFriends = () => {
-    const message =
-      progressBarDetails && progressBarDetails.invitedCount < 2
-        ? `Did you hear about this app called Schmooze? You get to swipe memes and match with people. It’s been so different and fun dating this way. I feel you should totally try it out!🥳\n
-Join through my referral link, and we both get some SuperVibes to help you match if you are in the first 10 to join! 😄\n
-Download the app and join me.\n`
-        : 'Yo! I joined Schmooze. Such an amazing app to be on. You should definitely check it out. You can download the app from here\n';
-
     appsFlyer.generateInviteLink(
       {
         brandDomain: appsFlyerOptions.brandDomain,
@@ -37,7 +30,7 @@ Download the app and join me.\n`
       async (link: string) => {
         const options: ShareOptions = {
           url: link,
-          message,
+          message: shareMessage,
         };
         await Share.open(options);
       },

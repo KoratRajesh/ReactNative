@@ -144,6 +144,7 @@ const getUserDataFromStorage = () => {
     isProfileVerified: false,
     verificationState: 'NA',
     hasAnySuccessfulProfileVerification: false,
+    poseChallengeState: 'NA',
     badges: [],
     userUuid: '',
     hasApprovedGalleryMedia: false,
@@ -151,6 +152,11 @@ const getUserDataFromStorage = () => {
     city: '',
     state: '',
     userLoginMethod: '',
+    poseChallengeLog: {
+      poseChallengeState: 'NA',
+      url: '',
+    },
+    humanFaceReviewState: 'NA',
   };
 
   if (primitiveStorage.contains(UserInfoStorageKeys.Dob)) {

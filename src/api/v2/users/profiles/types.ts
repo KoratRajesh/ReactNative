@@ -131,6 +131,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   successful_matches: number;
   unlock_dating_switch: boolean;
   user_schmooze_region: string;
+  pose_challenge_state: string;
   city: string;
   state: string;
   is_whitelisted_user?: boolean;
@@ -145,6 +146,18 @@ interface UserProfileRawData extends BaseUserProfileRawData {
     | 'REJECTED'
     | 'OLD_PROFILE_PHOTO_REINSTATED';
   has_any_successful_profile_verification: boolean;
+  pose_challenge_log: {
+    url: string;
+    pose_challenge_state: 'NA' | 'UNDER_REVIEW' | 'VERIFIED' | 'REJECTED';
+  };
+  human_face_review_state:
+    | 'APPROVED'
+    | 'UNDER_REVIEW'
+    | 'CHALLENGED'
+    | 'NA'
+    | 'PARTIAL_HUMAN_FACE'
+    | 'NO_HUMAN_FACE'
+    | 'REJECTED';
 }
 
 interface SeedRaw {

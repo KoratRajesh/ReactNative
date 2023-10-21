@@ -55,7 +55,7 @@ const useSendCSMessageMutation = ({
         const pathFragments = localPath.split('.');
         const extension = pathFragments[pathFragments.length - 1];
         const base64 = `data:image/${extension};base64,${base64raw}`;
-        const imageUrl = await uploadImageToCloudinary({
+        const data = await uploadImageToCloudinary({
           type: 'CHAT_IMAGE',
           base64,
           filePath: localPath,
@@ -75,7 +75,8 @@ const useSendCSMessageMutation = ({
             content: [
               {
                 ...message.content[0],
-                url: imageUrl,
+                url: data?.url,
+                cloudinaryPublicId: data?.publicId,
               },
             ],
           },

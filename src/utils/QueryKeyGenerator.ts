@@ -29,6 +29,7 @@ const QueryKeyGenerator = {
   SelfUser: () => ['users', 'self'],
   SelfUserMemeSeeds: () => ['users', 'self', 'seeds'],
   BookmarkData: () => ['bookmark', 'users'],
+  VerificationPose: () => ['verification', 'pose'],
 
   // User profile data sources
   ArtistSearch: (searchTerm: string) => ['profile', 'artistList', searchTerm],

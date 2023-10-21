@@ -8,7 +8,7 @@ import type {
   GetCountryCodeRawResponse,
 } from './types';
 
-const PATH_PREFIX = `/v1/users/welcome`;
+const PATH_PREFIX = `/v2/users/welcome`;
 
 const getCountryCode = async ({
   abortSignal,

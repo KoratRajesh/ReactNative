@@ -14,6 +14,7 @@ export { default as ArtistPreferencesScreen } from './ArtistPreferences';
 export { default as WatchlistPreferencesScreen } from './WatchlistPreferences';
 export { default as OnboardingLocationScreen } from './OnboardingLocation';
 export { default as LocationBlockerScreen } from './LocationBlocker';
-
+export { default as RejectedPhotoUploadScreen } from './RejectedPhotoUpload';
+export { default as CustomerSupportChat } from './CustomerSupportChat';
 export * from './NameGenderForm';
 export * from './AgeForm';

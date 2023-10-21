@@ -3,7 +3,7 @@ import { Modal, View, Text, Pressable, Linking } from 'react-native';
 
 import Animated from 'react-native-reanimated';
 
-import { BaseButton, GenericModal, StyledText } from '@components';
+import { BaseButton, GenericModal, Show, StyledText } from '@components';
 import {
   BingeListField,
   FieldRef,
@@ -39,6 +39,7 @@ const Card = ({
   routeToProfileVerification,
   navigateToEditArtistPreferences,
   navigateToWatchlistPreferences,
+  routeToRejectedPose,
 }: Props) => {
   const bingeListFieldRef = useRef<FieldRef>(null);
   const memesFieldRef = useRef<FieldRef>(null);
@@ -75,8 +76,29 @@ const Card = ({
           };
         }
       );
+    } else if (
+      user?.verificationState === 'REJECTED__FACE_NOT_MATCH' &&
+      user.showVerificationModal
+    ) {
+      setShowRejectedModal(true);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.VerificationFailedPrompt,
+        eventName: 'Appeared',
+        properties: {
+          reason_of_failure: 'face_not_match',
+        },
+      });
+      queryClient.setQueryData(
+        QueryKeyGenerator.SelfUser(),
+        (profile: UserProfile) => {
+          return {
+            ...profile,
+            showVerificationModal: false,
+          };
+        }
+      );
     }
-  }, [queryClient, user?.verificationState]);
+  }, [queryClient, user]);
 
   const refMap = {
     Memes: memesFieldRef,
@@ -124,18 +146,32 @@ const Card = ({
 
         <View style={styles.formWrapper}>
           <PhotoGallery />
-          <ProfileVerificationTile
-            onPress={() => {
-              if (user?.hasAnySuccessfulProfileVerification) {
-                setShowRejectedModal(true);
-              } else if (!!config && !config.verificationDisclaimerShown) {
-                setIsDisclaimerModalOpen(true);
-                mutate({ verificationDisclaimerShown: true });
-              } else {
-                routeToProfileVerification();
-              }
-            }}
-          />
+          <Show
+            when={['APPROVED', 'UNDER_REVIEW', 'CHALLENGED'].includes(
+              user?.humanFaceReviewState ?? 'NA'
+            )}
+          >
+            <ProfileVerificationTile
+              onPress={() => {
+                if (user?.hasAnySuccessfulProfileVerification) {
+                  setShowRejectedModal(true);
+                } else if (!!config && !config.verificationDisclaimerShown) {
+                  setIsDisclaimerModalOpen(true);
+                  mutate({ verificationDisclaimerShown: true });
+                } else if (
+                  user?.verificationState === 'REJECTED__POSE_NOT_MATCH'
+                ) {
+                  routeToRejectedPose();
+                } else if (
+                  user?.verificationState === 'REJECTED__FACE_NOT_MATCH'
+                ) {
+                  setShowRejectedModal(true);
+                } else {
+                  routeToProfileVerification();
+                }
+              }}
+            />
+          </Show>
           <View style={styles.sectionDivider} />
           <StyledText variant="h4">Basic details</StyledText>
           <View style={styles.primaryDetailsWrapper}>
@@ -178,8 +214,9 @@ const Card = ({
       </Modal>
       <Modal transparent animationType="fade" visible={showRejectedModal}>
         <GenericModal
-          description="Please update your profile with photos that match your face"
-          mainHeading="Verification rejected"
+          isAlignedToBottom
+          description="Ensure your face is clearly visible in one of the photos in your profile"
+          mainHeading="Verification failed"
           imageSource={
             (user?.userMedia?.length ?? 0) > 0
               ? user?.userMedia[0].photoUrl

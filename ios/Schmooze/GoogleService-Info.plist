@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>748286713278-dglesu25f406g21em751r2a324vahsgi.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.748286713278-dglesu25f406g21em751r2a324vahsgi</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>748286713278-074ktjjvssqshvemuitvq17fevnmuv5v.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyAXlKKtgBpi7yeZ76ApA6A3-Gb3uJQ698E</string>
+	<key>GCM_SENDER_ID</key>
+	<string>748286713278</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.schmoozeapps.v1</string>
+	<key>PROJECT_ID</key>
+	<string>schmooze-lumos</string>
+	<key>STORAGE_BUCKET</key>
+	<string>schmooze-lumos.appspot.com</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:748286713278:ios:053d9493a5a4761f246def</string>
+	<key>DATABASE_URL</key>
+	<string>https://schmooze-lumos.firebaseio.com</string>
+</dict>
+</plist>

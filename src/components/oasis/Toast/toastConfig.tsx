@@ -19,7 +19,7 @@ const toastConfig: ToastConfig = {
       <View style={styles.imageWrapper}>
         <FastImage source={props.imageSource} style={styles.image} />
       </View>
-      <StyledText style={styles.label} variant="b1-m">
+      <StyledText numberOfLines={2} style={styles.label} variant="b1-m">
         {text1}
       </StyledText>
     </View>
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.sm,
     flexDirection: 'row',
     gap: dimensions[3],
-    height: 60,
+    // height: 60,
     marginHorizontal: dimensions[4],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[3],
