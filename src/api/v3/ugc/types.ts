@@ -18,6 +18,7 @@ export interface UgcTagsRaw {
 
 export interface CategoryRaw {
   header: string;
+  sub_header: string;
   seeds: CategorySeedRaw[];
   select_min: number;
   select_max: number;
@@ -52,6 +53,7 @@ export interface CommonSeedRaw {
   name: string;
   type: number;
   type_meta: string;
+  is_selected?: boolean;
 }
 
 export type UgcTags = CamelCasedPropertiesDeep<UgcTagsRaw>;

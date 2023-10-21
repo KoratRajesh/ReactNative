@@ -1,5 +1,4 @@
 import type { LocalImageData, MemeTagStatus, TagMemeItemData } from '@hooks';
-import { randomUUID } from 'expo-crypto';
 
 /**
  * Initializes the meme data with the given images.
@@ -8,12 +7,17 @@ import { randomUUID } from 'expo-crypto';
  * @return {TagMemeItemData[]} The initial meme data.
  */
 export const setInitialMemeData = (images: LocalImageData[]) => {
-  const initialMemes: TagMemeItemData[] = images.map((image) => ({
-    isValid: false,
-    local: image,
-    status: 'initial' as MemeTagStatus,
-    categories: new Map(),
-    uuid: randomUUID(),
-  }));
-  return initialMemes;
+  const initialMemesMap: Map<number, TagMemeItemData> = new Map();
+  images.forEach((image, index) => {
+    initialMemesMap.set(index, {
+      isValid: false,
+      local: image,
+      status: 'initial' as MemeTagStatus,
+      categories: new Map(),
+      languages: new Map(),
+      miscTags: new Map(),
+      identifier: index,
+    });
+  });
+  return initialMemesMap;
 };

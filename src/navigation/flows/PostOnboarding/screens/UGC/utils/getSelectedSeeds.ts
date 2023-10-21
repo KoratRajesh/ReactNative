@@ -1,24 +1,23 @@
-import { CategorySeed } from '@api/v3/ugc/types';
+import { CategorySeed, Group } from '@api/v3/ugc/types';
 
 /**
- * Counts the number of selected groups in the given categories.
- *
- * @param {Map<number, CategorySeed>} categories - The categories to count the selected groups from.
- * @return {number} The count of selected groups.
+ * Returns an array of selected groups from the given category seeds.
+ * @param {CategorySeed[]} categories - The array of category seeds.
+ * @returns {Group[]} - The array of selected groups.
  */
-export const countSelectedGroups = (categories?: Map<number, CategorySeed>) => {
-  let selectedCount = 0;
+export const getSelectedSeeds = (categories: CategorySeed[]) => {
+  const selectedGroups: Group[] = [];
   if (!categories) {
-    return selectedCount;
+    return selectedGroups;
   }
 
   categories.forEach((category) => {
     category.groups.forEach((group) => {
       if (group.isSelected) {
-        selectedCount++;
+        selectedGroups.push(group);
       }
     });
   });
 
-  return selectedCount;
+  return selectedGroups;
 };

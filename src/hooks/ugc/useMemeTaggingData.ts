@@ -22,10 +22,10 @@ type MemeData = {
   categories: Map<number, CategorySeed>;
   languages: Map<number, CommonSeed>;
   miscTags: Map<number, CommonSeed>;
-  uuid: string;
+  identifier: number;
 };
 
-type QueryData = { ugcMemes: MemeData[]; currentMeme: MemeData };
+type QueryData = { ugcMemes: Map<number, MemeData>; currentMeme: MemeData };
 
 interface Options<TData>
   extends Omit<

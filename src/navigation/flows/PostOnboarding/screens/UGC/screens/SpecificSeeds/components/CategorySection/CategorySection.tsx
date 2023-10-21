@@ -11,7 +11,7 @@ import styles from './styles';
 import { Props } from './types';
 
 import { UgcTagContext, UgcTagSetterContext } from '../../../../providers';
-import { countSelectedGroups } from '../../../../utils';
+import { getSelectedSeeds } from '../../../../utils';
 
 const CategorySection = ({ category }: Props) => {
   const setSelectedCategories = useContext(UgcTagSetterContext);
@@ -24,10 +24,12 @@ const CategorySection = ({ category }: Props) => {
   const onPressSeed = useCallback(
     (seed: Group) => {
       if (setSelectedCategories) {
-        const selectedSeedsCount = countSelectedGroups(
-          selectedCategories?.categories as Map<number, CategorySeed>
+        const selectedSeedsCount = getSelectedSeeds(
+          Array.from(
+            selectedCategories?.categories.values() as IterableIterator<CategorySeed>
+          ) as CategorySeed[]
         );
-        if (selectedSeedsCount >= 3 && !seed.isSelected) {
+        if (selectedSeedsCount.length >= 3 && !seed.isSelected) {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
           return;
         }

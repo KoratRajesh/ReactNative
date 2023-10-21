@@ -19,7 +19,7 @@ interface Options<TData>
   select?: (data: QueryData) => TData;
 }
 
-const useFetchUgcTags = <T = QueryData>({
+const useFetchAllUgcTags = <T = QueryData>({
   onError,
   ...options
 }: Options<T> = {}) => {
@@ -55,4 +55,4 @@ const useFetchUgcTags = <T = QueryData>({
   return fetchTagsQuery;
 };
 
-export default useFetchUgcTags;
+export default useFetchAllUgcTags;

@@ -1,4 +1,4 @@
-import { useContext, useMemo } from 'react';
+import { useCallback, useContext, useMemo } from 'react';
 import { FlatList, Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
@@ -24,8 +24,8 @@ const CategoryList = () => {
       return [];
     }
   }, [categories]);
-  const renderItem = ({ item }: { item: CategorySeed }) => {
-    const onItemPress = () => {
+  const onItemPress = useCallback(
+    (item: CategorySeed) => {
       if (setSelectedCategories && selectedCategories) {
         if (
           !selectedCategories.categories.has(item.id) &&
@@ -48,8 +48,11 @@ const CategoryList = () => {
           };
         });
       }
-    };
+    },
+    [selectedCategories, setSelectedCategories]
+  );
 
+  const renderItem = ({ item }: { item: CategorySeed }) => {
     const isSelected = selectedCategories?.categories.has(item.id);
     const backgroundStyles = {
       backgroundColor: isSelected ? colors.tidalGreen : colors.chillGrey1,
@@ -57,7 +60,7 @@ const CategoryList = () => {
     return (
       <Pressable
         style={[styles.categoryItem, backgroundStyles]}
-        onPress={onItemPress}
+        onPress={() => onItemPress(item)}
       >
         <FastImage
           style={styles.categoryImage}

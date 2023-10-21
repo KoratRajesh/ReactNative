@@ -21,6 +21,7 @@ const transformCommonTags = (commonTag: CommonTagsRaw): CommonTags => {
       name: seed.name,
       type: seed.type,
       typeMeta: seed.type_meta,
+      isSelected: seed.is_selected ?? false,
     })),
     selectMin: commonTag.select_min,
     selectMax: commonTag.select_max,
@@ -37,6 +38,7 @@ const transformCommonTags = (commonTag: CommonTagsRaw): CommonTags => {
 const transformCategoryTags = (category: CategoryRaw): Category => {
   return {
     header: category.header,
+    subHeader: category.sub_header,
     seeds: category.seeds.map((seed) => ({
       groups: seed.groups.map((group) => ({
         id: group.id,

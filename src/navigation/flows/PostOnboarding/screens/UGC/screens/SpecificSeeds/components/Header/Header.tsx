@@ -7,7 +7,7 @@ import { useNavigation } from '@react-navigation/native';
 import { SpecificSeedsNavigationProp } from '../../types';
 import { useContext } from 'react';
 import { UgcTagContext } from '../../../../providers';
-import { countSelectedGroups } from '../../../../utils';
+import { getSelectedSeeds } from '../../../../utils';
 
 const Header = ({ onPressSave }: Props) => {
   const selectedCategories = useContext(UgcTagContext)?.categories;
@@ -31,7 +31,8 @@ const Header = ({ onPressSave }: Props) => {
         size="sm"
         variant="white"
         isDisabled={
-          !selectedCategories || countSelectedGroups(selectedCategories) < 1
+          !selectedCategories ||
+          getSelectedSeeds(Array.from(selectedCategories.values())).length < 1
         }
         onPress={onPressSave}
       />

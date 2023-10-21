@@ -22,9 +22,7 @@ const TopMeme = () => {
   const currentIndex = useMemo(() => {
     if (!data) return 0;
 
-    return data.ugcMemes.findIndex(
-      (item) => item.uuid === data.currentMeme.uuid
-    );
+    return data.currentMeme.identifier;
   }, [data]);
 
   // if (!data) {
@@ -73,7 +71,7 @@ const TopMeme = () => {
         <CrossButton onPress={() => console.log('remove meme')} />
       </Pressable>
       <StyledText style={styles.metaText} variant="b2-m">
-        Meme {currentIndex + 1} of {data?.ugcMemes.length}
+        Meme {currentIndex + 1} of {data?.ugcMemes.size}
       </StyledText>
     </View>
   );

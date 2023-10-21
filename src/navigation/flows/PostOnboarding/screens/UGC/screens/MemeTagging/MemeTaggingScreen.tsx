@@ -30,7 +30,11 @@ import {
 } from './components';
 import { ScrollView } from 'react-native-gesture-handler';
 import { setInitialMemeData } from './utils';
-import { useFetchAllUgcTags, type MemeTaggingData } from '@hooks';
+import {
+  useFetchAllUgcTags,
+  type MemeTaggingData,
+  TagMemeItemData,
+} from '@hooks';
 import { CommonTags } from '@api/v3/ugc/types';
 
 const emptyTag = {
@@ -70,20 +74,14 @@ const MemeTaggingScreen = ({ route }: Props) => {
 
   const setInitialTaggingData = useCallback(() => {
     if (route.params.images) {
-      const initialMemes = setInitialMemeData(route.params.images);
+      const ugcMemes = setInitialMemeData(route.params.images);
+      const currentMeme = ugcMemes.get(0) as TagMemeItemData;
       queryClient.setQueryData<MemeTaggingData>(
         QueryKeyGenerator.MemeTaggingData(),
-        (previousData) => {
-          if (!previousData) {
-            return {
-              currentMeme: initialMemes[0],
-              ugcMemes: initialMemes,
-            };
-          }
+        () => {
           return {
-            ...previousData,
-            currentMeme: initialMemes[0],
-            ugcMemes: initialMemes,
+            currentMeme: currentMeme,
+            ugcMemes: ugcMemes,
           };
         }
       );
@@ -109,9 +107,15 @@ const MemeTaggingScreen = ({ route }: Props) => {
           <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
             <TopMeme />
             <View style={styles.tagsWrapper}>
-              <SelectableTags tags={miscTagsToRender as CommonTags} />
+              <SelectableTags
+                tags={miscTagsToRender as CommonTags}
+                type="miscTags"
+              />
               <Divider />
-              <SelectableTags tags={langTagsToRender as CommonTags} />
+              <SelectableTags
+                tags={langTagsToRender as CommonTags}
+                type="languages"
+              />
               <Divider />
               <CategoryTags />
             </View>
