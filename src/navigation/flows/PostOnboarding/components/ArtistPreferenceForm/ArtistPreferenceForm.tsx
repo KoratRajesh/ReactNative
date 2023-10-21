@@ -50,7 +50,7 @@ const discovery = {
 
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
-const spotifyKeys = Constants.expoConfig?.extra?.spotifyKets;
+const spotifyKeys = Constants.expoConfig?.extra?.spotifyKeys;
 
 const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
   ({ onSuccess, flow, handleCountChange }, ref) => {

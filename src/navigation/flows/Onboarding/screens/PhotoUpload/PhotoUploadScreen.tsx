@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import {
   Alert,
   Linking,
+  // Modal,
   PermissionsAndroid,
   Platform,
   View,
@@ -52,6 +53,7 @@ import {
   getPermissionsAsync,
   requestPermissionsAsync,
 } from 'expo-media-library';
+// import InstagramPhotosScreen from '../InstagramPhotosScreen.tsx/InstagramPhotosScreen';
 
 const PhotoUploadScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();

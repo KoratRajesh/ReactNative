@@ -7,6 +7,7 @@ import { styles } from './styles';
 
 import type { Props } from './types';
 import { colors } from '@foundation';
+import InstagramSection from '../InstagramSection';
 
 const PhotoPicker = ({
   cameraPress,
@@ -38,7 +39,12 @@ const PhotoPicker = ({
           </View>
         </Pressable>
       </View>
-      {/* <InstagramSection fromBottomSheet={fromBottomSheet} /> */}
+      <InstagramSection
+        fromBottomSheet={fromBottomSheet}
+        onLoginSuccess={(token) => {
+          console.log(token);
+        }}
+      />
     </>
   );
 };

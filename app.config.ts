@@ -260,7 +260,7 @@ const config: ExpoConfig = {
       devKey: 'sgS8abVHhAeHMXafzVAzXT',
       oneLinkId: 'q0DU',
     },
-    spotifyKets: {
+    spotifyKeys: {
       clientId: '035ddb3d35ac42dfbf2d42e3de76b51d',
       clientSecret: '41ae5cbc044945648105b997ddd060b6',
     },

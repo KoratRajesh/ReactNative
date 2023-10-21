@@ -23,3 +23,7 @@ export { default as useVerificationPoseMutation } from './useVerificationPoseMut
 export { default as useVerificationPoseQuery } from './useVerificationPoseQuery';
 export { default as useUserMediaMutation } from './useUserMediaMutation';
 export { default as useChallengePhotoMutation } from './useChallengePhotoMutation';
+export {
+  default as useInstagramMediaQuery,
+  InstagramMediaItem,
+} from './useInstagramMediaQuery';
