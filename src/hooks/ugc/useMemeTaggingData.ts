@@ -5,7 +5,7 @@ import { useQueryClient } from '@providers';
 
 import { Logger, QueryKeyGenerator } from '@utils';
 import { useSignInStatus } from '../auth';
-import { CategorySeed } from '@api/v3/ugc/types';
+import { CategorySeed, CommonSeed } from '@api/v3/ugc/types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -20,6 +20,8 @@ type MemeData = {
   local: LocalImageData;
   status: MemeTagStatus;
   categories: Map<number, CategorySeed>;
+  languages: Map<number, CommonSeed>;
+  miscTags: Map<number, CommonSeed>;
   uuid: string;
 };
 
@@ -41,15 +43,13 @@ const useMemeTaggingDataQuery = <T = QueryData>(options?: Options<T>) => {
     queryKey: QueryKeyGenerator.MemeTaggingData(),
     queryFn: async ({ queryKey }) => {
       const previousData = queryClient.getQueryData<QueryData>(queryKey);
-      if (previousData) {
-        return previousData;
-      } else {
-        return null;
-      }
+      return previousData;
     },
     enabled: isSignedIn,
-    refetchOnReconnect: false,
-    refetchOnWindowFocus: false,
+    staleTime: Infinity,
+    cacheTime: Infinity,
+    refetchOnReconnect: true,
+    refetchOnWindowFocus: true,
     retry: REQUEST_RETRY_COUNT,
     onError: (error) => {
       Logger.error({

@@ -19,6 +19,7 @@ import { Props } from './types';
 import styles from './styles';
 import { View } from 'react-native';
 import {
+  CategoryTags,
   ExtraMemes,
   Footer,
   Header,
@@ -47,30 +48,25 @@ const MemeTaggingScreen = ({ route }: Props) => {
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
   const errorSheetRef = useRef<BottomSheetRef>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const { data: langTags } = useFetchAllUgcTags({
-    select: (data) => data.languages,
-  });
-  const { data: miscTags } = useFetchAllUgcTags({
-    select: (data) => data.miscTags,
-  });
+  const { data: tagsData } = useFetchAllUgcTags();
 
   const miscTagsToRender: CommonTags = useMemo(() => {
-    if (!miscTags)
+    if (!tagsData)
       // TODO: this case should ideally never come but need to handle in a better way
       return emptyTag;
     else {
-      return miscTags;
+      return tagsData.miscTags;
     }
-  }, [miscTags]);
+  }, [tagsData]);
 
   const langTagsToRender: CommonTags = useMemo(() => {
-    if (!langTags)
+    if (!tagsData)
       // TODO: this case should ideally never come but need to handle in a better way
       return emptyTag;
     else {
-      return langTags;
+      return tagsData.languages;
     }
-  }, [langTags]);
+  }, [tagsData]);
 
   const setInitialTaggingData = useCallback(() => {
     if (route.params.images) {
@@ -78,6 +74,12 @@ const MemeTaggingScreen = ({ route }: Props) => {
       queryClient.setQueryData<MemeTaggingData>(
         QueryKeyGenerator.MemeTaggingData(),
         (previousData) => {
+          if (!previousData) {
+            return {
+              currentMeme: initialMemes[0],
+              ugcMemes: initialMemes,
+            };
+          }
           return {
             ...previousData,
             currentMeme: initialMemes[0],
@@ -110,6 +112,8 @@ const MemeTaggingScreen = ({ route }: Props) => {
               <SelectableTags tags={miscTagsToRender as CommonTags} />
               <Divider />
               <SelectableTags tags={langTagsToRender as CommonTags} />
+              <Divider />
+              <CategoryTags />
             </View>
           </ScrollView>
         </View>

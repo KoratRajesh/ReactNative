@@ -16,22 +16,22 @@ import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 
 const ExtraMemes = ({ onAddPress }: Props) => {
-  const { data: selectedMemes } = useMemeTaggingData({
-    select: (data) => data.ugcMemes,
-  });
-  const { data: currentMeme } = useMemeTaggingData({
-    select: (data) => data.currentMeme,
-  });
+  const { data } = useMemeTaggingData({});
   const queryClient = useQueryClient();
-
   const setCurrentMeme = (image) => {
     queryClient.setQueryData<MemeTaggingData>(
       QueryKeyGenerator.MemeTaggingData(),
       (previous) => {
+        if (!previous) {
+          return {
+            currentMeme: image,
+            ugcMemes: data?.ugcMemes as TagMemeItemData[],
+          };
+        }
         return {
           ...previous,
           currentMeme: image,
-          ugcMemes: selectedMemes as TagMemeItemData[],
+          ugcMemes: data?.ugcMemes as TagMemeItemData[],
         };
       }
     );
@@ -50,13 +50,14 @@ const ExtraMemes = ({ onAddPress }: Props) => {
     borderColor: colors.steelBlue,
     borderWidth: 2,
   };
-  const renderedExtraMemes = selectedMemes?.map((image) => {
+
+  const renderedExtraMemes = data?.ugcMemes.map((image) => {
     return (
       <Pressable
         key={image.local.path}
         style={[
           styles.imageView,
-          currentMeme?.uuid === image.uuid ? selectedMemeStyles : null,
+          data.currentMeme.uuid === image.uuid ? selectedMemeStyles : null,
         ]}
         onPress={() => setCurrentMeme(image)}
       >
@@ -90,7 +91,9 @@ const ExtraMemes = ({ onAddPress }: Props) => {
       </Pressable>
     );
   });
-
+  if (!data) {
+    return <View />;
+  }
   return (
     <>
       <View style={{ height: 2, opacity: 0.2 }}>
@@ -98,7 +101,7 @@ const ExtraMemes = ({ onAddPress }: Props) => {
       </View>
       <View style={styles.container}>
         {renderedExtraMemes}
-        <Show when={selectedMemes ? selectedMemes.length < 4 : false}>
+        <Show when={data ? data.ugcMemes.length < 4 : false}>
           <AnimatedPressable style={styles.addTile} onPress={onAddTilePress}>
             <PlusIcon color={colors.steelBlue} size={dimensions[6]} />
           </AnimatedPressable>
