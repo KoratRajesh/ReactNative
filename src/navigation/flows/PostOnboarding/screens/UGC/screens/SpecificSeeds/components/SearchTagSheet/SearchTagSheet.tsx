@@ -30,7 +30,6 @@ const SearchTagSheet = ({ onAdd, categoryId, searchType }: Props) => {
     query: searchTerm,
     keepPreviousData: true,
     categoryId,
-    enabled: searchType === 'backend',
     searchType,
   });
   const hasSearchResults =

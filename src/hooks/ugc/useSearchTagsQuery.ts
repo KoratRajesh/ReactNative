@@ -3,9 +3,10 @@ import Constants from 'expo-constants';
 
 import { useAuth, useSignInStatus } from '../auth';
 
-import { searchTags } from '@api';
+import { searchArtist, searchMedia, searchTags } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
 import { SearchType } from '@navigation/flows/PostOnboarding/screens/UGC/screens/SpecificSeeds/components/CategorySection/types';
+import { useSpotifyToken } from '@hooks/userDetails/useArtistSearchQuery';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -39,6 +40,7 @@ const useSearchTagsQuery = ({
 }: Options) => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
+  const { data: spotifyToken } = useSpotifyToken();
 
   const ugcTagSearchQuery = useQuery({
     queryKey: QueryKeyGenerator.UgcTagsSearch(query),
@@ -46,20 +48,46 @@ const useSearchTagsQuery = ({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-      console.log(searchType);
-      const data = await searchTags({
-        authToken,
-        query,
-        abortSignal: signal,
-        limit: 20,
-      });
-      const updatedData = data.map((tag) => ({
-        ...tag,
-        isSelected: true,
-        categoryId,
-      }));
+      if (searchType == 'movies') {
+        const { mediaList } = await searchMedia({ searchTerm: query });
+        return mediaList.map((tag) => ({
+          id: tag.externalId,
+          isSelected: false,
+          categoryId,
+          name: tag.title,
+          type: -1,
+          type_meta: 'movie',
+        }));
+      }
+      if (searchType == 'artist') {
+        const { artistList } = await searchArtist({
+          searchTerm: query,
+          abortSignal: signal,
+          authToken: spotifyToken ?? '',
+        });
 
-      return updatedData;
+        return artistList.map((tag) => ({
+          id: tag.externalId,
+          isSelected: false,
+          categoryId,
+          name: tag.title,
+          type: -1,
+          type_meta: 'artist',
+        }));
+      }
+      if (searchType == 'backend') {
+        const data = await searchTags({
+          authToken,
+          query,
+          abortSignal: signal,
+          limit: 20,
+        });
+        return data.map((tag) => ({
+          ...tag,
+          isSelected: false,
+          categoryId,
+        }));
+      }
     },
     enabled: isSignedIn && query.length > 0,
     refetchOnReconnect: true,

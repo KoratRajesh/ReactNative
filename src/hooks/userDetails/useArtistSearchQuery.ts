@@ -25,7 +25,7 @@ interface Options extends BaseOptions {
   searchTerm: string;
 }
 
-const useSpotifyToken = () => {
+export const useSpotifyToken = () => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
 
