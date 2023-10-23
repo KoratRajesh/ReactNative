@@ -1,4 +1,11 @@
-import { useCallback, useContext, useMemo, useRef } from 'react';
+import {
+  ReactNode,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Dimensions, Pressable, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import FastImage from 'react-native-fast-image';
@@ -16,7 +23,7 @@ import {
 } from '@components';
 
 import styles from './styles';
-import { Props } from './types';
+import { Props, SearchType } from './types';
 
 import { UgcTagContext, UgcTagSetterContext } from '../../../../providers';
 import { getSelectedSeeds } from '../../../../utils';
@@ -27,6 +34,7 @@ const CategorySection = ({ category }: Props) => {
   const setSelectedCategories = useContext(UgcTagSetterContext);
   const selectedCategories = useContext(UgcTagContext);
   const searchTagRef = useRef<BottomSheetRef>(null);
+  const [searchType, setSearchType] = useState<SearchType>('backend');
 
   const selectedSeedsCount = useMemo(() => {
     return getSelectedSeeds(
@@ -105,6 +113,11 @@ const CategorySection = ({ category }: Props) => {
     });
   };
 
+  const onPressAddChip = (type: SearchType) => {
+    setSearchType(type);
+    searchTagRef.current?.present();
+  };
+
   const renderTags = category.groups.map((tag) => {
     return (
       <Chip
@@ -115,6 +128,61 @@ const CategorySection = ({ category }: Props) => {
       />
     );
   });
+
+  let tagView: ReactNode = null;
+  switch (category.name) {
+    case 'Entertainment':
+      tagView = (
+        <View style={{ flexDirection: 'row', gap: 16, flexWrap: 'wrap' }}>
+          <Chip
+            isSelected
+            colorScheme="paleBlue"
+            icon={<PlusIcon color={colors.blueTypo} />}
+            iconPosition="left"
+            label="Add Movie/Shows"
+            onPress={() => onPressAddChip('movies')}
+          />
+          <Chip
+            isSelected
+            colorScheme="paleBlue"
+            icon={<PlusIcon color={colors.blueTypo} />}
+            iconPosition="left"
+            label="Add Artist/Band"
+            onPress={() => onPressAddChip('artist')}
+          />
+        </View>
+      );
+      break;
+    case 'Sports':
+      tagView = (
+        <Show when={selectedSeedsCount.length < 3}>
+          <Chip
+            isSelected
+            colorScheme="paleBlue"
+            icon={<PlusIcon color={colors.blueTypo} />}
+            iconPosition="left"
+            label="Add Sports"
+            onPress={() => onPressAddChip('sports')}
+          />
+        </Show>
+      );
+      break;
+    default:
+      tagView = (
+        <Show when={selectedSeedsCount.length < 3}>
+          <Chip
+            isSelected
+            colorScheme="paleBlue"
+            icon={<PlusIcon color={colors.blueTypo} />}
+            iconPosition="left"
+            label="Add"
+            onPress={() => onPressAddChip('backend')}
+          />
+        </Show>
+      );
+      break;
+  }
+
   return (
     <>
       <View>
@@ -134,20 +202,15 @@ const CategorySection = ({ category }: Props) => {
         </View>
         <View style={styles.seedsSection}>
           {renderTags}
-          <Show when={selectedSeedsCount.length < 3}>
-            <Chip
-              isSelected
-              colorScheme="paleBlue"
-              icon={<PlusIcon color={colors.blueTypo} />}
-              iconPosition="left"
-              label="Add"
-              onPress={() => searchTagRef.current?.present()}
-            />
-          </Show>
+          <Show when={selectedSeedsCount.length < 3}>{tagView}</Show>
         </View>
       </View>
       <BottomSheet ref={searchTagRef} snapPoints={['50%']}>
-        <SearchTagSheet categoryId={category.id} onAdd={onSearchSeed} />
+        <SearchTagSheet
+          categoryId={category.id}
+          searchType={searchType}
+          onAdd={onSearchSeed}
+        />
       </BottomSheet>
     </>
   );

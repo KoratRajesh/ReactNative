@@ -20,22 +20,21 @@ import { dimensions } from '@foundation';
 
 import type { Props } from './types';
 
-const SearchTagSheet = ({ onAdd, categoryId }: Props) => {
+const SearchTagSheet = ({ onAdd, categoryId, searchType }: Props) => {
   const [searchTerm, setSearchTerm] = useState('');
   const isSearchTermNotEmpty = searchTerm.length > 0;
 
   const searchBarRef = useRef<SearchBarRef>(null);
-
-  const {
-    data: searchResults,
-    isLoading,
-    isError,
-  } = useSearchTagsQuery({
+  console.log({ searchType });
+  const searchData = useSearchTagsQuery({
     query: searchTerm,
     keepPreviousData: true,
     categoryId,
+    enabled: searchType === 'backend',
+    searchType,
   });
-  const hasSearchResults = !isLoading && !isError && searchResults.length > 0;
+  const hasSearchResults =
+    !searchData.isLoading && !searchData.isError && searchData.data.length > 0;
   const isSearchResultsVisible = isSearchTermNotEmpty && hasSearchResults;
 
   /**
@@ -49,7 +48,6 @@ const SearchTagSheet = ({ onAdd, categoryId }: Props) => {
   const blurHandler = () => {
     shouldHandleKeyboardEvents.value = false;
   };
-  console.log(searchResults, isSearchResultsVisible);
 
   return (
     <View style={{ paddingHorizontal: 20 }}>
@@ -77,7 +75,7 @@ const SearchTagSheet = ({ onAdd, categoryId }: Props) => {
             <FlatList
               ItemSeparatorComponent={Divider}
               contentContainerStyle={styles.searchMenuList}
-              data={searchResults}
+              data={searchData.data}
               keyboardShouldPersistTaps="handled"
               renderItem={({ item }) => {
                 const addMediaItemAndCloseMenu = () => {

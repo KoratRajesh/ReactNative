@@ -5,6 +5,7 @@ import { useAuth, useSignInStatus } from '../auth';
 
 import { searchTags } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
+import { SearchType } from '@navigation/flows/PostOnboarding/screens/UGC/screens/SpecificSeeds/components/CategorySection/types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -26,11 +27,13 @@ type BaseOptions = Omit<
 interface Options extends BaseOptions {
   query: string;
   categoryId: number;
+  searchType: SearchType;
 }
 
 const useSearchTagsQuery = ({
   query,
   categoryId,
+  searchType,
   onError,
   ...options
 }: Options) => {
@@ -43,7 +46,7 @@ const useSearchTagsQuery = ({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-
+      console.log(searchType);
       const data = await searchTags({
         authToken,
         query,

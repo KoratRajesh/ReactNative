@@ -1,4 +1,5 @@
 import { Group } from '@api/v3/ugc/types';
+import { SearchType } from '../CategorySection/types';
 
 export type Item = {
   name: string;
@@ -9,4 +10,5 @@ export type Item = {
 export type Props = {
   onAdd: (item: Group) => void;
   categoryId: number;
+  searchType: SearchType;
 };
