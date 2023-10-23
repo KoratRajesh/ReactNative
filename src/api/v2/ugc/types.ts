@@ -17,27 +17,23 @@ export type SearchTagsPayload = {
   limit: number;
 };
 
+export type SearchTag = {
+  id: number;
+  name: string;
+  type: number;
+  type_meta: string;
+};
+type Tag = SearchTag;
+
 export type SearchTagsResponse = {
   success: boolean;
-  data: {
-    name: string;
-    id: number;
-    type: number;
-    type_meta: string;
-  }[];
+  data: Tag[];
 };
 export interface UploadMemePayload {
   abortSignal?: AbortSignal;
   authToken: string;
   payload: { user_memes: UserMeme[] };
 }
-
-type Tag = {
-  id: number;
-  name: string;
-  type: number;
-  type_meta: string;
-};
 
 export interface UserMeme {
   tags: Tag[];

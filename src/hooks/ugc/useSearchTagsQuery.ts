@@ -9,18 +9,31 @@ import { Logger, QueryKeyGenerator } from '@utils';
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
-type ApiReturnType = Awaited<ReturnType<typeof searchTags>>;
+type IApiReturnType = {
+  id: number;
+  name: string;
+  type: number;
+  type_meta: string;
+  isSelected: boolean;
+  categoryId: number;
+}[];
 
 type BaseOptions = Omit<
-  UseQueryOptions<ApiReturnType, unknown, ApiReturnType, string[]>,
+  UseQueryOptions<IApiReturnType, unknown, IApiReturnType, string[]>,
   'queryKey' | 'queryFn' | 'select'
 >;
 
 interface Options extends BaseOptions {
   query: string;
+  categoryId: number;
 }
 
-const useSearchTagsQuery = ({ query, onError, ...options }: Options) => {
+const useSearchTagsQuery = ({
+  query,
+  categoryId,
+  onError,
+  ...options
+}: Options) => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
 
@@ -37,8 +50,13 @@ const useSearchTagsQuery = ({ query, onError, ...options }: Options) => {
         abortSignal: signal,
         limit: 20,
       });
+      const updatedData = data.map((tag) => ({
+        ...tag,
+        isSelected: true,
+        categoryId,
+      }));
 
-      return data;
+      return updatedData;
     },
     enabled: isSignedIn && query.length > 0,
     refetchOnReconnect: true,

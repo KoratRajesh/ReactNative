@@ -5,7 +5,6 @@ export interface Props {
   children: ReactNode;
 }
 export type Categories = Map<number, CategorySeed>;
-export type MemeCategories = Map<string, Categories>;
 
 export type ProviderValue = {
   categories: Categories;

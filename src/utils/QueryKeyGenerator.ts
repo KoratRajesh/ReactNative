@@ -66,7 +66,12 @@ const QueryKeyGenerator = {
   UgcTags: () => ['ugc', 'tags'],
   AllUgcTags: () => ['ugc', 'tags', 'all'],
   UgcMemeOfficer: () => ['ugc', 'meme officer'],
-  UgcTagsSearch: (searchTerm: string) => ['ugc', 'searchTags', searchTerm],
+  UgcTagsSearch: (searchTerm: string) => [
+    'ugc',
+    'searchTags',
+    'new_ugc',
+    searchTerm,
+  ],
   MyUgcMemesData: () => ['ugc', 'memes'],
 
   // Products

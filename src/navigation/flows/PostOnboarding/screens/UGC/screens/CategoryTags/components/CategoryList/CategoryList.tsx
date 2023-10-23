@@ -24,13 +24,13 @@ const CategoryList = () => {
       return [];
     }
   }, [categories]);
+
   const onItemPress = useCallback(
     (item: CategorySeed) => {
-      if (setSelectedCategories && selectedCategories) {
-        if (
-          !selectedCategories.categories.has(item.id) &&
-          selectedCategories.categories.size == 2
-        ) {
+      if (setSelectedCategories && selectedCategories && categories) {
+        const maxReached =
+          selectedCategories.categories.size >= categories.selectMax;
+        if (!selectedCategories.categories.has(item.id) && maxReached) {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
           return;
         }
@@ -49,7 +49,7 @@ const CategoryList = () => {
         });
       }
     },
-    [selectedCategories, setSelectedCategories]
+    [categories, selectedCategories, setSelectedCategories]
   );
 
   const renderItem = ({ item }: { item: CategorySeed }) => {
@@ -84,3 +84,42 @@ const CategoryList = () => {
 };
 
 export default CategoryList;
+
+// const onPressCategory = useCallback(
+//   (tag: CategorySeed) => {
+//     if (!taggingData || !categories) return;
+
+//     const mapCopy = new Map(taggingData.currentMeme.categories);
+//     const maxReached = mapCopy.size >= categories.selectMax;
+
+//     if (!mapCopy.has(tag.id) && maxReached) {
+//       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+//       return;
+//     }
+//     if (mapCopy.has(tag.id)) {
+//       mapCopy.delete(tag.id);
+//     } else {
+//       mapCopy.set(tag.id, tag);
+//     }
+
+//     const updatedCurrentMeme: TagMemeItemData = {
+//       ...taggingData.currentMeme,
+//       categories: mapCopy,
+//     };
+
+//     queryClient.setQueryData<MemeTaggingData>(
+//       QueryKeyGenerator.MemeTaggingData(),
+//       (previousData: MemeTaggingData) => {
+//         return {
+//           ...previousData,
+//           currentMeme: updatedCurrentMeme,
+//           ugcMemes: previousData.ugcMemes.set(
+//             updatedCurrentMeme.identifier,
+//             updatedCurrentMeme
+//           ),
+//         };
+//       }
+//     );
+//   },
+//   [categories, queryClient, taggingData]
+// );

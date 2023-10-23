@@ -1,24 +1,59 @@
-import { BottomSheetProvider, ScreenFrame } from '@components';
-import { colors, dimensions } from '@foundation';
+import { useContext, useRef } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CategorySection, Header } from './components';
+import { ScrollView } from 'react-native-gesture-handler';
+import { StackActions } from '@react-navigation/native';
+
+import { BottomSheetProvider, ScreenFrame } from '@components';
+import { colors, dimensions } from '@foundation';
+import { MemeTaggingData, useMemeTaggingData } from '@hooks';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+
+import { UgcTagContext } from '../../providers';
+
+import { CategorySection, Header, MemeInfo } from './components';
 import { Props } from './types';
 import styles from './styles';
-import { MemeInfo } from './components';
-import { ScrollView } from 'react-native-gesture-handler';
-import { useContext } from 'react';
-import { UgcTagContext } from '../../providers';
-import { StackActions } from '@react-navigation/native';
 
 const SpecificSeedsScreen = ({ navigation, route }: Props) => {
   const selectedCategories = useContext(UgcTagContext);
+  const queryClient = useQueryClient();
+  const { data: currentMeme } = useMemeTaggingData({
+    select: (data) => data.currentMeme,
+  });
+  const onSaveRef = useRef<boolean>(false);
 
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const onPressSave = () => {
-    navigation.dispatch(StackActions.pop(2));
+    if (currentMeme) {
+      onSaveRef.current = true;
+      const categoriesCopy = new Map(currentMeme.categories);
+      const updatedMeme = {
+        ...currentMeme,
+        categories: categoriesCopy,
+      };
+      selectedCategories?.categories.forEach((category) => {
+        categoriesCopy.set(category.id, category);
+      });
+      queryClient.setQueryData<MemeTaggingData>(
+        QueryKeyGenerator.MemeTaggingData(),
+        (previousData: MemeTaggingData) => {
+          return {
+            ...previousData,
+            currentMeme: updatedMeme,
+            ugcMemes: previousData.ugcMemes.set(
+              updatedMeme.identifier,
+              updatedMeme
+            ),
+          };
+        }
+      );
+      navigation.dispatch(StackActions.pop(2));
+    }
   };
+
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={[colors.white, colors.white]}>
