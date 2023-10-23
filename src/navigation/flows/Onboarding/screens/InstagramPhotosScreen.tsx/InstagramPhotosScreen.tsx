@@ -13,41 +13,66 @@ import { InstagramMediaItem } from '@hooks/userDetails/useInstagramMediaQuery';
 
 import AnimatedLottieView from 'lottie-react-native';
 import { useEffect, useState } from 'react';
-import { Dimensions, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import styles from './styles';
 
-const InstagramPhotosScreen = ({ onClose }) => {
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import styles from './styles';
+import { Props } from './types';
+
+const InstagramPhotosScreen = ({
+  onClose,
+
+  maxLimit,
+  onPressSelect,
+}: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[12]),
   };
-  const [selected, setSelected] = useState<InstagramMediaItem[]>();
-  const { data, fetchNextPage, isFetching } = useInstagramMediaQuery();
-  const renderItem = ({ item }) => {
-    const isSelected = selected?.filter((a) => {
-      console.log(a);
-    });
-    console.log(isSelected);
+
+  const [selected, setSelected] = useState<InstagramMediaItem[]>([]);
+  const { data, fetchNextPage, isFetching, hasNextPage } =
+    useInstagramMediaQuery();
+  const renderItem = ({ item }: { item: InstagramMediaItem }) => {
+    const isSelected =
+      selected?.filter((a) => {
+        return a.id === item.id;
+      }).length > 0;
     const onPressMedia = () => {
-      setSelected([...item]);
-      console.log('a');
+      if (isSelected) {
+        const filteredList = selected?.filter((a) => a.id !== item.id);
+        setSelected(filteredList);
+      } else {
+        if (selected.length < maxLimit)
+          setSelected((prev) => {
+            return [...prev, item];
+          });
+      }
     };
+    const selectedIndex = selected.findIndex((a) => a.id === item.id);
 
     return (
       <Pressable onPress={onPressMedia}>
         <FastImage
+          style={styles.image}
           source={{
             uri: item.media_url,
           }}
-          style={{
-            height: (Dimensions.get('screen').width - 12) / 3,
-            margin: 2,
-            width: (Dimensions.get('screen').width - 12) / 3,
-          }}
         />
+
+        <Show when={selectedIndex != -1}>
+          <View style={styles.selectedGradient} />
+        </Show>
+        <Show when={selectedIndex != -1}>
+          <View style={styles.selectedIcon}>
+            <StyledText style={styles.indexIcon}>
+              {selectedIndex + 1}
+            </StyledText>
+          </View>
+        </Show>
       </Pressable>
     );
   };
@@ -77,15 +102,12 @@ const InstagramPhotosScreen = ({ onClose }) => {
             colorScheme="white"
             icon={<CrossIcon color={colors.blueTypo} size={dimensions[4]} />}
             size="md"
-            onPress={onClose}
+            onPress={() => {
+              onClose();
+            }}
           />
         </View>
-        <View
-          style={{
-            flexDirection: 'row',
-            paddingHorizontal: 12,
-          }}
-        >
+        <View style={styles.topHeading}>
           <FastImage
             source={require('@images/meme-swipe-screen/instagram.webp')}
             style={{
@@ -112,39 +134,39 @@ const InstagramPhotosScreen = ({ onClose }) => {
           }
         >
           <FlatList
-            bounces={false}
             data={mediaList}
             numColumns={3}
             renderItem={renderItem}
             style={{
               width: '100%',
               height: '100%',
+
+              marginBottom: selected?.length ?? 0 > 0 ? 80 : 0,
             }}
-            onEndReachedThreshold={0.5}
+            onEndReachedThreshold={0.8}
             onEndReached={() => {
-              console.log('fetching next');
-            }}
-            onScrollEndDrag={() => {
-              if (!isFetching) fetchNextPage();
+              if (!isFetching && hasNextPage) {
+                console.log('fetching');
+                fetchNextPage();
+              }
             }}
           />
         </Show>
-        <View
-          style={{
-            height: 80,
-            flexDirection: 'row',
-          }}
-        >
-          <StyledText>1/2 selected</StyledText>
-          <IconButton
-            showShadow
-            icon={<ArrowIcon />}
-            // isDisabled={!!isDisabled}
-            // isLoading={isLoading}
-            size="lg"
-            //onPress={onSubmit}
-          />
-        </View>
+        <Show when={(selected?.length ?? 0) > 0}>
+          <View style={styles.confirmWrapper}>
+            <StyledText>
+              {selected?.length}/{maxLimit} selected
+            </StyledText>
+            <IconButton
+              showShadow
+              icon={<ArrowIcon />}
+              size="lg"
+              onPress={() => {
+                onPressSelect(selected);
+              }}
+            />
+          </View>
+        </Show>
       </View>
     </ScreenFrame>
   );

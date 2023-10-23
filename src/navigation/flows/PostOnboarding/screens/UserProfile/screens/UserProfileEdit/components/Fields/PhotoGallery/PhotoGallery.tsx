@@ -23,7 +23,11 @@ import {
 
 import { Image as PickerImage } from 'react-native-image-crop-picker';
 
-import { useUserDetailsQuery, useUserMediaMutation } from '@hooks';
+import {
+  InstagramMediaItem,
+  useUserDetailsQuery,
+  useUserMediaMutation,
+} from '@hooks';
 import { PhotoPicker } from '@navigation/flows/Onboarding/screens/PhotoUpload/components';
 import { useSelectedGalleryPhotos } from '@navigation/flows/Onboarding/screens/PhotoUpload/hooks';
 import { TransformedData } from '@navigation/flows/Onboarding/screens/PhotoUpload/types';
@@ -47,6 +51,8 @@ import {
 } from 'expo-media-library';
 import { useQueryClient } from '@providers';
 
+import InstagramPhotosScreen from '@navigation/flows/Onboarding/screens/InstagramPhotosScreen.tsx';
+
 const PhotoGallery = () => {
   const { mutateAsync } = useUserMediaMutation({});
 
@@ -64,13 +70,13 @@ const PhotoGallery = () => {
   const client = useQueryClient();
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
-
+  const [isVisible, setIsVisible] = useState(true);
   const {
     selectedPhotos,
     addPhoto,
     removePhoto,
     updatePhoto,
-
+    addMultiplePhotos,
     getEditSelectedPhotosArray,
     setSelectedPhotos,
   } = useSelectedGalleryPhotos(
@@ -286,6 +292,27 @@ const PhotoGallery = () => {
       addPhoto({ local: '', status: 'failure', uuid });
     }
   };
+
+  const addInstagramPhotos = (list: InstagramMediaItem[]) => {
+    addMultiplePhotos(
+      list.map((item) => {
+        const uuid = Crypto.randomUUID();
+        return {
+          local: item.media_url,
+          status: 'success',
+          cloudinary: item.media_url,
+          externalId: item.id,
+          externalSource: 'INSTAGRAM',
+          uuid,
+        };
+      })
+    );
+
+    setTimeout(() => {
+      onSubmit({ isUpdate: false });
+    }, 1000);
+  };
+
   const onPressPlusButton = () => {
     bottomSheetRef.current?.present();
     setOperation('ADD');
@@ -317,6 +344,8 @@ const PhotoGallery = () => {
         photoUrl: item.cloudinary,
         userMediaId: item.id != null ? item.id : 0,
         publicId: item.publicId,
+        externalId: item.externalId,
+        externalSource: item.externalSource,
       };
     }) as UserMedia[];
     const updateImageMap = imagesArray.map((item) => {
@@ -328,6 +357,8 @@ const PhotoGallery = () => {
         photoUrl: item.cloudinary,
         userMediaId: id,
         publicId: item.publicId,
+        externalId: item.externalId,
+        externalSource: item.externalSource,
       };
     }) as UserMedia[];
     setIsLoading(true);
@@ -422,6 +453,19 @@ const PhotoGallery = () => {
       </BottomMenuSheet>
       <Modal transparent animationType="fade" visible={isLoading}>
         <LoadingModal />
+      </Modal>
+      <Modal visible={isVisible}>
+        <InstagramPhotosScreen
+          isOnboarding={false}
+          maxLimit={5 - userMedia.length}
+          onClose={() => {
+            setIsVisible(false);
+          }}
+          onPressSelect={(items) => {
+            addInstagramPhotos(items);
+            setIsVisible(false);
+          }}
+        />
       </Modal>
     </View>
   );

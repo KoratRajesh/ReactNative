@@ -117,7 +117,7 @@ const getInstagramMedia = async ({
   pageCursor?: string;
 }) => {
   const response = await fetch(
-    `https://graph.instagram.com/me/media?fields=id,media_url,media_type&access_token=${accessToken}&limit=10` +
+    `https://graph.instagram.com/me/media?fields=id,media_url,media_type&access_token=${accessToken}&limit=15` +
       (pageCursor ? `&after=${pageCursor}` : '')
   );
   const data: InstagramMediaRawResponse = await response.json();

@@ -26,7 +26,7 @@ const useUserMediaMutation = ({ onError, ...options }: Options) => {
   }
   const mutation = useMutation({
     mutationFn: async ({ userMedia }) => {
-      return uploadUserMedia({
+      return await uploadUserMedia({
         authToken: token,
         userMedia,
       });

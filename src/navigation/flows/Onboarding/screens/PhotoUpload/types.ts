@@ -7,6 +7,8 @@ export type TransformedData = {
   status: 'loading' | 'success' | 'failure' | 'initial';
   uuid: string;
   id?: number;
+  externalId?: string;
+  externalSource?: string;
   publicId?: string;
 };
 

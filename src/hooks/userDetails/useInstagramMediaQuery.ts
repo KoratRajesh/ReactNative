@@ -22,17 +22,19 @@ const useInstagramMediaQuery = () => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-      const data = await getInstagramMedia({
+      return await getInstagramMedia({
         accessToken:
           'IGQWROR21kaUMwQi1ucW1PZAVNEdmZAyREVhTWxPNGxxVld0dlVEdEo3bVJINm9pUlJUMDQ4czdHUHc5NENnOUNnRUR1elc1QkZAucWkyMXhKNFpkSHVkb3NGaVFMNVhMR2o2WFpDUndqZAnJVQQZDZD',
         pageCursor: pageParam === '' ? null : pageParam,
       });
-      return data;
     },
     getNextPageParam: (lastPage) => {
       if (!lastPage.paging) return;
 
       return lastPage.paging.cursors.after;
+    },
+    onError: (error) => {
+      console.log(error);
     },
     keepPreviousData: true,
     enabled: isSignedIn,

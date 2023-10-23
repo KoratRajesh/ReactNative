@@ -44,7 +44,6 @@ import Animated from 'react-native-reanimated';
 
 import { default as RNToast } from 'react-native-toast-message';
 import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
-import InstagramPhotosScreen from '@navigation/flows/Onboarding/screens/InstagramPhotosScreen.tsx';
 
 const BOTTOM_SHEEET_BG = '#CDE7F9';
 
@@ -168,7 +167,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
   }, [data, client, navigation]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isVisible, setIsVisible] = useState(true);
+
   // TODO: Move provider at the root entry point where all providers are defined.
   return (
     <ToastProvider toastComponent={Toast}>
@@ -302,9 +301,6 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
         >
           <ViewProfileSheet />
         </BottomSheet>
-        <Modal visible={isVisible}>
-          <InstagramPhotosScreen onClose={setIsVisible(false)} />
-        </Modal>
       </BottomSheetProvider>
     </ToastProvider>
   );
