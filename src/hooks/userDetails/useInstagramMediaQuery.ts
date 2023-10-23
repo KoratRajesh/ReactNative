@@ -1,10 +1,11 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 
-import { useAuth, useSignInStatus } from '../auth';
+import { useAuth } from '../auth';
 
 import { getInstagramMedia } from '@api';
 import { QueryKeyGenerator } from '@utils';
+import { useInstagramTokenQuery } from '@hooks';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -14,8 +15,8 @@ type InstaMediaData = Awaited<ReturnType<FetchInstagramMediaAPI>>;
 type InstagramMediaItem = InstaMediaData['data'][0];
 const useInstagramMediaQuery = () => {
   const authToken = useAuth((auth) => auth.token);
-  const { isSignedIn } = useSignInStatus();
 
+  const { isLoading, data: accessToken } = useInstagramTokenQuery({});
   const bookamrkQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.InstagramMedia(),
     queryFn: async ({ pageParam = '' }) => {
@@ -23,8 +24,7 @@ const useInstagramMediaQuery = () => {
         throw new Error('User not authenticated!');
       }
       return await getInstagramMedia({
-        accessToken:
-          'IGQWROR21kaUMwQi1ucW1PZAVNEdmZAyREVhTWxPNGxxVld0dlVEdEo3bVJINm9pUlJUMDQ4czdHUHc5NENnOUNnRUR1elc1QkZAucWkyMXhKNFpkSHVkb3NGaVFMNVhMR2o2WFpDUndqZAnJVQQZDZD',
+        accessToken: accessToken ?? '',
         pageCursor: pageParam === '' ? null : pageParam,
       });
     },
@@ -37,7 +37,7 @@ const useInstagramMediaQuery = () => {
       console.log(error);
     },
     keepPreviousData: true,
-    enabled: isSignedIn,
+    enabled: !isLoading,
     staleTime: Infinity,
     cacheTime: Infinity,
     refetchOnReconnect: false,

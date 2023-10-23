@@ -77,6 +77,9 @@ const QueryKeyGenerator = {
 
   //spotify
   SpotifyTopArtists: () => ['spotify', 'topArtists'],
+
+  //instagram
+  InstagramToken: () => ['instagram', 'token'],
 } as const;
 
 export default QueryKeyGenerator;

@@ -121,16 +121,24 @@ const InstagramPhotosScreen = ({
         <Show
           when={mediaList.length > 0}
           fallback={
-            <AnimatedLottieView
-              autoPlay
-              loop
-              source={require('@lottie/common/loader.json')}
+            <View
               style={{
-                height: 80,
-                width: 80,
-                alignSelf: 'center',
+                height: '100%',
+                width: '100%',
+                justifyContent: 'center',
               }}
-            />
+            >
+              <AnimatedLottieView
+                autoPlay
+                loop
+                source={require('@lottie/common/loader.json')}
+                style={{
+                  height: 80,
+                  width: 80,
+                  alignSelf: 'center',
+                }}
+              />
+            </View>
           }
         >
           <FlatList

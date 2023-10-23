@@ -11,7 +11,10 @@ import {
 
 import * as Crypto from 'expo-crypto';
 
-import { uploadImageToCloudinary } from '@api';
+import {
+  uploadImageToCloudinary,
+  uploadInstagramImageToCloudinary,
+} from '@api';
 import {
   BottomMenuSheet,
   BottomMenuSheetRef,
@@ -50,8 +53,7 @@ import {
   requestPermissionsAsync,
 } from 'expo-media-library';
 import { useQueryClient } from '@providers';
-
-import InstagramPhotosScreen from '@navigation/flows/Onboarding/screens/InstagramPhotosScreen.tsx';
+import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
 
 const PhotoGallery = () => {
   const { mutateAsync } = useUserMediaMutation({});
@@ -70,7 +72,7 @@ const PhotoGallery = () => {
   const client = useQueryClient();
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
-  const [isVisible, setIsVisible] = useState(true);
+  const [isVisible, setIsVisible] = useState(false);
   const {
     selectedPhotos,
     addPhoto,
@@ -293,13 +295,15 @@ const PhotoGallery = () => {
     }
   };
 
-  const addInstagramPhotos = (list: InstagramMediaItem[]) => {
+  const addInstagramPhotos = async (list: InstagramMediaItem[]) => {
+    const idMap = {} as Map<string, string>;
     addMultiplePhotos(
       list.map((item) => {
         const uuid = Crypto.randomUUID();
+        idMap[item.id] = uuid;
         return {
           local: item.media_url,
-          status: 'success',
+          status: 'loading',
           cloudinary: item.media_url,
           externalId: item.id,
           externalSource: 'INSTAGRAM',
@@ -307,6 +311,27 @@ const PhotoGallery = () => {
         };
       })
     );
+
+    const requests = list.map((item) => {
+      return uploadInstagramImageToCloudinary({
+        item,
+      });
+    });
+
+    const results = await Promise.all(requests);
+    const data = results.map((item) => {
+      return {
+        local: item?.url,
+        status: 'success',
+        cloudinary: item?.url,
+        externalId: item?.item.id,
+        externalSource: 'INSTAGRAM',
+        publicId: item?.publicId,
+        uuid: idMap[item?.item.id ?? ''],
+      } as TransformedData;
+    });
+
+    addMultiplePhotos(data);
 
     setTimeout(() => {
       onSubmit({ isUpdate: false });
@@ -358,6 +383,7 @@ const PhotoGallery = () => {
         userMediaId: id,
         publicId: item.publicId,
         externalId: item.externalId,
+
         externalSource: item.externalSource,
       };
     }) as UserMedia[];
@@ -409,6 +435,9 @@ const PhotoGallery = () => {
             fromBottomSheet
             cameraPress={cameraPress}
             galleryPress={galleryPress}
+            onSelectPhoto={() => {
+              setIsVisible(true);
+            }}
           />
         </View>
       </BottomSheet>
@@ -464,6 +493,7 @@ const PhotoGallery = () => {
           onPressSelect={(items) => {
             addInstagramPhotos(items);
             setIsVisible(false);
+            bottomSheetRef.current?.dismiss();
           }}
         />
       </Modal>

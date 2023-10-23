@@ -136,7 +136,9 @@ const reducer = (
     case 'ADD_MULTIPLE':
       if (multipleImages) {
         for (const image of multipleImages) {
-          state.selectedPhotos.set(key, image);
+          const imageKey = image.uuid;
+          console.log(image.uuid);
+          state.selectedPhotos.set(imageKey, image);
         }
       }
       return { ...state };

@@ -29,4 +29,39 @@ const authorizeSpotify = async ({
   };
 };
 
-export { authorizeSpotify };
+const exchangeInstagramToken = async ({
+  accessToken,
+  authToken,
+}: {
+  accessToken: string;
+  authToken: string;
+}) => {
+  const { data } = await fetcher<{ data: { access_token: string } }>(
+    `${PATH_PREFIX}/instagram/user/oauth/exchange-token`,
+    {
+      headers: getHeaders({ authToken }),
+      method: 'POST',
+      body: JSON.stringify({
+        short_live_access_token: accessToken,
+      }),
+    }
+  );
+  return {
+    access_token: data.access_token,
+  };
+};
+
+const getInstagramAccessToken = async ({ authToken }) => {
+  const { data } = await fetcher<{ data: { access_token: string } }>(
+    `${PATH_PREFIX}/instagram/user/access-token`,
+    {
+      headers: getHeaders({ authToken }),
+      method: 'GET',
+    }
+  );
+  return {
+    access_token: data.access_token,
+  };
+};
+
+export { authorizeSpotify, exchangeInstagramToken, getInstagramAccessToken };

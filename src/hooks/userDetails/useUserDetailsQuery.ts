@@ -157,6 +157,7 @@ const getUserDataFromStorage = () => {
       url: '',
     },
     humanFaceReviewState: 'NA',
+    isInstagramLinked: false,
   };
 
   if (primitiveStorage.contains(UserInfoStorageKeys.Dob)) {

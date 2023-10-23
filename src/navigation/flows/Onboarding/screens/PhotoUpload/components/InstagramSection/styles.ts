@@ -1,6 +1,6 @@
 import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
-const CONNECT_TEXT_COLOR = '#086C96';
+const CONNECT_TEXT_COLOR = '#0F5E92';
 
 const styles = StyleSheet.create({
   connect: {
@@ -8,15 +8,15 @@ const styles = StyleSheet.create({
   },
   instagram: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+
     borderRadius: dimensions[3],
     flexDirection: 'row',
     gap: dimensions[2],
-    padding: dimensions[4],
+    padding: dimensions[1],
   },
   instagramImage: {
-    height: dimensions[7],
-    width: dimensions[7],
+    height: dimensions[8],
+    width: dimensions[8],
   },
   instagramText: {
     alignItems: 'flex-start',
@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
   },
 
   text: {
-    color: colors.onyx,
+    color: colors.vampireBlack,
   },
 });
 
