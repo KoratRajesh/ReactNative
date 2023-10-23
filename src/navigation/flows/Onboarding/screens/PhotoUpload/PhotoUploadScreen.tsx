@@ -208,9 +208,7 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     try {
       const data = await uploadImageToCloudinary({
         type: 'USER_PIC',
-        base64: `data:${
-          image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
-        };base64,${image.data}`,
+        base64: '',
         filePath: image.path,
       });
       if (!data) {

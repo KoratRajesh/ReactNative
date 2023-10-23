@@ -193,9 +193,7 @@ const AddTag = ({ navigation, route }: Props) => {
 
         const data = await uploadImageToCloudinary({
           type: 'USER_MEME',
-          base64: `data:${
-            localMeme.url.mime.startsWith('image') ? 'image/png' : 'video/mp4'
-          };base64,${localMeme.url.data}`,
+          base64: ``,
           filePath: localMeme.url.path,
         });
 

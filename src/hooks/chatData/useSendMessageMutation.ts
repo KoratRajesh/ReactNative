@@ -4,7 +4,6 @@ import {
   UseMutationOptions,
 } from '@tanstack/react-query';
 import Constants from 'expo-constants';
-import { readAsStringAsync } from 'expo-file-system';
 
 import { useDatabase, useQueryClient } from '@providers';
 import { useAuth } from '../auth';
@@ -59,15 +58,10 @@ const useSendMessageMutation = ({
         message.content[0].type === 'image'
       ) {
         const localPath = message.content[0].url;
-        const base64raw = await readAsStringAsync(localPath, {
-          encoding: 'base64',
-        });
-        const pathFragments = localPath.split('.');
-        const extension = pathFragments[pathFragments.length - 1];
-        const base64 = `data:image/${extension};base64,${base64raw}`;
+
         const data = await uploadImageToCloudinary({
           type: 'CHAT_IMAGE',
-          base64,
+          base64: '',
           filePath: localPath,
         });
 
