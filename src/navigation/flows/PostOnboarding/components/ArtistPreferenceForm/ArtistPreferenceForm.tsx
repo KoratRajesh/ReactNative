@@ -249,9 +249,11 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
         artistList.forEach((item) => {
           list.push({ ...item, selectedFrom: 'initial' });
         });
+        handleCountChange(artistList.length);
+
         dispatch({ action: 'INITIALIZE', list });
       }
-    }, [artistList]);
+    }, [artistList, handleCountChange]);
     const onScreenPress = () => {
       if (setSearchTerm) {
         setSearchTerm('');

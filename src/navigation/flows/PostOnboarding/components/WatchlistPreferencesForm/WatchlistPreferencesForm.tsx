@@ -187,9 +187,11 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
         watchList.forEach((item) => {
           list.push({ ...item, selectedFrom: 'initial' });
         });
+
         dispatch({ action: 'INITIALIZE', list });
+        handleCountChange(watchList.length);
       }
-    }, [watchList]);
+    }, [handleCountChange, watchList]);
     const onScreenPress = () => {
       Keyboard.dismiss();
       if (setSearchTerm) {

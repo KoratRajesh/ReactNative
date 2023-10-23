@@ -26,7 +26,6 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
     (progress) => progress.increaseProgress
   );
   const onUploadSuccess = () => {
-    console.log('upload success');
     increaseProgress();
     navigation.navigate('ArtistPreferences');
     setLoading(false);
@@ -37,6 +36,11 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
   };
 
   const onPressContinue = () => {
+    const items = watchListRef.current?.getWatchlistItems();
+    if (items?.size === 0) {
+      onUploadSuccess();
+      return;
+    }
     setLoading(true);
     watchListRef.current?.onSubmit();
   };
@@ -55,10 +59,10 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
         </View>
         <View style={styles.buttonWrapper}>
           <BaseButton
-            isDisabled={watchlistLength == 0 || loading}
+            isDisabled={loading}
             isLoading={loading}
-            label="Continue"
-            onPress={() => onPressContinue()}
+            label={watchlistLength != 0 ? 'Continue' : "I'll do this later"}
+            onPress={onPressContinue}
           />
         </View>
       </View>
