@@ -93,9 +93,14 @@ const useSearchTagsQuery = ({
         }));
       }
       if (searchType == 'sports') {
-        return sportsData?.filter((item) => {
-          return item.name.toLowerCase().includes(query.toLowerCase());
-        });
+        const filteredData = sportsData
+          ? sportsData
+              .filter((item) =>
+                item.name.toLowerCase().includes(query.toLowerCase())
+              )
+              .map((tag) => ({ ...tag, isSelected: false, categoryId }))
+          : [];
+        return filteredData;
       }
     },
     enabled: isSignedIn && query.length > 0,

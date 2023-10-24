@@ -3,10 +3,9 @@ import { colors, dimensions } from '@foundation';
 import { View } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
-import { UgcTagContext } from '../../../../providers';
-import { useContext } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { CategorySeedNavigationProp } from '../../types';
+import { useMemeTaggingData } from '@hooks';
 
 const Header = ({ onPressNext }: Props) => {
   const navigation = useNavigation<CategorySeedNavigationProp>();
@@ -15,7 +14,9 @@ const Header = ({ onPressNext }: Props) => {
       navigation.goBack();
     }
   };
-  const selectedCategories = useContext(UgcTagContext);
+  const { data: selectedCategories } = useMemeTaggingData({
+    select: (data) => data.currentMeme.categories,
+  });
   return (
     <View style={styles.wrapper}>
       <TopNavIconButton
@@ -25,12 +26,10 @@ const Header = ({ onPressNext }: Props) => {
         onPress={navigateToPrevScreen}
       />
       <BaseButton
+        isDisabled={!selectedCategories || selectedCategories.size == 0}
         label="Next"
         size="sm"
         variant="white"
-        isDisabled={
-          !selectedCategories || selectedCategories.categories.size == 0
-        }
         onPress={onPressNext}
       />
     </View>

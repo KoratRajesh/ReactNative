@@ -1,22 +1,30 @@
-import { useCallback, useContext, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { FlatList, Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 
 import { StyledText } from '@components';
 import styles from './styles';
-import { useFetchAllUgcTags } from '@hooks';
+import {
+  MemeTaggingData,
+  TagMemeItemData,
+  useFetchAllUgcTags,
+  useMemeTaggingData,
+} from '@hooks';
 import { CategorySeed } from '@api/v3/ugc/types';
-import { UgcTagContext, UgcTagSetterContext } from '../../../../providers';
+
 import { colors } from '@foundation';
+import { QueryKeyGenerator } from '@utils';
+import { useQueryClient } from '@providers';
 
 const CategoryList = () => {
-  const selectedCategories = useContext(UgcTagContext);
-  const setSelectedCategories = useContext(UgcTagSetterContext);
+  const { data: taggingData } = useMemeTaggingData();
+  const queryClient = useQueryClient();
 
   const { data: categories } = useFetchAllUgcTags({
     select: (data) => data.categories,
   });
+
   const categorieToRender = useMemo(() => {
     if (categories) {
       return categories.seeds;
@@ -25,42 +33,54 @@ const CategoryList = () => {
     }
   }, [categories]);
 
-  const onItemPress = useCallback(
-    (item: CategorySeed) => {
-      if (setSelectedCategories && selectedCategories && categories) {
-        const maxReached =
-          selectedCategories.categories.size >= categories.selectMax;
-        if (!selectedCategories.categories.has(item.id) && maxReached) {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-          return;
-        }
-        setSelectedCategories((prev) => {
-          const categoriesCopy = new Map(prev.categories);
+  const onPressCategory = useCallback(
+    (tag: CategorySeed) => {
+      if (!taggingData || !categories) return;
 
-          if (categoriesCopy.has(item.id)) {
-            categoriesCopy.delete(item.id); // Remove the item
-          } else {
-            categoriesCopy.set(item.id, item); // Add the item
-          }
+      const mapCopy = new Map(taggingData.currentMeme.categories);
+      const maxReached = mapCopy.size >= categories.selectMax;
 
-          return {
-            categories: categoriesCopy,
-          };
-        });
+      if (!mapCopy.has(tag.id) && maxReached) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        return;
       }
+      if (mapCopy.has(tag.id)) {
+        mapCopy.delete(tag.id);
+      } else {
+        mapCopy.set(tag.id, tag);
+      }
+
+      const updatedCurrentMeme: TagMemeItemData = {
+        ...taggingData.currentMeme,
+        categories: mapCopy,
+      };
+
+      queryClient.setQueryData<MemeTaggingData>(
+        QueryKeyGenerator.MemeTaggingData(),
+        (previousData: MemeTaggingData) => {
+          return {
+            ...previousData,
+            currentMeme: updatedCurrentMeme,
+            ugcMemes: previousData.ugcMemes.set(
+              updatedCurrentMeme.identifier,
+              updatedCurrentMeme
+            ),
+          };
+        }
+      );
     },
-    [categories, selectedCategories, setSelectedCategories]
+    [categories, queryClient, taggingData]
   );
 
   const renderItem = ({ item }: { item: CategorySeed }) => {
-    const isSelected = selectedCategories?.categories.has(item.id);
+    const isSelected = taggingData?.currentMeme.categories.has(item.id);
     const backgroundStyles = {
       backgroundColor: isSelected ? colors.tidalGreen : colors.chillGrey1,
     };
     return (
       <Pressable
         style={[styles.categoryItem, backgroundStyles]}
-        onPress={() => onItemPress(item)}
+        onPress={() => onPressCategory(item)}
       >
         <FastImage
           style={styles.categoryImage}
@@ -84,42 +104,3 @@ const CategoryList = () => {
 };
 
 export default CategoryList;
-
-// const onPressCategory = useCallback(
-//   (tag: CategorySeed) => {
-//     if (!taggingData || !categories) return;
-
-//     const mapCopy = new Map(taggingData.currentMeme.categories);
-//     const maxReached = mapCopy.size >= categories.selectMax;
-
-//     if (!mapCopy.has(tag.id) && maxReached) {
-//       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-//       return;
-//     }
-//     if (mapCopy.has(tag.id)) {
-//       mapCopy.delete(tag.id);
-//     } else {
-//       mapCopy.set(tag.id, tag);
-//     }
-
-//     const updatedCurrentMeme: TagMemeItemData = {
-//       ...taggingData.currentMeme,
-//       categories: mapCopy,
-//     };
-
-//     queryClient.setQueryData<MemeTaggingData>(
-//       QueryKeyGenerator.MemeTaggingData(),
-//       (previousData: MemeTaggingData) => {
-//         return {
-//           ...previousData,
-//           currentMeme: updatedCurrentMeme,
-//           ugcMemes: previousData.ugcMemes.set(
-//             updatedCurrentMeme.identifier,
-//             updatedCurrentMeme
-//           ),
-//         };
-//       }
-//     );
-//   },
-//   [categories, queryClient, taggingData]
-// );

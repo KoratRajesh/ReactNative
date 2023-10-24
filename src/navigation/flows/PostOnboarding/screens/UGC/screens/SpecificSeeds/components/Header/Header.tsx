@@ -1,16 +1,19 @@
+import { useNavigation } from '@react-navigation/native';
+import { View } from 'react-native';
+
 import { BackWithShaftIcon, BaseButton, TopNavIconButton } from '@components';
 import { colors, dimensions } from '@foundation';
-import { View } from 'react-native';
+import { useMemeTaggingData } from '@hooks';
+
 import styles from './styles';
 import { Props } from './types';
-import { useNavigation } from '@react-navigation/native';
 import { SpecificSeedsNavigationProp } from '../../types';
-import { useContext } from 'react';
-import { UgcTagContext } from '../../../../providers';
 import { getSelectedSeeds } from '../../../../utils';
 
 const Header = ({ onPressSave }: Props) => {
-  const selectedCategories = useContext(UgcTagContext)?.categories;
+  const { data: selectedCategories } = useMemeTaggingData({
+    select: (data) => data.currentMeme.categories,
+  });
 
   const navigation = useNavigation<SpecificSeedsNavigationProp>();
   const navigateToPrevScreen = () => {
