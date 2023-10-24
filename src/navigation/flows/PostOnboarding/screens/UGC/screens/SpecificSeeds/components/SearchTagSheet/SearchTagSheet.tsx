@@ -23,6 +23,23 @@ import type { Props } from './types';
 const SearchTagSheet = ({ onAdd, categoryId, searchType }: Props) => {
   const [searchTerm, setSearchTerm] = useState('');
   const isSearchTermNotEmpty = searchTerm.length > 0;
+  let placeholder = '';
+  switch (searchType) {
+    case 'backend':
+      placeholder = 'Elonmusk, bollywood, students..';
+      break;
+    case 'movies':
+      placeholder = 'Search & add movies / shows';
+      break;
+    case 'artist':
+      placeholder = 'Search & add artists / band';
+      break;
+    case 'sports':
+      placeholder = 'Search & add sports';
+      break;
+    default:
+      break;
+  }
 
   const searchBarRef = useRef<SearchBarRef>(null);
   console.log({ searchType });
@@ -58,7 +75,7 @@ const SearchTagSheet = ({ onAdd, categoryId, searchType }: Props) => {
       </StyledText>
       <SearchBar
         ref={searchBarRef}
-        placeholder="Elonmusk, bollywood, students.."
+        placeholder={placeholder}
         onBlur={blurHandler}
         onChangeText={setSearchTerm}
         onFocus={focusHandler}
