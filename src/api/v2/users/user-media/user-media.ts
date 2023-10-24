@@ -46,7 +46,7 @@ const uploadUserMedia = async ({
       }),
     }),
   });
-  console.log(response);
+
   return response;
 };
 

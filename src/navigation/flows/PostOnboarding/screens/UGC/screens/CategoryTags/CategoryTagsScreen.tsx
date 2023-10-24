@@ -10,7 +10,6 @@ const CategoryTagsScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const onPressNext = () => {
-    console.log('onPressNext');
     navigation.navigate('SpecificSeeds', { imageUri: route.params.imageUri });
   };
   return (

@@ -79,7 +79,6 @@ const RejectedPhotoBlocker = ({
           text: 'Cancel',
           onPress: () => {
             logEvent('Challenge Cancel Button');
-            console.log('cancel');
           },
         },
         {

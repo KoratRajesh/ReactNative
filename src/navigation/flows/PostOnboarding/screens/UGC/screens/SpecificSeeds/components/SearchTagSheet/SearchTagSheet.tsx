@@ -42,7 +42,6 @@ const SearchTagSheet = ({ onAdd, categoryId, searchType }: Props) => {
   }
 
   const searchBarRef = useRef<SearchBarRef>(null);
-  console.log({ searchType });
   const searchData = useSearchTagsQuery({
     query: searchTerm,
     keepPreviousData: true,
