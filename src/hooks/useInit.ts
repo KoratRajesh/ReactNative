@@ -185,7 +185,7 @@ const useInit = () => {
     // Appsflyer SDK configuration
     appsFlyer.initSdk({
       devKey: APPSFLYER_KEYS.devKey,
-      isDebug: true,
+      isDebug: false,
       appId: APPSFLYER_KEYS.appId,
       timeToWaitForATTUserAuthorization: 0, //for iOS 14.5
     });

@@ -131,6 +131,7 @@ const config: ExpoConfig = {
           {
             scheme: 'https',
             host: 'join.schmooze.tech',
+            pathPrefix: '/q0DU',
           },
         ],
         category: ['BROWSABLE', 'DEFAULT'],
@@ -141,6 +142,18 @@ const config: ExpoConfig = {
           {
             scheme: 'https',
             host: 'link.schmooze.tech',
+            pathPrefix: '/q0DU',
+          },
+        ],
+        category: ['BROWSABLE', 'DEFAULT'],
+      },
+      {
+        action: 'VIEW',
+        data: [
+          {
+            scheme: 'https',
+            host: 'schmooze.onelink.me',
+            pathPrefix: '/q0DU',
           },
         ],
         category: ['BROWSABLE', 'DEFAULT'],
