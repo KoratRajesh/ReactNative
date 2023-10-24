@@ -243,7 +243,9 @@ const PhotoGallery = () => {
 
   const onSubmit = async ({ isUpdate, originalID }: SubmitProps) => {
     const imagesArray = getEditSelectedPhotosArray();
-
+    if (imagesArray.length === 0) {
+      return;
+    }
     const imageMap = imagesArray.map((item) => {
       return {
         mediaType: 'gallery',
