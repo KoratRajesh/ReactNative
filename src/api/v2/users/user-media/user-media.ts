@@ -71,5 +71,7 @@ interface UploadMediaPayload {
     photoUrl: string;
     userMediaId: number;
     publicId?: string;
+    externalSource?: string;
+    externalId?: string;
   }[];
 }

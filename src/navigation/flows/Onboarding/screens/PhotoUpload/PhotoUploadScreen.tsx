@@ -400,6 +400,8 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
         photoUrl: image.cloudinary,
         userMediaId: 0,
         publicId: image.publicId ?? '',
+        externalId: image.externalId,
+        externalSource: image.externalSource,
       };
     }) as UserMedia[];
     const response = await mutateAsync({ userMedia: imageMap });
