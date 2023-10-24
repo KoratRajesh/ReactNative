@@ -155,30 +155,26 @@ const CategorySection = ({ category }: Props) => {
       break;
     case 'Sports':
       tagView = (
-        <Show when={selectedSeedsCount.length < 3}>
-          <Chip
-            isSelected
-            colorScheme="paleBlue"
-            icon={<PlusIcon color={colors.blueTypo} />}
-            iconPosition="left"
-            label="Add Sports"
-            onPress={() => onPressAddChip('sports')}
-          />
-        </Show>
+        <Chip
+          isSelected
+          colorScheme="paleBlue"
+          icon={<PlusIcon color={colors.blueTypo} />}
+          iconPosition="left"
+          label="Add Sports"
+          onPress={() => onPressAddChip('sports')}
+        />
       );
       break;
     default:
       tagView = (
-        <Show when={selectedSeedsCount.length < 3}>
-          <Chip
-            isSelected
-            colorScheme="paleBlue"
-            icon={<PlusIcon color={colors.blueTypo} />}
-            iconPosition="left"
-            label="Add"
-            onPress={() => onPressAddChip('backend')}
-          />
-        </Show>
+        <Chip
+          isSelected
+          colorScheme="paleBlue"
+          icon={<PlusIcon color={colors.blueTypo} />}
+          iconPosition="left"
+          label="Add"
+          onPress={() => onPressAddChip('backend')}
+        />
       );
       break;
   }
