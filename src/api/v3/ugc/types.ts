@@ -14,6 +14,7 @@ export interface UgcTagsRaw {
   categories: CategoryRaw;
   misc_tags: CommonTagsRaw;
   languages: CommonTagsRaw;
+  sports: CommonTagsRaw;
 }
 
 export interface CategoryRaw {

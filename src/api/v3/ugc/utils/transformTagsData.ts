@@ -67,11 +67,12 @@ const transformCategoryTags = (category: CategoryRaw): Category => {
  * @return {UgcTags} The transformed UGC tags data.
  */
 const transformUgcTags = (rawTags: UgcTagsRaw) => {
-  const { categories, languages, misc_tags } = rawTags;
+  const { categories, languages, misc_tags, sports } = rawTags;
   const transformedData: UgcTags = {
     categories: transformCategoryTags(categories),
     languages: transformCommonTags(languages),
     miscTags: transformCommonTags(misc_tags),
+    sports: transformCommonTags(sports),
   };
   return transformedData;
 };

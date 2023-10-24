@@ -7,6 +7,7 @@ import { searchArtist, searchMedia, searchTags } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
 import { SearchType } from '@navigation/flows/PostOnboarding/screens/UGC/screens/SpecificSeeds/components/CategorySection/types';
 import { useSpotifyToken } from '@hooks/userDetails/useArtistSearchQuery';
+import useFetchAllUgcTags from './useFetchAllUgcTags';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -41,6 +42,9 @@ const useSearchTagsQuery = ({
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
   const { data: spotifyToken } = useSpotifyToken();
+  const { data: sportsData } = useFetchAllUgcTags({
+    select: (data) => data.sports.seeds,
+  });
 
   const ugcTagSearchQuery = useQuery({
     queryKey: QueryKeyGenerator.UgcTagsSearch(query),
@@ -87,6 +91,11 @@ const useSearchTagsQuery = ({
           isSelected: false,
           categoryId,
         }));
+      }
+      if (searchType == 'sports') {
+        return sportsData?.filter((item) => {
+          return item.name.toLowerCase().includes(query.toLowerCase());
+        });
       }
     },
     enabled: isSignedIn && query.length > 0,
