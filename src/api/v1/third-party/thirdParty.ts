@@ -59,9 +59,38 @@ const getInstagramAccessToken = async ({ authToken }) => {
       method: 'GET',
     }
   );
+
   return {
     access_token: data.access_token,
   };
 };
 
-export { authorizeSpotify, exchangeInstagramToken, getInstagramAccessToken };
+const getInstagramSecret = async ({ authToken }) => {
+  const { data } = await fetcher<{
+    data: { value: string };
+  }>(`${PATH_PREFIX}/instagram/rkZPjHXNsobMNgdq`, {
+    headers: getHeaders({ authToken }),
+  });
+  console.log(data);
+  return data.value;
+};
+
+const deauthorizeInstagram = async ({ authToken }) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    `${PATH_PREFIX}/instagram/user/revoke-access`,
+    {
+      headers: getHeaders({ authToken }),
+      method: 'POST',
+      body: JSON.stringify({}),
+    }
+  );
+  return success;
+};
+
+export {
+  authorizeSpotify,
+  exchangeInstagramToken,
+  getInstagramAccessToken,
+  getInstagramSecret,
+  deauthorizeInstagram,
+};

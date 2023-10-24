@@ -80,6 +80,7 @@ const QueryKeyGenerator = {
 
   //instagram
   InstagramToken: () => ['instagram', 'token'],
+  InstagramSecret: () => ['instagram', 'secret'],
 } as const;
 
 export default QueryKeyGenerator;

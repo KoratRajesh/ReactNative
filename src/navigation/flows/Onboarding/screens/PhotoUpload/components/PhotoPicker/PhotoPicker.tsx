@@ -55,6 +55,7 @@ const PhotoPicker = ({
         isInstagramLinked={isInstagramLinked ?? false}
         onSelectPhoto={onSelectPhoto}
         onLoginSuccess={(token) => {
+          console.log(token);
           client.setQueryData(QueryKeyGenerator.InstagramToken(), () => {
             return token;
           });
@@ -68,6 +69,7 @@ const PhotoPicker = ({
             }
           );
           mutate({ accessToken: token });
+          onSelectPhoto();
         }}
       />
     </>

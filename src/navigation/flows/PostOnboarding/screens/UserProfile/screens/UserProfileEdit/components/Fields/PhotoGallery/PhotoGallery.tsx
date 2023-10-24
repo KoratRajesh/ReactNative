@@ -28,6 +28,7 @@ import { Image as PickerImage } from 'react-native-image-crop-picker';
 
 import {
   InstagramMediaItem,
+  useInstagramTokenQuery,
   useUserDetailsQuery,
   useUserMediaMutation,
 } from '@hooks';
@@ -57,7 +58,7 @@ import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
 
 const PhotoGallery = () => {
   const { mutateAsync } = useUserMediaMutation({});
-
+  useInstagramTokenQuery({});
   const [isLoading, setIsLoading] = useState(false);
 
   const { data: userMedia = [], refetch } = useUserDetailsQuery({

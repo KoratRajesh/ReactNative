@@ -7,6 +7,10 @@ import { colors, dimensions } from '@foundation';
 import type { Props } from './types';
 import InstagramLogin from 'react-native-instagram-login';
 import { useRef } from 'react';
+import {
+  useDeauthorizeInstagramMutation,
+  useInstagramSecretQuery,
+} from '@hooks';
 const InstagramSection = ({
   fromBottomSheet = false,
   onLoginSuccess,
@@ -19,6 +23,9 @@ const InstagramSection = ({
     padding: dimensions[4],
     borderRadius: dimensions[3],
   };
+  const { data } = useInstagramSecretQuery({});
+  console.log('data', data);
+  const { mutate } = useDeauthorizeInstagramMutation({});
   const insRef = useRef<InstagramLogin>();
   return (
     <Pressable
@@ -72,14 +79,19 @@ const InstagramSection = ({
               flexDirection: 'row',
             }}
           >
-            <TextButton label="Disconnect" />
+            <TextButton
+              label="Disconnect"
+              onPress={() => {
+                mutate({});
+              }}
+            />
           </View>
         </>
       </Show>
       <InstagramLogin
         ref={insRef}
         appId="154480950845724"
-        appSecret="e55d288ee529a4e09b8406133a7fae8a"
+        appSecret={data}
         redirectUrl="https://www.schmoozedating.com/auth/"
         scopes={['user_profile', 'user_media']}
         onLoginSuccess={(token) => onLoginSuccess(token['access_token'])}

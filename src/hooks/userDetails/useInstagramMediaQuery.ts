@@ -17,6 +17,7 @@ const useInstagramMediaQuery = () => {
   const authToken = useAuth((auth) => auth.token);
 
   const { isLoading, data: accessToken } = useInstagramTokenQuery({});
+
   const bookamrkQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.InstagramMedia(),
     queryFn: async ({ pageParam = '' }) => {

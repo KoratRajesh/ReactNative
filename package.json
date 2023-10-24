@@ -59,6 +59,7 @@
     "@shopify/flash-list": "1.6.1",
     "@tanstack/react-query": "^4.16.1",
     "cloudinary-react-native": "^0.1.2",
+    "crypto-js": "^3.1.9-1",
     "expo": "~48.0.21",
     "expo-apple-authentication": "~6.0.1",
     "expo-application": "~5.1.1",
