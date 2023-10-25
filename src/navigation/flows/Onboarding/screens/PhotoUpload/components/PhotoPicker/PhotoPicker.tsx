@@ -28,6 +28,7 @@ const PhotoPicker = ({
   const extraStyles = {
     backgroundColor: fromBottomSheet ? colors.chillGrey1 : colors.white,
   };
+
   return (
     <>
       <View style={styles.photoPickerCards}>

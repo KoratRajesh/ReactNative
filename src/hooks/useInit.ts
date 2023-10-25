@@ -190,9 +190,9 @@ const useInit = () => {
       timeToWaitForATTUserAuthorization: 0, //for iOS 14.5
     });
     appsFlyer.setAppInviteOneLinkID(APPSFLYER_KEYS.oneLinkId);
-    appsFlyer.onAppOpenAttribution(async (data) => {
-      console.log('app open data', data);
-    });
+    // appsFlyer.onAppOpenAttribution(async (data) => {
+    //   console.log('app open data', data);
+    // });
     appsFlyer.onInstallConversionData(async (data) => {
       mutate({
         trackingData: data.data as Record<string, unknown>,
@@ -200,6 +200,9 @@ const useInit = () => {
 
         platformName: Platform.OS,
       });
+    });
+    appsFlyer.onDeepLink((data) => {
+      console.log(data, 'deeplink');
     });
     // UXCam SDK configuration
 
