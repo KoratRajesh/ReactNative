@@ -36,12 +36,11 @@ const SpecificSeedsScreen = ({ navigation, route }: Props) => {
             <MemeInfo imageUri={route.params.imageUri} />
             <View style={{ gap: 24 }}>
               {currentMeme
-                ? Array.from(currentMeme.categories).map((category) => (
-                    <CategorySection
-                      key={category[1].id}
-                      category={category[1]}
-                    />
-                  ))
+                ? Array.from(currentMeme.categories).map(
+                    ([categoryId, category]) => (
+                      <CategorySection key={categoryId} category={category} />
+                    )
+                  )
                 : null}
             </View>
           </ScrollView>

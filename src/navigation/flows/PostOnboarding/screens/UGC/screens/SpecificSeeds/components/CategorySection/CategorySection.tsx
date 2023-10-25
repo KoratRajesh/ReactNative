@@ -24,14 +24,18 @@ import { Props, SearchType } from './types';
 
 import { getSelectedSeeds } from '../../../../utils';
 import SearchTagSheet from '../SearchTagSheet';
+import { useNavigation } from '@react-navigation/native';
+import { SpecificSeedsNavigationProp } from '../../types';
 
 const CategorySection = ({ category }: Props) => {
+  const categorySnapshot = useRef<CategorySeed>();
   const { data: currentMeme } = useMemeTaggingData({
     select: (data) => data.currentMeme,
   });
   const queryClient = useQueryClient();
   const searchTagRef = useRef<BottomSheetRef>(null);
   const [searchType, setSearchType] = useState<SearchType>('backend');
+  const navigation = useNavigation<SpecificSeedsNavigationProp>();
 
   const selectedSeedsCount = useMemo(() => {
     return getSelectedSeeds(
@@ -55,7 +59,6 @@ const CategorySection = ({ category }: Props) => {
       const selectedCategory = currentMeme.categories.get(
         seed.categoryId
       ) as CategorySeed;
-      console.log(fromSearch);
 
       let updatedGroups = selectedCategory['groups'] || [];
 
@@ -106,17 +109,66 @@ const CategorySection = ({ category }: Props) => {
   };
 
   const onPressCross = () => {
+    categorySnapshot.current = category;
+    queryClient.setQueryData<MemeTaggingData>(
+      QueryKeyGenerator.MemeTaggingData(),
+      (previous: MemeTaggingData) => {
+        const mapCopy = new Map(previous.currentMeme.categories);
+        mapCopy.delete(category.id);
+        const updatedCurrentMeme: TagMemeItemData = {
+          ...previous.currentMeme,
+          categories: mapCopy,
+        };
+        return {
+          ...previous,
+          currentMeme: updatedCurrentMeme,
+          ugcMemes: previous.ugcMemes.set(
+            updatedCurrentMeme.identifier,
+            updatedCurrentMeme
+          ),
+        };
+      }
+    );
     Toast.show({
       visibilityTime: 5000,
       type: 'undoToast',
       position: 'bottom',
+      onHide: () => {
+        if (currentMeme?.categories.size === 1 && navigation.canGoBack()) {
+          navigation.goBack();
+        }
+      },
       props: {
         text: 'This category is removed',
         extraStyles: {
           borderRadius: 10,
           width: Dimensions.get('screen').width - 2 * 20,
         },
-        onPressUndo: () => console.log(''),
+        onPressUndo: () => {
+          queryClient.setQueryData<MemeTaggingData>(
+            QueryKeyGenerator.MemeTaggingData(),
+            (previous: MemeTaggingData) => {
+              if (!categorySnapshot.current) return previous;
+              const mapCopy = new Map(previous.currentMeme.categories);
+              mapCopy.set(
+                categorySnapshot.current.id,
+                categorySnapshot.current
+              );
+              const updatedCurrentMeme: TagMemeItemData = {
+                ...previous.currentMeme,
+                categories: mapCopy,
+              };
+              return {
+                ...previous,
+                currentMeme: updatedCurrentMeme,
+                ugcMemes: previous.ugcMemes.set(
+                  updatedCurrentMeme.identifier,
+                  updatedCurrentMeme
+                ),
+              };
+            }
+          );
+        },
       },
     });
   };
