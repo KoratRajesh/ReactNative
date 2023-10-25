@@ -255,7 +255,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
                   colorScheme="blue"
                   colorVariant="gradient"
                   icon={<PlusIcon color={colors.white} size={dimensions[8]} />}
-                  onPress={() => onAddMemes()}
+                  onPress={onAddMemes}
                 />
               </Animated.View>
             </Show>

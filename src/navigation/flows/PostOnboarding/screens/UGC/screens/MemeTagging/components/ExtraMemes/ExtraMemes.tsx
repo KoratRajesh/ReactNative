@@ -10,13 +10,20 @@ import Animated from 'react-native-reanimated';
 import { ResizeMode, Video } from 'expo-av';
 import { useMemo, useRef } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { MemeTaggingData, useMemeTaggingData } from '@hooks';
-import { Props } from './types';
+import {
+  MemeTaggingData,
+  useFetchMemeOfficerData,
+  useMemeTaggingData,
+} from '@hooks';
 import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
+import { QueryKeyGenerator, getMemeFromGallery } from '@utils';
+import { setInitialMemeData } from '../../utils';
 
-const ExtraMemes = ({ onAddPress }: Props) => {
+const ExtraMemes = () => {
   const { data } = useMemeTaggingData({});
+  const { data: ugcPermissions } = useFetchMemeOfficerData({
+    select: (data) => data.ugcUser.permissions,
+  });
   const queryClient = useQueryClient();
   const setCurrentMeme = (image) => {
     queryClient.setQueryData<MemeTaggingData>(
@@ -30,12 +37,32 @@ const ExtraMemes = ({ onAddPress }: Props) => {
     );
   };
 
+  const onAddPresss = async (maxFiles: number) => {
+    const images = await getMemeFromGallery({
+      maxFiles,
+      canUploadVideo: ugcPermissions?.uploads.video,
+    });
+    const mapCopy = new Map(data?.ugcMemes);
+    images.forEach((image) => {
+      mapCopy.set(mapCopy.size, setInitialMemeData(image, mapCopy.size));
+    });
+    queryClient.setQueryData<MemeTaggingData>(
+      QueryKeyGenerator.MemeTaggingData(),
+      (previousData: MemeTaggingData) => {
+        return {
+          ...previousData,
+          ugcMemes: mapCopy,
+        };
+      }
+    );
+  };
+
   const onAddTilePress = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCMemeTagScreen,
       eventName: 'Add more memes Button',
     });
-    onAddPress();
+    onAddPresss(4 - (data ? data.ugcMemes.size : 0));
   };
   const videoRef = useRef<Video>(null);
   const AnimatedPressable = Animated.createAnimatedComponent(Pressable);

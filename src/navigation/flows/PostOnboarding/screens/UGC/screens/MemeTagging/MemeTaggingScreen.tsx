@@ -73,19 +73,20 @@ const MemeTaggingScreen = ({ route }: Props) => {
   }, [tagsData]);
 
   const setInitialTaggingData = useCallback(() => {
-    if (route.params.images) {
-      const ugcMemes = setInitialMemeData(route.params.images);
-      const currentMeme = ugcMemes.get(0) as TagMemeItemData;
-      queryClient.setQueryData<MemeTaggingData>(
-        QueryKeyGenerator.MemeTaggingData(),
-        () => {
-          return {
-            currentMeme: currentMeme,
-            ugcMemes: ugcMemes,
-          };
-        }
-      );
-    }
+    const ugcMemes: Map<number, TagMemeItemData> = new Map();
+    route.params.images.forEach((image, index) => {
+      ugcMemes.set(index, setInitialMemeData(image, index));
+    });
+    const currentMeme = ugcMemes.get(0) as TagMemeItemData;
+    queryClient.setQueryData<MemeTaggingData>(
+      QueryKeyGenerator.MemeTaggingData(),
+      () => {
+        return {
+          currentMeme: currentMeme,
+          ugcMemes: ugcMemes,
+        };
+      }
+    );
   }, [queryClient, route.params.images]);
 
   const onPressUpload = useCallback(async () => {
@@ -122,7 +123,7 @@ const MemeTaggingScreen = ({ route }: Props) => {
           </ScrollView>
         </View>
         <View style={styles.footerWrapper}>
-          <ExtraMemes onAddPress={() => console.log('on add press')} />
+          <ExtraMemes />
           <Footer isLoading={isLoading} onPressUpload={onPressUpload} />
         </View>
       </ScreenFrame>

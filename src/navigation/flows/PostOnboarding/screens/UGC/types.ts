@@ -24,5 +24,5 @@ export type UGCScreenStackParamList = {
   MemeProfile: { canGoBack: boolean };
   CategoryTags: { imageUri: string };
   SpecificSeeds: { imageUri: string };
-  MemeTagging: { images?: LocalImageData[] };
+  MemeTagging: { images: LocalImageData[] };
 };
