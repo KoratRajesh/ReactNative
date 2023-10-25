@@ -613,6 +613,7 @@ PODS:
     - BoringSSL-GRPC/Interface (= 0.0.24)
   - BoringSSL-GRPC/Interface (0.0.24)
   - DoubleConversion (1.1.6)
+  - EmbraceIO (5.23.1)
   - EXApplication (5.1.1):
     - ExpoModulesCore
   - EXAV (13.2.1):
@@ -1433,6 +1434,9 @@ PODS:
     - React-Core
   - RNDeviceInfo (10.11.0):
     - React-Core
+  - RNEmbrace (1.1.1):
+    - EmbraceIO (= 5.23.1)
+    - React-Core
   - RNFastImage (8.6.3):
     - React-Core
     - SDWebImage (~> 5.11.1)
@@ -1634,6 +1638,7 @@ DEPENDENCIES:
   - "RNCClipboard (from `../node_modules/@react-native-clipboard/clipboard`)"
   - "RNCMaskedView (from `../node_modules/@react-native-masked-view/masked-view`)"
   - RNDeviceInfo (from `../node_modules/react-native-device-info`)
+  - RNEmbrace (from `../node_modules/react-native-embrace`)
   - RNFastImage (from `../node_modules/react-native-fast-image`)
   - "RNFBAnalytics (from `../node_modules/@react-native-firebase/analytics`)"
   - "RNFBApp (from `../node_modules/@react-native-firebase/app`)"
@@ -1665,6 +1670,7 @@ SPEC REPOS:
     - AppAuth
     - AppsFlyerFramework
     - BoringSSL-GRPC
+    - EmbraceIO
     - Firebase
     - FirebaseABTesting
     - FirebaseAnalytics
@@ -1888,6 +1894,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-masked-view/masked-view"
   RNDeviceInfo:
     :path: "../node_modules/react-native-device-info"
+  RNEmbrace:
+    :path: "../node_modules/react-native-embrace"
   RNFastImage:
     :path: "../node_modules/react-native-fast-image"
   RNFBAnalytics:
@@ -1942,6 +1950,7 @@ SPEC CHECKSUMS:
   boost: 57d2868c099736d80fcd648bf211b4431e51a558
   BoringSSL-GRPC: 3175b25143e648463a56daeaaa499c6cb86dad33
   DoubleConversion: 5189b271737e1565bdce30deb4a08d647e3f5f54
+  EmbraceIO: eedc9306b239f49fbed027c29017aa1d8dbf0c06
   EXApplication: d8f53a7eee90a870a75656280e8d4b85726ea903
   EXAV: f1f69397ecdcf44cfacd4ff5d338cd1b96891e87
   EXCamera: 0fbfa338a3776af2722d626a3437abe33f708aad
@@ -2069,6 +2078,7 @@ SPEC CHECKSUMS:
   RNCClipboard: 3f0451a8100393908bea5c5c5b16f96d45f30bfc
   RNCMaskedView: 949696f25ec596bfc697fc88e6f95cf0c79669b6
   RNDeviceInfo: bf8a32acbcb875f568217285d1793b0e8588c974
+  RNEmbrace: 5197be228f07877e6475b8099c9df6529c05a048
   RNFastImage: 5c9c9fed9c076e521b3f509fe79e790418a544e8
   RNFBAnalytics: 2adc00e5a163b0c3d6897d0bae9d4848447feb35
   RNFBApp: 0d8bf86673bbad0524d1ceac3944d71ccf48a0e4
