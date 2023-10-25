@@ -6,10 +6,9 @@ import {
   Modal,
   PanResponder,
   View,
-  StyleSheet,
+  Pressable,
 } from 'react-native';
 import { AnimatedModalRef, Props } from './types';
-import { colors } from '@foundation';
 import FastImage from 'react-native-fast-image';
 import styles from './styles';
 const deviceHeight = Dimensions.get('screen').height;
@@ -83,15 +82,13 @@ const AnimatedModal = forwardRef<AnimatedModalRef, Props>(
         {...props}
         onRequestClose={onAnimatedRequestClose}
       >
-        {expanded ? (
-          <Animated.View
-            style={[
-              StyleSheet.absoluteFill,
-              { backgroundColor: colors.black, opacity: 0.75 },
-            ]}
-          />
-        ) : null}
         <View style={styles.wrapper} {...panResponder.panHandlers}>
+          {expanded ? (
+            <Pressable
+              style={styles.backgroundWrapper}
+              onPress={() => reset(true, true)}
+            />
+          ) : null}
           <Animated.View
             style={[
               expanded
