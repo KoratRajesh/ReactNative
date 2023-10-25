@@ -8,13 +8,13 @@ import {
   VideoContent,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import type { CrossButtonProps } from './types';
+import type { CrossButtonProps, Props } from './types';
 import { styles } from './styles';
 import { ResizeMode, Video } from 'expo-av';
 import { useMemo, useRef } from 'react';
 import { useMemeTaggingData } from '@hooks';
 
-const TopMeme = () => {
+const TopMeme = ({ crossButtonPress }: Props) => {
   const videoRef = useRef<Video>(null);
 
   const { data } = useMemeTaggingData({});
@@ -24,10 +24,6 @@ const TopMeme = () => {
 
     return data.currentMeme.identifier;
   }, [data]);
-
-  // if (!data) {
-  //   return <View />;
-  // }
 
   //TODO handle blur radius
   return (
@@ -68,7 +64,7 @@ const TopMeme = () => {
             style={styles.topMeme}
           />
         </Show>
-        <CrossButton onPress={() => console.log('remove meme')} />
+        <CrossButton onPress={crossButtonPress} />
       </Pressable>
       <StyledText style={styles.metaText} variant="b2-m">
         Meme {currentIndex + 1} of {data?.ugcMemes.size}
