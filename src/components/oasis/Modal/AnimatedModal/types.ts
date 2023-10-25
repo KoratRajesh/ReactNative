@@ -1,8 +1,8 @@
-import { ReactNode } from 'react';
 import { Modal, ModalProps } from 'react-native';
 
 export type Props = ModalProps & {
   isAnimated?: boolean;
-  children: ReactNode;
+  uri: string;
+  onClose?: () => void;
 };
 export type AnimatedModalRef = Modal;
