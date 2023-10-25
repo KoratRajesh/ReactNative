@@ -10,7 +10,7 @@ import Toast from 'react-native-toast-message';
 import { withIAPContext } from 'react-native-iap';
 import { Navigator } from '@navigation';
 import { Show, Toast as LocalToast, toastConfig } from '@components';
-
+import * as Linking from 'expo-linking';
 import { DatabaseProvider, QueryProvider, ToastProvider } from '@providers';
 
 import { useInit } from '@hooks';
@@ -80,7 +80,9 @@ const App = () => {
   }, [isInitComplete]);
 
   // const { refetch } = useUserDetailsQuery();
-
+  Linking.addEventListener('url', (e) => {
+    console.log(e);
+  });
   return (
     <>
       <StatusBar backgroundColor={colors.transparent} barStyle="dark-content" />

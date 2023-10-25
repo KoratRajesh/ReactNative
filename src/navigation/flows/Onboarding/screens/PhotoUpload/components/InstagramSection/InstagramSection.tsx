@@ -49,19 +49,23 @@ const InstagramSection = ({
 
   const onLogin = async () => {
     console.log('on login');
-    const url = `https://api.instagram.com/oauth/authorize?client_id=${client_id}&redirect_uri=https://www.schmooze.in/&scope=user_profile,user_media&response_type=code`;
+    const url = `https://api.instagram.com/oauth/authorize?client_id=${client_id}&redirect_uri=https://contented-grasshopper.static.domains/&scope=user_profile,user_media&response_type=code`;
     try {
       if (await InAppBrowser.isAvailable()) {
         InAppBrowser.open(url);
-        InAppBrowser.openAuth(url, 'https://www.schmooze.in/', {
-          // iOS Properties
-          ephemeralWebSession: false,
-          // Android Properties
-          showTitle: false,
-          enableUrlBarHiding: true,
-          enableDefaultShare: false,
-          forceCloseOnRedirection: true,
-        }).then((response) => {
+        InAppBrowser.openAuth(
+          url,
+          'https://contented-grasshopper.static.domains/',
+          {
+            // iOS Properties
+            ephemeralWebSession: false,
+            // Android Properties
+            showTitle: false,
+            enableUrlBarHiding: true,
+            enableDefaultShare: false,
+            forceCloseOnRedirection: true,
+          }
+        ).then((response) => {
           console.log(response);
           if (response.type === 'success' && response.url) {
             Linking.openURL(response.url);
@@ -75,6 +79,8 @@ const InstagramSection = ({
   };
 
   Linking.addEventListener('url', (event) => {
+    InAppBrowser.closeAuth();
+    InAppBrowser.close();
     console.log(event);
     // InAppBrowser.close();
     // Extract the access token from the URL
@@ -100,6 +106,7 @@ const InstagramSection = ({
         if (!isInstagramLinked) {
           // promptAsync();
           onLogin();
+          // insRef.current?.show();
         } else {
           onSelectPhoto();
         }
