@@ -1,4 +1,4 @@
-import type { LocalImageData, MemeTagStatus } from '@hooks';
+import type { LocalImageData, MemeTagStatus, TagMemeItemData } from '@hooks';
 
 /**
  * Initializes the meme data with the given images.
@@ -6,9 +6,11 @@ import type { LocalImageData, MemeTagStatus } from '@hooks';
  * @param {LocalImageData[]} images - An array of local image data.
  * @return {TagMemeItemData[]} The initial meme data.
  */
-export const setInitialMemeData = (image: LocalImageData, index: number) => {
+export const setInitialMemeData = (
+  image: LocalImageData,
+  index: number
+): TagMemeItemData => {
   return {
-    isValid: false,
     local: image,
     status: 'initial' as MemeTagStatus,
     categories: new Map(),

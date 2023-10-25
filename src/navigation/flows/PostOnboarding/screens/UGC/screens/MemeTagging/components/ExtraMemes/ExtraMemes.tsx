@@ -1,22 +1,29 @@
+import { useMemo, useRef } from 'react';
 import { Pressable, View, Image } from 'react-native';
+import Animated from 'react-native-reanimated';
 import FastImage from 'react-native-fast-image';
+import { ResizeMode, Video } from 'expo-av';
 
 import { BlurView, PlusIcon, Show, VideoContent } from '@components';
 
 import { styles } from './styles';
 
 import { colors, dimensions } from '@foundation';
-import Animated from 'react-native-reanimated';
-import { ResizeMode, Video } from 'expo-av';
-import { useMemo, useRef } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { MemeTaggingData, useMemeTaggingData } from '@hooks';
+import {
+  MemeTaggingData,
+  useFetchAllUgcTags,
+  useMemeTaggingData,
+} from '@hooks';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { Props } from './types';
+import { getSelectedSeeds } from '../../../../utils';
 
 const ExtraMemes = ({ onAddPress }: Props) => {
   const { data } = useMemeTaggingData({});
+  const { data: allTags } = useFetchAllUgcTags();
+
   const queryClient = useQueryClient();
   const setCurrentMeme = (image) => {
     queryClient.setQueryData<MemeTaggingData>(
@@ -29,6 +36,16 @@ const ExtraMemes = ({ onAddPress }: Props) => {
       }
     );
   };
+
+  const miscMin = useMemo(() => {
+    return allTags?.miscTags.selectMin ?? 0;
+  }, [allTags]);
+  const categoryMin = useMemo(() => {
+    return allTags?.categories.selectMin ?? 0;
+  }, [allTags]);
+  const langMin = useMemo(() => {
+    return allTags?.languages.selectMin ?? 0;
+  }, [allTags]);
 
   const onAddTilePress = () => {
     AnalyticsManager.logEvent({
@@ -53,6 +70,11 @@ const ExtraMemes = ({ onAddPress }: Props) => {
   }, [data]);
 
   const renderedExtraMemes = selectedMemes.map((image) => {
+    const isValid =
+      image.languages.size >= langMin &&
+      image.miscTags.size >= miscMin &&
+      getSelectedSeeds(Array.from(image.categories.values())).length >=
+        categoryMin;
     return (
       <Pressable
         key={image.local.path}
@@ -68,7 +90,7 @@ const ExtraMemes = ({ onAddPress }: Props) => {
           when={image.local.mime === 'video/mp4'}
           fallback={
             <Image
-              blurRadius={image.isValid ? 75 : 0}
+              blurRadius={isValid ? 75 : 0}
               resizeMode="cover"
               source={{ uri: image.local.path }}
               style={styles.image}
@@ -85,7 +107,7 @@ const ExtraMemes = ({ onAddPress }: Props) => {
             style={styles.image}
           />
         </Show>
-        <Show when={image.isValid}>
+        <Show when={isValid}>
           <FastImage
             source={require('@images/common/circular-checkbox.webp')}
             style={styles.tick}

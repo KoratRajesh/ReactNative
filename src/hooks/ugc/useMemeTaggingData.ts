@@ -16,7 +16,6 @@ export type LocalImageData = {
 };
 type MemeTagStatus = 'loading' | 'success' | 'failure' | 'initial';
 type MemeData = {
-  isValid: boolean;
   local: LocalImageData;
   status: MemeTagStatus;
   categories: Map<number, CategorySeed>;

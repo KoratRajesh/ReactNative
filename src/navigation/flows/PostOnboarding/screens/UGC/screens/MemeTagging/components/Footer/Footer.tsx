@@ -2,7 +2,38 @@ import { View } from 'react-native';
 import { BaseButton, StyledText, UploadIcon } from '@components';
 import { styles } from './styles';
 import type { Props } from './types';
+import { useFetchAllUgcTags, useMemeTaggingData } from '@hooks';
+import { useMemo } from 'react';
+import { getSelectedSeeds } from '../../../../utils';
 const Footer = ({ isLoading, onPressUpload }: Props) => {
+  const { data: memeTaaggingData } = useMemeTaggingData();
+  const { data: allTags } = useFetchAllUgcTags();
+
+  const miscMin = useMemo(() => {
+    return allTags?.miscTags.selectMin ?? 0;
+  }, [allTags]);
+  const categoryMin = useMemo(() => {
+    return allTags?.categories.selectMin ?? 0;
+  }, [allTags]);
+  const langMin = useMemo(() => {
+    return allTags?.languages.selectMin ?? 0;
+  }, [allTags]);
+
+  const isDataPublishable = () => {
+    if (!memeTaaggingData) return false;
+    const validityArray = [...memeTaaggingData.ugcMemes.values()].map(
+      (meme) => {
+        const isValid =
+          meme.languages.size >= langMin &&
+          meme.miscTags.size >= miscMin &&
+          getSelectedSeeds(Array.from(meme.categories.values())).length >=
+            categoryMin;
+        return isValid;
+      }
+    );
+    return !validityArray.includes(false);
+  };
+
   return (
     <View style={styles.footer}>
       <StyledText style={styles.footerText} variant="b2-m">
@@ -10,7 +41,7 @@ const Footer = ({ isLoading, onPressUpload }: Props) => {
       </StyledText>
       <BaseButton
         icon={<UploadIcon />}
-        isDisabled={!true}
+        isDisabled={!isDataPublishable()}
         isLoading={isLoading}
         label="Publish memes"
         onPress={onPressUpload}
