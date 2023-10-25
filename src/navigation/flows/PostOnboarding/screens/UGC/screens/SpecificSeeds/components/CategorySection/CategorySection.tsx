@@ -134,7 +134,11 @@ const CategorySection = ({ category }: Props) => {
       type: 'undoToast',
       position: 'bottom',
       onHide: () => {
-        if (currentMeme?.categories.size === 1 && navigation.canGoBack()) {
+        if (
+          currentMeme?.categories.size === 1 &&
+          navigation.canGoBack() &&
+          currentMeme?.categories.has(categorySnapshot.current?.id as number)
+        ) {
           navigation.goBack();
         }
       },
@@ -168,6 +172,8 @@ const CategorySection = ({ category }: Props) => {
               };
             }
           );
+          categorySnapshot.current = undefined;
+          Toast.hide();
         },
       },
     });
