@@ -17,7 +17,7 @@ import { useQueryClient } from '@providers';
 import { Props } from './types';
 
 import styles from './styles';
-import { View } from 'react-native';
+import { Modal, View } from 'react-native';
 import {
   CategoryTags,
   ExtraMemes,
@@ -27,6 +27,7 @@ import {
   MenuSheetContent,
   SelectableTags,
   TopMeme,
+  UploadModal,
 } from './components';
 import { ScrollView } from 'react-native-gesture-handler';
 import { setInitialMemeData } from './utils';
@@ -36,9 +37,13 @@ import {
   TagMemeItemData,
   useMemeTaggingData,
   useFetchMemeOfficerData,
+  useUploadMemeMutation,
+  useFetchUgcMemes,
 } from '@hooks';
 import { CommonTags } from '@api/v3/ugc/types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { NewUserMeme, SingleUploadTag } from '@api/v2/ugc/types';
+import { uploadImageToCloudinary } from '@api';
 
 const emptyTag = {
   header: '',
@@ -52,9 +57,25 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const queryClient = useQueryClient();
+  const { refetch: refetchMemes } = useFetchUgcMemes();
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
   const errorSheetRef = useRef<BottomSheetRef>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [uploadModalVisible, setUploadModalVisible] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+
+  const { mutateAsync } = useUploadMemeMutation({
+    onSuccess: () => {
+      refetchMemes();
+      const routes = navigation.getState().routes.map((route) => route.name);
+      if (routes.includes('MemeProfile')) {
+        navigation.goBack();
+      } else {
+        navigation.replace('MemeProfile', { canGoBack: false });
+      }
+    },
+  });
+
   const { data: tagsData } = useFetchAllUgcTags();
   const { data: memeTaaggingData } = useMemeTaggingData();
   const { data: ugcPermissions } = useFetchMemeOfficerData({
@@ -114,11 +135,9 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     if (keysArray.length > 0) {
       const currentIndex = keysArray.indexOf(memeId);
       if (currentIndex === 0) {
-        console.log('index was yeah', currentIndex);
         // If the removed item was the first one, set `currentMeme` to the next item
         newCurrentMeme = mapCopy.get(keysArray[1]);
       } else if (currentIndex > 0) {
-        console.log('index was yeah oops', currentIndex);
         // If the removed item was not the first one, set `currentMeme` to the previous item
         newCurrentMeme = mapCopy.get(keysArray[currentIndex - 1]);
       }
@@ -172,13 +191,104 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       }
     );
   };
-
   const onPressUpload = useCallback(async () => {
+    setUploadModalVisible(true);
+    const startTime = performance.now();
     setIsLoading(true);
-    setTimeout(() => {
+    if (!memeTaaggingData) return;
+    const ugcMemes = Array.from(memeTaaggingData.ugcMemes.values());
+    try {
+      const user_memes: NewUserMeme[] = await Promise.all(
+        ugcMemes.map(async (meme, index) => {
+          const tags: SingleUploadTag[] = [];
+          const movies: { external_id: number }[] = [];
+          const artists: { external_id: number }[] = [];
+          const tvShows: { external_id: number }[] = [];
+
+          meme.miscTags.forEach((tag) =>
+            tags.push({ id: tag.id, name: tag.name, type: tag.type })
+          );
+          meme.languages.forEach((tag) =>
+            tags.push({ id: tag.id, name: tag.name, type: tag.type })
+          );
+
+          meme.categories.forEach((category) => {
+            tags.push({
+              id: category.id,
+              name: category.name,
+              type: category.type,
+            });
+            category.groups.forEach((seed) => {
+              if (seed.isSelected) {
+                switch (seed.typeMeta) {
+                  case 'artist':
+                    artists.push({ external_id: seed.id });
+                    break;
+                  case 'movies':
+                    movies.push({ external_id: seed.id });
+                    break;
+                  case 'tv_shows':
+                    tvShows.push({ external_id: seed.id });
+                    break;
+                  default:
+                    tags.push({
+                      id: seed.id,
+                      name: seed.name,
+                      type: seed.type,
+                    });
+                }
+              }
+            });
+          });
+
+          const data = await uploadImageToCloudinary({
+            type: 'USER_MEME',
+            filePath: meme.local.path,
+          });
+          const cloudinaryUrl = data?.url || '';
+          const mediaType = cloudinaryUrl.endsWith('.mp4') ? 'video' : 'image';
+
+          setUploadProgress(((index + 1) / ugcMemes.length) * 100);
+          return {
+            external_tags: {
+              movies,
+              tv_shows: tvShows,
+              artists,
+            },
+            tags,
+            url: data?.url,
+            cloudinary_public_id: data?.publicId,
+            type: mediaType,
+          };
+        })
+      );
+      await mutateAsync({ payload: { user_memes } });
+
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.UGCMemeTagScreen,
+        eventName: 'Publish Your memes',
+        properties: {
+          tags: user_memes.map((meme) =>
+            meme.tags.map((tag) => ({ id: tag.id, name: tag.name }))
+          ),
+        },
+      });
+    } catch (error) {
+      console.log(error);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.UGCUploadErrorPopup,
+        eventName: 'Error popup appeared',
+      });
+      // Open the bottom sheet or perform error handling
+      errorSheetRef.current?.present();
+    } finally {
+      setUploadModalVisible(false);
       setIsLoading(false);
-    }, 500);
-  }, []);
+      const endTime = performance.now();
+      console.log('Total time taken (ms):', endTime - startTime);
+    }
+  }, [memeTaaggingData, mutateAsync]);
+
   const crossButtonPress = () => {
     if (memeTaaggingData && memeTaaggingData.ugcMemes.size > 1) {
       removeCurrentMeme();
@@ -217,6 +327,17 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     setInitialTaggingData();
   }, [setInitialTaggingData]);
 
+  useEffect(() => {
+    navigation.addListener('beforeRemove', (e) => {
+      if (e.data.action.type === 'GO_BACK' || e.data.action.type === 'POP') {
+        queryClient.invalidateQueries({
+          exact: true,
+          queryKey: QueryKeyGenerator.MemeTaggingData(),
+        });
+      }
+    });
+  }, [navigation, queryClient]);
+
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={[colors.white, colors.white]}>
@@ -250,9 +371,17 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
           onPressUpdatePhoto={onPressUpdatePhoto}
         />
       </BottomMenuSheet>
-      <BottomSheet ref={errorSheetRef} snapPoints={['100%']}>
-        <MemeFailBottomSheet onPressRetry={() => console.log('on retry')} />
+      <BottomSheet ref={errorSheetRef}>
+        <MemeFailBottomSheet
+          onPressRetry={() => {
+            errorSheetRef.current?.dismiss();
+            onPressUpload();
+          }}
+        />
       </BottomSheet>
+      <Modal transparent visible={uploadModalVisible}>
+        <UploadModal progress={uploadProgress} />
+      </Modal>
     </BottomSheetProvider>
   );
 };

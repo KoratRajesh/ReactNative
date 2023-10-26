@@ -9,9 +9,9 @@ import styles from './styles';
 
 const UploadModal = ({ progress }: Props) => {
   return (
-    <View style={{ flex: 1 }}>
+    <View style={styles.wrapper}>
       <View style={styles.bgWrapper} />
-      <View style={styles.wrapper}>
+      <View style={styles.innerView}>
         <AnimatedLottieView
           autoPlay
           loop

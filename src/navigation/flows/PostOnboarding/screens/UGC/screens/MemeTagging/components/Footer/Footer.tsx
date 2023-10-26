@@ -41,7 +41,7 @@ const Footer = ({ isLoading, onPressUpload }: Props) => {
       </StyledText>
       <BaseButton
         icon={<UploadIcon />}
-        isDisabled={!isDataPublishable()}
+        isDisabled={!isDataPublishable() || isLoading}
         isLoading={isLoading}
         label="Publish memes"
         onPress={onPressUpload}

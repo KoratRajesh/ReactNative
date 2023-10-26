@@ -60,7 +60,7 @@ const useSearchTagsQuery = ({
           categoryId,
           name: tag.title,
           type: -1,
-          type_meta: 'movie',
+          type_meta: tag.type,
         }));
       }
       if (searchType == 'artist') {
