@@ -1,11 +1,11 @@
-import { Platform, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import FastImage from 'react-native-fast-image';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { ScreenFrame, Show, StyledText } from '@components';
+import { ScreenFrame, StyledText } from '@components';
 import { AppleSignInButton, Form, GSignInButton } from './components';
 
 import styles from './styles';
@@ -13,7 +13,6 @@ import { dimensions } from '@foundation';
 
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import remoteConfig from '@react-native-firebase/remote-config';
 
 const HEADER_GRADIENT = ['#0D476E', '#042337'];
 
@@ -30,14 +29,6 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
 
   AnalyticsManager.startRecording();
 
-  let showLoginButtons;
-  try {
-    showLoginButtons = remoteConfig()
-      .getValue('is_secondary_login_option_enabled_ios')
-      .asBoolean();
-  } catch {
-    showLoginButtons = true;
-  }
   return (
     <ScreenFrame screenName="Phone number screen">
       <LinearGradient
@@ -62,23 +53,23 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
           </StyledText>
         </View>
       </LinearGradient>
-      <ScrollView contentContainerStyle={styles.contentWrapper}>
+      <ScrollView
+        contentContainerStyle={styles.contentWrapper}
+        keyboardShouldPersistTaps="handled"
+      >
         <Form onSubmit={navigateToOTPScreen} />
-        <Show when={showLoginButtons || Platform.OS === 'android'}>
-          <View style={styles.dividerWrapper}>
-            <View style={styles.dividerLine} />
-            <StyledText style={styles.dividerText} variant="b2-m">
-              Or continue with
-            </StyledText>
-            <View style={styles.dividerLine} />
-          </View>
-        </Show>
-        <Show when={showLoginButtons || Platform.OS === 'android'}>
-          <View style={styles.socialButtonsWrapper}>
-            <GSignInButton />
-            <AppleSignInButton />
-          </View>
-        </Show>
+
+        <View style={styles.dividerWrapper}>
+          <View style={styles.dividerLine} />
+          <StyledText style={styles.dividerText} variant="b2-m">
+            Or continue with
+          </StyledText>
+          <View style={styles.dividerLine} />
+        </View>
+        <View style={styles.socialButtonsWrapper}>
+          <GSignInButton />
+          <AppleSignInButton />
+        </View>
       </ScrollView>
     </ScreenFrame>
   );
