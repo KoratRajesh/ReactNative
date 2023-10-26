@@ -566,6 +566,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       </BottomSheet>
       <BottomSheet ref={reportOptionsSheetRef}>
         <ReportPostBottomSheet
+          memeTags={currentMeme?.tags}
           onReport={(reason) => {
             reportOptionsSheetRef.current?.dismiss();
             memeOptionsSheetRef.current?.dismiss();

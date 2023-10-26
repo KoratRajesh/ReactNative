@@ -86,7 +86,7 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
             description={seed.description}
             imageUrl={seed.imageUrl}
             isSelected={selectedSeeds.has(seed.id)}
-            scrolledToSeed={route.params.vibeSeed == seed.name}
+            scrolledToSeed={route.params.vibeSeed == seed.serverName}
             title={seed.name}
           />
         </Pressable>

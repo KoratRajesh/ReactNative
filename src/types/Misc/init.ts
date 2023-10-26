@@ -23,6 +23,7 @@ interface Init_Raw {
   ugc_terms_and_conditions: UgcTermsAndCondition[];
   user_app_config: UserAppConfig;
   is_referral_flow_enabled: boolean;
+  tags_for_report_flow: { tag_name: string }[];
   is_spotify_connect_enabled: boolean;
   is_movie_tv_music_enabled_in_onboarding: boolean;
   suggested_interests: {

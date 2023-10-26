@@ -80,9 +80,8 @@ const MemeVibeScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     if (route.params.vibeSeed) {
-      console.log({ asasa: route.params.vibeSeed });
       const scrollToIndex = vibeSeeds.findIndex(
-        (vibeSeed) => vibeSeed.name === route.params.vibeSeed
+        (vibeSeed) => vibeSeed.serverName === route.params.vibeSeed
       );
       setTimeout(() => {
         scrollRef.current?.scrollTo({

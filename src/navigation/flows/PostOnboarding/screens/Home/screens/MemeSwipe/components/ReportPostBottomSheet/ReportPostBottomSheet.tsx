@@ -24,7 +24,7 @@ const RiskyReasons = [
   'Inappropriate or disturbing content',
 ];
 
-const ReportPostBottomSheet = ({ onReport }: Props) => {
+const ReportPostBottomSheet = ({ onReport, memeTags = [] }: Props) => {
   const [isDisabled, setIsDisabled] = useState(true);
   const [selectedReason, setSelectedReason] = useState('');
   const navigation = useNavigation<NavigationProp>();
@@ -32,11 +32,16 @@ const ReportPostBottomSheet = ({ onReport }: Props) => {
   const { data: vibeSeeds = [] } = useMemeSeedsQuery({
     select: (data) => data.vibeSeeds,
   });
+  const { data: tagsForReportFlow = [] } = useFetchInitData({
+    select: (data) => data.tagsForReportFlow,
+  });
+  const reportableTag = tagsForReportFlow[0].tagName;
   const followedseeds = useMemo(() => {
     return vibeSeeds
       .filter((vibeSeed) => vibeSeed.isFollowed)
       .map((item) => item.name);
   }, [vibeSeeds]);
+  const l_one_tags = memeTags.map((tag) => tag.name);
 
   const { data: reportReasons } = useFetchInitData({
     select: (initData) => initData.reportPost,
@@ -49,15 +54,10 @@ const ReportPostBottomSheet = ({ onReport }: Props) => {
   const [isDeleting, setIsDeleting] = useState(false);
 
   const submitHandler = async (hardReport: boolean) => {
-    console.log({ hardReport });
-    console.log(
-      RiskyReasons.includes(selectedReason),
-      followedseeds.includes('At your own risk'),
-      !hardReport
-    );
     if (
       RiskyReasons.includes(selectedReason) &&
-      followedseeds.includes('At your own risk') &&
+      followedseeds.includes(reportableTag) &&
+      l_one_tags.includes(reportableTag) &&
       !hardReport
     ) {
       dangerSheetRef.current?.present();
@@ -115,7 +115,7 @@ const ReportPostBottomSheet = ({ onReport }: Props) => {
           onPressReportAnyway={() => submitHandler(true)}
           onPressEditVibe={() =>
             navigation.navigate('MemePreferences', {
-              vibeSeed: 'At your own risk',
+              vibeSeed: reportableTag,
             })
           }
         />

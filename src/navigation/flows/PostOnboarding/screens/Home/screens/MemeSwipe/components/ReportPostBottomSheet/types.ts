@@ -1,3 +1,8 @@
 export type Props = {
   onReport: (string) => void;
+  memeTags?: {
+    id: number;
+    name: string;
+    tag_type_id: string | null;
+  }[];
 };
