@@ -14,7 +14,7 @@ import styles from './styles';
 import type { FormFieldRef, UserDetailsFormFieldType } from '../../../types';
 import type { Props } from './types';
 import { useUserDetailsQuery } from '@hooks';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 interface NameFieldProps extends Props {
   onSubmit?: () => void;
@@ -113,6 +113,7 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
             variant="b2-m"
             style={{
               color: colors.cinnabarRed,
+              marginTop: -dimensions[2],
             }}
           >
             You can only enter alphabets
