@@ -10,8 +10,9 @@ import {
 } from '@components';
 import { colors } from '@foundation';
 import styles from './styles';
+import { Props } from './types';
 
-const EditMemeVibeSheet = () => {
+const EditMemeVibeSheet = ({ onPressReportAnyway, onPressEditVibe }: Props) => {
   return (
     <View style={styles.sheetWrapper}>
       <View style={styles.imageWrapper}>
@@ -32,14 +33,14 @@ const EditMemeVibeSheet = () => {
         <BaseButton
           icon={<EditIcon color={colors.white} />}
           label="Edit meme vibe"
-          onPress={() => console.log('navigate to meme vibe')}
+          onPress={onPressEditVibe}
         />
         <View style={{ alignSelf: 'center' }}>
           <TextButton
             colorScheme="red"
             icon={<ArrowIcon />}
             label="Report Anyway"
-            onPress={() => console.log('point')}
+            onPress={onPressReportAnyway}
           />
         </View>
       </View>
