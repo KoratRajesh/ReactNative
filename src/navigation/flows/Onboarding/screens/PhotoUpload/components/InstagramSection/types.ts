@@ -1,6 +1,6 @@
 export type Props = {
   fromBottomSheet?: boolean;
-  onLoginSuccess: (token: string) => void;
+  onLoginSuccess: () => void;
   isInstagramLinked: boolean;
   onSelectPhoto: () => void;
 };

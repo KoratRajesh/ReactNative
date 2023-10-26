@@ -18,7 +18,7 @@ const useInstagramMediaQuery = () => {
 
   const { isLoading, data: accessToken } = useInstagramTokenQuery({});
 
-  const bookamrkQuery = useInfiniteQuery({
+  const instagramQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.InstagramMedia(),
     queryFn: async ({ pageParam = '' }) => {
       if (!authToken) {
@@ -46,7 +46,7 @@ const useInstagramMediaQuery = () => {
     retry: REQUEST_RETRY_COUNT,
   });
 
-  return bookamrkQuery;
+  return instagramQuery;
 };
 
 export default useInstagramMediaQuery;

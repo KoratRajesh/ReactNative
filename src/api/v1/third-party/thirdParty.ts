@@ -87,10 +87,25 @@ const deauthorizeInstagram = async ({ authToken }) => {
   return success;
 };
 
+const instagramOauthLogin = async ({ authToken, authCode }) => {
+  const { data } = await fetcher<{ data: { access_token: string } }>(
+    `${PATH_PREFIX}/instagram/user/oauth`,
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        auth_code: authCode,
+      }),
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return data.access_token;
+};
+
 export {
   authorizeSpotify,
   exchangeInstagramToken,
   getInstagramAccessToken,
   getInstagramSecret,
+  instagramOauthLogin,
   deauthorizeInstagram,
 };

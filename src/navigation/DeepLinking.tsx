@@ -12,10 +12,7 @@ interface Props {
 
 // const appDomain: string = Constants.expoConfig?.extra?.appDomain;
 const prefix = Linking.createURL('/');
-Linking.addEventListener('url', (event) => {
-  console.log(event);
-});
-console.log(prefix);
+
 // TODO: Configure deep linking routes.
 // const screens = {
 //   Home: '*',

@@ -4,3 +4,4 @@ export { default as useInstagramTokenExchangeMutation } from './useInstagramToke
 export { default as useInstagramTokenQuery } from './useInstagramTokenQuery';
 export { default as useDeauthorizeInstagramMutation } from './useDeauthorizeInstagramMutation';
 export { default as useInstagramSecretQuery } from './useInstagramSecretQuery';
+export { default as useInstagramAuthMutation } from './useInstagramAuthMutation';

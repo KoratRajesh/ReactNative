@@ -8,10 +8,7 @@ import { styles } from './styles';
 import type { Props } from './types';
 import { colors } from '@foundation';
 import InstagramSection from '../InstagramSection';
-import { useInstagramTokenExchangeMutation, useUserDetailsQuery } from '@hooks';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
-import { UserProfile } from '@types';
+import { useUserDetailsQuery } from '@hooks';
 
 const PhotoPicker = ({
   cameraPress,
@@ -23,8 +20,7 @@ const PhotoPicker = ({
     select: (data) => data.isInstagramLinked,
     notifyOnChangeProps: ['data'],
   });
-  const { mutate } = useInstagramTokenExchangeMutation({});
-  const client = useQueryClient();
+
   const extraStyles = {
     backgroundColor: fromBottomSheet ? colors.chillGrey1 : colors.white,
   };
@@ -55,21 +51,7 @@ const PhotoPicker = ({
         fromBottomSheet={fromBottomSheet}
         isInstagramLinked={isInstagramLinked ?? false}
         onSelectPhoto={onSelectPhoto}
-        onLoginSuccess={(token) => {
-          console.log(token);
-          client.setQueryData(QueryKeyGenerator.InstagramToken(), () => {
-            return token;
-          });
-          client.setQueryData(
-            QueryKeyGenerator.SelfUser(),
-            (user: UserProfile) => {
-              return {
-                ...user,
-                isInstagramLinked: true,
-              };
-            }
-          );
-          mutate({ accessToken: token });
+        onLoginSuccess={() => {
           onSelectPhoto();
         }}
       />

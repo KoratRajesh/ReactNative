@@ -5,13 +5,13 @@ import { styles } from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
-import InstagramLogin from 'react-native-instagram-login';
-import { useRef } from 'react';
+
+import { useEffect, useState } from 'react';
 import {
   useDeauthorizeInstagramMutation,
-  useInstagramSecretQuery,
+  useInstagramAuthMutation,
 } from '@hooks';
-import { makeRedirectUri } from 'expo-auth-session';
+
 import { InAppBrowser } from 'react-native-inappbrowser-reborn';
 
 const InstagramSection = ({
@@ -28,34 +28,19 @@ const InstagramSection = ({
   };
 
   const client_id = '154480950845724';
-  const redirect_uri = makeRedirectUri();
-  // const scopes = ['user_profile', 'user_media'];
-  console.log('redirect', redirect_uri);
-  // const site = 'https://api.instagram.com/oauth/authorize';
 
-  const { data } = useInstagramSecretQuery({});
-  // const discovery = { authorizationEndpoint: site };
-  // const [request, response, promptAsync] = useAuthRequest(
-  //   {
-  //     responseType: ResponseType.Code,
-  //     redirectUri: redirect_uri,
-  //     scopes,
-  //     clientId: client_id,
-  //     clientSecret: data,
-  //   },
+  const [authCode, setAuthCode] = useState<string | null>(null);
 
-  //   discovery
-  // );
+  const { mutateAsync } = useInstagramAuthMutation({});
 
   const onLogin = async () => {
     console.log('on login');
-    const url = `https://api.instagram.com/oauth/authorize?client_id=${client_id}&redirect_uri=https://contented-grasshopper.static.domains/&scope=user_profile,user_media&response_type=code`;
+    const url = `https://api.instagram.com/oauth/authorize?client_id=${client_id}&redirect_uri=https://drogon.schmooze.tech/v1/third-party/instagram/redirect&scope=user_profile,user_media&response_type=code`;
     try {
       if (await InAppBrowser.isAvailable()) {
-        InAppBrowser.open(url);
         InAppBrowser.openAuth(
           url,
-          'https://contented-grasshopper.static.domains/',
+          'https://drogon.schmooze.tech/v1/third-party/instagram/redirect',
           {
             // iOS Properties
             ephemeralWebSession: false,
@@ -78,27 +63,36 @@ const InstagramSection = ({
     }
   };
 
-  Linking.addEventListener('url', (event) => {
-    InAppBrowser.closeAuth();
-    InAppBrowser.close();
-    console.log(event);
-    // InAppBrowser.close();
-    // Extract the access token from the URL
-    // const accessToken = event.url.split('=')[1];
-    // Now you can use the access token to make authenticated requests to the Instagram API
-  });
+  useEffect(() => {
+    const subscription = Linking.addEventListener('url', (event) => {
+      console.log(event);
+      if (event.url.includes('ig_code')) {
+        const code = event.url.split('=')[1];
+        setAuthCode(code);
+        InAppBrowser.close();
+      }
+    });
 
-  // useEffect(() => {
-  //   console.log(request);
-  //   if (response?.type === 'success') {
-  //     const { code } = response.params;
-  //     console.log('code : ', code);
-  //   }
-  // }, [request, response]);
+    return () => {
+      subscription.remove();
+    };
+  }, []);
 
-  console.log('data', data);
+  useEffect(() => {
+    const sendAuthCode = async (authCode) => {
+      const token = await mutateAsync({ authCode });
+      if (token) {
+        onLoginSuccess();
+      }
+    };
+    if (authCode) {
+      sendAuthCode(authCode);
+      setAuthCode(null);
+    }
+  }, [authCode, mutateAsync, onLoginSuccess]);
+
   const { mutate } = useDeauthorizeInstagramMutation({});
-  const insRef = useRef<InstagramLogin>();
+
   return (
     <Pressable
       style={extraStyles}
@@ -162,15 +156,6 @@ const InstagramSection = ({
           </View>
         </>
       </Show>
-      <InstagramLogin
-        ref={insRef}
-        appId="154480950845724"
-        appSecret={data}
-        redirectUrl="https://www.schmoozedating.com/auth/"
-        scopes={['user_profile', 'user_media']}
-        onLoginSuccess={(token) => onLoginSuccess(token['access_token'])}
-        // onLoginFailure={(data) => console.log(data)}
-      />
     </Pressable>
   );
 };
