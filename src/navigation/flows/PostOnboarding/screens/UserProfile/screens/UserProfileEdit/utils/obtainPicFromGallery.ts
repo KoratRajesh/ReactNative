@@ -20,6 +20,7 @@ const obtainPicFromGallery = async ({ aspectRatio, onImageSelect }: Args) => {
         width: height * (aspectRatio ?? 1),
       },
     });
+    if (!image) return;
 
     await onImageSelect(image);
   } catch (error) {
