@@ -12,6 +12,7 @@ export interface Props {
     | 'platformUrl'
     | 'handleName'
     | 'bucket'
+    | 'tags'
   >;
   isFirst: boolean;
   swipeCutoffX: number;
