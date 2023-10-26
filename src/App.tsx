@@ -25,7 +25,7 @@ import { migrations, schema, Message, Chatroom } from '@db';
 import DeepLinking from '@navigation/DeepLinking';
 import { APM } from 'instabug-reactnative';
 
-import { initialize } from 'react-native-embrace';
+import { endAppStartup } from 'react-native-embrace';
 
 // Keep the splash screen visible till we hide it...
 SplashScreen.preventAutoHideAsync();
@@ -78,8 +78,8 @@ const App = () => {
     if (isInitComplete) {
       SplashScreen.hideAsync();
       APM.endAppLaunch();
+      endAppStartup();
     }
-    initialize();
   }, [isInitComplete]);
 
   // const { refetch } = useUserDetailsQuery();

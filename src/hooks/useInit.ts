@@ -34,6 +34,7 @@ import Instabug, {
   NetworkLogger,
   WelcomeMessageMode,
 } from 'instabug-reactnative';
+import { initialize } from 'react-native-embrace';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -86,6 +87,7 @@ const useInit = () => {
   useEffect(() => {
     activateKeepAwakeAsync('app');
     logAppEvents();
+    initialize();
     const loadCriticalContent = async () => {
       const fontLoadingPromise = loadFontsAsync({
         'GT-Maru-Regular': require('@assets/fonts/GTMaru-Regular.otf'),

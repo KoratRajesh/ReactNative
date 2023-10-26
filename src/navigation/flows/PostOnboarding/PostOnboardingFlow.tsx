@@ -88,6 +88,7 @@ import {
   EditArtistPreferencesScreen,
   EditWatchlistPreferencesScreen,
 } from './screens/UserProfile/screens';
+import { setUserIdentifier } from 'react-native-embrace';
 
 // import { MatchProfile } from '@api/v3/matches/types';
 
@@ -198,6 +199,7 @@ const PostOnboardingFlow = () => {
       Instabug.setUserData((user?.userId ?? -1).toString());
       Instabug.setUserAttribute('user_id', (user?.userId ?? -1).toString());
       Instabug.setUserAttribute('name', user?.firstName ?? '');
+      setUserIdentifier((user?.userId ?? 0).toString());
       AnalyticsManager.setInviteLink(user?.userId ?? 0);
 
       setCustomUserId((user?.userId ?? -1).toString());
