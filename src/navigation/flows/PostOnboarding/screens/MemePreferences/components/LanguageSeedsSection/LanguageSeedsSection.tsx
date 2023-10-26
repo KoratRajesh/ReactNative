@@ -7,7 +7,11 @@ import {
 } from 'react';
 import { View } from 'react-native';
 
-import { Experimental_RadioChip, Show, StyledText } from '@components';
+import {
+  Experimental_RadioChip as ExperimentalRadioChip,
+  Show,
+  StyledText,
+} from '@components';
 
 import { useMemeSeedsQuery, useUserDetailsMutation } from '@hooks';
 import { useToast } from '@providers';
@@ -117,7 +121,7 @@ const LanguageSection = forwardRef<SeedRef, Props>(
       renderedChips.push(
         <View key={`row-${index}`} style={styles.row}>
           <View style={styles.tileWrapper}>
-            <Experimental_RadioChip
+            <ExperimentalRadioChip
               isSelected={isFirstSeedSelected}
               label={firstSeedItem.name}
               onChange={toggleFirstSeed}
@@ -125,7 +129,7 @@ const LanguageSection = forwardRef<SeedRef, Props>(
           </View>
           <View style={styles.tileWrapper}>
             <Show when={!!secondSeedItem}>
-              <Experimental_RadioChip
+              <ExperimentalRadioChip
                 isSelected={isSecondSeedSelected}
                 label={secondSeedItem?.name}
                 onChange={toggleSecondSeed}

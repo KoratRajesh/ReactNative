@@ -35,7 +35,7 @@ const NoSchmoozedYouMatchesLayer = () => {
     if (isProfileUpdateTip) {
       navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
     } else {
-      navigation.navigate('MemePreferences');
+      navigation.navigate('MemePreferences', {});
     }
   };
   const getRandomText = (options) => {

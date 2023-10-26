@@ -291,7 +291,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   };
 
   const navigateToMemePreferencesScreen = () => {
-    navigation.navigate('MemePreferences');
+    navigation.navigate('MemePreferences', {});
   };
 
   const navigateToMemeProfile = () => {
