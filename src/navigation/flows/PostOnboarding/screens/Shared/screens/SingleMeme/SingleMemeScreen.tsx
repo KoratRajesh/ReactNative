@@ -38,7 +38,6 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
   const time = useRef(new Date());
   const AnimatedPressable = Anim.createAnimatedComponent(Pressable);
   const playValueHolder = useMemo(() => new Anim.Value(0), []);
-  videoRef.current?.getStatusAsync();
   const [isPlaying, setIsPlaying] = useState(true);
 
   const onNavigateBack = route.params.onNavigateBack;

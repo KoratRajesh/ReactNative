@@ -22,7 +22,7 @@ export type UGCScreenStackParamList = {
     onAddCallback: (tags: Tag[]) => void;
   };
   MemeProfile: { canGoBack: boolean };
-  CategoryTags: { imageUri: string };
-  SpecificSeeds: { imageUri: string };
+  CategoryTags: { imageUri: string; mime: string };
+  SpecificSeeds: { imageUri: string; mime: string };
   MemeTagging: { images: LocalImageData[] };
 };

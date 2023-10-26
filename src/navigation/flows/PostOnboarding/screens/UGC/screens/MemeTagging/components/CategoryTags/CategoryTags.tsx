@@ -38,6 +38,7 @@ const CategoryTags = () => {
   const onPressAddTag = () => {
     navigation.navigate('CategoryTags', {
       imageUri: currentMeme?.local.path ?? '',
+      mime: currentMeme?.local.mime ?? '',
     });
   };
 

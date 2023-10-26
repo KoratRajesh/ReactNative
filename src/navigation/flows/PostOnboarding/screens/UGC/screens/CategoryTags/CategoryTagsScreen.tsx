@@ -10,14 +10,17 @@ const CategoryTagsScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const onPressNext = () => {
-    navigation.navigate('SpecificSeeds', { imageUri: route.params.imageUri });
+    navigation.navigate('SpecificSeeds', {
+      imageUri: route.params.imageUri,
+      mime: route.params.mime,
+    });
   };
   return (
     <ScreenFrame colors={[colors.white, colors.white]}>
       <View style={[styles.wrapper, wrapperStyles]}>
         <Header onPressNext={onPressNext} />
         <View style={styles.innerWrapper}>
-          <MemeInfo imageUri={route.params.imageUri} />
+          <MemeInfo imageUri={route.params.imageUri} mime={route.params.mime} />
           <CategoryList />
         </View>
       </View>

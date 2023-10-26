@@ -33,7 +33,10 @@ const SpecificSeedsScreen = ({ navigation, route }: Props) => {
             contentContainerStyle={{ marginTop: 8, gap: 28, paddingBottom: 32 }}
             showsVerticalScrollIndicator={false}
           >
-            <MemeInfo imageUri={route.params.imageUri} />
+            <MemeInfo
+              imageUri={route.params.imageUri}
+              mime={route.params.mime}
+            />
             <View style={{ gap: 24 }}>
               {currentMeme
                 ? Array.from(currentMeme.categories).map(
