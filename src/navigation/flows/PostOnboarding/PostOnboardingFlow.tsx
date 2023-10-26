@@ -520,6 +520,9 @@ const PostOnboardingFlow = () => {
                 });
                 break;
               case 'SUPERLIKE':
+              case 'COMPLIMENT':
+              case 'TWO_X_MEMES':
+              case 'SUBSCRIPTION':
                 fetchApiFromIntervention({ api_type, fetch_api });
                 setPaymentSuccessData({
                   body: interventionData.modal_meta.body_1,

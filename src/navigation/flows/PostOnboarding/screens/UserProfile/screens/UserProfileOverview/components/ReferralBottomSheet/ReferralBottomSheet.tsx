@@ -30,13 +30,15 @@ import { AnalyticsManager, EventEnum } from '@managers';
 
 const appsFlyerOptions: Record<string, string> =
   Constants.expoConfig?.extra?.appsFlyerOptions;
-const message = `Did you hear about this app called Schmooze? You get to swipe memes and match with people. It’s been so different and fun dating this way. I feel you should totally try it out!🥳\n
-Join through my referral link, and we both get some SuperVibes to help us match😄\n
-Download the app and join me.\n`;
+
 const ReferralBottomSheet = () => {
   const { data } = useUserDetailsQuery();
   const { data: progressBarDetails } = useFetchReferralCard({
     select: (data) => data.progressBarDetails,
+  });
+
+  const { data: message } = useFetchReferralCard({
+    select: (data) => data.shareMessage,
   });
 
   const [installedPlatformsData, setInstalledPlatformsData] = useState<{
@@ -142,7 +144,7 @@ const ReferralBottomSheet = () => {
         }
       );
     },
-    [data]
+    [data, message]
   );
 
   useEffect(() => {

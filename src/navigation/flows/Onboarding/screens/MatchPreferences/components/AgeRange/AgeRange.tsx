@@ -23,7 +23,9 @@ const AgeRange = ({
 
   return (
     <View style={styles.wrapper}>
-      <StyledText variant="b-ultra">Age Range</StyledText>
+      <StyledText style={{ color: colors.vampireBlack }} variant="h4">
+        Age Range
+      </StyledText>
       <View style={styles.sliderView}>
         <StyledText
           style={styles.recommendText}

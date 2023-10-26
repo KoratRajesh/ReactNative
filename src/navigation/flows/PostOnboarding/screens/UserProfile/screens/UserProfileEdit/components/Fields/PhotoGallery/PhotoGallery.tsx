@@ -1,13 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  Alert,
-  Linking,
-  Modal,
-  PermissionsAndroid,
-  Platform,
-  Pressable,
-  View,
-} from 'react-native';
+import { Alert, Linking, Modal, Pressable, View } from 'react-native';
 
 import * as Crypto from 'expo-crypto';
 
@@ -49,10 +41,7 @@ import { PhotoTile } from './Components';
 import SectionHeader from '../../SectionHeader';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCameraPermission } from 'react-native-vision-camera';
-import {
-  getPermissionsAsync,
-  requestPermissionsAsync,
-} from 'expo-media-library';
+
 import { useQueryClient } from '@providers';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
 
@@ -104,71 +93,19 @@ const PhotoGallery = () => {
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Gallery Button',
     });
-    let status;
-    if (Platform.OS === 'ios') {
-      const permission = await getPermissionsAsync();
-      status = permission.granted;
-    } else {
-      status = await PermissionsAndroid.check(
-        'android.permission.READ_MEDIA_IMAGES'
-      );
-    }
-    if (status) {
-      try {
-        const profilePic = await getProfilePicFromGallery();
-        bottomSheetRef.current?.close();
-        if (operation === 'ADD') {
-          await saveImageUriAndUpload(profilePic);
-        } else {
-          await uploadImageAndUpdate(profilePic);
-        }
-      } catch (error) {
-        Logger.error({
-          error: new Error('Failed to obtain profile pic', { cause: error }),
-        });
-      }
-    } else {
-      let status;
-      if (Platform.OS === 'ios') {
-        const permission = await requestPermissionsAsync();
-        status = permission.granted;
+
+    try {
+      const profilePic = await getProfilePicFromGallery();
+      bottomSheetRef.current?.close();
+      if (operation === 'ADD') {
+        await saveImageUriAndUpload(profilePic);
       } else {
-        const permission = await PermissionsAndroid.request(
-          'android.permission.READ_MEDIA_IMAGES'
-        );
-        status = permission === 'granted';
+        await uploadImageAndUpdate(profilePic);
       }
-      if (status) {
-        try {
-          const profilePic = await getProfilePicFromGallery();
-          bottomSheetRef.current?.close();
-          if (operation === 'ADD') {
-            await saveImageUriAndUpload(profilePic);
-          } else {
-            await uploadImageAndUpdate(profilePic);
-          }
-        } catch (error) {
-          Logger.error({
-            error: new Error('Failed to obtain profile pic', { cause: error }),
-          });
-        }
-      } else {
-        Alert.alert(
-          'This feature requires gallery access',
-          'In phone settings, tap Schmooze and turn on gallery access',
-          [
-            {
-              text: 'Not now',
-            },
-            {
-              text: 'Open Settings',
-              onPress: () => {
-                Linking.openSettings();
-              },
-            },
-          ]
-        );
-      }
+    } catch (error) {
+      Logger.error({
+        error: new Error('Failed to obtain profile pic', { cause: error }),
+      });
     }
   };
 
@@ -238,9 +175,7 @@ const PhotoGallery = () => {
     try {
       const data = await uploadImageToCloudinary({
         type: 'USER_PIC',
-        base64: `data:${
-          image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
-        };base64,${image.data}`,
+        base64: ``,
         filePath: image.path,
       });
       if (!data) {
@@ -276,9 +211,7 @@ const PhotoGallery = () => {
     try {
       const data = await uploadImageToCloudinary({
         type: 'USER_PIC',
-        base64: `data:${
-          image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
-        };base64,${image.data}`,
+        base64: ``,
         filePath: image.path,
       });
 
@@ -363,7 +296,9 @@ const PhotoGallery = () => {
 
   const onSubmit = async ({ isUpdate, originalID }: SubmitProps) => {
     const imagesArray = getEditSelectedPhotosArray();
-
+    if (imagesArray.length === 0) {
+      return;
+    }
     const imageMap = imagesArray.map((item) => {
       return {
         mediaType: 'gallery',

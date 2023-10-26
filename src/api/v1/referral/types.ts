@@ -12,6 +12,8 @@ export type ReferralRaw = {
     max_count: number;
   };
   premium_bought_user_count: number;
+  cta_text: string;
+  share_message: string;
 };
 
 export type FetchReferralCardResponse = {

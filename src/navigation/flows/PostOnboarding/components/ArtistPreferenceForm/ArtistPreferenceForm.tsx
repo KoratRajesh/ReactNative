@@ -58,6 +58,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
     const { data: isSpotifyConnectEnabled } = useFetchInitData({
       select: (data) => data.isSpotifyConnectEnabled,
     });
+    const firstCheck = useRef(false);
     const suggestionRef = useRef<SuggestionRef>(null);
     const { mutate: authorizeSpotifyMutation } = useAuthorizeSpotifyMutation({
       onSuccess: (data) => {
@@ -249,8 +250,15 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
         artistList.forEach((item) => {
           list.push({ ...item, selectedFrom: 'initial' });
         });
+        if (!firstCheck.current) {
+          handleCountChange(artistList.length);
+          firstCheck.current = true;
+        }
+        // handleCountChange(artistList.length);
+
         dispatch({ action: 'INITIALIZE', list });
       }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [artistList]);
     const onScreenPress = () => {
       if (setSearchTerm) {

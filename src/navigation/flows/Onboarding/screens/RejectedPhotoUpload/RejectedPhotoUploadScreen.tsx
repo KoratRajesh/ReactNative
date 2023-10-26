@@ -6,11 +6,7 @@ import {
   UploadIcon,
 } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
-import {
-  useChallengePhotoMutation,
-  useCSChatRoomIdQuery,
-  useFetchInitData,
-} from '@hooks';
+import { useChallengePhotoMutation, useCSChatRoomIdQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useEffect, useState } from 'react';
 import { Alert, Dimensions, Pressable, View } from 'react-native';
@@ -23,13 +19,12 @@ import { Props } from './types';
 const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   const navigateToCSChatRoom = () => {
     setIsUnread(false);
+    setIsTooltipVisible(false);
     // navigat
     // navigation.navigate('');
     navigation.navigate('CustomerSupportChat');
   };
   const { bottom } = useSafeAreaInsets();
-
-  const { data } = useFetchInitData();
 
   const [isUnread, setIsUnread] = useState(true);
 
@@ -41,11 +36,6 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   const increaseProgress = useProfileProgress(
     (state) => state.increaseProgress
   );
-
-  const URL_MALE =
-    'https://res.cloudinary.com/schmooze/image/upload/v1693912021/app-assets/Rectangle_5686_wv496n.jpg';
-  const URL_FEMALE =
-    'https://res.cloudinary.com/schmooze/image/upload/v1693912023/app-assets/IMG20221009154256_rf5aix.jpg';
 
   const logEvent = (eventName: string) => {
     AnalyticsManager.logEvent({
@@ -85,10 +75,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     setTimeout(() => {
       setIsTooltipVisible(true);
-    }, 5000);
-    setTimeout(() => {
-      setIsTooltipVisible(false);
-    }, 9000);
+    }, 0);
   }, []);
 
   const onClickUpload = () => {
@@ -139,8 +126,8 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
               textAlign: 'center',
             }}
           >
-            Upload a photo of your real face! Help us keep Schmooze safe &
-            authentic!
+            Upload a photo showing your face to get matches. And help us keep
+            Schmooze safe & authentic :)
           </StyledText>
           <View
             style={{
@@ -154,33 +141,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
               onPress={onClickUpload}
             />
           </View>
-          <View style={styles.countContainer}>
-            <View style={{ flexDirection: 'row' }}>
-              <FastImage
-                source={{ uri: URL_MALE }}
-                style={[
-                  styles.avatar,
-                  {
-                    position: 'relative',
-                    left: 7,
-                    borderColor: colors.paleBlue,
-                  },
-                ]}
-              />
-              <FastImage
-                source={{ uri: URL_FEMALE }}
-                style={[
-                  styles.avatar,
-                  {
-                    borderColor: colors.paleBlue,
-                  },
-                ]}
-              />
-            </View>
-            <StyledText variant="c1-m">
-              {data?.matchUserCount} schmoozers getting real matches
-            </StyledText>
-          </View>
+
           <Show when={canChallenge}>
             <View
               style={{

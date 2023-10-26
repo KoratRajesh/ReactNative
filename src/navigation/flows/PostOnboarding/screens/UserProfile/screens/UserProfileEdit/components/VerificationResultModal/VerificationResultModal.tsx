@@ -68,7 +68,7 @@ const VerificationResultModal = ({ onPressClose }) => {
             marginTop: 8,
           }}
         >
-          Ensure your face is clearly visible in one of the photos on your
+          Ensure your face is clearly visible in one of the photos in your
           profile
         </StyledText>
 

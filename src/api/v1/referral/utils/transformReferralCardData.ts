@@ -14,6 +14,8 @@ const transformReferralCardData = (rawData: ReferralRaw): Referral => {
       maxCount: rawData.progress_bar_details.max_count,
     },
     premiumBoughtUserCount: rawData.premium_bought_user_count,
+    ctaText: rawData.cta_text,
+    shareMessage: rawData.share_message,
   };
 };
 
