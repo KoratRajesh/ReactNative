@@ -453,7 +453,7 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
         <Modal visible={isInstagramScreenVisible}>
           <InstagramPhotosScreen
             isOnboarding
-            maxLimit={2 - selectedPhotos.size}
+            maxLimit={4 - selectedPhotos.size}
             onClose={() => {
               setIsInstagramScreenVisible(false);
             }}

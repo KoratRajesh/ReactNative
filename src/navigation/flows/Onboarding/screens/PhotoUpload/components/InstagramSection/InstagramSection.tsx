@@ -1,18 +1,20 @@
-import { View, Pressable, Linking } from 'react-native';
+import { View, Pressable, Linking, Modal } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { ArrowIcon, Show, StyledText, TextButton } from '@components';
 import { styles } from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
-
-import { useEffect, useState } from 'react';
+import * as Haptics from 'expo-haptics';
+import { useEffect, useRef, useState } from 'react';
 import {
   useDeauthorizeInstagramMutation,
   useInstagramAuthMutation,
 } from '@hooks';
 
 import { InAppBrowser } from 'react-native-inappbrowser-reborn';
+import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/components';
+import AnimatedLottieView from 'lottie-react-native';
 
 const InstagramSection = ({
   fromBottomSheet = false,
@@ -23,7 +25,7 @@ const InstagramSection = ({
   const extraStyles = {
     backgroundColor: fromBottomSheet ? colors.chillGrey1 : colors.white,
     gap: dimensions[1],
-    padding: dimensions[4],
+    padding: dimensions[0],
     borderRadius: dimensions[3],
   };
 
@@ -35,6 +37,7 @@ const InstagramSection = ({
 
   const onLogin = async () => {
     console.log('on login');
+    setIsLoading(true);
     const url = `https://api.instagram.com/oauth/authorize?client_id=${client_id}&redirect_uri=https://drogon.schmooze.tech/v1/third-party/instagram/redirect&scope=user_profile,user_media&response_type=code`;
     try {
       if (await InAppBrowser.isAvailable()) {
@@ -52,6 +55,7 @@ const InstagramSection = ({
           }
         ).then((response) => {
           console.log(response);
+          setIsLoading(false);
           if (response.type === 'success' && response.url) {
             Linking.openURL(response.url);
           }
@@ -67,6 +71,7 @@ const InstagramSection = ({
     const subscription = Linking.addEventListener('url', (event) => {
       console.log(event);
       if (event.url.includes('ig_code')) {
+        setIsLoading(false);
         const code = event.url.split('=')[1];
         setAuthCode(code);
         InAppBrowser.close();
@@ -90,9 +95,9 @@ const InstagramSection = ({
       setAuthCode(null);
     }
   }, [authCode, mutateAsync, onLoginSuccess]);
-
-  const { mutate } = useDeauthorizeInstagramMutation({});
-
+  const loaderLottieRef = useRef<AnimatedLottieView>(null);
+  const { mutateAsync: disconnectMutate } = useDeauthorizeInstagramMutation({});
+  const [isLoading, setIsLoading] = useState(false);
   return (
     <Pressable
       style={extraStyles}
@@ -106,9 +111,18 @@ const InstagramSection = ({
         }
       }}
     >
-      <View style={styles.instagram}>
+      <View
+        style={[
+          styles.instagram,
+          !isInstagramLinked
+            ? {
+                paddingBottom: dimensions[3],
+              }
+            : {},
+        ]}
+      >
         <FastImage
-          source={require('@images/Onboarding/Instagram.webp')}
+          source={require('@images/Onboarding/Instagram-square.webp')}
           style={styles.instagramImage}
         />
         <View style={styles.instagramText}>
@@ -136,6 +150,8 @@ const InstagramSection = ({
               alignSelf: 'center',
               justifyContent: 'center',
               width: '100%',
+              marginTop: dimensions[2],
+
               backgroundColor: colors.chillGrey2,
             }}
           />
@@ -145,17 +161,31 @@ const InstagramSection = ({
               justifyContent: 'center',
               width: '100%',
               flexDirection: 'row',
+              marginTop: dimensions[1],
+              marginBottom: dimensions[3],
+              paddingHorizontal: dimensions[4],
             }}
           >
             <TextButton
-              label="Disconnect"
-              onPress={() => {
-                mutate({});
+              label="    Disconnect     "
+              onPress={async () => {
+                setIsLoading(true);
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                await disconnectMutate({});
+                setIsLoading(false);
               }}
             />
           </View>
         </>
       </Show>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isLoading}
+        onShow={() => loaderLottieRef.current?.play()}
+      >
+        <LoaderModal ref={loaderLottieRef} />
+      </Modal>
     </Pressable>
   );
 };

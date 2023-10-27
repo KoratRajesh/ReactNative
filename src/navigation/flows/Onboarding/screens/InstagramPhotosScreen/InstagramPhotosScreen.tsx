@@ -13,7 +13,7 @@ import { InstagramMediaItem } from '@hooks/userDetails/useInstagramMediaQuery';
 
 import AnimatedLottieView from 'lottie-react-native';
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Dimensions, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 
@@ -106,17 +106,24 @@ const InstagramPhotosScreen = ({
               onClose();
             }}
           />
+          <StyledText variant="h2">Add photos</StyledText>
         </View>
         <View style={styles.topHeading}>
           <FastImage
-            source={require('@images/meme-swipe-screen/instagram.webp')}
+            source={require('@images/Onboarding/Instagram-square.webp')}
             style={{
               height: dimensions[6],
               width: dimensions[6],
               gap: dimensions[3],
             }}
           />
-          <StyledText>Select your photos from Instagram</StyledText>
+          <StyledText
+            style={{
+              color: colors.onyxBlue,
+            }}
+          >
+            Select your photos from Instagram
+          </StyledText>
         </View>
         <Show
           when={mediaList.length > 0}
@@ -126,6 +133,8 @@ const InstagramPhotosScreen = ({
                 height: '100%',
                 width: '100%',
                 justifyContent: 'center',
+
+                position: 'absolute',
               }}
             >
               <AnimatedLottieView
@@ -162,17 +171,31 @@ const InstagramPhotosScreen = ({
         </Show>
         <Show when={(selected?.length ?? 0) > 0}>
           <View style={styles.confirmWrapper}>
-            <StyledText>
+            <StyledText
+              style={{
+                position: 'absolute',
+                left: Dimensions.get('screen').width / 2 - 44,
+                top: 16,
+              }}
+            >
               {selected?.length}/{maxLimit} selected
             </StyledText>
-            <IconButton
-              showShadow
-              icon={<ArrowIcon />}
-              size="lg"
-              onPress={() => {
-                onPressSelect(selected);
+            <View
+              style={{
+                position: 'absolute',
+                top: 8,
+                right: 16,
               }}
-            />
+            >
+              <IconButton
+                showShadow
+                icon={<ArrowIcon />}
+                size="lg"
+                onPress={() => {
+                  onPressSelect(selected);
+                }}
+              />
+            </View>
           </View>
         </Show>
       </View>

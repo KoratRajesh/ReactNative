@@ -11,8 +11,9 @@ const styles = StyleSheet.create({
 
     borderRadius: dimensions[3],
     flexDirection: 'row',
-    gap: dimensions[2],
-    padding: dimensions[1],
+    gap: dimensions[3],
+    marginTop: dimensions[4],
+    paddingHorizontal: dimensions[4],
   },
   instagramImage: {
     height: dimensions[8],
@@ -21,6 +22,7 @@ const styles = StyleSheet.create({
   instagramText: {
     alignItems: 'flex-start',
     flexDirection: 'column',
+    gap: dimensions[1],
     justifyContent: 'center',
   },
 

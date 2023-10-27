@@ -2,10 +2,9 @@ import { colors, dimensions } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const SELECTED_COLOR = '#396BEA';
-const SHADE_COLOR = '#00000052';
+const SHADE_COLOR = '#00000080';
 const styles = StyleSheet.create({
   confirmWrapper: {
-    alignContent: 'center',
     alignItems: 'center',
     backgroundColor: colors.white,
     bottom: 0,
@@ -18,11 +17,12 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   header: {
-    alignItems: 'flex-start',
+    alignItems: 'center',
     alignSelf: 'flex-start',
     flexDirection: 'row',
+
     gap: dimensions[3],
-    paddingHorizontal: dimensions[2],
+    paddingHorizontal: dimensions[5],
   },
   image: {
     height: (Dimensions.get('screen').width - 12) / 3,
@@ -67,7 +67,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: 8,
-    paddingHorizontal: 12,
+
+    justifyContent: 'flex-start',
+    paddingHorizontal: 26,
+    width: '100%',
   },
   wrapper: {
     alignItems: 'center',

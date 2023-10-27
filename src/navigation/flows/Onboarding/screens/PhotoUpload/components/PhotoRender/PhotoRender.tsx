@@ -22,11 +22,10 @@ const PhotoRender = ({
   selectedPhotos,
   onPressPlusBotton,
   updatePhoto,
-  isOnboarding,
 }: Props) => {
   const formatData = () => {
     const selectedPhotosArray = Array.from(selectedPhotos);
-    if (selectedPhotosArray.length < (isOnboarding ? 2 : 4)) {
+    if (selectedPhotosArray.length < 4) {
       const transformedDataItem: TransformedData = {
         local: PLACEHOLDER_IMAGE,
         status: 'initial',
