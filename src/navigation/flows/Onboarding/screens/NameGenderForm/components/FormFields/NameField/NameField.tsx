@@ -15,7 +15,8 @@ import type { FormFieldRef, UserDetailsFormFieldType } from '../../../types';
 import type { Props } from './types';
 import { useUserDetailsQuery } from '@hooks';
 import { colors, dimensions } from '@foundation';
-
+import * as Haptics from 'expo-haptics';
+import auth from '@react-native-firebase/auth';
 interface NameFieldProps extends Props {
   onSubmit?: () => void;
 }
@@ -28,8 +29,14 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
     const [invalidFeedbackText, setInvalidFeedbackText] = useState('');
     const [showFeedbackText, setShowFeedbackText] = useState(false);
     useEffect(() => {
+      const firebaseUser = auth().currentUser;
       if (userDetails) {
         setName(userDetails.firstName);
+      }
+      if (firebaseUser) {
+        if (firebaseUser && firebaseUser.displayName) {
+          setName(firebaseUser.displayName.split(' ')[0]);
+        }
       }
     }, [userDetails]);
 
@@ -72,6 +79,7 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
       const regex = /\p{Emoji}/gu; // This regex matches all emojis
       if (regex.test(string)) {
         setShowFeedbackText(true);
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       }
       return string.replace(regex, '');
     };
@@ -80,6 +88,7 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
       const regex = /[`~0-9!@#$%^&*()_|+\-=?;:'", .<>{}[\]\\/]/gi;
       if (regex.test(string)) {
         setShowFeedbackText(true);
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       }
       return string.replace(regex, '');
     };
