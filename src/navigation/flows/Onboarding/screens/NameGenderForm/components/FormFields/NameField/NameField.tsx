@@ -5,16 +5,18 @@ import {
   useImperativeHandle,
   useState,
 } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
-import { StyledText, TextField } from '@components';
+import { Show, StyledText, TextField } from '@components';
 
 import styles from './styles';
 
 import type { FormFieldRef, UserDetailsFormFieldType } from '../../../types';
 import type { Props } from './types';
 import { useUserDetailsQuery } from '@hooks';
-
+import { colors, dimensions } from '@foundation';
+import * as Haptics from 'expo-haptics';
+import auth from '@react-native-firebase/auth';
 interface NameFieldProps extends Props {
   onSubmit?: () => void;
 }
@@ -25,10 +27,16 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
     const { data: userDetails } = useUserDetailsQuery();
     const [isInvalid, setIsInvalid] = useState(false);
     const [invalidFeedbackText, setInvalidFeedbackText] = useState('');
-
+    const [showFeedbackText, setShowFeedbackText] = useState(false);
     useEffect(() => {
+      const firebaseUser = auth().currentUser;
       if (userDetails) {
         setName(userDetails.firstName);
+      }
+      if (firebaseUser) {
+        if (firebaseUser && firebaseUser.displayName) {
+          setName(firebaseUser.displayName.split(' ')[0]);
+        }
       }
     }, [userDetails]);
 
@@ -67,9 +75,28 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
       }),
       [name, isValidName]
     );
+    const removeEmojis = (string) => {
+      const regex = /\p{Emoji}/gu; // This regex matches all emojis
+      if (regex.test(string)) {
+        setShowFeedbackText(true);
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      }
+      return string.replace(regex, '');
+    };
+
+    const removeSpecialCharactersAndNumbers = (string) => {
+      const regex = /[`~0-9!@#$%^&*()_|+\-=?;:'", .<>{}[\]\\/]/gi;
+      if (regex.test(string)) {
+        setShowFeedbackText(true);
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      }
+      return string.replace(regex, '');
+    };
 
     const changeHandler = (newName: UserDetailsFormFieldType['NAME']) => {
-      setName(newName);
+      let newText = removeEmojis(newName);
+      newText = removeSpecialCharactersAndNumbers(newText);
+      setName(newText);
       if (isInvalid) {
         setIsInvalid(false);
       }
@@ -84,9 +111,23 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
           placeholder="Your first name"
           value={name}
           variant="experimental"
+          keyboardType={
+            Platform.OS === 'ios' ? 'ascii-capable' : 'visible-password'
+          }
           onChangeText={changeHandler}
           onSubmitEditing={onSubmit}
         />
+        <Show when={showFeedbackText}>
+          <StyledText
+            variant="b2-m"
+            style={{
+              color: colors.cinnabarRed,
+              marginTop: -dimensions[2],
+            }}
+          >
+            You can only enter alphabets
+          </StyledText>
+        </Show>
       </View>
     );
   }

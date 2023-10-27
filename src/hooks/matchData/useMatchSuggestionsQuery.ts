@@ -40,14 +40,14 @@ const useMatchSuggestionsQuery = <T = QueryData>({
 
   const matchSuggestionQuery = useQuery({
     queryKey: QueryKeyGenerator.MatchUsers(),
-    queryFn: async ({ queryKey, signal }) => {
+    queryFn: async ({ queryKey }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
       const { pendingMatchList, schmoozedYouMatchList, ...data } =
         await getAllMatches({
           authToken,
-          abortSignal: signal,
+
           appState: appStateRef.current,
         });
 

@@ -1,4 +1,5 @@
 apply plugin: "com.android.application"
+apply plugin: 'embrace-swazzler'
 apply plugin: "com.facebook.react"
 
 import com.android.build.OutputFile
@@ -120,7 +121,7 @@ missingDimensionStrategy "store", "play"
         applicationId 'com.schmoozeapps.schmooze'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 178
+        versionCode 181
         versionName "4.1.30"
     }
 

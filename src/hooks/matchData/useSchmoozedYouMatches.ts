@@ -30,7 +30,7 @@ const useSchmoozedYouMatches = () => {
 
   const matchSuggestionQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.SchmoozedYouMatches(),
-    queryFn: async ({ pageParam = 1, signal }) => {
+    queryFn: async ({ pageParam = 1 }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
@@ -42,7 +42,6 @@ const useSchmoozedYouMatches = () => {
         authToken,
         limit: LIMIT,
         offset,
-        abortSignal: signal,
       });
 
       const oldMatches = oldData?.pages[pageParam - 1]

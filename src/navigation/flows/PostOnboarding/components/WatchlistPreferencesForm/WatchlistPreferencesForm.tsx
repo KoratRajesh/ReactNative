@@ -36,7 +36,7 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
     const setSearchTerm = useContext(SearchTermSetterContext);
     const queryClient = useQueryClient();
     const suggestionRef = useRef<SuggestionRef>(null);
-
+    const firstCheck = useRef(false);
     const [{ items: musicItems }, dispatch] = useReducer(
       (
         state: InterestReducerState<WatchlistItem>,
@@ -187,9 +187,17 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
         watchList.forEach((item) => {
           list.push({ ...item, selectedFrom: 'initial' });
         });
+
         dispatch({ action: 'INITIALIZE', list });
+        if (!firstCheck.current) {
+          handleCountChange(watchList.length);
+          firstCheck.current = true;
+        }
+        // handleCountChange(watchList.length);
       }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [watchList]);
+
     const onScreenPress = () => {
       Keyboard.dismiss();
       if (setSearchTerm) {

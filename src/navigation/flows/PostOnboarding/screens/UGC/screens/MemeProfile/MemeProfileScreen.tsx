@@ -86,6 +86,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       canUploadVideo: data?.ugcUser.permissions.uploads.video,
     });
 
+    if (!images) return;
     setTimeout(() => {
       navigation.navigate('MemeTagging', { images: images.slice(0, 4) });
     }, 0);

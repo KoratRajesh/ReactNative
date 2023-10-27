@@ -131,6 +131,7 @@ const config: ExpoConfig = {
           {
             scheme: 'https',
             host: 'join.schmooze.tech',
+            pathPrefix: '/q0DU',
           },
         ],
         category: ['BROWSABLE', 'DEFAULT'],
@@ -141,6 +142,18 @@ const config: ExpoConfig = {
           {
             scheme: 'https',
             host: 'link.schmooze.tech',
+            pathPrefix: '/q0DU',
+          },
+        ],
+        category: ['BROWSABLE', 'DEFAULT'],
+      },
+      {
+        action: 'VIEW',
+        data: [
+          {
+            scheme: 'https',
+            host: 'schmooze.onelink.me',
+            pathPrefix: '/q0DU',
           },
         ],
         category: ['BROWSABLE', 'DEFAULT'],
@@ -260,7 +273,7 @@ const config: ExpoConfig = {
       devKey: 'sgS8abVHhAeHMXafzVAzXT',
       oneLinkId: 'q0DU',
     },
-    spotifyKets: {
+    spotifyKeys: {
       clientId: '035ddb3d35ac42dfbf2d42e3de76b51d',
       clientSecret: '41ae5cbc044945648105b997ddd060b6',
     },

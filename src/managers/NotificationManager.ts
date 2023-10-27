@@ -5,7 +5,7 @@ import * as Application from 'expo-application';
 import { saveNotificationPreferences } from '@api';
 
 import { EventEnum, PermissionManager } from './types';
-import Instabug from 'instabug-reactnative';
+
 import AnalyticsManager from './AnalyticsManager';
 
 interface NotificationPermissionManager extends PermissionManager {
@@ -71,7 +71,6 @@ const NotificationManager: NotificationPermissionManager = {
       }
       return { isUpdated: isSaved };
     } catch (error) {
-      Instabug.logUserEvent('Fcm token failed');
       AnalyticsManager.logEvent({
         eventName: 'FCM Failed',
         eventType: EventEnum.CustomEvent,

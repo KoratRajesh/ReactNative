@@ -44,6 +44,11 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
   };
 
   const onPressContinue = () => {
+    const items = artistRef.current?.getMusicItems();
+    if (items?.size === 0) {
+      onUploadSuccess();
+      return;
+    }
     setLoading(true);
     artistRef.current?.onSubmit();
   };
@@ -63,9 +68,9 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
           </View>
           <View style={styles.buttonWrapper}>
             <BaseButton
-              isDisabled={watchlistLength == 0 || loading}
+              isDisabled={loading}
               isLoading={loading}
-              label="Continue"
+              label={watchlistLength != 0 ? 'Continue' : "I'll do this later"}
               onPress={onPressContinue}
             />
           </View>

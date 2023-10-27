@@ -7,3 +7,4 @@ export { default as useWelcomeApiQuery } from './useWelcomeApiQuery';
 export { default as useForceUpdateQuery } from './useForceUpdateQuery';
 export { default as useRatingReviewMutation } from './useRatingReviewMutation';
 export { default as useWelcomeApiMutation } from './useWelcomeApiMutation';
+export { default as useAppOpenAttributionMutation } from './useAppOpenAttributionMutation';

@@ -30,6 +30,7 @@ const QueryKeyGenerator = {
   SelfUserMemeSeeds: () => ['users', 'self', 'seeds'],
   BookmarkData: () => ['bookmark', 'users'],
   VerificationPose: () => ['verification', 'pose'],
+  InstagramMedia: () => ['instagram', 'media'],
 
   // User profile data sources
   ArtistSearch: (searchTerm: string) => ['profile', 'artistList', searchTerm],
@@ -83,6 +84,10 @@ const QueryKeyGenerator = {
 
   //spotify
   SpotifyTopArtists: () => ['spotify', 'topArtists'],
+
+  //instagram
+  InstagramToken: () => ['instagram', 'token'],
+  InstagramSecret: () => ['instagram', 'secret'],
 } as const;
 
 export default QueryKeyGenerator;

@@ -1,1 +1,4 @@
-export { uploadImageToCloudinary } from './cloudinary';
+export {
+  uploadImageToCloudinary,
+  uploadInstagramImageToCloudinary,
+} from './cloudinary';

@@ -28,14 +28,13 @@ const useFetchProductsQuery = <T = QueryData>({
 
   const fetchProductQuery = useQuery({
     queryKey: QueryKeyGenerator.AllProducts(),
-    queryFn: async ({ signal }) => {
+    queryFn: async () => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
       const { data } = await fetchAllProducts({
         authToken,
-        abortSignal: signal,
       });
       return data;
     },

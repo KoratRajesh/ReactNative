@@ -2,8 +2,8 @@ import { useRef, useState } from 'react';
 import {
   Alert,
   Linking,
-  PermissionsAndroid,
-  Platform,
+  Modal,
+  // Modal,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,7 +21,10 @@ import {
   getProfilePicFromGallery,
 } from '@utils';
 
-import { uploadImageToCloudinary } from '@api';
+import {
+  uploadImageToCloudinary,
+  uploadInstagramImageToCloudinary,
+} from '@api';
 
 import {
   BaseButton,
@@ -39,7 +42,11 @@ import { MenuSheetContent, PhotoPicker, PhotoRender } from './components';
 
 import { styles } from './styles';
 
-import { useUserMediaMutation, useFetchInitData } from '@hooks';
+import {
+  useUserMediaMutation,
+  useFetchInitData,
+  InstagramMediaItem,
+} from '@hooks';
 
 import { useSelectedGalleryPhotos } from './hooks';
 
@@ -48,10 +55,9 @@ import { UserMedia } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useProfileProgress } from '../../hooks';
 import { useCameraPermission } from 'react-native-vision-camera';
-import {
-  getPermissionsAsync,
-  requestPermissionsAsync,
-} from 'expo-media-library';
+
+import InstagramPhotosScreen from '../InstagramPhotosScreen';
+// import InstagramPhotosScreen from '../InstagramPhotosScreen.tsx/InstagramPhotosScreen';
 
 const PhotoUploadScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -78,84 +84,37 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     removePhoto,
     selectedPhotos,
     updatePhoto,
+    addMultiplePhotos,
   } = useSelectedGalleryPhotos();
   const isImageUploadLoading = getStatusArray().includes('loading');
 
   const [showUserImages, setShowUserImages] = useState(false);
+
+  const [isInstagramScreenVisible, setIsInstagramScreenVisible] =
+    useState(false);
 
   const galleryPress: () => void = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPictures,
       eventName: 'Gallery Button',
     });
-    let status;
-    if (Platform.OS === 'ios') {
-      const permission = await getPermissionsAsync();
-      status = permission.granted;
-    } else {
-      status = await PermissionsAndroid.check(
-        'android.permission.READ_MEDIA_IMAGES'
-      );
-    }
 
-    if (status) {
-      try {
-        const profilePic = await getProfilePicFromGallery();
-        bottomSheetRef.current?.close();
-        if (operation === 'ADD') {
-          await saveImageUriAndUpload(profilePic);
-        } else {
-          await uploadImageAndUpdate(profilePic);
-        }
-      } catch (error) {
-        Logger.error({
-          error: new Error('Failed to obtain profile pic', { cause: error }),
-        });
-        crashlytics().recordError(error);
+    try {
+      const profilePic = await getProfilePicFromGallery();
+      if (!profilePic) {
+        return;
       }
-    } else {
-      let status;
-      if (Platform.OS === 'ios') {
-        const permission = await requestPermissionsAsync();
-        status = permission.granted;
+      bottomSheetRef.current?.close();
+      if (operation === 'ADD') {
+        await saveImageUriAndUpload(profilePic);
       } else {
-        const permission = await PermissionsAndroid.request(
-          'android.permission.READ_MEDIA_IMAGES'
-        );
-        status = permission === 'granted';
+        await uploadImageAndUpdate(profilePic);
       }
-      if (status) {
-        try {
-          const profilePic = await getProfilePicFromGallery();
-          bottomSheetRef.current?.close();
-          if (operation === 'ADD') {
-            await saveImageUriAndUpload(profilePic);
-          } else {
-            await uploadImageAndUpdate(profilePic);
-          }
-        } catch (error) {
-          Logger.error({
-            error: new Error('Failed to obtain profile pic', { cause: error }),
-          });
-          crashlytics().recordError(error);
-        }
-      } else {
-        Alert.alert(
-          'This feature requires gallery access',
-          'In phone settings, tap Schmooze and turn on gallery access',
-          [
-            {
-              text: 'Not now',
-            },
-            {
-              text: 'Open Settings',
-              onPress: () => {
-                Linking.openSettings();
-              },
-            },
-          ]
-        );
-      }
+    } catch (error) {
+      Logger.error({
+        error: new Error('Failed to obtain profile pic', { cause: error }),
+      });
+      crashlytics().recordError(error);
     }
   };
 
@@ -272,9 +231,7 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     try {
       const data = await uploadImageToCloudinary({
         type: 'USER_PIC',
-        base64: `data:${
-          image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
-        };base64,${image.data}`,
+        base64: '',
         filePath: image.path,
       });
       if (!data) {
@@ -331,6 +288,45 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     });
   };
 
+  const addInstagramPhotos = async (list: InstagramMediaItem[]) => {
+    const idMap = {} as Map<string, string>;
+    addMultiplePhotos(
+      list.map((item) => {
+        const uuid = Crypto.randomUUID();
+        idMap[item.id] = uuid;
+        return {
+          local: item.media_url,
+          status: 'loading',
+          cloudinary: item.media_url,
+          externalId: item.id,
+          externalSource: 'INSTAGRAM',
+          uuid,
+        };
+      })
+    );
+    setShowUserImages(true);
+    const requests = list.map((item) => {
+      return uploadInstagramImageToCloudinary({
+        item,
+      });
+    });
+
+    const results = await Promise.all(requests);
+    const data = results.map((item) => {
+      return {
+        local: item?.url,
+        status: 'success',
+        cloudinary: item?.url,
+        externalId: item?.item.id,
+        externalSource: 'INSTAGRAM',
+        publicId: item?.publicId,
+        uuid: idMap[item?.item.id ?? ''],
+      } as TransformedData;
+    });
+
+    addMultiplePhotos(data);
+  };
+
   const increaseProgress = useProfileProgress(
     (state) => state.increaseProgress
   );
@@ -346,6 +342,8 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
         photoUrl: image.cloudinary,
         userMediaId: 0,
         publicId: image.publicId ?? '',
+        externalId: image.externalId,
+        externalSource: image.externalSource,
       };
     }) as UserMedia[];
     const response = await mutateAsync({ userMedia: imageMap });
@@ -411,6 +409,7 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
               when={!showUserImages}
               fallback={
                 <PhotoRender
+                  isOnboarding
                   selectedPhotos={selectedPhotos}
                   updatePhoto={onPressEditButton}
                   onPressPlusBotton={onPressPlusButton}
@@ -420,6 +419,9 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
               <PhotoPicker
                 cameraPress={cameraPress}
                 galleryPress={galleryPress}
+                onSelectPhoto={() => {
+                  setIsInstagramScreenVisible(true);
+                }}
               />
             </Show>
           </View>
@@ -439,6 +441,9 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
               fromBottomSheet
               cameraPress={cameraPress}
               galleryPress={galleryPress}
+              onSelectPhoto={() => {
+                setIsInstagramScreenVisible(true);
+              }}
             />
           </View>
         </BottomSheet>
@@ -448,6 +453,20 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
             onPressUpdatePhoto={onPressUpdatePhoto}
           />
         </BottomMenuSheet>
+        <Modal visible={isInstagramScreenVisible}>
+          <InstagramPhotosScreen
+            isOnboarding
+            maxLimit={4 - selectedPhotos.size}
+            onClose={() => {
+              setIsInstagramScreenVisible(false);
+            }}
+            onPressSelect={(items) => {
+              addInstagramPhotos(items);
+              setIsInstagramScreenVisible(false);
+              bottomSheetRef.current?.dismiss();
+            }}
+          />
+        </Modal>
       </ScreenFrame>
     </BottomSheetProvider>
   );

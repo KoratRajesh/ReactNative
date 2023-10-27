@@ -109,4 +109,37 @@ const sendFacebookConversionEvent = async ({
   return response;
 };
 
-export { sendFacebookConversionEvent };
+const getInstagramMedia = async ({
+  accessToken,
+  pageCursor,
+}: {
+  accessToken: string;
+  pageCursor?: string;
+}) => {
+  const response = await fetch(
+    `https://graph.instagram.com/me/media?fields=id,media_url,media_type&access_token=${accessToken}&limit=15` +
+      (pageCursor ? `&after=${pageCursor}` : '')
+  );
+  const data: InstagramMediaRawResponse = await response.json();
+
+  return data;
+};
+
+interface InstagramMediaRawResponse {
+  data: InstagramMediaItem[];
+  paging: {
+    cursors: {
+      before: string;
+      after: string;
+    };
+    next: string;
+  };
+}
+
+interface InstagramMediaItem {
+  id: string;
+  media_url: string;
+  media_type: string;
+}
+
+export { sendFacebookConversionEvent, getInstagramMedia };

@@ -7,15 +7,24 @@ import { styles } from './styles';
 
 import type { Props } from './types';
 import { colors } from '@foundation';
+import InstagramSection from '../InstagramSection';
+import { useUserDetailsQuery } from '@hooks';
 
 const PhotoPicker = ({
   cameraPress,
   fromBottomSheet = false,
   galleryPress,
+  onSelectPhoto,
 }: Props) => {
+  const { data: isInstagramLinked } = useUserDetailsQuery({
+    select: (data) => data.isInstagramLinked,
+    notifyOnChangeProps: ['data'],
+  });
+
   const extraStyles = {
     backgroundColor: fromBottomSheet ? colors.chillGrey1 : colors.white,
   };
+
   return (
     <>
       <View style={styles.photoPickerCards}>
@@ -38,7 +47,14 @@ const PhotoPicker = ({
           </View>
         </Pressable>
       </View>
-      {/* <InstagramSection fromBottomSheet={fromBottomSheet} /> */}
+      <InstagramSection
+        fromBottomSheet={fromBottomSheet}
+        isInstagramLinked={isInstagramLinked ?? false}
+        onSelectPhoto={onSelectPhoto}
+        onLoginSuccess={() => {
+          onSelectPhoto();
+        }}
+      />
     </>
   );
 };
