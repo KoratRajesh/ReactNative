@@ -11,7 +11,6 @@ import type {
 const PATH_PREFIX = `/v2/users/welcome`;
 
 const getCountryCode = async ({
-  abortSignal,
   deviceKey,
   platformName,
   phoneNumber,
@@ -31,7 +30,6 @@ const getCountryCode = async ({
       method: 'POST',
       body: JSON.stringify(rawPayload),
       headers: getHeaders(),
-      signal: abortSignal,
     }
   );
 
@@ -42,4 +40,33 @@ const getCountryCode = async ({
   return { countryCode: data.country_code };
 };
 
-export { getCountryCode };
+const onAppOpenAttribution = async ({
+  deviceKey,
+  platformName,
+  phoneNumber,
+  trackingData,
+}: GetCountryCodePayload) => {
+  const rawPayload: GetCountryCodeRawPayload = {
+    device_key: deviceKey,
+    tracking_data: trackingData,
+    phone_number: phoneNumber,
+    platform: platformName,
+    app_version: Application.nativeApplicationVersion ?? 'VERSION_UNAVAILABLE',
+  };
+  const { success } = await fetcher<{ success: boolean }>(
+    `/v2/users/attribution/app-open`,
+    {
+      method: 'POST',
+      body: JSON.stringify(rawPayload),
+      headers: getHeaders(),
+    }
+  );
+
+  if (!success) {
+    throw new Error('Failed to fetch country code.');
+  }
+
+  return success;
+};
+
+export { getCountryCode, onAppOpenAttribution };

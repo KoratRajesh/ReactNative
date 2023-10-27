@@ -14,7 +14,7 @@ const ImageSendButton = ({ onSend }: Props) => {
       const image = await getImageFromGallery({
         cropperOptions: { includeBase64: true },
       });
-
+      if (!image) return;
       const localPath = image.path;
       onSend(localPath);
     } catch (error) {

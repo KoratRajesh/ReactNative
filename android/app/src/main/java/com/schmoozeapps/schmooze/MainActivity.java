@@ -8,7 +8,7 @@ import com.facebook.react.ReactActivity;
 import com.facebook.react.ReactActivityDelegate;
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint;
 import com.facebook.react.defaults.DefaultReactActivityDelegate;
-
+import android.content.Intent;
 import expo.modules.ReactActivityDelegateWrapper;
 
 import com.webengage.sdk.android.WebEngage;
@@ -49,6 +49,11 @@ public class MainActivity extends ReactActivity {
     return "main";
   }
 
+  @Override
+  public void onNewIntent(Intent intent) {
+       super.onNewIntent(intent);
+       setIntent(intent);
+  }
   /**
    * Returns the instance of the {@link ReactActivityDelegate}. Here we use a util class {@link
    * DefaultReactActivityDelegate} which allows you to easily enable Fabric and Concurrent React
