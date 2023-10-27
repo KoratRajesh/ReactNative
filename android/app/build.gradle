@@ -1,4 +1,5 @@
 apply plugin: "com.android.application"
+apply plugin: 'embrace-swazzler'
 apply plugin: "com.facebook.react"
 
 import com.android.build.OutputFile
