@@ -38,6 +38,7 @@ interface Init_Raw {
     title: string;
     body: string; // The body will be a html string and we will parse it accordingly
   }[];
+  is_instagram_connect_enabled: boolean;
 }
 interface Options {
   [key: string]: boolean;

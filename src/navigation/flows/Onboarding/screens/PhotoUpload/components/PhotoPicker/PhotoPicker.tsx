@@ -1,14 +1,14 @@
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
 // import InstagramSection from '../InstagramSection';
 import { styles } from './styles';
 
 import type { Props } from './types';
 import { colors } from '@foundation';
 import InstagramSection from '../InstagramSection';
-import { useUserDetailsQuery } from '@hooks';
+import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 
 const PhotoPicker = ({
   cameraPress,
@@ -20,6 +20,8 @@ const PhotoPicker = ({
     select: (data) => data.isInstagramLinked,
     notifyOnChangeProps: ['data'],
   });
+
+  const { data } = useFetchInitData();
 
   const extraStyles = {
     backgroundColor: fromBottomSheet ? colors.chillGrey1 : colors.white,
@@ -47,14 +49,16 @@ const PhotoPicker = ({
           </View>
         </Pressable>
       </View>
-      <InstagramSection
-        fromBottomSheet={fromBottomSheet}
-        isInstagramLinked={isInstagramLinked ?? false}
-        onSelectPhoto={onSelectPhoto}
-        onLoginSuccess={() => {
-          onSelectPhoto();
-        }}
-      />
+      <Show when={data?.isInstagramConnectEnabled ?? false}>
+        <InstagramSection
+          fromBottomSheet={fromBottomSheet}
+          isInstagramLinked={isInstagramLinked ?? false}
+          onSelectPhoto={onSelectPhoto}
+          onLoginSuccess={() => {
+            onSelectPhoto();
+          }}
+        />
+      </Show>
     </>
   );
 };
