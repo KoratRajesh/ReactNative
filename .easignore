@@ -16,3 +16,4 @@ lint-staged.config.mjs
 .vscode/
 dev-clients/
 *.ipa
+*.apk

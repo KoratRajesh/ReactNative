@@ -96,7 +96,11 @@ const PhotoGallery = () => {
 
     try {
       const profilePic = await getProfilePicFromGallery();
+      if (!profilePic) {
+        return;
+      }
       bottomSheetRef.current?.close();
+
       if (operation === 'ADD') {
         await saveImageUriAndUpload(profilePic);
       } else {
