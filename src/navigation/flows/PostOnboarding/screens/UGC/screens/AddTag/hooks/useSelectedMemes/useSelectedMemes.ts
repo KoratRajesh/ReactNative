@@ -5,6 +5,7 @@ type ImageData = {
   mime: string;
   data: string | null | undefined;
 };
+
 export type State = {
   isValid: boolean;
   local: ImageData;
@@ -20,6 +21,7 @@ export type SearchTag = {
   type: number;
   type_meta: string;
 };
+
 export type InitialState = {
   images: {
     local: ImageData;

@@ -27,7 +27,6 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
     setLoading(true);
     const photo = await ref.current.capture();
     setLoading(false);
-    console.log(photo);
     if (!photo) return;
 
     // const angleToRotate =

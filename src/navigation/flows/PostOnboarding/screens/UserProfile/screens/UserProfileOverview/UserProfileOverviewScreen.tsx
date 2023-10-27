@@ -275,7 +275,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                       user={user!}
                       navigateToAddMemes={(images) => {
                         navigation.navigate('UGC', {
-                          screen: 'AddTag',
+                          screen: 'MemeTagging',
                           params: { images },
                         });
                       }}

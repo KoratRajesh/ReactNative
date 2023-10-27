@@ -87,7 +87,7 @@ type PostOnboardingFlowStackParamList = {
     action: string;
   };
   MatchSuggestion: undefined;
-  MemePreferences: undefined;
+  MemePreferences: { vibeSeed?: string };
   Settings: undefined;
   MemeSwipeFUE: { showRelate: boolean };
   Invite: NavigatorScreenParams<InviteFlowStackParamList>;

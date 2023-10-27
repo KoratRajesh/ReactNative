@@ -95,7 +95,7 @@ const CategorySeedsSection = forwardRef<SeedRef, Props>(
 
       if (index !== data.length - 1) {
         renderedContent.push(
-          <View key={`divider-${index}`} style={styles.divider} />
+          <View key={`divider-${data.length - 1}`} style={styles.divider} />
         );
       }
     });

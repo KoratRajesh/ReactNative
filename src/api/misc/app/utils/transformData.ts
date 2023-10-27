@@ -7,6 +7,10 @@ const transformInitData = (rawData: Init_Raw) => {
     customerSupportDefaultMessages: {
       queryMessage: rawData.customer_support_default_messages.query_message,
     },
+    tagsForReportFlow:
+      rawData.tags_for_report_flow.map((tag) => ({
+        tagName: tag.tag_name,
+      })) ?? [],
     isMovieTvMusicEnabledInOnboarding:
       rawData.is_movie_tv_music_enabled_in_onboarding,
     isSpotifyConnectEnabled: rawData.is_spotify_connect_enabled,

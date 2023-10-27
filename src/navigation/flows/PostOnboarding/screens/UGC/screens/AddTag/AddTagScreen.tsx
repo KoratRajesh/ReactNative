@@ -136,6 +136,7 @@ const AddTag = ({ navigation, route }: Props) => {
         addSearchTag(currentMeme.uuid, tags);
       },
     });
+    // navigation.navigate('CategoryTags', { imageUri: currentMeme.local.path });
   };
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {

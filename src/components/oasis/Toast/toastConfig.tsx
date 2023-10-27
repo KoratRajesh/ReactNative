@@ -1,11 +1,11 @@
 import { ToastConfig } from 'react-native-toast-message';
 import StyledText from '../StyledText';
 import FastImage from 'react-native-fast-image';
-import { Dimensions, Image, Pressable, StyleSheet, View } from 'react-native';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { Image, Pressable, View } from 'react-native';
+import { colors, dimensions } from '@foundation';
 import { TextButton } from '../Button';
 import { ForwardIcon } from '../Icon';
-import { convertBase100ToHex } from '@utils';
+import styles from './toastStyles';
 
 const toastConfig: ToastConfig = {
   tomatoToast: ({ text1, props }) => (
@@ -122,112 +122,18 @@ const toastConfig: ToastConfig = {
       </View>
     );
   },
+  undoToast: ({ props }) => {
+    return (
+      <View style={[styles.undoWrapper, props.extraStyles]}>
+        <StyledText style={styles.infoText} variant="b2">
+          {props.text}
+        </StyledText>
+        <Pressable style={styles.undoButton} onPress={props.onPressUndo}>
+          <StyledText style={styles.undoText}>Undo</StyledText>
+        </Pressable>
+      </View>
+    );
+  },
 };
-
-const styles = StyleSheet.create({
-  image: {
-    aspectRatio: 1 / 1,
-    height: dimensions[7],
-  },
-  imageWrapper: {
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    aspectRatio: 1 / 1,
-    justifyContent: 'center',
-    width: dimensions[9],
-  },
-  infoText: { color: colors.white },
-  infoWrapper: {
-    backgroundColor: colors.blueTypo,
-    paddingHorizontal: dimensions[2],
-    paddingVertical: dimensions[1],
-  },
-  label: {
-    color: colors.vampireBlack,
-    flex: 1,
-  },
-  schmoozedYouWrapper: {
-    backgroundColor: colors.white,
-    borderColor: colors.blueB1,
-    borderRadius: borderRadii.sm,
-    borderWidth: 1.2,
-    flexDirection: 'row',
-    gap: 12,
-    height: 88,
-    justifyContent: 'center',
-    marginHorizontal: dimensions[4],
-    shadowColor: colors.black + convertBase100ToHex(40),
-    shadowOffset: {
-      height: 2,
-      width: 0,
-    },
-    shadowRadius: 4,
-    width: Dimensions.get('window').width - dimensions[8],
-  },
-  successImage: {
-    aspectRatio: 1 / 1,
-    height: dimensions[8],
-  },
-  successWrapper: {
-    alignContent: 'center',
-    alignItems: 'center',
-
-    backgroundColor: colors.white,
-    borderRadius: borderRadii.sm,
-    flexDirection: 'row',
-    gap: dimensions[3],
-
-    marginHorizontal: dimensions[4],
-    paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[3],
-    shadowOffset: {
-      height: 0,
-      width: 0,
-    },
-    shadowOpacity: 0.5,
-    shadowRadius: 4,
-    width: Dimensions.get('window').width - dimensions[8],
-  },
-  warningWrapper: {
-    alignContent: 'center',
-    alignItems: 'center',
-
-    backgroundColor: colors.white,
-    borderRadius: borderRadii.sm,
-    flexDirection: 'row',
-    gap: dimensions[3],
-
-    marginHorizontal: dimensions[4],
-    paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[3],
-    shadowOffset: {
-      height: 0,
-      width: 0,
-    },
-    shadowOpacity: 0.5,
-    shadowRadius: 4,
-    width: Dimensions.get('window').width - dimensions[8],
-  },
-  wrapper: {
-    alignContent: 'center',
-    alignItems: 'center',
-
-    backgroundColor: colors.white,
-    borderRadius: borderRadii.sm,
-    flexDirection: 'row',
-    gap: dimensions[3],
-    // height: 60,
-    marginHorizontal: dimensions[4],
-    paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[3],
-    shadowOffset: {
-      height: 0,
-      width: 0,
-    },
-    shadowOpacity: 0.5,
-    shadowRadius: 4,
-    width: Dimensions.get('window').width - dimensions[8],
-  },
-});
 
 export default toastConfig;

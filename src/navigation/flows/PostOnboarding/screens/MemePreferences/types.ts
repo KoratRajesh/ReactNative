@@ -13,3 +13,5 @@ export type SeedRef = {
 };
 
 export type SeedMap = Map<number, MemeSeed>;
+
+export type MemePreferenceRoute = Props['route'];

@@ -17,30 +17,42 @@ export type SearchTagsPayload = {
   limit: number;
 };
 
-export type SearchTagsResponse = {
-  success: boolean;
-  data: {
-    name: string;
-    id: number;
-    type: number;
-    type_meta: string;
-  }[];
-};
-export interface UploadMemePayload {
-  abortSignal?: AbortSignal;
-  authToken: string;
-  payload: { user_memes: UserMeme[] };
-}
-
-type Tag = {
+export type SearchTag = {
   id: number;
   name: string;
   type: number;
   type_meta: string;
 };
+type Tag = SearchTag;
+
+export type SearchTagsResponse = {
+  success: boolean;
+  data: Tag[];
+};
+export interface UploadMemePayload {
+  abortSignal?: AbortSignal;
+  authToken: string;
+  payload: { user_memes: NewUserMeme[] };
+}
 
 export interface UserMeme {
   tags: Tag[];
+  type: string;
+  url: string;
+  cloudinary_public_id?: string;
+}
+export type SingleUploadTag = {
+  id: number;
+  name: string;
+  type: number;
+};
+export interface NewUserMeme {
+  external_tags: {
+    movies: { external_id: number }[];
+    tv_shows: { external_id: number }[];
+    artists: { external_id: number }[];
+  };
+  tags: SingleUploadTag[];
   type: string;
   url: string;
   cloudinary_public_id?: string;

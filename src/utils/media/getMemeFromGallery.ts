@@ -1,5 +1,5 @@
 import ImageCropPicker from 'react-native-image-crop-picker';
-import * as FileSystem from 'expo-file-system';
+
 import { Alert, Linking, PermissionsAndroid, Platform } from 'react-native';
 import {
   getPermissionsAsync,
@@ -75,13 +75,9 @@ const getMemeFromGallery = async ({
   });
   const images = await Promise.all(
     memes.map(async (img) => {
-      const base64 = await FileSystem.readAsStringAsync(img.path, {
-        encoding: 'base64',
-      });
       return {
         path: img.path,
         mime: img.mime,
-        data: base64,
       };
     })
   );

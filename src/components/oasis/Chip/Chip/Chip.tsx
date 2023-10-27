@@ -95,7 +95,10 @@ const Chip = ({
   if (isDisabled) {
     contentColor = colors.dGray;
   }
-  const textStyle = { color: contentColor };
+  const textStyle = {
+    color: contentColor,
+    paddingLeft: iconPosition == 'left' ? 5 : 0,
+  };
 
   const renderedIcon = isValidElement(icon)
     ? cloneElement(icon, { color: contentColor })
@@ -110,7 +113,10 @@ const Chip = ({
       {...props}
     >
       <Animated.View style={[styles.contentWrapper, contentWrapperStyle]}>
-        <Pressable style={{ paddingLeft: icon ? 5 : 0 }} onPress={onIconPress}>
+        <Pressable
+          style={{ paddingLeft: icon && iconPosition != 'left' ? 5 : 0 }}
+          onPress={onIconPress}
+        >
           {renderedIcon}
         </Pressable>
         <StyledText style={textStyle} variant="b2-m">

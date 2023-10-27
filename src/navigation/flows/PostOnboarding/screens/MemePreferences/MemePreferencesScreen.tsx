@@ -21,19 +21,27 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 
 import type { Props, SeedRef } from './types';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { MemeSeed } from '@types';
 import RNToast from 'react-native-toast-message';
+import { useMemeSeedsQuery } from '@hooks';
 
-const MemeVibeScreen = ({ navigation }: Props) => {
+const VIBE_SEED_HEIGHT = dimensions[28];
+
+const MemeVibeScreen = ({ navigation, route }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(dimensions[12], top) };
   const listStyle = { paddingBottom: Math.max(dimensions[20], bottom) };
   const [isPreferenceChanged, setIsPreferenceChanged] = useState(false);
 
+  const { data: vibeSeeds = [] } = useMemeSeedsQuery({
+    select: (data) => data.vibeSeeds,
+  });
+
+  const scrollRef = useRef<ScrollView>(null);
   const specificSeedsSectionRef = useRef<SeedRef>(null);
   const languageSeedsSectionRef = useRef<SeedRef>(null);
   const categorySeedsSectionRef = useRef<SeedRef>(null);
@@ -70,6 +78,20 @@ const MemeVibeScreen = ({ navigation }: Props) => {
     }
   };
 
+  useEffect(() => {
+    if (route.params.vibeSeed) {
+      const scrollToIndex = vibeSeeds.findIndex(
+        (vibeSeed) => vibeSeed.serverName === route.params.vibeSeed
+      );
+      setTimeout(() => {
+        scrollRef.current?.scrollTo({
+          y: VIBE_SEED_HEIGHT * scrollToIndex,
+          animated: true,
+        });
+      }, 600);
+    }
+  }, [route.params, vibeSeeds]);
+
   return (
     <ToastProvider toastComponent={Toast}>
       <ScreenFrame screenName="Memevibe screen">
@@ -85,7 +107,11 @@ const MemeVibeScreen = ({ navigation }: Props) => {
             </View>
           </View>
 
-          <ScrollView contentContainerStyle={[styles.list, listStyle]}>
+          <ScrollView
+            ref={scrollRef}
+            contentContainerStyle={[styles.list, listStyle]}
+            showsVerticalScrollIndicator={false}
+          >
             <VibeSeedsSection
               ref={vibeSeedsSectionRef}
               setIsPreferenceChanged={setIsPreferenceChanged}

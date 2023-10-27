@@ -43,7 +43,7 @@ const TnCScreen = ({ navigation }: Props) => {
       canUploadVideo: user?.ugcUser.permissions.uploads.video,
     });
 
-    navigation.navigate('AddTag', { images: images.slice(0, 4) });
+    navigation.navigate('MemeTagging', { images: images.slice(0, 4) });
   };
 
   return (

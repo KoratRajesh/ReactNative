@@ -5,6 +5,9 @@ import {
   TnCScreen,
   SearchTagScreen,
   MemeProfileScreen,
+  CategoryTagsScreen,
+  SpecificSeedsScreen,
+  MemeTaggingScreen,
 } from './screens';
 
 import navigatorOptions from '../../../navigatorOptions';
@@ -20,7 +23,19 @@ const UGCScreen = () => {
       screenOptions={navigatorOptions}
     >
       <UGCScreenStack.Screen component={TnCScreen} name="TnC" />
+
       <UGCScreenStack.Screen component={AddTagScreen} name="AddTag" />
+      <UGCScreenStack.Screen component={MemeTaggingScreen} name="MemeTagging" />
+      <UGCScreenStack.Screen
+        component={CategoryTagsScreen}
+        name="CategoryTags"
+      />
+
+      <UGCScreenStack.Screen
+        component={SpecificSeedsScreen}
+        name="SpecificSeeds"
+      />
+
       <UGCScreenStack.Screen
         component={SearchTagScreen}
         name="SearchTag"

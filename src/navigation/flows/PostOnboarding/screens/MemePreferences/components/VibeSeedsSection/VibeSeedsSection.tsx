@@ -2,7 +2,10 @@ import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
 
-import { Experimental_ImageWithDetailTile, StyledText } from '@components';
+import {
+  Experimental_ImageWithDetailTile as ExperimentalImageWithDetailTile,
+  StyledText,
+} from '@components';
 
 import { useMemeSeedsQuery, useUserDetailsMutation } from '@hooks';
 
@@ -12,13 +15,15 @@ import styles from './styles';
 
 import type { MemeSeed } from '@types';
 import type { Props } from './types';
-import { SeedRef } from '../../types';
+import { MemePreferenceRoute, SeedRef } from '../../types';
+import { useRoute } from '@react-navigation/native';
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
 const VibeSeedsSection = forwardRef<SeedRef, Props>(
   ({ setIsPreferenceChanged }, ref) => {
     const isDataInitializedRef = useRef(false);
+    const route = useRoute<MemePreferenceRoute>();
     const { data = [] } = useMemeSeedsQuery({
       select: (data) => data.vibeSeeds,
       onSuccess: (data) => {
@@ -75,13 +80,13 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
           return { seeds };
         });
       };
-
       return (
         <Pressable key={seed.id} onPress={toggleSeed}>
-          <Experimental_ImageWithDetailTile
+          <ExperimentalImageWithDetailTile
             description={seed.description}
             imageUrl={seed.imageUrl}
             isSelected={selectedSeeds.has(seed.id)}
+            scrolledToSeed={route.params.vibeSeed == seed.serverName}
             title={seed.name}
           />
         </Pressable>

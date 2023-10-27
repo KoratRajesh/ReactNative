@@ -1,14 +1,51 @@
-import { BaseButton, Radio, ReportIcon, Show, StyledText } from '@components';
+import {
+  BaseButton,
+  BottomSheet,
+  BottomSheetRef,
+  Radio,
+  ReportIcon,
+  Show,
+  StyledText,
+} from '@components';
 import { colors, dimensions } from '@foundation';
-import { useFetchInitData } from '@hooks';
-import { ReactNode, useState } from 'react';
+import { useFetchInitData, useMemeSeedsQuery } from '@hooks';
+import { ReactNode, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
+import { NavigationProp } from '../../types';
 
-const ReportPostBottomSheet = ({ onReport }: Props) => {
+import EditMemeVibeSheet from '../EditMemeVibeSheet';
+import { useNavigation } from '@react-navigation/native';
+
+const RiskyReasons = [
+  'Hurts my sentiments',
+  'Hate speech or symbols',
+  'Inappropriate or disturbing content',
+];
+
+const ReportPostBottomSheet = ({
+  onReport,
+  memeTags = [],
+  closeSheet,
+}: Props) => {
   const [isDisabled, setIsDisabled] = useState(true);
   const [selectedReason, setSelectedReason] = useState('');
+  const navigation = useNavigation<NavigationProp>();
+  const dangerSheetRef = useRef<BottomSheetRef>(null);
+  const { data: vibeSeeds = [] } = useMemeSeedsQuery({
+    select: (data) => data.vibeSeeds,
+  });
+  const { data: tagsForReportFlow = [] } = useFetchInitData({
+    select: (data) => data.tagsForReportFlow,
+  });
+  const reportableTag = tagsForReportFlow[0].tagName;
+  const followedseeds = useMemo(() => {
+    return vibeSeeds
+      .filter((vibeSeed) => vibeSeed.isFollowed)
+      .map((item) => item.name);
+  }, [vibeSeeds]);
+  const l_one_tags = memeTags.map((tag) => tag.name);
 
   const { data: reportReasons } = useFetchInitData({
     select: (initData) => initData.reportPost,
@@ -16,19 +53,29 @@ const ReportPostBottomSheet = ({ onReport }: Props) => {
 
   const handleReasonSelect = (reason: string) => {
     setSelectedReason(reason);
-    // if (DELETE_REASONS_MAP[reason]) {
-    //   onExceptionalReasonSelect(reason);
-    // } else {
     setIsDisabled(false);
-    // }
   };
   const [isDeleting, setIsDeleting] = useState(false);
-  const submitHandler = async () => {
+
+  const submitHandler = async (hardReport: boolean) => {
+    if (
+      RiskyReasons.includes(selectedReason) &&
+      followedseeds.includes(reportableTag) &&
+      l_one_tags.includes(reportableTag) &&
+      !hardReport
+    ) {
+      closeSheet();
+      setTimeout(() => {
+        dangerSheetRef.current?.present();
+      }, 200);
+      return;
+    }
     setIsDeleting(true);
     try {
       await onReport(selectedReason);
     } finally {
       setIsDeleting(false);
+      dangerSheetRef.current?.dismiss();
     }
   };
 
@@ -38,35 +85,58 @@ const ReportPostBottomSheet = ({ onReport }: Props) => {
     return (
       <Pressable key={reason} style={styles.reasons} onPress={selectReason}>
         <Radio isSelected={isSelected} />
-        <StyledText variant="b1">{reason}</StyledText>
+        <StyledText
+          style={{ color: isSelected ? colors.blueTypo : colors.vampireBlack }}
+          variant={!isSelected ? 'b1' : 'b1-m'}
+        >
+          {reason}
+        </StyledText>
       </Pressable>
     );
   });
 
   return (
-    <View style={styles.wrapper}>
-      <View style={styles.header}>
-        <StyledText variant="b1-m">Why are you reporting this meme?</StyledText>
+    <>
+      <View style={styles.wrapper}>
+        <View style={styles.header}>
+          <StyledText variant="b1-m">
+            Why are you reporting this meme?
+          </StyledText>
+        </View>
+        <View style={styles.reasonsContainer}>{renderedReasons}</View>
+        <View style={styles.deleteButton}>
+          <BaseButton
+            isDisabled={isDisabled}
+            label="Report Meme"
+            variant="white"
+            icon={
+              <Show fallback={<ActivityIndicator />} when={!isDeleting}>
+                <ReportIcon
+                  color={isDisabled ? colors.dGray : colors.white}
+                  fillColor={colors.transparent}
+                  size={dimensions[4]}
+                />
+              </Show>
+            }
+            onPress={() => submitHandler(false)}
+          />
+        </View>
       </View>
-      <View style={styles.reasonsContainer}>{renderedReasons}</View>
-      <View style={styles.deleteButton}>
-        <BaseButton
-          isDisabled={isDisabled}
-          label="Report Meme"
-          variant="white"
-          icon={
-            <Show fallback={<ActivityIndicator />} when={!isDeleting}>
-              <ReportIcon
-                color={isDisabled ? colors.dGray : colors.white}
-                fillColor={colors.transparent}
-                size={dimensions[4]}
-              />
-            </Show>
-          }
-          onPress={submitHandler}
+      <BottomSheet ref={dangerSheetRef}>
+        <EditMemeVibeSheet
+          onPressReportAnyway={() => submitHandler(true)}
+          onPressEditVibe={() => {
+            console.log('on edit press');
+            dangerSheetRef.current?.dismiss();
+            setTimeout(() => {
+              navigation.navigate('MemePreferences', {
+                vibeSeed: reportableTag,
+              });
+            }, 200);
+          }}
         />
-      </View>
-    </View>
+      </BottomSheet>
+    </>
   );
 };
 

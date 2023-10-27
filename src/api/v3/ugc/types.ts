@@ -1,0 +1,66 @@
+import { CamelCasedPropertiesDeep } from 'type-fest';
+
+export type GetUGCTagsAPIPayload = {
+  authToken: string;
+  abortSignal?: AbortSignal;
+};
+
+export type GetUGCTagsAPIResponse = {
+  success: boolean;
+  data: UgcTagsRaw;
+};
+
+export interface UgcTagsRaw {
+  categories: CategoryRaw;
+  misc_tags: CommonTagsRaw;
+  languages: CommonTagsRaw;
+  sports: CommonTagsRaw;
+}
+
+export interface CategoryRaw {
+  header: string;
+  sub_header: string;
+  seeds: CategorySeedRaw[];
+  select_min: number;
+  select_max: number;
+  section_type: string;
+}
+
+export interface CategorySeedRaw {
+  id: number;
+  name: string;
+  type: number;
+  type_meta: string;
+  url: string;
+  groups: GroupRaw[];
+}
+
+export interface GroupRaw {
+  id: number;
+  name: string;
+  type: number;
+  type_meta: string;
+  is_selected?: boolean;
+  categoryId: number;
+}
+export type CommonTagsRaw = {
+  header: string;
+  seeds: CommonSeedRaw[];
+  select_min: number;
+  select_max: number;
+  section_type: string;
+};
+export interface CommonSeedRaw {
+  id: number;
+  name: string;
+  type: number;
+  type_meta: string;
+  is_selected?: boolean;
+}
+
+export type UgcTags = CamelCasedPropertiesDeep<UgcTagsRaw>;
+export type Category = CamelCasedPropertiesDeep<CategoryRaw>;
+export type CategorySeed = CamelCasedPropertiesDeep<CategorySeedRaw>;
+export type Group = CamelCasedPropertiesDeep<GroupRaw>;
+export type CommonTags = CamelCasedPropertiesDeep<CommonTagsRaw>;
+export type CommonSeed = CamelCasedPropertiesDeep<CommonSeedRaw>;
