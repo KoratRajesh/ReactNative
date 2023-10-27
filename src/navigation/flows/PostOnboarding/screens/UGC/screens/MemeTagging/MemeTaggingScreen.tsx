@@ -219,24 +219,22 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
               type: category.type,
             });
             category.groups.forEach((seed) => {
-              if (seed.isSelected) {
-                switch (seed.typeMeta) {
-                  case 'artist':
-                    artists.push({ external_id: seed.id });
-                    break;
-                  case 'movies':
-                    movies.push({ external_id: seed.id });
-                    break;
-                  case 'tv_shows':
-                    tvShows.push({ external_id: seed.id });
-                    break;
-                  default:
-                    tags.push({
-                      id: seed.id,
-                      name: seed.name,
-                      type: seed.type,
-                    });
-                }
+              switch (seed.typeMeta) {
+                case 'artist':
+                  artists.push({ external_id: seed.id });
+                  break;
+                case 'movies':
+                  movies.push({ external_id: seed.id });
+                  break;
+                case 'tv_shows':
+                  tvShows.push({ external_id: seed.id });
+                  break;
+                default:
+                  tags.push({
+                    id: seed.id,
+                    name: seed.name,
+                    type: seed.type,
+                  });
               }
             });
           });
@@ -343,7 +341,11 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       <ScreenFrame colors={[colors.white, colors.white]}>
         <View style={[styles.wrapper, wrapperStyles]}>
           <Header />
-          <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            bounces={false}
+            contentContainerStyle={{ paddingBottom: 30 }}
+            showsVerticalScrollIndicator={false}
+          >
             <TopMeme crossButtonPress={crossButtonPress} />
             <View style={styles.tagsWrapper}>
               <SelectableTags

@@ -24,7 +24,7 @@ const SelectableTags = ({ tags, type }: Props) => {
       const maxReached = mapCopy.size >= tags.selectMax;
 
       if (!mapCopy.has(tag.id) && maxReached) {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
         return;
       }
       if (mapCopy.has(tag.id)) {

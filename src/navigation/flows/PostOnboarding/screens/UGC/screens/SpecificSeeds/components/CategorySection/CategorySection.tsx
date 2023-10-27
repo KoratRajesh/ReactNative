@@ -1,10 +1,17 @@
-import { ReactNode, useCallback, useMemo, useRef, useState } from 'react';
-import { Dimensions, Pressable, View } from 'react-native';
+import {
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { Dimensions, Keyboard, Pressable, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-toast-message';
 
-import { CategorySeed, Group } from '@api/v3/ugc/types';
+import { type Group } from '@api/v3/ugc/types';
 import { colors, dimensions } from '@foundation';
 import {
   BottomSheet,
@@ -15,101 +22,113 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { MemeTaggingData, TagMemeItemData, useMemeTaggingData } from '@hooks';
+import {
+  LocalCategory,
+  MemeTaggingData,
+  TagMemeItemData,
+  useFetchAllUgcTags,
+  useMemeTaggingData,
+} from '@hooks';
 import { QueryKeyGenerator } from '@utils';
 import { useQueryClient } from '@providers';
 
 import styles from './styles';
 import { Props, SearchType } from './types';
 
-import { getSelectedSeeds } from '../../../../utils';
+import { getSelectedSeedsV2 } from '../../../../utils';
 import SearchTagSheet from '../SearchTagSheet';
 import { useNavigation } from '@react-navigation/native';
 import { SpecificSeedsNavigationProp } from '../../types';
 
-const CategorySection = ({ category }: Props) => {
-  const categorySnapshot = useRef<CategorySeed>();
-  const { data: currentMeme } = useMemeTaggingData({
-    select: (data) => data.currentMeme,
+const CategorySection = ({ categoryId }: Props) => {
+  const categorySnapshot = useRef<LocalCategory>();
+  const { data: memeTaggingData } = useMemeTaggingData();
+  const { data: allCategories = [] } = useFetchAllUgcTags({
+    select: (data) => data.categories.seeds,
   });
+  const category = useMemo(() => {
+    const category = allCategories.filter((item) => item.id == categoryId)[0];
+    const extraTags =
+      memeTaggingData?.currentMeme?.categories.get(categoryId)?.groups;
+    if (!extraTags) return category;
+    const extraGroups = Array.from(extraTags?.values());
+    const mergedArray = category.groups.concat(
+      extraGroups.filter((item) => !category.groups.includes(item))
+    );
+    category.groups = mergedArray;
+    return category;
+  }, [allCategories, categoryId, memeTaggingData?.currentMeme?.categories]);
   const queryClient = useQueryClient();
   const searchTagRef = useRef<BottomSheetRef>(null);
   const [searchType, setSearchType] = useState<SearchType>('backend');
   const navigation = useNavigation<SpecificSeedsNavigationProp>();
 
   const selectedSeedsCount = useMemo(() => {
-    return getSelectedSeeds(
-      Array.from(
-        currentMeme?.categories.values() as IterableIterator<CategorySeed>
-      ) as CategorySeed[]
-    );
-  }, [currentMeme]);
+    if (!memeTaggingData) return [];
+    return getSelectedSeedsV2(memeTaggingData.currentMeme);
+  }, [memeTaggingData]);
 
-  /**
-   * Handle the onPress event for a seed in a category.
-   * @param {Group} seed - The seed group to be handled.
-   */
-  const onPressGroup = useCallback(
-    (seed: Group, fromSearch: boolean) => {
-      if (!currentMeme) return;
-      if (selectedSeedsCount.length >= 3 && !seed.isSelected) {
+  const newOnPress = useCallback(
+    (seed: Group) => {
+      if (!memeTaggingData) return;
+      const category = memeTaggingData.currentMeme.categories.get(categoryId);
+      if (!category) return;
+      const isSelected = category.groups.has(seed.id);
+      if (selectedSeedsCount.length >= 3 && !isSelected) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         return;
       }
-      const selectedCategory = currentMeme.categories.get(
-        seed.categoryId
-      ) as CategorySeed;
 
-      let updatedGroups = selectedCategory['groups'] || [];
-
-      // If fromSearch is true and the seed is not already in groups, add it
-      if (fromSearch && !updatedGroups.some((group) => group.id === seed.id)) {
-        updatedGroups = [...updatedGroups, seed];
-      }
-
-      // Toggle isSelected for the specified seed
-      updatedGroups = updatedGroups.map((group) => {
-        if (group.id === seed.id) {
-          return {
-            ...group,
-            isSelected: !group.isSelected,
-          };
-        }
-        return group;
-      });
-
-      selectedCategory['groups'] = updatedGroups;
-      const mapCopy = new Map(currentMeme.categories);
-      mapCopy.set(seed.categoryId, selectedCategory);
-      const updatedCurrentMeme: TagMemeItemData = {
-        ...currentMeme,
-        categories: mapCopy,
+      // Clone the category object and update the groups
+      const updatedCategory = {
+        ...category,
+        groups: new Map(category.groups), // Clone the groups map
       };
 
+      if (!isSelected) {
+        updatedCategory.groups.set(seed.id, seed);
+      } else {
+        updatedCategory.groups.delete(seed.id);
+      }
+
+      // Clone the meme object and update the categories
+      const updatedCurrentMeme: TagMemeItemData = {
+        ...memeTaggingData.currentMeme,
+        categories: new Map(memeTaggingData.currentMeme.categories), // Clone the categories map
+      };
+
+      updatedCurrentMeme.categories.set(categoryId, updatedCategory);
+
+      // Update React Query data
       queryClient.setQueryData<MemeTaggingData>(
         QueryKeyGenerator.MemeTaggingData(),
         (previousData: MemeTaggingData) => {
+          const ugcMemesCopy = new Map(previousData.ugcMemes);
+
+          ugcMemesCopy.set(
+            memeTaggingData.currentMeme.identifier,
+            updatedCurrentMeme
+          );
+
           return {
             ...previousData,
             currentMeme: updatedCurrentMeme,
-            ugcMemes: previousData.ugcMemes.set(
-              updatedCurrentMeme.identifier,
-              updatedCurrentMeme
-            ),
+            ugcMemes: ugcMemesCopy,
           };
         }
       );
     },
-    [currentMeme, queryClient, selectedSeedsCount.length]
+    [categoryId, memeTaggingData, queryClient, selectedSeedsCount.length]
   );
 
   const onSearchSeed = (item: Group) => {
-    onPressGroup(item, true);
+    newOnPress(item);
     searchTagRef.current?.dismiss();
   };
 
   const onPressCross = () => {
-    categorySnapshot.current = category;
+    categorySnapshot.current =
+      memeTaggingData?.currentMeme.categories.get(categoryId);
     queryClient.setQueryData<MemeTaggingData>(
       QueryKeyGenerator.MemeTaggingData(),
       (previous: MemeTaggingData) => {
@@ -135,9 +154,11 @@ const CategorySection = ({ category }: Props) => {
       position: 'bottom',
       onHide: () => {
         if (
-          currentMeme?.categories.size === 1 &&
+          memeTaggingData?.currentMeme.categories.size === 1 &&
           navigation.canGoBack() &&
-          currentMeme?.categories.has(categorySnapshot.current?.id as number)
+          memeTaggingData?.currentMeme.categories.has(
+            categorySnapshot.current?.id as number
+          )
         ) {
           navigation.goBack();
         }
@@ -185,12 +206,15 @@ const CategorySection = ({ category }: Props) => {
   };
 
   const renderTags = category.groups.map((tag) => {
+    const groupsMap = new Map(
+      memeTaggingData?.currentMeme.categories.get(categoryId)?.groups
+    );
     return (
       <Chip
         key={tag.id}
-        isSelected={tag.isSelected ?? false}
+        isSelected={groupsMap.has(tag.id)}
         label={tag.name}
-        onPress={() => onPressGroup(tag, false)}
+        onPress={() => newOnPress(tag)}
       />
     );
   });
@@ -245,9 +269,15 @@ const CategorySection = ({ category }: Props) => {
       break;
   }
 
+  useEffect(() => {
+    Keyboard.addListener('keyboardWillHide', () => {
+      searchTagRef.current?.dismiss();
+    });
+  }, []);
+
   return (
     <>
-      <View>
+      <View style={styles.wrapper}>
         <View style={styles.header}>
           <View style={styles.categoryTitle}>
             <FastImage
@@ -258,10 +288,11 @@ const CategorySection = ({ category }: Props) => {
             />
             <StyledText>{category.name}</StyledText>
           </View>
-          <Pressable onPress={onPressCross}>
+          <Pressable style={{ padding: 4 }} onPress={onPressCross}>
             <CrossIcon size={dimensions[5]} />
           </Pressable>
         </View>
+        <View style={styles.divider} />
         <View style={styles.seedsSection}>
           {renderTags}
           <Show when={selectedSeedsCount.length < 3}>{tagView}</Show>
@@ -269,7 +300,7 @@ const CategorySection = ({ category }: Props) => {
       </View>
       <BottomSheet ref={searchTagRef} snapPoints={['50%']}>
         <SearchTagSheet
-          categoryId={category.id}
+          categoryId={categoryId}
           searchType={searchType}
           onAdd={onSearchSeed}
         />

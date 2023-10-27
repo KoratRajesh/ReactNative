@@ -8,14 +8,15 @@ import {
   useFetchAllUgcTags,
   useMemeTaggingData,
 } from '@hooks';
-import { CategorySeed, Group } from '@api/v3/ugc/types';
+import { Group } from '@api/v3/ugc/types';
 import { Chip, CrossIcon, PlusIcon, Show, StyledText } from '@components';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 
 import styles from './styles';
 import { MemeTaggingNavigationProp } from '../../types';
-import { getSelectedSeeds } from '../../../../utils';
+import { getSelectedSeedsV2 } from '../../../../utils';
+import { colors } from '@foundation';
 
 const CategoryTags = () => {
   const { data: categoriesData } = useFetchAllUgcTags({
@@ -29,9 +30,7 @@ const CategoryTags = () => {
   });
   const selectedGroups = useMemo(() => {
     if (!currentMeme) return [];
-    return getSelectedSeeds(
-      Array.from(currentMeme.categories.values()) as CategorySeed[]
-    );
+    return getSelectedSeedsV2(currentMeme);
   }, [currentMeme]);
   const navigation = useNavigation<MemeTaggingNavigationProp>();
 
@@ -49,35 +48,45 @@ const CategoryTags = () => {
   const onPressGroup = useCallback(
     (seed: Group) => {
       if (!currentMeme) return;
-      const selectedCategory = currentMeme.categories.get(
-        seed.categoryId
-      ) as CategorySeed;
-      selectedCategory['groups'] = selectedCategory.groups.map((group) => {
-        if (group.id === seed.id) {
-          return {
-            ...group,
-            isSelected: !group.isSelected,
-          };
-        }
-        return group;
-      });
-      const mapCopy = new Map(currentMeme.categories);
-      mapCopy.set(seed.categoryId, selectedCategory);
-      const updatedCurrentMeme: TagMemeItemData = {
-        ...currentMeme,
-        categories: mapCopy,
+
+      const category = currentMeme.categories.get(seed.categoryId);
+
+      if (!category) return;
+
+      const isSelected = category.groups.has(seed.id);
+
+      // Clone the category object and update the groups
+      const updatedCategory = {
+        ...category,
+        groups: new Map(category.groups), // Clone the groups map
       };
 
+      if (!isSelected) {
+        updatedCategory.groups.set(seed.id, seed);
+      } else {
+        updatedCategory.groups.delete(seed.id);
+      }
+
+      // Clone the meme object and update the categories
+      const updatedCurrentMeme: TagMemeItemData = {
+        ...currentMeme,
+        categories: new Map(currentMeme.categories), // Clone the categories map
+      };
+
+      updatedCurrentMeme.categories.set(seed.categoryId, updatedCategory);
+
+      // Update React Query data
       queryClient.setQueryData<MemeTaggingData>(
         QueryKeyGenerator.MemeTaggingData(),
         (previousData: MemeTaggingData) => {
+          const ugcMemesCopy = new Map(previousData.ugcMemes);
+
+          ugcMemesCopy.set(currentMeme.identifier, updatedCurrentMeme);
+
           return {
             ...previousData,
             currentMeme: updatedCurrentMeme,
-            ugcMemes: previousData.ugcMemes.set(
-              updatedCurrentMeme.identifier,
-              updatedCurrentMeme
-            ),
+            ugcMemes: ugcMemesCopy,
           };
         }
       );
@@ -95,12 +104,24 @@ const CategoryTags = () => {
       />
     </View>
   ));
+  const selectedCategoryNames = useMemo(() => {
+    if (!currentMeme) return '';
+    return Array.from(currentMeme?.categories.values())
+      .map((category) => category.name)
+      .join(', ');
+  }, [currentMeme]);
+  const subHeader =
+    selectedGroups.length > 0
+      ? 'Selected tags under ' + selectedCategoryNames
+      : categoriesData?.subHeader;
 
   return (
     <View style={styles.wrapper}>
       <View style={{ gap: 4 }}>
-        <StyledText>{categoriesData?.header}</StyledText>
-        <StyledText variant="b2-m">{categoriesData?.subHeader}</StyledText>
+        <StyledText variant="h4">{categoriesData?.header}</StyledText>
+        <StyledText style={{ color: colors.onyx }} variant="b2-m">
+          {subHeader}
+        </StyledText>
       </View>
       <View style={styles.chipWrapper}>
         {renderTags}

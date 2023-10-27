@@ -5,18 +5,12 @@ import FastImage from 'react-native-fast-image';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { FlatList } from 'react-native-gesture-handler';
 
-import {
-  OuterShadowView,
-  SearchBar,
-  SearchBarRef,
-  Show,
-  StyledText,
-} from '@components';
+import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
 
 import { useSearchTagsQuery } from '@hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 
@@ -24,18 +18,23 @@ const SearchTagSheet = ({ onAdd, categoryId, searchType }: Props) => {
   const [searchTerm, setSearchTerm] = useState('');
   const isSearchTermNotEmpty = searchTerm.length > 0;
   let placeholder = '';
+  let header = '';
   switch (searchType) {
     case 'backend':
       placeholder = 'Elonmusk, bollywood, students..';
+      header = 'Add your tags';
       break;
     case 'movies':
       placeholder = 'Search & add movies / shows';
+      header = 'Add Movies / Show';
       break;
     case 'artist':
       placeholder = 'Search & add artists / band';
+      header = 'Add Artists / Band';
       break;
     case 'sports':
       placeholder = 'Search & add sports';
+      header = 'Add Sports';
       break;
     default:
       break;
@@ -65,45 +64,48 @@ const SearchTagSheet = ({ onAdd, categoryId, searchType }: Props) => {
   };
 
   return (
-    <View style={{ paddingHorizontal: 20 }}>
+    <View style={{ paddingHorizontal: 20, flex: 1 }}>
       <StyledText
-        style={{ textAlign: 'center', marginVertical: 20 }}
+        style={{ textAlign: 'center', marginTop: 16, marginBottom: 20 }}
         variant="h3"
       >
-        Add your tags
+        {header}
       </StyledText>
       <SearchBar
         ref={searchBarRef}
+        autoFocus
+        maxLength={64}
         placeholder={placeholder}
         onBlur={blurHandler}
         onChangeText={setSearchTerm}
         onFocus={focusHandler}
       />
       <Show when={isSearchResultsVisible}>
-        <OuterShadowView>
-          <View
-            style={{
-              maxHeight: 248,
-              paddingVertical: dimensions[1],
+        <View
+          style={{
+            maxHeight: 248,
+            paddingVertical: dimensions[1],
+            borderColor: colors.onyx,
+            borderWidth: 1.2,
+            borderRadius: 12,
+          }}
+        >
+          <FlatList
+            ItemSeparatorComponent={Divider}
+            contentContainerStyle={styles.searchMenuList}
+            data={searchData.data}
+            keyboardShouldPersistTaps="handled"
+            renderItem={({ item }) => {
+              const addMediaItemAndCloseMenu = () => {
+                onAdd(transformItemToCamelcase(item));
+                searchBarRef.current?.clear();
+              };
+              return (
+                <Tile name={item.name} onPress={addMediaItemAndCloseMenu} />
+              );
             }}
-          >
-            <FlatList
-              ItemSeparatorComponent={Divider}
-              contentContainerStyle={styles.searchMenuList}
-              data={searchData.data}
-              keyboardShouldPersistTaps="handled"
-              renderItem={({ item }) => {
-                const addMediaItemAndCloseMenu = () => {
-                  onAdd(transformItemToCamelcase(item));
-                  searchBarRef.current?.clear();
-                };
-                return (
-                  <Tile name={item.name} onPress={addMediaItemAndCloseMenu} />
-                );
-              }}
-            />
-          </View>
-        </OuterShadowView>
+          />
+        </View>
       </Show>
     </View>
   );

@@ -12,13 +12,14 @@ import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   MemeTaggingData,
+  TagMemeItemData,
   useFetchAllUgcTags,
   useMemeTaggingData,
 } from '@hooks';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { Props } from './types';
-import { getSelectedSeeds } from '../../../../utils';
+import { getSelectedSeedsV2 } from '../../../../utils';
 
 const ExtraMemes = ({ onAddPress }: Props) => {
   const { data } = useMemeTaggingData({});
@@ -73,7 +74,7 @@ const ExtraMemes = ({ onAddPress }: Props) => {
     const isValid =
       image.languages.size >= langMin &&
       image.miscTags.size >= miscMin &&
-      getSelectedSeeds(Array.from(image.categories.values())).length >=
+      getSelectedSeedsV2(data?.currentMeme as TagMemeItemData).length >=
         categoryMin;
     return (
       <Pressable

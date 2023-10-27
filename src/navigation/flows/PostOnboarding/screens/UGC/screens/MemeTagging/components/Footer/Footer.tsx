@@ -4,7 +4,7 @@ import { styles } from './styles';
 import type { Props } from './types';
 import { useFetchAllUgcTags, useMemeTaggingData } from '@hooks';
 import { useMemo } from 'react';
-import { getSelectedSeeds } from '../../../../utils';
+import { getSelectedSeedsV2 } from '../../../../utils';
 const Footer = ({ isLoading, onPressUpload }: Props) => {
   const { data: memeTaaggingData } = useMemeTaggingData();
   const { data: allTags } = useFetchAllUgcTags();
@@ -26,7 +26,7 @@ const Footer = ({ isLoading, onPressUpload }: Props) => {
         const isValid =
           meme.languages.size >= langMin &&
           meme.miscTags.size >= miscMin &&
-          getSelectedSeeds(Array.from(meme.categories.values())).length >=
+          getSelectedSeedsV2(memeTaaggingData.currentMeme).length >=
             categoryMin;
         return isValid;
       }
@@ -37,7 +37,7 @@ const Footer = ({ isLoading, onPressUpload }: Props) => {
   return (
     <View style={styles.footer}>
       <StyledText style={styles.footerText} variant="b2-m">
-        Tag memes to publish
+        Tag all memes to publish
       </StyledText>
       <BaseButton
         icon={<UploadIcon />}

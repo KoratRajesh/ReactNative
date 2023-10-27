@@ -39,9 +39,12 @@ const SpecificSeedsScreen = ({ navigation, route }: Props) => {
             />
             <View style={{ gap: 24 }}>
               {currentMeme
-                ? Array.from(currentMeme.categories).map(
-                    ([categoryId, category]) => (
-                      <CategorySection key={categoryId} category={category} />
+                ? Array.from(currentMeme.categories.keys()).map(
+                    (categoryId) => (
+                      <CategorySection
+                        key={categoryId}
+                        categoryId={categoryId}
+                      />
                     )
                   )
                 : null}

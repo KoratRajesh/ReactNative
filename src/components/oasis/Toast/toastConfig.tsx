@@ -125,7 +125,9 @@ const toastConfig: ToastConfig = {
   undoToast: ({ props }) => {
     return (
       <View style={[styles.undoWrapper, props.extraStyles]}>
-        <StyledText style={styles.infoText}>{props.text}</StyledText>
+        <StyledText style={styles.infoText} variant="b2">
+          {props.text}
+        </StyledText>
         <Pressable style={styles.undoButton} onPress={props.onPressUndo}>
           <StyledText style={styles.undoText}>Undo</StyledText>
         </Pressable>

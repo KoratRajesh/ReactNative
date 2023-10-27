@@ -336,7 +336,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       eventName: 'Upload a meme',
     });
     navigation.navigate('UGC', {
-      screen: 'AddTag',
+      screen: 'MemeTagging',
       params: { images },
     });
   };
@@ -566,6 +566,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       </BottomSheet>
       <BottomSheet ref={reportOptionsSheetRef}>
         <ReportPostBottomSheet
+          closeSheet={() => reportOptionsSheetRef.current?.dismiss()}
           memeTags={currentMeme?.tags}
           onReport={(reason) => {
             reportOptionsSheetRef.current?.dismiss();

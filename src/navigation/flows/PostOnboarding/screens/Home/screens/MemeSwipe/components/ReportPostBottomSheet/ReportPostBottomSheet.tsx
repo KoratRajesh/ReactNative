@@ -24,7 +24,11 @@ const RiskyReasons = [
   'Inappropriate or disturbing content',
 ];
 
-const ReportPostBottomSheet = ({ onReport, memeTags = [] }: Props) => {
+const ReportPostBottomSheet = ({
+  onReport,
+  memeTags = [],
+  closeSheet,
+}: Props) => {
   const [isDisabled, setIsDisabled] = useState(true);
   const [selectedReason, setSelectedReason] = useState('');
   const navigation = useNavigation<NavigationProp>();
@@ -60,7 +64,10 @@ const ReportPostBottomSheet = ({ onReport, memeTags = [] }: Props) => {
       l_one_tags.includes(reportableTag) &&
       !hardReport
     ) {
-      dangerSheetRef.current?.present();
+      closeSheet();
+      setTimeout(() => {
+        dangerSheetRef.current?.present();
+      }, 200);
       return;
     }
     setIsDeleting(true);
@@ -78,7 +85,12 @@ const ReportPostBottomSheet = ({ onReport, memeTags = [] }: Props) => {
     return (
       <Pressable key={reason} style={styles.reasons} onPress={selectReason}>
         <Radio isSelected={isSelected} />
-        <StyledText variant="b1">{reason}</StyledText>
+        <StyledText
+          style={{ color: isSelected ? colors.blueTypo : colors.vampireBlack }}
+          variant={!isSelected ? 'b1' : 'b1-m'}
+        >
+          {reason}
+        </StyledText>
       </Pressable>
     );
   });
@@ -113,11 +125,15 @@ const ReportPostBottomSheet = ({ onReport, memeTags = [] }: Props) => {
       <BottomSheet ref={dangerSheetRef}>
         <EditMemeVibeSheet
           onPressReportAnyway={() => submitHandler(true)}
-          onPressEditVibe={() =>
-            navigation.navigate('MemePreferences', {
-              vibeSeed: reportableTag,
-            })
-          }
+          onPressEditVibe={() => {
+            console.log('on edit press');
+            dangerSheetRef.current?.dismiss();
+            setTimeout(() => {
+              navigation.navigate('MemePreferences', {
+                vibeSeed: reportableTag,
+              });
+            }, 200);
+          }}
         />
       </BottomSheet>
     </>

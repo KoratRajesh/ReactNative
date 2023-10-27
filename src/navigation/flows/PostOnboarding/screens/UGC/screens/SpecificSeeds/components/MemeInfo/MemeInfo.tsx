@@ -1,19 +1,75 @@
 import { Pressable, View } from 'react-native';
 import type { Props } from './types';
 import FastImage from 'react-native-fast-image';
-import { AnimatedModal, Show, StyledText } from '@components';
+import { AnimatedModal, Show, StyledText, VideoContent } from '@components';
 import styles from './styles';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ResizeMode, Video } from 'expo-av';
+import { useNavigation } from '@react-navigation/native';
+import { SpecificSeedsNavigationProp } from '../../types';
+import { colors } from '@foundation';
 
-const MemeInfo = ({ imageUri }: Props) => {
+const MemeInfo = ({ imageUri, mime }: Props) => {
+  const navigation = useNavigation<SpecificSeedsNavigationProp>();
+  const videoRef = useRef<Video>(null);
+  const isVideo = mime === 'video/mp4';
+  const onPressItem = () => {
+    if (!isVideo) {
+      setIsModalVisible(true);
+    } else {
+      videoRef.current?.pauseAsync();
+      const meme = {
+        bookmark: true,
+        id: 0,
+        shareUrl: imageUri,
+        type: 'video' as 'image' | 'video',
+        url: imageUri,
+        ugcMemeId: 0,
+        screen: 'UGC meme tag Screen',
+      };
+
+      navigation.navigate('Shared', {
+        screen: 'SingleMeme',
+        params: {
+          meme: meme,
+        },
+      });
+    }
+  };
+
+  useEffect(() => {
+    navigation.addListener('beforeRemove', (e) => {
+      if (e.data.action.type === 'GO_BACK' || e.data.action.type === 'POP') {
+        setIsModalVisible(false);
+      }
+    });
+  }, [navigation]);
+
   const [isModalVisible, setIsModalVisible] = useState(false);
   return (
     <>
-      <Pressable style={styles.wrapper} onPress={() => setIsModalVisible(true)}>
-        <FastImage source={{ uri: imageUri }} style={styles.memeImage} />
+      <Pressable style={styles.wrapper} onPress={onPressItem}>
+        <Show
+          when={!isVideo}
+          fallback={
+            <VideoContent
+              ref={videoRef}
+              isLooping
+              shouldPlay
+              isMuted={!!true}
+              resizeMode={ResizeMode.COVER}
+              source={{ uri: imageUri ?? '' }}
+              style={styles.memeImage}
+            />
+          }
+        >
+          <FastImage source={{ uri: imageUri }} style={styles.memeImage} />
+        </Show>
         <View style={styles.textGroup}>
           <StyledText variant="h4">What is this meme about?</StyledText>
-          <StyledText variant="b2-m">Select upto 3 categories</StyledText>
+          <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+            Select upto 3 categories
+          </StyledText>
         </View>
       </Pressable>
       <Show when={isModalVisible}>

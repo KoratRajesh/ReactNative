@@ -5,7 +5,7 @@ import { useQueryClient } from '@providers';
 
 import { Logger, QueryKeyGenerator } from '@utils';
 import { useSignInStatus } from '../auth';
-import { CategorySeed, CommonSeed } from '@api/v3/ugc/types';
+import { CategorySeed, CommonSeed, Group } from '@api/v3/ugc/types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -14,11 +14,14 @@ export type LocalImageData = {
   path: string;
   mime: string;
 };
+export type LocalCategory = Omit<CategorySeed, 'groups'> & {
+  groups: Map<number, Group>;
+};
 type MemeTagStatus = 'loading' | 'success' | 'failure' | 'initial';
 type MemeData = {
   local: LocalImageData;
   status: MemeTagStatus;
-  categories: Map<number, CategorySeed>;
+  categories: Map<number, LocalCategory>;
   languages: Map<number, CommonSeed>;
   miscTags: Map<number, CommonSeed>;
   identifier: number;

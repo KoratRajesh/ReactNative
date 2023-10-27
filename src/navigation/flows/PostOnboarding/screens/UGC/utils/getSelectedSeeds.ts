@@ -1,4 +1,5 @@
 import { CategorySeed, Group } from '@api/v3/ugc/types';
+import { TagMemeItemData } from '@hooks';
 
 /**
  * Returns an array of selected groups from the given category seeds.
@@ -20,4 +21,14 @@ export const getSelectedSeeds = (categories: CategorySeed[]) => {
   });
 
   return selectedGroups;
+};
+
+export const getSelectedSeedsV2 = (currentMeme: TagMemeItemData) => {
+  const groups: Group[] = [];
+  currentMeme.categories.forEach((category) => {
+    category.groups.forEach((group) => {
+      groups.push(group);
+    });
+  });
+  return groups;
 };

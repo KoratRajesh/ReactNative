@@ -18,7 +18,6 @@ import {
   useBookmarkMemeMutation,
   useBookmarkQuery,
   useDeleteBookmarkMutation,
-  useFetchInitData,
   useSwipeableContent,
 } from '@hooks';
 import { useQueryClient } from '@providers';
@@ -44,11 +43,6 @@ const MemeCard = ({
   onChangeMute,
 }: Props) => {
   const [isMuted, setIsMuted] = useState(isMutedGlobal);
-  const { data: tagsForReportFlow = [] } = useFetchInitData({
-    select: (data) => data.tagsForReportFlow,
-  });
-  const reportableTag = tagsForReportFlow[0].tagName;
-  const l1_tags = data.tags.map((tag) => tag.name);
   const isVideo = data.type === 'video';
   const showButtons = !hideButtons;
   const onPressMute = () => {
@@ -208,16 +202,7 @@ const MemeCard = ({
             </LinearGradient>
           ) : null}
           {
-            <View
-              style={[
-                styles.actionBar,
-                {
-                  backgroundColor: l1_tags.includes(reportableTag)
-                    ? colors.red
-                    : colors.transparent,
-                },
-              ]}
-            >
+            <View style={styles.actionBar}>
               <View style={styles.actionButtons}>
                 <Pressable onPress={onSharePress}>
                   <ShareIcon color={colors.white} size={dimensions[5]} />

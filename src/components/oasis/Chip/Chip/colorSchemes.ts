@@ -20,7 +20,7 @@ const colorSchemes = {
   },
   paleBlue: {
     backgroundColor: colors.paleBlue,
-    borderColor: colors.paleBlue,
+    borderColor: 'rgba(15, 94, 146, 0.1)',
     contentColor: colors.blueTypo,
   },
   steelBlue: {

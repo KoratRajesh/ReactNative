@@ -9,7 +9,6 @@ export type Props = {
     images: {
       path: string;
       mime: string;
-      data: string;
     }[]
   ) => void;
 };

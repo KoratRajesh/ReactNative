@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
     paddingHorizontal: dimensions[3],
-    paddingVertical: dimensions[2],
+    paddingVertical: dimensions[3],
   },
   categoryList: { gap: dimensions[4], paddingBottom: 32 },
 });

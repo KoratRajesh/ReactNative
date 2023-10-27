@@ -6,6 +6,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingBottom: dimensions[3],
+    paddingHorizontal: dimensions[5],
   },
 });
 

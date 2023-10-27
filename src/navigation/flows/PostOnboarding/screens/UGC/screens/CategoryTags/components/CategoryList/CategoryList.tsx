@@ -44,10 +44,15 @@ const CategoryList = () => {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         return;
       }
+
       if (mapCopy.has(tag.id)) {
         mapCopy.delete(tag.id);
       } else {
-        mapCopy.set(tag.id, tag);
+        const updatedTag = {
+          ...tag,
+          groups: new Map(),
+        };
+        mapCopy.set(tag.id, updatedTag);
       }
 
       const updatedCurrentMeme: TagMemeItemData = {
@@ -62,7 +67,7 @@ const CategoryList = () => {
             ...previousData,
             currentMeme: updatedCurrentMeme,
             ugcMemes: previousData.ugcMemes.set(
-              updatedCurrentMeme.identifier,
+              taggingData.currentMeme.identifier,
               updatedCurrentMeme
             ),
           };
@@ -76,6 +81,8 @@ const CategoryList = () => {
     const isSelected = taggingData?.currentMeme.categories.has(item.id);
     const backgroundStyles = {
       backgroundColor: isSelected ? colors.tidalGreen : colors.chillGrey1,
+      borderColor: isSelected ? colors.fernGreen : colors.transparent,
+      borderWidth: isSelected ? 1.2 : 0,
     };
     return (
       <Pressable

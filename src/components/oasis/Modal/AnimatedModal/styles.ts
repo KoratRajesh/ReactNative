@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   backgroundWrapper: {
     backgroundColor: colors.black,
-    opacity: 0.75,
+    opacity: 0.85,
     ...StyleSheet.absoluteFillObject,
   },
   image: { aspectRatio: 1, position: 'absolute', width: '100%' },

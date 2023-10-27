@@ -8,11 +8,11 @@ import { useMemeTaggingData } from '@hooks';
 import styles from './styles';
 import { Props } from './types';
 import { SpecificSeedsNavigationProp } from '../../types';
-import { getSelectedSeeds } from '../../../../utils';
+import { getSelectedSeedsV2 } from '../../../../utils';
 
 const Header = ({ onPressSave }: Props) => {
-  const { data: selectedCategories } = useMemeTaggingData({
-    select: (data) => data.currentMeme.categories,
+  const { data: currentMeme } = useMemeTaggingData({
+    select: (data) => data.currentMeme,
   });
 
   const navigation = useNavigation<SpecificSeedsNavigationProp>();
@@ -30,13 +30,10 @@ const Header = ({ onPressSave }: Props) => {
         onPress={navigateToPrevScreen}
       />
       <BaseButton
+        isDisabled={!currentMeme || getSelectedSeedsV2(currentMeme).length < 1}
         label="Save"
         size="sm"
         variant="white"
-        isDisabled={
-          !selectedCategories ||
-          getSelectedSeeds(Array.from(selectedCategories.values())).length < 1
-        }
         onPress={onPressSave}
       />
     </View>

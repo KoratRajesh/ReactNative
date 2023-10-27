@@ -1,5 +1,5 @@
 import { colors, dimensions } from '@foundation';
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   categoryImage: { height: dimensions[6], width: dimensions[6] },
@@ -8,6 +8,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
   },
+  divider: { backgroundColor: colors.chillGrey3, height: 1.2 },
   header: {
     alignItems: 'center',
     backgroundColor: colors.chillGrey1,
@@ -15,25 +16,28 @@ const styles = StyleSheet.create({
     borderTopRightRadius: dimensions[2],
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: dimensions[2],
+    paddingHorizontal: dimensions[3],
     paddingVertical: dimensions[3],
   },
   seedsSection: {
     backgroundColor: colors.white,
     borderBottomLeftRadius: dimensions[2],
     borderBottomRightRadius: dimensions[2],
-    borderColor: colors.dGray,
-    borderWidth: 0.5,
-    elevation: 5,
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: dimensions[3],
     paddingBottom: dimensions[5],
     paddingHorizontal: dimensions[4],
     paddingTop: dimensions[4],
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.3,
-    shadowRadius: 2,
+  },
+  wrapper: {
+    alignSelf: 'center',
+    elevation: 6,
+    shadowColor: colors.black,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    width: Dimensions.get('screen').width - 2 * dimensions[5],
   },
 });
 
