@@ -19,11 +19,12 @@ const Header = ({ onPressSave }: Props) => {
   const navigation = useNavigation<SpecificSeedsNavigationProp>();
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
-      navigation.goBack();
       AnalyticsManager.logEvent({
         eventType: EventEnum.UGCGroupScreen,
         eventName: 'Back Button',
       });
+
+      navigation.goBack();
     }
   };
   return (

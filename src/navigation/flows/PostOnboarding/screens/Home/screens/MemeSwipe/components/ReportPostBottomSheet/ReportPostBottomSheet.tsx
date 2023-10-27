@@ -67,7 +67,7 @@ const ReportPostBottomSheet = ({
       closeSheet();
       setTimeout(() => {
         dangerSheetRef.current?.present();
-      }, 200);
+      }, 500);
       return;
     }
     setIsDeleting(true);
@@ -126,11 +126,15 @@ const ReportPostBottomSheet = ({
         <EditMemeVibeSheet
           onPressReportAnyway={() => submitHandler(true)}
           onPressEditVibe={() => {
-            console.log('on edit press');
-            dangerSheetRef.current?.dismiss();
             setTimeout(() => {
               navigation.navigate('MemePreferences', {
                 vibeSeed: reportableTag,
+                removedSeed: () => {
+                  dangerSheetRef.current?.dismiss();
+                  setTimeout(() => {
+                    closeSheet();
+                  }, 500);
+                },
               });
             }, 200);
           }}
