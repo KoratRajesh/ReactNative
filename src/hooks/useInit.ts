@@ -159,15 +159,26 @@ const useInit = () => {
 
     // Giphy SDK configuration
     GiphySDK.configure({ apiKey: GIPHY_API_KEY });
-
+    appsFlyer.setOneLinkCustomDomains(
+      ['schmooze.onelink.me', 'link.schmooze.tech', 'join.schmooze.tech'],
+      (a) => {
+        console.log(a);
+      },
+      (e) => {
+        console.log(e);
+      }
+    );
     // Appsflyer SDK configuration
     appsFlyer.initSdk({
       devKey: APPSFLYER_KEYS.devKey,
-      isDebug: true,
+      isDebug: false,
       appId: APPSFLYER_KEYS.appId,
       timeToWaitForATTUserAuthorization: 0, //for iOS 14.5
     });
     appsFlyer.setAppInviteOneLinkID(APPSFLYER_KEYS.oneLinkId);
+    appsFlyer.onAppOpenAttribution(async (data) => {
+      console.log('app open data', data);
+    });
     appsFlyer.onInstallConversionData(async (data) => {
       mutate({
         trackingData: data.data as Record<string, unknown>,
@@ -175,6 +186,9 @@ const useInit = () => {
 
         platformName: Platform.OS,
       });
+    });
+    appsFlyer.onDeepLink((data) => {
+      console.log(data, 'deeplink');
     });
     // UXCam SDK configuration
 

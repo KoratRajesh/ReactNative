@@ -1,5 +1,11 @@
 import { useRef, useState } from 'react';
-import { Alert, Linking, View } from 'react-native';
+import {
+  Alert,
+  Linking,
+  Modal,
+  // Modal,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
@@ -15,7 +21,10 @@ import {
   getProfilePicFromGallery,
 } from '@utils';
 
-import { uploadImageToCloudinary } from '@api';
+import {
+  uploadImageToCloudinary,
+  uploadInstagramImageToCloudinary,
+} from '@api';
 
 import {
   BaseButton,
@@ -33,7 +42,11 @@ import { MenuSheetContent, PhotoPicker, PhotoRender } from './components';
 
 import { styles } from './styles';
 
-import { useUserMediaMutation, useFetchInitData } from '@hooks';
+import {
+  useUserMediaMutation,
+  useFetchInitData,
+  InstagramMediaItem,
+} from '@hooks';
 
 import { useSelectedGalleryPhotos } from './hooks';
 
@@ -42,6 +55,9 @@ import { UserMedia } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useProfileProgress } from '../../hooks';
 import { useCameraPermission } from 'react-native-vision-camera';
+
+import InstagramPhotosScreen from '../InstagramPhotosScreen';
+// import InstagramPhotosScreen from '../InstagramPhotosScreen.tsx/InstagramPhotosScreen';
 
 const PhotoUploadScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -68,10 +84,14 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     removePhoto,
     selectedPhotos,
     updatePhoto,
+    addMultiplePhotos,
   } = useSelectedGalleryPhotos();
   const isImageUploadLoading = getStatusArray().includes('loading');
 
   const [showUserImages, setShowUserImages] = useState(false);
+
+  const [isInstagramScreenVisible, setIsInstagramScreenVisible] =
+    useState(false);
 
   const galleryPress: () => void = async () => {
     AnalyticsManager.logEvent({
@@ -265,6 +285,45 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     });
   };
 
+  const addInstagramPhotos = async (list: InstagramMediaItem[]) => {
+    const idMap = {} as Map<string, string>;
+    addMultiplePhotos(
+      list.map((item) => {
+        const uuid = Crypto.randomUUID();
+        idMap[item.id] = uuid;
+        return {
+          local: item.media_url,
+          status: 'loading',
+          cloudinary: item.media_url,
+          externalId: item.id,
+          externalSource: 'INSTAGRAM',
+          uuid,
+        };
+      })
+    );
+    setShowUserImages(true);
+    const requests = list.map((item) => {
+      return uploadInstagramImageToCloudinary({
+        item,
+      });
+    });
+
+    const results = await Promise.all(requests);
+    const data = results.map((item) => {
+      return {
+        local: item?.url,
+        status: 'success',
+        cloudinary: item?.url,
+        externalId: item?.item.id,
+        externalSource: 'INSTAGRAM',
+        publicId: item?.publicId,
+        uuid: idMap[item?.item.id ?? ''],
+      } as TransformedData;
+    });
+
+    addMultiplePhotos(data);
+  };
+
   const increaseProgress = useProfileProgress(
     (state) => state.increaseProgress
   );
@@ -280,6 +339,8 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
         photoUrl: image.cloudinary,
         userMediaId: 0,
         publicId: image.publicId ?? '',
+        externalId: image.externalId,
+        externalSource: image.externalSource,
       };
     }) as UserMedia[];
     const response = await mutateAsync({ userMedia: imageMap });
@@ -345,6 +406,7 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
               when={!showUserImages}
               fallback={
                 <PhotoRender
+                  isOnboarding
                   selectedPhotos={selectedPhotos}
                   updatePhoto={onPressEditButton}
                   onPressPlusBotton={onPressPlusButton}
@@ -354,6 +416,9 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
               <PhotoPicker
                 cameraPress={cameraPress}
                 galleryPress={galleryPress}
+                onSelectPhoto={() => {
+                  setIsInstagramScreenVisible(true);
+                }}
               />
             </Show>
           </View>
@@ -373,6 +438,9 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
               fromBottomSheet
               cameraPress={cameraPress}
               galleryPress={galleryPress}
+              onSelectPhoto={() => {
+                setIsInstagramScreenVisible(true);
+              }}
             />
           </View>
         </BottomSheet>
@@ -382,6 +450,20 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
             onPressUpdatePhoto={onPressUpdatePhoto}
           />
         </BottomMenuSheet>
+        <Modal visible={isInstagramScreenVisible}>
+          <InstagramPhotosScreen
+            isOnboarding
+            maxLimit={4 - selectedPhotos.size}
+            onClose={() => {
+              setIsInstagramScreenVisible(false);
+            }}
+            onPressSelect={(items) => {
+              addInstagramPhotos(items);
+              setIsInstagramScreenVisible(false);
+              bottomSheetRef.current?.dismiss();
+            }}
+          />
+        </Modal>
       </ScreenFrame>
     </BottomSheetProvider>
   );

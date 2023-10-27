@@ -3,6 +3,7 @@ import Constants from 'expo-constants';
 import { mapImageTypeToPreset } from './utils';
 
 import { UploadImageAPIOptions } from './types';
+import { InstagramMediaItem } from '@hooks';
 
 const CLOUDINARY_CLOUD_NAME: string =
   Constants.expoConfig?.extra?.cloudinaryCloudName;
@@ -51,6 +52,48 @@ const uploadImageToCloudinary = async ({
   }
 };
 
+const uploadInstagramImageToCloudinary = async ({
+  item,
+}: {
+  item: InstagramMediaItem;
+}) => {
+  const formData = new FormData();
+  formData.append('file', item.media_url);
+
+  formData.append('upload_preset', mapImageTypeToPreset('USER_PIC'));
+  formData.append('cloud_name', CLOUDINARY_CLOUD_NAME);
+
+  const RETRY_COUNT = 3;
+  let attempts = 0;
+
+  while (attempts < RETRY_COUNT) {
+    try {
+      const response = await fetch(`${CLOUDINARY_DOMAIN}/upload`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to upload image to Cloudinary');
+      }
+
+      const data = await response.json();
+      return {
+        url: data.secure_url ?? data.url,
+        publicId: data.public_id,
+        item: item,
+      };
+    } catch (error) {
+      attempts++;
+      if (attempts >= RETRY_COUNT) {
+        throw new Error(
+          'Failed to upload image to Cloudinary after 2 attempts'
+        );
+      }
+    }
+  }
+};
+
 const uploadToCloudinaryWithProgress = async ({
   type,
   filePath,
@@ -86,4 +129,8 @@ const uploadToCloudinaryWithProgress = async ({
   xhr.send(formData);
 };
 
-export { uploadImageToCloudinary, uploadToCloudinaryWithProgress };
+export {
+  uploadImageToCloudinary,
+  uploadToCloudinaryWithProgress,
+  uploadInstagramImageToCloudinary,
+};

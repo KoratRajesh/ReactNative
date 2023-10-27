@@ -136,6 +136,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   state: string;
   is_whitelisted_user?: boolean;
   ugc_handle_name?: string;
+  is_instagram_linked: boolean;
   allow_ux_cam_recording: boolean;
   has_approved_gallery_media: boolean;
   should_force_verify: boolean;
