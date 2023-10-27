@@ -4,6 +4,7 @@ export type Props = {
   selectedPhotos: Map<string, TransformedData>;
   onPressPlusBotton: () => void;
   updatePhoto: (transformData: TransformedData) => void;
+  isOnboarding?: boolean;
 };
 
 export type CrossButtonProps = {

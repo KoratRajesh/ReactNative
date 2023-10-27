@@ -42,6 +42,8 @@ const uploadUserMedia = async ({
           photo_url: item.photoUrl,
           user_media_id: item.userMediaId,
           cloudinary_public_id: item.publicId,
+          external_id: item.externalId,
+          external_source: item.externalSource,
         };
       }),
     }),
@@ -71,5 +73,7 @@ interface UploadMediaPayload {
     photoUrl: string;
     userMediaId: number;
     publicId?: string;
+    externalSource?: string;
+    externalId?: string;
   }[];
 }

@@ -16,6 +16,14 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData[]) => {
     });
   };
 
+  const addMultiplePhotos = (photoData: TransformedData[]) => {
+    togglePhotoSelection({
+      type: 'ADD_MULTIPLE',
+      data: photoData[0],
+      multipleImages: photoData,
+    });
+  };
+
   const removePhoto = (photoData: TransformedData) =>
     togglePhotoSelection({
       type: 'REMOVE',
@@ -85,6 +93,7 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData[]) => {
     getEditSelectedPhotosArray,
     setSelectedPhotos,
     removePhoto,
+    addMultiplePhotos,
     selectedPhotos,
     updatePhoto,
   };
@@ -103,9 +112,11 @@ const reducer = (
   {
     type,
     data,
+    multipleImages,
   }: {
-    type: 'ADD' | 'REMOVE' | 'UPDATE';
+    type: 'ADD' | 'REMOVE' | 'UPDATE' | 'ADD_MULTIPLE';
     data: TransformedData | TransformedData;
+    multipleImages?: TransformedData[];
   }
 ) => {
   const key = data.uuid;
@@ -121,6 +132,15 @@ const reducer = (
       return { ...state };
     case 'UPDATE':
       state.selectedPhotos.set(key, data);
+      return { ...state };
+    case 'ADD_MULTIPLE':
+      if (multipleImages) {
+        for (const image of multipleImages) {
+          const imageKey = image.uuid;
+          console.log(image.uuid);
+          state.selectedPhotos.set(imageKey, image);
+        }
+      }
       return { ...state };
   }
 };
