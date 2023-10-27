@@ -130,6 +130,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
       url: data.pose_challenge_log?.url,
     },
     humanFaceReviewState: data.human_face_review_state,
+    isInstagramLinked: data.is_instagram_linked,
   };
 };
 

@@ -3,7 +3,10 @@ import { Alert, Linking, Modal, Pressable, View } from 'react-native';
 
 import * as Crypto from 'expo-crypto';
 
-import { uploadImageToCloudinary } from '@api';
+import {
+  uploadImageToCloudinary,
+  uploadInstagramImageToCloudinary,
+} from '@api';
 import {
   BottomMenuSheet,
   BottomMenuSheetRef,
@@ -15,7 +18,12 @@ import {
 
 import { Image as PickerImage } from 'react-native-image-crop-picker';
 
-import { useUserDetailsQuery, useUserMediaMutation } from '@hooks';
+import {
+  InstagramMediaItem,
+  useInstagramTokenQuery,
+  useUserDetailsQuery,
+  useUserMediaMutation,
+} from '@hooks';
 import { PhotoPicker } from '@navigation/flows/Onboarding/screens/PhotoUpload/components';
 import { useSelectedGalleryPhotos } from '@navigation/flows/Onboarding/screens/PhotoUpload/hooks';
 import { TransformedData } from '@navigation/flows/Onboarding/screens/PhotoUpload/types';
@@ -35,10 +43,11 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { useCameraPermission } from 'react-native-vision-camera';
 
 import { useQueryClient } from '@providers';
+import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
 
 const PhotoGallery = () => {
   const { mutateAsync } = useUserMediaMutation({});
-
+  useInstagramTokenQuery({});
   const [isLoading, setIsLoading] = useState(false);
 
   const { data: userMedia = [], refetch } = useUserDetailsQuery({
@@ -53,13 +62,13 @@ const PhotoGallery = () => {
   const client = useQueryClient();
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
-
+  const [isVisible, setIsVisible] = useState(false);
   const {
     selectedPhotos,
     addPhoto,
     removePhoto,
     updatePhoto,
-
+    addMultiplePhotos,
     getEditSelectedPhotosArray,
     setSelectedPhotos,
   } = useSelectedGalleryPhotos(
@@ -223,6 +232,50 @@ const PhotoGallery = () => {
       addPhoto({ local: '', status: 'failure', uuid });
     }
   };
+
+  const addInstagramPhotos = async (list: InstagramMediaItem[]) => {
+    const idMap = {} as Map<string, string>;
+    addMultiplePhotos(
+      list.map((item) => {
+        const uuid = Crypto.randomUUID();
+        idMap[item.id] = uuid;
+        return {
+          local: item.media_url,
+          status: 'loading',
+          cloudinary: item.media_url,
+          externalId: item.id,
+          externalSource: 'INSTAGRAM',
+          uuid,
+        };
+      })
+    );
+
+    const requests = list.map((item) => {
+      return uploadInstagramImageToCloudinary({
+        item,
+      });
+    });
+
+    const results = await Promise.all(requests);
+    const data = results.map((item) => {
+      return {
+        local: item?.url,
+        status: 'success',
+        cloudinary: item?.url,
+        externalId: item?.item.id,
+        externalSource: 'INSTAGRAM',
+        publicId: item?.publicId,
+        uuid: idMap[item?.item.id ?? ''],
+      } as TransformedData;
+    });
+
+    addMultiplePhotos(data);
+
+    setTimeout(() => {
+      onSubmit({ isUpdate: false });
+    }, 1000);
+  };
+
   const onPressPlusButton = () => {
     bottomSheetRef.current?.present();
     setOperation('ADD');
@@ -256,6 +309,8 @@ const PhotoGallery = () => {
         photoUrl: item.cloudinary,
         userMediaId: item.id != null ? item.id : 0,
         publicId: item.publicId,
+        externalId: item.externalId,
+        externalSource: item.externalSource,
       };
     }) as UserMedia[];
     const updateImageMap = imagesArray.map((item) => {
@@ -267,6 +322,9 @@ const PhotoGallery = () => {
         photoUrl: item.cloudinary,
         userMediaId: id,
         publicId: item.publicId,
+        externalId: item.externalId,
+
+        externalSource: item.externalSource,
       };
     }) as UserMedia[];
     setIsLoading(true);
@@ -317,6 +375,9 @@ const PhotoGallery = () => {
             fromBottomSheet
             cameraPress={cameraPress}
             galleryPress={galleryPress}
+            onSelectPhoto={() => {
+              setIsVisible(true);
+            }}
           />
         </View>
       </BottomSheet>
@@ -361,6 +422,20 @@ const PhotoGallery = () => {
       </BottomMenuSheet>
       <Modal transparent animationType="fade" visible={isLoading}>
         <LoadingModal />
+      </Modal>
+      <Modal visible={isVisible}>
+        <InstagramPhotosScreen
+          isOnboarding={false}
+          maxLimit={5 - userMedia.length}
+          onClose={() => {
+            setIsVisible(false);
+          }}
+          onPressSelect={(items) => {
+            addInstagramPhotos(items);
+            setIsVisible(false);
+            bottomSheetRef.current?.dismiss();
+          }}
+        />
       </Modal>
     </View>
   );

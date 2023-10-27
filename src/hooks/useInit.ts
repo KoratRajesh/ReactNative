@@ -28,12 +28,8 @@ import { getDeviceKey, QueryKeyGenerator } from '@utils';
 
 import { useQueryClient } from '@providers';
 import { getInitData } from '@api';
-import Instabug, {
-  APM,
-  InvocationEvent,
-  NetworkLogger,
-  WelcomeMessageMode,
-} from 'instabug-reactnative';
+
+import { initialize } from 'react-native-embrace';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -58,17 +54,6 @@ const useInit = () => {
   useFetchProducts();
   useFetchAvailableItems();
   useWelcomeApiQuery();
-  Instabug.init({
-    token: '961d09bf1b0657085b7329461bcb8156',
-    invocationEvents: [InvocationEvent.shake],
-  });
-  Instabug.setTrackUserSteps(true);
-  Instabug.setSessionProfilerEnabled(true);
-  Instabug.setWelcomeMessageMode(WelcomeMessageMode.disabled);
-  APM.setEnabled(true);
-  APM.setNetworkEnabledIOS(true);
-
-  NetworkLogger.setEnabled(true);
 
   remoteConfig().fetchAndActivate();
 
@@ -86,6 +71,7 @@ const useInit = () => {
   useEffect(() => {
     activateKeepAwakeAsync('app');
     logAppEvents();
+    initialize();
     const loadCriticalContent = async () => {
       const fontLoadingPromise = loadFontsAsync({
         'GT-Maru-Regular': require('@assets/fonts/GTMaru-Regular.otf'),
@@ -173,15 +159,26 @@ const useInit = () => {
 
     // Giphy SDK configuration
     GiphySDK.configure({ apiKey: GIPHY_API_KEY });
-
+    appsFlyer.setOneLinkCustomDomains(
+      ['schmooze.onelink.me', 'link.schmooze.tech', 'join.schmooze.tech'],
+      (a) => {
+        console.log(a);
+      },
+      (e) => {
+        console.log(e);
+      }
+    );
     // Appsflyer SDK configuration
     appsFlyer.initSdk({
       devKey: APPSFLYER_KEYS.devKey,
-      isDebug: true,
+      isDebug: false,
       appId: APPSFLYER_KEYS.appId,
       timeToWaitForATTUserAuthorization: 0, //for iOS 14.5
     });
     appsFlyer.setAppInviteOneLinkID(APPSFLYER_KEYS.oneLinkId);
+    appsFlyer.onAppOpenAttribution(async (data) => {
+      console.log('app open data', data);
+    });
     appsFlyer.onInstallConversionData(async (data) => {
       mutate({
         trackingData: data.data as Record<string, unknown>,
@@ -189,6 +186,9 @@ const useInit = () => {
 
         platformName: Platform.OS,
       });
+    });
+    appsFlyer.onDeepLink((data) => {
+      console.log(data, 'deeplink');
     });
     // UXCam SDK configuration
 

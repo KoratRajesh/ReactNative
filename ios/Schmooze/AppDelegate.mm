@@ -1,5 +1,7 @@
 #import <RNAppsFlyer.h>
 #import "AppDelegate.h"
+#import <Embrace/Embrace.h>
+
 #import <Firebase/Firebase.h>
 #import <WebEngage/WebEngage.h>
 
@@ -38,6 +40,8 @@ static NSString *const kRNConcurrentRoot = @"concurrentRoot";
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
 {
+
+  [[Embrace sharedInstance] startWithLaunchOptions:launchOptions framework:EMBAppFrameworkReactNative];
 // @generated begin @react-native-firebase/app-didFinishLaunchingWithOptions - expo prebuild (DO NOT MODIFY) sync-ecd111c37e49fdd1ed6354203cd6b1e2a38cccda
 [FIRApp configure];
 // @generated end @react-native-firebase/app-didFinishLaunchingWithOptions
@@ -125,8 +129,9 @@ didReceiveNotificationResponse:(UNNotificationResponse *)response
 // Linking API
 - (BOOL)application:(UIApplication *)application openURL:(NSURL *)url options:(NSDictionary<UIApplicationOpenURLOptionsKey,id> *)options {
 [[AppsFlyerAttribution shared] handleOpenUrl:url options:options];
-
-  return [super application:application openURL:url options:options] || [RCTLinkingManager application:application openURL:url options:options];
+  BOOL result = [RCTLinkingManager application:application openURL:url options:options];
+  BOOL superResult = [super application:application openURL:url options:options];
+  return  result || superResult ;
 }
 
 // Universal Links
@@ -134,7 +139,8 @@ didReceiveNotificationResponse:(UNNotificationResponse *)response
 [[AppsFlyerAttribution shared] continueUserActivity:userActivity restorationHandler:restorationHandler];
 
   BOOL result = [RCTLinkingManager application:application continueUserActivity:userActivity restorationHandler:restorationHandler];
-  return [super application:application continueUserActivity:userActivity restorationHandler:restorationHandler] || result;
+  BOOL superResult = [super application:application continueUserActivity:userActivity restorationHandler:restorationHandler];
+  return  result || superResult ;
 }
 
 // Explicitly define remote notification delegates to ensure compatibility with some third-party libraries

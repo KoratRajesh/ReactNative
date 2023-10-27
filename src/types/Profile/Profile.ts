@@ -77,6 +77,7 @@ interface UserProfile extends BaseProfile {
     url: string;
     poseChallengeState: 'REJECTED' | 'NA' | 'UNDER_REVIEW' | 'VERIFIED';
   };
+  isInstagramLinked: boolean;
   humanFaceReviewState:
     | 'APPROVED'
     | 'UNDER_REVIEW'
