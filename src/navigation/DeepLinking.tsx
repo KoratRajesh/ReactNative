@@ -4,7 +4,7 @@ import * as Linking from 'expo-linking';
 import Constants from 'expo-constants';
 
 import { PostOnboardingFlowRoute } from './flows';
-import Instabug from 'instabug-reactnative';
+
 import { useEmbraceNavigationTracker } from '@react-native-embrace/react-navigation';
 interface Props {
   children: ReactNode;
@@ -30,11 +30,7 @@ const DeepLinking = ({ children }: Props) => {
   // Pass the reference to Embrace's Hook
   useEmbraceNavigationTracker(navigationRef);
   return (
-    <NavigationContainer
-      ref={navigationRef}
-      linking={linking}
-      onStateChange={Instabug.onStateChange}
-    >
+    <NavigationContainer ref={navigationRef} linking={linking}>
       {children}
     </NavigationContainer>
   );
