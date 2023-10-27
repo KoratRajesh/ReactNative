@@ -6,12 +6,17 @@ import { Props } from './types';
 import { useNavigation } from '@react-navigation/native';
 import { CategorySeedNavigationProp } from '../../types';
 import { useMemeTaggingData } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const Header = ({ onPressNext }: Props) => {
   const navigation = useNavigation<CategorySeedNavigationProp>();
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.UGCCategoryScreen,
+        eventName: 'Back Button',
+      });
     }
   };
   const { data: selectedCategories } = useMemeTaggingData({

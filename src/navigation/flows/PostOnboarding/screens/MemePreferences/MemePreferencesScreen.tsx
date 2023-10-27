@@ -69,6 +69,15 @@ const MemeVibeScreen = ({ navigation, route }: Props) => {
         },
       });
       if (isPreferenceChanged) {
+        if (route.params.vibeSeed) {
+          const seed = vibeSeeds.filter(
+            (vibeSeed) => vibeSeed.serverName === route.params.vibeSeed
+          )[0];
+
+          if (!seed.isFollowed) {
+            if (route.params.removedSeed) route.params.removedSeed();
+          }
+        }
         queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
         queryClient.invalidateQueries({
           queryKey: QueryKeyGenerator.SwipeableMemes(),

@@ -10,6 +10,8 @@ import { useMemeTaggingData } from '@hooks';
 import { CategorySection, Header, MemeInfo } from './components';
 import { Props } from './types';
 import styles from './styles';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { Group } from '@api/v3/ugc/types';
 
 const SpecificSeedsScreen = ({ navigation, route }: Props) => {
   const { data: currentMeme } = useMemeTaggingData({
@@ -21,6 +23,19 @@ const SpecificSeedsScreen = ({ navigation, route }: Props) => {
   const onPressSave = () => {
     if (currentMeme) {
       navigation.dispatch(StackActions.pop(2));
+      const groups: Group[] = [];
+      currentMeme.categories.forEach((category) => {
+        category.groups.forEach((group) => {
+          groups.push(group);
+        });
+      });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.UGCGroupScreen,
+        eventName: 'Save Button',
+        properties: {
+          groups,
+        },
+      });
     }
   };
 
