@@ -26,7 +26,7 @@ const linking = {
 };
 
 const DeepLinking = ({ children }: Props) => {
-  const navigationRef = useRef() as any;
+  const navigationRef = useRef(null) as any;
   // Pass the reference to Embrace's Hook
   useEmbraceNavigationTracker(navigationRef);
   return (

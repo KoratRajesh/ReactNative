@@ -52,6 +52,7 @@
         <action android:name="android.intent.action.VIEW"/>
         <data android:scheme="https" android:host="join.schmooze.tech"/>
         <data android:scheme="exp+schmooze"/>
+        <data android:scheme="schmooze"/>
         <category android:name="android.intent.category.BROWSABLE"/>
         <category android:name="android.intent.category.DEFAULT"/>
       </intent-filter>
@@ -59,9 +60,19 @@
         <action android:name="android.intent.action.VIEW"/>
         <data android:scheme="https" android:host="link.schmooze.tech"/>
         <data android:scheme="exp+schmooze"/>
+        <data android:scheme="schmooze"/>
         <category android:name="android.intent.category.BROWSABLE"/>
         <category android:name="android.intent.category.DEFAULT"/>
       </intent-filter>
+       <intent-filter data-generated="true">
+        <action android:name="android.intent.action.VIEW"/>
+        <data android:scheme="https" android:host="schmooze.onelink.me"/>
+        <data android:scheme="exp+schmooze"/>
+        <data android:scheme="schmooze"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+      </intent-filter>
+
       <intent-filter data-generated="true">
         <action android:name="android.intent.action.VIEW"/>
         <data android:scheme="schmooze"/>

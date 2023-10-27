@@ -20,6 +20,7 @@ import {
   useFetchProducts,
   useFetchAvailableItems,
   useWelcomeApiMutation,
+  useAppOpenAttributionMutation,
 } from '@hooks';
 
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -49,6 +50,7 @@ const useInit = () => {
   const authToken = useAuth((auth) => auth.token);
 
   const { mutate } = useWelcomeApiMutation({});
+  const { mutate: appOpenMutate } = useAppOpenAttributionMutation({});
   useFetchUgcTags();
   useFetchProducts();
   useFetchAvailableItems();
@@ -174,7 +176,12 @@ const useInit = () => {
     });
     appsFlyer.setAppInviteOneLinkID(APPSFLYER_KEYS.oneLinkId);
     appsFlyer.onAppOpenAttribution(async (data) => {
-      console.log('app open data', data);
+      appOpenMutate({
+        trackingData: data.data as Record<string, unknown>,
+        deviceKey: (await getDeviceKey()).deviceKey,
+
+        platformName: Platform.OS,
+      });
     });
     appsFlyer.onInstallConversionData(async (data) => {
       mutate({
@@ -208,7 +215,7 @@ const useInit = () => {
     };
 
     return unsubscribeEverything;
-  }, [mutate]);
+  }, [appOpenMutate, mutate]);
 
   return isCriticalInitCompleted;
 };
