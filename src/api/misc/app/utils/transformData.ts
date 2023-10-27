@@ -86,7 +86,7 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.showSchmoozedYouIntervention ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
-
+    isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,
     matchUserCount: rawData.match_user_count ?? '50k+',
   };
   return transformedData;
