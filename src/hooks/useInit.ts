@@ -7,7 +7,6 @@ import { loadAsync as loadFontsAsync } from 'expo-font';
 import appsFlyer from 'react-native-appsflyer';
 import { GiphySDK } from '@giphy/react-native-sdk';
 import { Audio } from 'expo-av';
-import remoteConfig from '@react-native-firebase/remote-config';
 
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 // import UxCam from 'react-native-ux-cam';
@@ -54,8 +53,6 @@ const useInit = () => {
   useFetchProducts();
   useFetchAvailableItems();
   useWelcomeApiQuery();
-
-  remoteConfig().fetchAndActivate();
 
   const logAppEvents = async () => {
     const { isNewUser } = await getDeviceKey();
