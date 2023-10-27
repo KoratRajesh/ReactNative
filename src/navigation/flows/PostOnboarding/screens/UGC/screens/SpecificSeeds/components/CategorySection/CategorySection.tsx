@@ -39,6 +39,7 @@ import { getSelectedSeedsV2 } from '../../../../utils';
 import SearchTagSheet from '../SearchTagSheet';
 import { useNavigation } from '@react-navigation/native';
 import { SpecificSeedsNavigationProp } from '../../types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const CategorySection = ({ categoryId }: Props) => {
   const categorySnapshot = useRef<LocalCategory>();
@@ -203,6 +204,13 @@ const CategorySection = ({ categoryId }: Props) => {
   const onPressAddChip = (type: SearchType) => {
     setSearchType(type);
     searchTagRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCGroupScreen,
+      eventName: 'Add Tag Button',
+      properties: {
+        type,
+      },
+    });
   };
 
   const renderTags = category.groups.map((tag) => {

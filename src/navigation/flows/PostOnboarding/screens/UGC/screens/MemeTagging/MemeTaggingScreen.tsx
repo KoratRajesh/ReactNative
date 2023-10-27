@@ -173,7 +173,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     // Find the maximum key in the map
     const maxKey = Math.max(...Array.from(mapCopy.keys()), -1);
 
-    images.forEach((image, index) => {
+    images?.forEach((image, index) => {
       // Generate the next key by adding 1 to the maximum key
       const nextKey = maxKey + 1 + index;
       mapCopy.set(nextKey, setInitialMemeData(image, nextKey));

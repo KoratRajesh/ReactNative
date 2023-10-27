@@ -17,6 +17,7 @@ import styles from './styles';
 import { MemeTaggingNavigationProp } from '../../types';
 import { getSelectedSeedsV2 } from '../../../../utils';
 import { colors } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const CategoryTags = () => {
   const { data: categoriesData } = useFetchAllUgcTags({
@@ -35,6 +36,10 @@ const CategoryTags = () => {
   const navigation = useNavigation<MemeTaggingNavigationProp>();
 
   const onPressAddTag = () => {
+    AnalyticsManager.logEvent({
+      eventName: 'Add Tag button',
+      eventType: EventEnum.UGCMemeTagScreen,
+    });
     navigation.navigate('CategoryTags', {
       imageUri: currentMeme?.local.path ?? '',
       mime: currentMeme?.local.mime ?? '',

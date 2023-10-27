@@ -9,6 +9,7 @@ import styles from './styles';
 import { Props } from './types';
 import { SpecificSeedsNavigationProp } from '../../types';
 import { getSelectedSeedsV2 } from '../../../../utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const Header = ({ onPressSave }: Props) => {
   const { data: currentMeme } = useMemeTaggingData({
@@ -19,6 +20,10 @@ const Header = ({ onPressSave }: Props) => {
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.UGCGroupScreen,
+        eventName: 'Back Button',
+      });
     }
   };
   return (
