@@ -64,7 +64,7 @@ const ReportPostBottomSheet = ({
       l_one_tags.includes(reportableTag) &&
       !hardReport
     ) {
-      closeSheet();
+      // closeSheet();
       setTimeout(() => {
         dangerSheetRef.current?.present();
       }, 500);
