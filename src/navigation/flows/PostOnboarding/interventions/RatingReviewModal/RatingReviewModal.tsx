@@ -7,6 +7,7 @@ import { colors, dimensions } from '@foundation';
 import { useState } from 'react';
 import { useFetchInitData, useRatingReviewMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const RatingReviewModal = ({
   onDismiss,
@@ -87,6 +88,27 @@ const RatingReviewModal = ({
         eventType: EventEnum.AppReviewFeedback,
         eventName: 'Appeared',
       });
+
+      const yayPressed = primitiveStorage.getBoolean(
+        MetaInfoStorageKeys.YayPressedRecently
+      );
+      console.log({ yayPressed });
+      // if(!yayPressed){
+      primitiveStorage.set(MetaInfoStorageKeys.YayPressedRecently, true);
+      primitiveStorage.set(
+        MetaInfoStorageKeys.YayPressTime,
+        new Date().toString()
+      );
+      setTimeout(() => {
+        console.log(
+          new Date(
+            primitiveStorage.getString(
+              MetaInfoStorageKeys.YayPressTime
+            ) as string
+          ).getTime()
+        );
+      }, 100);
+      // }
 
       InAppReview.RequestInAppReview()
         .then(() => {

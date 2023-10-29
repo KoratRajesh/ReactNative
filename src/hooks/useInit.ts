@@ -13,7 +13,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 
 import { useAuth } from './auth';
 
-import { primitiveStorage, StorageKeys } from '@storage';
+import { MetaInfoStorageKeys, primitiveStorage, StorageKeys } from '@storage';
 import {
   useWelcomeApiQuery,
   useFetchUgcTags,
@@ -151,6 +151,35 @@ const useInit = () => {
       'change',
       (status) => {
         if (Platform.OS !== 'web') {
+          const yayPressed = primitiveStorage.getBoolean(
+            MetaInfoStorageKeys.YayPressedRecently
+          );
+          if (yayPressed) {
+            if (status === 'background') {
+              const currentTimestamp = new Date().toString();
+              primitiveStorage.set(
+                MetaInfoStorageKeys.YayBackgroundTimestamp,
+                currentTimestamp
+              );
+            }
+            if (status === 'active') {
+              const yayPressTime = primitiveStorage.getString(
+                MetaInfoStorageKeys.YayPressTime
+              );
+              const yayBackgroundTimestamp = primitiveStorage.getString(
+                MetaInfoStorageKeys.YayBackgroundTimestamp
+              );
+              if (!yayPressTime || !yayBackgroundTimestamp) return;
+              // const lastYayTime = new Date(yayPressTime).getTime();
+              const backgroundTime = new Date(yayBackgroundTimestamp).getTime();
+              const currentTime = new Date().getTime();
+              // const timeSinceYay = currentTime - lastYayTime;
+              const timeInBackground = currentTime - backgroundTime;
+              if (timeInBackground / 1000 > 5 * 60) {
+                // show referral bottom sheet
+              }
+            }
+          }
           focusManager.setFocused(status === 'active');
         }
       }

@@ -34,4 +34,7 @@ export enum MetaInfoStorageKeys {
   WidgetData = 'meta.widgetData',
   SpotifyToken = 'meta.spotifyToken',
   DeviceKeyboardHeight = 'meta.keyboardHeight',
+  YayPressedRecently = 'meta.yayPressedRecently',
+  YayPressTime = 'meta.yayPresstime',
+  YayBackgroundTimestamp = 'meta.yaybackgroundTimestamp',
 }

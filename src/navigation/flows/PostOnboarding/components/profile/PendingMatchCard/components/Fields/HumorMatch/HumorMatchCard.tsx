@@ -221,6 +221,7 @@ const HumorMatchCard = ({
                         topBorderStyles,
                       ]}
                     />
+                    {/* Add video here */}
                     <FastImage
                       resizeMode="contain"
                       source={{ uri: povDetails[index - 1].contentUrl }}
