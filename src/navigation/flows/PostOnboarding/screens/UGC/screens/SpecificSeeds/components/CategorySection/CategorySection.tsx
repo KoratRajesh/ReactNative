@@ -48,17 +48,22 @@ const CategorySection = ({ categoryId }: Props) => {
     select: (data) => data.categories.seeds,
   });
   const category = useMemo(() => {
-    const category = allCategories.filter((item) => item.id == categoryId)[0];
+    const categoriesCopy = allCategories.slice();
+
+    const category = categoriesCopy.filter((item) => item.id == categoryId)[0];
+
     const extraTags =
       memeTaggingData?.currentMeme?.categories.get(categoryId)?.groups;
     if (!extraTags) return category;
+
     const extraGroups = Array.from(extraTags?.values());
     const mergedArray = category.groups.concat(
       extraGroups.filter((item) => !category.groups.includes(item))
     );
-    category.groups = mergedArray;
-    return category;
+
+    return { ...category, groups: mergedArray };
   }, [allCategories, categoryId, memeTaggingData?.currentMeme?.categories]);
+
   const queryClient = useQueryClient();
   const searchTagRef = useRef<BottomSheetRef>(null);
   const [searchType, setSearchType] = useState<SearchType>('backend');

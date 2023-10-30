@@ -20,7 +20,11 @@ const UploadModal = ({ progress }: Props) => {
         />
         <View style={{ gap: 8, flexDirection: 'column' }}>
           <StyledText>Publishing to memeverse</StyledText>
-          <ProgressBar color={colors.steelBlue} progress={progress} />
+          <ProgressBar
+            color={colors.steelBlue}
+            progress={progress}
+            variant="sm"
+          />
         </View>
       </View>
     </View>
