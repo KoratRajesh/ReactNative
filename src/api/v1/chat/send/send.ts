@@ -38,7 +38,7 @@ const sendMessage = async ({
   };
   if (isRetry) {
     payload['created_at'] = message.createdAt;
-    payload['updated_at'] = message.createdAt;
+    payload['updated_at'] = message.createdAt + 1;
   }
 
   const { success } = await fetcher<SendMessageAPIResponse>(`${PATH_PREFIX}`, {

@@ -14,7 +14,7 @@ import { useDatabase } from '@providers';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Q } from '@nozbe/watermelondb';
 import { Message as DBMessage } from '@db';
-
+import * as Haptics from 'expo-haptics';
 import { Message as ChatMessage } from '@types';
 import { getIsOnSameDay } from '@utils';
 import { useUpdateLastReadTimeMutation } from '@hooks';
@@ -149,8 +149,18 @@ const MessageList = ({
           });
         }
         nextMessageTime = currentMessageTime;
+        const message = JSON.parse(doc.chatMessage) as ChatMessage;
+        if (message.type != 'dateStamp') {
+          if (
+            message.sendStatus == 'sending' &&
+            (Date.now() - message.createdAt) / 1000 > 15
+          ) {
+            message.sendStatus = 'failed';
 
-        parsedMessages.push(JSON.parse(doc.chatMessage) as ChatMessage);
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          }
+        }
+        parsedMessages.push(message);
         if (doc.type === 'matchCompatibility' || doc.type == 'bffMatch') {
           parsedMessages.push({
             type: 'dateStamp',

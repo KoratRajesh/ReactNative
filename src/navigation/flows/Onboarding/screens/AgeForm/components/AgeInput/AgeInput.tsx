@@ -82,18 +82,25 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
       }
       return true;
     }, [ageData, maxAge, minAge]);
-
+    const removeSpecialCharactersAndNumbers = (string) => {
+      const regex = /[`~!@#$%^&*()_|+\-=?;:'", .<>{}[\]\\/]/gi;
+      if (regex.test(string)) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      }
+      return string.replace(regex, '');
+    };
     const changeHandler = (
       field: string,
       value: string,
       maxLength: number,
       nextInputRef?: RefObject<TextInput>
     ) => {
-      if (value.length === maxLength && nextInputRef) {
+      const newValue = removeSpecialCharactersAndNumbers(value);
+      if (newValue.length === maxLength && nextInputRef) {
         nextInputRef.current?.focus();
       }
 
-      setAgeData({ ...ageData, [field]: value });
+      setAgeData({ ...ageData, [field]: newValue });
       if (handleInvalidInput) {
         handleInvalidInput();
       }

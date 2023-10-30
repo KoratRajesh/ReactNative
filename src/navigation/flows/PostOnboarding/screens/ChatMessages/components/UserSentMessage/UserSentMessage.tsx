@@ -91,6 +91,18 @@ const UserSentMessage = forwardRef<View, Props>(
             <ActivityIndicator />
           </Pressable>
         </Show>
+        <Show when={message.sendStatus === 'autoResending'}>
+          <Pressable
+            style={[
+              styles.reactionWrapper,
+              isSentBySelf
+                ? styles.selfReactionWrapper
+                : styles.otherUserReactionWrapper,
+            ]}
+          >
+            <ActivityIndicator />
+          </Pressable>
+        </Show>
       </Pressable>
     );
   }

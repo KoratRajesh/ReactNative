@@ -3,7 +3,6 @@ import {
   requestPermissionsAsync,
 } from 'expo-media-library';
 import { Alert, Linking, PermissionsAndroid, Platform } from 'react-native';
-import DeviceInfo from 'react-native-device-info';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
 
 interface Args {
@@ -18,11 +17,9 @@ const getImageFromGallery = async ({
   pickerOptions,
   cropperOptions,
 }: Args = {}) => {
-  const osVersion = DeviceInfo.getSystemVersion();
-  console.log(osVersion);
   let status = false;
   if (Platform.OS === 'android') {
-    if (osVersion === '13') {
+    if (Platform.Version >= 33) {
       status = await PermissionsAndroid.check(
         'android.permission.READ_MEDIA_IMAGES'
       );
