@@ -74,8 +74,7 @@ const ExtraMemes = ({ onAddPress }: Props) => {
     const isValid =
       image.languages.size >= langMin &&
       image.miscTags.size >= miscMin &&
-      getSelectedSeedsV2(data?.currentMeme as TagMemeItemData).length >=
-        categoryMin;
+      getSelectedSeedsV2(image as TagMemeItemData).length >= categoryMin;
     return (
       <Pressable
         key={image.local.path}
