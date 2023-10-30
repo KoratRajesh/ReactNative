@@ -1,7 +1,7 @@
 import { Linking } from 'react-native';
 import * as Contacts from 'expo-contacts';
 
-import { syncAllContacts as syncAllContactsWithServer } from '@api';
+import { syncAllContacts as syncAllContactsWithServer } from '../api';
 
 import type { PermissionManager } from './types';
 

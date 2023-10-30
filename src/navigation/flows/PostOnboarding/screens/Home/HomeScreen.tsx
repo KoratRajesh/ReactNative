@@ -52,6 +52,7 @@ import { QueryKeyGenerator } from '@utils';
 import messaging from '@react-native-firebase/messaging';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
+import { ReferredModal } from '../../components';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -99,6 +100,13 @@ const HomeScreen = ({ navigation }: Props) => {
   const [editProfileModal, setEditProfileModal] = useState(false);
 
   const client = useQueryClient();
+
+  const [isReferralModalVisible, setIsReferralModalVisible] = useState({
+    title: '',
+    showModal: false,
+    item_type: '',
+    body: '',
+  });
 
   const { data: interventionData } = useInterventionDataQuery();
   const onDismissRatingReview = () => {
@@ -220,6 +228,14 @@ const HomeScreen = ({ navigation }: Props) => {
           };
         }
       );
+    } else if (interventionData?.showRatingReferralPrompt) {
+      setIsReferralModalVisible((prev) => ({
+        ...prev,
+        title: 'Get 3 FREE Supervibes',
+        body: 'Refer your friends to get a Schmooze premium feature for free!',
+        item_type: 'SUPERVIBE',
+        showModal: true,
+      }));
     }
   }, [client, interventionData]);
 
@@ -302,6 +318,18 @@ const HomeScreen = ({ navigation }: Props) => {
               });
               setEditProfileModal(false);
             }}
+          />
+        </Modal>
+        <Modal transparent visible={isReferralModalVisible.showModal}>
+          <ReferredModal
+            body1={isReferralModalVisible.body}
+            title={isReferralModalVisible.title}
+            onClose={() =>
+              setIsReferralModalVisible((prev) => ({
+                ...prev,
+                showModal: false,
+              }))
+            }
           />
         </Modal>
         <BottomSheet ref={ratingReviewRef}>

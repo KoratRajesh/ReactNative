@@ -14,20 +14,21 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useAuth } from './auth';
 
 import { MetaInfoStorageKeys, primitiveStorage, StorageKeys } from '@storage';
-import {
-  useWelcomeApiQuery,
-  useFetchUgcTags,
-  useFetchProducts,
-  useFetchAvailableItems,
-  useWelcomeApiMutation,
-  useAppOpenAttributionMutation,
-} from '@hooks';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import { getDeviceKey, QueryKeyGenerator } from '@utils';
 
 import { useQueryClient } from '@providers';
 import { getInitData } from '@api';
+import {
+  useAppOpenAttributionMutation,
+  useWelcomeApiMutation,
+  useWelcomeApiQuery,
+} from './metaData';
+import { useFetchUgcTags } from './ugc';
+import { useFetchAvailableItems, useFetchProducts } from './products';
+import useAppStatus from './useAppStatus';
+import { type InterventionQueryData } from './useInterventionData';
 
 // import { initialize } from 'react-native-embrace';
 
@@ -143,51 +144,6 @@ const useInit = () => {
       });
     });
 
-    /**
-     * @desciption Updates React Query's focus manager when app's focus state changes.
-     * @refer {@link https://tanstack.com/query/v4/docs/react-native#refetch-on-app-focus}
-     */
-    const appStateSubscription = AppState.addEventListener(
-      'change',
-      (status) => {
-        if (Platform.OS !== 'web') {
-          const yayPressed = primitiveStorage.getBoolean(
-            MetaInfoStorageKeys.YayPressedRecently
-          );
-          if (yayPressed) {
-            if (status === 'background') {
-              const currentTimestamp = new Date().toString();
-              primitiveStorage.set(
-                MetaInfoStorageKeys.YayBackgroundTimestamp,
-                currentTimestamp
-              );
-            }
-            if (status === 'active') {
-              const yayBackgroundTimestamp = primitiveStorage.getString(
-                MetaInfoStorageKeys.YayBackgroundTimestamp
-              );
-              if (!yayBackgroundTimestamp) return;
-              const backgroundTime = new Date(yayBackgroundTimestamp).getTime();
-              const currentTime = new Date().getTime();
-              const timeInBackground = currentTime - backgroundTime;
-              if (timeInBackground / 1000 > 5 * 60) {
-                setTimeout(() => {
-                  // TODO: show referral bottom sheet
-                }, 20 * 1000);
-
-                primitiveStorage.delete(MetaInfoStorageKeys.YayPressedRecently);
-                primitiveStorage.delete(MetaInfoStorageKeys.YayPressTime);
-                primitiveStorage.delete(
-                  MetaInfoStorageKeys.YayBackgroundTimestamp
-                );
-              }
-            }
-          }
-          focusManager.setFocused(status === 'active');
-        }
-      }
-    );
-
     // Giphy SDK configuration
     GiphySDK.configure({ apiKey: GIPHY_API_KEY });
     appsFlyer.setOneLinkCustomDomains(
@@ -242,12 +198,86 @@ const useInit = () => {
 
     const unsubscribeEverything = () => {
       unsubscribeTokenChange();
-      appStateSubscription.remove();
       AnalyticsManager.stopRecording();
     };
 
     return unsubscribeEverything;
   }, [appOpenMutate, mutate]);
+
+  const appState = useAppStatus();
+
+  useEffect(() => {
+    console.log({ appState });
+    const updateQueryData = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20 * 1000)); // 20 seconds delay
+
+      // Modify the query data using the React Query client
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showRatingReferralPrompt: true,
+          };
+        }
+      );
+
+      // Clear relevant storage keys
+      primitiveStorage.delete(MetaInfoStorageKeys.YayPressedRecently);
+      primitiveStorage.delete(MetaInfoStorageKeys.YayPressTime);
+      primitiveStorage.delete(MetaInfoStorageKeys.YayBackgroundTimestamp);
+    };
+    /**
+     * @desciption Updates React Query's focus manager when app's focus state changes.
+     * @refer {@link https://tanstack.com/query/v4/docs/react-native#refetch-on-app-focus}
+     */
+    const appStateSubscription = AppState.addEventListener(
+      'change',
+      async (status) => {
+        if (Platform.OS == 'web') return;
+        const yayPressed = primitiveStorage.getBoolean(
+          MetaInfoStorageKeys.YayPressedRecently
+        );
+
+        if (status === 'background') {
+          const currentTimestamp = new Date().getTime(); // Use milliseconds
+          primitiveStorage.set(
+            MetaInfoStorageKeys.YayBackgroundTimestamp,
+            currentTimestamp.toString()
+          );
+        } else if (status === 'active') {
+          const yayBackgroundTimestamp = primitiveStorage.getString(
+            MetaInfoStorageKeys.YayBackgroundTimestamp
+          );
+
+          if (yayPressed && yayBackgroundTimestamp) {
+            const backgroundTime = parseInt(yayBackgroundTimestamp, 10); // Parse as integer (milliseconds)
+            const currentTime = new Date().getTime(); // Use milliseconds
+            const timeInBackground = currentTime - backgroundTime;
+
+            if (appState == 'unknown') {
+              updateQueryData();
+            }
+            // Check if it's resuming from the background and 5 minutes have passed
+            if (timeInBackground > 5 * 60 * 1000) {
+              updateQueryData();
+            }
+          }
+
+          focusManager.setFocused(status === 'active');
+        }
+      }
+    );
+
+    const unsubscribeEverything = () => {
+      appStateSubscription.remove();
+    };
+    return unsubscribeEverything;
+  }, [appState, client]);
+
+  useEffect(() => {
+    AppState.addEventListener('change', (e) => console.log({ e }));
+  }, []);
 
   return isCriticalInitCompleted;
 };

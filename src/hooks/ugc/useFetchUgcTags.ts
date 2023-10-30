@@ -1,10 +1,10 @@
 import { useQuery, UseQueryOptions } from '@tanstack/react-query';
 import Constants from 'expo-constants';
-import { fetchUgcTags } from '@api';
+import { fetchUgcTags } from '../../api';
 
-import { Logger, QueryKeyGenerator } from '@utils';
+import { Logger, QueryKeyGenerator } from '../../utils';
 import { Tag } from '@types';
-import { useAuth, useSignInStatus } from '@hooks';
+import { useAuth, useSignInStatus } from '../auth';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
