@@ -5,7 +5,6 @@ import {
   getPermissionsAsync,
   requestPermissionsAsync,
 } from 'expo-media-library';
-import DeviceInfo from 'react-native-device-info';
 type Props = {
   maxFiles?: number;
   canUploadVideo?: boolean;
@@ -14,11 +13,9 @@ const getMemeFromGallery = async ({
   maxFiles = 4,
   canUploadVideo = false,
 }: Props) => {
-  const osVersion = DeviceInfo.getSystemVersion();
-  console.log(osVersion);
   let status = false;
   if (Platform.OS === 'android') {
-    if (osVersion === '13') {
+    if (Platform.Version >= 33) {
       status = await PermissionsAndroid.check(
         'android.permission.READ_MEDIA_IMAGES'
       );

@@ -4,7 +4,7 @@ import {
   UseMutationOptions,
 } from '@tanstack/react-query';
 import Constants from 'expo-constants';
-
+// import { Message as DBMessage } from '@db';
 import { useDatabase, useQueryClient } from '@providers';
 import { useAuth } from '../auth';
 
@@ -17,6 +17,7 @@ import type { Message } from '@types';
 import * as Haptics from 'expo-haptics';
 import {
   addMessageToDB,
+  // getMessageFromDB,
   updateLastMessageForChatroom,
 } from './useChatListQuery/utils';
 
@@ -52,7 +53,62 @@ const useSendMessageMutation = ({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
+      // if (message.type === 'mediaReply' || message.type === 'textReply') {
+      //   const parentMessageId = message.reply.messageId;
+      //   const parentMessage = (await getMessageFromDB({
+      //     database,
+      //     messageId: parentMessageId,
+      //   })) as DBMessage;
+      //   console.log(parentMessage.status,'statussss');
+      //   if (parentMessage.status === 'failed') {
+      //     await sendMessage({
+      //       authToken,
+      //       chatRoomId: chatRoomId,
+      //       message: JSON.parse(parentMessage.chatMessage),
 
+      //     });
+
+      //     if (
+      //       message.type === 'mediaReply' &&
+      //       message.content[0].type === 'image'
+      //     ) {
+      //       const localPath = message.content[0].url;
+
+      //       const data = await uploadImageToCloudinary({
+      //         type: 'CHAT_IMAGE',
+      //         base64: '',
+      //         filePath: localPath,
+      //       });
+
+      //       /**
+      //        * At the time of writing, sending only a single image was supported. For that
+      //        * reason, the image sending mechanism was designed to work for sending a single
+      //        * image.
+      //        */
+      //       return await sendMessage({
+      //         authToken,
+      //         chatRoomId,
+      //         message: {
+      //           ...message,
+      //           content: [
+      //             {
+      //               ...message.content[0],
+      //               url: data?.url,
+      //               cloudinaryPublicId: data?.publicId,
+      //             },
+      //           ],
+      //         },
+      //         isRetry: isRetry,
+      //       });
+      //     }
+      //     return await sendMessage({
+      //       authToken,
+      //       chatRoomId,
+      //       message,
+      //       isRetry: isRetry,
+      //     });
+      //   }
+      // }
       if (
         (message.type === 'media' || message.type === 'mediaReply') &&
         message.content[0].type === 'image'

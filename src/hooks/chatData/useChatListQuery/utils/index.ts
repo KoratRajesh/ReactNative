@@ -12,5 +12,6 @@ export {
   deleteMessageFromDB,
   removeMessageFromDB,
   checkIfAnyChatroomIsUnread,
+  getMessageFromDB,
   writeChatroomToDb,
 } from './dbUtils';

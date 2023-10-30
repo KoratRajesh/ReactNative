@@ -2,7 +2,7 @@ import { ResizeMode, Video } from 'expo-av';
 import { useMemo, useRef, useState } from 'react';
 import { Pressable, View, Image } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import {
   AnimatedModal,
@@ -31,7 +31,7 @@ const TopMeme = ({ crossButtonPress }: Props) => {
     return data.currentMeme.identifier;
   }, [data]);
   const isVideo = data?.currentMeme.local.mime === 'video/mp4';
-
+  const isFocused = useIsFocused();
   const onPressItem = () => {
     if (!isVideo) {
       setIsModalVisible(true);
@@ -89,9 +89,9 @@ const TopMeme = ({ crossButtonPress }: Props) => {
             <VideoContent
               ref={videoRef}
               isLooping
-              shouldPlay
               isMuted={!!true}
               resizeMode={ResizeMode.COVER}
+              shouldPlay={isFocused}
               source={{ uri: data?.currentMeme.local.path ?? '' }}
               style={styles.topMeme}
             />
