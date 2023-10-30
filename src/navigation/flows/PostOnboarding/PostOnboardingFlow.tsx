@@ -26,7 +26,6 @@ import {
   LocationBlockerScreen,
   ReactToMatchScreen,
   ComplimentScreen,
-  MatchRizzScreen,
   FAQScreen,
 } from './screens';
 import { initialize } from 'react-native-clarity';
@@ -873,10 +872,7 @@ const PostOnboardingFlow = () => {
             component={MatchSuccessScreen}
             name="MatchSuccess"
           />
-          <PostOnboardingFlowStack.Screen
-            component={MatchRizzScreen}
-            name="MatchRizz"
-          />
+
           <PostOnboardingFlowStack.Screen
             component={MatchSuggestionScreen}
             name="MatchSuggestion"

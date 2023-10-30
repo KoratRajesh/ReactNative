@@ -21,7 +21,7 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 
 import type { Props, SeedRef } from './types';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -49,17 +49,44 @@ const MemeVibeScreen = ({ navigation, route }: Props) => {
 
   const queryClient = useQueryClient();
 
+  const saveSeedQueryData = useCallback(
+    (errorCallBack?: () => void) => {
+      const selectedVibeSeeds =
+        vibeSeedsSectionRef.current?.getSelectedSeeds() as Map<
+          number,
+          MemeSeed
+        >;
+      if (selectedVibeSeeds.size < 3) {
+        RNToast.show({
+          text1: 'Please select at least 3 topics',
+          type: 'error',
+          position: 'bottom',
+        });
+        if (errorCallBack) errorCallBack();
+        return;
+      }
+      if (navigation.canGoBack()) {
+        if (isPreferenceChanged) {
+          if (route.params.vibeSeed) {
+            const seed = vibeSeeds.filter(
+              (vibeSeed) => vibeSeed.serverName === route.params.vibeSeed
+            )[0];
+
+            if (!seed.isFollowed) {
+              if (route.params.removedSeed) route.params.removedSeed();
+            }
+          }
+          queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
+          queryClient.invalidateQueries({
+            queryKey: QueryKeyGenerator.SwipeableMemes(),
+          });
+        }
+      }
+    },
+    [isPreferenceChanged, navigation, queryClient, route.params, vibeSeeds]
+  );
+
   const navigateToPreviousScreen = () => {
-    const selectedVibeSeeds =
-      vibeSeedsSectionRef.current?.getSelectedSeeds() as Map<number, MemeSeed>;
-    if (selectedVibeSeeds.size < 3) {
-      RNToast.show({
-        text1: 'Please select at least 3 topics',
-        type: 'error',
-        position: 'bottom',
-      });
-      return;
-    }
     if (navigation.canGoBack()) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MemeVibe,
@@ -68,21 +95,6 @@ const MemeVibeScreen = ({ navigation, route }: Props) => {
           isPreferenceChanged,
         },
       });
-      if (isPreferenceChanged) {
-        if (route.params.vibeSeed) {
-          const seed = vibeSeeds.filter(
-            (vibeSeed) => vibeSeed.serverName === route.params.vibeSeed
-          )[0];
-
-          if (!seed.isFollowed) {
-            if (route.params.removedSeed) route.params.removedSeed();
-          }
-        }
-        queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
-        queryClient.invalidateQueries({
-          queryKey: QueryKeyGenerator.SwipeableMemes(),
-        });
-      }
       navigation.goBack();
     }
   };
@@ -100,6 +112,21 @@ const MemeVibeScreen = ({ navigation, route }: Props) => {
       }, 600);
     }
   }, [route.params, vibeSeeds]);
+
+  useEffect(() => {
+    const removeListener = navigation.addListener('beforeRemove', (event) => {
+      if (
+        event.data.action.type === 'POP' ||
+        event.data.action.type === 'GO_BACK'
+      ) {
+        saveSeedQueryData(() => event.preventDefault());
+      }
+    });
+    return () => {
+      // remove the listener
+      removeListener();
+    };
+  }, [navigation, saveSeedQueryData]);
 
   return (
     <ToastProvider toastComponent={Toast}>
