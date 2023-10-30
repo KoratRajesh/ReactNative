@@ -126,14 +126,13 @@ const ReportPostBottomSheet = ({
         <EditMemeVibeSheet
           onPressReportAnyway={() => submitHandler(true)}
           onPressEditVibe={() => {
+            closeSheet();
+            // dangerSheetRef.current?.dismiss()
             setTimeout(() => {
               navigation.navigate('MemePreferences', {
                 vibeSeed: reportableTag,
                 removedSeed: () => {
                   dangerSheetRef.current?.dismiss();
-                  setTimeout(() => {
-                    closeSheet();
-                  }, 500);
                 },
               });
             }, 200);
