@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   createNativeStackNavigator,
   NativeStackScreenProps,
@@ -5,6 +6,9 @@ import {
 import firestore from '@react-native-firebase/firestore';
 import Toast from 'react-native-toast-message';
 import { setCustomUserId } from 'react-native-clarity';
+import { initialize } from 'react-native-clarity';
+import messaging from '@react-native-firebase/messaging';
+
 import {
   AllChatsScreen,
   ArchivedChatsScreen,
@@ -20,7 +24,6 @@ import {
   InviteFlowScreen,
   UGCScreen,
   SharedScreen,
-  // MatchRizzScreen,
   PersonalSettingsScreen,
   OtherTGLocationsScreen,
   LocationBlockerScreen,
@@ -28,8 +31,7 @@ import {
   ComplimentScreen,
   FAQScreen,
 } from './screens';
-import { initialize } from 'react-native-clarity';
-import messaging from '@react-native-firebase/messaging';
+
 import { ToastProvider, useDatabase, useQueryClient } from '@providers';
 import {
   finishTransaction,
@@ -45,7 +47,6 @@ import * as RNUxcam from 'react-native-ux-cam';
 import navigatorOptions from '../navigatorOptions';
 
 import type { ItemType, PostOnboardingFlowStackParamList } from './types';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   InterventionQueryData,
   useAuth,
@@ -87,6 +88,7 @@ import {
   EditArtistPreferencesScreen,
   EditWatchlistPreferencesScreen,
 } from './screens/UserProfile/screens';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 // import { setUserIdentifier } from 'react-native-embrace';
 
 // import { MatchProfile } from '@api/v3/matches/types';
@@ -449,6 +451,40 @@ const PostOnboardingFlow = () => {
       endConnection();
     };
   }, [handlePendingPurchases]);
+
+  useEffect(() => {
+    const yayPressed = primitiveStorage.getBoolean(
+      MetaInfoStorageKeys.YayPressedRecently
+    );
+
+    if (config?.appKilledAfterYay && yayPressed) {
+      setTimeout(() => {
+        client.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showRatingReferralPrompt: true,
+            };
+          }
+        );
+      }, 20 * 1000);
+      client.setQueryData(QueryKeyGenerator.InitData(), (data: InitData) => {
+        return {
+          ...data,
+          userAppConfig: {
+            ...data.userAppConfig,
+            appKilledAfterYay: false,
+          },
+        };
+      });
+
+      // Clear relevant storage keys
+      primitiveStorage.delete(MetaInfoStorageKeys.YayPressedRecently);
+      primitiveStorage.delete(MetaInfoStorageKeys.YayPressTime);
+      primitiveStorage.delete(MetaInfoStorageKeys.YayBackgroundTimestamp);
+    }
+  }, [client, config?.appKilledAfterYay]);
 
   useEffect(() => {
     NotificationHandler({

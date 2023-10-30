@@ -236,6 +236,15 @@ const HomeScreen = ({ navigation }: Props) => {
         item_type: 'SUPERVIBE',
         showModal: true,
       }));
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showRatingReferralPrompt: false,
+          };
+        }
+      );
     }
   }, [client, interventionData]);
 

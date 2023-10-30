@@ -26,7 +26,6 @@ import {
   useWelcomeApiQuery,
 } from './metaData';
 import { useFetchAvailableItems, useFetchProducts } from './products';
-import useAppStatus from './useAppStatus';
 import { type InterventionQueryData } from './useInterventionData';
 
 // import { initialize } from 'react-native-embrace';
@@ -202,10 +201,7 @@ const useInit = () => {
     return unsubscribeEverything;
   }, [appOpenMutate, mutate]);
 
-  const appState = useAppStatus();
-
   useEffect(() => {
-    console.log({ appState });
     const updateQueryData = async () => {
       await new Promise((resolve) => setTimeout(resolve, 20 * 1000)); // 20 seconds delay
 
@@ -252,12 +248,8 @@ const useInit = () => {
             const backgroundTime = parseInt(yayBackgroundTimestamp, 10); // Parse as integer (milliseconds)
             const currentTime = new Date().getTime(); // Use milliseconds
             const timeInBackground = currentTime - backgroundTime;
-
-            if (appState == 'unknown') {
-              updateQueryData();
-            }
             // Check if it's resuming from the background and 5 minutes have passed
-            if (timeInBackground > 5 * 60 * 1000) {
+            if (timeInBackground > 0.5 * 60 * 1000) {
               updateQueryData();
             }
           }
@@ -271,7 +263,7 @@ const useInit = () => {
       appStateSubscription.remove();
     };
     return unsubscribeEverything;
-  }, [appState, client]);
+  }, [client]);
 
   useEffect(() => {
     AppState.addEventListener('change', (e) => console.log({ e }));
