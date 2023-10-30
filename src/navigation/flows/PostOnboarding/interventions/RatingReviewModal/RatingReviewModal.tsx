@@ -92,23 +92,13 @@ const RatingReviewModal = ({
       const yayPressed = primitiveStorage.getBoolean(
         MetaInfoStorageKeys.YayPressedRecently
       );
-      console.log({ yayPressed });
-      // if(!yayPressed){
-      primitiveStorage.set(MetaInfoStorageKeys.YayPressedRecently, true);
-      primitiveStorage.set(
-        MetaInfoStorageKeys.YayPressTime,
-        new Date().toString()
-      );
-      setTimeout(() => {
-        console.log(
-          new Date(
-            primitiveStorage.getString(
-              MetaInfoStorageKeys.YayPressTime
-            ) as string
-          ).getTime()
+      if (!yayPressed) {
+        primitiveStorage.set(MetaInfoStorageKeys.YayPressedRecently, true);
+        primitiveStorage.set(
+          MetaInfoStorageKeys.YayPressTime,
+          new Date().toString()
         );
-      }, 100);
-      // }
+      }
 
       InAppReview.RequestInAppReview()
         .then(() => {

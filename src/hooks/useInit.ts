@@ -176,7 +176,15 @@ const useInit = () => {
               // const timeSinceYay = currentTime - lastYayTime;
               const timeInBackground = currentTime - backgroundTime;
               if (timeInBackground / 1000 > 5 * 60) {
-                // show referral bottom sheet
+                setTimeout(() => {
+                  // TODO: show referral bottom sheet
+                }, 20 * 1000);
+
+                primitiveStorage.delete(MetaInfoStorageKeys.YayPressedRecently);
+                primitiveStorage.delete(MetaInfoStorageKeys.YayPressTime);
+                primitiveStorage.delete(
+                  MetaInfoStorageKeys.YayBackgroundTimestamp
+                );
               }
             }
           }
