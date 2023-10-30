@@ -2,7 +2,6 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
   TnCScreen,
-  SearchTagScreen,
   MemeProfileScreen,
   CategoryTagsScreen,
   SpecificSeedsScreen,
@@ -31,12 +30,6 @@ const UGCScreen = () => {
       <UGCScreenStack.Screen
         component={SpecificSeedsScreen}
         name="SpecificSeeds"
-      />
-
-      <UGCScreenStack.Screen
-        component={SearchTagScreen}
-        name="SearchTag"
-        options={{ animation: 'fade_from_bottom' }}
       />
       <UGCScreenStack.Screen
         component={MemeProfileScreen}
