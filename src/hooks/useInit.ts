@@ -25,7 +25,6 @@ import {
   useWelcomeApiMutation,
   useWelcomeApiQuery,
 } from './metaData';
-import { useFetchUgcTags } from './ugc';
 import { useFetchAvailableItems, useFetchProducts } from './products';
 import useAppStatus from './useAppStatus';
 import { type InterventionQueryData } from './useInterventionData';
@@ -52,7 +51,6 @@ const useInit = () => {
 
   const { mutate } = useWelcomeApiMutation({});
   const { mutate: appOpenMutate } = useAppOpenAttributionMutation({});
-  useFetchUgcTags();
   useFetchProducts();
   useFetchAvailableItems();
   useWelcomeApiQuery();
