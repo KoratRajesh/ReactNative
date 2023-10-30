@@ -68,6 +68,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     onSuccess: () => {
       refetchMemes();
       const routes = navigation.getState().routes.map((route) => route.name);
+      setUploadModalVisible(false);
       if (routes.includes('MemeProfile')) {
         navigation.goBack();
       } else {
@@ -338,7 +339,10 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
 
   return (
     <BottomSheetProvider>
-      <ScreenFrame colors={[colors.white, colors.white]}>
+      <ScreenFrame
+        colors={[colors.white, colors.white]}
+        screenName="UGC Tagging"
+      >
         <View style={[styles.wrapper, wrapperStyles]}>
           <Header />
           <ScrollView

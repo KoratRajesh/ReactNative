@@ -32,7 +32,8 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignSelf: 'center',
-    elevation: 6,
+    backgroundColor: colors.white,
+    elevation: 5,
     shadowColor: colors.black,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.15,
