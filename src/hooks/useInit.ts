@@ -163,17 +163,12 @@ const useInit = () => {
               );
             }
             if (status === 'active') {
-              const yayPressTime = primitiveStorage.getString(
-                MetaInfoStorageKeys.YayPressTime
-              );
               const yayBackgroundTimestamp = primitiveStorage.getString(
                 MetaInfoStorageKeys.YayBackgroundTimestamp
               );
-              if (!yayPressTime || !yayBackgroundTimestamp) return;
-              // const lastYayTime = new Date(yayPressTime).getTime();
+              if (!yayBackgroundTimestamp) return;
               const backgroundTime = new Date(yayBackgroundTimestamp).getTime();
               const currentTime = new Date().getTime();
-              // const timeSinceYay = currentTime - lastYayTime;
               const timeInBackground = currentTime - backgroundTime;
               if (timeInBackground / 1000 > 5 * 60) {
                 setTimeout(() => {
