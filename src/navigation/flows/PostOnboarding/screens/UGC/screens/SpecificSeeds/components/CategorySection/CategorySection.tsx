@@ -77,7 +77,7 @@ const CategorySection = ({ categoryId }: Props) => {
       const sameItem = selectedSeedsCount.find(
         (item) => item.name === seed.name
       );
-      if (sameItem) {
+      if (sameItem && sameItem.categoryId !== categoryId) {
         Toast.show({
           type: 'warningToast',
           text1: 'You have already selected this tag',
