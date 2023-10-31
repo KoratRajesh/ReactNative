@@ -7,14 +7,21 @@ import { FlatList } from 'react-native-gesture-handler';
 
 import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
 
-import { useSearchTagsQuery } from '@hooks';
+import {
+  TagMemeItemData,
+  useMemeTaggingData,
+  useSearchTagsQuery,
+} from '@hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { getSelectedSeedsV2 } from '../../../../utils';
+import Toast from 'react-native-toast-message';
 
 const SearchTagSheet = ({ onAdd, categoryId, searchType }: Props) => {
+  const { data: memeTaggingData } = useMemeTaggingData();
   const [searchTerm, setSearchTerm] = useState('');
   const isSearchTermNotEmpty = searchTerm.length > 0;
   let placeholder = '';
@@ -89,6 +96,17 @@ const SearchTagSheet = ({ onAdd, categoryId, searchType }: Props) => {
             keyboardShouldPersistTaps="handled"
             renderItem={({ item }) => {
               const addMediaItemAndCloseMenu = () => {
+                const groups = getSelectedSeedsV2(
+                  memeTaggingData?.currentMeme as TagMemeItemData
+                );
+                const namesOfGroups = groups.map((group) => group.name);
+                if (namesOfGroups.includes(item.name)) {
+                  Toast.show({
+                    type: 'warningToast',
+                    text1: 'You have already selected this tag',
+                  });
+                  return;
+                }
                 onAdd(transformItemToCamelcase(item));
                 searchBarRef.current?.clear();
               };

@@ -249,7 +249,7 @@ const useInit = () => {
             const currentTime = new Date().getTime(); // Use milliseconds
             const timeInBackground = currentTime - backgroundTime;
             // Check if it's resuming from the background and 5 minutes have passed
-            if (timeInBackground > 0.5 * 60 * 1000) {
+            if (timeInBackground > 5 * 60 * 1000) {
               updateQueryData();
             }
           }
@@ -264,10 +264,6 @@ const useInit = () => {
     };
     return unsubscribeEverything;
   }, [client]);
-
-  useEffect(() => {
-    AppState.addEventListener('change', (e) => console.log({ e }));
-  }, []);
 
   return isCriticalInitCompleted;
 };

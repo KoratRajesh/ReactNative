@@ -40,6 +40,7 @@ import SearchTagSheet from '../SearchTagSheet';
 import { useNavigation } from '@react-navigation/native';
 import { SpecificSeedsNavigationProp } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import uniqueArray from '../../../../utils/uniqueArray';
 
 const CategorySection = ({ categoryId }: Props) => {
   const categorySnapshot = useRef<LocalCategory>();
@@ -48,20 +49,14 @@ const CategorySection = ({ categoryId }: Props) => {
     select: (data) => data.categories.seeds,
   });
   const category = useMemo(() => {
-    const categoriesCopy = allCategories.slice();
-
-    const category = categoriesCopy.filter((item) => item.id == categoryId)[0];
-
+    const category = allCategories.filter((item) => item.id == categoryId)[0];
     const extraTags =
       memeTaggingData?.currentMeme?.categories.get(categoryId)?.groups;
     if (!extraTags) return category;
-
     const extraGroups = Array.from(extraTags?.values());
-    const mergedArray = category.groups.concat(
-      extraGroups.filter((item) => !category.groups.includes(item))
-    );
-
-    return { ...category, groups: mergedArray };
+    const mergedArray = uniqueArray(category.groups, extraGroups);
+    category.groups = mergedArray;
+    return category;
   }, [allCategories, categoryId, memeTaggingData?.currentMeme?.categories]);
 
   const queryClient = useQueryClient();
@@ -73,9 +68,8 @@ const CategorySection = ({ categoryId }: Props) => {
     if (!memeTaggingData) return [];
     return getSelectedSeedsV2(memeTaggingData.currentMeme);
   }, [memeTaggingData]);
-
   const newOnPress = useCallback(
-    (seed: Group) => {
+    (seed: Group, fromSearch: boolean) => {
       if (!memeTaggingData) return;
       const category = memeTaggingData.currentMeme.categories.get(categoryId);
       if (!category) return;
@@ -90,6 +84,8 @@ const CategorySection = ({ categoryId }: Props) => {
         ...category,
         groups: new Map(category.groups), // Clone the groups map
       };
+      const updatedSeed = seed;
+      updatedSeed['fromSearch'] = fromSearch;
 
       if (!isSelected) {
         updatedCategory.groups.set(seed.id, seed);
@@ -128,15 +124,7 @@ const CategorySection = ({ categoryId }: Props) => {
   );
 
   const onSearchSeed = (item: Group) => {
-    // const groups = getSelectedSeedsV2(
-    //   memeTaggingData?.currentMeme as TagMemeItemData
-    // );
-    // const namesOfGroups = groups.map((group) => group.name);
-    // if (namesOfGroups.includes(item.name)) {
-    //   searchTagRef.current?.dismiss();
-    //   return;
-    // }
-    newOnPress(item);
+    newOnPress(item, true);
     searchTagRef.current?.dismiss();
   };
 
@@ -235,7 +223,7 @@ const CategorySection = ({ categoryId }: Props) => {
         key={tag.id}
         isSelected={groupsMap.has(tag.id)}
         label={tag.name}
-        onPress={() => newOnPress(tag)}
+        onPress={() => newOnPress(tag, false)}
       />
     );
   });

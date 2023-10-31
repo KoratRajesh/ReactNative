@@ -56,3 +56,4 @@ const useFetchAllUgcTags = <T = QueryData>({
 };
 
 export default useFetchAllUgcTags;
+export { QueryData as AllUgcTagsData };
