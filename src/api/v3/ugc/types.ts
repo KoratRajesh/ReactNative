@@ -43,6 +43,7 @@ export interface GroupRaw {
   is_selected?: boolean;
   categoryId: number;
   fromSearch?: boolean;
+  memeId?: number;
 }
 export type CommonTagsRaw = {
   header: string;
