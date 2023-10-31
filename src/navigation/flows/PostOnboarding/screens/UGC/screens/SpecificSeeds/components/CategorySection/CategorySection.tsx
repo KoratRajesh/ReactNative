@@ -74,9 +74,15 @@ const CategorySection = ({ categoryId }: Props) => {
       const category = memeTaggingData.currentMeme.categories.get(categoryId);
       if (!category) return;
       const isSelected = category.groups.has(seed.id);
+
+      if (selectedSeedsCount.length >= 3 && !isSelected) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        return;
+      }
       const sameItem = selectedSeedsCount.find(
         (item) => item.name === seed.name
       );
+
       if (sameItem && sameItem.categoryId !== categoryId) {
         Toast.show({
           type: 'warningToast',
@@ -84,11 +90,6 @@ const CategorySection = ({ categoryId }: Props) => {
         });
         return;
       }
-      if (selectedSeedsCount.length >= 3 && !isSelected) {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-        return;
-      }
-
       // Clone the category object and update the groups
       const updatedCategory = {
         ...category,
