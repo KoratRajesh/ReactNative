@@ -49,7 +49,7 @@ import Toast from 'react-native-toast-message';
 
 import type { Props } from './types';
 import type { InitData, MemeSwipeableItem } from '@types';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
 
 import {
@@ -315,9 +315,14 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         eventType: EventEnum.ForceUpdate,
         eventName: 'Appeared',
       });
+      queryClient.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
+        return {
+          playVideo: false,
+        };
+      });
       forceUpdateRef.current?.present();
     }
-  }, [forceUpdate]);
+  }, [forceUpdate, queryClient]);
 
   useEffect(() => {
     if (user?.shouldForceVerify) {
@@ -476,12 +481,17 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     });
   };
 
-  const onPressReport = () => {
+  const onPressReport = useCallback(() => {
     memeOptionsSheetRef.current?.close();
     setTimeout(() => {
+      queryClient.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
+        return {
+          playVideo: false,
+        };
+      });
       reportOptionsSheetRef.current?.present();
     }, 600);
-  };
+  }, [queryClient]);
 
   useEffect(() => {
     AnalyticsManager.registerScreen('Feed Screen');
