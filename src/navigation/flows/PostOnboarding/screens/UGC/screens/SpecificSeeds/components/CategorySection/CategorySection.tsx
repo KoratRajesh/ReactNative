@@ -74,6 +74,16 @@ const CategorySection = ({ categoryId }: Props) => {
       const category = memeTaggingData.currentMeme.categories.get(categoryId);
       if (!category) return;
       const isSelected = category.groups.has(seed.id);
+      const sameItem = selectedSeedsCount.find(
+        (item) => item.name === seed.name
+      );
+      if (sameItem) {
+        Toast.show({
+          type: 'warningToast',
+          text1: 'You have already selected this tag',
+        });
+        return;
+      }
       if (selectedSeedsCount.length >= 3 && !isSelected) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         return;
@@ -120,7 +130,7 @@ const CategorySection = ({ categoryId }: Props) => {
         }
       );
     },
-    [categoryId, memeTaggingData, queryClient, selectedSeedsCount.length]
+    [categoryId, memeTaggingData, queryClient, selectedSeedsCount]
   );
 
   const onSearchSeed = (item: Group) => {
