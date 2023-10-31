@@ -78,23 +78,6 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
           navigation.replace('MemeProfile', { canGoBack: false });
         }
       }, 1000);
-      queryClient.setQueryData(
-        QueryKeyGenerator.AllUgcTags(),
-        (prev: AllUgcTagsData) => {
-          const updatedSeeds = prev.categories.seeds.map((seed) => ({
-            ...seed,
-            groups: seed.groups.filter((group) => !group.fromSearch),
-          }));
-
-          return {
-            ...prev,
-            categories: {
-              ...prev.categories,
-              seeds: updatedSeeds,
-            },
-          };
-        }
-      );
     },
   });
 
@@ -354,6 +337,23 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
           exact: true,
           queryKey: QueryKeyGenerator.MemeTaggingData(),
         });
+        queryClient.setQueryData(
+          QueryKeyGenerator.AllUgcTags(),
+          (prev: AllUgcTagsData) => {
+            const updatedSeeds = prev.categories.seeds.map((seed) => ({
+              ...seed,
+              groups: seed.groups.filter((group) => !group.fromSearch),
+            }));
+
+            return {
+              ...prev,
+              categories: {
+                ...prev.categories,
+                seeds: updatedSeeds,
+              },
+            };
+          }
+        );
       }
     });
   }, [navigation, queryClient]);

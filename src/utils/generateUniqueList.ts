@@ -1,6 +1,4 @@
-import { Group } from '@api/v3/ugc/types';
-
-function uniqueArray(arr1: Group[], arr2: Group[]): Group[] {
+const generateUniqueList = <T>(arr1: T[], arr2: T[]): T[] => {
   // Combine the two arrays
   const combinedArray = arr1.concat(arr2);
 
@@ -8,9 +6,9 @@ function uniqueArray(arr1: Group[], arr2: Group[]): Group[] {
   const uniqueSet = new Set(combinedArray);
 
   // Convert the Set back to an array
-  const uniqueArray = [...uniqueSet];
+  const uniqueList = [...uniqueSet];
 
-  return uniqueArray;
-}
+  return uniqueList;
+};
 
-export default uniqueArray;
+export default generateUniqueList;
