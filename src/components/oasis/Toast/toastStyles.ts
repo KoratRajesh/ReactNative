@@ -83,12 +83,11 @@ const styles = StyleSheet.create({
   warningWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-
     backgroundColor: colors.white,
     borderRadius: borderRadii.sm,
+    elevation: 5,
     flexDirection: 'row',
     gap: dimensions[3],
-
     marginHorizontal: dimensions[4],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[3],

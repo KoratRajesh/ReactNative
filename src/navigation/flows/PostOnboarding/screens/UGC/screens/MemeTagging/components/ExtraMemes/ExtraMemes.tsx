@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import { Pressable, View, Image } from 'react-native';
+import { Pressable, View, Image, Platform } from 'react-native';
 import Animated from 'react-native-reanimated';
 import FastImage from 'react-native-fast-image';
 import { ResizeMode, Video } from 'expo-av';
@@ -61,6 +61,10 @@ const ExtraMemes = ({ onAddPress }: Props) => {
     borderColor: colors.steelBlue,
     borderWidth: 2,
   };
+  const unselectedMemeStyles = {
+    borderColor: colors.chillGrey2,
+    borderWidth: 2.2,
+  };
 
   const selectedMemes = useMemo(() => {
     if (data) {
@@ -82,19 +86,29 @@ const ExtraMemes = ({ onAddPress }: Props) => {
           styles.imageView,
           data?.currentMeme.identifier === image.identifier
             ? selectedMemeStyles
-            : null,
+            : unselectedMemeStyles,
         ]}
         onPress={() => setCurrentMeme(image)}
       >
         <Show
           when={image.local.mime === 'video/mp4'}
           fallback={
-            <Image
-              blurRadius={isValid ? 75 : 0}
-              resizeMode="cover"
-              source={{ uri: image.local.path }}
-              style={styles.image}
-            />
+            <>
+              <Show when={Platform.OS == 'ios'}>
+                <Image
+                  blurRadius={45}
+                  resizeMode="cover"
+                  source={{ uri: image.local.path }}
+                  style={styles.imageBlur}
+                />
+              </Show>
+              <Image
+                blurRadius={isValid ? 10 : 0}
+                resizeMode="contain"
+                source={{ uri: image.local.path }}
+                style={styles.image}
+              />
+            </>
           }
         >
           <VideoContent
@@ -120,10 +134,12 @@ const ExtraMemes = ({ onAddPress }: Props) => {
     return <View />;
   }
   return (
-    <>
-      <View style={{ height: 2, opacity: 0.2 }}>
-        <BlurView />
-      </View>
+    <View style={styles.shadowWrapper}>
+      <Show when={Platform.OS == 'android'}>
+        <View style={{ height: 2, opacity: 0.08 }}>
+          <BlurView />
+        </View>
+      </Show>
       <View style={styles.container}>
         {renderedExtraMemes}
         <Show when={data ? data.ugcMemes.size < 4 : false}>
@@ -132,7 +148,7 @@ const ExtraMemes = ({ onAddPress }: Props) => {
           </AnimatedPressable>
         </Show>
       </View>
-    </>
+    </View>
   );
 };
 

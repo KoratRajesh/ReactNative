@@ -1,4 +1,4 @@
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -12,7 +12,6 @@ const styles = StyleSheet.create({
     width: 0,
   },
   emptyBar: {
-    backgroundColor: colors.white,
     borderRadius: borderRadii.lg,
     borderWidth: borderWidths.normal,
     height: '100%',

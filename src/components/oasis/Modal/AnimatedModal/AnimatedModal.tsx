@@ -7,6 +7,7 @@ import {
   PanResponder,
   View,
   Pressable,
+  Image,
 } from 'react-native';
 import { AnimatedModalRef, Props } from './types';
 import FastImage from 'react-native-fast-image';
@@ -104,7 +105,17 @@ const AnimatedModal = forwardRef<AnimatedModalRef, Props>(
               },
             ]}
           >
-            <FastImage source={{ uri }} style={styles.image} />
+            <Image
+              blurRadius={75}
+              resizeMode="cover"
+              source={{ uri }}
+              style={[styles.image, { position: 'absolute' }]}
+            />
+            <FastImage
+              resizeMode="contain"
+              source={{ uri }}
+              style={styles.image}
+            />
           </Animated.View>
         </View>
       </Modal>

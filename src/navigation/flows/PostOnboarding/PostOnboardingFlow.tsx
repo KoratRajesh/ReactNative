@@ -930,7 +930,11 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={MemePreferencesScreen}
             name="MemePreferences"
-            options={{ animation: 'slide_from_bottom', animationDuration: 300 }}
+            options={{
+              animation: 'slide_from_bottom',
+              animationDuration: 300,
+              gestureEnabled: Platform.OS == 'android',
+            }}
           />
           <PostOnboardingFlowStack.Screen
             component={SettingsScreen}
