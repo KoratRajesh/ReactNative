@@ -128,6 +128,14 @@ const CategorySection = ({ categoryId }: Props) => {
   );
 
   const onSearchSeed = (item: Group) => {
+    // const groups = getSelectedSeedsV2(
+    //   memeTaggingData?.currentMeme as TagMemeItemData
+    // );
+    // const namesOfGroups = groups.map((group) => group.name);
+    // if (namesOfGroups.includes(item.name)) {
+    //   searchTagRef.current?.dismiss();
+    //   return;
+    // }
     newOnPress(item);
     searchTagRef.current?.dismiss();
   };

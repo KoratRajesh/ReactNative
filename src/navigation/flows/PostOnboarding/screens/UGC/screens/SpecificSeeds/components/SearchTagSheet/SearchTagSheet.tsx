@@ -10,7 +10,7 @@ import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
 import { useSearchTagsQuery } from '@hooks';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 
 import type { Props } from './types';
 
@@ -81,15 +81,7 @@ const SearchTagSheet = ({ onAdd, categoryId, searchType }: Props) => {
         onFocus={focusHandler}
       />
       <Show when={isSearchResultsVisible}>
-        <View
-          style={{
-            maxHeight: 248,
-            paddingVertical: dimensions[1],
-            borderColor: colors.onyx,
-            borderWidth: 1.2,
-            borderRadius: 12,
-          }}
-        >
+        <View style={styles.searchResults}>
           <FlatList
             ItemSeparatorComponent={Divider}
             contentContainerStyle={styles.searchMenuList}
