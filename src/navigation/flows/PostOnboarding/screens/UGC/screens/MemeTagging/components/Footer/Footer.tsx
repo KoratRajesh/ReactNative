@@ -24,11 +24,6 @@ const Footer = ({ isLoading, onPressUpload }: Props) => {
     const validityArray = [...memeTaaggingData.ugcMemes.values()].map(
       (meme) => {
         const selectedCategpryLength = getSelectedSeedsV2(meme).length;
-        console.log(
-          meme.languages.size,
-          meme.miscTags.size,
-          selectedCategpryLength
-        );
         const isValid =
           meme.languages.size >= langMin &&
           meme.miscTags.size >= miscMin &&
@@ -36,7 +31,6 @@ const Footer = ({ isLoading, onPressUpload }: Props) => {
         return isValid;
       }
     );
-    console.log(validityArray);
     return !validityArray.includes(false);
   };
 

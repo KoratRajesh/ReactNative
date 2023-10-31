@@ -19,8 +19,8 @@ const colorSchemes = {
     contentColor: colors.black,
   },
   paleBlue: {
-    backgroundColor: colors.paleBlue,
-    borderColor: 'rgba(15, 94, 146, 0.1)',
+    backgroundColor: colors.blueL5,
+    borderColor: colors.paleBlue,
     contentColor: colors.blueTypo,
   },
   steelBlue: {

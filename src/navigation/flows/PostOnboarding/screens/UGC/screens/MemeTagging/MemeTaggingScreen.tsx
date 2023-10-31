@@ -367,9 +367,9 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         <View style={[styles.wrapper, wrapperStyles]}>
           <Header />
           <ScrollView
+            showsVerticalScrollIndicator
             bounces={false}
             contentContainerStyle={{ paddingBottom: 30 }}
-            showsVerticalScrollIndicator={false}
           >
             <TopMeme crossButtonPress={crossButtonPress} />
             <View style={styles.tagsWrapper}>
@@ -406,7 +406,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
           }}
         />
       </BottomSheet>
-      <Modal transparent visible={uploadModalVisible}>
+      <Modal transparent visible={!uploadModalVisible}>
         <UploadModal progress={uploadProgress} />
       </Modal>
     </BottomSheetProvider>

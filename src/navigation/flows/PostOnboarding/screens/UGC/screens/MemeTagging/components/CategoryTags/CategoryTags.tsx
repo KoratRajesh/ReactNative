@@ -112,6 +112,7 @@ const CategoryTags = () => {
   const selectedCategoryNames = useMemo(() => {
     if (!currentMeme) return '';
     return Array.from(currentMeme?.categories.values())
+      .filter((category) => category.groups.size > 0)
       .map((category) => category.name)
       .join(', ');
   }, [currentMeme]);

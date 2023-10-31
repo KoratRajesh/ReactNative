@@ -1,5 +1,5 @@
 import { colors, dimensions } from '@foundation';
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   addTile: {
@@ -19,9 +19,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[5],
   },
   image: {
-    backgroundColor: colors.black,
-    borderRadius: dimensions[2],
-    flex: 1, // opacity: 0.5,
+    borderRadius: 6,
+    flex: 1,
+  },
+  imageBlur: {
+    aspectRatio: 1,
+    borderRadius: 6,
+    position: 'absolute',
+    width: '100%',
   },
   imageView: {
     aspectRatio: 1,
@@ -29,12 +34,21 @@ const styles = StyleSheet.create({
     marginRight: dimensions[4],
     width: dimensions[15],
   },
+  shadowWrapper: {
+    backgroundColor: colors.white,
+    elevation: 25,
+    shadowColor: colors.black,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.12,
+    shadowRadius: 4,
+    width: Dimensions.get('screen').width,
+  },
   tick: {
     aspectRatio: 1,
     height: dimensions[5],
-    left: dimensions[5],
+    left: 18,
     position: 'absolute',
-    top: dimensions[5],
+    top: 18,
   },
 });
 
