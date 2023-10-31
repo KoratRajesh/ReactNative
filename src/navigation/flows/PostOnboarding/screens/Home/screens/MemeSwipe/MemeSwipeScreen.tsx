@@ -315,14 +315,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         eventType: EventEnum.ForceUpdate,
         eventName: 'Appeared',
       });
-      queryClient.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
-        return {
-          playVideo: false,
-        };
-      });
+
       forceUpdateRef.current?.present();
     }
-  }, [forceUpdate, queryClient]);
+  }, [forceUpdate]);
 
   useEffect(() => {
     if (user?.shouldForceVerify) {
@@ -574,7 +570,16 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
           />
         </MemeShareSheetProvider>
       </BottomSheet>
-      <BottomSheet ref={reportOptionsSheetRef}>
+      <BottomSheet
+        ref={reportOptionsSheetRef}
+        onDismiss={() => {
+          queryClient.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
+            return {
+              playVideo: true,
+            };
+          });
+        }}
+      >
         <ReportPostBottomSheet
           closeSheet={() => reportOptionsSheetRef.current?.dismiss()}
           memeTags={currentMeme?.tags}
