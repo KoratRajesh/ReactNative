@@ -13,21 +13,20 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 
 import { useAuth } from './auth';
 
-import { primitiveStorage, StorageKeys } from '@storage';
-import {
-  useWelcomeApiQuery,
-  useFetchUgcTags,
-  useFetchProducts,
-  useFetchAvailableItems,
-  useWelcomeApiMutation,
-  useAppOpenAttributionMutation,
-} from '@hooks';
+import { MetaInfoStorageKeys, primitiveStorage, StorageKeys } from '@storage';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import { getDeviceKey, QueryKeyGenerator } from '@utils';
 
 import { useQueryClient } from '@providers';
 import { getInitData } from '@api';
+import {
+  useAppOpenAttributionMutation,
+  useWelcomeApiMutation,
+  useWelcomeApiQuery,
+} from './metaData';
+import { useFetchAvailableItems, useFetchProducts } from './products';
+import { type InterventionQueryData } from './useInterventionData';
 
 // import { initialize } from 'react-native-embrace';
 
@@ -51,7 +50,6 @@ const useInit = () => {
 
   const { mutate } = useWelcomeApiMutation({});
   const { mutate: appOpenMutate } = useAppOpenAttributionMutation({});
-  useFetchUgcTags();
   useFetchProducts();
   useFetchAvailableItems();
   useWelcomeApiQuery();
@@ -143,19 +141,6 @@ const useInit = () => {
       });
     });
 
-    /**
-     * @desciption Updates React Query's focus manager when app's focus state changes.
-     * @refer {@link https://tanstack.com/query/v4/docs/react-native#refetch-on-app-focus}
-     */
-    const appStateSubscription = AppState.addEventListener(
-      'change',
-      (status) => {
-        if (Platform.OS !== 'web') {
-          focusManager.setFocused(status === 'active');
-        }
-      }
-    );
-
     // Giphy SDK configuration
     GiphySDK.configure({ apiKey: GIPHY_API_KEY });
     appsFlyer.setOneLinkCustomDomains(
@@ -210,12 +195,75 @@ const useInit = () => {
 
     const unsubscribeEverything = () => {
       unsubscribeTokenChange();
-      appStateSubscription.remove();
       AnalyticsManager.stopRecording();
     };
 
     return unsubscribeEverything;
   }, [appOpenMutate, mutate]);
+
+  useEffect(() => {
+    const updateQueryData = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20 * 1000)); // 20 seconds delay
+
+      // Modify the query data using the React Query client
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showRatingReferralPrompt: true,
+          };
+        }
+      );
+
+      // Clear relevant storage keys
+      primitiveStorage.delete(MetaInfoStorageKeys.YayPressedRecently);
+      primitiveStorage.delete(MetaInfoStorageKeys.YayPressTime);
+      primitiveStorage.delete(MetaInfoStorageKeys.YayBackgroundTimestamp);
+    };
+    /**
+     * @desciption Updates React Query's focus manager when app's focus state changes.
+     * @refer {@link https://tanstack.com/query/v4/docs/react-native#refetch-on-app-focus}
+     */
+    const appStateSubscription = AppState.addEventListener(
+      'change',
+      async (status) => {
+        if (Platform.OS == 'web') return;
+        const yayPressed = primitiveStorage.getBoolean(
+          MetaInfoStorageKeys.YayPressedRecently
+        );
+
+        if (status === 'background') {
+          const currentTimestamp = new Date().getTime(); // Use milliseconds
+          primitiveStorage.set(
+            MetaInfoStorageKeys.YayBackgroundTimestamp,
+            currentTimestamp.toString()
+          );
+        } else if (status === 'active') {
+          const yayBackgroundTimestamp = primitiveStorage.getString(
+            MetaInfoStorageKeys.YayBackgroundTimestamp
+          );
+
+          if (yayPressed && yayBackgroundTimestamp) {
+            const backgroundTime = parseInt(yayBackgroundTimestamp, 10); // Parse as integer (milliseconds)
+            const currentTime = new Date().getTime(); // Use milliseconds
+            const timeInBackground = currentTime - backgroundTime;
+            // Check if it's resuming from the background and 5 minutes have passed
+            if (timeInBackground > 5 * 60 * 1000) {
+              updateQueryData();
+            }
+          }
+
+          focusManager.setFocused(status === 'active');
+        }
+      }
+    );
+
+    const unsubscribeEverything = () => {
+      appStateSubscription.remove();
+    };
+    return unsubscribeEverything;
+  }, [client]);
 
   return isCriticalInitCompleted;
 };

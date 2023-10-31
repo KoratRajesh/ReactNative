@@ -44,6 +44,7 @@ import { CommonTags } from '@api/v3/ugc/types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { NewUserMeme, SingleUploadTag } from '@api/v2/ugc/types';
 import { uploadImageToCloudinary } from '@api';
+import { AllUgcTagsData } from '@hooks/ugc/useFetchAllUgcTags';
 
 const emptyTag = {
   header: '',
@@ -66,13 +67,34 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
 
   const { mutateAsync } = useUploadMemeMutation({
     onSuccess: () => {
-      refetchMemes();
-      const routes = navigation.getState().routes.map((route) => route.name);
-      if (routes.includes('MemeProfile')) {
-        navigation.goBack();
-      } else {
-        navigation.replace('MemeProfile', { canGoBack: false });
-      }
+      setUploadModalVisible(false);
+      setTimeout(() => {
+        setIsLoading(false);
+        refetchMemes();
+        const routes = navigation.getState().routes.map((route) => route.name);
+        if (routes.includes('MemeProfile')) {
+          navigation.goBack();
+        } else {
+          navigation.replace('MemeProfile', { canGoBack: false });
+        }
+      }, 1000);
+      queryClient.setQueryData(
+        QueryKeyGenerator.AllUgcTags(),
+        (prev: AllUgcTagsData) => {
+          const updatedSeeds = prev.categories.seeds.map((seed) => ({
+            ...seed,
+            groups: seed.groups.filter((group) => !group.fromSearch),
+          }));
+
+          return {
+            ...prev,
+            categories: {
+              ...prev.categories,
+              seeds: updatedSeeds,
+            },
+          };
+        }
+      );
     },
   });
 
@@ -278,10 +300,10 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         eventName: 'Error popup appeared',
       });
       // Open the bottom sheet or perform error handling
+      setIsLoading(false);
       errorSheetRef.current?.present();
     } finally {
       setUploadModalVisible(false);
-      setIsLoading(false);
       const endTime = performance.now();
       console.log('Total time taken (ms):', endTime - startTime);
     }
@@ -338,7 +360,10 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
 
   return (
     <BottomSheetProvider>
-      <ScreenFrame colors={[colors.white, colors.white]}>
+      <ScreenFrame
+        colors={[colors.white, colors.white]}
+        screenName="UGC Tagging"
+      >
         <View style={[styles.wrapper, wrapperStyles]}>
           <Header />
           <ScrollView

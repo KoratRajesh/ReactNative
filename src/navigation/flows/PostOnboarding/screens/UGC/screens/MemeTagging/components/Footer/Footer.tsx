@@ -23,14 +23,20 @@ const Footer = ({ isLoading, onPressUpload }: Props) => {
     if (!memeTaaggingData) return false;
     const validityArray = [...memeTaaggingData.ugcMemes.values()].map(
       (meme) => {
+        const selectedCategpryLength = getSelectedSeedsV2(meme).length;
+        console.log(
+          meme.languages.size,
+          meme.miscTags.size,
+          selectedCategpryLength
+        );
         const isValid =
           meme.languages.size >= langMin &&
           meme.miscTags.size >= miscMin &&
-          getSelectedSeedsV2(memeTaaggingData.currentMeme).length >=
-            categoryMin;
+          selectedCategpryLength >= categoryMin;
         return isValid;
       }
     );
+    console.log(validityArray);
     return !validityArray.includes(false);
   };
 

@@ -40,6 +40,7 @@ import SearchTagSheet from '../SearchTagSheet';
 import { useNavigation } from '@react-navigation/native';
 import { SpecificSeedsNavigationProp } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import uniqueArray from '../../../../utils/uniqueArray';
 
 const CategorySection = ({ categoryId }: Props) => {
   const categorySnapshot = useRef<LocalCategory>();
@@ -53,12 +54,11 @@ const CategorySection = ({ categoryId }: Props) => {
       memeTaggingData?.currentMeme?.categories.get(categoryId)?.groups;
     if (!extraTags) return category;
     const extraGroups = Array.from(extraTags?.values());
-    const mergedArray = category.groups.concat(
-      extraGroups.filter((item) => !category.groups.includes(item))
-    );
+    const mergedArray = uniqueArray(category.groups, extraGroups);
     category.groups = mergedArray;
     return category;
   }, [allCategories, categoryId, memeTaggingData?.currentMeme?.categories]);
+
   const queryClient = useQueryClient();
   const searchTagRef = useRef<BottomSheetRef>(null);
   const [searchType, setSearchType] = useState<SearchType>('backend');
@@ -68,23 +68,35 @@ const CategorySection = ({ categoryId }: Props) => {
     if (!memeTaggingData) return [];
     return getSelectedSeedsV2(memeTaggingData.currentMeme);
   }, [memeTaggingData]);
-
   const newOnPress = useCallback(
-    (seed: Group) => {
+    (seed: Group, fromSearch: boolean) => {
       if (!memeTaggingData) return;
       const category = memeTaggingData.currentMeme.categories.get(categoryId);
       if (!category) return;
       const isSelected = category.groups.has(seed.id);
+
       if (selectedSeedsCount.length >= 3 && !isSelected) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         return;
       }
+      const sameItem = selectedSeedsCount.find(
+        (item) => item.name === seed.name
+      );
 
+      if (sameItem && sameItem.categoryId !== categoryId) {
+        Toast.show({
+          type: 'warningToast',
+          text1: 'You have already selected this tag',
+        });
+        return;
+      }
       // Clone the category object and update the groups
       const updatedCategory = {
         ...category,
         groups: new Map(category.groups), // Clone the groups map
       };
+      const updatedSeed = seed;
+      updatedSeed['fromSearch'] = fromSearch;
 
       if (!isSelected) {
         updatedCategory.groups.set(seed.id, seed);
@@ -119,11 +131,11 @@ const CategorySection = ({ categoryId }: Props) => {
         }
       );
     },
-    [categoryId, memeTaggingData, queryClient, selectedSeedsCount.length]
+    [categoryId, memeTaggingData, queryClient, selectedSeedsCount]
   );
 
   const onSearchSeed = (item: Group) => {
-    newOnPress(item);
+    newOnPress(item, true);
     searchTagRef.current?.dismiss();
   };
 
@@ -222,7 +234,7 @@ const CategorySection = ({ categoryId }: Props) => {
         key={tag.id}
         isSelected={groupsMap.has(tag.id)}
         label={tag.name}
-        onPress={() => newOnPress(tag)}
+        onPress={() => newOnPress(tag, false)}
       />
     );
   });

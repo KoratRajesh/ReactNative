@@ -42,6 +42,7 @@ export interface GroupRaw {
   type_meta: string;
   is_selected?: boolean;
   categoryId: number;
+  fromSearch?: boolean;
 }
 export type CommonTagsRaw = {
   header: string;

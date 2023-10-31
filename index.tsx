@@ -1,5 +1,5 @@
-import { StrictMode, useEffect } from 'react';
-import { LogBox, StatusBar } from 'react-native';
+import { StrictMode } from 'react';
+import { LogBox } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { registerRootComponent } from 'expo';
 import * as SplashScreen from 'expo-splash-screen';
@@ -8,26 +8,19 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
 import { withIAPContext } from 'react-native-iap';
-import { Navigator } from '@navigation';
-import { Show, Toast as LocalToast, toastConfig } from '@components';
+import { Toast as LocalToast, toastConfig } from '@components';
 
+import App from './src/App';
 import messaging, {
   FirebaseMessagingTypes,
 } from '@react-native-firebase/messaging';
 
 import { DatabaseProvider, QueryProvider, ToastProvider } from '@providers';
 
-import { useInit } from '@hooks';
-
-import { colors } from '@foundation';
-
 import { Database } from '@nozbe/watermelondb';
 import SQLiteAdapter from '@nozbe/watermelondb/adapters/sqlite';
 
 import { migrations, schema, Message, Chatroom } from '@db';
-
-import DeepLinking from '@navigation/DeepLinking';
-
 // Keep the splash screen visible till we hide it...
 SplashScreen.preventAutoHideAsync();
 
@@ -69,30 +62,6 @@ new Database({
     // Post, // ⬅️ You'll add Models to Watermelon here
   ],
 });
-
-const App = () => {
-  const isInitComplete = useInit();
-
-  // Hide the splash screen after the initialization completes.
-  useEffect(() => {
-    if (isInitComplete) {
-      SplashScreen.hideAsync();
-    }
-  }, [isInitComplete]);
-
-  // const { refetch } = useUserDetailsQuery();
-
-  return (
-    <>
-      <StatusBar backgroundColor={colors.transparent} barStyle="dark-content" />
-      <Show when={isInitComplete}>
-        <DeepLinking>
-          <Navigator />
-        </DeepLinking>
-      </Show>
-    </>
-  );
-};
 
 messaging().setBackgroundMessageHandler(
   async (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {

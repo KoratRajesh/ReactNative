@@ -1,17 +1,8 @@
-import { StrictMode, useEffect } from 'react';
+import { useEffect } from 'react';
 import { LogBox, StatusBar } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { registerRootComponent } from 'expo';
 import * as SplashScreen from 'expo-splash-screen';
-import { PortalProvider } from '@gorhom/portal';
-import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import Toast from 'react-native-toast-message';
-import { withIAPContext } from 'react-native-iap';
 import { Navigator } from '@navigation';
-import { Show, Toast as LocalToast, toastConfig } from '@components';
-
-import { DatabaseProvider, QueryProvider, ToastProvider } from '@providers';
+import { Show } from '@components';
 
 import { useInit } from '@hooks';
 
@@ -95,27 +86,4 @@ const App = () => {
   );
 };
 
-const AppWithProviders = () => {
-  return (
-    <QueryProvider>
-      <DatabaseProvider>
-        <SafeAreaProvider>
-          <KeyboardProvider statusBarTranslucent>
-            <PortalProvider>
-              <GestureHandlerRootView style={{ flex: 1 }}>
-                <StrictMode>
-                  <ToastProvider toastComponent={LocalToast}>
-                    <App />
-                    <Toast config={toastConfig} />
-                  </ToastProvider>
-                </StrictMode>
-              </GestureHandlerRootView>
-            </PortalProvider>
-          </KeyboardProvider>
-        </SafeAreaProvider>
-      </DatabaseProvider>
-    </QueryProvider>
-  );
-};
-
-export default registerRootComponent(withIAPContext(AppWithProviders));
+export default App;

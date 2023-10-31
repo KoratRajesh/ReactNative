@@ -18,14 +18,21 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 5,
   },
-
   searchMenuList: {
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[1],
   },
+
   searchMenuWrapper: {
     ...StyleSheet.absoluteFillObject,
     top: dimensions[2],
+  },
+  searchResults: {
+    borderColor: colors.onyx,
+    borderRadius: 12,
+    borderWidth: 1.2,
+    maxHeight: 248,
+    paddingVertical: dimensions[1],
   },
   selectedButton: {
     alignContent: 'center',

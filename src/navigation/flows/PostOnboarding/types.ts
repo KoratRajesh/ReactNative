@@ -11,7 +11,7 @@ import type {
 
 import type { ChatRoom } from '@types';
 import { InviteFlowStackParamList } from './screens/InviteFlow';
-import { ScrollToComponent } from './screens/MatchRizz/types';
+
 import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { UserMoveRegion } from '@api/v2/users/profiles/types';
 import { MatchProfile } from '@api/v3/matches/types';
@@ -42,7 +42,6 @@ const PostOnboardingFlowRoutes = [
   'MatchSuccess',
   'MatchSuggestion',
   'MemePreferences',
-  'MatchRizz',
   'Settings',
   'Shared',
   'UserProfile',
@@ -66,7 +65,6 @@ type ShareableItem = {
   isFromFeed?: boolean;
   screen: string;
 };
-type RizzedFrom = 'schmoozedYou' | 'profileRec';
 
 type PostOnboardingFlowRoute = typeof PostOnboardingFlowRoutes[number];
 type PostOnboardingFlowStackParamList = {
@@ -95,11 +93,6 @@ type PostOnboardingFlowStackParamList = {
   ProfileVerification: NavigatorScreenParams<ProfileVerificationScreenStackParamList>;
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;
   Shared: NavigatorScreenParams<SharedScreenStackParamList>;
-  MatchRizz: {
-    rizzedFrom: RizzedFrom;
-    component: ScrollToComponent;
-    index?: number;
-  };
   Monetization: NavigatorScreenParams<MonetizationFlowStackParamList>;
   SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };
   OtherTGLocations: { userRegion: UserMoveRegion };

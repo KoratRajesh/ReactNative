@@ -5,8 +5,16 @@ import InAppReview from 'react-native-in-app-review';
 import { BaseButton, Chip, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useState } from 'react';
-import { useFetchInitData, useRatingReviewMutation } from '@hooks';
+import {
+  useFetchInitData,
+  useInitDataMutation,
+  useRatingReviewMutation,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { InitData } from '@types';
 
 const RatingReviewModal = ({
   onDismiss,
@@ -22,8 +30,11 @@ const RatingReviewModal = ({
   const [selectedReason, setSelectedReason] = useState<string>('');
 
   const { mutate } = useRatingReviewMutation({});
+  const { mutateAsync } = useInitDataMutation();
 
   const { data: config } = useFetchInitData();
+
+  const client = useQueryClient();
 
   const reasons = config?.ratingReviewOptions.options;
 
@@ -87,6 +98,27 @@ const RatingReviewModal = ({
         eventType: EventEnum.AppReviewFeedback,
         eventName: 'Appeared',
       });
+
+      const yayPressed = primitiveStorage.getBoolean(
+        MetaInfoStorageKeys.YayPressedRecently
+      );
+      mutateAsync({ appKilledAfterYay: true });
+      client.setQueryData(QueryKeyGenerator.InitData(), (data: InitData) => {
+        return {
+          ...data,
+          userAppConfig: {
+            ...data.userAppConfig,
+            appKilledAfterYay: true,
+          },
+        };
+      });
+      if (!yayPressed) {
+        primitiveStorage.set(MetaInfoStorageKeys.YayPressedRecently, true);
+        primitiveStorage.set(
+          MetaInfoStorageKeys.YayPressTime,
+          new Date().toString()
+        );
+      }
 
       InAppReview.RequestInAppReview()
         .then(() => {

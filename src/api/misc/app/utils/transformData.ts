@@ -61,6 +61,7 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      appKilledAfterYay: rawData.user_app_config.appKilledAfterYay ?? false,
       test: rawData.user_app_config.test ?? false,
       ufoLaunched: rawData.user_app_config.ufoLaunched ?? false,
       ugcTncAccepted: rawData.user_app_config.ugcTncAccepted ?? false,
