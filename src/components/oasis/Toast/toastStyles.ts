@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.white,
     borderRadius: borderRadii.sm,
-    elevation: 50,
+    elevation: 5,
     flexDirection: 'row',
     gap: dimensions[3],
     marginHorizontal: dimensions[4],

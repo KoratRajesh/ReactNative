@@ -33,10 +33,11 @@ const styles = StyleSheet.create({
   wrapper: {
     alignSelf: 'center',
     backgroundColor: colors.white,
-    elevation: 5,
+    borderRadius: 12,
+    elevation: 4,
     shadowColor: colors.black,
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.15,
+    shadowOpacity: 0.12,
     shadowRadius: 4,
     width: Dimensions.get('screen').width - 2 * dimensions[5],
   },

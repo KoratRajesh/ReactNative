@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   footerWrapper: {
-    marginTop: dimensions[1.5],
+    // marginTop: dimensions[1.5],
   },
   tagsWrapper: {
     gap: dimensions[6],

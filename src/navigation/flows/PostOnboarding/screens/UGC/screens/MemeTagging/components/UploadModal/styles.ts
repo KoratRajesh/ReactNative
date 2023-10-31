@@ -10,11 +10,12 @@ const styles = StyleSheet.create({
   innerView: {
     alignItems: 'center',
     backgroundColor: colors.white,
-    borderRadius: 20,
+    borderRadius: 16,
     flexDirection: 'row',
     gap: dimensions[3],
     marginTop: dimensions[15],
-    padding: dimensions[3],
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
   lottie: {
     height: 60,

@@ -15,15 +15,17 @@ const UploadModal = ({ progress }: Props) => {
         <AnimatedLottieView
           autoPlay
           loop
-          source={require('@lottie/common/upload.json')}
+          source={require('@lottie/common/uploading_.json')}
           style={styles.lottie}
         />
-        <View style={{ gap: 8, flexDirection: 'column' }}>
+        <View style={{ gap: 8, flexDirection: 'column', flex: 1 }}>
           <StyledText>Publishing to memeverse</StyledText>
           <ProgressBar
+            backgroundColor={colors.paleBlue}
+            borderColor={colors.transparent}
             color={colors.steelBlue}
             progress={progress}
-            variant="sm"
+            variant="xs"
           />
         </View>
       </View>

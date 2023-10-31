@@ -6,6 +6,7 @@ import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { FlatList } from 'react-native-gesture-handler';
 
 import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
+import * as Haptics from 'expo-haptics';
 
 import {
   TagMemeItemData,
@@ -101,6 +102,7 @@ const SearchTagSheet = ({ onAdd, categoryId, searchType }: Props) => {
                 );
                 const namesOfGroups = groups.map((group) => group.name);
                 if (namesOfGroups.includes(item.name)) {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                   Toast.show({
                     type: 'warningToast',
                     text1: 'You have already selected this tag',

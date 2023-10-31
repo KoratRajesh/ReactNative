@@ -14,9 +14,10 @@ const ProgressBarBase = ({
   progress,
   borderColor = colors.black,
   color = colors.lilacPurple,
+  backgroundColor = colors.white,
   variant = 'sm',
 }: ProgressBarBaseProps) => {
-  const emptyBarStyle = { borderColor };
+  const emptyBarStyle = { borderColor, backgroundColor };
   const progressBarStyle = useAnimatedStyle(() => {
     const percentWidth = interpolate(
       progress.value,
@@ -34,7 +35,9 @@ const ProgressBarBase = ({
   });
 
   const height =
-    variant == 'sm'
+    variant == 'xs'
+      ? 6
+      : variant == 'sm'
       ? dimensions[2] + 2 * borderWidths.zero
       : dimensions[2] + 2 * borderWidths.normal;
 
