@@ -415,7 +415,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
           }}
         />
       </BottomSheet>
-      <Modal transparent visible={!uploadModalVisible}>
+      <Modal transparent visible={uploadModalVisible}>
         <UploadModal progress={uploadProgress} />
       </Modal>
     </BottomSheetProvider>

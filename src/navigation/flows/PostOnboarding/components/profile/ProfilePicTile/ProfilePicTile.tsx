@@ -1,12 +1,18 @@
 import { useReducer, useRef, useState } from 'react';
-import { Dimensions, Modal, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { BottomSheet, BottomSheetRef, Show, StyledText } from '@components';
+import {
+  AnimatedModal,
+  BottomSheet,
+  BottomSheetRef,
+  Show,
+  StyledText,
+} from '@components';
+import { colors, dimensions } from '@foundation';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 import {
@@ -95,21 +101,14 @@ const ProfilePicTile = ({
       <Show when={!!compliment}>
         <ComplimentCard compliment={compliment!} />
       </Show>
-      <Modal transparent visible={isModalVisible}>
-        <View style={styles.fullScreenModal}>
-          <Pressable
-            style={styles.backgroundWrapper}
-            onPress={() => setIsModalVisible(false)}
-          />
-          <FastImage
-            source={{ uri: url }}
-            style={{
-              width: Dimensions.get('screen').width,
-              aspectRatio: 3 / 4,
-            }}
-          />
-        </View>
-      </Modal>
+      <Show when={isModalVisible}>
+        <AnimatedModal
+          imageRatio={3 / 4}
+          showBlur={false}
+          uri={url}
+          onClose={() => setIsModalVisible(false)}
+        />
+      </Show>
       <BottomSheet ref={supervibeSheetRef}>
         <View style={styles.supervibeSheet}>
           <FastImage
