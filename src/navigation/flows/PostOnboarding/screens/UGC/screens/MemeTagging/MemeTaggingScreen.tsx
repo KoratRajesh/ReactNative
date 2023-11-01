@@ -64,6 +64,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const [isLoading, setIsLoading] = useState(false);
   const [uploadModalVisible, setUploadModalVisible] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const scrollRef = useRef<ScrollView>(null);
 
   const { mutateAsync } = useUploadMemeMutation({
     onSuccess: () => {
@@ -86,6 +87,12 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const { data: ugcPermissions } = useFetchMemeOfficerData({
     select: (data) => data.ugcUser.permissions,
   });
+
+  useEffect(() => {
+    setTimeout(() => {
+      scrollRef.current?.flashScrollIndicators();
+    }, 500);
+  }, []);
 
   const miscTagsToRender: CommonTags = useMemo(() => {
     if (!tagsData)
@@ -367,6 +374,8 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         <View style={[styles.wrapper, wrapperStyles]}>
           <Header />
           <ScrollView
+            ref={scrollRef}
+            persistentScrollbar
             showsVerticalScrollIndicator
             bounces={false}
             contentContainerStyle={{ paddingBottom: 30 }}
