@@ -104,6 +104,7 @@ const TopMeme = ({ crossButtonPress }: Props) => {
       </View>
       <Show when={isModalVisible}>
         <AnimatedModal
+          showBlur
           uri={data?.currentMeme.local.path ?? ''}
           onClose={() => setIsModalVisible(false)}
         />
