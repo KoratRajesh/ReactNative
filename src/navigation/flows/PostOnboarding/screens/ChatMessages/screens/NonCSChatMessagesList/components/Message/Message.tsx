@@ -84,18 +84,7 @@ const Message = ({
             ? `${otherUserName} Supervibed with you`
             : `You Supervibed with ${otherUserName}`;
         return (
-          <View
-            style={{
-              alignItems: 'center',
-              backgroundColor: colors.blueL5,
-              paddingVertical: 8,
-              paddingHorizontal: 12,
-              borderRadius: 12,
-              flexDirection: 'row',
-              gap: 8,
-              marginTop: 20,
-            }}
-          >
+          <View style={styles.matchUserActionWrapper}>
             <FastImage
               source={require('@images/user-profile/SuperlikeCircle.webp')}
               style={{ aspectRatio: 1, height: 28 }}
@@ -178,6 +167,13 @@ const UserSentMessageWithGesture = ({
 
   const isSentBySelf = message.senderId === selfUserId;
   const dispatchReply = useReplyDetailsDispatcher();
+  const onRetry = async () => {
+    await mutateAsync({
+      chatRoomId: chatRoomId,
+      message: message,
+      isRetry: true,
+    });
+  };
   const setReply = () => {
     dispatchReply({
       message,
@@ -186,6 +182,18 @@ const UserSentMessageWithGesture = ({
     });
   };
 
+  const onLongPress =
+    isDeletedChatroom ?? false
+      ? () => {
+          console.log('deleted chatroom');
+        }
+      : longPressHandler;
+  const onSwipe =
+    isDeletedChatroom ?? false
+      ? () => {
+          console.log('deleted chatroom');
+        }
+      : setReply;
   return (
     <ChatGestureDetector
       style={{
@@ -195,33 +203,15 @@ const UserSentMessageWithGesture = ({
           marginBottom: message.reactions.length > 0 ? 4 : 0,
         },
       }}
-      onLongPress={
-        isDeletedChatroom ?? false
-          ? () => {
-              console.log('deleted chatroom');
-            }
-          : longPressHandler
-      }
-      onSwipe={
-        isDeletedChatroom ?? false
-          ? () => {
-              console.log('deleted chatroom');
-            }
-          : setReply
-      }
+      onLongPress={onLongPress}
+      onSwipe={onSwipe}
     >
       <UserSentMessage
         ref={messageBubbleRef}
         message={message}
         otherUserName={otherUserName}
         selfUserId={selfUserId}
-        onRetry={async () => {
-          await mutateAsync({
-            chatRoomId: chatRoomId,
-            message: message,
-            isRetry: true,
-          });
-        }}
+        onRetry={onRetry}
       />
     </ChatGestureDetector>
   );

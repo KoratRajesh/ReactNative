@@ -14,10 +14,11 @@ import { useDatabase } from '@providers';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Q } from '@nozbe/watermelondb';
 import { Message as DBMessage } from '@db';
-import * as Haptics from 'expo-haptics';
+
 import { Message as ChatMessage } from '@types';
 import { getIsOnSameDay } from '@utils';
 import { useUpdateLastReadTimeMutation } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -86,21 +87,25 @@ const MessageList = ({
       </Show>
     );
   };
+  const isDeleted =
+    (chatroom?.isClosed || (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
+    false;
+
+  const onRetry = async () => {
+    console.log('retry');
+  };
+  const messageNotSentRef = useRef(false);
   const renderItem = ({ item }) => {
     return (
       <Message
         avatarUrl={avatarUrl}
         chatRoomId={chatRoomId}
         data={item}
+        isDeletedChatroom={isDeleted}
         otherUserName={otherUserName ?? ''}
         selfUserId={selfId}
-        isDeletedChatroom={
-          (chatroom?.isClosed ||
-            (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
-          false
-        }
         // eslint-disable-next-line @typescript-eslint/no-empty-function
-        onRetry={async () => {}}
+        onRetry={onRetry}
       />
     );
   };
@@ -152,12 +157,11 @@ const MessageList = ({
         const message = JSON.parse(doc.chatMessage) as ChatMessage;
         if (message.type != 'dateStamp') {
           if (
-            message.sendStatus == 'sending' &&
+            message.sendStatus === 'sending' &&
             (Date.now() - message.createdAt) / 1000 > 15
           ) {
+            messageNotSentRef.current = true;
             message.sendStatus = 'failed';
-
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
           }
         }
         parsedMessages.push(message);
@@ -183,7 +187,12 @@ const MessageList = ({
       //     property: 'opacity',
       //   },
       // });
-
+      if (messageNotSentRef.current) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.CustomEvent,
+          eventName: 'Message not sent',
+        });
+      }
       setChatMessages(parsedMessages);
       setIsLoadingFromDB(false);
     },
@@ -246,7 +255,7 @@ const MessageList = ({
           })
         ) {
           // console.log('fetching next page');
-          fetchNextPage();
+          if (!isFetching) fetchNextPage();
         }
       }}
     />
