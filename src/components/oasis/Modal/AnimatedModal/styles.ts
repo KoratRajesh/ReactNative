@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     opacity: 0.85,
     ...StyleSheet.absoluteFillObject,
   },
-  image: { aspectRatio: 1, width: '100%' },
+  image: { width: '100%' },
   wrapper: { alignItems: 'center', flex: 1, justifyContent: 'center' },
 });
 
