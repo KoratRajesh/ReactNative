@@ -1,18 +1,31 @@
-import { FlatList } from 'react-native';
+import { Image } from 'react-native';
 import { View, StyleSheet, Dimensions, Pressable } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { BottomSheetRef, Show, StyledText } from '@components';
 import { colors } from '@foundation';
 
-import FastImage from 'react-native-fast-image';
 import { GalleryMediaItem } from '@hooks';
+import { FlatList } from 'react-native-gesture-handler';
 
 type Props = {
   data: GalleryMediaItem[];
   maxLimit: number;
   fetchMoreItems: () => void;
 };
+const width = Dimensions.get('screen').width / 4;
+const Component = ({ item, fetchMoreItems }) => (
+  <Pressable onPress={fetchMoreItems}>
+    <Image
+      progressiveRenderingEnabled
+      source={{ uri: item.uri }}
+      style={{
+        width: width,
+        height: width,
+      }}
+    />
+  </Pressable>
+);
 
 const MediaBottomSheet = ({ data, fetchMoreItems, maxLimit }: Props) => {
   const bottomSheetModalRef = useRef<BottomSheetRef>(null);
@@ -22,37 +35,19 @@ const MediaBottomSheet = ({ data, fetchMoreItems, maxLimit }: Props) => {
   useEffect(() => {
     bottomSheetModalRef.current?.present();
   }, []);
-  const width = Dimensions.get('screen').width / 4;
 
   const renderItem = useCallback(
-    ({ item }) => (
-      <Pressable onPress={fetchMoreItems}>
-        <FastImage
-          source={{
-            uri: item.uri,
-            cache: 'cacheOnly',
-            priority: 'low',
-          }}
-          style={{
-            width: width,
-            height: width,
-          }}
-        />
-      </Pressable>
-    ),
-    [fetchMoreItems, width]
+    ({ item }) => <Component fetchMoreItems={fetchMoreItems} item={item} />,
+    [fetchMoreItems]
   );
 
-  const getItemLayout = useCallback(
-    (data, index) => {
-      return {
-        length: width,
-        offset: width * index,
-        index,
-      };
-    },
-    [width]
-  );
+  const getItemLayout = useCallback((data, index) => {
+    return {
+      length: width,
+      offset: width * index,
+      index,
+    };
+  }, []);
   const COLOR = '#042337';
   return (
     <BottomSheetModal
@@ -100,13 +95,14 @@ const MediaBottomSheet = ({ data, fetchMoreItems, maxLimit }: Props) => {
               data={data}
               getItemLayout={getItemLayout}
               keyExtractor={(item) => item.id}
-              maxToRenderPerBatch={5}
+              // maxToRenderPerBatch={20}
               numColumns={4}
+              // scrollEventThrottle={8}
               renderItem={renderItem}
-              updateCellsBatchingPeriod={100}
-              windowSize={10}
+              // updateCellsBatchingPeriod={50}
+              // windowSize={21}
               onEndReached={fetchMoreItems}
-              onEndReachedThreshold={0.6}
+              onEndReachedThreshold={0.8}
             />
           </Show>
         </View>

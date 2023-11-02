@@ -1,10 +1,12 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
+import ImageResizer from '@bam.tech/react-native-image-resizer';
 
 import { Logger, QueryKeyGenerator } from '@utils';
 import * as MediaLibrary from 'expo-media-library';
 
-import FastImage from 'react-native-fast-image';
+// import FastImage from 'react-native-fast-image';
+// import { Dimensions } from 'react-native';
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
@@ -13,6 +15,8 @@ export type GalleryMediaItem = {
   id: string;
   fileName: string;
 };
+
+// const height = Dimensions.get('screen').width / 4;
 
 const useAlbumMediaQuery = ({ album }: { album: string }) => {
   const mediaQuery = useInfiniteQuery({
@@ -27,21 +31,28 @@ const useAlbumMediaQuery = ({ album }: { album: string }) => {
       const list = [] as GalleryMediaItem[];
       for (const a of data.assets) {
         const info = await MediaLibrary.getAssetInfoAsync(a);
-
+        const resizedUri = await ImageResizer.createResizedImage(
+          info.localUri ?? a.uri,
+          400,
+          400,
+          'JPEG',
+          100,
+          undefined,
+          undefined,
+          false,
+          {
+            mode: 'contain',
+            onlyScaleDown: false,
+          }
+        );
         const asset = {
-          uri: info.localUri ?? a.uri,
+          uri: resizedUri.uri,
           id: a.id,
           fileName: a.filename,
         };
         list.push(asset);
       }
-      FastImage.preload(
-        list.map((item) => {
-          return {
-            uri: item.uri,
-          };
-        })
-      );
+
       return {
         assets: list,
         endCursor: data.endCursor,
@@ -85,7 +96,7 @@ const useAlbumMediaQuery = ({ album }: { album: string }) => {
      */
     getNextPageParam: (data) => {
       if (!data.endCursor) {
-        return;
+        return undefined;
       }
       return data.endCursor;
     },
