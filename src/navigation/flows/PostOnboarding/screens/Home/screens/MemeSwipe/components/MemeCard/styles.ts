@@ -1,7 +1,7 @@
 import { Dimensions, StyleSheet } from 'react-native';
 import { borderRadii, dimensions } from '@foundation';
 
-const bg_color = 'rgba(0,0,0,0.32)';
+const bg_color = 'rgba(0,0,0,0.36)';
 
 const styles = StyleSheet.create({
   IGhandle: {
@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
     justifyContent: 'flex-end',
     marginLeft: 'auto',
-    paddingHorizontal: 4,
+    paddingHorizontal: 6,
     paddingVertical: 2,
     right: 12,
     top: 12,
@@ -39,11 +39,10 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     backgroundColor: bg_color,
     borderRadius: borderRadii.full,
-    height: dimensions[16],
+    height: dimensions[11],
     justifyContent: 'center',
-    left: Dimensions.get('screen').width / 2 - dimensions[16],
+    left: Dimensions.get('screen').width / 2 - dimensions[11],
     position: 'absolute',
-    top: '40%',
     zIndex: 1,
   },
   topGradient: {

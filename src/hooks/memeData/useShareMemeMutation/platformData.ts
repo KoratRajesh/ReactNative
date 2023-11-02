@@ -6,14 +6,14 @@ const PLATFORM_LIST = [
     iosPackageName: 'whatsapp',
   },
   {
-    id: 8,
-    name: 'Instagram_Direct',
+    id: 9,
+    name: 'Instagram_Stories',
     packageName: 'com.instagram.android',
     iosPackageName: 'instagram',
   },
   {
-    id: 9,
-    name: 'Instagram_Stories',
+    id: 8,
+    name: 'Instagram_Direct',
     packageName: 'com.instagram.android',
     iosPackageName: 'instagram',
   },

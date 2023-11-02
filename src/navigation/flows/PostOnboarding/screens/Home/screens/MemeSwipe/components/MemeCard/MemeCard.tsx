@@ -46,26 +46,34 @@ const MemeCard = ({
   const isVideo = data.type === 'video';
   const opacityAnimation = useRef(new Animated.Value(0)).current;
   const { offsetX, offsetY } = useCardOffset();
-  const buttonOverlayStylesY = useAnimatedStyle(() => {
+  const [cardHeight, setCardHeight] = useState(0);
+  console.log({ cardHeight });
+
+  const buttonOverlayStyles = useAnimatedStyle(() => {
+    const opacityY = interpolate(
+      offsetY.value,
+      [ANIMATION_CUTOFF, -swipeCutoffY],
+      [1, 0]
+    );
+
+    const opacityX = interpolate(
+      offsetX.value,
+      [-swipeCutoffX, ANIMATION_CUTOFF, swipeCutoffX],
+      [0, 1, 0]
+    );
+
+    // Calculate the final opacity based on the maximum of opacityX and opacityY
+    const opacity = Math.min(opacityX, opacityY);
+
     return {
-      opacity: interpolate(
-        offsetY.value,
-        [ANIMATION_CUTOFF, -swipeCutoffY],
-        [1, 0]
-      ),
+      opacity,
     };
   });
 
-  const buttonOverlayStylesX = useAnimatedStyle(() => {
-    return {
-      opacity: interpolate(
-        offsetX.value,
-        [-swipeCutoffX, ANIMATION_CUTOFF, swipeCutoffX],
-        [0, 1, 0]
-      ),
-    };
+  const { data: playVideo } = useVideoPlayQuery({
+    select: (data) => data.playVideo,
   });
-
+  console.log({ playVideo });
   const { data: isMuted } = useVideoPlayQuery({
     select: (data) => data.isMuted,
   });
@@ -74,25 +82,27 @@ const MemeCard = ({
 
   const onPressMeme = useCallback(() => {
     if (data.type == 'video') {
-      Animated.timing(opacityAnimation, {
-        toValue: 1,
-        duration: 100,
-        useNativeDriver: true,
-      }).start(() => {
-        setTimeout(() => {
-          Animated.timing(opacityAnimation, {
-            toValue: 0,
-            duration: 500,
-            useNativeDriver: true,
-          }).start();
-        }, 1000);
-      });
       queryClient.setQueryData(
         QueryKeyGenerator.MemeVideoPlay(),
         (prev: VideoPlayQueryData) => {
           return { ...prev, isMuted: !isMuted };
         }
       );
+      setTimeout(() => {
+        Animated.timing(opacityAnimation, {
+          toValue: 1,
+          duration: 100,
+          useNativeDriver: true,
+        }).start(() => {
+          setTimeout(() => {
+            Animated.timing(opacityAnimation, {
+              toValue: 0,
+              duration: 500,
+              useNativeDriver: true,
+            }).start();
+          }, 1000);
+        });
+      }, 0);
     }
   }, [data.type, isMuted, opacityAnimation, queryClient]);
 
@@ -187,6 +197,7 @@ const MemeCard = ({
 
   return (
     <Pressable
+      onLayout={(event) => setCardHeight(event.nativeEvent.layout.height)}
       onPress={onPressMeme}
       onLongPress={() => {
         if (onLongPress) onLongPress();
@@ -219,9 +230,7 @@ const MemeCard = ({
               </View>
             </View>
           </Show>
-          <ReAnimated.View
-            style={[{ zIndex: 1 }, buttonOverlayStylesX, buttonOverlayStylesY]}
-          >
+          <ReAnimated.View style={[{ zIndex: 1 }, buttonOverlayStyles]}>
             <MemeActionBar
               showButtons={showButtons}
               bookmarkFillColor={
@@ -232,7 +241,13 @@ const MemeCard = ({
             />
           </ReAnimated.View>
           <Animated.View
-            style={[styles.pressablePlay, { opacity: opacityAnimation }]}
+            style={[
+              styles.pressablePlay,
+              {
+                opacity: opacityAnimation,
+                top: cardHeight / 2 - dimensions[11] / 2,
+              },
+            ]}
           >
             <Show
               when={!isMuted}
@@ -240,14 +255,14 @@ const MemeCard = ({
                 <UnMuteIcon
                   color={colors.white}
                   fillColor={colors.white}
-                  size={dimensions[6.5]}
+                  size={dimensions[6]}
                 />
               }
             >
               <MuteIcon
                 color={colors.white}
                 fillColor={colors.white}
-                size={dimensions[6.5]}
+                size={dimensions[6]}
               />
             </Show>
           </Animated.View>
