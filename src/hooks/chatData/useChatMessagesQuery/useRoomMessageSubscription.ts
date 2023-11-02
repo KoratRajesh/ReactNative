@@ -72,8 +72,7 @@ const useRoomMessageSubscription = (
             // Add to page if message is new.
             else if (
               latestMessage.type !== 'dateStamp' &&
-              messageUpdate.createdAt > latestMessage.createdAt &&
-              messageUpdate.messageId !== latestMessage.messageId
+              changedSnapshot.type === 'added'
             ) {
               updatedPages = addNewMessageToPages(messageUpdate, updatedPages);
             }
