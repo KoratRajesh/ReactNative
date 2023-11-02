@@ -1,16 +1,9 @@
-import { useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { Pressable, View, Image, Platform } from 'react-native';
 import Animated from 'react-native-reanimated';
 import FastImage from 'react-native-fast-image';
-import { ResizeMode } from 'expo-av';
 
-import {
-  BlurView,
-  PlusIcon,
-  RNVideo,
-  type RNVideoRef,
-  Show,
-} from '@components';
+import { BlurView, PlusIcon, Show } from '@components';
 
 import { styles } from './styles';
 
@@ -61,7 +54,6 @@ const ExtraMemes = ({ onAddPress }: Props) => {
     });
     onAddPress();
   };
-  const videoRef = useRef<RNVideoRef>(null);
   const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
   const selectedMemeStyles = {
     borderColor: colors.steelBlue,
@@ -117,13 +109,11 @@ const ExtraMemes = ({ onAddPress }: Props) => {
             </>
           }
         >
-          <RNVideo
-            ref={videoRef}
-            paused
-            muted={!!true}
-            resizeMode={ResizeMode.COVER}
+          <Image
+            blurRadius={isValid ? 10 : 0}
+            resizeMode="cover"
             source={{ uri: image.local.path }}
-            videoStyles={styles.image}
+            style={styles.image}
           />
         </Show>
         <Show when={isValid}>
