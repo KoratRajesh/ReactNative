@@ -11,7 +11,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[4],
     position: 'absolute',
     width: '100%',
-    zIndex: 1,
   },
   actionButtons: {
     alignItems: 'center',

@@ -45,13 +45,23 @@ const MemeCard = ({
 }: Props) => {
   const isVideo = data.type === 'video';
   const opacityAnimation = useRef(new Animated.Value(0)).current;
-  const { offsetY } = useCardOffset();
-  const buttonOverlayStyles = useAnimatedStyle(() => {
+  const { offsetX, offsetY } = useCardOffset();
+  const buttonOverlayStylesY = useAnimatedStyle(() => {
     return {
       opacity: interpolate(
         offsetY.value,
-        [ANIMATION_CUTOFF, swipeCutoffX],
+        [ANIMATION_CUTOFF, -swipeCutoffY],
         [1, 0]
+      ),
+    };
+  });
+
+  const buttonOverlayStylesX = useAnimatedStyle(() => {
+    return {
+      opacity: interpolate(
+        offsetX.value,
+        [-swipeCutoffX, ANIMATION_CUTOFF, swipeCutoffX],
+        [0, 1, 0]
       ),
     };
   });
@@ -209,7 +219,9 @@ const MemeCard = ({
               </View>
             </View>
           </Show>
-          <ReAnimated.View style={buttonOverlayStyles}>
+          <ReAnimated.View
+            style={[{ zIndex: 1 }, buttonOverlayStylesX, buttonOverlayStylesY]}
+          >
             <MemeActionBar
               showButtons={showButtons}
               bookmarkFillColor={

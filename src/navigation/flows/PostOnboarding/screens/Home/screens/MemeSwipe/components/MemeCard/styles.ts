@@ -1,7 +1,8 @@
 import { Dimensions, StyleSheet } from 'react-native';
-
 import { borderRadii, dimensions } from '@foundation';
+
 const bg_color = 'rgba(0,0,0,0.32)';
+
 const styles = StyleSheet.create({
   IGhandle: {
     alignItems: 'center',
@@ -11,10 +12,10 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
     justifyContent: 'flex-end',
     marginLeft: 'auto',
-    paddingHorizontal: dimensions[1],
-    paddingVertical: dimensions[1] / 2,
+    paddingHorizontal: 4,
+    paddingVertical: 2,
     right: 12,
-    top: 8,
+    top: 12,
   },
   actionBar: {
     bottom: dimensions[4],
