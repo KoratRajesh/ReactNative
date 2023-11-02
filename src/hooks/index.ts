@@ -31,3 +31,7 @@ export { default as useCityInterestsMutation } from './useCityInterestsMutation'
 export { default as useSendSnapchatEventMutation } from './useSendSnapchatEventMutation';
 export { default as useSendFacebookEventMutation } from './useSendFacebookEventMutation';
 export { default as useKeyboard } from './useKeyboard';
+export {
+  default as useAlbumMediaQuery,
+  GalleryMediaItem,
+} from './useAlbumMediaQuery';
