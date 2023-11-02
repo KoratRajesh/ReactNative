@@ -83,23 +83,30 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * In the above example, the `MuteIcon` icon will be `pink` in color irrespective of
  * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
-const MuteIcon = ({ color, size = dimensions[4] }: Props) => {
+const MuteIcon = ({ color, size = dimensions[4], fillColor }: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">
         <Show fallback={<AnimatedIconPath />} when={!!color}>
-          <IconPath color={color} />
+          <IconPath color={color} fillColor={fillColor} />
         </Show>
       </Svg>
     </View>
   );
 };
 
-const IconPath = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
+const IconPath = ({
+  color = colors.vampireBlack,
+  fillColor,
+}: {
+  color?: ColorValue;
+  fillColor?: ColorValue;
+}) => {
   return (
     <>
       <Path
         d="M10.981 2.884L5.5 8H3a1 1 0 00-1 1v5.5a1 1 0 001 1h3.5l4.451 4.451c.756.756 2.049.221 2.049-.848V3.76c0-1.049-1.252-1.593-2.019-.877z"
+        fill={fillColor}
         stroke={color}
         strokeWidth={2}
       />
