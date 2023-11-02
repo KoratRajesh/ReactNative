@@ -1,4 +1,4 @@
-import { ResizeMode, Video } from 'expo-av';
+import { Video } from 'expo-av';
 import { useMemo, useRef, useState } from 'react';
 import { Pressable, View, Image } from 'react-native';
 import FastImage from 'react-native-fast-image';
@@ -8,9 +8,10 @@ import {
   AnimatedModal,
   CrossIcon,
   IconButton,
+  type RNVideoRef,
   Show,
   StyledText,
-  VideoContent,
+  RNVideo,
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useMemeTaggingData } from '@hooks';
@@ -21,6 +22,7 @@ import { styles } from './styles';
 
 const TopMeme = ({ crossButtonPress }: Props) => {
   const videoRef = useRef<Video>(null);
+  const rnvideoRef = useRef<RNVideoRef>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const { data } = useMemeTaggingData({});
   const navigation = useNavigation<MemeTaggingNavigationProp>();
@@ -86,14 +88,17 @@ const TopMeme = ({ crossButtonPress }: Props) => {
               </>
             }
           >
-            <VideoContent
-              ref={videoRef}
-              isLooping
-              isMuted={!!true}
-              resizeMode={ResizeMode.COVER}
-              shouldPlay={isFocused}
-              source={{ uri: data?.currentMeme.local.path ?? '' }}
-              style={styles.topMeme}
+            <RNVideo
+              ref={rnvideoRef}
+              muted
+              pictureInPicture
+              repeat
+              loaderSize="small"
+              paused={!isFocused}
+              playInBackground={false}
+              resizeMode="cover"
+              source={{ uri: data?.currentMeme.local.path }}
+              videoStyles={styles.topMeme}
             />
           </Show>
           <CrossButton onPress={crossButtonPress} />

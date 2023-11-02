@@ -72,6 +72,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
           <ProgressBarBase
             color={colors.sunYellow}
             progress={progressPercent}
+            variant="sm"
           />
         </Show>
       </View>

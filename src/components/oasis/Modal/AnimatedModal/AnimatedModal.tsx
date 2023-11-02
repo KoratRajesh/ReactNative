@@ -113,7 +113,10 @@ const AnimatedModal = forwardRef<AnimatedModalRef, Props>(
                 blurRadius={75}
                 resizeMode="cover"
                 source={{ uri }}
-                style={[styles.image, { position: 'absolute' }]}
+                style={[
+                  styles.image,
+                  { position: 'absolute', aspectRatio: imageRatio },
+                ]}
               />
             </Show>
             <FastImage
