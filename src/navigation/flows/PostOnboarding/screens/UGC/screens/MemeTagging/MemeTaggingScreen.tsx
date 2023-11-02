@@ -91,7 +91,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   useEffect(() => {
     setTimeout(() => {
       scrollRef.current?.flashScrollIndicators();
-    }, 500);
+    }, 1500);
   }, []);
 
   const miscTagsToRender: CommonTags = useMemo(() => {
@@ -375,7 +375,6 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
           <Header />
           <ScrollView
             ref={scrollRef}
-            persistentScrollbar
             showsVerticalScrollIndicator
             bounces={false}
             contentContainerStyle={{ paddingBottom: 30 }}
