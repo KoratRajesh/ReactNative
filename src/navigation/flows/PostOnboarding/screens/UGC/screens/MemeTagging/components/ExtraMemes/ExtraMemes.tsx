@@ -119,8 +119,8 @@ const ExtraMemes = ({ onAddPress }: Props) => {
         >
           <RNVideo
             ref={videoRef}
+            paused
             muted={!!true}
-            paused={false}
             resizeMode={ResizeMode.COVER}
             source={{ uri: image.local.path }}
             videoStyles={styles.image}

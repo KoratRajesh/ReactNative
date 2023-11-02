@@ -1,10 +1,8 @@
-import Video, { OnBufferData } from 'react-native-video';
-import { Props, RNVideoRef } from './types';
 import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
 import { useIsFocused } from '@react-navigation/native';
-import { Show } from '@components';
-import { ActivityIndicator, View } from 'react-native';
-import styles from './styles';
+import Video from 'react-native-video';
+
+import { Props, RNVideoRef } from './types';
 
 const RNVideo = forwardRef<RNVideoRef, Props>(
   (
@@ -13,10 +11,6 @@ const RNVideo = forwardRef<RNVideoRef, Props>(
       muted = false,
       paused = false,
       playInBackground = false,
-      loaderSize = 'large',
-      onBuffer,
-      onVideoLoadStart,
-      onReadyForDisplay,
       ...props
     },
     ref
@@ -24,27 +18,6 @@ const RNVideo = forwardRef<RNVideoRef, Props>(
     const isFocused = useIsFocused();
     const [isMuted, setIsMuted] = useState(muted);
     const [isPaused, setIsPaused] = useState(paused);
-    const [isLoading, setIsLoading] = useState(false);
-
-    const _onVideoLoadStart = () => {
-      console.log('onVideoLoadStart');
-      setIsLoading(true);
-      if (onVideoLoadStart) {
-        onVideoLoadStart();
-      }
-    };
-    const onVideoBuffer = (param: OnBufferData) => {
-      setIsLoading(param.isBuffering);
-      if (onBuffer) {
-        onBuffer(param);
-      }
-    };
-    const _onReadyForDisplay = () => {
-      setIsLoading(false);
-      if (onReadyForDisplay) {
-        onReadyForDisplay();
-      }
-    };
     const onAudioBecomingNoisy = () => {
       setIsPaused(true);
     };
@@ -71,26 +44,14 @@ const RNVideo = forwardRef<RNVideoRef, Props>(
       [onMute, onPause, onPlay]
     );
     return (
-      <Show
-        when={!isLoading}
-        fallback={
-          <View style={styles.loaderWrapper}>
-            <ActivityIndicator size={loaderSize} />
-          </View>
-        }
-      >
-        <Video
-          {...props}
-          muted={isMuted}
-          paused={isPaused || !isFocused}
-          playInBackground={playInBackground}
-          style={videoStyles}
-          onAudioBecomingNoisy={onAudioBecomingNoisy}
-          onBuffer={onVideoBuffer}
-          onReadyForDisplay={_onReadyForDisplay}
-          onVideoLoadStart={_onVideoLoadStart}
-        />
-      </Show>
+      <Video
+        {...props}
+        muted={isMuted}
+        paused={isPaused || !isFocused}
+        playInBackground={playInBackground}
+        style={videoStyles}
+        onAudioBecomingNoisy={onAudioBecomingNoisy}
+      />
     );
   }
 );
