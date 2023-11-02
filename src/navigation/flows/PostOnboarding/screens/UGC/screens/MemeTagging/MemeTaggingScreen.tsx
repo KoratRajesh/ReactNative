@@ -375,7 +375,6 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
           <Header />
           <ScrollView
             ref={scrollRef}
-            // persistentScrollbar
             showsVerticalScrollIndicator
             bounces={false}
             contentContainerStyle={{ paddingBottom: 30 }}
