@@ -61,7 +61,7 @@ const useSendMessageMutation = ({
           database,
           messageId: parentMessageId,
         })) as DBMessage;
-        console.log(parentMessage.status, 'statussss');
+
         if (
           parentMessage.status === 'failed' ||
           (parentMessage.status === 'sending' &&

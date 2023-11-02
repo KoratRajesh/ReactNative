@@ -55,6 +55,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
           <Video
             isLooping
             shouldPlay
+            isMuted={isMuted}
             progressUpdateIntervalMillis={16}
             resizeMode={ResizeMode.CONTAIN}
             source={{ uri: media.url }}
