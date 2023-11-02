@@ -9,9 +9,7 @@ const MemeActionBar = ({
   onBookmarkPress,
   onSharePress,
   showButtons,
-  type,
 }: Props) => {
-  console.log({ type });
   return (
     <View style={styles.actionBar}>
       <View style={styles.actionButtons}>

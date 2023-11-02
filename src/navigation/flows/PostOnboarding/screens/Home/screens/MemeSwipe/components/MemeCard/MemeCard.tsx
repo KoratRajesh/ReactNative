@@ -1,29 +1,29 @@
-import { Pressable, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
-import CardFrame from '../CardFrame';
-import CardContent from '../CardContent';
-import CardContentOverlay from '../CardContentOverlay';
-import { BookmarkIcon, ShareIcon, StyledText } from '@components';
-import { styles } from './styles';
-
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
+import * as Haptics from 'expo-haptics';
 
-import type { Props } from './types';
-import MuteIcon from '@components/oasis/Icon/MuteIcon';
-import UnMuteIcon from '@components/oasis/Icon/UnMuteIcon';
-import { useEffect, useState } from 'react';
-import { LinearGradient } from 'expo-linear-gradient';
+import { MuteIcon, Show, StyledText, UnMuteIcon } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
   useBookmarkMemeMutation,
   useBookmarkQuery,
   useDeleteBookmarkMutation,
   useSwipeableContent,
+  useVideoPlayQuery,
 } from '@hooks';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { MemeSwipeableItem } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
+
+import CardFrame from '../CardFrame';
+import CardContent from '../CardContent';
+import CardContentOverlay from '../CardContentOverlay';
+import { styles } from './styles';
+import type { Props } from './types';
+import MemeActionBar from '../MemeActionBar';
 
 /**
  * This card is meant to be used in the sub-tree of `Swipeable` component (available in
@@ -38,21 +38,37 @@ const MemeCard = ({
   onSharePress,
   hideButtons,
   onLongPress,
-  onPress,
-  isMutedGlobal,
-  onChangeMute,
 }: Props) => {
-  const [isMuted, setIsMuted] = useState(isMutedGlobal);
   const isVideo = data.type === 'video';
-  const showButtons = !hideButtons;
-  const onPressMute = () => {
-    setIsMuted(!isMuted);
-    if (onChangeMute) onChangeMute(!isMuted);
-  };
+  const opacityAnimation = useRef(new Animated.Value(0)).current;
 
-  useEffect(() => {
-    setIsMuted(isMutedGlobal);
-  }, [isMutedGlobal]);
+  const { data: isMuted } = useVideoPlayQuery({
+    select: (data) => data.isMuted,
+  });
+  const queryClient = useQueryClient();
+  const showButtons = !hideButtons;
+
+  const onPressMeme = () => {
+    if (data.type == 'video') {
+      Animated.timing(opacityAnimation, {
+        toValue: 1,
+        duration: 1000,
+        useNativeDriver: true,
+      }).start(() => {
+        Animated.timing(opacityAnimation, {
+          toValue: 0,
+          duration: 1000,
+          useNativeDriver: true,
+        }).start();
+      });
+      queryClient.setQueryData(
+        QueryKeyGenerator.MemeVideoPlay(),
+        (prev: VideoPlayQueryData) => {
+          return { ...prev, isMuted: !isMuted };
+        }
+      );
+    }
+  };
 
   const client = useQueryClient();
 
@@ -145,11 +161,9 @@ const MemeCard = ({
 
   return (
     <Pressable
+      onPress={onPressMeme}
       onLongPress={() => {
         if (onLongPress) onLongPress();
-      }}
-      onPress={() => {
-        if (onPress) onPress();
       }}
     >
       <CardFrame>
@@ -165,32 +179,10 @@ const MemeCard = ({
             isMuted={isMuted}
             isVideo={isVideo}
             shouldPlayVideo={isFirst}
-            onPressShare={onSharePress}
           />
-          {data.handleName ? (
-            <LinearGradient
-              colors={[
-                'rgba(0, 0, 0, 0.52)',
-                'rgba(0, 0, 0, 0.23)',
-                colors.transparent,
-              ]}
-              style={{
-                width: '100%',
-                height: 48,
-                position: 'absolute',
-                top: 0,
-              }}
-            >
-              <View
-                style={{
-                  justifyContent: 'flex-end',
-                  alignItems: 'center',
-                  flexDirection: 'row',
-                  top: 8,
-                  right: 12,
-                  gap: dimensions[1],
-                }}
-              >
+          <Show when={!!data.handleName}>
+            <View style={styles.topGradient}>
+              <View style={styles.IGhandle}>
                 <FastImage
                   source={{ uri: data.platformUrl ?? '' }}
                   style={{ aspectRatio: 1, height: 16 }}
@@ -199,53 +191,36 @@ const MemeCard = ({
                   {data.handleName}
                 </StyledText>
               </View>
-            </LinearGradient>
-          ) : null}
-          {
-            <View style={styles.actionBar}>
-              <View style={styles.actionButtons}>
-                <Pressable onPress={onSharePress}>
-                  <ShareIcon color={colors.white} size={dimensions[5]} />
-                </Pressable>
-                {/* TODO: Add bookmark functionality. */}
-                {!!showButtons && (
-                  <Pressable onPress={onBookmarkPress}>
-                    <BookmarkIcon
-                      color={colors.white}
-                      size={dimensions[5]}
-                      fillColor={
-                        bookmarkId < 0 ? colors.transparent : colors.steelBlue
-                      }
-                    />
-                  </Pressable>
-                )}
-              </View>
-              {isVideo ? (
-                <Pressable
-                  style={{ backgroundColor: colors.transparent, padding: 8 }}
-                  onPress={onPressMute}
-                >
-                  {isMuted ? (
-                    <UnMuteIcon color={colors.white} size={dimensions[5]} />
-                  ) : (
-                    <MuteIcon color={colors.white} size={dimensions[5]} />
-                  )}
-                </Pressable>
-              ) : null}
             </View>
-          }
-          {
-            <LinearGradient
-              end={{ x: 0, y: 1 }}
-              start={{ x: 0, y: 0.75 }}
-              style={styles.gradient}
-              colors={[
-                'rgba(0, 0, 0, 0)',
-                'rgba(0, 0, 0, 0.288)',
-                'rgba(0, 0, 0, 0.6264)',
-              ]}
-            />
-          }
+          </Show>
+          <MemeActionBar
+            showButtons={showButtons}
+            bookmarkFillColor={
+              bookmarkId < 0 ? colors.transparent : colors.steelBlue
+            }
+            onBookmarkPress={onBookmarkPress}
+            onSharePress={onSharePress}
+          />
+          <Animated.View
+            style={[styles.pressablePlay, { opacity: opacityAnimation }]}
+          >
+            <Show
+              when={!isMuted}
+              fallback={
+                <UnMuteIcon
+                  color={colors.white}
+                  fillColor={colors.white}
+                  size={dimensions[6.5]}
+                />
+              }
+            >
+              <MuteIcon
+                color={colors.white}
+                fillColor={colors.white}
+                size={dimensions[6.5]}
+              />
+            </Show>
+          </Animated.View>
         </CardContentOverlay>
       </CardFrame>
     </Pressable>

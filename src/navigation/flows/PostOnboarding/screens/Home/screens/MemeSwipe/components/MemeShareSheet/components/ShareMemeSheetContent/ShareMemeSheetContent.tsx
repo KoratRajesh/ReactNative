@@ -26,11 +26,15 @@ const ShareMemeSheetContent = ({
   }, []);
   const { mutateAsync } = useShareShortcodeMutation({});
   const token = useAuth((auth) => auth.token);
+  console.log(data.shareUrl);
 
   return (
     <View style={styles.wrapper}>
       <View style={styles.headerTitleWrapper}>
-        <FastImage source={{ uri: data.shareUrl }} style={styles.image} />
+        <FastImage
+          source={{ uri: data.shareUrl.replace('.mp4', '.jpeg') }}
+          style={styles.image}
+        />
         <StyledText style={styles.headerTitle} variant="b2-m">
           Laugh your way to love
         </StyledText>

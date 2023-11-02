@@ -32,13 +32,11 @@ const MIN_MEMES_COUNT: number =
 
 const ContentContainer = ({
   onLongPress,
-  onPress,
   residualTime,
   trackingTime,
   setComingSoonModalVisible,
 }: {
   onLongPress: (item: MemeSwipeableItem) => void;
-  onPress: (item: MemeSwipeableItem) => void;
   residualTime: React.MutableRefObject<number>;
   trackingTime: React.MutableRefObject<Date>;
   setComingSoonModalVisible: React.Dispatch<React.SetStateAction<boolean>>;
@@ -314,7 +312,6 @@ const ContentContainer = ({
             list={dataList}
             setComingSoonModalVisible={setComingSoonModalVisible}
             onLongPress={onLongPress}
-            onPress={onPress}
             onSharePress={showMemeShareSheet}
             onSwipe={swipeHandler}
           />
