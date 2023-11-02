@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
@@ -24,6 +24,10 @@ import CardContentOverlay from '../CardContentOverlay';
 import { styles } from './styles';
 import type { Props } from './types';
 import MemeActionBar from '../MemeActionBar';
+import { useCardOffset } from '../../providers';
+import { interpolate, useAnimatedStyle } from 'react-native-reanimated';
+import ReAnimated from 'react-native-reanimated';
+const ANIMATION_CUTOFF = 10;
 
 /**
  * This card is meant to be used in the sub-tree of `Swipeable` component (available in
@@ -41,6 +45,16 @@ const MemeCard = ({
 }: Props) => {
   const isVideo = data.type === 'video';
   const opacityAnimation = useRef(new Animated.Value(0)).current;
+  const { offsetY } = useCardOffset();
+  const buttonOverlayStyles = useAnimatedStyle(() => {
+    return {
+      opacity: interpolate(
+        offsetY.value,
+        [ANIMATION_CUTOFF, swipeCutoffX],
+        [1, 0]
+      ),
+    };
+  });
 
   const { data: isMuted } = useVideoPlayQuery({
     select: (data) => data.isMuted,
@@ -48,18 +62,20 @@ const MemeCard = ({
   const queryClient = useQueryClient();
   const showButtons = !hideButtons;
 
-  const onPressMeme = () => {
+  const onPressMeme = useCallback(() => {
     if (data.type == 'video') {
       Animated.timing(opacityAnimation, {
         toValue: 1,
-        duration: 1000,
+        duration: 100,
         useNativeDriver: true,
       }).start(() => {
-        Animated.timing(opacityAnimation, {
-          toValue: 0,
-          duration: 1000,
-          useNativeDriver: true,
-        }).start();
+        setTimeout(() => {
+          Animated.timing(opacityAnimation, {
+            toValue: 0,
+            duration: 500,
+            useNativeDriver: true,
+          }).start();
+        }, 1000);
       });
       queryClient.setQueryData(
         QueryKeyGenerator.MemeVideoPlay(),
@@ -68,7 +84,7 @@ const MemeCard = ({
         }
       );
     }
-  };
+  }, [data.type, isMuted, opacityAnimation, queryClient]);
 
   const client = useQueryClient();
 
@@ -193,14 +209,16 @@ const MemeCard = ({
               </View>
             </View>
           </Show>
-          <MemeActionBar
-            showButtons={showButtons}
-            bookmarkFillColor={
-              bookmarkId < 0 ? colors.transparent : colors.steelBlue
-            }
-            onBookmarkPress={onBookmarkPress}
-            onSharePress={onSharePress}
-          />
+          <ReAnimated.View style={buttonOverlayStyles}>
+            <MemeActionBar
+              showButtons={showButtons}
+              bookmarkFillColor={
+                bookmarkId < 0 ? colors.transparent : colors.steelBlue
+              }
+              onBookmarkPress={onBookmarkPress}
+              onSharePress={onSharePress}
+            />
+          </ReAnimated.View>
           <Animated.View
             style={[styles.pressablePlay, { opacity: opacityAnimation }]}
           >
