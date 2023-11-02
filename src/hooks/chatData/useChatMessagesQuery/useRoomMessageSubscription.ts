@@ -82,7 +82,7 @@ const useRoomMessageSubscription = (
             }
 
             if (messageUpdate.isDeleted || changedSnapshot.type === 'removed') {
-              removeMessageFromDB({
+              await removeMessageFromDB({
                 database,
                 messageId: messageUpdate.messageId,
               });

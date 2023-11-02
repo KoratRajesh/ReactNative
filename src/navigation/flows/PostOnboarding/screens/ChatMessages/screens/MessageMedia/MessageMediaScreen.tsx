@@ -6,20 +6,22 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   CrossIcon,
-  ProgressBarBase,
+  MuteIcon,
   Show,
   TopNavIconButton,
+  UnMuteIcon,
 } from '@components';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { useState } from 'react';
 
 const MessageMediaScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const headerStyle = { top: Math.max(dimensions[14], top) };
-
+  const [isMuted, setIsMuted] = useState(false);
   const { media } = route.params;
   const isVideo = media.type === 'video';
   const dismissScreen = () => {
@@ -67,14 +69,28 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
           icon={<CrossIcon color={colors.vampireBlack} size={dimensions[4]} />}
           onPress={dismissScreen}
         />
-
-        <Show when={isVideo}>
-          <ProgressBarBase
-            color={colors.sunYellow}
-            progress={progressPercent}
-          />
-        </Show>
       </View>
+      {isVideo ? (
+        <View
+          style={{
+            position: 'absolute',
+            right: 6,
+            bottom: 12,
+          }}
+        >
+          <TopNavIconButton
+            size="md"
+            icon={
+              isMuted ? (
+                <UnMuteIcon color={colors.steelBlue} size={dimensions[4.5]} />
+              ) : (
+                <MuteIcon color={colors.steelBlue} size={dimensions[4.5]} />
+              )
+            }
+            onPress={() => setIsMuted(!isMuted)}
+          />
+        </View>
+      ) : null}
     </View>
   );
 };
