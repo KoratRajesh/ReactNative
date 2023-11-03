@@ -70,10 +70,6 @@ const MemeCard = ({
     };
   });
 
-  const { data: playVideo } = useVideoPlayQuery({
-    select: (data) => data.playVideo,
-  });
-  console.log({ playVideo });
   const { data: isMuted } = useVideoPlayQuery({
     select: (data) => data.isMuted,
   });

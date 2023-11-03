@@ -104,6 +104,7 @@ type PostOnboardingFlowStackParamList = {
   RejectedPhotoBlocker: undefined;
   Compliment: { section: SectionType; index: number };
   FAQ: undefined;
+  RelateMeme: undefined;
 };
 
 export { PostOnboardingFlowRoutes };
