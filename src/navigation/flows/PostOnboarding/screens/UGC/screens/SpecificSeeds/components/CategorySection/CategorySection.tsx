@@ -350,7 +350,7 @@ const CategorySection = ({ categoryId }: Props) => {
           <Show when={selectedSeedsCount.length < 3}>{tagView}</Show>
         </View>
       </View>
-      <BottomSheet ref={searchTagRef}>
+      <BottomSheet ref={searchTagRef} snapPoints={['50%']}>
         <SearchTagSheet
           categoryId={categoryId}
           searchType={searchType}
