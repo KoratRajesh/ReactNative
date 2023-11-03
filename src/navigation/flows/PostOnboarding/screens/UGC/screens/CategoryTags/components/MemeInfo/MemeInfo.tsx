@@ -1,33 +1,25 @@
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
-import {
-  AnimatedModal,
-  RNVideo,
-  RNVideoRef,
-  Show,
-  StyledText,
-} from '@components';
+import { AnimatedModal, Show, StyledText } from '@components';
 
 import type { Props } from './types';
 import styles from './styles';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { CategorySeedNavigationProp } from '../../types';
-import { ResizeMode } from 'expo-av';
+
 import { colors } from '@foundation';
 
 const MemeInfo = ({ imageUri, mime }: Props) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const navigation = useNavigation<CategorySeedNavigationProp>();
 
-  const videoRef = useRef<RNVideoRef>(null);
   const isVideo = mime === 'video/mp4';
   const onPressItem = () => {
     if (!isVideo) {
       setIsModalVisible(true);
     } else {
-      videoRef.current?.onPause();
       const meme = {
         bookmark: true,
         id: 0,
@@ -60,14 +52,10 @@ const MemeInfo = ({ imageUri, mime }: Props) => {
         <Show
           when={!isVideo}
           fallback={
-            <RNVideo
-              ref={videoRef}
-              repeat
-              muted={!!true}
-              paused={false}
-              resizeMode={ResizeMode.COVER}
-              source={{ uri: imageUri ?? '' }}
-              videoStyles={styles.memeImage}
+            <Image
+              resizeMode="cover"
+              source={{ uri: imageUri }}
+              style={styles.memeImage}
             />
           }
         >
