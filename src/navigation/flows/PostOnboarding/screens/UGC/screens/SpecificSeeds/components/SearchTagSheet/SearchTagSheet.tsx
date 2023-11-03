@@ -1,8 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { FlatList } from 'react-native-gesture-handler';
 
 import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
@@ -63,16 +62,22 @@ const SearchTagSheet = ({ onAdd, categoryId, searchType }: Props) => {
    * Based on Bottom sheet keyboard handling guide for custom text inputs.
    * @see {@link https://gorhom.github.io/react-native-bottom-sheet/keyboard-handling}
    */
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+  // const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
   const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = true;
+    // shouldHandleKeyboardEvents.value = true;
   };
   const blurHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
+    // shouldHandleKeyboardEvents.value = false;
   };
 
+  useEffect(() => {
+    setTimeout(() => {
+      searchBarRef.current?.focus();
+    }, 200);
+  }, []);
+
   return (
-    <View style={{ paddingHorizontal: 20, flex: 1 }}>
+    <View style={styles.wrapper}>
       <StyledText
         style={{ textAlign: 'center', marginTop: 16, marginBottom: 20 }}
         variant="h3"
@@ -81,7 +86,6 @@ const SearchTagSheet = ({ onAdd, categoryId, searchType }: Props) => {
       </StyledText>
       <SearchBar
         ref={searchBarRef}
-        autoFocus
         maxLength={64}
         placeholder={placeholder}
         onBlur={blurHandler}
