@@ -1,11 +1,7 @@
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 
 const RelateScreen = () => {
-  return (
-    <View>
-      <Text>RelateScreen</Text>
-    </View>
-  );
+  return <View />;
 };
 
 export default RelateScreen;

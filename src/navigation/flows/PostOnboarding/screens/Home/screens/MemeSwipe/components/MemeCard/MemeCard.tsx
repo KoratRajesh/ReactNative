@@ -47,7 +47,6 @@ const MemeCard = ({
   const opacityAnimation = useRef(new Animated.Value(0)).current;
   const { offsetX, offsetY } = useCardOffset();
   const [cardHeight, setCardHeight] = useState(0);
-  console.log({ cardHeight });
 
   const buttonOverlayStyles = useAnimatedStyle(() => {
     const opacityY = interpolate(
