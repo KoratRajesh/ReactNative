@@ -907,7 +907,7 @@ const PostOnboardingFlow = () => {
             options={{
               animation: 'slide_from_bottom',
               animationDuration: 300,
-              gestureEnabled: false,
+              presentation: 'transparentModal',
             }}
           />
           <PostOnboardingFlowStack.Screen

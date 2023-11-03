@@ -294,7 +294,15 @@ const ContentContainer = ({
         fireCommonMutation();
         break;
       case 'RELATE':
-        navigation.navigate('RelateMeme');
+        setTimeout(() => {
+          navigation.navigate('RelateMeme', {
+            memeInfo: {
+              id: args.data.id,
+              uri: args.data.contentUrl,
+              contentType: args.data.type,
+            },
+          });
+        }, 0);
         fireCommonMutation();
         break;
 
