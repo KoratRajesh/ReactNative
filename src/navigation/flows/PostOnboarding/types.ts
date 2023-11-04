@@ -52,6 +52,8 @@ const PostOnboardingFlowRoutes = [
   'Monetization',
   'LocationBlocker',
   'RejectedPhotoBlocker',
+  'MediaPicker',
+  'AlbumPicker',
 ] as const;
 
 type ShareableItem = {
@@ -104,6 +106,8 @@ type PostOnboardingFlowStackParamList = {
   RejectedPhotoBlocker: undefined;
   Compliment: { section: SectionType; index: number };
   FAQ: undefined;
+  MediaPicker: { maxLimit: number };
+  AlbumPicker: { onSelectAlbum: (albumName: string) => void };
 };
 
 export { PostOnboardingFlowRoutes };

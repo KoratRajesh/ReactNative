@@ -1,9 +1,10 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
-import ImageResizer from '@bam.tech/react-native-image-resizer';
+// import ImageResizer from '@bam.tech/react-native-image-resizer';
 
 import { Logger, QueryKeyGenerator } from '@utils';
 import * as MediaLibrary from 'expo-media-library';
+import { Platform } from 'react-native';
 
 // import FastImage from 'react-native-fast-image';
 // import { Dimensions } from 'react-native';
@@ -30,26 +31,43 @@ const useAlbumMediaQuery = ({ album }: { album: string }) => {
       });
       const list = [] as GalleryMediaItem[];
       for (const a of data.assets) {
-        const info = await MediaLibrary.getAssetInfoAsync(a);
-        const resizedUri = await ImageResizer.createResizedImage(
-          info.localUri ?? a.uri,
-          400,
-          400,
-          'JPEG',
-          100,
-          undefined,
-          undefined,
-          false,
-          {
-            mode: 'contain',
-            onlyScaleDown: false,
-          }
-        );
-        const asset = {
-          uri: resizedUri.uri,
+        let asset = {
           id: a.id,
           fileName: a.filename,
+          uri: a.uri,
         };
+        if (Platform.OS === 'ios') {
+          const hash = a.uri.replace('ph://', '').split('/')[0];
+          const ext = 'jpg';
+          const changedUri = `assets-library://asset/asset.${ext}?id=${hash}&ext=${ext}`;
+          asset = {
+            ...asset,
+            uri: changedUri,
+          };
+        }
+        // if (Platform.OS === 'ios') {
+        //   const info = await MediaLibrary.getAssetInfoAsync(a);
+        //   asset = {
+        //     ...asset,
+        //     uri: info.localUri ?? '',
+        //   };
+        // }
+        // const resizedUri = await ImageResizer.createResizedImage(
+        //   info.localUri ?? a.uri,
+        //   400,
+        //   400,
+        //   'JPEG',
+        //   100,
+        //   undefined,
+        //   undefined,
+        //   false,
+        //   {
+        //     mode: 'contain',
+        //     onlyScaleDown: false,
+        //   }
+        // );
+        // console.log(resizedUri.uri);
+
         list.push(asset);
       }
 

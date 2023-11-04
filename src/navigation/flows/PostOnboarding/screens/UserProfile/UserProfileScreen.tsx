@@ -2,7 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
   UserProfileBookmarksScreen,
-  // UserProfileEditScreen,
+  UserProfileEditScreen,
   UserProfileOverviewScreen,
   UserPurchaseCancelScreen,
   UserPurchaseDetailsScreen,
@@ -12,7 +12,6 @@ import {
 import navigatorOptions from '../../../navigatorOptions';
 
 import type { UserProfileScreenStackParamList } from './types';
-import { MediaPicker } from '@navigation/flows/Common';
 
 const UserProfileScreenStack =
   createNativeStackNavigator<UserProfileScreenStackParamList>();
@@ -28,7 +27,7 @@ const UserProfileScreen = () => {
         name="UserProfileOverview"
       />
       <UserProfileScreenStack.Screen
-        component={MediaPicker}
+        component={UserProfileEditScreen}
         name="UserProfileEdit"
         options={{ presentation: 'containedModal' }}
       />

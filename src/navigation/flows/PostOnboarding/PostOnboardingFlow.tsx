@@ -89,6 +89,7 @@ import {
   EditWatchlistPreferencesScreen,
 } from './screens/UserProfile/screens';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { AlbumPickerScreen, MediaPicker } from '../Common';
 // import { setUserIdentifier } from 'react-native-embrace';
 
 // import { MatchProfile } from '@api/v3/matches/types';
@@ -997,6 +998,14 @@ const PostOnboardingFlow = () => {
               gestureDirection: 'vertical',
               presentation: 'card',
             }}
+          />
+          <PostOnboardingFlowStack.Screen
+            component={MediaPicker}
+            name="MediaPicker"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={AlbumPickerScreen}
+            name="AlbumPicker"
           />
           <PostOnboardingFlowStack.Screen component={UGCScreen} name="UGC" />
         </PostOnboardingFlowStack.Navigator>

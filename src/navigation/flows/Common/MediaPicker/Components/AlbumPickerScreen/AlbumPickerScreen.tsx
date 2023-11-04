@@ -1,10 +1,12 @@
 import { CrossIcon, StyledText, TopNavIconButton } from '@components';
 import { colors, dimensions } from '@foundation';
-import { FlatList, View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 import * as MediaLibrary from 'expo-media-library';
 import { useEffect, useState } from 'react';
 import FastImage from 'react-native-fast-image';
 import styles from './styles';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const AlbumPickerScreen = () => {
   const [albums, setAlbums] = useState(
     [] as {
@@ -14,27 +16,35 @@ const AlbumPickerScreen = () => {
       count: number;
     }[]
   );
-
+  const { bottom, top } = useSafeAreaInsets();
+  const wrapperStyle = {
+    paddingBottom: Math.max(dimensions[10], bottom),
+    paddingTop: Math.max(top, dimensions[14]),
+  };
+  const route = useRoute();
+  const navigation = useNavigation();
+  const onSelectAlbum = route.params!['onSelectAlbum'];
   const getAlbums = async () => {
-    MediaLibrary.getAlbumsAsync().then((val) => {
+    MediaLibrary.getAlbumsAsync().then(async (val) => {
       for (const album of val) {
-        MediaLibrary.getAssetsAsync({
+        const a = await MediaLibrary.getAssetsAsync({
           first: 1,
           album,
-        }).then(async (a) => {
-          const getAssetUri = await MediaLibrary.getAssetInfoAsync(a.assets[0]);
-          setAlbums((prev) => {
-            return [
-              ...prev,
-              {
-                albumAsset:
-                  a.assets.length > 0 ? getAssetUri.localUri ?? '' : '',
-                albumId: album.id,
-                albumName: album.title,
-                count: album.assetCount,
-              },
-            ];
-          });
+        });
+        if (a.assets.length === 0) {
+          continue;
+        }
+        const getAssetUri = await MediaLibrary.getAssetInfoAsync(a.assets[0]);
+        setAlbums((prev) => {
+          return [
+            ...prev,
+            {
+              albumAsset: a.assets.length > 0 ? getAssetUri.localUri ?? '' : '',
+              albumId: album.id,
+              albumName: album.title,
+              count: album.assetCount,
+            },
+          ];
         });
       }
     });
@@ -45,7 +55,15 @@ const AlbumPickerScreen = () => {
   }, []);
 
   return (
-    <View>
+    <View
+      style={[
+        {
+          flex: 1,
+          backgroundColor: colors.black,
+        },
+        wrapperStyle,
+      ]}
+    >
       <View style={styles.header}>
         <TopNavIconButton
           colorScheme="white"
@@ -72,11 +90,15 @@ const AlbumPickerScreen = () => {
         )}
         renderItem={({ item }) => {
           return (
-            <View
+            <Pressable
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: dimensions[4],
+              }}
+              onPress={() => {
+                onSelectAlbum(item.albumId);
+                navigation.goBack();
               }}
             >
               <FastImage
@@ -106,7 +128,7 @@ const AlbumPickerScreen = () => {
                   {item.count}
                 </StyledText>
               </View>
-            </View>
+            </Pressable>
           );
         }}
       />

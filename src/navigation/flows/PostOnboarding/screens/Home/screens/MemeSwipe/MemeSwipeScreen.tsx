@@ -277,16 +277,19 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   }, [config, user, mutateAsync, navigation]);
 
   const navigateToProfileScreen = () => {
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileOverview',
-      params: { initialCard: 'SUBSCRIPTION' },
-    });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FeedScreen,
-      eventName: 'Profile Button',
-      properties: {
-        screen: 'Feed screen',
-      },
+    // navigation.navigate('UserProfile', {
+    //   screen: 'UserProfileOverview',
+    //   params: { initialCard: 'SUBSCRIPTION' },
+    // });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.FeedScreen,
+    //   eventName: 'Profile Button',
+    //   properties: {
+    //     screen: 'Feed screen',
+    //   },
+    // });
+    navigation.navigate('MediaPicker', {
+      maxLimit: 4,
     });
   };
 

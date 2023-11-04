@@ -2,34 +2,164 @@ import { Image } from 'react-native';
 import { View, StyleSheet, Dimensions, Pressable } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { BottomSheetRef, Show, StyledText } from '@components';
-import { colors } from '@foundation';
+import { ArrowIcon, BottomSheetRef, Show, StyledText } from '@components';
+import { colors, gridSystem } from '@foundation';
 
 import { GalleryMediaItem } from '@hooks';
 import { FlatList } from 'react-native-gesture-handler';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
+import FastImage from 'react-native-fast-image';
 
 type Props = {
   data: GalleryMediaItem[];
   maxLimit: number;
+  selectedItems: GalleryMediaItem[];
   fetchMoreItems: () => void;
+  onSelectItem: (item: GalleryMediaItem) => void;
+  setAlbum: React.Dispatch<React.SetStateAction<string>>;
 };
 const width = Dimensions.get('screen').width / 4;
-const Component = ({ item, fetchMoreItems }) => (
-  <Pressable onPress={fetchMoreItems}>
-    <Image
-      progressiveRenderingEnabled
-      source={{ uri: item.uri }}
-      style={{
-        width: width,
-        height: width,
-      }}
-    />
-  </Pressable>
-);
+const Component = ({ item, onSelect, isSelected, selectedIndex }) => {
+  return (
+    <Pressable
+      style={
+        {
+          // borderWidth: isSelected ? 1.6 : 0,
+          // borderColor: isSelected ? colors.tidalGreen : colors.black,
+        }
+      }
+      onPress={onSelect}
+    >
+      <Image
+        source={{ uri: item.uri }}
+        style={{
+          width: width,
+          height: width,
+        }}
+      />
+      <Show
+        when={!isSelected}
+        fallback={
+          <View
+            style={{
+              position: 'absolute',
+              top: 4,
+              right: 4,
+              height: 20,
+              width: 20,
+            }}
+          >
+            <Image
+              source={require('@images/photo-picker/media-picker-number-icon.webp')}
+              style={{
+                height: 20,
+                width: 20,
+              }}
+            />
+            <StyledText
+              variant="b2-m"
+              style={{
+                position: 'absolute',
+                alignSelf: 'center',
+              }}
+            >
+              {selectedIndex + 1}
+            </StyledText>
+          </View>
+        }
+      >
+        <View
+          style={{
+            position: 'absolute',
+            top: 4,
+            right: 4,
+            height: 20,
+            width: 20,
+            borderRadius: 9999,
+            borderWidth: 2,
+            borderColor: colors.white,
+          }}
+        />
+      </Show>
+      <Show when={isSelected}>
+        <View
+          style={{
+            flex: 1,
+            position: 'absolute',
+            top: 0,
+            bottom: 0,
+            left: 0,
+            right: 0,
+          }}
+        >
+          <View
+            style={{
+              backgroundColor: colors.tidalGreen,
+              width: 1.6,
+              height: Dimensions.get('screen').width / 4,
+              position: 'absolute',
+              left: 0,
+              top: 0,
+              bottom: 0,
+            }}
+          />
+          <View
+            style={{
+              backgroundColor: colors.tidalGreen,
+              width: 1.6,
+              height: '100%',
+              position: 'absolute',
+              right: 0,
+            }}
+          />
+          <View
+            style={{
+              backgroundColor: colors.tidalGreen,
+              height: 1.6,
+              width: '100%',
+              position: 'absolute',
+              top: 0,
+            }}
+          />
+          <View
+            style={{
+              backgroundColor: colors.tidalGreen,
+              height: 1.6,
+              width: '100%',
+              position: 'absolute',
+              bottom: 0,
+            }}
+          />
+        </View>
+      </Show>
+    </Pressable>
+  );
+};
+type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
-const MediaBottomSheet = ({ data, fetchMoreItems, maxLimit }: Props) => {
+type NavigationProp = NavProps['navigation'];
+const MediaBottomSheet = ({
+  data,
+  fetchMoreItems,
+  maxLimit,
+  setAlbum,
+  selectedItems,
+  onSelectItem,
+}: Props) => {
+  const navigation = useNavigation<NavigationProp>();
   const bottomSheetModalRef = useRef<BottomSheetRef>(null);
-  const snapPoints = useMemo(() => ['50%', '90%'], []);
+  const snapPoints = useMemo(
+    () => [
+      Dimensions.get('screen').height -
+        (gridSystem.nestedGrid.getWidthByColumns(6) * 4) / 3 -
+        116,
+      Dimensions.get('screen').height - 116,
+    ],
+    []
+  );
+
   console.log(data.length);
   // const [selected, setSelected] = useState([] as GalleryMediaItem[]);
   useEffect(() => {
@@ -37,8 +167,18 @@ const MediaBottomSheet = ({ data, fetchMoreItems, maxLimit }: Props) => {
   }, []);
 
   const renderItem = useCallback(
-    ({ item }) => <Component fetchMoreItems={fetchMoreItems} item={item} />,
-    [fetchMoreItems]
+    ({ item }) => (
+      <Component
+        key={item.id}
+        isSelected={selectedItems.includes(item)}
+        item={item}
+        selectedIndex={selectedItems.indexOf(item)}
+        onSelect={() => {
+          onSelectItem(item);
+        }}
+      />
+    ),
+    [onSelectItem, selectedItems]
   );
 
   const getItemLayout = useCallback((data, index) => {
@@ -48,7 +188,7 @@ const MediaBottomSheet = ({ data, fetchMoreItems, maxLimit }: Props) => {
       index,
     };
   }, []);
-  const COLOR = '#042337';
+  const COLOR = '#0D476E';
   return (
     <BottomSheetModal
       ref={bottomSheetModalRef}
@@ -73,16 +213,55 @@ const MediaBottomSheet = ({ data, fetchMoreItems, maxLimit }: Props) => {
             paddingVertical: 12,
           }}
         >
-          <StyledText
+          <Pressable
             style={{
-              color: colors.white,
+              flexDirection: 'row',
+              gap: 2,
+            }}
+            onPress={() => {
+              navigation.navigate('AlbumPicker', {
+                onSelectAlbum: (album) => {
+                  setAlbum(album);
+                },
+              });
             }}
           >
-            Recents
-          </StyledText>
-          <StyledText>
-            Selected {2} of {maxLimit}
-          </StyledText>
+            <StyledText
+              style={{
+                color: colors.white,
+              }}
+            >
+              Recents
+            </StyledText>
+            <View
+              style={{
+                transform: [{ rotate: '90deg' }],
+              }}
+            >
+              <ArrowIcon color={colors.white} size={16} />
+            </View>
+          </Pressable>
+          <View
+            style={{
+              flexDirection: 'row',
+              gap: 4,
+            }}
+          >
+            <StyledText
+              style={{
+                color: colors.white,
+              }}
+            >
+              {selectedItems.length} of {maxLimit}
+            </StyledText>
+            <FastImage
+              source={require('@images/photo-picker/photo-picker-icon.webp')}
+              style={{
+                height: 16,
+                width: 16,
+              }}
+            />
+          </View>
         </View>
         <View
           style={{
@@ -92,15 +271,19 @@ const MediaBottomSheet = ({ data, fetchMoreItems, maxLimit }: Props) => {
         >
           <Show fallback={<View />} when={data.length > 0}>
             <FlatList
+              contentContainerStyle={{ backgroundColor: colors.white }}
               data={data}
               getItemLayout={getItemLayout}
               keyExtractor={(item) => item.id}
+              // decelerationRate={'fast'}
               // maxToRenderPerBatch={20}
+
+              // updateCellsBatchingPeriod={50}
+              // windowSize={21}
+
               numColumns={4}
               // scrollEventThrottle={8}
               renderItem={renderItem}
-              // updateCellsBatchingPeriod={50}
-              // windowSize={21}
               onEndReached={fetchMoreItems}
               onEndReachedThreshold={0.8}
             />
