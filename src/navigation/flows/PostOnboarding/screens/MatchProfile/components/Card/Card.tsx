@@ -60,7 +60,7 @@ const CardContent = ({ userData }: Props) => {
   return (
     <View style={styles.wrapper}>
       <Animated.ScrollView
-        contentContainerStyle={{ gap: dimensions[4] }}
+        contentContainerStyle={{ gap: dimensions[9] }}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         style={styles.card}

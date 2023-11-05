@@ -9,13 +9,16 @@ import {
   Pressable,
   Image,
 } from 'react-native';
-import { AnimatedModalRef, Props } from './types';
 import FastImage from 'react-native-fast-image';
+
+import Show from '../../Show';
+
+import { AnimatedModalRef, Props } from './types';
 import styles from './styles';
 const deviceHeight = Dimensions.get('screen').height;
 
 const AnimatedModal = forwardRef<AnimatedModalRef, Props>(
-  ({ uri, onClose, ...props }, ref) => {
+  ({ uri, onClose, showBlur = true, imageRatio = 1, ...props }, ref) => {
     const animtion = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
     const [expanded, setExpanded] = useState(false);
 
@@ -94,7 +97,7 @@ const AnimatedModal = forwardRef<AnimatedModalRef, Props>(
             style={[
               expanded
                 ? {
-                    aspectRatio: 1,
+                    aspectRatio: imageRatio,
                     width: '100%',
                     alignItems: 'center',
                   }
@@ -105,16 +108,21 @@ const AnimatedModal = forwardRef<AnimatedModalRef, Props>(
               },
             ]}
           >
-            <Image
-              blurRadius={75}
-              resizeMode="cover"
-              source={{ uri }}
-              style={[styles.image, { position: 'absolute' }]}
-            />
+            <Show when={showBlur}>
+              <Image
+                blurRadius={75}
+                resizeMode="cover"
+                source={{ uri }}
+                style={[
+                  styles.image,
+                  { position: 'absolute', aspectRatio: imageRatio },
+                ]}
+              />
+            </Show>
             <FastImage
               resizeMode="contain"
               source={{ uri }}
-              style={styles.image}
+              style={[styles.image, { aspectRatio: imageRatio }]}
             />
           </Animated.View>
         </View>

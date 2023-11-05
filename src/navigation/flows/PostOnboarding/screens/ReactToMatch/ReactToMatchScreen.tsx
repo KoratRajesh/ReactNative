@@ -251,6 +251,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       <BottomSheet
         ref={successMatchRef}
         backgroundStyle={{ backgroundColor: blue_bg }}
+        enablePanDownToClose={false}
         handleIndicatorStyle={{ opacity: 0 }}
         snapPoints={['100%']}
       >

@@ -56,6 +56,10 @@ const styles = StyleSheet.create({
     height: dimensions[10],
     marginRight: dimensions[4],
   },
+  wrapper: {
+    flex: 1,
+    paddingHorizontal: 20,
+  },
 });
 
 export default styles;

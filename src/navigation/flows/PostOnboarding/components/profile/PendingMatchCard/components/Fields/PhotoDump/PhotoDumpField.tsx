@@ -56,6 +56,7 @@ const PhotoDumpField = ({
           imageHeight={(imageWidth * 4) / 3}
           imageWidth={imageWidth}
           modalTitle={modalTitle}
+          parentVariant={variant}
           onSnapToIndex={onSnapToIndex}
         />
       </View>
