@@ -9,7 +9,7 @@ import { useDatabase, useQueryClient } from '@providers';
 import { useAuth } from '../auth';
 
 import { sendMessage, uploadImageToCloudinary } from '@api';
-import { addNewMessageToPages } from './utils';
+import { addNewMessageToPages, deleteMessageFromPages } from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { Message } from '@types';
@@ -17,10 +17,12 @@ import type { Message } from '@types';
 import * as Haptics from 'expo-haptics';
 import {
   addMessageToDB,
+  deleteMessageFromDB,
   getMessageFromDB,
   // getMessageFromDB,
   updateLastMessageForChatroom,
 } from './useChatListQuery/utils';
+import Toast from 'react-native-toast-message';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -61,11 +63,13 @@ const useSendMessageMutation = ({
           database,
           messageId: parentMessageId,
         })) as DBMessage;
-
+        const parentMessageJSON = JSON.parse(parentMessage.chatMessage);
+        const sender = parentMessageJSON['senderId'];
         if (
           parentMessage.status === 'failed' ||
           (parentMessage.status === 'sending' &&
-            (Date.now() - message.createdAt) / 1000 > 15)
+            (Date.now() - parentMessage.createdAt) / 1000 > 15 &&
+            sender === message.senderId)
         ) {
           await sendMessage({
             authToken,
@@ -195,6 +199,46 @@ const useSendMessageMutation = ({
 
       if (onMutate) {
         onMutate({ chatRoomId, message });
+      }
+    },
+    onSuccess: async (data, { chatRoomId, message }) => {
+      const query = QueryKeyGenerator.ChatMessages(chatRoomId);
+      if (data) {
+        if (data.msg_failure_reason === 'PARENT_DOCUMENT_MISSING') {
+          if (message.type === 'mediaReply' || message.type === 'textReply') {
+            const parentMessageId = message.reply.messageId;
+            await deleteMessageFromDB({
+              database: database,
+              messageId: parentMessageId,
+            });
+            await deleteMessageFromDB({
+              database: database,
+              messageId: message.messageId,
+            });
+            const data =
+              queryClient.getQueryData<InfiniteData<Message[]>>(query);
+            if (!data) return;
+            const { pages: updatedPages } = deleteMessageFromPages(
+              parentMessageId,
+              data.pages
+            );
+            const { pages: updatedMsgPages } = deleteMessageFromPages(
+              message.messageId,
+              updatedPages
+            );
+            Toast.show({
+              type: 'warningToast',
+              text1:
+                'You cannot reply to this message as it was already deleted!',
+            });
+            queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
+              if (!data) {
+                return;
+              }
+              return { ...data, pages: updatedMsgPages };
+            });
+          }
+        }
       }
     },
     onError: async (error, { chatRoomId, message }, context) => {

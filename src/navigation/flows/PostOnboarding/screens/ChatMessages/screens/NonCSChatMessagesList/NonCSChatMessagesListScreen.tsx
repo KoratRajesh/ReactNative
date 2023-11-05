@@ -1,4 +1,4 @@
-import { Platform, View } from 'react-native';
+import { Keyboard, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
 import {
@@ -319,11 +319,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                       size={dimensions[4]}
                     />
                   }
-                  onPress={() =>
-                    isDeleted
-                      ? deletedBottomMenuSheetRef.current?.present()
-                      : bottomMenuSheetRef.current?.present()
-                  }
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    setTimeout(() => {
+                      isDeleted
+                        ? deletedBottomMenuSheetRef.current?.present()
+                        : bottomMenuSheetRef.current?.present();
+                    }, 400);
+                  }}
                 />
               }
               onBackPress={navigateToPrevScreen}
