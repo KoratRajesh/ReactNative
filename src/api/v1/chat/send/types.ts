@@ -47,7 +47,12 @@ type SendMessageAPIPayload = {
   isRetry?: boolean;
 };
 
-type SendMessageAPIResponse = { success: boolean };
+type SendMessageAPIResponse = {
+  success: boolean;
+  data: {
+    msg_failure_reason: string;
+  };
+};
 
 /********************** SEND REACTION API **********************/
 

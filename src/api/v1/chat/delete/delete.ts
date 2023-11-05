@@ -16,10 +16,12 @@ const deleteMessage = async ({
   authToken,
   chatRoomId,
   messageId,
+  checkMessageExists,
 }: DeleteMessageAPIPayload) => {
   const payload: DeleteMessageAPIRawPayload = {
     chatroom_id: chatRoomId,
     message_id: messageId,
+    check_msg_exists: checkMessageExists,
   };
 
   const { success } = await fetcher<DeleteMessageAPIResponse>(

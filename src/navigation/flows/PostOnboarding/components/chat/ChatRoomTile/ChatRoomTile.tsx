@@ -34,7 +34,11 @@ const ChatRoomTile = ({
       case 'media':
       case 'mediaReply':
         lastMessageLabel =
-          lastMessageDetails.content[0].type === 'gif' ? 'GIF' : 'Photo';
+          lastMessageDetails.content[0].type === 'gif'
+            ? 'GIF'
+            : lastMessageDetails.content[0].type === 'video'
+            ? 'Video'
+            : 'Photo';
         break;
       case 'text':
       case 'textReply':
