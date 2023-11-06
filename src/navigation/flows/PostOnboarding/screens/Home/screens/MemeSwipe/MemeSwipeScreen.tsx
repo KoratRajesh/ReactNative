@@ -11,8 +11,6 @@ import {
   BottomSheetRef,
   BottomSheet,
   PlusIcon,
-  Checkbox,
-  BookmarkIcon,
 } from '@components';
 import {
   ContentContainer,
@@ -506,19 +504,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             </OutlinedText>
           </View>
           <Show when={!!isUgcEnabled}>
-            <>
-              <Checkbox
-                icon={<BookmarkIcon color={colors.steelBlue} />}
-                variant="default"
-                onPress={() => console.log('p')}
-              />
-              <TopNavIconButton
-                icon={
-                  <PlusIcon color={colors.steelBlue} size={dimensions[5]} />
-                }
-                onPress={onPressPlusIcon}
-              />
-            </>
+            <TopNavIconButton
+              icon={<PlusIcon color={colors.steelBlue} size={dimensions[5]} />}
+              onPress={onPressPlusIcon}
+            />
           </Show>
 
           <TopNavIconButton
