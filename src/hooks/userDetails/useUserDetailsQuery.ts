@@ -128,6 +128,7 @@ const getUserDataFromStorage = () => {
     // Fields saved in storage
     dob: new Date(),
     firstName: '',
+    originalName: '',
     gender: 'Non-Binary',
     hasExpandedMatchesBracket: false,
     hasMatchesSlightlyAway: false,
@@ -158,6 +159,7 @@ const getUserDataFromStorage = () => {
     },
     humanFaceReviewState: 'NA',
     isInstagramLinked: false,
+    isNameHidden: false,
   };
 
   if (primitiveStorage.contains(UserInfoStorageKeys.Dob)) {

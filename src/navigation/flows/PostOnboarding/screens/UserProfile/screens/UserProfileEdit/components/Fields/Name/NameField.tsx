@@ -11,10 +11,17 @@ import {
 } from '@components';
 import styles from './styles';
 import { colors } from '@foundation';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { UserProfile } from '@types';
 
 const NameField = () => {
   const { data: name = '' } = useUserDetailsQuery({
     select: (userData) => userData.firstName,
+    notifyOnChangeProps: ['data'],
+  });
+  const { data: isNameHidden } = useUserDetailsQuery({
+    select: (userData) => userData.isNameHidden,
     notifyOnChangeProps: ['data'],
   });
   const bottomSheetRef = useRef<BottomSheetRef>(null);
@@ -28,7 +35,7 @@ const NameField = () => {
       <BasicDetailsTile field={'Name'} value={name} onPress={openBottomSheet} />
 
       <BottomSheet ref={bottomSheetRef} name="nameSheet">
-        <BottomSheetContent name={name} />
+        <BottomSheetContent isNameHidden={isNameHidden} name={name} />
       </BottomSheet>
     </>
   );
@@ -36,25 +43,41 @@ const NameField = () => {
 
 export default NameField;
 
-const BottomSheetContent = ({ name }) => {
+const BottomSheetContent = ({ name, isNameHidden }) => {
+  const queryClient = useQueryClient();
+
+  const toggleSwitch = (isSelected: boolean) => {
+    queryClient.setQueryData(
+      QueryKeyGenerator.SelfUser(),
+      (oldData: UserProfile) => {
+        return {
+          ...oldData,
+          isNameHidden: isSelected,
+          firstName: isSelected
+            ? oldData.originalName.slice(0, 1)
+            : oldData.originalName,
+        };
+      }
+    );
+  };
   return (
     <View style={styles.sheetWrapper}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      <View style={styles.rowWrapper}>
         <StyledText>Name</StyledText>
         <StyledText>{name}</StyledText>
       </View>
       <Divider color={colors.paleBlue} />
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <View style={{ flexDirection: 'column', gap: 6 }}>
+      <View style={styles.rowWrapper}>
+        <View style={styles.textWrapper}>
           <StyledText variant="h4">Hide my name</StyledText>
           <StyledText style={{ color: colors.onyx }} variant="b2-m">
             Show only initials to other users
           </StyledText>
         </View>
         <Switch
-          isSelected
+          isSelected={isNameHidden}
           variant="experimental"
-          onChange={(isSelected) => console.log({ isSelected })}
+          onChange={toggleSwitch}
         />
       </View>
     </View>

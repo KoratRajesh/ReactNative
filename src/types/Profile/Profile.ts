@@ -11,6 +11,8 @@ interface BaseProfile {
   bio?: string;
   dob: Date;
   firstName: string;
+  isNameHidden: boolean;
+  originalName: string;
   gallery?: string[];
   gender: Gender;
   location?: string;

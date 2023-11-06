@@ -67,6 +67,7 @@ interface BaseUserProfileRawData {
   bio: string;
   dob: string;
   first_name: string;
+  is_name_hidden: boolean;
   gallery: string[];
   gender: Gender;
   location_lat: number;
@@ -171,6 +172,7 @@ type UserProfilePayloadData = Partial<{
   bio: string;
   dob: string;
   first_name: string;
+  is_name_hidden: boolean;
   gallery: string[];
   gender: Gender;
   is_gte_match_distance_allowed: boolean;
@@ -215,6 +217,7 @@ type SaveUserProfileAPIInputData = Nullable<
     bio: string;
     dob: Date;
     firstName: string;
+    isNameHidden: boolean;
     gallery: string[];
     gender: Gender;
     hasExpandedMatchesBracket: boolean;
