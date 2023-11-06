@@ -44,7 +44,12 @@ import { useCameraPermission } from 'react-native-vision-camera';
 
 import { useQueryClient } from '@providers';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
+type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
+type NavigationProp = NavProps['navigation'];
 const PhotoGallery = () => {
   const { mutateAsync } = useUserMediaMutation({});
   useInstagramTokenQuery({});
@@ -93,7 +98,7 @@ const PhotoGallery = () => {
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Gallery Button',
     });
-
+    openMediaPicker();
     try {
       const profilePic = await getProfilePicFromGallery();
       if (!profilePic) {
@@ -111,6 +116,43 @@ const PhotoGallery = () => {
         error: new Error('Failed to obtain profile pic', { cause: error }),
       });
     }
+  };
+  const navigation = useNavigation<NavigationProp>();
+
+  const openMediaPicker: () => void = async () => {
+    navigation.navigate('MediaPicker', {
+      maxLimit: 4,
+      onSelectPhotos: async (photos: string[]) => {
+        const uuid = Crypto.randomUUID();
+
+        addPhoto({
+          local: photos[0],
+          status: 'loading',
+          uuid,
+        });
+
+        // Upload image to cloudinary.
+        try {
+          const data = await uploadImageToCloudinary({
+            type: 'USER_PIC',
+            base64: ``,
+            filePath: photos[0],
+          });
+
+          if (!data) return;
+          addPhoto({
+            local: photos[0],
+            status: 'success',
+            cloudinary: data.url,
+            publicId: data.publicId,
+            uuid,
+          });
+          onSubmit({ isUpdate: false });
+        } catch (error) {
+          addPhoto({ local: '', status: 'failure', uuid });
+        }
+      },
+    });
   };
 
   const cameraPress: () => void = async () => {

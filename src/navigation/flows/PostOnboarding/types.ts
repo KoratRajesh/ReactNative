@@ -106,8 +106,8 @@ type PostOnboardingFlowStackParamList = {
   RejectedPhotoBlocker: undefined;
   Compliment: { section: SectionType; index: number };
   FAQ: undefined;
-  MediaPicker: { maxLimit: number };
-  AlbumPicker: { onSelectAlbum: (albumName: string) => void };
+  MediaPicker: { maxLimit: number; onSelectPhotos: (photos: string[]) => void };
+  AlbumPicker: { onSelectAlbum: (albumId: string, albumName: string) => void };
 };
 
 export { PostOnboardingFlowRoutes };

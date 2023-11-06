@@ -1,7 +1,7 @@
 import { Image } from 'react-native';
 import { View, StyleSheet, Dimensions, Pressable } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowIcon, BottomSheetRef, Show, StyledText } from '@components';
 import { colors, gridSystem } from '@foundation';
 
@@ -19,9 +19,19 @@ type Props = {
   fetchMoreItems: () => void;
   onSelectItem: (item: GalleryMediaItem) => void;
   setAlbum: React.Dispatch<React.SetStateAction<string>>;
+  currentSelectedItem?: GalleryMediaItem & {
+    croppedUri?: string;
+    scale?: number;
+  };
 };
 const width = Dimensions.get('screen').width / 4;
-const Component = ({ item, onSelect, isSelected, selectedIndex }) => {
+const Component = ({
+  item,
+  onSelect,
+  isSelected,
+  selectedIndex,
+  currentlySelected,
+}) => {
   return (
     <Pressable
       style={
@@ -83,7 +93,7 @@ const Component = ({ item, onSelect, isSelected, selectedIndex }) => {
           }}
         />
       </Show>
-      <Show when={isSelected}>
+      <Show when={currentlySelected}>
         <View
           style={{
             flex: 1,
@@ -140,12 +150,16 @@ const Component = ({ item, onSelect, isSelected, selectedIndex }) => {
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
 type NavigationProp = NavProps['navigation'];
+
+const BACKGROUND_COLOR = '#3E474E';
+
 const MediaBottomSheet = ({
   data,
   fetchMoreItems,
   maxLimit,
   setAlbum,
   selectedItems,
+  currentSelectedItem,
   onSelectItem,
 }: Props) => {
   const navigation = useNavigation<NavigationProp>();
@@ -159,8 +173,7 @@ const MediaBottomSheet = ({
     ],
     []
   );
-
-  console.log(data.length);
+  const [albumName, setAlbumName] = useState('Recents');
   // const [selected, setSelected] = useState([] as GalleryMediaItem[]);
   useEffect(() => {
     bottomSheetModalRef.current?.present();
@@ -170,15 +183,16 @@ const MediaBottomSheet = ({
     ({ item }) => (
       <Component
         key={item.id}
-        isSelected={selectedItems.includes(item)}
+        currentlySelected={currentSelectedItem?.id === item.id}
+        isSelected={selectedItems.filter((i) => i.id === item.id).length > 0}
         item={item}
-        selectedIndex={selectedItems.indexOf(item)}
+        selectedIndex={selectedItems.map((i) => i.id).indexOf(item.id)}
         onSelect={() => {
           onSelectItem(item);
         }}
       />
     ),
-    [onSelectItem, selectedItems]
+    [currentSelectedItem?.id, onSelectItem, selectedItems]
   );
 
   const getItemLayout = useCallback((data, index) => {
@@ -220,8 +234,9 @@ const MediaBottomSheet = ({
             }}
             onPress={() => {
               navigation.navigate('AlbumPicker', {
-                onSelectAlbum: (album) => {
-                  setAlbum(album);
+                onSelectAlbum: (albumId, name) => {
+                  setAlbum(albumId);
+                  setAlbumName(name);
                 },
               });
             }}
@@ -231,7 +246,7 @@ const MediaBottomSheet = ({
                 color: colors.white,
               }}
             >
-              Recents
+              {albumName}
             </StyledText>
             <View
               style={{
@@ -271,7 +286,7 @@ const MediaBottomSheet = ({
         >
           <Show fallback={<View />} when={data.length > 0}>
             <FlatList
-              contentContainerStyle={{ backgroundColor: colors.white }}
+              contentContainerStyle={{ backgroundColor: BACKGROUND_COLOR }}
               data={data}
               getItemLayout={getItemLayout}
               keyExtractor={(item) => item.id}

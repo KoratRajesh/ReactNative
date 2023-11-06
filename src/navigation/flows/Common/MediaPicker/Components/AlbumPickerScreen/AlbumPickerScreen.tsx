@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const AlbumPickerScreen = () => {
   const [albums, setAlbums] = useState(
     [] as {
-      albumId: string;
+      albumId?: string;
       albumAsset: string;
       albumName: string;
       count: number;
@@ -47,6 +47,20 @@ const AlbumPickerScreen = () => {
           ];
         });
       }
+
+      const { assets, totalCount } = await MediaLibrary.getAssetsAsync();
+      const getAssetUri = await MediaLibrary.getAssetInfoAsync(assets[0]);
+      setAlbums((prev) => {
+        return [
+          {
+            albumAsset: assets.length > 0 ? getAssetUri.localUri ?? '' : '',
+            albumId: undefined,
+            albumName: 'Recents',
+            count: totalCount,
+          },
+          ...prev,
+        ];
+      });
     });
   };
 
@@ -97,7 +111,7 @@ const AlbumPickerScreen = () => {
                 gap: dimensions[4],
               }}
               onPress={() => {
-                onSelectAlbum(item.albumId);
+                onSelectAlbum(item.albumId, item.albumName);
                 navigation.goBack();
               }}
             >
