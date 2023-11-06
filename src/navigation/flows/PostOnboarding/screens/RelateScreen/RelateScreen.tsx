@@ -6,12 +6,14 @@ import {
   BaseButton,
   BottomSheetProvider,
   BottomSheetRef,
+  CrossIcon,
   Show,
 } from '@components';
 import type { Props } from './types';
 import { RelateCard } from './components';
 import styles from './styles';
 import { MemeShareSheet } from '../Home/screens/MemeSwipe/components';
+import { colors } from '@foundation';
 
 const RelateScreen = ({ navigation, route }: Props) => {
   const { memeInfo } = route.params;
@@ -29,7 +31,7 @@ const RelateScreen = ({ navigation, route }: Props) => {
     }, 500);
     setTimeout(() => {
       animateCard();
-    }, 1250);
+    }, 1400);
     setTimeout(() => {
       setIsWavesAvailable(true);
       lottieRef.current?.play();
@@ -86,7 +88,12 @@ const RelateScreen = ({ navigation, route }: Props) => {
       />
       <Show when={isSheetOpen}>
         <Pressable
-          style={{ ...StyleSheet.absoluteFillObject, zIndex: 3 }}
+          style={{
+            ...StyleSheet.absoluteFillObject,
+            zIndex: 3,
+            backgroundColor: colors.black,
+            opacity: isSheetOpen ? 0.6 : 0,
+          }}
           onPress={() => {
             console.log('tapped outside');
             setIsSheetOpen(false);
@@ -114,7 +121,8 @@ const RelateScreen = ({ navigation, route }: Props) => {
         ]}
       >
         <BaseButton
-          label="Swipe memes"
+          icon={<CrossIcon color={colors.white} />}
+          label="Close"
           size="sm"
           onPress={() => navigation.goBack()}
         />
@@ -124,10 +132,14 @@ const RelateScreen = ({ navigation, route }: Props) => {
         data={{
           id: memeInfo.id,
           screen: 'relate',
-          shareUrl: memeInfo.uri,
+          shareUrl: memeInfo.shareUrl,
           type: memeInfo.contentType,
         }}
-        onDismiss={() => setIsSheetOpen(false)}
+        onDismiss={() => {
+          console.log('reached here');
+          setIsSheetOpen(false);
+          shareSheetRef.current?.dismiss();
+        }}
       />
     </View>
   );

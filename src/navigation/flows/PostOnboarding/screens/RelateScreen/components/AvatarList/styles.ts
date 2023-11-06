@@ -4,9 +4,9 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   avatar: {
     aspectRatio: 1,
-    borderColor: colors.paleBlue,
+    borderColor: colors.blueL5,
     borderRadius: dimensions[5],
-    borderWidth: 1.5,
+    borderWidth: 2.4,
     width: dimensions[10],
   },
   chatsWrapper: {
@@ -16,6 +16,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingHorizontal: dimensions[3],
     paddingVertical: dimensions[4],
+  },
+  countView: {
+    alignItems: 'center',
+    backgroundColor: colors.blueL3,
+    justifyContent: 'center',
   },
   shareText: { color: colors.onyxBlue, flex: 1, flexWrap: 'wrap' },
 });

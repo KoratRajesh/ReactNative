@@ -62,6 +62,7 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
         </BottomSheet>
         <BottomSheet
           ref={contactSheetRef}
+          elevation={data?.screen == 'relate' ? 3 : undefined}
           name="MemeShareContactSheet"
           snapPoints={['90%']}
         >
@@ -74,6 +75,7 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
         </BottomSheet>
         <BottomSheet
           ref={searchMatchesRef}
+          elevation={data?.screen == 'relate' ? 3 : undefined}
           name="SearchMatchesBottomSheet"
           snapPoints={['90%']}
         >

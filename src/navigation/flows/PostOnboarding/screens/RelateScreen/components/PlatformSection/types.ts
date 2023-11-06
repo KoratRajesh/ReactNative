@@ -4,5 +4,7 @@ export type Props = {
     id: number;
     contentType: 'image' | 'video';
     bookmarkId: number;
+    blurhash: string;
+    shareUrl: string;
   };
 };

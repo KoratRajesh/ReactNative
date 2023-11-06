@@ -1,5 +1,5 @@
 import { colors, dimensions } from '@foundation';
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   image: {
@@ -13,6 +13,14 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[4],
     paddingHorizontal: dimensions[4],
     paddingTop: dimensions[6],
+  },
+  pressablePlay: {
+    aspectRatio: 1,
+    height: dimensions[11],
+    justifyContent: 'center',
+    left: Dimensions.get('screen').width / 1.95 - dimensions[11],
+    position: 'absolute',
+    zIndex: 1,
   },
   wrapper: {
     alignSelf: 'center',

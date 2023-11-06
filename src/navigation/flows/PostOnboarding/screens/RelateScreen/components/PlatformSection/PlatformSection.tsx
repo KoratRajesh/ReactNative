@@ -165,6 +165,7 @@ const PlatformSection = ({ memeInfo }: Props) => {
         horizontal
         scrollEnabled
         bounces={false}
+        scrollEventThrottle={0}
         showsHorizontalScrollIndicator={false}
       >
         <View style={{ marginLeft: 16, gap: 12, flexDirection: 'row' }}>
@@ -195,7 +196,8 @@ const BookmarkChild = ({ isSelected }) => {
       <BookmarkIcon
         color={colors.steelBlue}
         fillColor={isSelected ? colors.steelBlue : colors.transparent}
-        size={24}
+        size={20}
+        strokeWidth={2}
       />
     </View>
   );

@@ -110,6 +110,8 @@ type PostOnboardingFlowStackParamList = {
       id: number;
       contentType: 'image' | 'video';
       bookmarkId: number;
+      blurhash: string;
+      shareUrl: string;
     };
     callbackFn: () => void;
   };

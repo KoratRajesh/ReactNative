@@ -6,6 +6,7 @@ import { Show, StyledText } from '@components';
 
 import styles from './styles';
 import { Props } from './types';
+import { colors } from '@foundation';
 
 const AvatarList = ({ onSharePress }: Props) => {
   const { data: userId = 0 } = useUserDetailsQuery({
@@ -29,17 +30,37 @@ const AvatarList = ({ onSharePress }: Props) => {
         return item.userList.find((user) => user.userId !== userId)
           ?.profilePicUrl;
       })
-      .slice(0, 4);
+      .slice(0, 3);
   }, [list, userId]);
 
   return (
     <Show when={profileUrls.length > 0}>
       <Pressable style={styles.chatsWrapper} onPress={onSharePress}>
-        <StyledText style={styles.shareText}>
+        <StyledText style={styles.shareText} variant="b2-m">
           Share with your matches
         </StyledText>
         <View style={{ flexDirection: 'row' }}>
-          {profileUrls.map((item, index) => {
+          {[...profileUrls, 'extra'].map((item, index) => {
+            if (item == 'extra') {
+              return (
+                <View
+                  key={item}
+                  style={[
+                    styles.avatar,
+                    styles.countView,
+                    {
+                      position: 'relative',
+                      left: 8 * (profileUrls.length - index),
+                      zIndex: profileUrls.length - index,
+                    },
+                  ]}
+                >
+                  <StyledText style={{ color: colors.blueTypo }}>
+                    +{Math.min(9, list.length)}
+                  </StyledText>
+                </View>
+              );
+            }
             return (
               <FastImage
                 key={item}

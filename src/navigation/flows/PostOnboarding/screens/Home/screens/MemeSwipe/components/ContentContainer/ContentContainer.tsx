@@ -301,6 +301,8 @@ const ContentContainer = ({
               uri: args.data.contentUrl,
               contentType: args.data.type,
               bookmarkId: args.data.bookmarkId ?? -1,
+              blurhash: args.data.blurhash,
+              shareUrl: args.data.shareUrl,
             },
             callbackFn: fireCommonMutation,
           });
