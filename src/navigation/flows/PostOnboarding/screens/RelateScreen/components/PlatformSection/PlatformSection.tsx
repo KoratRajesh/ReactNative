@@ -136,7 +136,10 @@ const PlatformSection = ({ memeInfo }: Props) => {
       for (const platform of SHAREABLE_PLATFORM_LIST) {
         const isInstalled = await checkIsAppInstalled(platform);
         if (isInstalled) {
-          installedPlatformList.push(platform);
+          const platformsToIgnore = ['Facebook'];
+          if (!platformsToIgnore.includes(platform.name)) {
+            installedPlatformList.push(platform);
+          }
         }
       }
       setInstalledPlatformsData((data) => {
