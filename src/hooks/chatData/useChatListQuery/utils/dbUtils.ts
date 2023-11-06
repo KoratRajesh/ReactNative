@@ -466,11 +466,18 @@ const checkIfAnyChatroomIsUnread = async ({ database, userId }) => {
   return false;
 };
 
-const getMessageFromDB = async ({ database, messageId }) => {
+const getMessageFromDB = async ({
+  database,
+  messageId,
+}: {
+  database: Database;
+  messageId: string;
+}) => {
   const messageList = await database
     .get('messages')
     .query(Q.where('message_id', messageId))
     .fetch();
+
   if (messageList.length > 0) {
     return messageList[0];
   } else {

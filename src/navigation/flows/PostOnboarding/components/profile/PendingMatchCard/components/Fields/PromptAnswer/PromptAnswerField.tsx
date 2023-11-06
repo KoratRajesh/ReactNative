@@ -2,7 +2,7 @@ import { View, ViewStyle } from 'react-native';
 
 import FastImage from 'react-native-fast-image';
 
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
 
 import styles from './styles';
 
@@ -46,11 +46,13 @@ const PromptAnswerField = ({ answer, prompt, variant }: Props) => {
           {answer}
         </StyledText>
       </View>
-      <ComplimentSection
-        borderRadius={16}
-        section="PROMPTS"
-        variant={variant}
-      />
+      <Show when={variant == 'green'}>
+        <ComplimentSection
+          borderRadius={16}
+          section="PROMPTS"
+          variant={variant}
+        />
+      </Show>
     </View>
   );
 };

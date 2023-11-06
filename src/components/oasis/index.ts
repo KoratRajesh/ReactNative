@@ -15,6 +15,7 @@ export { default as Toast } from './Toast';
 export { default as Tooltip } from './Tooltip';
 export { default as WavyTopContainer } from './WavyTopContainer';
 export { default as VideoContent } from './VideoContent';
+export { default as RNVideo } from './RNVideo';
 export { default as GradientText } from './GradientText';
 export { default as LoadingModal } from './LoadingModal';
 // Named exports
@@ -45,3 +46,4 @@ export * from './Toast';
 export * from './Tooltip';
 export * from './WavyTopContainer';
 export * from './Modal';
+export * from './RNVideo';

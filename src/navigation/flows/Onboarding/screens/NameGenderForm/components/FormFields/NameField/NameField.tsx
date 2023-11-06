@@ -79,6 +79,9 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
       const regex = /\p{Emoji}/gu; // This regex matches all emojis
       if (regex.test(string)) {
         setShowFeedbackText(true);
+        setTimeout(() => {
+          setShowFeedbackText(false);
+        }, 1500);
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       }
       return string.replace(regex, '');
@@ -88,6 +91,9 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
       const regex = /[`~0-9!@#$%^&*()_|+\-=?;:'", .<>{}[\]\\/]/gi;
       if (regex.test(string)) {
         setShowFeedbackText(true);
+        setTimeout(() => {
+          setShowFeedbackText(false);
+        }, 1500);
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       }
       return string.replace(regex, '');
@@ -97,6 +103,7 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
       let newText = removeEmojis(newName);
       newText = removeSpecialCharactersAndNumbers(newText);
       setName(newText);
+
       if (isInvalid) {
         setIsInvalid(false);
       }

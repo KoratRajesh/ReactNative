@@ -34,6 +34,12 @@ const UserSentMessage = forwardRef<View, Props>(
       }
     };
 
+    const onPressResend = async () => {
+      setIsResending(true);
+      await onRetry();
+      setIsResending(false);
+    };
+
     return (
       <Pressable ref={ref} onPress={navigateToMediaScreen}>
         <Bubble isSentBySelf={message.senderId === selfUserId}>
@@ -64,11 +70,7 @@ const UserSentMessage = forwardRef<View, Props>(
                 ? styles.selfReactionWrapper
                 : styles.otherUserReactionWrapper,
             ]}
-            onPress={async () => {
-              setIsResending(true);
-              await onRetry();
-              setIsResending(false);
-            }}
+            onPress={onPressResend}
           >
             <FastImage
               source={require('@images/chat-screen/retry-send.webp')}

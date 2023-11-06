@@ -1,8 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { FlatList } from 'react-native-gesture-handler';
 
 import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
@@ -20,6 +19,7 @@ import { dimensions } from '@foundation';
 import type { Props } from './types';
 import { getSelectedSeedsV2 } from '../../../../utils';
 import Toast from 'react-native-toast-message';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 
 const SearchTagSheet = ({ onAdd, categoryId, searchType }: Props) => {
   const { data: memeTaggingData } = useMemeTaggingData();
@@ -59,20 +59,24 @@ const SearchTagSheet = ({ onAdd, categoryId, searchType }: Props) => {
     !searchData.isLoading && !searchData.isError && searchData.data.length > 0;
   const isSearchResultsVisible = isSearchTermNotEmpty && hasSearchResults;
 
-  /**
-   * Based on Bottom sheet keyboard handling guide for custom text inputs.
-   * @see {@link https://gorhom.github.io/react-native-bottom-sheet/keyboard-handling}
-   */
   const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+
   const focusHandler = () => {
     shouldHandleKeyboardEvents.value = true;
   };
+
   const blurHandler = () => {
     shouldHandleKeyboardEvents.value = false;
   };
 
+  useEffect(() => {
+    setTimeout(() => {
+      searchBarRef.current?.focus();
+    }, 200);
+  }, []);
+
   return (
-    <View style={{ paddingHorizontal: 20, flex: 1 }}>
+    <View style={styles.wrapper}>
       <StyledText
         style={{ textAlign: 'center', marginTop: 16, marginBottom: 20 }}
         variant="h3"
@@ -81,7 +85,6 @@ const SearchTagSheet = ({ onAdd, categoryId, searchType }: Props) => {
       </StyledText>
       <SearchBar
         ref={searchBarRef}
-        autoFocus
         maxLength={64}
         placeholder={placeholder}
         onBlur={blurHandler}
