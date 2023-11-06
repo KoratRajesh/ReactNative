@@ -14,6 +14,7 @@ const progressKeysWithVerification: Array<keyof Omit<UserProfile, 'prompt'>> = [
   'userMedia',
   'gender',
   'verificationState',
+
   'school',
   'watchlist',
   'work',
@@ -43,19 +44,23 @@ const useUserDetailsPercentComplete = () => {
         if (!fieldData || typeof fieldData === 'boolean') {
           return;
         }
-        if (
-          key === 'verificationState' &&
-          typeof fieldData === 'string' &&
-          [
-            'UNDER_REVIEW',
-            'UNDER_REVIEW__POSE_NOT_MATCH',
-            'UNDER_REVIEW__FACE_NOT_MATCH',
-            'VERIFIED',
-          ].includes(fieldData)
-        ) {
-          ++completedCount;
-          return;
+
+        if (key === 'verificationState') {
+          if (
+            [
+              'UNDER_REVIEW',
+              'UNDER_REVIEW__POSE_NOT_MATCH',
+              'UNDER_REVIEW__FACE_NOT_MATCH',
+              'VERIFIED',
+            ].includes(fieldData as string)
+          ) {
+            ++completedCount;
+            return;
+          } else {
+            return;
+          }
         }
+
         if (key == 'work' && validateNonEmptyUserField(fieldData)) {
           isOptionalPresent = true;
         }
