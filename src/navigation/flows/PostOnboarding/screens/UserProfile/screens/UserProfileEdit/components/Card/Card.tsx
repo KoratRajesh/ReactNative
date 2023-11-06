@@ -9,6 +9,7 @@ import {
   FieldRef,
   GenderField,
   MusicListField,
+  NameField,
   PromptAnswerField,
   PronounsField,
   SchoolField,
@@ -175,6 +176,8 @@ const Card = ({
           <View style={styles.sectionDivider} />
           <StyledText variant="h4">Basic details</StyledText>
           <View style={styles.primaryDetailsWrapper}>
+            <NameField />
+            <View style={styles.divider} />
             <GenderField />
             <View style={styles.divider} />
             <PronounsField />

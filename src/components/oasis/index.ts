@@ -7,7 +7,6 @@ export { default as OutlinedText } from './OutlinedText';
 export { default as ParticleBackground } from './ParticleBackground';
 export { default as ProgressBar } from './ProgressBar';
 export { default as Radio } from './Radio';
-export { default as Checkbox } from './Checkbox';
 export { default as ScreenFrame } from './ScreenFrame';
 export { default as SearchBar } from './SearchBar';
 export { default as Show } from './Show';

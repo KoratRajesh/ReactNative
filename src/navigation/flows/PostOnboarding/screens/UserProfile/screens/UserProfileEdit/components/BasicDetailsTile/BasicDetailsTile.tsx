@@ -13,6 +13,7 @@ const BasicDetailsTile = ({ onPress, field, value }: Props) => {
     Pronouns: require('@assets/images/common/pronouns.webp'),
     College: require('@assets/images/common/school.webp'),
     Work: require('@assets/images/common/briefcase.webp'),
+    Name: require('@images/user-profile-edit-screen/name.png'),
   };
   const isValidValue = value != null && value.length > 0;
   const displayValue = isValidValue ? value : 'Add';
