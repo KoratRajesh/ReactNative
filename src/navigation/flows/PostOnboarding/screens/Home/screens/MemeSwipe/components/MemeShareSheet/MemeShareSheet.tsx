@@ -39,7 +39,8 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
       <>
         <BottomSheet
           ref={ref}
-          backdropOpacity={0.8}
+          backdropOpacity={data?.screen == 'relate' ? 0.2 : 0.8}
+          elevation={data?.screen == 'relate' ? 3 : undefined}
           name="MemeShareSheet"
           snapPoints={[
             (list?.length ?? 0) === 0

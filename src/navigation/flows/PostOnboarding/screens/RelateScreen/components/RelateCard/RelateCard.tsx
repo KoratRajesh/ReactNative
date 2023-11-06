@@ -10,7 +10,7 @@ import AvatarList from '../AvatarList';
 import PlatformSection from '../PlatformSection';
 import { ResizeMode } from 'expo-av';
 
-const RelateCard = ({ memeInfo }: Props) => {
+const RelateCard = ({ memeInfo, onSharePress }: Props) => {
   return (
     <View style={styles.wrapper}>
       <Image
@@ -40,7 +40,7 @@ const RelateCard = ({ memeInfo }: Props) => {
           Flaunt your vibe and make ‘em laugh?
         </StyledText>
         <View style={{ gap: 12 }}>
-          <AvatarList memeInfo={memeInfo} />
+          <AvatarList onSharePress={onSharePress} />
           <PlatformSection memeInfo={memeInfo} />
         </View>
       </View>

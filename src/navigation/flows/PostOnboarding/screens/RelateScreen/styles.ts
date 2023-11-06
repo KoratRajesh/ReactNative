@@ -1,5 +1,4 @@
-import { Dimensions, StyleSheet } from 'react-native';
-const { height, width } = Dimensions.get('window');
+import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   backgroundAnimation: {
@@ -17,11 +16,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   overlayView: {
-    height: height,
     paddingHorizontal: 20,
-    position: 'absolute',
-    width,
-    zIndex: 1,
+    ...StyleSheet.absoluteFillObject,
   },
 });
 
