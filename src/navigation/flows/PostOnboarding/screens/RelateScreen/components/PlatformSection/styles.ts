@@ -1,7 +1,15 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  bookmarkWrapper: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: colors.paleBlue,
+    borderRadius: borderRadii.full,
+    justifyContent: 'center',
+    width: dimensions[10],
+  },
   wrapper: {
     backgroundColor: colors.blueL5,
     borderRadius: dimensions[2],

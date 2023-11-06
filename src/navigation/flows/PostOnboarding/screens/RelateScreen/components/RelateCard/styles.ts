@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
     gap: dimensions[5],
     paddingBottom: dimensions[4],
     paddingHorizontal: dimensions[4],
-    paddingTop: dimensions[8],
+    paddingTop: dimensions[6],
   },
   wrapper: {
     alignSelf: 'center',

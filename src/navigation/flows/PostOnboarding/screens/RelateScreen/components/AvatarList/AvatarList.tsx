@@ -1,11 +1,17 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useMemo } from 'react';
+import FastImage from 'react-native-fast-image';
+import { ImpactFeedbackStyle, impactAsync } from 'expo-haptics';
 import { useChatListQuery, useUserDetailsQuery } from '@hooks';
 import { Show, StyledText } from '@components';
-import FastImage from 'react-native-fast-image';
-import styles from './styles';
 
-const AvatarList = () => {
+import styles from './styles';
+import { useMemeShareSheet } from '../../../Home/screens/MemeSwipe/providers';
+import { Props } from './types';
+
+const AvatarList = ({ memeInfo }: Props) => {
+  const { showSheet: showMemeShareSheet } = useMemeShareSheet();
+
   const { data: userId = 0 } = useUserDetailsQuery({
     select: (data) => data.userId,
   });
@@ -32,7 +38,18 @@ const AvatarList = () => {
 
   return (
     <Show when={profileUrls.length > 0}>
-      <View style={styles.chatsWrapper}>
+      <Pressable
+        style={styles.chatsWrapper}
+        onPress={() => {
+          impactAsync(ImpactFeedbackStyle.Medium);
+          showMemeShareSheet({
+            id: memeInfo.id,
+            screen: 'relate',
+            shareUrl: memeInfo.uri,
+            type: memeInfo.contentType,
+          });
+        }}
+      >
         <StyledText style={styles.shareText}>
           Share with your matches
         </StyledText>
@@ -54,7 +71,7 @@ const AvatarList = () => {
             );
           })}
         </View>
-      </View>
+      </Pressable>
     </Show>
   );
 };

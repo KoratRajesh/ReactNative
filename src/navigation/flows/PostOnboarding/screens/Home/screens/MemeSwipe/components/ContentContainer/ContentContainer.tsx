@@ -300,10 +300,11 @@ const ContentContainer = ({
               id: args.data.id,
               uri: args.data.contentUrl,
               contentType: args.data.type,
+              bookmarkId: args.data.bookmarkId ?? -1,
             },
+            callbackFn: fireCommonMutation,
           });
         }, 0);
-        fireCommonMutation();
         break;
 
       case 'SHARE':

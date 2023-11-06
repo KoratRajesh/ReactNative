@@ -25,7 +25,7 @@ const PLATFORM_LIST = [
   },
   {
     id: 3,
-    name: 'Twitter',
+    name: 'X',
     packageName: 'com.twitter.android',
     iosPackageName: 'twitter',
   },

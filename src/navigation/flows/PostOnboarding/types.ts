@@ -105,7 +105,13 @@ type PostOnboardingFlowStackParamList = {
   Compliment: { section: SectionType; index: number };
   FAQ: undefined;
   RelateMeme: {
-    memeInfo: { uri: string; id: number; contentType: 'image' | 'video' };
+    memeInfo: {
+      uri: string;
+      id: number;
+      contentType: 'image' | 'video';
+      bookmarkId: number;
+    };
+    callbackFn: () => void;
   };
 };
 
