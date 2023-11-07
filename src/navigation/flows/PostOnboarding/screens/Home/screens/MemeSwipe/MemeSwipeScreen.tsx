@@ -104,7 +104,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         (prev: VideoPlayQueryData) => {
           return {
             ...prev,
-            playVideo: false,
+            playVideo: true,
           };
         }
       );
@@ -116,7 +116,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         (oldData: VideoPlayQueryData) => {
           return {
             ...oldData,
-            playVideo: true,
+            playVideo: false,
           };
         }
       );

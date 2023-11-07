@@ -20,9 +20,7 @@ const AvatarList = ({ onSharePress }: Props) => {
   const profileUrls: string[] = useMemo(() => {
     // Filter out rooms where any user has firstName equal to 'Schmooze boo'
     const filteredList = list
-      .filter((room) => {
-        return room.userList.some((user) => user.firstName !== 'Schmooze boo');
-      })
+      .filter((room) => room.type !== 'OUTREACH')
       .sort((first, second) => {
         const firstRoomTimestamp: number =
           first.lastMessageDetails?.updatedAt ?? first.createdOn;
@@ -37,7 +35,9 @@ const AvatarList = ({ onSharePress }: Props) => {
       const user = room.userList.find((user) => user.userId !== userId);
       return user?.profilePicUrl as string;
     });
-
+    if (result.length > 4) {
+      result.push('extra');
+    }
     return result;
   }, [list, userId]);
 
@@ -47,8 +47,8 @@ const AvatarList = ({ onSharePress }: Props) => {
         <StyledText style={styles.shareText} variant="b2-m">
           Share with your matches
         </StyledText>
-        <View style={{ flexDirection: 'row' }}>
-          {[...profileUrls, 'extra'].map((item, index) => {
+        <View style={{ flexDirection: 'row', paddingRight: 8 }}>
+          {profileUrls.map((item, index) => {
             if (item == 'extra') {
               return (
                 <View
@@ -64,7 +64,11 @@ const AvatarList = ({ onSharePress }: Props) => {
                   ]}
                 >
                   <StyledText style={{ color: colors.blueTypo }}>
-                    +{Math.min(9, profileUrls.length)}
+                    +
+                    {Math.min(
+                      9,
+                      list.filter((room) => room.type !== 'OUTREACH').length
+                    )}
                   </StyledText>
                 </View>
               );

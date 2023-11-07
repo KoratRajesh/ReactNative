@@ -134,7 +134,7 @@ const PlatformSection = ({ memeInfo }: Props) => {
           if (navigation.canGoBack()) {
             navigation.goBack();
           }
-        }, 700);
+        }, 1700);
       }
     }
   };

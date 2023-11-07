@@ -83,7 +83,7 @@ const RelateScreen = ({ navigation, route }: Props) => {
         source={require('@lottie/meme-swipe/Wave.json')}
         style={[
           styles.backgroundAnimation,
-          { zIndex: 1, opacity: isWavesAvailable ? 0.5 : 0 },
+          { zIndex: 1, opacity: isWavesAvailable ? 0.4 : 0 },
         ]}
       />
       <Show when={isSheetOpen}>
