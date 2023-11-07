@@ -135,8 +135,8 @@ const RelateScreen = ({ navigation, route }: Props) => {
           shareUrl: memeInfo.shareUrl,
           type: memeInfo.contentType,
         }}
+        onSubmit={() => navigation.goBack()}
         onDismiss={() => {
-          console.log('reached here');
           setIsSheetOpen(false);
           shareSheetRef.current?.dismiss();
         }}

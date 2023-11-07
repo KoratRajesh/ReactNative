@@ -26,8 +26,6 @@ const ShareMemeSheetContent = ({
   }, []);
   const { mutateAsync } = useShareShortcodeMutation({});
   const token = useAuth((auth) => auth.token);
-  console.log(data.shareUrl);
-
   return (
     <View style={styles.wrapper}>
       <View style={styles.headerTitleWrapper}>

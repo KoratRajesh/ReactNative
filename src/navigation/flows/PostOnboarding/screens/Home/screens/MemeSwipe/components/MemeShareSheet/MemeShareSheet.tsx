@@ -11,7 +11,7 @@ import type { Props } from './types';
 import { useChatListQuery } from '@hooks';
 
 const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
-  ({ data, onDismiss }, ref) => {
+  ({ data, onDismiss, onSubmit }, ref) => {
     const dismissHandler = () => {
       onDismiss();
     };
@@ -28,6 +28,9 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
     const closeAllSheets = () => {
       onDismiss();
       searchMatchesRef.current?.dismiss();
+      if (onSubmit) {
+        onSubmit();
+      }
     };
 
     const { data: list } = useChatListQuery({
