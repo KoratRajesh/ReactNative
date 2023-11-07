@@ -15,6 +15,8 @@ export type GalleryMediaItem = {
   uri: string;
   id: string;
   fileName: string;
+  height: number;
+  width: number;
 };
 
 // const height = Dimensions.get('screen').width / 4;
@@ -35,6 +37,8 @@ const useAlbumMediaQuery = ({ album }: { album: string }) => {
           id: a.id,
           fileName: a.filename,
           uri: a.uri,
+          height: a.height,
+          width: a.width,
         };
         if (Platform.OS === 'ios') {
           const hash = a.uri.replace('ph://', '').split('/')[0];
