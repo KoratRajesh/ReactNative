@@ -106,6 +106,7 @@ const Message = ({
     case 'matchCompatibility':
       return (
         <HumorMatchCard
+          humorScore={data.meta.matchCompatibilityCard.humorMatchPercentage}
           matchID={0}
           matchName={otherUserName}
           matchProfilePhoto={avatarUrl}
@@ -113,9 +114,6 @@ const Message = ({
           screen="chat"
           showRive={false}
           variant="blue"
-          humorScore={parseInt(
-            data.meta.matchCompatibilityCard.humorMatchPercentage
-          )}
           openUgcSheet={() => {
             console.log('open ugc sheet');
           }}
