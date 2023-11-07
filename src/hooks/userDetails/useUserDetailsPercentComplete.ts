@@ -13,7 +13,8 @@ const progressKeysWithVerification: Array<keyof Omit<UserProfile, 'prompt'>> = [
   'firstName',
   'userMedia',
   'gender',
-  'isProfileVerified',
+  'verificationState',
+
   'school',
   'watchlist',
   'work',
@@ -36,12 +37,28 @@ const useUserDetailsPercentComplete = () => {
       progressKeysWithVerification.forEach((key) => {
         const fieldData = data[key];
 
-        if (key == 'isProfileVerified' && fieldData == true) {
-          ++completedCount;
-          return;
-        }
+        // if (key == 'isProfileVerified' && fieldData == true) {
+        //   ++completedCount;
+        //   return;
+        // }
         if (!fieldData || typeof fieldData === 'boolean') {
           return;
+        }
+
+        if (key === 'verificationState') {
+          if (
+            [
+              'UNDER_REVIEW',
+              'UNDER_REVIEW__POSE_NOT_MATCH',
+              'UNDER_REVIEW__FACE_NOT_MATCH',
+              'VERIFIED',
+            ].includes(fieldData as string)
+          ) {
+            ++completedCount;
+            return;
+          } else {
+            return;
+          }
         }
 
         if (key == 'work' && validateNonEmptyUserField(fieldData)) {
