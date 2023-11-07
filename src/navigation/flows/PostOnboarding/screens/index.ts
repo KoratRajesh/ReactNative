@@ -20,7 +20,7 @@ export { default as ReactToMatchScreen } from './ReactToMatch';
 export { default as RejectedPhotoBlocker } from './RejectedPhotoBlocker';
 export { default as ComplimentScreen } from './Compliment';
 export { default as FAQScreen } from './FAQ';
-
+export { default as RelateScreen } from './RelateScreen';
 export * from './AllChats';
 export * from './ArchivedChats';
 export * from './ChatMessages';

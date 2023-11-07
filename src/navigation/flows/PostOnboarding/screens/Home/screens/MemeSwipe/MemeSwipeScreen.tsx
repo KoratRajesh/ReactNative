@@ -62,6 +62,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { RejectedVerificationModal } from './components';
 import { ForceUpdateIntervention } from '@navigation/flows/PostOnboarding/interventions';
 import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -98,19 +99,27 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   useEffect(() => {
     if (isFocused) {
       trackingTime.current = new Date();
-      queryClient.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
-        return {
-          playVideo: true,
-        };
-      });
+      queryClient.setQueryData(
+        QueryKeyGenerator.MemeVideoPlay(),
+        (prev: VideoPlayQueryData) => {
+          return {
+            ...prev,
+            playVideo: true,
+          };
+        }
+      );
     } else {
       residualTime.current +=
         new Date().getTime() - trackingTime.current.getTime();
-      queryClient.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
-        return {
-          playVideo: false,
-        };
-      });
+      queryClient.setQueryData(
+        QueryKeyGenerator.MemeVideoPlay(),
+        (oldData: VideoPlayQueryData) => {
+          return {
+            ...oldData,
+            playVideo: false,
+          };
+        }
+      );
     }
   }, [isFocused, queryClient]);
 
@@ -449,34 +458,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     memeOptionsSheetRef.current?.present();
   };
 
-  const onPressMeme = (item: MemeSwipeableItem) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FeedScreen,
-      eventName: 'Expand meme',
-      properties: {
-        memeId: item.id,
-      },
-    });
-    const meme = {
-      id: item.id,
-      shareUrl: item.shareUrl,
-      url: item.contentUrl,
-      type: item.type,
-      bookmark: false,
-      isFromFeed: true,
-      screen: 'Feed Screen',
-    };
-    navigation.navigate('Shared', {
-      screen: 'SingleMeme',
-      params: {
-        meme,
-        onNavigateBack: (time) => {
-          residualTime.current += time;
-        },
-      },
-    });
-  };
-
   const onPressReport = useCallback(() => {
     memeOptionsSheetRef.current?.close();
     setTimeout(() => {
@@ -532,7 +513,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
                 setComingSoonModalVisible={setComingSoonModalVisible}
                 trackingTime={trackingTime}
                 onLongPress={onLongPressMeme}
-                onPress={onPressMeme}
               />
             </Show>
           </Show>
@@ -573,11 +553,15 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       <BottomSheet
         ref={reportOptionsSheetRef}
         onDismiss={() => {
-          queryClient.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
-            return {
-              playVideo: true,
-            };
-          });
+          queryClient.setQueryData(
+            QueryKeyGenerator.MemeVideoPlay(),
+            (prev: VideoPlayQueryData) => {
+              return {
+                ...prev,
+                playVideo: true,
+              };
+            }
+          );
         }}
       >
         <ReportPostBottomSheet

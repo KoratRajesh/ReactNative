@@ -11,7 +11,7 @@ import {
   useInitDataMutation,
 } from '@hooks';
 import { MemeSwipeCountManager, AnalyticsManager } from '@managers';
-import { useIsFocused } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { primitiveStorage } from '@storage';
 import { useQueryClient } from '@tanstack/react-query';
 import { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
@@ -23,6 +23,7 @@ import { useMemeShareSheet } from '../../providers';
 import { MemeSwipeAction } from '../../types';
 import CardStack from '../CardStack';
 import MatchWidget from '../MatchWidget';
+import { NavigationProp } from '../../types';
 import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
 import MemeLoadingFallback from '../MemeLoadingFallback';
 import Constants from 'expo-constants';
@@ -32,13 +33,11 @@ const MIN_MEMES_COUNT: number =
 
 const ContentContainer = ({
   onLongPress,
-  onPress,
   residualTime,
   trackingTime,
   setComingSoonModalVisible,
 }: {
   onLongPress: (item: MemeSwipeableItem) => void;
-  onPress: (item: MemeSwipeableItem) => void;
   residualTime: React.MutableRefObject<number>;
   trackingTime: React.MutableRefObject<Date>;
   setComingSoonModalVisible: React.Dispatch<React.SetStateAction<boolean>>;
@@ -47,6 +46,7 @@ const ContentContainer = ({
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
   const { showSheet: showMemeShareSheet } = useMemeShareSheet();
+  const navigation = useNavigation<NavigationProp>();
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataList = data?.list ?? [];
   const queryClient = useQueryClient();
@@ -268,25 +268,45 @@ const ContentContainer = ({
     residualTime.current = 0;
     trackingTime.current = new Date();
 
+    const fireCommonMutation = () => {
+      mutate({
+        action:
+          args.action === 'SCHMOOZE'
+            ? 'right'
+            : args.action === 'RELATE'
+            ? 'relate'
+            : 'left',
+        bucket: args.data.bucket,
+        isPromoItem: args.data.isPromo,
+        memeId: args.data.id,
+        meta: args.data.meta,
+        screenTime: timeInSec,
+        tags: args.data.tags,
+      });
+    };
+
     switch (args.action) {
       // TODO: Handle bookmark case.
       case 'SCHMOOZE':
+        fireCommonMutation();
+        break;
       case 'SNOOZE':
+        fireCommonMutation();
+        break;
       case 'RELATE':
-        mutate({
-          action:
-            args.action === 'SCHMOOZE'
-              ? 'right'
-              : args.action === 'RELATE'
-              ? 'relate'
-              : 'left',
-          bucket: args.data.bucket,
-          isPromoItem: args.data.isPromo,
-          memeId: args.data.id,
-          meta: args.data.meta,
-          screenTime: timeInSec,
-          tags: args.data.tags,
-        });
+        setTimeout(() => {
+          navigation.navigate('RelateMeme', {
+            memeInfo: {
+              id: args.data.id,
+              uri: args.data.contentUrl,
+              contentType: args.data.type,
+              bookmarkId: args.data.bookmarkId ?? -1,
+              blurhash: args.data.blurhash,
+              shareUrl: args.data.shareUrl,
+            },
+            callbackFn: fireCommonMutation,
+          });
+        }, 0);
         break;
 
       case 'SHARE':
@@ -314,7 +334,6 @@ const ContentContainer = ({
             list={dataList}
             setComingSoonModalVisible={setComingSoonModalVisible}
             onLongPress={onLongPress}
-            onPress={onPress}
             onSharePress={showMemeShareSheet}
             onSwipe={swipeHandler}
           />

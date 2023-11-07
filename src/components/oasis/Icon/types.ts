@@ -4,4 +4,5 @@ export interface Props {
   color?: ColorValue;
   size?: number;
   strokeWidth?: number;
+  fillColor?: ColorValue;
 }

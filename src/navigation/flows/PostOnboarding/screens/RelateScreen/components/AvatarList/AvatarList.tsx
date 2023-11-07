@@ -1,0 +1,97 @@
+import { Pressable, View } from 'react-native';
+import { useMemo } from 'react';
+import FastImage from 'react-native-fast-image';
+import { useChatListQuery, useUserDetailsQuery } from '@hooks';
+import { Show, StyledText } from '@components';
+
+import styles from './styles';
+import { Props } from './types';
+import { colors } from '@foundation';
+
+const AvatarList = ({ onSharePress }: Props) => {
+  const { data: userId = 0 } = useUserDetailsQuery({
+    select: (data) => data.userId,
+  });
+  const { data: list = [] } = useChatListQuery({
+    chatListType: 'matchesAndOutreach',
+    chatRoomType: 'both',
+  });
+
+  const profileUrls: string[] = useMemo(() => {
+    // Filter out rooms where any user has firstName equal to 'Schmooze boo'
+    const filteredList = list
+      .filter((room) => room.type !== 'OUTREACH')
+      .sort((first, second) => {
+        const firstRoomTimestamp: number =
+          first.lastMessageDetails?.updatedAt ?? first.createdOn;
+        const secondRoomTimestamp: number =
+          second.lastMessageDetails?.updatedAt ?? second.createdOn;
+
+        return secondRoomTimestamp - firstRoomTimestamp;
+      });
+
+    // Get the profilePicUrl of each user in the filtered list
+    const result: string[] = filteredList.slice(0, 3).map((room) => {
+      const user = room.userList.find((user) => user.userId !== userId);
+      return user?.profilePicUrl as string;
+    });
+    if (result.length > 4) {
+      result.push('extra');
+    }
+    return result;
+  }, [list, userId]);
+
+  return (
+    <Show when={profileUrls.length > 0}>
+      <Pressable style={styles.chatsWrapper} onPress={onSharePress}>
+        <StyledText style={styles.shareText} variant="b2-m">
+          Share with your matches
+        </StyledText>
+        <View style={{ flexDirection: 'row', paddingRight: 8 }}>
+          {profileUrls.map((item, index) => {
+            if (item == 'extra') {
+              return (
+                <View
+                  key={item}
+                  style={[
+                    styles.avatar,
+                    styles.countView,
+                    {
+                      position: 'relative',
+                      left: 8 * (profileUrls.length - index),
+                      zIndex: profileUrls.length - index,
+                    },
+                  ]}
+                >
+                  <StyledText style={{ color: colors.blueTypo }}>
+                    +
+                    {Math.min(
+                      9,
+                      list.filter((room) => room.type !== 'OUTREACH').length
+                    )}
+                  </StyledText>
+                </View>
+              );
+            }
+            return (
+              <FastImage
+                key={item}
+                source={{ uri: item }}
+                style={[
+                  styles.avatar,
+                  {
+                    position: 'relative',
+                    left: 8 * (profileUrls.length - index),
+                    zIndex: profileUrls.length - index,
+                  },
+                ]}
+              />
+            );
+          })}
+        </View>
+      </Pressable>
+    </Show>
+  );
+};
+
+export default AvatarList;

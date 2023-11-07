@@ -1,15 +1,10 @@
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
-import {
-  borderRadii,
-  borderWidths,
-  colors,
-  dimensions,
-  outerShadows,
-} from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const CARD_BORDER_WIDTH = borderWidths.thicker;
 const CARD_RADIUS = borderRadii.lg;
+const BORDER_COLOR = '#92ccf3';
 
 const styles = StyleSheet.create({
   contentWrapper: {
@@ -20,30 +15,11 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     backgroundColor: colors.white,
-    borderColor: colors.white,
+    borderColor: BORDER_COLOR,
     borderRadius: CARD_RADIUS,
     borderWidth: CARD_BORDER_WIDTH,
     height: '100%',
     width: '100%',
-    ...Platform.select({
-      ios: {
-        shadowColor: colors.black + '35', // Color + Opacity in hexadecimal
-        shadowOffset: {
-          height: outerShadows.popUpCards.y,
-          width: 0,
-        },
-        shadowOpacity: 1,
-        shadowRadius: 4,
-      },
-      android: {
-        shadowColor: colors.black,
-        elevation: 4,
-        shadowOffset: {
-          height: outerShadows.popUpCards.y,
-          width: 0,
-        },
-      },
-    }),
   },
 });
 

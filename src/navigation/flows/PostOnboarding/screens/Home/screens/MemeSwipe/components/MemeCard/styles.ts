@@ -1,8 +1,20 @@
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
+import { borderRadii, dimensions } from '@foundation';
 
-import { dimensions } from '@foundation';
+const bg_color = 'rgba(0,0,0,0.32)';
 
 const styles = StyleSheet.create({
+  IGhandle: {
+    alignItems: 'center',
+    backgroundColor: bg_color,
+    borderRadius: dimensions[5],
+    flexDirection: 'row',
+    gap: dimensions[1],
+    justifyContent: 'flex-end',
+    marginLeft: 'auto',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
   actionBar: {
     bottom: dimensions[4],
     flexDirection: 'row',
@@ -19,6 +31,23 @@ const styles = StyleSheet.create({
   },
   gradient: {
     ...StyleSheet.absoluteFillObject,
+  },
+  pressablePlay: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: bg_color,
+    borderRadius: borderRadii.full,
+    height: dimensions[11],
+    justifyContent: 'center',
+    left: Dimensions.get('screen').width / 2 - dimensions[11],
+    position: 'absolute',
+    zIndex: 1,
+  },
+  topGradient: {
+    height: 48,
+    position: 'absolute',
+    right: 12,
+    top: 12,
   },
 });
 

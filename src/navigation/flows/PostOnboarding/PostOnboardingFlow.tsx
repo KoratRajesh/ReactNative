@@ -30,6 +30,7 @@ import {
   ReactToMatchScreen,
   ComplimentScreen,
   FAQScreen,
+  RelateScreen,
 } from './screens';
 
 import { ToastProvider, useDatabase, useQueryClient } from '@providers';
@@ -899,6 +900,15 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={MatchProfileScreen}
             name="MatchProfile"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={RelateScreen}
+            name="RelateMeme"
+            options={{
+              animation: 'slide_from_bottom',
+              animationDuration: 300,
+              presentation: 'transparentModal',
+            }}
           />
           <PostOnboardingFlowStack.Screen
             component={ReactToMatchScreen}

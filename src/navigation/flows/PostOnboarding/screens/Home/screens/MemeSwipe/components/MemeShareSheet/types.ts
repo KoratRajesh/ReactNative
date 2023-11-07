@@ -6,4 +6,5 @@ export interface Props {
     screen: string;
   } | null;
   onDismiss: () => void;
+  onSubmit?: () => void;
 }

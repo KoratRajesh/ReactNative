@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ScrollView } from 'react-native-gesture-handler';
 
-import { colors, dimensions } from '@foundation';
 import {
   BottomMenuSheet,
   BottomMenuSheetRef,
@@ -11,13 +12,6 @@ import {
   Divider,
   ScreenFrame,
 } from '@components';
-import { QueryKeyGenerator, getMemeFromGallery } from '@utils';
-import { useQueryClient } from '@providers';
-
-import { Props } from './types';
-
-import styles from './styles';
-import { Modal, View } from 'react-native';
 import {
   CategoryTags,
   ExtraMemes,
@@ -29,8 +23,15 @@ import {
   TopMeme,
   UploadModal,
 } from './components';
-import { ScrollView } from 'react-native-gesture-handler';
+
+import { QueryKeyGenerator, getMemeFromGallery } from '@utils';
+import { colors, dimensions } from '@foundation';
+import { useQueryClient } from '@providers';
+
+import { Props } from './types';
+import styles from './styles';
 import { setInitialMemeData } from './utils';
+
 import {
   useFetchAllUgcTags,
   type MemeTaggingData,
