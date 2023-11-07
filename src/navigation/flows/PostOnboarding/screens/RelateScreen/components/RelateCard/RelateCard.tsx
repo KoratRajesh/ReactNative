@@ -9,12 +9,12 @@ import styles from './styles';
 import AvatarList from '../AvatarList';
 import PlatformSection from '../PlatformSection';
 import { ResizeMode } from 'expo-av';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 const RelateCard = ({ memeInfo, onSharePress }: Props) => {
   const [shouldPlay, setShouldPlay] = useState(false);
   const [cardHeight, setCardHeight] = useState(0);
-  const opacityAnimation = useRef(new Animated.Value(1)).current;
+
   return (
     <View style={styles.wrapper}>
       <Pressable
@@ -35,21 +35,20 @@ const RelateCard = ({ memeInfo, onSharePress }: Props) => {
                 style={[
                   styles.pressablePlay,
                   {
-                    opacity: opacityAnimation,
+                    opacity: !shouldPlay ? 1 : 0,
                     top: cardHeight / 2 - dimensions[11] / 2.3,
                   },
                 ]}
               >
-                <Show when={!shouldPlay}>
-                  <FastImage
-                    source={require('@images/UGCFlow/MemePreview.webp')}
-                    style={{
-                      flex: 1,
-                    }}
-                  />
-                </Show>
+                <FastImage
+                  source={require('@images/UGCFlow/MemePreview.webp')}
+                  style={{
+                    flex: 1,
+                  }}
+                />
               </Animated.View>
               <VideoContent
+                isLooping
                 resizeMode={ResizeMode.CONTAIN}
                 shouldPlay={shouldPlay}
                 source={{ uri: memeInfo.uri }}

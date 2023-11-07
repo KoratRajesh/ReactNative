@@ -16,21 +16,29 @@ const AvatarList = ({ onSharePress }: Props) => {
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'both',
   });
-  const profileUrls = useMemo(() => {
-    const localList = list.sort((first, second) => {
-      const firstRoomTimestamp =
-        first.lastMessageDetails?.updatedAt ?? first.createdOn;
-      const secondRoomTimestamp =
-        second.lastMessageDetails?.updatedAt ?? second.createdOn;
 
-      return secondRoomTimestamp - firstRoomTimestamp;
-    });
-    return localList
-      .map((item) => {
-        return item.userList.find((user) => user.userId !== userId)
-          ?.profilePicUrl;
+  const profileUrls: string[] = useMemo(() => {
+    // Filter out rooms where any user has firstName equal to 'Schmooze boo'
+    const filteredList = list
+      .filter((room) => {
+        return room.userList.some((user) => user.firstName !== 'Schmooze boo');
       })
-      .slice(0, 3);
+      .sort((first, second) => {
+        const firstRoomTimestamp: number =
+          first.lastMessageDetails?.updatedAt ?? first.createdOn;
+        const secondRoomTimestamp: number =
+          second.lastMessageDetails?.updatedAt ?? second.createdOn;
+
+        return secondRoomTimestamp - firstRoomTimestamp;
+      });
+
+    // Get the profilePicUrl of each user in the filtered list
+    const result: string[] = filteredList.slice(0, 3).map((room) => {
+      const user = room.userList.find((user) => user.userId !== userId);
+      return user?.profilePicUrl as string;
+    });
+
+    return result;
   }, [list, userId]);
 
   return (
@@ -56,7 +64,7 @@ const AvatarList = ({ onSharePress }: Props) => {
                   ]}
                 >
                   <StyledText style={{ color: colors.blueTypo }}>
-                    +{Math.min(9, list.length)}
+                    +{Math.min(9, profileUrls.length)}
                   </StyledText>
                 </View>
               );

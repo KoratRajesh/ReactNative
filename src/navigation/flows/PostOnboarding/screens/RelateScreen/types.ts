@@ -5,4 +5,4 @@ export type Props = NativeStackScreenProps<
   PostOnboardingFlowStackParamList,
   'RelateMeme'
 >;
-export type MatchSuccessNavigationProp = Props['navigation'];
+export type RelateNavigationProp = Props['navigation'];

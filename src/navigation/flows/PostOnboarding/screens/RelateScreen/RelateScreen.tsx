@@ -83,7 +83,7 @@ const RelateScreen = ({ navigation, route }: Props) => {
         source={require('@lottie/meme-swipe/Wave.json')}
         style={[
           styles.backgroundAnimation,
-          { zIndex: 1, opacity: isWavesAvailable ? 0.8 : 0 },
+          { zIndex: 1, opacity: isWavesAvailable ? 0.5 : 0 },
         ]}
       />
       <Show when={isSheetOpen}>
@@ -123,7 +123,7 @@ const RelateScreen = ({ navigation, route }: Props) => {
         <BaseButton
           icon={<CrossIcon color={colors.white} />}
           label="Close"
-          size="sm"
+          size="md"
           onPress={() => navigation.goBack()}
         />
       </Animated.View>

@@ -104,18 +104,22 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         (prev: VideoPlayQueryData) => {
           return {
             ...prev,
-            playVideo: true,
+            playVideo: false,
           };
         }
       );
     } else {
       residualTime.current +=
         new Date().getTime() - trackingTime.current.getTime();
-      queryClient.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
-        return {
-          playVideo: false,
-        };
-      });
+      queryClient.setQueryData(
+        QueryKeyGenerator.MemeVideoPlay(),
+        (oldData: VideoPlayQueryData) => {
+          return {
+            ...oldData,
+            playVideo: true,
+          };
+        }
+      );
     }
   }, [isFocused, queryClient]);
 

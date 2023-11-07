@@ -21,7 +21,7 @@ const CardContent = ({
     <VideoContent
       isLooping
       isMuted={isMuted}
-      resizeMode={ResizeMode.COVER}
+      resizeMode={ResizeMode.CONTAIN}
       shouldPlay={shouldPlay}
       source={{ uri: contentUrl }}
     />

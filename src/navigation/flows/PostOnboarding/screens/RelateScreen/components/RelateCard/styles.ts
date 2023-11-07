@@ -1,4 +1,4 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -16,10 +16,16 @@ const styles = StyleSheet.create({
   },
   pressablePlay: {
     aspectRatio: 1,
+    backgroundColor: colors.white,
+    borderRadius: borderRadii.full,
+    elevation: 12,
     height: dimensions[11],
     justifyContent: 'center',
     left: Dimensions.get('screen').width / 1.95 - dimensions[11],
     position: 'absolute',
+    shadowColor: colors.black,
+    shadowOffset: { height: 0, width: 0 },
+    shadowOpacity: 0.3,
     zIndex: 1,
   },
   wrapper: {

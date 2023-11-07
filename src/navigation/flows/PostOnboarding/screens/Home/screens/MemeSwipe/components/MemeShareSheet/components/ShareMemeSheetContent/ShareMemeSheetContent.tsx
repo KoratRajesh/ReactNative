@@ -63,8 +63,8 @@ const ShareMemeSheetContent = ({
           <FastImage
             source={require('@assets/images/meme-swipe-screen/clipboard-icon.webp')}
             style={{
-              height: dimensions[10],
-              width: dimensions[10],
+              height: dimensions[7],
+              width: dimensions[7],
               right: 12,
             }}
           />
