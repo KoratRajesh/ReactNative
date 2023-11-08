@@ -30,9 +30,10 @@ const MemeVibeScreen = ({ navigation }: Props) => {
 
   const [hasStartedForm, markFormAsStarted] = useReducer(() => true, false);
   useEffect(() => {
-    navigation.addListener('beforeRemove', (e) => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
       e.preventDefault();
     });
+    return listener;
   }, [navigation]);
 
   return (

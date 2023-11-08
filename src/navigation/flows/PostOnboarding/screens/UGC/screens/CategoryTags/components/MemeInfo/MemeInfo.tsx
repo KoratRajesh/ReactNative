@@ -40,11 +40,12 @@ const MemeInfo = ({ imageUri, mime }: Props) => {
   };
 
   useEffect(() => {
-    navigation.addListener('beforeRemove', (e) => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
       if (e.data.action.type === 'GO_BACK' || e.data.action.type === 'POP') {
         setIsModalVisible(false);
       }
     });
+    return listener;
   }, [navigation]);
   return (
     <>

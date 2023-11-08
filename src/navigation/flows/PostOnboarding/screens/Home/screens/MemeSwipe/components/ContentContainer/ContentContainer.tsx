@@ -27,6 +27,7 @@ import { NavigationProp } from '../../types';
 import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
 import MemeLoadingFallback from '../MemeLoadingFallback';
 import Constants from 'expo-constants';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -269,6 +270,15 @@ const ContentContainer = ({
     trackingTime.current = new Date();
 
     const fireCommonMutation = () => {
+      queryClient.setQueryData(
+        QueryKeyGenerator.MemeVideoPlay(),
+        (oldData: VideoPlayQueryData) => {
+          return {
+            ...oldData,
+            playVideo: true,
+          };
+        }
+      );
       mutate({
         action:
           args.action === 'SCHMOOZE'
@@ -283,6 +293,15 @@ const ContentContainer = ({
         screenTime: timeInSec,
         tags: args.data.tags,
       });
+      queryClient.setQueryData(
+        QueryKeyGenerator.MemeVideoPlay(),
+        (oldData: VideoPlayQueryData) => {
+          return {
+            ...oldData,
+            playVideo: true,
+          };
+        }
+      );
     };
 
     switch (args.action) {

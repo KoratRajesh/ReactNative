@@ -1,7 +1,7 @@
 import { Dimensions, StyleSheet } from 'react-native';
 import { borderRadii, dimensions } from '@foundation';
 
-const bg_color = 'rgba(0,0,0,0.32)';
+const bg_color = 'rgba(0,0,0,0.40)';
 
 const styles = StyleSheet.create({
   IGhandle: {
@@ -44,6 +44,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   topGradient: {
+    borderRadius: 20,
     height: 48,
     position: 'absolute',
     right: 12,

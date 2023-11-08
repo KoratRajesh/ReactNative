@@ -20,6 +20,7 @@ const styles = StyleSheet.create({
   tabBar: {
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingTop: dimensions[0.5],
+    zIndex: 0,
   },
 });
 

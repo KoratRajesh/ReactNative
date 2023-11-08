@@ -100,6 +100,13 @@ type NavigationProp = Props['navigation'];
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 
+const notShowSuccessToast = [
+  'SchmoozedYouMatches',
+  'ReactToMatch',
+  'MatchSuccess',
+  'RelateMeme',
+];
+
 const PostOnboardingFlow = () => {
   const authToken = useAuth((auth) => auth.token);
   const { isWhitelistedUser } = useOnboardingStatus();
@@ -111,11 +118,6 @@ const PostOnboardingFlow = () => {
     useVerifyPendingAndroidPurchasesMutation({});
 
   const navigation = useNavigation<NavigationProp>();
-
-  const notShowSuccessToast = useMemo(
-    () => ['SchmoozedYouMatches', 'ReactToMatch', 'MatchSuccess'],
-    []
-  );
 
   const schmoozedYouToastCountRef = useRef(0);
   const showMatchToastRef = useRef(false);
@@ -305,6 +307,7 @@ const PostOnboardingFlow = () => {
           if (!routes || routes.length == 0) return;
           schmoozedYouToastCountRef.current += 1;
           const route = routes[routes.length - 1];
+          console.log(route.name);
           if (
             !(route.name === 'Home' && route.state?.index == 1) &&
             !notShowSuccessToast.includes(route.name)
@@ -359,10 +362,8 @@ const PostOnboardingFlow = () => {
     config,
     initMutate,
     navigation,
-    notShowSuccessToast,
     onPressToastViewProfile,
     pendingMatchList,
-
     schmoozedYouMatchList,
   ]);
 

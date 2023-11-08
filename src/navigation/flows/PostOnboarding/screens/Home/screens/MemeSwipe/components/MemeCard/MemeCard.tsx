@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
-import { BlurView } from 'expo-blur';
+
 import { MuteIcon, Show, StyledText, UnMuteIcon } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
@@ -214,23 +214,18 @@ const MemeCard = ({
           />
           <Show when={!!data.handleName}>
             <View style={styles.topGradient}>
-              <BlurView
-                intensity={100}
-                style={{ borderRadius: 20 }}
-                tint="dark"
-              >
-                <View style={styles.IGhandle}>
-                  <FastImage
-                    source={{ uri: data.platformUrl ?? '' }}
-                    style={{ aspectRatio: 1, height: 16 }}
-                  />
-                  <StyledText style={{ color: colors.white }} variant="c1-m">
-                    {data.handleName}
-                  </StyledText>
-                </View>
-              </BlurView>
+              <View style={styles.IGhandle}>
+                <FastImage
+                  source={{ uri: data.platformUrl ?? '' }}
+                  style={{ aspectRatio: 1, height: 16 }}
+                />
+                <StyledText style={{ color: colors.white }} variant="c1-m">
+                  {data.handleName}
+                </StyledText>
+              </View>
             </View>
           </Show>
+
           <ReAnimated.View style={[{ zIndex: 1 }, buttonOverlayStyles]}>
             <MemeActionBar
               showButtons={showButtons}

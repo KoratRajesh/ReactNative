@@ -42,6 +42,7 @@ import { QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import Toast from 'react-native-toast-message';
 import { MatchProfile } from '@api/v3/matches/types';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
 const MatchSuggestionsScreen = ({ navigation }: Props) => {
@@ -277,22 +278,30 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     }
   }, [matchProfileData]);
 
-  useEffect(
-    () =>
-      navigation.addListener('beforeRemove', (e) => {
-        // Prevent default behavior of leaving the screen
-        if (
-          e.data.action.type === 'GO_BACK' &&
-          matchList.length > 0 &&
-          !allowBackActionRef.current
-        ) {
-          e.preventDefault();
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
+      // Prevent default behavior of leaving the screen
+      if (
+        e.data.action.type === 'GO_BACK' &&
+        matchList.length > 0 &&
+        !allowBackActionRef.current
+      ) {
+        e.preventDefault();
+      }
+      queryClient.setQueryData(
+        QueryKeyGenerator.MemeVideoPlay(),
+        (prevData: VideoPlayQueryData) => {
+          return {
+            ...prevData,
+            playVideo: true,
+          };
         }
+      );
 
-        // Prompt the user before leaving the screen
-      }),
-    [navigation, matchList]
-  );
+      // Prompt the user before leaving the screen
+    });
+    return listener;
+  }, [navigation, matchList, queryClient]);
 
   return (
     <BottomSheetProvider>

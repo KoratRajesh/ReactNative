@@ -133,7 +133,6 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     AnalyticsManager.registerScreen(`Expand meme-${route.params.meme.screen}`);
   }, [route.params]);
-  console.log({ url });
   return (
     <BottomSheetProvider>
       <MemeShareSheetProvider SheetComponent={MemeShareSheet}>

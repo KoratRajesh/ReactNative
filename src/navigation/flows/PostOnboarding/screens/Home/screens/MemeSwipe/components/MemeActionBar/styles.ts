@@ -1,7 +1,7 @@
 import { borderRadii, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
-const bg_color = 'rgba(0,0,0,0.32)';
+const bg_color = 'rgba(0,0,0,0.4)';
 
 const styles = StyleSheet.create({
   actionBar: {
@@ -25,6 +25,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['full'],
     height: dimensions[9],
     justifyContent: 'center',
+    // overflow: 'hidden',
   },
 });
 

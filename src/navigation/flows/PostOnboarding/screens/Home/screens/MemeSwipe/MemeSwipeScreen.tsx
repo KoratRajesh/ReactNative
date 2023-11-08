@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
@@ -49,7 +50,6 @@ import Toast from 'react-native-toast-message';
 
 import type { Props } from './types';
 import type { InitData, MemeSwipeableItem } from '@types';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
 
 import {
@@ -99,30 +99,11 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   useEffect(() => {
     if (isFocused) {
       trackingTime.current = new Date();
-      queryClient.setQueryData(
-        QueryKeyGenerator.MemeVideoPlay(),
-        (prev: VideoPlayQueryData) => {
-          return {
-            ...prev,
-            playVideo: true,
-          };
-        }
-      );
     } else {
       residualTime.current +=
         new Date().getTime() - trackingTime.current.getTime();
-      queryClient.setQueryData(
-        QueryKeyGenerator.MemeVideoPlay(),
-        (oldData: VideoPlayQueryData) => {
-          return {
-            ...oldData,
-            playVideo: false,
-          };
-        }
-      );
     }
-  }, [isFocused, queryClient]);
-
+  }, [isFocused]);
   const appState = useRef(AppState.currentState);
 
   const { percentComplete } = useUserDetailsPercentComplete();
@@ -665,7 +646,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             setIsBlockerModalVisible(false);
           }}
           onClickCustomerSupport={() => {
-            console.log('onClick');
             navigation.navigate('ChatMessages', {
               screen: 'CSChatMessagesList',
             });
