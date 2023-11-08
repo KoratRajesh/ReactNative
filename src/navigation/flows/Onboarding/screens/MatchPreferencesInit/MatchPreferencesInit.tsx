@@ -47,9 +47,10 @@ const MatchPreferencesInit = ({ navigation }: Props) => {
   }, []);
 
   useEffect(() => {
-    navigation.addListener('beforeRemove', (e) => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
       e.preventDefault();
     });
+    return listener;
   }, [navigation]);
 
   return (

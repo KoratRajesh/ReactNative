@@ -19,6 +19,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     ...StyleSheet.absoluteFillObject,
   },
+  waveLottie: {
+    height: 200,
+    maxHeight: '20%',
+    width: '100%',
+  },
 });
 
 export default styles;

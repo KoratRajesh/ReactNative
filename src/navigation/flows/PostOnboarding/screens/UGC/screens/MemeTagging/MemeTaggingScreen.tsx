@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, View } from 'react-native';
+import { Alert, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native-gesture-handler';
 
@@ -32,6 +32,7 @@ import { Props } from './types';
 import styles from './styles';
 import { setInitialMemeData } from './utils';
 
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   useFetchAllUgcTags,
   type MemeTaggingData,
@@ -41,11 +42,11 @@ import {
   useUploadMemeMutation,
   useFetchUgcMemes,
 } from '@hooks';
-import { CommonTags } from '@api/v3/ugc/types';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { NewUserMeme, SingleUploadTag } from '@api/v2/ugc/types';
+import { CommonTags } from '@api/v3/ugc/types';
 import { uploadImageToCloudinary } from '@api';
 import { AllUgcTagsData } from '@hooks/ugc/useFetchAllUgcTags';
+import { getSelectedSeedsV2 } from '../../utils';
 
 const emptyTag = {
   header: '',
@@ -66,6 +67,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const [uploadModalVisible, setUploadModalVisible] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const scrollRef = useRef<ScrollView>(null);
+  const preventBackRef = useRef<boolean>(false);
 
   const { mutateAsync } = useUploadMemeMutation({
     onSuccess: () => {
@@ -113,11 +115,11 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     }
   }, [tagsData]);
 
-  const navigateToPrevScreen = () => {
+  const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
-  };
+  }, [navigation]);
 
   const setInitialTaggingData = useCallback(() => {
     const ugcMemes: Map<number, TagMemeItemData> = new Map();
@@ -333,38 +335,101 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       eventName: 'Update this meme Button',
     });
   };
+  const invalidateQueries = useCallback(() => {
+    queryClient.invalidateQueries({
+      exact: true,
+      queryKey: QueryKeyGenerator.MemeTaggingData(),
+    });
+    queryClient.setQueryData(
+      QueryKeyGenerator.AllUgcTags(),
+      (prev: AllUgcTagsData) => {
+        const updatedSeeds = prev.categories.seeds.map((seed) => ({
+          ...seed,
+          groups: seed.groups.filter((group) => !group.fromSearch),
+        }));
+
+        return {
+          ...prev,
+          categories: {
+            ...prev.categories,
+            seeds: updatedSeeds,
+          },
+        };
+      }
+    );
+  }, [queryClient]);
+  const miscMin = useMemo(() => {
+    return tagsData?.miscTags.selectMin ?? 0;
+  }, [tagsData]);
+  const categoryMin = useMemo(() => {
+    return tagsData?.categories.selectMin ?? 0;
+  }, [tagsData]);
+  const langMin = useMemo(() => {
+    return tagsData?.languages.selectMin ?? 0;
+  }, [tagsData]);
+  const isDataPublishable = useCallback(() => {
+    if (!memeTaaggingData) return false;
+    const validityArray = [...memeTaaggingData.ugcMemes.values()].map(
+      (meme) => {
+        const selectedCategpryLength = getSelectedSeedsV2(meme).length;
+        const isValid =
+          meme.languages.size >= langMin &&
+          meme.miscTags.size >= miscMin &&
+          selectedCategpryLength >= categoryMin;
+        return isValid;
+      }
+    );
+    return !validityArray.includes(false);
+  }, [categoryMin, langMin, memeTaaggingData, miscMin]);
+
+  const throwNavAlert = useCallback(() => {
+    console.log('reached alert');
+    Alert.alert(
+      'Confirmation Required',
+      'Going back will erase your unsaved drafts. Are you sure you want to proceed?',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+          onPress: () => {
+            return;
+          },
+        },
+        {
+          text: 'Go Back',
+          onPress: () => {
+            preventBackRef.current = true;
+            navigateToPrevScreen();
+          },
+        },
+      ]
+    );
+  }, [navigateToPrevScreen]);
 
   useEffect(() => {
     setInitialTaggingData();
   }, [setInitialTaggingData]);
 
   useEffect(() => {
-    navigation.addListener('beforeRemove', (e) => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
       if (e.data.action.type === 'GO_BACK' || e.data.action.type === 'POP') {
-        queryClient.invalidateQueries({
-          exact: true,
-          queryKey: QueryKeyGenerator.MemeTaggingData(),
-        });
-        queryClient.setQueryData(
-          QueryKeyGenerator.AllUgcTags(),
-          (prev: AllUgcTagsData) => {
-            const updatedSeeds = prev.categories.seeds.map((seed) => ({
-              ...seed,
-              groups: seed.groups.filter((group) => !group.fromSearch),
-            }));
-
-            return {
-              ...prev,
-              categories: {
-                ...prev.categories,
-                seeds: updatedSeeds,
-              },
-            };
-          }
-        );
+        if (isDataPublishable()) {
+          invalidateQueries();
+          return;
+        } else if (!preventBackRef.current) {
+          throwNavAlert();
+          e.preventDefault();
+        }
       }
     });
-  }, [navigation, queryClient]);
+    return listener;
+  }, [
+    invalidateQueries,
+    isDataPublishable,
+    navigation,
+    queryClient,
+    throwNavAlert,
+  ]);
 
   return (
     <BottomSheetProvider>

@@ -82,7 +82,7 @@ const RelateScreen = ({ navigation, route }: Props) => {
         resizeMode="cover"
         source={require('@lottie/meme-swipe/Wave.json')}
         style={[
-          styles.backgroundAnimation,
+          styles.waveLottie,
           { zIndex: 1, opacity: isWavesAvailable ? 0.4 : 0 },
         ]}
       />

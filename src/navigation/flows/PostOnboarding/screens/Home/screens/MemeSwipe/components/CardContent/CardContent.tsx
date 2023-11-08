@@ -1,12 +1,14 @@
 import { StyleSheet, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { ResizeMode } from 'expo-av';
 import { Blurhash } from 'react-native-blurhash';
 import styles from './styles';
-
+// import RnVideo from 'react-native-video';
 import type { Props } from './types';
-import { VideoContent } from '@components';
 import { useVideoPlayQuery } from '@hooks';
+import { useState } from 'react';
+import { Show, VideoContent } from '@components';
+import AnimatedLottieView from 'lottie-react-native';
+import { ResizeMode } from 'expo-av';
 
 const CardContent = ({
   blurhash,
@@ -15,8 +17,12 @@ const CardContent = ({
   isVideo,
   shouldPlayVideo,
 }: Props) => {
-  const { data } = useVideoPlayQuery();
-  const shouldPlay = shouldPlayVideo && data?.playVideo;
+  const { data: playVideo } = useVideoPlayQuery({
+    select: (data) => data.playVideo,
+    notifyOnChangeProps: ['data'],
+  });
+  const [loading, setLoading] = useState(false);
+  const shouldPlay = shouldPlayVideo && playVideo;
   const renderedContent = isVideo ? (
     <VideoContent
       isLooping
@@ -24,17 +30,31 @@ const CardContent = ({
       resizeMode={ResizeMode.CONTAIN}
       shouldPlay={shouldPlay}
       source={{ uri: contentUrl }}
+      onLoad={() => setLoading(false)}
+      onLoadStart={() => setLoading(true)}
     />
   ) : (
     <FastImage
       resizeMode="contain"
       source={{ uri: contentUrl }}
       style={styles.media}
+      onLoad={() => setLoading(false)}
+      onLoadStart={() => setLoading(true)}
     />
   );
 
   return (
     <View style={styles.wrapper}>
+      <Show when={loading}>
+        <View style={styles.loaderWrapper}>
+          <AnimatedLottieView
+            autoPlay
+            loop
+            source={require('@lottie/common/loader.json')}
+            style={styles.lottie}
+          />
+        </View>
+      </Show>
       <Blurhash blurhash={blurhash} style={StyleSheet.absoluteFillObject} />
       {renderedContent}
     </View>

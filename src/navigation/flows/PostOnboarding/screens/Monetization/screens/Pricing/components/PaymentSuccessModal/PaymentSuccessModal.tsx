@@ -5,9 +5,10 @@ import { forwardRef } from 'react';
 import type { Props } from './types';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 
+const AnimatedText = Animated.createAnimatedComponent(StyledText);
+
 const PaymentSuccessModal = forwardRef<AnimatedLottieView, Props>(
   ({ onAnimationFinish }, lottieRef) => {
-    const AnimatedText = Animated.createAnimatedComponent(StyledText);
     return (
       <LinearGradient
         colors={['#CDE7F9', '#9FD2F4']}

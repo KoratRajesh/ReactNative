@@ -8,6 +8,8 @@ import styles from './styles';
 import { Props } from './types';
 import { colors } from '@foundation';
 
+const ITEMS_TO_RENDER = 4;
+
 const AvatarList = ({ onSharePress }: Props) => {
   const { data: userId = 0 } = useUserDetailsQuery({
     select: (data) => data.userId,
@@ -18,7 +20,6 @@ const AvatarList = ({ onSharePress }: Props) => {
   });
 
   const profileUrls: string[] = useMemo(() => {
-    // Filter out rooms where any user has firstName equal to 'Schmooze boo'
     const filteredList = list
       .filter((room) => room.type !== 'OUTREACH')
       .sort((first, second) => {
@@ -31,12 +32,14 @@ const AvatarList = ({ onSharePress }: Props) => {
       });
 
     // Get the profilePicUrl of each user in the filtered list
-    const result: string[] = filteredList.slice(0, 3).map((room) => {
-      const user = room.userList.find((user) => user.userId !== userId);
-      return user?.profilePicUrl as string;
-    });
-    if (result.length > 4) {
-      result.push('extra');
+    const result: string[] = filteredList
+      .slice(0, ITEMS_TO_RENDER)
+      .map((room) => {
+        const user = room.userList.find((user) => user.userId !== userId);
+        return user?.profilePicUrl as string;
+      });
+    if (result.length >= ITEMS_TO_RENDER) {
+      result[3] = 'extra';
     }
     return result;
   }, [list, userId]);
@@ -67,7 +70,8 @@ const AvatarList = ({ onSharePress }: Props) => {
                     +
                     {Math.min(
                       9,
-                      list.filter((room) => room.type !== 'OUTREACH').length
+                      list.filter((room) => room.type !== 'OUTREACH').length -
+                        ITEMS_TO_RENDER
                     )}
                   </StyledText>
                 </View>
