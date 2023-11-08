@@ -134,14 +134,27 @@ const PendingMatchCard = ({
     onAction('schmooze');
   };
 
-  const snoozeMatch = async () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchRecCard,
-      eventName: 'Snooze Button',
-      properties: commonMixPanelProperties,
-    });
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-
+  const snoozeMatch = async (floatingButton: boolean) => {
+    if (floatingButton) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Reaction Floating Action Button',
+        properties: {
+          ...commonMixPanelProperties,
+          button: 'snooze',
+          screen:
+            variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+        },
+      });
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Snooze Button',
+        properties: commonMixPanelProperties,
+      });
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    }
+    setIsModalVisible(false);
     onAction('snooze');
   };
 
@@ -236,7 +249,7 @@ const PendingMatchCard = ({
             schmoozeMatch={() => schmoozeMatch(false)}
             setShowRive={setShowRive}
             showRive={showRive}
-            snoozeMatch={snoozeMatch}
+            snoozeMatch={() => snoozeMatch(false)}
             superVibeMatch={() => superVibeMatch(false)}
             variant={variant}
             povAnimationComplete={() => {
@@ -275,6 +288,7 @@ const PendingMatchCard = ({
           isModalVisible={isModalVisible}
           onClose={onCloseActionModal}
           onSchmoozePress={() => schmoozeMatch(true)}
+          onSnoozePress={() => snoozeMatch(true)}
           onSupervibePress={() => superVibeMatch(true)}
         />
         <Modal transparent visible={isInvoiceModalVisible}>

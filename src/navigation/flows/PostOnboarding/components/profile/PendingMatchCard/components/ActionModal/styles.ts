@@ -2,6 +2,10 @@ import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  actionItem: {
+    flexDirection: 'row',
+    gap: dimensions[3],
+  },
   actionView: {
     backgroundColor: colors.white,
     borderRadius: dimensions[3],
