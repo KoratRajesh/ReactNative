@@ -85,6 +85,7 @@ const useUserDetailsMutation = ({
             school: userData.school ?? prevData.school,
             userMedia: isVerification ? prevData.userMedia : userMedia,
             work: userData.work ?? prevData.work,
+            isNameHidden: userData.isNameHidden ?? prevData.isNameHidden,
           };
         }
       );
