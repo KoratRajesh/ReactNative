@@ -201,7 +201,7 @@ const NameAgeLabel = ({
 
     return {
       alignSelf: 'center',
-      textAlign: 'left',
+      textAlign: 'center',
       fontSize,
       width: isLayoutComputedOnce.current ? textWrapperWidth : undefined,
     };

@@ -46,8 +46,8 @@ const InputBox = ({ chatRoomId }: Props) => {
     notifyOnChangeProps: ['data'],
   });
 
-  const { data: isProfileVerified } = useUserDetailsQuery({
-    select: (data) => data.isProfileVerified,
+  const { data: isOnboardingComplete } = useUserDetailsQuery({
+    select: (data) => data.isOnboardingComplete,
   });
 
   const { mutate } = useSendCSMessageMutation({ onMutate: clearReply });
@@ -147,7 +147,7 @@ const InputBox = ({ chatRoomId }: Props) => {
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
-      <Show when={!!isProfileVerified}>
+      <Show when={!!isOnboardingComplete}>
         <View style={styles.buttonWrapper}>
           <BaseButton
             icon={<ArrowIcon />}

@@ -38,8 +38,8 @@ const AvatarList = ({ onSharePress }: Props) => {
         const user = room.userList.find((user) => user.userId !== userId);
         return user?.profilePicUrl as string;
       });
-    if (result.length >= ITEMS_TO_RENDER) {
-      result[3] = 'extra';
+    if (list.length > ITEMS_TO_RENDER) {
+      result[ITEMS_TO_RENDER - 1] = 'extra';
     }
     return result;
   }, [list, userId]);

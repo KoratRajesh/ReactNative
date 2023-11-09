@@ -49,7 +49,11 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
       return;
     }
     increaseProgress(2);
-    await mutateAsync({ firstName: name, gender: gender as GenderFields });
+    await mutateAsync({
+      firstName: name,
+      gender: gender as GenderFields,
+      isNameHidden: nameFieldRef.current?.isCheckboxSelected,
+    });
 
     //TODO add conditional onboarding based on invite flow
     navigation.navigate('AgeForm');

@@ -74,8 +74,9 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
         getValue: () => name,
         setIsValid: (isValid) => setIsInvalid(!isValid),
         getIsValid: () => isValidName(),
+        isCheckboxSelected,
       }),
-      [name, isValidName]
+      [name, isValidName, isCheckboxSelected]
     );
     const removeEmojis = (string) => {
       const regex = /\p{Emoji}/gu; // This regex matches all emojis
