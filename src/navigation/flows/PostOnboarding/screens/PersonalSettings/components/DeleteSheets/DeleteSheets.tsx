@@ -46,14 +46,34 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
     await deleteAccountFromServer(reason);
   };
 
+  const resetDatabase = async () => {
+    const collection = database.get('messages');
+    await database.write(async () => {
+      const allRecords = await collection.query().fetch();
+
+      const deleted = allRecords.map((message) =>
+        message.prepareDestroyPermanently()
+      );
+      await database.batch(deleted);
+    });
+
+    const chatCollection = database.get('chatrooms');
+    await database.write(async () => {
+      const allRecords = await chatCollection.query().fetch();
+
+      const deleted = allRecords.map((message) =>
+        message.prepareDestroyPermanently()
+      );
+      await database.batch(deleted);
+    });
+  };
+
   const submitFeedbackAndDeleteAccount = async (feedbackText: string) => {
+    await resetDatabase();
     await deleteAccountFromServer(
       selectedDeleteReasonRef.current!,
       feedbackText
     );
-    await database.write(async () => {
-      database.unsafeResetDatabase();
-    });
   };
 
   return (

@@ -18,7 +18,6 @@ import { Message as DBMessage } from '@db';
 import { Message as ChatMessage } from '@types';
 import { getIsOnSameDay } from '@utils';
 import { useUpdateLastReadTimeMutation } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -33,6 +32,7 @@ const MessageList = ({
     chatRoomId,
     mediaPreviewWidth: MESSAGE_BUBBLE_WIDTH,
   });
+
   const messagesList = data?.pages.flat(1) ?? [];
   const [isLoadingFromDB, setIsLoadingFromDB] = useState(false);
   const database = useDatabase();
@@ -43,6 +43,11 @@ const MessageList = ({
   const { data: chatroom } = useChatRoomDetailsQuery({
     roomId: chatRoomId,
   });
+
+  const otherUser = chatroom?.userList.filter((u) => u.userId !== selfId)[0];
+
+  const markedSeenRef = useRef(false);
+  const lastReadTime = otherUser?.lastReadTime ?? 0;
 
   // useEffect(() => {
   //   DeviceEventEmitter.addListener('sentMessage', (message: ChatMessage) => {
@@ -164,6 +169,33 @@ const MessageList = ({
             message.sendStatus = 'failed';
           }
         }
+
+        if (index === 0) {
+          if (
+            message.type != 'dateStamp' &&
+            lastReadTime > message.createdAt &&
+            message.senderId === selfId &&
+            !markedSeenRef.current
+          ) {
+            message.showSeen = true;
+            markedSeenRef.current = true;
+          }
+        } else if (index != 0) {
+          if (
+            message.type != 'dateStamp' &&
+            message.senderId === selfId &&
+            !markedSeenRef.current
+          ) {
+            const time = message.createdAt;
+
+            const hasNotReadNextMessage = lastReadTime > time;
+            if (hasNotReadNextMessage) {
+              message.showSeen = true;
+              markedSeenRef.current = true;
+            }
+          }
+        }
+
         parsedMessages.push(message);
         if (doc.type === 'matchCompatibility' || doc.type == 'bffMatch') {
           parsedMessages.push({
@@ -172,6 +204,7 @@ const MessageList = ({
           });
         }
       }
+      markedSeenRef.current = false;
 
       // if (Platform.OS === 'android') {
       //   if (UIManager.setLayoutAnimationEnabledExperimental) {
@@ -187,16 +220,11 @@ const MessageList = ({
       //     property: 'opacity',
       //   },
       // });
-      if (messageNotSentRef.current) {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.CustomEvent,
-          eventName: 'Message not sent',
-        });
-      }
+
       setChatMessages(parsedMessages);
       setIsLoadingFromDB(false);
     },
-    [chatroom?.createdOn]
+    [chatroom?.createdOn, lastReadTime, selfId]
   );
   useEffect(() => {
     setIsLoadingFromDB(true);
@@ -208,13 +236,14 @@ const MessageList = ({
         Q.take(data?.pages.flat(1).length ?? 0)
       )
       .then((messages) => {
+        console.log('eeeee');
         mutate({
           chatRoomId: chatRoomId,
           isCustomerSupport: false,
         });
         processMessages(messages as DBMessage[]);
       });
-  }, [database, chatRoomId, data, mutate, processMessages]);
+  }, [database, chatRoomId, data, mutate, processMessages, lastReadTime]);
   const isclosetobottom = ({
     layoutmeasurement,
     contentoffset,

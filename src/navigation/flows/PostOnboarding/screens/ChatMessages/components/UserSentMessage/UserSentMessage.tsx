@@ -5,19 +5,28 @@ import { useNavigation } from '@react-navigation/native';
 import Bubble from '../Bubble';
 import BubbleContent from '../BubbleContent';
 import BubbleReaction from '../BubbleReaction';
-import { Show } from '@components';
+import { Show, StyledText } from '@components';
 
 import styles from './styles';
 
 import type { NavigationProp, Props } from './types';
 import FastImage from 'react-native-fast-image';
 
+import { colors } from '@foundation';
+
 const UserSentMessage = forwardRef<View, Props>(
   ({ message, otherUserName, selfUserId, onRetry }, ref) => {
     const [isResending, setIsResending] = useState(false);
 
     const isSentBySelf = message.senderId === selfUserId;
+    const givenDate = new Date(message.createdAt);
+    let hour: string | number = givenDate.getHours();
+    hour = hour < 10 ? `0${hour}` : hour % 12;
 
+    let minute: string | number = givenDate.getMinutes();
+    minute = minute < 10 ? `0${minute}` : minute;
+    const time =
+      `${hour}:${minute}` + (givenDate.getHours() > 12 ? ' pm' : ' am');
     const hasReaction = message.reactions.length > 0;
 
     const navigation = useNavigation<NavigationProp>();
@@ -34,8 +43,47 @@ const UserSentMessage = forwardRef<View, Props>(
       }
     };
 
+    const TIME_COLOR = '#a1b565';
+
+    // const animation = Animated.loop(
+    //   Animated.sequence([
+    //     Animated.timing(opacity, {
+    //       toValue: 1,
+    //       duration: 500,
+    //       useNativeDriver: true,
+    //     }),
+    //     Animated.timing(opacity, {
+    //       toValue: 0,
+    //       duration: 500,
+    //       useNativeDriver: true,
+    //     }),
+    //   ])
+    // );
+
+    // const startAnimation = useCallback(() => {
+    //   Animated.loop(
+    //     Animated.sequence([
+    //       Animated.timing(opacity, {
+    //         toValue: 1,
+    //         duration: 500,
+    //         useNativeDriver: true,
+    //       }),
+    //       Animated.timing(opacity, {
+    //         toValue: 0,
+    //         duration: 500,
+    //         useNativeDriver: true,
+    //       }),
+    //     ])
+    //   ).start();
+    // }, []);
+
+    // useEffect(() => {
+    //   startAnimation();
+    // }, []);
+
     const onPressResend = async () => {
       setIsResending(true);
+
       await onRetry();
       setIsResending(false);
     };
@@ -48,8 +96,55 @@ const UserSentMessage = forwardRef<View, Props>(
             otherUserName={otherUserName}
             selfId={selfUserId}
           />
+          <StyledText
+            variant="c1-m"
+            style={{
+              color:
+                message.senderId !== selfUserId
+                  ? TIME_COLOR
+                  : colors.philippineGray,
+              marginTop: 4,
+              alignSelf:
+                message.senderId !== selfUserId ? 'flex-start' : 'flex-end',
+            }}
+          >
+            {time}
+          </StyledText>
         </Bubble>
+        <Show
+          when={
+            message.showSeen ?? false ? message.sendStatus === 'sent' : false
+          }
+        >
+          <View
+            style={{
+              gap: 4,
+              flexDirection: 'row',
+              justifyContent: 'flex-end',
 
+              top: 4,
+            }}
+          >
+            <FastImage
+              source={require('@images/chat-screen/seen-icon.webp')}
+              style={{
+                height: 12,
+                width: 12,
+
+                top: 1,
+              }}
+            />
+            <StyledText
+              variant="c1-m"
+              style={{
+                alignSelf: 'flex-end',
+                color: colors.onyxBlue,
+              }}
+            >
+              Seen
+            </StyledText>
+          </View>
+        </Show>
         <Show when={hasReaction}>
           <View
             style={[

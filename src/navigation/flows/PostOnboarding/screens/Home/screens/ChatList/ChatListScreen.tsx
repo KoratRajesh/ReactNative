@@ -21,7 +21,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 const MAX_CHATROOMS_VISIBLE = 10;
 const TABS = ['Matches', 'Friends'] as const;
 
-const ChatListScreen = ({ navigation }: Props) => {
+const ChatListScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const { mutate } = useUpdateLastReadTimeMutation();
@@ -30,6 +30,13 @@ const ChatListScreen = ({ navigation }: Props) => {
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
+  const tab = route.params?.tab ?? 'Matches';
+
+  useEffect(() => {
+    if (tab) {
+      setSelectedTab(tab);
+    }
+  }, [tab]);
 
   const [isUnread, setIsUnread] = useState(false);
   const [selectedTab, setSelectedTab] = useState<typeof TABS[number]>(TABS[0]);
@@ -128,7 +135,11 @@ const ChatListScreen = ({ navigation }: Props) => {
 
       <View style={styles.card}>
         <View style={styles.tabSwitcherWrapper}>
-          <TabBar options={TABS} onChange={changeSelectedTab} />
+          <TabBar
+            initialValue={selectedTab}
+            options={TABS}
+            onChange={changeSelectedTab}
+          />
         </View>
         <View style={styles.cardContentWrapper}>
           <Show

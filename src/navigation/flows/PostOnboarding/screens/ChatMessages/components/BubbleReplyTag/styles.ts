@@ -10,7 +10,6 @@ import {
   gridSystem,
 } from '@foundation';
 
-const OUTER_CARD_RADIUS = borderRadii['md'];
 const OUTER_CARD_PADDING = dimensions[2];
 
 const styles = StyleSheet.create({
@@ -22,7 +21,7 @@ const styles = StyleSheet.create({
   media: {
     aspectRatio: 1 / 1,
     borderColor: colors.white,
-    borderRadius: borderRadii['2xs'],
+    borderRadius: borderRadii['xs'],
     borderWidth: borderWidths['thick'],
     overflow: 'hidden',
     width: dimensions[10],
@@ -49,7 +48,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   wrapper: {
-    borderRadius: OUTER_CARD_RADIUS - OUTER_CARD_PADDING,
+    borderRadius: 20 - OUTER_CARD_PADDING,
     flexDirection: 'row',
     gap: dimensions[1],
     minWidth: gridSystem.screenGrid.getWidthByColumns(3),
