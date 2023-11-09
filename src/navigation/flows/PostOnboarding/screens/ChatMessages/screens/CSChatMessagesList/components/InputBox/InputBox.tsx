@@ -22,7 +22,7 @@ import type {
   TextMessage,
   UserSentMessage,
 } from '@types';
-import { ArrowIcon, BaseButton } from '@components';
+import { ArrowIcon, BaseButton, Show } from '@components';
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -44,6 +44,10 @@ const InputBox = ({ chatRoomId }: Props) => {
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
+  });
+
+  const { data: isProfileVerified } = useUserDetailsQuery({
+    select: (data) => data.isProfileVerified,
   });
 
   const { mutate } = useSendCSMessageMutation({ onMutate: clearReply });
@@ -143,15 +147,18 @@ const InputBox = ({ chatRoomId }: Props) => {
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
-      <View style={styles.buttonWrapper}>
-        <BaseButton
-          icon={<ArrowIcon />}
-          iconPosition="right"
-          label="🙋🏻 FAQs"
-          size="sm"
-          onPress={navigateToFAQ}
-        />
-      </View>
+      <Show when={!!isProfileVerified}>
+        <View style={styles.buttonWrapper}>
+          <BaseButton
+            icon={<ArrowIcon />}
+            iconPosition="right"
+            label="🙋🏻 FAQs"
+            size="sm"
+            onPress={navigateToFAQ}
+          />
+        </View>
+      </Show>
+
       <ChatInputBox
         otherRenderedMessageOptions={
           <View style={styles.imageIconWrapper}>
