@@ -45,6 +45,7 @@ const onAppOpenAttribution = async ({
   platformName,
   phoneNumber,
   trackingData,
+  userId,
 }: GetCountryCodePayload) => {
   const rawPayload: GetCountryCodeRawPayload = {
     device_key: deviceKey,
@@ -52,6 +53,7 @@ const onAppOpenAttribution = async ({
     phone_number: phoneNumber,
     platform: platformName,
     app_version: Application.nativeApplicationVersion ?? 'VERSION_UNAVAILABLE',
+    user_id: userId,
   };
   const { success } = await fetcher<{ success: boolean }>(
     `/v2/users/attribution/app-open`,

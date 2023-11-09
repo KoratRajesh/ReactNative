@@ -51,6 +51,28 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
     }
   };
 
+  const resetDatabase = async () => {
+    const collection = database.get('messages');
+    await database.write(async () => {
+      const allRecords = await collection.query().fetch();
+
+      const deleted = allRecords.map((message) =>
+        message.prepareDestroyPermanently()
+      );
+      await database.batch(deleted);
+    });
+
+    const chatCollection = database.get('chatrooms');
+    await database.write(async () => {
+      const allRecords = await chatCollection.query().fetch();
+
+      const deleted = allRecords.map((message) =>
+        message.prepareDestroyPermanently()
+      );
+      await database.batch(deleted);
+    });
+  };
+
   const onPressSignout = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.SettingsScreen,
@@ -58,10 +80,8 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
     });
     try {
       setLoading(true);
+      await resetDatabase();
       await signOutFromServer();
-      await database.write(async () => {
-        database.unsafeResetDatabase();
-      });
     } catch (error) {
       Logger.error({
         error: new Error('Failed to sign out', { cause: error }),
