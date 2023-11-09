@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import { colors, dimensions, gridSystem, stroke } from '@foundation';
 const BG_COLOR = '#9FD2F5';
 const styles = StyleSheet.create({
+  buttonWrapper: { marginLeft: 'auto' },
   divider: {
     backgroundColor: colors.chillGrey2,
     height: stroke['sm'],

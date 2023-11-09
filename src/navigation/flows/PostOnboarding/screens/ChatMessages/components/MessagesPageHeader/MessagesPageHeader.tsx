@@ -26,7 +26,7 @@ const MessagesPageHeader = ({
         {/* TODO: Use image icon component here */}
         {<FastImage source={{ uri: avatarUrl }} style={styles.image} />}
         <View style={{ gap: dimensions[1] }}>
-          <OutlinedText variant="h3">{name}</OutlinedText>
+          <OutlinedText variant="h3-pro">{name}</OutlinedText>
         </View>
       </Pressable>
       {rightButton}

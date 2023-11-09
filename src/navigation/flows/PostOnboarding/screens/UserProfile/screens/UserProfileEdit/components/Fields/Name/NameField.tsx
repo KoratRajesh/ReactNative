@@ -25,7 +25,7 @@ const NameField = () => {
     notifyOnChangeProps: ['data'],
   });
   const { mutateAsync } = useUserDetailsMutation();
-  const throttleMutate = debounce('name preference change', mutateAsync, 5000);
+  const throttleMutate = debounce('name preference change', mutateAsync, 2000);
   const bottomSheetRef = useRef<BottomSheetRef>(null);
 
   const openBottomSheet = () => {
