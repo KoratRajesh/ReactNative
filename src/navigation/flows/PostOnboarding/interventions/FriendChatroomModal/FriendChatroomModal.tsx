@@ -97,7 +97,7 @@ const FriendChatroomModal = ({
               }}
             />
           ) : null}
-          <Show when={(photos?.length ?? 0) > 2}>
+          <Show when={data.friendsCount + data.friendsCount > 2}>
             <View
               style={{
                 borderRadius: 30,
@@ -118,7 +118,7 @@ const FriendChatroomModal = ({
                   alignSelf: 'center',
                 }}
               >
-                +{(photos?.length ?? 0) - 2}
+                +{data.friendsCount + data.friendsCount - 2}
               </StyledText>
             </View>
           </Show>

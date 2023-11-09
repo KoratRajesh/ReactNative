@@ -182,18 +182,17 @@ const useSendMessageMutation = ({
         chatroomId: chatRoomId,
         messagesRef: null,
       });
-
+      await updateLastMessageForChatroom({
+        database,
+        chatroomId: chatRoomId,
+        message: message,
+      });
       queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
         if (!data) {
           return;
         }
         const updatedPages = addNewMessageToPages(message, data.pages);
 
-        updateLastMessageForChatroom({
-          database,
-          chatroomId: chatRoomId,
-          message: message,
-        });
         return { ...data, pages: updatedPages };
       });
 

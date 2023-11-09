@@ -1,4 +1,4 @@
-import { forwardRef, useRef, useState } from 'react';
+import { forwardRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
@@ -11,13 +11,13 @@ import styles from './styles';
 
 import type { NavigationProp, Props } from './types';
 import FastImage from 'react-native-fast-image';
-import { Animated } from 'react-native';
+
 import { colors } from '@foundation';
 
 const UserSentMessage = forwardRef<View, Props>(
   ({ message, otherUserName, selfUserId, onRetry }, ref) => {
     const [isResending, setIsResending] = useState(false);
-    const opacity = useRef(new Animated.Value(1)).current;
+
     const isSentBySelf = message.senderId === selfUserId;
     const givenDate = new Date(message.createdAt);
     let hour: string | number = givenDate.getHours();
@@ -45,20 +45,20 @@ const UserSentMessage = forwardRef<View, Props>(
 
     const TIME_COLOR = '#a1b565';
 
-    const animation = Animated.loop(
-      Animated.sequence([
-        Animated.timing(opacity, {
-          toValue: 1,
-          duration: 500,
-          useNativeDriver: true,
-        }),
-        Animated.timing(opacity, {
-          toValue: 0,
-          duration: 500,
-          useNativeDriver: true,
-        }),
-      ])
-    );
+    // const animation = Animated.loop(
+    //   Animated.sequence([
+    //     Animated.timing(opacity, {
+    //       toValue: 1,
+    //       duration: 500,
+    //       useNativeDriver: true,
+    //     }),
+    //     Animated.timing(opacity, {
+    //       toValue: 0,
+    //       duration: 500,
+    //       useNativeDriver: true,
+    //     }),
+    //   ])
+    // );
 
     // const startAnimation = useCallback(() => {
     //   Animated.loop(
@@ -84,24 +84,12 @@ const UserSentMessage = forwardRef<View, Props>(
     const onPressResend = async () => {
       setIsResending(true);
 
-      animation.start();
       await onRetry();
       setIsResending(false);
-      setTimeout(() => {
-        animation.reset();
-      }, 1000);
     };
 
-    const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
     return (
-      <AnimatedPressable
-        ref={ref}
-        style={{
-          opacity: opacity,
-        }}
-        onPress={navigateToMediaScreen}
-      >
+      <Pressable ref={ref} onPress={navigateToMediaScreen}>
         <Bubble isSentBySelf={message.senderId === selfUserId}>
           <BubbleContent
             message={message}
@@ -123,7 +111,40 @@ const UserSentMessage = forwardRef<View, Props>(
             {time}
           </StyledText>
         </Bubble>
+        <Show
+          when={
+            message.showSeen ?? false ? message.sendStatus === 'sent' : false
+          }
+        >
+          <View
+            style={{
+              gap: 4,
+              flexDirection: 'row',
+              justifyContent: 'flex-end',
 
+              top: 4,
+            }}
+          >
+            <FastImage
+              source={require('@images/chat-screen/seen-icon.webp')}
+              style={{
+                height: 12,
+                width: 12,
+
+                top: 1,
+              }}
+            />
+            <StyledText
+              variant="c1-m"
+              style={{
+                alignSelf: 'flex-end',
+                color: colors.onyxBlue,
+              }}
+            >
+              Seen
+            </StyledText>
+          </View>
+        </Show>
         <Show when={hasReaction}>
           <View
             style={[
@@ -155,7 +176,7 @@ const UserSentMessage = forwardRef<View, Props>(
             />
           </Pressable>
         </Show>
-        {/* <Show when={isResending}>
+        <Show when={isResending}>
           <Pressable
             style={[
               styles.reactionWrapper,
@@ -166,7 +187,7 @@ const UserSentMessage = forwardRef<View, Props>(
           >
             <ActivityIndicator />
           </Pressable>
-        </Show> */}
+        </Show>
         <Show when={message.sendStatus === 'autoResending'}>
           <Pressable
             style={[
@@ -179,7 +200,7 @@ const UserSentMessage = forwardRef<View, Props>(
             <ActivityIndicator />
           </Pressable>
         </Show>
-      </AnimatedPressable>
+      </Pressable>
     );
   }
 );
