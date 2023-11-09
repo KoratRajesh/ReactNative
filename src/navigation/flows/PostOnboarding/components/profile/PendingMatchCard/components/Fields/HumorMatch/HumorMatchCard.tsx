@@ -15,6 +15,7 @@ import {
   OutlinedText,
   Show,
   StyledText,
+  VideoContent,
 } from '@components';
 import FastImage from 'react-native-fast-image';
 import { styles } from './styles';
@@ -24,6 +25,7 @@ import {
   useFetchInitData,
   useModalDisclosure,
   useUserDetailsQuery,
+  useVideoPlayQuery,
 } from '@hooks';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ICarouselInstance } from 'react-native-reanimated-carousel';
@@ -34,13 +36,21 @@ import AnimatedLottieView from 'lottie-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'react-native';
 import ComplimentSection from '../../ComplimentSection';
-
+import { ResizeMode } from 'expo-av';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+const povDetails = [
+  'https://res.cloudinary.com/schmooze/video/upload/v1688131703/app-assets/syd_video_tlo3li.mp4',
+  'https://res.cloudinary.com/schmooze/video/upload/v1695378255/app-assets/outreach_eng_video_2_kbotzh.mp4',
+  'https://res.cloudinary.com/schmooze/image/upload/v1699532008/user-profile-pics/csd0bqy918r9jxy8ijhb.jpg',
+];
 const HumorMatchCard = ({
   variant,
   humorScore,
   matchName,
   matchProfilePhoto,
-  povDetails,
+  // povDetails,
   matchID,
   setShowRive,
   showRive,
@@ -48,6 +58,9 @@ const HumorMatchCard = ({
   onSnapToItem,
   screen,
 }: Props) => {
+  const { data: isMuted } = useVideoPlayQuery({
+    select: (data) => data.isMuted,
+  });
   const { data: selfPhoto } = useUserDetailsQuery({
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],
@@ -119,10 +132,14 @@ const HumorMatchCard = ({
   };
 
   const [showTapLottie, setShowTapLottie] = useState(false);
-
+  const queryClient = useQueryClient();
   const [showVideo, setShowVideo] = useState(false);
-
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [showContent, setShowContent] = useState(true);
+  const snapToItem = (index: number) => {
+    setCurrentIndex(index);
+    if (onSnapToItem) onSnapToItem(index);
+  };
 
   //TODO add recycling key
   const updatePlaybackProgress = useCallback(() => {
@@ -152,6 +169,15 @@ const HumorMatchCard = ({
       setShowContent(false);
     }
   }, [config, screen]);
+  const toggleMute = (isVideo: boolean) => {
+    if (!isVideo) return;
+    queryClient.setQueryData(
+      QueryKeyGenerator.MemeVideoPlay(),
+      (prev: VideoPlayQueryData) => {
+        return { ...prev, isMuted: !prev.isMuted };
+      }
+    );
+  };
 
   useEffect(() => {
     if (showRive) {
@@ -159,35 +185,36 @@ const HumorMatchCard = ({
       updatePlaybackProgress();
     }
   }, [showRive, updatePlaybackProgress]);
+  const showModal = (index: number) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Expand X-Factor',
+      properties: {
+        otherUserId: matchID,
+        index: index + 1,
+        screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+      },
+    });
+    openModal(index - 1);
+  };
 
   return (
     <View>
       <DynamicCarousel
         ref={ref}
         loop
-        data={['1', ...povDetails.map((p) => p.prompt)]}
+        data={['1', ...povDetails.map((p) => p)]}
         imageHeight={imageHeight}
         imageWidth={imageWidth}
-        renderItem={({ index }) => {
-          const showModal = () => {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.MatchRecCard,
-              eventName: 'Expand X-Factor',
-              properties: {
-                otherUserId: matchID,
-                index: index + 1,
-                screen:
-                  variant == 'blue'
-                    ? 'Schmoozed you screen'
-                    : 'MatchRec Screen',
-              },
-            });
-            openModal(index - 1);
-          };
+        renderItem={({ index, item }) => {
           if (index != 0) {
+            const isVideo = item.endsWith('.mp4');
             return (
               <>
-                <View style={{ flex: 1 }}>
+                <Pressable
+                  style={{ flex: 1 }}
+                  onPress={() => toggleMute(isVideo)}
+                >
                   <View style={styles.povContainer}>
                     <Pressable
                       style={styles.previousButton}
@@ -207,13 +234,15 @@ const HumorMatchCard = ({
                             size={dimensions[4]}
                           />
                         }
-                        onPress={showModal}
+                        onPress={() => showModal(index)}
                       />
                     </View>
                     <Image
                       blurRadius={75}
                       resizeMode="cover"
-                      source={{ uri: povDetails[index - 1].contentUrl }}
+                      source={{
+                        uri: povDetails[index - 1].replace('.mp4', '.webp'),
+                      }}
                       style={[
                         {
                           ...StyleSheet.absoluteFillObject,
@@ -221,12 +250,25 @@ const HumorMatchCard = ({
                         topBorderStyles,
                       ]}
                     />
-                    {/* Add video here */}
-                    <FastImage
-                      resizeMode="contain"
-                      source={{ uri: povDetails[index - 1].contentUrl }}
-                      style={styles.povMeme}
-                    />
+                    <Show
+                      when={isVideo}
+                      fallback={
+                        <FastImage
+                          resizeMode="contain"
+                          source={{ uri: povDetails[index - 1] }}
+                          style={styles.povMeme}
+                        />
+                      }
+                    >
+                      <VideoContent
+                        isLooping
+                        isMuted={isMuted}
+                        resizeMode={ResizeMode.CONTAIN}
+                        shouldPlay={currentIndex === index && !isModalOpen}
+                        source={{ uri: povDetails[index - 1] }}
+                        style={styles.povMeme}
+                      />
+                    </Show>
                     <LinearGradient
                       end={[0, 1]}
                       locations={[0, 0.0727, 0.1197, 0.1627]}
@@ -255,10 +297,10 @@ const HumorMatchCard = ({
                       style={styles.dodgeText}
                       variant="b2-m"
                     >
-                      {povDetails[index - 1].prompt}
+                      {`${isModalOpen} ${currentIndex} of ${index}`}
                     </StyledText>
                   </LinearGradient>
-                </View>
+                </Pressable>
                 <FastImage
                   source={require('@images/common/PredictionTooltip.webp')}
                   style={{
@@ -366,7 +408,7 @@ const HumorMatchCard = ({
                   </LinearGradient>
                   {/* </ImageBackground> */}
                   <ImageListModal
-                    imageList={povDetails.map((p) => p.contentUrl)}
+                    imageList={povDetails.map((p) => p)}
                     isVisible={isModalOpen}
                     title={''}
                     visibleTileIndex={initialVisibleIndex}
@@ -414,7 +456,7 @@ const HumorMatchCard = ({
             );
           }
         }}
-        onSnapToItem={onSnapToItem}
+        onSnapToItem={snapToItem}
         onScrollStart={() => {
           setShowTapLottie(false);
         }}
