@@ -43,6 +43,8 @@ import { Chatroom } from '@db';
 import { Q } from '@nozbe/watermelondb';
 import { AnalyticsManager, EventEnum } from '@managers';
 
+const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
+
 const ArchivedChatsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
@@ -164,7 +166,6 @@ const NonEmptyChatsCard = ({
       onRestoreSuccess();
     },
   });
-  const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
   const swipeableRef = useRef<Swipeable>(null);
 
   return (

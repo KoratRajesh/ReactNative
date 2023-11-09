@@ -84,7 +84,13 @@ const BaseButton = ({
         isDisabled={isDisabled}
         size={size}
       >
-        <Animated.View style={[styles.row, contentWrapperStyle]}>
+        <Animated.View
+          style={[
+            styles.row,
+            contentWrapperStyle,
+            { paddingHorizontal: size == 'sm' ? 12 : 20 },
+          ]}
+        >
           <AnimatedIconColorProvider colorValue={animatedContentColor}>
             {renderedIcon}
           </AnimatedIconColorProvider>

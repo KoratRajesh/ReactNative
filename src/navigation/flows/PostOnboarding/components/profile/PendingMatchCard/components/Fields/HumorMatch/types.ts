@@ -2,7 +2,7 @@ import { Dispatch, SetStateAction } from 'react';
 
 export type Props = {
   variant: 'blue' | 'green';
-  humorScore: number;
+  humorScore: string;
   matchProfilePhoto: string;
   matchName: string;
   matchID: number;

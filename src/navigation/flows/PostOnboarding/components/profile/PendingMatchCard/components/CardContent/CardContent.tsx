@@ -99,7 +99,7 @@ const CardContent = ({
         </ProfilePicTile>
         <Show when={matchCompatibility.showCard}>
           <HumorMatchCard
-            humorScore={matchDetails.humorMatchPercentage}
+            humorScore={matchDetails.humorMatchPercentage.toString()}
             matchID={otherUserProfile.userId}
             matchName={otherUserProfile.firstName}
             matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}

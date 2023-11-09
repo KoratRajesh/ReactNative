@@ -23,17 +23,16 @@ const LocationBlockerScreen = ({ navigation }: Props) => {
   const [isDisabled, setIsDisabled] = useState(false);
   const { mutateAsync } = useCityInterestsMutation({});
   let registered = primitiveStorage.getBoolean('registeredInterest');
-  useEffect(
-    () =>
-      navigation.addListener('beforeRemove', (e) => {
-        // Prevent default behavior of leaving the screen
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
+      // Prevent default behavior of leaving the screen
 
-        if (e.data.action.type === 'GO_BACK') e.preventDefault();
+      if (e.data.action.type === 'GO_BACK') e.preventDefault();
 
-        // Prompt the user before leaving the screen
-      }),
-    [navigation]
-  );
+      // Prompt the user before leaving the screen
+    });
+    return listener;
+  }, [navigation]);
 
   return (
     <ScreenFrame>

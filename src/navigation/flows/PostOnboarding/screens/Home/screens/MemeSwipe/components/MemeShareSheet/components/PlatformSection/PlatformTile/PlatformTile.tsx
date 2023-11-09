@@ -1,7 +1,7 @@
 import { Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
 
 import styles from './styles';
 
@@ -13,17 +13,22 @@ const IMAGE_MAP = {
   facebook: require('@assets/images/meme-swipe-screen/facebook.webp'),
   instagram: require('@assets/images/meme-swipe-screen/instagram.webp'),
   others: require('@assets/images/meme-swipe-screen/more.webp'),
-  snapchat: require('@assets/images/meme-swipe-screen/snapchat.webp'),
+  snapchat: require('@assets/images/meme-swipe-screen/ss.webp'),
   stories: require('@assets/images/meme-swipe-screen/instagram.webp'),
   text: require('@assets/images/meme-swipe-screen/text.webp'),
-  twitter: require('@assets/images/meme-swipe-screen/twitter.webp'),
+  x: require('@assets/images/meme-swipe-screen/twitter.webp'),
   whatsapp: require('@assets/images/meme-swipe-screen/whatsapp.webp'),
 };
 
-const PlatformTile = ({ title, onPress }: Props) => {
+const PlatformTile = ({ title, onPress, bookmarkChild }: Props) => {
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
-      <FastImage source={IMAGE_MAP[title.toLowerCase()]} style={styles.icon} />
+      <Show fallback={bookmarkChild} when={title.toLowerCase() !== 'bookmark'}>
+        <FastImage
+          source={IMAGE_MAP[title.toLowerCase()]}
+          style={styles.icon}
+        />
+      </Show>
       <StyledText style={styles.title} variant="c1-m">
         {title}
       </StyledText>

@@ -1,4 +1,10 @@
-import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useState,
+} from 'react';
 import { useIsFocused } from '@react-navigation/native';
 import Video from 'react-native-video';
 
@@ -37,6 +43,11 @@ const RNVideo = forwardRef<RNVideoRef, Props>(
     const onPause = useCallback(() => {
       setIsPaused(true);
     }, []);
+
+    useEffect(() => {
+      setIsMuted(muted);
+      // setIsPaused(paused);
+    }, [muted, paused]);
 
     useImperativeHandle(
       ref,

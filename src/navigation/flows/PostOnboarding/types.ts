@@ -104,6 +104,17 @@ type PostOnboardingFlowStackParamList = {
   RejectedPhotoBlocker: undefined;
   Compliment: { section: SectionType; index: number };
   FAQ: undefined;
+  RelateMeme: {
+    memeInfo: {
+      uri: string;
+      id: number;
+      contentType: 'image' | 'video';
+      bookmarkId: number;
+      blurhash: string;
+      shareUrl: string;
+    };
+    callbackFn: () => void;
+  };
 };
 
 export { PostOnboardingFlowRoutes };

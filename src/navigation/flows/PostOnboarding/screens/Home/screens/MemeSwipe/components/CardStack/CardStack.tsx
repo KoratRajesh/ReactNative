@@ -1,4 +1,4 @@
-import { ReactNode, useState } from 'react';
+import { ReactNode } from 'react';
 import { Dimensions, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import MemeCard from '../MemeCard';
@@ -32,12 +32,10 @@ const CardStack = ({
   onSharePress,
   hideButtons,
   onLongPress,
-  onPress,
   setComingSoonModalVisible,
 }: Props) => {
   const renderedCards: JSX.Element[] = [];
   const maxRenderedCardsCount = Math.min(list.length, MAX_RENDERED_MEMES);
-  const [globalMutestate, setGlobalMutestate] = useState(false);
 
   for (let index = 0; index < maxRenderedCardsCount; index++) {
     const isFirstCard = index === 0;
@@ -63,16 +61,6 @@ const CardStack = ({
       }
     };
 
-    const onPressHandler = () => {
-      if (onPress && !itemData.isPromo) {
-        onPress(itemData);
-      }
-    };
-
-    const onPressMute = (val) => {
-      setGlobalMutestate(val);
-    };
-
     switch (itemData.bucket) {
       case 'exhaustion_prompt_for_purchase':
       case 'two_x_memes_activated':
@@ -92,12 +80,9 @@ const CardStack = ({
             data={itemData as MemeSwipeableItem}
             hideButtons={hideButtons}
             isFirst={isFirstCard}
-            isMutedGlobal={globalMutestate}
             swipeCutoffX={X_CUTOFF}
             swipeCutoffY={Y_CUTOFF}
-            onChangeMute={onPressMute}
             onLongPress={longPressHandler}
-            onPress={onPressHandler}
             onSharePress={sharePressHandler}
           />
         );

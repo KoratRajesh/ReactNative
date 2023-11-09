@@ -26,11 +26,13 @@ const ShareMemeSheetContent = ({
   }, []);
   const { mutateAsync } = useShareShortcodeMutation({});
   const token = useAuth((auth) => auth.token);
-
   return (
     <View style={styles.wrapper}>
       <View style={styles.headerTitleWrapper}>
-        <FastImage source={{ uri: data.shareUrl }} style={styles.image} />
+        <FastImage
+          source={{ uri: data.shareUrl.replace('.mp4', '.jpeg') }}
+          style={styles.image}
+        />
         <StyledText style={styles.headerTitle} variant="b2-m">
           Laugh your way to love
         </StyledText>
@@ -61,8 +63,8 @@ const ShareMemeSheetContent = ({
           <FastImage
             source={require('@assets/images/meme-swipe-screen/clipboard-icon.webp')}
             style={{
-              height: dimensions[10],
-              width: dimensions[10],
+              height: dimensions[7],
+              width: dimensions[7],
               right: 12,
             }}
           />

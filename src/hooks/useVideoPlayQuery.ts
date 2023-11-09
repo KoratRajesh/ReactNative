@@ -11,6 +11,7 @@ const REQUEST_RETRY_COUNT: number =
 
 export type QueryData = {
   playVideo: boolean;
+  isMuted: boolean;
 };
 interface Options<TData>
   extends Omit<
@@ -28,13 +29,12 @@ const useVideoPlayQuery = <T = QueryData>(options?: Options<T>) => {
     queryKey: QueryKeyGenerator.MemeVideoPlay(),
     queryFn: async ({ queryKey }) => {
       const previousData = queryClient.getQueryData<QueryData>(queryKey);
-
-      // TODO: Handle de-duplication.
       if (previousData) {
         return previousData;
       } else {
         return {
           playVideo: true,
+          isMuted: false,
         };
       }
     },
