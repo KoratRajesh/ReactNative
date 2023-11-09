@@ -1170,7 +1170,11 @@ const PostOnboardingFlow = () => {
               presentation: 'card',
             }}
           />
-          <PostOnboardingFlowStack.Screen component={UGCScreen} name="UGC" />
+          <PostOnboardingFlowStack.Screen
+            component={UGCScreen}
+            name="UGC"
+            options={{ gestureEnabled: false }}
+          />
         </PostOnboardingFlowStack.Navigator>
       </ToastProvider>
 

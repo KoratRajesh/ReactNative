@@ -7,7 +7,7 @@ import {
 } from 'react';
 import { Platform, View } from 'react-native';
 
-import { Show, StyledText, TextField } from '@components';
+import { Show, StyledText, TextField, TickIcon } from '@components';
 
 import styles from './styles';
 
@@ -17,6 +17,7 @@ import { useUserDetailsQuery } from '@hooks';
 import { colors, dimensions } from '@foundation';
 import * as Haptics from 'expo-haptics';
 import auth from '@react-native-firebase/auth';
+import Checkbox from '../../Checkbox';
 interface NameFieldProps extends Props {
   onSubmit?: () => void;
 }
@@ -28,6 +29,7 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
     const [isInvalid, setIsInvalid] = useState(false);
     const [invalidFeedbackText, setInvalidFeedbackText] = useState('');
     const [showFeedbackText, setShowFeedbackText] = useState(false);
+    const [isCheckboxSelected, setIsCheckboxSelected] = useState(false);
     useEffect(() => {
       const firebaseUser = auth().currentUser;
       if (userDetails) {
@@ -72,8 +74,9 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
         getValue: () => name,
         setIsValid: (isValid) => setIsInvalid(!isValid),
         getIsValid: () => isValidName(),
+        isCheckboxSelected,
       }),
-      [name, isValidName]
+      [name, isValidName, isCheckboxSelected]
     );
     const removeEmojis = (string) => {
       const regex = /\p{Emoji}/gu; // This regex matches all emojis
@@ -135,6 +138,16 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
             You can only enter alphabets
           </StyledText>
         </Show>
+        <View style={styles.checkbox}>
+          <Checkbox
+            icon={<TickIcon color={colors.white} />}
+            isSelected={isCheckboxSelected}
+            onPress={() => setIsCheckboxSelected(!isCheckboxSelected)}
+          />
+          <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+            Show only initials to other people
+          </StyledText>
+        </View>
       </View>
     );
   }

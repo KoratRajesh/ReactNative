@@ -55,6 +55,7 @@ const TileList = ({ data, onTilePress }: Props) => {
         ListEmptyComponent={NoResultsFallback}
         data={filteredData}
         estimatedItemSize={dimensions[21]}
+        showsVerticalScrollIndicator={false}
         renderItem={({ item: chatRoomDetails }) => {
           const chatroom = JSON.parse(chatRoomDetails.chatroom) as ChatRoom;
           const otherUser = chatroom.userList.find((user) => {

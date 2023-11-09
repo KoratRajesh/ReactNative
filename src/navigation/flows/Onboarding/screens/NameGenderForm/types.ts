@@ -24,6 +24,7 @@ export interface FormFieldRef<N extends UserDetailsFormFieldName> {
     | Promise<UserDetailsFormFieldType[N]>;
   getIsValid: () => boolean;
   setIsValid: (isValid: boolean) => void;
+  isCheckboxSelected: boolean;
 }
 
 export type GenderFields = 'Male' | 'Female' | 'Non-Binary' | null | undefined;
