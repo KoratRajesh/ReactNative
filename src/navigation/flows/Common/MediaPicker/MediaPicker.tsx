@@ -92,7 +92,14 @@ const MediaPicker = () => {
   const yPrevious = useSharedValue(0);
   const scaleCurrent = useSharedValue(1);
   const scalePrevious = useSharedValue(1);
-
+  const height = selectedItem?.height ?? 1;
+  const width = selectedItem?.width ?? 1;
+  const minScale =
+    height / width > 1.3 && height / width < 1.35
+      ? 1.05
+      : height > width
+      ? (height / width) * 1.35
+      : (width / height) * 1.35;
   const pinchHandler =
     useAnimatedGestureHandler<PinchGestureHandlerGestureEvent>({
       onStart: (event: any) => {
@@ -129,8 +136,15 @@ const MediaPicker = () => {
         console.log(xPrevious.value, yPrevious.value);
 
         scaleCurrent.value = 1;
-        if (scalePrevious.value < 1) {
-          scalePrevious.value = 1;
+        if (scalePrevious.value < minScale) {
+          if (height / width > 1.3 && height / width < 1.35) {
+            scalePrevious.value = 1.05;
+          } else if (width > height) {
+            scalePrevious.value = (width / height) * 1.35;
+          } else {
+            scalePrevious.value = (height / width) * 1.35;
+          }
+          // scalePrevious.value = 1;
           xPrevious.value = 0;
           yPrevious.value = 0;
         }
@@ -232,17 +246,30 @@ const MediaPicker = () => {
       xPrevious.value = selectedItem?.prevTranslateX ?? 0;
       yPrevious.value = selectedItem?.prevTranslateY ?? 0;
     } else {
+      let scale = 1;
+      console.log(height / width);
+      if (height / width > 1.3 && height / width < 1.35) {
+        scale = 1.05;
+      } else if (width > height) {
+        scale = (width / height) * 1.1;
+      } else if (height > width) {
+        scale = (height / width) * 1.1;
+      } else {
+        scale = 1;
+      }
       xCurrent.value = 0;
       yCurrent.value = 0;
       scaleCurrent.value = 1;
-      scalePrevious.value = 1;
+      scalePrevious.value = scale;
       xPrevious.value = 0;
       yPrevious.value = 0;
     }
   }, [
+    height,
     scaleCurrent,
     scalePrevious,
     selectedItem,
+    width,
     xCurrent,
     xPrevious,
     yCurrent,
@@ -260,6 +287,13 @@ const MediaPicker = () => {
     ],
     { useNativeDriver: true }
   );
+
+  translateX.addListener((val) => {
+    xCurrent.value = val.value / scaleCurrent.value;
+  });
+  translateY.addListener((val) => {
+    yCurrent.value = val.value / scaleCurrent.value;
+  });
 
   return (
     <BottomSheetProvider>
@@ -356,7 +390,7 @@ const MediaPicker = () => {
                           }}
                         >
                           <Animated.Image
-                            resizeMode={'cover'}
+                            resizeMode={'contain'}
                             source={{
                               uri: selectedItem ? selectedItem.uri : '',
                             }}
@@ -369,7 +403,6 @@ const MediaPicker = () => {
                                   (gridSystem.nestedGrid.getWidthByColumns(6) *
                                     4) /
                                   3,
-                                aspectRatio: 0.75,
                               },
                               animatedStyle as any,
                             ]}
