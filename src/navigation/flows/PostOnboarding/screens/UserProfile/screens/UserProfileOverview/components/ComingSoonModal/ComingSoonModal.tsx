@@ -7,11 +7,11 @@ import type { Props } from './types';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useInviteSwipeContent } from '@hooks';
 
+const AnimatedView = Animated.createAnimatedComponent(View);
 const ComingSoonModal = ({ onClose }: Props) => {
   const { data: launchesIn } = useInviteSwipeContent({
     select: (data) => data.lastStatus.launches_in,
   });
-  const AnimatedView = Animated.createAnimatedComponent(View);
   return (
     <View style={styles.modalWrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />

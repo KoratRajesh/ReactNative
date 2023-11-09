@@ -31,9 +31,25 @@ import { addScreenshotListener } from 'react-native-detector';
 import DeleteMemeModal from '@components/oasis/Modal/DeleteMemeModal';
 import { ReactNativeZoomableView } from '@openspacelabs/react-native-zoomable-view';
 import { AnalyticsManager } from '@managers';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import useVideoPlayQuery, {
+  VideoPlayQueryData,
+} from '@hooks/useVideoPlayQuery';
 
 const SingleMemeScreen = ({ navigation, route }: Props) => {
-  const [isMuted, setIsMuted] = useState(false);
+  const { data: isMuted } = useVideoPlayQuery({
+    select: (data) => data.isMuted,
+  });
+  const queryClient = useQueryClient();
+  const toggleMute = () => {
+    queryClient.setQueryData(
+      QueryKeyGenerator.MemeVideoPlay(),
+      (prev: VideoPlayQueryData) => {
+        return { ...prev, isMuted: !isMuted };
+      }
+    );
+  };
   const rnvideoRef = useRef<RNVideoRef>(null);
   const time = useRef(new Date());
   const AnimatedPressable = Anim.createAnimatedComponent(Pressable);
@@ -133,7 +149,6 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     AnalyticsManager.registerScreen(`Expand meme-${route.params.meme.screen}`);
   }, [route.params]);
-  console.log({ url });
   return (
     <BottomSheetProvider>
       <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
@@ -155,6 +170,7 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
                   ref={rnvideoRef}
                   pictureInPicture
                   repeat
+                  muted={isMuted}
                   resizeMode="contain"
                   source={{ uri: url }}
                   videoStyles={{ flex: 1 }}
@@ -195,7 +211,7 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
                       }
                       onPress={() => {
                         rnvideoRef.current?.onMute();
-                        setIsMuted(!isMuted);
+                        toggleMute();
                       }}
                     />
                   </View>

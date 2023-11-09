@@ -80,9 +80,10 @@ const ProfessionScreen = ({ navigation }: Props) => {
   }, [selectedProfession]);
 
   useEffect(() => {
-    navigation.addListener('beforeRemove', (e) => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
       e.preventDefault();
     });
+    return listener;
   }, [navigation]);
 
   return (

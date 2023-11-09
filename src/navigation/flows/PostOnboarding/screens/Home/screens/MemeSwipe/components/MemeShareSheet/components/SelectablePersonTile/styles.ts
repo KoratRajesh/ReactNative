@@ -16,9 +16,6 @@ const styles = StyleSheet.create({
   },
   imageWrapper: {
     aspectRatio: 1 / 1,
-    borderColor: colors.lilacPurple,
-    borderRadius: borderRadii['full'],
-    borderWidth: borderWidths['thick'],
     padding: dimensions[0.5] / 2,
     width: dimensions[10],
   },

@@ -5,6 +5,7 @@ import { BottomSheetRef } from '@components';
 import type { Props } from './types';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 
 type ShareableItem = {
   id: number;
@@ -25,11 +26,15 @@ const MemeShareSheetProvider = ({ SheetComponent, children }: Props) => {
   const resetDataAndDismissSheet = useCallback(() => {
     bottomSheetRef.current?.dismiss();
     setTimeout(() => setSharedMeme(null), 500);
-    queryClient.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
-      return {
-        playVideo: true,
-      };
-    });
+    queryClient.setQueryData(
+      QueryKeyGenerator.MemeVideoPlay(),
+      (prev: VideoPlayQueryData) => {
+        return {
+          ...prev,
+          playVideo: true,
+        };
+      }
+    );
   }, [queryClient]);
   const setDataAndShowSheet = useCallback(
     (meme: ShareableItem) => {

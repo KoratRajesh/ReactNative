@@ -4,5 +4,4 @@ export interface Props {
   isMuted?: boolean;
   isVideo: boolean;
   shouldPlayVideo?: boolean;
-  onPressShare?: () => void;
 }

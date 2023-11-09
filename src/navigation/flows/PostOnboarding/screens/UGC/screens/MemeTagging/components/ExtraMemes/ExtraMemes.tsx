@@ -20,6 +20,8 @@ import { QueryKeyGenerator } from '@utils';
 import { Props } from './types';
 import { getSelectedSeedsV2 } from '../../../../utils';
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 const ExtraMemes = ({ onAddPress }: Props) => {
   const { data } = useMemeTaggingData({});
   const { data: allTags } = useFetchAllUgcTags();
@@ -54,7 +56,6 @@ const ExtraMemes = ({ onAddPress }: Props) => {
     });
     onAddPress();
   };
-  const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
   const selectedMemeStyles = {
     borderColor: colors.steelBlue,
     borderWidth: 2,

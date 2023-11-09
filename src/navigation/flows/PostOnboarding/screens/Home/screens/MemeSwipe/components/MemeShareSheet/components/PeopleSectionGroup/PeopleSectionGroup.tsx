@@ -55,7 +55,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
         });
         setChatList(sortedList as Chatroom[]);
       });
-  }, [database, data]);
+  }, [database]);
 
   const [selectedData, setSelectedData] = useReducer(reducer, {
     recents: new Map<number, RecentlySharedUser>(),

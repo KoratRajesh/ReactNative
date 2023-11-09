@@ -11,6 +11,7 @@ import {
 import navigatorOptions from '../../../navigatorOptions';
 
 import type { UGCScreenStackParamList } from './types';
+import { Platform } from 'react-native';
 
 const UGCScreenStack = createNativeStackNavigator<UGCScreenStackParamList>();
 
@@ -21,7 +22,11 @@ const UGCScreen = () => {
       screenOptions={navigatorOptions}
     >
       <UGCScreenStack.Screen component={TnCScreen} name="TnC" />
-      <UGCScreenStack.Screen component={MemeTaggingScreen} name="MemeTagging" />
+      <UGCScreenStack.Screen
+        component={MemeTaggingScreen}
+        name="MemeTagging"
+        options={{ gestureEnabled: Platform.OS == 'android' }}
+      />
       <UGCScreenStack.Screen
         component={CategoryTagsScreen}
         name="CategoryTags"

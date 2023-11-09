@@ -83,13 +83,22 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * In the above example, the `BookmarkIcon` icon will be `pink` in color irrespective of
  * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
-const BookmarkIcon = ({ color, size = dimensions[4], fillColor }: Props) => {
+const BookmarkIcon = ({
+  color,
+  size = dimensions[4],
+  fillColor,
+  strokeWidth = 1.6,
+}: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">
         <G clipPath="url(#a)">
           <Show fallback={<AnimatedIconPath />} when={!!color}>
-            <IconPath color={color} fillColor={fillColor} />
+            <IconPath
+              color={color}
+              fillColor={fillColor}
+              strokeWidth={strokeWidth}
+            />
           </Show>
         </G>
         <Defs>
@@ -105,6 +114,7 @@ const BookmarkIcon = ({ color, size = dimensions[4], fillColor }: Props) => {
 const IconPath = ({
   color = colors.vampireBlack,
   fillColor = colors.transparent,
+  strokeWidth,
 }: IconPathProps) => {
   return (
     <Path
@@ -113,13 +123,14 @@ const IconPath = ({
       stroke={color}
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth={2}
+      strokeWidth={strokeWidth}
     />
   );
 };
 
 const AnimatedIconPath = ({
   fillColor = colors.transparent,
+  strokeWidth,
 }: AnimatedIconPathProps) => {
   const animatedColor = useAnimatedIconColor();
   const animatedProps = useAnimatedProps(
@@ -135,7 +146,7 @@ const AnimatedIconPath = ({
       fill={fillColor}
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth={2}
+      strokeWidth={strokeWidth}
     />
   );
 };
