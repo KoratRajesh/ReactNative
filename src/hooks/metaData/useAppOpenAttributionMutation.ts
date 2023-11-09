@@ -1,6 +1,8 @@
 import { onAppOpenAttribution } from '@api';
+import { useQueryClient } from '@providers';
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import { getDeviceKey, Logger } from '@utils';
+import { UserProfile } from '@types';
+import { getDeviceKey, Logger, QueryKeyGenerator } from '@utils';
 import { Platform } from 'react-native';
 
 type AppOpenAttributionAPI = typeof onAppOpenAttribution;
@@ -17,6 +19,13 @@ type Options = Omit<
   'mutationFn'
 >;
 const useAppOpenAttributionMutation = ({ onError, ...options }: Options) => {
+  const client = useQueryClient();
+  const data = client.getQueryData<UserProfile>(QueryKeyGenerator.SelfUser());
+  const userId = data
+    ? data.userId !== 0
+      ? data.userId
+      : undefined
+    : undefined;
   const mutation = useMutation({
     mutationFn: async ({ trackingData, phoneNumber }) => {
       const { deviceKey } = await getDeviceKey();
@@ -25,7 +34,7 @@ const useAppOpenAttributionMutation = ({ onError, ...options }: Options) => {
         deviceKey,
         phoneNumber,
         trackingData,
-
+        userId,
         platformName: Platform.OS,
       });
     },

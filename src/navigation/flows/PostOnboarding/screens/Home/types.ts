@@ -12,7 +12,7 @@ const HomeScreenRoutes = [
 type HomeScreenRoute = typeof HomeScreenRoutes[number];
 
 type HomeScreenTabParamList = {
-  ChatList: undefined;
+  ChatList: { tab?: 'Matches' | 'Friends' };
   MemeSwipe: undefined;
   SchmoozedYouMatches: undefined;
 };

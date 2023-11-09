@@ -448,17 +448,78 @@ const checkIfAnyChatroomIsUnread = async ({ database, userId }) => {
       const user = users.find((user) => user.userId === userId);
       const lastReadTime = user?.lastReadTime ?? 0;
 
-      if (
-        lastMessageDetails === null ||
-        parsedChatroom.isDeleted ||
-        lastMessageDetails?.type === 'memeDrop'
-      )
+      if (parsedChatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
         continue;
 
       if (
-        !!lastMessageDetails &&
-        lastMessageDetails.createdAt > lastReadTime &&
-        lastMessageDetails.senderId !== userId
+        (!!lastMessageDetails &&
+          lastMessageDetails.createdAt > lastReadTime &&
+          lastMessageDetails.senderId !== userId) ||
+        lastReadTime === 0
+      )
+        return true;
+    }
+  }
+  return false;
+};
+
+const checkIfAnyMatchChatroomIsUnread = async ({ database, userId }) => {
+  const chatroomList = await database
+    .get('chatrooms')
+    .query(
+      Q.and(Q.where('chatroom', Q.notEq(null)), Q.where('type', Q.eq('MATCH')))
+    )
+    .fetch();
+
+  for (const chatroom of chatroomList) {
+    const chatRoom = chatroom as Chatroom;
+    if (chatRoom.chatroom) {
+      const parsedChatroom = JSON.parse(chatRoom.chatroom) as ChatRoom;
+      const lastMessageDetails = parsedChatroom.lastMessageDetails;
+      const users = parsedChatroom.userList;
+      const user = users.find((user) => user.userId === userId);
+      const lastReadTime = user?.lastReadTime ?? 0;
+
+      if (parsedChatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
+        continue;
+
+      if (
+        (!!lastMessageDetails &&
+          lastMessageDetails.createdAt > lastReadTime &&
+          lastMessageDetails.senderId !== userId) ||
+        lastReadTime === 0
+      )
+        return true;
+    }
+  }
+  return false;
+};
+
+const checkIfAnyFriendChatroomIsUnread = async ({ database, userId }) => {
+  const chatroomList = await database
+    .get('chatrooms')
+    .query(
+      Q.and(Q.where('chatroom', Q.notEq(null)), Q.where('type', Q.eq('FRIEND')))
+    )
+    .fetch();
+
+  for (const chatroom of chatroomList) {
+    const chatRoom = chatroom as Chatroom;
+    if (chatRoom.chatroom) {
+      const parsedChatroom = JSON.parse(chatRoom.chatroom) as ChatRoom;
+      const lastMessageDetails = parsedChatroom.lastMessageDetails;
+      const users = parsedChatroom.userList;
+      const user = users.find((user) => user.userId === userId);
+      const lastReadTime = user?.lastReadTime ?? 0;
+
+      if (parsedChatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
+        continue;
+
+      if (
+        (!!lastMessageDetails &&
+          lastMessageDetails.createdAt > lastReadTime &&
+          lastMessageDetails.senderId !== userId) ||
+        lastReadTime === 0
       )
         return true;
     }
@@ -492,6 +553,8 @@ export {
   writeChatroomToDb,
   addMessagesToDB,
   addMessageToDB,
+  checkIfAnyFriendChatroomIsUnread,
+  checkIfAnyMatchChatroomIsUnread,
   deleteMessageFromDB,
   updateLastMessageForChatroom,
   removeMessageFromDB,

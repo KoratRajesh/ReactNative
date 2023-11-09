@@ -29,7 +29,18 @@ const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
       case 'textReply': {
         renderedMessage = (
           <Hyperlink linkDefault linkStyle={{ color: colors.blueTypo }}>
-            <StyledText style={styles.text} variant="b2-m">
+            <StyledText
+              variant="b2-m"
+              style={[
+                styles.text,
+                {
+                  // left: message.senderId === selfId ? 4 : -4,
+                  // right: message.senderId === selfId ? 0 : 4,
+                  alignSelf:
+                    message.senderId === selfId ? 'flex-end' : 'flex-start',
+                },
+              ]}
+            >
               {message.content}
             </StyledText>
           </Hyperlink>
