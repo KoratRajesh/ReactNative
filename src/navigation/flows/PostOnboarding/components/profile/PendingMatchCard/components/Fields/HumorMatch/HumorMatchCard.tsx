@@ -303,13 +303,7 @@ const HumorMatchCard = ({
                 </Pressable>
                 <FastImage
                   source={require('@images/common/PredictionTooltip.webp')}
-                  style={{
-                    height: 25,
-                    width: 120,
-                    position: 'absolute',
-                    bottom: 57,
-                    left: 16,
-                  }}
+                  style={styles.predictionTooltip}
                 />
               </>
             );

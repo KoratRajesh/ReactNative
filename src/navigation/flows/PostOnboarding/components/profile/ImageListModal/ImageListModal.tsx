@@ -26,9 +26,12 @@ import type { Props } from './types';
 import { ResizeMode, Video } from 'expo-av';
 import { useMemo, useRef, useState } from 'react';
 import { Image } from 'react-native';
+import Carousel from 'react-native-reanimated-carousel';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+const carouselWidth = SCREEN_WIDTH;
 const ImageListModal = ({
   imageList,
   isVisible,
@@ -37,14 +40,56 @@ const ImageListModal = ({
   type,
   title,
 }: Props) => {
+  const renderedTiles = imageList.map((contentUrl) => {
+    return <View key={contentUrl} />;
+  });
+
+  return (
+    <Modal
+      transparent
+      animationType="fade"
+      visible={isVisible}
+      onRequestClose={onClose}
+    >
+      <View style={styles.wrapper}>
+        <Pressable style={styles.backgroundWrapper} onPress={onClose}>
+          <BlurView style={styles.background} />
+        </Pressable>
+        <StyledText style={{ textAlign: 'center', color: colors.white }}>
+          {title}
+        </StyledText>
+        <View style={styles.carouselWrapper}>
+          <PageCarousel
+            bulletColor={colors.white}
+            initialScrollIndex={visibleTileIndex}
+            width={carouselWidth}
+          >
+            {renderedTiles}
+          </PageCarousel>
+          <Carousel
+            data={imageList}
+            height={carouselWidth}
+            width={carouselWidth}
+            renderItem={({ item }) => (
+              <RenderItem contentUrl={item} type={type} />
+            )}
+          />
+        </View>
+      </View>
+    </Modal>
+  );
+};
+
+export default ImageListModal;
+
+const RenderItem = ({ contentUrl, type }) => {
   const playValueHolder = useMemo(() => new Animated.Value(0), []);
 
   const videoRef = useRef<Video>(null);
-  const [isMuted, setIsMuted] = useState(false);
-
-  const carouselWidth = SCREEN_WIDTH;
+  const contentType = contentUrl.slice(-4) === '.mp4' ? 'video' : 'image';
 
   const [isPlaying, setIsPlaying] = useState(true);
+  const [isMuted, setIsMuted] = useState(false);
 
   const handleOnPress = () => {
     if (isPlaying) {
@@ -81,107 +126,68 @@ const ImageListModal = ({
       }
     });
   };
+
   //TODO handle blur
-  const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
-  const renderedTiles = imageList.map((contentUrl) => {
-    const contentType = contentUrl.slice(-4) === '.mp4' ? 'video' : 'image';
-
-    return (
-      <View key={contentUrl} style={styles.tileWrapper}>
-        <Show
-          when={contentType === 'video'}
-          fallback={
-            <>
-              <Show when={type !== 'image/gif'}>
-                <Image
-                  blurRadius={75}
-                  resizeMode="cover"
-                  source={{ uri: contentUrl }}
-                  style={styles.tileCover}
-                />
-              </Show>
-              <FastImage
-                resizeMode="contain"
-                source={{ uri: contentUrl }}
-                style={styles.tileImage}
-              />
-            </>
-          }
-        >
-          <Pressable style={{ flex: 1 }} onPress={handleOnPress}>
-            <VideoContent
-              ref={videoRef}
-              isLooping
-              shouldPlay
-              isMuted={isMuted}
-              resizeMode={ResizeMode.COVER}
-              source={{ uri: contentUrl }}
-            />
-            <AnimatedPressable
-              style={[styles.pressablePlay, { opacity: playValueHolder }]}
-              onPress={handleOnPress}
-            >
-              <FastImage
-                source={require('@images/UGCFlow/MemePreview.webp')}
-                style={{
-                  flex: 1,
-                }}
-              />
-            </AnimatedPressable>
-          </Pressable>
-        </Show>
-        {contentType === 'video' && isPlaying ? (
-          <View
-            style={{
-              position: 'absolute',
-              right: 6,
-              bottom: 12,
-            }}
-          >
-            <TopNavIconButton
-              size="lg"
-              icon={
-                isMuted ? (
-                  <UnMuteIcon color={colors.steelBlue} size={dimensions[4]} />
-                ) : (
-                  <MuteIcon color={colors.steelBlue} size={dimensions[4]} />
-                )
-              }
-              onPress={() => setIsMuted(!isMuted)}
-            />
-          </View>
-        ) : null}
-      </View>
-    );
-  });
 
   return (
-    <Modal
-      transparent
-      animationType="fade"
-      visible={isVisible}
-      onRequestClose={onClose}
-    >
-      <View style={styles.wrapper}>
-        <Pressable style={styles.backgroundWrapper} onPress={onClose}>
-          <BlurView style={styles.background} />
-        </Pressable>
-        <StyledText style={{ textAlign: 'center', color: colors.white }}>
-          {title}
-        </StyledText>
-        <View style={styles.carouselWrapper}>
-          <PageCarousel
-            bulletColor={colors.white}
-            initialScrollIndex={visibleTileIndex}
-            width={carouselWidth}
+    <View key={contentUrl} style={styles.tileWrapper}>
+      <Show
+        when={contentType === 'video'}
+        fallback={
+          <>
+            <Show when={type !== 'image/gif'}>
+              <Image
+                blurRadius={75}
+                resizeMode="cover"
+                source={{ uri: contentUrl }}
+                style={styles.tileCover}
+              />
+            </Show>
+            <FastImage
+              resizeMode="contain"
+              source={{ uri: contentUrl }}
+              style={styles.tileImage}
+            />
+          </>
+        }
+      >
+        <Pressable style={{ flex: 1 }} onPress={handleOnPress}>
+          <VideoContent
+            ref={videoRef}
+            isLooping
+            shouldPlay
+            isMuted={isMuted}
+            resizeMode={ResizeMode.COVER}
+            source={{ uri: contentUrl }}
+          />
+          <AnimatedPressable
+            style={[styles.pressablePlay, { opacity: playValueHolder }]}
+            onPress={handleOnPress}
           >
-            {renderedTiles}
-          </PageCarousel>
+            <FastImage
+              source={require('@images/UGCFlow/MemePreview.webp')}
+              style={{
+                flex: 1,
+              }}
+            />
+          </AnimatedPressable>
+        </Pressable>
+      </Show>
+      {contentType === 'video' && isPlaying ? (
+        <View style={styles.muteIcon}>
+          <TopNavIconButton
+            size="lg"
+            icon={
+              isMuted ? (
+                <UnMuteIcon color={colors.steelBlue} size={dimensions[4]} />
+              ) : (
+                <MuteIcon color={colors.steelBlue} size={dimensions[4]} />
+              )
+            }
+            onPress={() => setIsMuted(!isMuted)}
+          />
         </View>
-      </View>
-    </Modal>
+      ) : null}
+    </View>
   );
 };
-
-export default ImageListModal;
