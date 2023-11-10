@@ -26,7 +26,6 @@ import type { Props } from './types';
 import { ResizeMode, Video } from 'expo-av';
 import { useMemo, useRef, useState } from 'react';
 import { Image } from 'react-native';
-import Carousel from 'react-native-reanimated-carousel';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 
@@ -40,10 +39,7 @@ const ImageListModal = ({
   type,
   title,
 }: Props) => {
-  const renderedTiles = imageList.map((contentUrl) => {
-    return <View key={contentUrl} />;
-  });
-
+  const [currentIndex, setCurrentIndex] = useState(0);
   return (
     <Modal
       transparent
@@ -63,17 +59,19 @@ const ImageListModal = ({
             bulletColor={colors.white}
             initialScrollIndex={visibleTileIndex}
             width={carouselWidth}
+            onActiveBulletIndexChange={(index) => setCurrentIndex(index)}
           >
-            {renderedTiles}
+            {imageList.map((contentUrl, index) => {
+              return (
+                <RenderItem
+                  key={contentUrl}
+                  contentUrl={contentUrl}
+                  playVideo={currentIndex == index}
+                  type={type}
+                />
+              );
+            })}
           </PageCarousel>
-          <Carousel
-            data={imageList}
-            height={carouselWidth}
-            width={carouselWidth}
-            renderItem={({ item }) => (
-              <RenderItem contentUrl={item} type={type} />
-            )}
-          />
         </View>
       </View>
     </Modal>
@@ -82,7 +80,7 @@ const ImageListModal = ({
 
 export default ImageListModal;
 
-const RenderItem = ({ contentUrl, type }) => {
+const RenderItem = ({ contentUrl, type, playVideo: shouldPlay }) => {
   const playValueHolder = useMemo(() => new Animated.Value(0), []);
 
   const videoRef = useRef<Video>(null);
@@ -130,7 +128,7 @@ const RenderItem = ({ contentUrl, type }) => {
   //TODO handle blur
 
   return (
-    <View key={contentUrl} style={styles.tileWrapper}>
+    <Pressable style={styles.tileWrapper} onPress={() => console.log('popop')}>
       <Show
         when={contentType === 'video'}
         fallback={
@@ -155,9 +153,9 @@ const RenderItem = ({ contentUrl, type }) => {
           <VideoContent
             ref={videoRef}
             isLooping
-            shouldPlay
             isMuted={isMuted}
             resizeMode={ResizeMode.COVER}
+            shouldPlay={shouldPlay}
             source={{ uri: contentUrl }}
           />
           <AnimatedPressable
@@ -188,6 +186,6 @@ const RenderItem = ({ contentUrl, type }) => {
           />
         </View>
       ) : null}
-    </View>
+    </Pressable>
   );
 };

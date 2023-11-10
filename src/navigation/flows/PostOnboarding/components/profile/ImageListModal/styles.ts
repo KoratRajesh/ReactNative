@@ -8,6 +8,7 @@ const styles = StyleSheet.create({
   carouselWrapper: {
     aspectRatio: 4 / 5,
     width: '100%',
+    zIndex: 2,
   },
   muteIcon: {
     bottom: 12,
