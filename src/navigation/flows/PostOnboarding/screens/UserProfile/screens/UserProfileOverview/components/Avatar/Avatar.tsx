@@ -14,7 +14,7 @@ import { useUserDetailsPercentComplete, useUserDetailsQuery } from '@hooks';
 import { getAge } from '@utils';
 
 import styles from './styles';
-import { dimensions, gridSystem, textVariants } from '@foundation';
+import { colors, dimensions, gridSystem, textVariants } from '@foundation';
 
 import type { NameAgeLabelProps, Props } from './types';
 
@@ -187,6 +187,7 @@ const NameAgeLabel = ({
       width: textWrapperWidth,
     };
   });
+  console.log({ textWrapperWidth });
 
   const isLayoutComputedOnce = useRef(false);
   const textStyle = useAnimatedStyle(() => {
@@ -203,7 +204,7 @@ const NameAgeLabel = ({
       alignSelf: 'center',
       textAlign: 'left',
       fontSize,
-      width: isLayoutComputedOnce.current ? textWrapperWidth : undefined,
+      width: textWrapperWidth,
     };
   });
 
@@ -226,6 +227,8 @@ const NameAgeLabel = ({
         style={{
           flexDirection: 'row',
           gap: dimensions[2],
+          backgroundColor: colors.red,
+          // flex: 1
         }}
         onPress={onPress}
       >

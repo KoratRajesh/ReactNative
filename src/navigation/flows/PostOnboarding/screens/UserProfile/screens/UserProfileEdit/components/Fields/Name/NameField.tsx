@@ -1,6 +1,6 @@
-import { View } from 'react-native';
 import { useRef } from 'react';
-import { BasicDetailsTile } from '../../BasicDetailsTile';
+import { View } from 'react-native';
+
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import {
   BottomSheet,
@@ -9,12 +9,14 @@ import {
   StyledText,
   Switch,
 } from '@components';
-import styles from './styles';
 import { colors } from '@foundation';
 import { useQueryClient } from '@providers';
-import { QueryKeyGenerator, debounce } from '@utils';
+import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
+
+import styles from './styles';
+import { BasicDetailsTile } from '../../BasicDetailsTile';
 
 const NameField = () => {
   const { data: name = '' } = useUserDetailsQuery({
@@ -26,7 +28,6 @@ const NameField = () => {
     notifyOnChangeProps: ['data'],
   });
   const { mutateAsync } = useUserDetailsMutation();
-  const throttleMutate = debounce('name preference change', mutateAsync, 2000);
   const bottomSheetRef = useRef<BottomSheetRef>(null);
 
   const openBottomSheet = () => {
@@ -41,7 +42,7 @@ const NameField = () => {
         <BottomSheetContent
           isNameHidden={isNameHidden}
           name={name}
-          throttleMutate={throttleMutate}
+          throttleMutate={mutateAsync}
         />
       </BottomSheet>
     </>
@@ -59,9 +60,6 @@ const BottomSheetContent = ({ name, isNameHidden, throttleMutate }) => {
       eventName: 'Name preference changed',
       properties: { isSelected },
     });
-    throttleMutate({
-      isNameHidden: isSelected,
-    });
     queryClient.setQueryData(
       QueryKeyGenerator.SelfUser(),
       (oldData: UserProfile) => {
@@ -74,6 +72,9 @@ const BottomSheetContent = ({ name, isNameHidden, throttleMutate }) => {
         };
       }
     );
+    throttleMutate({
+      isNameHidden: isSelected,
+    });
   };
   return (
     <View style={styles.sheetWrapper}>
