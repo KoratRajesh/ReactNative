@@ -1,12 +1,11 @@
-import { useRef, useState } from 'react';
-import { Dimensions, LayoutChangeEvent, Pressable, View } from 'react-native';
+import { Dimensions, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Animated, {
   interpolate,
   useAnimatedStyle,
 } from 'react-native-reanimated';
 
-import { AnimatedStyledText, Show, Tag } from '@components';
+import { Show, StyledText, Tag } from '@components';
 import ProgressRing from '../ProgressRing';
 
 import { useUserDetailsPercentComplete, useUserDetailsQuery } from '@hooks';
@@ -14,7 +13,7 @@ import { useUserDetailsPercentComplete, useUserDetailsQuery } from '@hooks';
 import { getAge } from '@utils';
 
 import styles from './styles';
-import { dimensions, gridSystem, textVariants } from '@foundation';
+import { dimensions, gridSystem } from '@foundation';
 
 import type { NameAgeLabelProps, Props } from './types';
 
@@ -26,7 +25,6 @@ const SCREEN_WIDTH = Dimensions.get('screen').width;
 const LARGE_AVATAR_SIZE = dimensions[32];
 const SMALL_AVATAR_SIZE = dimensions[8];
 
-const DEFAULT_BAR_HEIGHT = dimensions[8];
 const DEFAULT_BAR_WIDTH =
   SCREEN_WIDTH - 2 * gridSystem.screenGrid.horizontalPadding;
 
@@ -81,147 +79,62 @@ const Avatar = ({ collapseProgress, selfRectRef, onPress }: Props) => {
     };
   });
 
-  const collapsedNameLeftOffset = SMALL_AVATAR_SIZE + dimensions[2];
-
   return (
-    <>
-      <AnimatedPressable
-        style={[styles.imageTile, imageTileStyle]}
-        onPress={onPress}
-      >
-        <View style={styles.circleWrapper}>
-          <Animated.View style={[styles.imageWrapper, imageWrapperStyle]}>
-            <ProfileProgressRing />
+    <AnimatedPressable
+      style={[styles.imageTile, imageTileStyle]}
+      onPress={onPress}
+    >
+      <View style={styles.circleWrapper}>
+        <Animated.View style={[styles.imageWrapper, imageWrapperStyle]}>
+          <ProfileProgressRing />
+          <FastImage
+            style={styles.image}
+            source={{
+              uri:
+                (data && data.userMedia.length > 0
+                  ? data.userMedia[0].photoUrl
+                  : '') ?? '',
+            }}
+          />
+          <View
+            style={{
+              position: 'absolute',
+              right: 6,
+              top: 12,
+            }}
+          >
             <FastImage
-              style={styles.image}
-              source={{
-                uri:
-                  (data && data.userMedia.length > 0
-                    ? data.userMedia[0].photoUrl
-                    : '') ?? '',
+              source={require('@images/user-profile-edit-screen/edit-fab.webp')}
+              style={{
+                height: 24,
+                width: 24,
               }}
             />
-            <View
-              style={{
-                position: 'absolute',
-                right: 6,
-                top: 12,
-              }}
-            >
-              <FastImage
-                source={require('@images/user-profile-edit-screen/edit-fab.webp')}
-                style={{
-                  height: 24,
-                  width: 24,
-                }}
-              />
-            </View>
-          </Animated.View>
-          <Animated.View style={[styles.tagWrapper, tagWrapperStyle]}>
-            <ProfilePercentCompleteTag />
-          </Animated.View>
-        </View>
-      </AnimatedPressable>
+          </View>
+        </Animated.View>
+        <Animated.View style={[styles.tagWrapper, tagWrapperStyle]}>
+          <ProfilePercentCompleteTag />
+        </Animated.View>
+      </View>
 
       <NameAgeLabel
-        additionalCollapsedLeftOffset={collapsedNameLeftOffset}
         age={age}
-        collapseProgress={collapseProgress}
         isVerified={data?.isProfileVerified}
         name={data?.firstName ?? ''}
-        parentFrameRef={selfRectRef}
         onPress={onPress}
       />
-    </>
+    </AnimatedPressable>
   );
 };
 
 const NameAgeLabel = ({
-  additionalCollapsedLeftOffset,
   age,
-  collapseProgress,
   name,
-  parentFrameRef,
   onPress,
   isVerified,
 }: NameAgeLabelProps) => {
-  const [textWrapperSize, setTextWrapperSize] = useState({
-    height: DEFAULT_BAR_HEIGHT,
-    width: DEFAULT_BAR_WIDTH,
-  });
-  const { height: textWrapperHeight, width: textWrapperWidth } =
-    textWrapperSize;
-
-  const nameWrapperStyle = useAnimatedStyle(() => {
-    const isParentLayoutAvailable = !!parentFrameRef.current;
-    const nameImageGapVertical = dimensions[2];
-
-    const parentWidth = isParentLayoutAvailable
-      ? parentFrameRef.current.width
-      : DEFAULT_BAR_WIDTH;
-    const leftOffsetNormal = (parentWidth - textWrapperWidth) / 2;
-    const leftOffsetCollapsed =
-      (isParentLayoutAvailable ? parentFrameRef.current.x : 0) +
-      additionalCollapsedLeftOffset;
-
-    const parentHeight = isParentLayoutAvailable
-      ? parentFrameRef.current.height
-      : DEFAULT_BAR_HEIGHT;
-    const topOffsetNormal =
-      parentHeight / 2 + LARGE_AVATAR_SIZE + nameImageGapVertical;
-    const topOffsetCollapsed = (parentHeight - textWrapperHeight) / 2;
-
-    return {
-      flex: 1,
-      left: interpolate(
-        collapseProgress.value,
-        [0, 1],
-        [leftOffsetNormal, leftOffsetCollapsed]
-      ),
-      position: 'absolute',
-      top: interpolate(
-        collapseProgress.value,
-        [0, 1],
-        [topOffsetNormal, topOffsetCollapsed]
-      ),
-      width: textWrapperWidth,
-    };
-  });
-
-  const isLayoutComputedOnce = useRef(false);
-  const textStyle = useAnimatedStyle(() => {
-    const h3FontSize = textVariants['h3'].fontSize;
-    const h4FontSize = textVariants['h4'].fontSize;
-
-    const fontSize = interpolate(
-      collapseProgress.value,
-      [0, 1],
-      [h3FontSize, h4FontSize]
-    );
-
-    return {
-      alignSelf: 'center',
-      textAlign: 'left',
-      fontSize,
-      width: isLayoutComputedOnce.current ? textWrapperWidth : undefined,
-    };
-  });
-
-  const layoutHandler = ({ nativeEvent }: LayoutChangeEvent) => {
-    isLayoutComputedOnce.current = true;
-    const newHeight = nativeEvent.layout.height;
-    const newWidth = nativeEvent.layout.width;
-
-    if (textWrapperHeight !== newHeight || textWrapperWidth !== newWidth) {
-      setTextWrapperSize({
-        height: newHeight,
-        width: newWidth,
-      });
-    }
-  };
-
   return (
-    <Animated.View style={nameWrapperStyle}>
+    <Animated.View>
       <Pressable
         style={{
           flexDirection: 'row',
@@ -229,13 +142,9 @@ const NameAgeLabel = ({
         }}
         onPress={onPress}
       >
-        <AnimatedStyledText
-          style={textStyle}
-          variant="h3"
-          onLayout={layoutHandler}
-        >
+        <StyledText numberOfLines={1} variant="h3">
           {name}, {age}
-        </AnimatedStyledText>
+        </StyledText>
         <Show when={isVerified ?? false}>
           <FastImage
             source={require('@assets/images/profile-verification-screen/verified-icon.webp')}

@@ -16,7 +16,6 @@ import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { MemeSwipeableItem } from '@types';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 import CardFrame from '../CardFrame';
 import CardContent from '../CardContent';
@@ -130,11 +129,6 @@ const MemeCard = ({
   }, [meme]);
 
   const onBookmarkPress = async () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FeedScreen,
-      eventName: 'Share Button',
-      properties: { memeId: meme?.id ?? -1 },
-    });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (bookmarkId < 0) {
       const postId = data.id;
