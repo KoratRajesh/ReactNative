@@ -8,7 +8,10 @@ import type { Props } from './types';
 
 const FriendsTab = ({ maxVisibleConversations }: Props) => {
   return (
-    <ScrollView contentContainerStyle={styles.wrapper}>
+    <ScrollView
+      contentContainerStyle={styles.wrapper}
+      showsVerticalScrollIndicator={false}
+    >
       <ConversationsSection maxVisibleCount={maxVisibleConversations} />
       <InviteFriendsCard />
     </ScrollView>
