@@ -13,12 +13,9 @@ import { dimensions } from '@foundation';
 import type { Props } from './types';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 
-const MIN_BOTTOM_PADDING = dimensions[5];
-
 const CSChatMessagesListScreen = ({ navigation }: Props) => {
-  const { bottom, top } = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   const wrapperStyle = {
-    paddingBottom: Math.max(MIN_BOTTOM_PADDING, bottom),
     paddingTop: Math.max(dimensions[14], top),
   };
 

@@ -38,11 +38,11 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
   });
   const { data } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
-    chatRoomType: 'nonEmpty',
+    chatRoomType: 'both',
   });
   const { data: friends } = useChatListQuery({
     chatListType: 'friends',
-    chatRoomType: 'nonEmpty',
+    chatRoomType: 'both',
   });
 
   const { data: csChatroomId } = useCSChatRoomIdQuery();

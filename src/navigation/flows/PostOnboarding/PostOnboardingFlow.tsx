@@ -90,6 +90,7 @@ import {
   EditWatchlistPreferencesScreen,
 } from './screens/UserProfile/screens';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { ChatroomCreatedModal } from './interventions';
 // import { setUserIdentifier } from 'react-native-embrace';
 
 // import { MatchProfile } from '@api/v3/matches/types';
@@ -122,7 +123,7 @@ const PostOnboardingFlow = () => {
   const schmoozedYouToastCountRef = useRef(0);
   const showMatchToastRef = useRef(false);
   const errorModalRef = useRef<AnimatedLottieView>(null);
-
+  const isMultipleChatrooms = useRef<boolean>(false);
   const { fetchApiFromIntervention } = useFetchApiFromIntervention();
 
   const { data: config } = useFetchInitData({
@@ -157,6 +158,39 @@ const PostOnboardingFlow = () => {
     item_type: '',
     body: '',
   });
+
+  type ChatroomInterventionData = {
+    title: string;
+    body1: string;
+    body2: string;
+
+    otherMeta?: {
+      chatroomId?: string;
+      otherUserId?: number;
+      otherUserName?: string;
+      otherUserUrl?: string;
+    };
+    matchCount: number;
+    friendsCount: number;
+    isMultiple: boolean;
+    showModal: boolean;
+    isMatch: boolean;
+    multiplePhotos?: string[];
+  };
+
+  const [chatroomCreatedData, setChatroomCreatedData] =
+    useState<ChatroomInterventionData>({
+      title: '',
+      body1: '',
+      body2: '',
+      isMatch: false,
+
+      isMultiple: false,
+      matchCount: 0,
+      friendsCount: 0,
+      showModal: false,
+    });
+
   // const [isInternetReachable, setIsInternetReachable] = useState(true);
   const [paymentSuccessData, setPaymentSuccessData] = useState<{
     title: string;
@@ -526,7 +560,6 @@ const PostOnboardingFlow = () => {
     /* When other interventions are shifted to firestore, move this check to referral specific block. For now, just because we have only referral, we are declaring it here so that we don't query our firebase datastore unnecessarily
      */
 
-    if (!isReferralFlowEnabled) return;
     const query = firestore()
       .collection('user_interventions')
       .doc(userId.toString())
@@ -580,8 +613,121 @@ const PostOnboardingFlow = () => {
               default:
                 break;
             }
-          }
+            break;
+          } else if (interventionData.type === 'CHATROOM_CREATED') {
+            if (interventionData.subtype === 'BFF') {
+              if (!isMultipleChatrooms.current) {
+                setChatroomCreatedData({
+                  body1: interventionData.modal_meta.body_1,
+                  body2: interventionData.modal_meta.body_2,
+                  otherMeta: {
+                    chatroomId:
+                      interventionData.modal_meta.other_meta?.chatroom_id,
+                    otherUserId:
+                      interventionData.modal_meta.other_meta?.other_user_id,
+                    otherUserName:
+                      interventionData.modal_meta.other_meta?.other_user_name,
+                    otherUserUrl:
+                      interventionData.modal_meta.other_meta
+                        ?.other_user_pic_url,
+                  },
+                  friendsCount: 1,
+                  matchCount: 0,
+                  showModal: false,
+                  isMultiple: false,
+                  title: interventionData.modal_meta.title,
+                  isMatch: true,
+                });
+                isMultipleChatrooms.current = true;
+              } else {
+                setChatroomCreatedData((prev) => {
+                  return {
+                    ...prev,
+                    isMultiple: true,
+                    friendsCount: prev.friendsCount + 1,
+                    multiplePhotos: [
+                      prev.otherMeta?.otherUserUrl ?? '',
+                      interventionData.modal_meta.other_meta
+                        ?.other_user_pic_url ?? '',
+                    ],
+                  };
+                });
+              }
+            } else if (interventionData.subtype === 'MATCH') {
+              if (!isMultipleChatrooms.current) {
+                setChatroomCreatedData({
+                  body1: interventionData.modal_meta.body_1,
+                  body2: interventionData.modal_meta.body_2,
+                  otherMeta: {
+                    chatroomId:
+                      interventionData.modal_meta.other_meta?.chatroom_id,
+                    otherUserId:
+                      interventionData.modal_meta.other_meta?.other_user_id,
+                    otherUserName:
+                      interventionData.modal_meta.other_meta?.other_user_name,
+                    otherUserUrl:
+                      interventionData.modal_meta.other_meta
+                        ?.other_user_pic_url,
+                  },
+                  friendsCount: 0,
+                  matchCount: 1,
+                  showModal: false,
+                  isMultiple: false,
+                  title: interventionData.modal_meta.title,
+                  isMatch: true,
+                });
+                isMultipleChatrooms.current = true;
+              } else {
+                setChatroomCreatedData((prev) => {
+                  return {
+                    ...prev,
+                    isMultiple: true,
+                    matchCount: prev.matchCount + 1,
+                    multiplePhotos: [
+                      prev.otherMeta?.otherUserUrl ?? '',
+                      interventionData.modal_meta.other_meta
+                        ?.other_user_pic_url ?? '',
+                    ],
+                  };
+                });
+              }
+            }
 
+            // if (isMultipleChatrooms.current) {
+            //   setChatroomCreatedData((prev) => {
+            //     return {
+            //       ...prev,
+            //       isMultiple: true,
+            //       isMatch: true,
+            //       multiplePhotos: [
+            //         prev.otherMeta?.otherUserUrl ?? '',
+            //         interventionData.modal_meta.other_meta
+            //           ?.other_user_pic_url ?? '',
+            //       ],
+            //     };
+            //   });
+            // } else {
+            //   isMultipleChatrooms.current = true;
+            //   setChatroomCreatedData({
+            //     body1: interventionData.modal_meta.body_1,
+            //     body2: interventionData.modal_meta.body_2,
+            //     otherMeta: {
+            //       chatroomId:
+            //         interventionData.modal_meta.other_meta?.chatroom_id,
+            //       otherUserId:
+            //         interventionData.modal_meta.other_meta?.other_user_id,
+            //       otherUserName:
+            //         interventionData.modal_meta.other_meta?.other_user_name,
+            //       otherUserUrl:
+            //         interventionData.modal_meta.other_meta?.other_user_pic_url,
+            //     },
+            //     showModal: false,
+            //     isMultiple: false,
+            //     title: interventionData.modal_meta.title,
+            //     isMatch: true,
+            //   });
+            // }
+          }
           if (!interventionData.is_consumed) {
             const currentTimeStamp = Date.now();
             docChange.doc.ref.update({
@@ -591,11 +737,26 @@ const PostOnboardingFlow = () => {
           }
         }
       }
+
+      if (chatroomCreatedData.otherMeta && !chatroomCreatedData.showModal) {
+        isMultipleChatrooms.current = false;
+        setChatroomCreatedData((prev) => {
+          return {
+            ...prev,
+            showModal: true,
+          };
+        });
+      }
     });
     return () => {
       unsubscribe();
     };
-  }, [fetchApiFromIntervention, isReferralFlowEnabled, user?.userId]);
+  }, [
+    chatroomCreatedData,
+    fetchApiFromIntervention,
+    isReferralFlowEnabled,
+    user?.userId,
+  ]);
 
   const handlePurchaseItemsRefetch = useCallback(
     async (message: FirebaseMessagingTypes.RemoteMessage) => {
@@ -1009,7 +1170,11 @@ const PostOnboardingFlow = () => {
               presentation: 'card',
             }}
           />
-          <PostOnboardingFlowStack.Screen component={UGCScreen} name="UGC" />
+          <PostOnboardingFlowStack.Screen
+            component={UGCScreen}
+            name="UGC"
+            options={{ gestureEnabled: false }}
+          />
         </PostOnboardingFlowStack.Navigator>
       </ToastProvider>
 
@@ -1039,6 +1204,27 @@ const PostOnboardingFlow = () => {
           onClose={() =>
             setIsReferralModalVisible((prev) => ({ ...prev, showModal: false }))
           }
+        />
+      </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={chatroomCreatedData.showModal}
+      >
+        <ChatroomCreatedModal
+          data={chatroomCreatedData}
+          onDismiss={() => {
+            isMultipleChatrooms.current = false;
+            setChatroomCreatedData((prev) => {
+              return {
+                ...prev,
+                otherMeta: undefined,
+                showModal: false,
+                isMultiple: false,
+                multiplePhotos: [],
+              };
+            });
+          }}
         />
       </Modal>
       {/* <Modal transparent visible={!isInternetReachable}>

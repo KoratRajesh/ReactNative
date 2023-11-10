@@ -412,13 +412,14 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
 
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
+      console.log(e.data.action);
       if (e.data.action.type === 'GO_BACK' || e.data.action.type === 'POP') {
         if (isDataPublishable()) {
           invalidateQueries();
           return;
         } else if (!preventBackRef.current) {
-          throwNavAlert();
           e.preventDefault();
+          throwNavAlert();
         }
       }
     });

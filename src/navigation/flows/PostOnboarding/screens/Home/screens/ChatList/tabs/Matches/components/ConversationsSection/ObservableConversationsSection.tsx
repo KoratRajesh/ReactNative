@@ -203,7 +203,8 @@ const ChatListObserver = withObservables(
                   name={matchUser.firstName}
                   isUnread={
                     (selfUser?.lastReadTime ?? 0) <
-                    (lastMessage?.createdAt ?? 0)
+                      (lastMessage?.createdAt ?? 0) &&
+                    lastMessage?.senderId !== selfUser?.userId
                   }
                   profilePicUrl={
                     isDeleted

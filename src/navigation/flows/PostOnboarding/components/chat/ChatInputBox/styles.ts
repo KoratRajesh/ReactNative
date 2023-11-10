@@ -33,7 +33,9 @@ const styles = StyleSheet.create({
   emptyLeftSlotBox: { paddingHorizontal: NON_EMPTY_BOX_PADDING },
   focusedBoxContent: { gap: dimensions[2.5] },
   input: {
-    ...inputTextVariant,
+    fontFamily: 'GT-Maru-Medium',
+    fontSize: 14,
+    lineHeight: 22,
     maxHeight:
       MAX_LINES * inputTextVariant.lineHeight +
       (inputTextVariant.lineHeight - inputTextVariant.fontSize),

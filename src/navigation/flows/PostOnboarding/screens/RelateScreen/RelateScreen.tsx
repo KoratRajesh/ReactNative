@@ -14,6 +14,7 @@ import { RelateCard } from './components';
 import styles from './styles';
 import { MemeShareSheet } from '../Home/screens/MemeSwipe/components';
 import { colors } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const RelateScreen = ({ navigation, route }: Props) => {
   const { memeInfo } = route.params;
@@ -55,17 +56,34 @@ const RelateScreen = ({ navigation, route }: Props) => {
       { stopTogether: true }
     ).start();
   };
-  useEffect(() => {
-    navigation.addListener('beforeRemove', (e) => {
-      if (e.data.action.type === 'GO_BACK' || e.data.action.type === 'POP') {
-        route.params.callbackFn();
-      }
-    });
-  }, [navigation, route.params]);
+
   const onPressShare = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.RelateScreen,
+      eventName: 'Share sheet appeared',
+      properties: { memeId: memeInfo.id },
+    });
     setIsSheetOpen(true);
     impactAsync(ImpactFeedbackStyle.Medium);
     shareSheetRef.current?.present();
+  };
+  useEffect(() => {
+    setTimeout(() => {
+      route.params.callbackFn();
+    }, 1500);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.RelateScreen,
+      eventName: 'Relate Screen appeared',
+      properties: { memeId: memeInfo.id },
+    });
+  }, [memeInfo.id, route.params]);
+  const onPressClose = () => {
+    AnalyticsManager.logEvent({
+      eventName: 'Close button',
+      eventType: EventEnum.RelateScreen,
+      properties: { memeId: memeInfo.id },
+    });
+    navigation.goBack();
   };
   return (
     <View style={{ flex: 1 }}>
@@ -124,7 +142,7 @@ const RelateScreen = ({ navigation, route }: Props) => {
           icon={<CrossIcon color={colors.white} />}
           label="Close"
           size="md"
-          onPress={() => navigation.goBack()}
+          onPress={onPressClose}
         />
       </Animated.View>
       <MemeShareSheet

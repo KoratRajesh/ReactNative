@@ -1306,8 +1306,6 @@ PODS:
   - react-native-appsflyer (6.10.3):
     - AppsFlyerFramework (= 6.10.1)
     - React
-  - react-native-blur (4.3.2):
-    - React-Core
   - react-native-blurhash (1.1.11):
     - React-Core
   - react-native-clarity (1.0.1):
@@ -1610,7 +1608,6 @@ DEPENDENCIES:
   - React-jsinspector (from `../node_modules/react-native/ReactCommon/jsinspector`)
   - React-logger (from `../node_modules/react-native/ReactCommon/logger`)
   - react-native-appsflyer (from `../node_modules/react-native-appsflyer`)
-  - "react-native-blur (from `../node_modules/@react-native-community/blur`)"
   - react-native-blurhash (from `../node_modules/react-native-blurhash`)
   - react-native-clarity (from `../node_modules/react-native-clarity`)
   - react-native-date-picker (from `../node_modules/react-native-date-picker`)
@@ -1835,8 +1832,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon/logger"
   react-native-appsflyer:
     :path: "../node_modules/react-native-appsflyer"
-  react-native-blur:
-    :path: "../node_modules/@react-native-community/blur"
   react-native-blurhash:
     :path: "../node_modules/react-native-blurhash"
   react-native-clarity:
@@ -2052,7 +2047,6 @@ SPEC CHECKSUMS:
   React-jsinspector: 7bf923954b4e035f494b01ac16633963412660d7
   React-logger: 655ff5db8bd922acfbe76a4983ffab048916343e
   react-native-appsflyer: 153e96b97ecc0c26b14fc79911675e51cfd35b36
-  react-native-blur: cfdad7b3c01d725ab62a8a729f42ea463998afa2
   react-native-blurhash: a59e6bf8117a0304488ed576abd440f4b0777a8c
   react-native-clarity: b97c545647afab08571fd278c0d010b6d424c37e
   react-native-date-picker: 04e866ba4e7857f83abd504ad42e787f0f02ae00
