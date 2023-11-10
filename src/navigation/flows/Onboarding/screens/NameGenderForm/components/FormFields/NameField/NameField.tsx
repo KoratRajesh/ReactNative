@@ -18,6 +18,7 @@ import { colors, dimensions } from '@foundation';
 import * as Haptics from 'expo-haptics';
 import auth from '@react-native-firebase/auth';
 import Checkbox from '../../Checkbox';
+import { AnalyticsManager, EventEnum } from '@managers';
 interface NameFieldProps extends Props {
   onSubmit?: () => void;
 }
@@ -142,7 +143,14 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
           <Checkbox
             icon={<TickIcon color={colors.white} />}
             isSelected={isCheckboxSelected}
-            onPress={() => setIsCheckboxSelected(!isCheckboxSelected)}
+            onPress={() => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.OnboardingBasicDetails,
+                eventName: 'Name checkbox click',
+                properties: { isCheckboxSelected },
+              });
+              setIsCheckboxSelected(!isCheckboxSelected);
+            }}
           />
           <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
             Show only initials to other people

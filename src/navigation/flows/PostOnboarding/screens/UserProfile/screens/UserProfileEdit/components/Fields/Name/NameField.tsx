@@ -14,6 +14,7 @@ import { colors } from '@foundation';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator, debounce } from '@utils';
 import { UserProfile } from '@types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const NameField = () => {
   const { data: name = '' } = useUserDetailsQuery({
@@ -53,6 +54,11 @@ const BottomSheetContent = ({ name, isNameHidden, throttleMutate }) => {
   const queryClient = useQueryClient();
 
   const toggleSwitch = (isSelected: boolean) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfileName,
+      eventName: 'Name preference changed',
+      properties: { isSelected },
+    });
     throttleMutate({
       isNameHidden: isSelected,
     });

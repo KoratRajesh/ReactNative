@@ -44,6 +44,7 @@ export enum EventEnum {
   EditProfilePrompt = 'Edit Profile - Prompt',
   EditProfileBingelist = 'Edit Profile - Bingelist',
   EditProfilePlaylist = 'Edit Profile - Playlist',
+  EditProfileName = 'Edit Profile - Name',
 
   //login flow
   LoginScreen = 'Login Screen',
@@ -70,8 +71,14 @@ export enum EventEnum {
   // Schmoozed you sheet
   SchmoozedYouScreen = 'Schmoozed You Screen',
 
+  // Single meme screen
+  SingleMemeScreen = 'Single Meme Screen',
+
   //bookmark
   Bookmark = 'Bookmark',
+
+  // relate screen
+  RelateScreen = 'Relate Screen',
 
   //share
   ShareBottomSheet = 'Share Bottom Sheet',

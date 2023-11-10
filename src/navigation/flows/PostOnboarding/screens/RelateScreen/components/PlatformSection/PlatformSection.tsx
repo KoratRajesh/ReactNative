@@ -51,11 +51,6 @@ const PlatformSection = ({ memeInfo }: Props) => {
   const deleteBookmarkMutation = useDeleteBookmarkMutation({});
 
   const onBookmarkPress = async () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FeedScreen,
-      eventName: 'Share Button',
-      properties: { memeId: memeInfo.id ?? -1, screen: 'relate' },
-    });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (bookmarkId < 0) {
       const postId = memeInfo.id;
@@ -121,6 +116,11 @@ const PlatformSection = ({ memeInfo }: Props) => {
     if (item.name === 'Bookmark') {
       await onBookmarkPress();
     } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.RelateScreen,
+        eventName: 'External share',
+        properties: { memeId: memeInfo.id, platform: item.name },
+      });
       shareMutation.mutate({
         contentType: memeInfo.contentType,
         contentUrl: memeInfo.shareUrl,

@@ -47,7 +47,7 @@ const CardStack = ({
       AnalyticsManager.logEvent({
         eventType: EventEnum.FeedScreen,
         eventName: 'Share Button',
-        properties: { memeId: itemData.id },
+        properties: { memeId: itemData.id, screen: 'Feed Screen' },
       });
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       if (!itemData.isPromo) {
