@@ -29,6 +29,7 @@ const RelateScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     setTimeout(() => {
       backgroundRef.current?.play();
+      impactAsync(ImpactFeedbackStyle.Medium);
     }, 500);
     setTimeout(() => {
       animateCard();
