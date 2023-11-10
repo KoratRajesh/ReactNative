@@ -1,5 +1,7 @@
-import { colors, dimensions } from '@foundation';
-import { StyleSheet } from 'react-native';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { Dimensions, StyleSheet } from 'react-native';
+
+const bg_color = 'rgba(0,0,0,0.40)';
 
 const styles = StyleSheet.create({
   background: { ...StyleSheet.absoluteFillObject },
@@ -79,6 +81,17 @@ const styles = StyleSheet.create({
     left: 16,
     position: 'absolute',
     width: 120,
+  },
+  pressablePlay: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: bg_color,
+    borderRadius: borderRadii.full,
+    height: dimensions[11],
+    justifyContent: 'center',
+    left: Dimensions.get('screen').width / 2 - dimensions[11],
+    position: 'absolute',
+    zIndex: 1,
   },
   previousButton: {
     aspectRatio: 1 / 5,

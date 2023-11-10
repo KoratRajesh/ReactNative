@@ -2,6 +2,7 @@ import {
   Animated,
   Dimensions,
   Easing,
+  LayoutChangeEvent,
   Pressable,
   StyleSheet,
   View,
@@ -12,9 +13,11 @@ import {
   DynamicCarousel,
   FullScreenIcon,
   IconButton,
+  MuteIcon,
   OutlinedText,
   Show,
   StyledText,
+  UnMuteIcon,
   VideoContent,
 } from '@components';
 import FastImage from 'react-native-fast-image';
@@ -27,7 +30,14 @@ import {
   useUserDetailsQuery,
   useVideoPlayQuery,
 } from '@hooks';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { ICarouselInstance } from 'react-native-reanimated-carousel';
 import ImageListModal from '../../../../ImageListModal/ImageListModal';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -40,6 +50,7 @@ import { ResizeMode } from 'expo-av';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { ScrollPercentValueContext } from '../../../providers';
 const povDetails = [
   'https://res.cloudinary.com/schmooze/video/upload/v1688131703/app-assets/syd_video_tlo3li.mp4',
   'https://res.cloudinary.com/schmooze/video/upload/v1695378255/app-assets/outreach_eng_video_2_kbotzh.mp4',
@@ -58,6 +69,9 @@ const HumorMatchCard = ({
   onSnapToItem,
   screen,
 }: Props) => {
+  const cardScrollPercent = useContext(ScrollPercentValueContext);
+  console.log({ cardScrollPercent });
+  const videoOutOfRange = cardScrollPercent < 3 || cardScrollPercent > 40;
   const { data: isMuted } = useVideoPlayQuery({
     select: (data) => data.isMuted,
   });
@@ -136,6 +150,7 @@ const HumorMatchCard = ({
   const [showVideo, setShowVideo] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showContent, setShowContent] = useState(true);
+  const [cardHeight, setCardHeight] = useState(0);
   const snapToItem = (index: number) => {
     setCurrentIndex(index);
     if (onSnapToItem) onSnapToItem(index);
@@ -169,15 +184,35 @@ const HumorMatchCard = ({
       setShowContent(false);
     }
   }, [config, screen]);
-  const toggleMute = (isVideo: boolean) => {
-    if (!isVideo) return;
-    queryClient.setQueryData(
-      QueryKeyGenerator.MemeVideoPlay(),
-      (prev: VideoPlayQueryData) => {
-        return { ...prev, isMuted: !prev.isMuted };
-      }
-    );
-  };
+  const opacityAnimation = useRef(new Animated.Value(0)).current;
+
+  const toggleMute = useCallback(
+    (isVideo: boolean) => {
+      if (!isVideo) return;
+      setTimeout(() => {
+        Animated.timing(opacityAnimation, {
+          toValue: 1,
+          duration: 100,
+          useNativeDriver: true,
+        }).start(() => {
+          setTimeout(() => {
+            Animated.timing(opacityAnimation, {
+              toValue: 0,
+              duration: 500,
+              useNativeDriver: true,
+            }).start();
+          }, 1000);
+        });
+      }, 0);
+      queryClient.setQueryData(
+        QueryKeyGenerator.MemeVideoPlay(),
+        (prev: VideoPlayQueryData) => {
+          return { ...prev, isMuted: !prev.isMuted };
+        }
+      );
+    },
+    [opacityAnimation, queryClient]
+  );
 
   useEffect(() => {
     if (showRive) {
@@ -197,9 +232,13 @@ const HumorMatchCard = ({
     });
     openModal(index - 1);
   };
+  const cardHeightSetter = useCallback(
+    (e: LayoutChangeEvent) => setCardHeight(e.nativeEvent.layout.height),
+    []
+  );
 
   return (
-    <View>
+    <View onLayout={cardHeightSetter}>
       <DynamicCarousel
         ref={ref}
         loop
@@ -260,14 +299,46 @@ const HumorMatchCard = ({
                         />
                       }
                     >
-                      <VideoContent
-                        isLooping
-                        isMuted={isMuted}
-                        resizeMode={ResizeMode.CONTAIN}
-                        shouldPlay={currentIndex === index && !isModalOpen}
-                        source={{ uri: povDetails[index - 1] }}
-                        style={styles.povMeme}
-                      />
+                      <>
+                        <Animated.View
+                          style={[
+                            styles.pressablePlay,
+                            {
+                              opacity: opacityAnimation,
+                              top: cardHeight / 2 - dimensions[11] * 1.5,
+                            },
+                          ]}
+                        >
+                          <Show
+                            when={!isMuted}
+                            fallback={
+                              <UnMuteIcon
+                                color={colors.white}
+                                fillColor={colors.white}
+                                size={dimensions[6]}
+                              />
+                            }
+                          >
+                            <MuteIcon
+                              color={colors.white}
+                              fillColor={colors.white}
+                              size={dimensions[6]}
+                            />
+                          </Show>
+                        </Animated.View>
+                        <VideoContent
+                          isLooping
+                          isMuted={isMuted}
+                          resizeMode={ResizeMode.CONTAIN}
+                          source={{ uri: povDetails[index - 1] }}
+                          style={styles.povMeme}
+                          shouldPlay={
+                            currentIndex === index &&
+                            !isModalOpen &&
+                            !videoOutOfRange
+                          }
+                        />
+                      </>
                     </Show>
                     <LinearGradient
                       end={[0, 1]}
