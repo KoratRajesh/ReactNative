@@ -305,6 +305,22 @@ const addMessagesToDB = async ({
   });
 };
 
+const getChatroomFromDB = async ({
+  database,
+  chatroomId,
+}: {
+  database: Database;
+  chatroomId: string;
+}) => {
+  const chatroomList = await database
+    .get('chatrooms')
+    .query(Q.where('chatroom_id', chatroomId))
+    .fetch();
+  if (chatroomList.length > 0) {
+    return chatroomList[0] as Chatroom;
+  }
+};
+
 const addMessageToDB = async ({
   database,
   chatroomId,
@@ -550,6 +566,7 @@ export {
   removeChatroomFromDb,
   archiveChatroomInDB,
   getMessageFromDB,
+  getChatroomFromDB,
   writeChatroomToDb,
   addMessagesToDB,
   addMessageToDB,
