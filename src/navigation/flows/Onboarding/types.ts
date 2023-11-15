@@ -42,5 +42,6 @@ export type OnboardingFlowStackParamList = {
     canChallenge: boolean;
   };
   CustomerSupportChat: undefined;
+  InvalidPhoto: undefined;
   Incognito: undefined;
 };

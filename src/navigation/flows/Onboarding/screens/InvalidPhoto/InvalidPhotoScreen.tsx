@@ -6,7 +6,7 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 import { InvalidPhotoCard } from './components';
 
-const IncognitoScreen = () => {
+const InvalidPhotoScreen = () => {
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -28,4 +28,4 @@ const IncognitoScreen = () => {
   );
 };
 
-export default IncognitoScreen;
+export default InvalidPhotoScreen;

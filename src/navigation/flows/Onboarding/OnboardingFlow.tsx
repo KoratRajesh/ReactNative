@@ -20,7 +20,7 @@ import {
   WatchlistPreferencesScreen,
   RejectedPhotoUploadScreen,
   CustomerSupportChat,
-  IncognitoScreen,
+  InvalidPhotoScreen,
 } from './screens';
 
 import { FinishOnboardingProvider } from './providers';
@@ -59,7 +59,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
       <FinishOnboardingProvider handler={onComplete}>
         <ReplyProvider>
           <OnboardingFlowStack.Navigator
-            initialRouteName="Incognito"
+            initialRouteName="InvalidPhoto"
             screenOptions={navigatorOptions}
           >
             <OnboardingFlowStack.Screen
@@ -94,9 +94,14 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             />
 
             <OnboardingFlowStack.Screen
-              component={IncognitoScreen}
-              name="Incognito"
+              component={InvalidPhotoScreen}
+              name="InvalidPhoto"
             />
+            {/* 
+            <OnboardingFlowStack.Screen
+              component={InvalidPhotoScreen}
+              name="InvalidPhoto"
+            /> */}
 
             <OnboardingFlowStack.Screen
               component={SchmoozerScreen}
