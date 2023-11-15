@@ -74,16 +74,6 @@ const RelateCard = ({ memeInfo, onSharePress }: Props) => {
           <PlatformSection memeInfo={memeInfo} />
         </View>
       </View>
-      <FastImage
-        source={require('@images/meme-swipe-screen/relate-seal.webp')}
-        style={{
-          height: 84,
-          width: 84,
-          position: 'absolute',
-          top: -42,
-          left: -16,
-        }}
-      />
     </View>
   );
 };
