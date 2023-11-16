@@ -1,21 +1,22 @@
 import { View } from 'react-native';
-import styles from './styles';
 import FastImage from 'react-native-fast-image';
-import { StyledText } from '@components';
-import { colors } from '@foundation';
+
+import { BaseButton, StyledText } from '@components';
+
+import styles from './styles';
 
 const IncognitoCard = () => {
   return (
     <View style={styles.wrapper}>
       <FastImage
         source={require('@images/incognito/incognito.webp')}
-        style={{ width: 84, height: 94, alignSelf: 'center' }}
+        style={styles.logo}
       />
       <View style={styles.textView}>
         <StyledText style={{ textAlign: 'center' }} variant="h3">
           Try Incognito mode
         </StyledText>
-        <StyledText style={{ textAlign: 'center', color: colors.onyx }}>
+        <StyledText style={styles.centeredText}>
           Be seen only by people you like in Incognito mode
         </StyledText>
       </View>
@@ -23,11 +24,17 @@ const IncognitoCard = () => {
         <View style={styles.imageView}>
           <FastImage
             source={require('@images/incognito/maskIncognito.webp')}
-            style={{ width: 20, height: 20, alignSelf: 'center' }}
+            style={styles.maskImage}
           />
         </View>
-        <StyledText style={{ color: colors.onyx, flex: 1 }}>
+        <StyledText style={styles.metaText}>
           No one can see your profile before you like them
+        </StyledText>
+      </View>
+      <View style={styles.buttonView}>
+        <BaseButton label="Turn on incognito mode" />
+        <StyledText style={styles.centeredText} variant="b2-m">
+          You can change this later
         </StyledText>
       </View>
     </View>

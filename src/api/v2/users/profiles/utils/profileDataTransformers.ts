@@ -77,6 +77,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     watchlist,
     reviewState,
     activeChatroomCount: data.active_chatroom_count,
+    isIncognito: data.is_incognito,
     activeMatchesCount: data.active_matches,
     bio: data.bio,
     dob: new Date(data.dob_ts),

@@ -4,6 +4,10 @@ import { Dimensions, StyleSheet } from 'react-native';
 const screenWidth = Dimensions.get('window').width;
 
 const styles = StyleSheet.create({
+  buttonView: {
+    gap: 12,
+  },
+  centeredText: { color: colors.onyx, textAlign: 'center' },
   imageView: {
     alignItems: 'center',
     aspectRatio: 1,
@@ -12,7 +16,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: dimensions[8],
   },
-  metaTextView: {},
+  logo: { alignSelf: 'center', height: 94, width: 84 },
+  maskImage: { alignSelf: 'center', height: 20, width: 20 },
+  metaText: { color: colors.onyx, flex: 1 },
   metaView: {
     alignItems: 'center',
     backgroundColor: colors.blueL5,
