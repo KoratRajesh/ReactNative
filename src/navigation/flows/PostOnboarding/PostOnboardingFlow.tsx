@@ -615,6 +615,13 @@ const PostOnboardingFlow = () => {
               default:
                 break;
             }
+            if (!interventionData.is_consumed) {
+              const currentTimeStamp = Date.now();
+              await docChange.doc.ref.update({
+                is_consumed: true,
+                consumed_at: currentTimeStamp,
+              });
+            }
             break;
           } else if (interventionData.type === 'CHATROOM_CREATED') {
             if (interventionData.subtype === 'BFF') {

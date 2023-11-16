@@ -18,7 +18,8 @@ import type { ChatListScreenNavigationProp } from '../../../../types';
 import { useDatabase } from '@providers';
 import { Chatroom } from '@db';
 import { Q } from '@nozbe/watermelondb';
-
+const MS_IN_HOUR = 3600000;
+const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
 const NewMatchesSection = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
   const { data, refetch, isRefetching } = useChatListQuery({
@@ -50,7 +51,12 @@ const NewMatchesSection = () => {
         )
       )
       .then((chatrooms) => {
-        const sortedList = chatrooms.sort((a, b) => {
+        const filteredList = chatrooms.filter((c: Chatroom) => {
+          const createdOn = JSON.parse(c.chatroom).createdOn;
+          const msLeft = createdOn + MS_IN_TWO_DAYS - Date.now();
+          return msLeft > 0;
+        });
+        const sortedList = filteredList.sort((a, b) => {
           const firstChatroom = a as Chatroom;
           const secondChatroom = b as Chatroom;
 
@@ -111,13 +117,13 @@ const NewMatchesSection = () => {
   }, []);
 
   return (
-    <Show when={(data?.length ?? 0) > 0}>
+    <Show when={(chatList?.length ?? 0) > 0}>
       <View style={styles.wrapper}>
         <View style={styles.headingWrapper}>
           <View style={styles.titleWrapper}>
             <StyledText style={styles.heading} variant="h4">
               {`New Matches ` +
-                (isChatAvailable ? `(` + data?.length + `)` : '')}
+                (isChatAvailable ? `(` + chatList?.length + `)` : '')}
             </StyledText>
             {/* <Show when={isChatAvailable}> */}
             {/* <View style={styles.countBadge}> */}
