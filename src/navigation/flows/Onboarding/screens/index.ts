@@ -18,6 +18,7 @@ export { default as RejectedPhotoUploadScreen } from './RejectedPhotoUpload';
 export { default as CustomerSupportChat } from './CustomerSupportChat';
 export { default as InstagramPhotosScreen } from './InstagramPhotosScreen';
 export { default as InvalidPhotoScreen } from './InvalidPhoto';
+export { default as IncognitoScreen } from './Incognito';
 
 export * from './NameGenderForm';
 export * from './AgeForm';
