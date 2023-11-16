@@ -152,7 +152,7 @@ const MemeCard = ({
     },
     [client]
   );
-  const onBookmarkPress = async () => {
+  const onBookmarkPress = useCallback(async () => {
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
@@ -173,7 +173,13 @@ const MemeCard = ({
       console.error('Error in onBookmarkPress:', error);
       // Handle the error as needed
     }
-  };
+  }, [
+    bookmarkId,
+    data.id,
+    deleteBookmarkMutation,
+    saveBookmarkMutation,
+    updateBookmarkState,
+  ]);
   return (
     <Pressable
       onLayout={(event) => setCardHeight(event.nativeEvent.layout.height)}
