@@ -15,7 +15,6 @@ import {
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import { MemeSwipeableItem } from '@types';
 
 import CardFrame from '../CardFrame';
 import CardContent from '../CardContent';
@@ -128,62 +127,53 @@ const MemeCard = ({
     }
   }, [meme]);
 
+  const updateBookmarkState = useCallback(
+    (postId, newBookmarkId, isBookmarked) => {
+      client.setQueryData(
+        QueryKeyGenerator.SwipeableMemes(),
+        (oldData: any) => {
+          const updatedList = oldData.list.map((item) => {
+            if (item.id === postId) {
+              return {
+                ...item,
+                bookmarkId: newBookmarkId,
+                isBookmarked: isBookmarked,
+              };
+            }
+            return item;
+          });
+
+          return {
+            ...oldData,
+            list: updatedList,
+          };
+        }
+      );
+    },
+    [client]
+  );
   const onBookmarkPress = async () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    if (bookmarkId < 0) {
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+
       const postId = data.id;
-      const { bookmarkId } = await saveBookmarkMutation.mutateAsync({ postId });
-      setBookmarkId(bookmarkId);
-      client.setQueryData(
-        QueryKeyGenerator.SwipeableMemes(),
-        (oldData: any) => {
-          const newData = oldData.list.filter(
-            (item: MemeSwipeableItem) => item.id === postId
-          )[0] as MemeSwipeableItem;
-          const old = oldData.list.filter(
-            (item: MemeSwipeableItem) => item.id !== postId
-          );
-          return {
-            ...oldData,
-            list: [
-              {
-                ...newData,
-                bookmarkId,
-                isBookmarked: true,
-              },
-              ...old,
-            ],
-          };
-        }
-      );
-    } else {
-      await deleteBookmarkMutation.mutateAsync({ bookmarkId });
-      setBookmarkId(-1);
-      client.setQueryData(
-        QueryKeyGenerator.SwipeableMemes(),
-        (oldData: any) => {
-          const newData = oldData.list.filter(
-            (item: MemeSwipeableItem) => item.id === data.id
-          )[0] as MemeSwipeableItem;
-          const old = oldData.list.filter(
-            (item: MemeSwipeableItem) => item.id !== data.id
-          );
-          return {
-            ...oldData,
-            list: [
-              {
-                ...newData,
-                bookmarkId: -1,
-                isBookmarked: false,
-              },
-              ...old,
-            ],
-          };
-        }
-      );
+
+      if (bookmarkId < 0) {
+        const { bookmarkId } = await saveBookmarkMutation.mutateAsync({
+          postId,
+        });
+        setBookmarkId(bookmarkId);
+        updateBookmarkState(postId, bookmarkId, true);
+      } else {
+        await deleteBookmarkMutation.mutateAsync({ bookmarkId });
+        setBookmarkId(-1);
+        updateBookmarkState(postId, -1, false);
+      }
+    } catch (error) {
+      console.error('Error in onBookmarkPress:', error);
+      // Handle the error as needed
     }
   };
-
   return (
     <Pressable
       onLayout={(event) => setCardHeight(event.nativeEvent.layout.height)}
