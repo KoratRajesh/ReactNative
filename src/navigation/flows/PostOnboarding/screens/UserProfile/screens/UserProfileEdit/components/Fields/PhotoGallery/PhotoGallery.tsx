@@ -98,7 +98,10 @@ const PhotoGallery = () => {
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Gallery Button',
     });
-    openMediaPicker();
+    if (operation === 'ADD') {
+      openMediaPicker();
+      return;
+    }
     try {
       const profilePic = await getProfilePicFromGallery();
       if (!profilePic) {
@@ -121,36 +124,73 @@ const PhotoGallery = () => {
 
   const openMediaPicker: () => void = async () => {
     navigation.navigate('MediaPicker', {
-      maxLimit: 4,
+      maxLimit: 5 - userMedia.length,
       onSelectPhotos: async (photos: string[]) => {
-        const uuid = Crypto.randomUUID();
+        const idMap = {} as Map<string, string>;
+        // addMultiplePhotos()
+        addMultiplePhotos(
+          photos.map((item) => {
+            const uuid = Crypto.randomUUID();
+            idMap[item] = uuid;
+            return {
+              local: item,
+              status: 'loading',
+              cloudinary: '',
 
-        addPhoto({
-          local: photos[0],
-          status: 'loading',
-          uuid,
+              uuid,
+            };
+          })
+        );
+
+        const requests = photos.map((item) => {
+          return uploadImageToCloudinary({
+            filePath: item,
+            type: 'USER_PIC',
+          });
         });
 
-        // Upload image to cloudinary.
-        try {
-          const data = await uploadImageToCloudinary({
-            type: 'USER_PIC',
-            base64: ``,
-            filePath: photos[0],
-          });
-
-          if (!data) return;
-          addPhoto({
-            local: photos[0],
+        const results = await Promise.all(requests);
+        const data = results.map((item) => {
+          return {
+            local: item?.url,
             status: 'success',
-            cloudinary: data.url,
-            publicId: data.publicId,
-            uuid,
-          });
+            cloudinary: item?.url,
+            publicId: item?.publicId,
+            uuid: idMap[item?.filePath ?? ''],
+          } as TransformedData;
+        });
+
+        addMultiplePhotos(data);
+
+        setTimeout(() => {
           onSubmit({ isUpdate: false });
-        } catch (error) {
-          addPhoto({ local: '', status: 'failure', uuid });
-        }
+        }, 1000);
+        // addPhoto({
+        //   local: photos[0],
+        //   status: 'loading',
+        //   uuid,
+        // });
+
+        // // Upload image to cloudinary.
+        // try {
+        //   const data = await uploadImageToCloudinary({
+        //     type: 'USER_PIC',
+        //     base64: ``,
+        //     filePath: photos[0],
+        //   });
+
+        //   if (!data) return;
+        //   addPhoto({
+        //     local: photos[0],
+        //     status: 'success',
+        //     cloudinary: data.url,
+        //     publicId: data.publicId,
+        //     uuid,
+        //   });
+        //   onSubmit({ isUpdate: false });
+        // } catch (error) {
+        //   addPhoto({ local: '', status: 'failure', uuid });
+        // }
       },
     });
   };

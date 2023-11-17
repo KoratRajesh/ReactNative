@@ -40,7 +40,11 @@ const uploadImageToCloudinary = async ({
       }
 
       const data = await response.json();
-      return { url: data.secure_url ?? data.url, publicId: data.public_id };
+      return {
+        url: data.secure_url ?? data.url,
+        publicId: data.public_id,
+        filePath: filePath,
+      };
     } catch (error) {
       attempts++;
       if (attempts >= RETRY_COUNT) {

@@ -25,6 +25,19 @@ const AlbumPickerScreen = () => {
   const navigation = useNavigation();
   const onSelectAlbum = route.params!['onSelectAlbum'];
   const getAlbums = async () => {
+    const { assets, totalCount } = await MediaLibrary.getAssetsAsync();
+    const getAssetUri = await MediaLibrary.getAssetInfoAsync(assets[0]);
+    setAlbums((prev) => {
+      return [
+        {
+          albumAsset: assets.length > 0 ? getAssetUri.localUri ?? '' : '',
+          albumId: undefined,
+          albumName: 'Recents',
+          count: totalCount,
+        },
+        ...prev,
+      ];
+    });
     MediaLibrary.getAlbumsAsync().then(async (val) => {
       for (const album of val) {
         const a = await MediaLibrary.getAssetsAsync({
@@ -47,20 +60,6 @@ const AlbumPickerScreen = () => {
           ];
         });
       }
-
-      const { assets, totalCount } = await MediaLibrary.getAssetsAsync();
-      const getAssetUri = await MediaLibrary.getAssetInfoAsync(assets[0]);
-      setAlbums((prev) => {
-        return [
-          {
-            albumAsset: assets.length > 0 ? getAssetUri.localUri ?? '' : '',
-            albumId: undefined,
-            albumName: 'Recents',
-            count: totalCount,
-          },
-          ...prev,
-        ];
-      });
     });
   };
 

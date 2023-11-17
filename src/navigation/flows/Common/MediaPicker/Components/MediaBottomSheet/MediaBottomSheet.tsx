@@ -11,6 +11,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import FastImage from 'react-native-fast-image';
+import { convertBase100ToHex } from '@utils';
 
 type Props = {
   data: GalleryMediaItem[];
@@ -102,6 +103,9 @@ const Component = ({
             bottom: 0,
             left: 0,
             right: 0,
+            backgroundColor: currentlySelected
+              ? colors.black + convertBase100ToHex(40)
+              : colors.transparent,
           }}
         >
           <View
