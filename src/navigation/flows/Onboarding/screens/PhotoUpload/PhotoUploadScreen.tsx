@@ -5,6 +5,7 @@ import FastImage from 'react-native-fast-image';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
 import * as Crypto from 'expo-crypto';
 import crashlytics from '@react-native-firebase/crashlytics';
+import { useCameraPermission } from 'react-native-vision-camera';
 
 import { dimensions } from '@foundation';
 import {
@@ -29,12 +30,7 @@ import {
 } from '@components';
 
 import { ProfileProgressBar } from '../../components';
-import {
-  IncognitoModal,
-  MenuSheetContent,
-  PhotoPicker,
-  PhotoRender,
-} from './components';
+import { MenuSheetContent, PhotoPicker, PhotoRender } from './components';
 
 import { styles } from './styles';
 
@@ -50,9 +46,9 @@ import type { Props, TransformedData } from './types';
 import { UserMedia } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useProfileProgress } from '../../hooks';
-import { useCameraPermission } from 'react-native-vision-camera';
 
 import InstagramPhotosScreen from '../InstagramPhotosScreen';
+import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 // import InstagramPhotosScreen from '../InstagramPhotosScreen.tsx/InstagramPhotosScreen';
 
 const PhotoUploadScreen = ({ navigation, route }: Props) => {
@@ -483,9 +479,10 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
           animationType="fade"
           visible={isIncognitoModalVisible}
         >
-          <IncognitoModal
+          <IncognitoOnModal
+            screen="photo"
             onClose={() => setIsIncognitoModalVisible(false)}
-            onPressUpload={onPressIncognitoUpload}
+            onPressCTA={onPressIncognitoUpload}
           />
         </Modal>
       </ScreenFrame>
