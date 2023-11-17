@@ -1,16 +1,34 @@
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import { BackWithShaftIcon, ScreenFrame, TopNavIconButton } from '@components';
+import { useQueryClient } from '@providers';
+import { dimensions } from '@foundation';
+import { QueryKeyGenerator } from '@utils';
+import { UserProfile } from '@types';
 
 import { IncognitoCard } from './components';
 import styles from './styles';
-import { dimensions } from '@foundation';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Props } from './types';
 
 const IncognitoScreen = ({ navigation }: Props) => {
+  const client = useQueryClient();
   const { top } = useSafeAreaInsets();
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) navigation.goBack();
+  };
+  const onPressIncognito = () => {
+    client.setQueryData(
+      QueryKeyGenerator.SelfUser(),
+      (oldData: UserProfile) => {
+        return {
+          ...oldData,
+          isIncognito: true,
+        };
+      }
+    );
+
+    navigation.navigate('PhotoUpload', { isIncognito: true });
   };
   return (
     <ScreenFrame>
@@ -22,7 +40,7 @@ const IncognitoScreen = ({ navigation }: Props) => {
           />
         </View>
         <View>
-          <IncognitoCard />
+          <IncognitoCard onPressIncognito={onPressIncognito} />
         </View>
       </View>
     </ScreenFrame>

@@ -1,31 +1,21 @@
-import { useRef, useState } from 'react';
-import {
-  Alert,
-  Linking,
-  Modal,
-  // Modal,
-  View,
-} from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, Linking, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
 import * as Crypto from 'expo-crypto';
-
 import crashlytics from '@react-native-firebase/crashlytics';
 
 import { dimensions } from '@foundation';
-
 import {
   Logger,
   getProfilePicFromCamera,
-  getProfilePicFromGallery,
+  // getProfilePicFromGallery,
 } from '@utils';
-
 import {
   uploadImageToCloudinary,
   uploadInstagramImageToCloudinary,
 } from '@api';
-
 import {
   BaseButton,
   BottomMenuSheet,
@@ -37,8 +27,14 @@ import {
   Show,
   StyledText,
 } from '@components';
+
 import { ProfileProgressBar } from '../../components';
-import { MenuSheetContent, PhotoPicker, PhotoRender } from './components';
+import {
+  IncognitoModal,
+  MenuSheetContent,
+  PhotoPicker,
+  PhotoRender,
+} from './components';
 
 import { styles } from './styles';
 
@@ -59,9 +55,8 @@ import { useCameraPermission } from 'react-native-vision-camera';
 import InstagramPhotosScreen from '../InstagramPhotosScreen';
 // import InstagramPhotosScreen from '../InstagramPhotosScreen.tsx/InstagramPhotosScreen';
 
-const PhotoUploadScreen = ({ navigation }: Props) => {
+const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
-  // const { isLoading, mutateAsync } = useUserDetailsMutation();
   const { mutateAsync, isLoading } = useUserMediaMutation({});
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
@@ -92,30 +87,37 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
 
   const [isInstagramScreenVisible, setIsInstagramScreenVisible] =
     useState(false);
+  const [isIncognitoModalVisible, setIsIncognitoModalVisible] = useState(false);
 
   const galleryPress: () => void = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPictures,
       eventName: 'Gallery Button',
     });
+    const imageMap = [
+      'https://generatorfun.com/code/uploads/Random-Panda-image-13.jpg',
+    ];
+    navigation.navigate('InvalidPhoto', {
+      profilePics: imageMap,
+    });
 
-    try {
-      const profilePic = await getProfilePicFromGallery();
-      if (!profilePic) {
-        return;
-      }
-      bottomSheetRef.current?.close();
-      if (operation === 'ADD') {
-        await saveImageUriAndUpload(profilePic);
-      } else {
-        await uploadImageAndUpdate(profilePic);
-      }
-    } catch (error) {
-      Logger.error({
-        error: new Error('Failed to obtain profile pic', { cause: error }),
-      });
-      crashlytics().recordError(error);
-    }
+    // try {
+    //   const profilePic = await getProfilePicFromGallery();
+    //   if (!profilePic) {
+    //     return;
+    //   }
+    //   bottomSheetRef.current?.close();
+    //   if (operation === 'ADD') {
+    //     await saveImageUriAndUpload(profilePic);
+    //   } else {
+    //     await uploadImageAndUpdate(profilePic);
+    //   }
+    // } catch (error) {
+    //   Logger.error({
+    //     error: new Error('Failed to obtain profile pic', { cause: error }),
+    //   });
+    //   crashlytics().recordError(error);
+    // }
   };
 
   const { hasPermission, requestPermission } = useCameraPermission();
@@ -331,6 +333,11 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
     (state) => state.increaseProgress
   );
 
+  const onPressIncognitoUpload = () => {
+    setIsIncognitoModalVisible(false);
+    bottomSheetRef.current?.present();
+  };
+
   const onSubmit = async () => {
     const imagesArray = await getSelectedPhotosArray();
     if (imagesArray.length <= 0) {
@@ -379,6 +386,10 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
       });
     }
   };
+
+  useEffect(() => {
+    if (route.params.isIncognito) setIsIncognitoModalVisible(true);
+  }, [route.params.isIncognito]);
 
   const isDisabled =
     selectedPhotos.size < 1 || isLoading || isImageUploadLoading;
@@ -465,6 +476,16 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
               setIsInstagramScreenVisible(false);
               bottomSheetRef.current?.dismiss();
             }}
+          />
+        </Modal>
+        <Modal
+          transparent
+          animationType="fade"
+          visible={isIncognitoModalVisible}
+        >
+          <IncognitoModal
+            onClose={() => setIsIncognitoModalVisible(false)}
+            onPressUpload={onPressIncognitoUpload}
           />
         </Modal>
       </ScreenFrame>

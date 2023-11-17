@@ -29,7 +29,7 @@ export type OnboardingFlowStackParamList = {
   MemeVibe: undefined;
   NameGenderForm: undefined;
   OnboardingInit: undefined;
-  PhotoUpload: undefined;
+  PhotoUpload: { isIncognito: boolean };
   Permissions: undefined;
   Profession: undefined;
   OnboardingLocation: undefined;
@@ -42,6 +42,6 @@ export type OnboardingFlowStackParamList = {
     canChallenge: boolean;
   };
   CustomerSupportChat: undefined;
-  InvalidPhoto: undefined;
+  InvalidPhoto: { profilePics: string[] };
   Incognito: undefined;
 };

@@ -60,7 +60,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
       <FinishOnboardingProvider handler={onComplete}>
         <ReplyProvider>
           <OnboardingFlowStack.Navigator
-            initialRouteName="Incognito"
+            initialRouteName="Profession"
             screenOptions={navigatorOptions}
           >
             <OnboardingFlowStack.Screen

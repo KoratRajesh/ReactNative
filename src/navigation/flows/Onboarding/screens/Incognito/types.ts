@@ -5,3 +5,5 @@ export type Props = NativeStackScreenProps<
   OnboardingFlowStackParamList,
   'Incognito'
 >;
+
+export type IncognitoNavProp = Props['navigation'];

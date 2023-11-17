@@ -30,10 +30,10 @@ const styles = StyleSheet.create({
   },
   warningImage: {
     aspectRatio: 1,
-    left: screenWidth / 2 - dimensions[7] / 0.8,
+    left: Dimensions.get('screen').width / 2 + 20,
     position: 'absolute',
-    top: 85,
-    width: dimensions[7],
+    top: 140,
+    width: dimensions[8],
   },
   wrapper: {
     backgroundColor: colors.paleBlue,

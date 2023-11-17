@@ -4,24 +4,20 @@ import FastImage from 'react-native-fast-image';
 import { BaseButton, StyledText, UploadIcon } from '@components';
 
 import styles from './styles';
+import { Props } from './types';
 
 const URL_MALE =
   'https://res.cloudinary.com/schmooze/image/upload/v1693912021/app-assets/Rectangle_5686_wv496n.jpg';
 const URL_FEMALE =
   'https://res.cloudinary.com/schmooze/image/upload/v1693912023/app-assets/IMG20221009154256_rf5aix.jpg';
 
-const InvalidPhotoCard = () => {
+const InvalidPhotoCard = ({ profilePic }: Props) => {
   const onClickUpload = () => {
     console.log('Upload');
   };
   return (
     <View style={styles.wrapper}>
-      <FastImage
-        style={styles.image}
-        source={{
-          uri: 'https://generatorfun.com/code/uploads/Random-Panda-image-13.jpg',
-        }}
-      />
+      <FastImage source={{ uri: profilePic }} style={styles.image} />
       <FastImage
         source={require('@images/profile-verification-screen/warning.webp')}
         style={styles.warningImage}
@@ -56,7 +52,7 @@ const InvalidPhotoCard = () => {
             <FastImage source={{ uri: URL_FEMALE }} style={styles.avatar} />
           </View>
           <StyledText variant="c1-m">
-            {`6.9k`}+ schmoozers getting real matches
+            {`69k`}+ schmoozers getting real matches
           </StyledText>
         </View>
       </View>

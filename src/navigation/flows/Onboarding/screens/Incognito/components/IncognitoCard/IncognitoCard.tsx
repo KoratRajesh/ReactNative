@@ -4,8 +4,8 @@ import FastImage from 'react-native-fast-image';
 import { BaseButton, StyledText } from '@components';
 
 import styles from './styles';
-
-const IncognitoCard = () => {
+import type { Props } from './types';
+const IncognitoCard = ({ onPressIncognito }: Props) => {
   return (
     <View style={styles.wrapper}>
       <FastImage
@@ -32,7 +32,7 @@ const IncognitoCard = () => {
         </StyledText>
       </View>
       <View style={styles.buttonView}>
-        <BaseButton label="Turn on incognito mode" />
+        <BaseButton label="Turn on incognito mode" onPress={onPressIncognito} />
         <StyledText style={styles.centeredText} variant="b2-m">
           You can change this later
         </StyledText>
