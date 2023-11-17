@@ -109,7 +109,7 @@ interface OtherUserProfileRawData extends BaseUserProfileRawData {
 
 interface UserProfileRawData extends BaseUserProfileRawData {
   active_chatroom_count: number;
-  is_incognito: boolean;
+  incognito_status: boolean;
   active_matches: number;
   bio_prompt_asset: string;
   country_code: string;

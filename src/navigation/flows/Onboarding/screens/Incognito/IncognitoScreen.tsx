@@ -23,12 +23,12 @@ const IncognitoScreen = ({ navigation }: Props) => {
       (oldData: UserProfile) => {
         return {
           ...oldData,
-          isIncognito: true,
+          incognitoStatus: true,
         };
       }
     );
 
-    navigation.navigate('PhotoUpload', { isIncognito: true });
+    navigation.navigate('PhotoUpload', { incognitoStatus: true });
   };
   return (
     <ScreenFrame>

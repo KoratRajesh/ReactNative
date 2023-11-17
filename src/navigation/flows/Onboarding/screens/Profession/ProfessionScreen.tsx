@@ -64,7 +64,7 @@ const ProfessionScreen = ({ navigation }: Props) => {
       ...basicDetails,
     });
 
-    navigation.navigate('PhotoUpload', { isIncognito: false });
+    navigation.navigate('PhotoUpload', { incognitoStatus: false });
 
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingProfession,

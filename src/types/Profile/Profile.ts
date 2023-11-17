@@ -43,7 +43,7 @@ interface MatchProfile extends BaseProfile {
 
 interface UserProfile extends BaseProfile {
   activeChatroomCount: number;
-  isIncognito: boolean;
+  incognitoStatus: boolean;
   activeMatchesCount: number;
   hasExpandedMatchesBracket: boolean;
   hasMatchesSlightlyAway: boolean;

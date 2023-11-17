@@ -388,8 +388,8 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
   };
 
   useEffect(() => {
-    if (route.params.isIncognito) setIsIncognitoModalVisible(true);
-  }, [route.params.isIncognito]);
+    if (route.params.incognitoStatus) setIsIncognitoModalVisible(true);
+  }, [route.params.incognitoStatus]);
 
   const isDisabled =
     selectedPhotos.size < 1 || isLoading || isImageUploadLoading;
