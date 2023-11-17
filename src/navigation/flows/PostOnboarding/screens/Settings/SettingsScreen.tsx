@@ -13,7 +13,7 @@ import {
   BottomSheet,
   BottomSheetRef,
 } from '@components';
-import { Form, PermissionsCard } from './components';
+import { Form, IncognitoTile, PermissionsCard } from './components';
 
 import { colors, dimensions } from '@foundation';
 import styles from './styles';
@@ -89,6 +89,9 @@ const SettingsScreen = ({ navigation }: Props) => {
               {/* Match Preferences Card */}
               <View style={{ paddingHorizontal: 20 }}>
                 <Form />
+              </View>
+              <View style={{ paddingHorizontal: 20 }}>
+                <IncognitoTile />
               </View>
               {/* Permissions Card */}
               <View style={{ paddingHorizontal: 20 }}>
