@@ -200,6 +200,7 @@ type UserProfilePayloadData = Partial<{
   is_whitelisted_user?: boolean;
   user_media_verification: UserMediaRawData[];
   ugc_handle_name?: string;
+  incognito_status: boolean;
 }>;
 
 type GetUserProfileAPI = (payload: BasePayload) => Promise<UserProfile>;
@@ -240,6 +241,7 @@ type SaveUserProfileAPIInputData = Nullable<
     pronouns: string[];
     school: string;
     userMedia: UserMedia[];
+    incognitoStatus: boolean;
     userMediaVerification: UserMedia[];
     watchlist: {
       entities: Array<{

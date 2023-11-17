@@ -1,9 +1,12 @@
 import { View } from 'react-native';
-import styles from './styles';
 import FastImage from 'react-native-fast-image';
+
 import { BaseButton, StyledText } from '@components';
 
-const IncognitoCard = () => {
+import styles from './styles';
+import { Props } from './types';
+
+const IncognitoCard = ({ onPressOffIncognito }: Props) => {
   return (
     <View style={styles.wrapper}>
       <FastImage
@@ -15,7 +18,11 @@ const IncognitoCard = () => {
         To increase your chances of getting a match, you can turn off incognito
         mode. This will let others Schmooze you first.
       </StyledText>
-      <BaseButton label="Turn off Incognito Mode" size="sm" />
+      <BaseButton
+        label="Turn off Incognito Mode"
+        size="sm"
+        onPress={onPressOffIncognito}
+      />
     </View>
   );
 };

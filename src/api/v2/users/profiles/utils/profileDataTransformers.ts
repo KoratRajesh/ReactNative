@@ -77,7 +77,6 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     watchlist,
     reviewState,
     activeChatroomCount: data.active_chatroom_count,
-    incognitoStatus: data.incognito_status,
     activeMatchesCount: data.active_matches,
     bio: data.bio,
     dob: new Date(data.dob_ts),
@@ -86,6 +85,8 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
       ? data.first_name.slice(0, 1)
       : data.first_name,
     isNameHidden: data.is_name_hidden,
+    incognitoStatus: data.incognito_status,
+
     gallery: data.gallery,
     gender: data.gender,
     hasExpandedMatchesBracket: data.should_expand_match_age_bracket,
@@ -197,6 +198,8 @@ const convertProfileDataToPayload = (
     bio: userData.bio,
     first_name: userData.firstName,
     is_name_hidden: userData.isNameHidden,
+    incognito_status: userData.incognitoStatus,
+
     gallery: userData.gallery,
     gender: userData.gender,
     is_gte_match_distance_allowed: userData.hasMatchesSlightlyAway,

@@ -10,11 +10,13 @@ import { useState } from 'react';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
-import { useUserDetailsQuery } from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 const IncognitoTile = () => {
   const [isOffModalVisible, setIsOffModalVisible] = useState(false);
   const [isOnModalVisible, setIsOnModalVisible] = useState(false);
+  const { mutateAsync } = useUserDetailsMutation({});
+
   const queryClient = useQueryClient();
   const { data: incognitoStatus } = useUserDetailsQuery({
     select: (data) => data.incognitoStatus,
@@ -29,6 +31,7 @@ const IncognitoTile = () => {
         };
       }
     );
+    mutateAsync({ incognitoStatus: isSelected });
     if (!isSelected) {
       setIsOffModalVisible(true);
     } else {
