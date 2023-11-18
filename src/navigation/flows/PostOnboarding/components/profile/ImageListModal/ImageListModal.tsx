@@ -223,7 +223,6 @@ const ImageListModal = ({
         <Animated.View
           style={{
             overflow: 'hidden',
-            // flex: 1,
             transform: animtion.getTranslateTransform(),
           }}
         >

@@ -46,6 +46,7 @@ const transformInitData = (rawData: Init_Raw) => {
     pronouns: rawData.pronouns,
     reportPost: rawData.report_post,
     reportProfile: rawData.report_profile,
+    isIncognitoEnabled: rawData.is_incognito_enabled,
     sharePlatforms: rawData.share_platforms,
     ugcTermsAndConditions: ugc_terms_and_conditions.map((tnc) => {
       return {
