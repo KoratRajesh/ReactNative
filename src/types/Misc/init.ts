@@ -36,7 +36,7 @@ interface Init_Raw {
   };
   faq_list: {
     title: string;
-    body: string; // The body will be a html string and we will parse it accordingly
+    body: string; // The body will be an HTML string and we will parse it accordingly
   }[];
   is_instagram_connect_enabled: boolean;
   is_incognito_enabled: boolean;
