@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   image: { height: 36, width: 32 },
-  incognitoText: { color: colors.blueTypo, textAlign: 'center' },
+  incognitoText: { alignSelf: 'center' },
   metaText: { color: colors.onyxBlue, flex: 1 },
   textView: { gap: 4 },
   topView: { flexDirection: 'row', gap: 12 },

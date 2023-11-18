@@ -2,3 +2,4 @@ export { default as NoSchmoozedYouMatchesLayer } from './NoSchmoozedYouMatchesLa
 export { default as MatchItem } from './MatchItem';
 export { default as MoreMatchesCard } from './MoreMatchesCard';
 export { default as CountBadge } from './CountBadge';
+export { default as IncognitoInfoCard } from './IncognitoInfoCard';

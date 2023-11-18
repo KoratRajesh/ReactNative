@@ -236,7 +236,6 @@ const MessageList = ({
         Q.take(data?.pages.flat(1).length ?? 0)
       )
       .then((messages) => {
-        console.log('eeeee');
         mutate({
           chatRoomId: chatRoomId,
           isCustomerSupport: false,

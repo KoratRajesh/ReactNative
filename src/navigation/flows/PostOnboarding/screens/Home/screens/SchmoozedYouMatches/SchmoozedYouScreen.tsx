@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo } from 'react';
-import { View, Pressable } from 'react-native';
+import { useCallback, useContext, useEffect, useMemo } from 'react';
+import { View, Pressable, Modal } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
 
-import { useSchmoozedYouMatches } from '@hooks';
+import { useSchmoozedYouMatches, useUserDetailsQuery } from '@hooks';
 import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
@@ -21,12 +21,27 @@ import {
   MoreMatchesCard,
   NoSchmoozedYouMatchesLayer,
   CountBadge,
+  IncognitoInfoCard,
 } from './components';
 
 import styles from './sstyles';
+import {
+  IncognitoModalProvider,
+  IncognitoModalSetterContext,
+  IncognitoModalValueContext,
+} from './providers';
+import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
 
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { data, isFetchingNextPage } = useSchmoozedYouMatches();
+
+  // Inside the SchmoozedYouScreen function
+  const { data: incognitoStatus } = useUserDetailsQuery({
+    select: (data) => data.incognitoStatus,
+  });
+  const incognitoModalState = useContext(IncognitoModalValueContext);
+  const setIncognitoModalState = useContext(IncognitoModalSetterContext);
+  console.log({ incognitoModalState, setIncognitoModalState });
 
   const totalCount = data?.pages[0].totalCount ?? 0;
 
@@ -115,43 +130,68 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   }, []);
 
   return (
-    <View style={[styles.wrapper, wrapperStyle]}>
-      <View style={styles.header}>
-        <HeaderProfileButton onPress={goToProfileScreen} />
-        <View style={styles.headingWrapper}>
-          <OutlinedText variant="h2-pro">Schmoozed you</OutlinedText>
+    <>
+      <View style={[styles.wrapper, wrapperStyle]}>
+        <View style={styles.header}>
+          <HeaderProfileButton onPress={goToProfileScreen} />
+          <View style={styles.headingWrapper}>
+            <OutlinedText variant="h2-pro">Schmoozed you</OutlinedText>
+          </View>
+          <TopNavIconButton
+            size="md"
+            icon={
+              <PreferenceIcon color={colors.steelBlue} size={dimensions[4]} />
+            }
+            onPress={goToSettingsScreen}
+          />
         </View>
-        <TopNavIconButton
-          size="md"
-          icon={
-            <PreferenceIcon color={colors.steelBlue} size={dimensions[4]} />
-          }
-          onPress={goToSettingsScreen}
-        />
-      </View>
-      <Show when={!!data}>
-        <Show
-          fallback={<NoSchmoozedYouMatchesLayer />}
-          when={hasMatches || isFetchingNextPage}
-        >
-          <>
-            <View style={{ paddingHorizontal: 20 }}>
-              <CountBadge count={totalCount ?? 0} />
-            </View>
-            <FlashList
-              ListFooterComponent={renderFooter}
-              contentContainerStyle={{ paddingHorizontal: 12 }}
-              data={dataToRender}
-              estimatedItemSize={20}
-              numColumns={2}
-              renderItem={renderMatch}
-              showsVerticalScrollIndicator={false}
-            />
-          </>
+        <Show when={!!data}>
+          <Show
+            fallback={<NoSchmoozedYouMatchesLayer />}
+            when={hasMatches || isFetchingNextPage}
+          >
+            <>
+              <View style={{ paddingHorizontal: 20 }}>
+                <CountBadge count={totalCount ?? 0} />
+              </View>
+              <FlashList
+                ListFooterComponent={renderFooter}
+                contentContainerStyle={{ paddingHorizontal: 12 }}
+                data={dataToRender}
+                estimatedItemSize={20}
+                numColumns={2}
+                renderItem={renderMatch}
+                showsVerticalScrollIndicator={false}
+                ListHeaderComponent={
+                  <Show when={!!incognitoStatus}>
+                    <IncognitoInfoCard />
+                  </Show>
+                }
+              />
+            </>
+          </Show>
         </Show>
-      </Show>
-    </View>
+      </View>
+      <Modal transparent animationType="fade" visible={incognitoModalState}>
+        <IncognitoOffModal
+          onClose={() => {
+            if (setIncognitoModalState) {
+              console.log('close modal');
+              setIncognitoModalState(false);
+            }
+          }}
+        />
+      </Modal>
+    </>
   );
 };
 
-export default SchmoozedYouScreen;
+const SchmoozedYouScreenWithContext = ({ ...props }: Props) => {
+  return (
+    <IncognitoModalProvider>
+      <SchmoozedYouScreen {...props} />
+    </IncognitoModalProvider>
+  );
+};
+
+export default SchmoozedYouScreenWithContext;

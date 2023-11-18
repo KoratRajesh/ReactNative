@@ -1,12 +1,22 @@
-import { View, Pressable } from 'react-native';
+import { useContext } from 'react';
+import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
-import { Divider, StyledText } from '@components';
+import { Divider, StyledText, TextButton } from '@components';
+import { useUserDetailsMutation } from '@hooks';
 import { colors } from '@foundation';
 
 import styles from './styles';
+import { IncognitoModalSetterContext } from '../../providers';
 
 const IncognitoInfoCard = () => {
+  const { mutateAsync } = useUserDetailsMutation();
+  const setIncognitoModalState = useContext(IncognitoModalSetterContext);
+
+  const onPressOffIncognito = async () => {
+    await mutateAsync({ incognitoStatus: false });
+    if (setIncognitoModalState) setIncognitoModalState(true);
+  };
   return (
     <View style={styles.wrapper}>
       <View style={styles.topView}>
@@ -23,9 +33,13 @@ const IncognitoInfoCard = () => {
         </View>
       </View>
       <Divider color={colors.dividerColor} />
-      <Pressable>
-        <StyledText style={styles.incognitoText}>Turn off incognito</StyledText>
-      </Pressable>
+      <View style={styles.incognitoText}>
+        <TextButton
+          icon={null}
+          label="Turn off incognito"
+          onPress={onPressOffIncognito}
+        />
+      </View>
     </View>
   );
 };
