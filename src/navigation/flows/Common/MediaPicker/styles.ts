@@ -6,6 +6,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
+    marginBottom: dimensions[3],
   },
   wrapper: {
     backgroundColor: colors.black,

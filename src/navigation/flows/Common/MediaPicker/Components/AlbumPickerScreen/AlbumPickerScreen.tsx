@@ -82,6 +82,9 @@ const AlbumPickerScreen = () => {
           colorScheme="white"
           icon={<CrossIcon color={colors.fernGreen} size={dimensions[4]} />}
           size="md"
+          onPress={() => {
+            navigation.goBack();
+          }}
         />
         <StyledText
           variant="h3"

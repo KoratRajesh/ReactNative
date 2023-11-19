@@ -100,6 +100,7 @@ const PhotoGallery = () => {
     });
     if (operation === 'ADD') {
       openMediaPicker();
+      bottomSheetRef.current?.close();
       return;
     }
     try {

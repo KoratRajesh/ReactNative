@@ -14,6 +14,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import ImageEditor from '@react-native-community/image-editor';
 import { Props } from './types';
+import { colors } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 const InstagramLikeImageCropper = (props: Props) => {
   const {
     image,
@@ -134,6 +136,7 @@ const InstagramLikeImageCropper = (props: Props) => {
     // console.log('x2 px', x2)
     // console.log('y2 px', y2)
     // console.log('-----------------------------')
+    if (image.uri === '') return;
     const url = await ImageEditor.cropImage(image.uri, {
       size: {
         width: x2,
@@ -265,12 +268,13 @@ InstagramLikeImageCropper.defaultProps = {
   grid: true,
   gridVerticalNum: 2,
   gridHorizontalNum: 2,
-  gridColor: '#fff',
+  gridColor: colors.white + convertBase100ToHex(40),
   maxScale: 1000,
 };
 export default InstagramLikeImageCropper;
 const styles = StyleSheet.create({
   container: {
+    borderRadius: 16,
     overflow: 'hidden',
   },
   gridHorz: {

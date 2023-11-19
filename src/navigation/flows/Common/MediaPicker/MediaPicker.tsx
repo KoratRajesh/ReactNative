@@ -179,7 +179,12 @@ const MediaPicker = () => {
         <Show
           when={isPermissionAllowed}
           fallback={
-            <View>
+            <View
+              style={{
+                alignSelf: 'center',
+                flex: 1,
+              }}
+            >
               <StyledText>
                 Allow schmooze to access your photos so you can choose which to
                 put on your profile
@@ -208,32 +213,34 @@ const MediaPicker = () => {
               >
                 Select Photos
               </StyledText>
-              <Pressable
-                style={{
-                  right: 20,
-                  position: 'absolute',
-                  flexDirection: 'row',
-                  gap: dimensions[1],
-                  alignItems: 'center',
-                }}
-                onPress={async () => {
-                  const urls = selectedItems.map((item) => item.croppedURI);
-
-                  const filter = urls.filter((s) => !!s);
-
-                  onSelectImages([...filter]);
-                  navigation.goBack();
-                }}
-              >
-                <StyledText
+              <Show when={selectedItems.length > 0}>
+                <Pressable
                   style={{
-                    color: colors.white,
+                    right: 20,
+                    position: 'absolute',
+                    flexDirection: 'row',
+                    gap: dimensions[1],
+                    alignItems: 'center',
+                  }}
+                  onPress={async () => {
+                    const urls = selectedItems.map((item) => item.croppedURI);
+
+                    const filter = urls.filter((s) => !!s);
+
+                    onSelectImages([...filter]);
+                    navigation.goBack();
                   }}
                 >
-                  Save
-                </StyledText>
-                <ForwardIcon color={colors.white} />
-              </Pressable>
+                  <StyledText
+                    style={{
+                      color: colors.tidalGreen,
+                    }}
+                  >
+                    Save
+                  </StyledText>
+                  <ForwardIcon color={colors.tidalGreen} />
+                </Pressable>
+              </Show>
             </View>
             <View
               style={{
