@@ -130,7 +130,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   }, [index, localMatch?.otherUserProfile.firstName, section]);
 
   const onDismissSuccessModal = () => {
-    console.log('reached dismiss modal');
     logEvents('Complement sent', {
       userId: localMatch?.otherUserProfile.userId,
       section,
