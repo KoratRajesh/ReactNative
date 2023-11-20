@@ -19,5 +19,5 @@ export type UserProfileScreenStackParamList = {
   UserPurchaseManage: undefined;
   UserPurchaseCancel: undefined;
   EditArtistPreferences: undefined;
-  // EditWatchlistPreferences: undefined;
+  UserProfileIncognito: undefined;
 };

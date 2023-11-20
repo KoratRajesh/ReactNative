@@ -35,6 +35,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: dimensions[3],
   },
+  incognitoText: { alignSelf: 'center', marginTop: dimensions[2] },
   warningIcon: {
     height: 32,
     left: Dimensions.get('screen').width / 2 + 20,
