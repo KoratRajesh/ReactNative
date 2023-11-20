@@ -150,30 +150,26 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
               <OutlinedText variant="h2-pro">Bookmarks</OutlinedText>
             </View>
             <View style={styles.innerWrapper}>
-              <Show
-                when={bookmarks.length > 0 || isFetchingNextPage}
-                fallback={
+              <FlatList
+                ListFooterComponent={renderFooter}
+                data={bookmarks}
+                numColumns={2}
+                renderItem={renderItem}
+                showsVerticalScrollIndicator={false}
+                ListEmptyComponent={
                   <BookmarkFallback
                     navigateToHomeScreen={navigateToHomeScreen}
                   />
                 }
-              >
-                <FlatList
-                  ListFooterComponent={renderFooter}
-                  data={bookmarks}
-                  numColumns={2}
-                  renderItem={renderItem}
-                  showsVerticalScrollIndicator={false}
-                  refreshControl={
-                    <RefreshControl
-                      refreshing={isFetching || isFetchingNextPage}
-                      onRefresh={refetch}
-                    />
-                  }
-                  onEndReached={handleLoadMore}
-                  onEndReachedThreshold={0.3}
-                />
-              </Show>
+                refreshControl={
+                  <RefreshControl
+                    refreshing={isFetching || isFetchingNextPage}
+                    onRefresh={refetch}
+                  />
+                }
+                onEndReached={handleLoadMore}
+                onEndReachedThreshold={0.3}
+              />
             </View>
           </View>
         </ScreenFrame>
