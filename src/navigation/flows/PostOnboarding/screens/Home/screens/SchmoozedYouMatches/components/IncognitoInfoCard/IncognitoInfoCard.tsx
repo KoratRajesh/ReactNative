@@ -8,6 +8,7 @@ import { colors } from '@foundation';
 
 import styles from './styles';
 import { IncognitoModalSetterContext } from '../../providers';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const IncognitoInfoCard = () => {
   const { mutateAsync } = useUserDetailsMutation();
@@ -16,6 +17,11 @@ const IncognitoInfoCard = () => {
   const onPressOffIncognito = async () => {
     await mutateAsync({ incognitoStatus: false });
     if (setIncognitoModalState) setIncognitoModalState(true);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.IncognitoPrompt,
+      eventName: 'Turn Off Incognito',
+      properties: { selected_from: 'top_prompt' },
+    });
   };
   return (
     <View style={styles.wrapper}>

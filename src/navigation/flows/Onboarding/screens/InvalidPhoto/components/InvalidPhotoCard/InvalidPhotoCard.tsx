@@ -11,7 +11,7 @@ const URL_MALE =
 const URL_FEMALE =
   'https://res.cloudinary.com/schmooze/image/upload/v1693912023/app-assets/IMG20221009154256_rf5aix.jpg';
 
-const InvalidPhotoCard = ({ profilePic }: Props) => {
+const InvalidPhotoCard = ({ profilePic, totalPics }: Props) => {
   const onClickUpload = () => {
     console.log('Upload');
   };
@@ -24,7 +24,9 @@ const InvalidPhotoCard = ({ profilePic }: Props) => {
       />
       <View style={styles.textView}>
         <StyledText style={{ textAlign: 'center' }} variant="h3">
-          Your photo doesn’t follow Schmooze Guidelines
+          {totalPics === 1
+            ? 'Your photo doesn’t follow Schmooze Guidelines'
+            : `Your photos don't follow Schmooze Guidelines`}
         </StyledText>
         <StyledText style={{ textAlign: 'center' }}>
           Upload a photo showing your face to get matches. And help us keep

@@ -65,6 +65,11 @@ export enum EventEnum {
   OnboardingPlaylist = 'Onboarding Playlist',
   OnboardingBingelist = 'Onboarding Bingelist',
   OnboardingReUpload = 'Onboarding Pictures Re-upload',
+  OnboardingIncognito = 'Onboarding Incognito',
+
+  // Incognito prompt
+  IncognitoPrompt = 'Incognito Prompt',
+
   //pre launch
   PreLaunch = 'Pre-Launch',
 

@@ -35,13 +35,11 @@ import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { data, isFetchingNextPage } = useSchmoozedYouMatches();
 
-  // Inside the SchmoozedYouScreen function
   const { data: incognitoStatus } = useUserDetailsQuery({
     select: (data) => data.incognitoStatus,
   });
   const incognitoModalState = useContext(IncognitoModalValueContext);
   const setIncognitoModalState = useContext(IncognitoModalSetterContext);
-  console.log({ incognitoModalState, setIncognitoModalState });
 
   const totalCount = data?.pages[0].totalCount ?? 0;
 
@@ -176,7 +174,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         <IncognitoOffModal
           onClose={() => {
             if (setIncognitoModalState) {
-              console.log('close modal');
               setIncognitoModalState(false);
             }
           }}

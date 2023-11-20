@@ -9,6 +9,7 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import TipsCard from '../TipsCard';
 import { useContext } from 'react';
 import { IncognitoModalSetterContext } from '../../providers';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const NoSchmoozedYouMatchesLayer = () => {
   const { mutateAsync } = useUserDetailsMutation({});
@@ -20,6 +21,11 @@ const NoSchmoozedYouMatchesLayer = () => {
   const onPressOffIncognito = async () => {
     await mutateAsync({ incognitoStatus: false });
     if (setIncognitoModalState) setIncognitoModalState(true);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.IncognitoPrompt,
+      eventName: 'Turn Off Incognito',
+      properties: { selected_from: 'button in no matches card' },
+    });
   };
   return (
     <View style={styles.noMatchesWrapper}>

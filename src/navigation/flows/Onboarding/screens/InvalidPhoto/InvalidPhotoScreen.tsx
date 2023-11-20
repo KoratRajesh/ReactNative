@@ -19,7 +19,10 @@ const InvalidPhotoScreen = ({ navigation, route }: Props) => {
     <ScreenFrame>
       <View style={styles.wrapper}>
         <View>
-          <InvalidPhotoCard profilePic={route.params.profilePics[0]} />
+          <InvalidPhotoCard
+            profilePic={route.params.profilePics[0]}
+            totalPics={route.params.profilePics.length}
+          />
         </View>
         <Show when={!!isIncognitoEnabled}>
           <View>

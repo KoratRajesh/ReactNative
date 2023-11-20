@@ -10,7 +10,9 @@ import { useCameraPermission } from 'react-native-vision-camera';
 import { dimensions } from '@foundation';
 import {
   Logger,
+  QueryKeyGenerator,
   getProfilePicFromCamera,
+  getProfilePicFromGallery,
   // getProfilePicFromGallery,
 } from '@utils';
 import {
@@ -43,15 +45,17 @@ import {
 import { useSelectedGalleryPhotos } from './hooks';
 
 import type { Props, TransformedData } from './types';
-import { UserMedia } from '@types';
+import { InitData, UserMedia } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useProfileProgress } from '../../hooks';
 
 import InstagramPhotosScreen from '../InstagramPhotosScreen';
 import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
+import { useQueryClient } from '@providers';
 // import InstagramPhotosScreen from '../InstagramPhotosScreen.tsx/InstagramPhotosScreen';
 
 const PhotoUploadScreen = ({ navigation, route }: Props) => {
+  const queryClient = useQueryClient();
   const { top, bottom } = useSafeAreaInsets();
   const { mutateAsync, isLoading } = useUserMediaMutation({});
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
@@ -76,6 +80,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     selectedPhotos,
     updatePhoto,
     addMultiplePhotos,
+    removeAllPhotos,
   } = useSelectedGalleryPhotos();
   const isImageUploadLoading = getStatusArray().includes('loading');
 
@@ -90,30 +95,30 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
       eventType: EventEnum.OnboardingPictures,
       eventName: 'Gallery Button',
     });
-    const imageMap = [
-      'https://generatorfun.com/code/uploads/Random-Panda-image-13.jpg',
-    ];
-    navigation.navigate('InvalidPhoto', {
-      profilePics: imageMap,
-    });
+    // const imageMap = [
+    //   'https://generatorfun.com/code/uploads/Random-Panda-image-13.jpg',
+    // ];
+    // navigation.navigate('InvalidPhoto', {
+    //   profilePics: imageMap,
+    // });
 
-    // try {
-    //   const profilePic = await getProfilePicFromGallery();
-    //   if (!profilePic) {
-    //     return;
-    //   }
-    //   bottomSheetRef.current?.close();
-    //   if (operation === 'ADD') {
-    //     await saveImageUriAndUpload(profilePic);
-    //   } else {
-    //     await uploadImageAndUpdate(profilePic);
-    //   }
-    // } catch (error) {
-    //   Logger.error({
-    //     error: new Error('Failed to obtain profile pic', { cause: error }),
-    //   });
-    //   crashlytics().recordError(error);
-    // }
+    try {
+      const profilePic = await getProfilePicFromGallery();
+      if (!profilePic) {
+        return;
+      }
+      bottomSheetRef.current?.close();
+      if (operation === 'ADD') {
+        await saveImageUriAndUpload(profilePic);
+      } else {
+        await uploadImageAndUpdate(profilePic);
+      }
+    } catch (error) {
+      Logger.error({
+        error: new Error('Failed to obtain profile pic', { cause: error }),
+      });
+      crashlytics().recordError(error);
+    }
   };
 
   const { hasPermission, requestPermission } = useCameraPermission();
@@ -330,6 +335,10 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
   );
 
   const onPressIncognitoUpload = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingIncognito,
+      eventName: 'Upload your photo',
+    });
     setIsIncognitoModalVisible(false);
     bottomSheetRef.current?.present();
   };
@@ -375,6 +384,16 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
       });
       increaseProgress();
     } else {
+      queryClient.setQueryData(
+        QueryKeyGenerator.InitData(),
+        (initData: InitData) => {
+          return {
+            ...initData,
+            isIncognitoEnabled: response.data.is_incognito_enabled,
+          };
+        }
+      );
+
       navigation.navigate('RejectedPhotoUpload', {
         canChallenge:
           response.data.human_face_review_state === 'PARTIAL_HUMAN_FACE',
@@ -384,7 +403,13 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
   };
 
   useEffect(() => {
-    if (route.params.incognitoStatus) setIsIncognitoModalVisible(true);
+    if (route.params.incognitoStatus) {
+      setIsIncognitoModalVisible(true);
+      setShowUserImages(true);
+      removeAllPhotos();
+    }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route.params.incognitoStatus]);
 
   const isDisabled =

@@ -11,6 +11,7 @@ import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const IncognitoTile = () => {
   const [isOffModalVisible, setIsOffModalVisible] = useState(false);
@@ -21,7 +22,19 @@ const IncognitoTile = () => {
   const { data: incognitoStatus } = useUserDetailsQuery({
     select: (data) => data.incognitoStatus,
   });
-  const onPreferenceChange = (isSelected: boolean) => {
+  const openModal = (isSelected: boolean) => {
+    if (isSelected) {
+      setIsOnModalVisible(true);
+    } else {
+      setIsOffModalVisible(true);
+    }
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.IncognitoPrompt,
+      eventName: 'Appeared',
+      properties: { incognito_mode: isSelected ? 'on' : 'off' },
+    });
+  };
+  const onPreferenceChange = async (isSelected: boolean) => {
     queryClient.setQueryData(
       QueryKeyGenerator.SelfUser(),
       (oldData: UserProfile) => {
@@ -32,11 +45,12 @@ const IncognitoTile = () => {
       }
     );
     mutateAsync({ incognitoStatus: isSelected });
-    if (!isSelected) {
-      setIsOffModalVisible(true);
-    } else {
-      setIsOnModalVisible(true);
-    }
+    openModal(isSelected);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PreferencesScreen,
+      eventName: 'Incognito toggle button',
+      properties: { toggle_button_output: isSelected ? 'on' : 'off' },
+    });
   };
   const closeOnModal = () => setIsOnModalVisible(false);
   return (

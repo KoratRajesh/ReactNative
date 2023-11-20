@@ -17,6 +17,7 @@ const uploadUserMedia = async ({
         | 'NO_HUMAN_FACE'
         | 'REJECTED';
       is_profile_verified: boolean;
+      is_incognito_enabled: boolean;
       pose_challenge_log: {
         pose_challenge_state: 'NA' | 'UNDER_REVIEW' | 'VERIFIED' | 'REJECTED';
         url: string;

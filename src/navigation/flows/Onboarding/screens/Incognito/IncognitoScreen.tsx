@@ -10,14 +10,30 @@ import { UserProfile } from '@types';
 import { IncognitoCard } from './components';
 import styles from './styles';
 import { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useUserDetailsMutation } from '@hooks';
 
 const IncognitoScreen = ({ navigation }: Props) => {
+  const { mutateAsync } = useUserDetailsMutation();
   const client = useQueryClient();
   const { top } = useSafeAreaInsets();
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) navigation.goBack();
+    AnalyticsManager.logEvent({
+      eventName: 'Back button',
+      eventType: EventEnum.OnboardingIncognito,
+    });
   };
   const onPressIncognito = () => {
+    AnalyticsManager.logEvent({
+      eventName: 'Turn On Button',
+      eventType: EventEnum.OnboardingIncognito,
+    });
+
+    mutateAsync({
+      incognitoStatus: true,
+    });
+
     client.setQueryData(
       QueryKeyGenerator.SelfUser(),
       (oldData: UserProfile) => {
