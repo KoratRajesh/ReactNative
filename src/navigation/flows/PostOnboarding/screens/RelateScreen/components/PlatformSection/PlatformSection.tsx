@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import {
   SHAREABLE_PLATFORM_LIST,
   useBookmarkMemeMutation,
-  useBookmarkQuery,
   useDeleteBookmarkMutation,
   useShareMemeMutation,
 } from '@hooks';
@@ -42,12 +41,8 @@ const PlatformSection = ({ memeInfo }: Props) => {
     isInitialized: false,
   });
 
-  const { refetch: fetchBookmarks } = useBookmarkQuery();
-
   const [bookmarkId, setBookmarkId] = useState(memeInfo.bookmarkId ?? -1);
-  const saveBookmarkMutation = useBookmarkMemeMutation({
-    onSuccess: () => fetchBookmarks(),
-  });
+  const saveBookmarkMutation = useBookmarkMemeMutation({});
   const deleteBookmarkMutation = useDeleteBookmarkMutation({});
 
   const onBookmarkPress = async () => {

@@ -8,7 +8,6 @@ import {
 import { colors, dimensions } from '@foundation';
 import {
   useBookmarkMemeMutation,
-  useBookmarkQuery,
   useDeleteBookmarkMutation,
   useSwipeableContent,
 } from '@hooks';
@@ -40,7 +39,7 @@ const Footer = ({ meme, deleteMeme }: Props) => {
   });
 
   const isBookmarked = bookmark || (feedMeme?.isBookmarked ?? false);
-  const { refetch: fetchBookmarks } = useBookmarkQuery();
+
   const { canGoBack, goBack } = useNavigation<NavigationProp>();
 
   const navigateToPrevScreen = () => {
@@ -48,9 +47,7 @@ const Footer = ({ meme, deleteMeme }: Props) => {
       goBack();
     }
   };
-  const saveBookmarkMutation = useBookmarkMemeMutation({
-    onSuccess: () => fetchBookmarks(),
-  });
+  const saveBookmarkMutation = useBookmarkMemeMutation({});
   const deleteBookmarkMutation = useDeleteBookmarkMutation({});
 
   const client = useQueryClient();

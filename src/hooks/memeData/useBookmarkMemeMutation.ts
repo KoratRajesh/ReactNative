@@ -14,7 +14,11 @@ type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
   'mutationFn'
 >;
-const useBookmarkMemeMutation = ({ onError, ...options }: Options) => {
+const useBookmarkMemeMutation = ({
+  onError,
+  onSuccess,
+  ...options
+}: Options) => {
   const authToken = useAuth((auth) => auth.token);
   if (!authToken) {
     throw Error('not auth');
@@ -26,6 +30,13 @@ const useBookmarkMemeMutation = ({ onError, ...options }: Options) => {
         postId,
       });
     },
+
+    onSuccess: (data, variables, context) => {
+      if (onSuccess) {
+        onSuccess(data, variables, context);
+      }
+    },
+
     onError(error, variables, context) {
       if (onError) {
         onError(error, variables, context);

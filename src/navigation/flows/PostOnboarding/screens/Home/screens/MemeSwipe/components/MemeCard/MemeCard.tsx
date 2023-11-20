@@ -7,7 +7,6 @@ import { MuteIcon, Show, StyledText, UnMuteIcon } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
   useBookmarkMemeMutation,
-  useBookmarkQuery,
   useDeleteBookmarkMutation,
   useSwipeableContent,
   useVideoPlayQuery,
@@ -112,13 +111,8 @@ const MemeCard = ({
     },
     notifyOnChangeProps: ['data'],
   });
-
-  const { refetch: fetchBookmarks } = useBookmarkQuery();
-
   const [bookmarkId, setBookmarkId] = useState(meme?.bookmarkId ?? -1);
-  const saveBookmarkMutation = useBookmarkMemeMutation({
-    onSuccess: () => fetchBookmarks(),
-  });
+  const { mutateAsync } = useBookmarkMemeMutation({});
   const deleteBookmarkMutation = useDeleteBookmarkMutation({});
 
   useEffect(() => {
@@ -159,9 +153,7 @@ const MemeCard = ({
       const postId = data.id;
 
       if (bookmarkId < 0) {
-        const { bookmarkId } = await saveBookmarkMutation.mutateAsync({
-          postId,
-        });
+        const { bookmarkId } = await mutateAsync({ postId });
         setBookmarkId(bookmarkId);
         updateBookmarkState(postId, bookmarkId, true);
       } else {
@@ -177,7 +169,7 @@ const MemeCard = ({
     bookmarkId,
     data.id,
     deleteBookmarkMutation,
-    saveBookmarkMutation,
+    mutateAsync,
     updateBookmarkState,
   ]);
   return (
