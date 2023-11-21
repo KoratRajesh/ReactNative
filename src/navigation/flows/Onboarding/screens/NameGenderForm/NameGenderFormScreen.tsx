@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
-import { View } from 'react-native';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dimensions } from '@foundation';
 
-import { BaseButton, ScreenFrame, StyledText } from '@components';
+import { ArrowIcon, IconButton, ScreenFrame, StyledText } from '@components';
 import { ProfileProgressBar } from '../../components';
 
 import type { FieldRef, FormFieldRef, Props } from './types';
@@ -15,9 +15,8 @@ import { useUserDetailsMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const NameGenderFormScreen = ({ navigation }: Props) => {
-  const { top, bottom } = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
-  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
   const { isLoading, mutateAsync } = useUserDetailsMutation();
 
@@ -67,43 +66,58 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
   };
 
   return (
-    <ScreenFrame screenName="Onboarding">
-      <View style={[styles.contentWrapper, contentWrapperStyle]}>
-        <ProfileProgressBar />
-        <View style={styles.metaText}>
-          <StyledText variant="h3">👋🏽 Say who you are</StyledText>
-          <StyledText variant="b2">
-            Introduce yourself to other schmoozers
-          </StyledText>
-        </View>
-        <View style={styles.form}>
-          <View style={styles.name}>
-            <NameField
-              ref={nameFieldRef}
-              onChange={(val) => {
-                if (!!val && val.trim().length > 0) {
-                  setDisabled(false);
-                } else {
-                  setDisabled(true);
-                }
-              }}
-            />
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={{ flex: 1 }}
+    >
+      <ScreenFrame screenName="Onboarding">
+        <View style={[styles.contentWrapper, contentWrapperStyle]}>
+          <ProfileProgressBar />
+          <View style={styles.metaText}>
+            <StyledText variant="h3">👋🏽 Say who you are</StyledText>
+            <StyledText variant="b2">
+              Introduce yourself to other schmoozers
+            </StyledText>
           </View>
-          {/* <View style={styles.gender}>
+          <View style={styles.form}>
+            <View style={styles.name}>
+              <NameField
+                ref={nameFieldRef}
+                onChange={(val) => {
+                  if (!!val && val.trim().length > 0) {
+                    setDisabled(false);
+                  } else {
+                    setDisabled(true);
+                  }
+                }}
+              />
+            </View>
+            {/* <View style={styles.gender}>
             <GenderField ref={genderFieldRef} />
           </View> */}
-        </View>
+          </View>
 
-        <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
+          {/* <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
           <BaseButton
             isDisabled={isLoading || disabled}
             isLoading={isLoading}
             label="Continue"
             onPress={onProceed}
           />
+        </View> */}
+          <View style={styles.buttonContainer}>
+            <IconButton
+              showShadow
+              icon={<ArrowIcon />}
+              isDisabled={isLoading || disabled}
+              isLoading={isLoading}
+              size="lg"
+              onPress={onProceed}
+            />
+          </View>
         </View>
-      </View>
-    </ScreenFrame>
+      </ScreenFrame>
+    </KeyboardAvoidingView>
   );
 };
 

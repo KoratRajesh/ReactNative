@@ -56,7 +56,11 @@ const GenderCard = ({ gender, onChange, isSelected, isOnboarding }: Props) => {
   return (
     <Pressable style={styles.pressable} onPress={pressHandler}>
       <Animated.View style={[styles.container, contentWrapperStyles]}>
-        <FastImage source={imageSource} style={styles.image} />
+        <FastImage
+          resizeMode="contain"
+          source={imageSource}
+          style={styles.image}
+        />
         <StyledText style={styles.text} variant="c1-m">
           {gender}
         </StyledText>
