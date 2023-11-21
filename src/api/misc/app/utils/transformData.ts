@@ -17,6 +17,7 @@ const transformInitData = (rawData: Init_Raw) => {
     isSpotifyConnectEnabled: rawData.is_spotify_connect_enabled,
     isReferralFlowEnabled: rawData.is_referral_flow_enabled,
     askAQuestionPrompts: rawData.ask_a_question_prompts,
+    isRelateAnimationEnabled: rawData.is_relate_animation_enabled,
     suggestedInterests: {
       artists: rawData.suggested_interests.artists.map((artist) => ({
         externalId: artist.external_id,
@@ -47,6 +48,7 @@ const transformInitData = (rawData: Init_Raw) => {
     pronouns: rawData.pronouns,
     reportPost: rawData.report_post,
     reportProfile: rawData.report_profile,
+    isIncognitoEnabled: rawData.is_incognito_enabled,
     sharePlatforms: rawData.share_platforms,
     ugcTermsAndConditions: ugc_terms_and_conditions.map((tnc) => {
       return {

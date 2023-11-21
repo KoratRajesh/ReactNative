@@ -7,7 +7,6 @@ import { MuteIcon, Show, StyledText, UnMuteIcon } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
   useBookmarkMemeMutation,
-  useBookmarkQuery,
   useDeleteBookmarkMutation,
   useSwipeableContent,
   useVideoPlayQuery,
@@ -15,7 +14,6 @@ import {
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import { MemeSwipeableItem } from '@types';
 
 import CardFrame from '../CardFrame';
 import CardContent from '../CardContent';
@@ -113,13 +111,8 @@ const MemeCard = ({
     },
     notifyOnChangeProps: ['data'],
   });
-
-  const { refetch: fetchBookmarks } = useBookmarkQuery();
-
   const [bookmarkId, setBookmarkId] = useState(meme?.bookmarkId ?? -1);
-  const saveBookmarkMutation = useBookmarkMemeMutation({
-    onSuccess: () => fetchBookmarks(),
-  });
+  const { mutateAsync } = useBookmarkMemeMutation({});
   const deleteBookmarkMutation = useDeleteBookmarkMutation({});
 
   useEffect(() => {
@@ -128,62 +121,59 @@ const MemeCard = ({
     }
   }, [meme]);
 
-  const onBookmarkPress = async () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    if (bookmarkId < 0) {
-      const postId = data.id;
-      const { bookmarkId } = await saveBookmarkMutation.mutateAsync({ postId });
-      setBookmarkId(bookmarkId);
+  const updateBookmarkState = useCallback(
+    (postId, newBookmarkId, isBookmarked) => {
       client.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
         (oldData: any) => {
-          const newData = oldData.list.filter(
-            (item: MemeSwipeableItem) => item.id === postId
-          )[0] as MemeSwipeableItem;
-          const old = oldData.list.filter(
-            (item: MemeSwipeableItem) => item.id !== postId
-          );
-          return {
-            ...oldData,
-            list: [
-              {
-                ...newData,
-                bookmarkId,
-                isBookmarked: true,
-              },
-              ...old,
-            ],
-          };
-        }
-      );
-    } else {
-      await deleteBookmarkMutation.mutateAsync({ bookmarkId });
-      setBookmarkId(-1);
-      client.setQueryData(
-        QueryKeyGenerator.SwipeableMemes(),
-        (oldData: any) => {
-          const newData = oldData.list.filter(
-            (item: MemeSwipeableItem) => item.id === data.id
-          )[0] as MemeSwipeableItem;
-          const old = oldData.list.filter(
-            (item: MemeSwipeableItem) => item.id !== data.id
-          );
-          return {
-            ...oldData,
-            list: [
-              {
-                ...newData,
-                bookmarkId: -1,
-                isBookmarked: false,
-              },
-              ...old,
-            ],
-          };
-        }
-      );
-    }
-  };
+          const updatedList = oldData.list.map((item) => {
+            if (item.id === postId) {
+              return {
+                ...item,
+                bookmarkId: newBookmarkId,
+                isBookmarked: isBookmarked,
+              };
+            }
+            return item;
+          });
 
+          return {
+            ...oldData,
+            list: updatedList,
+          };
+        }
+      );
+    },
+    [client]
+  );
+  const onBookmarkPress = useCallback(async () => {
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+
+      const postId = data.id;
+
+      if (bookmarkId < 0) {
+        const { bookmarkId } = await mutateAsync({
+          postId,
+        });
+        setBookmarkId(bookmarkId);
+        updateBookmarkState(postId, bookmarkId, true);
+      } else {
+        await deleteBookmarkMutation.mutateAsync({ bookmarkId });
+        setBookmarkId(-1);
+        updateBookmarkState(postId, -1, false);
+      }
+    } catch (error) {
+      console.error('Error in onBookmarkPress:', error);
+      // Handle the error as needed
+    }
+  }, [
+    bookmarkId,
+    data.id,
+    deleteBookmarkMutation,
+    mutateAsync,
+    updateBookmarkState,
+  ]);
   return (
     <Pressable
       onLayout={(event) => setCardHeight(event.nativeEvent.layout.height)}

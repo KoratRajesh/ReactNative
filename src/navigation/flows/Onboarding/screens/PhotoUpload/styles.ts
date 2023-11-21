@@ -10,10 +10,13 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[5],
   },
   buttonWrapper: {
-    bottom: 24,
+    backgroundColor: colors.blueL2,
+    bottom: 0,
     left: 0,
     minHeight: dimensions[13],
+    paddingBottom: 32,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    paddingTop: 8,
     position: 'absolute',
     right: 0,
   },
@@ -26,6 +29,8 @@ const styles = StyleSheet.create({
   innerWrapper: {
     flexDirection: 'column',
     gap: dimensions[6],
+    paddingBottom: dimensions[27],
+    paddingRight: 6,
   },
   metaText: {
     gap: dimensions[2],

@@ -17,6 +17,7 @@ const uploadUserMedia = async ({
         | 'NO_HUMAN_FACE'
         | 'REJECTED';
       is_profile_verified: boolean;
+      is_incognito_enabled: boolean;
       pose_challenge_log: {
         pose_challenge_state: 'NA' | 'UNDER_REVIEW' | 'VERIFIED' | 'REJECTED';
         url: string;
@@ -53,7 +54,6 @@ const uploadUserMedia = async ({
 };
 
 const challengeProfilePhoto = async ({ authToken }) => {
-  console.log('challenge');
   const response = await fetcher<{ data: { success: boolean } }>(
     `${BASE_URL}/challenge/face-review`,
     {

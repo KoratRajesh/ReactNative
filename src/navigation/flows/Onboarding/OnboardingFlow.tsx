@@ -20,6 +20,7 @@ import {
   WatchlistPreferencesScreen,
   RejectedPhotoUploadScreen,
   CustomerSupportChat,
+  IncognitoScreen,
   GenderFormScreen,
 } from './screens';
 
@@ -92,6 +93,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             <OnboardingFlowStack.Screen
               component={PhotoUploadScreen}
               name="PhotoUpload"
+            />
+            <OnboardingFlowStack.Screen
+              component={IncognitoScreen}
+              name="Incognito"
             />
 
             <OnboardingFlowStack.Screen

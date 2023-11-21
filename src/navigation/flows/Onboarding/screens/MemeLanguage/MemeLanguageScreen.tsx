@@ -17,7 +17,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 const MemeLanguageScreen = ({ navigation }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
-  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
+  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
 
   const { isLoading: isSavingSeeds, mutate } = useUserDetailsMutation({
     onSuccess: () => navigation.navigate('MemePreferenceResults'),

@@ -34,7 +34,6 @@ const postPoseChallengePhoto = async ({ authToken, userImage, publicId }) => {
       cloudinary_public_id: publicId,
     }),
   });
-  console.log('response', response);
   return response;
 };
 

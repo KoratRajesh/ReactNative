@@ -19,6 +19,15 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 1,
   },
+  incognitoTitle: { height: 32, width: 28 },
+  incognitoView: {
+    alignItems: 'center',
+    backgroundColor: colors.paleBlue,
+    borderRadius: 12,
+    flexDirection: 'row',
+    gap: 12,
+    padding: 12,
+  },
   nonEmptyCard: {
     backgroundColor: colors.white,
   },

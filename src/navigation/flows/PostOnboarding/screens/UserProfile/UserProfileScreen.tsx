@@ -1,6 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
+  IncognitoScreen,
   UserProfileBookmarksScreen,
   UserProfileEditScreen,
   UserProfileOverviewScreen,
@@ -36,19 +37,20 @@ const UserProfileScreen = () => {
         name="UserProfileBookmarks"
         options={{ animation: 'slide_from_right' }}
       />
-
+      <UserProfileScreenStack.Screen
+        component={IncognitoScreen}
+        name="UserProfileIncognito"
+      />
       <UserProfileScreenStack.Screen
         component={UserPurchaseDetailsScreen}
         name="UserPurchaseDetails"
         options={{ presentation: 'containedModal' }}
       />
-
       <UserProfileScreenStack.Screen
         component={UserPurchaseManageScreen}
         name="UserPurchaseManage"
         options={{ presentation: 'containedModal' }}
       />
-
       <UserProfileScreenStack.Screen
         component={UserPurchaseCancelScreen}
         name="UserPurchaseCancel"

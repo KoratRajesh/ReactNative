@@ -11,7 +11,6 @@ const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
   const [isImageLoadedArray, setIsImageLoadedArray] = useState(
     Array(items.length).fill(false)
   );
-  console.log('reached');
 
   const renderedItems: ReactNode[] = [];
 

@@ -32,7 +32,7 @@ export type OnboardingFlowStackParamList = {
   MemeVibe: undefined;
   NameGenderForm: undefined;
   OnboardingInit: undefined;
-  PhotoUpload: undefined;
+  PhotoUpload: { incognitoStatus: boolean };
   Permissions: undefined;
   Profession: undefined;
   OnboardingLocation: undefined;
@@ -45,6 +45,7 @@ export type OnboardingFlowStackParamList = {
     canChallenge: boolean;
   };
   CustomerSupportChat: undefined;
+  Incognito: undefined;
   GenderForm: undefined;
   MediaPicker: { maxLimit: number; onSelectPhotos: (photos: string[]) => void };
   AlbumPicker: { onSelectAlbum: (albumId: string, albumName: string) => void };

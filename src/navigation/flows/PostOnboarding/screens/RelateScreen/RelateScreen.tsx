@@ -114,7 +114,6 @@ const RelateScreen = ({ navigation, route }: Props) => {
             opacity: isSheetOpen ? 0.6 : 0,
           }}
           onPress={() => {
-            console.log('tapped outside');
             setIsSheetOpen(false);
             shareSheetRef.current?.dismiss();
           }}

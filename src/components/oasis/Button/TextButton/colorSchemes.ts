@@ -30,7 +30,7 @@ const colorSchemes = {
   },
   blue: {
     defaultBackgroundColor: colors.transparent,
-    defaultContentColor: colors.steelBlue,
+    defaultContentColor: colors.blueTypo,
     disabledBackgroundColor: colors.transparent,
     disabledContentColor: colors.dGray,
     pressedBackgroundColor: colors.flashWhite + convertBase100ToHex(56),

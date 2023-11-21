@@ -24,8 +24,6 @@ const useFetchTpArtists = ({ onError, ...options }: BaseOptions) => {
   const accessToken =
     primitiveStorage.getString(MetaInfoStorageKeys.SpotifyToken) ?? '';
 
-  console.log(isSignedIn, accessToken);
-
   const useFetchTpArtists = useQuery({
     queryKey: QueryKeyGenerator.SpotifyTopArtists(),
     queryFn: async () => {

@@ -620,6 +620,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             });
             navigation.navigate('UserProfile', {
               screen: 'UserProfileEdit',
+              params: { incognitoStatus: false },
             });
           }}
           onClickVerify={() => {
@@ -650,9 +651,15 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
               screen: 'CSChatMessagesList',
             });
           }}
+          onClickIncognitoCallback={() => {
+            navigation.navigate('UserProfile', {
+              screen: 'UserProfileIncognito',
+            });
+          }}
           onClickUploadCallback={() => {
             navigation.navigate('UserProfile', {
               screen: 'UserProfileEdit',
+              params: { incognitoStatus: false },
             });
           }}
         />

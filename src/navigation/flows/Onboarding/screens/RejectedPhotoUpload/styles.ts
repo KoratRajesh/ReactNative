@@ -26,6 +26,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
   },
+  incognitoText: { alignSelf: 'center', marginTop: dimensions[2] },
 });
 
 export default styles;

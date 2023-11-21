@@ -51,7 +51,6 @@ const useDownloadMemeMutation = ({
       if (authToken) {
         saveDownloadMemeInteraction({ authToken, memeId: id });
       }
-      console.log('success');
       if (onSuccess) onSuccess(data ?? false, variables, context);
     },
     onError: (a, b, c) => {

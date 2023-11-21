@@ -12,8 +12,9 @@ import {
   OutlinedText,
   BottomSheet,
   BottomSheetRef,
+  Show,
 } from '@components';
-import { Form, PermissionsCard } from './components';
+import { Form, IncognitoTile, PermissionsCard } from './components';
 
 import { colors, dimensions } from '@foundation';
 import styles from './styles';
@@ -24,13 +25,17 @@ import { ReferralCard } from '../../components';
 import { useRef } from 'react';
 import { ReferralBottomSheet } from '../UserProfile/screens/UserProfileOverview/components';
 import { AnalyticsManager, EventEnum } from '@managers';
-// import { ReferralCard } from '../../components';
+import { useFetchInitData } from '@hooks';
 
 const HEADER_GRADIENT = ['#0D476E', '#042337'];
 
 const SettingsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(dimensions[12], top) };
+
+  const { data: isIncognitoEnabled } = useFetchInitData({
+    select: (data) => data.isIncognitoEnabled,
+  });
 
   const referralSheetRef = useRef<BottomSheetRef>(null);
 
@@ -90,6 +95,11 @@ const SettingsScreen = ({ navigation }: Props) => {
               <View style={{ paddingHorizontal: 20 }}>
                 <Form />
               </View>
+              <Show when={!!isIncognitoEnabled}>
+                <View style={{ paddingHorizontal: 20 }}>
+                  <IncognitoTile />
+                </View>
+              </Show>
               {/* Permissions Card */}
               <View style={{ paddingHorizontal: 20 }}>
                 <PermissionsCard />

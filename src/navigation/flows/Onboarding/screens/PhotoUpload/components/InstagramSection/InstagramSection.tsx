@@ -36,7 +36,6 @@ const InstagramSection = ({
   const { mutateAsync } = useInstagramAuthMutation({});
 
   const onLogin = async () => {
-    console.log('on login');
     setIsLoading(true);
     const url = `https://api.instagram.com/oauth/authorize?client_id=${client_id}&redirect_uri=https://drogon.schmooze.tech/v1/third-party/instagram/redirect&scope=user_profile,user_media&response_type=code`;
     try {
@@ -54,7 +53,6 @@ const InstagramSection = ({
             forceCloseOnRedirection: true,
           }
         ).then((response) => {
-          console.log(response);
           setIsLoading(false);
           if (response.type === 'success' && response.url) {
             Linking.openURL(response.url);
@@ -62,14 +60,12 @@ const InstagramSection = ({
         });
       } else Linking.openURL(url);
     } catch (error) {
-      console.log(error);
       Linking.openURL(url);
     }
   };
 
   useEffect(() => {
     const subscription = Linking.addEventListener('url', (event) => {
-      console.log(event);
       if (event.url.includes('ig_code')) {
         setIsLoading(false);
         const code = event.url.split('=')[1];

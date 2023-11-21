@@ -71,7 +71,6 @@ const getInstagramSecret = async ({ authToken }) => {
   }>(`${PATH_PREFIX}/instagram/rkZPjHXNsobMNgdq`, {
     headers: getHeaders({ authToken }),
   });
-  console.log(data);
   return data.value;
 };
 

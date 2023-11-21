@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import {
   SHAREABLE_PLATFORM_LIST,
   useBookmarkMemeMutation,
-  useBookmarkQuery,
   useDeleteBookmarkMutation,
   useShareMemeMutation,
 } from '@hooks';
@@ -15,16 +14,12 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { Props } from './types';
 import { BookmarkIcon } from '@components';
 import { colors } from '@foundation';
-import { QueryKeyGenerator } from '@utils';
-import { MemeSwipeableItem } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import * as Haptics from 'expo-haptics';
-import { useQueryClient } from '@providers';
 import { useNavigation } from '@react-navigation/native';
 import { RelateNavigationProp } from '../../types';
 
 const PlatformSection = ({ memeInfo }: Props) => {
-  const client = useQueryClient();
   const shareMutation = useShareMemeMutation();
   const navigation = useNavigation<RelateNavigationProp>();
   const [installedPlatformsData, setInstalledPlatformsData] = useState<{
@@ -42,12 +37,8 @@ const PlatformSection = ({ memeInfo }: Props) => {
     isInitialized: false,
   });
 
-  const { refetch: fetchBookmarks } = useBookmarkQuery();
-
   const [bookmarkId, setBookmarkId] = useState(memeInfo.bookmarkId ?? -1);
-  const saveBookmarkMutation = useBookmarkMemeMutation({
-    onSuccess: () => fetchBookmarks(),
-  });
+  const saveBookmarkMutation = useBookmarkMemeMutation({});
   const deleteBookmarkMutation = useDeleteBookmarkMutation({});
 
   const onBookmarkPress = async () => {
@@ -56,58 +47,13 @@ const PlatformSection = ({ memeInfo }: Props) => {
       const postId = memeInfo.id;
       const { bookmarkId } = await saveBookmarkMutation.mutateAsync({ postId });
       setBookmarkId(bookmarkId);
-      client.setQueryData(
-        QueryKeyGenerator.SwipeableMemes(),
-        (oldData: any) => {
-          const newData = oldData.list.filter(
-            (item: MemeSwipeableItem) => item.id === postId
-          )[0] as MemeSwipeableItem;
-          const old = oldData.list.filter(
-            (item: MemeSwipeableItem) => item.id !== postId
-          );
-          return {
-            ...oldData,
-            list: [
-              {
-                ...newData,
-                bookmarkId,
-                isBookmarked: true,
-              },
-              ...old,
-            ],
-          };
-        }
-      );
     } else {
       await deleteBookmarkMutation.mutateAsync({ bookmarkId });
       setBookmarkId(-1);
-      client.setQueryData(
-        QueryKeyGenerator.SwipeableMemes(),
-        (oldData: any) => {
-          const newData = oldData.list.filter(
-            (item: MemeSwipeableItem) => item.id === memeInfo.id
-          )[0] as MemeSwipeableItem;
-          const old = oldData.list.filter(
-            (item: MemeSwipeableItem) => item.id !== memeInfo.id
-          );
-          return {
-            ...oldData,
-            list: [
-              {
-                ...newData,
-                bookmarkId: -1,
-                isBookmarked: false,
-              },
-              ...old,
-            ],
-          };
-        }
-      );
     }
   };
 
   const onPlatformPress = async (item) => {
-    console.log({ item: item.name });
     /**
      * id for "download" is 11. Wherever possible, number comparision should be
      * preferred over string comparision. The data is in platformList.ts for now

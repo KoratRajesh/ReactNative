@@ -27,7 +27,6 @@ const Bingelist = ({ bingeList, reactToMatch }: Props) => {
   const onPressSend = (message: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     const { id, thumbnailUrl } = visibleItems[0];
-    console.log({ id, thumbnailUrl });
     reactToMatch({
       complimentedOnAsset: {
         id,
