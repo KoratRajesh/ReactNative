@@ -35,6 +35,7 @@ import { Toast } from '@components';
 import { useFetchInitData } from '@hooks';
 import { AnalyticsManager } from '@managers';
 import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
+import { AlbumPickerScreen, MediaPicker } from '../Common';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -145,6 +146,14 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             <OnboardingFlowStack.Screen
               component={GenderFormScreen}
               name="GenderForm"
+            />
+            <OnboardingFlowStack.Screen
+              component={MediaPicker}
+              name="MediaPicker"
+            />
+            <OnboardingFlowStack.Screen
+              component={AlbumPickerScreen}
+              name="AlbumPicker"
             />
           </OnboardingFlowStack.Navigator>
         </ReplyProvider>

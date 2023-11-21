@@ -90,6 +90,7 @@ import {
   EditWatchlistPreferencesScreen,
 } from './screens/UserProfile/screens';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { AlbumPickerScreen, MediaPicker } from '../Common';
 import { ChatroomCreatedModal } from './interventions';
 import { getChatroomFromDB } from '@hooks/chatData/useChatListQuery/utils/dbUtils';
 // import { setUserIdentifier } from 'react-native-embrace';
@@ -1241,6 +1242,14 @@ const PostOnboardingFlow = () => {
               gestureDirection: 'vertical',
               presentation: 'card',
             }}
+          />
+          <PostOnboardingFlowStack.Screen
+            component={MediaPicker}
+            name="MediaPicker"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={AlbumPickerScreen}
+            name="AlbumPicker"
           />
           <PostOnboardingFlowStack.Screen
             component={UGCScreen}

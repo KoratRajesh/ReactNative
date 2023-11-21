@@ -81,7 +81,7 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
             <NameField
               ref={nameFieldRef}
               onChange={(val) => {
-                if (val.trim().length > 0) {
+                if (!!val && val.trim().length > 0) {
                   setDisabled(false);
                 } else {
                   setDisabled(true);

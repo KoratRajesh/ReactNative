@@ -52,6 +52,8 @@ const PostOnboardingFlowRoutes = [
   'Monetization',
   'LocationBlocker',
   'RejectedPhotoBlocker',
+  'MediaPicker',
+  'AlbumPicker',
 ] as const;
 
 type ShareableItem = {
@@ -104,6 +106,8 @@ type PostOnboardingFlowStackParamList = {
   RejectedPhotoBlocker: undefined;
   Compliment: { section: SectionType; index: number };
   FAQ: undefined;
+  MediaPicker: { maxLimit: number; onSelectPhotos: (photos: string[]) => void };
+  AlbumPicker: { onSelectAlbum: (albumId: string, albumName: string) => void };
   RelateMeme: {
     memeInfo: {
       uri: string;

@@ -16,7 +16,7 @@ export { default as truncateDecimal } from './truncateDecimal';
 export { default as validateNonEmptyUserField } from './validateNonEmptyUserField';
 export { default as capitalizeFirstLetter } from './capitalizeFirstLetter';
 export { default as generateUniqueList } from './generateUniqueList';
-
+export { default as getMediaPermissionStatus } from './getMediaPermissionStatus';
 export * from './notifications';
 export * from './cloudinary';
 export * from './matchAlgo';
