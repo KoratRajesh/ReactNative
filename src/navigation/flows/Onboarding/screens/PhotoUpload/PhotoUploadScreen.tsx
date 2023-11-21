@@ -15,11 +15,7 @@ import crashlytics from '@react-native-firebase/crashlytics';
 
 import { dimensions } from '@foundation';
 
-import {
-  Logger,
-  getProfilePicFromCamera,
-  getProfilePicFromGallery,
-} from '@utils';
+import { Logger, getProfilePicFromCamera } from '@utils';
 
 import {
   uploadImageToCloudinary,
@@ -98,23 +94,125 @@ const PhotoUploadScreen = ({ navigation }: Props) => {
       eventType: EventEnum.OnboardingPictures,
       eventName: 'Gallery Button',
     });
+    openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
+    bottomSheetRef.current?.close();
+  };
 
-    try {
-      const profilePic = await getProfilePicFromGallery();
-      if (!profilePic) {
-        return;
-      }
-      bottomSheetRef.current?.close();
-      if (operation === 'ADD') {
-        await saveImageUriAndUpload(profilePic);
-      } else {
-        await uploadImageAndUpdate(profilePic);
-      }
-    } catch (error) {
-      Logger.error({
-        error: new Error('Failed to obtain profile pic', { cause: error }),
+  const openMediaPicker: ({ isUpdate }) => void = async ({ isUpdate }) => {
+    if (isUpdate) {
+      navigation.navigate('MediaPicker', {
+        maxLimit: 1,
+        onSelectPhotos: async (photos: string[]) => {
+          const image = photos[0];
+          updatePhoto({
+            local: image,
+            status: 'loading',
+            uuid: selectedPhoto?.uuid ?? '',
+          });
+          setShowUserImages(true);
+          // Upload image to cloudinary.
+          try {
+            const data = await uploadImageToCloudinary({
+              type: 'USER_PIC',
+
+              filePath: image,
+            });
+            if (!data) {
+              return;
+            }
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.OnboardingPictures,
+              eventName: 'Pictures Uploaded - Cloudinary',
+              properties: {
+                url: data.url,
+              },
+            });
+            updatePhoto({
+              local: image,
+              status: 'success',
+              cloudinary: data.url,
+              uuid: selectedPhoto?.uuid ?? '',
+              publicId: data.publicId,
+            });
+          } catch (error) {
+            addPhoto({
+              local: '',
+              status: 'failure',
+              uuid: selectedPhoto?.uuid ?? '',
+            });
+            crashlytics().recordError(error);
+          }
+        },
       });
-      crashlytics().recordError(error);
+    } else {
+      const imagesArray = await getSelectedPhotosArray();
+      navigation.navigate('MediaPicker', {
+        maxLimit: 4 - imagesArray.length,
+        onSelectPhotos: async (photos: string[]) => {
+          const idMap = {} as Map<string, string>;
+          // addMultiplePhotos()
+          addMultiplePhotos(
+            photos.map((item) => {
+              const uuid = Crypto.randomUUID();
+              idMap[item] = uuid;
+              return {
+                local: item,
+                status: 'loading',
+                cloudinary: '',
+
+                uuid,
+              };
+            })
+          );
+          setShowUserImages(true);
+          const requests = photos.map((item) => {
+            return uploadImageToCloudinary({
+              filePath: item,
+              type: 'USER_PIC',
+            });
+          });
+
+          const results = await Promise.all(requests);
+          const data = results.map((item) => {
+            return {
+              local: item?.url,
+              status: 'success',
+              cloudinary: item?.url,
+              publicId: item?.publicId,
+              uuid: idMap[item?.filePath ?? ''],
+            } as TransformedData;
+          });
+
+          addMultiplePhotos(data);
+
+          // addPhoto({
+          //   local: photos[0],
+          //   status: 'loading',
+          //   uuid,
+          // });
+
+          // // Upload image to cloudinary.
+          // try {
+          //   const data = await uploadImageToCloudinary({
+          //     type: 'USER_PIC',
+          //     base64: ``,
+          //     filePath: photos[0],
+          //   });
+
+          //   if (!data) return;
+          //   addPhoto({
+          //     local: photos[0],
+          //     status: 'success',
+          //     cloudinary: data.url,
+          //     publicId: data.publicId,
+          //     uuid,
+          //   });
+          //   onSubmit({ isUpdate: false });
+          // } catch (error) {
+          //   addPhoto({ local: '', status: 'failure', uuid });
+          // }
+        },
+      });
     }
   };
 
