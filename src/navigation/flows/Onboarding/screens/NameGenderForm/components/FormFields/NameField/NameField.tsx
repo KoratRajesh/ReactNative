@@ -41,9 +41,11 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
       if (firebaseUser) {
         if (firebaseUser && firebaseUser.displayName) {
           setName(firebaseUser.displayName.split(' ')[0]);
+          onChange(firebaseUser.displayName.split(' ')[0]);
         }
       }
-    }, [onChange, userDetails]);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [userDetails]);
 
     const isValidName = useCallback(() => {
       // const regex = /^[a-zA-Z]+(([',.-][a-zA-Z])?[a-zA-Z]*)*$/;
