@@ -44,10 +44,11 @@ import Animated from 'react-native-reanimated';
 
 import { default as RNToast } from 'react-native-toast-message';
 import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
+import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 
 const BOTTOM_SHEEET_BG = '#CDE7F9';
 
-const UserProfileEditScreen = ({ navigation }: Props) => {
+const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: 0,
@@ -55,7 +56,7 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
   };
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
-
+  const [isIncognitoModalVisible, setIsIncognitoModalVisible] = useState(false);
   const [isEarlyUserModalOpen, setIsEarlyUserModalOpen] = useState(false);
 
   const { data } = useUserDetailsQuery();
@@ -167,6 +168,11 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
   }, [data, client, navigation]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  useEffect(() => {
+    if (route.params.incognitoStatus) {
+      setIsIncognitoModalVisible(true);
+    }
+  }, [route.params.incognitoStatus]);
 
   // TODO: Move provider at the root entry point where all providers are defined.
   return (
@@ -282,9 +288,25 @@ const UserProfileEditScreen = ({ navigation }: Props) => {
                 screen: 'CSChatMessagesList',
               });
             }}
+            onClickIncognitoCallback={() => {
+              navigation.navigate('UserProfile', {
+                screen: 'UserProfileIncognito',
+              });
+            }}
             onClickUploadCallback={() => {
               setIsBlockerModalVisible(false);
             }}
+          />
+        </Modal>
+        <Modal
+          transparent
+          animationType="fade"
+          visible={isIncognitoModalVisible}
+        >
+          <IncognitoOnModal
+            screen="photo"
+            onClose={() => setIsIncognitoModalVisible(false)}
+            onPressCTA={() => setIsIncognitoModalVisible(false)}
           />
         </Modal>
         <BottomSheet

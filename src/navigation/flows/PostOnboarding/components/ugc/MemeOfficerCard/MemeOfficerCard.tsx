@@ -48,7 +48,7 @@ const MemeOfficerCard = ({
       maxFiles: 4,
       canUploadVideo: user.permissions.uploads.video,
     });
-    navigateToAddMemes(images.slice(0, 4));
+    if (images) navigateToAddMemes(images.slice(0, 4));
   };
 
   const isEligible = () => {

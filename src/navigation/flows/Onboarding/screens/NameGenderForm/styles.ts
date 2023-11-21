@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     right: 0,
   },
   buttonWrapper: {
-    bottom: 24,
+    bottom: 32,
     left: 0,
     minHeight: dimensions[13],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,

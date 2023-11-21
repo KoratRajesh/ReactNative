@@ -1,12 +1,19 @@
 import {
   BaseButton,
+  ForwardIcon,
   ScreenFrame,
   Show,
   StyledText,
+  TextButton,
   UploadIcon,
 } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { useChallengePhotoMutation, useCSChatRoomIdQuery } from '@hooks';
+import {
+  useChallengePhotoMutation,
+  useCSChatRoomIdQuery,
+  useFetchInitData,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useEffect, useState } from 'react';
 import { Alert, Dimensions, Pressable, View } from 'react-native';
@@ -17,12 +24,17 @@ import styles from './styles';
 import { Props } from './types';
 
 const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
+  const { data: isIncognitoEnabled } = useFetchInitData({
+    select: (data) => data.isIncognitoEnabled,
+  });
+  const { data: incognitoStatus } = useUserDetailsQuery({
+    select: (data) => data.incognitoStatus,
+  });
   const navigateToCSChatRoom = () => {
     setIsUnread(false);
     setIsTooltipVisible(false);
-    // navigat
-    // navigation.navigate('');
     navigation.navigate('CustomerSupportChat');
+    logEvent('Schmooze boo Button');
   };
   const { bottom } = useSafeAreaInsets();
 
@@ -45,6 +57,11 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   };
 
   useCSChatRoomIdQuery();
+
+  const onPressIncognito = () => {
+    navigation.navigate('Incognito');
+    logEvent('Do not show click');
+  };
   const onClickChallenge = () => {
     logEvent('Challenge Button');
     Alert.alert(
@@ -116,18 +133,22 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
               marginTop: 16,
             }}
           >
-            {profilePics.length === 1
-              ? 'Your photo doesn’t follow Schmooze Guidelines'
-              : `Your photos don't follow Schmooze Guidelines`}
+            {incognitoStatus
+              ? 'Even to browse incognito, you need to add a real photo'
+              : profilePics.length === 1
+              ? 'Schmooze AI detected that your photo is not human!'
+              : 'Schmooze AI detected that your photos are not human!'}
           </StyledText>
           <StyledText
             variant="b1-m"
             style={{
               textAlign: 'center',
+              color: colors.onyxBlue,
             }}
           >
-            Upload a photo showing your face to get matches. And help us keep
-            Schmooze safe & authentic :)
+            {incognitoStatus
+              ? 'When you’re incognito, others can see your photo and profile ONLY if you like them first'
+              : 'Upload a photo with your face to get matches. It is essential to ensure a safe & genuine dating experience :)'}
           </StyledText>
           <View
             style={{
@@ -207,6 +228,17 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
             </View>
           </Show>
         </View>
+        <Show when={!!isIncognitoEnabled && !incognitoStatus}>
+          <View style={styles.incognitoText}>
+            <TextButton
+              colorScheme="blue"
+              icon={<ForwardIcon size={dimensions[2]} />}
+              label="I don’t want everyone to see me"
+              size="lg"
+              onPress={onPressIncognito}
+            />
+          </View>
+        </Show>
         <Pressable
           style={{
             aspectRatio: 1 / 1,

@@ -29,7 +29,6 @@ import {
   useFetchAvailableItems,
   useFetchInitData,
   useFetchMemeOfficerData,
-  useInviteSwipeContent,
   useUserDetailsQuery,
 } from '@hooks';
 import type { Props } from './types';
@@ -50,7 +49,6 @@ const CARDS_MAP = {
 const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const handleSheetRef = useRef<BottomSheetRef>(null);
   const referralSheetRef = useRef<BottomSheetRef>(null);
-  useInviteSwipeContent();
   const { data: isMonetizationEnabled } = useFetchInitData({
     select: (data) => data.isMonetizationEnabled,
   });
@@ -105,7 +103,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Early user card - Edit profile',
     });
-    navigation.navigate('UserProfileEdit');
+    navigation.navigate('UserProfileEdit', { incognitoStatus: false });
   };
 
   const navigateToUgc = () => {

@@ -383,7 +383,6 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   }, [categoryMin, langMin, memeTaaggingData, miscMin]);
 
   const throwNavAlert = useCallback(() => {
-    console.log('reached alert');
     Alert.alert(
       'Confirmation Required',
       'Going back will erase your unsaved drafts. Are you sure you want to proceed?',

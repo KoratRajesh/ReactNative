@@ -15,10 +15,9 @@ import { useUserDetailsQuery } from '@hooks';
 import { getAge } from '@utils';
 
 const SchmoozerScreen = ({ navigation, route }: Props) => {
-  const { top, bottom } = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
 
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
-  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
   const { data } = useUserDetailsQuery();
 
@@ -80,7 +79,7 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
           />
         </View>
 
-        <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
+        <View style={styles.buttonWrapper}>
           <BaseButton label={"Let's go"} onPress={onSubmit} />
         </View>
       </View>

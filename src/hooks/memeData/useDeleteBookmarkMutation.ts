@@ -28,7 +28,8 @@ const useBookmarkMemeMutation = ({
   const updateMemesData = (memeId: number) => {
     const oldData = queryClient.getQueryData<InfiniteQueryData>(
       QueryKeyGenerator.BookmarkData()
-    ) as InfiniteQueryData;
+    );
+    if (!oldData) return;
     const newData = { ...oldData };
     queryClient.setQueryData(QueryKeyGenerator.BookmarkData(), () => ({
       ...newData,

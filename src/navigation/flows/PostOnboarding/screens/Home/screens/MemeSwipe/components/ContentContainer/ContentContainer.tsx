@@ -61,6 +61,11 @@ const ContentContainer = ({
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
+
+  const { data: isRelateAnimationEnabled } = useFetchInitData({
+    select: (data) => data.isRelateAnimationEnabled,
+  });
+
   const { mutate } = useSwipeContentMutation({
     onMutate: () => {
       if (dataList.length <= MIN_MEMES_COUNT && !isFetching) {
@@ -313,19 +318,23 @@ const ContentContainer = ({
         fireCommonMutation();
         break;
       case 'RELATE':
-        setTimeout(() => {
-          navigation.navigate('RelateMeme', {
-            memeInfo: {
-              id: args.data.id,
-              uri: args.data.contentUrl,
-              contentType: args.data.type,
-              bookmarkId: args.data.bookmarkId ?? -1,
-              blurhash: args.data.blurhash,
-              shareUrl: args.data.shareUrl,
-            },
-            callbackFn: fireCommonMutation,
-          });
-        }, 0);
+        if (isRelateAnimationEnabled) {
+          setTimeout(() => {
+            navigation.navigate('RelateMeme', {
+              memeInfo: {
+                id: args.data.id,
+                uri: args.data.contentUrl,
+                contentType: args.data.type,
+                bookmarkId: args.data.bookmarkId ?? -1,
+                blurhash: args.data.blurhash,
+                shareUrl: args.data.shareUrl,
+              },
+              callbackFn: fireCommonMutation,
+            });
+          }, 0);
+        } else {
+          fireCommonMutation();
+        }
         break;
 
       case 'SHARE':

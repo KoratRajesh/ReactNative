@@ -10,7 +10,7 @@ import { ProfileProgressBar } from '../../components';
 
 import { styles } from './styles';
 import type { Props, RenderProfessions } from './types';
-import { useUserDetailsMutation } from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { useProfileProgress } from '../../hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
@@ -20,11 +20,13 @@ const renderProfessions: RenderProfessions = [
 ];
 
 const ProfessionScreen = ({ navigation }: Props) => {
-  const { top, bottom } = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
 
   const { isLoading, mutateAsync } = useUserDetailsMutation();
+  const { data: incognitoStatus } = useUserDetailsQuery({
+    select: (data) => data.incognitoStatus,
+  });
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
-  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
   const [name, setName] = useState('');
   const [selectedProfession, setSelectedProfession] = useState('');
@@ -64,7 +66,7 @@ const ProfessionScreen = ({ navigation }: Props) => {
       ...basicDetails,
     });
 
-    navigation.navigate('PhotoUpload');
+    navigation.navigate('PhotoUpload', { incognitoStatus: !!incognitoStatus });
 
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingProfession,
@@ -102,7 +104,7 @@ const ProfessionScreen = ({ navigation }: Props) => {
           selectedProfession={selectedProfession}
           setName={setName}
         />
-        <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
+        <View style={styles.buttonWrapper}>
           <BaseButton
             isDisabled={!selectedProfession}
             isLoading={isLoading}

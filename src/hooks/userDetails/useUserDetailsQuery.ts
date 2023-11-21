@@ -123,12 +123,13 @@ const getUserDataFromStorage = () => {
     activeChatroomCount: 0,
     activeMatchesCount: 0,
     isDeleted: false,
+    incognitoStatus: false,
     occupationalStatus: '',
 
     // Fields saved in storage
     dob: new Date(),
     firstName: '',
-    originalName: '',
+    fullFirstName: '',
     gender: 'Non-Binary',
     hasExpandedMatchesBracket: false,
     hasMatchesSlightlyAway: false,

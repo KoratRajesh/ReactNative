@@ -80,11 +80,11 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     activeMatchesCount: data.active_matches,
     bio: data.bio,
     dob: new Date(data.dob_ts),
-    originalName: data.first_name,
-    firstName: data.is_name_hidden
-      ? data.first_name.slice(0, 1)
-      : data.first_name,
+    firstName: data.first_name,
+    fullFirstName: data.full_first_name,
     isNameHidden: data.is_name_hidden,
+    incognitoStatus: data.incognito_status,
+
     gallery: data.gallery,
     gender: data.gender,
     hasExpandedMatchesBracket: data.should_expand_match_age_bracket,
@@ -196,6 +196,7 @@ const convertProfileDataToPayload = (
     bio: userData.bio,
     first_name: userData.firstName,
     is_name_hidden: userData.isNameHidden,
+    incognito_status: userData.incognitoStatus,
     gallery: userData.gallery,
     gender: userData.gender,
     is_gte_match_distance_allowed: userData.hasMatchesSlightlyAway,
@@ -297,7 +298,6 @@ const convertResToMatchProfileData = (
     chatRoomId: data.chatroomId,
     dob: new Date(data.dob),
     firstName: data.first_name,
-    originalName: data.first_name,
     isNameHidden: data.is_name_hidden ?? false,
     gallery: data.gallery,
     gender: data.gender,

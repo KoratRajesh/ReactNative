@@ -32,7 +32,6 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
   );
 
   const onUploadSuccess = () => {
-    console.log('upload success');
     increaseProgress();
     navigation.navigate('Schmoozer', {
       profilePic: firstImage?.photoUrl ?? '',

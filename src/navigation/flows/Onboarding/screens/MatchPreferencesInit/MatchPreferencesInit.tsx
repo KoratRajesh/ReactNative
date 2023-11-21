@@ -13,17 +13,14 @@ import Animated, {
 import { AnimatedStyledText, BaseButton, ScreenFrame, Show } from '@components';
 
 import { styles } from './styles';
-import { borderRadii, dimensions } from '@foundation';
+import { borderRadii } from '@foundation';
 
 import type { Props } from './types';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MatchPreferencesInit = ({ navigation }: Props) => {
   const onProceed = () => navigation.navigate('MatchPreferences');
 
   const [isLoading, setIsLoading] = useState(true);
-  const { bottom } = useSafeAreaInsets();
-  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
   const videoWrapperStyle = useAnimatedStyle(() => {
     const borderRadius = !isLoading ? borderRadii['full'] : borderRadii['2xl'];
@@ -87,7 +84,7 @@ const MatchPreferencesInit = ({ navigation }: Props) => {
           </Animated.View>
         </View>
 
-        <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
+        <View style={styles.buttonWrapper}>
           <Show when={!isLoading}>
             <Animated.View entering={FadeIn}>
               <BaseButton label="Continue" onPress={onProceed} />

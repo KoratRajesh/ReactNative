@@ -12,7 +12,6 @@ interface BaseProfile {
   dob: Date;
   firstName: string;
   isNameHidden: boolean;
-  originalName: string;
   gallery?: string[];
   gender: Gender;
   location?: string;
@@ -43,7 +42,9 @@ interface MatchProfile extends BaseProfile {
 
 interface UserProfile extends BaseProfile {
   activeChatroomCount: number;
+  incognitoStatus: boolean;
   activeMatchesCount: number;
+  fullFirstName: string;
   hasExpandedMatchesBracket: boolean;
   hasMatchesSlightlyAway: boolean;
   isDeleted: boolean;

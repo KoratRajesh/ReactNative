@@ -31,7 +31,6 @@ const useInstagramSecretQuery = ({ onError, ...options }: BaseOptions) => {
         authToken,
       });
       const decryptedToken = CryptoAES.decrypt(encrypedToken, 'ScHM00ze!@#$');
-      console.log(decryptedToken.toString(CryptoENC), 'decryped');
       return decryptedToken.toString(CryptoENC);
     },
     enabled: isSignedIn,

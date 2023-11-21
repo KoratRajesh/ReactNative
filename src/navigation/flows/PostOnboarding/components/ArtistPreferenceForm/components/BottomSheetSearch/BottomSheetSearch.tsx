@@ -95,7 +95,6 @@ const BottomSheetSearchBar = ({
 
 const Tile = ({ name, posterUrl, onPress, isSelected }: TileProps) => {
   const onActualPress = () => {
-    console.log('touched');
     if (onPress) {
       onPress();
     }

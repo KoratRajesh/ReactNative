@@ -67,8 +67,8 @@ const BottomSheetContent = ({ name, isNameHidden, throttleMutate }) => {
           ...oldData,
           isNameHidden: isSelected,
           firstName: isSelected
-            ? oldData.originalName.slice(0, 1)
-            : oldData.originalName,
+            ? oldData.firstName.slice(0, 1)
+            : oldData.firstName,
         };
       }
     );

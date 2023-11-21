@@ -35,7 +35,7 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
     useEffect(() => {
       const firebaseUser = auth().currentUser;
       if (userDetails) {
-        setName(userDetails.firstName);
+        setName(userDetails.fullFirstName);
         onChange(userDetails.firstName);
       }
       if (firebaseUser) {

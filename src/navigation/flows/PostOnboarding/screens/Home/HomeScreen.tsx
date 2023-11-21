@@ -318,6 +318,7 @@ const HomeScreen = ({ navigation }: Props) => {
               });
               navigation.navigate('UserProfile', {
                 screen: 'UserProfileEdit',
+                params: { incognitoStatus: false },
               });
             }}
             onClose={() => {

@@ -109,12 +109,14 @@ interface OtherUserProfileRawData extends BaseUserProfileRawData {
 
 interface UserProfileRawData extends BaseUserProfileRawData {
   active_chatroom_count: number;
+  incognito_status: boolean;
   active_matches: number;
   bio_prompt_asset: string;
   country_code: string;
   user_login_method: string;
   dob_ts: string;
   id: number;
+  full_first_name: string;
   is_complete: boolean;
   is_deleted: boolean;
   is_gte_match_distance_allowed: boolean;
@@ -199,6 +201,7 @@ type UserProfilePayloadData = Partial<{
   is_whitelisted_user?: boolean;
   user_media_verification: UserMediaRawData[];
   ugc_handle_name?: string;
+  incognito_status: boolean;
 }>;
 
 type GetUserProfileAPI = (payload: BasePayload) => Promise<UserProfile>;
@@ -239,6 +242,7 @@ type SaveUserProfileAPIInputData = Nullable<
     pronouns: string[];
     school: string;
     userMedia: UserMedia[];
+    incognitoStatus: boolean;
     userMediaVerification: UserMedia[];
     watchlist: {
       entities: Array<{
