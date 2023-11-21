@@ -20,6 +20,7 @@ import {
   WatchlistPreferencesScreen,
   RejectedPhotoUploadScreen,
   CustomerSupportChat,
+  GenderFormScreen,
 } from './screens';
 
 import { FinishOnboardingProvider } from './providers';
@@ -141,6 +142,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             <OnboardingFlowStack.Screen
               component={CustomerSupportChat}
               name="CustomerSupportChat"
+            />
+            <OnboardingFlowStack.Screen
+              component={GenderFormScreen}
+              name="GenderForm"
             />
             <OnboardingFlowStack.Screen
               component={MediaPicker}

@@ -14,9 +14,11 @@ import {
   useRefreshOnScreenFocus,
 } from '@hooks';
 
+import * as Haptics from 'expo-haptics';
+
 import { getMediaPermissionStatus } from '@utils';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Pressable } from 'react-native';
+import { View, Pressable, Linking } from 'react-native';
 import * as MediaLibrary from 'expo-media-library';
 import styles from './styles';
 import { MediaBottomSheet } from './Components';
@@ -157,7 +159,6 @@ const MediaPicker = () => {
   );
 
   const onCropped = (uri) => {
-    console.log(uri);
     if (selectedItem) {
       const selectedItemsURI = selectedItems.map((a) => {
         if (a.id === selectedItem.id) {
@@ -182,15 +183,34 @@ const MediaPicker = () => {
           fallback={
             <View
               style={{
-                alignSelf: 'center',
+                alignItems: 'center',
+                justifyContent: 'center',
                 flex: 1,
+                padding: 20,
+                gap: dimensions[3],
+                height: '100%',
               }}
             >
-              <StyledText>
+              <StyledText
+                style={{
+                  textAlign: 'center',
+                  color: colors.white,
+                }}
+              >
                 Allow schmooze to access your photos so you can choose which to
                 put on your profile
               </StyledText>
-              <BaseButton label="Allow access to photos" size="md" />
+              <BaseButton
+                label="Allow access to photos"
+                size="md"
+                onPress={async () => {
+                  console.log('button');
+                  const response = await MediaLibrary.requestPermissionsAsync();
+                  if (!response.granted) {
+                    await Linking.openSettings();
+                  }
+                }}
+              />
             </View>
           }
         >
@@ -391,6 +411,7 @@ const MediaPicker = () => {
               }}
               onSelectItem={async (item) => {
                 if (!!selectedItem && selectedItem?.id !== item.id) {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                   const items = selectedItems.map((i) => {
                     if (i.id === selectedItem?.id) {
                       return {
@@ -446,8 +467,10 @@ const MediaPicker = () => {
                     setSelectedItems(filteredList);
                   } else {
                     if (selectedItems.length === maxLimit) {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
                       return;
                     }
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                     setSelectedItems((prev) => {
                       return [...prev, item as SelectedGalleryMediaItem];
                     });

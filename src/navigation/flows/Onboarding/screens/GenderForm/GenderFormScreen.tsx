@@ -1,0 +1,134 @@
+import { useRef, useState } from 'react';
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { colors, dimensions } from '@foundation';
+
+import { BaseButton, ScreenFrame, StyledText } from '@components';
+import { ProfileProgressBar } from '../../components';
+
+import type { FieldRef, FormFieldRef, GenderFields, Props } from './types';
+import { styles } from './styles';
+import { useProfileProgress } from '../../hooks';
+// import { GenderField } from './components';
+import { useUserDetailsMutation } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { GenderField } from '../NameGenderForm';
+import FastImage from 'react-native-fast-image';
+
+const GenderFormScreen = ({ navigation }: Props) => {
+  const { top, bottom } = useSafeAreaInsets();
+  const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
+  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
+
+  const { isLoading, mutateAsync } = useUserDetailsMutation();
+
+  const genderFieldRef = useRef<FormFieldRef<'GENDER'>>(null);
+
+  const increaseProgress = useProfileProgress(
+    (state) => state.increaseProgress
+  );
+
+  // TODO: See if this function can be generalized and moved to utils. (in case if it is declared and used multiple times)
+  const validateAndRetrieveValue = async (fieldRef: FieldRef) => {
+    const field = fieldRef.current;
+    const isValid = field?.getIsValid();
+
+    if (!isValid) {
+      field?.setIsValid(false);
+      return null;
+    }
+    const fieldValue = await field?.getValue();
+    return fieldValue;
+  };
+
+  const [isDisabled, setIsDisabled] = useState(true);
+
+  const onProceed = async () => {
+    const gender = await validateAndRetrieveValue(genderFieldRef);
+
+    if (!gender) {
+      return;
+    }
+    increaseProgress(1);
+    await mutateAsync({
+      gender: gender as GenderFields,
+    });
+
+    //TODO add conditional onboarding based on invite flow
+    navigation.navigate('AgeForm');
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingBasicDetails,
+      eventName: 'Name & Gender Continue Button',
+      properties: {
+        name,
+        gender,
+      },
+    });
+  };
+
+  return (
+    <ScreenFrame screenName="Onboarding">
+      <View style={[styles.contentWrapper, contentWrapperStyle]}>
+        <ProfileProgressBar />
+        <View style={styles.metaText}>
+          <StyledText variant="h3">⚧️ Select your gender</StyledText>
+          <StyledText variant="b2">
+            Pick which best describes you, you can update this later
+          </StyledText>
+        </View>
+        <View style={styles.form}>
+          <View style={styles.gender}>
+            <GenderField
+              ref={genderFieldRef}
+              onChangeGender={() => {
+                setIsDisabled(false);
+              }}
+            />
+          </View>
+        </View>
+
+        <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
+          <View
+            style={{
+              width: '100%',
+
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 8,
+              backgroundColor: colors.blueL3,
+              borderRadius: 12,
+              padding: 12,
+              flexWrap: 'wrap',
+            }}
+          >
+            <FastImage
+              source={require('@images/Onboarding/hide-icon.webp')}
+              style={{
+                height: 16,
+                width: 16,
+              }}
+            />
+            <StyledText
+              variant="b2-m"
+              style={{
+                color: colors.onyx,
+              }}
+            >
+              Not visible on your profile. We will use your gender only to show
+              you potential matches
+            </StyledText>
+          </View>
+          <BaseButton
+            isDisabled={isLoading || isDisabled}
+            isLoading={isLoading}
+            label="Continue"
+            onPress={onProceed}
+          />
+        </View>
+      </View>
+    </ScreenFrame>
+  );
+};
+
+export default GenderFormScreen;

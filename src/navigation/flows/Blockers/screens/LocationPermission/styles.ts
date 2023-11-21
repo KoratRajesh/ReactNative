@@ -4,6 +4,7 @@ import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
+    gap: dimensions[4],
     paddingBottom: dimensions[12],
     paddingHorizontal: dimensions[5],
   },

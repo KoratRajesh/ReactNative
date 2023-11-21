@@ -16,7 +16,15 @@ import type { FormFieldRef } from '../../../types';
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 
 const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props>(
-  ({ defaultValue = '' }, ref) => {
+  (
+    {
+      defaultValue = '',
+      onChangeGender = (val) => {
+        console.log(val);
+      },
+    },
+    ref
+  ) => {
     const { data: genders } = useFetchInitData({
       select: (data) => data.gender,
     });
@@ -34,9 +42,10 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props>(
         userDetails.firstName.length > 0 &&
         userDetails.gender
       ) {
+        onChangeGender(userDetails.gender);
         setSelectedGender(userDetails.gender);
       }
-    }, [userDetails]);
+    }, [onChangeGender, userDetails]);
 
     useImperativeHandle(
       ref,
@@ -57,6 +66,7 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props>(
     const renderedGenders = genders?.map((gender) => {
       const isSelected = selectedGender === gender;
       const selectGender = () => {
+        onChangeGender(gender);
         setSelectedGender(gender);
         Keyboard.dismiss();
         // Remove invalid state if selected value changes.

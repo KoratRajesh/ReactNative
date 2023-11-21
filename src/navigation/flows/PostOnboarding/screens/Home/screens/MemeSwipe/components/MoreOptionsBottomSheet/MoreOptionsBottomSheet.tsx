@@ -193,7 +193,7 @@ const MoreOptionsBottomSheet = ({
       >
         <InfoIcon color={colors.vampireBlack} size={20} />
         <StyledText style={{ color: colors.vampireBlack }} variant="b1-m">
-          Why are you seeing this meme?
+          Why am I seeing this meme?
         </StyledText>
       </Pressable>
       <Pressable

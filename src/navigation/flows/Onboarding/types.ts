@@ -17,6 +17,7 @@ export const OnboardingFlowRoutes = [
   'Schmoozer',
   'RejectedPhotoUpload',
   'CustomerSupportChat',
+  'GenderForm',
   'MediaPicker',
   'AlbumPicker',
 ] as const;
@@ -44,6 +45,7 @@ export type OnboardingFlowStackParamList = {
     canChallenge: boolean;
   };
   CustomerSupportChat: undefined;
+  GenderForm: undefined;
   MediaPicker: { maxLimit: number; onSelectPhotos: (photos: string[]) => void };
   AlbumPicker: { onSelectAlbum: (albumId: string, albumName: string) => void };
 };
