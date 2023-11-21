@@ -27,12 +27,7 @@ import {
 import { PhotoPicker } from '@navigation/flows/Onboarding/screens/PhotoUpload/components';
 import { useSelectedGalleryPhotos } from '@navigation/flows/Onboarding/screens/PhotoUpload/hooks';
 import { TransformedData } from '@navigation/flows/Onboarding/screens/PhotoUpload/types';
-import {
-  getProfilePicFromCamera,
-  getProfilePicFromGallery,
-  Logger,
-  QueryKeyGenerator,
-} from '@utils';
+import { getProfilePicFromCamera, Logger, QueryKeyGenerator } from '@utils';
 
 import { UserMedia, UserProfile } from '@types';
 import { styles } from './styles';
@@ -44,7 +39,12 @@ import { useCameraPermission } from 'react-native-vision-camera';
 
 import { useQueryClient } from '@providers';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
+type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
+type NavigationProp = NavProps['navigation'];
 const PhotoGallery = () => {
   const { mutateAsync } = useUserMediaMutation({});
   useInstagramTokenQuery({});
@@ -94,21 +94,138 @@ const PhotoGallery = () => {
       eventName: 'Gallery Button',
     });
 
-    try {
-      const profilePic = await getProfilePicFromGallery();
-      if (!profilePic) {
-        return;
-      }
-      bottomSheetRef.current?.close();
+    openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
+    bottomSheetRef.current?.close();
 
-      if (operation === 'ADD') {
-        await saveImageUriAndUpload(profilePic);
-      } else {
-        await uploadImageAndUpdate(profilePic);
-      }
-    } catch (error) {
-      Logger.error({
-        error: new Error('Failed to obtain profile pic', { cause: error }),
+    // try {
+    //   const profilePic = await getProfilePicFromGallery();
+    //   if (!profilePic) {
+    //     return;
+    //   }
+    //   bottomSheetRef.current?.close();
+
+    //   if (operation === 'ADD') {
+    //     await saveImageUriAndUpload(profilePic);
+    //   } else {
+    //     await uploadImageAndUpdate(profilePic);
+    //   }
+    // } catch (error) {
+    //   Logger.error({
+    //     error: new Error('Failed to obtain profile pic', { cause: error }),
+    //   });
+    // }
+  };
+  const navigation = useNavigation<NavigationProp>();
+
+  const openMediaPicker: ({ isUpdate }) => void = async ({ isUpdate }) => {
+    if (isUpdate) {
+      navigation.navigate('MediaPicker', {
+        maxLimit: 1,
+        onSelectPhotos: async (photos: string[]) => {
+          const image = photos[0];
+          updatePhoto({
+            local: image,
+            status: 'loading',
+            uuid: selectedPhoto ? selectedPhoto.uuid : '',
+          });
+
+          // Upload image to cloudinary.
+          try {
+            const data = await uploadImageToCloudinary({
+              type: 'USER_PIC',
+              base64: ``,
+              filePath: image,
+            });
+            if (!data) {
+              return;
+            }
+            updatePhoto({
+              local: image,
+              status: 'success',
+              cloudinary: data.url,
+              publicId: data.publicId,
+              uuid: selectedPhoto ? selectedPhoto.uuid : '',
+            });
+            onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
+          } catch (error) {
+            addPhoto({
+              local: '',
+              status: 'failure',
+              uuid: selectedPhoto ? selectedPhoto.uuid : '',
+            });
+          }
+        },
+      });
+    } else {
+      navigation.navigate('MediaPicker', {
+        maxLimit: 5 - userMedia.length,
+        onSelectPhotos: async (photos: string[]) => {
+          const idMap = {} as Map<string, string>;
+          // addMultiplePhotos()
+          addMultiplePhotos(
+            photos.map((item) => {
+              const uuid = Crypto.randomUUID();
+              idMap[item] = uuid;
+              return {
+                local: item,
+                status: 'loading',
+                cloudinary: '',
+
+                uuid,
+              };
+            })
+          );
+
+          const requests = photos.map((item) => {
+            return uploadImageToCloudinary({
+              filePath: item,
+              type: 'USER_PIC',
+            });
+          });
+
+          const results = await Promise.all(requests);
+          const data = results.map((item) => {
+            return {
+              local: item?.url,
+              status: 'success',
+              cloudinary: item?.url,
+              publicId: item?.publicId,
+              uuid: idMap[item?.filePath ?? ''],
+            } as TransformedData;
+          });
+
+          addMultiplePhotos(data);
+
+          setTimeout(() => {
+            onSubmit({ isUpdate: false });
+          }, 1000);
+          // addPhoto({
+          //   local: photos[0],
+          //   status: 'loading',
+          //   uuid,
+          // });
+
+          // // Upload image to cloudinary.
+          // try {
+          //   const data = await uploadImageToCloudinary({
+          //     type: 'USER_PIC',
+          //     base64: ``,
+          //     filePath: photos[0],
+          //   });
+
+          //   if (!data) return;
+          //   addPhoto({
+          //     local: photos[0],
+          //     status: 'success',
+          //     cloudinary: data.url,
+          //     publicId: data.publicId,
+          //     uuid,
+          //   });
+          //   onSubmit({ isUpdate: false });
+          // } catch (error) {
+          //   addPhoto({ local: '', status: 'failure', uuid });
+          // }
+        },
       });
     }
   };
