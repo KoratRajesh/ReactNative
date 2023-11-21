@@ -29,6 +29,8 @@ const styles = StyleSheet.create({
   innerWrapper: {
     flexDirection: 'column',
     gap: dimensions[6],
+    paddingBottom: dimensions[27],
+    paddingRight: 6,
   },
   metaText: {
     gap: dimensions[2],

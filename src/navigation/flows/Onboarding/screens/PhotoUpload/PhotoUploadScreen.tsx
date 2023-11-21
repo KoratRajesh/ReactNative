@@ -6,7 +6,6 @@ import { Image as PickerImage } from 'react-native-image-crop-picker';
 import * as Crypto from 'expo-crypto';
 import crashlytics from '@react-native-firebase/crashlytics';
 import { useCameraPermission } from 'react-native-vision-camera';
-
 import { dimensions } from '@foundation';
 import {
   Logger,
@@ -53,6 +52,7 @@ import { useProfileProgress } from '../../hooks';
 import InstagramPhotosScreen from '../InstagramPhotosScreen';
 import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
+import { ScrollView } from 'react-native-gesture-handler';
 
 const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const queryClient = useQueryClient();
@@ -414,7 +414,9 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     if (route.params.incognitoStatus) {
-      setIsIncognitoModalVisible(true);
+      setTimeout(() => {
+        setIsIncognitoModalVisible(true);
+      }, 300);
       setShowUserImages(true);
       removeAllPhotos();
     }
@@ -430,13 +432,17 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
       <ScreenFrame screenName="Onboarding">
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
           <ProfileProgressBar />
-          <View style={styles.metaText}>
-            <StyledText variant="h3">📷 Add photo with your face</StyledText>
-            <StyledText variant="b2">
-              Add at least 1 photo to continue. You can change these later
-            </StyledText>
-          </View>
-          <View style={styles.innerWrapper}>
+          <ScrollView
+            bounces={false}
+            contentContainerStyle={styles.innerWrapper}
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.metaText}>
+              <StyledText variant="h3">📷 Add photo with your face</StyledText>
+              <StyledText variant="b2">
+                Add at least 1 photo to continue. You can change these later
+              </StyledText>
+            </View>
             <View style={styles.tagline}>
               <FastImage
                 source={require('@images/Onboarding/ProfEdit.webp')}
@@ -466,7 +472,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
                 }}
               />
             </Show>
-          </View>
+          </ScrollView>
           <View style={styles.buttonWrapper}>
             <BaseButton
               isDisabled={isDisabled}
