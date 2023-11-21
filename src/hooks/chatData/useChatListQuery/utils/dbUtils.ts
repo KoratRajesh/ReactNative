@@ -305,6 +305,22 @@ const addMessagesToDB = async ({
   });
 };
 
+const getChatroomFromDB = async ({
+  database,
+  chatroomId,
+}: {
+  database: Database;
+  chatroomId: string;
+}) => {
+  const chatroomList = await database
+    .get('chatrooms')
+    .query(Q.where('chatroom_id', chatroomId))
+    .fetch();
+  if (chatroomList.length > 0) {
+    return chatroomList[0] as Chatroom;
+  }
+};
+
 const addMessageToDB = async ({
   database,
   chatroomId,
@@ -448,17 +464,14 @@ const checkIfAnyChatroomIsUnread = async ({ database, userId }) => {
       const user = users.find((user) => user.userId === userId);
       const lastReadTime = user?.lastReadTime ?? 0;
 
-      if (
-        lastMessageDetails === null ||
-        parsedChatroom.isDeleted ||
-        lastMessageDetails?.type === 'memeDrop'
-      )
+      if (parsedChatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
         continue;
 
       if (
-        !!lastMessageDetails &&
-        lastMessageDetails.createdAt > lastReadTime &&
-        lastMessageDetails.senderId !== userId
+        (!!lastMessageDetails &&
+          lastMessageDetails.createdAt > lastReadTime &&
+          lastMessageDetails.senderId !== userId) ||
+        lastReadTime === 0
       )
         return true;
     }
@@ -466,11 +479,82 @@ const checkIfAnyChatroomIsUnread = async ({ database, userId }) => {
   return false;
 };
 
-const getMessageFromDB = async ({ database, messageId }) => {
+const checkIfAnyMatchChatroomIsUnread = async ({ database, userId }) => {
+  const chatroomList = await database
+    .get('chatrooms')
+    .query(
+      Q.and(Q.where('chatroom', Q.notEq(null)), Q.where('type', Q.eq('MATCH')))
+    )
+    .fetch();
+
+  for (const chatroom of chatroomList) {
+    const chatRoom = chatroom as Chatroom;
+    if (chatRoom.chatroom) {
+      const parsedChatroom = JSON.parse(chatRoom.chatroom) as ChatRoom;
+      const lastMessageDetails = parsedChatroom.lastMessageDetails;
+      const users = parsedChatroom.userList;
+      const user = users.find((user) => user.userId === userId);
+      const lastReadTime = user?.lastReadTime ?? 0;
+
+      if (parsedChatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
+        continue;
+
+      if (
+        (!!lastMessageDetails &&
+          lastMessageDetails.createdAt > lastReadTime &&
+          lastMessageDetails.senderId !== userId) ||
+        lastReadTime === 0
+      )
+        return true;
+    }
+  }
+  return false;
+};
+
+const checkIfAnyFriendChatroomIsUnread = async ({ database, userId }) => {
+  const chatroomList = await database
+    .get('chatrooms')
+    .query(
+      Q.and(Q.where('chatroom', Q.notEq(null)), Q.where('type', Q.eq('FRIEND')))
+    )
+    .fetch();
+
+  for (const chatroom of chatroomList) {
+    const chatRoom = chatroom as Chatroom;
+    if (chatRoom.chatroom) {
+      const parsedChatroom = JSON.parse(chatRoom.chatroom) as ChatRoom;
+      const lastMessageDetails = parsedChatroom.lastMessageDetails;
+      const users = parsedChatroom.userList;
+      const user = users.find((user) => user.userId === userId);
+      const lastReadTime = user?.lastReadTime ?? 0;
+
+      if (parsedChatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
+        continue;
+
+      if (
+        (!!lastMessageDetails &&
+          lastMessageDetails.createdAt > lastReadTime &&
+          lastMessageDetails.senderId !== userId) ||
+        lastReadTime === 0
+      )
+        return true;
+    }
+  }
+  return false;
+};
+
+const getMessageFromDB = async ({
+  database,
+  messageId,
+}: {
+  database: Database;
+  messageId: string;
+}) => {
   const messageList = await database
     .get('messages')
     .query(Q.where('message_id', messageId))
     .fetch();
+
   if (messageList.length > 0) {
     return messageList[0];
   } else {
@@ -482,9 +566,12 @@ export {
   removeChatroomFromDb,
   archiveChatroomInDB,
   getMessageFromDB,
+  getChatroomFromDB,
   writeChatroomToDb,
   addMessagesToDB,
   addMessageToDB,
+  checkIfAnyFriendChatroomIsUnread,
+  checkIfAnyMatchChatroomIsUnread,
   deleteMessageFromDB,
   updateLastMessageForChatroom,
   removeMessageFromDB,

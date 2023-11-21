@@ -10,13 +10,13 @@ import styles from './styles';
 import { colors, gridSystem } from '@foundation';
 
 import type { Props } from './types';
-import { useDatabase } from '@providers';
+import { useDatabase, useQueryClient } from '@providers';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Q } from '@nozbe/watermelondb';
 import { Message as DBMessage } from '@db';
-import * as Haptics from 'expo-haptics';
-import { Message as ChatMessage } from '@types';
-import { getIsOnSameDay } from '@utils';
+
+import { InitData, Message as ChatMessage } from '@types';
+import { getIsOnSameDay, QueryKeyGenerator } from '@utils';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
@@ -32,6 +32,13 @@ const MessageList = ({
     chatRoomId,
     mediaPreviewWidth: MESSAGE_BUBBLE_WIDTH,
   });
+
+  const queryClient = useQueryClient();
+
+  const configData = queryClient.getQueryData<InitData>(
+    QueryKeyGenerator.InitData()
+  );
+
   const messagesList = data?.pages.flat(1) ?? [];
   const [isLoadingFromDB, setIsLoadingFromDB] = useState(false);
   const database = useDatabase();
@@ -42,6 +49,11 @@ const MessageList = ({
   const { data: chatroom } = useChatRoomDetailsQuery({
     roomId: chatRoomId,
   });
+
+  const otherUser = chatroom?.userList.filter((u) => u.userId !== selfId)[0];
+
+  const markedSeenRef = useRef(false);
+  const lastReadTime = otherUser?.lastReadTime ?? 0;
 
   // useEffect(() => {
   //   DeviceEventEmitter.addListener('sentMessage', (message: ChatMessage) => {
@@ -86,21 +98,25 @@ const MessageList = ({
       </Show>
     );
   };
+  const isDeleted =
+    (chatroom?.isClosed || (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
+    false;
+
+  const onRetry = async () => {
+    console.log('retry');
+  };
+  const messageNotSentRef = useRef(false);
   const renderItem = ({ item }) => {
     return (
       <Message
         avatarUrl={avatarUrl}
         chatRoomId={chatRoomId}
         data={item}
+        isDeletedChatroom={isDeleted}
         otherUserName={otherUserName ?? ''}
         selfUserId={selfId}
-        isDeletedChatroom={
-          (chatroom?.isClosed ||
-            (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
-          false
-        }
         // eslint-disable-next-line @typescript-eslint/no-empty-function
-        onRetry={async () => {}}
+        onRetry={onRetry}
       />
     );
   };
@@ -152,14 +168,42 @@ const MessageList = ({
         const message = JSON.parse(doc.chatMessage) as ChatMessage;
         if (message.type != 'dateStamp') {
           if (
-            message.sendStatus == 'sending' &&
+            message.sendStatus === 'sending' &&
             (Date.now() - message.createdAt) / 1000 > 15
           ) {
+            messageNotSentRef.current = true;
             message.sendStatus = 'failed';
-
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
           }
         }
+
+        if (index === 0) {
+          if (
+            message.type != 'dateStamp' &&
+            lastReadTime > message.createdAt &&
+            message.senderId === selfId &&
+            !markedSeenRef.current &&
+            (configData?.isReadReceiptFeatureEnabled ?? false)
+          ) {
+            message.showSeen = true;
+            markedSeenRef.current = true;
+          }
+        } else if (index != 0) {
+          if (
+            message.type != 'dateStamp' &&
+            message.senderId === selfId &&
+            !markedSeenRef.current &&
+            (configData?.isReadReceiptFeatureEnabled ?? false)
+          ) {
+            const time = message.createdAt;
+
+            const hasNotReadNextMessage = lastReadTime > time;
+            if (hasNotReadNextMessage) {
+              message.showSeen = true;
+              markedSeenRef.current = true;
+            }
+          }
+        }
+
         parsedMessages.push(message);
         if (doc.type === 'matchCompatibility' || doc.type == 'bffMatch') {
           parsedMessages.push({
@@ -168,6 +212,7 @@ const MessageList = ({
           });
         }
       }
+      markedSeenRef.current = false;
 
       // if (Platform.OS === 'android') {
       //   if (UIManager.setLayoutAnimationEnabledExperimental) {
@@ -187,7 +232,7 @@ const MessageList = ({
       setChatMessages(parsedMessages);
       setIsLoadingFromDB(false);
     },
-    [chatroom?.createdOn]
+    [chatroom?.createdOn, lastReadTime, selfId, configData]
   );
   useEffect(() => {
     setIsLoadingFromDB(true);
@@ -199,13 +244,14 @@ const MessageList = ({
         Q.take(data?.pages.flat(1).length ?? 0)
       )
       .then((messages) => {
+        console.log('eeeee');
         mutate({
           chatRoomId: chatRoomId,
           isCustomerSupport: false,
         });
         processMessages(messages as DBMessage[]);
       });
-  }, [database, chatRoomId, data, mutate, processMessages]);
+  }, [database, chatRoomId, data, mutate, processMessages, lastReadTime]);
   const isclosetobottom = ({
     layoutmeasurement,
     contentoffset,
@@ -246,7 +292,7 @@ const MessageList = ({
           })
         ) {
           // console.log('fetching next page');
-          fetchNextPage();
+          if (!isFetching) fetchNextPage();
         }
       }}
     />

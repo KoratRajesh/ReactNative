@@ -4,16 +4,6 @@ import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   background: { flex: 1 },
-  backgroundWrapper: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.black,
-    opacity: 0.9,
-  },
-  fullScreenModal: {
-    flex: 1,
-    gap: dimensions[7],
-    justifyContent: 'center',
-  },
   gradient: {
     alignItems: 'flex-start',
     // borderBottomLeftRadius: dimensions[5],

@@ -11,13 +11,13 @@ const colorSchemes = {
     backgroundGradientColor: ['#0D476E', '#042337'] as string[],
     contentColor: colors.flashWhite,
     disabledContentColor: '#5993BA',
-    disabledBackgroundColor: '#7FC3F2',
+    disabledBackgroundColor: colors.blueB1,
   },
   green: {
     backgroundGradientColor: [colors.tidalGreen, colors.tidalGreen] as string[],
     contentColor: colors.vampireBlack,
     disabledContentColor: '#5993BA',
-    disabledBackgroundColor: '#7FC3F2',
+    disabledBackgroundColor: colors.blueB1,
   },
   white: {
     backgroundGradientColor: [colors.white, colors.white] as string[],

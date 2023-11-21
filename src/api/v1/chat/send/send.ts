@@ -41,12 +41,15 @@ const sendMessage = async ({
     payload['updated_at'] = message.createdAt + 1;
   }
 
-  const { success } = await fetcher<SendMessageAPIResponse>(`${PATH_PREFIX}`, {
-    body: JSON.stringify(payload),
-    headers: getHeaders({ authToken }),
-    method: 'POST',
-    signal: abortSignal,
-  });
+  const { success, data } = await fetcher<SendMessageAPIResponse>(
+    `${PATH_PREFIX}`,
+    {
+      body: JSON.stringify(payload),
+      headers: getHeaders({ authToken }),
+      method: 'POST',
+      signal: abortSignal,
+    }
+  );
 
   if (!success) {
     throw new Error(
@@ -55,6 +58,9 @@ const sendMessage = async ({
       ${JSON.stringify(message)}
       `
     );
+  }
+  if (data) {
+    return data;
   }
 };
 

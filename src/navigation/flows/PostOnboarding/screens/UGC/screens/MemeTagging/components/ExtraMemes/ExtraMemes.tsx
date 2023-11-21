@@ -1,10 +1,9 @@
-import { useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { Pressable, View, Image, Platform } from 'react-native';
 import Animated from 'react-native-reanimated';
 import FastImage from 'react-native-fast-image';
-import { ResizeMode, Video } from 'expo-av';
 
-import { BlurView, PlusIcon, Show, VideoContent } from '@components';
+import { BlurView, PlusIcon, Show } from '@components';
 
 import { styles } from './styles';
 
@@ -20,6 +19,8 @@ import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { Props } from './types';
 import { getSelectedSeedsV2 } from '../../../../utils';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const ExtraMemes = ({ onAddPress }: Props) => {
   const { data } = useMemeTaggingData({});
@@ -55,8 +56,6 @@ const ExtraMemes = ({ onAddPress }: Props) => {
     });
     onAddPress();
   };
-  const videoRef = useRef<Video>(null);
-  const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
   const selectedMemeStyles = {
     borderColor: colors.steelBlue,
     borderWidth: 2,
@@ -111,12 +110,9 @@ const ExtraMemes = ({ onAddPress }: Props) => {
             </>
           }
         >
-          <VideoContent
-            ref={videoRef}
-            isLooping
-            isMuted={!!true}
-            resizeMode={ResizeMode.COVER}
-            shouldPlay={false}
+          <Image
+            blurRadius={isValid ? 10 : 0}
+            resizeMode="cover"
             source={{ uri: image.local.path }}
             style={styles.image}
           />

@@ -16,4 +16,10 @@ export type PlatformList = Array<
       packageName: null;
       iosPackageName: null;
     }
+  | {
+      id: null;
+      name: 'Bookmark';
+      packageName: null;
+      iosPackageName: null;
+    }
 >;

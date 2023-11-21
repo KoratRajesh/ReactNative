@@ -8,14 +8,14 @@ import {
   StyledText,
   TopNavIconButton,
   UnMuteIcon,
-  VideoContent,
+  type RNVideoRef,
+  RNVideo,
 } from '@components';
 import { type Props } from './types';
 import { styles } from './styles';
 import { colors, dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
-import { ResizeMode, Video } from 'expo-av';
 import { MemeShareSheetProvider } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/providers';
 import {
   useDeleteMemeMutation,
@@ -31,10 +31,26 @@ import { addScreenshotListener } from 'react-native-detector';
 import DeleteMemeModal from '@components/oasis/Modal/DeleteMemeModal';
 import { ReactNativeZoomableView } from '@openspacelabs/react-native-zoomable-view';
 import { AnalyticsManager } from '@managers';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import useVideoPlayQuery, {
+  VideoPlayQueryData,
+} from '@hooks/useVideoPlayQuery';
 
 const SingleMemeScreen = ({ navigation, route }: Props) => {
-  const [isMuted, setIsMuted] = useState(false);
-  const videoRef = useRef<Video>(null);
+  const { data: isMuted } = useVideoPlayQuery({
+    select: (data) => data.isMuted,
+  });
+  const queryClient = useQueryClient();
+  const toggleMute = () => {
+    queryClient.setQueryData(
+      QueryKeyGenerator.MemeVideoPlay(),
+      (prev: VideoPlayQueryData) => {
+        return { ...prev, isMuted: !isMuted };
+      }
+    );
+  };
+  const rnvideoRef = useRef<RNVideoRef>(null);
   const time = useRef(new Date());
   const AnimatedPressable = Anim.createAnimatedComponent(Pressable);
   const playValueHolder = useMemo(() => new Anim.Value(0), []);
@@ -52,7 +68,7 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
   };
 
   const pauseVideo = async () => {
-    if (videoRef.current) {
+    if (rnvideoRef.current) {
       Anim.timing(playValueHolder, {
         toValue: 1,
         duration: 400,
@@ -60,7 +76,7 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
         useNativeDriver: false,
       }).start((res) => {
         if (res.finished) {
-          videoRef.current?.pauseAsync();
+          rnvideoRef.current?.onPause();
         }
       });
     }
@@ -73,7 +89,7 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
       useNativeDriver: false,
     }).start((res) => {
       if (res.finished) {
-        videoRef.current?.playAsync();
+        rnvideoRef.current?.onPlay();
       }
     });
   };
@@ -150,13 +166,14 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
             when={type === 'image'}
             fallback={
               <Pressable style={{ flex: 1 }} onPress={handleOnPress}>
-                <VideoContent
-                  ref={videoRef}
-                  isLooping
-                  shouldPlay
-                  isMuted={isMuted}
-                  resizeMode={ResizeMode.CONTAIN}
+                <RNVideo
+                  ref={rnvideoRef}
+                  pictureInPicture
+                  repeat
+                  muted={isMuted}
+                  resizeMode="contain"
                   source={{ uri: url }}
+                  videoStyles={{ flex: 1 }}
                 />
                 <AnimatedPressable
                   style={[styles.pressablePlay, { opacity: playValueHolder }]}
@@ -192,7 +209,10 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
                           />
                         )
                       }
-                      onPress={() => setIsMuted(!isMuted)}
+                      onPress={() => {
+                        rnvideoRef.current?.onMute();
+                        toggleMute();
+                      }}
                     />
                   </View>
                 ) : null}

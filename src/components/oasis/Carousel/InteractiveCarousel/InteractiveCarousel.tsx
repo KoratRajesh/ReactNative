@@ -27,6 +27,7 @@ const InteractiveCarousel = ({
   paginationEnabled = true,
   variant = 'normal',
   onSnapToIndex,
+  parentVariant = 'green',
 }: Props) => {
   const condition = paginationEnabled && data.length > 1;
   const ref = React.useRef<ICarouselInstance>(null);
@@ -47,6 +48,8 @@ const InteractiveCarousel = ({
     height: imageHeight,
     borderTopRightRadius: 12,
     borderTopLeftRadius: 12,
+    borderBottomLeftRadius: parentVariant == 'blue' ? 12 : 0,
+    borderBottomRightRadius: parentVariant == 'blue' ? 12 : 0,
   };
 
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
@@ -101,7 +104,7 @@ const InteractiveCarousel = ({
                 }
               >
                 <FastImage
-                  resizeMode="contain"
+                  resizeMode="cover"
                   style={containerStyles}
                   source={{
                     uri: item ?? '',

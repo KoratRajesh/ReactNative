@@ -272,18 +272,17 @@ const SwipeResultScreen = ({ navigation }: Props) => {
 
   const [loading, setLoading] = useState(false);
   const [cityLoading, setCityLoading] = useState(false);
-  useEffect(
-    () =>
-      navigation.addListener('beforeRemove', (e) => {
-        // Prevent default behavior of leaving the screen
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
+      // Prevent default behavior of leaving the screen
 
-        if (e.data.action.type === 'GO_BACK') e.preventDefault();
+      if (e.data.action.type === 'GO_BACK') e.preventDefault();
 
-        // Prompt the user before leaving the screen
-        setShowModal(true);
-      }),
-    [navigation]
-  );
+      // Prompt the user before leaving the screen
+      setShowModal(true);
+    });
+    return listener;
+  }, [navigation]);
 
   return (
     <BottomSheetProvider>
@@ -781,7 +780,7 @@ const BottomSheetContent = () => {
     }
 
     // Sharing videos does not work with Twitter.
-    if (platform.name === 'Twitter' && isVideo) {
+    if (platform.name === 'X' && isVideo) {
       return false;
     }
 
@@ -955,7 +954,7 @@ const BottomSheetContent = () => {
                       contacts: [],
                     });
                     break;
-                  case 'Twitter':
+                  case 'X':
                     shareToTwitter({ url, type: 'image', isLocal: true });
                     break;
                   case 'Snapchat':

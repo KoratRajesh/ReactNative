@@ -131,6 +131,11 @@ const Footer = ({ meme, deleteMeme }: Props) => {
   };
 
   const onSharePress = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SingleMemeScreen,
+      eventName: 'Share Button',
+      properties: { memeId: meme.id, screen },
+    });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     if (meme.id) {
       showSheet({

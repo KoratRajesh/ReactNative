@@ -1,0 +1,176 @@
+import { useEffect, useRef, useState } from 'react';
+import AnimatedLottieView from 'lottie-react-native';
+import { View, Animated, Pressable, StyleSheet } from 'react-native';
+import { ImpactFeedbackStyle, impactAsync } from 'expo-haptics';
+import {
+  BaseButton,
+  BottomSheetProvider,
+  BottomSheetRef,
+  CrossIcon,
+  Show,
+} from '@components';
+import type { Props } from './types';
+import { RelateCard } from './components';
+import styles from './styles';
+import { MemeShareSheet } from '../Home/screens/MemeSwipe/components';
+import { colors } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
+
+const RelateScreen = ({ navigation, route }: Props) => {
+  const { memeInfo } = route.params;
+  const shareSheetRef = useRef<BottomSheetRef>(null);
+  const scaaleRef = useRef(new Animated.Value(0.8));
+  const opacityRef = useRef(new Animated.Value(0));
+  const [isWavesAvailable, setIsWavesAvailable] = useState(false);
+  const lottieRef = useRef<AnimatedLottieView>(null);
+  const backgroundRef = useRef<AnimatedLottieView>(null);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+
+  useEffect(() => {
+    setTimeout(() => {
+      backgroundRef.current?.play();
+      impactAsync(ImpactFeedbackStyle.Medium);
+    }, 500);
+    setTimeout(() => {
+      animateCard();
+    }, 1400);
+    setTimeout(() => {
+      setIsWavesAvailable(true);
+      lottieRef.current?.play();
+    }, 1750);
+  }, []);
+
+  const animateCard = () => {
+    Animated.parallel(
+      [
+        Animated.timing(scaaleRef.current, {
+          toValue: 1,
+          duration: 500,
+          useNativeDriver: true,
+        }),
+        Animated.timing(opacityRef.current, {
+          toValue: 1,
+          duration: 100,
+          useNativeDriver: true,
+        }),
+      ],
+      { stopTogether: true }
+    ).start();
+  };
+
+  const onPressShare = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.RelateScreen,
+      eventName: 'Share sheet appeared',
+      properties: { memeId: memeInfo.id },
+    });
+    setIsSheetOpen(true);
+    impactAsync(ImpactFeedbackStyle.Medium);
+    shareSheetRef.current?.present();
+  };
+  useEffect(() => {
+    setTimeout(() => {
+      route.params.callbackFn();
+    }, 1500);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.RelateScreen,
+      eventName: 'Relate Screen appeared',
+      properties: { memeId: memeInfo.id },
+    });
+  }, [memeInfo.id, route.params]);
+  const onPressClose = () => {
+    AnalyticsManager.logEvent({
+      eventName: 'Close button',
+      eventType: EventEnum.RelateScreen,
+      properties: { memeId: memeInfo.id },
+    });
+    navigation.goBack();
+  };
+  return (
+    <View style={{ flex: 1 }}>
+      <AnimatedLottieView
+        ref={backgroundRef}
+        loop={false}
+        resizeMode="cover"
+        source={require('@lottie/meme-swipe/Backgroundd.json')}
+        style={styles.backgroundAnimation}
+      />
+      <AnimatedLottieView
+        ref={lottieRef}
+        autoPlay
+        resizeMode="cover"
+        source={require('@lottie/meme-swipe/Wave.json')}
+        style={[
+          styles.waveLottie,
+          { zIndex: 1, opacity: isWavesAvailable ? 0.4 : 0 },
+        ]}
+      />
+      <Show when={isSheetOpen}>
+        <Pressable
+          style={{
+            ...StyleSheet.absoluteFillObject,
+            zIndex: 3,
+            backgroundColor: colors.black,
+            opacity: isSheetOpen ? 0.6 : 0,
+          }}
+          onPress={() => {
+            console.log('tapped outside');
+            setIsSheetOpen(false);
+            shareSheetRef.current?.dismiss();
+          }}
+        />
+      </Show>
+      <View style={[styles.overlayView, { zIndex: 2 }]}>
+        <Animated.View
+          style={[
+            styles.innerWrapper,
+            {
+              transform: [{ scale: scaaleRef.current }],
+              opacity: opacityRef.current,
+            },
+          ]}
+        >
+          <RelateCard memeInfo={memeInfo} onSharePress={onPressShare} />
+        </Animated.View>
+      </View>
+      <Animated.View
+        style={[
+          styles.buttonWrapper,
+          { opacity: opacityRef.current, zIndex: 2 },
+        ]}
+      >
+        <BaseButton
+          icon={<CrossIcon color={colors.white} />}
+          label="Close"
+          size="md"
+          onPress={onPressClose}
+        />
+      </Animated.View>
+      <MemeShareSheet
+        ref={shareSheetRef}
+        data={{
+          id: memeInfo.id,
+          screen: 'relate',
+          shareUrl: memeInfo.shareUrl,
+          type: memeInfo.contentType,
+        }}
+        onSubmit={() => navigation.goBack()}
+        onDismiss={() => {
+          setIsSheetOpen(false);
+          shareSheetRef.current?.dismiss();
+        }}
+      />
+    </View>
+  );
+};
+
+const RelateScreenWithContext = ({ ...props }: Props) => {
+  return (
+    <BottomSheetProvider>
+      {/* <MemeShareSheetProvider SheetComponent={MemeShareSheet}> */}
+      <RelateScreen {...props} />
+      {/* </MemeShareSheetProvider> */}
+    </BottomSheetProvider>
+  );
+};
+export default RelateScreenWithContext;

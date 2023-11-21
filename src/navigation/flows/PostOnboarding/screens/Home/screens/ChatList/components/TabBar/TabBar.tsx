@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Show, StyledText } from '@components';
@@ -6,7 +6,13 @@ import { Show, StyledText } from '@components';
 import styles from './styles';
 
 import type { Props } from './types';
-import { colors } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { useChatListQuery, useUserDetailsQuery } from '@hooks';
+import {
+  checkIfAnyFriendChatroomIsUnread,
+  checkIfAnyMatchChatroomIsUnread,
+} from '@hooks/chatData/useChatListQuery/utils/dbUtils';
+import { useDatabase } from '@providers';
 
 const TabBar = <T extends string>({
   options,
@@ -16,6 +22,40 @@ const TabBar = <T extends string>({
   const [selectedOption, setSelectedOption] = useState(
     initialValue ?? options[0]
   );
+
+  const database = useDatabase();
+
+  const [isFriendsUnread, setIsFriendsUnread] = useState(false);
+
+  const [isMatchUnread, setIsMatchUnread] = useState(false);
+
+  const { data: friends } = useChatListQuery({
+    chatListType: 'friends',
+    chatRoomType: 'both',
+  });
+
+  const { data: matches } = useChatListQuery({
+    chatListType: 'matchesAndOutreach',
+    chatRoomType: 'both',
+  });
+
+  const { data: userId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
+
+  useEffect(() => {
+    checkIfAnyFriendChatroomIsUnread({ database, userId }).then((isUnread) => {
+      setIsFriendsUnread(isUnread);
+    });
+    checkIfAnyMatchChatroomIsUnread({ database, userId }).then((isUnread) => {
+      setIsMatchUnread(isUnread);
+    });
+  }, [userId, friends, database, matches]);
+
+  useEffect(() => {
+    setSelectedOption(initialValue ?? ('Matches' as T));
+  }, [initialValue]);
 
   const changeSelectedOption = (newSelectedOption: T) => {
     setSelectedOption(newSelectedOption);
@@ -30,13 +70,44 @@ const TabBar = <T extends string>({
 
     return (
       <Pressable key={option} style={styles.chip} onPress={pressHandler}>
-        <StyledText
-          style={isSelected ? styles.selectedChipText : { color: colors.onyx }}
-          variant={isSelected ? 'b2-b' : 'b2-m'}
+        <View
+          style={{
+            flexDirection: 'row',
+            gap: 8,
+            alignItems: 'center',
+          }}
         >
-          {option}
-        </StyledText>
-
+          <StyledText
+            variant={isSelected ? 'b2-b' : 'b2-m'}
+            style={
+              isSelected ? styles.selectedChipText : { color: colors.onyx }
+            }
+          >
+            {option}
+          </StyledText>
+          <Show when={isFriendsUnread ? option === 'Friends' : false}>
+            <View
+              style={{
+                backgroundColor: colors.cinnabarRed,
+                top: 1,
+                height: dimensions[2],
+                width: dimensions[2],
+                borderRadius: borderRadii['full'],
+              }}
+            />
+          </Show>
+          <Show when={isMatchUnread ? option === 'Matches' : false}>
+            <View
+              style={{
+                backgroundColor: colors.cinnabarRed,
+                top: 1,
+                height: dimensions[2],
+                width: dimensions[2],
+                borderRadius: borderRadii['full'],
+              }}
+            />
+          </Show>
+        </View>
         <Show when={isSelected}>
           <View style={styles.selectedChipBar} />
         </Show>

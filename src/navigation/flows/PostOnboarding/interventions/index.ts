@@ -6,3 +6,4 @@ export {
   RatingReviewAnswerContent,
 } from './RatingReviewModal';
 export { default as ForceUpdateIntervention } from './ForceUpdateIntervention';
+export { default as ChatroomCreatedModal } from './FriendChatroomModal';

@@ -9,11 +9,8 @@ export interface Props {
 }
 
 export interface NameAgeLabelProps {
-  additionalCollapsedLeftOffset: number;
   age: number;
-  collapseProgress: Readonly<SharedValue<number>>;
   name: string;
-  parentFrameRef: Readonly<MutableRefObject<LayoutRectangle | null>>;
   onPress?: () => void;
   isVerified?: boolean;
 }

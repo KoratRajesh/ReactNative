@@ -1,4 +1,4 @@
-import { Platform, View } from 'react-native';
+import { Keyboard, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
 import {
@@ -102,33 +102,32 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }
   };
   const checkRef = useRef(true);
-  useEffect(
-    () =>
-      navigation.addListener('beforeRemove', (e) => {
-        // Prevent default behavior of leaving the screen
-        // console.log('before remove', e);
-        if (
-          e.data.action.type === 'GO_BACK' &&
-          route.params.fromSchmoozedYou &&
-          checkRef.current
-        ) {
-          checkRef.current = false;
-          if (Platform.OS === 'android') e.preventDefault();
-          navigation.dispatch(StackActions.pop(2));
-        } else if (
-          e.data.action.type === 'POP' &&
-          route.params.fromSchmoozedYou &&
-          checkRef.current
-        ) {
-          checkRef.current = false;
-          e.preventDefault();
-          navigation.dispatch(StackActions.pop(2));
-        }
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
+      // Prevent default behavior of leaving the screen
+      // console.log('before remove', e);
+      if (
+        e.data.action.type === 'GO_BACK' &&
+        route.params.fromSchmoozedYou &&
+        checkRef.current
+      ) {
+        checkRef.current = false;
+        if (Platform.OS === 'android') e.preventDefault();
+        navigation.dispatch(StackActions.pop(2));
+      } else if (
+        e.data.action.type === 'POP' &&
+        route.params.fromSchmoozedYou &&
+        checkRef.current
+      ) {
+        checkRef.current = false;
+        e.preventDefault();
+        navigation.dispatch(StackActions.pop(2));
+      }
 
-        // Prompt the user before leaving the screen
-      }),
-    [navigation, route.params.fromSchmoozedYou]
-  );
+      // Prompt the user before leaving the screen
+    });
+    return listener;
+  }, [navigation, route.params.fromSchmoozedYou]);
 
   const type = data?.type;
   const isArchived = data?.archived?.includes(selfUserId) ?? false;
@@ -319,11 +318,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                       size={dimensions[4]}
                     />
                   }
-                  onPress={() =>
-                    isDeleted
-                      ? deletedBottomMenuSheetRef.current?.present()
-                      : bottomMenuSheetRef.current?.present()
-                  }
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    setTimeout(() => {
+                      isDeleted
+                        ? deletedBottomMenuSheetRef.current?.present()
+                        : bottomMenuSheetRef.current?.present();
+                    }, 400);
+                  }}
                 />
               }
               onBackPress={navigateToPrevScreen}

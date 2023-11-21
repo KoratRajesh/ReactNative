@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: dimensions[1],
+    marginBottom: dimensions[2],
     marginTop: dimensions[4],
   },
 });

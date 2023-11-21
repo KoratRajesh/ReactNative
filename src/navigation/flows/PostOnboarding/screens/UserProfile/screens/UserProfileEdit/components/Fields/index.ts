@@ -8,5 +8,6 @@ export { default as PromptAnswerField } from './PromptAnswer';
 export { default as PronounsField } from './Pronouns';
 export { default as SchoolField } from './School';
 export { default as WorkField } from './Work';
+export { default as NameField } from './Name';
 
 export { FieldRef } from './types';

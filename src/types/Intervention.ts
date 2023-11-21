@@ -26,4 +26,10 @@ export interface ModalMeta {
   body_3: string;
   show_modal: boolean;
   title: string;
+  other_meta?: {
+    chatroom_id: string;
+    other_user_id: number;
+    other_user_name: string;
+    other_user_pic_url: string;
+  };
 }

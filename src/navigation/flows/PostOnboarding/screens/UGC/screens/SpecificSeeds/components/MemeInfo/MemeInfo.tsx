@@ -1,23 +1,21 @@
 import { Pressable, View } from 'react-native';
 import type { Props } from './types';
 import FastImage from 'react-native-fast-image';
-import { AnimatedModal, Show, StyledText, VideoContent } from '@components';
+import { AnimatedModal, Show, StyledText } from '@components';
 import styles from './styles';
-import { useEffect, useRef, useState } from 'react';
-import { ResizeMode, Video } from 'expo-av';
+import { useEffect, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { SpecificSeedsNavigationProp } from '../../types';
 import { colors } from '@foundation';
+import { Image } from 'react-native';
 
 const MemeInfo = ({ imageUri, mime }: Props) => {
   const navigation = useNavigation<SpecificSeedsNavigationProp>();
-  const videoRef = useRef<Video>(null);
   const isVideo = mime === 'video/mp4';
   const onPressItem = () => {
     if (!isVideo) {
       setIsModalVisible(true);
     } else {
-      videoRef.current?.pauseAsync();
       const meme = {
         bookmark: true,
         id: 0,
@@ -38,11 +36,12 @@ const MemeInfo = ({ imageUri, mime }: Props) => {
   };
 
   useEffect(() => {
-    navigation.addListener('beforeRemove', (e) => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
       if (e.data.action.type === 'GO_BACK' || e.data.action.type === 'POP') {
         setIsModalVisible(false);
       }
     });
+    return listener;
   }, [navigation]);
 
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -52,13 +51,9 @@ const MemeInfo = ({ imageUri, mime }: Props) => {
         <Show
           when={!isVideo}
           fallback={
-            <VideoContent
-              ref={videoRef}
-              isLooping
-              shouldPlay
-              isMuted={!!true}
-              resizeMode={ResizeMode.COVER}
-              source={{ uri: imageUri ?? '' }}
+            <Image
+              resizeMode="cover"
+              source={{ uri: imageUri }}
               style={styles.memeImage}
             />
           }

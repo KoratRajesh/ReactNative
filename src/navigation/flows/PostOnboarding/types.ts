@@ -108,6 +108,17 @@ type PostOnboardingFlowStackParamList = {
   FAQ: undefined;
   MediaPicker: { maxLimit: number; onSelectPhotos: (photos: string[]) => void };
   AlbumPicker: { onSelectAlbum: (albumId: string, albumName: string) => void };
+  RelateMeme: {
+    memeInfo: {
+      uri: string;
+      id: number;
+      contentType: 'image' | 'video';
+      bookmarkId: number;
+      blurhash: string;
+      shareUrl: string;
+    };
+    callbackFn: () => void;
+  };
 };
 
 export { PostOnboardingFlowRoutes };

@@ -3,17 +3,17 @@ import FastImage from 'react-native-fast-image';
 
 import { Show, StyledText, Tag } from '@components';
 
-import { parseLastMessageTime } from '@utils';
+// import { parseLastMessageTime } from '@utils';
 
 import styles from './styles';
 
 import type { MessageIconsRowProps, Props } from './types';
-import { colors } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
-const MAX_MESSAGE_LENGTH = 26;
+const MAX_MESSAGE_LENGTH = 16;
 
 const ChatRoomTile = ({
-  createdAtTimestamp,
+  // createdAtTimestamp,
   isMessageSentBySelf,
   lastMessageDetails,
   name,
@@ -34,14 +34,21 @@ const ChatRoomTile = ({
       case 'media':
       case 'mediaReply':
         lastMessageLabel =
-          lastMessageDetails.content[0].type === 'gif' ? 'GIF' : 'Photo';
+          lastMessageDetails.content[0].type === 'gif'
+            ? 'GIF'
+            : lastMessageDetails.content[0].type === 'video'
+            ? 'Video'
+            : 'Photo';
         break;
       case 'text':
       case 'textReply':
         lastMessageLabel =
           lastMessageDetails.content.length > MAX_MESSAGE_LENGTH
-            ? lastMessageDetails.content.substring(0, MAX_MESSAGE_LENGTH)
-            : lastMessageDetails.content;
+            ? lastMessageDetails.content
+                .replace(/(\r\n|\n|\r)/gm, '')
+                .substring(0, MAX_MESSAGE_LENGTH) + '...'
+            : lastMessageDetails.content.replace(/(\r\n|\n|\r)/gm, '');
+
         break;
     }
   }
@@ -49,9 +56,9 @@ const ChatRoomTile = ({
     lastMessageLabel = 'This message was deleted';
   }
 
-  const renderedTimestamp = parseLastMessageTime(
-    lastMessageDetails?.updatedAt ?? createdAtTimestamp
-  );
+  // const renderedTimestamp = parseLastMessageTime(
+  //   lastMessageDetails?.updatedAt ?? createdAtTimestamp
+  // );
 
   if (isDeleted) {
     lastMessageLabel = '... left the chat';
@@ -74,15 +81,31 @@ const ChatRoomTile = ({
 
   return (
     <View style={styles.wrapper}>
-      <FastImage
-        resizeMode="cover"
-        style={styles.avatar}
-        source={{
-          uri: profilePicUrl,
-          cache: 'immutable',
-        }}
-      />
-
+      <View>
+        <FastImage
+          resizeMode="cover"
+          style={styles.avatar}
+          source={{
+            uri: profilePicUrl,
+            cache: 'immutable',
+          }}
+        />
+        <Show when={isUnread}>
+          <View
+            style={{
+              position: 'absolute',
+              backgroundColor: colors.cinnabarRed,
+              borderColor: colors.white,
+              borderWidth: 1.6,
+              height: dimensions[3],
+              width: dimensions[3],
+              borderRadius: borderRadii['full'],
+              top: -1,
+              right: 2,
+            }}
+          />
+        </Show>
+      </View>
       <View style={styles.detailsWrapper}>
         <View style={styles.nameMessageWrapper}>
           <StyledText style={styles.name} variant={'h4'}>
@@ -106,9 +129,6 @@ const ChatRoomTile = ({
         </View>
 
         <View style={styles.timeTagWrapper}>
-          <StyledText style={styles.time} variant="c1-m">
-            {renderedTimestamp}
-          </StyledText>
           <View style={isTagVisible ? null : styles.hiddenTagWrapper}>
             <Tag
               colorScheme={tagColor}

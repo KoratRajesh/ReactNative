@@ -13,7 +13,7 @@ import { createMediaMessage } from '../../../../utils';
 import { createTextMessage, Logger } from '@utils';
 
 import styles from './styles';
-import { gridSystem } from '@foundation';
+import { dimensions, gridSystem } from '@foundation';
 
 import type { Props } from './types';
 import type {
@@ -22,14 +22,20 @@ import type {
   TextMessage,
   UserSentMessage,
 } from '@types';
-import { BaseButton } from '@components';
+import { ArrowIcon, BaseButton, Show } from '@components';
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
+const MIN_BOTTOM_PADDING = dimensions[5];
 
 const InputBox = ({ chatRoomId }: Props) => {
+  const { bottom } = useSafeAreaInsets();
+  const wrapperStyle = {
+    paddingBottom: Math.max(MIN_BOTTOM_PADDING, bottom),
+  };
   const [replyDetails, dispatchReply] = useReply();
   const hasReply = Object.keys(replyDetails).length > 0;
   const clearReply = () => dispatchReply({ type: 'clear' });
@@ -38,6 +44,10 @@ const InputBox = ({ chatRoomId }: Props) => {
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
+  });
+
+  const { data: isOnboardingComplete } = useUserDetailsQuery({
+    select: (data) => data.isOnboardingComplete,
   });
 
   const { mutate } = useSendCSMessageMutation({ onMutate: clearReply });
@@ -136,8 +146,19 @@ const InputBox = ({ chatRoomId }: Props) => {
   };
 
   return (
-    <View style={styles.wrapper}>
-      <BaseButton label="🙋🏻 I have a query" size="sm" onPress={navigateToFAQ} />
+    <View style={[styles.wrapper, wrapperStyle]}>
+      <Show when={!!isOnboardingComplete}>
+        <View style={styles.buttonWrapper}>
+          <BaseButton
+            icon={<ArrowIcon />}
+            iconPosition="right"
+            label="🙋🏻 FAQs"
+            size="sm"
+            onPress={navigateToFAQ}
+          />
+        </View>
+      </Show>
+
       <ChatInputBox
         otherRenderedMessageOptions={
           <View style={styles.imageIconWrapper}>

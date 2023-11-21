@@ -21,7 +21,11 @@ const UGCScreen = () => {
       screenOptions={navigatorOptions}
     >
       <UGCScreenStack.Screen component={TnCScreen} name="TnC" />
-      <UGCScreenStack.Screen component={MemeTaggingScreen} name="MemeTagging" />
+      <UGCScreenStack.Screen
+        component={MemeTaggingScreen}
+        name="MemeTagging"
+        options={{ gestureEnabled: false }}
+      />
       <UGCScreenStack.Screen
         component={CategoryTagsScreen}
         name="CategoryTags"

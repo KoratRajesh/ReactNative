@@ -26,6 +26,7 @@ const BaseButton = ({
   isLoading = false,
   size = 'lg',
   variant = 'blue',
+  iconPosition = 'left',
   ...props
 }: Props) => {
   const { bounceAnimation, extrudeButton, flattenButton } =
@@ -84,7 +85,16 @@ const BaseButton = ({
         isDisabled={isDisabled}
         size={size}
       >
-        <Animated.View style={[styles.row, contentWrapperStyle]}>
+        <Animated.View
+          style={[
+            styles.row,
+            contentWrapperStyle,
+            {
+              paddingHorizontal: size == 'sm' ? 12 : 20,
+              flexDirection: iconPosition === 'left' ? 'row' : 'row-reverse',
+            },
+          ]}
+        >
           <AnimatedIconColorProvider colorValue={animatedContentColor}>
             {renderedIcon}
           </AnimatedIconColorProvider>

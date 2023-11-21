@@ -3,6 +3,7 @@
 interface DeleteMessageAPIRawPayload {
   chatroom_id: string;
   message_id: string;
+  check_msg_exists?: boolean;
 }
 
 interface DeleteMessageAPIPayload {
@@ -10,6 +11,7 @@ interface DeleteMessageAPIPayload {
   authToken: string;
   chatRoomId: string;
   messageId: string;
+  checkMessageExists?: boolean;
 }
 
 type DeleteMessageAPIResponse = { success: boolean };
