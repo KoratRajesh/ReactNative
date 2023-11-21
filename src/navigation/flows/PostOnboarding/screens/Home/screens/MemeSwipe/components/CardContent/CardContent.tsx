@@ -50,7 +50,7 @@ const CardContent = ({
           <AnimatedLottieView
             autoPlay
             loop
-            source={require('@lottie/meme-swipe/meme_loader.json')}
+            source={require('@lottie/common/loader.json')}
             style={styles.lottie}
           />
         </View>

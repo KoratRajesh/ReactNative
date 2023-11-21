@@ -40,6 +40,7 @@ interface Init_Raw {
   }[];
   is_instagram_connect_enabled: boolean;
   is_incognito_enabled: boolean;
+  is_relate_animation_enabled: boolean;
 }
 interface Options {
   [key: string]: boolean;

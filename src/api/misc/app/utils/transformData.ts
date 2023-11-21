@@ -16,6 +16,7 @@ const transformInitData = (rawData: Init_Raw) => {
     isSpotifyConnectEnabled: rawData.is_spotify_connect_enabled,
     isReferralFlowEnabled: rawData.is_referral_flow_enabled,
     askAQuestionPrompts: rawData.ask_a_question_prompts,
+    isRelateAnimationEnabled: rawData.is_relate_animation_enabled,
     suggestedInterests: {
       artists: rawData.suggested_interests.artists.map((artist) => ({
         externalId: artist.external_id,
