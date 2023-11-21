@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
   buttonView: {
     gap: 12,
   },
-  centeredText: { color: colors.onyx, textAlign: 'center' },
+  centeredText: { color: colors.onyxBlue, textAlign: 'center' },
   imageView: {
     alignItems: 'center',
     aspectRatio: 1,

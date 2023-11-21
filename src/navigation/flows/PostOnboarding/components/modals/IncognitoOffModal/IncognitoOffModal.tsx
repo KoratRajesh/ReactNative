@@ -11,7 +11,7 @@ const IncognitoOffModal = ({ onClose }: Props) => {
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
       <View style={styles.modalView}>
         <FastImage
-          resizeMode="contain"
+          resizeMode="cover"
           source={require('@images/incognito/incognitoBlur.webp')}
           style={styles.image}
         />

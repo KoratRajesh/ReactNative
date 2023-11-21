@@ -54,7 +54,10 @@ const TipsCard = () => {
         : 'Update meme preference',
     });
     if (isProfileUpdateTip) {
-      navigation.navigate('UserProfile', { screen: 'UserProfileEdit' });
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: { incognitoStatus: false },
+      });
     } else {
       navigation.navigate('MemePreferences', {});
     }

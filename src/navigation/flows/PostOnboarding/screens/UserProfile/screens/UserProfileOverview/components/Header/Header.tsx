@@ -117,7 +117,7 @@ const Header = ({ scrollOffset }: Props) => {
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Edit profile top button',
     });
-    navigation.navigate('UserProfileEdit');
+    navigation.navigate('UserProfileEdit', { incognitoStatus: false });
   };
 
   const navigateToSettingsScreen = () => {

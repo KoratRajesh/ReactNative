@@ -153,7 +153,9 @@ const MemeCard = ({
       const postId = data.id;
 
       if (bookmarkId < 0) {
-        const { bookmarkId } = await mutateAsync({ postId });
+        const { bookmarkId } = await mutateAsync({
+          postId,
+        });
         setBookmarkId(bookmarkId);
         updateBookmarkState(postId, bookmarkId, true);
       } else {

@@ -23,24 +23,21 @@ import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import styles from './styles';
-import { useNavigation } from '@react-navigation/native';
-import { EditProfileNavigationProp } from '../UserProfile/screens/UserProfileEdit/types';
+import { Props } from './types';
 
 const RejectedPhotoBlocker = ({
   onClickChallengeDismiss,
   onClickCustomerSupport,
   onClickUploadCallback,
-}) => {
-  const navigation = useNavigation<EditProfileNavigationProp>();
+  onClickIncognitoCallback,
+}: Props) => {
   const { data: isIncognitoEnabled } = useFetchInitData({
     select: (data) => data.isIncognitoEnabled,
   });
   const { data: incognitoStatus } = useUserDetailsQuery({
     select: (data) => data.incognitoStatus,
   });
-  const onPressIncognito = () => {
-    navigation.navigate('UserProfileIncognito');
-  };
+
   const navigateToCSChatRoom = () => {
     // navigat
     // navigation.navigate('');
@@ -161,7 +158,9 @@ const RejectedPhotoBlocker = ({
               marginTop: 16,
             }}
           >
-            {user?.userMedia.length === 1
+            {incognitoStatus
+              ? 'Please upload a photo of your face to browse incognito'
+              : user?.userMedia.length === 1
               ? 'Your photo doesn’t follow Schmooze Guidelines'
               : `Your photos don't follow Schmooze Guidelines`}
           </StyledText>
@@ -171,8 +170,9 @@ const RejectedPhotoBlocker = ({
               textAlign: 'center',
             }}
           >
-            Upload a photo showing your face to get matches. And help us keep
-            Schmooze safe & authentic :)
+            {incognitoStatus
+              ? 'Browsing incognito ensures that your photo is seen only by people you like. No one can see your profile first.'
+              : `Upload a photo showing your face to get matches. And help us keep Schmooze safe & authentic :)`}
           </StyledText>
           <View
             style={{
@@ -253,14 +253,14 @@ const RejectedPhotoBlocker = ({
             </View>
           </Show>
         </View>
-        <Show when={!!isIncognitoEnabled && !incognitoStatus}>
+        <Show when={!isIncognitoEnabled && !incognitoStatus}>
           <View style={styles.incognitoText}>
             <TextButton
               colorScheme="blue"
               icon={<ForwardIcon size={dimensions[2]} />}
               label="I don’t want everyone to see me"
-              size="md"
-              onPress={onPressIncognito}
+              size="lg"
+              onPress={onClickIncognitoCallback}
             />
           </View>
         </Show>

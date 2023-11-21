@@ -17,8 +17,9 @@ const styles = StyleSheet.create({
   },
   loadingStyles: {
     alignItems: 'center',
-    flex: 1,
+    height: '100%',
     justifyContent: 'center',
+    width: '100%',
   },
   mediaStyles: {
     alignSelf: 'center',

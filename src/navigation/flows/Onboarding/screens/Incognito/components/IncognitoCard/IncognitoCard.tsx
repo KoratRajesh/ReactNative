@@ -5,6 +5,7 @@ import { BaseButton, StyledText } from '@components';
 
 import styles from './styles';
 import type { Props } from './types';
+import { colors } from '@foundation';
 const IncognitoCard = ({ onPressIncognito }: Props) => {
   return (
     <View style={styles.wrapper}>
@@ -27,13 +28,16 @@ const IncognitoCard = ({ onPressIncognito }: Props) => {
             style={styles.maskImage}
           />
         </View>
-        <StyledText style={styles.metaText}>
+        <StyledText style={styles.metaText} variant="b2-m">
           No one can see your profile before you like them
         </StyledText>
       </View>
       <View style={styles.buttonView}>
         <BaseButton label="Turn on incognito mode" onPress={onPressIncognito} />
-        <StyledText style={styles.centeredText} variant="b2-m">
+        <StyledText
+          style={[styles.centeredText, { color: colors.onyx }]}
+          variant="b2-m"
+        >
           You can change this later
         </StyledText>
       </View>

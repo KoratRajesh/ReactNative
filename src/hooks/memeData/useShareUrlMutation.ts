@@ -18,11 +18,7 @@ type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
   'mutationFn'
 >;
-const useInviteSwipeContentMutation = ({
-  onError,
-
-  ...options
-}: Options) => {
+const useShareUrlMutation = ({ onError, ...options }: Options) => {
   const authToken = useAuth((auth) => auth.token);
   if (!authToken) {
     throw Error('not auth');
@@ -53,4 +49,4 @@ const useInviteSwipeContentMutation = ({
   return mutation;
 };
 
-export default useInviteSwipeContentMutation;
+export default useShareUrlMutation;

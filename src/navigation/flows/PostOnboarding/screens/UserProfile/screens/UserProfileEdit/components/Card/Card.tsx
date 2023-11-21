@@ -60,7 +60,6 @@ const Card = ({
   const { data: user } = useUserDetailsQuery();
 
   const [showRejectedModal, setShowRejectedModal] = useState(false);
-
   const [showReinstateModal, setShowReinstateModal] = useState(false);
 
   const queryClient = useQueryClient();

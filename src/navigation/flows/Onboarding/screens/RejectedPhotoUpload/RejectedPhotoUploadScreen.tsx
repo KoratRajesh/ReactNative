@@ -133,7 +133,9 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
               marginTop: 16,
             }}
           >
-            {profilePics.length === 1
+            {incognitoStatus
+              ? 'Please upload a photo of your face to browse incognito'
+              : profilePics.length === 1
               ? 'Your photo doesn’t follow Schmooze Guidelines'
               : `Your photos don't follow Schmooze Guidelines`}
           </StyledText>
@@ -141,10 +143,12 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
             variant="b1-m"
             style={{
               textAlign: 'center',
+              color: colors.onyxBlue,
             }}
           >
-            Upload a photo showing your face to get matches. And help us keep
-            Schmooze safe & authentic :)
+            {incognitoStatus
+              ? 'Browsing incognito ensures that your photo is seen only by people you like. No one can see your profile first.'
+              : `Upload a photo showing your face to get matches. And help us keep Schmooze safe & authentic :)`}
           </StyledText>
           <View
             style={{

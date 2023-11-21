@@ -21,13 +21,13 @@ const IncognitoScreen = ({ navigation }: Props) => {
     if (navigation.canGoBack()) navigation.goBack();
     AnalyticsManager.logEvent({
       eventName: 'Back button',
-      eventType: EventEnum.OnboardingIncognito,
+      eventType: EventEnum.EditProfileIncognito,
     });
   };
   const onPressIncognito = () => {
     AnalyticsManager.logEvent({
       eventName: 'Turn On Button',
-      eventType: EventEnum.OnboardingIncognito,
+      eventType: EventEnum.EditProfileIncognito,
     });
 
     mutateAsync({
@@ -44,7 +44,7 @@ const IncognitoScreen = ({ navigation }: Props) => {
       }
     );
 
-    navigation.navigate('PhotoUpload', { incognitoStatus: true });
+    navigation.navigate('UserProfileEdit', { incognitoStatus: true });
   };
   return (
     <ScreenFrame>

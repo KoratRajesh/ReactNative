@@ -19,20 +19,20 @@ const useBookmarkQuery = () => {
   const bookamrkQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.BookmarkData(),
     queryFn: async ({ pageParam = 1, signal }) => {
-      const offset = Math.max(0, (pageParam - 1) * LIMIT);
+      const offset = Math.max(0, (pageParam - 1) * LIMIT); // Always start from the first page,
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
       const { bookmarks } = await fetchBookmarks({
         authToken,
         limit: LIMIT,
-        offset, // Always start from the first page,
+        offset,
         abortSignal: signal,
       });
       return { bookmarks };
     },
     getNextPageParam: (lastPage, allPages) => {
-      // If there is no data, it means there are no more pages to fetch.
+      // If there is no data, it means there are no more pages to fetch.c
       if (lastPage.bookmarks.length === 0) return false;
       const nextPageIndex = allPages.length + 1;
       return nextPageIndex;
@@ -42,7 +42,7 @@ const useBookmarkQuery = () => {
     staleTime: Infinity,
     cacheTime: Infinity,
     refetchOnReconnect: false,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: 'always',
     retry: REQUEST_RETRY_COUNT,
   });
 

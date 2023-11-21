@@ -15,9 +15,8 @@ import { useUserDetailsMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const NameGenderFormScreen = ({ navigation }: Props) => {
-  const { top, bottom } = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
-  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
   const { isLoading, mutateAsync } = useUserDetailsMutation();
 
@@ -86,7 +85,7 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
           </View>
         </View>
 
-        <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
+        <View style={styles.buttonWrapper}>
           <BaseButton
             isDisabled={isLoading}
             isLoading={isLoading}

@@ -157,9 +157,18 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
                 renderItem={renderItem}
                 showsVerticalScrollIndicator={false}
                 ListEmptyComponent={
-                  <BookmarkFallback
-                    navigateToHomeScreen={navigateToHomeScreen}
-                  />
+                  <Show
+                    when={!isFetching}
+                    fallback={
+                      <View style={styles.loadingStyles}>
+                        <ActivityIndicator color={colors.blueTypo} />
+                      </View>
+                    }
+                  >
+                    <BookmarkFallback
+                      navigateToHomeScreen={navigateToHomeScreen}
+                    />
+                  </Show>
                 }
                 refreshControl={
                   <RefreshControl

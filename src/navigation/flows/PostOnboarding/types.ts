@@ -101,7 +101,6 @@ type PostOnboardingFlowStackParamList = {
   ReactToMatch: { item: MatchProfile; indexOfMatch: number };
   EditArtistPreferences: undefined;
   EditWatchlistPreferences: undefined;
-  RejectedPhotoBlocker: undefined;
   Compliment: { section: SectionType; index: number };
   FAQ: undefined;
   RelateMeme: {

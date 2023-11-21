@@ -1,9 +1,9 @@
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
 import { colors, dimensions } from '@foundation';
 
-import { EditIcon, IconButton, PlusIcon, Show } from '@components';
+import { EditIcon, IconButton, PlusIcon, Show, StyledText } from '@components';
 
 import { styles } from './styles';
 
@@ -14,6 +14,7 @@ import type {
   RenderCardProps,
 } from './types';
 import { TransformedData } from '../../types';
+import { useUserDetailsQuery } from '@hooks';
 
 const PLACEHOLDER_IMAGE =
   'https://res.cloudinary.com/schmooze/image/upload/v1687418646/app-assets/UserPlaceholder_nx0a90.png';
@@ -23,6 +24,9 @@ const PhotoRender = ({
   onPressPlusBotton,
   updatePhoto,
 }: Props) => {
+  const { data: incognitoStatus } = useUserDetailsQuery({
+    select: (data) => data.incognitoStatus,
+  });
   const formatData = () => {
     const selectedPhotosArray = Array.from(selectedPhotos);
     if (selectedPhotosArray.length < 4) {
@@ -57,7 +61,22 @@ const PhotoRender = ({
     renderCards.push(<View key="empty-tile" style={styles.card} />);
   }
 
-  return <View style={styles.photoPickerCards}>{renderCards}</View>;
+  return (
+    <>
+      <View style={styles.photoPickerCards}>{renderCards}</View>
+      <Show when={!!incognitoStatus}>
+        <View style={styles.incognitoView}>
+          <FastImage
+            source={require('@images/incognito/incognito.webp')}
+            style={styles.incognitoTitle}
+          />
+          <StyledText style={{ flex: 1 }} variant="b2-m">
+            Only visible to people you like or matched with.
+          </StyledText>
+        </View>
+      </Show>
+    </>
+  );
 };
 
 const RenderCard = ({
@@ -66,9 +85,11 @@ const RenderCard = ({
   editPhoto,
 }: RenderCardProps) => {
   const editImage = () => editPhoto(photoData);
+  const onClick =
+    photoData.status === 'success' ? editImage : onPressPlusBotton;
 
   return (
-    <View style={[styles.card, styles.nonEmptyCard]}>
+    <Pressable style={[styles.card, styles.nonEmptyCard]} onPress={onClick}>
       <FastImage source={{ uri: photoData.local }} style={styles.image} />
       <Show when={photoData?.status === 'success'}>
         <EditButton onPress={editImage} />
@@ -79,7 +100,7 @@ const RenderCard = ({
           onPressPlusBotton={onPressPlusBotton}
         />
       </Show>
-    </View>
+    </Pressable>
   );
 };
 

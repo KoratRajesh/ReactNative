@@ -21,6 +21,7 @@ const styles = StyleSheet.create({
   text: { textAlign: 'center' },
   textView: {
     gap: dimensions[3],
+    paddingHorizontal: dimensions[4],
   },
   wrapper: {
     flex: 1,

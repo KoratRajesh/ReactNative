@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Linking, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
@@ -40,6 +40,7 @@ import {
   useUserMediaMutation,
   useFetchInitData,
   InstagramMediaItem,
+  useUserDetailsQuery,
 } from '@hooks';
 
 import { useSelectedGalleryPhotos } from './hooks';
@@ -52,18 +53,21 @@ import { useProfileProgress } from '../../hooks';
 import InstagramPhotosScreen from '../InstagramPhotosScreen';
 import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
-// import InstagramPhotosScreen from '../InstagramPhotosScreen.tsx/InstagramPhotosScreen';
 
 const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const queryClient = useQueryClient();
-  const { top, bottom } = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   const { mutateAsync, isLoading } = useUserMediaMutation({});
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
-  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
   const { data: isMovieTvMusicEnabledInOnboarding } = useFetchInitData({
     select: (data) => data.isMovieTvMusicEnabledInOnboarding,
   });
+
+  const { data: userMedia } = useUserDetailsQuery({
+    select: (data) => data.userMedia,
+  });
+  console.log(userMedia?.length, 'userMedia?.length');
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
@@ -90,17 +94,96 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     useState(false);
   const [isIncognitoModalVisible, setIsIncognitoModalVisible] = useState(false);
 
-  const galleryPress: () => void = async () => {
+  const uploadImageAndUpdate = useCallback(
+    async (image: PickerImage) => {
+      updatePhoto({
+        local: image.path,
+        status: 'loading',
+        uuid: selectedPhoto?.uuid ?? '',
+      });
+      setShowUserImages(true);
+      // Upload image to cloudinary.
+      try {
+        const data = await uploadImageToCloudinary({
+          type: 'USER_PIC',
+          base64: `data:${
+            image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
+          };base64,${image.data}`,
+          filePath: image.path,
+        });
+        if (!data) {
+          return;
+        }
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.OnboardingPictures,
+          eventName: 'Pictures Uploaded - Cloudinary',
+          properties: {
+            url: data.url,
+          },
+        });
+        updatePhoto({
+          local: image.path,
+          status: 'success',
+          cloudinary: data.url,
+          uuid: selectedPhoto?.uuid ?? '',
+          publicId: data.publicId,
+        });
+      } catch (error) {
+        addPhoto({
+          local: '',
+          status: 'failure',
+          uuid: selectedPhoto?.uuid ?? '',
+        });
+        crashlytics().recordError(error);
+      }
+    },
+    [addPhoto, selectedPhoto?.uuid, updatePhoto]
+  );
+
+  const saveImageUriAndUpload = useCallback(
+    async (image: PickerImage) => {
+      const uuid = Crypto.randomUUID();
+      addPhoto({
+        local: image.path,
+        status: 'loading',
+        uuid,
+      });
+      setShowUserImages(true);
+      try {
+        const data = await uploadImageToCloudinary({
+          type: 'USER_PIC',
+          base64: '',
+          filePath: image.path,
+        });
+        if (!data) {
+          return;
+        }
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.OnboardingPictures,
+          eventName: 'Pictures Uploaded - Cloudinary',
+          properties: {
+            imageUrl: data.url,
+          },
+        });
+        addPhoto({
+          local: image.path,
+          status: 'success',
+          cloudinary: data.url,
+          publicId: data.publicId,
+          uuid,
+        });
+      } catch (error) {
+        crashlytics().recordError(error);
+        addPhoto({ local: '', status: 'failure', uuid });
+      }
+    },
+    [addPhoto]
+  );
+  const galleryPress = useCallback(async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPictures,
       eventName: 'Gallery Button',
     });
-    // const imageMap = [
-    //   'https://generatorfun.com/code/uploads/Random-Panda-image-13.jpg',
-    // ];
-    // navigation.navigate('InvalidPhoto', {
-    //   profilePics: imageMap,
-    // });
 
     try {
       const profilePic = await getProfilePicFromGallery();
@@ -119,11 +202,11 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
       });
       crashlytics().recordError(error);
     }
-  };
+  }, [operation, saveImageUriAndUpload, uploadImageAndUpdate]);
 
   const { hasPermission, requestPermission } = useCameraPermission();
 
-  const cameraPress: () => void = async () => {
+  const cameraPress = useCallback(async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPictures,
       eventName: 'Camera Button',
@@ -178,87 +261,14 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
         }
       }
     }
-  };
+  }, [
+    hasPermission,
+    operation,
+    requestPermission,
+    saveImageUriAndUpload,
+    uploadImageAndUpdate,
+  ]);
 
-  const uploadImageAndUpdate = async (image: PickerImage) => {
-    updatePhoto({
-      local: image.path,
-      status: 'loading',
-      uuid: selectedPhoto?.uuid ?? '',
-    });
-    setShowUserImages(true);
-    // Upload image to cloudinary.
-    try {
-      const data = await uploadImageToCloudinary({
-        type: 'USER_PIC',
-        base64: `data:${
-          image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
-        };base64,${image.data}`,
-        filePath: image.path,
-      });
-      if (!data) {
-        return;
-      }
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.OnboardingPictures,
-        eventName: 'Pictures Uploaded - Cloudinary',
-        properties: {
-          url: data.url,
-        },
-      });
-      updatePhoto({
-        local: image.path,
-        status: 'success',
-        cloudinary: data.url,
-        uuid: selectedPhoto?.uuid ?? '',
-        publicId: data.publicId,
-      });
-    } catch (error) {
-      addPhoto({
-        local: '',
-        status: 'failure',
-        uuid: selectedPhoto?.uuid ?? '',
-      });
-      crashlytics().recordError(error);
-    }
-  };
-
-  const saveImageUriAndUpload = async (image: PickerImage) => {
-    const uuid = Crypto.randomUUID();
-    addPhoto({
-      local: image.path,
-      status: 'loading',
-      uuid,
-    });
-    setShowUserImages(true);
-    try {
-      const data = await uploadImageToCloudinary({
-        type: 'USER_PIC',
-        base64: '',
-        filePath: image.path,
-      });
-      if (!data) {
-        return;
-      }
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.OnboardingPictures,
-        eventName: 'Pictures Uploaded - Cloudinary',
-        properties: {
-          imageUrl: data.url,
-        },
-      });
-      addPhoto({
-        local: image.path,
-        status: 'success',
-        cloudinary: data.url,
-        publicId: data.publicId,
-        uuid,
-      });
-    } catch (error) {
-      crashlytics().recordError(error);
-      addPhoto({ local: '', status: 'failure', uuid });
-    }
-  };
   const onPressPlusButton = () => {
     bottomSheetRef.current?.present();
     setOperation('ADD');
@@ -457,7 +467,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
               />
             </Show>
           </View>
-          <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
+          <View style={styles.buttonWrapper}>
             <BaseButton
               isDisabled={isDisabled}
               isLoading={isLoading}
