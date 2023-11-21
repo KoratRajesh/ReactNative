@@ -357,7 +357,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
 
   const onSubmit = async () => {
     const imagesArray = await getSelectedPhotosArray();
-    console.log(imagesArray);
+    firstTimeRef.current = false;
     if (imagesArray.length <= 0) {
       return;
     }
@@ -429,6 +429,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     if (userMedia && userMedia.length > 0 && firstTimeRef.current) {
+      firstTimeRef.current = false;
       setShowUserImages(true);
       const photos: TransformedData[] = [];
       userMedia.map((photo) => {
@@ -443,7 +444,6 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
         });
       });
       addMultiplePhotos(photos);
-      firstTimeRef.current = false;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userMedia]);

@@ -4,7 +4,7 @@ import { dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    bottom: 24,
+    bottom: 32,
     left: 0,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     position: 'absolute',

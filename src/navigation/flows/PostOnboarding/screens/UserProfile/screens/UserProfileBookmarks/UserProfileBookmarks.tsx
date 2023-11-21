@@ -40,7 +40,8 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
   } = useBookmarkQuery();
   const bookmarks = useMemo(() => {
     if (data) {
-      return data.pages.flatMap((page) => page.bookmarks);
+      const bookmarks = data.pages.flatMap((page) => page.bookmarks);
+      return [...new Set(bookmarks)];
     } else {
       return [];
     }
@@ -157,18 +158,9 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
                 renderItem={renderItem}
                 showsVerticalScrollIndicator={false}
                 ListEmptyComponent={
-                  <Show
-                    when={!isFetching}
-                    fallback={
-                      <View style={styles.loadingStyles}>
-                        <ActivityIndicator color={colors.blueTypo} />
-                      </View>
-                    }
-                  >
-                    <BookmarkFallback
-                      navigateToHomeScreen={navigateToHomeScreen}
-                    />
-                  </Show>
+                  <BookmarkFallback
+                    navigateToHomeScreen={navigateToHomeScreen}
+                  />
                 }
                 refreshControl={
                   <RefreshControl

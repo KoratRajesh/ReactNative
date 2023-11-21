@@ -122,7 +122,7 @@ const AgeRange = ({
           }}
           trackStyle={{
             height: 8,
-            backgroundColor: colors.chillGrey4,
+            backgroundColor: onboarding ? colors.white : colors.chillGrey4,
             borderRadius: borderRadii['lg'],
           }}
           onValuesChangeFinish={(values) => {

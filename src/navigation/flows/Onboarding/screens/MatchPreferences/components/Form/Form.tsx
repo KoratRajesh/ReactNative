@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
 import { BaseButton, StyledText } from '@components';
@@ -11,7 +10,6 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { useSelectedGenders } from '../../hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
 
 import type { AgeProp, Props } from './types';
 import { getAge } from '@utils';
@@ -67,9 +65,6 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
     const ageRange = calculateAge(dob);
     if (data.firstName && data.firstName.length > 0) setAgeRange(ageRange);
   }, [data, calculateAge]);
-
-  const { bottom } = useSafeAreaInsets();
-  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
   const { selectedGenders, toggleGender } = useSelectedGenders(
     initialSelectedGenders
@@ -161,7 +156,7 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
         </View>
         <AgeRange onboarding value={ageRange} onChange={updateAgeRange} />
       </View>
-      <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
+      <View style={styles.buttonWrapper}>
         <BaseButton
           isDisabled={isButtonDisabled}
           isLoading={isLoading}
