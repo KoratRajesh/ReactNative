@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
   },
   image: {
     aspectRatio: 1.56,
-    borderRadius: dimensions[5],
+    // borderRadius: dimensions[5],
     width: '100%',
   },
   modalView: {
