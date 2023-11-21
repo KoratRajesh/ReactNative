@@ -13,7 +13,6 @@ import {
   QueryKeyGenerator,
   getProfilePicFromCamera,
   getProfilePicFromGallery,
-  // getProfilePicFromGallery,
 } from '@utils';
 import {
   uploadImageToCloudinary,
@@ -70,6 +69,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const firstTimeRef = useRef<boolean>(true);
 
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
@@ -357,6 +357,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
 
   const onSubmit = async () => {
     const imagesArray = await getSelectedPhotosArray();
+    console.log(imagesArray);
     if (imagesArray.length <= 0) {
       return;
     }
@@ -425,7 +426,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
   }, [route.params.incognitoStatus]);
 
   useEffect(() => {
-    if (userMedia && userMedia.length > 0) {
+    if (userMedia && userMedia.length > 0 && firstTimeRef.current) {
       setShowUserImages(true);
       const photos: TransformedData[] = [];
       userMedia.map((photo) => {
@@ -440,8 +441,10 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
         });
       });
       addMultiplePhotos(photos);
+      firstTimeRef.current = false;
     }
-  }, [addMultiplePhotos, userMedia]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userMedia]);
 
   const isDisabled =
     selectedPhotos.size < 1 || isLoading || isImageUploadLoading;
