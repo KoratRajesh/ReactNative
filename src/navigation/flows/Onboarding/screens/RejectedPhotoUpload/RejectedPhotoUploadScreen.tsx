@@ -234,7 +234,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
               colorScheme="blue"
               icon={<ForwardIcon size={dimensions[2]} />}
               label="I don’t want everyone to see me"
-              size="md"
+              size="lg"
               onPress={onPressIncognito}
             />
           </View>
