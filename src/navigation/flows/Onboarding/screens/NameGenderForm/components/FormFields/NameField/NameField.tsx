@@ -40,7 +40,7 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
         if (firstTimeRef.current) {
           firstTimeRef.current = false;
           setName(userDetails.fullFirstName);
-          setIsCheckboxSelected(userDetails.isNameHidden);
+          setIsCheckboxSelected(userDetails.isNameHidden ?? false);
         }
         onChange(userDetails.firstName);
       }
