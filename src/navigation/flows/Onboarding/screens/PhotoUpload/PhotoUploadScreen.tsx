@@ -67,7 +67,6 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const { data: userMedia } = useUserDetailsQuery({
     select: (data) => data.userMedia,
   });
-  console.log(userMedia?.length, 'userMedia?.length');
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
@@ -301,44 +300,47 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     });
   };
 
-  const addInstagramPhotos = async (list: InstagramMediaItem[]) => {
-    const idMap = {} as Map<string, string>;
-    addMultiplePhotos(
-      list.map((item) => {
-        const uuid = Crypto.randomUUID();
-        idMap[item.id] = uuid;
-        return {
-          local: item.media_url,
-          status: 'loading',
-          cloudinary: item.media_url,
-          externalId: item.id,
-          externalSource: 'INSTAGRAM',
-          uuid,
-        };
-      })
-    );
-    setShowUserImages(true);
-    const requests = list.map((item) => {
-      return uploadInstagramImageToCloudinary({
-        item,
+  const addInstagramPhotos = useCallback(
+    async (list: InstagramMediaItem[]) => {
+      const idMap = {} as Map<string, string>;
+      addMultiplePhotos(
+        list.map((item) => {
+          const uuid = Crypto.randomUUID();
+          idMap[item.id] = uuid;
+          return {
+            local: item.media_url,
+            status: 'loading',
+            cloudinary: item.media_url,
+            externalId: item.id,
+            externalSource: 'INSTAGRAM',
+            uuid,
+          };
+        })
+      );
+      setShowUserImages(true);
+      const requests = list.map((item) => {
+        return uploadInstagramImageToCloudinary({
+          item,
+        });
       });
-    });
 
-    const results = await Promise.all(requests);
-    const data = results.map((item) => {
-      return {
-        local: item?.url,
-        status: 'success',
-        cloudinary: item?.url,
-        externalId: item?.item.id,
-        externalSource: 'INSTAGRAM',
-        publicId: item?.publicId,
-        uuid: idMap[item?.item.id ?? ''],
-      } as TransformedData;
-    });
+      const results = await Promise.all(requests);
+      const data = results.map((item) => {
+        return {
+          local: item?.url,
+          status: 'success',
+          cloudinary: item?.url,
+          externalId: item?.item.id,
+          externalSource: 'INSTAGRAM',
+          publicId: item?.publicId,
+          uuid: idMap[item?.item.id ?? ''],
+        } as TransformedData;
+      });
 
-    addMultiplePhotos(data);
-  };
+      addMultiplePhotos(data);
+    },
+    [addMultiplePhotos]
+  );
 
   const increaseProgress = useProfileProgress(
     (state) => state.increaseProgress
@@ -421,6 +423,25 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route.params.incognitoStatus]);
+
+  useEffect(() => {
+    if (userMedia && userMedia.length > 0) {
+      setShowUserImages(true);
+      const photos: TransformedData[] = [];
+      userMedia.map((photo) => {
+        photos.push({
+          local: photo.photoUrl,
+          status: 'success',
+          cloudinary: photo.photoUrl,
+          externalId: photo.externalId,
+          externalSource: photo.externalSource,
+          publicId: photo.publicId,
+          uuid: Crypto.randomUUID(),
+        });
+      });
+      addMultiplePhotos(photos);
+    }
+  }, [addMultiplePhotos, userMedia]);
 
   const isDisabled =
     selectedPhotos.size < 1 || isLoading || isImageUploadLoading;
