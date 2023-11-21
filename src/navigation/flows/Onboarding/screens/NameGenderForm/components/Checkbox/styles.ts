@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
     aspectRatio: 1,
-    borderRadius: dimensions[1],
+    borderRadius: dimensions[1.5],
     height: dimensions[5],
     justifyContent: 'center',
   },

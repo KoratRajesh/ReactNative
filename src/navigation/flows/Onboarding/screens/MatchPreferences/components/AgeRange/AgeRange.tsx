@@ -122,7 +122,7 @@ const AgeRange = ({
           }}
           trackStyle={{
             height: 8,
-            backgroundColor: onboarding ? colors.white : colors.chillGrey4,
+            backgroundColor: onboarding ? colors.white : colors.chillGrey3,
             borderRadius: borderRadii['lg'],
           }}
           onValuesChangeFinish={(values) => {
@@ -135,7 +135,7 @@ const AgeRange = ({
       {!onboarding && togglePreference ? (
         <View style={styles.switchView}>
           <View style={styles.textContainer}>
-            <StyledText variant="b2-m">
+            <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
               See people 2 years either side if i ran out
             </StyledText>
           </View>

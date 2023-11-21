@@ -70,7 +70,10 @@ const PhotoRender = ({
             source={require('@images/incognito/incognito.webp')}
             style={styles.incognitoTitle}
           />
-          <StyledText style={{ flex: 1 }} variant="b2-m">
+          <StyledText
+            style={{ flex: 1, color: colors.onyxBlue }}
+            variant="b2-m"
+          >
             Only visible to people you like or match with
           </StyledText>
         </View>

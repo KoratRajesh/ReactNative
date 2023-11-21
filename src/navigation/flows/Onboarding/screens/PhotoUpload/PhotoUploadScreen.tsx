@@ -6,7 +6,7 @@ import { Image as PickerImage } from 'react-native-image-crop-picker';
 import * as Crypto from 'expo-crypto';
 import crashlytics from '@react-native-firebase/crashlytics';
 import { useCameraPermission } from 'react-native-vision-camera';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { Logger, QueryKeyGenerator, getProfilePicFromCamera } from '@utils';
 
 import {
@@ -545,7 +545,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
           >
             <View style={styles.metaText}>
               <StyledText variant="h3">📷 Add photo with your face</StyledText>
-              <StyledText variant="b2">
+              <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
                 Add at least 1 photo to continue. You can change these later
               </StyledText>
             </View>
