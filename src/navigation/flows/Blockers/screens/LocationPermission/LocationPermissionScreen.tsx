@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
@@ -19,6 +19,7 @@ import { colors, dimensions } from '@foundation';
 
 import type { LocationPermissionButtonProps, Props } from './types';
 import { SafetyBottomSheet } from '@navigation/flows/Common';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const LocationPermissionScreen = ({ onLocationEnable }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -27,6 +28,13 @@ const LocationPermissionScreen = ({ onLocationEnable }: Props) => {
   };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.LocationBlocker,
+      eventName: 'Appeared',
+    });
+  }, []);
 
   return (
     <BottomSheetProvider>
@@ -66,6 +74,10 @@ const LocationPermissionScreen = ({ onLocationEnable }: Props) => {
             }}
             onPress={() => {
               bottomSheetRef.current?.present();
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.LocationBlocker,
+                eventName: 'Location Info Safety',
+              });
             }}
           >
             <StyledText
@@ -98,7 +110,10 @@ const LocationPermissionButton = ({
 
   const enableLocation = async () => {
     setIsLoading(true);
-
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.LocationBlocker,
+      eventName: 'Allow Location Button',
+    });
     try {
       if (onEnable) {
         await onEnable();

@@ -154,4 +154,5 @@ export enum EventEnum {
   RejectedFaceBlocker = 'Rejected Face Blocker',
   CustomEvent = '',
   PreLoginLocationScreen = 'Pre-Login Location Screen',
+  LocationBlocker = 'Location Blocker Screen',
 }
