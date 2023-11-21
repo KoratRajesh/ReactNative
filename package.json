@@ -110,6 +110,7 @@
     "react-native-keyboard-aware-scroll-view": "^0.9.5",
     "react-native-keyboard-controller": "^1.4.1",
     "react-native-mmkv": "2.6.1",
+    "react-native-otp-verify": "^1.1.6",
     "react-native-reanimated": "3.0.0-rc.10",
     "react-native-reanimated-carousel": "^3.4.0",
     "react-native-render-html": "^6.3.4",
