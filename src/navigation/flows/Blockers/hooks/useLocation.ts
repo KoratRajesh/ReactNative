@@ -27,6 +27,7 @@ const useLocation = () => {
     const updateLocationPreference = async () => {
       const status = await LocationManager.getPermissionStatus();
       const isPermissionGranted = status === 'GRANTED';
+      console.log(status);
       setIsEnabled(isPermissionGranted);
 
       if (isPermissionGranted) {

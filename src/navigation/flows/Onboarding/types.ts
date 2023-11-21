@@ -17,6 +17,7 @@ export const OnboardingFlowRoutes = [
   'Schmoozer',
   'RejectedPhotoUpload',
   'CustomerSupportChat',
+  'GenderForm',
 ] as const;
 export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 
@@ -42,4 +43,5 @@ export type OnboardingFlowStackParamList = {
     canChallenge: boolean;
   };
   CustomerSupportChat: undefined;
+  GenderForm: undefined;
 };
