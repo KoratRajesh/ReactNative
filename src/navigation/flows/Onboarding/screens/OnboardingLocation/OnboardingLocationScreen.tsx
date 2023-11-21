@@ -1,12 +1,20 @@
-import { BaseButton, OutlinedText, ScreenFrame, StyledText } from '@components';
+import {
+  BaseButton,
+  BottomSheetProvider,
+  BottomSheetRef,
+  OutlinedText,
+  ScreenFrame,
+  StyledText,
+} from '@components';
 import { colors } from '@foundation';
 import { Logger, truncateDecimal } from '@utils';
 import FastImage from 'react-native-fast-image';
-import { useState } from 'react';
-import { View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
 import type { Props } from './types';
 import { useUserDetailsMutation } from '@hooks';
-import { LocationManager } from '@managers';
+import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
+import { SafetyBottomSheet } from '@navigation/flows/Common';
 
 const OnboardingLocationScreen = ({ navigation }: Props) => {
   const { mutateAsync } = useUserDetailsMutation({
@@ -20,7 +28,13 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
   });
   const [loading, setLoading] = useState(false);
 
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
+
   const onPressAllow = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PreLoginLocationScreen,
+      eventName: 'Allow Location Button',
+    });
     setLoading(true);
     try {
       await LocationManager.requestPermission();
@@ -38,58 +52,90 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
   };
 
   return (
-    <ScreenFrame screenName="Onboarding">
-      <View
-        style={{ paddingTop: 100, paddingHorizontal: 20, gap: 24, flex: 1 }}
-      >
-        <View style={{ gap: 12 }}>
-          <OutlinedText shadowVariant="lg" variant="a1-black">
-            Hi you,
-          </OutlinedText>
-          <StyledText variant="h2">{`Let's check if we're available in your city`}</StyledText>
-        </View>
+    <BottomSheetProvider>
+      <ScreenFrame screenName="Onboarding">
         <View
-          style={{
-            overflow: 'hidden',
-            borderRadius: 20,
-          }}
+          style={{ paddingTop: 100, paddingHorizontal: 20, gap: 24, flex: 1 }}
         >
-          <FastImage
-            resizeMode="contain"
-            source={require('@images/Onboarding/Map.webp')}
-            style={{
-              width: '100%',
-              aspectRatio: 1,
-              backgroundColor: colors.white,
-            }}
-          />
+          <View style={{ gap: 12 }}>
+            <OutlinedText shadowVariant="lg" variant="a1-black">
+              Hi you,
+            </OutlinedText>
+            <StyledText variant="h2">{`Let's check if we're available in your city`}</StyledText>
+          </View>
           <View
             style={{
-              backgroundColor: colors.blueL5,
-              padding: 16,
-              flexDirection: 'row',
-              gap: 8,
-              alignItems: 'center',
+              overflow: 'hidden',
+              borderRadius: 20,
             }}
           >
             <FastImage
-              source={require('@images/location-permission-screen/location.webp')}
-              style={{ aspectRatio: 1, height: 40 }}
+              resizeMode="contain"
+              source={require('@images/Onboarding/Map.webp')}
+              style={{
+                width: '100%',
+                aspectRatio: 1,
+                backgroundColor: colors.white,
+              }}
             />
-            {/* TODO: the count should come from config api, for now it is hard coded. Check before pushing to release */}
-            <StyledText>We’re live in 6 locations in India</StyledText>
+            <View
+              style={{
+                backgroundColor: colors.blueL5,
+                padding: 16,
+                flexDirection: 'row',
+                gap: 8,
+                alignItems: 'center',
+              }}
+            >
+              <FastImage
+                source={require('@images/location-permission-screen/location.webp')}
+                style={{ aspectRatio: 1, height: 40 }}
+              />
+              {/* TODO: the count should come from config api, for now it is hard coded. Check before pushing to release */}
+              <StyledText>We’re live in 6 locations in India</StyledText>
+            </View>
           </View>
         </View>
-      </View>
-      <View style={{ paddingBottom: 32, paddingHorizontal: 20 }}>
-        <BaseButton
-          isDisabled={loading}
-          isLoading={loading}
-          label="Allow Location"
-          onPress={onPressAllow}
+        <SafetyBottomSheet
+          ref={bottomSheetRef}
+          body="We use your location to show you potential matches in your area. Users who match with you can only see the city you live in."
+          title="How do we use location information?"
+          onClose={() => {
+            bottomSheetRef.current?.dismiss();
+          }}
         />
-      </View>
-    </ScreenFrame>
+        <View style={{ paddingBottom: 24, paddingHorizontal: 20, gap: 16 }}>
+          <BaseButton
+            isDisabled={loading}
+            isLoading={loading}
+            label="Allow Location"
+            onPress={onPressAllow}
+          />
+          <Pressable
+            style={{
+              position: 'absolute',
+              alignSelf: 'center',
+            }}
+            onPress={() => {
+              bottomSheetRef.current?.present();
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.PreLoginLocationScreen,
+                eventName: 'Location Info Safety',
+              });
+            }}
+          >
+            <StyledText
+              variant="b2-m"
+              style={{
+                color: colors.blueTypo,
+              }}
+            >
+              How do we use location information?
+            </StyledText>
+          </Pressable>
+        </View>
+      </ScreenFrame>
+    </BottomSheetProvider>
   );
 };
 

@@ -1,0 +1,174 @@
+import {
+  ArrowIcon,
+  CrossIcon,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
+import { colors, dimensions } from '@foundation';
+import { FlatList, Pressable, View } from 'react-native';
+import * as MediaLibrary from 'expo-media-library';
+import { useEffect, useState } from 'react';
+import FastImage from 'react-native-fast-image';
+import styles from './styles';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+const AlbumPickerScreen = () => {
+  const [albums, setAlbums] = useState(
+    [] as {
+      albumId?: string;
+      albumAsset: string;
+      albumName: string;
+      count: number;
+    }[]
+  );
+  const { bottom, top } = useSafeAreaInsets();
+  const wrapperStyle = {
+    paddingBottom: Math.max(dimensions[10], bottom),
+    paddingTop: Math.max(top, dimensions[14]),
+  };
+  const route = useRoute();
+  const navigation = useNavigation();
+  const onSelectAlbum = route.params!['onSelectAlbum'];
+  const getAlbums = async () => {
+    const { assets, totalCount } = await MediaLibrary.getAssetsAsync();
+    const getAssetUri = await MediaLibrary.getAssetInfoAsync(assets[0]);
+    setAlbums((prev) => {
+      return [
+        {
+          albumAsset: assets.length > 0 ? getAssetUri.localUri ?? '' : '',
+          albumId: 'Recents',
+          albumName: 'Recents',
+          count: totalCount,
+        },
+        ...prev,
+      ];
+    });
+    MediaLibrary.getAlbumsAsync().then(async (val) => {
+      for (const album of val) {
+        const a = await MediaLibrary.getAssetsAsync({
+          first: 1,
+          album,
+        });
+        if (a.assets.length === 0) {
+          continue;
+        }
+        const getAssetUri = await MediaLibrary.getAssetInfoAsync(a.assets[0]);
+        setAlbums((prev) => {
+          return [
+            ...prev,
+            {
+              albumAsset: a.assets.length > 0 ? getAssetUri.localUri ?? '' : '',
+              albumId: album.id,
+              albumName: album.title,
+              count: album.assetCount,
+            },
+          ];
+        });
+      }
+    });
+  };
+
+  useEffect(() => {
+    getAlbums();
+  }, []);
+
+  return (
+    <View
+      style={[
+        {
+          flex: 1,
+          backgroundColor: colors.black,
+          gap: dimensions[4],
+          paddingHorizontal: 20,
+        },
+        wrapperStyle,
+      ]}
+    >
+      <View style={styles.header}>
+        <TopNavIconButton
+          colorScheme="white"
+          icon={<CrossIcon color={colors.tfBlue} size={dimensions[4]} />}
+          size="md"
+          onPress={() => {
+            navigation.goBack();
+          }}
+        />
+        <StyledText
+          variant="h3"
+          style={{
+            color: colors.flashWhiteExtraLight,
+          }}
+        >
+          Select albums
+        </StyledText>
+      </View>
+      <FlatList
+        data={albums}
+        ItemSeparatorComponent={() => (
+          <View
+            style={{
+              height: 20,
+            }}
+          />
+        )}
+        renderItem={({ item }) => {
+          return (
+            <Pressable
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: dimensions[4],
+              }}
+              onPress={() => {
+                onSelectAlbum(item.albumId, item.albumName);
+                navigation.goBack();
+              }}
+            >
+              <FastImage
+                source={{
+                  uri: item.albumAsset,
+                }}
+                style={{
+                  height: 72,
+                  width: 72,
+                  borderRadius: 8,
+                }}
+              />
+              <View
+                style={{
+                  flexDirection: 'row',
+                  flex: 1,
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
+              >
+                <View>
+                  <StyledText
+                    variant="h4"
+                    style={{
+                      color: colors.white,
+                    }}
+                  >
+                    {item.albumName}
+                  </StyledText>
+                  <StyledText
+                    variant="b2-m"
+                    style={{
+                      color: colors.onyx,
+                    }}
+                  >
+                    {item.count}
+                  </StyledText>
+                </View>
+
+                <ArrowIcon color={colors.tidalGreen} size={12} />
+              </View>
+            </Pressable>
+          );
+        }}
+      />
+    </View>
+  );
+};
+
+export default AlbumPickerScreen;

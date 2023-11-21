@@ -29,7 +29,15 @@ type ChatroomInterventionData = {
   multiplePhotos?: string[];
 };
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
-
+const removeDups = (names) => {
+  const unique = {};
+  names.forEach((i) => {
+    if (!unique[i]) {
+      unique[i] = true;
+    }
+  });
+  return Object.keys(unique);
+};
 type NavigationProp = NavProps['navigation'];
 const FriendChatroomModal = ({
   data,
@@ -42,11 +50,11 @@ const FriendChatroomModal = ({
   const hasBoth = data.friendsCount > 0 && data.matchCount > 0;
   const hasFriends = data.matchCount === 0;
   const hasMatches = data.friendsCount === 0;
-  const photos = data.multiplePhotos;
+  const photos = removeDups(data.multiplePhotos ?? []);
 
   const labelText = isMultiple
     ? hasBoth
-      ? `${data.friendsCount + data.friendsCount} new people.`
+      ? `${data.friendsCount + data.matchCount} new people.`
       : hasFriends
       ? `${data.friendsCount} new friends.`
       : `${data.matchCount} new people`
@@ -60,7 +68,7 @@ const FriendChatroomModal = ({
         backgroundColor: colors.black + convertBase100ToHex(60),
       }}
       onPress={() => {
-        // onDismiss();
+        onDismiss();
       }}
     >
       <View
@@ -86,18 +94,18 @@ const FriendChatroomModal = ({
           <FastImage
             style={styles.userImage}
             source={{
-              uri: !isMultiple ? data.otherMeta?.otherUserUrl : photos![0],
+              uri: !isMultiple ? data.otherMeta?.otherUserUrl : photos[0],
             }}
           />
           {isMultiple ? (
             <FastImage
               style={[styles.userImage, { right: 16 }]}
               source={{
-                uri: photos![1],
+                uri: photos.length > 1 ? photos[1] : '',
               }}
             />
           ) : null}
-          <Show when={data.friendsCount + data.friendsCount > 2}>
+          <Show when={data.friendsCount + data.matchCount > 2}>
             <View
               style={{
                 borderRadius: 30,
@@ -118,7 +126,7 @@ const FriendChatroomModal = ({
                   alignSelf: 'center',
                 }}
               >
-                +{data.friendsCount + data.friendsCount - 2}
+                +{data.friendsCount + data.matchCount - 2}
               </StyledText>
             </View>
           </Show>

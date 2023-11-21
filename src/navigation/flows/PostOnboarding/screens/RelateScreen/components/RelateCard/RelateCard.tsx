@@ -67,7 +67,7 @@ const RelateCard = ({ memeInfo, onSharePress }: Props) => {
 
       <View style={styles.innerWrapper}>
         <StyledText style={{ color: colors.blueTypo }} variant="h3">
-          Flaunt your vibe and make ‘em laugh
+          Share with others who will relate too
         </StyledText>
         <View style={{ gap: 12 }}>
           <AvatarList onSharePress={onSharePress} />

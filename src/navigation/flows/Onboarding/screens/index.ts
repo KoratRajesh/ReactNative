@@ -19,5 +19,6 @@ export { default as CustomerSupportChat } from './CustomerSupportChat';
 export { default as InstagramPhotosScreen } from './InstagramPhotosScreen';
 export { default as IncognitoScreen } from './Incognito';
 
+export { default as GenderFormScreen } from './GenderForm';
 export * from './NameGenderForm';
 export * from './AgeForm';

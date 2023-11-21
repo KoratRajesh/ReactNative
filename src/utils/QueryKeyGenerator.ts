@@ -32,6 +32,7 @@ const QueryKeyGenerator = {
   VerificationPose: () => ['verification', 'pose'],
   InstagramMedia: () => ['instagram', 'media'],
 
+  AlbumMedia: (albumName: string) => ['album', 'media', albumName],
   // User profile data sources
   ArtistSearch: (searchTerm: string) => ['profile', 'artistList', searchTerm],
   ArtistSearchToken: () => ['profile', 'artistToken'],

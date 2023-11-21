@@ -20,6 +20,8 @@ import { Chatroom } from '@db';
 import { Q } from '@nozbe/watermelondb';
 import withObservables from '@nozbe/with-observables';
 
+const MS_IN_HOUR = 3600000;
+const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
 const NewMatchesSection = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
   const { refetch } = useChatListQuery({
@@ -68,8 +70,12 @@ const ChatListObserver = withObservables(
     navigation;
   }) => {
     const isEmpty = chatrooms ? chatrooms.length === 0 : true;
-
-    const sortedList = chatrooms.sort((a, b) => {
+    const filteredList = chatrooms.filter((c: Chatroom) => {
+      const createdOn = JSON.parse(c.chatroom).createdOn;
+      const msLeft = createdOn + MS_IN_TWO_DAYS - Date.now();
+      return msLeft > 0;
+    });
+    const sortedList = filteredList.sort((a, b) => {
       const firstChatroom = a as Chatroom;
       const secondChatroom = b as Chatroom;
 

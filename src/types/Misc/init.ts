@@ -26,6 +26,7 @@ interface Init_Raw {
   tags_for_report_flow: { tag_name: string }[];
   is_spotify_connect_enabled: boolean;
   is_movie_tv_music_enabled_in_onboarding: boolean;
+  is_read_receipt_feature_enabled: boolean;
   suggested_interests: {
     artists: ArtistRaw[];
     watchlist: WatchlistItemRaw[];

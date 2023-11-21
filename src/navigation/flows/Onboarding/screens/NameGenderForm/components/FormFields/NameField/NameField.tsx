@@ -21,10 +21,11 @@ import Checkbox from '../../Checkbox';
 import { AnalyticsManager, EventEnum } from '@managers';
 interface NameFieldProps extends Props {
   onSubmit?: () => void;
+  onChange: (val: string) => void;
 }
 
 const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
-  ({ defaultValue = '', onSubmit }, ref) => {
+  ({ defaultValue = '', onSubmit, onChange }, ref) => {
     const [name, setName] = useState(defaultValue);
     const { data: userDetails } = useUserDetailsQuery();
     const [isInvalid, setIsInvalid] = useState(false);
@@ -35,13 +36,14 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
       const firebaseUser = auth().currentUser;
       if (userDetails) {
         setName(userDetails.fullFirstName);
+        onChange(userDetails.firstName);
       }
       if (firebaseUser) {
         if (firebaseUser && firebaseUser.displayName) {
           setName(firebaseUser.displayName.split(' ')[0]);
         }
       }
-    }, [userDetails]);
+    }, [onChange, userDetails]);
 
     const isValidName = useCallback(() => {
       // const regex = /^[a-zA-Z]+(([',.-][a-zA-Z])?[a-zA-Z]*)*$/;
@@ -107,7 +109,7 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
       let newText = removeEmojis(newName);
       newText = removeSpecialCharactersAndNumbers(newText);
       setName(newText);
-
+      onChange(newText);
       if (isInvalid) {
         setIsInvalid(false);
       }

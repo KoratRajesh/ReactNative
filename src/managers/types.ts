@@ -159,4 +159,6 @@ export enum EventEnum {
   SchmoozedYouAutoOpen = 'Schmoozed You Auto Open',
   RejectedFaceBlocker = 'Rejected Face Blocker',
   CustomEvent = '',
+  PreLoginLocationScreen = 'Pre-Login Location Screen',
+  LocationBlocker = 'Location Blocker Screen',
 }

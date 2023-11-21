@@ -10,13 +10,13 @@ import styles from './styles';
 import { colors, gridSystem } from '@foundation';
 
 import type { Props } from './types';
-import { useDatabase } from '@providers';
+import { useDatabase, useQueryClient } from '@providers';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Q } from '@nozbe/watermelondb';
 import { Message as DBMessage } from '@db';
 
-import { Message as ChatMessage } from '@types';
-import { getIsOnSameDay } from '@utils';
+import { InitData, Message as ChatMessage } from '@types';
+import { getIsOnSameDay, QueryKeyGenerator } from '@utils';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
@@ -32,6 +32,12 @@ const MessageList = ({
     chatRoomId,
     mediaPreviewWidth: MESSAGE_BUBBLE_WIDTH,
   });
+
+  const queryClient = useQueryClient();
+
+  const configData = queryClient.getQueryData<InitData>(
+    QueryKeyGenerator.InitData()
+  );
 
   const messagesList = data?.pages.flat(1) ?? [];
   const [isLoadingFromDB, setIsLoadingFromDB] = useState(false);
@@ -175,7 +181,8 @@ const MessageList = ({
             message.type != 'dateStamp' &&
             lastReadTime > message.createdAt &&
             message.senderId === selfId &&
-            !markedSeenRef.current
+            !markedSeenRef.current &&
+            (configData?.isReadReceiptFeatureEnabled ?? false)
           ) {
             message.showSeen = true;
             markedSeenRef.current = true;
@@ -184,7 +191,8 @@ const MessageList = ({
           if (
             message.type != 'dateStamp' &&
             message.senderId === selfId &&
-            !markedSeenRef.current
+            !markedSeenRef.current &&
+            (configData?.isReadReceiptFeatureEnabled ?? false)
           ) {
             const time = message.createdAt;
 
@@ -224,7 +232,7 @@ const MessageList = ({
       setChatMessages(parsedMessages);
       setIsLoadingFromDB(false);
     },
-    [chatroom?.createdOn, lastReadTime, selfId]
+    [chatroom?.createdOn, lastReadTime, selfId, configData]
   );
   useEffect(() => {
     setIsLoadingFromDB(true);
