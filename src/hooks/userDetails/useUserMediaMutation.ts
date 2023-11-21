@@ -32,7 +32,6 @@ const useUserMediaMutation = ({ onError, ...options }: Options) => {
       });
     },
     onMutate: ({ userMedia }) => {
-      console.log(userMedia);
       queryClient.setQueryData(
         QueryKeyGenerator.SelfUser(),
         (prev: UserProfile) => {

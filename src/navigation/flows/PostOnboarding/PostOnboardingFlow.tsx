@@ -341,7 +341,6 @@ const PostOnboardingFlow = () => {
           if (!routes || routes.length == 0) return;
           schmoozedYouToastCountRef.current += 1;
           const route = routes[routes.length - 1];
-          console.log(route.name);
           if (
             !(route.name === 'Home' && route.state?.index == 1) &&
             !notShowSuccessToast.includes(route.name)

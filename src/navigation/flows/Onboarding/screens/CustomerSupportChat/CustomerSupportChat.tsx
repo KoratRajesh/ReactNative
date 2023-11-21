@@ -42,7 +42,6 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
   };
 
   const { data: chatRoomId } = useCSChatRoomIdQuery();
-  console.log(chatRoomId);
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>

@@ -54,7 +54,6 @@ const uploadUserMedia = async ({
 };
 
 const challengeProfilePhoto = async ({ authToken }) => {
-  console.log('challenge');
   const response = await fetcher<{ data: { success: boolean } }>(
     `${BASE_URL}/challenge/face-review`,
     {

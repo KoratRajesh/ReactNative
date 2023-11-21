@@ -163,7 +163,6 @@ const InstagramPhotosScreen = ({
             onEndReachedThreshold={0.8}
             onEndReached={() => {
               if (!isFetching && hasNextPage) {
-                console.log('fetching');
                 fetchNextPage();
               }
             }}

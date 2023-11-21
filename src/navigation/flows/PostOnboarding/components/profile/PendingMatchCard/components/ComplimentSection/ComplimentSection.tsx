@@ -21,7 +21,6 @@ export const textMap = {
 const ComplimentSection = ({ section, borderRadius, variant }: Props) => {
   const handleComplimentPress = useContext(ComplimentSectionContext);
   const onPressCompliment = () => {
-    console.log('Compliment', textMap[section]);
     handleComplimentPress(section);
   };
 

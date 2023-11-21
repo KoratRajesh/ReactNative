@@ -75,12 +75,10 @@ const RenderCard = ({
     });
     onPressPlusBotton();
   };
+  const onClick = photoData.status === 'success' ? editImage : onPressPlus;
 
   return (
-    <Pressable
-      style={[styles.card, styles.nonEmptyCard]}
-      onPress={!photoData.cloudinary ? onPressPlusBotton : null}
-    >
+    <Pressable style={[styles.card, styles.nonEmptyCard]} onPress={onClick}>
       <FastImage
         style={styles.image}
         source={{
