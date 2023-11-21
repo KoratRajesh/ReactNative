@@ -113,7 +113,6 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
           />
           <Pressable
             style={{
-              position: 'absolute',
               alignSelf: 'center',
             }}
             onPress={() => {
