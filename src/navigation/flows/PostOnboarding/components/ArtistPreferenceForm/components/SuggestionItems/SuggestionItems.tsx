@@ -55,7 +55,7 @@ const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
             variant="c1-m"
             style={{
               textAlign: 'center',
-              marginTop: 3,
+              marginTop: 8,
             }}
           >
             {item.name}

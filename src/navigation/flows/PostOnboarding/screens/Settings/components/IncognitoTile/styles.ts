@@ -4,10 +4,10 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   image: { aspectRatio: 0.89, height: dimensions[9] },
   switch: { alignSelf: 'center' },
-  textView: { flex: 1 },
+  textView: { flex: 1, gap: dimensions[1] },
   wrapper: {
     backgroundColor: colors.white,
-    borderRadius: dimensions[3],
+    borderRadius: dimensions[4],
     flexDirection: 'row',
     gap: dimensions[3],
     paddingHorizontal: dimensions[4],

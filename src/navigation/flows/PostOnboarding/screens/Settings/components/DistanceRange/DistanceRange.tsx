@@ -10,6 +10,7 @@ import { useToast } from '@providers';
 import { debounce } from '@utils';
 
 import styles from './styles';
+import { colors } from '@foundation';
 
 const MIN_DIST: number = Constants.expoConfig?.extra?.userMinMatchDistance;
 const MAX_DIST: number = Constants.expoConfig?.extra?.userMaxMatchDistance;
@@ -94,7 +95,7 @@ const DistanceSwitch = () => {
   return (
     <View style={styles.switchView}>
       <View style={styles.textContainer}>
-        <StyledText variant="b2-m">
+        <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
           See people slightly further away if I run out
         </StyledText>
       </View>

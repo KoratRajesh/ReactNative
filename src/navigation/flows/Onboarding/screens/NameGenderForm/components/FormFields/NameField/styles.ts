@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
   },
-  wrapper: { gap: dimensions[3] },
+  wrapper: { gap: dimensions[4] },
 });
 
 export default styles;

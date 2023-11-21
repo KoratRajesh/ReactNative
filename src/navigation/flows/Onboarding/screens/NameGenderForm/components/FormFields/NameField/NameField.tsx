@@ -3,6 +3,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useRef,
   useState,
 } from 'react';
 import { Platform, View } from 'react-native';
@@ -32,10 +33,15 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
     const [invalidFeedbackText, setInvalidFeedbackText] = useState('');
     const [showFeedbackText, setShowFeedbackText] = useState(false);
     const [isCheckboxSelected, setIsCheckboxSelected] = useState(false);
+    const firstTimeRef = useRef(true);
     useEffect(() => {
       const firebaseUser = auth().currentUser;
       if (userDetails) {
-        setName(userDetails.fullFirstName);
+        if (firstTimeRef.current) {
+          firstTimeRef.current = false;
+          setName(userDetails.fullFirstName);
+          setIsCheckboxSelected(userDetails.isNameHidden);
+        }
         onChange(userDetails.firstName);
       }
       if (firebaseUser) {
