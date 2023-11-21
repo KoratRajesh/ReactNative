@@ -129,7 +129,7 @@ const getUserDataFromStorage = () => {
     // Fields saved in storage
     dob: new Date(),
     firstName: '',
-    originalName: '',
+    fullFirstName: '',
     gender: 'Non-Binary',
     hasExpandedMatchesBracket: false,
     hasMatchesSlightlyAway: false,

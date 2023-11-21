@@ -41,18 +41,6 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
         end = start + 4;
       }
     }
-    // Calculate the new min and max age values
-    // let newMinAge = calculatedAge - 2;
-    // let newMaxAge = calculatedAge + 2;
-
-    // // If the new min or max age is outside the initial range, set it to the initial value
-    // if (newMinAge < MIN_AGE) {
-    //   newMinAge = MIN_AGE;
-    // }
-    // if (newMaxAge > MAX_AGE) {
-    //   newMaxAge = MAX_AGE;
-    // }
-
     return [start, end] as AgeProp;
   }, []);
 

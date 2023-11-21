@@ -116,6 +116,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   user_login_method: string;
   dob_ts: string;
   id: number;
+  full_first_name: string;
   is_complete: boolean;
   is_deleted: boolean;
   is_gte_match_distance_allowed: boolean;
