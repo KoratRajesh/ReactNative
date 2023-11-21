@@ -39,7 +39,7 @@ const useBookmarkQuery = () => {
     },
     keepPreviousData: true,
     enabled: isSignedIn,
-    staleTime: Infinity,
+    // staleTime: Infinity,
     cacheTime: Infinity,
     refetchOnReconnect: false,
     refetchOnWindowFocus: 'always',
