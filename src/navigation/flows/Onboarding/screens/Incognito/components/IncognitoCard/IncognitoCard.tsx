@@ -18,7 +18,7 @@ const IncognitoCard = ({ onPressIncognito }: Props) => {
           Try Incognito mode
         </StyledText>
         <StyledText style={styles.centeredText}>
-          Be seen only by people you like in Incognito mode
+          People will see your photo and profile ONLY if you like them
         </StyledText>
       </View>
       <View style={styles.metaView}>
@@ -29,7 +29,7 @@ const IncognitoCard = ({ onPressIncognito }: Props) => {
           />
         </View>
         <StyledText style={styles.metaText} variant="b2-m">
-          No one can see your profile before you like them
+          No one can see your profile first
         </StyledText>
       </View>
       <View style={styles.buttonView}>

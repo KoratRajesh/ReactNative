@@ -29,7 +29,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Easing } from 'react-native-reanimated';
 import { addScreenshotListener } from 'react-native-detector';
 import DeleteMemeModal from '@components/oasis/Modal/DeleteMemeModal';
-import { ReactNativeZoomableView } from '@openspacelabs/react-native-zoomable-view';
 import { AnalyticsManager } from '@managers';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
@@ -219,18 +218,11 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
               </Pressable>
             }
           >
-            <ReactNativeZoomableView
-              contentHeight={300}
-              contentWidth={400}
-              maxZoom={30}
-              minZoom={1}
-            >
-              <FastImage
-                resizeMode="contain"
-                source={{ uri: url }}
-                style={{ width: '100%', height: '100%' }}
-              />
-            </ReactNativeZoomableView>
+            <FastImage
+              resizeMode="contain"
+              source={{ uri: url }}
+              style={{ width: '100%', height: '100%' }}
+            />
           </Show>
           <View style={{ alignItems: 'center', marginTop: 44 }}>
             <Show when={id !== 0}>

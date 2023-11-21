@@ -21,6 +21,7 @@ const styles = StyleSheet.create({
   },
   incognitoTitle: { height: 32, width: 28 },
   incognitoView: {
+    alignItems: 'center',
     backgroundColor: colors.paleBlue,
     borderRadius: 12,
     flexDirection: 'row',

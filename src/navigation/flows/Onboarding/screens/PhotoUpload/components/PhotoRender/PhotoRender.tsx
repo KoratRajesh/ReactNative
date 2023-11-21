@@ -71,7 +71,7 @@ const PhotoRender = ({
             style={styles.incognitoTitle}
           />
           <StyledText style={{ flex: 1 }} variant="b2-m">
-            Only visible to people you like or matched with.
+            Only visible to people you like or match with
           </StyledText>
         </View>
       </Show>

@@ -159,10 +159,10 @@ const RejectedPhotoBlocker = ({
             }}
           >
             {incognitoStatus
-              ? 'Please upload a photo of your face to browse incognito'
+              ? 'Even to browse incognito, you need to add a real photo'
               : user?.userMedia.length === 1
-              ? 'Your photo doesn’t follow Schmooze Guidelines'
-              : `Your photos don't follow Schmooze Guidelines`}
+              ? 'Schmooze AI detected that your photo is not human!'
+              : 'Schmooze AI detected that your photos are not human!'}
           </StyledText>
           <StyledText
             variant="b1-m"
@@ -171,8 +171,8 @@ const RejectedPhotoBlocker = ({
             }}
           >
             {incognitoStatus
-              ? 'Browsing incognito ensures that your photo is seen only by people you like. No one can see your profile first.'
-              : `Upload a photo showing your face to get matches. And help us keep Schmooze safe & authentic :)`}
+              ? 'When you’re incognito, others can see your photo and profile ONLY if you like them first'
+              : 'Upload a photo with your face to get matches. It is essential to ensure a safe & genuine dating experience :)'}
           </StyledText>
           <View
             style={{
