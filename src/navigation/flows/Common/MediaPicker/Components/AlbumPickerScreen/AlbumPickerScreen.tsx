@@ -1,4 +1,9 @@
-import { CrossIcon, StyledText, TopNavIconButton } from '@components';
+import {
+  ArrowIcon,
+  CrossIcon,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
 import { colors, dimensions } from '@foundation';
 import { FlatList, Pressable, View } from 'react-native';
 import * as MediaLibrary from 'expo-media-library';
@@ -31,7 +36,7 @@ const AlbumPickerScreen = () => {
       return [
         {
           albumAsset: assets.length > 0 ? getAssetUri.localUri ?? '' : '',
-          albumId: undefined,
+          albumId: 'Recents',
           albumName: 'Recents',
           count: totalCount,
         },
@@ -73,6 +78,8 @@ const AlbumPickerScreen = () => {
         {
           flex: 1,
           backgroundColor: colors.black,
+          gap: dimensions[4],
+          paddingHorizontal: 20,
         },
         wrapperStyle,
       ]}
@@ -80,7 +87,7 @@ const AlbumPickerScreen = () => {
       <View style={styles.header}>
         <TopNavIconButton
           colorScheme="white"
-          icon={<CrossIcon color={colors.fernGreen} size={dimensions[4]} />}
+          icon={<CrossIcon color={colors.tfBlue} size={dimensions[4]} />}
           size="md"
           onPress={() => {
             navigation.goBack();
@@ -100,7 +107,7 @@ const AlbumPickerScreen = () => {
         ItemSeparatorComponent={() => (
           <View
             style={{
-              height: 12,
+              height: 20,
             }}
           />
         )}
@@ -124,25 +131,37 @@ const AlbumPickerScreen = () => {
                 style={{
                   height: 72,
                   width: 72,
+                  borderRadius: 8,
                 }}
               />
-              <View>
-                <StyledText
-                  variant="h4"
-                  style={{
-                    color: colors.white,
-                  }}
-                >
-                  {item.albumName}
-                </StyledText>
-                <StyledText
-                  variant="b2-m"
-                  style={{
-                    color: colors.onyx,
-                  }}
-                >
-                  {item.count}
-                </StyledText>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  flex: 1,
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
+              >
+                <View>
+                  <StyledText
+                    variant="h4"
+                    style={{
+                      color: colors.white,
+                    }}
+                  >
+                    {item.albumName}
+                  </StyledText>
+                  <StyledText
+                    variant="b2-m"
+                    style={{
+                      color: colors.onyx,
+                    }}
+                  >
+                    {item.count}
+                  </StyledText>
+                </View>
+
+                <ArrowIcon color={colors.tidalGreen} size={12} />
               </View>
             </Pressable>
           );

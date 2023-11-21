@@ -131,6 +131,7 @@ const MediaPicker = () => {
   const memoChild = useMemo(
     () => (
       <CropperComponent
+        gridColor={'#3f4141'}
         height={HEIGHT}
         initialScale={!selectedItem ? 1 : selectedItem.scale ?? 1}
         initialX={selectedItem ? selectedItem.translateX : 0}
@@ -197,10 +198,8 @@ const MediaPicker = () => {
             <View style={styles.header}>
               <TopNavIconButton
                 colorScheme="white"
+                icon={<CrossIcon color={colors.tfBlue} size={dimensions[4]} />}
                 size="md"
-                icon={
-                  <CrossIcon color={colors.fernGreen} size={dimensions[4]} />
-                }
                 onPress={() => {
                   navigation.goBack();
                 }}
@@ -213,34 +212,44 @@ const MediaPicker = () => {
               >
                 Select Photos
               </StyledText>
-              <Show when={selectedItems.length > 0}>
-                <Pressable
+
+              <Pressable
+                style={{
+                  right: 20,
+                  position: 'absolute',
+                  flexDirection: 'row',
+                  gap: dimensions[1],
+                  alignItems: 'center',
+                }}
+                onPress={async () => {
+                  if (selectedItems.length === 0) return;
+                  const urls = selectedItems.map((item) => item.croppedURI);
+
+                  const filter = urls.filter((s) => !!s);
+
+                  onSelectImages([...filter]);
+                  navigation.goBack();
+                }}
+              >
+                <StyledText
                   style={{
-                    right: 20,
-                    position: 'absolute',
-                    flexDirection: 'row',
-                    gap: dimensions[1],
-                    alignItems: 'center',
-                  }}
-                  onPress={async () => {
-                    const urls = selectedItems.map((item) => item.croppedURI);
-
-                    const filter = urls.filter((s) => !!s);
-
-                    onSelectImages([...filter]);
-                    navigation.goBack();
+                    color:
+                      selectedItems.length > 0
+                        ? colors.tidalGreen
+                        : colors.onyxBlue,
                   }}
                 >
-                  <StyledText
-                    style={{
-                      color: colors.tidalGreen,
-                    }}
-                  >
-                    Save
-                  </StyledText>
-                  <ForwardIcon color={colors.tidalGreen} />
-                </Pressable>
-              </Show>
+                  Save
+                </StyledText>
+                <ForwardIcon
+                  size={12}
+                  color={
+                    selectedItems.length > 0
+                      ? colors.tidalGreen
+                      : colors.onyxBlue
+                  }
+                />
+              </Pressable>
             </View>
             <View
               style={{

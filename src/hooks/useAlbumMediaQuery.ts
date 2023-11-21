@@ -30,6 +30,7 @@ const useAlbumMediaQuery = ({ album }: { album: string }) => {
         album: album === 'Recents' ? undefined : album,
         mediaType: 'photo',
         after: pageParam,
+        sortBy: 'creationTime',
       });
       const list = [] as GalleryMediaItem[];
       for (const a of data.assets) {

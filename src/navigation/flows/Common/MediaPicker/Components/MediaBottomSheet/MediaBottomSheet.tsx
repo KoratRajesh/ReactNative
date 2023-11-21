@@ -50,6 +50,62 @@ const Component = ({
           height: width,
         }}
       />
+
+      <View
+        style={{
+          flex: 1,
+          position: 'absolute',
+          top: 0,
+          bottom: 0,
+          left: 0,
+          right: 0,
+          backgroundColor: currentlySelected
+            ? colors.black + convertBase100ToHex(40)
+            : colors.transparent,
+        }}
+      >
+        <View
+          style={{
+            backgroundColor: !isSelected ? colors.black : colors.tidalGreen,
+            width: !isSelected ? 0.4 : 2,
+            height: Dimensions.get('screen').width / 4,
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            bottom: 0,
+          }}
+        />
+        <View
+          style={{
+            backgroundColor: !isSelected ? colors.black : colors.tidalGreen,
+            width: !isSelected ? 0.4 : 2,
+            height: '100%',
+            position: 'absolute',
+            right: 0,
+            top: 0,
+            bottom: 0,
+          }}
+        />
+        <View
+          style={{
+            backgroundColor: !isSelected ? colors.black : colors.tidalGreen,
+            height: !isSelected ? 0.4 : 2,
+            width: '100%',
+            position: 'absolute',
+            top: 0,
+          }}
+        />
+        <View
+          style={{
+            backgroundColor: !isSelected ? colors.black : colors.tidalGreen,
+            height: !isSelected ? 0.4 : 2,
+            width: '100%',
+            position: 'absolute',
+            bottom: 0,
+          }}
+        />
+      </View>
+
       <Show
         when={!isSelected}
         fallback={
@@ -74,6 +130,7 @@ const Component = ({
               style={{
                 position: 'absolute',
                 alignSelf: 'center',
+                top: 2,
               }}
             >
               {selectedIndex + 1}
@@ -94,60 +151,6 @@ const Component = ({
           }}
         />
       </Show>
-      <Show when={currentlySelected}>
-        <View
-          style={{
-            flex: 1,
-            position: 'absolute',
-            top: 0,
-            bottom: 0,
-            left: 0,
-            right: 0,
-            backgroundColor: currentlySelected
-              ? colors.black + convertBase100ToHex(40)
-              : colors.transparent,
-          }}
-        >
-          <View
-            style={{
-              backgroundColor: colors.tidalGreen,
-              width: 1.6,
-              height: Dimensions.get('screen').width / 4,
-              position: 'absolute',
-              left: 0,
-              top: 0,
-              bottom: 0,
-            }}
-          />
-          <View
-            style={{
-              backgroundColor: colors.tidalGreen,
-              width: 1.6,
-              height: '100%',
-              position: 'absolute',
-              right: 0,
-            }}
-          />
-          <View
-            style={{
-              backgroundColor: colors.tidalGreen,
-              height: 1.6,
-              width: '100%',
-              position: 'absolute',
-              top: 0,
-            }}
-          />
-          <View
-            style={{
-              backgroundColor: colors.tidalGreen,
-              height: 1.6,
-              width: '100%',
-              position: 'absolute',
-              bottom: 0,
-            }}
-          />
-        </View>
-      </Show>
     </Pressable>
   );
 };
@@ -155,8 +158,7 @@ type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
 type NavigationProp = NavProps['navigation'];
 
-const BACKGROUND_COLOR = '#3E474E';
-
+const COLOR = '#0D476E';
 const MediaBottomSheet = ({
   data,
   fetchMoreItems,
@@ -206,7 +208,7 @@ const MediaBottomSheet = ({
       index,
     };
   }, []);
-  const COLOR = '#0D476E';
+
   return (
     <BottomSheetModal
       ref={bottomSheetModalRef}
@@ -218,19 +220,11 @@ const MediaBottomSheet = ({
       index={0}
       snapPoints={snapPoints}
       backgroundStyle={{
-        backgroundColor: COLOR,
+        backgroundColor: colors.black,
       }}
     >
       <View style={styles.contentContainer}>
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            width: '100%',
-            paddingHorizontal: 12,
-            paddingVertical: 12,
-          }}
-        >
+        <View style={styles.topContainer}>
           <Pressable
             style={{
               flexDirection: 'row',
@@ -257,13 +251,13 @@ const MediaBottomSheet = ({
                 transform: [{ rotate: '90deg' }],
               }}
             >
-              <ArrowIcon color={colors.white} size={16} />
+              <ArrowIcon color={colors.white} size={12} />
             </View>
           </Pressable>
           <View
             style={{
               flexDirection: 'row',
-              gap: 4,
+              gap: 8,
             }}
           >
             <StyledText
@@ -282,6 +276,7 @@ const MediaBottomSheet = ({
             />
           </View>
         </View>
+        <View style={styles.slider} />
         <View
           style={{
             flex: 1,
@@ -290,7 +285,7 @@ const MediaBottomSheet = ({
         >
           <Show fallback={<View />} when={data.length > 0}>
             <FlatList
-              contentContainerStyle={{ backgroundColor: BACKGROUND_COLOR }}
+              contentContainerStyle={{ backgroundColor: colors.black }}
               data={data}
               getItemLayout={getItemLayout}
               keyExtractor={(item) => item.id}
@@ -325,6 +320,25 @@ const styles = StyleSheet.create({
 
     borderTopRightRadius: 16,
     flex: 1,
+  },
+  slider: {
+    backgroundColor: colors.tidalGreen + convertBase100ToHex(40),
+    borderRadius: 14,
+    height: 6,
+    left: Dimensions.get('screen').width / 2 - 22,
+    position: 'absolute',
+    top: 12,
+    width: 44,
+  },
+  topContainer: {
+    backgroundColor: COLOR,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 12,
+    paddingVertical: 16,
+    width: '100%',
   },
 });
 

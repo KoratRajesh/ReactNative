@@ -14,8 +14,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import ImageEditor from '@react-native-community/image-editor';
 import { Props } from './types';
-import { colors } from '@foundation';
-import { convertBase100ToHex } from '@utils';
+
 const InstagramLikeImageCropper = (props: Props) => {
   const {
     image,
@@ -268,21 +267,25 @@ InstagramLikeImageCropper.defaultProps = {
   grid: true,
   gridVerticalNum: 2,
   gridHorizontalNum: 2,
-  gridColor: colors.white + convertBase100ToHex(40),
+  gridColor: '#303131',
   maxScale: 1000,
 };
 export default InstagramLikeImageCropper;
+
+const CROPPER_BACKGROUND_COLOR = '#0f1111';
+
 const styles = StyleSheet.create({
   container: {
+    backgroundColor: CROPPER_BACKGROUND_COLOR,
     borderRadius: 16,
     overflow: 'hidden',
   },
   gridHorz: {
     position: 'absolute',
-    width: 1,
+    width: 0.8,
   },
   gridVert: {
-    height: 1,
+    height: 0.8,
     position: 'absolute',
   },
 });
