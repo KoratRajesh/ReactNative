@@ -15,6 +15,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.blueL5,
     borderRadius: dimensions[4],
     gap: dimensions[5],
+    marginBottom: 56,
     padding: dimensions[6],
   },
 });
