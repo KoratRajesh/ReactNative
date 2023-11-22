@@ -1,7 +1,6 @@
 import { StyleSheet } from 'react-native';
 
 import { colors, dimensions } from '@foundation';
-const TEXT_COLOR = '#0F5E92';
 
 const styles = StyleSheet.create({
   description: {
@@ -14,7 +13,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   distanceRangeWrapper: { gap: dimensions[3] },
-  distanceText: { color: TEXT_COLOR },
+  distanceText: { color: colors.steelBlue },
   radioTileWrapper: { flexDirection: 'row', flex: 1 },
   rangeText: { color: colors.black },
 

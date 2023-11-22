@@ -137,7 +137,7 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
         </View>
         <View style={styles.genderSection}>
           <StyledText style={styles.title} variant="h4">
-            I’m looking for . . .
+            I’m looking for...
           </StyledText>
 
           <GenderList value={selectedGenders} onToggle={toggleGender} />

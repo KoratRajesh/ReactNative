@@ -27,10 +27,15 @@ const AgeRange = ({
         Age Range
       </StyledText>
       <View style={styles.sliderView}>
-        <StyledText
-          style={styles.recommendText}
-          variant="b1-m"
-        >{`Between ${low} and ${high}`}</StyledText>
+        <StyledText style={styles.recommendText} variant="b1-m">
+          Between{' '}
+          <StyledText
+            style={[styles.recommendText, { color: colors.steelBlue }]}
+            variant="b1-m"
+          >
+            {`${low} & ${high}`}
+          </StyledText>
+        </StyledText>
         <MultiSlider
           enableLabel
           enabledOne
@@ -50,8 +55,6 @@ const AgeRange = ({
               twoMarkerLeftPosition,
               oneMarkerValue,
               twoMarkerValue,
-              oneMarkerPressed,
-              twoMarkerPressed,
             } = props;
 
             const width = 40;
@@ -63,7 +66,6 @@ const AgeRange = ({
                       style={[
                         styles.sliderLabel,
                         { left: oneMarkerLeftPosition - width / 2 + 10 },
-                        oneMarkerPressed && styles.markerPressed,
                       ]}
                     >
                       <StyledText style={styles.sliderLabelText}>
@@ -78,7 +80,6 @@ const AgeRange = ({
                       style={[
                         styles.sliderLabel,
                         { left: twoMarkerLeftPosition - width / 2 + 10 },
-                        twoMarkerPressed && styles.markerPressed,
                       ]}
                     >
                       <StyledText style={styles.sliderLabelText}>
