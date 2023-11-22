@@ -157,7 +157,7 @@ missingDimensionStrategy "store", "play"
             signingConfig signingConfigs.release
             android.applicationVariants.all { variant ->
                 variant.outputs.all {
-                    outputFileName = "scm_${versionCode}_${variant.buildType.name}.apk"
+                    outputFileName = "schmooze_${versionName}_${versionCode}.apk"
                 }
             }
             shrinkResources (findProperty('android.enableShrinkResourcesInReleaseBuilds')?.toBoolean() ?: false)
