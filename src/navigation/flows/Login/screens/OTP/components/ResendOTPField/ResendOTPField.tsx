@@ -20,6 +20,15 @@ const ResendOTPField = ({ countryCode, phoneNumber }: Props) => {
 
   useEffect(() => {
     setCountdown(30);
+    const interval = setInterval(() => {
+      setCountdown((currentCount) => {
+        const updatedCount = currentCount - 1;
+        if (updatedCount === 0) {
+          clearInterval(interval);
+        }
+        return updatedCount;
+      });
+    }, 1000);
   }, []);
 
   const resendOTP = async () => {
@@ -40,7 +49,7 @@ const ResendOTPField = ({ countryCode, phoneNumber }: Props) => {
         });
       }, 1000);
       if (countryCode === '+91') {
-        await sendOtp(phoneNumber, true);
+        await sendOtp('91' + phoneNumber, true);
       } else {
         await sendFirebaseOtp({
           countryCode,
