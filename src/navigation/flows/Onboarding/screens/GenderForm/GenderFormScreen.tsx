@@ -73,7 +73,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
         <ProfileProgressBar />
         <View style={styles.metaText}>
           <StyledText variant="h3">⚧️ Select your gender</StyledText>
-          <StyledText variant="b2">
+          <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
             Pick which best describes you, you can update this later
           </StyledText>
         </View>

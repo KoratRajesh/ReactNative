@@ -253,7 +253,7 @@ const RejectedPhotoBlocker = ({
             </View>
           </Show>
         </View>
-        <Show when={!isIncognitoEnabled && !incognitoStatus}>
+        <Show when={!!isIncognitoEnabled && !incognitoStatus}>
           <View style={styles.incognitoText}>
             <TextButton
               colorScheme="blue"

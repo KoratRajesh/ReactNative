@@ -1,15 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  Alert,
-
-  // Keyboard,
-  KeyboardAvoidingView,
-  Platform,
-  View,
-} from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { ArrowIcon, IconButton, ScreenFrame, StyledText } from '@components';
 import { AgeInput, Calendar } from './components';
 import { ProfileProgressBar } from '../../components';
@@ -153,7 +146,9 @@ const AgeFormScreen = ({ navigation }: Props) => {
           <ProfileProgressBar />
           <View style={styles.metaText}>
             <StyledText variant="h3">🎂 When is your birthday</StyledText>
-            <StyledText variant="b2">We use it to show your age</StyledText>
+            <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+              We use it to show your age
+            </StyledText>
           </View>
           <Calendar ageData={ageData} showOnCalendar={showOnCalendar} />
           <AgeInput

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import { ArrowIcon, IconButton, ScreenFrame, StyledText } from '@components';
 import { ProfileProgressBar } from '../../components';
@@ -75,7 +75,7 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
           <ProfileProgressBar />
           <View style={styles.metaText}>
             <StyledText variant="h3">👋🏽 Say who you are</StyledText>
-            <StyledText variant="b2">
+            <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
               Introduce yourself to other schmoozers
             </StyledText>
           </View>

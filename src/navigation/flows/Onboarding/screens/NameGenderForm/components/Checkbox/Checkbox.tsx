@@ -1,14 +1,16 @@
-import { Show } from '@components';
 import { Pressable } from 'react-native';
+
+import { Show } from '@components';
+import { colors, dimensions } from '@foundation';
+
 import { Props } from './types';
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
 
 const Checkbox = ({ onPress, isSelected, icon }: Props) => {
   const selectedStyles = {
-    borderColor: isSelected ? colors.transparent : colors.blueB1,
+    borderColor: isSelected ? colors.transparent : colors.mediumGray,
     borderWidth: isSelected ? 0 : dimensions[1] / 2,
-    backgroundColor: isSelected ? colors.steelBlue : colors.paleBlue,
+    backgroundColor: isSelected ? colors.steelBlue : colors.white,
   };
   return (
     <Pressable style={[styles.wrapper, selectedStyles]} onPress={onPress}>

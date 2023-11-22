@@ -12,6 +12,7 @@ import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { colors } from '@foundation';
 
 const IncognitoTile = () => {
   const [isOffModalVisible, setIsOffModalVisible] = useState(false);
@@ -63,7 +64,7 @@ const IncognitoTile = () => {
         />
         <View style={styles.textView}>
           <StyledText variant="h4">Incognito mode</StyledText>
-          <StyledText variant="b2-m">
+          <StyledText style={{ color: colors.onyx }} variant="b2-m">
             Be seen only by people you like in Incognito mode
           </StyledText>
         </View>
