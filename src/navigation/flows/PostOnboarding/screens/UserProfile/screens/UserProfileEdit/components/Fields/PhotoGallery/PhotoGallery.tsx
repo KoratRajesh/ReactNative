@@ -29,7 +29,7 @@ import { useSelectedGalleryPhotos } from '@navigation/flows/Onboarding/screens/P
 import { TransformedData } from '@navigation/flows/Onboarding/screens/PhotoUpload/types';
 import { getProfilePicFromCamera, Logger, QueryKeyGenerator } from '@utils';
 
-import { UserMedia, UserProfile } from '@types';
+import { InitData, UserMedia, UserProfile } from '@types';
 import { styles } from './styles';
 import { SubmitProps } from './types';
 import { PhotoTile } from './Components';
@@ -457,6 +457,15 @@ const PhotoGallery = () => {
         humanFaceReviewState === 'PARTIAL_HUMAN_FACE' ||
         humanFaceReviewState === 'REJECTED'
       ) {
+        client.setQueryData(
+          QueryKeyGenerator.InitData(),
+          (initData: InitData) => {
+            return {
+              ...initData,
+              isIncognitoEnabled: res.data.is_incognito_enabled,
+            };
+          }
+        );
         client.setQueryData(
           QueryKeyGenerator.SelfUser(),
           (profile: UserProfile) => {
