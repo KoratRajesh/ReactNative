@@ -18,10 +18,20 @@ const AvatarList = ({ onSharePress }: Props) => {
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'both',
   });
+  const { data: friendsList = [] } = useChatListQuery({
+    chatListType: 'friends',
+    chatRoomType: 'both',
+  });
+  const combinedList = useMemo(() => {
+    return [...new Set([...list, ...friendsList])];
+  }, [list, friendsList]);
 
   const profileUrls: string[] = useMemo(() => {
-    const filteredList = list
-      .filter((room) => room.type !== 'OUTREACH')
+    const filteredList = combinedList
+      .filter(
+        (room) =>
+          room.type !== 'OUTREACH' && !(room.invisibleToUserIds?.length ?? 0)
+      )
       .sort((first, second) => {
         const firstRoomTimestamp: number =
           first.lastMessageDetails?.updatedAt ?? first.createdOn;
@@ -38,11 +48,11 @@ const AvatarList = ({ onSharePress }: Props) => {
         const user = room.userList.find((user) => user.userId !== userId);
         return user?.profilePicUrl as string;
       });
-    if (list.length > ITEMS_TO_RENDER) {
+    if (combinedList.length > ITEMS_TO_RENDER) {
       result[ITEMS_TO_RENDER - 1] = 'extra';
     }
     return result;
-  }, [list, userId]);
+  }, [combinedList, userId]);
 
   return (
     <Show when={profileUrls.length > 0}>
@@ -70,8 +80,8 @@ const AvatarList = ({ onSharePress }: Props) => {
                     +
                     {Math.min(
                       9,
-                      list.filter((room) => room.type !== 'OUTREACH').length -
-                        ITEMS_TO_RENDER
+                      combinedList.filter((room) => room.type !== 'OUTREACH')
+                        .length - ITEMS_TO_RENDER
                     )}
                   </StyledText>
                 </View>

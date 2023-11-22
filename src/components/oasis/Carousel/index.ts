@@ -9,5 +9,3 @@ export * from './InteractiveCarousel';
 
 export { default as DynamicCarousel } from './DynamicCarousel';
 export * from './DynamicCarousel';
-
-export { default as SnapCarousel } from './SnapCarousel';

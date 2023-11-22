@@ -247,7 +247,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             }
           />
         </BottomSheet>
-        <Modal transparent visible={isInvoiceModalVisible}>
+        <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
           <PaymentInvoiceModal
             title={invoiceTitle}
             type={type}

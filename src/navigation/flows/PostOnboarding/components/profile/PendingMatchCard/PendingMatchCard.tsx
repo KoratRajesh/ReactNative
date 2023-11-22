@@ -291,7 +291,7 @@ const PendingMatchCard = ({
           onSnoozePress={() => snoozeMatch(true)}
           onSupervibePress={() => superVibeMatch(true)}
         />
-        <Modal transparent visible={isInvoiceModalVisible}>
+        <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
           <PaymentInvoiceModal
             title={invoiceTitle}
             type={type}
