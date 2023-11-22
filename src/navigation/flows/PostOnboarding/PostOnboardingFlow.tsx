@@ -5,8 +5,7 @@ import {
 } from '@react-navigation/native-stack';
 import firestore from '@react-native-firebase/firestore';
 import Toast from 'react-native-toast-message';
-import { setCustomUserId } from 'react-native-clarity';
-import { initialize } from 'react-native-clarity';
+import { initialize, setCustomUserId } from 'react-native-clarity';
 import messaging from '@react-native-firebase/messaging';
 
 import {
@@ -856,6 +855,17 @@ const PostOnboardingFlow = () => {
     },
     [refetchAvailableItems]
   );
+  const resetMessagesDB = useCallback(async () => {
+    const collection = database.get('messages');
+    await database.write(async () => {
+      const allRecords = await collection.query().fetch();
+
+      const deleted = allRecords.map((message) =>
+        message.prepareDestroyPermanently()
+      );
+      database.batch(deleted);
+    });
+  }, [database]);
 
   const onErrorModalClose = (groupType) => {
     navigation.navigate('UserProfile', {
@@ -906,128 +916,127 @@ const PostOnboardingFlow = () => {
       });
     }
   };
-
-  const handleOnMessage = async (
-    message: FirebaseMessagingTypes.RemoteMessage
-  ) => {
-    if (!message.data) return;
-    if (message.data['campaign_code']) {
-      notificationMutate({
-        campaignCode: message.data['campaign_code'],
-        instanceCode: message.data['instance_code'],
-        openBy: 'foreground',
-      });
-    }
-    if (message.data && message.data['check_whitelist_status']) {
-      await refetch();
-      const data = client.getQueryData<UserProfile>(
-        QueryKeyGenerator.SelfUser()
-      );
-
-      if (
-        data?.isWhitelistedUser === null ||
-        data?.isWhitelistedUser === undefined
-      ) {
-        return;
-      }
-      if (!(data?.isWhitelistedUser ?? true)) {
-        navigation.reset({
-          index: 0,
-          routes: [
-            {
-              name: 'Invite',
-            },
-          ],
+  const handleOnMessage = useCallback(
+    async (message: FirebaseMessagingTypes.RemoteMessage) => {
+      if (!message.data) return;
+      if (message.data['campaign_code']) {
+        notificationMutate({
+          campaignCode: message.data['campaign_code'],
+          instanceCode: message.data['instance_code'],
+          openBy: 'foreground',
         });
-      } else {
-        if (!isWhitelistedUser) {
+      }
+      if (message.data && message.data['check_whitelist_status']) {
+        await refetch();
+        const data = client.getQueryData<UserProfile>(
+          QueryKeyGenerator.SelfUser()
+        );
+
+        if (
+          data?.isWhitelistedUser === null ||
+          data?.isWhitelistedUser === undefined
+        ) {
+          return;
+        }
+        if (!(data?.isWhitelistedUser ?? true)) {
           navigation.reset({
             index: 0,
             routes: [
               {
-                name: 'Home',
+                name: 'Invite',
               },
             ],
           });
+        } else {
+          if (!isWhitelistedUser) {
+            navigation.reset({
+              index: 0,
+              routes: [
+                {
+                  name: 'Home',
+                },
+              ],
+            });
+          }
         }
       }
-    }
-    if (message.data && message.data['is_profile_verification_complete']) {
-      refetch();
-    }
-    if (message.data['is_intervention']) {
-      switch (message.data['intervention_type']) {
-        case 'CHAT':
-          client.setQueryData(
-            QueryKeyGenerator.Intervention(),
-            (data: InterventionQueryData) => {
-              return {
-                ...data,
-                showChatIntervention: true,
-              };
-            }
-          );
-          break;
-        case 'NOTIFICATION':
-          client.setQueryData(
-            QueryKeyGenerator.Intervention(),
-            (data: InterventionQueryData) => {
-              return {
-                ...data,
-                showNotificationIntervention: true,
-              };
-            }
-          );
-          break;
-        case 'PROFILE_EDIT':
-          client.setQueryData(
-            QueryKeyGenerator.Intervention(),
-            (data: InterventionQueryData) => {
-              return {
-                ...data,
-                showEditProfileIntervention: true,
-              };
-            }
-          );
-          break;
-        case 'RATING':
-          client.setQueryData(
-            QueryKeyGenerator.Intervention(),
-            (data: InterventionQueryData) => {
-              return {
-                ...data,
-                showRatingReviewIntervention: true,
-              };
-            }
-          );
+      if (message.data && message.data['is_profile_verification_complete']) {
+        refetch();
       }
-    } else if (message.data['type']) {
-      const type = message.data['type'];
-      switch (type) {
-        case 'purchased-items-refetch':
-          handlePurchaseItemsRefetch(message);
-          break;
-        case 'schmoozed-you-match':
-          showMatchToastRef.current = true;
-          await updateMatchesData();
-          break;
-        case 'database-reset-messages':
-          resetMessagesDB();
+      if (message.data['is_intervention']) {
+        switch (message.data['intervention_type']) {
+          case 'CHAT':
+            client.setQueryData(
+              QueryKeyGenerator.Intervention(),
+              (data: InterventionQueryData) => {
+                return {
+                  ...data,
+                  showChatIntervention: true,
+                };
+              }
+            );
+            break;
+          case 'NOTIFICATION':
+            client.setQueryData(
+              QueryKeyGenerator.Intervention(),
+              (data: InterventionQueryData) => {
+                return {
+                  ...data,
+                  showNotificationIntervention: true,
+                };
+              }
+            );
+            break;
+          case 'PROFILE_EDIT':
+            client.setQueryData(
+              QueryKeyGenerator.Intervention(),
+              (data: InterventionQueryData) => {
+                return {
+                  ...data,
+                  showEditProfileIntervention: true,
+                };
+              }
+            );
+            break;
+          case 'RATING':
+            client.setQueryData(
+              QueryKeyGenerator.Intervention(),
+              (data: InterventionQueryData) => {
+                return {
+                  ...data,
+                  showRatingReviewIntervention: true,
+                };
+              }
+            );
+        }
+      } else if (message.data['type']) {
+        const type = message.data['type'];
+        switch (type) {
+          case 'purchased-items-refetch':
+            console.log('decoding reach switch case');
+            handlePurchaseItemsRefetch(message);
+            break;
+          case 'schmoozed-you-match':
+            showMatchToastRef.current = true;
+            await updateMatchesData();
+            break;
+          case 'database-reset-messages':
+            resetMessagesDB();
+            break;
+        }
       }
-    }
-  };
-
-  const resetMessagesDB = async () => {
-    const collection = database.get('messages');
-    await database.write(async () => {
-      const allRecords = await collection.query().fetch();
-
-      const deleted = allRecords.map((message) =>
-        message.prepareDestroyPermanently()
-      );
-      database.batch(deleted);
-    });
-  };
+    },
+    [
+      client,
+      handlePurchaseItemsRefetch,
+      isWhitelistedUser,
+      navigation,
+      notificationMutate,
+      refetch,
+      resetMessagesDB,
+      updateMatchesData,
+    ]
+  );
 
   const handleGetInitialNotification = async (
     message: FirebaseMessagingTypes.RemoteMessage
@@ -1223,16 +1232,6 @@ const PostOnboardingFlow = () => {
               animation: 'slide_from_bottom',
             }}
           />
-          {/* <PostOnboardingFlowStack.Screen
-            component={RejectedPhotoBlocker}
-            name="RejectedPhotoBlocker"
-            options={{
-              animation: 'fade_from_bottom',
-              gestureDirection: 'vertical',
-              presentation: 'card',
-              gestureEnabled: false,
-            }}
-          /> */}
           <PostOnboardingFlowStack.Screen
             component={SharedScreen}
             name="Shared"
@@ -1258,7 +1257,11 @@ const PostOnboardingFlow = () => {
         </PostOnboardingFlowStack.Navigator>
       </ToastProvider>
 
-      <Modal transparent visible={paymentSuccessData.showModal}>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={paymentSuccessData.showModal}
+      >
         <PaymentInvoiceModal
           body={paymentSuccessData.body}
           body2={paymentSuccessData.body2}

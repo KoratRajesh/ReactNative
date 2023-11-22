@@ -1,10 +1,8 @@
 import { Platform, StyleSheet } from 'react-native';
 
-import { borderRadii, colors, dimensions, outerShadows } from '@foundation';
+import { colors, dimensions, outerShadows } from '@foundation';
 
 import { convertBase100ToHex } from '@utils';
-
-const CARD_RADIUS = borderRadii['lg'];
 
 const styles = StyleSheet.create({
   blockingView: {
@@ -24,16 +22,6 @@ const styles = StyleSheet.create({
   floatingButtonIcon: {
     aspectRatio: 1 / 1,
     height: dimensions[8],
-  },
-  gradientFooter: {
-    backgroundColor: colors.red,
-    borderBottomLeftRadius: CARD_RADIUS,
-    borderBottomRightRadius: CARD_RADIUS,
-    bottom: 0,
-    height: dimensions[7],
-    left: 0,
-    position: 'absolute',
-    right: 0,
   },
   linearGradient: {
     alignItems: 'center',

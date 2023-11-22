@@ -19,7 +19,6 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   row: {
-    backgroundColor: colors.red,
     flexDirection: 'row',
     flex: 1,
     gap: dimensions[3],
