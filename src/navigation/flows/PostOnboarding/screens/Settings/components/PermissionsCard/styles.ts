@@ -1,12 +1,14 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, colors, gridSystem } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   wrapper: {
     backgroundColor: colors.white,
     borderRadius: borderRadii.lg,
-    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
+    gap: dimensions[5],
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[6],
   },
 });
 

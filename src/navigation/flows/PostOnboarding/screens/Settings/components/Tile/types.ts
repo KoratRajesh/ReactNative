@@ -3,4 +3,5 @@ export interface Props {
   title: string;
   description: string;
   onChange: (isEnabled: boolean) => Promise<void>;
+  icon: React.ReactNode;
 }

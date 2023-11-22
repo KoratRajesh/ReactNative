@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
     height: THUMB_SIZE,
   },
   thumbLabel: {
-    color: colors.onyx,
+    color: colors.onyxBlue,
     fontFamily: textVariants['b2-m'].fontFamily,
     fontSize: textVariants['b2-m'].fontSize,
     padding: 0,

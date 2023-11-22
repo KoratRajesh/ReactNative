@@ -34,9 +34,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   nonEmptyCard: {
+    backgroundColor: colors.red,
     flex: 1,
     gap: dimensions[2],
-    paddingHorizontal: dimensions[2],
+    paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[5],
   },
   wrapper: {
