@@ -13,6 +13,8 @@ import { Logger } from '@utils';
 
 import styles from './styles';
 
+import { useOTPConfirmationValue } from '../../../../providers';
+
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useIsFocused } from '@react-navigation/native';
@@ -30,7 +32,7 @@ const Form = ({ phoneNumber }: Props) => {
     isSigningIn: false,
     errorMessage: null,
   });
-
+  const confirmationValue = useOTPConfirmationValue();
   const {
     otp: autoOtp,
     stopListener,
@@ -44,7 +46,9 @@ const Form = ({ phoneNumber }: Props) => {
     return () => stopListener();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const signInWithCustomOTP = useAuth((auth) => auth.signInWithCustomOTP);
 
+  const signInWithFirebaseOtp = useAuth((auth) => auth.signInWithOtp);
   const verifyOTPAndSignIn = async (autoOtp?: string) => {
     try {
       AnalyticsManager.logEvent({
@@ -53,8 +57,15 @@ const Form = ({ phoneNumber }: Props) => {
       });
       if (autoOtp?.length === OTP_LENGTH || otp.length === OTP_LENGTH) {
         setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
-
-        await signInWithOTP(autoOtp?.length === 6 ? autoOtp : otp, phoneNumber);
+        if (countryCode === '+91') {
+          await signInWithCustomOTP(
+            autoOtp?.length === 6 ? autoOtp : otp,
+            phoneNumber
+          );
+        } else {
+          if (confirmationValue)
+            await signInWithFirebaseOtp(otp, confirmationValue);
+        }
       }
     } catch (error) {
       const errorMessage =
@@ -115,8 +126,6 @@ const Form = ({ phoneNumber }: Props) => {
     signInWithUserDetails,
     signingInData,
   ]);
-
-  const signInWithOTP = useAuth((auth) => auth.signInWithCustomOTP);
 
   return (
     <View style={styles.wrapper}>

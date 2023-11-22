@@ -3,7 +3,7 @@ import { Platform, View } from 'react-native';
 
 import { BaseButton, StyledText, TextField } from '@components';
 import CountryCodeText from '../CountryCodeText';
-
+import { useOTPConfirmationSetter } from '../../../../providers';
 import { useAuth, useWelcomeApiQuery, useWelcomeApiMutation } from '@hooks';
 
 import { getDeviceKey, Logger } from '@utils';
@@ -25,8 +25,10 @@ const Form = ({ onSubmit }: Props) => {
     errorMessage: null,
   });
   const { mutate } = useWelcomeApiMutation({});
-  // const setOtpConfirmation = useOTPConfirmationSetter();
-  const sendOtp = useAuth((auth) => auth.sendCustomOtp);
+  const setOtpConfirmation = useOTPConfirmationSetter();
+  const sendCustomOtp = useAuth((auth) => auth.sendCustomOtp);
+
+  const sendFirebaseOtp = useAuth((auth) => auth.sendOtpForNumber);
 
   const saveNumber = async () => {
     const { deviceKey } = await getDeviceKey();
@@ -39,8 +41,17 @@ const Form = ({ onSubmit }: Props) => {
     if (onSubmit) {
       try {
         setSigningInData((oldData) => ({ ...oldData, isSavingNumber: true }));
-        await sendOtp('91' + number, false);
-        // setOtpConfirmation(confirmation);
+        if (countryCode === '+91') {
+          await sendCustomOtp('91' + number, false);
+        } else {
+          const confirmation = await sendFirebaseOtp({
+            number,
+            countryCode: countryCode,
+            isResendAttempt: false,
+          });
+          setOtpConfirmation(confirmation);
+        }
+
         onSubmit(number);
       } catch (error) {
         setSigningInData((oldData) => ({

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { MiniButton, Show, StyledText } from '@components';
@@ -15,6 +15,12 @@ import { AnalyticsManager, EventEnum } from '@managers';
 const ResendOTPField = ({ countryCode, phoneNumber }: Props) => {
   const [countdown, setCountdown] = useState(0);
   const sendOtp = useAuth((auth) => auth.sendCustomOtp);
+
+  const sendFirebaseOtp = useAuth((auth) => auth.sendOtpForNumber);
+
+  useEffect(() => {
+    setCountdown(30);
+  }, []);
 
   const resendOTP = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -33,8 +39,15 @@ const ResendOTPField = ({ countryCode, phoneNumber }: Props) => {
           return updatedCount;
         });
       }, 1000);
-
-      await sendOtp(phoneNumber, true);
+      if (countryCode === '+91') {
+        await sendOtp(phoneNumber, true);
+      } else {
+        await sendFirebaseOtp({
+          countryCode,
+          number: phoneNumber,
+          isResendAttempt: true,
+        });
+      }
     } catch (error) {
       Logger.error({
         error: new Error(
