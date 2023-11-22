@@ -107,7 +107,7 @@
 
 // export default MatchWidget;
 
-import { View } from 'react-native';
+import { Pressable } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 import { Show } from '@components';
@@ -124,7 +124,7 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 
-import { MemeSwipeCountManager } from '@managers';
+import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { getFetchMatchPercent } from '@utils';
 
 import styles from './styles';
@@ -166,7 +166,16 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
     : widgetState?.widgetDetails.reactedSnooze;
 
   return (
-    <View style={styles.wrapper}>
+    <Pressable
+      style={styles.wrapper}
+      onPress={() => {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MatchWidget,
+          eventName: 'Match widget click',
+          properties: { widget },
+        });
+      }}
+    >
       <Show
         fallback={<ChangeProfilePicState />}
         when={!hasBlockedMatchSuggestions}
@@ -196,7 +205,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
           </Show>
         </Show>
       </Show>
-    </View>
+    </Pressable>
   );
 };
 
