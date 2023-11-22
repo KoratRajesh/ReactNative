@@ -4,7 +4,6 @@ import { Platform, View } from 'react-native';
 import { BaseButton, StyledText, TextField } from '@components';
 import CountryCodeText from '../CountryCodeText';
 
-import { useOTPConfirmationSetter } from '../../../../providers';
 import { useAuth, useWelcomeApiQuery, useWelcomeApiMutation } from '@hooks';
 
 import { getDeviceKey, Logger } from '@utils';
@@ -26,8 +25,8 @@ const Form = ({ onSubmit }: Props) => {
     errorMessage: null,
   });
   const { mutate } = useWelcomeApiMutation({});
-  const setOtpConfirmation = useOTPConfirmationSetter();
-  const sendOtp = useAuth((auth) => auth.sendOtpForNumber);
+  // const setOtpConfirmation = useOTPConfirmationSetter();
+  const sendOtp = useAuth((auth) => auth.sendCustomOtp);
 
   const saveNumber = async () => {
     const { deviceKey } = await getDeviceKey();
@@ -40,17 +39,13 @@ const Form = ({ onSubmit }: Props) => {
     if (onSubmit) {
       try {
         setSigningInData((oldData) => ({ ...oldData, isSavingNumber: true }));
-        const confirmation = await sendOtp({
-          number,
-          countryCode: countryCode,
-          isResendAttempt: false,
-        });
-        setOtpConfirmation(confirmation);
+        await sendOtp('91' + number, false);
+        // setOtpConfirmation(confirmation);
         onSubmit(number);
       } catch (error) {
         setSigningInData((oldData) => ({
           ...oldData,
-          errorMessage: error.message,
+          errorMessage: 'Error! Please try again',
         }));
         Logger.error({
           error: new Error(

@@ -62,6 +62,10 @@ export interface Auth {
     confirmationResult: FirebaseAuthTypes.ConfirmationResult
   ) => Promise<void>;
 
+  sendCustomOtp: (phoneNumber: string, isResend: boolean) => Promise<void>;
+
+  signInWithCustomOTP: (otp: string, phoneNumber: string) => Promise<void>;
+
   /**
    * Signs in to Firebase using Google Sign-in and fetches new auth token from the server.
    * The auth token is saved in the store.

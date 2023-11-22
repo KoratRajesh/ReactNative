@@ -107,4 +107,25 @@ const deleteUser = async ({
   }
 };
 
-export { signIn, signOut, deleteUser };
+const sendOtp = async ({ phoneNumber, isResend }) => {
+  const response = await fetcher(
+    `${PATH_PREFIX}/login/otp/send?is_resend=${isResend}&contact_no=%2B${phoneNumber}`,
+    {
+      method: 'GET',
+    }
+  );
+  return response;
+};
+
+const verifyOtp = async ({ otp, phoneNumber }) => {
+  const response = await fetcher<{ data: { fb_token: string } }>(
+    `${PATH_PREFIX}/login/otp/verify?otp=${otp}&contact_no=%2B91${phoneNumber}`,
+    {
+      method: 'GET',
+    }
+  );
+
+  return response;
+};
+
+export { signIn, signOut, deleteUser, verifyOtp, sendOtp };

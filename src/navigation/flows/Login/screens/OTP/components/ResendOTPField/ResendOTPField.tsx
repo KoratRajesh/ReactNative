@@ -14,7 +14,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 
 const ResendOTPField = ({ countryCode, phoneNumber }: Props) => {
   const [countdown, setCountdown] = useState(0);
-  const sendOtp = useAuth((auth) => auth.sendOtpForNumber);
+  const sendOtp = useAuth((auth) => auth.sendCustomOtp);
 
   const resendOTP = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -34,11 +34,7 @@ const ResendOTPField = ({ countryCode, phoneNumber }: Props) => {
         });
       }, 1000);
 
-      await sendOtp({
-        countryCode,
-        number: phoneNumber,
-        isResendAttempt: true,
-      });
+      await sendOtp(phoneNumber, true);
     } catch (error) {
       Logger.error({
         error: new Error(

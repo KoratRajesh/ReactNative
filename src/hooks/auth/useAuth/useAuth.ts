@@ -5,8 +5,9 @@ import {
   signInFirebaseWithApple,
   signInFirebaseWithGoogle,
   signInToServer,
+  signInWithCustomToken,
 } from './utils';
-import { deleteUser, getUserProfile, signOut } from '@api';
+import { deleteUser, getUserProfile, sendOtp, signOut, verifyOtp } from '@api';
 import { primitiveStorage, StorageKeys } from '@storage';
 import crashlytics from '@react-native-firebase/crashlytics';
 import { Auth } from './types';
@@ -250,6 +251,32 @@ const useAuth = create<Auth>((set, get) => ({
         return;
       }
     }
+  },
+  sendCustomOtp: async (phoneNumber, isResend) => {
+    await sendOtp({
+      phoneNumber: phoneNumber,
+      isResend,
+    });
+  },
+  signInWithCustomOTP: async (otp, phoneNumber) => {
+    const { data } = await verifyOtp({
+      otp,
+      phoneNumber,
+    });
+
+    const user = await signInWithCustomToken(data.fb_token);
+    const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
+      await signInToServer(user);
+    AnalyticsManager.registerUserProperties({ user_id: userId });
+    primitiveStorage.set(StorageKeys.AuthToken, authToken);
+    primitiveStorage.set(
+      StorageKeys.IsOnboardingComplete,
+      isOnboardingComplete
+    );
+    set({
+      token: authToken,
+      meta: { isOnboardingComplete, isWhitelistedUser },
+    });
   },
   signInWithOtp: async (otp, confirmationResult) => {
     try {

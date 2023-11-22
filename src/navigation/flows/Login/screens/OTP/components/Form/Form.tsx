@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import Constants from 'expo-constants';
 import * as Haptics from 'expo-haptics';
 
@@ -7,7 +7,6 @@ import OTPInput from '../OTPInput';
 import ResendOTPField from '../ResendOTPField';
 import { BaseButton } from '@components';
 
-import { useOTPConfirmationValue } from '../../../../providers';
 import { useAuth, useWelcomeApiQuery } from '@hooks';
 
 import { Logger } from '@utils';
@@ -17,6 +16,7 @@ import styles from './styles';
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useIsFocused } from '@react-navigation/native';
+import { useOtpVerify } from 'react-native-otp-verify';
 
 const OTP_LENGTH: number = Constants.expoConfig?.extra?.otpLength;
 
@@ -30,6 +30,59 @@ const Form = ({ phoneNumber }: Props) => {
     isSigningIn: false,
     errorMessage: null,
   });
+
+  const {
+    otp: autoOtp,
+    stopListener,
+    startListener,
+  } = useOtpVerify({
+    numberOfDigits: 6,
+  });
+
+  useEffect(() => {
+    startListener();
+    return () => stopListener();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const verifyOTPAndSignIn = async (autoOtp?: string) => {
+    try {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OTPScreen,
+        eventName: 'Verify and Proceed Button',
+      });
+      if (autoOtp?.length === OTP_LENGTH || otp.length === OTP_LENGTH) {
+        setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
+
+        await signInWithOTP(autoOtp?.length === 6 ? autoOtp : otp, phoneNumber);
+      }
+    } catch (error) {
+      const errorMessage =
+        JSON.parse(error.message).error.error_reason ??
+        'Failed! Please try again';
+
+      setSigningInData((oldData) => ({
+        ...oldData,
+        errorMessage,
+      }));
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      Logger.error({
+        error: new Error('Failed to sign-in with OTP', {
+          cause: error,
+        }),
+      });
+    } finally {
+      setSigningInData((oldData) => ({ ...oldData, isSigningIn: false }));
+    }
+  };
+
+  useEffect(() => {
+    if (autoOtp && Platform.OS === 'android') {
+      setOtp(autoOtp);
+      verifyOTPAndSignIn(autoOtp);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoOtp]);
 
   const listenToFirebaseAuthState = useAuth(
     (auth) => auth.listenToFirebaseAuthState
@@ -62,34 +115,8 @@ const Form = ({ phoneNumber }: Props) => {
     signInWithUserDetails,
     signingInData,
   ]);
-  const confirmationValue = useOTPConfirmationValue();
-  const signInWithOTP = useAuth((auth) => auth.signInWithOtp);
-  const verifyOTPAndSignIn = async () => {
-    try {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.OTPScreen,
-        eventName: 'Verify and Proceed Button',
-      });
-      if (confirmationValue && otp.length === OTP_LENGTH) {
-        setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
 
-        await signInWithOTP(otp, confirmationValue);
-      }
-    } catch (error) {
-      setSigningInData((oldData) => ({
-        ...oldData,
-        errorMessage: error.message,
-      }));
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Logger.error({
-        error: new Error('Failed to sign-in with OTP', {
-          cause: error,
-        }),
-      });
-    } finally {
-      setSigningInData((oldData) => ({ ...oldData, isSigningIn: false }));
-    }
-  };
+  const signInWithOTP = useAuth((auth) => auth.signInWithCustomOTP);
 
   return (
     <View style={styles.wrapper}>
@@ -100,7 +127,9 @@ const Form = ({ phoneNumber }: Props) => {
           length={OTP_LENGTH}
           value={otp}
           onChangeText={setOtp}
-          onSubmitEditing={verifyOTPAndSignIn}
+          onSubmitEditing={() => {
+            verifyOTPAndSignIn();
+          }}
         />
         <ResendOTPField countryCode={countryCode} phoneNumber={phoneNumber} />
       </View>

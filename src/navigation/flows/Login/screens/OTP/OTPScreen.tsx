@@ -8,7 +8,6 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { useOtpVerify } from 'react-native-otp-verify';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -16,13 +15,8 @@ import { dimensions } from '@foundation';
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useWelcomeApiQuery } from '@hooks';
-import { useEffect } from 'react';
-import { Alert } from 'react-native';
 
 const OTPScreen = ({ navigation, route }: Props) => {
-  const { otp, stopListener, startListener } = useOtpVerify({
-    numberOfDigits: 6,
-  });
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
   const { data: countryCode = '+91' } = useWelcomeApiQuery();
@@ -36,16 +30,6 @@ const OTPScreen = ({ navigation, route }: Props) => {
       eventName: 'Back Button',
     });
   };
-
-  useEffect(() => {
-    startListener();
-    return () => stopListener();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    if (otp) Alert.alert('helllooo otp', otp ?? '');
-  }, [otp]);
 
   return (
     <ScreenFrame screenName="OTP screen">
