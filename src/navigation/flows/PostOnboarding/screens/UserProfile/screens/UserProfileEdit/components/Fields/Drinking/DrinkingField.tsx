@@ -20,7 +20,7 @@ const DrinkingField = () => {
       <BottomSheet ref={bottomSheetRef} name="drinkingSheet">
         <MoreSectionSheet
           field="Drinking"
-          onPress={() => console.log('popp')}
+          onPress={(label) => console.log('popp', label)}
         />
       </BottomSheet>
     </>
