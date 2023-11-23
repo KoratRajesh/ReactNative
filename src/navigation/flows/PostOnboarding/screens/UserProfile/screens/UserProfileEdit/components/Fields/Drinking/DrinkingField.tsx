@@ -12,7 +12,8 @@ const DrinkingField = () => {
   const { data: drinkingHabit } = useUserDetailsQuery({
     select: (data) => data.drinkingHabit,
   });
-  const { mutateAsync } = useUserDetailsMutation({
+  const { mutateAsync, isLoading } = useUserDetailsMutation({
+    onSuccess: () => bottomSheetRef.current?.dismiss(),
     onError: () => {
       Toast.show({
         text1: 'Failed to save drinking preferences. Please try again later.',
@@ -25,7 +26,6 @@ const DrinkingField = () => {
   };
   const onSave = (label: string) => {
     mutateAsync({ drinkingHabit: label });
-    bottomSheetRef.current?.dismiss();
   };
   return (
     <>
@@ -35,7 +35,12 @@ const DrinkingField = () => {
         onPress={openBottomSheet}
       />
       <BottomSheet ref={bottomSheetRef} name="drinkingSheet">
-        <MoreSectionSheet field="Drinking" onPress={onSave} />
+        <MoreSectionSheet
+          field="Drinking"
+          initialData={drinkingHabit}
+          isLoading={isLoading}
+          onPress={onSave}
+        />
       </BottomSheet>
     </>
   );

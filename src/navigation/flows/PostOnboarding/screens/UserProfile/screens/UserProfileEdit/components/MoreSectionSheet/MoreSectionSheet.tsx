@@ -19,8 +19,13 @@ const optionsMap = {
   Smoke: ['Frequently', 'Socially', 'Rarely', 'Never'],
 };
 
-const MoreSectionSheet = ({ field, onPress }: Props) => {
-  const [selectedItem, setSelectedItem] = useState('');
+const MoreSectionSheet = ({
+  field,
+  onPress,
+  isLoading,
+  initialData,
+}: Props) => {
+  const [selectedItem, setSelectedItem] = useState(initialData ?? '');
   const renderItem = ({ item }) => {
     return (
       <Pressable style={styles.tile} onPress={() => setSelectedItem(item)}>
@@ -41,7 +46,8 @@ const MoreSectionSheet = ({ field, onPress }: Props) => {
         showsVerticalScrollIndicator={false}
       />
       <BaseButton
-        isDisabled={!selectedItem}
+        isDisabled={!selectedItem || isLoading}
+        isLoading={isLoading}
         label="Save"
         variant="white"
         onPress={() => onPress(selectedItem)}
