@@ -23,7 +23,9 @@ interface BaseProfile {
   school?: string;
   userId: number;
   userUuid: string;
-
+  smokingHabit?: string;
+  drinkingHabit?: string;
+  religiousBelief?: string;
   badges: Badge[];
   userMedia: UserMedia[];
   work?: string;

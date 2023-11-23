@@ -79,6 +79,10 @@ interface BaseUserProfileRawData {
   prompt: string;
   pronouns: string[];
   school: string;
+
+  smoking_habit: string;
+  drinking_habit: string;
+  religious_belief: string;
   user_id: number;
   user_uuid: string;
   user_media: UserMediaRawData[];
@@ -194,6 +198,9 @@ type UserProfilePayloadData = Partial<{
   prompt: string;
   pronouns: string[];
   school: string;
+  drinking_habit: string;
+  religious_belief: string;
+  smoking_habit: string;
   should_expand_match_age_bracket: boolean;
   user_media: UserMediaRawData[];
   watchlist: WatchlistPayloadData;
@@ -241,6 +248,9 @@ type SaveUserProfileAPIInputData = Nullable<
     prompt: string;
     pronouns: string[];
     school: string;
+    drinkingHabit: string;
+    smokingHabit: string;
+    religiousBelief: string;
     userMedia: UserMedia[];
     incognitoStatus: boolean;
     userMediaVerification: UserMedia[];

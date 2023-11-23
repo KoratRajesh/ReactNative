@@ -104,6 +104,10 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     prompt: data.prompt,
     pronouns: data.pronouns,
     school: data.school,
+    drinkingHabit: data.drinking_habit,
+    religiousBelief: data.religious_belief,
+    smokingHabit: data.smoking_habit,
+
     userId: data.user_id,
     userUuid: data.user_uuid,
     userMedia,
@@ -200,6 +204,10 @@ const convertProfileDataToPayload = (
     gallery: userData.gallery,
     gender: userData.gender,
     is_gte_match_distance_allowed: userData.hasMatchesSlightlyAway,
+    drinking_habit: userData.drinkingHabit,
+    religious_belief: userData.religiousBelief,
+    smoking_habit: userData.smokingHabit,
+
     location_lat: userData.locationLat,
     location_lon: userData.locationLon,
     match_with_gender: userData.matchWithGenders,
@@ -303,6 +311,9 @@ const convertResToMatchProfileData = (
     gender: data.gender,
     hasSchmoozed: data.other_user_status ?? false,
     humorMatchPercent: data.humor_match_percentage ?? 0,
+    drinkingHabit: data.drinking_habit,
+    religiousBelief: data.religious_belief,
+    smokingHabit: data.smoking_habit,
     location: data.location_text,
     matchReasons:
       data.match_reasons?.map((reasonRaw) => {

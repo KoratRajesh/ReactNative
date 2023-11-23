@@ -7,14 +7,18 @@ import styles from './styles';
 import { Props } from './types';
 import { dimensions } from '@foundation';
 const ICON_COLOR = '#0F5E92';
+const assetMapping = {
+  Gender: require('@assets/images/common/gender.webp'),
+  Pronouns: require('@assets/images/common/pronouns.webp'),
+  College: require('@assets/images/common/school.webp'),
+  Work: require('@assets/images/common/briefcase.webp'),
+  Name: require('@images/user-profile-edit-screen/name.png'),
+  Drinking: require('@images/user-profile-edit-screen/drinking.webp'),
+  Smoking: require('@images/user-profile-edit-screen/smoking.webp'),
+  Height: require('@images/user-profile-edit-screen/height.webp'),
+  Religion: require('@images/user-profile-edit-screen/religious-beliefs.webp'),
+};
 const BasicDetailsTile = ({ onPress, field, value }: Props) => {
-  const assetMapping = {
-    Gender: require('@assets/images/common/gender.webp'),
-    Pronouns: require('@assets/images/common/pronouns.webp'),
-    College: require('@assets/images/common/school.webp'),
-    Work: require('@assets/images/common/briefcase.webp'),
-    Name: require('@images/user-profile-edit-screen/name.png'),
-  };
   const isValidValue = value != null && value.length > 0;
   const displayValue = isValidValue ? value : 'Add';
   return (

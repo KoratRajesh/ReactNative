@@ -6,13 +6,16 @@ import Animated from 'react-native-reanimated';
 import { BaseButton, GenericModal, Show, StyledText } from '@components';
 import {
   BingeListField,
+  DrinkingField,
   FieldRef,
   GenderField,
   MusicListField,
   NameField,
   PromptAnswerField,
   PronounsField,
+  ReligionField,
   SchoolField,
+  SmokingField,
   WorkField,
 } from '../Fields';
 
@@ -142,8 +145,6 @@ const Card = ({
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
       >
-        {/* <ProfilePic /> */}
-
         <View style={styles.formWrapper}>
           <PhotoGallery />
           <Show
@@ -186,11 +187,19 @@ const Card = ({
             <SchoolField />
           </View>
           <View style={styles.sectionDivider} />
+          <StyledText variant="h4">More about me</StyledText>
+          <View style={styles.primaryDetailsWrapper}>
+            <ReligionField />
+            <View style={styles.divider} />
+            <SchoolField />
+            <View style={styles.divider} />
+            <DrinkingField />
+            <View style={styles.divider} />
+            <SmokingField />
+          </View>
+          <View style={styles.sectionDivider} />
           <StyledText variant="h4">About you</StyledText>
-          {/* <PhotoDumpField ref={photoDumpFieldRef} /> */}
           <PromptAnswerField ref={promptAnswerFieldRef} />
-          {/* <MemesField ref={memesFieldRef} /> */}
-          {/* <SchoolField ref={schoolFieldRef} /> */}
           <BingeListField
             ref={bingeListFieldRef}
             navigateToWatchlistPreferences={navigateToWatchlistPreferences}

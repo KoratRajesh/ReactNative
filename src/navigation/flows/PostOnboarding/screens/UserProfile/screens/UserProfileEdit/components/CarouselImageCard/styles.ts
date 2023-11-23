@@ -23,6 +23,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.vampireBlack + convertBase100ToHex(80),
     borderRadius: borderRadii['full'],
     justifyContent: 'center',
+    marginRight: dimensions[2],
     position: 'absolute',
     right: -CARD_CROSS_BUTTON_OFFSET,
     top: -CARD_CROSS_BUTTON_OFFSET,

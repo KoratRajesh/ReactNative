@@ -9,5 +9,8 @@ export { default as PronounsField } from './Pronouns';
 export { default as SchoolField } from './School';
 export { default as WorkField } from './Work';
 export { default as NameField } from './Name';
+export { default as DrinkingField } from './Drinking';
+export { default as SmokingField } from './Smoking';
+export { default as ReligionField } from './Religion';
 
 export { FieldRef } from './types';
