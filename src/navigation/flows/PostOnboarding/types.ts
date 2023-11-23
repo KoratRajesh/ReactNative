@@ -105,7 +105,11 @@ type PostOnboardingFlowStackParamList = {
   EditWatchlistPreferences: undefined;
   Compliment: { section: SectionType; index: number };
   FAQ: undefined;
-  MediaPicker: { maxLimit: number; onSelectPhotos: (photos: string[]) => void };
+  MediaPicker: {
+    maxLimit: number;
+    onSelectPhotos: (photos: string[]) => void;
+    isOnboarding: boolean;
+  };
   AlbumPicker: { onSelectAlbum: (albumId: string, albumName: string) => void };
   RelateMeme: {
     memeInfo: {

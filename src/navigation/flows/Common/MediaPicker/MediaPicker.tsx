@@ -26,6 +26,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
 import { CropperComponent } from './Components/CropperComponent';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 export type Props = {
   maxLimit: number;
@@ -55,6 +56,8 @@ const MediaPicker = () => {
   const navigation = useNavigation();
   const maxLimit = route.params!['maxLimit'];
   const onSelectImages = route.params!['onSelectPhotos'];
+
+  const isOnboarding = route.params!['isOnboarding'];
 
   const translationXRef = useRef<number>(0);
   const translationYRef = useRef<number>(0);
@@ -204,7 +207,12 @@ const MediaPicker = () => {
                 label="Allow access to photos"
                 size="md"
                 onPress={async () => {
-                  console.log('button');
+                  AnalyticsManager.logEvent({
+                    eventType: isOnboarding
+                      ? EventEnum.OnboardingPictures
+                      : EventEnum.EditProfilePictures,
+                    eventName: 'Media Picker - Allow Access',
+                  });
                   const response = await MediaLibrary.requestPermissionsAsync();
                   if (!response.granted) {
                     await Linking.openSettings();
@@ -246,6 +254,16 @@ const MediaPicker = () => {
                   const urls = selectedItems.map((item) => item.croppedURI);
 
                   const filter = urls.filter((s) => !!s);
+
+                  AnalyticsManager.logEvent({
+                    eventType: isOnboarding
+                      ? EventEnum.OnboardingPictures
+                      : EventEnum.EditProfilePictures,
+                    eventName: 'Save Button',
+                    properties: {
+                      pics_selected: filter.length,
+                    },
+                  });
 
                   onSelectImages([...filter]);
                   navigation.goBack();

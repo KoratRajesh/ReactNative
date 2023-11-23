@@ -120,6 +120,7 @@ const PhotoGallery = () => {
   const openMediaPicker: ({ isUpdate }) => void = async ({ isUpdate }) => {
     if (isUpdate) {
       navigation.navigate('MediaPicker', {
+        isOnboarding: false,
         maxLimit: 1,
         onSelectPhotos: async (photos: string[]) => {
           const image = photos[0];
@@ -158,6 +159,7 @@ const PhotoGallery = () => {
       });
     } else {
       navigation.navigate('MediaPicker', {
+        isOnboarding: false,
         maxLimit: 5 - userMedia.length,
         onSelectPhotos: async (photos: string[]) => {
           const idMap = {} as Map<string, string>;

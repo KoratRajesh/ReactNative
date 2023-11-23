@@ -59,9 +59,8 @@ const GenderFormScreen = ({ navigation }: Props) => {
     navigation.navigate('AgeForm');
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingBasicDetails,
-      eventName: 'Name & Gender Continue Button',
+      eventName: 'Gender Continue Button',
       properties: {
-        name,
         gender,
       },
     });

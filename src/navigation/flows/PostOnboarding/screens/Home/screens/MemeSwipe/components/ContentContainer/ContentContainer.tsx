@@ -241,7 +241,7 @@ const ContentContainer = ({
     if (appState.current.match(/inactive|background/) && status === 'active') {
       appState.current = status;
 
-      if (new Date().getTime() - backgroundTime.getTime() > 1000 * 60 * 2) {
+      if (new Date().getTime() - backgroundTime.getTime() > 1000 * 60 * 20) {
         queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
         queryClient.invalidateQueries({
           queryKey: QueryKeyGenerator.SwipeableMemes(),

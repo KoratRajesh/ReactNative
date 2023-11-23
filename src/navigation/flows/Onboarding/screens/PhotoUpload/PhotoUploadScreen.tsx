@@ -179,6 +179,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     async ({ isUpdate }) => {
       if (isUpdate) {
         navigation.navigate('MediaPicker', {
+          isOnboarding: true,
           maxLimit: 1,
           onSelectPhotos: async (photos: string[]) => {
             const image = photos[0];
@@ -225,6 +226,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
       } else {
         const imagesArray = await getSelectedPhotosArray();
         navigation.navigate('MediaPicker', {
+          isOnboarding: true,
           maxLimit: 4 - imagesArray.length,
           onSelectPhotos: async (photos: string[]) => {
             const idMap = {} as Map<string, string>;
