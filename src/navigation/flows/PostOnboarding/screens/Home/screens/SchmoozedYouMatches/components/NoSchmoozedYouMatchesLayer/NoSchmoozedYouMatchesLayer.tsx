@@ -22,7 +22,7 @@ const NoSchmoozedYouMatchesLayer = () => {
     await mutateAsync({ incognitoStatus: false });
     if (setIncognitoModalState) setIncognitoModalState(true);
     AnalyticsManager.logEvent({
-      eventType: EventEnum.IncognitoPrompt,
+      eventType: EventEnum.SchmoozedYouScreen,
       eventName: 'Turn Off Incognito',
       properties: { selected_from: 'button in no matches card' },
     });

@@ -23,23 +23,21 @@ const AvatarList = ({ onSharePress }: Props) => {
     chatRoomType: 'both',
   });
   const combinedList = useMemo(() => {
-    return [...new Set([...list, ...friendsList])];
+    return [...list, ...friendsList].filter(
+      (room) =>
+        room.type !== 'OUTREACH' && !(room.invisibleToUserIds?.length ?? 0)
+    );
   }, [list, friendsList]);
 
   const profileUrls: string[] = useMemo(() => {
-    const filteredList = combinedList
-      .filter(
-        (room) =>
-          room.type !== 'OUTREACH' && !(room.invisibleToUserIds?.length ?? 0)
-      )
-      .sort((first, second) => {
-        const firstRoomTimestamp: number =
-          first.lastMessageDetails?.updatedAt ?? first.createdOn;
-        const secondRoomTimestamp: number =
-          second.lastMessageDetails?.updatedAt ?? second.createdOn;
+    const filteredList = combinedList.sort((first, second) => {
+      const firstRoomTimestamp: number =
+        first.lastMessageDetails?.updatedAt ?? first.createdOn;
+      const secondRoomTimestamp: number =
+        second.lastMessageDetails?.updatedAt ?? second.createdOn;
 
-        return secondRoomTimestamp - firstRoomTimestamp;
-      });
+      return secondRoomTimestamp - firstRoomTimestamp;
+    });
 
     // Get the profilePicUrl of each user in the filtered list
     const result: string[] = filteredList
@@ -77,12 +75,7 @@ const AvatarList = ({ onSharePress }: Props) => {
                   ]}
                 >
                   <StyledText style={{ color: colors.blueTypo }}>
-                    +
-                    {Math.min(
-                      9,
-                      combinedList.filter((room) => room.type !== 'OUTREACH')
-                        .length - ITEMS_TO_RENDER
-                    )}
+                    +{Math.min(9, combinedList.length - ITEMS_TO_RENDER + 1)}
                   </StyledText>
                 </View>
               );

@@ -138,11 +138,18 @@ const AlbumPickerScreen = () => {
                 style={{
                   flexDirection: 'row',
                   flex: 1,
-                  justifyContent: 'space-between',
+                  gap: dimensions[2],
+
                   alignItems: 'center',
                 }}
               >
-                <View>
+                <View
+                  style={{
+                    flex: 1,
+                    alignContent: 'center',
+                    gap: dimensions[1],
+                  }}
+                >
                   <StyledText
                     variant="h4"
                     style={{
@@ -160,8 +167,13 @@ const AlbumPickerScreen = () => {
                     {item.count}
                   </StyledText>
                 </View>
-
-                <ArrowIcon color={colors.tidalGreen} size={12} />
+                <View
+                  style={{
+                    marginLeft: 'auto',
+                  }}
+                >
+                  <ArrowIcon color={colors.tidalGreen} size={12} />
+                </View>
               </View>
             </Pressable>
           );

@@ -56,6 +56,9 @@ export enum EventEnum {
   MatchRecCard = 'Match Rec Card',
   MatchSuccessScreen = 'Match Success Screen',
 
+  //Match Widget
+  MatchWidget = 'Match Widget',
+
   // onboarding
   OnboardingBasicDetails = 'Onboarding Basic Details',
   OnboardingProfession = 'Onboarding Work/Study',
