@@ -1,0 +1,6 @@
+import { titleMap } from './MoreSectionSheet';
+
+export type Props = {
+  field: keyof typeof titleMap;
+  onPress: (label: string) => void;
+};

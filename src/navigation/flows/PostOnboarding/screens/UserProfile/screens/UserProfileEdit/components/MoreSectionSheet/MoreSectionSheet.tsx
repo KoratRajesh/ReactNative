@@ -1,0 +1,53 @@
+import { Pressable, View } from 'react-native';
+import { FlatList } from 'react-native-gesture-handler';
+
+import { BaseButton, Radio, StyledText } from '@components';
+
+import styles from './styles';
+import { Props } from './types';
+import { useState } from 'react';
+
+export const titleMap = {
+  Religion: 'What are youe religious beliefs?',
+  Drinking: 'Do you drink?',
+  Smoke: 'Do you smoke?',
+  Height: 'How tall are you?',
+};
+const optionsMap = {
+  Religion: ['Agnostic', 'Atheist', 'Theist', 'Spiritual', 'Other'],
+  Drinking: ['Frequently', 'Socially', 'Rarely', 'Never'],
+  Smoke: ['Frequently', 'Socially', 'Rarely', 'Never'],
+};
+
+const MoreSectionSheet = ({ field, onPress }: Props) => {
+  const [selectedItem, setSelectedItem] = useState('');
+  const renderItem = ({ item }) => {
+    return (
+      <Pressable style={styles.tile} onPress={() => setSelectedItem(item)}>
+        <Radio isSelected={selectedItem == item} />
+        <StyledText>{item}</StyledText>
+      </Pressable>
+    );
+  };
+  return (
+    <View style={styles.wrapper}>
+      <StyledText style={styles.header} variant="h4">
+        {titleMap[field] ?? ''}
+      </StyledText>
+      <FlatList
+        contentContainerStyle={styles.listWrapper}
+        data={optionsMap[field] ?? []}
+        renderItem={renderItem}
+        showsVerticalScrollIndicator={false}
+      />
+      <BaseButton
+        isDisabled={!selectedItem}
+        label="Save"
+        variant="white"
+        onPress={() => onPress(selectedItem)}
+      />
+    </View>
+  );
+};
+
+export default MoreSectionSheet;
