@@ -30,6 +30,7 @@ interface BaseProfile {
   badges: Badge[];
   userMedia: UserMedia[];
   work?: string;
+  hometown?: string;
   isProfileVerified: boolean;
 }
 

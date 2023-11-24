@@ -85,7 +85,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     fullFirstName: data.full_first_name,
     isNameHidden: data.is_name_hidden,
     incognitoStatus: data.incognito_status,
-
+    hometown: data.hometown,
     gallery: data.gallery,
     gender: data.gender,
     hasExpandedMatchesBracket: data.should_expand_match_age_bracket,
@@ -208,6 +208,7 @@ const convertProfileDataToPayload = (
     drinking_habit: userData.drinkingHabit,
     religious_belief: userData.religiousBelief,
     smoking_habit: userData.smokingHabit,
+    hometown: userData.hometown,
 
     location_lat: userData.locationLat,
     location_lon: userData.locationLon,
@@ -344,6 +345,7 @@ const convertResToMatchProfileData = (
     userMedia,
     work: data.work,
     height: data.height,
+    hometown: data.hometown,
     isProfileVerified: data.is_profile_verified,
     badges: data.badges,
     // TODO: Add match note
