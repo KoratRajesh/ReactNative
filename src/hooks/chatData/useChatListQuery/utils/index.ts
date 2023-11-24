@@ -14,4 +14,5 @@ export {
   checkIfAnyChatroomIsUnread,
   getMessageFromDB,
   writeChatroomToDb,
+  checkIfAnyArchivedChatroomIsUnread,
 } from './dbUtils';

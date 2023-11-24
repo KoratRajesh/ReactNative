@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
     minHeight: dimensions[13],
     paddingBottom: 32,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
-    paddingTop: 8,
+    paddingTop: 16,
     position: 'absolute',
     right: 0,
   },

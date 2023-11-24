@@ -112,6 +112,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
               variant="b2-m"
               style={{
                 color: colors.onyx,
+                flex: 1,
               }}
             >
               Not visible on your profile. We will use your gender only to show

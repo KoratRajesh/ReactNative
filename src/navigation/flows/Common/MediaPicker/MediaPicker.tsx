@@ -27,6 +27,8 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 
 import { CropperComponent } from './Components/CropperComponent';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import Toast from 'react-native-toast-message';
 
 export type Props = {
   maxLimit: number;
@@ -38,8 +40,8 @@ type SelectedGalleryMediaItem = GalleryMediaItem & {
   translateY?: number;
   scale?: number;
 };
-const WIDTH = gridSystem.nestedGrid.getWidthByColumns(6);
-const HEIGHT = (gridSystem.nestedGrid.getWidthByColumns(6) * 4) / 3;
+const WIDTH = gridSystem.nestedGrid.getWidthByColumns(6) - 20;
+const HEIGHT = ((gridSystem.nestedGrid.getWidthByColumns(6) - 20) * 4) / 3;
 
 const MediaPicker = () => {
   const [isPermissionAllowed, setIsPermissionAllowed] = useState(false);
@@ -136,7 +138,7 @@ const MediaPicker = () => {
   const memoChild = useMemo(
     () => (
       <CropperComponent
-        gridColor={'#3f4141'}
+        gridColor={'#ffffff'}
         height={HEIGHT}
         initialScale={!selectedItem ? 1 : selectedItem.scale ?? 1}
         initialX={selectedItem ? selectedItem.translateX : 0}
@@ -180,123 +182,131 @@ const MediaPicker = () => {
 
   return (
     <BottomSheetProvider>
-      <View style={[styles.wrapper, wrapperStyle]}>
-        <Show
-          when={isPermissionAllowed}
-          fallback={
-            <View
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-                flex: 1,
-                padding: 20,
-                gap: dimensions[3],
-                height: '100%',
-              }}
-            >
-              <StyledText
+      <GestureHandlerRootView
+        style={{
+          flex: 1,
+        }}
+      >
+        <View style={[styles.wrapper, wrapperStyle]}>
+          <Show
+            when={isPermissionAllowed}
+            fallback={
+              <View
                 style={{
-                  textAlign: 'center',
-                  color: colors.white,
-                }}
-              >
-                Allow schmooze to access your photos so you can choose which to
-                put on your profile
-              </StyledText>
-              <BaseButton
-                label="Allow access to photos"
-                size="md"
-                onPress={async () => {
-                  AnalyticsManager.logEvent({
-                    eventType: isOnboarding
-                      ? EventEnum.OnboardingPictures
-                      : EventEnum.EditProfilePictures,
-                    eventName: 'Media Picker - Allow Access',
-                  });
-                  const response = await MediaLibrary.requestPermissionsAsync();
-                  if (!response.granted) {
-                    await Linking.openSettings();
-                  }
-                }}
-              />
-            </View>
-          }
-        >
-          <>
-            <View style={styles.header}>
-              <TopNavIconButton
-                colorScheme="white"
-                icon={<CrossIcon color={colors.tfBlue} size={dimensions[4]} />}
-                size="md"
-                onPress={() => {
-                  navigation.goBack();
-                }}
-              />
-              <StyledText
-                variant="h3"
-                style={{
-                  color: colors.flashWhiteExtraLight,
-                }}
-              >
-                Select Photos
-              </StyledText>
-
-              <Pressable
-                style={{
-                  right: 20,
-                  position: 'absolute',
-                  flexDirection: 'row',
-                  gap: dimensions[1],
                   alignItems: 'center',
-                }}
-                onPress={async () => {
-                  if (selectedItems.length === 0) return;
-                  const urls = selectedItems.map((item) => item.croppedURI);
-
-                  const filter = urls.filter((s) => !!s);
-
-                  AnalyticsManager.logEvent({
-                    eventType: isOnboarding
-                      ? EventEnum.OnboardingPictures
-                      : EventEnum.EditProfilePictures,
-                    eventName: 'Save Button',
-                    properties: {
-                      pics_selected: filter.length,
-                    },
-                  });
-
-                  onSelectImages([...filter]);
-                  navigation.goBack();
+                  justifyContent: 'center',
+                  flex: 1,
+                  padding: 20,
+                  gap: dimensions[3],
+                  height: '100%',
                 }}
               >
                 <StyledText
                   style={{
-                    color:
-                      selectedItems.length > 0
-                        ? colors.tidalGreen
-                        : colors.onyxBlue,
+                    textAlign: 'center',
+                    color: colors.white,
                   }}
                 >
-                  Save
+                  Allow schmooze to access your photos so you can choose which
+                  to put on your profile
                 </StyledText>
-                <ForwardIcon
-                  size={12}
-                  color={
-                    selectedItems.length > 0
-                      ? colors.tidalGreen
-                      : colors.onyxBlue
-                  }
+                <BaseButton
+                  label="Allow access to photos"
+                  size="md"
+                  onPress={async () => {
+                    AnalyticsManager.logEvent({
+                      eventType: isOnboarding
+                        ? EventEnum.OnboardingPictures
+                        : EventEnum.EditProfilePictures,
+                      eventName: 'Media Picker - Allow Access',
+                    });
+                    const response =
+                      await MediaLibrary.requestPermissionsAsync();
+                    if (!response.granted) {
+                      await Linking.openSettings();
+                    }
+                  }}
                 />
-              </Pressable>
-            </View>
-            <View
-              style={{
-                flex: 1,
-                // justifyContent: 'center',
-                alignItems: 'center',
-              }}
-            >
-              {/* <View
+              </View>
+            }
+          >
+            <>
+              <View style={styles.header}>
+                <TopNavIconButton
+                  colorScheme="white"
+                  size="md"
+                  icon={
+                    <CrossIcon color={colors.tfBlue} size={dimensions[4]} />
+                  }
+                  onPress={() => {
+                    navigation.goBack();
+                  }}
+                />
+                <StyledText
+                  variant="h3"
+                  style={{
+                    color: colors.flashWhiteExtraLight,
+                  }}
+                >
+                  Select Photos
+                </StyledText>
+
+                <Pressable
+                  style={{
+                    right: 20,
+                    position: 'absolute',
+                    flexDirection: 'row',
+                    gap: dimensions[1],
+                    alignItems: 'center',
+                  }}
+                  onPress={async () => {
+                    if (selectedItems.length === 0) return;
+                    const urls = selectedItems.map((item) => item.croppedURI);
+
+                    const filter = urls.filter((s) => !!s);
+
+                    AnalyticsManager.logEvent({
+                      eventType: isOnboarding
+                        ? EventEnum.OnboardingPictures
+                        : EventEnum.EditProfilePictures,
+                      eventName: 'Save Button',
+                      properties: {
+                        pics_selected: filter.length,
+                      },
+                    });
+
+                    onSelectImages([...filter]);
+                    navigation.goBack();
+                  }}
+                >
+                  <StyledText
+                    style={{
+                      color:
+                        selectedItems.length > 0
+                          ? colors.tidalGreen
+                          : colors.onyxBlue,
+                    }}
+                  >
+                    Save
+                  </StyledText>
+                  <ForwardIcon
+                    size={12}
+                    color={
+                      selectedItems.length > 0
+                        ? colors.tidalGreen
+                        : colors.onyxBlue
+                    }
+                  />
+                </Pressable>
+              </View>
+              <View
+                style={{
+                  flex: 1,
+                  // justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              >
+                {/* <View
                 ref={parentRef}
                 style={{
                   width: gridSystem.nestedGrid.getWidthByColumns(6),
@@ -307,8 +317,8 @@ const MediaPicker = () => {
                   overflow: 'scroll',
                 }}
               > */}
-              {memoChild}
-              {/* <ViewShot ref={imageRef} style={{ flex: 1 }}>
+                {memoChild}
+                {/* <ViewShot ref={imageRef} style={{ flex: 1 }}>
                   <PanGestureHandler onGestureEvent={onPanGestureEvent}>
                     <RNAnimated.View
                       style={{
@@ -354,7 +364,7 @@ const MediaPicker = () => {
                       </PinchGestureHandler>
                     </RNAnimated.View>
                   </PanGestureHandler> */}
-              {/* <PinchGestureHandler
+                {/* <PinchGestureHandler
                     onGestureEvent={onPinchEvent}
                     onHandlerStateChange={handlePinchStateChange}
                   >
@@ -372,9 +382,9 @@ const MediaPicker = () => {
                       />
                     </Animated.View>
                   </PinchGestureHandler> */}
-              {/* <Canvas uri={selectedItem ? selectedItem.uri : ''} /> */}
-              {/* </ViewShot> */}
-              {/* <View
+                {/* <Canvas uri={selectedItem ? selectedItem.uri : ''} /> */}
+                {/* </ViewShot> */}
+                {/* <View
                   style={{
                     height: '100%',
                     width: 1,
@@ -414,92 +424,107 @@ const MediaPicker = () => {
                       3,
                   }}
                 /> */}
-              {/* </View> */}
-            </View>
-            <MediaBottomSheet
-              currentSelectedItem={selectedItem}
-              data={assets ?? []}
-              maxLimit={maxLimit}
-              selectedItems={selectedItems}
-              setAlbum={setSelectedAlbum}
-              fetchMoreItems={() => {
-                if (!isFetchingNextPage) {
-                  fetchNextPage();
-                }
-              }}
-              onSelectItem={async (item) => {
-                if (!!selectedItem && selectedItem?.id !== item.id) {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  const items = selectedItems.map((i) => {
-                    if (i.id === selectedItem?.id) {
-                      return {
-                        ...i,
-                        scale: scaleRef.current,
-
-                        translateX: translationXRef.current,
-                        translateY: translationYRef.current,
-                      };
-                    } else {
-                      return {
-                        ...i,
-                      };
-                    }
-                  });
-                  setSelectedItems(items);
-
-                  const isNewItem =
-                    selectedItems.filter((i) => i.id === item.id).length === 0;
-                  if (!isNewItem) {
-                    const seta = selectedItems.filter(
-                      (i) => i.id === item.id
-                    )[0];
-
-                    setSelectedItem(seta);
-                  } else {
-                    if (selectedItems.length === maxLimit) {
-                      return;
-                    }
-                    setSelectedItems((prev) => {
-                      return [...prev, item as SelectedGalleryMediaItem];
-                    });
-
-                    setSelectedItem(item);
+                {/* </View> */}
+              </View>
+              <MediaBottomSheet
+                currentSelectedItem={selectedItem}
+                data={assets ?? []}
+                maxLimit={maxLimit}
+                selectedItems={selectedItems}
+                setAlbum={setSelectedAlbum}
+                fetchMoreItems={() => {
+                  if (!isFetchingNextPage) {
+                    fetchNextPage();
                   }
-                } else {
-                  // setSelectedItem(item);
+                }}
+                onSelectItem={async (item) => {
+                  if (
+                    !!selectedItem &&
+                    selectedItem?.id !== item.id &&
+                    selectedItems.map((item) => item.id).includes(item.id)
+                  ) {
+                    // Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+                    const items = selectedItems.map((i) => {
+                      if (i.id === selectedItem?.id) {
+                        return {
+                          ...i,
+                          scale: scaleRef.current,
 
-                  if (selectedItems.map((i) => i.id).includes(item.id)) {
-                    console.log('remove item');
-                    const filteredList = selectedItems.filter(
-                      (a) => a.id !== item.id
-                    );
-                    if (filteredList.length === 0) {
-                      setSelectedItem(undefined);
-                    } else {
-                      console.log('setting new item', filteredList);
-                      const newItem = {
-                        ...filteredList[filteredList.length - 1],
-                      };
-                      setSelectedItem(newItem);
-                    }
-                    setSelectedItems(filteredList);
-                  } else {
-                    if (selectedItems.length === maxLimit) {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-                      return;
-                    }
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    setSelectedItems((prev) => {
-                      return [...prev, item as SelectedGalleryMediaItem];
+                          translateX: translationXRef.current,
+                          translateY: translationYRef.current,
+                        };
+                      } else {
+                        return {
+                          ...i,
+                        };
+                      }
                     });
-                    setSelectedItem(item);
+                    setSelectedItems(items);
+
+                    const isNewItem =
+                      selectedItems.filter((i) => i.id === item.id).length ===
+                      0;
+                    if (!isNewItem) {
+                      const seta = selectedItems.filter(
+                        (i) => i.id === item.id
+                      )[0];
+
+                      setSelectedItem(seta);
+                    } else {
+                      if (selectedItems.length === maxLimit) {
+                        return;
+                      }
+                      setSelectedItems((prev) => {
+                        return [...prev, item as SelectedGalleryMediaItem];
+                      });
+
+                      setSelectedItem(item);
+                    }
+                  } else {
+                    // setSelectedItem(item);
+
+                    if (selectedItems.map((i) => i.id).includes(item.id)) {
+                      console.log('remove item');
+                      const filteredList = selectedItems.filter(
+                        (a) => a.id !== item.id
+                      );
+                      if (filteredList.length === 0) {
+                        setSelectedItem(undefined);
+                      } else {
+                        console.log('setting new item', filteredList);
+                        const newItem = {
+                          ...filteredList[filteredList.length - 1],
+                        };
+                        setSelectedItem(newItem);
+                      }
+                      setSelectedItems(filteredList);
+                    } else {
+                      if (selectedItems.length === maxLimit) {
+                        Toast.show({
+                          type: 'limitToast',
+                          position: 'bottom',
+                          autoHide: true,
+                          visibilityTime: 2000,
+                          props: {
+                            text: `You can select maximum ${maxLimit} photos`,
+                          },
+                        });
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+                        return;
+                      }
+
+                      setSelectedItems((prev) => {
+                        return [...prev, item as SelectedGalleryMediaItem];
+                      });
+                      setSelectedItem(item);
+                    }
                   }
-                }
-              }}
-            />
-          </>
-        </Show>
-      </View>
+                }}
+              />
+            </>
+          </Show>
+        </View>
+      </GestureHandlerRootView>
     </BottomSheetProvider>
   );
 };

@@ -20,6 +20,7 @@ export const OnboardingFlowRoutes = [
   'GenderForm',
   'MediaPicker',
   'AlbumPicker',
+  'NewCityLocation',
 ] as const;
 export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 
@@ -53,4 +54,5 @@ export type OnboardingFlowStackParamList = {
     isOnboarding: boolean;
   };
   AlbumPicker: { onSelectAlbum: (albumId: string, albumName: string) => void };
+  NewCityLocation: { city: string };
 };

@@ -39,6 +39,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   }, [tab]);
 
   const [isUnread, setIsUnread] = useState(false);
+
   const [selectedTab, setSelectedTab] = useState<typeof TABS[number]>(TABS[0]);
   const changeSelectedTab = (tab: string) => {
     if (tab === 'Matches' || tab === 'Friends') {

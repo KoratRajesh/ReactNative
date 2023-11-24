@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { StyleSheet, View, Dimensions } from 'react-native';
+import { StyleSheet, View, Dimensions, Platform } from 'react-native';
 import {
   PanGestureHandler,
   PinchGestureHandler,
@@ -14,6 +14,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import ImageEditor from '@react-native-community/image-editor';
 import { Props } from './types';
+import { colors } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 
 const InstagramLikeImageCropper = (props: Props) => {
   const {
@@ -202,10 +204,18 @@ const InstagramLikeImageCropper = (props: Props) => {
 
   return (
     <View style={[styles.container, { width, height }]}>
-      <PinchGestureHandler onGestureEvent={pinchGestureHandler}>
+      <PinchGestureHandler
+        maxPointers={2}
+        minPointers={2}
+        onGestureEvent={pinchGestureHandler}
+      >
         <Animated.View style={[{ height, width }, pinchStyle]}>
           <Animated.View style={{ width, height }}>
-            <PanGestureHandler onGestureEvent={panGestureHandler}>
+            <PanGestureHandler
+              maxPointers={1}
+              minPointers={1}
+              onGestureEvent={panGestureHandler}
+            >
               <Animated.View style={{ height, width }}>
                 <Animated.View
                   style={[{ width: imageWidth, height: imageHeight }, panStyle]}
@@ -231,6 +241,16 @@ const InstagramLikeImageCropper = (props: Props) => {
                   style={[
                     styles.gridVert,
                     {
+                      shadowColor:
+                        colors.black +
+                        convertBase100ToHex(Platform.OS === 'ios' ? 30 : 100),
+                      shadowOpacity: 1,
+                      shadowRadius: 2,
+                      elevation: 2,
+                      shadowOffset: {
+                        height: 1,
+                        width: 0,
+                      },
                       width,
                       backgroundColor: gridColor,
                       top: (height / (gridVerticalNum + 1)) * (i + 1),
@@ -249,6 +269,16 @@ const InstagramLikeImageCropper = (props: Props) => {
                   style={[
                     styles.gridHorz,
                     {
+                      shadowColor:
+                        colors.black +
+                        convertBase100ToHex(Platform.OS === 'ios' ? 30 : 100),
+                      shadowOpacity: 1,
+                      shadowRadius: 2,
+                      elevation: 2,
+                      shadowOffset: {
+                        height: 0,
+                        width: 1,
+                      },
                       height,
                       backgroundColor: gridColor,
                       left: (width / (gridHorizontalNum + 1)) * (i + 1),
@@ -282,10 +312,10 @@ const styles = StyleSheet.create({
   },
   gridHorz: {
     position: 'absolute',
-    width: 0.8,
+    width: 0.6,
   },
   gridVert: {
-    height: 0.8,
+    height: 0.6,
     position: 'absolute',
   },
 });
