@@ -16,7 +16,7 @@ const assetMapping = {
   Drinking: require('@images/user-profile-edit-screen/drinking.webp'),
   Smoking: require('@images/user-profile-edit-screen/smoking.webp'),
   Height: require('@images/user-profile-edit-screen/height.webp'),
-  Religion: require('@images/user-profile-edit-screen/religious-beliefs.webp'),
+  'Religious Beliefs': require('@images/user-profile-edit-screen/religious-beliefs.webp'),
 };
 const BasicDetailsTile = ({ onPress, field, value }: Props) => {
   const isValidValue = value != null && value.length > 0;

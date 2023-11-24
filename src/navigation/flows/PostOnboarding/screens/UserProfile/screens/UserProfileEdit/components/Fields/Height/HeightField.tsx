@@ -1,18 +1,26 @@
 import { useRef } from 'react';
+import Toast from 'react-native-toast-message';
 
-import { BottomSheet, BottomSheetRef } from '@components';
+import {
+  BottomMenuSheet,
+  BottomMenuSheetRef,
+  BottomSheet,
+  BottomSheetRef,
+} from '@components';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
-import Toast from 'react-native-toast-message';
 import { HeightSheet } from './components';
 import { centimetersToFeetAndInches } from '../../../utils';
+import SectionUpdateSheet from '../../SectionUpdateSheet';
 
 const HeightField = () => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const { data: height } = useUserDetailsQuery({
+  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const { data: height = '' } = useUserDetailsQuery({
     select: (data) => data.height,
   });
+  const hasData = height.length > 0;
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => bottomSheetRef.current?.dismiss(),
     onError: () => {
@@ -22,22 +30,43 @@ const HeightField = () => {
       });
     },
   });
+
+  const openMenuSheet = () => {
+    menuSheetRef.current?.present();
+  };
+
   const openBottomSheet = () => {
+    menuSheetRef.current?.dismiss();
     bottomSheetRef.current?.present();
+  };
+
+  const onPressTile = () => {
+    if (hasData) {
+      openMenuSheet();
+    } else {
+      openBottomSheet();
+    }
   };
   const onSave = (label: number) => {
     mutateAsync({ height: centimetersToFeetAndInches(label) });
+    if (!label) {
+      menuSheetRef.current?.dismiss();
+    }
   };
   return (
     <>
-      <BasicDetailsTile
-        field={'Height'}
-        value={height}
-        onPress={openBottomSheet}
-      />
+      <BasicDetailsTile field={'Height'} value={height} onPress={onPressTile} />
       <BottomSheet ref={bottomSheetRef} name="heightSheet">
         <HeightSheet isLoading={isLoading} onSave={onSave} />
       </BottomSheet>
+
+      <BottomMenuSheet ref={menuSheetRef}>
+        <SectionUpdateSheet
+          field="Smoke"
+          removeCTA={() => onSave(0)}
+          updateCTA={openBottomSheet}
+        />
+      </BottomMenuSheet>
     </>
   );
 };
