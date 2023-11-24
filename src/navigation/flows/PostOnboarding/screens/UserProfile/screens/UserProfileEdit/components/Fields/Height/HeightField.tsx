@@ -20,7 +20,7 @@ const HeightField = () => {
   const { data: height = '' } = useUserDetailsQuery({
     select: (data) => data.height,
   });
-  const hasData = height.length > 0;
+  const hasData = height ? height.length > 0 : false;
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => bottomSheetRef.current?.dismiss(),
     onError: () => {

@@ -6,7 +6,7 @@ import { CategorySection, LanguageSection } from './components';
 import { ProfileProgressBar } from '../../components';
 import { BaseButton, ScreenFrame, StyledText } from '@components';
 
-import { useUserDetailsMutation } from '@hooks';
+import { useUserDetailsMutation, useFetchInitData } from '@hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -21,6 +21,10 @@ const MemeLanguageScreen = ({ navigation }: Props) => {
 
   const { isLoading: isSavingSeeds, mutate } = useUserDetailsMutation({
     onSuccess: () => navigation.navigate('MemePreferenceResults'),
+  });
+
+  const { data: autoFillLanguages } = useFetchInitData({
+    select: (data) => data.autoFillLanguages,
   });
 
   const categorySectionRef = useRef<SectionRef>(null);
@@ -49,6 +53,10 @@ const MemeLanguageScreen = ({ navigation }: Props) => {
       mutate({
         memeCategoryItems: selectedCategorySeeds ?? undefined,
         memeLanguageItems: selectedLanguageSeeds ?? undefined,
+        languages:
+          selectedLanguageSeeds && autoFillLanguages
+            ? selectedLanguageSeeds.map((seed) => seed.serverName)
+            : [],
       });
     }
   };

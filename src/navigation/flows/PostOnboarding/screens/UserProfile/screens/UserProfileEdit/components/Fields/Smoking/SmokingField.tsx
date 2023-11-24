@@ -19,7 +19,7 @@ const SmokingField = () => {
   const { data: smokingHabit = '' } = useUserDetailsQuery({
     select: (data) => data.smokingHabit,
   });
-  const hasData = smokingHabit.length > 0;
+  const hasData = smokingHabit ? smokingHabit.length > 0 : false;
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => bottomSheetRef.current?.dismiss(),
     onError: () => {

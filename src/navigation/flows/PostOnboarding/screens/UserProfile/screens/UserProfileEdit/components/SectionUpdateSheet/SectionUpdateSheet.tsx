@@ -8,6 +8,8 @@ export const titleMap = {
   Drinking: 'Update this section',
   Smoke: 'Update this section',
   Height: 'Update your height',
+  Hometown: 'Update hometown',
+  Languages: 'Update languages',
 };
 const SectionUpdateSheet = ({ updateCTA, removeCTA, field }: Props) => {
   return (

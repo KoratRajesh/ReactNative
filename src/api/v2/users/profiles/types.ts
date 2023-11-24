@@ -89,6 +89,7 @@ interface BaseUserProfileRawData {
   watchlist: WatchlistItemRawData[];
   work: string;
   hometown: string;
+  languages: string[];
   badges: BadgeRawData[];
 
   is_profile_verified: boolean;
@@ -203,6 +204,7 @@ type UserProfilePayloadData = Partial<{
   religious_belief: string;
   smoking_habit: string;
   hometown: string;
+  languages: string[];
   should_expand_match_age_bracket: boolean;
   user_media: UserMediaRawData[];
   watchlist: WatchlistPayloadData;
@@ -254,6 +256,7 @@ type SaveUserProfileAPIInputData = Nullable<
     drinkingHabit: string;
     smokingHabit: string;
     hometown: string;
+    languages: string[];
     religiousBelief: string;
     height: string;
     userMedia: UserMedia[];

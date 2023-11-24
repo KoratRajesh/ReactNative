@@ -31,6 +31,7 @@ interface BaseProfile {
   userMedia: UserMedia[];
   work?: string;
   hometown?: string;
+  languages?: string[];
   isProfileVerified: boolean;
 }
 

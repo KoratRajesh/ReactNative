@@ -5,6 +5,8 @@ const transformInitData = (rawData: Init_Raw) => {
   const transformedData: InitData = {
     isReadReceiptFeatureEnabled: rawData.is_read_receipt_feature_enabled,
     faqList: rawData.faq_list,
+    autoFillLanguages: rawData.auto_fill_languages,
+    frequentlySelectedLanguages: rawData.frequently_selected_languages,
     customerSupportDefaultMessages: {
       queryMessage: rawData.customer_support_default_messages.query_message,
     },

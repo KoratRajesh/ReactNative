@@ -10,6 +10,8 @@ import {
   FieldRef,
   GenderField,
   HeightField,
+  HometownField,
+  LanguagesField,
   MusicListField,
   NameField,
   PromptAnswerField,
@@ -187,9 +189,9 @@ const Card = ({
             <View style={styles.divider} />
             <SchoolField />
             <View style={styles.divider} />
-            <WorkField />
+            <HometownField />
             <View style={styles.divider} />
-            <SchoolField />
+            <LanguagesField />
           </View>
           <View style={styles.sectionDivider} />
           <StyledText variant="h4">More about me</StyledText>

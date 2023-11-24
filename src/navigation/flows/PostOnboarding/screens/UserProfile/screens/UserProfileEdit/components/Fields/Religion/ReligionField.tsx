@@ -19,7 +19,7 @@ const ReligionField = () => {
   const { data: religiousBelief = '' } = useUserDetailsQuery({
     select: (data) => data.religiousBelief,
   });
-  const hasData = religiousBelief.length > 0;
+  const hasData = religiousBelief ? religiousBelief.length > 0 : false;
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => bottomSheetRef.current?.dismiss(),
     onError: () => {
