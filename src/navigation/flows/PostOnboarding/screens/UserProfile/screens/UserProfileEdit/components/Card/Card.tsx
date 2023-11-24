@@ -186,6 +186,10 @@ const Card = ({
             <WorkField />
             <View style={styles.divider} />
             <SchoolField />
+            <View style={styles.divider} />
+            <WorkField />
+            <View style={styles.divider} />
+            <SchoolField />
           </View>
           <View style={styles.sectionDivider} />
           <StyledText variant="h4">More about me</StyledText>

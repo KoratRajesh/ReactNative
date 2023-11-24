@@ -7,6 +7,7 @@ import styles from './styles';
 import { Props } from './types';
 import { dimensions } from '@foundation';
 const ICON_COLOR = '#0F5E92';
+
 const assetMapping = {
   Gender: require('@assets/images/common/gender.webp'),
   Pronouns: require('@assets/images/common/pronouns.webp'),
@@ -16,6 +17,8 @@ const assetMapping = {
   Drinking: require('@images/user-profile-edit-screen/drinking.webp'),
   Smoking: require('@images/user-profile-edit-screen/smoking.webp'),
   Height: require('@images/user-profile-edit-screen/height.webp'),
+  Hometown: require('@images/user-profile-edit-screen/hometown.webp'),
+  Languages: require('@images/user-profile-edit-screen/language.webp'),
   'Religious Beliefs': require('@images/user-profile-edit-screen/religious-beliefs.webp'),
 };
 const BasicDetailsTile = ({ onPress, field, value }: Props) => {
