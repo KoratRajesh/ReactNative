@@ -9,6 +9,7 @@ import {
   DrinkingField,
   FieldRef,
   GenderField,
+  HeightField,
   MusicListField,
   NameField,
   PromptAnswerField,
@@ -191,7 +192,7 @@ const Card = ({
           <View style={styles.primaryDetailsWrapper}>
             <ReligionField />
             <View style={styles.divider} />
-            <SchoolField />
+            <HeightField />
             <View style={styles.divider} />
             <DrinkingField />
             <View style={styles.divider} />

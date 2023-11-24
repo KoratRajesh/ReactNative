@@ -21,6 +21,7 @@ interface BaseProfile {
   prompt?: string;
   pronouns?: string[];
   school?: string;
+  height?: string;
   userId: number;
   userUuid: string;
   smokingHabit?: string;

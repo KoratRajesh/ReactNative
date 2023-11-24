@@ -77,6 +77,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     watchlist,
     reviewState,
     activeChatroomCount: data.active_chatroom_count,
+
     activeMatchesCount: data.active_matches,
     bio: data.bio,
     dob: new Date(data.dob_ts),
@@ -107,7 +108,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     drinkingHabit: data.drinking_habit,
     religiousBelief: data.religious_belief,
     smokingHabit: data.smoking_habit,
-
+    height: data.height,
     userId: data.user_id,
     userUuid: data.user_uuid,
     userMedia,
@@ -243,6 +244,7 @@ const convertProfileDataToPayload = (
     profile_photo: userData.profilePhoto,
     prompt: userData.prompt,
     pronouns: userData.pronouns,
+    height: userData.height,
     school: userData.school,
     should_expand_match_age_bracket: userData.hasExpandedMatchesBracket,
     work: userData.work,
@@ -341,6 +343,7 @@ const convertResToMatchProfileData = (
     userUuid: data.user_uuid,
     userMedia,
     work: data.work,
+    height: data.height,
     isProfileVerified: data.is_profile_verified,
     badges: data.badges,
     // TODO: Add match note

@@ -11,7 +11,6 @@ export const titleMap = {
   Religion: 'What are youe religious beliefs?',
   Drinking: 'Do you drink?',
   Smoke: 'Do you smoke?',
-  Height: 'How tall are you?',
 };
 const optionsMap = {
   Religion: ['Agnostic', 'Atheist', 'Theist', 'Spiritual', 'Other'],

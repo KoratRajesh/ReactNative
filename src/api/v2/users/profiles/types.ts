@@ -79,7 +79,7 @@ interface BaseUserProfileRawData {
   prompt: string;
   pronouns: string[];
   school: string;
-
+  height: string;
   smoking_habit: string;
   drinking_habit: string;
   religious_belief: string;
@@ -205,6 +205,7 @@ type UserProfilePayloadData = Partial<{
   user_media: UserMediaRawData[];
   watchlist: WatchlistPayloadData;
   work: string;
+  height: string;
   is_whitelisted_user?: boolean;
   user_media_verification: UserMediaRawData[];
   ugc_handle_name?: string;
@@ -251,6 +252,7 @@ type SaveUserProfileAPIInputData = Nullable<
     drinkingHabit: string;
     smokingHabit: string;
     religiousBelief: string;
+    height: string;
     userMedia: UserMedia[];
     incognitoStatus: boolean;
     userMediaVerification: UserMedia[];

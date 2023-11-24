@@ -12,5 +12,6 @@ export { default as NameField } from './Name';
 export { default as DrinkingField } from './Drinking';
 export { default as SmokingField } from './Smoking';
 export { default as ReligionField } from './Religion';
+export { default as HeightField } from './Height';
 
 export { FieldRef } from './types';
