@@ -164,4 +164,5 @@ export enum EventEnum {
   CustomEvent = '',
   PreLoginLocationScreen = 'Pre-Login Location Screen',
   LocationBlocker = 'Location Blocker Screen',
+  AppInfo = 'App Info',
 }

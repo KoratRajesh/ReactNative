@@ -38,11 +38,21 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
   });
   const { data } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
-    chatRoomType: 'both',
+    chatRoomType: 'nonEmpty',
   });
   const { data: friends } = useChatListQuery({
     chatListType: 'friends',
-    chatRoomType: 'both',
+    chatRoomType: 'nonEmpty',
+  });
+
+  const { data: newMatches } = useChatListQuery({
+    chatListType: 'matchesAndOutreach',
+    chatRoomType: 'empty',
+  });
+
+  const { data: newFriends } = useChatListQuery({
+    chatListType: 'matchesAndOutreach',
+    chatRoomType: 'empty',
   });
 
   const { data: csChatroomId } = useCSChatRoomIdQuery();
@@ -77,7 +87,7 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
     return () => {
       unsubscribe();
     };
-  }, [csChatroomId, database, userId, data, friends]);
+  }, [csChatroomId, database, userId, data, friends, newFriends, newMatches]);
 
   const shapeProps = useAnimatedProps(
     () => {

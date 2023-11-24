@@ -65,7 +65,11 @@ import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { MemeSwipeFUE } from './screens/MemeSwipeFUE';
 import Monetization from './screens/Monetization';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
-import { NotificationHandler, QueryKeyGenerator } from '@utils';
+import {
+  checkInstalledApps,
+  NotificationHandler,
+  QueryKeyGenerator,
+} from '@utils';
 import { useNavigation } from '@react-navigation/native';
 import { Modal, Platform } from 'react-native';
 import { ChatRoom, InitData, Intervention, UserProfile } from '@types';
@@ -231,6 +235,7 @@ const PostOnboardingFlow = () => {
     } else {
       initialize('j7sxqxevi0');
     }
+    checkInstalledApps();
   }, [user?.allowUxCamRecording]);
 
   useEffect(() => {

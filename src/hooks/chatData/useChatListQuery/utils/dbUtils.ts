@@ -452,7 +452,12 @@ const removeMessageFromDB = async ({ database, messageId }) => {
 const checkIfAnyChatroomIsUnread = async ({ database, userId }) => {
   const chatroomList = await database
     .get('chatrooms')
-    .query(Q.where('chatroom', Q.notEq(null)))
+    .query(
+      Q.and(
+        Q.where('chatroom', Q.notEq(null)),
+        Q.where('is_archived', Q.eq(false))
+      )
+    )
     .fetch();
 
   for (const chatroom of chatroomList) {
@@ -482,7 +487,12 @@ const checkIfAnyChatroomIsUnread = async ({ database, userId }) => {
 const checkIfAnyArchivedChatroomIsUnread = async ({ database, userId }) => {
   const chatroomList = await database
     .get('chatrooms')
-    .query(Q.and(Q.where('chatroom', Q.notEq(null))))
+    .query(
+      Q.and(
+        Q.where('chatroom', Q.notEq(null)),
+        Q.where('is_archived', Q.eq(true))
+      )
+    )
     .fetch();
 
   for (const chatroom of chatroomList) {
@@ -517,7 +527,11 @@ const checkIfAnyMatchChatroomIsUnread = async ({ database, userId }) => {
   const chatroomList = await database
     .get('chatrooms')
     .query(
-      Q.and(Q.where('chatroom', Q.notEq(null)), Q.where('type', Q.eq('MATCH')))
+      Q.and(
+        Q.where('chatroom', Q.notEq(null)),
+        Q.where('type', Q.eq('MATCH')),
+        Q.where('is_archived', false)
+      )
     )
     .fetch();
 
@@ -530,6 +544,7 @@ const checkIfAnyMatchChatroomIsUnread = async ({ database, userId }) => {
       const user = users.find((user) => user.userId === userId);
       const lastReadTime = user?.lastReadTime ?? 0;
 
+      console.log(parsedChatroom.archived, chatRoom.isArchived);
       if (parsedChatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
         continue;
 
@@ -549,7 +564,11 @@ const checkIfAnyFriendChatroomIsUnread = async ({ database, userId }) => {
   const chatroomList = await database
     .get('chatrooms')
     .query(
-      Q.and(Q.where('chatroom', Q.notEq(null)), Q.where('type', Q.eq('FRIEND')))
+      Q.and(
+        Q.where('chatroom', Q.notEq(null)),
+        Q.where('type', Q.eq('FRIEND')),
+        Q.where('is_archived', false)
+      )
     )
     .fetch();
 
