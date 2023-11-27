@@ -6,6 +6,7 @@ import Animated from 'react-native-reanimated';
 import { BaseButton, GenericModal, Show, StyledText } from '@components';
 import {
   BingeListField,
+  DatingIntentionField,
   DrinkingField,
   FieldRef,
   GenderField,
@@ -196,6 +197,8 @@ const Card = ({
           <View style={styles.sectionDivider} />
           <StyledText variant="h4">More about me</StyledText>
           <View style={styles.primaryDetailsWrapper}>
+            <DatingIntentionField />
+            <View style={styles.divider} />
             <ReligionField />
             <View style={styles.divider} />
             <HeightField />
