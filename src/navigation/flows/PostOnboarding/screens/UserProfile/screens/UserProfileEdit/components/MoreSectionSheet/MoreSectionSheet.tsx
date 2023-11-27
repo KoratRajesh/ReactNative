@@ -11,11 +11,19 @@ export const titleMap = {
   Religion: 'What are youe religious beliefs?',
   Drinking: 'Do you drink?',
   Smoke: 'Do you smoke?',
+  DatingIntention: 'What do you want from your dates?',
 };
 const optionsMap = {
   Religion: ['Agnostic', 'Atheist', 'Theist', 'Spiritual', 'Other'],
   Drinking: ['Frequently', 'Socially', 'Rarely', 'Never'],
   Smoke: ['Frequently', 'Socially', 'Rarely', 'Never'],
+  DatingIntention: [
+    'Something casual',
+    'Short-term relationship',
+    'Long-term relationship',
+    'Life partner',
+    'Prefer not to say',
+  ],
 };
 
 const MoreSectionSheet = ({
