@@ -544,7 +544,6 @@ const checkIfAnyMatchChatroomIsUnread = async ({ database, userId }) => {
       const user = users.find((user) => user.userId === userId);
       const lastReadTime = user?.lastReadTime ?? 0;
 
-      console.log(parsedChatroom.archived, chatRoom.isArchived);
       if (parsedChatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
         continue;
 

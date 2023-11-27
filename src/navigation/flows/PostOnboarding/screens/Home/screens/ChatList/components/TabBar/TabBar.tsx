@@ -36,7 +36,7 @@ const TabBar = <T extends string>({
 
   const { data: friendsNonEmpty } = useChatListQuery({
     chatListType: 'friends',
-    chatRoomType: 'empty',
+    chatRoomType: 'nonEmpty',
   });
 
   const { data: matches } = useChatListQuery({

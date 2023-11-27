@@ -648,9 +648,13 @@ const PostOnboardingFlow = () => {
                 : undefined;
 
               if (
-                !selfUser ||
-                !selfUser.lastReadTime ||
-                selfUser.lastReadTime === 0
+                (!selfUser ||
+                  !selfUser.lastReadTime ||
+                  selfUser.lastReadTime === 0) &&
+                !(
+                  chatroomData?.isClosed ||
+                  chatroomData?.invisibleToUserIds?.includes(userId)
+                )
               ) {
                 if (!isMultipleChatrooms.current) {
                   chatroomsIntervention.current.push(
