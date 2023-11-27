@@ -29,6 +29,7 @@ import { CropperComponent } from './Components/CropperComponent';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
+import ViewShot from 'react-native-view-shot';
 
 export type Props = {
   maxLimit: number;
@@ -53,7 +54,7 @@ const MediaPicker = () => {
     [] as SelectedGalleryMediaItem[]
   );
   // const navigation = useNavigation();
-
+  const viewShotRef = useRef<ViewShot>(null);
   const route = useRoute();
   const navigation = useNavigation();
   const maxLimit = route.params!['maxLimit'];
@@ -147,6 +148,7 @@ const MediaPicker = () => {
         scaleRef={scaleRef}
         translationXRef={translationXRef}
         translationYRef={translationYRef}
+        viewShotRef={viewShotRef}
         width={WIDTH}
         image={{
           height: selectedItem ? selectedItem.height : 1,

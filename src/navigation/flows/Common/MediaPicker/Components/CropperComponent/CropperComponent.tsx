@@ -12,10 +12,11 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import ImageEditor from '@react-native-community/image-editor';
+// import ImageEditor from '@react-native-community/image-editor';
 import { Props } from './types';
 import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
+import ViewShot from 'react-native-view-shot';
 
 const InstagramLikeImageCropper = (props: Props) => {
   const {
@@ -34,6 +35,7 @@ const InstagramLikeImageCropper = (props: Props) => {
     translationYRef,
     scaleRef,
     initialScale,
+    viewShotRef,
   } = props;
   const imageRatio = image.height / image.width;
   const viewRatio = height / width;
@@ -89,23 +91,23 @@ const InstagramLikeImageCropper = (props: Props) => {
         : translation.scale.value;
     const scaleWidth = (width * clampedScale - width) / (2 * clampedScale);
     const scaleHeight = (height * clampedScale - height) / (2 * clampedScale);
-    let offsetX = translation.x.value; // dp
-    let offsetY = translation.y.value; // dp
+    // let offsetX = translation.x.value; // dp
+    // let offsetY = translation.y.value; // dp
     if (translation.x.value < -(imageWidth - width + scaleWidth)) {
       translation.x.value = withSpring(-(imageWidth - width + scaleWidth));
-      offsetX = -(imageWidth - width + scaleWidth);
+      // offsetX = -(imageWidth - width + scaleWidth);
     }
     if (translation.x.value > scaleWidth) {
       translation.x.value = withSpring(scaleWidth);
-      offsetX = scaleWidth;
+      // offsetX = scaleWidth;
     }
     if (translation.y.value < -(imageHeight - height + scaleHeight)) {
       translation.y.value = withSpring(-(imageHeight - height + scaleHeight));
-      offsetY = -(imageHeight - height + scaleHeight);
+      // offsetY = -(imageHeight - height + scaleHeight);
     }
     if (translation.y.value > scaleHeight) {
       translation.y.value = withSpring(scaleHeight);
-      offsetY = scaleHeight;
+      // offsetY = scaleHeight;
     }
     if (translation.scale.value > maxScale) {
       translation.scale.value = withSpring(maxScale);
@@ -122,10 +124,10 @@ const InstagramLikeImageCropper = (props: Props) => {
       y2 = image.height / clampedScale;
       x2 = y2 / viewRatio;
     }
-    offsetX -= scaleWidth;
-    offsetY -= scaleHeight;
-    offsetX = (-offsetX / width) * x2 * clampedScale; // px
-    offsetY = (-offsetY / height) * y2 * clampedScale; // px
+    // offsetX -= scaleWidth;
+    // offsetY -= scaleHeight;
+    // offsetX = (-offsetX / width) * x2 * clampedScale; // px
+    // offsetY = (-offsetY / height) * y2 * clampedScale; // px
     // console.log('-----------------------------')
     // console.log('scale', clampedScale)
     // console.log('offsetX', offsetX)
@@ -138,16 +140,19 @@ const InstagramLikeImageCropper = (props: Props) => {
     // console.log('y2 px', y2)
     // console.log('-----------------------------')
     if (image.uri === '') return;
-    const url = await ImageEditor.cropImage(image.uri, {
-      size: {
-        width: x2,
-        height: y2,
-      },
-      offset: {
-        x: offsetX,
-        y: offsetY,
-      },
-    });
+    // const url = await ImageEditor.cropImage(image.uri, {
+    //   size: {
+    //     width: x2,
+    //     height: y2,
+    //   },
+    //   offset: {
+    //     x: offsetX,
+    //     y: offsetY,
+    //   },
+    // });
+
+    const croppedUri = await viewShotRef.current?.capture();
+    console.log(croppedUri);
 
     if (translationXRef) {
       translationXRef.current = translation.x.value;
@@ -158,7 +163,8 @@ const InstagramLikeImageCropper = (props: Props) => {
     if (scaleRef) {
       scaleRef.current = translation.scale.value;
     }
-    onCropped && onCropped({ originalUri: image.uri, croppedUri: url });
+
+    onCropped && onCropped({ originalUri: image.uri, croppedUri: croppedUri });
   };
 
   const panGestureHandler = useAnimatedGestureHandler({
@@ -204,32 +210,37 @@ const InstagramLikeImageCropper = (props: Props) => {
 
   return (
     <View style={[styles.container, { width, height }]}>
-      <PinchGestureHandler
-        maxPointers={2}
-        minPointers={2}
-        onGestureEvent={pinchGestureHandler}
-      >
-        <Animated.View style={[{ height, width }, pinchStyle]}>
-          <Animated.View style={{ width, height }}>
-            <PanGestureHandler
-              maxPointers={1}
-              minPointers={1}
-              onGestureEvent={panGestureHandler}
-            >
-              <Animated.View style={{ height, width }}>
-                <Animated.View
-                  style={[{ width: imageWidth, height: imageHeight }, panStyle]}
-                >
-                  <Animated.Image
-                    source={{ uri: image.uri }}
-                    style={{ width: imageWidth, height: imageHeight }}
-                  />
+      <ViewShot ref={viewShotRef}>
+        <PinchGestureHandler
+          maxPointers={2}
+          minPointers={2}
+          onGestureEvent={pinchGestureHandler}
+        >
+          <Animated.View style={[{ height, width }, pinchStyle]}>
+            <Animated.View style={{ width, height }}>
+              <PanGestureHandler
+                maxPointers={1}
+                minPointers={1}
+                onGestureEvent={panGestureHandler}
+              >
+                <Animated.View style={{ height, width }}>
+                  <Animated.View
+                    style={[
+                      { width: imageWidth, height: imageHeight },
+                      panStyle,
+                    ]}
+                  >
+                    <Animated.Image
+                      source={{ uri: image.uri }}
+                      style={{ width: imageWidth, height: imageHeight }}
+                    />
+                  </Animated.View>
                 </Animated.View>
-              </Animated.View>
-            </PanGestureHandler>
+              </PanGestureHandler>
+            </Animated.View>
           </Animated.View>
-        </Animated.View>
-      </PinchGestureHandler>
+        </PinchGestureHandler>
+      </ViewShot>
       <>
         {grid && height && gridVerticalNum
           ? Array(gridVerticalNum)
