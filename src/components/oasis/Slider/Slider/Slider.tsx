@@ -57,7 +57,6 @@ const RangeSlider = ({
   });
 
   const firstThumbChangeHandler = (translateX: number) => {
-    console.log(translateX);
     if (onChange) {
       const value = convertOffsetToValue({
         max,
