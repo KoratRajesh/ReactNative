@@ -35,13 +35,13 @@ const useLanguageSearchQuery = ({
         throw new Error('User not authenticated!');
       }
 
-      const { data } = await searchLanguages({
+      const languages = await searchLanguages({
         authToken,
         limit: 30,
         query: searchTerm,
       });
 
-      return { data };
+      return languages;
     },
     enabled: isSignedIn && searchTerm.length > 0,
     refetchOnReconnect: true,

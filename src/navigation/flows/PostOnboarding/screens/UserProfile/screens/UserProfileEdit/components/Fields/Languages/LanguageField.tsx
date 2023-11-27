@@ -55,7 +55,7 @@ const LanguageField = () => {
   return (
     <>
       <BasicDetailsTile
-        field={'Languages'}
+        field={'Languages I know'}
         value={languages.join(', ')}
         onPress={onPressTile}
       />

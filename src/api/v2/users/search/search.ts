@@ -28,7 +28,7 @@ export const searchLanguages = async ({
       headers: getHeaders({ authToken }),
     }
   );
-  return data;
+  return data.languages;
 };
 
 /**
@@ -50,5 +50,5 @@ export const searchHometown = async ({
       headers: getHeaders({ authToken }),
     }
   );
-  return data;
+  return data.hometowns;
 };

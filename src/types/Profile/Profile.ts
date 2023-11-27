@@ -26,6 +26,7 @@ interface BaseProfile {
   userUuid: string;
   smokingHabit?: string;
   drinkingHabit?: string;
+  datingIntentions?: string;
   religiousBelief?: string;
   badges: Badge[];
   userMedia: UserMedia[];

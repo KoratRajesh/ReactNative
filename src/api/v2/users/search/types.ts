@@ -9,7 +9,7 @@ export interface SearchLanguagesPayload extends BaseAPIPayload {
 
 export interface SearchLanguagesResponse {
   success: boolean;
-  data: { data: string[] };
+  data: { languages: string[] };
 }
 
 export interface SearchHometownPayload extends BaseAPIPayload {
@@ -19,5 +19,5 @@ export interface SearchHometownPayload extends BaseAPIPayload {
 
 export interface SearchHometownResponse {
   success: boolean;
-  data: { data: string[] };
+  data: { hometowns: string[] };
 }

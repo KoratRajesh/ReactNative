@@ -16,10 +16,10 @@ import SectionUpdateSheet from '../../SectionUpdateSheet';
 const DatingIntentionField = () => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
-  const { data: drinkingHabit = '' } = useUserDetailsQuery({
-    select: (data) => data.drinkingHabit,
+  const { data: datingIntentions = '' } = useUserDetailsQuery({
+    select: (data) => data.datingIntentions,
   });
-  const hasData = drinkingHabit ? drinkingHabit.length > 0 : false;
+  const hasData = datingIntentions ? datingIntentions.length > 0 : false;
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => bottomSheetRef.current?.dismiss(),
     onError: () => {
@@ -47,7 +47,7 @@ const DatingIntentionField = () => {
     }
   };
   const onSave = (label: string) => {
-    mutateAsync({ drinkingHabit: label });
+    mutateAsync({ datingIntentions: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();
     }
@@ -56,13 +56,13 @@ const DatingIntentionField = () => {
     <>
       <BasicDetailsTile
         field={'Dating Intention'}
-        value={drinkingHabit}
+        value={datingIntentions}
         onPress={onPressTile}
       />
       <BottomSheet ref={bottomSheetRef} name="drinkingSheet">
         <MoreSectionSheet
           field="DatingIntention"
-          initialData={drinkingHabit}
+          initialData={datingIntentions}
           isLoading={isLoading}
           onPress={onSave}
         />

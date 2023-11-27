@@ -107,6 +107,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     pronouns: data.pronouns,
     school: data.school,
     drinkingHabit: data.drinking_habit,
+    datingIntentions: data.dating_intentions,
     religiousBelief: data.religious_belief,
     smokingHabit: data.smoking_habit,
     height: data.height,
@@ -217,6 +218,7 @@ const convertProfileDataToPayload = (
     match_with_max_age: userData.matchWithMaxAge,
     match_with_min_age: userData.matchWithMinAge,
     max_match_distance: userData.maxMatchDistance,
+    dating_intentions: userData.datingIntentions,
     memes: userData.memes,
     meme_category: userData.memeCategoryItems?.map((item) => {
       return {
@@ -317,6 +319,7 @@ const convertResToMatchProfileData = (
     humorMatchPercent: data.humor_match_percentage ?? 0,
     drinkingHabit: data.drinking_habit,
     religiousBelief: data.religious_belief,
+    datingIntentions: data.dating_intentions,
     smokingHabit: data.smoking_habit,
     location: data.location_text,
     matchReasons:

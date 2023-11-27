@@ -82,6 +82,7 @@ interface BaseUserProfileRawData {
   height: string;
   smoking_habit: string;
   drinking_habit: string;
+  dating_intentions: string;
   religious_belief: string;
   user_id: number;
   user_uuid: string;
@@ -201,6 +202,7 @@ type UserProfilePayloadData = Partial<{
   pronouns: string[];
   school: string;
   drinking_habit: string;
+  dating_intentions: string;
   religious_belief: string;
   smoking_habit: string;
   hometown: string;
@@ -254,6 +256,7 @@ type SaveUserProfileAPIInputData = Nullable<
     pronouns: string[];
     school: string;
     drinkingHabit: string;
+    datingIntentions: string;
     smokingHabit: string;
     hometown: string;
     languages: string[];

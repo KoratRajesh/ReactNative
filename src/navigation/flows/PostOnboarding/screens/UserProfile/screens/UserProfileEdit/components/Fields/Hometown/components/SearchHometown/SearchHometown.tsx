@@ -21,7 +21,7 @@ const SearchHometown = ({ onAdd }: Props) => {
   } = useHometownSearchQuery({ searchTerm });
 
   const debouncedSetSearchTerm = debounce('lng_search', setSearchTerm, 200);
-  const hasSearchResults = !isLoading && !isError && homeTowns.data.length > 0;
+  const hasSearchResults = !isLoading && !isError && homeTowns.length > 0;
   const isSearchTermNotEmpty = searchTerm.length > 0;
   const isSearchResultsVisible = isSearchTermNotEmpty && hasSearchResults;
   const addMediaItemAndCloseMenu = (item: string) => {
@@ -60,7 +60,7 @@ const SearchHometown = ({ onAdd }: Props) => {
           <FlatList
             ItemSeparatorComponent={Divider}
             contentContainerStyle={styles.searchMenuList}
-            data={homeTowns?.data ?? []}
+            data={homeTowns ?? []}
             keyboardShouldPersistTaps="handled"
             renderItem={renderItem}
           />

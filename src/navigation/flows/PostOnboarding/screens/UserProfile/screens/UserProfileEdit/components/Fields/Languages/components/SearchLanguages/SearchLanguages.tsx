@@ -21,7 +21,7 @@ const SearchLanguages = ({ onAdd }: Props) => {
   } = useLanguageSearchQuery({ searchTerm });
 
   const debouncedSetSearchTerm = debounce('lng_search', setSearchTerm, 400);
-  const hasSearchResults = !isLoading && !isError && languages.data.length > 0;
+  const hasSearchResults = !isLoading && !isError && languages.length > 0;
   const isSearchTermNotEmpty = searchTerm.length > 0;
   const isSearchResultsVisible = isSearchTermNotEmpty && hasSearchResults;
   const addMediaItemAndCloseMenu = (item: string) => {
@@ -43,7 +43,7 @@ const SearchLanguages = ({ onAdd }: Props) => {
           <FlatList
             ItemSeparatorComponent={Divider}
             contentContainerStyle={styles.searchMenuList}
-            data={languages?.data ?? []}
+            data={languages ?? []}
             keyboardShouldPersistTaps="handled"
             renderItem={({ item }) => {
               return (
