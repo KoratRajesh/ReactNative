@@ -9,35 +9,19 @@ import { debounce } from '@utils';
 import { dimensions } from '@foundation';
 
 import { Props } from './types';
+import { useHometownSearchQuery } from '@hooks';
 
-const frequentLanguages = [
-  'English',
-  'Hindi',
-  'Tamil',
-  'Malayalam',
-  'Kannada',
-  'Gujarati',
-  'Marathi',
-  'Punjabi',
-  'Bengali',
-  'Telugu',
-  'Urdu',
-  'Assamese',
-];
 const SearchHometown = ({ onAdd }: Props) => {
   const ref = useRef<SearchBarRef>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const filteredData = frequentLanguages.filter((item) =>
-    item.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-  const searchData = {
-    isLoading: false,
-    isError: false,
-    data: filteredData,
-  };
-  const debouncedSetSearchTerm = debounce('lng_search', setSearchTerm, 400);
-  const hasSearchResults =
-    !searchData.isLoading && !searchData.isError && searchData.data.length > 0;
+  const {
+    data: homeTowns,
+    isError,
+    isLoading,
+  } = useHometownSearchQuery({ searchTerm });
+
+  const debouncedSetSearchTerm = debounce('lng_search', setSearchTerm, 200);
+  const hasSearchResults = !isLoading && !isError && homeTowns.data.length > 0;
   const isSearchTermNotEmpty = searchTerm.length > 0;
   const isSearchResultsVisible = isSearchTermNotEmpty && hasSearchResults;
   const addMediaItemAndCloseMenu = (item: string) => {
@@ -76,7 +60,7 @@ const SearchHometown = ({ onAdd }: Props) => {
           <FlatList
             ItemSeparatorComponent={Divider}
             contentContainerStyle={styles.searchMenuList}
-            data={searchData.data}
+            data={homeTowns?.data ?? []}
             keyboardShouldPersistTaps="handled"
             renderItem={renderItem}
           />

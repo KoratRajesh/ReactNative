@@ -9,35 +9,19 @@ import { debounce } from '@utils';
 import { dimensions } from '@foundation';
 
 import { Props } from './types';
+import { useLanguageSearchQuery } from '@hooks';
 
-const frequentLanguages = [
-  'English',
-  'Hindi',
-  'Tamil',
-  'Malayalam',
-  'Kannada',
-  'Gujarati',
-  'Marathi',
-  'Punjabi',
-  'Bengali',
-  'Telugu',
-  'Urdu',
-  'Assamese',
-];
 const SearchLanguages = ({ onAdd }: Props) => {
   const ref = useRef<SearchBarRef>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const filteredData = frequentLanguages.filter((item) =>
-    item.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-  const searchData = {
-    isLoading: false,
-    isError: false,
-    data: filteredData,
-  };
+  const {
+    data: languages,
+    isError,
+    isLoading,
+  } = useLanguageSearchQuery({ searchTerm });
+
   const debouncedSetSearchTerm = debounce('lng_search', setSearchTerm, 400);
-  const hasSearchResults =
-    !searchData.isLoading && !searchData.isError && searchData.data.length > 0;
+  const hasSearchResults = !isLoading && !isError && languages.data.length > 0;
   const isSearchTermNotEmpty = searchTerm.length > 0;
   const isSearchResultsVisible = isSearchTermNotEmpty && hasSearchResults;
   const addMediaItemAndCloseMenu = (item: string) => {
@@ -59,7 +43,7 @@ const SearchLanguages = ({ onAdd }: Props) => {
           <FlatList
             ItemSeparatorComponent={Divider}
             contentContainerStyle={styles.searchMenuList}
-            data={searchData.data}
+            data={languages?.data ?? []}
             keyboardShouldPersistTaps="handled"
             renderItem={({ item }) => {
               return (

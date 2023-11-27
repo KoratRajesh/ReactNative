@@ -35,13 +35,13 @@ const useHometownSearchQuery = ({
         throw new Error('User not authenticated!');
       }
 
-      const hometowns = await searchHometown({
+      const { data } = await searchHometown({
         authToken,
         limit: 30,
         query: searchTerm,
       });
 
-      return hometowns;
+      return { data };
     },
     enabled: isSignedIn && searchTerm.length > 0,
     refetchOnReconnect: true,

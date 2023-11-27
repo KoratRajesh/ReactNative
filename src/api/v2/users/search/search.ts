@@ -44,7 +44,7 @@ export const searchHometown = async ({
   limit,
 }: SearchHometownPayload) => {
   const { data } = await fetcher<SearchHometownResponse>(
-    `${PATH_PREFIX}/hometown?query=${query}&limit=${limit}`,
+    `${PATH_PREFIX}/hometowns?query=${query}&limit=${limit}`,
     {
       method: 'GET',
       headers: getHeaders({ authToken }),
