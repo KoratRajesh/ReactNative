@@ -72,7 +72,7 @@ const LanguageField = () => {
       </BottomSheet>
       <BottomMenuSheet ref={menuSheetRef}>
         <SectionUpdateSheet
-          field="Hometown"
+          field="Languages"
           removeCTA={() => onSave([])}
           updateCTA={openBottomSheet}
         />

@@ -10,8 +10,8 @@ import {
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
-import MoreSectionSheet from '../../MoreSectionSheet';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
+import { HometownSheet } from './components';
 
 const HometownField = () => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
@@ -20,7 +20,7 @@ const HometownField = () => {
     select: (data) => data.hometown,
   });
   const hasData = hometown ? hometown.length > 0 : false;
-  const { mutateAsync, isLoading } = useUserDetailsMutation({
+  const { mutateAsync } = useUserDetailsMutation({
     onSuccess: () => bottomSheetRef.current?.dismiss(),
     onError: () => {
       Toast.show({
@@ -59,13 +59,12 @@ const HometownField = () => {
         value={hometown}
         onPress={onPressTile}
       />
-      <BottomSheet ref={bottomSheetRef} name="HometownSheet">
-        <MoreSectionSheet
-          field="Drinking"
-          initialData={hometown}
-          isLoading={isLoading}
-          onPress={onSave}
-        />
+      <BottomSheet
+        ref={bottomSheetRef}
+        name="HometownSheet"
+        snapPoints={['90%']}
+      >
+        <HometownSheet onPress={onSave} />
       </BottomSheet>
       <BottomMenuSheet ref={menuSheetRef}>
         <SectionUpdateSheet

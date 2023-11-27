@@ -30,10 +30,7 @@ const LanguageSheet = ({ isLoading, onPress, initialData }: Props) => {
     setLocalLanguages((prev) => prev.filter((item) => item !== lang));
   };
   return (
-    <Pressable
-      style={{ flex: 1, paddingHorizontal: dimensions[5], gap: dimensions[5] }}
-      onPress={dismissKeyboard}
-    >
+    <Pressable style={styles.wrapper} onPress={dismissKeyboard}>
       <View style={styles.header}>
         <StyledText variant="h3">Add your languages</StyledText>
         <StyledText style={styles.countText} variant="b2-m">
@@ -87,6 +84,3 @@ const LanguageSheet = ({ isLoading, onPress, initialData }: Props) => {
 };
 
 export default LanguageSheet;
-/**
- *
- */
