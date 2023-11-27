@@ -60,6 +60,8 @@ import {
   useSchmoozedYouMatches,
   usePendingMatches,
   useFetchAvailableItems,
+  useSendSnapchatEventMutation,
+  useSendFacebookEventMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { MemeSwipeFUE } from './screens/MemeSwipeFUE';
@@ -118,7 +120,8 @@ const PostOnboardingFlow = () => {
   const { isWhitelistedUser } = useOnboardingStatus();
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
   const { updateMatchesData } = updateSchmoozedYouMatches({ authToken });
-
+  const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
+  const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
   const database = useDatabase();
   const { mutate: androidPendingMutate } =
     useVerifyPendingAndroidPurchasesMutation({});
@@ -802,6 +805,15 @@ const PostOnboardingFlow = () => {
             //     isMatch: true,
             //   });
             // }
+          } else if (interventionData.type === 'AD_OPTIMISATION') {
+            snapchatMutate({
+              eventName: 'PURCHASE',
+            });
+            facebookMutate({ eventName: interventionData.subtype });
+            AnalyticsManager.registerAdsEvent(interventionData.subtype);
+            AnalyticsManager.registerAppsflyerEventForAttribution(
+              interventionData.subtype
+            );
           }
           if (!interventionData.is_consumed) {
             const currentTimeStamp = Date.now();
@@ -826,6 +838,7 @@ const PostOnboardingFlow = () => {
     return () => {
       unsubscribe();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     chatroomCreatedData,
     database,
