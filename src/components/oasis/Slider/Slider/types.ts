@@ -5,4 +5,5 @@ export interface Props {
   max: number;
   onChange?: (value: number) => void;
   variant?: 'v1' | 'experimental';
+  liveUpdate?: boolean;
 }

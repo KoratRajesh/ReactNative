@@ -32,6 +32,7 @@ const HeightSheet = ({ onSave, isLoading }: Props) => {
         </View>
         <View style={styles.sliderWrapper}>
           <Slider
+            liveUpdate
             initialValue={localHeight}
             max={213.5} // 7ft
             min={91.75} // 3ft
