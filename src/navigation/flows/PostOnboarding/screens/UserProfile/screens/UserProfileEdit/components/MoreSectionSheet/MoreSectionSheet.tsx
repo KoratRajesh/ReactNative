@@ -6,6 +6,7 @@ import { BaseButton, Radio, StyledText } from '@components';
 import styles from './styles';
 import { Props } from './types';
 import { useState } from 'react';
+import { colors } from '@foundation';
 
 export const titleMap = {
   Religion: 'What are youe religious beliefs?',
@@ -37,7 +38,13 @@ const MoreSectionSheet = ({
     return (
       <Pressable style={styles.tile} onPress={() => setSelectedItem(item)}>
         <Radio isSelected={selectedItem == item} />
-        <StyledText>{item}</StyledText>
+        <StyledText
+          style={{
+            color: selectedItem == item ? colors.blueTypo : colors.onyxBlue,
+          }}
+        >
+          {item}
+        </StyledText>
       </Pressable>
     );
   };
