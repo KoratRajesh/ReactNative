@@ -32,6 +32,8 @@ import {
 } from './providers';
 import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
 
+const MATCHES_PER_PAGE = 12;
+
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { data, isFetchingNextPage } = useSchmoozedYouMatches();
 
@@ -40,8 +42,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   });
   const incognitoModalState = useContext(IncognitoModalValueContext);
   const setIncognitoModalState = useContext(IncognitoModalSetterContext);
-
-  const totalCount = data?.pages[0].totalCount ?? 0;
 
   const hasMatches = data
     ? data.pages[0].schmoozedYouMatches.length > 0
@@ -52,6 +52,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     if (!data) return [];
     return data.pages.flatMap((page) => page.schmoozedYouMatches);
   }, [data]);
+  const totalCount = useMemo(() => matchList.length, [matchList.length]);
 
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const goToProfileScreen = () => {
@@ -96,7 +97,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   );
 
   const renderFooter = () => {
-    if (matchList.length > 12) {
+    if (matchList.length > MATCHES_PER_PAGE) {
       return <MoreMatchesCard />;
     } else return null;
   };
@@ -111,12 +112,12 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   );
 
   const dataToRender = useMemo(() => {
-    if (matchList.length > 12) {
-      const firstNMatches = matchList.slice(0, 12);
-      const restOfMatches = matchList.slice(12);
+    if (matchList.length > MATCHES_PER_PAGE) {
+      const firstNMatches = matchList.slice(0, MATCHES_PER_PAGE);
+      const restOfMatches = matchList.slice(MATCHES_PER_PAGE);
       const sortedList = [...restOfMatches].sort((a, b) => a.score - b.score);
       return [...firstNMatches, ...sortedList]
-        .slice(0, 12)
+        .slice(0, MATCHES_PER_PAGE)
         .map((item) => item.matchSuggestion);
     } else {
       return matchList.map((item) => item.matchSuggestion);
