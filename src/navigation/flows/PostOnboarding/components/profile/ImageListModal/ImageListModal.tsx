@@ -2,14 +2,11 @@ import {
   Animated,
   Dimensions,
   Easing,
-  LayoutAnimation,
   Modal,
-  PanResponder,
   Pressable,
   View,
 } from 'react-native';
 import FastImage from 'react-native-fast-image';
-
 import {
   BlurView,
   MuteIcon,
@@ -20,18 +17,13 @@ import {
   UnMuteIcon,
   VideoContent,
 } from '@components';
-
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
-
 import type { Props } from './types';
 import { ResizeMode, Video } from 'expo-av';
 import { useMemo, useRef, useState } from 'react';
 import { Image } from 'react-native';
-
 const SCREEN_WIDTH = Dimensions.get('screen').width;
-const deviceHeight = Dimensions.get('screen').height;
-
 const ImageListModal = ({
   imageList,
   isVisible,
@@ -41,14 +33,10 @@ const ImageListModal = ({
   title,
 }: Props) => {
   const playValueHolder = useMemo(() => new Animated.Value(0), []);
-
   const videoRef = useRef<Video>(null);
   const [isMuted, setIsMuted] = useState(false);
-
   const carouselWidth = SCREEN_WIDTH;
-
   const [isPlaying, setIsPlaying] = useState(true);
-
   const handleOnPress = () => {
     if (isPlaying) {
       pauseVideo();
@@ -57,7 +45,6 @@ const ImageListModal = ({
     }
     setIsPlaying(!isPlaying);
   };
-
   const pauseVideo = async () => {
     if (videoRef.current) {
       Animated.timing(playValueHolder, {
@@ -86,10 +73,8 @@ const ImageListModal = ({
   };
   //TODO handle blur
   const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
   const renderedTiles = imageList.map((contentUrl) => {
     const contentType = contentUrl.slice(-4) === '.mp4' ? 'video' : 'image';
-
     return (
       <View key={contentUrl} style={styles.tileWrapper}>
         <Show
@@ -158,90 +143,31 @@ const ImageListModal = ({
       </View>
     );
   });
-  const reset = (closeModal?: boolean, down?: boolean) => {
-    Animated.spring(animtion, {
-      toValue: { x: 0, y: closeModal ? deviceHeight * (down ? 1 : -1) : 0 },
-      bounciness: 0,
-      useNativeDriver: true,
-    }).start();
-    if (closeModal && onClose) {
-      setTimeout(() => {
-        onClose();
-      }, 100);
-    }
-  };
-  const animtion = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
-  const panResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onPanResponderMove: Animated.event([null, { dy: animtion.y }], {
-        useNativeDriver: false,
-      }),
-      onPanResponderRelease: (_, gestureState) => {
-        if (Math.abs(gestureState.vy) > 0.9) {
-          reset(true, gestureState.vy > 0);
-        } else {
-          reset();
-        }
-      },
-      onPanResponderTerminate: () => {
-        reset();
-      },
-    })
-  ).current;
-  const onAnimatedRequestClose = () => {
-    LayoutAnimation.configureNext(
-      LayoutAnimation.create(
-        150,
-        LayoutAnimation.Types.easeInEaseOut,
-        LayoutAnimation.Properties.opacity
-      ),
-      () => {
-        if (onClose) {
-          onClose();
-        }
-      }
-    );
-    if (onClose) {
-      onClose();
-    }
-  };
   return (
     <Modal
       transparent
       animationType="fade"
       visible={isVisible}
-      onRequestClose={onAnimatedRequestClose}
+      onRequestClose={onClose}
     >
-      <View style={styles.wrapper} {...panResponder.panHandlers}>
-        <Pressable
-          style={styles.backgroundWrapper}
-          onPress={() => reset(true, true)}
-        >
+      <View style={styles.wrapper}>
+        <Pressable style={styles.backgroundWrapper} onPress={onClose}>
           <BlurView style={styles.background} />
         </Pressable>
-        <Animated.View
-          style={{
-            overflow: 'hidden',
-            transform: animtion.getTranslateTransform(),
-          }}
-        >
-          <StyledText style={{ textAlign: 'center', color: colors.white }}>
-            {title}
-          </StyledText>
-          <View style={styles.carouselWrapper}>
-            <PageCarousel
-              bulletColor={colors.white}
-              initialScrollIndex={visibleTileIndex}
-              width={carouselWidth}
-            >
-              {renderedTiles}
-            </PageCarousel>
-          </View>
-        </Animated.View>
+        <StyledText style={{ textAlign: 'center', color: colors.white }}>
+          {title}
+        </StyledText>
+        <View style={styles.carouselWrapper}>
+          <PageCarousel
+            bulletColor={colors.white}
+            initialScrollIndex={visibleTileIndex}
+            width={carouselWidth}
+          >
+            {renderedTiles}
+          </PageCarousel>
+        </View>
       </View>
     </Modal>
   );
 };
-
 export default ImageListModal;

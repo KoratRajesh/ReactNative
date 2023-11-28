@@ -217,6 +217,7 @@ const MessageList = ({
           idSet.add(message.messageId);
           parsedMessages.push(message);
         } else {
+          console.log('deleting from db');
           if (message.type != 'dateStamp')
             await deleteMessageFromDB({
               database,
