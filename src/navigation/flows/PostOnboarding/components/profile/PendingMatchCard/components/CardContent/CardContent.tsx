@@ -4,6 +4,7 @@ import {
   BingeListField,
   HumorMatchCard,
   LocationField,
+  MoreSectionsField,
   MusicListField,
   PhotoDumpField,
   ProfessionField,
@@ -53,12 +54,24 @@ const CardContent = ({
   const [indexToCompliment, setIndexToCompliment] = useState<number>(0);
 
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
-
   const profession = {
     Work: otherUserProfile.work,
     College: otherUserProfile.school,
+    Languages: otherUserProfile.languages?.join(', '),
   };
-
+  const moreSections = {
+    datingIntentions: otherUserProfile.datingIntentions,
+    religiousBelief: otherUserProfile.religiousBelief,
+    height: otherUserProfile.height,
+    drinkingHabit: otherUserProfile.drinkingHabit,
+    smokingHabit: otherUserProfile.smokingHabit,
+  };
+  const hasValueNotUndefined = (
+    obj: Record<string, string | undefined>
+  ): boolean => {
+    return Object.values(obj).some((value) => value !== undefined);
+  };
+  const hasMoreSections = hasValueNotUndefined(moreSections);
   const { compliments, isSuperliked } = matchUserActions;
 
   const handleComplimentPress = useCallback(
@@ -127,19 +140,17 @@ const CardContent = ({
             onSnapToIndex={(i) => setIndexToCompliment(i + 1)}
           />
         </Show>
+        <Show when={hasMoreSections}>
+          <MoreSectionsField moreSections={moreSections} variant={'blue'} />
+        </Show>
 
-        <Show
-          when={
-            getHasData(otherUserProfile.bio) &&
-            getHasData(otherUserProfile.prompt)
-          }
-        >
+        {otherUserProfile.bioPromptResponses.length > 0 ? (
           <PromptAnswerField
-            answer={otherUserProfile.bio}
-            prompt={otherUserProfile.prompt}
+            answer={otherUserProfile.bioPromptResponses[0].response}
+            prompt={otherUserProfile.bioPromptResponses[0].prompt}
             variant={variant}
           />
-        </Show>
+        ) : null}
 
         <Show when={getHasData(otherUserProfile.watchlist)}>
           <BingeListField
@@ -156,8 +167,17 @@ const CardContent = ({
             variant={variant}
           />
         </Show>
+        {otherUserProfile.bioPromptResponses.length > 1 ? (
+          <PromptAnswerField
+            answer={otherUserProfile.bioPromptResponses[1].response}
+            prompt={otherUserProfile.bioPromptResponses[1].prompt}
+            variant={variant}
+          />
+        ) : null}
+
         <Show when={!!matchDetails.locationText}>
           <LocationField
+            hometown={otherUserProfile.hometown}
             location={matchDetails.locationText}
             variant={variant}
           />

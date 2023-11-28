@@ -15,6 +15,7 @@ import {
   BingeListField,
   HumorMatchCard,
   LocationField,
+  MoreSectionsField,
   MusicListField,
   PhotoDumpField,
   ProfessionField,
@@ -52,11 +53,25 @@ const CardContent = ({ userData }: Props) => {
   const { matchDetails, otherUserProfile, matchCompatibility } = userData;
   const { scrollPercent, updateScrollPercent } = useScrollPercent();
   const variant = 'blue';
+
   const profession = {
     Work: otherUserProfile.work,
     College: otherUserProfile.school,
+    Languages: otherUserProfile.languages?.join(', '),
   };
-
+  const moreSections = {
+    datingIntentions: otherUserProfile.datingIntentions,
+    religiousBelief: otherUserProfile.religiousBelief,
+    height: otherUserProfile.height,
+    drinkingHabit: otherUserProfile.drinkingHabit,
+    smokingHabit: otherUserProfile.smokingHabit,
+  };
+  const hasValueNotUndefined = (
+    obj: Record<string, string | undefined>
+  ): boolean => {
+    return Object.values(obj).some((value) => value !== undefined);
+  };
+  const hasMoreSections = hasValueNotUndefined(moreSections);
   return (
     <View style={styles.wrapper}>
       <Animated.ScrollView
@@ -90,7 +105,7 @@ const CardContent = ({ userData }: Props) => {
         {/* TODO: Add "X factor card" card, give dummy values later */}
         <Show when={matchCompatibility.showCard}>
           <HumorMatchCard
-            humorScore={matchDetails.humorMatchPercentage}
+            humorScore={matchDetails.humorMatchPercentage.toString()}
             matchID={otherUserProfile.userId}
             matchName={otherUserProfile.firstName}
             matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
@@ -127,16 +142,15 @@ const CardContent = ({ userData }: Props) => {
           />
         </Show>
 
+        <Show when={hasMoreSections}>
+          <MoreSectionsField moreSections={moreSections} variant={'blue'} />
+        </Show>
         {/* Bio & Prompt */}
-        <Show
-          when={
-            getHasData(otherUserProfile.bio) &&
-            getHasData(otherUserProfile.prompt)
-          }
-        >
+
+        <Show when={otherUserProfile.bioPromptResponses.length > 0}>
           <PromptAnswerField
-            answer={otherUserProfile.bio}
-            prompt={otherUserProfile.prompt}
+            answer={otherUserProfile.bioPromptResponses[0].response}
+            prompt={otherUserProfile.bioPromptResponses[0].prompt}
             variant={variant}
           />
         </Show>
@@ -158,8 +172,20 @@ const CardContent = ({ userData }: Props) => {
           />
         </Show>
 
+        <Show when={otherUserProfile.bioPromptResponses.length > 1}>
+          <PromptAnswerField
+            answer={otherUserProfile.bioPromptResponses[1].response}
+            prompt={otherUserProfile.bioPromptResponses[1].prompt}
+            variant={variant}
+          />
+        </Show>
+
         {/* Location */}
-        <LocationField location={matchDetails.locationText} variant={variant} />
+        <LocationField
+          hometown={otherUserProfile.hometown}
+          location={matchDetails.locationText}
+          variant={variant}
+        />
       </Animated.ScrollView>
 
       <View style={styles.indicatorWrapper}>

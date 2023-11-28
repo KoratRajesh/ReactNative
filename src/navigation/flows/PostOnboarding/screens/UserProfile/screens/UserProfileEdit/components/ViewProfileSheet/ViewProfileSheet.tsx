@@ -14,6 +14,7 @@ import {
   PhotoDumpField,
   ProfessionField,
   PromptAnswerField,
+  MoreSectionsField,
 } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import { Artist, WatchlistItem } from '@types';
 
@@ -31,8 +32,21 @@ const ViewProfileSheet = () => {
   const profession = {
     Work: data.work,
     College: data.school,
+    Languages: data.languages?.join(', '),
   };
-
+  const moreSections = {
+    datingIntentions: data.datingIntentions,
+    religiousBelief: data.religiousBelief,
+    height: data.height,
+    drinkingHabit: data.drinkingHabit,
+    smokingHabit: data.smokingHabit,
+  };
+  const hasValueNotUndefined = (
+    obj: Record<string, string | undefined>
+  ): boolean => {
+    return Object.values(obj).some((value) => value !== undefined);
+  };
+  const hasMoreSections = hasValueNotUndefined(moreSections);
   return (
     <ScreenFrame screenName="View Self Profile">
       <OutlinedText
@@ -62,7 +76,11 @@ const ViewProfileSheet = () => {
             }}
           />
         </ProfilePicTile>
-        <Show when={!!profession.Work || !!profession.College}>
+        <Show
+          when={
+            !!profession.Work || !!profession.College || !profession.Languages
+          }
+        >
           <ProfessionField profession={profession} variant={'blue'} />
         </Show>
         <Show when={data.userMedia.length > 1}>
@@ -73,10 +91,14 @@ const ViewProfileSheet = () => {
             variant={'blue'}
           />
         </Show>
-        <Show when={getHasData(data.bio) && getHasData(data.prompt)}>
+        <Show when={hasMoreSections}>
+          <MoreSectionsField moreSections={moreSections} variant={'blue'} />
+        </Show>
+
+        <Show when={data.bioPromptResponses.length > 0}>
           <PromptAnswerField
-            answer={data.bio as string}
-            prompt={data.prompt as string}
+            answer={data.bioPromptResponses[0].response}
+            prompt={data.bioPromptResponses[0].prompt}
             variant={'blue'}
           />
         </Show>
@@ -97,7 +119,15 @@ const ViewProfileSheet = () => {
           />
         </Show>
 
+        <Show when={data.bioPromptResponses.length > 1}>
+          <PromptAnswerField
+            answer={data.bioPromptResponses[1].response}
+            prompt={data.bioPromptResponses[1].prompt}
+            variant={'blue'}
+          />
+        </Show>
         <LocationField
+          hometown={data.hometown}
           location={`${data.city}, ${data.state}` as string}
           variant={'blue'}
         />
