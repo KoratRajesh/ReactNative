@@ -5,6 +5,7 @@ import type ReviewState from './ReviewState';
 import type { MatchReason } from '../Match';
 import UserMedia from './UserMedia';
 import Badge from './Badge';
+import { Prompt } from './Prompt';
 
 interface BaseProfile {
   artists?: Artist[];
@@ -26,6 +27,7 @@ interface BaseProfile {
   userUuid: string;
   smokingHabit?: string;
   drinkingHabit?: string;
+  bioPromptResponses: Prompt[];
   datingIntentions?: string;
   religiousBelief?: string;
   badges: Badge[];
