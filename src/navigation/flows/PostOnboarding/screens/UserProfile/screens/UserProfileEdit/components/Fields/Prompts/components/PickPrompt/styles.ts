@@ -1,0 +1,25 @@
+import { colors, dimensions } from '@foundation';
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  emptyPromptWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.white,
+    borderRadius: dimensions[2],
+    flexDirection: 'row',
+    gap: dimensions[3],
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[4],
+  },
+  pickPromptText: {
+    color: colors.steelBlue,
+    fontStyle: 'italic',
+    fontWeight: '500',
+  },
+  plusIcon: {
+    aspectRatio: 1,
+    width: dimensions[5],
+  },
+});
+
+export default styles;
