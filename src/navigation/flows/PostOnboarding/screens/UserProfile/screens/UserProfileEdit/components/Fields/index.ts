@@ -16,5 +16,6 @@ export { default as HeightField } from './Height';
 export { default as HometownField } from './Hometown';
 export { default as LanguagesField } from './Languages';
 export { default as DatingIntentionField } from './DatingIntention';
+export { default as PromptsField } from './Prompts';
 
 export { FieldRef } from './types';

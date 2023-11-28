@@ -121,6 +121,7 @@ const saveUserDataToStorage = (data: UserProfile) => {
 const getUserDataFromStorage = () => {
   const userData: UserProfile = {
     activeChatroomCount: 0,
+    bioPromptResponses: [],
     activeMatchesCount: 0,
     isDeleted: false,
     incognitoStatus: false,

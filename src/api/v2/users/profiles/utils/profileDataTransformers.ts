@@ -107,6 +107,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     pronouns: data.pronouns,
     school: data.school,
     drinkingHabit: data.drinking_habit,
+    bioPromptResponses: data.bio_prompt_responses,
     datingIntentions: data.dating_intentions,
     religiousBelief: data.religious_belief,
     smokingHabit: data.smoking_habit,
@@ -212,6 +213,7 @@ const convertProfileDataToPayload = (
     smoking_habit: userData.smokingHabit,
     hometown: userData.hometown,
     languages: userData.languages,
+    bio_prompt_responses: userData.bioPromptResponses,
     location_lat: userData.locationLat,
     location_lon: userData.locationLon,
     match_with_gender: userData.matchWithGenders,
@@ -353,6 +355,7 @@ const convertResToMatchProfileData = (
     languages: data.languages,
     isProfileVerified: data.is_profile_verified,
     badges: data.badges,
+    bioPromptResponses: data.bio_prompt_responses,
     // TODO: Add match note
   };
 };

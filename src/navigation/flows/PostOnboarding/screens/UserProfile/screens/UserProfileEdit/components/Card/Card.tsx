@@ -15,7 +15,8 @@ import {
   LanguagesField,
   MusicListField,
   NameField,
-  PromptAnswerField,
+  // PromptAnswerField,
+  PromptsField,
   PronounsField,
   ReligionField,
   SchoolField,
@@ -208,8 +209,7 @@ const Card = ({
             <SmokingField />
           </View>
           <View style={styles.sectionDivider} />
-          <StyledText variant="h4">About you</StyledText>
-          <PromptAnswerField ref={promptAnswerFieldRef} />
+          <PromptsField />
           <BingeListField
             ref={bingeListFieldRef}
             navigateToWatchlistPreferences={navigateToWatchlistPreferences}

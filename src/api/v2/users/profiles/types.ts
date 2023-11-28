@@ -4,6 +4,7 @@ import type {
   MemeSeed,
   MemeVibeRaw,
   OtherProfile,
+  Prompt,
   ReviewState,
   UserMedia,
   UserProfile,
@@ -82,6 +83,7 @@ interface BaseUserProfileRawData {
   height: string;
   smoking_habit: string;
   drinking_habit: string;
+  bio_prompt_responses: Prompt[];
   dating_intentions: string;
   religious_belief: string;
   user_id: number;
@@ -92,7 +94,6 @@ interface BaseUserProfileRawData {
   hometown: string;
   languages: string[];
   badges: BadgeRawData[];
-
   is_profile_verified: boolean;
 }
 
@@ -202,6 +203,7 @@ type UserProfilePayloadData = Partial<{
   pronouns: string[];
   school: string;
   drinking_habit: string;
+  bio_prompt_responses: Prompt[];
   dating_intentions: string;
   religious_belief: string;
   smoking_habit: string;
@@ -256,6 +258,7 @@ type SaveUserProfileAPIInputData = Nullable<
     pronouns: string[];
     school: string;
     drinkingHabit: string;
+    bioPromptResponses: Prompt[];
     datingIntentions: string;
     smokingHabit: string;
     hometown: string;
