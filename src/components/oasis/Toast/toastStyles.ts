@@ -22,7 +22,15 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colors.vampireBlack,
-    flex: 1,
+    // flex: 1,
+  },
+  limitWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.black,
+    borderRadius: 4,
+    flexDirection: 'row',
+    marginHorizontal: dimensions[5],
+    padding: dimensions[2],
   },
   schmoozedYouWrapper: {
     backgroundColor: colors.white,
@@ -52,9 +60,10 @@ const styles = StyleSheet.create({
 
     backgroundColor: colors.white,
     borderRadius: borderRadii.sm,
+    elevation: 4,
     flexDirection: 'row',
-    gap: dimensions[3],
 
+    gap: dimensions[3],
     marginHorizontal: dimensions[4],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[3],
@@ -62,7 +71,7 @@ const styles = StyleSheet.create({
       height: 0,
       width: 0,
     },
-    shadowOpacity: 0.5,
+    shadowOpacity: 0.2,
     shadowRadius: 4,
     width: Dimensions.get('window').width - dimensions[8],
   },

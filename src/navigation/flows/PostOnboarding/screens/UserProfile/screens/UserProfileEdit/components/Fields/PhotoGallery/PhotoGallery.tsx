@@ -20,6 +20,7 @@ import { Image as PickerImage } from 'react-native-image-crop-picker';
 
 import {
   InstagramMediaItem,
+  useFetchInitData,
   useInstagramTokenQuery,
   useUserDetailsQuery,
   useUserMediaMutation,
@@ -27,9 +28,14 @@ import {
 import { PhotoPicker } from '@navigation/flows/Onboarding/screens/PhotoUpload/components';
 import { useSelectedGalleryPhotos } from '@navigation/flows/Onboarding/screens/PhotoUpload/hooks';
 import { TransformedData } from '@navigation/flows/Onboarding/screens/PhotoUpload/types';
-import { getProfilePicFromCamera, Logger, QueryKeyGenerator } from '@utils';
+import {
+  getProfilePicFromCamera,
+  getProfilePicFromGallery,
+  Logger,
+  QueryKeyGenerator,
+} from '@utils';
 
-import { UserMedia, UserProfile } from '@types';
+import { InitData, UserMedia, UserProfile } from '@types';
 import { styles } from './styles';
 import { SubmitProps } from './types';
 import { PhotoTile } from './Components';
@@ -54,6 +60,8 @@ const PhotoGallery = () => {
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],
   });
+
+  const { data: configData } = useFetchInitData();
 
   const { hasPermission, requestPermission } = useCameraPermission();
 
@@ -93,33 +101,35 @@ const PhotoGallery = () => {
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Gallery Button',
     });
+    if (configData?.isCustomMediaPickerEnabled) {
+      openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
+    } else {
+      try {
+        const profilePic = await getProfilePicFromGallery();
+        if (!profilePic) {
+          return;
+        }
+        bottomSheetRef.current?.close();
 
-    openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
+        if (operation === 'ADD') {
+          await saveImageUriAndUpload(profilePic);
+        } else {
+          await uploadImageAndUpdate(profilePic);
+        }
+      } catch (error) {
+        Logger.error({
+          error: new Error('Failed to obtain profile pic', { cause: error }),
+        });
+      }
+    }
     bottomSheetRef.current?.close();
-
-    // try {
-    //   const profilePic = await getProfilePicFromGallery();
-    //   if (!profilePic) {
-    //     return;
-    //   }
-    //   bottomSheetRef.current?.close();
-
-    //   if (operation === 'ADD') {
-    //     await saveImageUriAndUpload(profilePic);
-    //   } else {
-    //     await uploadImageAndUpdate(profilePic);
-    //   }
-    // } catch (error) {
-    //   Logger.error({
-    //     error: new Error('Failed to obtain profile pic', { cause: error }),
-    //   });
-    // }
   };
   const navigation = useNavigation<NavigationProp>();
 
   const openMediaPicker: ({ isUpdate }) => void = async ({ isUpdate }) => {
     if (isUpdate) {
       navigation.navigate('MediaPicker', {
+        isOnboarding: false,
         maxLimit: 1,
         onSelectPhotos: async (photos: string[]) => {
           const image = photos[0];
@@ -158,6 +168,7 @@ const PhotoGallery = () => {
       });
     } else {
       navigation.navigate('MediaPicker', {
+        isOnboarding: false,
         maxLimit: 5 - userMedia.length,
         onSelectPhotos: async (photos: string[]) => {
           const idMap = {} as Map<string, string>;
@@ -457,6 +468,15 @@ const PhotoGallery = () => {
         humanFaceReviewState === 'PARTIAL_HUMAN_FACE' ||
         humanFaceReviewState === 'REJECTED'
       ) {
+        client.setQueryData(
+          QueryKeyGenerator.InitData(),
+          (initData: InitData) => {
+            return {
+              ...initData,
+              isIncognitoEnabled: res.data.is_incognito_enabled,
+            };
+          }
+        );
         client.setQueryData(
           QueryKeyGenerator.SelfUser(),
           (profile: UserProfile) => {

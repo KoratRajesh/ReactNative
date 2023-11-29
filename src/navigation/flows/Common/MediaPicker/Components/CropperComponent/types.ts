@@ -1,4 +1,5 @@
 import React from 'react';
+import ViewShot from 'react-native-view-shot';
 
 export interface CroppedData {
   croppedUri: string;
@@ -24,4 +25,5 @@ export interface Props {
   scaleRef: React.MutableRefObject<number>;
   translationXRef: React.MutableRefObject<number>;
   translationYRef: React.MutableRefObject<number>;
+  viewShotRef: React.MutableRefObject<ViewShot>;
 }

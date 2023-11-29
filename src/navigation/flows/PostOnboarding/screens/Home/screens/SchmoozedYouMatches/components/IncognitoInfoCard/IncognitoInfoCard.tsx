@@ -18,7 +18,7 @@ const IncognitoInfoCard = () => {
     await mutateAsync({ incognitoStatus: false });
     if (setIncognitoModalState) setIncognitoModalState(true);
     AnalyticsManager.logEvent({
-      eventType: EventEnum.IncognitoPrompt,
+      eventType: EventEnum.SchmoozedYouScreen,
       eventName: 'Turn Off Incognito',
       properties: { selected_from: 'top_prompt' },
     });

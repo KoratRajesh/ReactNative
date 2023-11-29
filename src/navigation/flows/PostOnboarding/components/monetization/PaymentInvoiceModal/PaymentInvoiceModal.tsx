@@ -6,7 +6,6 @@ import { BaseButton, Show, StyledText } from '@components';
 import { colors } from '@foundation';
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 
 const whiteColors = [colors.white, colors.white];
 const premiumColors = ['rgba(250, 242, 194, 1)', 'rgba(255, 255, 255, 1)'];
@@ -30,13 +29,11 @@ const metaData = {
   },
 };
 const PaymentInvoiceModal = ({ onClose, type, title, body, body2 }: Props) => {
-  const AnimatedGradient = Animated.createAnimatedComponent(LinearGradient);
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
-      <AnimatedGradient
+      <LinearGradient
         colors={type === 'SUBSCRIPTION' ? premiumColors : whiteColors}
-        entering={FadeInDown.springify()}
         style={styles.actionView}
       >
         <FastImage
@@ -66,7 +63,7 @@ const PaymentInvoiceModal = ({ onClose, type, title, body, body2 }: Props) => {
         <View style={{ width: '100%', marginTop: 8 }}>
           <BaseButton label="Got it" onPress={onClose} />
         </View>
-      </AnimatedGradient>
+      </LinearGradient>
     </View>
   );
 };

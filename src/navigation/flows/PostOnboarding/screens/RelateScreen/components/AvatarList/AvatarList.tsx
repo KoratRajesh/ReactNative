@@ -18,18 +18,26 @@ const AvatarList = ({ onSharePress }: Props) => {
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'both',
   });
+  const { data: friendsList = [] } = useChatListQuery({
+    chatListType: 'friends',
+    chatRoomType: 'both',
+  });
+  const combinedList = useMemo(() => {
+    return [...list, ...friendsList].filter(
+      (room) =>
+        room.type !== 'OUTREACH' && !(room.invisibleToUserIds?.length ?? 0)
+    );
+  }, [list, friendsList]);
 
   const profileUrls: string[] = useMemo(() => {
-    const filteredList = list
-      .filter((room) => room.type !== 'OUTREACH')
-      .sort((first, second) => {
-        const firstRoomTimestamp: number =
-          first.lastMessageDetails?.updatedAt ?? first.createdOn;
-        const secondRoomTimestamp: number =
-          second.lastMessageDetails?.updatedAt ?? second.createdOn;
+    const filteredList = combinedList.sort((first, second) => {
+      const firstRoomTimestamp: number =
+        first.lastMessageDetails?.updatedAt ?? first.createdOn;
+      const secondRoomTimestamp: number =
+        second.lastMessageDetails?.updatedAt ?? second.createdOn;
 
-        return secondRoomTimestamp - firstRoomTimestamp;
-      });
+      return secondRoomTimestamp - firstRoomTimestamp;
+    });
 
     // Get the profilePicUrl of each user in the filtered list
     const result: string[] = filteredList
@@ -38,11 +46,11 @@ const AvatarList = ({ onSharePress }: Props) => {
         const user = room.userList.find((user) => user.userId !== userId);
         return user?.profilePicUrl as string;
       });
-    if (list.length > ITEMS_TO_RENDER) {
+    if (combinedList.length > ITEMS_TO_RENDER) {
       result[ITEMS_TO_RENDER - 1] = 'extra';
     }
     return result;
-  }, [list, userId]);
+  }, [combinedList, userId]);
 
   return (
     <Show when={profileUrls.length > 0}>
@@ -67,12 +75,7 @@ const AvatarList = ({ onSharePress }: Props) => {
                   ]}
                 >
                   <StyledText style={{ color: colors.blueTypo }}>
-                    +
-                    {Math.min(
-                      9,
-                      list.filter((room) => room.type !== 'OUTREACH').length -
-                        ITEMS_TO_RENDER
-                    )}
+                    +{Math.min(9, combinedList.length - ITEMS_TO_RENDER + 1)}
                   </StyledText>
                 </View>
               );

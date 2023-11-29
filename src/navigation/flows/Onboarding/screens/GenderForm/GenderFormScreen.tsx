@@ -59,9 +59,8 @@ const GenderFormScreen = ({ navigation }: Props) => {
     navigation.navigate('AgeForm');
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingBasicDetails,
-      eventName: 'Name & Gender Continue Button',
+      eventName: 'Gender Continue Button',
       properties: {
-        name,
         gender,
       },
     });
@@ -113,6 +112,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
               variant="b2-m"
               style={{
                 color: colors.onyx,
+                flex: 1,
               }}
             >
               Not visible on your profile. We will use your gender only to show

@@ -96,6 +96,7 @@ const transformInitData = (rawData: Init_Raw) => {
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,
     matchUserCount: rawData.match_user_count ?? '50k+',
+    isCustomMediaPickerEnabled: rawData.is_custom_media_picker_enabled ?? false,
   };
   return transformedData;
 };

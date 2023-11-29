@@ -344,6 +344,7 @@ const userRegionTransformer = (
       currentCity: data.user_moves_region.current_city,
       matchCity: data.user_moves_region.match_city,
       case: data.user_moves_region.case,
+      isInNewCity: data.user_moves_region.is_in_new_city,
     },
   };
   return transformedData;

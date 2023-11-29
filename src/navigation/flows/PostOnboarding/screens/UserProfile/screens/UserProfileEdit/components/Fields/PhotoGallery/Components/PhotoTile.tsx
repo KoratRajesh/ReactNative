@@ -80,6 +80,7 @@ const RenderCard = ({
   return (
     <Pressable style={[styles.card, styles.nonEmptyCard]} onPress={onClick}>
       <FastImage
+        resizeMode="cover"
         style={styles.image}
         source={{
           uri: photoData.local ?? photoData.cloudinary,

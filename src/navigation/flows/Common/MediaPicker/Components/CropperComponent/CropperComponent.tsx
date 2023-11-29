@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { StyleSheet, View, Dimensions } from 'react-native';
+import { StyleSheet, View, Dimensions, Platform } from 'react-native';
 import {
   PanGestureHandler,
   PinchGestureHandler,
@@ -15,6 +15,10 @@ import Animated, {
 // import ImageEditor from '@react-native-community/image-editor';
 import { Props } from './types';
 import { manipulateAsync } from 'expo-image-manipulator';
+import { colors } from '@foundation';
+import { convertBase100ToHex } from '@utils';
+import ViewShot from 'react-native-view-shot';
+
 const InstagramLikeImageCropper = (props: Props) => {
   const {
     image,
@@ -32,6 +36,7 @@ const InstagramLikeImageCropper = (props: Props) => {
     translationYRef,
     scaleRef,
     initialScale,
+    viewShotRef,
   } = props;
   const imageRatio = image.height / image.width;
   const viewRatio = height / width;
@@ -157,6 +162,8 @@ const InstagramLikeImageCropper = (props: Props) => {
     //   },
     // });
 
+    // const croppedUri = await viewShotRef.current?.capture();
+
     if (translationXRef) {
       translationXRef.current = translation.x.value;
     }
@@ -212,24 +219,37 @@ const InstagramLikeImageCropper = (props: Props) => {
 
   return (
     <View style={[styles.container, { width, height }]}>
-      <PinchGestureHandler onGestureEvent={pinchGestureHandler}>
-        <Animated.View style={[{ height, width }, pinchStyle]}>
-          <Animated.View style={{ width, height }}>
-            <PanGestureHandler onGestureEvent={panGestureHandler}>
-              <Animated.View style={{ height, width }}>
-                <Animated.View
-                  style={[{ width: imageWidth, height: imageHeight }, panStyle]}
-                >
-                  <Animated.Image
-                    source={{ uri: image.uri }}
-                    style={{ width: imageWidth, height: imageHeight }}
-                  />
+      <ViewShot ref={viewShotRef}>
+        <PinchGestureHandler
+          maxPointers={2}
+          minPointers={2}
+          onGestureEvent={pinchGestureHandler}
+        >
+          <Animated.View style={[{ height, width }, pinchStyle]}>
+            <Animated.View style={{ width, height }}>
+              <PanGestureHandler
+                maxPointers={1}
+                minPointers={1}
+                onGestureEvent={panGestureHandler}
+              >
+                <Animated.View style={{ height, width }}>
+                  <Animated.View
+                    style={[
+                      { width: imageWidth, height: imageHeight },
+                      panStyle,
+                    ]}
+                  >
+                    <Animated.Image
+                      source={{ uri: image.uri }}
+                      style={{ width: imageWidth, height: imageHeight }}
+                    />
+                  </Animated.View>
                 </Animated.View>
-              </Animated.View>
-            </PanGestureHandler>
+              </PanGestureHandler>
+            </Animated.View>
           </Animated.View>
-        </Animated.View>
-      </PinchGestureHandler>
+        </PinchGestureHandler>
+      </ViewShot>
       <>
         {grid && height && gridVerticalNum
           ? Array(gridVerticalNum)
@@ -241,6 +261,16 @@ const InstagramLikeImageCropper = (props: Props) => {
                   style={[
                     styles.gridVert,
                     {
+                      shadowColor:
+                        colors.black +
+                        convertBase100ToHex(Platform.OS === 'ios' ? 30 : 100),
+                      shadowOpacity: 1,
+                      shadowRadius: 2,
+                      elevation: 2,
+                      shadowOffset: {
+                        height: 1,
+                        width: 0,
+                      },
                       width,
                       backgroundColor: gridColor,
                       top: (height / (gridVerticalNum + 1)) * (i + 1),
@@ -259,6 +289,16 @@ const InstagramLikeImageCropper = (props: Props) => {
                   style={[
                     styles.gridHorz,
                     {
+                      shadowColor:
+                        colors.black +
+                        convertBase100ToHex(Platform.OS === 'ios' ? 30 : 100),
+                      shadowOpacity: 1,
+                      shadowRadius: 2,
+                      elevation: 2,
+                      shadowOffset: {
+                        height: 0,
+                        width: 1,
+                      },
                       height,
                       backgroundColor: gridColor,
                       left: (width / (gridHorizontalNum + 1)) * (i + 1),
@@ -292,10 +332,10 @@ const styles = StyleSheet.create({
   },
   gridHorz: {
     position: 'absolute',
-    width: 0.8,
+    width: 0.6,
   },
   gridVert: {
-    height: 0.8,
+    height: 0.6,
     position: 'absolute',
   },
 });

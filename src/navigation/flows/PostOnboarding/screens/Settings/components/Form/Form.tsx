@@ -14,7 +14,7 @@ const Form = () => {
     <View style={styles.wrapper}>
       <View style={styles.genderSection}>
         <StyledText style={styles.title} variant="h4">
-          I’m looking for . . .
+          I’m looking for...
         </StyledText>
 
         <GenderList />

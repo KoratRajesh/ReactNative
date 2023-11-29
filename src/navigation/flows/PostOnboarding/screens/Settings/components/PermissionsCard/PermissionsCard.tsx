@@ -1,11 +1,10 @@
 import { View } from 'react-native';
 
 import { Divider } from '@components';
+
 import ContactsTile from '../ContactsTile';
 import NotificationsTile from '../NotificationsTile';
-
 import styles from './styles';
-import MediaTile from '../MediaTile';
 
 const PermissionsCard = () => {
   return (
@@ -13,8 +12,6 @@ const PermissionsCard = () => {
       <NotificationsTile />
       <Divider />
       <ContactsTile />
-      <Divider />
-      <MediaTile />
     </View>
   );
 };

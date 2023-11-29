@@ -133,7 +133,7 @@ const LastMemeCard = ({ variant }: Props) => {
           </Show>
         </LinearGradient>
       </CardFrame>
-      <Modal transparent visible={isInvoiceModalVisible}>
+      <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
         <PaymentInvoiceModal
           title={invoiceTitle}
           type={type}

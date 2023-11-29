@@ -38,21 +38,31 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
       .query(
         Q.and(
           Q.where('is_archived', false),
-          Q.where('is_deleted', Q.notEq(true))
+          Q.where('is_deleted', Q.notEq(true)),
+          Q.where('type', Q.notEq('OUTREACH'))
         )
       )
       .then((chatrooms) => {
         const list = chatrooms as Chatroom[];
-        const sortedList = list.sort((firstChatRoom, secondChatRoom) => {
-          const first = JSON.parse(firstChatRoom.chatroom);
-          const second = JSON.parse(secondChatRoom.chatroom);
-          const firstRoomTimestamp =
-            first.lastMessageDetails?.updatedAt ?? first.createdOn;
-          const secondRoomTimestamp =
-            second.lastMessageDetails?.updatedAt ?? second.createdOn;
+        const filteredList: Chatroom[] = [];
+        for (const item of list) {
+          const parsedItem = JSON.parse(item.chatroom);
+          if (parsedItem.invisibleToUserIds.length <= 0) {
+            filteredList.push(item);
+          }
+        }
+        const sortedList = filteredList.sort(
+          (firstChatRoom, secondChatRoom) => {
+            const first = JSON.parse(firstChatRoom.chatroom);
+            const second = JSON.parse(secondChatRoom.chatroom);
+            const firstRoomTimestamp =
+              first.lastMessageDetails?.updatedAt ?? first.createdOn;
+            const secondRoomTimestamp =
+              second.lastMessageDetails?.updatedAt ?? second.createdOn;
 
-          return secondRoomTimestamp - firstRoomTimestamp;
-        });
+            return secondRoomTimestamp - firstRoomTimestamp;
+          }
+        );
         setChatList(sortedList as Chatroom[]);
       });
   }, [database]);

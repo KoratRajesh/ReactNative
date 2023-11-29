@@ -452,7 +452,12 @@ const removeMessageFromDB = async ({ database, messageId }) => {
 const checkIfAnyChatroomIsUnread = async ({ database, userId }) => {
   const chatroomList = await database
     .get('chatrooms')
-    .query(Q.where('chatroom', Q.notEq(null)))
+    .query(
+      Q.and(
+        Q.where('chatroom', Q.notEq(null)),
+        Q.where('is_archived', Q.eq(false))
+      )
+    )
     .fetch();
 
   for (const chatroom of chatroomList) {
@@ -479,11 +484,54 @@ const checkIfAnyChatroomIsUnread = async ({ database, userId }) => {
   return false;
 };
 
+const checkIfAnyArchivedChatroomIsUnread = async ({ database, userId }) => {
+  const chatroomList = await database
+    .get('chatrooms')
+    .query(
+      Q.and(
+        Q.where('chatroom', Q.notEq(null)),
+        Q.where('is_archived', Q.eq(true))
+      )
+    )
+    .fetch();
+
+  for (const chatroom of chatroomList) {
+    const chatRoom = chatroom as Chatroom;
+    if (chatRoom.chatroom) {
+      const parsedChatroom = JSON.parse(chatRoom.chatroom) as ChatRoom;
+      const lastMessageDetails = parsedChatroom.lastMessageDetails;
+      const users = parsedChatroom.userList;
+      const user = users.find((user) => user.userId === userId);
+      const lastReadTime = user?.lastReadTime ?? 0;
+      const isArchived = parsedChatroom.archived?.includes(userId) ?? false;
+      if (
+        parsedChatroom.isDeleted ||
+        lastMessageDetails?.type === 'memeDrop' ||
+        !isArchived
+      )
+        continue;
+
+      if (
+        (!!lastMessageDetails &&
+          lastMessageDetails.createdAt > lastReadTime &&
+          lastMessageDetails.senderId !== userId) ||
+        lastReadTime === 0
+      )
+        return true;
+    }
+  }
+  return false;
+};
+
 const checkIfAnyMatchChatroomIsUnread = async ({ database, userId }) => {
   const chatroomList = await database
     .get('chatrooms')
     .query(
-      Q.and(Q.where('chatroom', Q.notEq(null)), Q.where('type', Q.eq('MATCH')))
+      Q.and(
+        Q.where('chatroom', Q.notEq(null)),
+        Q.where('type', Q.eq('MATCH')),
+        Q.where('is_archived', false)
+      )
     )
     .fetch();
 
@@ -515,7 +563,11 @@ const checkIfAnyFriendChatroomIsUnread = async ({ database, userId }) => {
   const chatroomList = await database
     .get('chatrooms')
     .query(
-      Q.and(Q.where('chatroom', Q.notEq(null)), Q.where('type', Q.eq('FRIEND')))
+      Q.and(
+        Q.where('chatroom', Q.notEq(null)),
+        Q.where('type', Q.eq('FRIEND')),
+        Q.where('is_archived', false)
+      )
     )
     .fetch();
 
@@ -575,5 +627,6 @@ export {
   deleteMessageFromDB,
   updateLastMessageForChatroom,
   removeMessageFromDB,
+  checkIfAnyArchivedChatroomIsUnread,
   checkIfAnyChatroomIsUnread,
 };

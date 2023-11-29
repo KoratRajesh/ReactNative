@@ -1,7 +1,7 @@
 import { Dimensions, Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
-import { BlurView, Show } from '@components';
+import { BlurView, Show, StyledText } from '@components';
 import {
   DeleteMenuOption,
   ReplyMenuOption,
@@ -12,7 +12,7 @@ import { Bubble, BubbleContent } from '../../components';
 import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 import type { Reaction } from '@types';
@@ -37,6 +37,15 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   };
+  const TIME_COLOR = '#a1b565';
+  const givenDate = new Date(message.createdAt);
+  let hour: string | number = givenDate.getHours();
+  hour = hour < 10 ? `0${hour}` : hour % 12;
+
+  let minute: string | number = givenDate.getMinutes();
+  minute = minute < 10 ? `0${minute}` : minute;
+  const time =
+    `${hour}:${minute}` + (givenDate.getHours() > 12 ? ' pm' : ' am');
 
   let isLikedMessage = false;
   let reactionId: Reaction['reactionId'] | null = null;
@@ -80,6 +89,20 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
               selfId={userId}
               selfName={selfName}
             />
+            <StyledText
+              variant="c1-m"
+              style={{
+                color:
+                  message.senderId !== userId
+                    ? TIME_COLOR
+                    : colors.philippineGray,
+                marginTop: 4,
+                alignSelf:
+                  message.senderId !== userId ? 'flex-start' : 'flex-end',
+              }}
+            >
+              {time}
+            </StyledText>
           </Bubble>
 
           <Animated.View style={[styles.menu, menuStyle]}>

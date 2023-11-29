@@ -66,8 +66,10 @@ const Component = ({
       >
         <View
           style={{
-            backgroundColor: !isSelected ? colors.black : colors.tidalGreen,
-            width: !isSelected ? 0.4 : 2,
+            backgroundColor: !currentlySelected
+              ? colors.black
+              : colors.tidalGreen,
+            width: !currentlySelected ? 0.4 : 2,
             height: Dimensions.get('screen').width / 4,
             position: 'absolute',
             left: 0,
@@ -77,8 +79,10 @@ const Component = ({
         />
         <View
           style={{
-            backgroundColor: !isSelected ? colors.black : colors.tidalGreen,
-            width: !isSelected ? 0.4 : 2,
+            backgroundColor: !currentlySelected
+              ? colors.black
+              : colors.tidalGreen,
+            width: !currentlySelected ? 0.4 : 2,
             height: '100%',
             position: 'absolute',
             right: 0,
@@ -88,8 +92,10 @@ const Component = ({
         />
         <View
           style={{
-            backgroundColor: !isSelected ? colors.black : colors.tidalGreen,
-            height: !isSelected ? 0.4 : 2,
+            backgroundColor: !currentlySelected
+              ? colors.black
+              : colors.tidalGreen,
+            height: !currentlySelected ? 0.4 : 2,
             width: '100%',
             position: 'absolute',
             top: 0,
@@ -97,8 +103,10 @@ const Component = ({
         />
         <View
           style={{
-            backgroundColor: !isSelected ? colors.black : colors.tidalGreen,
-            height: !isSelected ? 0.4 : 2,
+            backgroundColor: !currentlySelected
+              ? colors.black
+              : colors.tidalGreen,
+            height: !currentlySelected ? 0.4 : 2,
             width: '100%',
             position: 'absolute',
             bottom: 0,
@@ -168,12 +176,14 @@ const MediaBottomSheet = ({
   currentSelectedItem,
   onSelectItem,
 }: Props) => {
+  const [index, setIndex] = useState(0);
+
   const navigation = useNavigation<NavigationProp>();
   const bottomSheetModalRef = useRef<BottomSheetRef>(null);
   const snapPoints = useMemo(
     () => [
       Dimensions.get('screen').height -
-        (gridSystem.nestedGrid.getWidthByColumns(6) * 4) / 3 -
+        ((gridSystem.nestedGrid.getWidthByColumns(6) - 20) * 4) / 3 -
         116,
       Dimensions.get('screen').height - 116,
     ],
@@ -185,6 +195,10 @@ const MediaBottomSheet = ({
     bottomSheetModalRef.current?.present();
   }, []);
 
+  const onChangeIndex = (index) => {
+    setIndex(index);
+  };
+
   const renderItem = useCallback(
     ({ item }) => (
       <Component
@@ -195,6 +209,7 @@ const MediaBottomSheet = ({
         selectedIndex={selectedItems.map((i) => i.id).indexOf(item.id)}
         onSelect={() => {
           onSelectItem(item);
+          bottomSheetModalRef.current?.snapToIndex(0);
         }}
       />
     ),
@@ -222,13 +237,15 @@ const MediaBottomSheet = ({
       backgroundStyle={{
         backgroundColor: colors.black,
       }}
+      onChange={onChangeIndex}
     >
       <View style={styles.contentContainer}>
         <View style={styles.topContainer}>
           <Pressable
             style={{
               flexDirection: 'row',
-              gap: 2,
+              gap: 0,
+              flex: 1,
             }}
             onPress={() => {
               navigation.navigate('AlbumPicker', {
@@ -240,6 +257,7 @@ const MediaBottomSheet = ({
             }}
           >
             <StyledText
+              numberOfLines={1}
               style={{
                 color: colors.white,
               }}
@@ -285,19 +303,19 @@ const MediaBottomSheet = ({
         >
           <Show fallback={<View />} when={data.length > 0}>
             <FlatList
-              contentContainerStyle={{ backgroundColor: colors.black }}
+              bounces={false}
               data={data}
               getItemLayout={getItemLayout}
               keyExtractor={(item) => item.id}
-              // decelerationRate={'fast'}
-              // maxToRenderPerBatch={20}
-
-              // updateCellsBatchingPeriod={50}
-              // windowSize={21}
-
               numColumns={4}
-              // scrollEventThrottle={8}
               renderItem={renderItem}
+              contentContainerStyle={{
+                backgroundColor: colors.black,
+                paddingBottom:
+                  index != 0
+                    ? 0
+                    : (gridSystem.nestedGrid.getWidthByColumns(6) * 4) / 3,
+              }}
               onEndReached={fetchMoreItems}
               onEndReachedThreshold={0.8}
             />
@@ -324,17 +342,18 @@ const styles = StyleSheet.create({
   slider: {
     backgroundColor: colors.tidalGreen + convertBase100ToHex(40),
     borderRadius: 14,
-    height: 6,
-    left: Dimensions.get('screen').width / 2 - 22,
+    height: 4,
+    left: Dimensions.get('screen').width / 2 - 16,
     position: 'absolute',
-    top: 12,
-    width: 44,
+    top: 8,
+    width: 32,
   },
   topContainer: {
     backgroundColor: COLOR,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     flexDirection: 'row',
+    gap: 20,
     justifyContent: 'space-between',
     paddingHorizontal: 12,
     paddingVertical: 16,

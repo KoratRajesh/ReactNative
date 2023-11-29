@@ -35,6 +35,9 @@ export { default as UploadIcon } from './Upload';
 export { default as UptrendIcon } from './Uptrend';
 export { default as UnMuteIcon } from './UnMuteIcon';
 export { default as ReportIcon } from './Report';
+export { default as NotificationIcon } from './Notification';
+export { default as ContactIcon } from './Contact';
+
 export type { Props as IconProps } from './types';
 
 export * from './Send';

@@ -1,4 +1,4 @@
-import { forwardRef, useRef } from 'react';
+import { forwardRef, useMemo, useRef } from 'react';
 
 import {
   SearchMatchesBottomSheet,
@@ -33,10 +33,17 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
       }
     };
 
-    const { data: list } = useChatListQuery({
+    const { data: list = [] } = useChatListQuery({
       chatListType: 'matchesAndOutreach',
       chatRoomType: 'both',
     });
+    const { data: friendsList = [] } = useChatListQuery({
+      chatListType: 'friends',
+      chatRoomType: 'both',
+    });
+    const combinedList = useMemo(() => {
+      return [...new Set([...list, ...friendsList])];
+    }, [list, friendsList]);
 
     return (
       <>
@@ -46,9 +53,9 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
           elevation={data?.screen == 'relate' ? 3 : undefined}
           name="MemeShareSheet"
           snapPoints={[
-            (list?.length ?? 0) === 0
+            (combinedList?.length ?? 0) === 0
               ? '25'
-              : (list?.length ?? 0) < 4
+              : (combinedList?.length ?? 0) < 4
               ? '70%'
               : '90%',
           ]}

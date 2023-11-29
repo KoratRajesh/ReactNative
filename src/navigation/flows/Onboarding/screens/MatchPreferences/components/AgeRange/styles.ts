@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
   },
   sliderLabelText: {
     alignItems: 'center',
-    color: colors.onyx,
+    color: colors.onyxBlue,
     fontSize: 12,
     fontStyle: 'normal',
     textAlign: 'center',

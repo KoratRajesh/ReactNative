@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
   nonEmptyCard: {
     flex: 1,
     gap: dimensions[2],
-    paddingHorizontal: dimensions[2],
+    paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[5],
   },
   wrapper: {

@@ -167,6 +167,95 @@ const NonEmptyChatsCard = ({
     },
   });
   const swipeableRef = useRef<Swipeable>(null);
+  const renderItem = ({ item: chatRoomDetails }) => {
+    const chatroom = JSON.parse(chatRoomDetails.chatroom) as ChatRoom;
+    const otherUser = chatroom.userList.find((user) => {
+      return user.userId !== userId;
+    });
+
+    const selfUser = chatroom.userList.find((user) => {
+      return user.userId === userId;
+    });
+
+    let lastMessage: UserSentMessage | null = null;
+    if (chatroom.lastMessageDetails) {
+      switch (chatroom.lastMessageDetails.type) {
+        case 'media':
+        case 'mediaReply':
+        case 'text':
+        case 'textReply':
+          lastMessage = chatroom.lastMessageDetails;
+      }
+    }
+    const isMessageSentBySelf = lastMessage?.senderId === userId;
+    const pressHandler = () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ChatsArchivedScreen,
+        eventName: 'Open Chat',
+        properties: { chatRoomId: chatRoomDetails.chatroomId },
+      });
+      onTilePress({
+        chatRoomId: chatRoomDetails.chatroomId,
+        lastMessage: chatRoomDetails.lastMessageDetails,
+      });
+    };
+
+    const unarchiveChatRoom = () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ChatsArchivedScreen,
+        eventName: 'Restore Chat',
+        properties: { chatRoomId: chatRoomDetails.chatroomId },
+      });
+      if (swipeableRef.current) swipeableRef.current.close();
+      mutate({
+        chatRoomId: chatRoomDetails.chatroomId,
+        chatRoomType: 'archived',
+        chatType: 'both',
+      });
+    };
+
+    const renderUnarchiveButton = (
+      _,
+      dragAnimatedValue: Animated.AnimatedInterpolation<number | string>
+    ) => {
+      return renderSwipeActionButton({
+        dragAnimatedValue,
+        color: colors.aquamarineGreen,
+        label: 'Restore',
+        IconComponent: RestoreIcon,
+        onPress: unarchiveChatRoom,
+      });
+    };
+
+    const isDeleted =
+      (chatroom.invisibleToUserIds?.length ?? 0) > 0 || chatroom.isClosed;
+    return (
+      <AnimatedSwipeable
+        ref={swipeableRef}
+        friction={2}
+        overshootFriction={3}
+        renderRightActions={renderUnarchiveButton}
+      >
+        <Pressable onPress={pressHandler}>
+          <ChatRoomTile
+            createdAtTimestamp={chatroom.createdOn}
+            isDeleted={isDeleted}
+            isMessageSentBySelf={isMessageSentBySelf}
+            lastMessageDetails={lastMessage}
+            name={otherUser?.firstName ?? ''}
+            isUnread={
+              (selfUser?.lastReadTime ?? 0) < (lastMessage?.createdAt ?? 0)
+            }
+            profilePicUrl={
+              isDeleted
+                ? 'https://res.cloudinary.com/schmooze/image/upload/v1694091788/contact-icon_cxpuc6.webp'
+                : otherUser?.profilePicUrl ?? ''
+            }
+          />
+        </Pressable>
+      </AnimatedSwipeable>
+    );
+  };
 
   return (
     <View style={[styles.card, styles.nonEmptyCard]}>
@@ -175,96 +264,7 @@ const NonEmptyChatsCard = ({
         ItemSeparatorComponent={ChatRoomTileDivider}
         data={list}
         estimatedItemSize={dimensions[21]}
-        renderItem={({ item: chatRoomDetails }) => {
-          const chatroom = JSON.parse(chatRoomDetails.chatroom) as ChatRoom;
-          const otherUser = chatroom.userList.find((user) => {
-            return user.userId !== userId;
-          });
-
-          const selfUser = chatroom.userList.find((user) => {
-            return user.userId === userId;
-          });
-
-          let lastMessage: UserSentMessage | null = null;
-          if (chatroom.lastMessageDetails) {
-            switch (chatroom.lastMessageDetails.type) {
-              case 'media':
-              case 'mediaReply':
-              case 'text':
-              case 'textReply':
-                lastMessage = chatroom.lastMessageDetails;
-            }
-          }
-          const isMessageSentBySelf = lastMessage?.senderId === userId;
-          const pressHandler = () => {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.ChatsArchivedScreen,
-              eventName: 'Open Chat',
-              properties: { chatRoomId: chatRoomDetails.chatroomId },
-            });
-            onTilePress({
-              chatRoomId: chatRoomDetails.chatroomId,
-              lastMessage: chatRoomDetails.lastMessageDetails,
-            });
-          };
-
-          const unarchiveChatRoom = () => {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.ChatsArchivedScreen,
-              eventName: 'Restore Chat',
-              properties: { chatRoomId: chatRoomDetails.chatroomId },
-            });
-            if (swipeableRef.current) swipeableRef.current.close();
-            mutate({
-              chatRoomId: chatRoomDetails.chatroomId,
-              chatRoomType: 'archived',
-              chatType: 'both',
-            });
-          };
-
-          const renderUnarchiveButton = (
-            _,
-            dragAnimatedValue: Animated.AnimatedInterpolation<number | string>
-          ) => {
-            return renderSwipeActionButton({
-              dragAnimatedValue,
-              color: colors.aquamarineGreen,
-              label: 'Restore',
-              IconComponent: RestoreIcon,
-              onPress: unarchiveChatRoom,
-            });
-          };
-
-          const isDeleted =
-            (chatroom.invisibleToUserIds?.length ?? 0) > 0 || chatroom.isClosed;
-          return (
-            <AnimatedSwipeable
-              ref={swipeableRef}
-              friction={2}
-              overshootFriction={3}
-              renderRightActions={renderUnarchiveButton}
-            >
-              <Pressable onPress={pressHandler}>
-                <ChatRoomTile
-                  createdAtTimestamp={chatroom.createdOn}
-                  isDeleted={isDeleted}
-                  isMessageSentBySelf={isMessageSentBySelf}
-                  lastMessageDetails={lastMessage}
-                  name={otherUser?.firstName ?? ''}
-                  isUnread={
-                    (selfUser?.lastReadTime ?? 0) <
-                    (lastMessage?.createdAt ?? 0)
-                  }
-                  profilePicUrl={
-                    isDeleted
-                      ? 'https://res.cloudinary.com/schmooze/image/upload/v1694091788/contact-icon_cxpuc6.webp'
-                      : otherUser?.profilePicUrl ?? ''
-                  }
-                />
-              </Pressable>
-            </AnimatedSwipeable>
-          );
-        }}
+        renderItem={renderItem}
       />
     </View>
   );

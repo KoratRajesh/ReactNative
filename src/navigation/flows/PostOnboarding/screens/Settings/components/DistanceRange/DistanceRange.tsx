@@ -58,7 +58,11 @@ const DistanceRangeSlider = () => {
         </StyledText>
         <StyledText style={styles.rangeText} variant="b1-m">
           Up to{' '}
-          {<StyledText style={styles.distanceText}>{distance}</StyledText>} Km
+          {
+            <StyledText
+              style={styles.distanceText}
+            >{`${distance} Km `}</StyledText>
+          }
           away
         </StyledText>
       </View>

@@ -56,6 +56,9 @@ export enum EventEnum {
   MatchRecCard = 'Match Rec Card',
   MatchSuccessScreen = 'Match Success Screen',
 
+  //Match Widget
+  MatchWidget = 'Match Widget',
+
   // onboarding
   OnboardingBasicDetails = 'Onboarding Basic Details',
   OnboardingProfession = 'Onboarding Work/Study',
@@ -161,4 +164,5 @@ export enum EventEnum {
   CustomEvent = '',
   PreLoginLocationScreen = 'Pre-Login Location Screen',
   LocationBlocker = 'Location Blocker Screen',
+  AppInfo = 'App Info',
 }
