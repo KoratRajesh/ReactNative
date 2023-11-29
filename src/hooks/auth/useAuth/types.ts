@@ -62,7 +62,15 @@ export interface Auth {
     confirmationResult: FirebaseAuthTypes.ConfirmationResult
   ) => Promise<void>;
 
-  sendCustomOtp: (phoneNumber: string, isResend: boolean) => Promise<void>;
+  sendCustomOtp: (
+    phoneNumber: string,
+    attempt: number
+  ) => Promise<{
+    success: boolean;
+    data: {
+      send_otp_via_firebase: boolean;
+    };
+  }>;
 
   signInWithCustomOTP: (otp: string, phoneNumber: string) => Promise<void>;
 

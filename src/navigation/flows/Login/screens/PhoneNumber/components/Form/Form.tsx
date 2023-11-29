@@ -42,7 +42,18 @@ const Form = ({ onSubmit }: Props) => {
       try {
         setSigningInData((oldData) => ({ ...oldData, isSavingNumber: true }));
         if (countryCode === '+91') {
-          await sendCustomOtp('91' + number, false);
+          const result = await sendCustomOtp('91' + number, 0);
+          if (result.success) onSubmit(number);
+          else if (result.data.send_otp_via_firebase) {
+            const confirmation = await sendFirebaseOtp({
+              number,
+              countryCode: countryCode,
+              isResendAttempt: false,
+            });
+
+            setOtpConfirmation(confirmation);
+            onSubmit(number);
+          }
         } else {
           const confirmation = await sendFirebaseOtp({
             number,
@@ -50,9 +61,8 @@ const Form = ({ onSubmit }: Props) => {
             isResendAttempt: false,
           });
           setOtpConfirmation(confirmation);
+          onSubmit(number);
         }
-
-        onSubmit(number);
       } catch (error) {
         setSigningInData((oldData) => ({
           ...oldData,

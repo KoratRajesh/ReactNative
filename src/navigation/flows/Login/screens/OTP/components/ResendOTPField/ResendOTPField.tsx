@@ -15,7 +15,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 const ResendOTPField = ({ countryCode, phoneNumber }: Props) => {
   const [countdown, setCountdown] = useState(0);
   const sendOtp = useAuth((auth) => auth.sendCustomOtp);
-
+  const [attempt, setAttempt] = useState(1);
   const sendFirebaseOtp = useAuth((auth) => auth.sendOtpForNumber);
 
   const [resent, setResent] = useState(false);
@@ -52,7 +52,10 @@ const ResendOTPField = ({ countryCode, phoneNumber }: Props) => {
         });
       }, 1000);
       if (countryCode === '+91') {
-        await sendOtp('91' + phoneNumber, true);
+        await sendOtp('91' + phoneNumber, attempt);
+        setAttempt((prev) => {
+          return prev + 1;
+        });
       } else {
         await sendFirebaseOtp({
           countryCode,

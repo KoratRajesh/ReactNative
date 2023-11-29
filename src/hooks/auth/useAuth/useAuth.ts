@@ -252,11 +252,12 @@ const useAuth = create<Auth>((set, get) => ({
       }
     }
   },
-  sendCustomOtp: async (phoneNumber, isResend) => {
-    await sendOtp({
+  sendCustomOtp: async (phoneNumber, attempt) => {
+    const response = await sendOtp({
       phoneNumber: phoneNumber,
-      isResend,
+      attempt: attempt,
     });
+    return response;
   },
   signInWithCustomOTP: async (otp, phoneNumber) => {
     const { data } = await verifyOtp({

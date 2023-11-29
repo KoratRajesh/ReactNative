@@ -1,4 +1,5 @@
 import { AnalyticsManager, EventEnum } from '@managers';
+import { getDeviceKey } from '@utils';
 import { fetcher, getHeaders } from '../../utils';
 
 import {
@@ -107,13 +108,20 @@ const deleteUser = async ({
   }
 };
 
-const sendOtp = async ({ phoneNumber, isResend }) => {
-  const response = await fetcher(
-    `${PATH_PREFIX}/login/otp/send?is_resend=${isResend}&contact_no=%2B${phoneNumber}`,
-    {
-      method: 'GET',
-    }
-  );
+const sendOtp = async ({ phoneNumber, attempt }) => {
+  const response = await fetcher<{
+    success: boolean;
+    data: {
+      send_otp_via_firebase: boolean;
+    };
+  }>(`${PATH_PREFIX}/login/otp/send`, {
+    method: 'POST',
+    body: JSON.stringify({
+      attempt: attempt,
+      contact_no: phoneNumber,
+      udk: (await getDeviceKey()).deviceKey,
+    }),
+  });
   return response;
 };
 

@@ -57,7 +57,7 @@ const Form = ({ phoneNumber }: Props) => {
       });
       if (autoOtp?.length === OTP_LENGTH || otp.length === OTP_LENGTH) {
         setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
-        if (countryCode === '+91') {
+        if (!confirmationValue) {
           await signInWithCustomOTP(
             autoOtp?.length === 6 ? autoOtp : otp,
             phoneNumber
