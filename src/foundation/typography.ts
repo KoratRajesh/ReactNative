@@ -3,6 +3,7 @@ const GTMaruFont = {
   Medium: 'GT-Maru-Medium',
   Bold: 'GT-Maru-Bold',
   Black: 'GT-Maru-Black',
+  Italic: 'GT-Maru-Medium-Oblique',
 } as const;
 
 type GTMaruFontWeight = keyof typeof GTMaruFont;

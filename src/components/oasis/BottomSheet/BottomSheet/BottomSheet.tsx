@@ -24,6 +24,7 @@ const BottomSheet = forwardRef<Ref, Props>(
       children,
       snapPoints,
       pressBehaviour = 'close',
+      paddingBottom = dimensions[8],
       ...props
     },
     ref
@@ -37,7 +38,7 @@ const BottomSheet = forwardRef<Ref, Props>(
 
     const { bottom } = useSafeAreaInsets();
     const bottomSheetContentStyle = {
-      paddingBottom: Math.max(bottom, dimensions[8]),
+      paddingBottom: Math.max(bottom, paddingBottom),
       flex: 1,
     };
 

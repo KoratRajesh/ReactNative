@@ -1,7 +1,7 @@
 import { ToastConfig } from 'react-native-toast-message';
 import StyledText from '../StyledText';
 import FastImage from 'react-native-fast-image';
-import { Image, Pressable, View } from 'react-native';
+import { Dimensions, Image, Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import { TextButton } from '../Button';
 import { ForwardIcon } from '../Icon';
@@ -55,22 +55,26 @@ const toastConfig: ToastConfig = {
     </View>
   ),
   warningToast: ({ text1 }) => (
-    <View style={styles.warningWrapper}>
-      <View style={styles.imageWrapper}>
-        <FastImage
-          source={require('@assets/images/toast/warning-toast.webp')}
-          style={styles.successImage}
-        />
-      </View>
-      <View style={{ flex: 1 }}>
-        <StyledText numberOfLines={2} style={styles.label} variant="b1-m">
-          {text1}
-        </StyledText>
-        {/* <View style={{ height: 4 }} />
-        <StyledText style={styles.label} variant="b2-m">
-          {text2}
-        </StyledText> */}
-      </View>
+    <View
+      style={{
+        backgroundColor: colors.chillGrey1,
+        width: Dimensions.get('screen').width - 40,
+        paddingHorizontal: dimensions[4],
+        paddingVertical: dimensions[3],
+        flexDirection: 'row',
+        gap: dimensions[3],
+        alignItems: 'center',
+        borderRadius: dimensions[3],
+      }}
+    >
+      <FastImage
+        source={require('@assets/images/toast/warning-toast.webp')}
+        style={{
+          aspectRatio: 1 / 1,
+          height: dimensions[8],
+        }}
+      />
+      <StyledText>{text1}</StyledText>
     </View>
   ),
   schmoozedYouToast: ({ props }) => (

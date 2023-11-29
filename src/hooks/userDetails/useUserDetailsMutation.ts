@@ -86,6 +86,21 @@ const useUserDetailsMutation = ({
             userMedia: isVerification ? prevData.userMedia : userMedia,
             work: userData.work ?? prevData.work,
             isNameHidden: userData.isNameHidden ?? prevData.isNameHidden,
+            bioPromptResponses: userData.bioPromptResponses
+              ? userData.bioPromptResponses
+              : prevData.bioPromptResponses,
+            drinkingHabit: userData.drinkingHabit ?? prevData.drinkingHabit,
+            smokingHabit: userData.smokingHabit ?? prevData.smokingHabit,
+            height: userData.height ?? prevData.height,
+            religiousBelief:
+              userData.religiousBelief ?? prevData.religiousBelief,
+            languages: userData.languages ?? prevData.languages,
+            hometown: userData.hometown ?? prevData.hometown,
+            datingIntentions:
+              userData.datingIntentions ?? prevData.datingIntentions,
+            profileCompletionPercentage:
+              userData.profileCompletionPercentage ??
+              prevData.profileCompletionPercentage,
           };
         }
       );

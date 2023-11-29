@@ -38,7 +38,6 @@ import {
   useSchmoozedYouMatches,
   useSwipeableContent,
   useSwipeContentMutation,
-  useUserDetailsPercentComplete,
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
@@ -106,7 +105,9 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   }, [isFocused]);
   const appState = useRef(AppState.currentState);
 
-  const { percentComplete } = useUserDetailsPercentComplete();
+  const { data: percentComplete = 10 } = useUserDetailsQuery({
+    select: (data) => data.profileCompletionPercentage,
+  });
 
   const client = useQueryClient();
 

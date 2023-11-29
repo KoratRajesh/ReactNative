@@ -25,6 +25,7 @@ import type { BottomSheetContentProps } from './types';
 import type { FieldRef } from '../types';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { colors } from '@foundation';
 
 const WorkField = forwardRef<FieldRef>((_, ref) => {
   const { data: workplace = '' } = useUserDetailsQuery({
@@ -161,8 +162,9 @@ const BottomSheetContent = ({
             blurOnSubmit={false}
             defaultValue={initialValue}
             label="I work at"
-            // TODO: Fetch it from app config instead of
             maxLength={60}
+            placeholder="Data science at Microsoft"
+            placeholderTextColor={colors.mediumGray}
             onBlur={blurHandler}
             onChangeText={setWorkplace}
             onFocus={focusHandler}

@@ -4,8 +4,8 @@ import { colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   divider: {
-    backgroundColor: colors.chillGrey5,
-    height: dimensions['px'],
+    backgroundColor: colors.divider2,
+    height: 1.2,
     width: '100%',
   },
   iconWrapper: { marginLeft: dimensions[1.5] },

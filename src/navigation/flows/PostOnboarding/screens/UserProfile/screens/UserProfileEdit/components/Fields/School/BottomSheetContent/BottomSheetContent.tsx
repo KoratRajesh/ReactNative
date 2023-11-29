@@ -11,6 +11,7 @@ import styles from './styles';
 
 import type { Props } from './types';
 import TextArea from '../../../TextArea';
+import { colors } from '@foundation';
 
 const BottomSheetContent = ({ initialValue, onSave }: Props) => {
   const { dismiss } = useBottomSheetModal();
@@ -50,6 +51,8 @@ const BottomSheetContent = ({ initialValue, onSave }: Props) => {
             defaultValue={initialValue}
             label="Bangalore University"
             maxLength={60}
+            placeholder={'Enter your college'}
+            placeholderTextColor={colors.mediumGray}
             onBlur={blurHandler}
             onChangeText={setCollege}
             onFocus={focusHandler}

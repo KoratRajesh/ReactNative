@@ -1,7 +1,7 @@
 import { ReactNode, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useBottomSheetModal } from '@gorhom/bottom-sheet';
-
+import * as Haptics from 'expo-haptics';
 import {
   BaseButton,
   BottomSheet,
@@ -24,6 +24,7 @@ import type { BottomSheetContentProps } from './types';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { AnalyticsManager, EventEnum } from '@managers';
+import Toast from 'react-native-toast-message';
 
 const PronounsField = () => {
   const { data: pronouns = new Set<string>() } = useUserDetailsQuery({
@@ -115,6 +116,13 @@ const BottomSheetContent = ({
       setSelectedData((data) => {
         if (isCurrentPronounSelected) {
           if (data.pronouns.size < 2) data.pronouns.add(pronoun);
+          else {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            Toast.show({
+              type: 'warningToast',
+              text1: 'You can add only 2 pronouns',
+            });
+          }
         } else {
           data.pronouns.delete(pronoun);
         }
@@ -135,7 +143,9 @@ const BottomSheetContent = ({
 
   return (
     <View style={styles.optionsWrapper}>
-      <StyledText variant="h4">Select your pronouns</StyledText>
+      <StyledText style={{ textAlign: 'center' }} variant="h3">
+        Select your pronouns
+      </StyledText>
       <View style={styles.menuWrapper}>{renderedOptions}</View>
       <BaseButton label="Save" onPress={savePronounsAndCloseSheet} />
     </View>

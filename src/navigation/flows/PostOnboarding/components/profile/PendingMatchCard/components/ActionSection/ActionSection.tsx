@@ -2,13 +2,13 @@ import { Pressable, View } from 'react-native';
 
 import FastImage from 'react-native-fast-image';
 
-import { ForwardIcon, Show, TextButton, TrapezoidButton } from '@components';
+import { Show, StyledText, TrapezoidButton } from '@components';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors } from '@foundation';
 
 import type { Props } from './types';
-
+const BORDER_COLOR = '#92ccf3';
 const ActionSection = ({
   onSchmooze,
   onSnooze,
@@ -17,8 +17,9 @@ const ActionSection = ({
   variant,
 }: Props) => {
   const isAMatchRec = variant == 'green';
+  const borderColor = variant == 'green' ? colors.darkGreen : BORDER_COLOR;
   return (
-    <View style={[styles.wrapper, styles.buttonsWrapper]}>
+    <View style={[styles.wrapper, styles.buttonsWrapper, { borderColor }]}>
       <View style={styles.buttonsRow}>
         <Show
           when={isAMatchRec}
@@ -78,18 +79,14 @@ const ActionSection = ({
           </Pressable>
         </Show>
       </View>
-      <View style={{ alignSelf: 'center' }}>
-        <TextButton
-          colorScheme="black"
-          icon={<ForwardIcon size={dimensions[3]} />}
-          label="Report profile"
-          onPress={() => {
-            if (onReportPress) {
-              onReportPress();
-            }
-          }}
-        />
-      </View>
+      <Pressable
+        style={{ alignSelf: 'center', paddingHorizontal: 12 }}
+        onPress={() => {
+          if (onReportPress) onReportPress();
+        }}
+      >
+        <StyledText style={{ color: colors.onyx }}>Report Profile</StyledText>
+      </Pressable>
     </View>
   );
 };
