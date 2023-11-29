@@ -155,12 +155,12 @@ const MatchSuccessModal = ({
 
           <View style={styles.contentWrapper}>
             <StyledText style={styles.caption} variant="h4">
-              Make the first move with {matchName} and save your match!
+              {`Don't let your match slip away.\nDM ${matchName} now`}
             </StyledText>
 
             <View style={styles.timerWrapper}>
               <FastImage
-                source={require('@images/match-success-screen/alarm.webp')}
+                source={require('@images/common/alarm-clock.webp')}
                 style={styles.timerIcon}
               />
               <StyledText style={styles.timerText} variant="b2-m">
