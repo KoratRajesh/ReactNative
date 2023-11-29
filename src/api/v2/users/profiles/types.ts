@@ -117,6 +117,7 @@ interface OtherUserProfileRawData extends BaseUserProfileRawData {
 
 interface UserProfileRawData extends BaseUserProfileRawData {
   active_chatroom_count: number;
+  profile_completion_percentage: number;
   incognito_status: boolean;
   active_matches: number;
   bio_prompt_asset: string;
@@ -264,6 +265,7 @@ type SaveUserProfileAPIInputData = Nullable<
     hometown: string;
     languages: string[];
     religiousBelief: string;
+    profileCompletionPercentage?: number;
     height: string;
     userMedia: UserMedia[];
     incognitoStatus: boolean;
@@ -290,12 +292,14 @@ interface UserMoveRegionRaw {
   current_city: string;
   match_city: string;
   case: 'TG_TO_TG' | 'TG_TO_NON_TG' | 'NA' | 'IN_TG' | 'NOT_IN_TG';
+  is_in_new_city: boolean;
 }
 
 interface UserMoveRegion {
   currentCity: string;
   matchCity: string;
   case: 'TG_TO_TG' | 'TG_TO_NON_TG' | 'NA' | 'IN_TG' | 'NOT_IN_TG';
+  isInNewCity: boolean;
 }
 
 interface SaveUserProfileAPIResponse {

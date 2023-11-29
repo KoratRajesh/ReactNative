@@ -27,7 +27,7 @@ const FirstLockedMatchesState = ({
     <>
       <View style={styles.contentWrapper}>
         <StyledText variant="b2-m">
-          Swipe memes and unlock profile recs
+          Swipe to see first compatible profile
         </StyledText>
         <View style={styles.progressBarWrapper}>
           <ProgressBar progress={percentComplete} />

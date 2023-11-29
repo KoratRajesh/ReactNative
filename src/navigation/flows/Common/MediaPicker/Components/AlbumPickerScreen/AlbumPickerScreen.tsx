@@ -30,7 +30,9 @@ const AlbumPickerScreen = () => {
   const navigation = useNavigation();
   const onSelectAlbum = route.params!['onSelectAlbum'];
   const getAlbums = async () => {
-    const { assets, totalCount } = await MediaLibrary.getAssetsAsync();
+    const { assets, totalCount } = await MediaLibrary.getAssetsAsync({
+      sortBy: 'creationTime',
+    });
     const getAssetUri = await MediaLibrary.getAssetInfoAsync(assets[0]);
     setAlbums((prev) => {
       return [
@@ -48,6 +50,7 @@ const AlbumPickerScreen = () => {
         const a = await MediaLibrary.getAssetsAsync({
           first: 1,
           album,
+          sortBy: 'creationTime',
         });
         if (a.assets.length === 0) {
           continue;

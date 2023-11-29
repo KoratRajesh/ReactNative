@@ -4,7 +4,11 @@ import { FlashList } from '@shopify/flash-list';
 import { Show } from '@components';
 import Message from '../Message';
 
-import { useChatMessagesQuery, useChatRoomDetailsQuery } from '@hooks';
+import {
+  deleteMessageFromDB,
+  useChatMessagesQuery,
+  useChatRoomDetailsQuery,
+} from '@hooks';
 
 import styles from './styles';
 import { colors, gridSystem } from '@foundation';
@@ -131,14 +135,16 @@ const MessageList = ({
       }
     }
   };
+
   const processMessages = useCallback(
-    (messages: DBMessage[]) => {
+    async (messages: DBMessage[]) => {
+      const idSet = new Set<string>();
       const parsedMessages: ChatMessage[] = [];
 
       let nextMessageTime = null;
       for (let index = 0; index < messages.length; index++) {
         const doc = messages[index];
-
+        console.log(idSet.size);
         const currentMessageTime = doc.createdAt;
         const isOnSameDay = nextMessageTime
           ? getIsOnSameDay(nextMessageTime, currentMessageTime)
@@ -203,8 +209,21 @@ const MessageList = ({
             }
           }
         }
-
-        parsedMessages.push(message);
+        if (
+          message.type != 'dateStamp' &&
+          message.messageId &&
+          !idSet.has(message.messageId)
+        ) {
+          idSet.add(message.messageId);
+          parsedMessages.push(message);
+        } else {
+          console.log('deleting from db');
+          if (message.type != 'dateStamp')
+            await deleteMessageFromDB({
+              database,
+              messageId: message.messageId,
+            });
+        }
         if (doc.type === 'matchCompatibility' || doc.type == 'bffMatch') {
           parsedMessages.push({
             type: 'dateStamp',
@@ -232,7 +251,13 @@ const MessageList = ({
       setChatMessages(parsedMessages);
       setIsLoadingFromDB(false);
     },
-    [chatroom?.createdOn, lastReadTime, selfId, configData]
+    [
+      lastReadTime,
+      selfId,
+      configData?.isReadReceiptFeatureEnabled,
+      database,
+      chatroom?.createdOn,
+    ]
   );
   useEffect(() => {
     setIsLoadingFromDB(true);

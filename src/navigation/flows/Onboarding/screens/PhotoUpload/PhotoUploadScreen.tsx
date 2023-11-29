@@ -7,7 +7,12 @@ import * as Crypto from 'expo-crypto';
 import crashlytics from '@react-native-firebase/crashlytics';
 import { useCameraPermission } from 'react-native-vision-camera';
 import { colors, dimensions } from '@foundation';
-import { Logger, QueryKeyGenerator, getProfilePicFromCamera } from '@utils';
+import {
+  Logger,
+  QueryKeyGenerator,
+  getProfilePicFromCamera,
+  getProfilePicFromGallery,
+} from '@utils';
 
 import {
   uploadImageToCloudinary,
@@ -55,9 +60,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const { mutateAsync, isLoading } = useUserMediaMutation({});
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
-  const { data: isMovieTvMusicEnabledInOnboarding } = useFetchInitData({
-    select: (data) => data.isMovieTvMusicEnabledInOnboarding,
-  });
+  const { data: configData } = useFetchInitData({});
 
   const { data: userMedia } = useUserDetailsQuery({
     select: (data) => data.userMedia,
@@ -179,6 +182,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     async ({ isUpdate }) => {
       if (isUpdate) {
         navigation.navigate('MediaPicker', {
+          isOnboarding: true,
           maxLimit: 1,
           onSelectPhotos: async (photos: string[]) => {
             const image = photos[0];
@@ -225,6 +229,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
       } else {
         const imagesArray = await getSelectedPhotosArray();
         navigation.navigate('MediaPicker', {
+          isOnboarding: true,
           maxLimit: 4 - imagesArray.length,
           onSelectPhotos: async (photos: string[]) => {
             const idMap = {} as Map<string, string>;
@@ -281,9 +286,32 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
       eventType: EventEnum.OnboardingPictures,
       eventName: 'Gallery Button',
     });
-    openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
+    if (configData?.isCustomMediaPickerEnabled) {
+      openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
+    } else {
+      try {
+        const profilePic = await getProfilePicFromGallery();
+        if (!profilePic) return;
+        if (operation === 'ADD') {
+          await saveImageUriAndUpload(profilePic);
+        } else {
+          uploadImageAndUpdate(profilePic);
+        }
+      } catch (e) {
+        Logger.error({
+          error: new Error('Failed to obtain profile pic', { cause: e }),
+        });
+        crashlytics().recordError(e);
+      }
+    }
     bottomSheetRef.current?.close();
-  }, [openMediaPicker, operation]);
+  }, [
+    configData?.isCustomMediaPickerEnabled,
+    openMediaPicker,
+    operation,
+    saveImageUriAndUpload,
+    uploadImageAndUpdate,
+  ]);
 
   const { hasPermission, requestPermission } = useCameraPermission();
 
@@ -466,7 +494,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
         },
       });
       const profileImage = getProfilePhoto();
-      if (isMovieTvMusicEnabledInOnboarding) {
+      if (configData?.isMovieTvMusicEnabledInOnboarding) {
         navigation.navigate('WatchlistPreferences');
       } else {
         navigation.navigate('Schmoozer', {

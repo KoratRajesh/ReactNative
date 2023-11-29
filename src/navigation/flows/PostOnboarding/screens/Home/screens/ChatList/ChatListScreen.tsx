@@ -14,9 +14,14 @@ import styles from './styles';
 import { borderRadii, colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
-import { useUpdateLastReadTimeMutation } from '@hooks';
+import {
+  checkIfAnyArchivedChatroomIsUnread,
+  useChatListQuery,
+  useUpdateLastReadTimeMutation,
+} from '@hooks';
 import { useCSChatRoomIdQuery, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useDatabase } from '@providers';
 
 const MAX_CHATROOMS_VISIBLE = 10;
 const TABS = ['Matches', 'Friends'] as const;
@@ -25,6 +30,9 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const { mutate } = useUpdateLastReadTimeMutation();
+
+  const [isArchivedUnread, setIsArchivedUnread] = useState(false);
+  const database = useDatabase();
   const { data: chatroomid } = useCSChatRoomIdQuery();
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
@@ -38,7 +46,13 @@ const ChatListScreen = ({ navigation, route }: Props) => {
     }
   }, [tab]);
 
+  const { data: archivedList } = useChatListQuery({
+    chatListType: 'archived',
+    chatRoomType: 'both',
+  });
+
   const [isUnread, setIsUnread] = useState(false);
+
   const [selectedTab, setSelectedTab] = useState<typeof TABS[number]>(TABS[0]);
   const changeSelectedTab = (tab: string) => {
     if (tab === 'Matches' || tab === 'Friends') {
@@ -80,6 +94,14 @@ const ChatListScreen = ({ navigation, route }: Props) => {
     }
     navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
   };
+
+  useEffect(() => {
+    checkIfAnyArchivedChatroomIsUnread({ database, userId }).then(
+      (isUnread) => {
+        setIsArchivedUnread(isUnread);
+      }
+    );
+  }, [archivedList, database, userId]);
 
   useEffect(() => {
     const query = firestore()
@@ -127,8 +149,27 @@ const ChatListScreen = ({ navigation, route }: Props) => {
           <OutlinedText variant="h2-pro">Chats</OutlinedText>
         </View>
         <TopNavIconButton
-          icon={<ArchiveIcon size={dimensions[5]} />}
           size="md"
+          icon={
+            <View>
+              <ArchiveIcon size={dimensions[5]} />
+              <Show when={isArchivedUnread}>
+                <View
+                  style={{
+                    position: 'absolute',
+                    backgroundColor: colors.cinnabarRed,
+                    // borderWidth: 0.8,
+                    borderColor: colors.white,
+                    height: dimensions[2],
+                    width: dimensions[2],
+                    borderRadius: borderRadii['full'],
+                    top: -dimensions[0],
+                    right: -dimensions[0.5],
+                  }}
+                />
+              </Show>
+            </View>
+          }
           onPress={navigateToArchiveScreen}
         />
       </View>

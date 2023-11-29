@@ -22,6 +22,7 @@ import {
   CustomerSupportChat,
   IncognitoScreen,
   GenderFormScreen,
+  NewCityLocationScreen,
 } from './screens';
 
 import { FinishOnboardingProvider } from './providers';
@@ -71,6 +72,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             <OnboardingFlowStack.Screen
               component={LocationBlockerScreen}
               name="LocationBlocker"
+            />
+            <OnboardingFlowStack.Screen
+              component={NewCityLocationScreen}
+              name="NewCityLocation"
             />
             <OnboardingFlowStack.Screen
               component={OnboardingInitScreen}

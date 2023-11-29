@@ -17,6 +17,7 @@ export { default as validateNonEmptyUserField } from './validateNonEmptyUserFiel
 export { default as capitalizeFirstLetter } from './capitalizeFirstLetter';
 export { default as generateUniqueList } from './generateUniqueList';
 export { default as getMediaPermissionStatus } from './getMediaPermissionStatus';
+export { default as checkInstalledApps } from './checkInstalledApps';
 export * from './notifications';
 export * from './cloudinary';
 export * from './matchAlgo';

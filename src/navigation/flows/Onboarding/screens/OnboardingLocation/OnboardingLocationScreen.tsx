@@ -20,7 +20,13 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
   const { mutateAsync } = useUserDetailsMutation({
     onSuccess: (data) => {
       if (data.userMoveRegion.case === 'IN_TG') {
-        navigation.navigate('OnboardingInit');
+        if (data.userMoveRegion.isInNewCity ?? false) {
+          navigation.navigate('NewCityLocation', {
+            city: data.userMoveRegion.currentCity,
+          });
+        } else {
+          navigation.navigate('OnboardingInit');
+        }
       } else {
         navigation.navigate('LocationBlocker');
       }
@@ -92,13 +98,13 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
                 style={{ aspectRatio: 1, height: 40 }}
               />
               {/* TODO: the count should come from config api, for now it is hard coded. Check before pushing to release */}
-              <StyledText>We’re live in 6 locations in India</StyledText>
+              <StyledText>We’re live in 9 locations in India</StyledText>
             </View>
           </View>
         </View>
         <SafetyBottomSheet
           ref={bottomSheetRef}
-          body="We use your location to show you potential matches in your area. Users who match with you can only see the city you live in."
+          body="We use your location to check if we are available in your city. After you sign up, we use it to show you potential matches in your area."
           title="How do we use location information?"
           onClose={() => {
             bottomSheetRef.current?.dismiss();

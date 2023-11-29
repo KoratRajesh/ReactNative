@@ -48,6 +48,7 @@ interface Init_Raw {
   drinking_habit_choices: string[];
   smoking_habit_choices: string[];
   dating_intention_choices: string[];
+  is_custom_media_picker_enabled: boolean;
 }
 interface Options {
   [key: string]: boolean;

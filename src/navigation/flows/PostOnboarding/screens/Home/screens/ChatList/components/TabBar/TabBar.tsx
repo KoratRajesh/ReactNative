@@ -29,14 +29,24 @@ const TabBar = <T extends string>({
 
   const [isMatchUnread, setIsMatchUnread] = useState(false);
 
-  const { data: friends } = useChatListQuery({
+  const { data: friendsEmpty } = useChatListQuery({
     chatListType: 'friends',
-    chatRoomType: 'both',
+    chatRoomType: 'empty',
+  });
+
+  const { data: friendsNonEmpty } = useChatListQuery({
+    chatListType: 'friends',
+    chatRoomType: 'nonEmpty',
   });
 
   const { data: matches } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
-    chatRoomType: 'both',
+    chatRoomType: 'nonEmpty',
+  });
+
+  const { data: matchesEmpty } = useChatListQuery({
+    chatListType: 'matchesAndOutreach',
+    chatRoomType: 'empty',
   });
 
   const { data: userId } = useUserDetailsQuery({
@@ -51,7 +61,7 @@ const TabBar = <T extends string>({
     checkIfAnyMatchChatroomIsUnread({ database, userId }).then((isUnread) => {
       setIsMatchUnread(isUnread);
     });
-  }, [userId, friends, database, matches]);
+  }, [userId, friendsEmpty, friendsNonEmpty, database, matches, matchesEmpty]);
 
   useEffect(() => {
     setSelectedOption(initialValue ?? ('Matches' as T));

@@ -98,6 +98,9 @@ const useUserDetailsMutation = ({
             hometown: userData.hometown ?? prevData.hometown,
             datingIntentions:
               userData.datingIntentions ?? prevData.datingIntentions,
+            profileCompletionPercentage:
+              userData.profileCompletionPercentage ??
+              prevData.profileCompletionPercentage,
           };
         }
       );

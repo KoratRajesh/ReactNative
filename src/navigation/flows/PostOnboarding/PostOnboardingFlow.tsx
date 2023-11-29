@@ -60,12 +60,18 @@ import {
   useSchmoozedYouMatches,
   usePendingMatches,
   useFetchAvailableItems,
+  useSendSnapchatEventMutation,
+  useSendFacebookEventMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { MemeSwipeFUE } from './screens/MemeSwipeFUE';
 import Monetization from './screens/Monetization';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
-import { NotificationHandler, QueryKeyGenerator } from '@utils';
+import {
+  checkInstalledApps,
+  NotificationHandler,
+  QueryKeyGenerator,
+} from '@utils';
 import { useNavigation } from '@react-navigation/native';
 import { Modal, Platform } from 'react-native';
 import { ChatRoom, InitData, Intervention, UserProfile } from '@types';
@@ -114,7 +120,8 @@ const PostOnboardingFlow = () => {
   const { isWhitelistedUser } = useOnboardingStatus();
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
   const { updateMatchesData } = updateSchmoozedYouMatches({ authToken });
-
+  const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
+  const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
   const database = useDatabase();
   const { mutate: androidPendingMutate } =
     useVerifyPendingAndroidPurchasesMutation({});
@@ -231,6 +238,7 @@ const PostOnboardingFlow = () => {
     } else {
       initialize('j7sxqxevi0');
     }
+    checkInstalledApps();
   }, [user?.allowUxCamRecording]);
 
   useEffect(() => {
@@ -640,9 +648,13 @@ const PostOnboardingFlow = () => {
                 : undefined;
 
               if (
-                !selfUser ||
-                !selfUser.lastReadTime ||
-                selfUser.lastReadTime === 0
+                (!selfUser ||
+                  !selfUser.lastReadTime ||
+                  selfUser.lastReadTime === 0) &&
+                !(
+                  chatroomData?.isClosed ||
+                  chatroomData?.invisibleToUserIds?.includes(userId)
+                )
               ) {
                 if (!isMultipleChatrooms.current) {
                   chatroomsIntervention.current.push(
@@ -797,6 +809,15 @@ const PostOnboardingFlow = () => {
             //     isMatch: true,
             //   });
             // }
+          } else if (interventionData.type === 'AD_OPTIMISATION') {
+            snapchatMutate({
+              eventName: 'PURCHASE',
+            });
+            facebookMutate({ eventName: interventionData.subtype });
+            AnalyticsManager.registerAdsEvent(interventionData.subtype);
+            AnalyticsManager.registerAppsflyerEventForAttribution(
+              interventionData.subtype
+            );
           }
           if (!interventionData.is_consumed) {
             const currentTimeStamp = Date.now();
@@ -821,6 +842,7 @@ const PostOnboardingFlow = () => {
     return () => {
       unsubscribe();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     chatroomCreatedData,
     database,

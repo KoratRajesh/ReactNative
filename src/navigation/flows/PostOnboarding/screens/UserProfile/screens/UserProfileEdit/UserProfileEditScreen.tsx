@@ -34,7 +34,6 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import {
   useFetchInitData,
   useInitDataMutation,
-  useUserDetailsPercentComplete,
   useUserDetailsQuery,
 } from '@hooks';
 import { useEffect, useRef, useState } from 'react';
@@ -103,7 +102,9 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
 
   const { data: overallConfig } = useFetchInitData();
 
-  const { percentComplete } = useUserDetailsPercentComplete();
+  const { data: percentComplete = 10 } = useUserDetailsQuery({
+    select: (data) => data.profileCompletionPercentage,
+  });
 
   useEffect(() => {
     if (config) {

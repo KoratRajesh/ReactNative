@@ -20,6 +20,7 @@ export const OnboardingFlowRoutes = [
   'GenderForm',
   'MediaPicker',
   'AlbumPicker',
+  'NewCityLocation',
 ] as const;
 export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 
@@ -47,6 +48,11 @@ export type OnboardingFlowStackParamList = {
   CustomerSupportChat: undefined;
   Incognito: undefined;
   GenderForm: undefined;
-  MediaPicker: { maxLimit: number; onSelectPhotos: (photos: string[]) => void };
+  MediaPicker: {
+    maxLimit: number;
+    onSelectPhotos: (photos: string[]) => void;
+    isOnboarding: boolean;
+  };
   AlbumPicker: { onSelectAlbum: (albumId: string, albumName: string) => void };
+  NewCityLocation: { city: string };
 };

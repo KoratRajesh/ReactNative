@@ -7,7 +7,6 @@ import {
   View,
 } from 'react-native';
 import FastImage from 'react-native-fast-image';
-
 import {
   BlurView,
   MuteIcon,
@@ -18,15 +17,12 @@ import {
   UnMuteIcon,
   VideoContent,
 } from '@components';
-
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
-
 import type { Props } from './types';
 import { ResizeMode, Video } from 'expo-av';
 import { useMemo, useRef, useState } from 'react';
 import { Image } from 'react-native';
-
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 
 const ImageListModal = ({
@@ -38,14 +34,10 @@ const ImageListModal = ({
   title,
 }: Props) => {
   const playValueHolder = useMemo(() => new Animated.Value(0), []);
-
   const videoRef = useRef<Video>(null);
   const [isMuted, setIsMuted] = useState(false);
-
   const carouselWidth = SCREEN_WIDTH;
-
   const [isPlaying, setIsPlaying] = useState(true);
-
   const handleOnPress = () => {
     if (isPlaying) {
       pauseVideo();
@@ -54,7 +46,6 @@ const ImageListModal = ({
     }
     setIsPlaying(!isPlaying);
   };
-
   const pauseVideo = async () => {
     if (videoRef.current) {
       Animated.timing(playValueHolder, {
@@ -83,10 +74,8 @@ const ImageListModal = ({
   };
   //TODO handle blur
   const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
   const renderedTiles = imageList.map((contentUrl) => {
     const contentType = contentUrl.slice(-4) === '.mp4' ? 'video' : 'image';
-
     return (
       <View key={contentUrl} style={styles.tileWrapper}>
         <Show
@@ -183,5 +172,4 @@ const ImageListModal = ({
     </Modal>
   );
 };
-
 export default ImageListModal;

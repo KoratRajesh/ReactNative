@@ -59,6 +59,7 @@ interface UserProfile extends BaseProfile {
   isOnboardingComplete: boolean;
   matchWithGenders: Gender[];
   matchWithMaxAge: number;
+  profileCompletionPercentage?: number;
   matchWithMinAge: number;
   maxMatchDistance: number;
   reviewState: ReviewState;

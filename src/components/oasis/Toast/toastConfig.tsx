@@ -6,6 +6,7 @@ import { colors, dimensions } from '@foundation';
 import { TextButton } from '../Button';
 import { ForwardIcon } from '../Icon';
 import styles from './toastStyles';
+import { Show } from '@components';
 
 const toastConfig: ToastConfig = {
   tomatoToast: ({ text1, props }) => (
@@ -32,14 +33,24 @@ const toastConfig: ToastConfig = {
           style={styles.successImage}
         />
       </View>
-      <View style={{ flex: 1 }}>
+      <View
+        style={{
+          flex: 1,
+          alignContent: 'center',
+          justifyContent: 'center',
+        }}
+      >
         <StyledText style={styles.label} variant="b1-m">
           {text1}
         </StyledText>
-        <View style={{ height: 4 }} />
-        <StyledText style={styles.label} variant="b2-m">
-          {text2}
-        </StyledText>
+        <Show when={!!text2 ?? false}>
+          <View>
+            <View style={{ height: 4 }} />
+            <StyledText style={styles.label} variant="b2-m">
+              {text2}
+            </StyledText>
+          </View>
+        </Show>
       </View>
     </View>
   ),
@@ -135,6 +146,15 @@ const toastConfig: ToastConfig = {
         <Pressable style={styles.undoButton} onPress={props.onPressUndo}>
           <StyledText style={styles.undoText}>Undo</StyledText>
         </Pressable>
+      </View>
+    );
+  },
+  limitToast: ({ props }) => {
+    return (
+      <View style={[styles.limitWrapper, props.extraStyles]}>
+        <StyledText style={styles.infoText} variant="b1-m">
+          {props.text}
+        </StyledText>
       </View>
     );
   },

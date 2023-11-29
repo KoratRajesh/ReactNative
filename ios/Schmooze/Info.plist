@@ -72,6 +72,9 @@
 		<string>snapchat</string>
 		<string>twitter</string>
 		<string>whatsapp</string>
+		<string>bumble</string>
+		<string>hinge</string>
+		<string>tinder</string>
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>

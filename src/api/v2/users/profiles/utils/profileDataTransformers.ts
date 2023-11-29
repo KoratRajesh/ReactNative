@@ -77,6 +77,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     watchlist,
     reviewState,
     activeChatroomCount: data.active_chatroom_count,
+    profileCompletionPercentage: data.profile_completion_percentage,
 
     activeMatchesCount: data.active_matches,
     bio: data.bio,
@@ -368,6 +369,7 @@ const userRegionTransformer = (
       currentCity: data.user_moves_region.current_city,
       matchCity: data.user_moves_region.match_city,
       case: data.user_moves_region.case,
+      isInNewCity: data.user_moves_region.is_in_new_city,
     },
   };
   return transformedData;

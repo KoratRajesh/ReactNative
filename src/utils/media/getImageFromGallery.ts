@@ -68,7 +68,7 @@ const getImageFromGallery = async ({
   }
   const uncroppedImage = await ImagePicker.openPicker({
     mediaType: 'photo',
-    compressImageQuality: 0.8,
+    compressImageQuality: 0.95,
     includeBase64: true,
     ...pickerOptions,
   });
