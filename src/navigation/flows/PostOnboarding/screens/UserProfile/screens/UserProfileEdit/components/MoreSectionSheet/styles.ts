@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
   listWrapper: { gap: 20, marginBottom: dimensions[4] },
   tile: { flexDirection: 'row', gap: dimensions[3] },
   wrapper: {
-    gap: dimensions[4],
+    gap: dimensions[6],
     paddingHorizontal: dimensions[5],
   },
 });

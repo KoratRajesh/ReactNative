@@ -8,7 +8,7 @@ import {
 import { Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
 
-import { CrossIcon, Show, StyledText, TileChip } from '@components';
+import { CrossIcon, Divider, Show, StyledText, TileChip } from '@components';
 
 import FastImage from 'react-native-fast-image';
 import SectionHeader from '../../SectionHeader';
@@ -47,6 +47,10 @@ const MusicListField = forwardRef<FieldRef, Props>(
     const hasData = musicItems.size > 0;
     const sectionSubHeading = `Added ${musicItems.size} of ${ITEMS_MAX_COUNT} artists`;
 
+    const { data: watchList } = useUserDetailsQuery({
+      select: (userData) => userData.watchlist ?? [],
+      notifyOnChangeProps: ['data'],
+    });
     const { data: artistList } = useUserDetailsQuery({
       select: (userData) => userData.artists ?? [],
       notifyOnChangeProps: ['data'],
@@ -151,18 +155,23 @@ const MusicListField = forwardRef<FieldRef, Props>(
 
     return (
       <Show when={hasData}>
-        <View style={styles.wrapper}>
-          <View style={styles.contentWrapper}>
-            <SectionHeader
-              heading="My playlist"
-              subHeading={sectionSubHeading}
-            />
-            <View style={styles.chipsWrapper}>
-              {renderedChips}
-              {renderedAddArtistChip}
+        <>
+          <View style={styles.wrapper}>
+            <View style={styles.contentWrapper}>
+              <SectionHeader
+                heading="My playlist"
+                subHeading={sectionSubHeading}
+              />
+              <View style={styles.chipsWrapper}>
+                {renderedChips}
+                {renderedAddArtistChip}
+              </View>
             </View>
           </View>
-        </View>
+          <Show when={watchList ? watchList?.length <= 0 : true}>
+            <Divider color={colors.divider1} />
+          </Show>
+        </>
       </Show>
     );
   }

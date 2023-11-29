@@ -7,6 +7,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[4],
+    paddingHorizontal: dimensions[5],
   },
 });
 

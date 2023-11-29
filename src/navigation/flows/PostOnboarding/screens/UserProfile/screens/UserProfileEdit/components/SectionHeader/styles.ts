@@ -4,7 +4,7 @@ import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   heading: { color: colors.vampireBlack },
-  subHeading: { color: colors.onyx },
+  subHeading: { color: colors.onyxBlue },
   wrapper: { gap: dimensions[1] },
 });
 

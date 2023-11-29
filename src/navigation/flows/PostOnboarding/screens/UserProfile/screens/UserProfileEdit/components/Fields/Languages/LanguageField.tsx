@@ -12,7 +12,13 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
 import { LanguageSheet } from './components';
-
+import {
+  deleteButtonAnalyticsFn,
+  editTileAnalyticsFn,
+  saveButtonAnalyticsFn,
+  updateButtonAnalyticsFn,
+} from '../utils';
+const field = 'Languages';
 const LanguageField = () => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
@@ -37,6 +43,7 @@ const LanguageField = () => {
   const openBottomSheet = () => {
     menuSheetRef.current?.dismiss();
     bottomSheetRef.current?.present();
+    updateButtonAnalyticsFn(field);
   };
 
   const onPressTile = () => {
@@ -45,12 +52,18 @@ const LanguageField = () => {
     } else {
       openBottomSheet();
     }
+    editTileAnalyticsFn(field, hasData);
   };
   const onSave = (languages: string[]) => {
     mutateAsync({ languages });
     if (languages.length == 0) {
       menuSheetRef.current?.dismiss();
     }
+    saveButtonAnalyticsFn(field, languages.join(', '));
+  };
+  const deleteCTA = () => {
+    onSave([]);
+    deleteButtonAnalyticsFn(field);
   };
   return (
     <>
@@ -72,8 +85,8 @@ const LanguageField = () => {
       </BottomSheet>
       <BottomMenuSheet ref={menuSheetRef}>
         <SectionUpdateSheet
-          field="Languages"
-          removeCTA={() => onSave([])}
+          field={field}
+          removeCTA={deleteCTA}
           updateCTA={openBottomSheet}
         />
       </BottomMenuSheet>

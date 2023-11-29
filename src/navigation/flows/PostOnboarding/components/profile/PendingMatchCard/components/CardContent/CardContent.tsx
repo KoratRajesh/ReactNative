@@ -24,6 +24,7 @@ import { SectionType } from '../../types';
 import { MatchSuggestionScreenNavigationProp } from '../../../../../screens/MatchSuggestion/types';
 import { useNavigation } from '@react-navigation/native';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { dimensions } from '@foundation';
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
 };
@@ -92,106 +93,131 @@ const CardContent = ({
   return (
     <ComplimentSectionContext.Provider value={handleComplimentPress}>
       <View style={styles.wrapper}>
-        <ProfilePicTile
-          compliment={compliments.length > 0 ? compliments[0] : null}
-          isSuperLiked={isSuperliked}
-          openUgcSheet={openUgcSheet}
-          url={otherUserProfile.userMedia[0].photoUrl ?? ''}
-          variant={variant}
-          showUGCBadge={
-            otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
-          }
-        >
-          <BasicUserDetails
-            age={getAge(new Date(otherUserProfile.dob))}
-            isVerified={otherUserProfile.isProfileVerified}
-            name={otherUserProfile.firstName}
-            pronouns={otherUserProfile.pronouns}
-            onClickVerifiedBadge={openVerifiedSheet}
-          />
-        </ProfilePicTile>
-        <Show when={matchCompatibility.showCard}>
-          <HumorMatchCard
-            humorScore={matchDetails.humorMatchPercentage.toString()}
-            matchID={otherUserProfile.userId}
-            matchName={otherUserProfile.firstName}
-            matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+        <PaddedWrapper>
+          <ProfilePicTile
+            compliment={compliments.length > 0 ? compliments[0] : null}
+            isSuperLiked={isSuperliked}
             openUgcSheet={openUgcSheet}
-            povAnimationComplete={povAnimationComplete}
-            povDetails={matchCompatibility.pov}
-            screen={variant == 'blue' ? 'MatchRec' : 'SchmoozedYou'}
-            setShowRive={setShowRive}
-            showRive={showRive}
+            url={otherUserProfile.userMedia[0].photoUrl ?? ''}
             variant={variant}
-            onSnapToItem={(i) => setIndexToCompliment(i - 1)}
-          />
+            showUGCBadge={
+              otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
+            }
+          >
+            <BasicUserDetails
+              age={getAge(new Date(otherUserProfile.dob))}
+              isVerified={otherUserProfile.isProfileVerified}
+              name={otherUserProfile.firstName}
+              pronouns={otherUserProfile.pronouns}
+              onClickVerifiedBadge={openVerifiedSheet}
+            />
+          </ProfilePicTile>
+        </PaddedWrapper>
+        <Show when={matchCompatibility.showCard}>
+          <PaddedWrapper>
+            <HumorMatchCard
+              humorScore={matchDetails.humorMatchPercentage.toString()}
+              matchID={otherUserProfile.userId}
+              matchName={otherUserProfile.firstName}
+              matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+              openUgcSheet={openUgcSheet}
+              povAnimationComplete={povAnimationComplete}
+              povDetails={matchCompatibility.pov}
+              screen={variant == 'blue' ? 'MatchRec' : 'SchmoozedYou'}
+              setShowRive={setShowRive}
+              showRive={showRive}
+              variant={variant}
+              onSnapToItem={(i) => setIndexToCompliment(i - 1)}
+            />
+          </PaddedWrapper>
         </Show>
 
         <Show when={!!profession.Work || !!profession.College}>
-          <ProfessionField profession={profession} variant={variant} />
+          <PaddedWrapper>
+            <ProfessionField profession={profession} variant={variant} />
+          </PaddedWrapper>
         </Show>
 
         <Show when={otherUserProfile.userMedia.length > 1}>
-          <PhotoDumpField
-            data={otherUserProfile.userMedia.slice(1)}
-            otherUserId={otherUserProfile.userId}
-            ownerName={otherUserProfile.firstName}
-            variant={variant}
-            onSnapToIndex={(i) => setIndexToCompliment(i + 1)}
-          />
+          <PaddedWrapper>
+            <PhotoDumpField
+              data={otherUserProfile.userMedia.slice(1)}
+              otherUserId={otherUserProfile.userId}
+              ownerName={otherUserProfile.firstName}
+              variant={variant}
+              onSnapToIndex={(i) => setIndexToCompliment(i + 1)}
+            />
+          </PaddedWrapper>
         </Show>
         <Show when={hasMoreSections}>
-          <MoreSectionsField moreSections={moreSections} variant={'blue'} />
+          <MoreSectionsField moreSections={moreSections} variant={variant} />
         </Show>
 
         {otherUserProfile.bioPromptResponses.length > 0 ? (
-          <PromptAnswerField
-            answer={otherUserProfile.bioPromptResponses[0].response}
-            prompt={otherUserProfile.bioPromptResponses[0].prompt}
-            variant={variant}
-          />
+          <PaddedWrapper>
+            <PromptAnswerField
+              answer={otherUserProfile.bioPromptResponses[0].response}
+              prompt={otherUserProfile.bioPromptResponses[0].prompt}
+              variant={variant}
+            />
+          </PaddedWrapper>
         ) : null}
 
         <Show when={getHasData(otherUserProfile.watchlist)}>
-          <BingeListField
-            data={otherUserProfile.watchlist}
-            ownerName={otherUserProfile.firstName}
-            variant={variant}
-          />
+          <PaddedWrapper>
+            <BingeListField
+              data={otherUserProfile.watchlist}
+              ownerName={otherUserProfile.firstName}
+              variant={variant}
+            />
+          </PaddedWrapper>
         </Show>
 
         <Show when={getHasData(otherUserProfile.artists)}>
-          <MusicListField
-            data={otherUserProfile.artists}
-            ownerName={otherUserProfile.firstName}
-            variant={variant}
-          />
+          <PaddedWrapper>
+            <MusicListField
+              data={otherUserProfile.artists}
+              ownerName={otherUserProfile.firstName}
+              variant={variant}
+            />
+          </PaddedWrapper>
         </Show>
         {otherUserProfile.bioPromptResponses.length > 1 ? (
-          <PromptAnswerField
-            answer={otherUserProfile.bioPromptResponses[1].response}
-            prompt={otherUserProfile.bioPromptResponses[1].prompt}
-            variant={variant}
-          />
+          <PaddedWrapper>
+            <PromptAnswerField
+              answer={otherUserProfile.bioPromptResponses[1].response}
+              prompt={otherUserProfile.bioPromptResponses[1].prompt}
+              variant={variant}
+            />
+          </PaddedWrapper>
         ) : null}
 
         <Show when={!!matchDetails.locationText}>
-          <LocationField
-            hometown={otherUserProfile.hometown}
-            location={matchDetails.locationText}
-            variant={variant}
-          />
+          <PaddedWrapper>
+            <LocationField
+              hometown={otherUserProfile.hometown}
+              location={matchDetails.locationText}
+              variant={variant}
+            />
+          </PaddedWrapper>
         </Show>
-        <ActionSection
-          variant={variant}
-          onReportPress={onReportPress}
-          onSchmooze={schmoozeMatch}
-          onSnooze={snoozeMatch}
-          onSuperVibe={superVibeMatch}
-        />
+
+        <PaddedWrapper>
+          <ActionSection
+            variant={variant}
+            onReportPress={onReportPress}
+            onSchmooze={schmoozeMatch}
+            onSnooze={snoozeMatch}
+            onSuperVibe={superVibeMatch}
+          />
+        </PaddedWrapper>
       </View>
     </ComplimentSectionContext.Provider>
   );
 };
 
 export default CardContent;
+
+const PaddedWrapper = ({ children }: { children: JSX.Element }) => {
+  return <View style={{ paddingHorizontal: dimensions[5] }}>{children}</View>;
+};

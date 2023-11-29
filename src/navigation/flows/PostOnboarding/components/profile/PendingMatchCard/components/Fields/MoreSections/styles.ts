@@ -7,13 +7,15 @@ const styles = StyleSheet.create({
     width: dimensions[5],
   },
   renderItemWrapper: {
-    borderRadius: dimensions[2],
+    borderRadius: dimensions[3],
     flexDirection: 'row',
-    gap: dimensions[2],
-    padding: dimensions[2],
+    gap: dimensions[1],
+    padding: dimensions[3],
   },
   wrapper: {
     gap: dimensions[3],
+    paddingLeft: dimensions[5],
+    paddingRight: dimensions[5],
   },
 });
 

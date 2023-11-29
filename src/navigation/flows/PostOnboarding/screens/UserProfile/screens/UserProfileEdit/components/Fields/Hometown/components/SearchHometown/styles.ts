@@ -19,11 +19,14 @@ const styles = StyleSheet.create({
   },
   searchResults: {
     backgroundColor: colors.white,
-    borderColor: colors.onyx,
     borderRadius: 12,
-    borderWidth: 1.2,
+    elevation: 3,
     maxHeight: 248,
     paddingVertical: dimensions[1],
+    shadowColor: colors.black,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.25,
+    width: '100%',
   },
   tile: {
     alignItems: 'center',

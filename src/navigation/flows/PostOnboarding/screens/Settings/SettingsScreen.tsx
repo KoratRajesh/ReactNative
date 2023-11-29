@@ -139,7 +139,7 @@ const SettingsScreen = ({ navigation }: Props) => {
           </ScrollView>
         </View>
       </ScreenFrame>
-      <BottomSheet ref={referralSheetRef}>
+      <BottomSheet ref={referralSheetRef} paddingBottom={0}>
         <ReferralBottomSheet />
       </BottomSheet>
     </BottomSheetProvider>

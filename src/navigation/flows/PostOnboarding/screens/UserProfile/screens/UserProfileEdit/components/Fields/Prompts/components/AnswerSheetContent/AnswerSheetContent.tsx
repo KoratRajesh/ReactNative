@@ -63,7 +63,7 @@ const AnswerForm = ({
   };
 
   const [answer, setAnswer] = useState(initialAnswer);
-  const isEmpty = answer.length === 0;
+  const isEmpty = answer.trim().length === 0;
   const saveAnswer = () => {
     onSubmit(answer);
   };

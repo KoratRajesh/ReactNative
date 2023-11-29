@@ -75,7 +75,7 @@ const ProfessionScreen = ({ navigation }: Props) => {
     });
   };
 
-  const buttonLabel = isNameEmpty ? "I'll do this later" : 'Continue';
+  const buttonLabel = isNameEmpty ? 'Skip' : 'Continue';
 
   useEffect(() => {
     setName('');

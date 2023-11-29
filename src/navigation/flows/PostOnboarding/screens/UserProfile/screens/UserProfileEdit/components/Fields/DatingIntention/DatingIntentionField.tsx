@@ -12,7 +12,13 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import MoreSectionSheet from '../../MoreSectionSheet';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
-
+import {
+  deleteButtonAnalyticsFn,
+  editTileAnalyticsFn,
+  saveButtonAnalyticsFn,
+  updateButtonAnalyticsFn,
+} from '../utils';
+const field = 'Dating Intention';
 const DatingIntentionField = () => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
@@ -45,17 +51,24 @@ const DatingIntentionField = () => {
     } else {
       openBottomSheet();
     }
+    editTileAnalyticsFn(field, hasData);
   };
   const onSave = (label: string) => {
     mutateAsync({ datingIntentions: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();
     }
+    saveButtonAnalyticsFn(field, label);
+  };
+  const deleteCTA = () => {
+    onSave('');
+    deleteButtonAnalyticsFn(field);
+    updateButtonAnalyticsFn(field);
   };
   return (
     <>
       <BasicDetailsTile
-        field={'Dating Intention'}
+        field={field}
         value={datingIntentions}
         onPress={onPressTile}
       />
@@ -70,7 +83,7 @@ const DatingIntentionField = () => {
       <BottomMenuSheet ref={menuSheetRef}>
         <SectionUpdateSheet
           field="DatingIntention"
-          removeCTA={() => onSave('')}
+          removeCTA={deleteCTA}
           updateCTA={openBottomSheet}
         />
       </BottomMenuSheet>

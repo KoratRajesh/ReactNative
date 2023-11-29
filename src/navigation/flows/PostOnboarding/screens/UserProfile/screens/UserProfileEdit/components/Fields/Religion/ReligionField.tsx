@@ -12,7 +12,13 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import MoreSectionSheet from '../../MoreSectionSheet';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
-
+import {
+  deleteButtonAnalyticsFn,
+  editTileAnalyticsFn,
+  saveButtonAnalyticsFn,
+  updateButtonAnalyticsFn,
+} from '../utils';
+const field = 'Religious Beliefs';
 const ReligionField = () => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
@@ -37,6 +43,7 @@ const ReligionField = () => {
   const openBottomSheet = () => {
     menuSheetRef.current?.dismiss();
     bottomSheetRef.current?.present();
+    updateButtonAnalyticsFn(field);
   };
 
   const onPressTile = () => {
@@ -45,17 +52,24 @@ const ReligionField = () => {
     } else {
       openBottomSheet();
     }
+    editTileAnalyticsFn(field, hasData);
   };
   const onSave = (label: string) => {
     mutateAsync({ religiousBelief: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();
     }
+    saveButtonAnalyticsFn(field, label);
   };
+  const deleteCTA = () => {
+    onSave('');
+    deleteButtonAnalyticsFn(field);
+  };
+
   return (
     <>
       <BasicDetailsTile
-        field={'Religious Beliefs'}
+        field={field}
         value={religiousBelief}
         onPress={onPressTile}
       />
@@ -70,7 +84,7 @@ const ReligionField = () => {
       <BottomMenuSheet ref={menuSheetRef}>
         <SectionUpdateSheet
           field="Religion"
-          removeCTA={() => onSave('')}
+          removeCTA={deleteCTA}
           updateCTA={openBottomSheet}
         />
       </BottomMenuSheet>

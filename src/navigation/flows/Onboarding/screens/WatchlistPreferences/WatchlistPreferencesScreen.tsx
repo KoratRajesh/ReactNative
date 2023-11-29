@@ -61,7 +61,7 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
           <BaseButton
             isDisabled={loading}
             isLoading={loading}
-            label={watchlistLength != 0 ? 'Continue' : "I'll do this later"}
+            label={watchlistLength != 0 ? 'Continue' : 'Skip'}
             onPress={onPressContinue}
           />
         </View>

@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import styles from './styles';
 import { Props } from './types';
-import { EditIcon, IconButton, StyledText } from '@components';
+import { Divider, EditIcon, IconButton, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 
 const SinglePrompt = ({ prompt, onPressEdit }: Props) => {
@@ -18,10 +18,11 @@ const SinglePrompt = ({ prompt, onPressEdit }: Props) => {
           onPress={onPressEdit}
         />
       </View>
+      <Divider color={colors.paleBlue} />
       <View style={styles.bottomWrapper}>
         <StyledText
           style={[styles.prompt, { color: colors.onyxBlue }]}
-          variant="b2-m"
+          variant="b1-m"
         >
           {prompt.response}
         </StyledText>

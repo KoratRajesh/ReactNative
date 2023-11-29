@@ -38,7 +38,7 @@ const useLanguageSearchQuery = ({
       const languages = await searchLanguages({
         authToken,
         limit: 30,
-        query: searchTerm,
+        query: searchTerm.trim(),
       });
 
       return languages;

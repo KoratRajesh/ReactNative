@@ -628,7 +628,6 @@ const SwipeResultScreen = ({ navigation }: Props) => {
                 }}
                 style={{
                   marginTop: dimensions[4],
-                  backgroundColor: colors.red,
                   width: '100%',
                   flex: 1,
                   flexDirection: 'column',
@@ -780,7 +779,7 @@ const BottomSheetContent = () => {
     }
 
     // Sharing videos does not work with Twitter.
-    if (platform.name === 'X' && isVideo) {
+    if (platform.name === 'Twitter' && isVideo) {
       return false;
     }
 
@@ -954,7 +953,7 @@ const BottomSheetContent = () => {
                       contacts: [],
                     });
                     break;
-                  case 'X':
+                  case 'Twitter':
                     shareToTwitter({ url, type: 'image', isLocal: true });
                     break;
                   case 'Snapchat':

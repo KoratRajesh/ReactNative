@@ -295,7 +295,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             onSuccess={onSuccess}
           />
         </BottomSheet>
-        <BottomSheet ref={referralSheetRef}>
+        <BottomSheet ref={referralSheetRef} paddingBottom={0}>
           <ReferralBottomSheet />
         </BottomSheet>
         {comingSoonModalVisible ? (

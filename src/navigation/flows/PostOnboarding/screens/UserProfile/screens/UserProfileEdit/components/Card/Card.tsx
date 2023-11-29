@@ -15,7 +15,6 @@ import {
   LanguagesField,
   MusicListField,
   NameField,
-  // PromptAnswerField,
   PromptsField,
   PronounsField,
   ReligionField,
@@ -179,37 +178,42 @@ const Card = ({
             />
           </Show>
           <View style={styles.sectionDivider} />
-          <StyledText variant="h4">Basic details</StyledText>
-          <View style={styles.primaryDetailsWrapper}>
-            <NameField />
-            <View style={styles.divider} />
-            <GenderField />
-            <View style={styles.divider} />
-            <PronounsField />
-            <View style={styles.divider} />
-            <WorkField />
-            <View style={styles.divider} />
-            <SchoolField />
-            <View style={styles.divider} />
-            <HometownField />
-            <View style={styles.divider} />
-            <LanguagesField />
+          <View style={{ gap: 20 }}>
+            <StyledText variant="h4">Basic details</StyledText>
+            <View style={styles.primaryDetailsWrapper}>
+              <NameField />
+              <View style={styles.divider} />
+              <GenderField />
+              <View style={styles.divider} />
+              <PronounsField />
+              <View style={styles.divider} />
+              <WorkField />
+              <View style={styles.divider} />
+              <SchoolField />
+              <View style={styles.divider} />
+              <HometownField />
+              <View style={styles.divider} />
+              <LanguagesField />
+            </View>
           </View>
           <View style={styles.sectionDivider} />
-          <StyledText variant="h4">More about me</StyledText>
-          <View style={styles.primaryDetailsWrapper}>
-            <DatingIntentionField />
-            <View style={styles.divider} />
-            <ReligionField />
-            <View style={styles.divider} />
-            <HeightField />
-            <View style={styles.divider} />
-            <DrinkingField />
-            <View style={styles.divider} />
-            <SmokingField />
+          <View style={{ gap: 20 }}>
+            <StyledText variant="h4">More about me</StyledText>
+            <View style={styles.primaryDetailsWrapper}>
+              <DatingIntentionField />
+              <View style={styles.divider} />
+              <ReligionField />
+              <View style={styles.divider} />
+              <HeightField />
+              <View style={styles.divider} />
+              <DrinkingField />
+              <View style={styles.divider} />
+              <SmokingField />
+            </View>
           </View>
           <View style={styles.sectionDivider} />
           <PromptsField />
+          <View style={styles.sectionDivider} />
           <BingeListField
             ref={bingeListFieldRef}
             navigateToWatchlistPreferences={navigateToWatchlistPreferences}

@@ -28,14 +28,15 @@ const BasicDetailsTile = ({ onPress, field, value }: Props) => {
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
       <View style={styles.header}>
-        <FastImage source={assetMapping[field]} style={styles.icon} />
-        <StyledText numberOfLines={1}>{field}</StyledText>
+        <FastImage
+          resizeMode="contain"
+          source={assetMapping[field]}
+          style={styles.icon}
+        />
+        <StyledText style={styles.headingText}>{field}</StyledText>
       </View>
-      <View style={styles.valueText}>
-        <StyledText
-          numberOfLines={1}
-          style={[valueStyle, { marginLeft: 'auto' }]}
-        >
+      <View style={styles.valueWrapper}>
+        <StyledText numberOfLines={1} style={[styles.valueText, valueStyle]}>
           {displayValue}
         </StyledText>
         <ArrowIcon color={ICON_COLOR} />

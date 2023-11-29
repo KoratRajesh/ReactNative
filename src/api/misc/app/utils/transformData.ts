@@ -5,6 +5,10 @@ const transformInitData = (rawData: Init_Raw) => {
   const transformedData: InitData = {
     isReadReceiptFeatureEnabled: rawData.is_read_receipt_feature_enabled,
     faqList: rawData.faq_list,
+    drinkingHabitChoices: rawData.drinking_habit_choices,
+    smokingHabitChoices: rawData.smoking_habit_choices,
+    religiousBeliefChoices: rawData.religious_belief_choices,
+    datingIntentionChoices: rawData.dating_intention_choices,
     autoFillLanguages: rawData.auto_fill_languages,
     frequentlySelectedLanguages: rawData.frequently_selected_languages,
     customerSupportDefaultMessages: {

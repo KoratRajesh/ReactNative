@@ -9,7 +9,7 @@ export const titleMap = {
   Smoke: 'Update this section',
   Height: 'Update your height',
   Hometown: 'Update hometown',
-  Languages: 'Update languages',
+  Languages: 'Change languages',
   DatingIntention: 'Update dating intention',
 };
 const SectionUpdateSheet = ({ updateCTA, removeCTA, field }: Props) => {

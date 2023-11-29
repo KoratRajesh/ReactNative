@@ -7,24 +7,14 @@ import styles from './styles';
 import { Props } from './types';
 import { useState } from 'react';
 import { colors } from '@foundation';
+import { useFetchInitData } from '@hooks';
 
 export const titleMap = {
-  Religion: 'What are youe religious beliefs?',
+  Religion: 'What are your religious beliefs?',
   Drinking: 'Do you drink?',
   Smoke: 'Do you smoke?',
   DatingIntention: 'What do you want from your dates?',
-};
-const optionsMap = {
-  Religion: ['Agnostic', 'Atheist', 'Theist', 'Spiritual', 'Other'],
-  Drinking: ['Frequently', 'Socially', 'Rarely', 'Never'],
-  Smoke: ['Frequently', 'Socially', 'Rarely', 'Never'],
-  DatingIntention: [
-    'Something casual',
-    'Short-term relationship',
-    'Long-term relationship',
-    'Life partner',
-    'Prefer not to say',
-  ],
+  Gender: 'Select your gender',
 };
 
 const MoreSectionSheet = ({
@@ -34,6 +24,15 @@ const MoreSectionSheet = ({
   initialData,
 }: Props) => {
   const [selectedItem, setSelectedItem] = useState(initialData ?? '');
+  const { data: optionsMap = {} } = useFetchInitData({
+    select: (data) => ({
+      Religion: data.religiousBeliefChoices,
+      Drinking: data.drinkingHabitChoices,
+      Smoke: data.smokingHabitChoices,
+      DatingIntention: data.datingIntentionChoices,
+      Gender: data.gender,
+    }),
+  });
   const renderItem = ({ item }) => {
     return (
       <Pressable style={styles.tile} onPress={() => setSelectedItem(item)}>
@@ -50,7 +49,7 @@ const MoreSectionSheet = ({
   };
   return (
     <View style={styles.wrapper}>
-      <StyledText style={styles.header} variant="h4">
+      <StyledText style={styles.header} variant="h3">
         {titleMap[field] ?? ''}
       </StyledText>
       <FlatList

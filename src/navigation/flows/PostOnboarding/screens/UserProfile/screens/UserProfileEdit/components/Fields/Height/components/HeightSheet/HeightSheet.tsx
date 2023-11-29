@@ -23,12 +23,14 @@ const HeightSheet = ({ onSave, isLoading }: Props) => {
 
   return (
     <View style={styles.wrapper}>
-      <StyledText style={styles.header} variant="h4">
-        How tall are you?
+      <StyledText style={styles.header} variant="h3">
+        What is your height?
       </StyledText>
       <View style={styles.innerWrapper}>
         <View style={styles.height}>
-          <StyledText style={styles.heightValue}>{renderHeight}</StyledText>
+          <StyledText style={styles.heightValue} variant="h2">
+            {renderHeight}
+          </StyledText>
         </View>
         <View style={styles.sliderWrapper}>
           <Slider

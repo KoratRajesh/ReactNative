@@ -12,7 +12,13 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import MoreSectionSheet from '../../MoreSectionSheet';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
-
+import {
+  deleteButtonAnalyticsFn,
+  editTileAnalyticsFn,
+  saveButtonAnalyticsFn,
+  updateButtonAnalyticsFn,
+} from '../utils';
+const field = 'Drinking';
 const DrinkingField = () => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
@@ -37,6 +43,11 @@ const DrinkingField = () => {
   const openBottomSheet = () => {
     menuSheetRef.current?.dismiss();
     bottomSheetRef.current?.present();
+    updateButtonAnalyticsFn(field);
+  };
+  const deleteCTA = () => {
+    onSave('');
+    deleteButtonAnalyticsFn(field);
   };
 
   const onPressTile = () => {
@@ -45,23 +56,25 @@ const DrinkingField = () => {
     } else {
       openBottomSheet();
     }
+    editTileAnalyticsFn(field, hasData);
   };
   const onSave = (label: string) => {
     mutateAsync({ drinkingHabit: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();
     }
+    saveButtonAnalyticsFn(field, label);
   };
   return (
     <>
       <BasicDetailsTile
-        field={'Drinking'}
+        field={field}
         value={drinkingHabit}
         onPress={onPressTile}
       />
       <BottomSheet ref={bottomSheetRef} name="drinkingSheet">
         <MoreSectionSheet
-          field="Drinking"
+          field={field}
           initialData={drinkingHabit}
           isLoading={isLoading}
           onPress={onSave}
@@ -69,8 +82,8 @@ const DrinkingField = () => {
       </BottomSheet>
       <BottomMenuSheet ref={menuSheetRef}>
         <SectionUpdateSheet
-          field="Drinking"
-          removeCTA={() => onSave('')}
+          field={field}
+          removeCTA={deleteCTA}
           updateCTA={openBottomSheet}
         />
       </BottomMenuSheet>

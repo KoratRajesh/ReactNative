@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
-import { BaseButton, Chip, CrossIcon, StyledText } from '@components';
+import { BaseButton, Chip, CrossIcon, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useFetchInitData } from '@hooks';
 
 import styles from './styles';
 import type { Props } from './types';
 import SearchLanguages from '../SearchLanguages';
+import { PortalHost } from '@gorhom/portal';
 const MAX_LANGUAGES = 5;
 const LanguageSheet = ({ isLoading, onPress, initialData }: Props) => {
   const [localLanguages, setLocalLanguages] = useState(initialData ?? []);
@@ -37,8 +38,9 @@ const LanguageSheet = ({ isLoading, onPress, initialData }: Props) => {
           {localLanguages.length} of {MAX_LANGUAGES} selected
         </StyledText>
       </View>
-      <SearchLanguages onAdd={onPressLang} />
-
+      <Show when={localLanguages.length < MAX_LANGUAGES}>
+        <SearchLanguages onAdd={onPressLang} />
+      </Show>
       <View style={styles.frequentContainer}>
         <StyledText variant="h4">Frequently used</StyledText>
         <View style={styles.languages}>
@@ -70,6 +72,7 @@ const LanguageSheet = ({ isLoading, onPress, initialData }: Props) => {
           ))}
         </View>
       </View>
+      <PortalHost name="searchLang" />
       <View style={styles.buttonWrapper}>
         <BaseButton
           isDisabled={isLoading || localLanguages.length === 0}

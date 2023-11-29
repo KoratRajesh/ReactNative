@@ -38,7 +38,7 @@ const useHometownSearchQuery = ({
       const hometowns = await searchHometown({
         authToken,
         limit: 30,
-        query: searchTerm,
+        query: searchTerm.trim(),
       });
 
       return hometowns;

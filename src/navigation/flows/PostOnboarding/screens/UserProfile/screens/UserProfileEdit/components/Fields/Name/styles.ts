@@ -6,6 +6,7 @@ const styles = StyleSheet.create({
   sheetWrapper: {
     flexDirection: 'column',
     gap: dimensions[5],
+    paddingBottom: dimensions[2],
     paddingHorizontal: dimensions[5],
     paddingTop: dimensions[6],
   },

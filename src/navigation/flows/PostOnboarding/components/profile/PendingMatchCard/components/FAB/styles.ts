@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     height: dimensions[15],
     justifyContent: 'center',
     position: 'absolute',
-    right: 0,
+    right: 20,
   },
   floatingButtonIcon: {
     aspectRatio: 1 / 1,

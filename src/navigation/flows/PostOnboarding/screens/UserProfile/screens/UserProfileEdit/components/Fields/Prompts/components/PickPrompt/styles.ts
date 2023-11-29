@@ -1,4 +1,4 @@
-import { colors, dimensions } from '@foundation';
+import { GTMaruFont, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
   },
   pickPromptText: {
     color: colors.steelBlue,
-    fontStyle: 'italic',
+    fontFamily: GTMaruFont.Italic,
     fontWeight: '500',
   },
   plusIcon: {

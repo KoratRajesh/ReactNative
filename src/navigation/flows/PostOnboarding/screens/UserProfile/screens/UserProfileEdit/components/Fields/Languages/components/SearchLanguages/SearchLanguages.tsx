@@ -10,6 +10,7 @@ import { dimensions } from '@foundation';
 
 import { Props } from './types';
 import { useLanguageSearchQuery } from '@hooks';
+import { Portal } from '@gorhom/portal';
 
 const SearchLanguages = ({ onAdd }: Props) => {
   const ref = useRef<SearchBarRef>(null);
@@ -39,22 +40,25 @@ const SearchLanguages = ({ onAdd }: Props) => {
         onChangeText={debouncedSetSearchTerm}
       />
       <Show when={isSearchResultsVisible}>
-        <View style={[styles.searchResults, styles.absoluteStyles]}>
-          <FlatList
-            ItemSeparatorComponent={Divider}
-            contentContainerStyle={styles.searchMenuList}
-            data={languages ?? []}
-            keyboardShouldPersistTaps="handled"
-            renderItem={({ item }) => {
-              return (
-                <Tile
-                  name={item}
-                  onPress={() => addMediaItemAndCloseMenu(item)}
-                />
-              );
-            }}
-          />
-        </View>
+        <Portal hostName="searchLang">
+          {/* <View style={{ ..StyleSheet.absoluteFillObject }}> */}
+          <View style={[styles.searchResults, styles.absoluteStyles]}>
+            <FlatList
+              ItemSeparatorComponent={Divider}
+              contentContainerStyle={styles.searchMenuList}
+              data={languages ?? []}
+              keyboardShouldPersistTaps="handled"
+              renderItem={({ item }) => {
+                return (
+                  <Tile
+                    name={item}
+                    onPress={() => addMediaItemAndCloseMenu(item)}
+                  />
+                );
+              }}
+            />
+          </View>
+        </Portal>
       </Show>
     </>
   );

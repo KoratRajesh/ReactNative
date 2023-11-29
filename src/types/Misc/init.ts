@@ -44,6 +44,10 @@ interface Init_Raw {
   is_relate_animation_enabled: boolean;
   auto_fill_languages: boolean;
   frequently_selected_languages: string[];
+  religious_belief_choices: string[];
+  drinking_habit_choices: string[];
+  smoking_habit_choices: string[];
+  dating_intention_choices: string[];
 }
 interface Options {
   [key: string]: boolean;

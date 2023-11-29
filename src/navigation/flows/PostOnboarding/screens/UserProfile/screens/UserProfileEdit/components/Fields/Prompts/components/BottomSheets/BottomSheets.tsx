@@ -45,6 +45,7 @@ const BottomSheets = forwardRef<BottomSheetsRef, Props>(
       AnalyticsManager.logEvent({
         eventType: EventEnum.EditProfilePrompt,
         eventName: 'Remove Button',
+        properties: { index },
       });
     };
 
@@ -56,6 +57,7 @@ const BottomSheets = forwardRef<BottomSheetsRef, Props>(
       AnalyticsManager.logEvent({
         eventType: EventEnum.EditProfilePrompt,
         eventName: 'Edit Prompt Button',
+        properties: { index },
       });
     };
 
@@ -67,13 +69,22 @@ const BottomSheets = forwardRef<BottomSheetsRef, Props>(
       AnalyticsManager.logEvent({
         eventType: EventEnum.EditProfilePrompt,
         eventName: 'Update Answer Button',
+        properties: { index },
       });
     };
 
     const saveAnswerAndCloseSheet = (answer: string) => {
+      const formattedText = answer.replace(/\s/g, '');
+      if (formattedText.length === 0) return;
+
       const newPrompts = [...bioPromptResponses];
       newPrompts[index] = { prompt: prompt?.prompt ?? '', response: answer };
       mutateAsync({ bioPromptResponses: newPrompts });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfilePrompt,
+        eventName: 'Save Button',
+        properties: { prompt, answer, index },
+      });
     };
 
     const selectPromptAndCloseSheet = (newPrompt: string) => {
@@ -97,6 +108,7 @@ const BottomSheets = forwardRef<BottomSheetsRef, Props>(
       <>
         <BottomSheet ref={promptSheetRef} snapPoints={PROMPT_SHEET_SNAP_POINTS}>
           <PromptSheetContent
+            index={index}
             initialValue={prompt?.prompt}
             onSelect={selectPromptAndCloseSheet}
           />

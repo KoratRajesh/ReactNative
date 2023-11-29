@@ -23,8 +23,8 @@ const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
     backgroundColor: colors.pompeiiGrey,
-    borderColor: colors.paleBlue,
-    borderRadius: dimensions[3],
+    borderRadius: dimensions[4],
+    borderWidth: 2,
     flex: 1,
     marginBottom: dimensions[6],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,

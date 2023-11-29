@@ -1,17 +1,18 @@
 import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 const TEXT_COLOR = '#0F5E92';
+
 const styles = StyleSheet.create({
   header: {
-    alignItems: 'center',
-    flex: 1,
     flexDirection: 'row',
-    gap: 4,
+    flex: 1,
+    gap: 8,
   },
   headingText: {
     color: colors.onyxBlue,
+    flex: 1,
   },
-  icon: { aspectRatio: 1, height: dimensions[4.5] },
+  icon: { aspectRatio: 1, height: dimensions[5] },
   placeholderText: {
     color: TEXT_COLOR,
   },
@@ -19,17 +20,16 @@ const styles = StyleSheet.create({
     color: colors.vampireBlack,
   },
   valueText: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: dimensions[1],
-    maxWidth: '35%',
-  },
-  wrapper: {
-    alignItems: 'center',
-    flexDirection: 'row',
     flex: 1,
-    paddingVertical: dimensions[5],
+    textAlign: 'right',
   },
+  valueWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    flex: 0.7,
+    gap: 4,
+  },
+  wrapper: { flexDirection: 'row', gap: 16, paddingVertical: dimensions[5] },
 });
 
 export default styles;
