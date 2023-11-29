@@ -12,9 +12,9 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import ImageEditor from '@react-native-community/image-editor';
+// import ImageEditor from '@react-native-community/image-editor';
 import { Props } from './types';
-
+import { manipulateAsync } from 'expo-image-manipulator';
 const InstagramLikeImageCropper = (props: Props) => {
   const {
     image,
@@ -136,16 +136,26 @@ const InstagramLikeImageCropper = (props: Props) => {
     // console.log('y2 px', y2)
     // console.log('-----------------------------')
     if (image.uri === '') return;
-    const url = await ImageEditor.cropImage(image.uri, {
-      size: {
-        width: x2,
-        height: y2,
+    const result = await manipulateAsync(image.uri, [
+      {
+        crop: {
+          height: y2,
+          width: x2,
+          originX: offsetX,
+          originY: offsetY,
+        },
       },
-      offset: {
-        x: offsetX,
-        y: offsetY,
-      },
-    });
+    ]);
+    // const url = await ImageEditor.cropImage(image.uri, {
+    //   size: {
+    //     width: x2,
+    //     height: y2,
+    //   },
+    //   offset: {
+    //     x: offsetX,
+    //     y: offsetY,
+    //   },
+    // });
 
     if (translationXRef) {
       translationXRef.current = translation.x.value;
@@ -156,7 +166,7 @@ const InstagramLikeImageCropper = (props: Props) => {
     if (scaleRef) {
       scaleRef.current = translation.scale.value;
     }
-    onCropped && onCropped({ originalUri: image.uri, croppedUri: url });
+    onCropped && onCropped({ originalUri: image.uri, croppedUri: result.uri });
   };
 
   const panGestureHandler = useAnimatedGestureHandler({
