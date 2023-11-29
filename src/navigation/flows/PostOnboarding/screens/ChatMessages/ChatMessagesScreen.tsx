@@ -12,6 +12,7 @@ import { ReplyProvider } from './providers';
 import navigatorOptions from '../../../navigatorOptions';
 
 import type { InternalChatMessagesScreenStackParamList } from './types';
+import { WebViewScreen } from '@navigation/flows';
 
 const ChatMessagesScreenStack =
   createNativeStackNavigator<InternalChatMessagesScreenStackParamList>();
@@ -39,6 +40,10 @@ const ChatMessagesScreen = () => {
           component={SelectedChatMessageScreen}
           name="SelectedChatMessage"
           options={{ presentation: 'transparentModal', animation: 'fade' }}
+        />
+        <ChatMessagesScreenStack.Screen
+          component={WebViewScreen}
+          name="WebView"
         />
       </ChatMessagesScreenStack.Navigator>
     </ReplyProvider>

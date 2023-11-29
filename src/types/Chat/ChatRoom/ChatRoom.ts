@@ -1,4 +1,5 @@
 import type { CustomerSupportChatRoom } from './CustomerSupportChatRoom';
+import { ExternalChatroom } from './ExternalChatroom';
 import type { FriendChatRoom } from './FriendChatRoom';
 import type { GoldenMatchChatRoom } from './GoldenMatchChatRoom';
 import type { MatchChatRoom } from './MatchChatRoom';
@@ -9,4 +10,5 @@ export type ChatRoom =
   | FriendChatRoom
   | GoldenMatchChatRoom
   | MatchChatRoom
-  | OutreachChatRoom;
+  | OutreachChatRoom
+  | ExternalChatroom;

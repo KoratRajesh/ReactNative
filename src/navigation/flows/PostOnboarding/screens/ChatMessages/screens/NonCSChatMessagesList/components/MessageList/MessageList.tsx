@@ -144,7 +144,7 @@ const MessageList = ({
       let nextMessageTime = null;
       for (let index = 0; index < messages.length; index++) {
         const doc = messages[index];
-        console.log(idSet.size);
+
         const currentMessageTime = doc.createdAt;
         const isOnSameDay = nextMessageTime
           ? getIsOnSameDay(nextMessageTime, currentMessageTime)
@@ -209,11 +209,7 @@ const MessageList = ({
             }
           }
         }
-        if (
-          message.type != 'dateStamp' &&
-          message.messageId &&
-          !idSet.has(message.messageId)
-        ) {
+        if (message.type != 'dateStamp' && !idSet.has(message.messageId)) {
           idSet.add(message.messageId);
           parsedMessages.push(message);
         } else {

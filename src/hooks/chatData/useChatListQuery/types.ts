@@ -1,6 +1,7 @@
 import type { UseQueryOptions, UseQueryResult } from '@tanstack/react-query';
 
 import type {
+  ExternalChatroom,
   FriendChatRoom,
   GoldenMatchChatRoom,
   MatchChatRoom,
@@ -21,7 +22,11 @@ type ArchivedQueryResult = UseQueryResult<(FriendChatRoom | MnOChatRoom)[]>;
 type FriendsQueryArgs = BaseArgs<FriendChatRoom> & { chatListType: 'friends' };
 type FriendsQueryResult = UseQueryResult<Array<FriendChatRoom>>;
 
-type MnOChatRoom = GoldenMatchChatRoom | MatchChatRoom | OutreachChatRoom;
+type MnOChatRoom =
+  | GoldenMatchChatRoom
+  | MatchChatRoom
+  | OutreachChatRoom
+  | ExternalChatroom;
 type MnOQueryArgs = BaseArgs<FriendChatRoom> & {
   chatListType: 'matchesAndOutreach';
 };
