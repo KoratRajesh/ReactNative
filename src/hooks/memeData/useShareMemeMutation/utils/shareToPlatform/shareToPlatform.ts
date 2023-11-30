@@ -51,9 +51,10 @@ const shareAsSMS = async ({
   contacts,
   isLocal,
   shareUrl,
+  message,
 }: SMSShareMethodArgs) => {
   if (shareUrl) {
-    await sendSMSAsync(contacts, shareUrl);
+    await sendSMSAsync(contacts, `${message ?? ''}\n${shareUrl}`);
     return;
   }
 
@@ -130,11 +131,11 @@ const shareToInstagramDirect = async ({
   type,
   isLocal,
   shareUrl,
+  message,
 }: ShareMethodArgs) => {
   if (shareUrl) {
-    // await Linking.openURL('instagram://sharesheet?text=' + shareUrl);
     const shareOptions = {
-      message: encodeURI(shareUrl),
+      message: `${message ?? ''}\n${encodeURI(shareUrl)}`,
       social: Share.Social.INSTAGRAM,
       type: 'text/plain',
     };
@@ -181,7 +182,22 @@ const shareToInstagramStory = async ({
   type,
   message,
   isLocal,
+  shareUrl,
 }: ShareMethodArgs) => {
+  if (shareUrl) {
+    const shareOptions = {
+      message: `${message ?? ''}\n${encodeURI(shareUrl)}`,
+      social: Share.Social.INSTAGRAM,
+      type: 'text/plain',
+    };
+
+    try {
+      await Share.shareSingle(shareOptions);
+      return;
+    } catch (error) {
+      console.log('Error =>', error);
+    }
+  }
   if (isLocal) {
     await Share.shareSingle({
       social: Share.Social.INSTAGRAM_STORIES,

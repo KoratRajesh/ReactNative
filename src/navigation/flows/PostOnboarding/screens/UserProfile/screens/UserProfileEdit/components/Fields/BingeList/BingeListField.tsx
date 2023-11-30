@@ -13,6 +13,7 @@ import {
   BottomSheet,
   BottomSheetRef,
   Carousel,
+  Divider,
   Show,
   StyledText,
 } from '@components';
@@ -31,7 +32,7 @@ import {
 } from '../../../utils';
 
 import styles from './styles';
-import { borderWidths } from '@foundation';
+import { borderWidths, colors } from '@foundation';
 
 import type { UnregisteredWatchlistItem, UserProfile } from '@types';
 import type { FieldRef } from '../types';
@@ -198,24 +199,27 @@ const BingeListField = forwardRef<FieldRef, Props>(
     return (
       <>
         <Show when={hasData}>
-          <View style={styles.wrapper}>
-            <View style={styles.contentWrapper}>
-              <SectionHeader
-                heading="My binge list"
-                subHeading={addedItemsCountLabel}
-              />
-              <Carousel
-                hasBullets
-                isNested
-                aspectRatio={TILE_ASPECT_RATIO}
-                columnsPerTile={4}
-                widthDeviation={2 * borderWidths.normal}
-              >
-                {renderedAddShowTile}
-                {renderedTiles}
-              </Carousel>
+          <>
+            <View style={styles.wrapper}>
+              <View style={styles.contentWrapper}>
+                <SectionHeader
+                  heading="My binge list"
+                  subHeading={addedItemsCountLabel}
+                />
+                <Carousel
+                  hasBullets
+                  isNested
+                  aspectRatio={TILE_ASPECT_RATIO}
+                  columnsPerTile={4}
+                  widthDeviation={2 * borderWidths.normal}
+                >
+                  {renderedAddShowTile}
+                  {renderedTiles}
+                </Carousel>
+              </View>
             </View>
-          </View>
+            <Divider color={colors.divider1} />
+          </>
         </Show>
 
         <BottomSheet ref={bottomSheetRef}>

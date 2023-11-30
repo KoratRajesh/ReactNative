@@ -41,10 +41,13 @@ const ReportOptionsSheetContent = ({ onReport, reportedFromFlow }: Props) => {
   const renderedReasons: ReactNode = reportReasons?.map((reason) => {
     const selectReason = () => handleReasonSelect(reason);
     const isSelected = selectedReason === reason;
+    const color = !isSelected ? colors.onyxBlue : colors.blueTypo;
     return (
       <Pressable key={reason} style={styles.reasons} onPress={selectReason}>
         <Radio isSelected={isSelected} />
-        <StyledText variant="b1">{reason}</StyledText>
+        <StyledText style={{ color }} variant="b1-m">
+          {reason}
+        </StyledText>
       </Pressable>
     );
   });

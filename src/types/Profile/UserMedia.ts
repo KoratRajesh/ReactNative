@@ -1,3 +1,12 @@
+export type HumanFaceReviewState =
+  | 'APPROVED'
+  | 'UNDER_REVIEW'
+  | 'CHALLENGED'
+  | 'NA'
+  | 'PARTIAL_HUMAN_FACE'
+  | 'NO_HUMAN_FACE'
+  | 'REJECTED';
+
 type UserMedia = {
   mediaType: string; // remove it
   photoUrl: string;
@@ -5,5 +14,6 @@ type UserMedia = {
   externalSource?: string;
   externalId?: string;
   userMediaId: number; // change it to id
+  humanFaceReviewState: HumanFaceReviewState;
 };
 export default UserMedia;

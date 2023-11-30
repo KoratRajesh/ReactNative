@@ -1,12 +1,13 @@
 import { StyleSheet } from 'react-native';
 
-import { dimensions, gridSystem } from '@foundation';
+import { dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   headerWrapper: {
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: dimensions[8],
+    paddingHorizontal: dimensions[5],
     position: 'relative',
   },
   rainbow: {
@@ -21,7 +22,6 @@ const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
     gap: dimensions[4],
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
 });
 

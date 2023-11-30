@@ -3,7 +3,7 @@ import { ActivityIndicator, Animated, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
 import { Show, StyledText, TopNavIconButton } from '@components';
-import { useUserDetailsPercentComplete, useUserDetailsQuery } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 
@@ -11,7 +11,9 @@ import type { Props } from './types';
 
 const HeaderProfileButton = ({ onPress }: Props) => {
   const anim = useRef(new Animated.Value(1));
-  const { percentComplete } = useUserDetailsPercentComplete();
+  const { data: percentComplete = 10 } = useUserDetailsQuery({
+    select: (data) => data.profileCompletionPercentage,
+  });
   useEffect(() => {
     // makes the sequence loop
     Animated.loop(

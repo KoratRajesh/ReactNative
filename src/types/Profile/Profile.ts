@@ -5,6 +5,7 @@ import type ReviewState from './ReviewState';
 import type { MatchReason } from '../Match';
 import UserMedia from './UserMedia';
 import Badge from './Badge';
+import { Prompt } from './Prompt';
 
 interface BaseProfile {
   artists?: Artist[];
@@ -21,12 +22,19 @@ interface BaseProfile {
   prompt?: string;
   pronouns?: string[];
   school?: string;
+  height?: string;
   userId: number;
   userUuid: string;
-
+  smokingHabit?: string;
+  drinkingHabit?: string;
+  bioPromptResponses: Prompt[];
+  datingIntentions?: string;
+  religiousBelief?: string;
   badges: Badge[];
   userMedia: UserMedia[];
   work?: string;
+  hometown?: string;
+  languages?: string[];
   isProfileVerified: boolean;
 }
 
@@ -51,6 +59,7 @@ interface UserProfile extends BaseProfile {
   isOnboardingComplete: boolean;
   matchWithGenders: Gender[];
   matchWithMaxAge: number;
+  profileCompletionPercentage?: number;
   matchWithMinAge: number;
   maxMatchDistance: number;
   reviewState: ReviewState;

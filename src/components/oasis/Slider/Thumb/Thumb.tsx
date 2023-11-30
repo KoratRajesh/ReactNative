@@ -33,6 +33,7 @@ const Thumb = ({
   onDragEnd,
   hasLabel = false,
   translateXOffset = 0,
+  liveUpdate = false,
 }: Props) => {
   const start = useSharedValue(0);
   const gesture = Gesture.Pan()
@@ -49,6 +50,9 @@ const Thumb = ({
         max,
         Math.max(min, e.translationX + start.value)
       );
+      if (onDragEnd && liveUpdate) {
+        runOnJS(onDragEnd)(translateX.value + translateXOffset);
+      }
     })
     .onEnd(() => {
       start.value = translateX.value;

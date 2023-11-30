@@ -4,9 +4,9 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   claimSection: {
     backgroundColor: colors.blueL5,
-    borderColor: colors.black,
+    borderColor: colors.blueL3,
     borderRadius: dimensions[4],
-    elevation: 5,
+    borderWidth: 1.2,
     flex: 1,
     flexDirection: 'column',
     gap: 8,
@@ -14,6 +14,15 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
     paddingHorizontal: 16,
     paddingTop: 16,
+  },
+  flatlist: {
+    backgroundColor: colors.chillGrey1,
+    flex: 1,
+    gap: dimensions[5],
+    paddingBottom: dimensions[8],
+    paddingLeft: 20,
+    paddingRight: dimensions[5],
+    paddingTop: dimensions[5],
   },
   header: {
     alignItems: 'center',
@@ -24,7 +33,7 @@ const styles = StyleSheet.create({
   wrapper: {
     flexDirection: 'column',
     gap: 24,
-    paddingTop: 20,
+    paddingTop: dimensions[2],
   },
 });
 

@@ -206,7 +206,9 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     <BottomSheetProvider>
       <ScreenFrame>
         <View style={[styles.wrapper, { paddingTop: Math.max(48, top) }]}>
-          <Header onBackPress={navigateToPrevScreen} />
+          <View style={{ paddingHorizontal: 20 }}>
+            <Header onBackPress={navigateToPrevScreen} />
+          </View>
           <PendingMatchCard
             data={localMatchData}
             isOnTop={false}
