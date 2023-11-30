@@ -93,7 +93,11 @@ const RenderCard = ({
 
   return (
     <Pressable style={[styles.card, styles.nonEmptyCard]} onPress={onClick}>
-      <FastImage source={{ uri: photoData.local }} style={styles.image} />
+      <FastImage
+        resizeMode="cover"
+        source={{ uri: photoData.local }}
+        style={styles.image}
+      />
       <Show when={photoData?.status === 'success'}>
         <EditButton onPress={editImage} />
       </Show>

@@ -7,3 +7,4 @@ export {
 } from './RatingReviewModal';
 export { default as ForceUpdateIntervention } from './ForceUpdateIntervention';
 export { default as ChatroomCreatedModal } from './FriendChatroomModal';
+export { default as ExternalModal } from './ExternalModal';

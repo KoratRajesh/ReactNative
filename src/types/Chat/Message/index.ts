@@ -10,4 +10,5 @@ export {
   TextMessage,
   UserSentMessage,
   MatchUserActionMessage,
+  LinkActionMessage,
 } from './UserSentMessage';

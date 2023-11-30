@@ -13,7 +13,13 @@ type CommonChatRoomAttributes =
 
 interface ChatRoomBase extends CommonChatRoomAttributes {
   chatRoomId: string;
-  type: 'CUSTOMER_SUPPORT' | 'GOLDEN_MATCH' | 'MATCH' | 'FRIEND' | 'OUTREACH';
+  type:
+    | 'CUSTOMER_SUPPORT'
+    | 'GOLDEN_MATCH'
+    | 'MATCH'
+    | 'FRIEND'
+    | 'OUTREACH'
+    | 'EXTERNAL';
 
   /**
    * TODO: Remove this field since data will be accessed separately from `user-profiles`

@@ -40,6 +40,7 @@ const Message = ({
     case 'mediaReply':
     case 'text':
     case 'textReply':
+    case 'clickableLink':
       return (
         <UserSentMessageWithGesture
           message={data}
