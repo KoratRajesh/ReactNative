@@ -62,6 +62,7 @@ const transformRawDataToUserMedia = (
       mediaType: data.media_type,
       photoUrl: data.photo_url,
       userMediaId: data.user_media_id,
+      humanFaceReviewState: data.human_face_review_state,
     };
   });
 };
@@ -156,6 +157,7 @@ const transformUserMediaToRawData = (
       media_type: media.mediaType,
       photo_url: media.photoUrl,
       user_media_id: media.userMediaId,
+      human_face_review_state: media.humanFaceReviewState,
     };
   });
 };

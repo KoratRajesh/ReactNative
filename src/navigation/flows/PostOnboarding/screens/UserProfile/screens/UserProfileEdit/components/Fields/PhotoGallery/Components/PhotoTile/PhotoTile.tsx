@@ -1,7 +1,7 @@
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 
 import { EditIcon, IconButton, PlusIcon, Show } from '@components';
 
@@ -15,6 +15,7 @@ import type {
 } from './types';
 import { TransformedData } from '@navigation/flows/Onboarding/screens/PhotoUpload/types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import AnimatedLottieView from 'lottie-react-native';
 
 const PLACEHOLDER_IMAGE =
   'https://res.cloudinary.com/schmooze/image/upload/v1687418646/app-assets/UserPlaceholder_nx0a90.png';
@@ -87,6 +88,9 @@ const RenderCard = ({
           cache: 'immutable',
         }}
       />
+      <Show when={photoData.status === 'loading'}>
+        <View style={[styles.image, styles.scrim]} />
+      </Show>
       <Show when={photoData?.status === 'success'}>
         <EditButton onPress={editImage} />
       </Show>
@@ -121,7 +125,12 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
           />
         }
       >
-        <ActivityIndicator color={colors.black} size={'small'} />
+        <AnimatedLottieView
+          autoPlay
+          loop
+          source={require('@lottie/common/loader.json')}
+          style={styles.loader}
+        />
       </Show>
     </View>
   );

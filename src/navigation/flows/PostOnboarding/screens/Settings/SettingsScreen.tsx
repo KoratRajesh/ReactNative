@@ -129,7 +129,7 @@ const SettingsScreen = ({ navigation }: Props) => {
                   not people
                 </StyledText>
                 <StyledText
-                  style={{ color: colors.white, marginTop: 24 }}
+                  style={{ color: colors.silverStoneGray, marginTop: 24 }}
                   variant="b1-m"
                 >
                   Made with sense of humor 🇮🇳

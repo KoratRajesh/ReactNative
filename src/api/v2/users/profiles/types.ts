@@ -1,5 +1,6 @@
 import type {
   Gender,
+  HumanFaceReviewState,
   MatchReasonRaw,
   MemeSeed,
   MemeVibeRaw,
@@ -31,6 +32,7 @@ interface ArtistRawData {
 interface UserMediaRawData {
   media_type: string;
   photo_url: string;
+  human_face_review_state: HumanFaceReviewState;
   user_media_id: number;
 }
 
@@ -163,14 +165,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
     url: string;
     pose_challenge_state: 'NA' | 'UNDER_REVIEW' | 'VERIFIED' | 'REJECTED';
   };
-  human_face_review_state:
-    | 'APPROVED'
-    | 'UNDER_REVIEW'
-    | 'CHALLENGED'
-    | 'NA'
-    | 'PARTIAL_HUMAN_FACE'
-    | 'NO_HUMAN_FACE'
-    | 'REJECTED';
+  human_face_review_state: HumanFaceReviewState;
 }
 
 interface SeedRaw {
