@@ -11,6 +11,7 @@ export type {
 export * from './Bookmark';
 export * from './Gender';
 export * from './Prompt';
+export * from './UserMedia';
 export type { default as MemeSeed } from './MemeSeed';
 export type { MatchProfile, UserProfile } from './Profile';
 export { default as ReviewState } from './ReviewState';

@@ -60,6 +60,7 @@ const PhotoGallery = () => {
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],
   });
+  console.log(userMedia, 'userMedia');
 
   const { data: configData } = useFetchInitData();
 
@@ -558,7 +559,7 @@ const PhotoGallery = () => {
         </View>
       </BottomMenuSheet>
       <Modal transparent animationType="fade" visible={isLoading}>
-        <LoadingModal />
+        <LoadingModal text="Verification in progress" />
       </Modal>
       <Modal visible={isVisible}>
         <InstagramPhotosScreen
