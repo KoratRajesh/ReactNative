@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Linking, Modal, Pressable, View } from 'react-native';
+import { Alert, Linking, Modal, View } from 'react-native';
 
 import * as Crypto from 'expo-crypto';
 
@@ -38,7 +38,7 @@ import {
 import { InitData, UserMedia, UserProfile } from '@types';
 import { styles } from './styles';
 import { SubmitProps } from './types';
-import { PhotoTile } from './components';
+import { PhotoMenuSheet, PhotoTile } from './components';
 import SectionHeader from '../../SectionHeader';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCameraPermission } from 'react-native-vision-camera';
@@ -490,6 +490,22 @@ const PhotoGallery = () => {
       }
     }, 500);
   };
+  const updatePhotoCTA = () => {
+    menuSheetRef.current?.dismiss();
+    setOperation('UPDATE');
+    bottomSheetRef.current?.present();
+  };
+  const removePhotoCTA = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePictures,
+      eventName: 'Remove Button',
+    });
+    removePhoto(selectedPhoto!);
+    menuSheetRef.current?.dismiss();
+    setTimeout(() => {
+      onSubmit({ isUpdate: false });
+    }, 1000);
+  };
 
   return (
     <View>
@@ -520,43 +536,7 @@ const PhotoGallery = () => {
         </View>
       </BottomSheet>
       <BottomMenuSheet ref={menuSheetRef}>
-        <View>
-          <Pressable
-            style={styles.optionWrapper}
-            onPress={() => {
-              menuSheetRef.current?.dismiss();
-              setOperation('UPDATE');
-              bottomSheetRef.current?.present();
-            }}
-          >
-            <StyledText style={styles.option} variant="b1-m">
-              Update photo
-            </StyledText>
-          </Pressable>
-
-          <View style={styles.divider} />
-
-          {
-            <Pressable
-              style={styles.optionWrapper}
-              onPress={() => {
-                AnalyticsManager.logEvent({
-                  eventType: EventEnum.EditProfilePictures,
-                  eventName: 'Remove Button',
-                });
-                removePhoto(selectedPhoto!);
-                menuSheetRef.current?.dismiss();
-                setTimeout(() => {
-                  onSubmit({ isUpdate: false });
-                }, 1000);
-              }}
-            >
-              <StyledText style={styles.deleteOption} variant="b1-m">
-                Remove this photo
-              </StyledText>
-            </Pressable>
-          }
-        </View>
+        <PhotoMenuSheet removeCTA={removePhotoCTA} updateCTA={updatePhotoCTA} />
       </BottomMenuSheet>
       <Modal transparent animationType="fade" visible={isLoading}>
         <LoadingModal text="Verification in progress" />
