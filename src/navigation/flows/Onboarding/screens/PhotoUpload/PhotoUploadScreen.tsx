@@ -196,7 +196,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
             try {
               const data = await uploadImageToCloudinary({
                 type: 'USER_PIC',
-
+                base64: '',
                 filePath: image,
               });
               if (!data) {
@@ -251,6 +251,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
             const requests = photos.map((item) => {
               return uploadImageToCloudinary({
                 filePath: item,
+                base64: '',
                 type: 'USER_PIC',
               });
             });

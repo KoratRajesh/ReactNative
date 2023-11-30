@@ -4,16 +4,29 @@ import { mapImageTypeToPreset } from './utils';
 
 import { UploadImageAPIOptions } from './types';
 import { InstagramMediaItem } from '@hooks';
+import { getHeaders } from '@api/utils';
+const auth =
+  'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3MDEzMjY4MzcsImV4cCI6MTcxNzM5NzIzNywicHJvdmlkZXJfbWV0YSI6Iis5MTk4Nzg3ODc5ODQiLCJ1c2VyX2lkIjozMTUxNDcsImlzX2FkbWluIjpmYWxzZX0.bH0NO_A-PRbX-8QXYfdU2eaZHHBJH9FNSICSHWCs8tA';
 
 const CLOUDINARY_CLOUD_NAME: string =
   Constants.expoConfig?.extra?.cloudinaryCloudName;
 const CLOUDINARY_DOMAIN: string = Constants.expoConfig?.extra?.cloudinaryDomain;
+async function uploadImage(url, formData) {
+  const response = await fetch(url, {
+    method: 'POST',
+    body: formData,
+    headers: getHeaders({ authToken: auth }),
+  });
 
-const uploadImageToCloudinary = async ({
-  abortSignal,
-  type,
-  filePath,
-}: UploadImageAPIOptions) => {
+  if (!response.ok) {
+    throw new Error(`Failed to upload image: ${response.statusText}`);
+  }
+
+  const data = await response.json();
+  return data;
+}
+const uploadImageToCloudinary = async ({ base64, type, filePath }) => {
+  console.log(base64[0]);
   const formData = new FormData();
   formData.append('file', {
     name: 'file',
@@ -24,34 +37,29 @@ const uploadImageToCloudinary = async ({
   formData.append('upload_preset', mapImageTypeToPreset(type));
   formData.append('cloud_name', CLOUDINARY_CLOUD_NAME);
 
-  const RETRY_COUNT = 3;
-  let attempts = 0;
+  try {
+    const response = await uploadImage(
+      'https://media-server.schmooze.tech/upload/pose_verification',
+      formData
+    );
 
-  while (attempts < RETRY_COUNT) {
+    return response;
+  } catch (mediaServerError) {
+    console.error(`Media Server error: ${mediaServerError.message}`);
+
+    // Retry with Cloudinary
     try {
-      const response = await fetch(`${CLOUDINARY_DOMAIN}/upload`, {
-        method: 'POST',
-        body: formData,
-        signal: abortSignal,
-      });
+      const cloudinaryResponse = await uploadImage(
+        `${CLOUDINARY_DOMAIN}/upload`,
+        formData
+      );
 
-      if (!response.ok) {
-        throw new Error('Failed to upload image to Cloudinary');
-      }
-
-      const data = await response.json();
-      return {
-        url: data.secure_url ?? data.url,
-        publicId: data.public_id,
-        filePath: filePath,
-      };
-    } catch (error) {
-      attempts++;
-      if (attempts >= RETRY_COUNT) {
-        throw new Error(
-          'Failed to upload image to Cloudinary after 2 attempts'
-        );
-      }
+      return cloudinaryResponse;
+    } catch (cloudinaryError) {
+      console.error(`Cloudinary error: ${cloudinaryError.message}`);
+      throw new Error(
+        'Failed to upload image to both Media Server and Cloudinary'
+      );
     }
   }
 };

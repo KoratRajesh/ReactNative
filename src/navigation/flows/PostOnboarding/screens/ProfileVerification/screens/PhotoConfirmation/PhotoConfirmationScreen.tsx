@@ -30,6 +30,7 @@ import { useCameraPermission } from 'react-native-vision-camera';
 
 import styles from './styles';
 import { Props } from './types';
+import { getHeaders } from '@api/utils';
 
 const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   const navigateToPreviousScreen = () => {
@@ -120,6 +121,25 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
         filePath: photoPath,
         type: 'USER_PIC',
       });
+      console.log({ data });
+      setLoading(false);
+      const auth =
+        'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3MDEzMjY4MzcsImV4cCI6MTcxNzM5NzIzNywicHJvdmlkZXJfbWV0YSI6Iis5MTk4Nzg3ODc5ODQiLCJ1c2VyX2lkIjozMTUxNDcsImlzX2FkbWluIjpmYWxzZX0.bH0NO_A-PRbX-8QXYfdU2eaZHHBJH9FNSICSHWCs8tA';
+
+      const res = await fetch(
+        'https://drogon.schmooze.tech/v2/users/pose-challenge-ms',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            upload_id: data.upload_id,
+            url_meta: data.url_meta,
+          }),
+          headers: getHeaders({ authToken: auth }),
+        }
+      );
+      const json = await res.json();
+      console.log({ json });
+      return;
       AnalyticsManager.logEvent({
         eventType: EventEnum.VerificationScreen,
         eventName: 'Pic Uploaded - Cloudinary',
@@ -128,7 +148,6 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
         url: data?.url,
         publicId: data?.publicId,
       });
-      setLoading(false);
       AnalyticsManager.logEvent({
         eventType: EventEnum.VerificationScreen,
         eventName: 'Verification Process Completed',

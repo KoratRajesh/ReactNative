@@ -194,6 +194,7 @@ const PhotoGallery = () => {
           const requests = photos.map((item) => {
             return uploadImageToCloudinary({
               filePath: item,
+              base64: '',
               type: 'USER_PIC',
             });
           });
