@@ -33,12 +33,13 @@ import {
   getProfilePicFromGallery,
   Logger,
   QueryKeyGenerator,
+  rearrangeArrayItems,
 } from '@utils';
 
 import { InitData, UserMedia, UserProfile } from '@types';
 import { styles } from './styles';
 import { SubmitProps } from './types';
-import { PhotoMenuSheet, PhotoTile } from './components';
+import { InvalidPhotoModal, PhotoMenuSheet, PhotoTile } from './components';
 import SectionHeader from '../../SectionHeader';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCameraPermission } from 'react-native-vision-camera';
@@ -55,12 +56,13 @@ const PhotoGallery = () => {
   const { mutateAsync } = useUserMediaMutation({});
   useInstagramTokenQuery({});
   const [isLoading, setIsLoading] = useState(false);
+  const [invalidPhotoModalVisible, setInvalidPhotoModalVisible] =
+    useState(false);
 
   const { data: userMedia = [], refetch } = useUserDetailsQuery({
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],
   });
-  console.log(userMedia, 'userMedia');
 
   const { data: configData } = useFetchInitData();
 
@@ -80,6 +82,7 @@ const PhotoGallery = () => {
     addMultiplePhotos,
     getEditSelectedPhotosArray,
     setSelectedPhotos,
+    reArrangePhotos,
   } = useSelectedGalleryPhotos(
     userMedia.map((element) => {
       return {
@@ -506,6 +509,33 @@ const PhotoGallery = () => {
       onSubmit({ isUpdate: false });
     }, 1000);
   };
+  const setAsMainPhotoCTA = () => {
+    menuSheetRef.current?.dismiss();
+    const photos = userMedia;
+    const fromIndex = photos.findIndex(
+      (item) => item.photoUrl === selectedPhoto?.cloudinary
+    );
+    const humanFaceReviewState = photos[fromIndex].humanFaceReviewState;
+    const approveSwap = ['APPROVED', 'UNDER_REVIEW', 'PARTIAL_HUMAN_FACE'];
+    if (!approveSwap.includes(humanFaceReviewState)) {
+      setInvalidPhotoModalVisible(true);
+      setTimeout(() => {
+        // setInvalidPhotoModalVisible(false);
+      }, 200);
+      return;
+    }
+    const toIndex = 0;
+    const rearrangedArray = rearrangeArrayItems(photos, fromIndex, toIndex);
+    mutateAsync({ userMedia: rearrangedArray });
+    reArrangePhotos(
+      rearrangedArray.map((item) => ({
+        ...item,
+        local: item.photoUrl,
+        status: 'success',
+        uuid: item.userMediaId.toString(),
+      }))
+    );
+  };
 
   return (
     <View>
@@ -536,10 +566,24 @@ const PhotoGallery = () => {
         </View>
       </BottomSheet>
       <BottomMenuSheet ref={menuSheetRef}>
-        <PhotoMenuSheet removeCTA={removePhotoCTA} updateCTA={updatePhotoCTA} />
+        <PhotoMenuSheet
+          removeCTA={removePhotoCTA}
+          setAsMainPhotoCTA={setAsMainPhotoCTA}
+          updateCTA={updatePhotoCTA}
+        />
       </BottomMenuSheet>
       <Modal transparent animationType="fade" visible={isLoading}>
         <LoadingModal text="Verification in progress" />
+      </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={invalidPhotoModalVisible}
+      >
+        <InvalidPhotoModal
+          photoUri={selectedPhoto?.local as string}
+          onClose={() => setInvalidPhotoModalVisible(false)}
+        />
       </Modal>
       <Modal visible={isVisible}>
         <InstagramPhotosScreen

@@ -29,6 +29,12 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData[]) => {
       type: 'REMOVE',
       data: photoData,
     });
+  const reArrangePhotos = (rearrangedArray: TransformedData[]) => {
+    togglePhotoSelection({
+      type: 'REARRANGE',
+      multipleImages: rearrangedArray,
+    });
+  };
   const removeAllPhotos = () =>
     togglePhotoSelection({
       type: 'REMOVE_ALL',
@@ -101,6 +107,7 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData[]) => {
     selectedPhotos,
     updatePhoto,
     removeAllPhotos,
+    reArrangePhotos,
   };
 };
 
@@ -119,7 +126,13 @@ const reducer = (
     data,
     multipleImages,
   }: {
-    type: 'ADD' | 'REMOVE' | 'UPDATE' | 'ADD_MULTIPLE' | 'REMOVE_ALL';
+    type:
+      | 'ADD'
+      | 'REMOVE'
+      | 'UPDATE'
+      | 'ADD_MULTIPLE'
+      | 'REMOVE_ALL'
+      | 'REARRANGE';
     data?: TransformedData | TransformedData;
     multipleImages?: TransformedData[];
   }
@@ -151,6 +164,15 @@ const reducer = (
     case 'REMOVE_ALL':
       state.selectedPhotos.clear();
 
+      return { ...state };
+    case 'REARRANGE':
+      if (multipleImages) {
+        state.selectedPhotos.clear();
+        for (const image of multipleImages) {
+          const imageKey = image.uuid;
+          state.selectedPhotos.set(imageKey, image);
+        }
+      }
       return { ...state };
   }
 };
