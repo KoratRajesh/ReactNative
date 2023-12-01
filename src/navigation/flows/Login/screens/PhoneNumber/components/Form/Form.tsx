@@ -43,7 +43,7 @@ const Form = ({ onSubmit }: Props) => {
         setSigningInData((oldData) => ({ ...oldData, isSavingNumber: true }));
         if (countryCode === '+91') {
           const result = await sendCustomOtp('91' + number, 0);
-          if (result.success) onSubmit(number);
+          if (!result.data.send_otp_via_firebase) onSubmit(number);
           else if (result.data.send_otp_via_firebase) {
             const confirmation = await sendFirebaseOtp({
               number,
