@@ -13,10 +13,11 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.blueL5,
     borderRadius: 12,
     flexDirection: 'row',
     gap: 8,
+
     padding: 12,
   },
 });

@@ -19,7 +19,7 @@ const FreePremiumCard = () => {
         />
       </Show>
       <View>
-        <StyledText variant="b2-b">Get Free Compliments</StyledText>
+        <StyledText variant="b2-b">Get FREE Compliments</StyledText>
         <StyledText style={styles.subText} variant="c1-m">
           Complete and Verify your profile
         </StyledText>

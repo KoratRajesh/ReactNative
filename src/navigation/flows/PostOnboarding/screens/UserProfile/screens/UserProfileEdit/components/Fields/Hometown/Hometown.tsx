@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { forwardRef, useImperativeHandle, useRef } from 'react';
 import Toast from 'react-native-toast-message';
 
 import {
@@ -18,10 +18,11 @@ import {
   saveButtonAnalyticsFn,
   updateButtonAnalyticsFn,
 } from '../utils';
+import { FieldRef } from '../types';
 
 const field = 'Hometown';
 
-const HometownField = () => {
+const HometownField = (props, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
   const { data: hometown = '' } = useUserDetailsQuery({
@@ -37,7 +38,7 @@ const HometownField = () => {
       });
     },
   });
-
+  useImperativeHandle(ref, () => ({ onAddField: onPressTile }));
   const openMenuSheet = () => {
     menuSheetRef.current?.present();
   };
@@ -88,4 +89,4 @@ const HometownField = () => {
   );
 };
 
-export default HometownField;
+export default forwardRef<FieldRef>(HometownField);

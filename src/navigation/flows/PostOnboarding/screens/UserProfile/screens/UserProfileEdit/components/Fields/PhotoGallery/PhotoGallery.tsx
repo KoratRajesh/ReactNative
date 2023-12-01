@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { Alert, Linking, Modal, View } from 'react-native';
 
 import * as Crypto from 'expo-crypto';
@@ -39,7 +45,7 @@ import {
 import { InitData, UserMedia, UserProfile } from '@types';
 import { styles } from './styles';
 import { SubmitProps } from './types';
-import { InvalidPhotoModal, PhotoMenuSheet, PhotoTile } from './components';
+import { InvalidPhotoModal, PhotoMenuSheet, PhotoTile } from './Components';
 import SectionHeader from '../../SectionHeader';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCameraPermission } from 'react-native-vision-camera';
@@ -49,10 +55,12 @@ import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
+import { FieldRef } from '../types';
+
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
 type NavigationProp = NavProps['navigation'];
-const PhotoGallery = () => {
+const PhotoGallery = (props, ref) => {
   const { mutateAsync } = useUserMediaMutation({});
   useInstagramTokenQuery({});
   const [isLoading, setIsLoading] = useState(false);
@@ -364,7 +372,7 @@ const PhotoGallery = () => {
       addPhoto({ local: '', status: 'failure', uuid });
     }
   };
-
+  useImperativeHandle(ref, () => ({ onAddField: onPressPlusButton }));
   const addInstagramPhotos = async (list: InstagramMediaItem[]) => {
     const idMap = {} as Map<string, string>;
     addMultiplePhotos(
@@ -607,4 +615,4 @@ const PhotoGallery = () => {
   );
 };
 
-export default PhotoGallery;
+export default forwardRef<FieldRef>(PhotoGallery);
