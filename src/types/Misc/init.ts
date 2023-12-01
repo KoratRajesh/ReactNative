@@ -86,6 +86,7 @@ interface UserAppConfig {
   schmoozedYouIntroductionShown: boolean;
   showSchmoozedYouIntervention: boolean;
   appKilledAfterYay: boolean;
+  showSchmoozedYouIntroduction: boolean;
 }
 
 interface Chat {
