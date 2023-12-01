@@ -52,7 +52,7 @@ const ResendOTPField = ({ countryCode, phoneNumber }: Props) => {
         });
       }, 1000);
       if (countryCode === '+91') {
-        await sendOtp('91' + phoneNumber, attempt);
+        await sendOtp('+91' + phoneNumber, attempt);
         setAttempt((prev) => {
           return prev + 1;
         });
