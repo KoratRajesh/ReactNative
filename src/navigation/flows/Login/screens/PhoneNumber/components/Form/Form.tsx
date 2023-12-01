@@ -42,7 +42,7 @@ const Form = ({ onSubmit }: Props) => {
       try {
         setSigningInData((oldData) => ({ ...oldData, isSavingNumber: true }));
         if (countryCode === '+91') {
-          const result = await sendCustomOtp('91' + number, 0);
+          const result = await sendCustomOtp('+91' + number, 0);
           if (!result.data.send_otp_via_firebase) onSubmit(number);
           else if (result.data.send_otp_via_firebase) {
             const confirmation = await sendFirebaseOtp({
@@ -64,9 +64,13 @@ const Form = ({ onSubmit }: Props) => {
           onSubmit(number);
         }
       } catch (error) {
+        const errorMessage =
+          JSON.parse(error.message).error.error_reason ??
+          'Failed! Please try again';
+
         setSigningInData((oldData) => ({
           ...oldData,
-          errorMessage: 'Error! Please try again',
+          errorMessage: errorMessage,
         }));
         Logger.error({
           error: new Error(
