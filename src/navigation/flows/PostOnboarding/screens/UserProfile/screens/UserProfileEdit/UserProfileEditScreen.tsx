@@ -19,6 +19,7 @@ import * as Haptics from 'expo-haptics';
 import {
   Card,
   EarlyUserBadgeModal,
+  FreePremiumCard,
   ProfileProgressBar,
   VerificationResultModal,
   ViewProfileSheet,
@@ -221,6 +222,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
             ) : null}
             <View style={styles.innerWrapper}>
               <ProfileProgressBar />
+              <FreePremiumCard />
               <Card
                 routeToProfileVerification={routeToProfileVerification}
                 navigateToEditArtistPreferences={() => {

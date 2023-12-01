@@ -1,0 +1,24 @@
+import { borderRadii, colors } from '@foundation';
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  avatar: {
+    aspectRatio: 1,
+    borderRadius: borderRadii['full'],
+    height: 36,
+  },
+  subText: { color: colors.onyx },
+  textView: {
+    gap: 4,
+  },
+  wrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.white,
+    borderRadius: 12,
+    flexDirection: 'row',
+    gap: 8,
+    padding: 12,
+  },
+});
+
+export default styles;
