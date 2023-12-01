@@ -15,7 +15,7 @@ async function uploadImage(url, formData) {
   const response = await fetch(url, {
     method: 'POST',
     body: formData,
-    headers: getHeaders({ authToken: auth }),
+    headers: getHeaders({ authToken: auth, media: true }),
   });
 
   if (!response.ok) {

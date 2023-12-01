@@ -139,6 +139,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       );
       const json = await res.json();
       console.log({ json });
+      Alert.alert(JSON.stringify(json));
       return;
       AnalyticsManager.logEvent({
         eventType: EventEnum.VerificationScreen,
