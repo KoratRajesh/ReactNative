@@ -2,6 +2,7 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 
 import type {
   ChatMessagesScreenStackParamList,
+  DeleteFlowStackParamList,
   HomeScreenTabParamList,
   ProfileVerificationScreenStackParamList,
   SharedScreenStackParamList,
@@ -54,6 +55,7 @@ const PostOnboardingFlowRoutes = [
   'RejectedPhotoBlocker',
   'MediaPicker',
   'AlbumPicker',
+  'Delete',
 ] as const;
 
 type ShareableItem = {
@@ -122,6 +124,7 @@ type PostOnboardingFlowStackParamList = {
     };
     callbackFn: () => void;
   };
+  Delete: NavigatorScreenParams<DeleteFlowStackParamList>;
 };
 
 export { PostOnboardingFlowRoutes };

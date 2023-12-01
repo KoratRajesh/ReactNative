@@ -30,6 +30,7 @@ import {
   ComplimentScreen,
   FAQScreen,
   RelateScreen,
+  DeleteScreen,
 } from './screens';
 
 import { ToastProvider, useDatabase, useQueryClient } from '@providers';
@@ -1275,6 +1276,10 @@ const PostOnboardingFlow = () => {
             component={UGCScreen}
             name="UGC"
             options={{ gestureEnabled: false }}
+          />
+          <PostOnboardingFlowStack.Screen
+            component={DeleteScreen}
+            name="Delete"
           />
         </PostOnboardingFlowStack.Navigator>
       </ToastProvider>
