@@ -7,7 +7,7 @@ import Reanimated, {
 } from 'react-native-reanimated';
 import { ScrollView } from 'react-native-gesture-handler';
 
-import { CardContent, Fab } from './components';
+import { CardContent, Fab, GuideModal } from './components';
 import * as Haptics from 'expo-haptics';
 import { FloatingButton, ScrollIndicator, Show } from '@components';
 
@@ -42,6 +42,7 @@ const PendingMatchCard = ({
   const [showRive, setShowRive] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
 
   const [type, setType] = useState<
     'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
@@ -100,6 +101,12 @@ const PendingMatchCard = ({
         scrollRef.current?.scrollTo({ y: stopOffset, animated: false });
       }
       const isVisible = percent < 85;
+      if (!isVisible) {
+        if (config && !config.showSchmoozedYouIntroduction) {
+          setShowGuide(true);
+          mutateAsync({ showSchmoozedYouIntroduction: true });
+        }
+      }
       floatingButtonOpacity.value = withTiming(isVisible ? 1 : 0, {
         duration: 100,
       });
@@ -216,6 +223,10 @@ const PendingMatchCard = ({
     setIsModalVisible(false);
   };
 
+  const onPressGuideModal = () => {
+    setShowGuide(false);
+  };
+
   useEffect(() => {
     if (!!type && !!invoiceTitle) {
       setIsInvoiceModalVisible(true);
@@ -231,75 +242,92 @@ const PendingMatchCard = ({
   }, [commonMixPanelProperties]);
 
   return (
-    <Reanimated.View style={styles.wrapper}>
-      <LinearGradient colors={gradientColors}>
-        <ScrollView
-          ref={scrollRef}
-          bounces={false}
-          scrollEnabled={!showBlockingView}
-          scrollEventThrottle={8}
-          showsVerticalScrollIndicator={false}
-          onScroll={updateScrollPercent}
-          onTouchStart={onTouchStart}
-        >
-          <CardContent
-            data={data}
-            openUgcSheet={openUgcSheet}
-            openVerifiedSheet={openVerifiedSheet}
-            schmoozeMatch={() => schmoozeMatch(false)}
-            setShowRive={setShowRive}
-            showRive={showRive}
-            snoozeMatch={() => snoozeMatch(false)}
-            superVibeMatch={() => superVibeMatch(false)}
-            variant={variant}
-            povAnimationComplete={() => {
-              setShowBlockingView(false);
-            }}
-            onReportPress={onReportPress}
+    <>
+      <Reanimated.View style={styles.wrapper}>
+        <LinearGradient colors={gradientColors}>
+          <ScrollView
+            ref={scrollRef}
+            bounces={false}
+            scrollEnabled={!showBlockingView}
+            scrollEventThrottle={8}
+            showsVerticalScrollIndicator={false}
+            onScroll={updateScrollPercent}
+            onTouchStart={onTouchStart}
+          >
+            <CardContent
+              data={data}
+              openUgcSheet={openUgcSheet}
+              openVerifiedSheet={openVerifiedSheet}
+              schmoozeMatch={() => schmoozeMatch(false)}
+              setShowRive={setShowRive}
+              showRive={showRive}
+              snoozeMatch={() => snoozeMatch(false)}
+              superVibeMatch={() => superVibeMatch(false)}
+              variant={variant}
+              povAnimationComplete={() => {
+                setShowBlockingView(false);
+              }}
+              onReportPress={onReportPress}
+            />
+          </ScrollView>
+          <View style={styles.scrollIndicatorWrapper}>
+            <ScrollIndicator scrollPercentProgress={scrollPercent} />
+          </View>
+          <Show
+            when={variant == 'blue'}
+            fallback={
+              <Fab
+                floatingButtonOpacity={floatingButtonOpacity}
+                isModalVisible={isModalVisible}
+                onModalPress={() => setIsModalVisible(true)}
+              />
+            }
+          >
+            <Reanimated.View
+              style={[styles.floatingButton, floatingButtonStyle]}
+            >
+              <FloatingButton
+                icon={
+                  <FastImage
+                    source={require('@images/common/SchmoozeNew.webp')}
+                    style={styles.floatingButtonIcon}
+                  />
+                }
+                onPress={() => schmoozeMatch(true)}
+              />
+            </Reanimated.View>
+          </Show>
+          {showBlockingView ? <View style={styles.blockingView} /> : null}
+          <ActionModal
+            isModalVisible={isModalVisible}
+            onClose={onCloseActionModal}
+            onSchmoozePress={() => schmoozeMatch(true)}
+            onSnoozePress={() => snoozeMatch(true)}
+            onSupervibePress={() => superVibeMatch(true)}
           />
-        </ScrollView>
-        <View style={styles.scrollIndicatorWrapper}>
-          <ScrollIndicator scrollPercentProgress={scrollPercent} />
-        </View>
-        <Show
-          when={variant == 'blue'}
-          fallback={
-            <Fab
-              floatingButtonOpacity={floatingButtonOpacity}
-              isModalVisible={isModalVisible}
-              onModalPress={() => setIsModalVisible(true)}
+          <Modal
+            transparent
+            animationType="fade"
+            visible={isInvoiceModalVisible}
+          >
+            <PaymentInvoiceModal
+              title={invoiceTitle}
+              type={type}
+              onClose={() => setIsInvoiceModalVisible(false)}
             />
-          }
-        >
-          <Reanimated.View style={[styles.floatingButton, floatingButtonStyle]}>
-            <FloatingButton
-              icon={
-                <FastImage
-                  source={require('@images/common/SchmoozeNew.webp')}
-                  style={styles.floatingButtonIcon}
-                />
-              }
-              onPress={() => schmoozeMatch(true)}
-            />
-          </Reanimated.View>
-        </Show>
-        {showBlockingView ? <View style={styles.blockingView} /> : null}
-        <ActionModal
-          isModalVisible={isModalVisible}
-          onClose={onCloseActionModal}
-          onSchmoozePress={() => schmoozeMatch(true)}
-          onSnoozePress={() => snoozeMatch(true)}
-          onSupervibePress={() => superVibeMatch(true)}
+          </Modal>
+        </LinearGradient>
+      </Reanimated.View>
+      <Modal transparent visible={showGuide}>
+        <GuideModal
+          schmoozeMatch={() => schmoozeMatch(false)}
+          snoozeMatch={() => snoozeMatch(false)}
+          superVibeMatch={() => superVibeMatch(false)}
+          onPress={onPressGuideModal}
+          onReportPress={onReportPress}
         />
-        <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
-          <PaymentInvoiceModal
-            title={invoiceTitle}
-            type={type}
-            onClose={() => setIsInvoiceModalVisible(false)}
-          />
-        </Modal>
-      </LinearGradient>
-    </Reanimated.View>
+      </Modal>
+    </>
   );
 };
 

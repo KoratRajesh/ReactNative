@@ -218,6 +218,6 @@ const CardContent = ({
 
 export default CardContent;
 
-const PaddedWrapper = ({ children }: { children: JSX.Element }) => {
+export const PaddedWrapper = ({ children }: { children: JSX.Element }) => {
   return <View style={{ paddingHorizontal: dimensions[5] }}>{children}</View>;
 };
