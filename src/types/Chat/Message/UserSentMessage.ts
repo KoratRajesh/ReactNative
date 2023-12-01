@@ -43,12 +43,25 @@ interface MatchUserActionMessage extends MessageBase {
   content: string;
 }
 
+interface LinkActionMessage extends MessageBase {
+  senderId: number;
+  type: 'clickableLink';
+  meta: {
+    linkText: string;
+    linkUrl: string;
+    successUrl?: string;
+  };
+  reactions: Reaction[];
+  content: string;
+}
+
 type UserSentMessage =
   | MediaMessage
   | ReplyMediaMessage
   | TextMessage
   | ReplyTextMessage
-  | MatchUserActionMessage;
+  | MatchUserActionMessage
+  | LinkActionMessage;
 
 export type {
   MediaMessage,
@@ -57,4 +70,5 @@ export type {
   TextMessage,
   UserSentMessage,
   MatchUserActionMessage,
+  LinkActionMessage,
 };

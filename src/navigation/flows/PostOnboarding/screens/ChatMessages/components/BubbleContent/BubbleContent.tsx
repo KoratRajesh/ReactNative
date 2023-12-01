@@ -23,9 +23,13 @@ import type { ReplyMediaMessage, ReplyTextMessage } from '@types';
 const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
   // TODO: Handle messages based on `sendStatus` key.
   let renderedMessage: ReactNode | null = null;
-  if (message.content.length >= 0) {
+  if (message.type === 'clickableLink') {
+    console.log(message, 'clickableLink');
+  }
+  if (message.content && message.content.length >= 0) {
     switch (message.type) {
       case 'text':
+      case 'clickableLink':
       case 'textReply': {
         renderedMessage = (
           <Hyperlink linkDefault linkStyle={{ color: colors.blueTypo }}>
@@ -47,6 +51,7 @@ const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
         );
         break;
       }
+
       case 'media':
       case 'mediaReply': {
         const messageContent = message.content[0];

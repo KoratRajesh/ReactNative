@@ -7,9 +7,9 @@ const parseMnOChatRoom = (chatRoomRaw: ChatRoomRaw) => {
   if (
     chatRoomRaw.doc_type !== 'GOLDEN_MATCH' &&
     chatRoomRaw.doc_type !== 'MATCH' &&
-    chatRoomRaw.doc_type !== 'OUTREACH'
+    chatRoomRaw.doc_type !== 'OUTREACH' &&
+    chatRoomRaw.doc_type !== 'EXTERNAL'
   ) {
-    console.log(chatRoomRaw.doc_type);
     throw new Error('Only matches and outreach chatrooms (raw) can be parsed.');
   }
 
@@ -24,6 +24,8 @@ const parseMnOChatRoom = (chatRoomRaw: ChatRoomRaw) => {
     case 'OUTREACH':
       parsedChatRoom = transformRawChatRoom(chatRoomRaw, 'OUTREACH');
       break;
+    case 'EXTERNAL':
+      parsedChatRoom = transformRawChatRoom(chatRoomRaw, 'EXTERNAL');
   }
 
   return parsedChatRoom;

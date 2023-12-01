@@ -46,7 +46,11 @@ import * as RNUxcam from 'react-native-ux-cam';
 
 import navigatorOptions from '../navigatorOptions';
 
-import type { ItemType, PostOnboardingFlowStackParamList } from './types';
+import type {
+  ChatroomInterventionData,
+  ItemType,
+  PostOnboardingFlowStackParamList,
+} from './types';
 import {
   InterventionQueryData,
   useAuth,
@@ -96,7 +100,7 @@ import {
 } from './screens/UserProfile/screens';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
-import { ChatroomCreatedModal } from './interventions';
+import { ChatroomCreatedModal, ExternalModal } from './interventions';
 import { getChatroomFromDB } from '@hooks/chatData/useChatListQuery/utils/dbUtils';
 // import { setUserIdentifier } from 'react-native-embrace';
 
@@ -167,25 +171,6 @@ const PostOnboardingFlow = () => {
     body: '',
   });
 
-  type ChatroomInterventionData = {
-    title: string;
-    body1: string;
-    body2: string;
-
-    otherMeta?: {
-      chatroomId?: string;
-      otherUserId?: number;
-      otherUserName?: string;
-      otherUserUrl?: string;
-    };
-    matchCount: number;
-    friendsCount: number;
-    isMultiple: boolean;
-    showModal: boolean;
-    isMatch: boolean;
-    multiplePhotos?: string[];
-  };
-
   const [chatroomCreatedData, setChatroomCreatedData] =
     useState<ChatroomInterventionData>({
       title: '',
@@ -197,6 +182,24 @@ const PostOnboardingFlow = () => {
       friendsCount: 0,
       showModal: false,
     });
+
+  const [externalChatroomData, setExternalChatroomData] = useState<{
+    modalMeta: {
+      body: string;
+      title: string;
+      chatroomId: string;
+      photoUrl: string;
+      showModal: boolean;
+    };
+  }>({
+    modalMeta: {
+      body: '',
+      title: '',
+      chatroomId: '',
+      photoUrl: '',
+      showModal: false,
+    },
+  });
 
   const chatroomsIntervention = useRef<string[]>([]);
 
@@ -775,6 +778,18 @@ const PostOnboardingFlow = () => {
                 }
               }
             }
+            if (interventionData.subtype === 'EXTERNAL') {
+              setExternalChatroomData({
+                modalMeta: {
+                  body: interventionData.modal_meta.body_1,
+                  title: interventionData.modal_meta.title,
+                  chatroomId:
+                    interventionData.modal_meta.other_meta?.chatroom_id ?? '',
+                  photoUrl: interventionData.modal_meta.other_meta?.logo ?? '',
+                  showModal: true,
+                },
+              });
+            }
             // if (isMultipleChatrooms.current) {
             //   setChatroomCreatedData((prev) => {
             //     return {
@@ -1327,6 +1342,26 @@ const PostOnboardingFlow = () => {
                 showModal: false,
                 isMultiple: false,
                 multiplePhotos: [],
+              };
+            });
+          }}
+        />
+      </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={externalChatroomData.modalMeta.showModal}
+      >
+        <ExternalModal
+          data={externalChatroomData.modalMeta}
+          onDismiss={() => {
+            setExternalChatroomData((prev) => {
+              return {
+                ...prev,
+                modalMeta: {
+                  ...prev.modalMeta,
+                  showModal: false,
+                },
               };
             });
           }}
