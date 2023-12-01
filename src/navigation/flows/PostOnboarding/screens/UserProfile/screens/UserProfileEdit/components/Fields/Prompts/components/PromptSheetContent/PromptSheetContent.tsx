@@ -9,17 +9,20 @@ import type { Props } from './types';
 import { FlatList } from 'react-native-gesture-handler';
 import { useMemo } from 'react';
 
-const PromptSheetContent = ({ initialValue, onSelect, index }: Props) => {
+const PromptSheetContent = ({ initialValue, onSelect }: Props) => {
   const { data: prompts } = useFetchInitData({ select: (data) => data.prompt });
   const { data: userPrompts } = useUserDetailsQuery({
     select: (data) => data.bioPromptResponses,
   });
   const promptsList = useMemo(() => {
-    if (!userPrompts) return prompts;
-    if (index < userPrompts?.length) return prompts;
-    const userPromptsList = userPrompts?.map((prompt) => prompt.prompt);
-    return prompts?.filter((prompt) => !userPromptsList?.includes(prompt));
-  }, [index, prompts, userPrompts]);
+    const promptsMap = userPrompts?.map((prompt) => prompt.prompt) ?? [];
+    return (
+      prompts?.filter((prompt) => {
+        if (prompt === initialValue) return true;
+        return !promptsMap.includes(prompt);
+      }) ?? []
+    );
+  }, [initialValue, prompts, userPrompts]);
   const renderItem = ({ item }) => {
     const selectPrompt = () => {
       if (onSelect) onSelect(item);

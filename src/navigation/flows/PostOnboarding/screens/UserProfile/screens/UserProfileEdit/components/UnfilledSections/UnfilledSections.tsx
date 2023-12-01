@@ -10,10 +10,6 @@ import type { ProfileSectionsDataMap, Props, TileProps } from './types';
 import { colors, dimensions } from '@foundation';
 
 const SECTION_DATA = {
-  PROMPT: {
-    imageSource: require('@images/user-profile-edit-screen/prompt.webp'),
-    label: 'Prompt',
-  },
   SHOWS: {
     imageSource: require('@images/user-profile-edit-screen/tv.webp'),
     label: 'Shows',

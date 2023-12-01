@@ -6,9 +6,6 @@ const useUnfilledSectionList = () => {
   const unfilledSectionList: Array<ExtraProfileSection> = [];
   const { data: userData } = useUserDetailsQuery();
   if (userData) {
-    if ((userData.prompt?.length ?? 0) === 0) {
-      unfilledSectionList.push('PROMPT');
-    }
     if ((userData.artists?.length ?? 0) === 0) {
       unfilledSectionList.push('MUSIC');
     }
