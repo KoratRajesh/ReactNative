@@ -56,6 +56,7 @@ const PhotoGallery = () => {
   const { mutateAsync } = useUserMediaMutation({});
   useInstagramTokenQuery({});
   const [isLoading, setIsLoading] = useState(false);
+  const [isRearranging, setIsRearranging] = useState(false);
   const [invalidPhotoModalVisible, setInvalidPhotoModalVisible] =
     useState(false);
 
@@ -82,7 +83,6 @@ const PhotoGallery = () => {
     addMultiplePhotos,
     getEditSelectedPhotosArray,
     setSelectedPhotos,
-    reArrangePhotos,
   } = useSelectedGalleryPhotos(
     userMedia.map((element) => {
       return {
@@ -510,6 +510,11 @@ const PhotoGallery = () => {
     }, 1000);
   };
   const setAsMainPhotoCTA = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePictures,
+      eventName: 'Set as Main Button',
+    });
+    setIsRearranging(true);
     menuSheetRef.current?.dismiss();
     const photos = userMedia;
     const fromIndex = photos.findIndex(
@@ -527,15 +532,10 @@ const PhotoGallery = () => {
     const toIndex = 0;
     const rearrangedArray = rearrangeArrayItems(photos, fromIndex, toIndex);
     mutateAsync({ userMedia: rearrangedArray });
-    reArrangePhotos(
-      rearrangedArray.map((item) => ({
-        ...item,
-        local: item.photoUrl,
-        status: 'success',
-        uuid: item.userMediaId.toString(),
-      }))
-    );
+    setSelectedPhotos(rearrangedArray);
+    setIsRearranging(false);
   };
+  console.log({ isRearranging });
 
   return (
     <View>
@@ -572,7 +572,11 @@ const PhotoGallery = () => {
           updateCTA={updatePhotoCTA}
         />
       </BottomMenuSheet>
-      <Modal transparent animationType="fade" visible={isLoading}>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isLoading || isRearranging}
+      >
         <LoadingModal text="Verification in progress" />
       </Modal>
       <Modal
