@@ -107,13 +107,16 @@ const ReferralBottomSheet = () => {
                 });
                 break;
               case 'Twitter':
-                shareToTwitter({
-                  url,
-                  type: 'image',
-                  isLocal: true,
-                  message,
-                  shareUrl: url,
-                });
+                setTimeout(() => {
+                  shareToTwitter({
+                    url,
+                    type: 'image',
+                    isLocal: true,
+                    message,
+                    shareUrl: url,
+                  });
+                }, 1000);
+
                 break;
               case 'Snapchat':
                 shareToSnapchat({
