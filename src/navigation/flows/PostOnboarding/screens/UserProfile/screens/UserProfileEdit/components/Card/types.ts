@@ -17,3 +17,9 @@ export type Props = {
   navigateToWatchlistPreferences: () => void;
   routeToRejectedPose: () => void;
 };
+
+export type FieldData = {
+  name: string;
+  ref: RefObject<FieldRef>;
+  yOffset?: number;
+};

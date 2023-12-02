@@ -26,7 +26,7 @@ import {
 import UnfilledSections from '../UnfilledSections';
 
 import styles from './styles';
-import type { Props, RefMap } from './types';
+import type { FieldData, Props } from './types';
 import type { ExtraProfileSection } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PhotoGallery } from '../Fields/PhotoGallery';
@@ -61,6 +61,10 @@ const Card = ({
   const workFieldRef = useRef<FieldRef>(null);
   const galleryFieldRef = useRef<FieldRef>(null);
   const hometownFieldRef = useRef<FieldRef>(null);
+  const promptsFieldRef = useRef<FieldRef>(null);
+  const languageFieldRef = useRef<FieldRef>(null);
+
+  const [moreSectionsOffset, setMoreSectionsOffset] = useState(0);
 
   const [isDisclaimerModalOpen, setIsDisclaimerModalOpen] = useState(false);
 
@@ -70,6 +74,10 @@ const Card = ({
   const { mutate } = useInitDataMutation();
 
   const { data: user } = useUserDetailsQuery();
+
+  const [fieldsData, setFieldsData] = useState<{ string: FieldData }>(
+    {} as { string: FieldData }
+  );
 
   const scrollViewRef = useRef<Animated.ScrollView>(null);
 
@@ -124,7 +132,7 @@ const Card = ({
     School: schoolFieldRef,
     Shows: bingeListFieldRef,
     Work: workFieldRef,
-  } satisfies RefMap;
+  };
   const onPress = (label: ExtraProfileSection) => {
     const currentRef = refMap[label];
 
@@ -184,6 +192,31 @@ const Card = ({
         break;
       case 'Hometown':
         hometownFieldRef.current?.onAddField();
+        break;
+      case 'Bingelist':
+        navigateToWatchlistPreferences();
+        break;
+      case 'Playlist':
+        navigateToEditArtistPreferences();
+        break;
+      case 'Prompts':
+        promptsFieldRef.current?.onAddField();
+        break;
+      case 'Languages':
+        languageFieldRef.current?.onAddField();
+        break;
+      case 'More':
+        console.log('more', moreSectionsOffset);
+        scrollViewRef.current?.scrollTo({
+          y: moreSectionsOffset,
+          animated: true,
+        });
+        break;
+      case 'Work/College':
+        scrollViewRef.current?.scrollTo({
+          y: fieldsData['Work'].yOffset,
+          animated: true,
+        });
     }
   };
 
@@ -221,17 +254,35 @@ const Card = ({
               <View style={styles.divider} />
               <PronounsField />
               <View style={styles.divider} />
-              <WorkField />
+              <WorkField
+                onLayout={(offset) => {
+                  setFieldsData((prev) => {
+                    return {
+                      ...prev,
+                      Work: {
+                        name: 'Work',
+                        ref: workFieldRef,
+                        yOffset: offset,
+                      },
+                    };
+                  });
+                }}
+              />
               <View style={styles.divider} />
               <SchoolField />
               <View style={styles.divider} />
               <HometownField ref={hometownFieldRef} />
               <View style={styles.divider} />
-              <LanguagesField />
+              <LanguagesField ref={languageFieldRef} />
             </View>
           </View>
           <View style={styles.sectionDivider} />
-          <View style={{ gap: 20 }}>
+          <View
+            style={{ gap: 20 }}
+            onLayout={(e) => {
+              setMoreSectionsOffset(e.nativeEvent.layout.y);
+            }}
+          >
             <StyledText variant="h4">More about me</StyledText>
             <View style={styles.primaryDetailsWrapper}>
               <DatingIntentionField />
@@ -246,7 +297,7 @@ const Card = ({
             </View>
           </View>
           <View style={styles.sectionDivider} />
-          <PromptsField />
+          <PromptsField ref={promptsFieldRef} />
           <View style={styles.sectionDivider} />
           <BingeListField
             ref={bingeListFieldRef}

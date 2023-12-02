@@ -1,4 +1,10 @@
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { Pressable, View } from 'react-native';
 import {
   useBottomSheetInternal,
@@ -21,17 +27,20 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 
-import type { BottomSheetContentProps } from './types';
+import type { BottomSheetContentProps, Props } from './types';
 import type { FieldRef } from '../types';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { colors } from '@foundation';
 
-const WorkField = forwardRef<FieldRef>((_, ref) => {
+const WorkField = forwardRef<FieldRef, Props>((props, ref) => {
+  const { onLayout } = props;
   const { data: workplace = '' } = useUserDetailsQuery({
     select: (userData) => userData.work ?? '',
     notifyOnChangeProps: ['data'],
   });
+
+  const viewRef = useRef<View>(null);
 
   const hasData = workplace.length > 0;
 
@@ -88,8 +97,15 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
     onAddField: () => bottomSheetRef.current?.present(),
   }));
 
+  useEffect(() => {
+    if (viewRef.current)
+      viewRef.current?.measure((_, y) => {
+        onLayout(y);
+      });
+  }, [onLayout]);
+
   return (
-    <>
+    <View ref={viewRef}>
       <BasicDetailsTile field="Work" value={workplace} onPress={onclickEdit} />
       <BottomSheet ref={bottomSheetRef} name="workSheet">
         <BottomSheetContent initialValue={workplace} onSave={updateWork} />
@@ -115,7 +131,7 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
           </Pressable>
         </View>
       </BottomMenuSheet>
-    </>
+    </View>
   );
 });
 

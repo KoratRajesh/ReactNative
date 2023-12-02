@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { View, StyleSheet, Pressable } from 'react-native';
 
 import { Show, StyledText } from '@components';
@@ -8,10 +8,11 @@ import { useUserDetailsQuery } from '@hooks';
 import { BottomSheets, PickPrompt, SinglePrompt } from './components';
 import { BottomSheetsRef } from './types';
 import { Prompt } from '@types';
+import { FieldRef } from '../types';
 
 const MAX_PROMPTS = 2;
 
-const PromptsField = () => {
+const PromptsField = (props, ref) => {
   const bottomSheetsRef = useRef<BottomSheetsRef>(null);
   const [localPrompt, setLocalPrompt] = useState<Prompt>();
   const [index, setIndex] = useState(0);
@@ -44,6 +45,8 @@ const PromptsField = () => {
       />
     );
   });
+
+  useImperativeHandle(ref, () => ({ onAddField: onPressPickPrompt }));
   return (
     <>
       <View style={styles.wrapper}>
@@ -70,7 +73,7 @@ const PromptsField = () => {
   );
 };
 
-export default PromptsField;
+export default forwardRef<FieldRef>(PromptsField);
 
 const styles = StyleSheet.create({
   wrapper: {

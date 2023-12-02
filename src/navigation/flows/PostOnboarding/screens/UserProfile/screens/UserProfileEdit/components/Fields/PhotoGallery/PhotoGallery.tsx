@@ -44,7 +44,7 @@ import {
 
 import { InitData, UserMedia, UserProfile } from '@types';
 import { styles } from './styles';
-import { SubmitProps } from './types';
+import { Props, SubmitProps } from './types';
 import { InvalidPhotoModal, PhotoMenuSheet, PhotoTile } from './Components';
 import SectionHeader from '../../SectionHeader';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -60,7 +60,7 @@ import { FieldRef } from '../types';
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
 type NavigationProp = NavProps['navigation'];
-const PhotoGallery = (props, ref) => {
+const PhotoGallery = (props: Props, ref) => {
   const { mutateAsync } = useUserMediaMutation({});
   useInstagramTokenQuery({});
   const [isLoading, setIsLoading] = useState(false);
@@ -615,4 +615,4 @@ const PhotoGallery = (props, ref) => {
   );
 };
 
-export default forwardRef<FieldRef>(PhotoGallery);
+export default forwardRef<FieldRef, Props>(PhotoGallery);
