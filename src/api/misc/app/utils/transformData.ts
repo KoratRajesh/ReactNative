@@ -92,6 +92,8 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.firstSchmoozedYouShown ?? false,
       schmoozedYouChatroomId:
         rawData.user_app_config.schmoozedYouChatroomId ?? null,
+      showSchmoozedYouIntroduction:
+        rawData.user_app_config.showSchmoozedYouIntroduction ?? false,
       memeFUEShown: rawData.user_app_config.memeFUEShown ?? false,
       adEvents: rawData.user_app_config.adEvents ?? {},
       schmoozedYouIntroductionShown:

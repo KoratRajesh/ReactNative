@@ -4,4 +4,5 @@ export interface Props {
   onSuperVibe: () => void;
   onReportPress?: () => void;
   variant: 'blue' | 'green';
+  fromGuideModal?: boolean;
 }

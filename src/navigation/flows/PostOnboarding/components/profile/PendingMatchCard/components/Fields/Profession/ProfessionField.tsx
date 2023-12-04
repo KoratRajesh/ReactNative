@@ -13,7 +13,7 @@ export const assetMap = {
     blue: require('@images/common/school.webp'),
     green: require('@images/common/schoolGreen.webp'),
   },
-  Languages: {
+  'Languages I know': {
     blue: require('@images/user-profile-edit-screen/language.webp'),
     green: require('@images/match-recommendation-screen/language-green.webp'),
   },
@@ -51,7 +51,7 @@ const ProfessionField = ({ profession, variant }: Props) => {
       </Show>
       <Show when={!!profession.Languages}>
         <Field
-          field="Languages"
+          field="Languages I know"
           value={profession.Languages as string}
           variant={variant}
         />
