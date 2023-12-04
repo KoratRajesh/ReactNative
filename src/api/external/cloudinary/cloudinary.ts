@@ -5,9 +5,8 @@ import { mapImageTypeToPreset } from './utils';
 import { UploadImageAPIOptions } from './types';
 import { InstagramMediaItem } from '@hooks';
 import { getHeaders } from '@api/utils';
-const auth =
-  'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3MDEzMjY4MzcsImV4cCI6MTcxNzM5NzIzNywicHJvdmlkZXJfbWV0YSI6Iis5MTk4Nzg3ODc5ODQiLCJ1c2VyX2lkIjozMTUxNDcsImlzX2FkbWluIjpmYWxzZX0.bH0NO_A-PRbX-8QXYfdU2eaZHHBJH9FNSICSHWCs8tA';
-
+import { StorageKeys, primitiveStorage } from '@storage';
+const auth = primitiveStorage.getString(StorageKeys.AuthToken);
 const CLOUDINARY_CLOUD_NAME: string =
   Constants.expoConfig?.extra?.cloudinaryCloudName;
 const CLOUDINARY_DOMAIN: string = Constants.expoConfig?.extra?.cloudinaryDomain;

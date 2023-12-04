@@ -31,6 +31,7 @@ import { useCameraPermission } from 'react-native-vision-camera';
 import styles from './styles';
 import { Props } from './types';
 import { getHeaders } from '@api/utils';
+import { StorageKeys, primitiveStorage } from '@storage';
 
 const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   const navigateToPreviousScreen = () => {
@@ -123,8 +124,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       });
       console.log({ data });
       setLoading(false);
-      const auth =
-        'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3MDEzMjY4MzcsImV4cCI6MTcxNzM5NzIzNywicHJvdmlkZXJfbWV0YSI6Iis5MTk4Nzg3ODc5ODQiLCJ1c2VyX2lkIjozMTUxNDcsImlzX2FkbWluIjpmYWxzZX0.bH0NO_A-PRbX-8QXYfdU2eaZHHBJH9FNSICSHWCs8tA';
+      const auth = primitiveStorage.getString(StorageKeys.AuthToken);
 
       const res = await fetch(
         'https://drogon.schmooze.tech/v2/users/pose-challenge-ms',
