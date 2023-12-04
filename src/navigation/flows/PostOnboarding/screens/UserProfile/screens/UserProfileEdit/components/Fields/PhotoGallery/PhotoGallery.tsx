@@ -39,7 +39,7 @@ import {
 import { InitData, UserMedia, UserProfile } from '@types';
 import { styles } from './styles';
 import { SubmitProps } from './types';
-import { InvalidPhotoModal, PhotoMenuSheet, PhotoTile } from './Components';
+import { InvalidPhotoModal, PhotoMenuSheet, PhotoTile } from './components';
 import SectionHeader from '../../SectionHeader';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCameraPermission } from 'react-native-vision-camera';
