@@ -163,6 +163,8 @@ const PostOnboardingFlow = () => {
   const navigationCheckedforSchmoozedYou = useRef<boolean>(false);
   const showPaymentModalFromBackground = useRef<boolean>(false);
   const { refetch, data: user } = useUserDetailsQuery();
+  const [openReferralAfterTimeout, setOpenReferralAfterTimeout] =
+    useState(false);
 
   const [isReferralModalVisible, setIsReferralModalVisible] = useState({
     title: '',
@@ -569,9 +571,6 @@ const PostOnboardingFlow = () => {
     const userId = user?.userId ?? 0;
     if (userId === 0) return;
 
-    /* When other interventions are shifted to firestore, move this check to referral specific block. For now, just because we have only referral, we are declaring it here so that we don't query our firebase datastore unnecessarily
-     */
-
     const query = firestore()
       .collection('user_interventions')
       .doc(userId.toString())
@@ -590,9 +589,14 @@ const PostOnboardingFlow = () => {
                 setIsReferralModalVisible((prev) => ({
                   ...prev,
                   body: interventionData.modal_meta.body_1,
-                  showModal: interventionData.modal_meta.show_modal,
+                  showModal: chatroomCreatedData.showModal
+                    ? false
+                    : interventionData.modal_meta.show_modal,
                   title: interventionData.modal_meta.title,
                 }));
+                if (chatroomCreatedData.showModal) {
+                  setOpenReferralAfterTimeout(true);
+                }
                 AnalyticsManager.logEvent({
                   eventType: EventEnum.InviteFriendsPopup,
                   eventName: 'Appeared',
@@ -1344,6 +1348,15 @@ const PostOnboardingFlow = () => {
                 multiplePhotos: [],
               };
             });
+            if (openReferralAfterTimeout) {
+              setOpenReferralAfterTimeout(false);
+              setTimeout(() => {
+                setIsReferralModalVisible((prev) => ({
+                  ...prev,
+                  showModal: true,
+                }));
+              }, 1000);
+            }
           }}
         />
       </Modal>

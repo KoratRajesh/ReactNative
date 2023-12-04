@@ -518,7 +518,7 @@ const PhotoGallery = () => {
       eventName: 'Set as Main Button',
     });
     menuSheetRef.current?.dismiss();
-    const photos = userMedia;
+    const photos = [...userMedia];
     const fromIndex = photos.findIndex(
       (item) => item.photoUrl === selectedPhoto?.cloudinary
     );
@@ -526,9 +526,6 @@ const PhotoGallery = () => {
     const approveSwap = ['APPROVED', 'UNDER_REVIEW', 'PARTIAL_HUMAN_FACE'];
     if (!approveSwap.includes(humanFaceReviewState)) {
       setInvalidPhotoModalVisible(true);
-      setTimeout(() => {
-        // setInvalidPhotoModalVisible(false);
-      }, 200);
       return;
     }
     setIsRearranging(true);
@@ -536,7 +533,6 @@ const PhotoGallery = () => {
     const rearrangedArray = rearrangeArrayItems(photos, fromIndex, toIndex);
     const res = await mutateAsync({ userMedia: rearrangedArray });
     await postUpdateTask(res);
-    setSelectedPhotos(rearrangedArray);
     setIsRearranging(false);
   };
 

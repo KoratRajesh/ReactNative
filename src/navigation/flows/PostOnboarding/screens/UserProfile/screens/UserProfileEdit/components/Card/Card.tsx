@@ -126,12 +126,6 @@ const Card = ({
           eventName: 'Edit Playlist Button',
         });
         break;
-      case 'PROMPT':
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.EditProfile,
-          eventName: 'Edit Prompt Button',
-        });
-        break;
       case 'SHOWS':
         AnalyticsManager.logEvent({
           eventType: EventEnum.EditProfile,
