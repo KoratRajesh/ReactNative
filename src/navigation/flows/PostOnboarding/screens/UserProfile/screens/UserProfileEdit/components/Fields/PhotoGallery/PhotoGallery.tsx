@@ -525,6 +525,7 @@ const PhotoGallery = () => {
         />
         <View style={styles.innerWrapper}>
           <PhotoTile
+            isLoading={isLoading || isRearranging}
             selectedPhotos={selectedPhotos}
             updatePhoto={onPressEditButton}
             onPressPlusBotton={onPressPlusButton}
