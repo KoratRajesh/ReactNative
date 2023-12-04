@@ -22,6 +22,7 @@ const uploadUserMedia = async ({
         pose_challenge_state: 'NA' | 'UNDER_REVIEW' | 'VERIFIED' | 'REJECTED';
         url: string;
       };
+      old_order_state: 'REINSTATED' | 'DEFAULT';
       verification_state:
         | 'NA'
         | 'UNDER_REVIEW'

@@ -214,32 +214,6 @@ const PhotoGallery = () => {
           setTimeout(() => {
             onSubmit({ isUpdate: false });
           }, 1000);
-          // addPhoto({
-          //   local: photos[0],
-          //   status: 'loading',
-          //   uuid,
-          // });
-
-          // // Upload image to cloudinary.
-          // try {
-          //   const data = await uploadImageToCloudinary({
-          //     type: 'USER_PIC',
-          //     base64: ``,
-          //     filePath: photos[0],
-          //   });
-
-          //   if (!data) return;
-          //   addPhoto({
-          //     local: photos[0],
-          //     status: 'success',
-          //     cloudinary: data.url,
-          //     publicId: data.publicId,
-          //     uuid,
-          //   });
-          //   onSubmit({ isUpdate: false });
-          // } catch (error) {
-          //   addPhoto({ local: '', status: 'failure', uuid });
-          // }
         },
       });
     }
@@ -532,6 +506,12 @@ const PhotoGallery = () => {
     const toIndex = 0;
     const rearrangedArray = rearrangeArrayItems(photos, fromIndex, toIndex);
     const res = await mutateAsync({ userMedia: rearrangedArray });
+    if (res.data.old_order_state == 'REINSTATED') {
+      setIsRearranging(false);
+      setTimeout(() => {
+        setInvalidPhotoModalVisible(true);
+      }, 100);
+    }
     await postUpdateTask(res);
     setIsRearranging(false);
   };
