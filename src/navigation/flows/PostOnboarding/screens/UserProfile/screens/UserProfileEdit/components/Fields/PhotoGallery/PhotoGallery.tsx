@@ -543,7 +543,6 @@ const PhotoGallery = (props: Props, ref) => {
     setSelectedPhotos(rearrangedArray);
     setIsRearranging(false);
   };
-  console.log({ isRearranging });
 
   return (
     <View>

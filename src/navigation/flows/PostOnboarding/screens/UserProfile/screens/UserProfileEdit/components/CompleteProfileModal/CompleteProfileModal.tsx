@@ -1,6 +1,7 @@
 import { ArrowIcon, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
+import { HeaderProfileButton } from '@navigation/flows/PostOnboarding/screens/Home/components';
 import { convertBase100ToHex } from '@utils';
 import { Dimensions, ScrollView } from 'react-native';
 import { Pressable, View } from 'react-native';
@@ -29,7 +30,11 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
       name: 'Verification',
     });
   }
-  if (profile?.work?.length == 0 && profile.school?.length === 0) {
+  console.log(profile?.work, profile?.school);
+  if (
+    (profile?.work?.length ?? 0) === 0 &&
+    (profile?.school?.length ?? 0) === 0
+  ) {
     profileFields.push({
       title: 'Add work/college',
       type: 'ADD',
@@ -37,7 +42,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
     });
   }
 
-  if (profile?.hometown?.length == 0) {
+  if (profile?.hometown?.length ?? 0 == 0) {
     profileFields.push({
       title: 'Hometown',
       type: 'ADD',
@@ -45,7 +50,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
     });
   }
 
-  if (profile?.languages?.length == 0) {
+  if (profile?.languages?.length ?? 0 === 0) {
     profileFields.push({
       title: 'Languages',
       type: 'ADD',
@@ -132,12 +137,18 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
         }}
       >
         <View style={styles.wrapper}>
+          <FastImage
+            source={require('@images/user-profile-edit-screen/compliment-bolt.webp')}
+            style={{
+              position: 'absolute',
+              top: 0,
+              right: 0,
+              height: 50,
+              width: 38,
+            }}
+          />
           <Show when={!!profile?.userMedia}>
-            <FastImage
-              resizeMode="cover"
-              source={{ uri: profile?.userMedia?.[0]?.photoUrl ?? '' }}
-              style={styles.avatar}
-            />
+            <HeaderProfileButton />
           </Show>
           <View
             style={{

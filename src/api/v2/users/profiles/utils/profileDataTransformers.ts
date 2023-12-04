@@ -146,6 +146,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     },
     humanFaceReviewState: data.human_face_review_state,
     isInstagramLinked: data.is_instagram_linked,
+    receivedProfileCompletionReward: data.received_profile_completion_reward,
   };
 };
 

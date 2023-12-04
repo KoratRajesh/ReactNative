@@ -98,11 +98,14 @@ const WorkField = forwardRef<FieldRef, Props>((props, ref) => {
   }));
 
   useEffect(() => {
-    if (viewRef.current)
-      viewRef.current?.measure((_, y) => {
-        onLayout(y);
-      });
-  }, [onLayout]);
+    setTimeout(() => {
+      if (viewRef.current)
+        viewRef.current?.measure((_, y, __, ___, ____, pageY) => {
+          onLayout(pageY - y);
+        });
+    }, 1000);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <View ref={viewRef}>

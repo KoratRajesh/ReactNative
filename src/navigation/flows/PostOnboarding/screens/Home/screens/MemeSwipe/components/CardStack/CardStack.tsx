@@ -12,6 +12,7 @@ import type { MemeSwipeableItem } from '@types';
 import type { MemeSwipeAction } from '../../types';
 import LastMemeCard from '../LastMemeCard';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { CompleteProfileCard } from '../CompleteProfileCard';
 const memeExhaustBucketList = [
   'exhaustion_prompt_for_purchase',
   // 'two_x_memes_activated',
@@ -73,6 +74,9 @@ const CardStack = ({
             variant={itemData.bucket}
           />
         );
+        break;
+      case 'profile_completion_reward':
+        renderedCard = <CompleteProfileCard />;
         break;
       default:
         renderedCard = (

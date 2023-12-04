@@ -3,6 +3,7 @@ import styles from './styles';
 import FastImage from 'react-native-fast-image';
 import { useUserDetailsQuery } from '@hooks';
 import { Show, StyledText } from '@components';
+import { HeaderProfileButton } from '@navigation/flows/PostOnboarding/screens/Home/components';
 
 const FreePremiumCard = () => {
   const { data: userMedia } = useUserDetailsQuery({
@@ -12,11 +13,7 @@ const FreePremiumCard = () => {
   return (
     <View style={styles.wrapper}>
       <Show when={!!userMedia}>
-        <FastImage
-          resizeMode="cover"
-          source={{ uri: userMedia?.[0]?.photoUrl ?? '' }}
-          style={styles.avatar}
-        />
+        <HeaderProfileButton />
       </Show>
       <View>
         <StyledText variant="b2-b">Get FREE Compliments</StyledText>
@@ -24,6 +21,16 @@ const FreePremiumCard = () => {
           Complete and Verify your profile
         </StyledText>
       </View>
+      <FastImage
+        source={require('@images/user-profile-edit-screen/compliment-bolt.webp')}
+        style={{
+          position: 'absolute',
+          top: 0,
+          right: 0,
+          height: 50,
+          width: 38,
+        }}
+      />
     </View>
   );
 };

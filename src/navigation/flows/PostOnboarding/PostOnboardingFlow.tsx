@@ -579,7 +579,17 @@ const PostOnboardingFlow = () => {
       for (const docChange of querySnapshot.docChanges()) {
         if (docChange.type === 'added' || docChange.type === 'modified') {
           const interventionData = docChange.doc.data() as Intervention;
-          if (interventionData.type === 'REFERRAL') {
+          if (interventionData.type === 'PROFILE_COMPLETION') {
+            const { api_type, fetch_api } = interventionData.api_fetch_meta;
+            fetchApiFromIntervention({ api_type, fetch_api });
+            setPaymentSuccessData({
+              body: interventionData.modal_meta.body_1,
+              item_type: interventionData.subtype as ItemType,
+              showModal: interventionData.modal_meta.show_modal,
+              title: interventionData.modal_meta.title,
+              body2: interventionData.modal_meta.body_2 ?? undefined,
+            });
+          } else if (interventionData.type === 'REFERRAL') {
             const { api_type, fetch_api } = interventionData.api_fetch_meta;
             switch (interventionData.subtype) {
               case 'REFERRER_USERS_JOINED':

@@ -45,12 +45,14 @@ import { UserProfile } from '@types';
 import FreePremiumCard from '../FreePremiumCard';
 import { ProfileVerificationDisclaimer } from '../ProfileVerificationDisclaimer';
 import { CompleteProfileModal } from '../CompleteProfileModal';
+import { colors } from '@foundation';
 
 const Card = ({
   routeToProfileVerification,
   navigateToEditArtistPreferences,
   navigateToWatchlistPreferences,
   routeToRejectedPose,
+  openProfileCompleteModal,
 }: Props) => {
   const bingeListFieldRef = useRef<FieldRef>(null);
   const memesFieldRef = useRef<FieldRef>(null);
@@ -63,6 +65,8 @@ const Card = ({
   const hometownFieldRef = useRef<FieldRef>(null);
   const promptsFieldRef = useRef<FieldRef>(null);
   const languageFieldRef = useRef<FieldRef>(null);
+
+  const [highlightMoreSection, setHighlightMoreSection] = useState(false);
 
   const [moreSectionsOffset, setMoreSectionsOffset] = useState(0);
 
@@ -87,6 +91,14 @@ const Card = ({
     useState(false);
 
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    console.log('effect');
+    if (openProfileCompleteModal) {
+      console.log('effect');
+      onPressFreeCompliments();
+    }
+  }, [openProfileCompleteModal]);
 
   useEffect(() => {
     if (user?.verificationState === 'OLD_PROFILE_PHOTO_REINSTATED') {
@@ -211,6 +223,13 @@ const Card = ({
           y: moreSectionsOffset,
           animated: true,
         });
+        setTimeout(() => {
+          setHighlightMoreSection(true);
+        }, 500);
+        setTimeout(() => {
+          setHighlightMoreSection(false);
+        }, 1500);
+
         break;
       case 'Work/College':
         scrollViewRef.current?.scrollTo({
@@ -229,9 +248,16 @@ const Card = ({
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.formWrapper}>
-          <Pressable onPress={onPressFreeCompliments}>
-            <FreePremiumCard />
-          </Pressable>
+          <Show
+            when={
+              (user?.profileCompletionPercentage ?? 0) < 100 &&
+              !user?.receivedProfileCompletionReward
+            }
+          >
+            <Pressable onPress={onPressFreeCompliments}>
+              <FreePremiumCard />
+            </Pressable>
+          </Show>
           <PhotoGallery ref={galleryFieldRef} />
           <Show
             when={['APPROVED', 'UNDER_REVIEW', 'CHALLENGED'].includes(
@@ -284,7 +310,14 @@ const Card = ({
             }}
           >
             <StyledText variant="h4">More about me</StyledText>
-            <View style={styles.primaryDetailsWrapper}>
+            <View
+              style={[
+                styles.primaryDetailsWrapper,
+                highlightMoreSection
+                  ? { borderColor: colors.cinnabarRed, borderWidth: 1.2 }
+                  : {},
+              ]}
+            >
               <DatingIntentionField />
               <View style={styles.divider} />
               <ReligionField />

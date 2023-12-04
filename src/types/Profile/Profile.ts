@@ -85,6 +85,7 @@ interface UserProfile extends BaseProfile {
   hasAnySuccessfulProfileVerification: boolean;
   city: string;
   state: string;
+  receivedProfileCompletionReward: boolean;
   poseChallengeLog: {
     url: string;
     poseChallengeState: 'REJECTED' | 'NA' | 'UNDER_REVIEW' | 'VERIFIED';
