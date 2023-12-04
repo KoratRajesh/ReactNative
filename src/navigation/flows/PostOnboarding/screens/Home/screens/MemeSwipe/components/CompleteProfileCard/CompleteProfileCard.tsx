@@ -78,7 +78,7 @@ const CompleteProfileCard = () => {
           </View>
         </View>
         <StyledText variant="h3">
-          {data?.firstName},{getAge(data!.dob)}
+          {data?.firstName}, {getAge(data!.dob)}
         </StyledText>
         <StyledText
           style={{
