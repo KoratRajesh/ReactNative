@@ -7,7 +7,7 @@ import Reanimated, {
 } from 'react-native-reanimated';
 import { ScrollView } from 'react-native-gesture-handler';
 
-import { CardContent, Fab, GuideModal } from './components';
+import { CardContent, Fab } from './components';
 import * as Haptics from 'expo-haptics';
 import { FloatingButton, ScrollIndicator, Show } from '@components';
 
@@ -42,7 +42,7 @@ const PendingMatchCard = ({
   const [showRive, setShowRive] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [showGuide, setShowGuide] = useState(false);
+  // const [showGuide, setShowGuide] = useState(false);
 
   const [type, setType] = useState<
     'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
@@ -101,12 +101,12 @@ const PendingMatchCard = ({
         scrollRef.current?.scrollTo({ y: stopOffset, animated: false });
       }
       const isVisible = percent < 85;
-      if (!isVisible) {
-        if (config && !config.showSchmoozedYouIntroduction) {
-          setShowGuide(true);
-          mutateAsync({ showSchmoozedYouIntroduction: true });
-        }
-      }
+      // if (!isVisible) {
+      //   if (config && !config.showSchmoozedYouIntroduction) {
+      //     setShowGuide(true);
+      //     mutateAsync({ showSchmoozedYouIntroduction: true });
+      //   }
+      // }
       floatingButtonOpacity.value = withTiming(isVisible ? 1 : 0, {
         duration: 100,
       });
@@ -223,9 +223,9 @@ const PendingMatchCard = ({
     setIsModalVisible(false);
   };
 
-  const onPressGuideModal = () => {
-    setShowGuide(false);
-  };
+  // const onPressGuideModal = () => {
+  //   setShowGuide(false);
+  // };
 
   useEffect(() => {
     if (!!type && !!invoiceTitle) {
@@ -318,7 +318,7 @@ const PendingMatchCard = ({
           </Modal>
         </LinearGradient>
       </Reanimated.View>
-      <Modal transparent visible={showGuide}>
+      {/* <Modal transparent visible={showGuide}>
         <GuideModal
           schmoozeMatch={() => schmoozeMatch(false)}
           snoozeMatch={() => snoozeMatch(false)}
@@ -326,7 +326,7 @@ const PendingMatchCard = ({
           onPress={onPressGuideModal}
           onReportPress={onReportPress}
         />
-      </Modal>
+      </Modal> */}
     </>
   );
 };
