@@ -7,6 +7,10 @@ export type HumanFaceReviewState =
   | 'NO_HUMAN_FACE'
   | 'REJECTED';
 
+export enum MsUploadSources {
+  pose_verification = 'pose_verification',
+}
+
 type UserMedia = {
   mediaType: string; // remove it
   photoUrl: string;
