@@ -1,10 +1,4 @@
-import {
-  forwardRef,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from 'react';
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import {
   useBottomSheetInternal,
@@ -27,20 +21,17 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 
-import type { BottomSheetContentProps, Props } from './types';
+import type { BottomSheetContentProps } from './types';
 import type { FieldRef } from '../types';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { colors } from '@foundation';
 
-const WorkField = forwardRef<FieldRef, Props>((props, ref) => {
-  const { onLayout } = props;
+const WorkField = forwardRef<FieldRef>((props, ref) => {
   const { data: workplace = '' } = useUserDetailsQuery({
     select: (userData) => userData.work ?? '',
     notifyOnChangeProps: ['data'],
   });
-
-  const viewRef = useRef<View>(null);
 
   const hasData = workplace.length > 0;
 
@@ -97,18 +88,8 @@ const WorkField = forwardRef<FieldRef, Props>((props, ref) => {
     onAddField: () => bottomSheetRef.current?.present(),
   }));
 
-  useEffect(() => {
-    setTimeout(() => {
-      if (viewRef.current)
-        viewRef.current?.measure((_, y, __, ___, ____, pageY) => {
-          onLayout(pageY - y);
-        });
-    }, 1000);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   return (
-    <View ref={viewRef}>
+    <View collapsable={false}>
       <BasicDetailsTile field="Work" value={workplace} onPress={onclickEdit} />
       <BottomSheet ref={bottomSheetRef} name="workSheet">
         <BottomSheetContent initialValue={workplace} onSave={updateWork} />

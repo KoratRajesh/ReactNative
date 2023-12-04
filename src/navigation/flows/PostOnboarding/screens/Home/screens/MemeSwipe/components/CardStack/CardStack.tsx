@@ -75,7 +75,7 @@ const CardStack = ({
           />
         );
         break;
-      case 'profile_completion_reward':
+      case 'promote_profile_completion':
         renderedCard = <CompleteProfileCard />;
         break;
       default:

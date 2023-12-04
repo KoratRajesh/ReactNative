@@ -26,7 +26,7 @@ import {
 import UnfilledSections from '../UnfilledSections';
 
 import styles from './styles';
-import type { FieldData, Props } from './types';
+import type { Props } from './types';
 import type { ExtraProfileSection } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PhotoGallery } from '../Fields/PhotoGallery';
@@ -69,6 +69,7 @@ const Card = ({
   const [highlightMoreSection, setHighlightMoreSection] = useState(false);
 
   const [moreSectionsOffset, setMoreSectionsOffset] = useState(0);
+  const [workOffset, setWorkOffset] = useState(0);
 
   const [isDisclaimerModalOpen, setIsDisclaimerModalOpen] = useState(false);
 
@@ -78,10 +79,6 @@ const Card = ({
   const { mutate } = useInitDataMutation();
 
   const { data: user } = useUserDetailsQuery();
-
-  const [fieldsData, setFieldsData] = useState<{ string: FieldData }>(
-    {} as { string: FieldData }
-  );
 
   const scrollViewRef = useRef<Animated.ScrollView>(null);
 
@@ -93,9 +90,7 @@ const Card = ({
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    console.log('effect');
     if (openProfileCompleteModal) {
-      console.log('effect');
       onPressFreeCompliments();
     }
   }, [openProfileCompleteModal]);
@@ -218,7 +213,6 @@ const Card = ({
         languageFieldRef.current?.onAddField();
         break;
       case 'More':
-        console.log('more', moreSectionsOffset);
         scrollViewRef.current?.scrollTo({
           y: moreSectionsOffset,
           animated: true,
@@ -233,7 +227,7 @@ const Card = ({
         break;
       case 'Work/College':
         scrollViewRef.current?.scrollTo({
-          y: fieldsData['Work'].yOffset,
+          y: workOffset + 200,
           animated: true,
         });
     }
@@ -271,7 +265,12 @@ const Card = ({
             />
           </Show>
           <View style={styles.sectionDivider} />
-          <View style={{ gap: 20 }}>
+          <View
+            style={{ gap: 20 }}
+            onLayout={(e) => {
+              setWorkOffset(e.nativeEvent.layout.y);
+            }}
+          >
             <StyledText variant="h4">Basic details</StyledText>
             <View style={styles.primaryDetailsWrapper}>
               <NameField />
@@ -280,20 +279,7 @@ const Card = ({
               <View style={styles.divider} />
               <PronounsField />
               <View style={styles.divider} />
-              <WorkField
-                onLayout={(offset) => {
-                  setFieldsData((prev) => {
-                    return {
-                      ...prev,
-                      Work: {
-                        name: 'Work',
-                        ref: workFieldRef,
-                        yOffset: offset,
-                      },
-                    };
-                  });
-                }}
-              />
+              <WorkField />
               <View style={styles.divider} />
               <SchoolField />
               <View style={styles.divider} />

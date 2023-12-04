@@ -30,7 +30,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
       name: 'Verification',
     });
   }
-  console.log(profile?.work, profile?.school);
+
   if (
     (profile?.work?.length ?? 0) === 0 &&
     (profile?.school?.length ?? 0) === 0
@@ -166,7 +166,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
             </StyledText>
           </View>
         </View>
-        <ScrollView>
+        <ScrollView bounces={false}>
           {profileFields.map((item) => {
             return (
               <Pressable
