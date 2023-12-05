@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import firestore from '@react-native-firebase/firestore';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -199,7 +199,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
           </Show>
         </View>
 
-        <Pressable style={styles.csButton} onPress={navigateToCSChatRoom}>
+        <View style={styles.csButton}>
           <BaseButton
             label="Help"
             size="sm"
@@ -212,6 +212,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
                 }}
               />
             }
+            onPress={navigateToCSChatRoom}
           />
           <Show when={isUnread}>
             <View
@@ -228,7 +229,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
               }}
             />
           </Show>
-        </Pressable>
+        </View>
       </View>
     </View>
   );
