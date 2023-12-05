@@ -1,10 +1,11 @@
 interface Args {
   authToken?: string;
+  media?: boolean;
 }
 
-const getHeaders = ({ authToken }: Args = {}) => {
+const getHeaders = ({ authToken, media }: Args = {}) => {
   const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
+    'Content-Type': !media ? 'application/json' : 'multipart/form-data',
   };
 
   if (authToken) {
