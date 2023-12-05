@@ -82,7 +82,7 @@ const ViewProfileSheet = () => {
         </PaddedWrapper>
         <Show
           when={
-            !!profession.Work || !!profession.College || !profession.Languages
+            !!profession.Work || !!profession.College || !!profession.Languages
           }
         >
           <PaddedWrapper>
