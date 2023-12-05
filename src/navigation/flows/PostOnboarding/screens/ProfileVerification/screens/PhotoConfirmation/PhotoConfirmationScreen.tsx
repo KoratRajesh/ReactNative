@@ -130,9 +130,12 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
         filePath: photoPath,
         uploadToMsServer,
       });
+      const uploadedFromMediaServer = data.uploadedFrom == 'media-server';
       AnalyticsManager.logEvent({
         eventType: EventEnum.VerificationScreen,
-        eventName: 'Pic Uploaded - Cloudinary',
+        eventName: `Pic Uploaded - ${
+          uploadedFromMediaServer ? 'Media-server' : 'Cloudinary'
+        }`,
       });
       const response = await mutateAsync({
         upload_id: data.upload_id ?? '',
