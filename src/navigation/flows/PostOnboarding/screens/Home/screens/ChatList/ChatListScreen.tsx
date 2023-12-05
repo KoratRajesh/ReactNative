@@ -8,7 +8,13 @@ import { FriendsTab, MatchesTab } from './tabs';
 
 import { TabBar } from './components';
 import { HeaderProfileButton } from '../../components';
-import { ArchiveIcon, TopNavIconButton, Show, OutlinedText } from '@components';
+import {
+  ArchiveIcon,
+  TopNavIconButton,
+  Show,
+  OutlinedText,
+  BaseButton,
+} from '@components';
 
 import styles from './styles';
 import { borderRadii, colors, dimensions } from '@foundation';
@@ -194,10 +200,18 @@ const ChatListScreen = ({ navigation, route }: Props) => {
         </View>
 
         <Pressable style={styles.csButton} onPress={navigateToCSChatRoom}>
-          <FastImage
-            resizeMode="contain"
-            source={require('@images/common/schmooze-boo-button.webp')}
-            style={styles.csButtonImage}
+          <BaseButton
+            label="Help"
+            size="sm"
+            icon={
+              <FastImage
+                source={require('@images/chat-list-screen/help-icon.webp')}
+                style={{
+                  height: 16,
+                  width: 16,
+                }}
+              />
+            }
           />
           <Show when={isUnread}>
             <View
@@ -209,8 +223,8 @@ const ChatListScreen = ({ navigation, route }: Props) => {
                 height: dimensions[3],
                 width: dimensions[3],
                 borderRadius: borderRadii['full'],
-                top: dimensions[0],
-                right: dimensions[0],
+                top: -dimensions[1],
+                right: dimensions[1],
               }}
             />
           </Show>
