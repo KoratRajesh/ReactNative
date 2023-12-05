@@ -59,7 +59,7 @@ const HeaderProfileButton = ({ onPress }: Props) => {
           <Pressable
             style={{
               position: 'absolute',
-              bottom: 2,
+              bottom: 1,
               left: 0,
             }}
             onPress={onPress}

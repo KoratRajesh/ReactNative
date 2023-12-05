@@ -108,6 +108,7 @@ const transformInitData = (rawData: Init_Raw) => {
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,
     matchUserCount: rawData.match_user_count ?? '50k+',
     isCustomMediaPickerEnabled: rawData.is_custom_media_picker_enabled ?? false,
+    showCompleteProfileCard: rawData.show_complete_profile_card ?? false,
   };
   return transformedData;
 };

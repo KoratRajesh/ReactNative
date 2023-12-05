@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { forwardRef, useImperativeHandle, useRef } from 'react';
 import Toast from 'react-native-toast-message';
 
 import {
@@ -18,8 +18,9 @@ import {
   saveButtonAnalyticsFn,
   updateButtonAnalyticsFn,
 } from '../utils';
+import { FieldRef } from '../types';
 const field = 'Languages';
-const LanguageField = () => {
+const LanguageField = (props, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
   const { data } = useUserDetailsQuery();
@@ -65,6 +66,7 @@ const LanguageField = () => {
     onSave([]);
     deleteButtonAnalyticsFn(field);
   };
+  useImperativeHandle(ref, () => ({ onAddField: onPressTile }));
   return (
     <>
       <BasicDetailsTile
@@ -94,4 +96,4 @@ const LanguageField = () => {
   );
 };
 
-export default LanguageField;
+export default forwardRef<FieldRef>(LanguageField);
