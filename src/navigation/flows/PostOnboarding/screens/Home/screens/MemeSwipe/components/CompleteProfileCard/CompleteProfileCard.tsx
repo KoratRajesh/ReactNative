@@ -1,6 +1,7 @@
 import { BaseButton, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { ProfileProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components/Avatar';
 import { useNavigation } from '@react-navigation/native';
 import { getAge } from '@utils';
@@ -24,6 +25,10 @@ const CompleteProfileCard = () => {
   const navigation = useNavigation<NavigationProp>();
 
   const onPressButton = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FeedScreen,
+      eventName: 'Update Profile CTA',
+    });
     navigation.navigate('UserProfile', {
       screen: 'UserProfileEdit',
       params: {

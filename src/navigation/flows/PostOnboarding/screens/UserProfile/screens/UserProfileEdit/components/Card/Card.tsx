@@ -73,9 +73,7 @@ const Card = ({
 
   const [isDisclaimerModalOpen, setIsDisclaimerModalOpen] = useState(false);
 
-  const { data: config } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-  });
+  const { data: config } = useFetchInitData({});
   const { mutate } = useInitDataMutation();
 
   const { data: user } = useUserDetailsQuery();
@@ -166,6 +164,10 @@ const Card = ({
     currentRef.current?.onAddField();
   };
   const onPressFreeCompliments = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'Complete Profile Card',
+    });
     setShowProfileCompleteModal(true);
   };
 
@@ -176,7 +178,7 @@ const Card = ({
   const onPressVerificationTile = () => {
     if (user?.hasAnySuccessfulProfileVerification) {
       setShowRejectedModal(true);
-    } else if (!!config && !config.verificationDisclaimerShown) {
+    } else if (!!config && !config.userAppConfig.verificationDisclaimerShown) {
       setIsDisclaimerModalOpen(true);
       mutate({ verificationDisclaimerShown: true });
     } else if (user?.verificationState === 'REJECTED__POSE_NOT_MATCH') {
@@ -245,7 +247,8 @@ const Card = ({
           <Show
             when={
               (user?.profileCompletionPercentage ?? 0) < 100 &&
-              !user?.receivedProfileCompletionReward
+              !user?.receivedProfileCompletionReward &&
+              (config?.showCompleteProfileCard ?? false)
             }
           >
             <Pressable onPress={onPressFreeCompliments}>
