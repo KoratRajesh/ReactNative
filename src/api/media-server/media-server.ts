@@ -58,12 +58,6 @@ export const uploadImageToServer = async ({
       serverUrl
     );
 
-    // Log the server response
-    console.log(
-      `${uploadToMsServer ? 'media' : 'cloudinary'} server response`,
-      response
-    );
-
     // Return the upload ID and URL metadata
     return {
       upload_id: uploadToMsServer ? response.upload_id : response.public_id,
@@ -84,8 +78,6 @@ export const uploadImageToServer = async ({
           body: formData,
         });
         const response = await cloudinaryResponse.json();
-        // Log the Cloudinary server response
-        console.log('cloudinary server response', cloudinaryResponse);
         // Return the upload ID and URL metadata
         return {
           upload_id: response?.public_id,
