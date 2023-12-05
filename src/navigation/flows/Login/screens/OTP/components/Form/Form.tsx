@@ -68,20 +68,33 @@ const Form = ({ phoneNumber }: Props) => {
         }
       }
     } catch (error) {
-      const errorMessage =
-        JSON.parse(error.message).error.error_reason ??
-        'Failed! Please try again';
+      try {
+        const errorMessage =
+          JSON.parse(error.message).error.error_reason ??
+          'Failed! Please try again';
 
-      setSigningInData((oldData) => ({
-        ...oldData,
-        errorMessage,
-      }));
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Logger.error({
-        error: new Error('Failed to sign-in with OTP', {
-          cause: error,
-        }),
-      });
+        setSigningInData((oldData) => ({
+          ...oldData,
+          errorMessage,
+        }));
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+        Logger.error({
+          error: new Error('Failed to sign-in with OTP', {
+            cause: error,
+          }),
+        });
+      } catch (e) {
+        setSigningInData((oldData) => ({
+          ...oldData,
+          errorMessage: error.message,
+        }));
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+        Logger.error({
+          error: new Error('Failed to sign-in with OTP', {
+            cause: error,
+          }),
+        });
+      }
     } finally {
       setSigningInData((oldData) => ({ ...oldData, isSigningIn: false }));
     }
@@ -135,12 +148,19 @@ const Form = ({ phoneNumber }: Props) => {
           isInvalid={!!signingInData.errorMessage}
           length={OTP_LENGTH}
           value={otp}
-          onChangeText={setOtp}
+          onChangeText={(val) => {
+            setOtp(val);
+            setSigningInData((oldData) => ({ ...oldData, errorMessage: null }));
+          }}
           onSubmitEditing={() => {
             verifyOTPAndSignIn();
           }}
         />
-        <ResendOTPField countryCode={countryCode} phoneNumber={phoneNumber} />
+        <ResendOTPField
+          countryCode={countryCode}
+          isFirebase={confirmationValue ? true : false}
+          phoneNumber={phoneNumber}
+        />
       </View>
       <BaseButton
         isDisabled={otp.length !== OTP_LENGTH || signingInData.isSigningIn}

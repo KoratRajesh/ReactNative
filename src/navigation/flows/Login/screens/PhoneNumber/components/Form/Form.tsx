@@ -43,8 +43,10 @@ const Form = ({ onSubmit }: Props) => {
         setSigningInData((oldData) => ({ ...oldData, isSavingNumber: true }));
         if (countryCode === '+91') {
           const result = await sendCustomOtp('+91' + number, 0);
-          if (!result.data.send_otp_via_firebase) onSubmit(number);
-          else if (result.data.send_otp_via_firebase) {
+          if (!result.data.send_otp_via_firebase) {
+            setOtpConfirmation(null);
+            onSubmit(number);
+          } else if (result.data.send_otp_via_firebase) {
             const confirmation = await sendFirebaseOtp({
               number,
               countryCode: countryCode,
@@ -64,22 +66,37 @@ const Form = ({ onSubmit }: Props) => {
           onSubmit(number);
         }
       } catch (error) {
-        const errorMessage =
-          JSON.parse(error.message).error.error_reason ??
-          'Failed! Please try again';
+        try {
+          const errorMessage =
+            JSON.parse(error.message).error.error_reason ??
+            'Failed! Please try again';
 
-        setSigningInData((oldData) => ({
-          ...oldData,
-          errorMessage: errorMessage,
-        }));
-        Logger.error({
-          error: new Error(
-            `Failed to send OTP to number ${countryCode}-${number}`,
-            {
-              cause: error,
-            }
-          ),
-        });
+          setSigningInData((oldData) => ({
+            ...oldData,
+            errorMessage: errorMessage,
+          }));
+          Logger.error({
+            error: new Error(
+              `Failed to send OTP to number ${countryCode}-${number}`,
+              {
+                cause: error,
+              }
+            ),
+          });
+        } catch (e) {
+          setSigningInData((oldData) => ({
+            ...oldData,
+            errorMessage: error.message,
+          }));
+          Logger.error({
+            error: new Error(
+              `Failed to send OTP to number ${countryCode}-${number}`,
+              {
+                cause: error,
+              }
+            ),
+          });
+        }
       } finally {
         setSigningInData((oldData) => ({ ...oldData, isSavingNumber: false }));
       }

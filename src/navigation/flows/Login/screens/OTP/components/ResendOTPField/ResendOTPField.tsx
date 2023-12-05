@@ -12,7 +12,7 @@ import styles from './styles';
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 
-const ResendOTPField = ({ countryCode, phoneNumber }: Props) => {
+const ResendOTPField = ({ countryCode, phoneNumber, isFirebase }: Props) => {
   const [countdown, setCountdown] = useState(0);
   const sendOtp = useAuth((auth) => auth.sendCustomOtp);
   const [attempt, setAttempt] = useState(1);
@@ -52,10 +52,18 @@ const ResendOTPField = ({ countryCode, phoneNumber }: Props) => {
         });
       }, 1000);
       if (countryCode === '+91') {
-        await sendOtp('+91' + phoneNumber, attempt);
-        setAttempt((prev) => {
-          return prev + 1;
-        });
+        if (!isFirebase) {
+          await sendOtp('+91' + phoneNumber, attempt);
+          setAttempt((prev) => {
+            return prev + 1;
+          });
+        } else {
+          await sendFirebaseOtp({
+            countryCode,
+            number: phoneNumber,
+            isResendAttempt: true,
+          });
+        }
       } else {
         await sendFirebaseOtp({
           countryCode,
