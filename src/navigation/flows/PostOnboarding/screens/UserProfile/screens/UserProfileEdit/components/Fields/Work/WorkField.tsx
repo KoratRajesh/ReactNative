@@ -27,7 +27,7 @@ import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { colors } from '@foundation';
 
-const WorkField = forwardRef<FieldRef>((_, ref) => {
+const WorkField = forwardRef<FieldRef>((props, ref) => {
   const { data: workplace = '' } = useUserDetailsQuery({
     select: (userData) => userData.work ?? '',
     notifyOnChangeProps: ['data'],
@@ -89,7 +89,7 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
   }));
 
   return (
-    <>
+    <View collapsable={false}>
       <BasicDetailsTile field="Work" value={workplace} onPress={onclickEdit} />
       <BottomSheet ref={bottomSheetRef} name="workSheet">
         <BottomSheetContent initialValue={workplace} onSave={updateWork} />
@@ -115,7 +115,7 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
           </Pressable>
         </View>
       </BottomMenuSheet>
-    </>
+    </View>
   );
 });
 

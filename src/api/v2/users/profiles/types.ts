@@ -166,6 +166,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
     pose_challenge_state: 'NA' | 'UNDER_REVIEW' | 'VERIFIED' | 'REJECTED';
   };
   human_face_review_state: HumanFaceReviewState;
+  received_profile_completion_reward: boolean;
 }
 
 interface SeedRaw {

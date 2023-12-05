@@ -9,7 +9,10 @@ export type UserProfileScreenRoute = typeof UserProfileScreenRoutes[number];
 
 export type UserProfileScreenStackParamList = {
   UserProfileDetails: undefined;
-  UserProfileEdit: { incognitoStatus?: boolean };
+  UserProfileEdit: {
+    incognitoStatus?: boolean;
+    openCompletetionModal?: boolean;
+  };
   UserProfileOverview: {
     initialCard?: 'SUBSCRIPTION' | 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES';
   };

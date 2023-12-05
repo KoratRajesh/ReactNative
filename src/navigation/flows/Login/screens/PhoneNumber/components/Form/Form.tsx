@@ -3,7 +3,6 @@ import { Platform, View } from 'react-native';
 
 import { BaseButton, StyledText, TextField } from '@components';
 import CountryCodeText from '../CountryCodeText';
-
 import { useOTPConfirmationSetter } from '../../../../providers';
 import { useAuth, useWelcomeApiQuery, useWelcomeApiMutation } from '@hooks';
 
@@ -27,7 +26,9 @@ const Form = ({ onSubmit }: Props) => {
   });
   const { mutate } = useWelcomeApiMutation({});
   const setOtpConfirmation = useOTPConfirmationSetter();
-  const sendOtp = useAuth((auth) => auth.sendOtpForNumber);
+  const sendCustomOtp = useAuth((auth) => auth.sendCustomOtp);
+
+  const sendFirebaseOtp = useAuth((auth) => auth.sendOtpForNumber);
 
   const saveNumber = async () => {
     const { deviceKey } = await getDeviceKey();
@@ -40,26 +41,62 @@ const Form = ({ onSubmit }: Props) => {
     if (onSubmit) {
       try {
         setSigningInData((oldData) => ({ ...oldData, isSavingNumber: true }));
-        const confirmation = await sendOtp({
-          number,
-          countryCode: countryCode,
-          isResendAttempt: false,
-        });
-        setOtpConfirmation(confirmation);
-        onSubmit(number);
+        if (countryCode === '+91') {
+          const result = await sendCustomOtp('+91' + number, 0);
+          if (!result.data.send_otp_via_firebase) {
+            setOtpConfirmation(null);
+            onSubmit(number);
+          } else if (result.data.send_otp_via_firebase) {
+            const confirmation = await sendFirebaseOtp({
+              number,
+              countryCode: countryCode,
+              isResendAttempt: false,
+            });
+
+            setOtpConfirmation(confirmation);
+            onSubmit(number);
+          }
+        } else {
+          const confirmation = await sendFirebaseOtp({
+            number,
+            countryCode: countryCode,
+            isResendAttempt: false,
+          });
+          setOtpConfirmation(confirmation);
+          onSubmit(number);
+        }
       } catch (error) {
-        setSigningInData((oldData) => ({
-          ...oldData,
-          errorMessage: error.message,
-        }));
-        Logger.error({
-          error: new Error(
-            `Failed to send OTP to number ${countryCode}-${number}`,
-            {
-              cause: error,
-            }
-          ),
-        });
+        try {
+          const errorMessage =
+            JSON.parse(error.message).error.error_reason ??
+            'Failed! Please try again';
+
+          setSigningInData((oldData) => ({
+            ...oldData,
+            errorMessage: errorMessage,
+          }));
+          Logger.error({
+            error: new Error(
+              `Failed to send OTP to number ${countryCode}-${number}`,
+              {
+                cause: error,
+              }
+            ),
+          });
+        } catch (e) {
+          setSigningInData((oldData) => ({
+            ...oldData,
+            errorMessage: error.message,
+          }));
+          Logger.error({
+            error: new Error(
+              `Failed to send OTP to number ${countryCode}-${number}`,
+              {
+                cause: error,
+              }
+            ),
+          });
+        }
       } finally {
         setSigningInData((oldData) => ({ ...oldData, isSavingNumber: false }));
       }

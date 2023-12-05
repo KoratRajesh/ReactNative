@@ -57,7 +57,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
   const [isIncognitoModalVisible, setIsIncognitoModalVisible] = useState(false);
   const [isEarlyUserModalOpen, setIsEarlyUserModalOpen] = useState(false);
-
+  const [showProfileCompleteModal, setShowProfileCompleteModal] =
+    useState(false);
   const { data } = useUserDetailsQuery();
   const viewProfileRef = useRef<BottomSheetRef>(null);
 
@@ -170,6 +171,14 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   useEffect(() => {
+    if (route.params.openCompletetionModal) {
+      setShowProfileCompleteModal(true);
+    } else {
+      setShowProfileCompleteModal(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
     if (route.params.incognitoStatus) {
       setIsIncognitoModalVisible(true);
     }
@@ -221,7 +230,9 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
             ) : null}
             <View style={styles.innerWrapper}>
               <ProfileProgressBar />
+
               <Card
+                openProfileCompleteModal={showProfileCompleteModal}
                 routeToProfileVerification={routeToProfileVerification}
                 navigateToEditArtistPreferences={() => {
                   navigation.navigate('EditArtistPreferences');
