@@ -8,7 +8,7 @@ import * as Haptics from 'expo-haptics';
 
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Dimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
@@ -23,6 +23,7 @@ const MemeSwipeFUE = ({ navigation, route }: Props) => {
     select: (data) => data.matchWidget.showWidget,
     notifyOnChangeProps: ['data'],
   });
+  const lottieRef = useRef(null);
 
   const wrapperStyle = {
     paddingTop:
@@ -45,6 +46,32 @@ const MemeSwipeFUE = ({ navigation, route }: Props) => {
           0,
           firstMeme?.contentUrl.lastIndexOf('.')
         ) + '.png';
+  const wrapStyles = { paddingTop: Math.max(dimensions[12], top) };
+
+  return (
+    <View
+      style={[
+        {
+          backgroundColor: colors.red,
+          paddingHorizontal: dimensions[5],
+          gap: 12,
+          flex: 1,
+        },
+        wrapStyles,
+      ]}
+    >
+      <StyledText style={{ textAlign: 'center' }} variant="h2-pro">
+        Swipe
+      </StyledText>
+      <AnimatedLottieView
+        ref={lottieRef}
+        autoPlay
+        loop
+        source={require('@lottie/meme-fue/meme-fue-one.json')}
+        style={{ flex: 1 }}
+      />
+    </View>
+  );
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
