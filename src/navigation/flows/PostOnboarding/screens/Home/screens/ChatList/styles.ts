@@ -16,14 +16,10 @@ const styles = StyleSheet.create({
     // paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
   },
   csButton: {
-    aspectRatio: 1 / 1,
+    bottom: dimensions[4],
 
-    bottom: dimensions[2],
-    elevation: 10,
-
-    height: dimensions[13],
     position: 'absolute',
-    right: dimensions[3],
+    right: dimensions[4],
   },
   csButtonImage: {
     flex: 1,
