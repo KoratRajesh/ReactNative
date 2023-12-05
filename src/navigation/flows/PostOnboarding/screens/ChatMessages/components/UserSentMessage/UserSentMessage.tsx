@@ -21,12 +21,12 @@ const UserSentMessage = forwardRef<View, Props>(
     const isSentBySelf = message.senderId === selfUserId;
     const givenDate = new Date(message.createdAt);
     let hour: string | number = givenDate.getHours();
-    hour = hour < 10 ? `0${hour}` : hour === 12 ? 12 : hour % 12;
+    hour = hour < 10 ? `0${hour}` : hour % 12;
 
     let minute: string | number = givenDate.getMinutes();
     minute = minute < 10 ? `0${minute}` : minute;
     const time =
-      `${hour}:${minute}` + (givenDate.getHours() >= 12 ? ' pm' : ' am');
+      `${hour}:${minute}` + (givenDate.getHours() > 12 ? ' pm' : ' am');
     const hasReaction = message.reactions.length > 0;
 
     const navigation = useNavigation<NavigationProp>();
