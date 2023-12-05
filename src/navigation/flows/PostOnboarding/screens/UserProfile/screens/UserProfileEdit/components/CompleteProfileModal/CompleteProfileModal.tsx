@@ -15,7 +15,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
 
   if (profile?.userMedia && profile?.userMedia.length < 4) {
     profileFields.push({
-      title: 'Upload Photos',
+      title: 'Upload photos',
       info: `${profile.userMedia.length} of 4`,
       type: 'ADD',
       name: 'Gallery',
@@ -24,7 +24,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
 
   if (profile?.verificationState !== 'VERIFIED') {
     profileFields.push({
-      title: 'Verify Photo',
+      title: 'Verify photo',
       type: 'VERIFY',
       info: '',
       name: 'Verification',
@@ -36,13 +36,13 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
     (profile?.school?.length ?? 0) === 0
   ) {
     profileFields.push({
-      title: 'Add work/college',
+      title: 'Add work / college',
       type: 'ADD',
       name: 'Work/College',
     });
   }
 
-  if (profile?.hometown?.length ?? 0 == 0) {
+  if ((profile?.hometown?.length ?? 0) == 0) {
     profileFields.push({
       title: 'Hometown',
       type: 'ADD',
@@ -50,7 +50,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
     });
   }
 
-  if (profile?.languages?.length ?? 0 === 0) {
+  if ((profile?.languages?.length ?? 0) === 0) {
     profileFields.push({
       title: 'Languages',
       type: 'ADD',
@@ -132,8 +132,8 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
           width: Dimensions.get('screen').width - 40,
           gap: 12,
           alignSelf: 'center',
-          paddingVertical: 12,
-          paddingHorizontal: 20,
+          paddingVertical: 16,
+          paddingHorizontal: 16,
         }}
       >
         <View style={styles.wrapper}>

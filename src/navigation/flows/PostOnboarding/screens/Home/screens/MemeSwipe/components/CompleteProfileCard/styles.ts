@@ -2,6 +2,8 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { StyleSheet } from 'react-native';
 
+const BORDER_COLOR = '#A1B565';
+
 const styles = StyleSheet.create({
   circleWrapper: {
     alignItems: 'center',
@@ -50,9 +52,11 @@ const styles = StyleSheet.create({
   },
 
   tagWrapper: {
-    backgroundColor: colors.sunYellow,
+    backgroundColor: colors.fluorescentYellow,
+    borderColor: BORDER_COLOR,
     borderRadius: 20,
-    bottom: 0,
+    borderWidth: 1.2,
+    bottom: -2,
     paddingHorizontal: 12,
     paddingVertical: 4,
     position: 'absolute',

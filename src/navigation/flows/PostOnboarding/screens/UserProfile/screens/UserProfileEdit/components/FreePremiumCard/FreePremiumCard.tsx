@@ -4,6 +4,7 @@ import FastImage from 'react-native-fast-image';
 import { useUserDetailsQuery } from '@hooks';
 import { Show, StyledText } from '@components';
 import { HeaderProfileButton } from '@navigation/flows/PostOnboarding/screens/Home/components';
+import { dimensions } from '@foundation';
 
 const FreePremiumCard = () => {
   const { data: userMedia } = useUserDetailsQuery({
@@ -15,7 +16,11 @@ const FreePremiumCard = () => {
       <Show when={!!userMedia}>
         <HeaderProfileButton />
       </Show>
-      <View>
+      <View
+        style={{
+          gap: dimensions[1],
+        }}
+      >
         <StyledText variant="b2-b">Get FREE Compliments</StyledText>
         <StyledText style={styles.subText} variant="c1-m">
           Complete and Verify your profile

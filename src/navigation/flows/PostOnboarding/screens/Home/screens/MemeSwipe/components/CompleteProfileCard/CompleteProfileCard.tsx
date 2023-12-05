@@ -35,6 +35,7 @@ const CompleteProfileCard = () => {
     <CardFrame extraStyles={{ borderWidth: 0 }}>
       <LinearGradient
         colors={gradientColors}
+        locations={[0.25, 0.4, 0.8, 1]}
         style={{
           flex: 1,
           gap: dimensions[4],
@@ -51,7 +52,7 @@ const CompleteProfileCard = () => {
             textAlign: 'center',
           }}
         >
-          100% completed profiles get 2 more likes
+          100% completed profiles get 2x more likes
         </StyledText>
         <View
           style={styles.imageTile}

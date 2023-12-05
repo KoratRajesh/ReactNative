@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     flexDirection: 'row',
     gap: 8,
-
+    overflow: 'hidden',
     paddingHorizontal: 12,
     paddingVertical: 16,
   },

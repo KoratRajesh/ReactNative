@@ -16,8 +16,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.blueL5,
     borderRadius: 12,
     flexDirection: 'row',
-    gap: 8,
-
+    gap: 12,
+    overflow: 'hidden',
     padding: 12,
   },
 });
