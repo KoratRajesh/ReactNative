@@ -124,5 +124,28 @@ type PostOnboardingFlowStackParamList = {
   };
 };
 
+type ChatroomInterventionData = {
+  title: string;
+  body1: string;
+  body2: string;
+
+  otherMeta?: {
+    chatroomId?: string;
+    otherUserId?: number;
+    otherUserName?: string;
+    otherUserUrl?: string;
+  };
+  matchCount: number;
+  friendsCount: number;
+  isMultiple: boolean;
+  showModal: boolean;
+  isMatch: boolean;
+  multiplePhotos?: string[];
+};
+
 export { PostOnboardingFlowRoutes };
-export type { PostOnboardingFlowRoute, PostOnboardingFlowStackParamList };
+export type {
+  PostOnboardingFlowRoute,
+  PostOnboardingFlowStackParamList,
+  ChatroomInterventionData,
+};

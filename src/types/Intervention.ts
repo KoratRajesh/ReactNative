@@ -31,5 +31,6 @@ export interface ModalMeta {
     other_user_id: number;
     other_user_name: string;
     other_user_pic_url: string;
+    logo?: string;
   };
 }

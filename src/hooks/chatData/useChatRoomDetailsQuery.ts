@@ -53,6 +53,8 @@ const useChatRoomDetailsQuery = <T = NonCustSupChatRoom>({
           return transformRawChatRoom(chatRoomRaw, 'MATCH');
         case 'OUTREACH':
           return transformRawChatRoom(chatRoomRaw, 'OUTREACH');
+        case 'EXTERNAL':
+          return transformRawChatRoom(chatRoomRaw, 'OUTREACH');
       }
     },
     enabled: isSignedIn,

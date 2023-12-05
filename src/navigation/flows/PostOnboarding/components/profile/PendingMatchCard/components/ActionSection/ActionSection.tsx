@@ -15,11 +15,17 @@ const ActionSection = ({
   onSuperVibe,
   onReportPress,
   variant,
+  fromGuideModal,
 }: Props) => {
   const isAMatchRec = variant == 'green';
   const borderColor = variant == 'green' ? colors.darkGreen : BORDER_COLOR;
+  const modalStyles = {
+    backgroundColor: fromGuideModal ? colors.transparent : colors.pompeiiGrey,
+    borderWidth: fromGuideModal ? 0 : 2,
+    borderColor: fromGuideModal ? colors.transparent : borderColor,
+  };
   return (
-    <View style={[styles.wrapper, styles.buttonsWrapper, { borderColor }]}>
+    <View style={[styles.wrapper, styles.buttonsWrapper, modalStyles]}>
       <View style={styles.buttonsRow}>
         <Show
           when={isAMatchRec}
@@ -79,14 +85,16 @@ const ActionSection = ({
           </Pressable>
         </Show>
       </View>
-      <Pressable
-        style={{ alignSelf: 'center', paddingHorizontal: 12 }}
-        onPress={() => {
-          if (onReportPress) onReportPress();
-        }}
-      >
-        <StyledText style={{ color: colors.onyx }}>Report Profile</StyledText>
-      </Pressable>
+      <Show when={!fromGuideModal}>
+        <Pressable
+          style={{ alignSelf: 'center', paddingHorizontal: 12 }}
+          onPress={() => {
+            if (onReportPress) onReportPress();
+          }}
+        >
+          <StyledText style={{ color: colors.onyx }}>Report Profile</StyledText>
+        </Pressable>
+      </Show>
     </View>
   );
 };

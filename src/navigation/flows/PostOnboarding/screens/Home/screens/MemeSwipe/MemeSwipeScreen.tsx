@@ -615,14 +615,16 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         <RejectedVerificationModal
           onClickEdit={() => {
             setIsModalOpen(false);
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.VerificationFailedPrompt,
-              eventName: 'Upload Photos Button',
-            });
-            navigation.navigate('UserProfile', {
-              screen: 'UserProfileEdit',
-              params: { incognitoStatus: false },
-            });
+            setTimeout(() => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.VerificationFailedPrompt,
+                eventName: 'Upload Photos Button',
+              });
+              navigation.navigate('UserProfile', {
+                screen: 'UserProfileEdit',
+                params: { incognitoStatus: false },
+              });
+            }, 500);
           }}
           onClickVerify={() => {
             AnalyticsManager.logEvent({

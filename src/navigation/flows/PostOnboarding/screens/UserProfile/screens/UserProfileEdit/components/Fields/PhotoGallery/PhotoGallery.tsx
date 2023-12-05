@@ -222,32 +222,6 @@ const PhotoGallery = (props: Props, ref) => {
           setTimeout(() => {
             onSubmit({ isUpdate: false });
           }, 1000);
-          // addPhoto({
-          //   local: photos[0],
-          //   status: 'loading',
-          //   uuid,
-          // });
-
-          // // Upload image to cloudinary.
-          // try {
-          //   const data = await uploadImageToCloudinary({
-          //     type: 'USER_PIC',
-          //     base64: ``,
-          //     filePath: photos[0],
-          //   });
-
-          //   if (!data) return;
-          //   addPhoto({
-          //     local: photos[0],
-          //     status: 'success',
-          //     cloudinary: data.url,
-          //     publicId: data.publicId,
-          //     uuid,
-          //   });
-          //   onSubmit({ isUpdate: false });
-          // } catch (error) {
-          //   addPhoto({ local: '', status: 'failure', uuid });
-          // }
         },
       });
     }
@@ -437,6 +411,36 @@ const PhotoGallery = (props: Props, ref) => {
       }
     }, 0);
   };
+  const postUpdateTask = async (res) => {
+    await refetch();
+    const humanFaceReviewState = res.data.human_face_review_state;
+    setTimeout(() => {
+      if (
+        humanFaceReviewState === 'NO_HUMAN_FACE' ||
+        humanFaceReviewState === 'PARTIAL_HUMAN_FACE' ||
+        humanFaceReviewState === 'REJECTED'
+      ) {
+        client.setQueryData(
+          QueryKeyGenerator.InitData(),
+          (initData: InitData) => {
+            return {
+              ...initData,
+              isIncognitoEnabled: res.data.is_incognito_enabled,
+            };
+          }
+        );
+        client.setQueryData(
+          QueryKeyGenerator.SelfUser(),
+          (profile: UserProfile) => {
+            return {
+              ...profile,
+              showBadPhotoBlocker: true,
+            };
+          }
+        );
+      }
+    }, 500);
+  };
 
   const onSubmit = async ({ isUpdate, originalID }: SubmitProps) => {
     const imagesArray = getEditSelectedPhotosArray();
@@ -472,34 +476,7 @@ const PhotoGallery = (props: Props, ref) => {
       userMedia: isUpdate ? updateImageMap : imageMap,
     });
     setIsLoading(false);
-    await refetch();
-    const humanFaceReviewState = res.data.human_face_review_state;
-    setTimeout(() => {
-      if (
-        humanFaceReviewState === 'NO_HUMAN_FACE' ||
-        humanFaceReviewState === 'PARTIAL_HUMAN_FACE' ||
-        humanFaceReviewState === 'REJECTED'
-      ) {
-        client.setQueryData(
-          QueryKeyGenerator.InitData(),
-          (initData: InitData) => {
-            return {
-              ...initData,
-              isIncognitoEnabled: res.data.is_incognito_enabled,
-            };
-          }
-        );
-        client.setQueryData(
-          QueryKeyGenerator.SelfUser(),
-          (profile: UserProfile) => {
-            return {
-              ...profile,
-              showBadPhotoBlocker: true,
-            };
-          }
-        );
-      }
-    }, 500);
+    await postUpdateTask(res);
   };
   const updatePhotoCTA = () => {
     menuSheetRef.current?.dismiss();
@@ -517,14 +494,13 @@ const PhotoGallery = (props: Props, ref) => {
       onSubmit({ isUpdate: false });
     }, 1000);
   };
-  const setAsMainPhotoCTA = () => {
+  const setAsMainPhotoCTA = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Set as Main Button',
     });
-    setIsRearranging(true);
     menuSheetRef.current?.dismiss();
-    const photos = userMedia;
+    const photos = [...userMedia];
     const fromIndex = photos.findIndex(
       (item) => item.photoUrl === selectedPhoto?.cloudinary
     );
@@ -532,15 +508,19 @@ const PhotoGallery = (props: Props, ref) => {
     const approveSwap = ['APPROVED', 'UNDER_REVIEW', 'PARTIAL_HUMAN_FACE'];
     if (!approveSwap.includes(humanFaceReviewState)) {
       setInvalidPhotoModalVisible(true);
-      setTimeout(() => {
-        // setInvalidPhotoModalVisible(false);
-      }, 200);
       return;
     }
+    setIsRearranging(true);
     const toIndex = 0;
     const rearrangedArray = rearrangeArrayItems(photos, fromIndex, toIndex);
-    mutateAsync({ userMedia: rearrangedArray });
-    setSelectedPhotos(rearrangedArray);
+    const res = await mutateAsync({ userMedia: rearrangedArray });
+    if (res.data.old_order_state == 'REINSTATED') {
+      setIsRearranging(false);
+      setTimeout(() => {
+        setInvalidPhotoModalVisible(true);
+      }, 100);
+    }
+    await postUpdateTask(res);
     setIsRearranging(false);
   };
 
@@ -553,6 +533,7 @@ const PhotoGallery = (props: Props, ref) => {
         />
         <View style={styles.innerWrapper}>
           <PhotoTile
+            isLoading={isLoading || isRearranging}
             selectedPhotos={selectedPhotos}
             updatePhoto={onPressEditButton}
             onPressPlusBotton={onPressPlusButton}

@@ -21,9 +21,6 @@ const styles = StyleSheet.create({
     padding: 1,
   },
   loader: { aspectRatio: 1, height: dimensions[10] },
-  nonEmptyCard: {
-    backgroundColor: colors.white,
-  },
   photoPickerCards: {
     columnGap: dimensions[3],
     flexDirection: 'row',

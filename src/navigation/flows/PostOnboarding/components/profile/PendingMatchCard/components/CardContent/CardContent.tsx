@@ -132,7 +132,11 @@ const CardContent = ({
           </PaddedWrapper>
         </Show>
 
-        <Show when={!!profession.Work || !!profession.College}>
+        <Show
+          when={
+            !!profession.Work || !!profession.College || !!profession.Languages
+          }
+        >
           <PaddedWrapper>
             <ProfessionField profession={profession} variant={variant} />
           </PaddedWrapper>
@@ -218,6 +222,6 @@ const CardContent = ({
 
 export default CardContent;
 
-const PaddedWrapper = ({ children }: { children: JSX.Element }) => {
+export const PaddedWrapper = ({ children }: { children: JSX.Element }) => {
   return <View style={{ paddingHorizontal: dimensions[5] }}>{children}</View>;
 };

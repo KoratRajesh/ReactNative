@@ -1,3 +1,4 @@
+import { MsUploadSources } from '../Profile';
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
 interface Init_Raw {
@@ -50,6 +51,9 @@ interface Init_Raw {
   dating_intention_choices: string[];
   is_custom_media_picker_enabled: boolean;
   show_complete_profile_card: boolean;
+  ms_upload_sources: {
+    [key in MsUploadSources]: boolean;
+  };
 }
 interface Options {
   [key: string]: boolean;
@@ -87,6 +91,7 @@ interface UserAppConfig {
   schmoozedYouIntroductionShown: boolean;
   showSchmoozedYouIntervention: boolean;
   appKilledAfterYay: boolean;
+  showSchmoozedYouIntroduction: boolean;
 }
 
 interface Chat {

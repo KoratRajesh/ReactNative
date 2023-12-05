@@ -132,7 +132,11 @@ const CardContent = ({ userData }: Props) => {
           </PaddedWrapper>
         </Show>
 
-        <Show when={!!profession.Work || !!profession.College}>
+        <Show
+          when={
+            !!profession.Work || !!profession.College || !!profession.Languages
+          }
+        >
           <PaddedWrapper>
             <ProfessionField profession={profession} variant={variant} />
           </PaddedWrapper>

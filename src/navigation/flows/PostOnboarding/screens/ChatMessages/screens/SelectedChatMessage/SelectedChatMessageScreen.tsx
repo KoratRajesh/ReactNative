@@ -16,6 +16,7 @@ import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 import type { Reaction } from '@types';
+import FastImage from 'react-native-fast-image';
 
 const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
   const { data: userId = -1 } = useUserDetailsQuery({
@@ -103,6 +104,56 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
             >
               {time}
             </StyledText>
+            {message.type === 'clickableLink' ? (
+              <View
+                style={{ flex: 1, overflow: 'visible', gap: dimensions[2] }}
+              >
+                <View
+                  style={{
+                    width: '100%',
+                    height: 1,
+                    marginVertical: 4,
+                    backgroundColor:
+                      userId === message.senderId
+                        ? colors.philippineGray
+                        : colors.darkGreen,
+                  }}
+                />
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    gap: dimensions[1],
+                    alignItems: 'center',
+                  }}
+                >
+                  <FastImage
+                    resizeMode="contain"
+                    source={require('@images/chat-screen/linkIcon.webp')}
+                    style={{
+                      height: dimensions[3],
+                      width: dimensions[3],
+                    }}
+                  />
+                  <Pressable
+                    onPress={() => {
+                      navigation.navigate('WebView', {
+                        url: message.meta.linkUrl,
+                        successUrl: message.meta.successUrl,
+                      });
+                    }}
+                  >
+                    <StyledText
+                      style={{
+                        color: colors.tfBlue,
+                      }}
+                    >
+                      {message.meta.linkText}
+                    </StyledText>
+                  </Pressable>
+                </View>
+              </View>
+            ) : null}
           </Bubble>
 
           <Animated.View style={[styles.menu, menuStyle]}>

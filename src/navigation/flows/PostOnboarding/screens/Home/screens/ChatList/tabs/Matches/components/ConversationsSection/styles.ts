@@ -7,6 +7,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: dimensions[1],
+    paddingBottom: 50,
   },
   heading: { color: colors.vampireBlack },
   tileWrapper: { width: '100%' },

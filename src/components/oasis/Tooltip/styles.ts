@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
   wrapper: {
     alignSelf: 'flex-start',
     borderRadius: OUTER_RADIUS,
-    maxWidth: dimensions[56],
+    maxWidth: dimensions[60],
     minWidth: dimensions[40],
     overflow: 'visible',
   },

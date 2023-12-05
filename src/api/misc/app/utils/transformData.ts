@@ -4,6 +4,9 @@ const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
     isReadReceiptFeatureEnabled: rawData.is_read_receipt_feature_enabled,
+    msUploadSources: {
+      poseVerification: rawData.ms_upload_sources.pose_verification,
+    },
     faqList: rawData.faq_list,
     drinkingHabitChoices: rawData.drinking_habit_choices,
     smokingHabitChoices: rawData.smoking_habit_choices,
@@ -92,6 +95,8 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.firstSchmoozedYouShown ?? false,
       schmoozedYouChatroomId:
         rawData.user_app_config.schmoozedYouChatroomId ?? null,
+      showSchmoozedYouIntroduction:
+        rawData.user_app_config.showSchmoozedYouIntroduction ?? false,
       memeFUEShown: rawData.user_app_config.memeFUEShown ?? false,
       adEvents: rawData.user_app_config.adEvents ?? {},
       schmoozedYouIntroductionShown:

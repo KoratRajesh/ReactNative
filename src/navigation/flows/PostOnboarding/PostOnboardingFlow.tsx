@@ -46,7 +46,11 @@ import * as RNUxcam from 'react-native-ux-cam';
 
 import navigatorOptions from '../navigatorOptions';
 
-import type { ItemType, PostOnboardingFlowStackParamList } from './types';
+import type {
+  ChatroomInterventionData,
+  ItemType,
+  PostOnboardingFlowStackParamList,
+} from './types';
 import {
   InterventionQueryData,
   useAuth,
@@ -96,7 +100,7 @@ import {
 } from './screens/UserProfile/screens';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
-import { ChatroomCreatedModal } from './interventions';
+import { ChatroomCreatedModal, ExternalModal } from './interventions';
 import { getChatroomFromDB } from '@hooks/chatData/useChatListQuery/utils/dbUtils';
 // import { setUserIdentifier } from 'react-native-embrace';
 
@@ -159,6 +163,8 @@ const PostOnboardingFlow = () => {
   const navigationCheckedforSchmoozedYou = useRef<boolean>(false);
   const showPaymentModalFromBackground = useRef<boolean>(false);
   const { refetch, data: user } = useUserDetailsQuery();
+  const [openReferralAfterTimeout, setOpenReferralAfterTimeout] =
+    useState(false);
 
   const [isReferralModalVisible, setIsReferralModalVisible] = useState({
     title: '',
@@ -166,25 +172,6 @@ const PostOnboardingFlow = () => {
     item_type: '',
     body: '',
   });
-
-  type ChatroomInterventionData = {
-    title: string;
-    body1: string;
-    body2: string;
-
-    otherMeta?: {
-      chatroomId?: string;
-      otherUserId?: number;
-      otherUserName?: string;
-      otherUserUrl?: string;
-    };
-    matchCount: number;
-    friendsCount: number;
-    isMultiple: boolean;
-    showModal: boolean;
-    isMatch: boolean;
-    multiplePhotos?: string[];
-  };
 
   const [chatroomCreatedData, setChatroomCreatedData] =
     useState<ChatroomInterventionData>({
@@ -197,6 +184,24 @@ const PostOnboardingFlow = () => {
       friendsCount: 0,
       showModal: false,
     });
+
+  const [externalChatroomData, setExternalChatroomData] = useState<{
+    modalMeta: {
+      body: string;
+      title: string;
+      chatroomId: string;
+      photoUrl: string;
+      showModal: boolean;
+    };
+  }>({
+    modalMeta: {
+      body: '',
+      title: '',
+      chatroomId: '',
+      photoUrl: '',
+      showModal: false,
+    },
+  });
 
   const chatroomsIntervention = useRef<string[]>([]);
 
@@ -566,9 +571,6 @@ const PostOnboardingFlow = () => {
     const userId = user?.userId ?? 0;
     if (userId === 0) return;
 
-    /* When other interventions are shifted to firestore, move this check to referral specific block. For now, just because we have only referral, we are declaring it here so that we don't query our firebase datastore unnecessarily
-     */
-
     const query = firestore()
       .collection('user_interventions')
       .doc(userId.toString())
@@ -597,9 +599,14 @@ const PostOnboardingFlow = () => {
                 setIsReferralModalVisible((prev) => ({
                   ...prev,
                   body: interventionData.modal_meta.body_1,
-                  showModal: interventionData.modal_meta.show_modal,
+                  showModal: chatroomCreatedData.showModal
+                    ? false
+                    : interventionData.modal_meta.show_modal,
                   title: interventionData.modal_meta.title,
                 }));
+                if (chatroomCreatedData.showModal) {
+                  setOpenReferralAfterTimeout(true);
+                }
                 AnalyticsManager.logEvent({
                   eventType: EventEnum.InviteFriendsPopup,
                   eventName: 'Appeared',
@@ -784,6 +791,18 @@ const PostOnboardingFlow = () => {
                   });
                 }
               }
+            }
+            if (interventionData.subtype === 'EXTERNAL') {
+              setExternalChatroomData({
+                modalMeta: {
+                  body: interventionData.modal_meta.body_1,
+                  title: interventionData.modal_meta.title,
+                  chatroomId:
+                    interventionData.modal_meta.other_meta?.chatroom_id ?? '',
+                  photoUrl: interventionData.modal_meta.other_meta?.logo ?? '',
+                  showModal: true,
+                },
+              });
             }
             // if (isMultipleChatrooms.current) {
             //   setChatroomCreatedData((prev) => {
@@ -1337,6 +1356,35 @@ const PostOnboardingFlow = () => {
                 showModal: false,
                 isMultiple: false,
                 multiplePhotos: [],
+              };
+            });
+            if (openReferralAfterTimeout) {
+              setOpenReferralAfterTimeout(false);
+              setTimeout(() => {
+                setIsReferralModalVisible((prev) => ({
+                  ...prev,
+                  showModal: true,
+                }));
+              }, 1000);
+            }
+          }}
+        />
+      </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={externalChatroomData.modalMeta.showModal}
+      >
+        <ExternalModal
+          data={externalChatroomData.modalMeta}
+          onDismiss={() => {
+            setExternalChatroomData((prev) => {
+              return {
+                ...prev,
+                modalMeta: {
+                  ...prev.modalMeta,
+                  showModal: false,
+                },
               };
             });
           }}

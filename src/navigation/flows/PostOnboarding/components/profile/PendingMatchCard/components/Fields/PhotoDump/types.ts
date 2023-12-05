@@ -1,8 +1,7 @@
-import { UserMedia } from '@types';
 import Animated from 'react-native-reanimated';
 
 export interface Props {
-  data: UserMedia[];
+  data: { photoUrl: string; userMediaId: number; mediaType: string }[];
   otherUserId: number;
   ownerName: string;
   variant: 'blue' | 'green';

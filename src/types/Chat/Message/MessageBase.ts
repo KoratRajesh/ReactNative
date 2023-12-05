@@ -22,6 +22,7 @@ interface MessageBase extends BaseAttributes {
     | 'text'
     | 'matchCompatibility'
     | 'matchUserAction'
+    | 'clickableLink'
     | 'bffMatch';
 }
 

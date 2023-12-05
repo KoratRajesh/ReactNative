@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, View, StyleSheet } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
 import { dimensions } from '@foundation';
@@ -24,6 +24,7 @@ const PhotoTile = ({
   selectedPhotos,
   onPressPlusBotton,
   updatePhoto,
+  isLoading,
 }: Props) => {
   const formatData = () => {
     const selectedPhotosArray = Array.from(selectedPhotos);
@@ -47,6 +48,7 @@ const PhotoTile = ({
     return (
       <RenderCard
         key={photoData.uuid}
+        isLoading={isLoading}
         photoData={photoData}
         editPhoto={() => {
           updatePhoto(photoData);
@@ -66,6 +68,7 @@ const RenderCard = ({
   photoData,
   onPressPlusBotton,
   editPhoto,
+  isLoading,
 }: RenderCardProps) => {
   const editImage = () => editPhoto(photoData);
 
@@ -79,12 +82,19 @@ const RenderCard = ({
   const onClick = photoData.status === 'success' ? editImage : onPressPlus;
 
   return (
-    <Pressable style={[styles.card, styles.nonEmptyCard]} onPress={onClick}>
+    <Pressable style={styles.card} onPress={onClick}>
+      <FastImage
+        resizeMode="cover"
+        source={{ uri: PLACEHOLDER_IMAGE }}
+        style={[styles.image, { ...StyleSheet.absoluteFillObject }]}
+      />
       <FastImage
         resizeMode="cover"
         style={styles.image}
         source={{
-          uri: photoData.local ?? photoData.cloudinary,
+          uri: isLoading
+            ? PLACEHOLDER_IMAGE
+            : photoData.local ?? photoData.cloudinary,
           cache: 'immutable',
         }}
       />
