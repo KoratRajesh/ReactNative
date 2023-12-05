@@ -43,7 +43,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
 
   const { data: profile } = useUserDetailsQuery();
   const { hasPermission, requestPermission } = useCameraPermission();
-  const { data: msUploadSources = [] } = useFetchInitData({
+  const { data: msUploadSources } = useFetchInitData({
     select: (data) => data.msUploadSources,
   });
   const { mutateAsync: uploadMediaMutation } = useUploadMediaMutation({});
@@ -84,7 +84,9 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   };
 
   const onSubmit = async () => {
-    const uploadToMsServer = msUploadSources.includes('pose_verification');
+    const uploadToMsServer = msUploadSources
+      ? msUploadSources['poseVerification']
+      : false;
     if (!authToken) return;
     if (isRejectedPose) {
       AnalyticsManager.logEvent({
@@ -135,7 +137,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       const response = await mutateAsync({
         upload_id: data.upload_id ?? '',
         url_meta: data.url_meta ?? '',
-        uploadToMsServer,
+        uploadToMsServer: data.uploadedFrom == 'media-server',
       });
       setLoading(false);
       AnalyticsManager.logEvent({

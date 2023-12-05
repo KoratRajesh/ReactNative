@@ -50,7 +50,9 @@ interface Init_Raw {
   smoking_habit_choices: string[];
   dating_intention_choices: string[];
   is_custom_media_picker_enabled: boolean;
-  ms_upload_sources: MsUploadSources[];
+  ms_upload_sources: {
+    [key in MsUploadSources]: boolean;
+  };
 }
 interface Options {
   [key: string]: boolean;

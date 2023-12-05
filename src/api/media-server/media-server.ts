@@ -70,6 +70,7 @@ export const uploadImageToServer = async ({
       url_meta: uploadToMsServer
         ? response.url_meta
         : response.secure_url ?? response.url,
+      uploadedFrom: uploadToMsServer ? 'media-server' : 'cloudinary',
     };
   } catch (mediaServerError) {
     // Log the media server error
@@ -89,6 +90,7 @@ export const uploadImageToServer = async ({
         return {
           upload_id: response?.public_id,
           url_meta: response?.secure_url ?? response?.url,
+          uploadedFrom: 'cloudinary',
         };
       } catch (cloudinaryError) {
         // Log the Cloudinary error
