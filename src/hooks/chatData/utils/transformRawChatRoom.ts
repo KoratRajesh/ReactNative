@@ -6,6 +6,7 @@ import type {
   ChatRoomUser,
   ChatRoomUserRaw,
   CustomerSupportChatRoom,
+  ExternalChatroom,
   FriendChatRoom,
   GoldenMatchChatRoom,
   MatchChatRoom,
@@ -34,6 +35,10 @@ function transformRawChatRoom(
   rawChatRoom: ChatRoomRaw,
   type: 'OUTREACH'
 ): OutreachChatRoom;
+function transformRawChatRoom(
+  rawChatRoom: ChatRoomRaw,
+  type: 'EXTERNAL'
+): ExternalChatroom;
 function transformRawChatRoom(
   rawChatRoom: ChatRoomRaw,
   type: ChatRoomBase['type']
@@ -81,6 +86,13 @@ function transformRawChatRoom(
         lastMessageDetails:
           (parsedLastMessage as MatchChatRoom['lastMessageDetails']) ?? null,
       } satisfies MatchChatRoom;
+    case 'EXTERNAL':
+      return {
+        ...parsedCommonData,
+        type,
+        lastMessageDetails:
+          (parsedLastMessage as MatchChatRoom['lastMessageDetails']) ?? null,
+      };
     case 'GOLDEN_MATCH':
       return {
         ...parsedCommonData,

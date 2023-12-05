@@ -16,4 +16,11 @@ export type Props = {
   navigateToEditArtistPreferences: () => void;
   navigateToWatchlistPreferences: () => void;
   routeToRejectedPose: () => void;
+  openProfileCompleteModal?: boolean;
+};
+
+export type FieldData = {
+  name: string;
+  ref: RefObject<FieldRef>;
+  yOffset?: number;
 };

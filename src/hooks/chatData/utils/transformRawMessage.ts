@@ -21,6 +21,7 @@ import type {
   ReplyMediaMessage,
   ReplyTextMessage,
   TextMessage,
+  LinkActionMessage,
 } from '@types';
 
 interface Args {
@@ -224,6 +225,19 @@ const transformRawMessage = ({
             : '',
         reactions: [],
       };
+    case 'clickable_link':
+      return {
+        ...parsedCommonData,
+        type: 'clickableLink',
+        meta: {
+          linkText: rawMessage.meta.clickable_link.link_text,
+          linkUrl: rawMessage.meta.clickable_link.link_url,
+          successUrl: rawMessage.meta.clickable_link.success_url,
+        },
+        senderId: rawMessage.sender,
+        content: rawMessage.content.text,
+        reactions: [],
+      } satisfies LinkActionMessage;
     default:
       return null;
   }

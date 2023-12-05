@@ -1,5 +1,6 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
 import { Gender } from './Gender';
+import { Prompt } from './Prompt';
 
 interface MatchCompatibilityRaw {
   pov: PovRaw[];
@@ -41,6 +42,14 @@ interface OtherUserProfileRaw {
   occupational_status: string;
   work: string;
   school: string;
+  hometown: string;
+  dating_intentions: string;
+  religious_belief: string;
+  height: string;
+  drinking_habit: string;
+  smoking_habit: string;
+  languages: string[];
+  bio_prompt_responses: Prompt[];
 }
 
 interface ArtistRaw {

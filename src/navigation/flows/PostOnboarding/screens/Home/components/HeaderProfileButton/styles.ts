@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
     borderColor: BORDER_COLOR,
     borderRadius: 14,
     borderWidth: 1.2,
-    bottom: 2,
+    bottom: 1,
     height: 16,
     left: 0,
     position: 'absolute',

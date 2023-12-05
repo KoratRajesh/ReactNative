@@ -1,7 +1,7 @@
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Pressable, View, StyleSheet } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 
 import { EditIcon, IconButton, PlusIcon, Show } from '@components';
 
@@ -15,6 +15,7 @@ import type {
 } from './types';
 import { TransformedData } from '@navigation/flows/Onboarding/screens/PhotoUpload/types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import AnimatedLottieView from 'lottie-react-native';
 
 const PLACEHOLDER_IMAGE =
   'https://res.cloudinary.com/schmooze/image/upload/v1687418646/app-assets/UserPlaceholder_nx0a90.png';
@@ -23,6 +24,7 @@ const PhotoTile = ({
   selectedPhotos,
   onPressPlusBotton,
   updatePhoto,
+  isLoading,
 }: Props) => {
   const formatData = () => {
     const selectedPhotosArray = Array.from(selectedPhotos);
@@ -46,6 +48,7 @@ const PhotoTile = ({
     return (
       <RenderCard
         key={photoData.uuid}
+        isLoading={isLoading}
         photoData={photoData}
         editPhoto={() => {
           updatePhoto(photoData);
@@ -65,6 +68,7 @@ const RenderCard = ({
   photoData,
   onPressPlusBotton,
   editPhoto,
+  isLoading,
 }: RenderCardProps) => {
   const editImage = () => editPhoto(photoData);
 
@@ -78,15 +82,25 @@ const RenderCard = ({
   const onClick = photoData.status === 'success' ? editImage : onPressPlus;
 
   return (
-    <Pressable style={[styles.card, styles.nonEmptyCard]} onPress={onClick}>
+    <Pressable style={styles.card} onPress={onClick}>
+      <FastImage
+        resizeMode="cover"
+        source={{ uri: PLACEHOLDER_IMAGE }}
+        style={[styles.image, { ...StyleSheet.absoluteFillObject }]}
+      />
       <FastImage
         resizeMode="cover"
         style={styles.image}
         source={{
-          uri: photoData.local ?? photoData.cloudinary,
+          uri: isLoading
+            ? PLACEHOLDER_IMAGE
+            : photoData.local ?? photoData.cloudinary,
           cache: 'immutable',
         }}
       />
+      <Show when={photoData.status === 'loading'}>
+        <View style={[styles.image, styles.scrim]} />
+      </Show>
       <Show when={photoData?.status === 'success'}>
         <EditButton onPress={editImage} />
       </Show>
@@ -121,7 +135,12 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
           />
         }
       >
-        <ActivityIndicator color={colors.black} size={'small'} />
+        <AnimatedLottieView
+          autoPlay
+          loop
+          source={require('@lottie/common/loader.json')}
+          style={styles.loader}
+        />
       </Show>
     </View>
   );

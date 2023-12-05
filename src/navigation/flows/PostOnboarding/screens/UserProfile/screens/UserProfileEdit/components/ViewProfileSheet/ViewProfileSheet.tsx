@@ -14,8 +14,11 @@ import {
   PhotoDumpField,
   ProfessionField,
   PromptAnswerField,
+  MoreSectionsField,
 } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import { Artist, WatchlistItem } from '@types';
+import { View } from 'react-native';
+import { dimensions } from '@foundation';
 
 type WatchList = Pick<WatchlistItem, 'externalId' | 'name' | 'thumbnailUrl'>[];
 
@@ -31,8 +34,21 @@ const ViewProfileSheet = () => {
   const profession = {
     Work: data.work,
     College: data.school,
+    Languages: data.languages?.join(', '),
   };
-
+  const moreSections = {
+    datingIntentions: data.datingIntentions,
+    religiousBelief: data.religiousBelief,
+    height: data.height,
+    drinkingHabit: data.drinkingHabit,
+    smokingHabit: data.smokingHabit,
+  };
+  const hasValueNotUndefined = (
+    obj: Record<string, string | undefined>
+  ): boolean => {
+    return Object.values(obj).some((value) => value !== undefined);
+  };
+  const hasMoreSections = hasValueNotUndefined(moreSections);
   return (
     <ScreenFrame screenName="View Self Profile">
       <OutlinedText
@@ -45,65 +61,100 @@ const ViewProfileSheet = () => {
         contentContainerStyle={styles.wrapper}
         showsVerticalScrollIndicator={false}
       >
-        <ProfilePicTile
-          compliment={null}
-          isSuperLiked={false}
-          showUGCBadge={false}
-          url={data.userMedia.length > 0 ? data.userMedia[0].photoUrl : ''}
-          variant={'blue'}
+        <PaddedWrapper>
+          <ProfilePicTile
+            compliment={null}
+            isSuperLiked={false}
+            showUGCBadge={false}
+            url={data.userMedia.length > 0 ? data.userMedia[0].photoUrl : ''}
+            variant={'blue'}
+          >
+            <BasicUserDetails
+              age={getAge(new Date(data.dob))}
+              isVerified={data.isProfileVerified}
+              name={data.firstName}
+              pronouns={data.pronouns}
+              onClickVerifiedBadge={() => {
+                //TODO handle click on badge
+              }}
+            />
+          </ProfilePicTile>
+        </PaddedWrapper>
+        <Show
+          when={
+            !!profession.Work || !!profession.College || !!profession.Languages
+          }
         >
-          <BasicUserDetails
-            age={getAge(new Date(data.dob))}
-            isVerified={data.isProfileVerified}
-            name={data.firstName}
-            pronouns={data.pronouns}
-            onClickVerifiedBadge={() => {
-              //TODO handle click on badge
-            }}
-          />
-        </ProfilePicTile>
-        <Show when={!!profession.Work || !!profession.College}>
-          <ProfessionField profession={profession} variant={'blue'} />
+          <PaddedWrapper>
+            <ProfessionField profession={profession} variant={'blue'} />
+          </PaddedWrapper>
         </Show>
         <Show when={data.userMedia.length > 1}>
-          <PhotoDumpField
-            data={data.userMedia.slice(1)}
-            otherUserId={data.userId}
-            ownerName={data.firstName}
-            variant={'blue'}
-          />
+          <PaddedWrapper>
+            <PhotoDumpField
+              data={data.userMedia.slice(1)}
+              otherUserId={data.userId}
+              ownerName={data.firstName}
+              variant={'blue'}
+            />
+          </PaddedWrapper>
         </Show>
-        <Show when={getHasData(data.bio) && getHasData(data.prompt)}>
-          <PromptAnswerField
-            answer={data.bio as string}
-            prompt={data.prompt as string}
-            variant={'blue'}
-          />
+        <Show when={hasMoreSections}>
+          <MoreSectionsField moreSections={moreSections} variant={'blue'} />
         </Show>
 
+        {data.bioPromptResponses.length > 0 ? (
+          <PaddedWrapper>
+            <PromptAnswerField
+              answer={data.bioPromptResponses[0].response}
+              prompt={data.bioPromptResponses[0].prompt}
+              variant={'blue'}
+            />
+          </PaddedWrapper>
+        ) : null}
+
         <Show when={getHasData(data.watchlist)}>
-          <BingeListField
-            data={data.watchlist as WatchList}
-            ownerName={data.firstName}
-            variant={'blue'}
-          />
+          <PaddedWrapper>
+            <BingeListField
+              data={data.watchlist as WatchList}
+              ownerName={data.firstName}
+              variant={'blue'}
+            />
+          </PaddedWrapper>
         </Show>
 
         <Show when={getHasData(data.artists)}>
-          <MusicListField
-            data={data.artists as Artist[]}
-            ownerName={data.firstName}
+          <PaddedWrapper>
+            <MusicListField
+              data={data.artists as Artist[]}
+              ownerName={data.firstName}
+              variant={'blue'}
+            />
+          </PaddedWrapper>
+        </Show>
+        {data.bioPromptResponses.length > 1 ? (
+          <PaddedWrapper>
+            <PromptAnswerField
+              answer={data.bioPromptResponses[1].response}
+              prompt={data.bioPromptResponses[1].prompt}
+              variant={'blue'}
+            />
+          </PaddedWrapper>
+        ) : null}
+        <PaddedWrapper>
+          <LocationField
+            hometown={data.hometown}
+            location={`${data.city}, ${data.state}` as string}
             variant={'blue'}
           />
-        </Show>
-
-        <LocationField
-          location={`${data.city}, ${data.state}` as string}
-          variant={'blue'}
-        />
+        </PaddedWrapper>
       </BottomSheetScrollView>
     </ScreenFrame>
   );
 };
 
 export default ViewProfileSheet;
+
+const PaddedWrapper = ({ children }: { children: JSX.Element }) => {
+  return <View style={{ paddingHorizontal: dimensions[5] }}>{children}</View>;
+};

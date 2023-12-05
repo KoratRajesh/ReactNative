@@ -10,10 +10,6 @@ import type { ProfileSectionsDataMap, Props, TileProps } from './types';
 import { colors, dimensions } from '@foundation';
 
 const SECTION_DATA = {
-  PROMPT: {
-    imageSource: require('@images/user-profile-edit-screen/prompt.webp'),
-    label: 'Prompt',
-  },
   SHOWS: {
     imageSource: require('@images/user-profile-edit-screen/tv.webp'),
     label: 'Shows',
@@ -47,11 +43,21 @@ const UnfilledSections = ({ pressHandler }: Props) => {
 
   return (
     <Show when={hasUnfilledSections}>
-      <View style={styles.wrapper}>
-        <View style={styles.contentWrapper}>
-          <View style={styles.listWrapper}>{renderedSections}</View>
+      <>
+        <Show when={hasUnfilledSections}>
+          <View style={{ gap: dimensions[2] }}>
+            <StyledText variant="h3">Flaunt your taste</StyledText>
+            <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+              Favourite music artists, movies, and tv shows
+            </StyledText>
+          </View>
+        </Show>
+        <View style={styles.wrapper}>
+          <View style={styles.contentWrapper}>
+            <View style={styles.listWrapper}>{renderedSections}</View>
+          </View>
         </View>
-      </View>
+      </>
     </Show>
   );
 };

@@ -11,4 +11,5 @@ export interface Props {
   translateX: SharedValue<number>;
   translateXOffset?: number;
   onDragEnd?: (translateX: number) => void;
+  liveUpdate?: boolean;
 }

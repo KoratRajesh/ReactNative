@@ -1,32 +1,39 @@
 import { useEffect, useRef, useState } from 'react';
-import { Modal, View, Text, Pressable, Linking } from 'react-native';
+import { Modal, View, Pressable } from 'react-native';
 
 import Animated from 'react-native-reanimated';
 
-import { BaseButton, GenericModal, Show, StyledText } from '@components';
+import { GenericModal, Show, StyledText } from '@components';
 import {
   BingeListField,
+  DatingIntentionField,
+  DrinkingField,
   FieldRef,
   GenderField,
+  HeightField,
+  HometownField,
+  LanguagesField,
   MusicListField,
   NameField,
-  PromptAnswerField,
+  PromptsField,
   PronounsField,
+  ReligionField,
   SchoolField,
+  SmokingField,
   WorkField,
 } from '../Fields';
 
 import UnfilledSections from '../UnfilledSections';
 
 import styles from './styles';
-import type { Props, RefMap } from './types';
+import type { Props } from './types';
 import type { ExtraProfileSection } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PhotoGallery } from '../Fields/PhotoGallery';
 import { ProfileVerificationTile } from '../ProfileVerificationTile';
-import { borderRadii, colors, dimensions } from '@foundation';
-import { convertBase100ToHex, QueryKeyGenerator } from '@utils';
-import AnimatedLottieView from 'lottie-react-native';
+
+import { QueryKeyGenerator } from '@utils';
+
 import {
   useFetchInitData,
   useInitDataMutation,
@@ -35,12 +42,17 @@ import {
 import PhotoReinstateModal from '../PhotoReinstateModal';
 import { useQueryClient } from '@providers';
 import { UserProfile } from '@types';
+import FreePremiumCard from '../FreePremiumCard';
+import { ProfileVerificationDisclaimer } from '../ProfileVerificationDisclaimer';
+import { CompleteProfileModal } from '../CompleteProfileModal';
+import { colors } from '@foundation';
 
 const Card = ({
   routeToProfileVerification,
   navigateToEditArtistPreferences,
   navigateToWatchlistPreferences,
   routeToRejectedPose,
+  openProfileCompleteModal,
 }: Props) => {
   const bingeListFieldRef = useRef<FieldRef>(null);
   const memesFieldRef = useRef<FieldRef>(null);
@@ -49,20 +61,37 @@ const Card = ({
   const promptAnswerFieldRef = useRef<FieldRef>(null);
   const schoolFieldRef = useRef<FieldRef>(null);
   const workFieldRef = useRef<FieldRef>(null);
+  const galleryFieldRef = useRef<FieldRef>(null);
+  const hometownFieldRef = useRef<FieldRef>(null);
+  const promptsFieldRef = useRef<FieldRef>(null);
+  const languageFieldRef = useRef<FieldRef>(null);
+
+  const [highlightMoreSection, setHighlightMoreSection] = useState(false);
+
+  const [moreSectionsOffset, setMoreSectionsOffset] = useState(0);
+  const [workOffset, setWorkOffset] = useState(0);
 
   const [isDisclaimerModalOpen, setIsDisclaimerModalOpen] = useState(false);
 
-  const { data: config } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-  });
+  const { data: config } = useFetchInitData({});
   const { mutate } = useInitDataMutation();
 
   const { data: user } = useUserDetailsQuery();
 
+  const scrollViewRef = useRef<Animated.ScrollView>(null);
+
   const [showRejectedModal, setShowRejectedModal] = useState(false);
   const [showReinstateModal, setShowReinstateModal] = useState(false);
+  const [showProfileCompleteModal, setShowProfileCompleteModal] =
+    useState(false);
 
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (openProfileCompleteModal) {
+      onPressFreeCompliments();
+    }
+  }, [openProfileCompleteModal]);
 
   useEffect(() => {
     if (user?.verificationState === 'OLD_PROFILE_PHOTO_REINSTATED') {
@@ -108,7 +137,7 @@ const Card = ({
     School: schoolFieldRef,
     Shows: bingeListFieldRef,
     Work: workFieldRef,
-  } satisfies RefMap;
+  };
   const onPress = (label: ExtraProfileSection) => {
     const currentRef = refMap[label];
 
@@ -117,12 +146,6 @@ const Card = ({
         AnalyticsManager.logEvent({
           eventType: EventEnum.EditProfile,
           eventName: 'Edit Playlist Button',
-        });
-        break;
-      case 'PROMPT':
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.EditProfile,
-          eventName: 'Edit Prompt Button',
         });
         break;
       case 'SHOWS':
@@ -134,18 +157,99 @@ const Card = ({
 
     currentRef.current?.onAddField();
   };
+  const onPressFreeCompliments = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'Complete Profile Card',
+    });
+    setShowProfileCompleteModal(true);
+  };
+
+  const onDismissProfileCompleteModal = () => {
+    setShowProfileCompleteModal(false);
+  };
+
+  const onPressVerificationTile = () => {
+    if (user?.hasAnySuccessfulProfileVerification) {
+      setShowRejectedModal(true);
+    } else if (!!config && !config.userAppConfig.verificationDisclaimerShown) {
+      setIsDisclaimerModalOpen(true);
+      mutate({ verificationDisclaimerShown: true });
+    } else if (user?.verificationState === 'REJECTED__POSE_NOT_MATCH') {
+      routeToRejectedPose();
+    } else if (user?.verificationState === 'REJECTED__FACE_NOT_MATCH') {
+      setShowRejectedModal(true);
+    } else {
+      routeToProfileVerification();
+    }
+  };
+
+  const onPressProfileCompleteField = (field: string) => {
+    setShowProfileCompleteModal(false);
+    switch (field) {
+      case 'Gallery':
+        galleryFieldRef.current?.onAddField();
+        break;
+      case 'Verification':
+        onPressVerificationTile();
+        break;
+      case 'Hometown':
+        hometownFieldRef.current?.onAddField();
+        break;
+      case 'Bingelist':
+        navigateToWatchlistPreferences();
+        break;
+      case 'Playlist':
+        navigateToEditArtistPreferences();
+        break;
+      case 'Prompts':
+        promptsFieldRef.current?.onAddField();
+        break;
+      case 'Languages':
+        languageFieldRef.current?.onAddField();
+        break;
+      case 'More':
+        scrollViewRef.current?.scrollTo({
+          y: moreSectionsOffset,
+          animated: true,
+        });
+        setTimeout(() => {
+          setHighlightMoreSection(true);
+        }, 500);
+        setTimeout(() => {
+          setHighlightMoreSection(false);
+        }, 1500);
+
+        break;
+      case 'Work/College':
+        scrollViewRef.current?.scrollTo({
+          y: workOffset + 200,
+          animated: true,
+        });
+    }
+  };
 
   return (
     <View style={styles.wrapper}>
       <Animated.ScrollView
+        ref={scrollViewRef}
         bounces={false}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
       >
-        {/* <ProfilePic /> */}
-
         <View style={styles.formWrapper}>
-          <PhotoGallery />
+          <Show
+            when={
+              (user?.profileCompletionPercentage ?? 0) < 100 &&
+              !user?.receivedProfileCompletionReward &&
+              (config?.showCompleteProfileCard ?? false)
+            }
+          >
+            <Pressable onPress={onPressFreeCompliments}>
+              <FreePremiumCard />
+            </Pressable>
+          </Show>
+          <PhotoGallery ref={galleryFieldRef} />
           <Show
             when={['APPROVED', 'UNDER_REVIEW', 'CHALLENGED'].includes(
               user?.humanFaceReviewState ?? 'NA'
@@ -153,44 +257,64 @@ const Card = ({
           >
             <ProfileVerificationTile
               onPress={() => {
-                if (user?.hasAnySuccessfulProfileVerification) {
-                  setShowRejectedModal(true);
-                } else if (!!config && !config.verificationDisclaimerShown) {
-                  setIsDisclaimerModalOpen(true);
-                  mutate({ verificationDisclaimerShown: true });
-                } else if (
-                  user?.verificationState === 'REJECTED__POSE_NOT_MATCH'
-                ) {
-                  routeToRejectedPose();
-                } else if (
-                  user?.verificationState === 'REJECTED__FACE_NOT_MATCH'
-                ) {
-                  setShowRejectedModal(true);
-                } else {
-                  routeToProfileVerification();
-                }
+                onPressVerificationTile();
               }}
             />
           </Show>
           <View style={styles.sectionDivider} />
-          <StyledText variant="h4">Basic details</StyledText>
-          <View style={styles.primaryDetailsWrapper}>
-            <NameField />
-            <View style={styles.divider} />
-            <GenderField />
-            <View style={styles.divider} />
-            <PronounsField />
-            <View style={styles.divider} />
-            <WorkField />
-            <View style={styles.divider} />
-            <SchoolField />
+          <View
+            style={{ gap: 20 }}
+            onLayout={(e) => {
+              setWorkOffset(e.nativeEvent.layout.y);
+            }}
+          >
+            <StyledText variant="h4">Basic details</StyledText>
+            <View style={styles.primaryDetailsWrapper}>
+              <NameField />
+              <View style={styles.divider} />
+              <GenderField />
+              <View style={styles.divider} />
+              <PronounsField />
+              <View style={styles.divider} />
+              <WorkField />
+              <View style={styles.divider} />
+              <SchoolField />
+              <View style={styles.divider} />
+              <HometownField ref={hometownFieldRef} />
+              <View style={styles.divider} />
+              <LanguagesField ref={languageFieldRef} />
+            </View>
           </View>
           <View style={styles.sectionDivider} />
-          <StyledText variant="h4">About you</StyledText>
-          {/* <PhotoDumpField ref={photoDumpFieldRef} /> */}
-          <PromptAnswerField ref={promptAnswerFieldRef} />
-          {/* <MemesField ref={memesFieldRef} /> */}
-          {/* <SchoolField ref={schoolFieldRef} /> */}
+          <View
+            style={{ gap: 20 }}
+            onLayout={(e) => {
+              setMoreSectionsOffset(e.nativeEvent.layout.y);
+            }}
+          >
+            <StyledText variant="h4">More about me</StyledText>
+            <View
+              style={[
+                styles.primaryDetailsWrapper,
+                highlightMoreSection
+                  ? { borderColor: colors.cinnabarRed, borderWidth: 1.2 }
+                  : {},
+              ]}
+            >
+              <DatingIntentionField />
+              <View style={styles.divider} />
+              <ReligionField />
+              <View style={styles.divider} />
+              <HeightField />
+              <View style={styles.divider} />
+              <DrinkingField />
+              <View style={styles.divider} />
+              <SmokingField />
+            </View>
+          </View>
+          <View style={styles.sectionDivider} />
+          <PromptsField ref={promptsFieldRef} />
+          <View style={styles.sectionDivider} />
           <BingeListField
             ref={bingeListFieldRef}
             navigateToWatchlistPreferences={navigateToWatchlistPreferences}
@@ -236,153 +360,20 @@ const Card = ({
           }}
         />
       </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={showProfileCompleteModal}
+      >
+        <CompleteProfileModal
+          onDismiss={onDismissProfileCompleteModal}
+          onPressField={onPressProfileCompleteField}
+        />
+      </Modal>
     </View>
   );
 };
 
-const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
-  return (
-    <Pressable
-      style={{
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: colors.black + convertBase100ToHex(40),
-        padding: 20,
-      }}
-      onPress={onPressClose}
-    >
-      <View
-        style={{
-          backgroundColor: colors.white,
-          padding: 20,
-          width: '100%',
-          borderRadius: borderRadii['sm'],
-          alignItems: 'center',
-          gap: 20,
-        }}
-      >
-        <AnimatedLottieView
-          autoPlay
-          source={require('@lottie/profile-verification/get-verified.json')}
-          style={{
-            width: 120,
-            height: 120,
-          }}
-        />
-        <StyledText variant="h3">Get Verified</StyledText>
-
-        <View
-          style={{
-            padding: 12,
-            backgroundColor: colors.coolMint3,
-            flexDirection: 'row',
-            borderRadius: borderRadii['sm'],
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: dimensions[2],
-          }}
-        >
-          <View
-            style={{
-              padding: 6,
-              backgroundColor: colors.white,
-              justifyContent: 'center',
-              alignItems: 'center',
-              alignContent: 'center',
-              borderRadius: borderRadii['sm'],
-            }}
-          >
-            <Text
-              style={{
-                alignSelf: 'center',
-                fontSize: 20,
-                lineHeight: 27,
-              }}
-            >
-              🧲
-            </Text>
-          </View>
-          <StyledText
-            variant="b2-m"
-            style={{
-              flex: 1,
-              flexWrap: 'wrap',
-            }}
-          >
-            Schmoozers with verified profiles get more matches
-          </StyledText>
-        </View>
-        <View
-          style={{
-            padding: 12,
-            width: '100%',
-            backgroundColor: colors.coolMint3,
-            flexDirection: 'row',
-            alignContent: 'center',
-            justifyContent: 'center',
-            alignItems: 'center',
-            borderRadius: borderRadii['sm'],
-            gap: dimensions[2],
-          }}
-        >
-          <View
-            style={{
-              height: 40,
-              padding: 6,
-              backgroundColor: colors.white,
-              justifyContent: 'center',
-              alignItems: 'center',
-              borderRadius: borderRadii['sm'],
-            }}
-          >
-            <Text
-              style={{
-                alignSelf: 'center',
-                fontSize: 22,
-                lineHeight: 27,
-                flex: 1,
-                flexWrap: 'wrap',
-              }}
-            >
-              🔒
-            </Text>
-          </View>
-          <StyledText
-            variant="b2-m"
-            style={{
-              flex: 1,
-              flexWrap: 'wrap',
-            }}
-          >
-            Verification selfie will be private and never shown in your profile
-          </StyledText>
-        </View>
-
-        <Pressable
-          onPress={async () => {
-            await Linking.openURL('https://privacy-policy.schmooze.tech');
-          }}
-        >
-          <StyledText style={{ color: colors.blueTypo }} variant="b2-m">
-            View Privacy Policy {'>'}
-          </StyledText>
-        </Pressable>
-        <View style={{ width: '100%' }}>
-          <BaseButton
-            label="Continue"
-            size="lg"
-            onPress={() => {
-              onPressNavigate();
-            }}
-          />
-        </View>
-        {/* <Button title="Close" onPress={() => setModalVisible(false)} /> */}
-      </View>
-    </Pressable>
-  );
-};
-
-export { ProfileVerificationDisclaimer };
+// export { ProfileVerificationDisclaimer };
 
 export default Card;

@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   formWrapper: {
-    gap: dimensions[4],
+    gap: dimensions[7],
     paddingBottom: dimensions[10],
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
     paddingTop: dimensions[5],
@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['sm'],
     flex: 1,
     gap: dimensions[0],
-    paddingHorizontal: dimensions[4],
+    paddingHorizontal: dimensions[3],
   },
   scrollIndicatorWrapper: {
     position: 'absolute',

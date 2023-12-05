@@ -5,13 +5,15 @@ import { Pressable, View, StyleSheet } from 'react-native';
 
 import FastImage from 'react-native-fast-image';
 
-import { useUserDetailsPercentComplete, useUserDetailsQuery } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 import { ProfileProgressRing } from '../../screens/UserProfile/screens/UserProfileOverview/components/Avatar';
 
 const EditProfileIntervention = ({ onClose, onClickEdit }) => {
   const { data } = useUserDetailsQuery();
 
-  const { percentComplete } = useUserDetailsPercentComplete();
+  const { data: percentComplete = 10 } = useUserDetailsQuery({
+    select: (data) => data.profileCompletionPercentage,
+  });
   const percentCompleteLabel = `${percentComplete}% completed`;
 
   return (

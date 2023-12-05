@@ -24,6 +24,7 @@ import { ResizeMode, Video } from 'expo-av';
 import { useMemo, useRef, useState } from 'react';
 import { Image } from 'react-native';
 const SCREEN_WIDTH = Dimensions.get('screen').width;
+
 const ImageListModal = ({
   imageList,
   isVisible,
@@ -143,6 +144,7 @@ const ImageListModal = ({
       </View>
     );
   });
+
   return (
     <Modal
       transparent

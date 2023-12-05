@@ -121,6 +121,7 @@ const saveUserDataToStorage = (data: UserProfile) => {
 const getUserDataFromStorage = () => {
   const userData: UserProfile = {
     activeChatroomCount: 0,
+    bioPromptResponses: [],
     activeMatchesCount: 0,
     isDeleted: false,
     incognitoStatus: false,
@@ -129,6 +130,7 @@ const getUserDataFromStorage = () => {
     // Fields saved in storage
     dob: new Date(),
     firstName: '',
+
     fullFirstName: '',
     gender: 'Non-Binary',
     hasExpandedMatchesBracket: false,

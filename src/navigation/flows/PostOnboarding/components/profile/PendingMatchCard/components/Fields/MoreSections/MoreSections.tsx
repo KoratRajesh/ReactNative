@@ -1,0 +1,56 @@
+import { View } from 'react-native';
+import { FlatList } from 'react-native-gesture-handler';
+
+import { Props } from './types';
+import { colors } from '@foundation';
+import FastImage from 'react-native-fast-image';
+import styles from './styles';
+import { StyledText } from '@components';
+const assetsMap = {
+  datingIntentions: {
+    blue: require('@images/user-profile-edit-screen/dating-intention.webp'),
+    green: require('@images/match-recommendation-screen/dating-intention-green.webp'),
+  },
+  religiousBelief: {
+    blue: require('@images/user-profile-edit-screen/religious-beliefs.webp'),
+    green: require('@images/match-recommendation-screen/religious-beliefs-green.webp'),
+  },
+  height: {
+    blue: require('@images/user-profile-edit-screen/height.webp'),
+    green: require('@images/match-recommendation-screen/height-green.webp'),
+  },
+  drinkingHabit: {
+    blue: require('@images/user-profile-edit-screen/drinking.webp'),
+    green: require('@images/match-recommendation-screen/drinking-green.webp'),
+  },
+  smokingHabit: {
+    blue: require('@images/user-profile-edit-screen/smoking.webp'),
+    green: require('@images/match-recommendation-screen/smoking-green.webp'),
+  },
+};
+const MoreSections = ({ moreSections, variant }: Props) => {
+  const sections = Object.entries(moreSections).filter(([, value]) => value);
+  const backgroundStyles = {
+    backgroundColor: variant == 'blue' ? colors.paleBlue : colors.darkGreen,
+  };
+
+  const renderItem = ({ item }) => {
+    return (
+      <View style={[styles.renderItemWrapper, backgroundStyles]}>
+        <FastImage source={assetsMap[item[0]][variant]} style={styles.icon} />
+        <StyledText>{item[1]}</StyledText>
+      </View>
+    );
+  };
+  return (
+    <FlatList
+      horizontal
+      contentContainerStyle={styles.wrapper}
+      data={sections}
+      renderItem={renderItem}
+      showsHorizontalScrollIndicator={false}
+    />
+  );
+};
+
+export default MoreSections;

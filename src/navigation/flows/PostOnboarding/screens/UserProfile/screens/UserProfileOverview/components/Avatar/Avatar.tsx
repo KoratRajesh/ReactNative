@@ -8,7 +8,7 @@ import Animated, {
 import { Show, StyledText, Tag } from '@components';
 import ProgressRing from '../ProgressRing';
 
-import { useUserDetailsPercentComplete, useUserDetailsQuery } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 
 import { getAge } from '@utils';
 
@@ -160,7 +160,9 @@ const NameAgeLabel = ({
 };
 
 const ProfileProgressRing = () => {
-  const { percentComplete } = useUserDetailsPercentComplete();
+  const { data: percentComplete = 10 } = useUserDetailsQuery({
+    select: (data) => data.profileCompletionPercentage,
+  });
 
   return (
     <ProgressRing
@@ -171,7 +173,9 @@ const ProfileProgressRing = () => {
 };
 
 const ProfilePercentCompleteTag = () => {
-  const { percentComplete } = useUserDetailsPercentComplete();
+  const { data: percentComplete = 10 } = useUserDetailsQuery({
+    select: (data) => data.profileCompletionPercentage,
+  });
   const percentCompleteLabel = `${percentComplete}% completed`;
 
   return <Tag colorScheme="white" label={percentCompleteLabel} size="md" />;

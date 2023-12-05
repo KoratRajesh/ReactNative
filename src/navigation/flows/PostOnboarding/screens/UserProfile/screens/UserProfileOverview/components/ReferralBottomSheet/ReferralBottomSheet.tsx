@@ -1,5 +1,5 @@
-import { Platform, View } from 'react-native';
-import { Show, StyledText } from '@components';
+import { Modal, Platform, View } from 'react-native';
+import { LoadingModal, Show, StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
 
 import styles from './styles';
@@ -48,9 +48,11 @@ const ReferralBottomSheet = () => {
     list: [],
     isInitialized: false,
   });
+  const [showLoader, setShowLoader] = useState(false);
 
   const pressHandler = useCallback(
     async (item) => {
+      setShowLoader(true);
       appsFlyer.generateInviteLink(
         {
           brandDomain: appsFlyerOptions.brandDomain,
@@ -61,6 +63,7 @@ const ReferralBottomSheet = () => {
 
         async (url: string) => {
           if (url) {
+            setShowLoader(false);
             switch (item.name) {
               case 'Download':
                 saveToLibraryAsync(
@@ -104,13 +107,16 @@ const ReferralBottomSheet = () => {
                 });
                 break;
               case 'Twitter':
-                shareToTwitter({
-                  url,
-                  type: 'image',
-                  isLocal: true,
-                  message,
-                  shareUrl: url,
-                });
+                setTimeout(() => {
+                  shareToTwitter({
+                    url,
+                    type: 'image',
+                    isLocal: true,
+                    message,
+                    shareUrl: url,
+                  });
+                }, 1000);
+
                 break;
               case 'Snapchat':
                 shareToSnapchat({
@@ -180,37 +186,38 @@ const ReferralBottomSheet = () => {
 
   if (!progressBarDetails) return null;
   return (
-    <View style={styles.wrapper}>
-      <View style={styles.header}>
-        <StyledText variant="h3">Share Schmooze</StyledText>
-        <FastImage
-          source={require('@images/common/referFriends.webp')}
-          style={{ width: 105, height: 98 }}
-        />
-      </View>
-      <Show
-        when={progressBarDetails.invitedCount < progressBarDetails.maxCount}
-      >
-        <View style={styles.claimSection}>
-          <View style={{ flexDirection: 'row', gap: 4 }}>
-            <FastImage
-              source={require('@images/common/question.webp')}
-              style={{ height: 20, aspectRatio: 1 }}
-            />
-            <StyledText style={{ textAlign: 'left' }} variant="h4">
-              How to Claim?
+    <>
+      <View style={styles.wrapper}>
+        <View style={styles.header}>
+          <StyledText variant="h3">Share Schmooze</StyledText>
+          <FastImage
+            source={require('@images/common/referFriends.webp')}
+            style={{ width: 105, height: 98 }}
+          />
+        </View>
+        <Show
+          when={progressBarDetails.invitedCount < progressBarDetails.maxCount}
+        >
+          <View style={styles.claimSection}>
+            <View style={{ flexDirection: 'row', gap: 4 }}>
+              <FastImage
+                source={require('@images/common/question.webp')}
+                style={{ height: 20, aspectRatio: 1 }}
+              />
+              <StyledText style={{ textAlign: 'left' }} variant="h4">
+                How to Claim?
+              </StyledText>
+            </View>
+            <StyledText style={{ textAlign: 'left' }} variant="b2-m">
+              You get your reward once 2 friends complete the profile by 100%
+              and start swiping memes.
             </StyledText>
           </View>
-          <StyledText style={{ textAlign: 'left' }} variant="b2-m">
-            You get your reward once 2 friends complete the profile by 100% and
-            start swiping memes.
-          </StyledText>
-        </View>
-      </Show>
-      <View style={{ padding: 20 }}>
+        </Show>
         <FlatList
           horizontal
           scrollEnabled
+          contentContainerStyle={styles.flatlist}
           data={installedPlatformsData.list}
           keyExtractor={(_, i) => i.toString()}
           showsHorizontalScrollIndicator={false}
@@ -225,7 +232,10 @@ const ReferralBottomSheet = () => {
           }}
         />
       </View>
-    </View>
+      <Modal transparent animationType="fade" visible={showLoader}>
+        <LoadingModal />
+      </Modal>
+    </>
   );
 };
 

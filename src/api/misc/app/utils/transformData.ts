@@ -4,7 +4,16 @@ const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
     isReadReceiptFeatureEnabled: rawData.is_read_receipt_feature_enabled,
+    msUploadSources: {
+      poseVerification: rawData.ms_upload_sources.pose_verification,
+    },
     faqList: rawData.faq_list,
+    drinkingHabitChoices: rawData.drinking_habit_choices,
+    smokingHabitChoices: rawData.smoking_habit_choices,
+    religiousBeliefChoices: rawData.religious_belief_choices,
+    datingIntentionChoices: rawData.dating_intention_choices,
+    autoFillLanguages: rawData.auto_fill_languages,
+    frequentlySelectedLanguages: rawData.frequently_selected_languages,
     customerSupportDefaultMessages: {
       queryMessage: rawData.customer_support_default_messages.query_message,
     },
@@ -86,6 +95,8 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.firstSchmoozedYouShown ?? false,
       schmoozedYouChatroomId:
         rawData.user_app_config.schmoozedYouChatroomId ?? null,
+      showSchmoozedYouIntroduction:
+        rawData.user_app_config.showSchmoozedYouIntroduction ?? false,
       memeFUEShown: rawData.user_app_config.memeFUEShown ?? false,
       adEvents: rawData.user_app_config.adEvents ?? {},
       schmoozedYouIntroductionShown:
@@ -97,6 +108,7 @@ const transformInitData = (rawData: Init_Raw) => {
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,
     matchUserCount: rawData.match_user_count ?? '50k+',
     isCustomMediaPickerEnabled: rawData.is_custom_media_picker_enabled ?? false,
+    showCompleteProfileCard: rawData.show_complete_profile_card ?? false,
   };
   return transformedData;
 };

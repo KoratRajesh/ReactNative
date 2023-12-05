@@ -11,6 +11,8 @@ import {
 } from '@components';
 import { forwardRef } from 'react';
 
+const solidBlue = '#042337';
+
 const TextArea = forwardRef<TextInput, Props>(
   ({ isTextEmpty = false, onPress, ...props }, ref) => {
     const { isSingleLine, numberOfLines } = props;
@@ -34,7 +36,7 @@ const TextArea = forwardRef<TextInput, Props>(
               />
             }
           >
-            <ActiveComplimentIcon color={colors.dGray} size={dimensions[6]} />
+            <ActiveComplimentIcon color={solidBlue} size={dimensions[6]} />
           </Show>
         </Pressable>
       </View>

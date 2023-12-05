@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import {
   borderRadii,
   borderWidths,
+  colors,
   dimensions,
   textVariants,
 } from '@foundation';
@@ -19,6 +20,7 @@ const styles = StyleSheet.create({
   },
   inputWrapper: {
     alignItems: 'center',
+    backgroundColor: colors.coolMint4,
     flex: 1,
     flexDirection: 'row',
     gap: dimensions[2],

@@ -2,13 +2,15 @@ import { View } from 'react-native';
 
 import { ProgressBar, StyledText } from '@components';
 
-import { useUserDetailsPercentComplete } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import { colors } from '@foundation';
 
 const ProfileProgressBar = () => {
-  const { percentComplete } = useUserDetailsPercentComplete();
+  const { data: percentComplete = 10 } = useUserDetailsQuery({
+    select: (data) => data.profileCompletionPercentage,
+  });
 
   return (
     <View style={styles.wrapper}>

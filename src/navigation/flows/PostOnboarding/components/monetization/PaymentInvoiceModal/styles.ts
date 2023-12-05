@@ -4,8 +4,8 @@ const body_2_bg = '#F5FFD6';
 const styles = StyleSheet.create({
   actionView: {
     alignItems: 'center',
-    borderRadius: dimensions[3],
-    bottom: dimensions[8],
+    borderRadius: dimensions[5],
+    bottom: dimensions[2],
     gap: dimensions[7],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[6],

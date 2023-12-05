@@ -1,5 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
-import { Alert, Linking, Modal, Pressable, View } from 'react-native';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
+import { Alert, Linking, Modal, View } from 'react-native';
 
 import * as Crypto from 'expo-crypto';
 
@@ -33,12 +39,13 @@ import {
   getProfilePicFromGallery,
   Logger,
   QueryKeyGenerator,
+  rearrangeArrayItems,
 } from '@utils';
 
 import { InitData, UserMedia, UserProfile } from '@types';
 import { styles } from './styles';
-import { SubmitProps } from './types';
-import { PhotoTile } from './Components';
+import { Props, SubmitProps } from './types';
+import { InvalidPhotoModal, PhotoMenuSheet, PhotoTile } from './Components';
 import SectionHeader from '../../SectionHeader';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCameraPermission } from 'react-native-vision-camera';
@@ -48,13 +55,18 @@ import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
+import { FieldRef } from '../types';
+
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
 type NavigationProp = NavProps['navigation'];
-const PhotoGallery = () => {
+const PhotoGallery = (props: Props, ref) => {
   const { mutateAsync } = useUserMediaMutation({});
   useInstagramTokenQuery({});
   const [isLoading, setIsLoading] = useState(false);
+  const [isRearranging, setIsRearranging] = useState(false);
+  const [invalidPhotoModalVisible, setInvalidPhotoModalVisible] =
+    useState(false);
 
   const { data: userMedia = [], refetch } = useUserDetailsQuery({
     select: (data) => data.userMedia,
@@ -210,32 +222,6 @@ const PhotoGallery = () => {
           setTimeout(() => {
             onSubmit({ isUpdate: false });
           }, 1000);
-          // addPhoto({
-          //   local: photos[0],
-          //   status: 'loading',
-          //   uuid,
-          // });
-
-          // // Upload image to cloudinary.
-          // try {
-          //   const data = await uploadImageToCloudinary({
-          //     type: 'USER_PIC',
-          //     base64: ``,
-          //     filePath: photos[0],
-          //   });
-
-          //   if (!data) return;
-          //   addPhoto({
-          //     local: photos[0],
-          //     status: 'success',
-          //     cloudinary: data.url,
-          //     publicId: data.publicId,
-          //     uuid,
-          //   });
-          //   onSubmit({ isUpdate: false });
-          // } catch (error) {
-          //   addPhoto({ local: '', status: 'failure', uuid });
-          // }
         },
       });
     }
@@ -360,7 +346,7 @@ const PhotoGallery = () => {
       addPhoto({ local: '', status: 'failure', uuid });
     }
   };
-
+  useImperativeHandle(ref, () => ({ onAddField: onPressPlusButton }));
   const addInstagramPhotos = async (list: InstagramMediaItem[]) => {
     const idMap = {} as Map<string, string>;
     addMultiplePhotos(
@@ -425,6 +411,36 @@ const PhotoGallery = () => {
       }
     }, 0);
   };
+  const postUpdateTask = async (res) => {
+    await refetch();
+    const humanFaceReviewState = res.data.human_face_review_state;
+    setTimeout(() => {
+      if (
+        humanFaceReviewState === 'NO_HUMAN_FACE' ||
+        humanFaceReviewState === 'PARTIAL_HUMAN_FACE' ||
+        humanFaceReviewState === 'REJECTED'
+      ) {
+        client.setQueryData(
+          QueryKeyGenerator.InitData(),
+          (initData: InitData) => {
+            return {
+              ...initData,
+              isIncognitoEnabled: res.data.is_incognito_enabled,
+            };
+          }
+        );
+        client.setQueryData(
+          QueryKeyGenerator.SelfUser(),
+          (profile: UserProfile) => {
+            return {
+              ...profile,
+              showBadPhotoBlocker: true,
+            };
+          }
+        );
+      }
+    }, 500);
+  };
 
   const onSubmit = async ({ isUpdate, originalID }: SubmitProps) => {
     const imagesArray = getEditSelectedPhotosArray();
@@ -460,34 +476,52 @@ const PhotoGallery = () => {
       userMedia: isUpdate ? updateImageMap : imageMap,
     });
     setIsLoading(false);
-    await refetch();
-    const humanFaceReviewState = res.data.human_face_review_state;
+    await postUpdateTask(res);
+  };
+  const updatePhotoCTA = () => {
+    menuSheetRef.current?.dismiss();
+    setOperation('UPDATE');
+    bottomSheetRef.current?.present();
+  };
+  const removePhotoCTA = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePictures,
+      eventName: 'Remove Button',
+    });
+    removePhoto(selectedPhoto!);
+    menuSheetRef.current?.dismiss();
     setTimeout(() => {
-      if (
-        humanFaceReviewState === 'NO_HUMAN_FACE' ||
-        humanFaceReviewState === 'PARTIAL_HUMAN_FACE' ||
-        humanFaceReviewState === 'REJECTED'
-      ) {
-        client.setQueryData(
-          QueryKeyGenerator.InitData(),
-          (initData: InitData) => {
-            return {
-              ...initData,
-              isIncognitoEnabled: res.data.is_incognito_enabled,
-            };
-          }
-        );
-        client.setQueryData(
-          QueryKeyGenerator.SelfUser(),
-          (profile: UserProfile) => {
-            return {
-              ...profile,
-              showBadPhotoBlocker: true,
-            };
-          }
-        );
-      }
-    }, 500);
+      onSubmit({ isUpdate: false });
+    }, 1000);
+  };
+  const setAsMainPhotoCTA = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePictures,
+      eventName: 'Set as Main Button',
+    });
+    menuSheetRef.current?.dismiss();
+    const photos = [...userMedia];
+    const fromIndex = photos.findIndex(
+      (item) => item.photoUrl === selectedPhoto?.cloudinary
+    );
+    const humanFaceReviewState = photos[fromIndex].humanFaceReviewState;
+    const approveSwap = ['APPROVED', 'UNDER_REVIEW', 'PARTIAL_HUMAN_FACE'];
+    if (!approveSwap.includes(humanFaceReviewState)) {
+      setInvalidPhotoModalVisible(true);
+      return;
+    }
+    setIsRearranging(true);
+    const toIndex = 0;
+    const rearrangedArray = rearrangeArrayItems(photos, fromIndex, toIndex);
+    const res = await mutateAsync({ userMedia: rearrangedArray });
+    if (res.data.old_order_state == 'REINSTATED') {
+      setIsRearranging(false);
+      setTimeout(() => {
+        setInvalidPhotoModalVisible(true);
+      }, 100);
+    }
+    await postUpdateTask(res);
+    setIsRearranging(false);
   };
 
   return (
@@ -499,6 +533,7 @@ const PhotoGallery = () => {
         />
         <View style={styles.innerWrapper}>
           <PhotoTile
+            isLoading={isLoading || isRearranging}
             selectedPhotos={selectedPhotos}
             updatePhoto={onPressEditButton}
             onPressPlusBotton={onPressPlusButton}
@@ -519,46 +554,28 @@ const PhotoGallery = () => {
         </View>
       </BottomSheet>
       <BottomMenuSheet ref={menuSheetRef}>
-        <View>
-          <Pressable
-            style={styles.optionWrapper}
-            onPress={() => {
-              menuSheetRef.current?.dismiss();
-              setOperation('UPDATE');
-              bottomSheetRef.current?.present();
-            }}
-          >
-            <StyledText style={styles.option} variant="b1-m">
-              Update photo
-            </StyledText>
-          </Pressable>
-
-          <View style={styles.divider} />
-
-          {
-            <Pressable
-              style={styles.optionWrapper}
-              onPress={() => {
-                AnalyticsManager.logEvent({
-                  eventType: EventEnum.EditProfilePictures,
-                  eventName: 'Remove Button',
-                });
-                removePhoto(selectedPhoto!);
-                menuSheetRef.current?.dismiss();
-                setTimeout(() => {
-                  onSubmit({ isUpdate: false });
-                }, 1000);
-              }}
-            >
-              <StyledText style={styles.deleteOption} variant="b1-m">
-                Remove this photo
-              </StyledText>
-            </Pressable>
-          }
-        </View>
+        <PhotoMenuSheet
+          removeCTA={removePhotoCTA}
+          setAsMainPhotoCTA={setAsMainPhotoCTA}
+          updateCTA={updatePhotoCTA}
+        />
       </BottomMenuSheet>
-      <Modal transparent animationType="fade" visible={isLoading}>
-        <LoadingModal />
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isLoading || isRearranging}
+      >
+        <LoadingModal text="Verification in progress" />
+      </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={invalidPhotoModalVisible}
+      >
+        <InvalidPhotoModal
+          photoUri={selectedPhoto?.local as string}
+          onClose={() => setInvalidPhotoModalVisible(false)}
+        />
       </Modal>
       <Modal visible={isVisible}>
         <InstagramPhotosScreen
@@ -578,4 +595,4 @@ const PhotoGallery = () => {
   );
 };
 
-export default PhotoGallery;
+export default forwardRef<FieldRef, Props>(PhotoGallery);

@@ -46,7 +46,7 @@ const ObservableConversationsSection = ({ maxVisibleCount }: Props) => {
   const chatroomsCollection = database.collections.get('chatrooms');
   const chatroomsQuery = chatroomsCollection.query(
     Q.and(
-      Q.where('type', Q.oneOf(['MATCH', 'OUTREACH'])),
+      Q.where('type', Q.oneOf(['MATCH', 'OUTREACH', 'EXTERNAL'])),
       Q.where('is_archived', false),
       Q.where('last_message_details', Q.notEq(null)),
       Q.where('is_deleted', Q.notEq(true))

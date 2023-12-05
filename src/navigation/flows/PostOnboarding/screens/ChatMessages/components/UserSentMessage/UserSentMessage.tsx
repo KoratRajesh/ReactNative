@@ -12,7 +12,7 @@ import styles from './styles';
 import type { NavigationProp, Props } from './types';
 import FastImage from 'react-native-fast-image';
 
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 const UserSentMessage = forwardRef<View, Props>(
   ({ message, otherUserName, selfUserId, onRetry }, ref) => {
@@ -20,13 +20,14 @@ const UserSentMessage = forwardRef<View, Props>(
 
     const isSentBySelf = message.senderId === selfUserId;
     const givenDate = new Date(message.createdAt);
+
     let hour: string | number = givenDate.getHours();
-    hour = hour < 10 ? `0${hour}` : hour % 12;
+    hour = hour < 10 ? `0${hour}` : hour == 12 ? 12 : hour % 12;
 
     let minute: string | number = givenDate.getMinutes();
     minute = minute < 10 ? `0${minute}` : minute;
     const time =
-      `${hour}:${minute}` + (givenDate.getHours() > 12 ? ' pm' : ' am');
+      `${hour}:${minute}` + (givenDate.getHours() >= 12 ? ' pm' : ' am');
     const hasReaction = message.reactions.length > 0;
 
     const navigation = useNavigation<NavigationProp>();
@@ -110,6 +111,55 @@ const UserSentMessage = forwardRef<View, Props>(
           >
             {time}
           </StyledText>
+
+          {message.type === 'clickableLink' ? (
+            <View style={{ flex: 1, overflow: 'visible', gap: dimensions[2] }}>
+              <View
+                style={{
+                  flex: 1,
+                  height: 1,
+                  marginVertical: 4,
+                  backgroundColor:
+                    selfUserId === message.senderId
+                      ? colors.philippineGray
+                      : colors.darkGreen,
+                }}
+              />
+              <View
+                style={{
+                  justifyContent: 'center',
+                  flexDirection: 'row',
+                  gap: dimensions[1],
+                  alignItems: 'center',
+                }}
+              >
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/chat-screen/linkIcon.webp')}
+                  style={{
+                    height: dimensions[3],
+                    width: dimensions[3],
+                  }}
+                />
+                <Pressable
+                  onPress={() => {
+                    navigation.navigate('WebView', {
+                      url: message.meta.linkUrl,
+                      successUrl: message.meta.successUrl,
+                    });
+                  }}
+                >
+                  <StyledText
+                    style={{
+                      color: colors.tfBlue,
+                    }}
+                  >
+                    {message.meta.linkText}
+                  </StyledText>
+                </Pressable>
+              </View>
+            </View>
+          ) : null}
         </Bubble>
         <Show
           when={

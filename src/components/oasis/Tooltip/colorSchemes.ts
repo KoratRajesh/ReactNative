@@ -11,6 +11,11 @@ const colorSchemes = {
     tipColor: colors.black,
     contentColor: colors.white,
   },
+  blue: {
+    backgroundColors: [colors.blueL2, colors.blueL2],
+    tipColor: colors.blueL2,
+    contentColor: colors.vampireBlack,
+  },
 };
 
 export default colorSchemes;

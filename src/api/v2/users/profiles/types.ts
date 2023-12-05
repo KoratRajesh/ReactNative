@@ -1,9 +1,11 @@
 import type {
   Gender,
+  HumanFaceReviewState,
   MatchReasonRaw,
   MemeSeed,
   MemeVibeRaw,
   OtherProfile,
+  Prompt,
   ReviewState,
   UserMedia,
   UserProfile,
@@ -30,6 +32,7 @@ interface ArtistRawData {
 interface UserMediaRawData {
   media_type: string;
   photo_url: string;
+  human_face_review_state: HumanFaceReviewState;
   user_media_id: number;
 }
 
@@ -79,13 +82,20 @@ interface BaseUserProfileRawData {
   prompt: string;
   pronouns: string[];
   school: string;
+  height: string;
+  smoking_habit: string;
+  drinking_habit: string;
+  bio_prompt_responses: Prompt[];
+  dating_intentions: string;
+  religious_belief: string;
   user_id: number;
   user_uuid: string;
   user_media: UserMediaRawData[];
   watchlist: WatchlistItemRawData[];
   work: string;
+  hometown: string;
+  languages: string[];
   badges: BadgeRawData[];
-
   is_profile_verified: boolean;
 }
 
@@ -109,6 +119,7 @@ interface OtherUserProfileRawData extends BaseUserProfileRawData {
 
 interface UserProfileRawData extends BaseUserProfileRawData {
   active_chatroom_count: number;
+  profile_completion_percentage: number;
   incognito_status: boolean;
   active_matches: number;
   bio_prompt_asset: string;
@@ -154,14 +165,8 @@ interface UserProfileRawData extends BaseUserProfileRawData {
     url: string;
     pose_challenge_state: 'NA' | 'UNDER_REVIEW' | 'VERIFIED' | 'REJECTED';
   };
-  human_face_review_state:
-    | 'APPROVED'
-    | 'UNDER_REVIEW'
-    | 'CHALLENGED'
-    | 'NA'
-    | 'PARTIAL_HUMAN_FACE'
-    | 'NO_HUMAN_FACE'
-    | 'REJECTED';
+  human_face_review_state: HumanFaceReviewState;
+  received_profile_completion_reward: boolean;
 }
 
 interface SeedRaw {
@@ -194,10 +199,18 @@ type UserProfilePayloadData = Partial<{
   prompt: string;
   pronouns: string[];
   school: string;
+  drinking_habit: string;
+  bio_prompt_responses: Prompt[];
+  dating_intentions: string;
+  religious_belief: string;
+  smoking_habit: string;
+  hometown: string;
+  languages: string[];
   should_expand_match_age_bracket: boolean;
   user_media: UserMediaRawData[];
   watchlist: WatchlistPayloadData;
   work: string;
+  height: string;
   is_whitelisted_user?: boolean;
   user_media_verification: UserMediaRawData[];
   ugc_handle_name?: string;
@@ -241,6 +254,15 @@ type SaveUserProfileAPIInputData = Nullable<
     prompt: string;
     pronouns: string[];
     school: string;
+    drinkingHabit: string;
+    bioPromptResponses: Prompt[];
+    datingIntentions: string;
+    smokingHabit: string;
+    hometown: string;
+    languages: string[];
+    religiousBelief: string;
+    profileCompletionPercentage?: number;
+    height: string;
     userMedia: UserMedia[];
     incognitoStatus: boolean;
     userMediaVerification: UserMedia[];

@@ -16,7 +16,7 @@ const IMAGE_MAP = {
   snapchat: require('@assets/images/meme-swipe-screen/ss.webp'),
   stories: require('@assets/images/meme-swipe-screen/instagram.webp'),
   text: require('@assets/images/meme-swipe-screen/text.webp'),
-  x: require('@assets/images/meme-swipe-screen/twitter.webp'),
+  twitter: require('@assets/images/meme-swipe-screen/twitter.webp'),
   whatsapp: require('@assets/images/meme-swipe-screen/whatsapp.webp'),
 };
 
@@ -30,7 +30,7 @@ const PlatformTile = ({ title, onPress, bookmarkChild }: Props) => {
         />
       </Show>
       <StyledText style={styles.title} variant="c1-m">
-        {title}
+        {title == 'Twitter' ? 'X' : title}
       </StyledText>
     </Pressable>
   );
