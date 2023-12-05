@@ -1,4 +1,5 @@
 export { default as useArtistSearchQuery } from './useArtistSearchQuery';
+export { default as useUploadMediaMutation } from './useUploadMediaMutation';
 export {
   default as useMemeSeedsQuery,
   SeedCollectionData,
