@@ -201,6 +201,7 @@ const ChatListObserver = withObservables(
                   isMessageSentBySelf={isMessageSentBySelf}
                   lastMessageDetails={lastMessage}
                   name={matchUser.firstName}
+                  otherUserId={matchUser.userId}
                   isUnread={
                     (selfUser?.lastReadTime ?? 0) <
                       (lastMessage?.createdAt ?? 0) &&
