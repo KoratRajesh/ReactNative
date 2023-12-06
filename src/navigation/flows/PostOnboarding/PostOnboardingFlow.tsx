@@ -1159,8 +1159,10 @@ const PostOnboardingFlow = () => {
     <BottomSheetProvider>
       <ToastProvider toastComponent={Toast}>
         <PostOnboardingFlowStack.Navigator
-          initialRouteName={'Home'}
           screenOptions={navigatorOptions}
+          initialRouteName={
+            config && !config?.memeFUEShown ? 'MemeSwipeFUE' : 'Home'
+          }
         >
           <PostOnboardingFlowStack.Screen
             component={AllChatsScreen}

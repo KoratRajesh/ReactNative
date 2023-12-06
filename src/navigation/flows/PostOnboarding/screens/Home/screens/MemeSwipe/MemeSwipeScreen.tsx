@@ -366,32 +366,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const { data, isFetching, refetch } = useSwipeableContent();
   const dataList = data?.list ?? [];
 
-  useEffect(() => {
-    if (
-      data &&
-      (data?.list.length ?? 0) > 0 &&
-      !!config &&
-      !!config?.memeFUEShown
-    ) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.FeedScreen,
-        eventName: 'Tutorial Appeared',
-      });
-      setTimeout(() => {
-        navigation.navigate('MemeSwipeFUE', { showRelate: true });
-        mutateAsync({ memeFUEShown: true });
-        if (!config) return;
-        queryClient.setQueryData(
-          QueryKeyGenerator.InitData(),
-          (prev: InitData) => ({
-            ...prev,
-            userAppConfig: { ...prev.userAppConfig, memeFUEShown: true },
-          })
-        );
-      }, 1000);
-    }
-  }, [config, data, mutateAsync, navigation, queryClient]);
-
   const { data: matchEquationData } = useMatchEquationQuery();
 
   const { mutate } = useSwipeContentMutation({

@@ -1,35 +1,99 @@
-import { View } from 'react-native';
-import {
-  ArrowIcon,
-  IconButton,
-  OutlinedText,
-  ProgressBar,
-  ScreenFrame,
-  StyledText,
-  TickIcon,
-} from '@components';
-import { colors, dimensions } from '@foundation';
-
+import { Dimensions, View } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
 import { useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FlatList } from 'react-native-gesture-handler';
+
+import { OutlinedText, ScreenFrame } from '@components';
+import { dimensions } from '@foundation';
+
 import styles from './styles';
-import { FueItem } from './components';
+import { Footer, FueItem } from './components';
+import { useFetchInitData, useInitDataMutation } from '@hooks';
+import { Props } from './types';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { InitData } from '@types';
 
 const gradientColors = ['#C8E6FA', '#E8F4FD'];
+const screenWidth = Dimensions.get('screen').width;
 
-const MemeSwipeFUE = () => {
+const assetMapping = [
+  {
+    metaText:
+      'After every few swipes, you’ll see a profile compatible with your humor',
+    lottie: require('@lottie/match-fue/match-fue-one.json'),
+  },
+  {
+    metaText: '',
+    lottie: require('@lottie/match-fue/match-fue-two.json'),
+  },
+  {
+    metaText: '',
+    lottie: require('@lottie/match-fue/match-fue-three.json'),
+  },
+];
+
+const MemeSwipeFUE = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const lottieRef = useRef<AnimatedLottieView>(null);
+  const flatlistRef = useRef<FlatList>(null);
   const wrapStyles = { paddingTop: Math.max(dimensions[12], top) };
-  const [step, setStep] = useState(1);
+  const [currentStep, setCurrentStep] = useState(1);
+  const queryClient = useQueryClient();
+  const { mutateAsync, isLoading } = useInitDataMutation({
+    onSuccess: () => navigation.navigate('Home', { screen: 'MemeSwipe' }),
+  });
+  const { data: userConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+
+  const onScroll = (event) => {
+    const totalWidth = event.nativeEvent.layoutMeasurement.width;
+    const xPosition = event.nativeEvent.contentOffset.x;
+    const newIndex = Math.round(xPosition / totalWidth);
+    if (newIndex + 1 === currentStep) return;
+    setCurrentStep(newIndex + 1);
+  };
+
+  const fireMutation = async () => {
+    mutateAsync({ memeFUEShown: true });
+    if (!userConfig) return;
+    queryClient.setQueryData(
+      QueryKeyGenerator.InitData(),
+      (prev: InitData) => ({
+        ...prev,
+        userAppConfig: { ...prev.userAppConfig, memeFUEShown: true },
+      })
+    );
+  };
+
   const changeStep = (action: 'increase' | 'decrease') => {
     if (action === 'increase') {
-      if (step === 3) return;
-      setStep((prev) => prev + 1);
+      if (currentStep === 3) {
+        fireMutation();
+        return;
+      }
+      lottieRef.current?.pause();
+      flatlistRef.current?.scrollToIndex({
+        index: currentStep,
+        animated: true,
+      });
+      setTimeout(() => {
+        lottieRef.current?.play();
+      }, 100);
     } else {
-      if (step === 1) return;
-      setStep((prev) => prev - 1);
+      if (currentStep === 1) {
+        return;
+      }
+      lottieRef.current?.pause();
+      flatlistRef.current?.scrollToIndex({
+        index: currentStep - 2,
+        animated: true,
+      });
+      setTimeout(() => {
+        lottieRef.current?.play();
+      }, 100);
     }
   };
 
@@ -41,43 +105,32 @@ const MemeSwipeFUE = () => {
         </OutlinedText>
       </View>
       <View style={{ flex: 1 }}>
-        <FueItem ref={lottieRef} step={step} />
+        <FlatList
+          ref={flatlistRef}
+          disableIntervalMomentum
+          horizontal
+          pagingEnabled
+          data={assetMapping}
+          scrollEventThrottle={16}
+          showsHorizontalScrollIndicator={false}
+          renderItem={({ item, index }) => (
+            <View style={{ width: screenWidth }}>
+              <FueItem
+                ref={lottieRef}
+                lottie={item.lottie}
+                metaText={item.metaText}
+                step={index + 1}
+              />
+            </View>
+          )}
+          onScroll={onScroll}
+        />
       </View>
       <View style={styles.bottomWrapper}>
-        <IconButton
-          colorScheme="whiteBg"
-          isDisabled={step == 1}
-          size="lg"
-          icon={
-            <View style={styles.leftIcon}>
-              <ArrowIcon size={dimensions[5]} />
-            </View>
-          }
-          onPress={() => changeStep('decrease')}
-        />
-        <View style={styles.progressBarWrapper}>
-          <View style={{ flex: 1 }}>
-            <ProgressBar
-              backgroundColor={colors.paleBlue}
-              borderColor={colors.transparent}
-              color={colors.steelBlue}
-              progress={(step * 100) / 3}
-              variant="sm"
-            />
-          </View>
-          <StyledText>{step}/3</StyledText>
-        </View>
-        <IconButton
-          colorScheme="whiteBg"
-          size="lg"
-          icon={
-            step == 3 ? (
-              <TickIcon size={dimensions[5]} />
-            ) : (
-              <ArrowIcon size={dimensions[5]} />
-            )
-          }
-          onPress={() => changeStep('increase')}
+        <Footer
+          changeStep={changeStep}
+          currentStep={currentStep}
+          isLoading={isLoading}
         />
       </View>
     </ScreenFrame>
