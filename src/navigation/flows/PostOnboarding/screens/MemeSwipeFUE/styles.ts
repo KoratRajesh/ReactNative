@@ -20,6 +20,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
   },
+  text: { textAlign: 'center' },
   welcomeText: { alignSelf: 'center', marginBottom: dimensions[3] },
 });
 
