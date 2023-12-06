@@ -184,7 +184,7 @@ const shareToInstagramStory = async ({
   isLocal,
   shareUrl,
 }: ShareMethodArgs) => {
-  if (shareUrl) {
+  if (shareUrl && message) {
     const shareOptions = {
       message: `${message ?? ''}\n${encodeURI(shareUrl)}`,
       social: Share.Social.INSTAGRAM,

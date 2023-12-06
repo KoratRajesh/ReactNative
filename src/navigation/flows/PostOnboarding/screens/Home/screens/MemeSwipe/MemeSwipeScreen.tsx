@@ -371,7 +371,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       data &&
       (data?.list.length ?? 0) > 0 &&
       !!config &&
-      config?.memeFUEShown
+      !config?.memeFUEShown
     ) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.FeedScreen,

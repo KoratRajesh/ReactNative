@@ -1,4 +1,13 @@
-import { BaseButton, Show, StyledText } from '@components';
+import { Dimensions, View } from 'react-native';
+import {
+  ArrowIcon,
+  BaseButton,
+  IconButton,
+  // ProgressBar,
+  ScreenFrame,
+  Show,
+  StyledText,
+} from '@components';
 import { colors, dimensions } from '@foundation';
 import { usePendingMatches, useSwipeableContent } from '@hooks';
 
@@ -9,11 +18,10 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
 import { useRef, useState } from 'react';
-import { Dimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
 import { Props } from './types';
-
+const screenWidth = Dimensions.get('window').width;
 // ...
 
 const MemeSwipeFUE = ({ navigation, route }: Props) => {
@@ -30,7 +38,6 @@ const MemeSwipeFUE = ({ navigation, route }: Props) => {
       Math.max(top, dimensions[8]) +
       dimensions[2] +
       (isWidgetVisible ? dimensions[16] : 0),
-    paddingBottom: dimensions[12],
   };
 
   const [showSecondCard, setShowSecondCard] = useState(false);
@@ -49,28 +56,57 @@ const MemeSwipeFUE = ({ navigation, route }: Props) => {
   const wrapStyles = { paddingTop: Math.max(dimensions[12], top) };
 
   return (
-    <View
-      style={[
-        {
-          backgroundColor: colors.red,
-          paddingHorizontal: dimensions[5],
-          gap: 12,
-          flex: 1,
-        },
-        wrapStyles,
-      ]}
-    >
-      <StyledText style={{ textAlign: 'center' }} variant="h2-pro">
-        Swipe
-      </StyledText>
-      <AnimatedLottieView
-        ref={lottieRef}
-        autoPlay
-        loop
-        source={require('@lottie/meme-fue/meme-fue-one.json')}
-        style={{ flex: 1 }}
-      />
-    </View>
+    <ScreenFrame>
+      <View style={wrapStyles}>
+        <StyledText
+          style={{ textAlign: 'center', marginBottom: 12 }}
+          variant="h2-pro"
+        >
+          Welcome
+        </StyledText>
+        <View
+          style={{
+            width: screenWidth,
+            aspectRatio: 1,
+            // marginBottom: 10
+          }}
+        >
+          <AnimatedLottieView
+            ref={lottieRef}
+            autoPlay
+            loop
+            source={require('@lottie/match-fue/match-fue-one.json')}
+            style={{ width: screenWidth, aspectRatio: 1 }}
+          />
+        </View>
+      </View>
+      {/* <View style={{ backgroundColor: colors.white, flex: 1 }}>
+
+      </View> */}
+      <View
+        style={{
+          paddingHorizontal: 20,
+          paddingTop: 12,
+          position: 'absolute',
+          paddingBottom: 32,
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          width: '100%',
+          bottom: 0,
+        }}
+      >
+        <IconButton
+          size="lg"
+          icon={
+            <View style={{ transform: [{ rotate: '180deg' }] }}>
+              <ArrowIcon size={dimensions[5]} />
+            </View>
+          }
+        />
+        {/* <ProgressBar /> */}
+        <IconButton icon={<ArrowIcon size={dimensions[5]} />} size="lg" />
+      </View>
+    </ScreenFrame>
   );
 
   return (
