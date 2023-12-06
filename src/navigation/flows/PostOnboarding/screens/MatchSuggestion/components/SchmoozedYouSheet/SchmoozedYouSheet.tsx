@@ -1,3 +1,8 @@
+import { useEffect, useRef } from 'react';
+import { ActivityIndicator, View, Animated as RnAnimated } from 'react-native';
+import Animated from 'react-native-reanimated';
+import FastImage from 'react-native-fast-image';
+
 import {
   BaseButton,
   CircularProgress,
@@ -6,16 +11,14 @@ import {
   Show,
   StyledText,
 } from '@components';
+import { useFetchAvailableItems } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { colors, dimensions } from '@foundation';
-import { ActivityIndicator, View } from 'react-native';
+
+import { AnimatedRings } from '../../../MatchSuccess/components';
+
 import styles from './styles';
 import type { Props } from './types';
-import { AnimatedRings } from '../../../MatchSuccess/components';
-import FastImage from 'react-native-fast-image';
-import Animated, { Easing, FadeIn } from 'react-native-reanimated';
-import { useFetchAvailableItems } from '@hooks';
-import { useEffect } from 'react';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
@@ -28,7 +31,8 @@ const SchmoozedYouSheet = ({
   userId,
 }: Props) => {
   const wrapperStyles = { paddingTop: dimensions[8] };
-  const AnimatedImage: any = Animated.createAnimatedComponent(FastImage as any);
+  const opacity = useRef(new RnAnimated.Value(0));
+
   const { data: availableItems } = useFetchAvailableItems();
 
   const navigateToMemes = () => {
@@ -54,6 +58,14 @@ const SchmoozedYouSheet = ({
     });
   }, [userId]);
 
+  useEffect(() => {
+    RnAnimated.timing(opacity.current, {
+      toValue: 1,
+      duration: 1200,
+      useNativeDriver: false,
+    }).start();
+  }, []);
+
   return (
     <ScreenFrame colors={BACKGROUND}>
       <View style={[styles.wrapper, wrapperStyles]}>
@@ -75,11 +87,8 @@ const SchmoozedYouSheet = ({
               <AnimatedRings colorScheme="green">
                 <Animated.View style={styles.ringView}>
                   <FastImage source={{ uri: photoUrl }} style={styles.image} />
-                  <AnimatedImage
-                    style={styles.badge}
-                    entering={FadeIn.easing(Easing.inOut(Easing.ease)).duration(
-                      100 + 750
-                    )}
+                  <RnAnimated.Image
+                    style={[styles.badge, { opacity: opacity.current }]}
                     source={
                       action === 'superlike'
                         ? require('@images/match-recommendation-screen/GreenSupervibe.webp')
@@ -89,62 +98,44 @@ const SchmoozedYouSheet = ({
                 </Animated.View>
               </AnimatedRings>
             </View>
-            <StyledText
-              style={{ textAlign: 'center', marginTop: 64 }}
-              variant="h3"
-            >
+            <StyledText style={styles.metaText} variant="h3">
               {metaText}
             </StyledText>
           </>
         </Show>
       </View>
-      <View
-        style={{
-          paddingHorizontal: 20,
-          paddingBottom: 32,
-        }}
-      >
-        <View
-          style={{
-            flexDirection: 'row',
-            width: '100%',
-            gap: 12,
-            justifyContent: 'center',
-          }}
-        >
-          <Show when={action === 'superlike'}>
-            <View style={styles.progressWrapper}>
-              <CircularProgress
-                fill="white"
-                size={dimensions[9]}
-                strokeWidth={4}
-                availableItems={
-                  availableItems &&
-                  availableItems?.itemsAvailable.superlike >= 0
-                    ? availableItems?.itemsAvailable.superlike
-                    : 0
-                }
-                percentage={
-                  availableItems && availableItems.itemsAvailable.superlike >= 0
-                    ? (availableItems.itemsAvailable.superlike /
-                        availableItems.itemsAllocated.superlike) *
-                      100
-                    : 0
-                }
-              />
-              <StyledText variant="b1-m">Supervibe left</StyledText>
-            </View>
-          </Show>
-          <Show when={!!navigateToSwipeMemes}>
-            <View style={{ flex: 1 }}>
-              <BaseButton
-                label="Swipe Memes"
-                size="lg"
-                onPress={navigateToMemes}
-              />
-            </View>
-          </Show>
-        </View>
+      <View style={styles.superlikeWrapper}>
+        <Show when={action === 'superlike'}>
+          <View style={styles.progressWrapper}>
+            <CircularProgress
+              fill="white"
+              size={dimensions[9]}
+              strokeWidth={4}
+              availableItems={
+                availableItems && availableItems?.itemsAvailable.superlike >= 0
+                  ? availableItems?.itemsAvailable.superlike
+                  : 0
+              }
+              percentage={
+                availableItems && availableItems.itemsAvailable.superlike >= 0
+                  ? (availableItems.itemsAvailable.superlike /
+                      availableItems.itemsAllocated.superlike) *
+                    100
+                  : 0
+              }
+            />
+            <StyledText variant="b1-m">Supervibe left</StyledText>
+          </View>
+        </Show>
+        <Show when={!!navigateToSwipeMemes}>
+          <View style={{ flex: 1 }}>
+            <BaseButton
+              label="Swipe Memes"
+              size="lg"
+              onPress={navigateToMemes}
+            />
+          </View>
+        </Show>
       </View>
     </ScreenFrame>
   );

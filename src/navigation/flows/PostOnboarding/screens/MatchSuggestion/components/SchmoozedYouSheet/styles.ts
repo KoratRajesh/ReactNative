@@ -1,12 +1,13 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   badge: {
-    aspectRatio: 1,
+    borderRadius: borderRadii.full,
     bottom: -75,
     height: 120,
     position: 'absolute',
+    width: 120,
   },
   headerWrapper: {
     alignItems: 'center',
@@ -21,6 +22,7 @@ const styles = StyleSheet.create({
     borderWidth: dimensions[2],
     height: 228,
   },
+  metaText: { marginTop: 60, textAlign: 'center' },
   progressWrapper: {
     alignItems: 'center',
     backgroundColor: colors.darkGreen,
@@ -33,6 +35,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     justifyContent: 'center',
+  },
+  superlikeWrapper: {
+    flexDirection: 'row',
+    gap: dimensions[3],
+    justifyContent: 'center',
+    paddingBottom: dimensions[8],
+    paddingHorizontal: dimensions[5],
+    width: '100%',
   },
   wrapper: {
     flex: 1,
