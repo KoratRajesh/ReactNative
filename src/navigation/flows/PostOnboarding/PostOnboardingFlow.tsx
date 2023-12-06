@@ -1161,7 +1161,7 @@ const PostOnboardingFlow = () => {
         <PostOnboardingFlowStack.Navigator
           screenOptions={navigatorOptions}
           initialRouteName={
-            config && !config?.memeFUEShown ? 'MemeSwipeFUE' : 'Home'
+            config && config?.memeFUEShown ? 'MemeSwipeFUE' : 'Home'
           }
         >
           <PostOnboardingFlowStack.Screen

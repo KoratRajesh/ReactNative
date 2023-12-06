@@ -14,7 +14,7 @@ import { Props } from './types';
 
 const ICON_SIZE = dimensions[5];
 
-const Footer = ({ currentStep, changeStep, isLoading }: Props) => {
+const Footer = ({ currentStep, changeStep, isLoading, totalSteps }: Props) => {
   return (
     <>
       <IconButton
@@ -34,18 +34,18 @@ const Footer = ({ currentStep, changeStep, isLoading }: Props) => {
             backgroundColor={colors.paleBlue}
             borderColor={colors.transparent}
             color={colors.steelBlue}
-            progress={(currentStep * 100) / 3}
+            progress={(currentStep * 100) / totalSteps}
             variant="sm"
           />
         </View>
-        <StyledText>{currentStep}/3</StyledText>
+        <StyledText>{currentStep}/totalSteps</StyledText>
       </View>
       <IconButton
         colorScheme="whiteBg"
         isLoading={isLoading}
         size="lg"
         icon={
-          currentStep == 3 ? (
+          currentStep == totalSteps ? (
             <TickIcon size={ICON_SIZE} />
           ) : (
             <ArrowIcon size={ICON_SIZE} />

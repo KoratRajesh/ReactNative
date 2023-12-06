@@ -1,22 +1,15 @@
-import { Dimensions, View } from 'react-native';
-import AnimatedLottieView from 'lottie-react-native';
-import { useRef, useState } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FlatList } from 'react-native-gesture-handler';
-
-import { OutlinedText, ScreenFrame, StyledText } from '@components';
-import { colors, dimensions } from '@foundation';
-
-import styles from './styles';
-import { Footer, FueItem } from './components';
+import { ScreenFrame, StyledText } from '@components';
+import { colors } from '@foundation';
 import { useFetchInitData, useInitDataMutation } from '@hooks';
-import { Props } from './types';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { InitData } from '@types';
 
+import styles from './styles';
+import { Props } from './types';
+import { FueWrapper } from '../../components';
+
 const gradientColors = ['#C8E6FA', '#E8F4FD'];
-const screenWidth = Dimensions.get('screen').width;
 
 const assetMapping = [
   {
@@ -62,11 +55,6 @@ const assetMapping = [
 ];
 
 const MemeSwipeFUE = ({ navigation }: Props) => {
-  const { top } = useSafeAreaInsets();
-  const lottieRef = useRef<AnimatedLottieView>(null);
-  const flatlistRef = useRef<FlatList>(null);
-  const wrapStyles = { paddingTop: Math.max(dimensions[12], top) };
-  const [currentStep, setCurrentStep] = useState(1);
   const queryClient = useQueryClient();
   const { mutateAsync, isLoading } = useInitDataMutation({
     onSuccess: () => navigation.navigate('Home', { screen: 'MemeSwipe' }),
@@ -75,15 +63,7 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
     select: (data) => data.userAppConfig,
   });
 
-  const onScroll = (event) => {
-    const totalWidth = event.nativeEvent.layoutMeasurement.width;
-    const xPosition = event.nativeEvent.contentOffset.x;
-    const newIndex = Math.round(xPosition / totalWidth);
-    if (newIndex + 1 === currentStep) return;
-    setCurrentStep(newIndex + 1);
-  };
-
-  const fireMutation = async () => {
+  const onSubmit = async () => {
     mutateAsync({ memeFUEShown: true });
     if (!userConfig) return;
     queryClient.setQueryData(
@@ -94,72 +74,14 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
       })
     );
   };
-
-  const changeStep = (action: 'increase' | 'decrease') => {
-    if (action === 'increase') {
-      if (currentStep === 3) {
-        fireMutation();
-        return;
-      }
-      lottieRef.current?.pause();
-      flatlistRef.current?.scrollToIndex({
-        index: currentStep,
-        animated: true,
-      });
-      setTimeout(() => {
-        lottieRef.current?.play();
-      }, 100);
-    } else {
-      if (currentStep === 1) {
-        return;
-      }
-      lottieRef.current?.pause();
-      flatlistRef.current?.scrollToIndex({
-        index: currentStep - 2,
-        animated: true,
-      });
-      setTimeout(() => {
-        lottieRef.current?.play();
-      }, 100);
-    }
-  };
-
   return (
     <ScreenFrame colors={gradientColors}>
-      <View style={wrapStyles}>
-        <OutlinedText style={styles.welcomeText} variant="h2-pro">
-          Welcome
-        </OutlinedText>
-      </View>
-      <View style={{ flex: 1 }}>
-        <FlatList
-          ref={flatlistRef}
-          disableIntervalMomentum
-          horizontal
-          pagingEnabled
-          data={assetMapping}
-          scrollEventThrottle={16}
-          showsHorizontalScrollIndicator={false}
-          renderItem={({ item }) => (
-            <View style={{ width: screenWidth }}>
-              <FueItem
-                ref={lottieRef}
-                lottie={item.lottie}
-                metaText={item.metaText}
-                title={item.title}
-              />
-            </View>
-          )}
-          onScroll={onScroll}
-        />
-      </View>
-      <View style={styles.bottomWrapper}>
-        <Footer
-          changeStep={changeStep}
-          currentStep={currentStep}
-          isLoading={isLoading}
-        />
-      </View>
+      <FueWrapper
+        assets={assetMapping}
+        isLoading={isLoading}
+        title="Welcome"
+        onSubmit={onSubmit}
+      />
     </ScreenFrame>
   );
 };
