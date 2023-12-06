@@ -12,6 +12,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.white,
     flex: 1,
+    gap: dimensions[3],
     justifyContent: 'center',
     paddingHorizontal: dimensions[5],
   },
