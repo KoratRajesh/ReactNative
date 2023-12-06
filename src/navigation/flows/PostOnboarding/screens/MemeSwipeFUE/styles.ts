@@ -1,29 +1,39 @@
-import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
-import { convertBase100ToHex } from '@utils';
-import { StyleSheet } from 'react-native';
+import { colors, dimensions } from '@foundation';
+import { Dimensions, StyleSheet } from 'react-native';
+const screenWidth = Dimensions.get('screen').width;
 
 const styles = StyleSheet.create({
-  fueCard: {
+  bottomWrapper: {
+    alignItems: 'center',
     backgroundColor: colors.white,
-    borderRadius: borderRadii['sm'],
-    flex: 1,
-    marginBottom: dimensions[20],
-    marginTop: dimensions[15],
+    flexDirection: 'row',
+    gap: dimensions[8],
+    justifyContent: 'space-between',
+    paddingBottom: dimensions[8],
+    paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[3],
+    width: '100%',
   },
-  imageWrapper: {
-    borderRadius: 12,
-    flex: 1,
-    resizeMode: 'contain',
+  leftIcon: { transform: [{ rotate: '180deg' }] },
+  lottieWrapper: {
+    aspectRatio: 0.86,
+    width: screenWidth,
   },
-  wrapper: {
-    backgroundColor: colors.black + convertBase100ToHex(70),
+  metaTextWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.white,
     flex: 1,
-    flexDirection: 'column',
-    gap: dimensions[5],
     justifyContent: 'center',
-    paddingBottom: dimensions[5.5],
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    paddingHorizontal: dimensions[5],
   },
+  progressBarWrapper: {
+    alignItems: 'center',
+    flex: 1,
+    flexDirection: 'row',
+    gap: 8,
+  },
+  text: { textAlign: 'center' },
+  welcomeText: { alignSelf: 'center', marginBottom: dimensions[3] },
 });
 
 export default styles;
