@@ -1,1 +1,1 @@
-export { default } from './SuggestionScreen';
+export { default } from './MatchRecScreen';

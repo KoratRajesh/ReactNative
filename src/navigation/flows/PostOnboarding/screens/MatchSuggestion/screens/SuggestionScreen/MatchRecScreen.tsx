@@ -87,7 +87,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const updateInitData = useCallback(() => {
     allowBackActionRef.current = true;
-    navigation.goBack();
+    navigation.navigate('Home', { screen: 'MemeSwipe' });
     queryClient.setQueryData(QueryKeyGenerator.InitData(), (data: InitData) => {
       if (!data) {
         return;

@@ -1154,15 +1154,17 @@ const PostOnboardingFlow = () => {
   };
 
   // post onboarding init
+  const initialRoute: keyof PostOnboardingFlowStackParamList | undefined =
+    config?.memeFUEShown ? 'MemeSwipeFUE' : 'Home';
+
+  console.log({ initialRoute });
 
   return (
     <BottomSheetProvider>
       <ToastProvider toastComponent={Toast}>
         <PostOnboardingFlowStack.Navigator
+          initialRouteName={initialRoute}
           screenOptions={navigatorOptions}
-          initialRouteName={
-            config && config?.memeFUEShown ? 'MemeSwipeFUE' : 'Home'
-          }
         >
           <PostOnboardingFlowStack.Screen
             component={AllChatsScreen}

@@ -1,22 +1,33 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { SuggestionScreen } from './screens';
+import { MatchScreenFUE, SuggestionScreen } from './screens';
 
 import navigatorOptions from '../../../navigatorOptions';
 
 import type { MatchSuggestionScreenStackParamList } from './types';
+import { useFetchInitData } from '@hooks';
 
 const MatchSuggestionScreenStack =
   createNativeStackNavigator<MatchSuggestionScreenStackParamList>();
 const MatchSuggestionScreen = () => {
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+  const initialRoute = !config?.matchFUEShown
+    ? 'MatchScreenFUE'
+    : 'SuggestionScreen';
   return (
     <MatchSuggestionScreenStack.Navigator
-      initialRouteName="SuggestionScreen"
+      initialRouteName={initialRoute}
       screenOptions={navigatorOptions}
     >
       <MatchSuggestionScreenStack.Screen
         component={SuggestionScreen}
         name="SuggestionScreen"
+      />
+      <MatchSuggestionScreenStack.Screen
+        component={MatchScreenFUE}
+        name="MatchScreenFUE"
       />
     </MatchSuggestionScreenStack.Navigator>
   );
