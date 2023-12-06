@@ -18,7 +18,7 @@ const openNativeShareSheet = async ({
   shareUrl,
   message,
 }: ShareMethodArgs) => {
-  if (shareUrl && message) {
+  if (shareUrl) {
     await Share.open({
       url: shareUrl,
       message: message ?? '',
@@ -184,7 +184,7 @@ const shareToInstagramStory = async ({
   isLocal,
   shareUrl,
 }: ShareMethodArgs) => {
-  if (shareUrl) {
+  if (shareUrl && message) {
     const shareOptions = {
       message: `${message ?? ''}\n${encodeURI(shareUrl)}`,
       social: Share.Social.INSTAGRAM,
