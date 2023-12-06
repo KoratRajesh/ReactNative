@@ -25,6 +25,7 @@ const RangeSlider = ({
   onChange,
   hasLabel = false,
   variant = 'v1',
+  liveUpdate = false,
 }: Props) => {
   const [width, setWidth] = useState(() =>
     gridSystem.nestedGrid.getWidthByColumns(6)
@@ -84,6 +85,7 @@ const RangeSlider = ({
         hasLabel={hasLabel}
         labelMax={max}
         labelMin={min}
+        liveUpdate={liveUpdate}
         maxTranslateX={width - THUMB_SIZE}
         minTranslateX={0}
         trackWidth={width - THUMB_SIZE}

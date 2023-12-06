@@ -20,9 +20,7 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 1,
   },
-  nonEmptyCard: {
-    backgroundColor: colors.white,
-  },
+  loader: { aspectRatio: 1, height: dimensions[10] },
   photoPickerCards: {
     columnGap: dimensions[3],
     flexDirection: 'row',
@@ -32,6 +30,13 @@ const styles = StyleSheet.create({
   plusButton: {
     alignSelf: 'center',
     position: 'absolute',
+  },
+  scrim: {
+    backgroundColor: colors.black,
+    height: '100%',
+    opacity: 0.6,
+    position: 'absolute',
+    width: '100%',
   },
 });
 

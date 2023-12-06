@@ -15,6 +15,7 @@ import {
   BingeListField,
   HumorMatchCard,
   LocationField,
+  MoreSectionsField,
   MusicListField,
   PhotoDumpField,
   ProfessionField,
@@ -52,11 +53,25 @@ const CardContent = ({ userData }: Props) => {
   const { matchDetails, otherUserProfile, matchCompatibility } = userData;
   const { scrollPercent, updateScrollPercent } = useScrollPercent();
   const variant = 'blue';
+
   const profession = {
     Work: otherUserProfile.work,
     College: otherUserProfile.school,
+    Languages: otherUserProfile.languages?.join(', '),
   };
-
+  const moreSections = {
+    datingIntentions: otherUserProfile.datingIntentions,
+    religiousBelief: otherUserProfile.religiousBelief,
+    height: otherUserProfile.height,
+    drinkingHabit: otherUserProfile.drinkingHabit,
+    smokingHabit: otherUserProfile.smokingHabit,
+  };
+  const hasValueNotUndefined = (
+    obj: Record<string, string | undefined>
+  ): boolean => {
+    return Object.values(obj).some((value) => value !== undefined);
+  };
+  const hasMoreSections = hasValueNotUndefined(moreSections);
   return (
     <View style={styles.wrapper}>
       <Animated.ScrollView
@@ -66,100 +81,133 @@ const CardContent = ({ userData }: Props) => {
         style={styles.card}
         onScroll={updateScrollPercent}
       >
-        <ProfilePicTile
-          compliment={null}
-          isSuperLiked={false}
-          url={otherUserProfile.userMedia[0].photoUrl ?? ''}
-          variant="blue"
-          openUgcSheet={() => {
-            console.log('open ugc sheet');
-          }}
-          showUGCBadge={
-            otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
-          }
-        >
-          {/* give dummy values later */}
-          <BasicUserDetails
-            age={getAge(new Date(otherUserProfile.dob))}
-            isVerified={otherUserProfile.isProfileVerified}
-            name={otherUserProfile.firstName}
-            pronouns={otherUserProfile.pronouns}
-          />
-        </ProfilePicTile>
-
-        {/* TODO: Add "X factor card" card, give dummy values later */}
-        <Show when={matchCompatibility.showCard}>
-          <HumorMatchCard
-            humorScore={matchDetails.humorMatchPercentage}
-            matchID={otherUserProfile.userId}
-            matchName={otherUserProfile.firstName}
-            matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
-            povDetails={matchCompatibility.pov}
-            screen="MatchProfile"
-            showRive={false}
-            variant={variant}
+        <PaddedWrapper>
+          <ProfilePicTile
+            compliment={null}
+            isSuperLiked={false}
+            url={otherUserProfile.userMedia[0].photoUrl ?? ''}
+            variant="blue"
             openUgcSheet={() => {
               console.log('open ugc sheet');
             }}
-            povAnimationComplete={() => {
-              console.log('pov animation complete');
-            }}
-            setShowRive={() => {
-              console.log('set show rive');
-            }}
-            onSnapToItem={(number) => {
-              console.log(number);
-            }}
-          />
+            showUGCBadge={
+              otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
+            }
+          >
+            {/* give dummy values later */}
+            <BasicUserDetails
+              age={getAge(new Date(otherUserProfile.dob))}
+              isVerified={otherUserProfile.isProfileVerified}
+              name={otherUserProfile.firstName}
+              pronouns={otherUserProfile.pronouns}
+            />
+          </ProfilePicTile>
+        </PaddedWrapper>
+
+        {/* TODO: Add "X factor card" card, give dummy values later */}
+        <Show when={matchCompatibility.showCard}>
+          <PaddedWrapper>
+            <HumorMatchCard
+              humorScore={matchDetails.humorMatchPercentage.toString()}
+              matchID={otherUserProfile.userId}
+              matchName={otherUserProfile.firstName}
+              matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+              povDetails={matchCompatibility.pov}
+              screen="MatchProfile"
+              showRive={false}
+              variant={variant}
+              openUgcSheet={() => {
+                console.log('open ugc sheet');
+              }}
+              povAnimationComplete={() => {
+                console.log('pov animation complete');
+              }}
+              setShowRive={() => {
+                console.log('set show rive');
+              }}
+              onSnapToItem={(number) => {
+                console.log(number);
+              }}
+            />
+          </PaddedWrapper>
         </Show>
 
-        <Show when={!!profession.Work || !!profession.College}>
-          <ProfessionField profession={profession} variant={variant} />
+        <Show
+          when={
+            !!profession.Work || !!profession.College || !!profession.Languages
+          }
+        >
+          <PaddedWrapper>
+            <ProfessionField profession={profession} variant={variant} />
+          </PaddedWrapper>
         </Show>
 
         {/* Photo Dump */}
         <Show when={otherUserProfile.userMedia.length > 1}>
-          <PhotoDumpField
-            data={otherUserProfile.userMedia.slice(1)}
-            otherUserId={otherUserProfile.userId}
-            ownerName={otherUserProfile.firstName}
-            variant="blue"
-          />
+          <PaddedWrapper>
+            <PhotoDumpField
+              data={otherUserProfile.userMedia.slice(1)}
+              otherUserId={otherUserProfile.userId}
+              ownerName={otherUserProfile.firstName}
+              variant="blue"
+            />
+          </PaddedWrapper>
         </Show>
 
-        {/* Bio & Prompt */}
-        <Show
-          when={
-            getHasData(otherUserProfile.bio) &&
-            getHasData(otherUserProfile.prompt)
-          }
-        >
-          <PromptAnswerField
-            answer={otherUserProfile.bio}
-            prompt={otherUserProfile.prompt}
-            variant={variant}
-          />
+        <Show when={hasMoreSections}>
+          <MoreSectionsField moreSections={moreSections} variant={variant} />
         </Show>
+        {/* Bio & Prompt */}
+
+        {otherUserProfile.bioPromptResponses.length > 0 ? (
+          <PaddedWrapper>
+            <PromptAnswerField
+              answer={otherUserProfile.bioPromptResponses[0].response}
+              prompt={otherUserProfile.bioPromptResponses[0].prompt}
+              variant={variant}
+            />
+          </PaddedWrapper>
+        ) : null}
         {/* Watchlist */}
         <Show when={getHasData(otherUserProfile.watchlist)}>
-          <BingeListField
-            data={otherUserProfile.watchlist}
-            ownerName={otherUserProfile.firstName}
-            variant="blue"
-          />
+          <PaddedWrapper>
+            <BingeListField
+              data={otherUserProfile.watchlist}
+              ownerName={otherUserProfile.firstName}
+              variant="blue"
+            />
+          </PaddedWrapper>
         </Show>
 
         {/* Music List */}
         <Show when={getHasData(otherUserProfile.artists)}>
-          <MusicListField
-            data={otherUserProfile.artists}
-            ownerName={otherUserProfile.firstName}
-            variant={variant}
-          />
+          <PaddedWrapper>
+            <MusicListField
+              data={otherUserProfile.artists}
+              ownerName={otherUserProfile.firstName}
+              variant={variant}
+            />
+          </PaddedWrapper>
         </Show>
 
+        {otherUserProfile.bioPromptResponses.length > 1 ? (
+          <PaddedWrapper>
+            <PromptAnswerField
+              answer={otherUserProfile.bioPromptResponses[1].response}
+              prompt={otherUserProfile.bioPromptResponses[1].prompt}
+              variant={variant}
+            />
+          </PaddedWrapper>
+        ) : null}
+
         {/* Location */}
-        <LocationField location={matchDetails.locationText} variant={variant} />
+        <PaddedWrapper>
+          <LocationField
+            hometown={otherUserProfile.hometown}
+            location={matchDetails.locationText}
+            variant={variant}
+          />
+        </PaddedWrapper>
       </Animated.ScrollView>
 
       <View style={styles.indicatorWrapper}>
@@ -170,3 +218,7 @@ const CardContent = ({ userData }: Props) => {
 };
 
 export default Card;
+
+const PaddedWrapper = ({ children }: { children: JSX.Element }) => {
+  return <View style={{ paddingHorizontal: dimensions[5] }}>{children}</View>;
+};

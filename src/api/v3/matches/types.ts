@@ -1,4 +1,4 @@
-import { ComplimentRaw, Gender } from '@types';
+import { ComplimentRaw, Gender, Prompt } from '@types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
 export interface GetAllMatchesAPIPayload {
@@ -122,6 +122,14 @@ export interface OtherUserProfileRaw {
   occupational_status: string;
   work: string;
   school: string;
+  hometown: string;
+  dating_intentions: string;
+  religious_belief: string;
+  height: string;
+  drinking_habit: string;
+  smoking_habit: string;
+  languages: string[];
+  bio_prompt_responses: Prompt[];
 }
 
 export interface ArtistRaw {

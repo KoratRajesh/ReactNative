@@ -29,6 +29,7 @@ const createFirestoreQuery = ({ chatListType, chatRoomType, userId }: Args) => {
         'GOLDEN_MATCH',
         'MATCH',
         'OUTREACH',
+        'EXTERNAL',
       ]);
       break;
     case 'deleted':

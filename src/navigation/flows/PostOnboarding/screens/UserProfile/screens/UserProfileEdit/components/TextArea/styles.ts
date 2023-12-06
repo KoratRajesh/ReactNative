@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
     marginTop: 0,
     maxHeight: (NO_OF_LINES + 1) * TEXT_STYLE.lineHeight,
     minHeight: NO_OF_LINES * TEXT_STYLE.lineHeight,
-    paddingTop: 0,
+    paddingTop: 19 - 19 * 0.75,
   },
   label: { color: colors.trexPurple },
   labelWrapper: {

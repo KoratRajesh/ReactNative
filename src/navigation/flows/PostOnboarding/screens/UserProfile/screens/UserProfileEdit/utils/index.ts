@@ -5,3 +5,4 @@ export { default as obtainPicFromGallery } from './obtainPicFromGallery';
 
 export * from './galleryImagesReducer';
 export * from './interestReducer';
+export * from './heightConverter';

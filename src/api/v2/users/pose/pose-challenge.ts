@@ -1,4 +1,5 @@
 import { fetcher, getHeaders } from '@api/utils';
+import { PhotoPoseArgs } from './types';
 
 const URL = '/v2/users/pose-challenge';
 const getPoseChallengeImage = async ({ authToken }) => {
@@ -7,8 +8,22 @@ const getPoseChallengeImage = async ({ authToken }) => {
   });
   return response.data.url;
 };
+const MS_API = `${URL}-ms`;
 
-const postPoseChallengePhoto = async ({ authToken, userImage, publicId }) => {
+const postPoseChallengePhoto = async ({
+  authToken,
+  upload_id,
+  url_meta,
+  uploadToMsServer,
+}: PhotoPoseArgs) => {
+  const msBody = {
+    upload_id,
+    url_meta,
+  };
+  const apiBody = {
+    url: url_meta,
+    cloudinary_public_id: upload_id,
+  };
   const response = await fetcher<{
     data: {
       pose_challenge_log: {
@@ -26,13 +41,10 @@ const postPoseChallengePhoto = async ({ authToken, userImage, publicId }) => {
         | 'REJECTED'
         | 'OLD_PROFILE_PHOTO_REINSTATED';
     };
-  }>(URL, {
+  }>(uploadToMsServer ? MS_API : URL, {
     method: 'POST',
     headers: getHeaders({ authToken }),
-    body: JSON.stringify({
-      url: userImage,
-      cloudinary_public_id: publicId,
-    }),
+    body: JSON.stringify(uploadToMsServer ? msBody : apiBody),
   });
   return response;
 };

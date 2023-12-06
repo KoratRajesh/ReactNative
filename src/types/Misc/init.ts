@@ -1,3 +1,4 @@
+import { MsUploadSources } from '../Profile';
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
 interface Init_Raw {
@@ -42,7 +43,17 @@ interface Init_Raw {
   is_instagram_connect_enabled: boolean;
   is_incognito_enabled: boolean;
   is_relate_animation_enabled: boolean;
+  auto_fill_languages: boolean;
+  frequently_selected_languages: string[];
+  religious_belief_choices: string[];
+  drinking_habit_choices: string[];
+  smoking_habit_choices: string[];
+  dating_intention_choices: string[];
   is_custom_media_picker_enabled: boolean;
+  show_complete_profile_card: boolean;
+  ms_upload_sources: {
+    [key in MsUploadSources]: boolean;
+  };
 }
 interface Options {
   [key: string]: boolean;
@@ -80,6 +91,7 @@ interface UserAppConfig {
   schmoozedYouIntroductionShown: boolean;
   showSchmoozedYouIntervention: boolean;
   appKilledAfterYay: boolean;
+  showSchmoozedYouIntroduction: boolean;
 }
 
 interface Chat {

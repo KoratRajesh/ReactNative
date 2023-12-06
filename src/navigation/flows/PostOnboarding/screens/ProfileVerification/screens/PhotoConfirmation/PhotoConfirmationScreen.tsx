@@ -1,4 +1,3 @@
-import { uploadImageToCloudinary } from '@api';
 import {
   BaseButton,
   CrossIcon,
@@ -12,6 +11,9 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
+  useAuth,
+  useFetchInitData,
+  useUploadMediaMutation,
   useUserDetailsQuery,
   useVerificationPoseMutation,
   useVerificationPoseQuery,
@@ -32,6 +34,7 @@ import styles from './styles';
 import { Props } from './types';
 
 const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
+  const authToken = useAuth((auth) => auth.token);
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -40,6 +43,10 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
 
   const { data: profile } = useUserDetailsQuery();
   const { hasPermission, requestPermission } = useCameraPermission();
+  const { data: msUploadSources } = useFetchInitData({
+    select: (data) => data.msUploadSources,
+  });
+  const { mutateAsync: uploadMediaMutation } = useUploadMediaMutation({});
   const { mutateAsync } = useVerificationPoseMutation({
     onError: () => {
       setLoading(false);
@@ -77,6 +84,10 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   };
 
   const onSubmit = async () => {
+    const uploadToMsServer = msUploadSources
+      ? msUploadSources['poseVerification']
+      : false;
+    if (!authToken) return;
     if (isRejectedPose) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.VerificationScreen,
@@ -115,18 +126,21 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
         eventName: 'Submit for Verification',
       });
       setLoading(true);
-      const data = await uploadImageToCloudinary({
-        base64: '',
+      const data = await uploadMediaMutation({
         filePath: photoPath,
-        type: 'USER_PIC',
+        uploadToMsServer,
       });
+      const uploadedFromMediaServer = data.uploadedFrom == 'media-server';
       AnalyticsManager.logEvent({
         eventType: EventEnum.VerificationScreen,
-        eventName: 'Pic Uploaded - Cloudinary',
+        eventName: `Pic Uploaded - ${
+          uploadedFromMediaServer ? 'Media-server' : 'Cloudinary'
+        }`,
       });
       const response = await mutateAsync({
-        url: data?.url,
-        publicId: data?.publicId,
+        upload_id: data.upload_id ?? '',
+        url_meta: data.url_meta ?? '',
+        uploadToMsServer: data.uploadedFrom == 'media-server',
       });
       setLoading(false);
       AnalyticsManager.logEvent({

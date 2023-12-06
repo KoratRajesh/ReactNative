@@ -176,6 +176,20 @@ interface MatchUserActionMessageRaw extends MessageBaseRaw {
   };
 }
 
+interface LinkActionMessageRaw extends MessageBaseRaw {
+  type: 'clickable_link';
+  meta: {
+    clickable_link: {
+      link_text: string;
+      link_url: string;
+      success_url?: string;
+    };
+  };
+  content: {
+    text: string;
+  };
+}
+
 type MessageRaw =
   | HumorMatchMessageRaw
   | PromptMessageRaw
@@ -184,6 +198,7 @@ type MessageRaw =
   | ReplyMessageRaw
   | MatchCompatibilityMessageRaw
   | MatchUserActionMessageRaw
-  | BFFMessageRaw;
+  | BFFMessageRaw
+  | LinkActionMessageRaw;
 
 export type { MessageRaw };

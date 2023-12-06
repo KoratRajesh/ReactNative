@@ -98,7 +98,7 @@ const useShareMemeMutation = (options: Options = {}) => {
               shareUrl,
             });
             break;
-          case 'X':
+          case 'Twitter':
             await shareToTwitter({
               type: contentType,
               url: contentUrl,

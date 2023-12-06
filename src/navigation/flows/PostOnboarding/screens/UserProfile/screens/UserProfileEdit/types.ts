@@ -9,7 +9,7 @@ export type Props = CompositeScreenProps<
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
 
-export const EXTRA_PROFILE_SECTIONS = ['MUSIC', 'PROMPT', 'SHOWS'] as const;
+export const EXTRA_PROFILE_SECTIONS = ['MUSIC', 'SHOWS'] as const;
 
 export type ExtraProfileSection = typeof EXTRA_PROFILE_SECTIONS[number];
 

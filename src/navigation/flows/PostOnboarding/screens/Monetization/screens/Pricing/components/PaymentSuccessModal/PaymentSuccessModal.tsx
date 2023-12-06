@@ -19,6 +19,7 @@ const PaymentSuccessModal = forwardRef<AnimatedLottieView, Props>(
           autoPlay={false}
           loop={false}
           source={require('@lottie/common/success.json')}
+          speed={1.5}
           style={{ aspectRatio: 1, height: 160 }}
           onAnimationFinish={onAnimationFinish}
         />

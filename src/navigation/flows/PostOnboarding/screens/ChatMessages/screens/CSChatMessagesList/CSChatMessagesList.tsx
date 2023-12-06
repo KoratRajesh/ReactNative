@@ -39,7 +39,7 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.headerWrapper}>
           <MessagesPageHeader
-            name="Schmooze boo"
+            name="Schmooze Support"
             avatarUrl={
               'https://res.cloudinary.com/schmooze/image/upload/v1694092229/schmooze-boo_qrpdr5.webp'
             }

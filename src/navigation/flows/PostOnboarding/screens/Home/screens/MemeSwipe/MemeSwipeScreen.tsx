@@ -38,7 +38,6 @@ import {
   useSchmoozedYouMatches,
   useSwipeableContent,
   useSwipeContentMutation,
-  useUserDetailsPercentComplete,
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
@@ -106,7 +105,9 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   }, [isFocused]);
   const appState = useRef(AppState.currentState);
 
-  const { percentComplete } = useUserDetailsPercentComplete();
+  const { data: percentComplete = 10 } = useUserDetailsQuery({
+    select: (data) => data.profileCompletionPercentage,
+  });
 
   const client = useQueryClient();
 
@@ -614,14 +615,16 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         <RejectedVerificationModal
           onClickEdit={() => {
             setIsModalOpen(false);
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.VerificationFailedPrompt,
-              eventName: 'Upload Photos Button',
-            });
-            navigation.navigate('UserProfile', {
-              screen: 'UserProfileEdit',
-              params: { incognitoStatus: false },
-            });
+            setTimeout(() => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.VerificationFailedPrompt,
+                eventName: 'Upload Photos Button',
+              });
+              navigation.navigate('UserProfile', {
+                screen: 'UserProfileEdit',
+                params: { incognitoStatus: false },
+              });
+            }, 500);
           }}
           onClickVerify={() => {
             AnalyticsManager.logEvent({

@@ -62,6 +62,7 @@ const transformRawDataToUserMedia = (
       mediaType: data.media_type,
       photoUrl: data.photo_url,
       userMediaId: data.user_media_id,
+      humanFaceReviewState: data.human_face_review_state,
     };
   });
 };
@@ -77,6 +78,8 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     watchlist,
     reviewState,
     activeChatroomCount: data.active_chatroom_count,
+    profileCompletionPercentage: data.profile_completion_percentage,
+
     activeMatchesCount: data.active_matches,
     bio: data.bio,
     dob: new Date(data.dob_ts),
@@ -84,7 +87,8 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     fullFirstName: data.full_first_name,
     isNameHidden: data.is_name_hidden,
     incognitoStatus: data.incognito_status,
-
+    hometown: data.hometown,
+    languages: data.languages ?? [],
     gallery: data.gallery,
     gender: data.gender,
     hasExpandedMatchesBracket: data.should_expand_match_age_bracket,
@@ -104,6 +108,12 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     prompt: data.prompt,
     pronouns: data.pronouns,
     school: data.school,
+    drinkingHabit: data.drinking_habit,
+    bioPromptResponses: data.bio_prompt_responses ?? [],
+    datingIntentions: data.dating_intentions,
+    religiousBelief: data.religious_belief,
+    smokingHabit: data.smoking_habit,
+    height: data.height,
     userId: data.user_id,
     userUuid: data.user_uuid,
     userMedia,
@@ -136,6 +146,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     },
     humanFaceReviewState: data.human_face_review_state,
     isInstagramLinked: data.is_instagram_linked,
+    receivedProfileCompletionReward: data.received_profile_completion_reward,
   };
 };
 
@@ -147,6 +158,7 @@ const transformUserMediaToRawData = (
       media_type: media.mediaType,
       photo_url: media.photoUrl,
       user_media_id: media.userMediaId,
+      human_face_review_state: media.humanFaceReviewState,
     };
   });
 };
@@ -200,12 +212,19 @@ const convertProfileDataToPayload = (
     gallery: userData.gallery,
     gender: userData.gender,
     is_gte_match_distance_allowed: userData.hasMatchesSlightlyAway,
+    drinking_habit: userData.drinkingHabit,
+    religious_belief: userData.religiousBelief,
+    smoking_habit: userData.smokingHabit,
+    hometown: userData.hometown,
+    languages: userData.languages,
+    bio_prompt_responses: userData.bioPromptResponses,
     location_lat: userData.locationLat,
     location_lon: userData.locationLon,
     match_with_gender: userData.matchWithGenders,
     match_with_max_age: userData.matchWithMaxAge,
     match_with_min_age: userData.matchWithMinAge,
     max_match_distance: userData.maxMatchDistance,
+    dating_intentions: userData.datingIntentions,
     memes: userData.memes,
     meme_category: userData.memeCategoryItems?.map((item) => {
       return {
@@ -235,6 +254,7 @@ const convertProfileDataToPayload = (
     profile_photo: userData.profilePhoto,
     prompt: userData.prompt,
     pronouns: userData.pronouns,
+    height: userData.height,
     school: userData.school,
     should_expand_match_age_bracket: userData.hasExpandedMatchesBracket,
     work: userData.work,
@@ -303,6 +323,10 @@ const convertResToMatchProfileData = (
     gender: data.gender,
     hasSchmoozed: data.other_user_status ?? false,
     humorMatchPercent: data.humor_match_percentage ?? 0,
+    drinkingHabit: data.drinking_habit,
+    religiousBelief: data.religious_belief,
+    datingIntentions: data.dating_intentions,
+    smokingHabit: data.smoking_habit,
     location: data.location_text,
     matchReasons:
       data.match_reasons?.map((reasonRaw) => {
@@ -330,8 +354,12 @@ const convertResToMatchProfileData = (
     userUuid: data.user_uuid,
     userMedia,
     work: data.work,
+    height: data.height,
+    hometown: data.hometown,
+    languages: data.languages,
     isProfileVerified: data.is_profile_verified,
     badges: data.badges,
+    bioPromptResponses: data.bio_prompt_responses,
     // TODO: Add match note
   };
 };

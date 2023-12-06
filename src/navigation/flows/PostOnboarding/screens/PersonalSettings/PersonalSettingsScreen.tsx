@@ -3,6 +3,7 @@ import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import FastImage from 'react-native-fast-image';
+import * as Application from 'expo-application';
 
 import {
   BackWithShaftIcon,
@@ -29,7 +30,7 @@ import { Logger } from '@utils';
 import type { DeleteSheetsRef, Props } from './types';
 import styles from './styles';
 
-const VERSION: string = Constants.expoConfig?.version ?? '';
+const VERSION: string = Application.nativeApplicationVersion ?? '';
 const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
 const PP_URL: string = Constants.expoConfig?.extra?.privacyPolicyUrl;
 

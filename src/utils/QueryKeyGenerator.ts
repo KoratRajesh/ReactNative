@@ -37,6 +37,16 @@ const QueryKeyGenerator = {
   ArtistSearch: (searchTerm: string) => ['profile', 'artistList', searchTerm],
   ArtistSearchToken: () => ['profile', 'artistToken'],
   MediaSearch: (searchTerm: string) => ['profile', 'mediaList', searchTerm],
+  LanguageSearch: (searchTerm: string) => [
+    'profile',
+    'languagesList',
+    searchTerm,
+  ],
+  HometownSearch: (searchTerm: string) => [
+    'profile',
+    'hometownList',
+    searchTerm,
+  ],
   UniversitySearch: (searchTerm: string) => [
     'profile',
     'universityList',

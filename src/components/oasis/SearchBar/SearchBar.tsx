@@ -13,7 +13,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { CrossCircleIcon, SearchIcon } from '../Icon';
+import { SearchIcon } from '../Icon';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
@@ -24,6 +24,7 @@ import type {
   TextInputRef,
   TextInputWithCrossProps,
 } from './types';
+import FastImage from 'react-native-fast-image';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -140,10 +141,9 @@ const TextInputWithCross = forwardRef<TextInputRef, TextInputWithCrossProps>(
 
     const renderedCrossIcon = isNotEmpty ? (
       <Pressable onPress={crossPressHandler}>
-        <CrossCircleIcon
-          backgroundColor={colors.onyx}
-          color={colors.white}
-          size={dimensions[5]}
+        <FastImage
+          source={require('@images/common/cross-circle.webp')}
+          style={{ aspectRatio: 1, height: dimensions[5] }}
         />
       </Pressable>
     ) : null;

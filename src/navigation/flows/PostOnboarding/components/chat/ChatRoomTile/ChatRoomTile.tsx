@@ -20,6 +20,7 @@ const ChatRoomTile = ({
   profilePicUrl,
   isUnread,
   isDeleted,
+  otherUserId,
 }: Props) => {
   /**
    * TODO: Handle the following cases
@@ -109,7 +110,7 @@ const ChatRoomTile = ({
       <View style={styles.detailsWrapper}>
         <View style={styles.nameMessageWrapper}>
           <StyledText style={styles.name} variant={'h4'}>
-            {name}
+            {otherUserId === 18868 ? 'Schmooze Stories' : name}
           </StyledText>
           <View style={styles.messageWrapper}>
             <Show when={!!lastMessageDetails}>

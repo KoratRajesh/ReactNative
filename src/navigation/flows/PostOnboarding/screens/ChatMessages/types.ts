@@ -5,6 +5,7 @@ const ChatMessagesScreenRoutes = [
   'MessageMedia',
   'NonCSChatMessagesList',
   'SelectedChatMessage',
+  'WebView',
 ] as const;
 type ChatMessagesScreenRoute = typeof ChatMessagesScreenRoutes[number];
 
@@ -24,6 +25,10 @@ type InternalChatMessagesScreenStackParamList = {
     };
     message: UserSentMessage;
     otherUserName: string;
+  };
+  WebView: {
+    url: string;
+    successUrl?: string;
   };
 };
 

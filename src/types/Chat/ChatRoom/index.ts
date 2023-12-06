@@ -6,3 +6,4 @@ export * from './FriendChatRoom';
 export * from './GoldenMatchChatRoom';
 export * from './MatchChatRoom';
 export * from './OutreachChatRoom';
+export * from './ExternalChatroom';

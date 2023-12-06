@@ -25,8 +25,9 @@ import type { BottomSheetContentProps } from './types';
 import type { FieldRef } from '../types';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { colors } from '@foundation';
 
-const WorkField = forwardRef<FieldRef>((_, ref) => {
+const WorkField = forwardRef<FieldRef>((props, ref) => {
   const { data: workplace = '' } = useUserDetailsQuery({
     select: (userData) => userData.work ?? '',
     notifyOnChangeProps: ['data'],
@@ -88,7 +89,7 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
   }));
 
   return (
-    <>
+    <View collapsable={false}>
       <BasicDetailsTile field="Work" value={workplace} onPress={onclickEdit} />
       <BottomSheet ref={bottomSheetRef} name="workSheet">
         <BottomSheetContent initialValue={workplace} onSave={updateWork} />
@@ -114,7 +115,7 @@ const WorkField = forwardRef<FieldRef>((_, ref) => {
           </Pressable>
         </View>
       </BottomMenuSheet>
-    </>
+    </View>
   );
 });
 
@@ -161,8 +162,9 @@ const BottomSheetContent = ({
             blurOnSubmit={false}
             defaultValue={initialValue}
             label="I work at"
-            // TODO: Fetch it from app config instead of
             maxLength={60}
+            placeholder="Data science at Microsoft"
+            placeholderTextColor={colors.mediumGray}
             onBlur={blurHandler}
             onChangeText={setWorkplace}
             onFocus={focusHandler}

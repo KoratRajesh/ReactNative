@@ -303,7 +303,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <View style={[styles.wrapper, wrapperStyle]}>
           <View style={styles.headerWrapper}>
             <MessagesPageHeader
-              name={name}
+              name={otherUserData?.userId === 18868 ? 'Schmooze Stories' : name}
               avatarUrl={
                 isDeleted
                   ? 'https://res.cloudinary.com/schmooze/image/upload/v1694091788/contact-icon_cxpuc6.webp'
@@ -357,14 +357,16 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               selfId={selfUserId}
             />
             <Show
-              when={!isDeleted}
+              when={!isDeleted && otherUserData?.userId !== 18868}
               fallback={
                 <StyledText
                   style={{
                     alignSelf: 'center',
                   }}
                 >
-                  {otherUserData?.firstName ?? ''} left the chat
+                  {!isDeleted
+                    ? ''
+                    : `${otherUserData?.firstName} left the chat`}
                 </StyledText>
               }
             >

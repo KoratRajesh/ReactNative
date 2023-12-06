@@ -79,7 +79,7 @@ const BottomSheetContent = ({ name, isNameHidden, throttleMutate }) => {
   return (
     <View style={styles.sheetWrapper}>
       <View style={styles.rowWrapper}>
-        <StyledText>Name</StyledText>
+        <StyledText variant="h4">Name</StyledText>
         <StyledText>{name}</StyledText>
       </View>
       <Divider color={colors.paleBlue} />

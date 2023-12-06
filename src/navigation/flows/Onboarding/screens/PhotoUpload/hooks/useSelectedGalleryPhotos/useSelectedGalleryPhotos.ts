@@ -29,6 +29,7 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData[]) => {
       type: 'REMOVE',
       data: photoData,
     });
+
   const removeAllPhotos = () =>
     togglePhotoSelection({
       type: 'REMOVE_ALL',
@@ -152,6 +153,9 @@ const reducer = (
       state.selectedPhotos.clear();
 
       return { ...state };
+
+    default:
+      return state;
   }
 };
 
