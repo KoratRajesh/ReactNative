@@ -3,7 +3,7 @@ import {
   ArrowIcon,
   BaseButton,
   IconButton,
-  // ProgressBar,
+  ProgressBar,
   ScreenFrame,
   Show,
   StyledText,
@@ -68,7 +68,6 @@ const MemeSwipeFUE = ({ navigation, route }: Props) => {
           style={{
             width: screenWidth,
             aspectRatio: 1,
-            // marginBottom: 10
           }}
         >
           <AnimatedLottieView
@@ -80,19 +79,33 @@ const MemeSwipeFUE = ({ navigation, route }: Props) => {
           />
         </View>
       </View>
-      {/* <View style={{ backgroundColor: colors.white, flex: 1 }}>
-
-      </View> */}
       <View
         style={{
+          backgroundColor: colors.white,
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <StyledText style={{ textAlign: 'center' }} variant="h3">
+          Swipe memes to see profile
+        </StyledText>
+        <StyledText style={{ textAlign: 'center' }}>
+          After every few swipes, you’ll see a profile compatible with your
+          humor
+        </StyledText>
+      </View>
+      <View
+        style={{
+          backgroundColor: colors.white,
           paddingHorizontal: 20,
           paddingTop: 12,
-          position: 'absolute',
           paddingBottom: 32,
           flexDirection: 'row',
           justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 32,
           width: '100%',
-          bottom: 0,
         }}
       >
         <IconButton
@@ -103,7 +116,25 @@ const MemeSwipeFUE = ({ navigation, route }: Props) => {
             </View>
           }
         />
-        {/* <ProgressBar /> */}
+        <View
+          style={{
+            flex: 1,
+            flexDirection: 'row',
+            gap: 8,
+            alignItems: 'center',
+          }}
+        >
+          <View style={{ flex: 1 }}>
+            <ProgressBar
+              backgroundColor={colors.paleBlue}
+              borderColor={colors.transparent}
+              color={colors.steelBlue}
+              progress={12}
+              variant="sm"
+            />
+          </View>
+          <StyledText>1/3</StyledText>
+        </View>
         <IconButton icon={<ArrowIcon size={dimensions[5]} />} size="lg" />
       </View>
     </ScreenFrame>
