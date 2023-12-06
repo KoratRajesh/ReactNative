@@ -1,6 +1,5 @@
 import { colors, dimensions } from '@foundation';
-import { Dimensions, StyleSheet } from 'react-native';
-const screenWidth = Dimensions.get('screen').width;
+import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   bottomWrapper: {
@@ -15,24 +14,12 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   leftIcon: { transform: [{ rotate: '180deg' }] },
-  lottieWrapper: {
-    aspectRatio: 0.86,
-    width: screenWidth,
-  },
-  metaTextWrapper: {
-    alignItems: 'center',
-    backgroundColor: colors.white,
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: dimensions[5],
-  },
   progressBarWrapper: {
     alignItems: 'center',
     flex: 1,
     flexDirection: 'row',
     gap: 8,
   },
-  text: { textAlign: 'center' },
   welcomeText: { alignSelf: 'center', marginBottom: dimensions[3] },
 });
 

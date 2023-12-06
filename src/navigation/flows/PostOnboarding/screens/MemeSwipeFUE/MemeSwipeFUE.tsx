@@ -14,28 +14,9 @@ import AnimatedLottieView from 'lottie-react-native';
 import { useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
-// import { Props } from './types';
+import { FueItem } from './components';
 
 const gradientColors = ['#C8E6FA', '#E8F4FD'];
-const assetMapping = {
-  1: {
-    metaText:
-      'After every few swipes, you’ll see a profile compatible with your humor',
-    lottie: require('@lottie/match-fue/match-fue-one.json'),
-    title: 'Swipe memes to see profile',
-  },
-  2: {
-    metaText: 'Swipe right on the meme if you like it, and left if you don’t',
-    lottie: require('@lottie/match-fue/match-fue-two.json'),
-    title: '',
-  },
-  3: {
-    metaText: 'Swipe up on the meme if you relate to it',
-    lottie: require('@lottie/match-fue/match-fue-three.json'),
-    title: '',
-  },
-};
-// ...
 
 const MemeSwipeFUE = () => {
   const { top } = useSafeAreaInsets();
@@ -58,23 +39,9 @@ const MemeSwipeFUE = () => {
         <OutlinedText style={styles.welcomeText} variant="h2-pro">
           Welcome
         </OutlinedText>
-        <View style={styles.lottieWrapper}>
-          <AnimatedLottieView
-            ref={lottieRef}
-            autoPlay
-            loop
-            source={assetMapping[step].lottie}
-            style={{ flex: 1 }}
-          />
-        </View>
       </View>
-      <View style={styles.metaTextWrapper}>
-        <StyledText style={styles.text} variant="h3">
-          {assetMapping[step].title}
-        </StyledText>
-        <StyledText style={styles.text}>
-          {assetMapping[step].metaText}
-        </StyledText>
+      <View style={{ flex: 1 }}>
+        <FueItem ref={lottieRef} step={step} />
       </View>
       <View style={styles.bottomWrapper}>
         <IconButton
