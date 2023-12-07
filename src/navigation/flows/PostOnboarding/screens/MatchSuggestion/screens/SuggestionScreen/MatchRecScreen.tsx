@@ -43,6 +43,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import Toast from 'react-native-toast-message';
 import { MatchProfile } from '@api/v3/matches/types';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { StackActions } from '@react-navigation/native';
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
 const MatchSuggestionsScreen = ({ navigation }: Props) => {
@@ -251,7 +252,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const navigateToSwipeMemes = () => {
     allowBackActionRef.current = true;
-    navigation.goBack();
+    navigation.dispatch(StackActions.pop(2));
     queryClient.setQueryData(QueryKeyGenerator.InitData(), (data: InitData) => {
       if (!data) {
         return;

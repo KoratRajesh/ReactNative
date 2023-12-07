@@ -14,6 +14,10 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   leftIcon: { transform: [{ rotate: '180deg' }] },
+  metaText: {
+    color: colors.onyx,
+    textAlign: 'center',
+  },
   progressBarWrapper: {
     alignItems: 'center',
     flex: 1,

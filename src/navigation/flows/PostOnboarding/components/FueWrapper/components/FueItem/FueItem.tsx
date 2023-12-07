@@ -1,7 +1,7 @@
+import { forwardRef } from 'react';
 import { View } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
-import { StyledText } from '@components';
-import { forwardRef } from 'react';
+
 import styles from './styles';
 import { Props } from './types';
 
@@ -20,7 +20,7 @@ const FueItem = forwardRef<AnimatedLottieView, Props>(
         </View>
         <View style={styles.metaTextWrapper}>
           {title}
-          <StyledText style={styles.text}>{metaText}</StyledText>
+          {metaText}
         </View>
       </>
     );

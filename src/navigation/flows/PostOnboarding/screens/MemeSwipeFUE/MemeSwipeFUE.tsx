@@ -9,13 +9,16 @@ import styles from './styles';
 import { Props } from './types';
 import { FueWrapper } from '../../components';
 
-const gradientColors = ['#C8E6FA', '#E8F4FD'];
+const gradientColors = ['#C8E6FA', '#E7F4FD'];
 
 const assetMapping = [
   {
-    metaText:
-      'After every few swipes, you’ll see a profile compatible with your humor',
-    lottie: require('@lottie/match-fue/match-fue-one.json'),
+    metaText: (
+      <StyledText style={styles.text}>
+        After every few swipes, you’ll see a profile compatible with your humor
+      </StyledText>
+    ),
+    lottie: require('@lottie/meme-fue/meme-fue-one.json'),
     title: (
       <StyledText style={styles.text} variant="h3">
         Swipe memes to see profiles
@@ -23,8 +26,8 @@ const assetMapping = [
     ),
   },
   {
-    metaText: '',
-    lottie: require('@lottie/match-fue/match-fue-two.json'),
+    metaText: null,
+    lottie: require('@lottie/meme-fue/meme-fue-two.json'),
     title: (
       <StyledText style={styles.text} variant="h3">
         Swipe
@@ -40,13 +43,13 @@ const assetMapping = [
     ),
   },
   {
-    metaText: '',
-    lottie: require('@lottie/match-fue/match-fue-three.json'),
+    metaText: null,
+    lottie: require('@lottie/meme-fue/meme-fue-three.json'),
     title: (
       <StyledText style={styles.text} variant="h3">
         Swipe up on the meme if you
         <StyledText style={{ color: colors.trexPurple }} variant="h3">
-          {` left `}
+          {` relate `}
         </StyledText>
         to it
       </StyledText>
@@ -79,7 +82,7 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
       <FueWrapper
         assets={assetMapping}
         isLoading={isLoading}
-        title="Welcome"
+        screen="meme"
         onSubmit={onSubmit}
       />
     </ScreenFrame>

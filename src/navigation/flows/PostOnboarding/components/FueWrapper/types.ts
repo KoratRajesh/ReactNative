@@ -7,13 +7,14 @@ export type ILottie =
       uri: string;
     }
   | undefined;
+export type IAsset = {
+  title: JSX.Element;
+  metaText: JSX.Element | null;
+  lottie: ILottie;
+};
 export type Props = {
-  title: string;
+  screen: 'match' | 'meme';
   isLoading: boolean;
   onSubmit: () => void;
-  assets: {
-    title: JSX.Element;
-    metaText: string;
-    lottie: ILottie;
-  }[];
+  assets: IAsset[];
 };

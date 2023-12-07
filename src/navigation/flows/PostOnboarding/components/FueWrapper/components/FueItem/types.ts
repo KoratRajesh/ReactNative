@@ -1,7 +1,7 @@
-import { AnimationObject } from 'lottie-react-native/lib/typescript/LottieView.types';
+import { ILottie } from '../../types';
 
 export type Props = {
-  metaText: string;
-  lottie: string | AnimationObject | { uri: string } | undefined;
+  metaText: JSX.Element | null;
+  lottie: ILottie;
   title: JSX.Element;
 };

@@ -1,19 +1,25 @@
-import { Dimensions, View } from 'react-native';
+import { Dimensions, Platform, View } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
 import { useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FlatList } from 'react-native-gesture-handler';
 
-import { OutlinedText } from '@components';
+import {
+  BlurView,
+  CrossIcon,
+  OutlinedText,
+  Show,
+  TopNavIconButton,
+} from '@components';
 import { dimensions } from '@foundation';
 
 import styles from './styles';
 import { Footer, FueItem } from './components';
-import { Props } from './types';
+import { IAsset, Props } from './types';
 
 const screenWidth = Dimensions.get('screen').width;
 
-const FueWrapper = ({ assets, title, isLoading, onSubmit }: Props) => {
+const FueWrapper = ({ assets, screen, isLoading, onSubmit }: Props) => {
   const { top } = useSafeAreaInsets();
   const lottieRef = useRef<AnimatedLottieView>(null);
   const flatlistRef = useRef<FlatList>(null);
@@ -61,9 +67,22 @@ const FueWrapper = ({ assets, title, isLoading, onSubmit }: Props) => {
   return (
     <>
       <View style={wrapStyles}>
-        <OutlinedText style={styles.welcomeText} variant="h2-pro">
-          {title}
-        </OutlinedText>
+        <Show
+          when={screen === 'match'}
+          fallback={
+            <OutlinedText style={styles.welcomeText} variant="h2-pro">
+              Welcome
+            </OutlinedText>
+          }
+        >
+          <View style={styles.header}>
+            <TopNavIconButton
+              icon={<CrossIcon size={dimensions[5]} />}
+              onPress={onSubmit}
+            />
+            <OutlinedText variant="h2-pro">Match guide</OutlinedText>
+          </View>
+        </Show>
       </View>
       <View style={{ flex: 1 }}>
         <FlatList
@@ -71,10 +90,11 @@ const FueWrapper = ({ assets, title, isLoading, onSubmit }: Props) => {
           disableIntervalMomentum
           horizontal
           pagingEnabled
+          bounces={false}
           data={assets}
           scrollEventThrottle={16}
           showsHorizontalScrollIndicator={false}
-          renderItem={({ item }) => (
+          renderItem={({ item }: { item: IAsset }) => (
             <View style={{ width: screenWidth }}>
               <FueItem
                 ref={lottieRef}
@@ -87,13 +107,20 @@ const FueWrapper = ({ assets, title, isLoading, onSubmit }: Props) => {
           onScroll={onScroll}
         />
       </View>
-      <View style={styles.bottomWrapper}>
-        <Footer
-          changeStep={changeStep}
-          currentStep={currentStep}
-          isLoading={isLoading}
-          totalSteps={totalSteps}
-        />
+      <View style={styles.shadowWrapper}>
+        <Show when={Platform.OS == 'android'}>
+          <View style={{ height: 2, opacity: 0.08 }}>
+            <BlurView />
+          </View>
+        </Show>
+        <View style={styles.bottomWrapper}>
+          <Footer
+            changeStep={changeStep}
+            currentStep={currentStep}
+            isLoading={isLoading}
+            totalSteps={totalSteps}
+          />
+        </View>
       </View>
     </>
   );

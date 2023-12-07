@@ -119,6 +119,8 @@ const notShowSuccessToast = [
   'RelateMeme',
 ];
 
+const notShowAnyModal = ['MemeSwipeFUE', 'MatchSuggestion'];
+
 const PostOnboardingFlow = () => {
   const authToken = useAuth((auth) => auth.token);
   const { isWhitelistedUser } = useOnboardingStatus();
@@ -318,11 +320,17 @@ const PostOnboardingFlow = () => {
                 eventType: EventEnum.SchmoozedYouTooltip,
                 eventName: 'appeared',
               });
-              setShowSchmoozedYouIntroduction(true);
-              initMutate({
-                schmoozedYouIntroductionShown: true,
-              });
-              return;
+              const routes = navigation.getState()
+                ? navigation.getState().routes
+                : [];
+              const route = routes[routes.length - 1];
+              if (!notShowAnyModal.includes(route.name)) {
+                setShowSchmoozedYouIntroduction(true);
+                initMutate({
+                  schmoozedYouIntroductionShown: true,
+                });
+                return;
+              }
             }
           }
           return;
@@ -1064,7 +1072,6 @@ const PostOnboardingFlow = () => {
         const type = message.data['type'];
         switch (type) {
           case 'purchased-items-refetch':
-            console.log('decoding reach switch case');
             handlePurchaseItemsRefetch(message);
             break;
           case 'schmoozed-you-match':

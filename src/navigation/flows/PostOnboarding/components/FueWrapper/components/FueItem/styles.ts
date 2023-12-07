@@ -5,7 +5,7 @@ const screenWidth = Dimensions.get('screen').width;
 
 const styles = StyleSheet.create({
   lottieWrapper: {
-    aspectRatio: 0.86,
+    aspectRatio: 0.9,
     width: screenWidth,
   },
   metaTextWrapper: {
