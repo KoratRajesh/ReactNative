@@ -8,6 +8,7 @@ import Constants from 'expo-constants';
 import { useFetchReferralCard, useUserDetailsQuery } from '@hooks';
 import Share, { ShareOptions } from 'react-native-share';
 import { Logger } from '@utils';
+import { AppsFlyerCampaignEnum } from '@managers';
 
 const appsFlyerOptions: Record<string, string> =
   Constants.expoConfig?.extra?.appsFlyerOptions;
@@ -24,7 +25,7 @@ const MiniInviteCard = () => {
       {
         brandDomain: appsFlyerOptions.brandDomain,
         channel: '',
-        campaign: appsFlyerOptions.campaign,
+        campaign: AppsFlyerCampaignEnum.BffInvite,
         customerID: userId ? userId.toString() : '0000',
       },
       async (link: string) => {

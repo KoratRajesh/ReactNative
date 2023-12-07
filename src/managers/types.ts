@@ -20,6 +20,12 @@ export interface AnalyticsUserProperties {
   user_id: number;
 }
 
+export enum AppsFlyerCampaignEnum {
+  ExternalMemeShare = 'external_meme_share',
+  BffInvite = 'invite_friends',
+  ReferToWinInvite = 'refer_to_win_invite',
+}
+
 export enum EventEnum {
   // app
   AppOpen = 'App Open',

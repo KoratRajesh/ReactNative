@@ -5,7 +5,11 @@ import { Mixpanel } from 'mixpanel-react-native';
 import * as RNUxcam from 'react-native-ux-cam';
 import crashlytics from '@react-native-firebase/crashlytics';
 
-import { AnalyticsUserProperties, MixpanelProperties } from './types';
+import {
+  AnalyticsUserProperties,
+  AppsFlyerCampaignEnum,
+  MixpanelProperties,
+} from './types';
 import { getDeviceKey, Logger } from '@utils';
 import appsFlyer from 'react-native-appsflyer';
 import Constants from 'expo-constants';
@@ -133,7 +137,7 @@ class AnalyticsManager {
       {
         brandDomain: appsFlyerOptions.brandDomain,
         channel: '',
-        campaign: 'external_meme_share',
+        campaign: AppsFlyerCampaignEnum.ExternalMemeShare,
         customerID: userId.toString() ?? '0000',
       },
       async (link: string) => {

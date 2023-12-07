@@ -9,7 +9,7 @@ import appsFlyer from 'react-native-appsflyer';
 import Constants from 'expo-constants';
 import Share, { ShareOptions } from 'react-native-share';
 import { Logger } from '@utils';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { AnalyticsManager, AppsFlyerCampaignEnum, EventEnum } from '@managers';
 const appsFlyerOptions = Constants.expoConfig?.extra?.appsFlyerOptions;
 const ReferredModal = ({ title, body1, onClose }: Props) => {
   const { data: userId } = useUserDetailsQuery({
@@ -22,7 +22,7 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
       {
         brandDomain: appsFlyerOptions.brandDomain,
         channel: '',
-        campaign: appsFlyerOptions.campaign,
+        campaign: AppsFlyerCampaignEnum.ReferToWinInvite,
         customerID: userId ? userId.toString() : '0000',
       },
       async (link: string) => {
