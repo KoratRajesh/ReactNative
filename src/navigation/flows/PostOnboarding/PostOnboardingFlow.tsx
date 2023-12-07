@@ -68,7 +68,6 @@ import {
   useSendFacebookEventMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
-import { MemeSwipeFUE } from './screens/MemeSwipeFUE';
 import Monetization from './screens/Monetization';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import {
@@ -119,7 +118,7 @@ const notShowSuccessToast = [
   'RelateMeme',
 ];
 
-const notShowAnyModal = ['MemeSwipeFUE', 'MatchSuggestion'];
+const notShowAnyModal = ['MatchSuggestion'];
 
 const PostOnboardingFlow = () => {
   const authToken = useAuth((auth) => auth.token);
@@ -1161,16 +1160,12 @@ const PostOnboardingFlow = () => {
   };
 
   // post onboarding init
-  const initialRoute: keyof PostOnboardingFlowStackParamList | undefined =
-    config?.memeFUEShown ? 'MemeSwipeFUE' : 'Home';
-
-  console.log({ initialRoute });
 
   return (
     <BottomSheetProvider>
       <ToastProvider toastComponent={Toast}>
         <PostOnboardingFlowStack.Navigator
-          initialRouteName={initialRoute}
+          initialRouteName={'Home'}
           screenOptions={navigatorOptions}
         >
           <PostOnboardingFlowStack.Screen
@@ -1232,14 +1227,6 @@ const PostOnboardingFlow = () => {
               // presentation: 'fullScreenModal',
               animationDuration: 300,
               gestureEnabled: false,
-            }}
-          />
-          <PostOnboardingFlowStack.Screen
-            component={MemeSwipeFUE}
-            name="MemeSwipeFUE"
-            options={{
-              presentation: 'transparentModal',
-              animation: 'fade',
             }}
           />
           <PostOnboardingFlowStack.Screen

@@ -19,12 +19,16 @@ import {
 
 import styles from './styles';
 import { dimensions } from '@foundation';
-import { useUserDetailsQuery } from '@hooks';
+import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { useEffect } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { Props } from './types';
 
-const PermissionsScreen = () => {
+const PermissionsScreen = ({ navigation }: Props) => {
   const { bottom } = useSafeAreaInsets();
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
 
   const { refetch } = useUserDetailsQuery();
 
@@ -36,14 +40,14 @@ const PermissionsScreen = () => {
 
   const finishOnboarding = useFinishOnboardingHandler();
 
-  const onPressSchmooze = async () => {
-    AnalyticsManager.registerAppsflyerEventForAttribution(
-      'Onboarding Completed'
-    );
+  const completeOnboarding = async () => {
     const isNotificationEnabled =
       await NotificationManager.getPermissionStatus();
     const isLocationEnabled = await LocationManager.getPermissionStatus();
     const isContactsEnabled = await ContactsManager.getPermissionStatus();
+    AnalyticsManager.registerAppsflyerEventForAttribution(
+      'Onboarding Completed'
+    );
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPermissionsScreen,
       eventName: 'Finish Onboarding',
@@ -55,6 +59,14 @@ const PermissionsScreen = () => {
     });
     finishOnboarding();
     Haptics.selectionAsync();
+  };
+
+  const onPressSchmooze = async () => {
+    if (!config?.memeFUEShown) {
+      navigation.navigate('MemeSwipeFUE');
+    } else {
+      completeOnboarding();
+    }
   };
 
   return (

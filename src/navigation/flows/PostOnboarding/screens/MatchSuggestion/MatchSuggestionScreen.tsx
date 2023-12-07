@@ -13,9 +13,9 @@ const MatchSuggestionScreen = () => {
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
-  const initialRoute = !config?.matchFUEShown
-    ? 'MatchScreenFUE'
-    : 'SuggestionScreen';
+  const initialRoute = config?.matchFUEShown
+    ? 'SuggestionScreen'
+    : 'MatchScreenFUE';
   return (
     <MatchSuggestionScreenStack.Navigator
       initialRouteName={initialRoute}

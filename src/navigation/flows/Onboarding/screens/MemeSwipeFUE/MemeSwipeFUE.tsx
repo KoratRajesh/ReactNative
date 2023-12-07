@@ -1,13 +1,23 @@
+import * as Haptics from 'expo-haptics';
+
 import { ScreenFrame, StyledText } from '@components';
 import { colors } from '@foundation';
 import { useFetchInitData, useInitDataMutation } from '@hooks';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { InitData } from '@types';
-
+import type { Props } from './types';
 import styles from './styles';
-import { Props } from './types';
-import { FueWrapper } from '../../components';
+import { FueWrapper } from '../../../PostOnboarding/components';
+import {
+  AnalyticsManager,
+  ContactsManager,
+  EventEnum,
+  LocationManager,
+  NotificationManager,
+} from '@managers';
+import { useFinishOnboardingHandler } from '../../providers';
+import { useEffect } from 'react';
 
 const gradientColors = ['#C8E6FA', '#E7F4FD'];
 
@@ -60,11 +70,32 @@ const assetMapping = [
 const MemeSwipeFUE = ({ navigation }: Props) => {
   const queryClient = useQueryClient();
   const { mutateAsync, isLoading } = useInitDataMutation({
-    onSuccess: () => navigation.navigate('Home', { screen: 'MemeSwipe' }),
+    onSuccess: () => completeOnboarding(),
   });
   const { data: userConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
+  const finishOnboarding = useFinishOnboardingHandler();
+  const completeOnboarding = async () => {
+    const isNotificationEnabled =
+      await NotificationManager.getPermissionStatus();
+    const isLocationEnabled = await LocationManager.getPermissionStatus();
+    const isContactsEnabled = await ContactsManager.getPermissionStatus();
+    AnalyticsManager.registerAppsflyerEventForAttribution(
+      'Onboarding Completed'
+    );
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPermissionsScreen,
+      eventName: 'Finish Onboarding',
+      properties: {
+        isNotificationEnabled,
+        isContactsEnabled,
+        isLocationEnabled,
+      },
+    });
+    finishOnboarding();
+    Haptics.selectionAsync();
+  };
 
   const onSubmit = async () => {
     mutateAsync({ memeFUEShown: true });
@@ -77,6 +108,13 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
       })
     );
   };
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
+      e.preventDefault();
+    });
+    return listener;
+  }, [navigation]);
+
   return (
     <ScreenFrame colors={gradientColors}>
       <FueWrapper

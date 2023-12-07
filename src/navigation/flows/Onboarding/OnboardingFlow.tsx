@@ -23,6 +23,7 @@ import {
   IncognitoScreen,
   GenderFormScreen,
   NewCityLocationScreen,
+  MemeSwipeFUEScreen,
 } from './screens';
 
 import { FinishOnboardingProvider } from './providers';
@@ -164,6 +165,11 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             <OnboardingFlowStack.Screen
               component={AlbumPickerScreen}
               name="AlbumPicker"
+            />
+            <OnboardingFlowStack.Screen
+              component={MemeSwipeFUEScreen}
+              name="MemeSwipeFUE"
+              options={{ gestureEnabled: false }}
             />
           </OnboardingFlowStack.Navigator>
         </ReplyProvider>
