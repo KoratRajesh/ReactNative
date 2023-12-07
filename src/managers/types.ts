@@ -65,6 +65,10 @@ export enum EventEnum {
   //Match Widget
   MatchWidget = 'Match Widget',
 
+  // FTUE
+  MatchFtue = 'Match FTUE',
+  MemeFtue = 'Meme FTUE',
+
   // onboarding
   OnboardingBasicDetails = 'Onboarding Basic Details',
   OnboardingProfession = 'Onboarding Work/Study',

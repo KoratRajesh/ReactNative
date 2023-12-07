@@ -16,6 +16,7 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 import { Footer, FueItem } from './components';
 import { IAsset, Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const screenWidth = Dimensions.get('screen').width;
 
@@ -26,6 +27,7 @@ const FueWrapper = ({ assets, screen, isLoading, onSubmit }: Props) => {
   const wrapStyles = { paddingTop: Math.max(dimensions[12], top) };
   const [currentStep, setCurrentStep] = useState(1);
   const totalSteps = assets.length;
+  const [buttonPattern, setButtonPattern] = useState<string[]>([]);
 
   const onScroll = (event) => {
     const totalWidth = event.nativeEvent.layoutMeasurement.width;
@@ -35,12 +37,33 @@ const FueWrapper = ({ assets, screen, isLoading, onSubmit }: Props) => {
     setCurrentStep(newIndex + 1);
   };
 
+  const onSubmitFtue = (action: 'cross' | 'tick') => {
+    AnalyticsManager.logEvent({
+      eventType: screen == 'match' ? EventEnum.MatchFtue : EventEnum.MemeFtue,
+      eventName: action == 'cross' ? 'cross press' : 'ftue_complete',
+      properties: {
+        stepPattern: buttonPattern,
+      },
+    });
+    onSubmit();
+  };
+
   const changeStep = (action: 'increase' | 'decrease') => {
     if (action === 'increase') {
       if (currentStep === totalSteps) {
-        onSubmit();
+        AnalyticsManager.logEvent({
+          eventType:
+            screen == 'match' ? EventEnum.MatchFtue : EventEnum.MemeFtue,
+          eventName: 'ftue_complete',
+          properties: {
+            stepPattern: buttonPattern,
+          },
+        });
+        onSubmitFtue('tick');
         return;
       }
+      setButtonPattern((pattern) => [...pattern, 'f']);
+
       lottieRef.current?.pause();
       flatlistRef.current?.scrollToIndex({
         index: currentStep,
@@ -53,6 +76,7 @@ const FueWrapper = ({ assets, screen, isLoading, onSubmit }: Props) => {
       if (currentStep === 1) {
         return;
       }
+      setButtonPattern((pattern) => [...pattern, 'b']);
       lottieRef.current?.pause();
       flatlistRef.current?.scrollToIndex({
         index: currentStep - 2,
@@ -78,7 +102,7 @@ const FueWrapper = ({ assets, screen, isLoading, onSubmit }: Props) => {
           <View style={styles.header}>
             <TopNavIconButton
               icon={<CrossIcon size={dimensions[5]} />}
-              onPress={onSubmit}
+              onPress={() => onSubmitFtue('cross')}
             />
             <OutlinedText variant="h2-pro">Match guide</OutlinedText>
           </View>

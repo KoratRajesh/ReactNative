@@ -1,3 +1,6 @@
+import { useEffect } from 'react';
+
+import { AnalyticsManager, EventEnum } from '@managers';
 import { ScreenFrame } from '@components';
 import { useFetchInitData, useInitDataMutation } from '@hooks';
 import { useQueryClient } from '@providers';
@@ -12,14 +15,14 @@ const gradientColors = ['#C8E6FA', '#E7F4FD'];
 
 const MatchScreenFUE = ({ navigation }: Props) => {
   const queryClient = useQueryClient();
-  const { mutateAsync, isLoading } = useInitDataMutation({
-    onSuccess: () => navigation.navigate('SuggestionScreen'),
-  });
+  const { mutateAsync, isLoading } = useInitDataMutation({});
   const { data: userConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
 
   const onSubmit = async () => {
+    navigation.navigate('SuggestionScreen');
+
     mutateAsync({ matchFUEShown: true });
     if (!userConfig) return;
     queryClient.setQueryData(
@@ -30,6 +33,14 @@ const MatchScreenFUE = ({ navigation }: Props) => {
       })
     );
   };
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchFtue,
+      eventName: 'Appeared',
+    });
+  }, []);
+
   return (
     <ScreenFrame colors={gradientColors}>
       <FueWrapper
