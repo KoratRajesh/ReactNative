@@ -11,7 +11,7 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
-import { useUserDetailsMutation } from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
 import { SafetyBottomSheet } from '@navigation/flows/Common';
 import { UserInfoStorageKeys, primitiveStorage } from '@storage';
@@ -23,18 +23,36 @@ import type { Props, ResetState } from './types';
 const OnboardingLocationScreen = ({ navigation }: Props) => {
   const [initialState, setInitialState] = useState<{ state: ResetState }>();
   const [isReady, setIsReady] = useState(false);
+  const { data: incognitoStatus } = useUserDetailsQuery({
+    select: (data) => data.incognitoStatus,
+  });
   const { mutateAsync } = useUserDetailsMutation({
     onSuccess: (data) => {
-      if (data.userMoveRegion.case === 'IN_TG') {
-        if (data.userMoveRegion.isInNewCity ?? false) {
+      const userMoveRegion = data.userMoveRegion;
+
+      if (userMoveRegion.case === 'IN_TG') {
+        if (userMoveRegion.isInNewCity ?? false) {
           navigation.navigate('NewCityLocation', {
-            city: data.userMoveRegion.currentCity,
+            city: userMoveRegion.currentCity,
           });
         } else {
           if (!initialState) {
             navigation.navigate('OnboardingInit');
           } else {
-            navigation.dispatch(CommonActions.reset(initialState.state));
+            const lastRouteName =
+              initialState.state.routes[initialState.state.routes.length - 1]
+                .name;
+
+            if (
+              lastRouteName === 'AlbumPicker' ||
+              lastRouteName === 'MediaPicker'
+            ) {
+              navigation.navigate('PhotoUpload', {
+                incognitoStatus: incognitoStatus ?? false,
+              });
+            } else {
+              navigation.dispatch(CommonActions.reset(initialState.state));
+            }
           }
         }
       } else {
