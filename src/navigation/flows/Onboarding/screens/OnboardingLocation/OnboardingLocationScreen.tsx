@@ -1,3 +1,8 @@
+import { useEffect, useRef, useState } from 'react';
+import FastImage from 'react-native-fast-image';
+import { Linking, Pressable, View } from 'react-native';
+import { CommonActions } from '@react-navigation/native';
+
 import {
   BaseButton,
   BottomSheetProvider,
@@ -6,17 +11,18 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
-import { colors } from '@foundation';
-import { Logger, truncateDecimal } from '@utils';
-import FastImage from 'react-native-fast-image';
-import { useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
-import type { Props } from './types';
 import { useUserDetailsMutation } from '@hooks';
 import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
 import { SafetyBottomSheet } from '@navigation/flows/Common';
+import { UserInfoStorageKeys, primitiveStorage } from '@storage';
+import { colors } from '@foundation';
+import { Logger, truncateDecimal } from '@utils';
+
+import type { Props, ResetState } from './types';
 
 const OnboardingLocationScreen = ({ navigation }: Props) => {
+  const [initialState, setInitialState] = useState<{ state: ResetState }>();
+  const [isReady, setIsReady] = useState(false);
   const { mutateAsync } = useUserDetailsMutation({
     onSuccess: (data) => {
       if (data.userMoveRegion.case === 'IN_TG') {
@@ -25,7 +31,11 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
             city: data.userMoveRegion.currentCity,
           });
         } else {
-          navigation.navigate('OnboardingInit');
+          if (!initialState) {
+            navigation.navigate('OnboardingInit');
+          } else {
+            navigation.dispatch(CommonActions.reset(initialState.state));
+          }
         }
       } else {
         navigation.navigate('LocationBlocker');
@@ -56,6 +66,34 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const restoreState = async () => {
+      try {
+        const initialUrl = await Linking.getInitialURL();
+
+        if (initialUrl == null) {
+          // Only restore state if there's no deep link
+          const savedStateString = primitiveStorage.getString(
+            UserInfoStorageKeys.OnboardingNavState
+          );
+          const state = savedStateString
+            ? JSON.parse(savedStateString)
+            : undefined;
+
+          if (state !== undefined) {
+            setInitialState(state);
+          }
+        }
+      } finally {
+        setIsReady(true);
+      }
+    };
+
+    if (!isReady) {
+      restoreState();
+    }
+  }, [isReady]);
 
   return (
     <BottomSheetProvider>

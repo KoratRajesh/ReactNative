@@ -39,6 +39,7 @@ import { useFetchInitData } from '@hooks';
 import { AnalyticsManager } from '@managers';
 import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
+import { UserInfoStorageKeys, primitiveStorage } from '@storage';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -65,6 +66,17 @@ const OnboardingFlow = ({ onComplete }: Props) => {
           <OnboardingFlowStack.Navigator
             initialRouteName="OnboardingLocation"
             screenOptions={navigatorOptions}
+            screenListeners={{
+              state: (e) => {
+                const data = e.data as any;
+                if (data?.state.routes.length > 1) {
+                  primitiveStorage.set(
+                    UserInfoStorageKeys.OnboardingNavState,
+                    JSON.stringify(e.data)
+                  );
+                }
+              },
+            }}
           >
             <OnboardingFlowStack.Screen
               component={OnboardingLocationScreen}

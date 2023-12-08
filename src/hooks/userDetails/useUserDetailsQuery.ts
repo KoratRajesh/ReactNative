@@ -122,6 +122,7 @@ const getUserDataFromStorage = () => {
   const userData: UserProfile = {
     activeChatroomCount: 0,
     bioPromptResponses: [],
+    receivedProfileCompletionReward: false,
     activeMatchesCount: 0,
     isDeleted: false,
     incognitoStatus: false,
