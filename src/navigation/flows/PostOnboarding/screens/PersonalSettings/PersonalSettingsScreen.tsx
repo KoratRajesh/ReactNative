@@ -95,7 +95,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
   const onPressDeleteAccount = () => {
     // deleteSheetsRef.current?.present();
     navigation.navigate('Delete', {
-      screen: 'FreshStart',
+      screen: 'DeleteReasons',
     });
     AnalyticsManager.logEvent({
       eventType: EventEnum.SettingsScreen,

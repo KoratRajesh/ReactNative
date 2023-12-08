@@ -54,6 +54,7 @@ interface Init_Raw {
   ms_upload_sources: {
     [key in MsUploadSources]: boolean;
   };
+  delete_profile_with_urls: { text: string; url: string }[];
 }
 interface Options {
   [key: string]: boolean;

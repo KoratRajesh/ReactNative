@@ -1,4 +1,5 @@
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
+
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -15,8 +16,23 @@ const styles = StyleSheet.create({
   },
   itemWrapper: {
     alignContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.white,
+    borderRadius: 12,
+    flex: 1,
+    flexDirection: 'row',
+    gap: dimensions[2],
     height: dimensions[20],
+    marginVertical: dimensions[4],
+    overflow: 'hidden',
     paddingRight: dimensions[3],
+    shadowColor: colors.black,
+    shadowOffset: {
+      height: 4,
+      width: 4,
+    },
+    shadowOpacity: 1,
+    shadowRadius: 10,
   },
 });
 

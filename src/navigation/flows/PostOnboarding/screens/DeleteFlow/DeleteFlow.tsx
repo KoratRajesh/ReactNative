@@ -6,6 +6,9 @@ import {
   DeleteReasonsScreen,
   FoundSomeoneScreen,
   FreshStartScreen,
+  NeedABreakScreen,
+  NoGoodMatchesScreen,
+  NoGoodMemesScreen,
 } from './Screens';
 
 import { DeleteFlowStackParamList } from './types';
@@ -31,6 +34,24 @@ const DeletionFlow = () => {
           component={FreshStartScreen}
           name="FreshStart"
         />
+        <DeleteFlowStack.Screen
+          component={NeedABreakScreen}
+          name="NeedABreak"
+        />
+        <DeleteFlowStack.Screen
+          component={NeedABreakScreen}
+          name="MatchesNotResponding"
+        />
+        <DeleteFlowStack.Screen
+          component={NoGoodMatchesScreen}
+          name="NoGoodMatches"
+        />
+        <DeleteFlowStack.Screen
+          component={NoGoodMemesScreen}
+          name="NoGoodMemes"
+        />
+        <DeleteFlowStack.Screen component={NeedABreakScreen} name="Bugs" />
+        <DeleteFlowStack.Screen component={NeedABreakScreen} name="Others" />
       </DeleteFlowStack.Navigator>
     </BottomSheetProvider>
   );
