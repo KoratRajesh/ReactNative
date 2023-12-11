@@ -52,7 +52,7 @@ const transformInitData = (rawData: Init_Raw) => {
     gender: rawData.gender,
     matchWithGender: rawData.match_with_gender,
     isMonetizationEnabled: rawData.is_monetization_enabled,
-    isUgcEnabled: rawData.is_ugc_enabled,
+    isUgcEnabled: rawData.is_ugc_enabled ?? true,
     prompt: rawData.prompt,
     pronouns: rawData.pronouns,
     reportPost: rawData.report_post,
@@ -98,6 +98,7 @@ const transformInitData = (rawData: Init_Raw) => {
       showSchmoozedYouIntroduction:
         rawData.user_app_config.showSchmoozedYouIntroduction ?? false,
       memeFUEShown: rawData.user_app_config.memeFUEShown ?? false,
+      matchFUEShown: rawData.user_app_config.matchFUEShown ?? false,
       adEvents: rawData.user_app_config.adEvents ?? {},
       schmoozedYouIntroductionShown:
         rawData.user_app_config.schmoozedYouIntroductionShown ?? false,

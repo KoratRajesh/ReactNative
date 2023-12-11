@@ -92,6 +92,7 @@ interface UserAppConfig {
   showSchmoozedYouIntervention: boolean;
   appKilledAfterYay: boolean;
   showSchmoozedYouIntroduction: boolean;
+  matchFUEShown: boolean;
 }
 
 interface Chat {

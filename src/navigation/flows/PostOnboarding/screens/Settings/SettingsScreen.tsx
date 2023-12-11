@@ -104,10 +104,6 @@ const SettingsScreen = ({ navigation }: Props) => {
               <View style={{ paddingHorizontal: 20 }}>
                 <PermissionsCard />
               </View>
-              {/* Invite your friends card */}
-              {/* <View style={{ paddingHorizontal: 20 }}>
-                <InviteFriendsCard />
-              </View> */}
               <View style={{ paddingHorizontal: 20 }}>
                 <ReferralCard variant="white" onPressInvite={presentRefSheet} />
               </View>

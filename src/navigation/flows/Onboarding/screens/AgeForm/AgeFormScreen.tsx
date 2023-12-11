@@ -73,6 +73,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
           .split('T')[0]
           .split('-')
           .reverse();
+        if (parseInt(year) === 1970) return;
         setAgeData({ day, month, year });
       } catch (e) {
         console.log(e);

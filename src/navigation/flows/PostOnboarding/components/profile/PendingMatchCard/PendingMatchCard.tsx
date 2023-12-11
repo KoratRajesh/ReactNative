@@ -28,8 +28,8 @@ import { ActionModal } from './components';
 
 import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
-import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/types';
 import { PaymentInvoiceModal } from '../../monetization';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/screens/SuggestionScreen/types';
 
 const PendingMatchCard = ({
   data,

@@ -1,7 +1,10 @@
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
+import firestore from '@react-native-firebase/firestore';
+
 import {
   CrossIcon,
   TopNavIconButton,
@@ -19,7 +22,6 @@ import { useFetchAvailableItems } from '@hooks';
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
-import { useEffect, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 import AnimatedRings from '../AnimatedRings';
 import TileFrame from '../TileFrame';
@@ -75,7 +77,6 @@ const MatchSuccessModal = ({
 
     setTimeout(() => {
       setAlertOpacity(0);
-      setIsDisabled(false);
     }, 3000);
   }, []);
 
@@ -89,7 +90,22 @@ const MatchSuccessModal = ({
     });
   }, [routeParams.matchId]);
 
-  const { matchId, matchProfilePicUrl, matchName } = routeParams;
+  const { matchId, matchProfilePicUrl, matchName, chatRoomId } = routeParams;
+
+  useEffect(() => {
+    const listener = firestore()
+      .collection('chatrooms_v2')
+      .doc(chatRoomId)
+      .onSnapshot((doc) => {
+        if (doc.exists) {
+          setIsDisabled(false);
+        }
+      });
+
+    return () => {
+      listener();
+    };
+  }, [chatRoomId]);
 
   return (
     <ScreenFrame colors={background_gradient} screenName="Match Success screen">

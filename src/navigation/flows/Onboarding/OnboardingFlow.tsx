@@ -23,6 +23,7 @@ import {
   IncognitoScreen,
   GenderFormScreen,
   NewCityLocationScreen,
+  MemeSwipeFUEScreen,
 } from './screens';
 
 import { FinishOnboardingProvider } from './providers';
@@ -38,6 +39,7 @@ import { useFetchInitData } from '@hooks';
 import { AnalyticsManager } from '@managers';
 import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
+import { UserInfoStorageKeys, primitiveStorage } from '@storage';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -64,6 +66,17 @@ const OnboardingFlow = ({ onComplete }: Props) => {
           <OnboardingFlowStack.Navigator
             initialRouteName="OnboardingLocation"
             screenOptions={navigatorOptions}
+            screenListeners={{
+              state: (e) => {
+                const data = e.data as any;
+                if (e.data && data?.state.routes.length > 1) {
+                  primitiveStorage.set(
+                    UserInfoStorageKeys.OnboardingNavState,
+                    JSON.stringify(e.data ?? {}) ?? ''
+                  );
+                }
+              },
+            }}
           >
             <OnboardingFlowStack.Screen
               component={OnboardingLocationScreen}
@@ -164,6 +177,11 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             <OnboardingFlowStack.Screen
               component={AlbumPickerScreen}
               name="AlbumPicker"
+            />
+            <OnboardingFlowStack.Screen
+              component={MemeSwipeFUEScreen}
+              name="MemeSwipeFUE"
+              options={{ gestureEnabled: false }}
             />
           </OnboardingFlowStack.Navigator>
         </ReplyProvider>

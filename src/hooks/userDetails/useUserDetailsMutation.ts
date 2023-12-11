@@ -98,6 +98,8 @@ const useUserDetailsMutation = ({
             hometown: userData.hometown ?? prevData.hometown,
             datingIntentions:
               userData.datingIntentions ?? prevData.datingIntentions,
+            onboardingStatus:
+              userData.onboardingStatus ?? prevData.onboardingStatus,
             profileCompletionPercentage:
               userData.profileCompletionPercentage ??
               prevData.profileCompletionPercentage,

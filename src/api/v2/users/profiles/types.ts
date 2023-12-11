@@ -87,6 +87,7 @@ interface BaseUserProfileRawData {
   drinking_habit: string;
   bio_prompt_responses: Prompt[];
   dating_intentions: string;
+  onboarding_status: string;
   religious_belief: string;
   user_id: number;
   user_uuid: string;
@@ -202,6 +203,7 @@ type UserProfilePayloadData = Partial<{
   drinking_habit: string;
   bio_prompt_responses: Prompt[];
   dating_intentions: string;
+  onboarding_status: string;
   religious_belief: string;
   smoking_habit: string;
   hometown: string;
@@ -257,6 +259,7 @@ type SaveUserProfileAPIInputData = Nullable<
     drinkingHabit: string;
     bioPromptResponses: Prompt[];
     datingIntentions: string;
+    onboardingStatus: string;
     smokingHabit: string;
     hometown: string;
     languages: string[];

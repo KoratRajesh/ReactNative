@@ -16,6 +16,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { getDeviceKey } from '@utils';
 import Toast from 'react-native-toast-message';
 import { queryClient } from '@providers';
+import { UserProfile } from '@types';
 
 const useAuth = create<Auth>((set, get) => ({
   token: null,
@@ -35,7 +36,7 @@ const useAuth = create<Auth>((set, get) => ({
     if (!authToken) {
       return;
     }
-    let profile;
+    let profile: UserProfile;
     let count = 0;
     try {
       count += 1;
@@ -46,7 +47,8 @@ const useAuth = create<Auth>((set, get) => ({
       set({
         token: authToken,
         meta: {
-          isOnboardingComplete: profile.isOnboardingComplete ?? false,
+          isOnboardingComplete:
+            profile.onboardingStatus == 'COMPLETED' ?? false,
           isWhitelistedUser: profile.isWhitelistedUser ?? true,
         },
       });
@@ -73,7 +75,8 @@ const useAuth = create<Auth>((set, get) => ({
           set({
             token: authToken,
             meta: {
-              isOnboardingComplete: profile.isOnboardingComplete ?? false,
+              isOnboardingComplete:
+                profile.onboardingStatus == 'COMPLETED' ?? false,
               isWhitelistedUser: profile.isWhitelistedUser ?? true,
             },
           });

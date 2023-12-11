@@ -21,10 +21,10 @@ import styles from './styles';
 import type { Props } from './types';
 import ActionSection from '../ActionSection';
 import { SectionType } from '../../types';
-import { MatchSuggestionScreenNavigationProp } from '../../../../../screens/MatchSuggestion/types';
 import { useNavigation } from '@react-navigation/native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { dimensions } from '@foundation';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/screens/SuggestionScreen/types';
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
 };

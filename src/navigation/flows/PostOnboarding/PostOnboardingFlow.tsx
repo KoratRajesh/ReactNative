@@ -68,7 +68,6 @@ import {
   useSendFacebookEventMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
-import { MemeSwipeFUE } from './screens/MemeSwipeFUE';
 import Monetization from './screens/Monetization';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import {
@@ -118,6 +117,8 @@ const notShowSuccessToast = [
   'MatchSuccess',
   'RelateMeme',
 ];
+
+const notShowAnyModal = ['MatchSuggestion'];
 
 const PostOnboardingFlow = () => {
   const authToken = useAuth((auth) => auth.token);
@@ -318,11 +319,17 @@ const PostOnboardingFlow = () => {
                 eventType: EventEnum.SchmoozedYouTooltip,
                 eventName: 'appeared',
               });
-              setShowSchmoozedYouIntroduction(true);
-              initMutate({
-                schmoozedYouIntroductionShown: true,
-              });
-              return;
+              const routes = navigation.getState()
+                ? navigation.getState().routes
+                : [];
+              const route = routes[routes.length - 1];
+              if (!notShowAnyModal.includes(route.name)) {
+                setShowSchmoozedYouIntroduction(true);
+                initMutate({
+                  schmoozedYouIntroductionShown: true,
+                });
+                return;
+              }
             }
           }
           return;
@@ -1064,7 +1071,6 @@ const PostOnboardingFlow = () => {
         const type = message.data['type'];
         switch (type) {
           case 'purchased-items-refetch':
-            console.log('decoding reach switch case');
             handlePurchaseItemsRefetch(message);
             break;
           case 'schmoozed-you-match':
@@ -1221,14 +1227,6 @@ const PostOnboardingFlow = () => {
               // presentation: 'fullScreenModal',
               animationDuration: 300,
               gestureEnabled: false,
-            }}
-          />
-          <PostOnboardingFlowStack.Screen
-            component={MemeSwipeFUE}
-            name="MemeSwipeFUE"
-            options={{
-              presentation: 'transparentModal',
-              animation: 'fade',
             }}
           />
           <PostOnboardingFlowStack.Screen

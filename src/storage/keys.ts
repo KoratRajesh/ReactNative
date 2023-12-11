@@ -20,6 +20,7 @@ export enum UserInfoStorageKeys {
   UserId = 'user.userId',
   UserMedia = 'user.userMedia',
   MemeShareUrl = 'user.memeShareUrl',
+  OnboardingNavState = 'user.onboardingNavState',
 }
 
 export enum MetaInfoStorageKeys {

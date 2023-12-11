@@ -16,7 +16,7 @@ import {
   useState,
 } from 'react';
 import styles from './styles';
-import { SchmoozedYouSheet } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/components';
+import { SchmoozedYouSheet } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/screens/SuggestionScreen/components';
 import { Compliment } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { StackActions } from '@react-navigation/native';

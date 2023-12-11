@@ -1,5 +1,5 @@
 export type Props = {
   name: string;
   selectedProfession: string;
-  setName: React.Dispatch<React.SetStateAction<string>>;
+  setName: (name: string) => void;
 };
