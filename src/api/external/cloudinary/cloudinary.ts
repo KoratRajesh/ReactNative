@@ -14,12 +14,16 @@ const uploadImageToCloudinary = async ({
   type,
   filePath,
 }: UploadImageAPIOptions) => {
+  const uriParts = filePath.split('.');
+  const fileType = uriParts[uriParts.length - 1];
+
   const formData = new FormData();
   formData.append('file', {
     name: 'file',
     uri: filePath,
-    type: 'image/png',
+    type: `image/${fileType}`,
   } as any);
+  console.log(filePath, uriParts, fileType);
 
   formData.append('upload_preset', mapImageTypeToPreset(type));
   formData.append('cloud_name', CLOUDINARY_CLOUD_NAME);
@@ -34,8 +38,9 @@ const uploadImageToCloudinary = async ({
         body: formData,
         signal: abortSignal,
       });
-
+      console.log(response);
       if (!response.ok) {
+        console.log(response);
         throw new Error('Failed to upload image to Cloudinary');
       }
 
@@ -46,6 +51,7 @@ const uploadImageToCloudinary = async ({
         filePath: filePath,
       };
     } catch (error) {
+      console.log(error);
       attempts++;
       if (attempts >= RETRY_COUNT) {
         throw new Error(

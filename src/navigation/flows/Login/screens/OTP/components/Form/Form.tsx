@@ -118,6 +118,7 @@ const Form = ({ phoneNumber }: Props) => {
 
   useEffect(() => {
     const unsubscribe = listenToFirebaseAuthState(async (user) => {
+      console.log(user?.providerData);
       if (user && isFocused && !signingInData.isSigningIn) {
         try {
           setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));

@@ -7,7 +7,7 @@ import { loadAsync as loadFontsAsync } from 'expo-font';
 import appsFlyer from 'react-native-appsflyer';
 import { GiphySDK } from '@giphy/react-native-sdk';
 import { Audio } from 'expo-av';
-
+// import { initialize } from 'react-native-embrace';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 // import UxCam from 'react-native-ux-cam';
 
@@ -68,6 +68,7 @@ const useInit = () => {
   useEffect(() => {
     activateKeepAwakeAsync('app');
     logAppEvents();
+    // initialize();
     // initialize();
     const loadCriticalContent = async () => {
       const fontLoadingPromise = loadFontsAsync({
