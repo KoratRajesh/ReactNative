@@ -8,6 +8,7 @@ const DeleteFlowRoutes = [
   'NoGoodMemes',
   'Bugs',
   'Others',
+  'Feedback',
 ];
 
 type DeleteFlowRoute = typeof DeleteFlowRoutes[number];
@@ -21,6 +22,9 @@ type DeleteFlowStackParamList = {
   NoGoodMemes: undefined;
   Bugs: undefined;
   Others: undefined;
+  Feedback: {
+    type: 'MATCHES' | 'MEMES' | 'BUGS';
+  };
 };
 
 export { DeleteFlowRoute };

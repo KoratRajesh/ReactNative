@@ -1,6 +1,6 @@
 import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
-
+const BG_COLOR = '#F5FFD6';
 const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
@@ -8,11 +8,21 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
     marginBottom: dimensions[3],
   },
+  infoWrapper: {
+    alignItems: 'center',
+    backgroundColor: BG_COLOR,
+    borderRadius: 12,
+    flexDirection: 'row',
+    gap: dimensions[2],
+
+    padding: 12,
+  },
   innerWrapper: {
     alignItems: 'center',
     backgroundColor: colors.white,
     borderRadius: 12,
     gap: dimensions[4],
+
     marginTop: 12,
     paddingHorizontal: 20,
     paddingVertical: 16,
@@ -21,6 +31,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.blueL5,
     borderRadius: 20,
     gap: dimensions[3],
+
     padding: 20,
   },
 });

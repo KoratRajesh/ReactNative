@@ -4,3 +4,4 @@ export { default as FreshStartScreen } from './FreshStart';
 export { default as NeedABreakScreen } from './NeedABreak';
 export { default as NoGoodMatchesScreen } from './NoGoodMatches';
 export { default as NoGoodMemesScreen } from './NoGoodMemes';
+export { default as FeedbackScreen } from './FeedbackScreen';

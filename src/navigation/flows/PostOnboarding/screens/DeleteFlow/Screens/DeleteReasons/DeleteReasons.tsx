@@ -28,7 +28,7 @@ const DeleteReasonsScreen = ({ navigation }: Props) => {
   };
 
   const navigationRoutes = {
-    'Found someone on Schmooze': 'FoundSomeone',
+    'Found someone on Schmooze': 'Bugs',
     'I want a fresh start': 'FreshStart',
     'I need a break': 'NeedABreak',
     'My matches are not responding': 'MatchesNotResponding',
@@ -43,7 +43,9 @@ const DeleteReasonsScreen = ({ navigation }: Props) => {
       <Pressable
         style={styles.itemWrapper}
         onPress={() => {
-          navigation.navigate(navigationRoutes[item.text]);
+          navigation.navigate(navigationRoutes[item.text], {
+            type: 'MEMES',
+          });
           // if(item === '')
         }}
       >

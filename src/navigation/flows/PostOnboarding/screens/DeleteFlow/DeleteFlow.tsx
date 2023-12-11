@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
   DeleteReasonsScreen,
+  FeedbackScreen,
   FoundSomeoneScreen,
   FreshStartScreen,
   NeedABreakScreen,
@@ -50,7 +51,7 @@ const DeletionFlow = () => {
           component={NoGoodMemesScreen}
           name="NoGoodMemes"
         />
-        <DeleteFlowStack.Screen component={NeedABreakScreen} name="Bugs" />
+        <DeleteFlowStack.Screen component={FeedbackScreen} name="Bugs" />
         <DeleteFlowStack.Screen component={NeedABreakScreen} name="Others" />
       </DeleteFlowStack.Navigator>
     </BottomSheetProvider>
