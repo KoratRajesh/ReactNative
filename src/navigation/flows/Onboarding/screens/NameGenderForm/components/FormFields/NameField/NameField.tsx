@@ -129,6 +129,7 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
           autoFocus
           invalidFeedbackText={invalidFeedbackText}
           isInvalid={isInvalid}
+          maxLength={20}
           placeholder="Your first name"
           value={name}
           variant="experimental"
