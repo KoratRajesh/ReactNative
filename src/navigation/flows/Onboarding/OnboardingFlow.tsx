@@ -69,10 +69,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             screenListeners={{
               state: (e) => {
                 const data = e.data as any;
-                if (data?.state.routes.length > 1) {
+                if (e.data && data?.state.routes.length > 1) {
                   primitiveStorage.set(
                     UserInfoStorageKeys.OnboardingNavState,
-                    JSON.stringify(e.data)
+                    JSON.stringify(e.data ?? {}) ?? ''
                   );
                 }
               },

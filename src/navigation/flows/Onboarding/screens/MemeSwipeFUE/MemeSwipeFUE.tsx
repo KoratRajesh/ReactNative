@@ -2,7 +2,11 @@ import * as Haptics from 'expo-haptics';
 
 import { ScreenFrame, StyledText } from '@components';
 import { colors } from '@foundation';
-import { useFetchInitData, useInitDataMutation } from '@hooks';
+import {
+  useFetchInitData,
+  useInitDataMutation,
+  useUserDetailsMutation,
+} from '@hooks';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { InitData } from '@types';
@@ -72,6 +76,7 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
   const { mutateAsync, isLoading } = useInitDataMutation({
     onSuccess: () => completeOnboarding(),
   });
+  const { mutateAsync: userMutation } = useUserDetailsMutation();
   const { data: userConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
@@ -99,6 +104,7 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
 
   const onSubmit = async () => {
     mutateAsync({ memeFUEShown: true });
+    userMutation({ onboardingStatus: 'COMPLETED' });
     if (!userConfig) return;
     queryClient.setQueryData(
       QueryKeyGenerator.InitData(),

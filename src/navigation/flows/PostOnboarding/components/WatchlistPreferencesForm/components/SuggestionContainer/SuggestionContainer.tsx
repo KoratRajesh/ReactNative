@@ -30,18 +30,22 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
     const [displayIndex, setDisplayIndex] = useState(itemsPerPage);
     const [shuffleClickCount, setShuffleClickCount] = useState(0);
 
-    const setInitialState = useCallback(() => {
+    const setInitialState = useCallback(async () => {
+      const externalIds: (string | number)[] = [];
+      items.forEach((value) => externalIds.push(value.externalId));
+      console.log(externalIds);
+
       // set inital state so that the list never looks empty
       if (watchList) {
         const modifiedWatchList = watchList.map((item) => ({
           ...item,
-          isSelected: false,
+          isSelected: externalIds.includes(item.externalId),
         }));
         setWatchListCopy(modifiedWatchList);
         setListToRender(modifiedWatchList.slice(0, itemsPerPage));
         setDisplayIndex(itemsPerPage);
       }
-    }, [watchList]);
+    }, [items, watchList]);
     // set inital state so that the list never looks empty
     useEffect(() => {
       setInitialState();

@@ -35,6 +35,7 @@ const BaseSwitch = ({
   variant = 'v1',
 }: Props) => {
   const isExperimentalVariant = variant === 'experimental';
+  const blueBGVariant = variant === 'experimental_blue_bg';
   useEffect(() => {
     translateX.value = withSpring(isSelected ? MAX_THUMB_TRANSLATION : 0, {
       overshootClamping: true,
@@ -44,10 +45,13 @@ const BaseSwitch = ({
   const wrapperStyle = useAnimatedStyle(() => {
     const unselectedColor = isExperimentalVariant
       ? colors.chillGrey3
+      : blueBGVariant
+      ? colors.white
       : colors.flashWhiteExtraLight;
-    const selectedColor = isExperimentalVariant
-      ? EXPERIMENTAL_SELECTED_COLOR
-      : colors.aquamarineGreen;
+    const selectedColor =
+      isExperimentalVariant || blueBGVariant
+        ? EXPERIMENTAL_SELECTED_COLOR
+        : colors.aquamarineGreen;
 
     return {
       backgroundColor: interpolateColor(

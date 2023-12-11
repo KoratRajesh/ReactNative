@@ -19,6 +19,8 @@ import { colors } from '@foundation';
 import { Logger, truncateDecimal } from '@utils';
 
 import type { Props, ResetState } from './types';
+import { useProfileProgress } from '../../hooks';
+import { progressMap } from '../../hooks/progressMap';
 
 const OnboardingLocationScreen = ({ navigation }: Props) => {
   const [initialState, setInitialState] = useState<{ state: ResetState }>();
@@ -26,6 +28,10 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
   const { data: incognitoStatus } = useUserDetailsQuery({
     select: (data) => data.incognitoStatus,
   });
+
+  const increaseProgress = useProfileProgress(
+    (progress) => progress.increaseProgress
+  );
   const { mutateAsync } = useUserDetailsMutation({
     onSuccess: (data) => {
       const userMoveRegion = data.userMoveRegion;
@@ -42,6 +48,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
             const lastRouteName =
               initialState.state.routes[initialState.state.routes.length - 1]
                 .name;
+            increaseProgress(progressMap[lastRouteName] ?? 0);
 
             if (
               lastRouteName === 'AlbumPicker' ||

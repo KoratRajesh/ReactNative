@@ -264,6 +264,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           routeParams={{
             matchId: localMatchData.otherUserProfile.userId,
             matchName: localMatchData.otherUserProfile.firstName,
+            chatRoomId: localMatchData.matchDetails.chatroomId ?? '',
             matchProfilePicUrl:
               localMatchData.otherUserProfile.userMedia?.[0]?.photoUrl ?? '',
             variant: 'blue',

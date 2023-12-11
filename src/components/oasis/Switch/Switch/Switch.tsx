@@ -1,3 +1,4 @@
+// It has three variants: v1, experimental_blue_bg, and experimental
 import { useSharedValue } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import BaseSwitch from '../BaseSwitch';
@@ -22,6 +23,18 @@ const Switch = ({ variant = 'v1', isSelected, onChange }: Props) => {
         ? styles.experimentalSelectedThumb
         : styles.experimentalUnselectedThumb
       : null;
+  const blueBgStyles =
+    variant === 'experimental_blue_bg'
+      ? isSelected
+        ? styles.experimentalSelectedThumb
+        : styles.experimentalUnselectedThumb
+      : null;
+  const overallStyles = {
+    ...styles.thumb,
+
+    ...(variant === 'experimental' ? experimentalStyles : {}),
+    ...(variant === 'experimental_blue_bg' ? blueBgStyles : {}),
+  };
 
   return (
     <BaseSwitch
@@ -29,10 +42,7 @@ const Switch = ({ variant = 'v1', isSelected, onChange }: Props) => {
       translateX={translateX}
       variant={variant}
       thumb={
-        <InnerShadowView
-          shadowOffset={shadowOffset}
-          style={{ ...styles.thumb, ...experimentalStyles }}
-        />
+        <InnerShadowView shadowOffset={shadowOffset} style={overallStyles} />
       }
       onChange={(val) => {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

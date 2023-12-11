@@ -64,7 +64,9 @@ const ImageWithDetailTile = ({
       </View>
       <View style={styles.contentWrapper}>
         <StyledText variant="h4">{title}</StyledText>
-        <StyledText variant="c1-m">{description}</StyledText>
+        <StyledText style={{ color: colors.onyx }} variant="c1-m">
+          {description}
+        </StyledText>
       </View>
     </View>
   );

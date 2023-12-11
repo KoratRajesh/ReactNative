@@ -8,5 +8,6 @@ export type Props = {
     matchProfilePicUrl: string;
     variant: 'blue' | 'green';
     action: string;
+    chatRoomId: string;
   };
 };
