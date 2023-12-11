@@ -18,7 +18,7 @@ const openNativeShareSheet = async ({
   shareUrl,
   message,
 }: ShareMethodArgs) => {
-  if (shareUrl && message) {
+  if (shareUrl) {
     await Share.open({
       url: shareUrl,
       message: message ?? '',
