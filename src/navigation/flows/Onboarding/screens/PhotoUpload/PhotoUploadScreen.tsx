@@ -503,7 +503,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
           profilePic: profileImage,
         });
       }
-      userMutation({ onboardingStatus: 'Profile Photos' });
+      userMutation({ onboardingStatus: 'PROFILE_PHOTOS' });
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingPictures,
         eventName: 'Pictures Continue Button',

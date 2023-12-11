@@ -43,7 +43,7 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
       onUploadSuccess();
       return;
     }
-    mutateAsync({ onboardingStatus: 'Watchlist' });
+    mutateAsync({ onboardingStatus: 'WATCHLIST' });
 
     setLoading(true);
     watchListRef.current?.onSubmit();

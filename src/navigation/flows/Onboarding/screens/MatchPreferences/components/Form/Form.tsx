@@ -98,7 +98,7 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
                 matchWithGenders: [...selectedGenders],
                 matchWithMaxAge: ageRange[1],
                 matchWithMinAge: ageRange[0],
-                onboardingStatus: 'MatchPreference',
+                onboardingStatus: 'MATCHPREFERENCES',
               },
               {
                 onSuccess: () => {

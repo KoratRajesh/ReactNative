@@ -50,7 +50,7 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
       return;
     }
     setLoading(true);
-    mutateAsync({ onboardingStatus: 'Artists' });
+    mutateAsync({ onboardingStatus: 'ARTISTS' });
     artistRef.current?.onSubmit();
   };
 

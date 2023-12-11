@@ -49,7 +49,7 @@ const MemeLanguageScreen = ({ navigation }: Props) => {
       mutate({
         memeCategoryItems: selectedCategorySeeds ?? undefined,
         memeLanguageItems: selectedLanguageSeeds ?? undefined,
-        onboardingStatus: 'MemeLanguage',
+        onboardingStatus: 'MEMELANGUAGE',
       });
     }
   };

@@ -53,7 +53,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
     increaseProgress(1);
     await mutateAsync({
       gender: gender as GenderFields,
-      onboardingStatus: 'Gender',
+      onboardingStatus: 'GENDER',
     });
 
     //TODO add conditional onboarding based on invite flow

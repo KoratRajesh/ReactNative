@@ -108,7 +108,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
             text: 'Confirm',
             onPress: async () => {
               increaseProgress();
-              await mutateAsync({ dob, onboardingStatus: 'Age' });
+              await mutateAsync({ dob, onboardingStatus: 'AGE' });
 
               navigation.navigate('Profession');
 
