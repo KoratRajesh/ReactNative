@@ -1,4 +1,4 @@
-import { Dimensions, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Animated, {
   interpolate,
@@ -13,50 +13,18 @@ import { useUserDetailsQuery } from '@hooks';
 import { getAge } from '@utils';
 
 import styles from './styles';
-import { dimensions, gridSystem } from '@foundation';
+import { dimensions } from '@foundation';
 
 import type { NameAgeLabelProps, Props } from './types';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-/* Dimension calculations */
-const SCREEN_WIDTH = Dimensions.get('screen').width;
-
 const LARGE_AVATAR_SIZE = dimensions[32];
 const SMALL_AVATAR_SIZE = dimensions[8];
 
-const DEFAULT_BAR_WIDTH =
-  SCREEN_WIDTH - 2 * gridSystem.screenGrid.horizontalPadding;
-
-const LARGE_LEFT_OFFSET = (DEFAULT_BAR_WIDTH - LARGE_AVATAR_SIZE) / 2;
-
-const Avatar = ({ collapseProgress, selfRectRef, onPress }: Props) => {
+const Avatar = ({ collapseProgress, onPress }: Props) => {
   const { data } = useUserDetailsQuery();
   const age = data ? getAge(data.dob) : 0;
-
-  const imageTileStyle = useAnimatedStyle(() => {
-    const isLayoutAvailable = !!selfRectRef.current;
-    let left = LARGE_LEFT_OFFSET;
-    let top: number | string = '50%';
-
-    if (isLayoutAvailable) {
-      const containerHeight = selfRectRef.current.height;
-
-      left = interpolate(
-        collapseProgress.value,
-        [0, 1],
-        [LARGE_LEFT_OFFSET, selfRectRef.current.x]
-      );
-
-      top = interpolate(
-        collapseProgress.value,
-        [0, 1],
-        [containerHeight / 2, (containerHeight - SMALL_AVATAR_SIZE) / 2]
-      );
-    }
-
-    return { left, top };
-  });
 
   const imageWrapperStyle = useAnimatedStyle(() => {
     return {
@@ -81,7 +49,7 @@ const Avatar = ({ collapseProgress, selfRectRef, onPress }: Props) => {
 
   return (
     <AnimatedPressable
-      style={[styles.imageTile, imageTileStyle]}
+      style={[styles.imageTile, { top: 72 }]}
       onPress={onPress}
     >
       <View style={styles.circleWrapper}>
