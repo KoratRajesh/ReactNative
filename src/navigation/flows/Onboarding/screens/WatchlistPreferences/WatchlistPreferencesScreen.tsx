@@ -15,12 +15,14 @@ import { useRef, useState } from 'react';
 import WatchlistPreferencesForm from '@navigation/flows/PostOnboarding/components/WatchlistPreferencesForm';
 import { WatchlistPreferenceRef } from '@navigation/flows/PostOnboarding/components/WatchlistPreferencesForm/types';
 import SearchTermProvider from '../ArtistPreferences/providers/SearchTermValueContext';
+import { useUserDetailsMutation } from '@hooks';
 
 const WatchlistPreferencesScreen = ({ navigation }: Props) => {
   const watchListRef = useRef<WatchlistPreferenceRef>(null);
   const { top } = useSafeAreaInsets();
   const [loading, setLoading] = useState(false);
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
+  const { mutateAsync } = useUserDetailsMutation();
   const [watchlistLength, setWatchlistLength] = useState(0);
   const increaseProgress = useProfileProgress(
     (progress) => progress.increaseProgress
@@ -41,6 +43,8 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
       onUploadSuccess();
       return;
     }
+    mutateAsync({ onboardingStatus: 'Watchlist' });
+
     setLoading(true);
     watchListRef.current?.onSubmit();
   };
