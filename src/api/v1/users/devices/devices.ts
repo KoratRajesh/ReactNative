@@ -1,3 +1,4 @@
+import DeviceInfo from 'react-native-device-info';
 import { fetcher, getHeaders } from '../../../utils';
 
 import {
@@ -18,11 +19,19 @@ const saveNotificationPreferences = async ({
   authToken,
   data,
 }: NotificationPreferencePayload) => {
+  const osVersion = DeviceInfo.getSystemVersion();
+  const ram = await DeviceInfo.getTotalMemory();
+  const deviceId = DeviceInfo.getDeviceId();
+  const brand = DeviceInfo.getBrand();
   const rawPayload: NotificationPreferenceRawPayload = {
     fcm_token: data.fcmToken,
     is_notification_on: data.isNotificationEnabled,
     platform: data.platform,
     version: data.version,
+    os_version: osVersion,
+    ram,
+    brand,
+    device_id: deviceId,
   };
 
   const { success } = await fetcher<{ success: boolean }>(
