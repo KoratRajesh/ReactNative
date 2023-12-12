@@ -1,14 +1,38 @@
-import { Pressable, View, ViewStyle, StyleSheet } from 'react-native';
-import { FullScreenIcon, IconButton, Show, StyledText } from '@components';
-import { colors, dimensions } from '@foundation';
+import { ReactNode, useCallback, useContext, useRef, useState } from 'react';
+import {
+  Pressable,
+  View,
+  ViewStyle,
+  StyleSheet,
+  LayoutChangeEvent,
+  Image,
+  Animated,
+} from 'react-native';
+
 import { LinearGradient } from 'expo-linear-gradient';
-import { Image } from 'react-native';
 import FastImage from 'react-native-fast-image';
+import { ResizeMode } from 'expo-av';
+
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import {
+  FullScreenIcon,
+  IconButton,
+  Show,
+  StyledText,
+  MuteIcon,
+  UnMuteIcon,
+  VideoContent,
+} from '@components';
+import { useUserDetailsQuery, useVideoPlayQuery } from '@hooks';
+import { colors, dimensions } from '@foundation';
+
+import type { IPovMeta } from '@api/v3/matches/types';
+
 import styles from './styles';
 import type { Props } from './types';
-import { useUserDetailsQuery } from '@hooks';
-import { IPovMeta } from '@api/v3/matches/types';
-import { ReactNode } from 'react';
+import { ScrollPercentValueContext } from '../../../../../providers';
 
 const extraBorderStyles: ViewStyle = {
   borderBottomLeftRadius: 12,
@@ -18,25 +42,67 @@ const extraBorderStyles: ViewStyle = {
 // POV Meme Card
 
 const MemeCard = ({
-  prompt,
-  contentUrl,
   variant,
   showModal,
   onPressPrev,
   onPressNext,
   matchProfilePhoto,
-  meta,
-  cardType,
   oldFlow,
+  povItem,
+  shouldPlayVideo,
 }: Props) => {
-  console.log(contentUrl, cardType);
+  const cardScrollPercent = useContext(ScrollPercentValueContext);
+  console.log({ cardScrollPercent });
+  const isVideo = povItem.contentType === 'video';
+
+  const videoOutOfRange = cardScrollPercent < 3 || cardScrollPercent > 40;
+  const { data: isMuted } = useVideoPlayQuery({
+    select: (data) => data.isMuted,
+  });
+  const [cardHeight, setCardHeight] = useState(0);
+  const queryClient = useQueryClient();
+  const opacityAnimation = useRef(new Animated.Value(0)).current;
+
+  const cardHeightSetter = useCallback(
+    (e: LayoutChangeEvent) => setCardHeight(e.nativeEvent.layout.height),
+    []
+  );
+
+  const toggleMute = useCallback(
+    (isVideo: boolean) => {
+      if (!isVideo) return;
+      setTimeout(() => {
+        Animated.timing(opacityAnimation, {
+          toValue: 1,
+          duration: 100,
+          useNativeDriver: true,
+        }).start(() => {
+          setTimeout(() => {
+            Animated.timing(opacityAnimation, {
+              toValue: 0,
+              duration: 500,
+              useNativeDriver: true,
+            }).start();
+          }, 1000);
+        });
+      }, 0);
+      queryClient.setQueryData(
+        QueryKeyGenerator.MemeVideoPlay(),
+        (prev: VideoPlayQueryData) => {
+          return { ...prev, isMuted: !prev.isMuted };
+        }
+      );
+    },
+    [opacityAnimation, queryClient]
+  );
+
   let footer: ReactNode = null;
-  switch (cardType) {
+  switch (povItem.cardType) {
     case 'common_insights':
       footer = (
         <CommonInsightsFooter
           matchProfilePhoto={matchProfilePhoto}
-          meta={meta}
+          meta={povItem.meta}
           variant={variant}
         />
       );
@@ -44,15 +110,24 @@ const MemeCard = ({
     case 'schmooze_predicts':
       footer = (
         <GenericFooter
-          prompt={oldFlow ? prompt : meta.schmoozePredicts?.prompt ?? ''}
           variant={variant}
+          prompt={
+            oldFlow
+              ? povItem.prompt
+              : povItem.meta.schmoozePredicts?.prompt ?? ''
+          }
         />
       );
       break;
   }
+  const shouldPlay = shouldPlayVideo && !videoOutOfRange;
 
   return (
-    <View style={{ flex: 1 }}>
+    <Pressable
+      style={{ flex: 1 }}
+      onLayout={cardHeightSetter}
+      onPress={() => toggleMute(isVideo)}
+    >
       <View style={styles.povContainer}>
         <Pressable
           style={[styles.actionButtons, styles.previousButton]}
@@ -70,18 +145,61 @@ const MemeCard = ({
             onPress={showModal}
           />
         </View>
+
         <Image
           blurRadius={75}
           resizeMode="cover"
-          source={{ uri: contentUrl }}
+          source={{ uri: povItem.contentUrl.replace('.mp4', '.webp') }}
           style={styles.gradient}
         />
         {/* Add video here */}
-        <FastImage
-          resizeMode="contain"
-          source={{ uri: contentUrl }}
-          style={styles.povMeme}
-        />
+        <Show
+          when={isVideo}
+          fallback={
+            <FastImage
+              resizeMode="contain"
+              source={{ uri: povItem.contentUrl }}
+              style={styles.povMeme}
+            />
+          }
+        >
+          <>
+            <Animated.View
+              style={[
+                styles.pressablePlay,
+                {
+                  opacity: opacityAnimation,
+                  top: cardHeight / 2 - dimensions[11] * 1.5,
+                },
+              ]}
+            >
+              <Show
+                when={!isMuted}
+                fallback={
+                  <UnMuteIcon
+                    color={colors.white}
+                    fillColor={colors.white}
+                    size={dimensions[6]}
+                  />
+                }
+              >
+                <MuteIcon
+                  color={colors.white}
+                  fillColor={colors.white}
+                  size={dimensions[6]}
+                />
+              </Show>
+            </Animated.View>
+            <VideoContent
+              isLooping
+              isMuted={isMuted}
+              resizeMode={ResizeMode.CONTAIN}
+              shouldPlay={shouldPlay}
+              source={{ uri: povItem.contentUrl }}
+              style={styles.povMeme}
+            />
+          </>
+        </Show>
         <LinearGradient
           end={[0, 1]}
           locations={[0, 0.0727, 0.1197, 0.1627]}
@@ -99,12 +217,12 @@ const MemeCard = ({
         />
       </View>
       {footer}
-      <Show when={cardType === 'schmooze_predicts'}>
+      <Show when={povItem.cardType === 'schmooze_predicts'}>
         <View style={styles.predictionTooltip}>
-          <HeaderTooltip header={meta.schmoozePredicts?.header ?? ''} />
+          <HeaderTooltip header={povItem.meta.schmoozePredicts?.header ?? ''} />
         </View>
       </Show>
-    </View>
+    </Pressable>
   );
 };
 

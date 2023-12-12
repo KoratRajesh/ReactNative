@@ -92,6 +92,7 @@ const HumorMatchCard = ({
   });
 
   const opacityValue = useMemo(() => new Animated.Value(0.6), []);
+  const [currentIndex, setCurrentIndex] = useState(0);
 
   const onAnimationStart = useCallback(() => {
     Animated.timing(opacityValue, {
@@ -173,20 +174,23 @@ const HumorMatchCard = ({
       updatePlaybackProgress();
     }
   }, [showRive, updatePlaybackProgress]);
+  const snapToItem = (index: number) => {
+    setCurrentIndex(index);
+    if (onSnapToItem) onSnapToItem(index);
+  };
+  const showModal = (index: number) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Expand X-Factor',
+      properties: {
+        otherUserId: matchID,
+        index: index + 1,
+        screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+      },
+    });
+    openModal(index - 1);
+  };
   const renderItem = ({ item, index }) => {
-    const showModal = () => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
-        eventName: 'Expand X-Factor',
-        properties: {
-          otherUserId: matchID,
-          index: index + 1,
-          screen:
-            variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
-        },
-      });
-      openModal(index - 1);
-    };
     return (
       <View style={{ flex: 1 }}>
         {index == 0 ? (
@@ -221,13 +225,11 @@ const HumorMatchCard = ({
           </Show>
         ) : (
           <MemeCard
-            cardType={item.cardType}
-            contentUrl={item.contentUrl}
             matchProfilePhoto={matchProfilePhoto}
-            meta={item.meta}
             oldFlow={oldFlow}
-            prompt={item.prompt}
-            showModal={showModal}
+            povItem={item}
+            shouldPlayVideo={currentIndex === index && !isModalOpen}
+            showModal={() => showModal(index)}
             variant={variant}
             onPressNext={() => onPressNext(index)}
             onPressPrev={onPressPrev}
@@ -255,7 +257,7 @@ const HumorMatchCard = ({
           imageHeight={imageHeight}
           imageWidth={imageWidth}
           renderItem={renderItem}
-          onSnapToItem={onSnapToItem}
+          onSnapToItem={snapToItem}
           onScrollStart={() => {
             setShowTapLottie(false);
           }}
