@@ -176,13 +176,6 @@ const Header = ({ scrollOffset }: Props) => {
             size="md"
             onPress={navigateToPreviousScreen}
           />
-
-          <Avatar
-            collapseProgress={collapseProgress}
-            selfRectRef={avatarLayoutRef}
-            onPress={navigateToProfileEditScreen}
-          />
-
           <View style={styles.rightIconsWrapper}>
             <TopNavIconButton
               size="md"
@@ -206,6 +199,11 @@ const Header = ({ scrollOffset }: Props) => {
             />
           </View>
         </View>
+
+        <Avatar
+          collapseProgress={collapseProgress}
+          onPress={navigateToProfileEditScreen}
+        />
       </Animated.View>
       <View
         style={{
