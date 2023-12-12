@@ -97,7 +97,7 @@
     "react-native-appsflyer": "^6.10.2",
     "react-native-blurhash": "^1.1.11",
     "react-native-camera-kit": "^13.0.0",
-    "react-native-clarity": "^1.0.1",
+    "react-native-clarity": "^2.0.0",
     "react-native-date-picker": "^4.2.6",
     "react-native-detector": "^0.2.3",
     "react-native-device-info": "^10.11.0",

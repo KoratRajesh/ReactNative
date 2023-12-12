@@ -158,6 +158,78 @@ const toastConfig: ToastConfig = {
       </View>
     );
   },
+  chatToast: ({ props }) => {
+    const imageMap = {
+      gif: require('@images/common/gif-icon.webp'),
+      image: require('@images/common/image-icon.webp'),
+      video: require('@images/common/video-icon.webp'),
+    };
+    const { profilePic, name, message, type, photoUrl, onPress } = props;
+    return (
+      <Pressable style={styles.chatWrapper} onPress={onPress}>
+        <FastImage
+          source={{
+            uri: profilePic,
+          }}
+          style={{
+            height: 40,
+            width: 40,
+            borderRadius: 20,
+          }}
+        />
+        <View
+          style={{
+            gap: 4,
+          }}
+        >
+          <StyledText
+            variant="b2-m"
+            style={{
+              color: colors.vampireBlack,
+            }}
+          >
+            {name}
+          </StyledText>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 4,
+            }}
+          >
+            <Show when={type}>
+              <FastImage
+                source={imageMap[type]}
+                style={{
+                  height: 12,
+                  width: 12,
+                }}
+              />
+            </Show>
+            <StyledText
+              variant="b2"
+              style={{
+                color: colors.vampireBlack,
+              }}
+            >
+              {message}
+            </StyledText>
+          </View>
+        </View>
+        <View style={{ flex: 1 }} />
+        {photoUrl ? (
+          <FastImage
+            source={{ uri: photoUrl }}
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: 4,
+            }}
+          />
+        ) : null}
+      </Pressable>
+    );
+  },
 };
 
 export default toastConfig;

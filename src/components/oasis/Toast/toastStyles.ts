@@ -3,6 +3,27 @@ import { convertBase100ToHex } from '@utils';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  chatWrapper: {
+    alignContent: 'center',
+    alignItems: 'center',
+
+    backgroundColor: colors.white,
+    borderRadius: borderRadii.md,
+    elevation: 4,
+    flexDirection: 'row',
+
+    gap: dimensions[3],
+    marginHorizontal: dimensions[4],
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[3],
+    shadowOffset: {
+      height: 0,
+      width: 0,
+    },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    width: Dimensions.get('window').width - dimensions[8],
+  },
   image: {
     aspectRatio: 1 / 1,
     height: dimensions[7],

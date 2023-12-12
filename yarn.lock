@@ -11123,10 +11123,10 @@ react-native-camera-kit@^13.0.0:
   dependencies:
     lodash "^4.14.2"
 
-react-native-clarity@^1.0.1:
-  version "1.0.1"
-  resolved "https://registry.yarnpkg.com/react-native-clarity/-/react-native-clarity-1.0.1.tgz#d100926f508517ebbb6a3b9c267acdb6155674e0"
-  integrity sha512-ah7MQDHyde8P0YQ4P1pce/1Z1iyKqm7VfudBMXi35MZ4R9nMOCeaP+grEC4eDrpC9rwuoGa7yxpflV3dHJI/OA==
+react-native-clarity@^2.0.0:
+  version "2.0.0"
+  resolved "https://registry.yarnpkg.com/react-native-clarity/-/react-native-clarity-2.0.0.tgz#44fb7d4a674a5e4948502a38112b7e699378bb59"
+  integrity sha512-vAJsyQD7hG/UnQtX/qSpgMSCwDJo+B5jOCOEp52rqCC8r/QsFWfq1WA8/qLxJnFQc+qjYcaGq53/3/vCBE/3fg==
 
 react-native-codegen@^0.71.6:
   version "0.71.6"

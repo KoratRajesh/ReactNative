@@ -8,6 +8,8 @@ import Toast from 'react-native-toast-message';
 import { initialize, setCustomUserId } from 'react-native-clarity';
 import messaging from '@react-native-firebase/messaging';
 
+import * as Haptics from 'expo-haptics';
+
 import {
   AllChatsScreen,
   ArchivedChatsScreen,
@@ -77,7 +79,13 @@ import {
 } from '@utils';
 import { useNavigation } from '@react-navigation/native';
 import { Modal, Platform } from 'react-native';
-import { ChatRoom, InitData, Intervention, UserProfile } from '@types';
+import {
+  ChatRoom,
+  ChatRoomRaw,
+  InitData,
+  Intervention,
+  UserProfile,
+} from '@types';
 
 // import NetInfo from '@react-native-community/netinfo';
 import {
@@ -101,6 +109,7 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
 import { ChatroomCreatedModal, ExternalModal } from './interventions';
 import { getChatroomFromDB } from '@hooks/chatData/useChatListQuery/utils/dbUtils';
+import { transformRawMessage } from '@hooks/chatData/utils';
 // import { setUserIdentifier } from 'react-native-embrace';
 
 // import { MatchProfile } from '@api/v3/matches/types';
@@ -945,39 +954,132 @@ const PostOnboardingFlow = () => {
     });
   };
 
-  const handleChatRouting = (data, checkForOpenChatroom) => {
-    const chatRoomId = data['chatroomId'];
+  const handleChatRouting = useCallback(
+    (data, checkForOpenChatroom) => {
+      const chatRoomId = data['chatroomId'];
 
-    if (checkForOpenChatroom) {
-      const state = navigation.getState();
-      if (!state) {
-        return;
+      if (checkForOpenChatroom) {
+        const state = navigation.getState();
+        console.log(state);
+        if (!state) {
+          return;
+        }
+        console.log('here');
+        const { name, params } = state.routes[state.routes.length - 1] as any;
+
+        if (
+          name === 'ChatMessages' &&
+          params.screen === 'NonCSChatMessagesList'
+        ) {
+          if (params.params.chatRoomId === chatRoomId) return;
+        }
+        navigation.navigate('ChatMessages', {
+          screen: 'NonCSChatMessagesList',
+          params: {
+            chatRoomId,
+            lastMessage: null,
+          },
+        });
+      } else {
+        navigation.navigate('ChatMessages', {
+          screen: 'NonCSChatMessagesList',
+          params: {
+            chatRoomId,
+            lastMessage: null,
+          },
+        });
       }
-      const { name, params } = state.routes[state.routes.length - 1] as any;
+    },
+    [navigation]
+  );
 
+  const showInAppNotification = useCallback(
+    async (data) => {
+      const state = navigation.getState();
+
+      // if (!state) {
+      //   return;
+      // }
+
+      const { name, params } = state
+        ? state.routes[state.routes.length - 1]
+        : ({ name: '', params: {} } as any);
+
+      const otherProfilePicture = data['otherProfilePicture'];
+      const chatroomId = data['chatroomId'];
+      const otherName = data['otherName'];
+
+      const snapshot = await firestore()
+        .collection('chatrooms_v2')
+        .doc(chatroomId)
+        .get();
       if (
         name === 'ChatMessages' &&
         params.screen === 'NonCSChatMessagesList'
       ) {
-        if (params.params.chatRoomId === chatRoomId) return;
+        if (params.params.chatRoomId === chatroomId) return;
       }
-      navigation.navigate('ChatMessages', {
-        screen: 'NonCSChatMessagesList',
-        params: {
-          chatRoomId,
-          lastMessage: null,
+      const chatRoomRaw = snapshot.data() as ChatRoomRaw;
+      const lastMessageDetails = chatRoomRaw.last_message_details
+        ? transformRawMessage({ rawMessage: chatRoomRaw.last_message_details })
+        : null;
+
+      let lastMessageLabel = 'New Message!';
+      if (lastMessageDetails) {
+        switch (lastMessageDetails.type) {
+          case 'media':
+          case 'mediaReply':
+            lastMessageLabel =
+              lastMessageDetails.content[0].type === 'gif'
+                ? 'GIF'
+                : lastMessageDetails.content[0].type === 'video'
+                ? 'Video'
+                : 'Photo';
+            break;
+          case 'text':
+          case 'textReply':
+            lastMessageLabel =
+              lastMessageDetails.content.length > 35
+                ? lastMessageDetails.content
+                    .replace(/(\r\n|\n|\r)/gm, '')
+                    .substring(0, 35) + '...'
+                : lastMessageDetails.content.replace(/(\r\n|\n|\r)/gm, '');
+
+            break;
+        }
+      }
+      const isMediaMessage =
+        !!lastMessageDetails &&
+        (lastMessageDetails.type === 'media' ||
+          lastMessageDetails.type === 'mediaReply');
+      let type = '';
+      if (isMediaMessage) {
+        type = lastMessageDetails.content[0].type;
+      }
+      let photoUrl: string | undefined;
+      if (isMediaMessage) {
+        photoUrl = lastMessageDetails.content[0].url;
+      }
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      Toast.show({
+        type: 'chatToast',
+        visibilityTime: 3000,
+        autoHide: true,
+        props: {
+          profilePic: otherProfilePicture,
+          name: otherName,
+          message: lastMessageLabel,
+          type,
+          photoUrl,
+          onPress: () => {
+            handleChatRouting(data, true);
+          },
         },
       });
-    } else {
-      navigation.navigate('ChatMessages', {
-        screen: 'NonCSChatMessagesList',
-        params: {
-          chatRoomId,
-          lastMessage: null,
-        },
-      });
-    }
-  };
+    },
+    [handleChatRouting, navigation]
+  );
+
   const handleOnMessage = useCallback(
     async (message: FirebaseMessagingTypes.RemoteMessage) => {
       if (!message.data) return;
@@ -1084,6 +1186,10 @@ const PostOnboardingFlow = () => {
           case 'database-reset-messages':
             resetMessagesDB();
             break;
+          case 'chat':
+            setTimeout(() => {
+              showInAppNotification(message.data);
+            }, 1000);
         }
       }
     },
@@ -1095,6 +1201,7 @@ const PostOnboardingFlow = () => {
       notificationMutate,
       refetch,
       resetMessagesDB,
+      showInAppNotification,
       updateMatchesData,
     ]
   );
