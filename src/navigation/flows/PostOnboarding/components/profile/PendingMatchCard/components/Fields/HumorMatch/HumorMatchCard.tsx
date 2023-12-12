@@ -1,446 +1,285 @@
-// import {
-//   Animated,
-//   Dimensions,
-//   Easing,
-//   Pressable,
-//   StyleSheet,
-//   View,
-//   ViewStyle,
-// } from 'react-native';
-// import RotatingImages from './RotatingImages/RotatingImages';
-// import {
-//   DynamicCarousel,
-//   FullScreenIcon,
-//   IconButton,
-//   OutlinedText,
-//   Show,
-//   StyledText,
-// } from '@components';
-// import FastImage from 'react-native-fast-image';
-// import { styles } from './styles';
-// import { colors, dimensions } from '@foundation';
-// import type { Props } from './types';
-// import {
-//   useFetchInitData,
-//   useModalDisclosure,
-//   useUserDetailsQuery,
-// } from '@hooks';
-// import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-// import { ICarouselInstance } from 'react-native-reanimated-carousel';
-// import ImageListModal from '../../../../ImageListModal/ImageListModal';
-// import { AnalyticsManager, EventEnum } from '@managers';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Dimensions, Easing, View } from 'react-native';
+import { ICarouselInstance } from 'react-native-reanimated-carousel';
 
-// import AnimatedLottieView from 'lottie-react-native';
-// import { LinearGradient } from 'expo-linear-gradient';
-// import { Image } from 'react-native';
-// import ComplimentSection from '../../ComplimentSection';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { DynamicCarousel, Show } from '@components';
+import { dimensions } from '@foundation';
+import { useFetchInitData, useModalDisclosure } from '@hooks';
 
-// import FirstCard from './FirstCard';
+import ImageListModal from '../../../../ImageListModal/ImageListModal';
+import ComplimentSection from '../../ComplimentSection';
+import {
+  FirstCard,
+  MemeCard,
+  OldFirstCard,
+  PercentageContainer,
+} from './components';
+import type { Props } from './types';
+import { IPov } from '@components/oasis/Carousel/DynamicCarousel/types';
 
-// const HumorMatchCard = ({
-//   variant,
-//   humorScore,
-//   matchName,
-//   matchProfilePhoto,
-//   povDetails,
-//   matchID,
-//   setShowRive,
-//   showRive,
-//   povAnimationComplete,
-//   onSnapToItem,
-//   screen,
-// }: Props) => {
-//   const { data: selfPhoto } = useUserDetailsQuery({
-//     select: (data) => data.userMedia,
-//     notifyOnChangeProps: ['data'],
-//   });
+const memeArray = [
+  {
+    postId: 38261,
+    contentUrl:
+      'https://res.cloudinary.com/schmooze/image/upload/Memes/de92d991-3b69-4953-92ff-fd5446872b3e.jpeg',
+    prompt: 'Another prompt',
+    tagId: 65101,
+    humorMatchPercentage: 85.23,
 
-//   const { data: config } = useFetchInitData({
-//     select: (data) => data.userAppConfig,
-//   });
+    cardType: 'compatible_tags',
+    contentType: 'video',
+    meta: {
+      compatibleTags: {
+        compatibilityHeader: 'Another compatibility header',
+        compatibleTags: ['Tag one 1', 'Tag two 2', 'Tag three 3'],
+      },
+    },
+  },
+  {
+    // Repeat the structure with different card_type for the next element
+    postId: 38262,
+    contentUrl:
+      'https://res.cloudinary.com/schmooze/image/upload/Memes/de92d991-3b69-4953-92ff-fd5446872b3e.jpeg',
+    prompt: 'Yet another prompt',
+    tagId: 65102,
+    humorMatchPercentage: 72.45,
 
-//   const opacityValue = useMemo(() => new Animated.Value(0.6), []);
+    cardType: 'common_insights',
+    contentType: 'image',
+    meta: {
+      commonInsights: {
+        prompt: 'You both related to this',
+      },
+    },
+  },
+  {
+    // Repeat the structure with different card_type for the last element
+    postId: 38263,
+    contentUrl:
+      'https://res.cloudinary.com/schmooze/image/upload/Memes/de92d991-3b69-4953-92ff-fd5446872b3e.jpeg',
+    prompt: 'Final prompt',
+    tagId: 65103,
+    humorMatchPercentage: 91.78,
 
-//   const onAnimationStart = useCallback(() => {
-//     Animated.timing(opacityValue, {
-//       toValue: 0,
-//       duration: 1000,
-//       easing: Easing.ease,
-//       useNativeDriver: false,
-//     }).start();
-//   }, [opacityValue]);
+    cardType: 'schmooze_predicts',
+    contentType: 'video',
+    meta: {
+      schmoozePredicts: {
+        header: 'Final schmooze_predicts',
+        prompt: 'Final prediction',
+      },
+    },
+  },
+];
 
-//   const AnimatedView = Animated.createAnimatedComponent(View);
+const oldFlow = false;
 
-//   const backgroundImage =
-//     variant === 'blue'
-//       ? ['#5396C6', '#2B6D82', '#0B2A39']
-//       : ['#68AA7A', '#97C37E', '#A3C686'];
-//   const bottomSource =
-//     variant === 'blue' ? ['#205669', '#205669'] : ['#81A97C', '#5A775F'];
-//   const compatibilityTextStyles = {
-//     color: variant === 'blue' ? colors.white : colors.black,
-//   };
-//   const extraBorderStyles: ViewStyle = {
-//     borderBottomLeftRadius: 12,
-//     borderBottomRightRadius: 12,
-//   };
-//   const topBorderStyles = (value = 12) => {
-//     return { borderTopLeftRadius: value, borderTopRightRadius: value };
-//   };
+const HumorMatchCard = ({
+  variant,
+  humorScore,
+  matchName,
+  matchProfilePhoto,
+  // povDetails,
+  matchID,
+  setShowRive,
+  showRive,
+  povAnimationComplete,
+  onSnapToItem,
+  screen,
+}: Props) => {
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
 
-//   const imageWidth = Dimensions.get('screen').width - dimensions[10];
-//   const imageHeight = (imageWidth * 4) / 3;
+  const opacityValue = useMemo(() => new Animated.Value(0.6), []);
 
-//   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
-//     useModalDisclosure();
+  const onAnimationStart = useCallback(() => {
+    Animated.timing(opacityValue, {
+      toValue: 0,
+      duration: 1000,
+      easing: Easing.ease,
+      useNativeDriver: false,
+    }).start();
+  }, [opacityValue]);
 
-//   const ref = useRef<ICarouselInstance>(null);
+  const imageWidth = Dimensions.get('screen').width - dimensions[10];
+  const imageHeight = (imageWidth * 4) / 3;
 
-//   const onPressNext = (index: number) => {
-//     AnalyticsManager.logEvent({
-//       eventType: EventEnum.MatchRecCard,
-//       eventName: 'Tap on X-Factor',
-//       properties: {
-//         otherUserId: matchID,
-//         index: index + 1,
-//         screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
-//       },
-//     });
-//     ref.current?.scrollTo({ count: 1, animated: true });
-//     setTimeout(() => {
-//       setShowTapLottie(false);
-//     }, 200);
-//   };
-//   const onPressPrev = () => {
-//     ref.current?.scrollTo({ count: -1, animated: true });
-//     setTimeout(() => {
-//       setShowTapLottie(false);
-//     }, 200);
-//   };
+  const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
+    useModalDisclosure();
 
-//   const [showTapLottie, setShowTapLottie] = useState(false);
+  const ref = useRef<ICarouselInstance>(null);
 
-//   const [showVideo, setShowVideo] = useState(false);
+  const onPressNext = (index: number) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Tap on X-Factor',
+      properties: {
+        otherUserId: matchID,
+        index: index + 1,
+        screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+      },
+    });
+    ref.current?.scrollTo({ count: 1, animated: true });
+    setTimeout(() => {
+      setShowTapLottie(false);
+    }, 200);
+  };
+  const onPressPrev = () => {
+    ref.current?.scrollTo({ count: -1, animated: true });
+    setTimeout(() => {
+      setShowTapLottie(false);
+    }, 200);
+  };
 
-//   const [showContent, setShowContent] = useState(true);
+  const [showTapLottie, setShowTapLottie] = useState(false);
 
-//   //TODO add recycling key
-//   const updatePlaybackProgress = useCallback(() => {
-//     setTimeout(() => {
-//       // hideVideo();
-//       setShowVideo(false);
-//       // onContentAnimationStart();
-//       setShowContent(true);
-//       setShowTapLottie(true);
-//     }, 5500);
+  const [showVideo, setShowVideo] = useState(false);
 
-//     setTimeout(() => {
-//       setShowRive(false);
-//     }, 5400);
+  const [showContent, setShowContent] = useState(true);
 
-//     setTimeout(() => {
-//       onAnimationStart();
-//     }, 3000);
-//     setTimeout(() => {
-//       if (povAnimationComplete) povAnimationComplete();
-//     }, 6000);
-//   }, [onAnimationStart, povAnimationComplete, setShowRive]);
-//   useEffect(() => {
-//     if (screen && screen == 'chat') {
-//       setShowContent(true);
-//     } else if (config && !config.ufoLaunched) {
-//       setShowContent(false);
-//     }
-//   }, [config, screen]);
+  //TODO add recycling key
+  const updatePlaybackProgress = useCallback(() => {
+    setTimeout(() => {
+      // hideVideo();
+      setShowVideo(false);
+      // onContentAnimationStart();
+      setShowContent(true);
+      setShowTapLottie(true);
+    }, 5500);
 
-//   useEffect(() => {
-//     if (showRive) {
-//       setShowVideo(true);
-//       updatePlaybackProgress();
-//     }
-//   }, [showRive, updatePlaybackProgress]);
+    setTimeout(() => {
+      setShowRive(false);
+    }, 5400);
 
-//   return (
-//     <>
-//       <View>
-//         <PercentageContainer
-//           humorScore={humorScore}
-//           matchProfilePhoto={matchProfilePhoto}
-//           selfPhoto={selfPhoto?.[0]?.photoUrl ?? ''}
-//           variant={variant}
-//         />
-//         <DynamicCarousel
-//           ref={ref}
-//           loop
-//           data={['1', ...povDetails.map((p) => p.prompt)]}
-//           imageHeight={imageHeight}
-//           imageWidth={imageWidth}
-//           renderItem={({ index }) => {
-//             const showModal = () => {
-//               AnalyticsManager.logEvent({
-//                 eventType: EventEnum.MatchRecCard,
-//                 eventName: 'Expand X-Factor',
-//                 properties: {
-//                   otherUserId: matchID,
-//                   index: index + 1,
-//                   screen:
-//                     variant == 'blue'
-//                       ? 'Schmoozed you screen'
-//                       : 'MatchRec Screen',
-//                 },
-//               });
-//               openModal(index - 1);
-//             };
-//             if (index != 0) {
-//               return (
-//                 <>
-//                   <View style={{ flex: 1 }}>
-//                     <View style={styles.povContainer}>
-//                       <Pressable
-//                         style={styles.previousButton}
-//                         onPress={onPressPrev}
-//                       />
-//                       <Pressable
-//                         style={styles.nextButton}
-//                         onPress={() => onPressNext(index)}
-//                       />
-//                       <View style={styles.fullScreenIcon}>
-//                         <IconButton
-//                           colorScheme="white"
-//                           size="sm"
-//                           icon={
-//                             <FullScreenIcon
-//                               color={colors.black}
-//                               size={dimensions[4]}
-//                             />
-//                           }
-//                           onPress={showModal}
-//                         />
-//                       </View>
-//                       <Image
-//                         blurRadius={75}
-//                         resizeMode="cover"
-//                         source={{ uri: povDetails[index - 1].contentUrl }}
-//                         style={[
-//                           {
-//                             ...StyleSheet.absoluteFillObject,
-//                           },
-//                           topBorderStyles(12),
-//                         ]}
-//                       />
-//                       {/* Add video here */}
-//                       <FastImage
-//                         resizeMode="contain"
-//                         source={{ uri: povDetails[index - 1].contentUrl }}
-//                         style={styles.povMeme}
-//                       />
-//                       <LinearGradient
-//                         end={[0, 1]}
-//                         locations={[0, 0.0727, 0.1197, 0.1627]}
-//                         start={[0, 0]}
-//                         colors={[
-//                           'rgba(0, 0, 0, 0.40)',
-//                           'rgba(0, 0, 0, 0.08)',
-//                           'rgba(0, 0, 0, 0.02)',
-//                           'rgba(0, 0, 0, 0.00)',
-//                         ]}
-//                         style={{
-//                           ...StyleSheet.absoluteFillObject,
-//                           borderRadius: 12,
-//                         }}
-//                       />
-//                     </View>
-//                     <LinearGradient
-//                       colors={['#102E42', '#000000']}
-//                       style={[
-//                         styles.upperDodgeContainer,
-//                         variant == 'blue' ? extraBorderStyles : null,
-//                       ]}
-//                     >
-//                       <StyledText
-//                         numberOfLines={2}
-//                         style={styles.dodgeText}
-//                         variant="b2-m"
-//                       >
-//                         {povDetails[index - 1].prompt}
-//                       </StyledText>
-//                     </LinearGradient>
-//                   </View>
-//                   <FastImage
-//                     source={require('@images/common/PredictionTooltip.webp')}
-//                     style={styles.predictionTooltip}
-//                   />
-//                 </>
-//               );
-//             } else {
-//               return (
-//                 <FirstCard
-//                   opacityValue={opacityValue}
-//                   showContent={showContent}
-//                   showRive={showRive}
-//                   showVideo={showVideo}
-//                   variant={variant}
-//                 />
-//               );
-//             }
-//           }}
-//           onSnapToItem={onSnapToItem}
-//           onScrollStart={() => {
-//             setShowTapLottie(false);
-//           }}
-//         />
-//         <Show when={variant == 'green'}>
-//           <ComplimentSection
-//             borderRadius={12}
-//             section="POV_MEMES"
-//             variant={variant}
-//           />
-//         </Show>
-//       </View>
-//       <ImageListModal
-//         imageList={povDetails.map((p) => p.contentUrl)}
-//         isVisible={isModalOpen}
-//         title={''}
-//         visibleTileIndex={initialVisibleIndex}
-//         onClose={closeModal}
-//       />
-//     </>
-//   );
-// };
+    setTimeout(() => {
+      onAnimationStart();
+    }, 3000);
+    setTimeout(() => {
+      if (povAnimationComplete) povAnimationComplete();
+    }, 6000);
+  }, [onAnimationStart, povAnimationComplete, setShowRive]);
+  useEffect(() => {
+    if (screen && screen == 'chat') {
+      setShowContent(true);
+    } else if (config && !config.ufoLaunched) {
+      setShowContent(false);
+    }
+  }, [config, screen]);
 
-// export default HumorMatchCard;
+  useEffect(() => {
+    if (showRive) {
+      setShowVideo(true);
+      updatePlaybackProgress();
+    }
+  }, [showRive, updatePlaybackProgress]);
+  const renderItem = ({ item, index }) => {
+    const showModal = () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Expand X-Factor',
+        properties: {
+          otherUserId: matchID,
+          index: index + 1,
+          screen:
+            variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+        },
+      });
+      openModal(index - 1);
+    };
+    return (
+      <View style={{ flex: 1 }}>
+        {index == 0 ? (
+          <Show
+            when={!oldFlow}
+            fallback={
+              <OldFirstCard
+                humorScore={humorScore}
+                matchName={matchName}
+                matchProfilePhoto={matchProfilePhoto}
+                opacityValue={opacityValue}
+                showContent={showContent}
+                showRive={showRive}
+                showTapLottie={showTapLottie}
+                showVideo={showVideo}
+                variant={variant}
+                onPressNext={() => onPressNext(index)}
+                onPressPrev={onPressPrev}
+              />
+            }
+          >
+            <FirstCard
+              meta={item.meta}
+              opacityValue={opacityValue}
+              showContent={showContent}
+              showRive={showRive}
+              showVideo={showVideo}
+              variant={variant}
+              onPressNext={() => onPressNext(0)}
+              onPressPrev={onPressPrev}
+            />
+          </Show>
+        ) : (
+          <MemeCard
+            cardType={item.cardType}
+            contentUrl={item.contentUrl}
+            matchProfilePhoto={matchProfilePhoto}
+            meta={item.meta}
+            oldFlow={oldFlow}
+            prompt={item.prompt}
+            showModal={showModal}
+            variant={variant}
+            onPressNext={() => onPressNext(index)}
+            onPressPrev={onPressPrev}
+          />
+        )}
+      </View>
+    );
+  };
 
-// // /**
-// //               <>
-// //                 <LinearGradient
-// //                   colors={backgroundImage}
-// //                   style={[
-// //                     { flex: 1 },
-// //                     topBorderStyles,
-// //                     variant == 'blue' ? extraBorderStyles : null,
-// //                   ]}
-// //                 >
-// //                   <LinearGradient
-// //                     locations={[0, 0.0556, 0.0845]}
-// //                     colors={[
-// //                       'rgba(0, 0, 0, 0.414)',
-// //                       'rgba(0, 0, 0, 0.078)',
-// //                       'rgba(0, 0, 0, 0)',
-// //                     ]}
-// //                     style={{
-// //                       ...StyleSheet.absoluteFillObject,
-// //                       borderRadius: 12,
-// //                     }}
-// //                   />
-// //                   <FastImage
-// //                     source={require('@images/match-recommendation-screen/doddlecard.webp')}
-// //                     style={{
-// //                       width: imageWidth,
-// //                       height: imageHeight - 69,
-// //                       position: 'absolute',
-// //                       opacity: 0.6,
-// //                     }}
-// //                   />
-// //                   {!showContent ? (
-// //                     <AnimatedView
-// //                       style={{
-// //                         borderRadius: 12,
-// //                         backgroundColor: colors.black,
-// //                         opacity: opacityValue,
-// //                         ...StyleSheet.absoluteFillObject,
-// //                       }}
-// //                     />
-// //                   ) : null}
-// //                   <View style={styles.container}>
-// //                     <View
-// //                       style={[
-// //                         styles.imageContainer,
-// //                         { opacity: showContent ? 1 : 0 },
-// //                       ]}
-// //                     >
-// //                       <RotatingImages
-// //                         matchPhoto={matchProfilePhoto}
-// //                         selfPhoto={selfPhoto?.[0]?.photoUrl ?? ''}
-// //                         variant={variant}
-// //                       />
-// //                     </View>
+  return (
+    <>
+      <View>
+        <Show when={!oldFlow}>
+          <PercentageContainer
+            humorScore={humorScore}
+            matchProfilePhoto={matchProfilePhoto}
+            variant={variant}
+          />
+        </Show>
 
-// //                     <Pressable
-// //                       style={styles.previousButton}
-// //                       onPress={onPressPrev}
-// //                     />
-// //                     <Pressable
-// //                       style={styles.nextButton}
-// //                       onPress={() => onPressNext(index)}
-// //                     />
+        <DynamicCarousel
+          ref={ref}
+          loop
+          data={memeArray as IPov[]} // change it to original data
+          imageHeight={imageHeight}
+          imageWidth={imageWidth}
+          renderItem={renderItem}
+          onSnapToItem={onSnapToItem}
+          onScrollStart={() => {
+            setShowTapLottie(false);
+          }}
+        />
+        <Show when={variant == 'green'}>
+          <View style={{ marginTop: 2 }}>
+            <ComplimentSection
+              borderRadius={12}
+              section="POV_MEMES"
+              variant={variant}
+            />
+          </View>
+        </Show>
+      </View>
+      <ImageListModal
+        imageList={memeArray.map((p) => p.contentUrl)}
+        isVisible={isModalOpen}
+        title={''}
+        visibleTileIndex={initialVisibleIndex}
+        onClose={closeModal}
+      />
+    </>
+  );
+};
 
-// //                     <View
-// //                       style={[
-// //                         styles.compatibilityContainer,
-// //                         { opacity: !showContent ? 0 : 1 },
-// //                       ]}
-// //                     >
-// //                       <StyledText style={compatibilityTextStyles} variant="h4">
-// //                         Compatibility Score
-// //                       </StyledText>
-// //                       <OutlinedText variant="h2">{`${humorScore}%`}</OutlinedText>
-// //                     </View>
-// //                   </View>
-// //                   <LinearGradient
-// //                     colors={bottomSource}
-// //                     style={[
-// //                       styles.lowerDodgeContainer,
-// //                       variant == 'blue' ? extraBorderStyles : null,
-// //                       { opacity: showContent ? 1 : 0 },
-// //                     ]}
-// //                   >
-// //                     <FastImage
-// //                       source={require('@images/match-recommendation-screen/starssdodge.webp')}
-// //                       style={styles.dodgeImage}
-// //                     />
-// //                     <StyledText style={styles.dodgeText} variant="h4">
-// //                       {`Swipe to see how you vibe with ${matchName}`}
-// //                     </StyledText>
-// //                   </LinearGradient>
-// //                   {showTapLottie ? (
-// //                     <AnimatedLottieView
-// //                       autoPlay
-// //                       source={require('@assets/lottie/match-recommendation/pov-tap.json')}
-// //                       style={{
-// //                         position: 'absolute',
-// //                         right: dimensions[2],
-// //                         alignSelf: 'center',
-// //                         top: imageHeight / 2 - 30,
-// //                         height: 100,
-// //                         width: 100,
-// //                       }}
-// //                     />
-// //                   ) : null}
-// //                 </LinearGradient>
-
-// //                 <Show fallback={<View />} when={showVideo}>
-// //                   <View
-// //                     style={[
-// //                       styles.background,
-// //                       {
-// //                         borderRadius: 12,
-// //                         overflow: 'hidden',
-// //                       },
-// //                     ]}
-// //                   >
-// //                     <AnimatedLottieView
-// //                       autoPlay={showRive}
-// //                       loop={false}
-// //                       style={[styles.background, { borderRadius: 12 }]}
-// //                       source={
-// //                         variant === 'blue'
-// //                           ? require('@lottie/match-recommendation/pov-intro-blue.json')
-// //                           : require('@lottie/match-recommendation/pov-intro.json')
-// //                       }
-// //                     />
-// //                   </View>
-// //                 </Show>
-// //               </>
-// //  *
-// //  */
+export default HumorMatchCard;

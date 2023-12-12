@@ -7,8 +7,6 @@ import Carousel from 'react-native-reanimated-carousel';
 
 import Pagination from '../Pagination';
 import type { Props } from './types';
-import { useModalDisclosure } from '@hooks';
-import { ImageListModal } from '@navigation/flows/PostOnboarding/components';
 import { styles } from './styles';
 
 const DynamicCarousel = React.forwardRef<ICarouselInstance, Props>(
@@ -18,7 +16,6 @@ const DynamicCarousel = React.forwardRef<ICarouselInstance, Props>(
       imageHeight,
       imageWidth,
       loop = false,
-      modalTitle,
       paginationEnabled = true,
       renderItem,
       onScrollStart,
@@ -26,7 +23,8 @@ const DynamicCarousel = React.forwardRef<ICarouselInstance, Props>(
     },
     ref
   ) => {
-    const condition = paginationEnabled && data.length > 1;
+    const totalItems = data.length;
+    const condition = paginationEnabled && totalItems > 1;
     const [borderRadius, setBorderRadius] = React.useState(12);
 
     const progressValue = useSharedValue<number>(0);
@@ -36,17 +34,13 @@ const DynamicCarousel = React.forwardRef<ICarouselInstance, Props>(
       height: imageHeight,
       borderRadius,
     };
-
-    const { isModalOpen, initialVisibleIndex, closeModal } =
-      useModalDisclosure();
-
     return (
       <View style={[styles.container, containerStyles]}>
         <Carousel
           ref={ref}
           pagingEnabled
           data={data}
-          loop={data.length > 1 && loop}
+          loop={totalItems > 1 && loop}
           renderItem={renderItem}
           style={{ width: '100%' }}
           testID={'xxx'}
@@ -66,25 +60,18 @@ const DynamicCarousel = React.forwardRef<ICarouselInstance, Props>(
         />
         <Show when={condition}>
           <View style={styles.paginationContainer}>
-            {data.map((img, index) => {
+            {data.map((_, index) => {
               return (
                 <Pagination
-                  key={img}
+                  key={index}
                   animValue={progressValue}
                   index={index}
-                  length={data.length}
+                  length={totalItems}
                 />
               );
             })}
           </View>
         </Show>
-        <ImageListModal
-          imageList={data}
-          isVisible={isModalOpen}
-          title={modalTitle ?? ''}
-          visibleTileIndex={initialVisibleIndex}
-          onClose={closeModal}
-        />
       </View>
     );
   }

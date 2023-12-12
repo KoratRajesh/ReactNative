@@ -4,13 +4,24 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
   const { match_details, match_user_actions, other_user_profile } = match;
   const transformedMatch: MatchProfile = {
     matchCompatibility: {
-      pov: match.match_compatibility.pov.map((p) => {
-        return {
-          contentUrl: p.content_url,
-          postId: p.post_id,
-          prompt: p.prompt,
-        };
-      }),
+      pov: match.match_compatibility.pov.map((raw) => ({
+        // cardType: raw.card_type,
+        // contentType: raw.content_type,
+        contentUrl: raw.content_url,
+        // humorMatchPercentage: raw.humor_match_percentage,
+        // meta: {
+        //   commonInsights: raw.meta.common_insights,
+        //   compatibleTags: {
+        //     compatibilityHeader:
+        //       raw.meta.compatible_tags?.compatibility_header ?? '',
+        //     compatibleTags: raw.meta.compatible_tags?.compatible_tags ?? [],
+        //   },
+        //   schmoozePredicts: raw.meta.schmooze_predicts,
+        // },
+        postId: raw.post_id,
+        prompt: raw.prompt,
+        // tagId: raw.tag_id,
+      })),
       showCard: match.match_compatibility.show_card ?? true,
     },
     matchDetails: {

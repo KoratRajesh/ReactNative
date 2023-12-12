@@ -1,16 +1,14 @@
 import { Dispatch, SetStateAction } from 'react';
 
+import { IPov } from '@api/v3/matches/types';
+
 export type Props = {
   variant: 'blue' | 'green';
   humorScore: string;
   matchProfilePhoto: string;
   matchName: string;
   matchID: number;
-  povDetails: {
-    postId: number;
-    contentUrl: string;
-    prompt: string;
-  }[];
+  povDetails: IPov[];
   showRive: boolean;
   setShowRive: Dispatch<SetStateAction<boolean>>;
   povAnimationComplete?: () => void;

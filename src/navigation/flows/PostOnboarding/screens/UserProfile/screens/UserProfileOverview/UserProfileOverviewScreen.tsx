@@ -231,13 +231,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                 </Pressable>
                 <MonetizationCard
                   icon={require('@images/user-profile/SuperlikeCircle.webp')}
-                  metaText="Really like someone? Use Supervibe to let them know :)"
+                  metaText="Use Supervibe and be shown at the top of their likes"
                   title="SUPERVIBE"
                   onPress={() => navigateToPricing('SUPERLIKE')}
                 />
                 <MonetizationCard
                   icon={require('@images/user-profile/ThunderCircle.webp')}
-                  metaText="Tell them why you like them before you match."
+                  metaText="Tell them why you like them before you match"
                   title="COMPLIMENT"
                   onPress={() => navigateToPricing('COMPLIMENT')}
                 />

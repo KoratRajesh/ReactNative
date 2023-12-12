@@ -31,7 +31,6 @@ const getHasData = (field?: string | Array<unknown>) => {
 const dummyHandlePress = (section) => console.log(section);
 export const ComplimentSectionContext =
   createContext<(section: SectionType) => void>(dummyHandlePress);
-
 const CardContent = ({
   data,
   variant,

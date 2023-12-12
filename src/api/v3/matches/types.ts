@@ -92,6 +92,46 @@ export interface PovRaw {
   content_url: string;
   prompt: string;
 }
+export type MetaRaw = {
+  compatible_tags?: {
+    compatibility_header: string;
+    compatible_tags: string[];
+  };
+  common_insights?: {
+    prompt: string;
+  };
+  schmooze_predicts?: {
+    header: string;
+    prompt: string;
+  };
+};
+
+// interface PovRaw {
+//   post_id: number;
+//   content_url: string;
+//   prompt: string;
+//   tag_id: number;
+//   humor_match_percentage: number;
+//   card_type:
+//     | 'meme(old)'
+//     | 'compatible_tags'
+//     | 'common_insights'
+//     | 'schmooze_predicts';
+//   content_type: 'image' | 'video';
+//   meta: {
+//     compatible_tags?: {
+//       compatibility_header: string;
+//       compatible_tags: string[];
+//     };
+//     common_insights?: {
+//       prompt: string;
+//     };
+//     schmooze_predicts?: {
+//       header: string;
+//       prompt: string;
+//     };
+//   };
+// }
 
 export interface MatchDetailsRaw {
   humor_match_percentage: number;
@@ -168,3 +208,5 @@ export interface WatchlistRaw {
 
 export type MatchUserActions = CamelCasedPropertiesDeep<MatchUserActionsRaw>;
 export type MatchProfile = CamelCasedPropertiesDeep<MatchRaw>;
+export type IPov = CamelCasedPropertiesDeep<PovRaw>;
+export type IPovMeta = CamelCasedPropertiesDeep<MetaRaw>;
