@@ -38,6 +38,7 @@ const FreshStartScreen = ({ navigation }: Props) => {
         {
           onPress: () => {
             mutateAsync({});
+            navigation.navigate('FreshStartLoader');
           },
           text: 'Reset',
         },

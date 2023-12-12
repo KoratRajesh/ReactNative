@@ -6,6 +6,7 @@ import {
   DeleteReasonsScreen,
   FeedbackScreen,
   FoundSomeoneScreen,
+  FreshStartLoaderScreen,
   FreshStartScreen,
   NeedABreakScreen,
   NoGoodMatchesScreen,
@@ -53,6 +54,10 @@ const DeletionFlow = () => {
         />
         <DeleteFlowStack.Screen component={FeedbackScreen} name="Bugs" />
         <DeleteFlowStack.Screen component={NeedABreakScreen} name="Others" />
+        <DeleteFlowStack.Screen
+          component={FreshStartLoaderScreen}
+          name="FreshStartLoader"
+        />
       </DeleteFlowStack.Navigator>
     </BottomSheetProvider>
   );

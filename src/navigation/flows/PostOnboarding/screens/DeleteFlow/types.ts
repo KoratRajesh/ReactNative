@@ -9,6 +9,7 @@ const DeleteFlowRoutes = [
   'Bugs',
   'Others',
   'Feedback',
+  'FreshStartLoader',
 ];
 
 type DeleteFlowRoute = typeof DeleteFlowRoutes[number];
@@ -25,6 +26,7 @@ type DeleteFlowStackParamList = {
   Feedback: {
     type: 'MATCHES' | 'MEMES' | 'BUGS';
   };
+  FreshStartLoader: undefined;
 };
 
 export { DeleteFlowRoute };
