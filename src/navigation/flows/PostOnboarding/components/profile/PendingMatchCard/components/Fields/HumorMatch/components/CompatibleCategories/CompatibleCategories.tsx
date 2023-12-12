@@ -10,7 +10,7 @@ import type { Props } from './types';
 const CompatibleCategories = ({ meta }: Props) => {
   const tags = useMemo(() => {
     if (!meta.compatibleTags) return [];
-    return meta.compatibleTags.compatibleTags;
+    return meta.compatibleTags.tags;
   }, [meta.compatibleTags]);
 
   const renderTags = tags.map((item, index) => {
@@ -31,7 +31,7 @@ const CompatibleCategories = ({ meta }: Props) => {
   return (
     <View style={styles.wrapper}>
       <View style={{ paddingHorizontal: 20 }}>
-        <Header title={meta.compatibleTags?.compatibilityHeader ?? ''} />
+        <Header title={meta.compatibleTags?.header ?? ''} />
       </View>
       <View style={styles.tagsWrapper}>{renderTags}</View>
     </View>

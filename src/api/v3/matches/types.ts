@@ -85,17 +85,13 @@ export interface MatchUserActionsRaw {
 export interface MatchCompatibilityRaw {
   pov: PovRaw[];
   show_card: boolean;
+  new_flow: boolean;
 }
 
-export interface PovRaw {
-  post_id: number;
-  content_url: string;
-  prompt: string;
-}
 export type MetaRaw = {
   compatible_tags?: {
-    compatibility_header: string;
-    compatible_tags: string[];
+    header: string;
+    tags: string[];
   };
   common_insights?: {
     prompt: string;
@@ -106,30 +102,14 @@ export type MetaRaw = {
   };
 };
 
-// interface PovRaw {
-//   post_id: number;
-//   content_url: string;
-//   prompt: string;
-//   card_type:
-//     | 'compatible_tags'
-//     | 'common_insights'
-//     | 'schmooze_predicts';
-//   content_type: 'image' | 'video';
-//   meta: {
-//     compatible_tags?: {
-//       header: string;
-//       tags: string[];
-//     };
-//     common_insights?: {
-//       header: string
-//       prompt: string;
-//     };
-//     schmooze_predicts?: {
-//       header: string;
-//       prompt: string;
-//     };
-//   };
-// }
+interface PovRaw {
+  post_id: number;
+  content_url: string;
+  prompt: string;
+  card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
+  content_type: 'image' | 'video';
+  meta: MetaRaw;
+}
 
 export interface MatchDetailsRaw {
   humor_match_percentage: number;

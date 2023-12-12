@@ -29,6 +29,7 @@ const MemeCard = ({
   cardType,
   oldFlow,
 }: Props) => {
+  console.log(contentUrl, cardType);
   let footer: ReactNode = null;
   switch (cardType) {
     case 'common_insights':
