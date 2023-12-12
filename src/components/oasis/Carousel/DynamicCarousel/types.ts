@@ -17,11 +17,7 @@ interface PovRaw {
   prompt: string;
   tag_id: number;
   humor_match_percentage: number;
-  card_type:
-    | 'meme(old)'
-    | 'compatible_tags'
-    | 'common_insights'
-    | 'schmooze_predicts';
+  card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
   content_type: 'image' | 'video';
   meta: {
     compatible_tags?: {

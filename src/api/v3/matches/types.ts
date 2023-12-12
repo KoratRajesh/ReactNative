@@ -110,20 +110,18 @@ export type MetaRaw = {
 //   post_id: number;
 //   content_url: string;
 //   prompt: string;
-//   tag_id: number;
-//   humor_match_percentage: number;
 //   card_type:
-//     | 'meme(old)'
 //     | 'compatible_tags'
 //     | 'common_insights'
 //     | 'schmooze_predicts';
 //   content_type: 'image' | 'video';
 //   meta: {
 //     compatible_tags?: {
-//       compatibility_header: string;
-//       compatible_tags: string[];
+//       header: string;
+//       tags: string[];
 //     };
 //     common_insights?: {
+//       header: string
 //       prompt: string;
 //     };
 //     schmooze_predicts?: {

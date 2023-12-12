@@ -9,10 +9,6 @@ export type Props = {
   onPressNext: () => void;
   meta: IPovMeta;
   matchProfilePhoto: string;
-  cardType:
-    | 'meme(old)'
-    | 'compatible_tags'
-    | 'common_insights'
-    | 'schmooze_predicts';
+  cardType: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
   oldFlow: boolean;
 };
