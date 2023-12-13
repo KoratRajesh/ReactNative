@@ -273,7 +273,7 @@ const HumorMatchCard = ({
         </Show>
       </View>
       <ImageListModal
-        imageList={povDetails.map((p) => p.contentUrl)}
+        imageList={povDetails.slice(1).map((p) => p.contentUrl)}
         isVisible={isModalOpen}
         title={''}
         visibleTileIndex={initialVisibleIndex}

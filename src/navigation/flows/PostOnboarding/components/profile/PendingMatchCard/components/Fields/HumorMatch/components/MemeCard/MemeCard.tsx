@@ -52,10 +52,10 @@ const MemeCard = ({
   shouldPlayVideo,
 }: Props) => {
   const cardScrollPercent = useContext(ScrollPercentValueContext);
-  console.log({ cardScrollPercent });
   const isVideo = povItem.contentType === 'video';
+  console.log(cardScrollPercent);
 
-  const videoOutOfRange = cardScrollPercent < 3 || cardScrollPercent > 40;
+  const videoOutOfRange = cardScrollPercent < 5 || cardScrollPercent > 45;
   const { data: isMuted } = useVideoPlayQuery({
     select: (data) => data.isMuted,
   });
@@ -267,17 +267,23 @@ export const CommonInsightsFooter = ({
   return (
     <View style={[styles.footer, variant == 'blue' ? extraBorderStyles : null]}>
       <LinearGradient colors={['#102E42', '#000000']} style={styles.insights}>
-        <FastImage
-          source={{ uri: matchProfilePhoto }}
-          style={styles.profilePicture}
-        />
-        <StyledText numberOfLines={2} style={styles.footerText} variant="b2-m">
-          {meta.commonInsights?.prompt ?? ''}
-        </StyledText>
-        <FastImage
-          source={{ uri: profilePicture }}
-          style={styles.profilePicture}
-        />
+        <View style={styles.innerInsights}>
+          <FastImage
+            source={{ uri: matchProfilePhoto }}
+            style={styles.profilePicture}
+          />
+          <StyledText
+            numberOfLines={3}
+            style={styles.footerText}
+            variant="b2-m"
+          >
+            {meta.commonInsights?.prompt ?? ''}
+          </StyledText>
+          <FastImage
+            source={{ uri: profilePicture }}
+            style={styles.profilePicture}
+          />
+        </View>
       </LinearGradient>
     </View>
   );

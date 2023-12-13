@@ -6,15 +6,15 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
     matchCompatibility: {
       pov: match.match_compatibility.pov.map((raw) => ({
         cardType: raw.card_type,
-        contentType: raw.content_type,
-        contentUrl: raw.content_url,
+        contentType: raw.content_type ?? 'image',
+        contentUrl: raw.content_url ?? '',
         meta: {
           commonInsights: raw.meta.common_insights,
           compatibleTags: raw.meta.compatible_tags,
           schmoozePredicts: raw.meta.schmooze_predicts,
         },
-        postId: raw.post_id,
-        prompt: raw.prompt,
+        postId: raw.post_id ?? -1,
+        prompt: raw.prompt ?? '',
       })),
       newFlow: match.match_compatibility.new_flow ?? false,
       showCard: match.match_compatibility.show_card ?? true,

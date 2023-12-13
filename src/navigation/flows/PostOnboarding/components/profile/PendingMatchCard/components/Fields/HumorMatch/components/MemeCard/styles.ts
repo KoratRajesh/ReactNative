@@ -26,7 +26,6 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   footerText: {
-    alignSelf: 'center',
     color: colors.white,
     flex: 1,
     textAlign: 'center',
@@ -43,18 +42,21 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: dimensions[3],
     borderTopRightRadius: dimensions[3],
   },
+  innerInsights: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+  },
   insights: {
     borderRadius: 12,
     flex: 1,
     flexDirection: 'row',
     gap: 8,
-    justifyContent: 'space-between',
     padding: 12,
   },
   nextButton: {
     right: 0,
   },
-
   povContainer: {
     borderTopLeftRadius: 12,
     borderTopRightRadius: 12,

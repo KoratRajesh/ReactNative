@@ -9,6 +9,11 @@ const styles = StyleSheet.create({
     aspectRatio: 4 / 5,
     width: '100%',
   },
+  muteIcon: {
+    bottom: 12,
+    position: 'absolute',
+    right: 6,
+  },
   pressablePlay: {
     aspectRatio: 1,
     height: 64,

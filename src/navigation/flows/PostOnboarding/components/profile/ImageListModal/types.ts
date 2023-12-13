@@ -5,4 +5,5 @@ export interface Props {
   visibleTileIndex?: number;
   type?: string;
   onClose: () => void;
+  field?: 'photodump' | 'pov' | 'bingelist';
 }
