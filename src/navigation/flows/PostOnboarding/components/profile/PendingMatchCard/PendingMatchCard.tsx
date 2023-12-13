@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useContext } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Dimensions, Modal, View } from 'react-native';
 import Reanimated, {
   useAnimatedStyle,
@@ -29,8 +29,7 @@ import { ActionModal } from './components';
 import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import { PaymentInvoiceModal } from '../../monetization';
-import { ScrollPercentProvider, ScrollPercentSetterContext } from './providers';
-import { debounce } from '@utils';
+
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/screens/SuggestionScreen/types';
 
 const PendingMatchCard = ({
@@ -92,22 +91,10 @@ const PendingMatchCard = ({
   };
 
   const floatingButtonOpacity = useSharedValue(1);
-  const setPercentContext = useContext(ScrollPercentSetterContext);
-  const debouncedSetPercentContext = debounce(
-    'scroll-percent',
-    (percent: number) => {
-      if (setPercentContext) setPercentContext(percent);
-    },
-    300
-  );
-
   const { scrollPercent, updateScrollPercent } = useScrollPercent({
     onUpdate: (percent, event) => {
       const stopOffset = (4 / 3) * (Dimensions.get('screen').width - 40);
       const currentOffset = event.nativeEvent.contentOffset.y;
-      if (setPercentContext) {
-        debouncedSetPercentContext(percent);
-      }
 
       if (!config?.ufoLaunched && currentOffset > stopOffset) {
         // Prevent further scrolling past the stop offset
@@ -321,11 +308,5 @@ const PendingMatchCard = ({
     </Reanimated.View>
   );
 };
-const PendingMatchCardWithContext = ({ ...props }: Props) => {
-  return (
-    <ScrollPercentProvider>
-      <PendingMatchCard {...props} />
-    </ScrollPercentProvider>
-  );
-};
-export default PendingMatchCardWithContext;
+
+export default PendingMatchCard;

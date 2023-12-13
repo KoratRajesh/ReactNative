@@ -111,6 +111,7 @@ const Message = ({
           matchID={0}
           matchName={otherUserName}
           matchProfilePhoto={avatarUrl}
+          newFlow={data.meta.matchCompatibilityCard.newFlow}
           povDetails={data.meta.matchCompatibilityCard.pov}
           screen="chat"
           showRive={false}

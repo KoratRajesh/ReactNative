@@ -8,5 +8,4 @@ export type Props = {
   matchProfilePhoto: string;
   newFlow: boolean;
   povItem: IPov;
-  shouldPlayVideo: boolean;
 };

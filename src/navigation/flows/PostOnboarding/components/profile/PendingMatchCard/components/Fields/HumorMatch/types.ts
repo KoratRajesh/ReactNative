@@ -16,5 +16,4 @@ export type Props = {
   onSnapToItem: (index: number) => void;
   screen?: string;
   newFlow?: boolean;
-  videoOutOfRange?: boolean;
 };

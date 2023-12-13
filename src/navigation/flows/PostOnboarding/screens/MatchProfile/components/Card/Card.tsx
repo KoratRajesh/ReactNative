@@ -126,9 +126,6 @@ const CardContent = ({ userData }: Props) => {
               setShowRive={() => {
                 console.log('set show rive');
               }}
-              videoOutOfRange={
-                scrollPercent.value < 5 || scrollPercent.value > 45
-              }
               onSnapToItem={(number) => {
                 console.log(number);
               }}

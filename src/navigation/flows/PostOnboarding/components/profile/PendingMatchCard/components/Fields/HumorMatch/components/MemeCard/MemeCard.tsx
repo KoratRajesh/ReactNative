@@ -1,28 +1,14 @@
-import { ReactNode, useCallback, useRef, useState } from 'react';
-import {
-  Pressable,
-  View,
-  ViewStyle,
-  StyleSheet,
-  LayoutChangeEvent,
-  Image,
-  Animated,
-} from 'react-native';
+import { ReactNode, useCallback } from 'react';
+import { Pressable, View, ViewStyle, StyleSheet, Image } from 'react-native';
 
 import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from 'react-native-fast-image';
 import { ResizeMode } from 'expo-av';
-
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import {
   FullScreenIcon,
   IconButton,
   Show,
   StyledText,
-  MuteIcon,
-  UnMuteIcon,
   VideoContent,
 } from '@components';
 import { useUserDetailsQuery, useVideoPlayQuery } from '@hooks';
@@ -48,47 +34,18 @@ const MemeCard = ({
   matchProfilePhoto,
   newFlow,
   povItem,
-  shouldPlayVideo,
 }: Props) => {
   const isVideo = povItem.contentType === 'video';
   const { data: isMuted } = useVideoPlayQuery({
     select: (data) => data.isMuted,
   });
-  const [cardHeight, setCardHeight] = useState(0);
-  const queryClient = useQueryClient();
-  const opacityAnimation = useRef(new Animated.Value(0)).current;
-
-  const cardHeightSetter = useCallback(
-    (e: LayoutChangeEvent) => setCardHeight(e.nativeEvent.layout.height),
-    []
-  );
 
   const toggleMute = useCallback(
     (isVideo: boolean) => {
       if (!isVideo) return;
-      setTimeout(() => {
-        Animated.timing(opacityAnimation, {
-          toValue: 1,
-          duration: 100,
-          useNativeDriver: true,
-        }).start(() => {
-          setTimeout(() => {
-            Animated.timing(opacityAnimation, {
-              toValue: 0,
-              duration: 500,
-              useNativeDriver: true,
-            }).start();
-          }, 1000);
-        });
-      }, 0);
-      queryClient.setQueryData(
-        QueryKeyGenerator.MemeVideoPlay(),
-        (prev: VideoPlayQueryData) => {
-          return { ...prev, isMuted: !prev.isMuted };
-        }
-      );
+      showModal();
     },
-    [opacityAnimation, queryClient]
+    [showModal]
   );
 
   let footer: ReactNode = null;
@@ -118,11 +75,7 @@ const MemeCard = ({
   }
 
   return (
-    <Pressable
-      style={{ flex: 1 }}
-      onLayout={cardHeightSetter}
-      onPress={() => toggleMute(isVideo)}
-    >
+    <Pressable style={{ flex: 1 }} onPress={() => toggleMute(isVideo)}>
       <View style={styles.povContainer}>
         <Pressable
           style={[styles.actionButtons, styles.previousButton]}
@@ -158,37 +111,22 @@ const MemeCard = ({
           }
         >
           <>
-            <Animated.View
-              style={[
-                styles.pressablePlay,
-                {
-                  opacity: opacityAnimation,
-                  top: cardHeight / 2 - dimensions[11] * 1.2,
-                },
-              ]}
-            >
-              <Show
-                when={!isMuted}
-                fallback={
-                  <UnMuteIcon
-                    color={colors.white}
-                    fillColor={colors.white}
-                    size={dimensions[6]}
-                  />
-                }
-              >
-                <MuteIcon
-                  color={colors.white}
-                  fillColor={colors.white}
-                  size={dimensions[6]}
-                />
-              </Show>
-            </Animated.View>
+            <FastImage
+              source={require('@images/UGCFlow/MemePreview.webp')}
+              style={{
+                height: 40,
+                width: 40,
+                position: 'absolute',
+                left: '45%',
+                top: '45%',
+                zIndex: 1,
+              }}
+            />
             <VideoContent
               isLooping
               isMuted={isMuted}
               resizeMode={ResizeMode.CONTAIN}
-              shouldPlay={shouldPlayVideo}
+              shouldPlay={false}
               source={{ uri: povItem.contentUrl }}
               style={styles.povMeme}
             />

@@ -17,62 +17,7 @@ import {
 } from './components';
 import type { Props } from './types';
 
-// const memeArray = [
-//   {
-//     postId: 38261,
-//     contentUrl:
-//       'https://res.cloudinary.com/schmooze/image/upload/Memes/de92d991-3b69-4953-92ff-fd5446872b3e.jpeg',
-//     prompt: 'Another prompt',
-//     tagId: 65101,
-//     humorMatchPercentage: 85.23,
-
-//     cardType: 'compatible_tags',
-//     contentType: 'video',
-//     meta: {
-//       compatibleTags: {
-//         compatibilityHeader: 'Another compatibility header',
-//         compatibleTags: ['Tag one 1', 'Tag two 2', 'Tag three 3'],
-//       },
-//     },
-//   },
-//   {
-//     // Repeat the structure with different card_type for the next element
-//     postId: 38262,
-//     contentUrl:
-//       'https://res.cloudinary.com/schmooze/image/upload/Memes/de92d991-3b69-4953-92ff-fd5446872b3e.jpeg',
-//     prompt: 'Yet another prompt',
-//     tagId: 65102,
-//     humorMatchPercentage: 72.45,
-
-//     cardType: 'common_insights',
-//     contentType: 'image',
-//     meta: {
-//       commonInsights: {
-//         prompt: 'You both related to this',
-//       },
-//     },
-//   },
-//   {
-//     // Repeat the structure with different card_type for the last element
-//     postId: 38263,
-//     contentUrl:
-//       'https://res.cloudinary.com/schmooze/image/upload/Memes/de92d991-3b69-4953-92ff-fd5446872b3e.jpeg',
-//     prompt: 'Final prompt',
-//     tagId: 65103,
-//     humorMatchPercentage: 91.78,
-
-//     cardType: 'schmooze_predicts',
-//     contentType: 'video',
-//     meta: {
-//       schmoozePredicts: {
-//         header: 'Final schmooze_predicts',
-//         prompt: 'Final prediction',
-//       },
-//     },
-//   },
-// ];
-
-const oldFlow = false;
+// original
 
 const HumorMatchCard = ({
   variant,
@@ -86,13 +31,13 @@ const HumorMatchCard = ({
   povAnimationComplete,
   onSnapToItem,
   screen,
+  newFlow = true,
 }: Props) => {
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
 
   const opacityValue = useMemo(() => new Animated.Value(0.6), []);
-  const [currentIndex, setCurrentIndex] = useState(0);
 
   const onAnimationStart = useCallback(() => {
     Animated.timing(opacityValue, {
@@ -175,7 +120,6 @@ const HumorMatchCard = ({
     }
   }, [showRive, updatePlaybackProgress]);
   const snapToItem = (index: number) => {
-    setCurrentIndex(index);
     if (onSnapToItem) onSnapToItem(index);
   };
   const showModal = (index: number) => {
@@ -195,7 +139,7 @@ const HumorMatchCard = ({
       <View style={{ flex: 1 }}>
         {index == 0 ? (
           <Show
-            when={!oldFlow}
+            when={newFlow}
             fallback={
               <OldFirstCard
                 humorScore={humorScore}
@@ -213,7 +157,8 @@ const HumorMatchCard = ({
             }
           >
             <FirstCard
-              meta={item.meta}
+              cardDetails={item.cardDetails}
+              newFlow={newFlow}
               opacityValue={opacityValue}
               showContent={showContent}
               showRive={showRive}
@@ -226,9 +171,8 @@ const HumorMatchCard = ({
         ) : (
           <MemeCard
             matchProfilePhoto={matchProfilePhoto}
-            oldFlow={oldFlow}
+            newFlow={newFlow}
             povItem={item}
-            shouldPlayVideo={currentIndex === index && !isModalOpen}
             showModal={() => showModal(index)}
             variant={variant}
             onPressNext={() => onPressNext(index)}
@@ -242,7 +186,7 @@ const HumorMatchCard = ({
   return (
     <>
       <View>
-        <Show when={!oldFlow}>
+        <Show when={newFlow}>
           <PercentageContainer
             humorScore={humorScore}
             matchProfilePhoto={matchProfilePhoto}
