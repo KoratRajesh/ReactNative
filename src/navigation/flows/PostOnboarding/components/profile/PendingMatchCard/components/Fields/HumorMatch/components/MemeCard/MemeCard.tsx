@@ -168,7 +168,7 @@ const MemeCard = ({
                 styles.pressablePlay,
                 {
                   opacity: opacityAnimation,
-                  top: cardHeight / 2 - dimensions[11] * 1.5,
+                  top: cardHeight / 2 - dimensions[11] * 1.2,
                 },
               ]}
             >

@@ -1,12 +1,8 @@
+import { IPov } from '@api/v3/matches/types';
 import { Compliment } from '@types';
 
-export type PovMemes = {
-  contentUrl: string;
-  postId: number;
-  prompt: string;
-};
 export type Props = {
-  povMemes: PovMemes[];
+  povMemes: IPov[];
   reactToMatch: (compliment: Compliment) => void;
   index: number;
 };

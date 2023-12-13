@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     height: dimensions[11],
     justifyContent: 'center',
-    left: Dimensions.get('screen').width / 2 - dimensions[11],
+    left: Dimensions.get('screen').width / 2 - dimensions[8],
     position: 'absolute',
     zIndex: 1,
   },
