@@ -153,7 +153,17 @@ interface MatchCompatibilityMessageRaw extends MessageBaseRaw {
         prompt: string;
         content_url: string;
         post_id: number;
+
+        card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
+        content_type: 'image' | 'video';
+        card_details: {
+          header: string;
+          prompt: string;
+          tags: string[];
+          type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
+        };
       }[];
+      new_flow: boolean;
       humor_match_percentage: string;
     };
   };

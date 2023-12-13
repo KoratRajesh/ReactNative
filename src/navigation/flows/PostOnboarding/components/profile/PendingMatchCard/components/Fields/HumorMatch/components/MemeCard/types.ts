@@ -6,7 +6,7 @@ export type Props = {
   onPressPrev: () => void;
   onPressNext: () => void;
   matchProfilePhoto: string;
-  oldFlow: boolean;
+  newFlow: boolean;
   povItem: IPov;
   shouldPlayVideo: boolean;
 };

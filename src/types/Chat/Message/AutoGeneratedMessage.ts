@@ -29,11 +29,20 @@ interface MatchCompatibilityMessage extends MessageBase {
   type: 'matchCompatibility';
   meta: {
     matchCompatibilityCard: {
+      newFlow: boolean;
       pov: {
         type: string;
         prompt: string;
         contentUrl: string;
         postId: number;
+        cardType: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
+        contentType: 'image' | 'video';
+        cardDetails: {
+          header: string;
+          prompt: string;
+          tags: string[];
+          type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
+        };
       }[];
       humorMatchPercentage: string;
     };

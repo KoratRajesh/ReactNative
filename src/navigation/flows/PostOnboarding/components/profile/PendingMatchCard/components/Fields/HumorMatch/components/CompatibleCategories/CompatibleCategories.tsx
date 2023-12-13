@@ -7,11 +7,11 @@ import { Header, HeartDivider } from './components';
 import styles from './styles';
 import type { Props } from './types';
 
-const CompatibleCategories = ({ meta }: Props) => {
+const CompatibleCategories = ({ cardDetails }: Props) => {
   const tags = useMemo(() => {
-    if (!meta.compatibleTags) return [];
-    return meta.compatibleTags.tags;
-  }, [meta.compatibleTags]);
+    if (!cardDetails.tags) return [];
+    return cardDetails.tags;
+  }, [cardDetails.tags]);
 
   const renderTags = tags.map((item, index) => {
     const isLastItem = index === tags.length - 1;
@@ -31,7 +31,7 @@ const CompatibleCategories = ({ meta }: Props) => {
   return (
     <View style={styles.wrapper}>
       <View style={{ paddingHorizontal: 20 }}>
-        <Header title={meta.compatibleTags?.header ?? ''} />
+        <Header title={cardDetails.header ?? ''} />
       </View>
       <View style={styles.tagsWrapper}>{renderTags}</View>
     </View>

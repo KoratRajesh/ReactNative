@@ -9,9 +9,13 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
           contentUrl: p.content_url,
           postId: p.post_id,
           prompt: p.prompt,
+          cardDetails: p.card_details,
+          cardType: p.card_type,
+          contentType: p.content_type ?? 'image',
         };
       }),
       showCard: match_compatibility.show_card ?? true,
+      newFlow: match_compatibility.new_flow ?? false,
     },
     matchDetails: {
       chatroomId: match_details.chatroom_id,

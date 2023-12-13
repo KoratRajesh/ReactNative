@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useContext, useRef, useState } from 'react';
+import { ReactNode, useCallback, useRef, useState } from 'react';
 import {
   Pressable,
   View,
@@ -28,11 +28,10 @@ import {
 import { useUserDetailsQuery, useVideoPlayQuery } from '@hooks';
 import { colors, dimensions } from '@foundation';
 
-import type { IPovMeta } from '@api/v3/matches/types';
+import type { IPovCardDetails } from '@api/v3/matches/types';
 
 import styles from './styles';
 import type { Props } from './types';
-import { ScrollPercentValueContext } from '../../../../../providers';
 
 const extraBorderStyles: ViewStyle = {
   borderBottomLeftRadius: 12,
@@ -47,14 +46,11 @@ const MemeCard = ({
   onPressPrev,
   onPressNext,
   matchProfilePhoto,
-  oldFlow,
+  newFlow,
   povItem,
   shouldPlayVideo,
 }: Props) => {
-  const cardScrollPercent = useContext(ScrollPercentValueContext);
   const isVideo = povItem.contentType === 'video';
-
-  const videoOutOfRange = cardScrollPercent < 5 || cardScrollPercent > 45;
   const { data: isMuted } = useVideoPlayQuery({
     select: (data) => data.isMuted,
   });
@@ -100,8 +96,8 @@ const MemeCard = ({
     case 'common_insights':
       footer = (
         <CommonInsightsFooter
+          cardDetails={povItem.cardDetails}
           matchProfilePhoto={matchProfilePhoto}
-          meta={povItem.meta}
           variant={variant}
         />
       );
@@ -109,17 +105,17 @@ const MemeCard = ({
     case 'schmooze_predicts':
       footer = (
         <GenericFooter
+          prompt={povItem.cardDetails.prompt ?? ''}
           variant={variant}
-          prompt={
-            oldFlow
-              ? povItem.prompt
-              : povItem.meta.schmoozePredicts?.prompt ?? ''
-          }
         />
       );
       break;
+    default:
+      footer = (
+        <GenericFooter prompt={povItem.prompt ?? ''} variant={variant} />
+      );
+      break;
   }
-  const shouldPlay = shouldPlayVideo && !videoOutOfRange;
 
   return (
     <Pressable
@@ -144,7 +140,6 @@ const MemeCard = ({
             onPress={showModal}
           />
         </View>
-
         <Image
           blurRadius={75}
           resizeMode="cover"
@@ -193,7 +188,7 @@ const MemeCard = ({
               isLooping
               isMuted={isMuted}
               resizeMode={ResizeMode.CONTAIN}
-              shouldPlay={shouldPlay}
+              shouldPlay={shouldPlayVideo}
               source={{ uri: povItem.contentUrl }}
               style={styles.povMeme}
             />
@@ -216,9 +211,15 @@ const MemeCard = ({
         />
       </View>
       {footer}
-      <Show when={povItem.cardType === 'schmooze_predicts'}>
+      <Show when={povItem.cardType === 'schmooze_predicts' || !newFlow}>
         <View style={styles.predictionTooltip}>
-          <HeaderTooltip header={povItem.meta.schmoozePredicts?.header ?? ''} />
+          <HeaderTooltip
+            header={
+              povItem.cardType === 'schmooze_predicts'
+                ? povItem.cardDetails.header
+                : 'Schmooze Predicts...'
+            }
+          />
         </View>
       </Show>
     </Pressable>
@@ -251,11 +252,11 @@ export const GenericFooter = ({
 
 export const CommonInsightsFooter = ({
   variant,
-  meta,
+  cardDetails,
   matchProfilePhoto,
 }: {
   variant: 'blue' | 'green';
-  meta: IPovMeta;
+  cardDetails: IPovCardDetails;
   matchProfilePhoto: string;
 }) => {
   const { data: userMedia } = useUserDetailsQuery({
@@ -276,7 +277,7 @@ export const CommonInsightsFooter = ({
             style={styles.footerText}
             variant="b2-m"
           >
-            {meta.commonInsights?.prompt ?? ''}
+            {cardDetails.prompt ?? ''}
           </StyledText>
           <FastImage
             source={{ uri: profilePicture }}

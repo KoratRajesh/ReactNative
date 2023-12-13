@@ -33,6 +33,27 @@ const UserSentMessage = forwardRef<View, Props>(
     const navigation = useNavigation<NavigationProp>();
 
     const navigateToMediaScreen = () => {
+      if (
+        message.type === 'matchUserAction' &&
+        message.meta.matchUserActions.compliments[0].complimentedOnAsset.url?.endsWith(
+          '.mp4'
+        )
+      ) {
+        navigation.navigate('MessageMedia', {
+          media: {
+            isDeleted: message.isDeleted,
+            thumbnailUrl:
+              message.meta.matchUserActions.compliments[0].complimentedOnAsset.url?.replace(
+                '.mp4',
+                '.jpg'
+              ) as string,
+            mediaId: message.messageId,
+            type: 'video',
+            url: message.meta.matchUserActions.compliments[0]
+              .complimentedOnAsset.url as string,
+          },
+        });
+      }
       if (typeof message.content !== 'string') {
         const messageContent = message.content[0];
         if (

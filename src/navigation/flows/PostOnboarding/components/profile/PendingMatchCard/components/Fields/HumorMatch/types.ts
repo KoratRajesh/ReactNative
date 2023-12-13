@@ -15,4 +15,6 @@ export type Props = {
   openUgcSheet: () => void;
   onSnapToItem: (index: number) => void;
   screen?: string;
+  newFlow?: boolean;
+  videoOutOfRange?: boolean;
 };

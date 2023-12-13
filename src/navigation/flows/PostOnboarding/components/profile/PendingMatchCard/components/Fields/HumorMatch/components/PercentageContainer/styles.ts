@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   avatar: {
     aspectRatio: 1,
     borderRadius: dimensions[5],
-    borderWidth: 1.5,
+    borderWidth: 2,
     width: dimensions[10],
   },
   avatarWrapper: { flexDirection: 'row' },
@@ -16,7 +16,12 @@ const styles = StyleSheet.create({
     opacity: 0.15,
   },
   compatibilityImage: { height: 42, width: 260 },
-  humorScoreWrapper: { alignItems: 'center', flexDirection: 'row', gap: 16 },
+  humorScoreWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 16,
+    marginTop: 12,
+  },
   wrapper: {
     alignItems: 'center',
     alignSelf: 'center',

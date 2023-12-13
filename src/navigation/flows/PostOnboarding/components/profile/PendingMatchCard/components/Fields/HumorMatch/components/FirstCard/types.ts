@@ -1,4 +1,4 @@
-import { IPovMeta } from '@api/v3/matches/types';
+import { IPovCardDetails } from '@api/v3/matches/types';
 import { Animated } from 'react-native';
 
 export type Props = {
@@ -9,5 +9,6 @@ export type Props = {
   showRive: boolean;
   onPressPrev: () => void;
   onPressNext: () => void;
-  meta: IPovMeta;
+  cardDetails: IPovCardDetails;
+  newFlow: boolean;
 };

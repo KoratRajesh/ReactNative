@@ -9,7 +9,7 @@ const assetMap = {
   blue: {
     compatibilityImage: require('@images/match-recommendation-screen/humor-comp-blue.webp'),
     background: require('@images/match-recommendation-screen/blue-bg-doodle.webp'),
-    borderColor: colors.blueL5,
+    borderColor: colors.dividerColor,
   },
   green: {
     compatibilityImage: require('@images/match-recommendation-screen/humor-comp-green.webp'),
@@ -48,8 +48,9 @@ const PercentageContainer = ({
               styles.avatar,
               {
                 position: 'relative',
-                left: 7,
-                borderColor: variant == 'blue' ? colors.paleBlue : colors.white,
+                left: 8,
+                borderColor:
+                  variant == 'blue' ? colors.paleBlue : colors.darkGreen,
               },
             ]}
           />
@@ -58,12 +59,13 @@ const PercentageContainer = ({
             style={[
               styles.avatar,
               {
-                borderColor: variant == 'blue' ? colors.paleBlue : colors.white,
+                borderColor:
+                  variant == 'blue' ? colors.paleBlue : colors.darkGreen,
               },
             ]}
           />
         </View>
-        <OutlinedText>{humorScore} %</OutlinedText>
+        <OutlinedText shadowVariant="sm">{humorScore} %</OutlinedText>
       </View>
     </View>
   );

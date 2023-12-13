@@ -1,6 +1,8 @@
 import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
+const bg_color = 'rgba(255, 255, 255, 0.04)';
+
 const styles = StyleSheet.create({
   categoryText: { color: colors.tidalGreen, textAlign: 'center' },
   divider: { alignSelf: 'center' },
@@ -9,9 +11,11 @@ const styles = StyleSheet.create({
     width: 17,
   },
   tagsWrapper: {
+    backgroundColor: bg_color,
     borderRadius: dimensions[3],
     gap: dimensions[3],
     paddingVertical: dimensions[4],
+    width: '100%',
   },
   wrapper: {
     alignItems: 'center',

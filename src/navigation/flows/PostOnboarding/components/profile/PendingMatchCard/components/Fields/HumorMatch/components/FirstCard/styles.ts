@@ -24,10 +24,10 @@ const styles = StyleSheet.create({
   tapLottie: {
     alignSelf: 'center',
     bottom: 0,
-    height: 70,
+    height: 80,
     position: 'absolute',
     transform: [{ rotate: '-90deg' }],
-    width: 70,
+    width: 80,
   },
 });
 

@@ -176,6 +176,7 @@ const transformRawMessage = ({
         type: 'matchCompatibility',
         meta: {
           matchCompatibilityCard: {
+            newFlow: rawMessage.meta.match_compatibility_card.new_flow ?? false,
             humorMatchPercentage:
               rawMessage.meta.match_compatibility_card.humor_match_percentage,
             pov: rawMessage.meta.match_compatibility_card.pov.map((pov) => ({
@@ -183,6 +184,9 @@ const transformRawMessage = ({
               postId: pov.post_id,
               prompt: pov.prompt,
               type: pov.type,
+              cardDetails: pov.card_details,
+              cardType: pov.card_type,
+              contentType: pov.content_type,
             })),
           },
         },

@@ -8,10 +8,11 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
         cardType: raw.card_type,
         contentType: raw.content_type ?? 'image',
         contentUrl: raw.content_url ?? '',
-        meta: {
-          commonInsights: raw.meta.common_insights,
-          compatibleTags: raw.meta.compatible_tags,
-          schmoozePredicts: raw.meta.schmooze_predicts,
+        cardDetails: {
+          header: raw.card_details.header ?? '',
+          prompt: raw.card_details.prompt ?? '',
+          tags: raw.card_details.tags ?? [],
+          type: raw.card_details.type,
         },
         postId: raw.post_id ?? -1,
         prompt: raw.prompt ?? '',

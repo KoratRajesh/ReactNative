@@ -4,6 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   leaves: {
     height: 41,
+    opacity: 0.5,
     width: 17,
   },
   text: { color: colors.white, textAlign: 'center' },

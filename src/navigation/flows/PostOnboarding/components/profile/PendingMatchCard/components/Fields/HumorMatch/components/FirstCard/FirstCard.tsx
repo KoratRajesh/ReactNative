@@ -23,7 +23,8 @@ const FirstCard = ({
   showRive,
   onPressNext,
   onPressPrev,
-  meta,
+  cardDetails,
+  newFlow,
 }: Props) => {
   return (
     <View
@@ -55,13 +56,14 @@ const FirstCard = ({
         source={require('@images/match-recommendation-screen/pov-animation-bg.webp')}
         style={[styles.background, topBorderStyles(12)]}
       />
-      <CompatibleCategories meta={meta} />
-
-      <AnimatedLottieView
-        autoPlay
-        source={require('@assets/lottie/match-recommendation/pov-tap.json')}
-        style={styles.tapLottie}
-      />
+      <CompatibleCategories cardDetails={cardDetails} />
+      <Show when={newFlow}>
+        <AnimatedLottieView
+          autoPlay
+          source={require('@assets/lottie/match-recommendation/pov-tap.json')}
+          style={styles.tapLottie}
+        />
+      </Show>
 
       <Show fallback={<View />} when={showVideo}>
         <View

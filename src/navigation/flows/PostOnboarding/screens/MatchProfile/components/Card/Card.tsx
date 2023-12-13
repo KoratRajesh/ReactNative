@@ -112,6 +112,7 @@ const CardContent = ({ userData }: Props) => {
               matchID={otherUserProfile.userId}
               matchName={otherUserProfile.firstName}
               matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+              newFlow={matchCompatibility.newFlow}
               povDetails={matchCompatibility.pov}
               screen="MatchProfile"
               showRive={false}
@@ -125,6 +126,9 @@ const CardContent = ({ userData }: Props) => {
               setShowRive={() => {
                 console.log('set show rive');
               }}
+              videoOutOfRange={
+                scrollPercent.value < 5 || scrollPercent.value > 45
+              }
               onSnapToItem={(number) => {
                 console.log(number);
               }}

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useState } from 'react';
+import { createContext, useCallback, useContext, useState } from 'react';
 import { View } from 'react-native';
 import {
   BingeListField,
@@ -25,6 +25,7 @@ import { useNavigation } from '@react-navigation/native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { dimensions } from '@foundation';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/screens/SuggestionScreen/types';
+import { ScrollPercentValueContext } from '../../providers';
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
 };
@@ -89,6 +90,10 @@ const CardContent = ({
     [navigation, indexToCompliment]
   );
 
+  const cardScrollPercent = useContext(ScrollPercentValueContext);
+
+  const videoOutOfRange = cardScrollPercent < 5 || cardScrollPercent > 45;
+
   return (
     <ComplimentSectionContext.Provider value={handleComplimentPress}>
       <View style={styles.wrapper}>
@@ -119,6 +124,7 @@ const CardContent = ({
               matchID={otherUserProfile.userId}
               matchName={otherUserProfile.firstName}
               matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+              newFlow={matchCompatibility.newFlow}
               openUgcSheet={openUgcSheet}
               povAnimationComplete={povAnimationComplete}
               povDetails={matchCompatibility.pov}
@@ -126,6 +132,7 @@ const CardContent = ({
               setShowRive={setShowRive}
               showRive={showRive}
               variant={variant}
+              videoOutOfRange={videoOutOfRange}
               onSnapToItem={(i) => setIndexToCompliment(i - 1)}
             />
           </PaddedWrapper>
