@@ -53,7 +53,6 @@ const MemeCard = ({
 }: Props) => {
   const cardScrollPercent = useContext(ScrollPercentValueContext);
   const isVideo = povItem.contentType === 'video';
-  console.log(cardScrollPercent);
 
   const videoOutOfRange = cardScrollPercent < 5 || cardScrollPercent > 45;
   const { data: isMuted } = useVideoPlayQuery({
