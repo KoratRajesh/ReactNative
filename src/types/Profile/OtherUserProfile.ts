@@ -12,14 +12,14 @@ export type CardDetailsRaw = {
   header: string;
   prompt: string;
   tags: string[];
-  type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
+  type: 'COMPATIBLE_TAGS' | 'COMMON_INSIGHTS' | 'SCHMOOZE_PREDICTS';
 };
 
 interface PovRaw {
   post_id: number;
   content_url: string;
   prompt: string;
-  card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
+  card_type: 'COMPATIBLE_TAGS' | 'COMMON_INSIGHTS' | 'SCHMOOZE_PREDICTS';
   content_type: 'image' | 'video';
   card_details: CardDetailsRaw;
 }

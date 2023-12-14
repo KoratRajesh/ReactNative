@@ -35,13 +35,13 @@ interface MatchCompatibilityMessage extends MessageBase {
         prompt: string;
         contentUrl: string;
         postId: number;
-        cardType: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
+        cardType: 'COMPATIBLE_TAGS' | 'COMMON_INSIGHTS' | 'SCHMOOZE_PREDICTS';
         contentType: 'image' | 'video';
         cardDetails: {
           header: string;
           prompt: string;
           tags: string[];
-          type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
+          type: 'COMPATIBLE_TAGS' | 'COMMON_INSIGHTS' | 'SCHMOOZE_PREDICTS';
         };
       }[];
       humorMatchPercentage: string;

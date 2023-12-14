@@ -154,13 +154,13 @@ interface MatchCompatibilityMessageRaw extends MessageBaseRaw {
         content_url: string;
         post_id: number;
 
-        card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
+        card_type: 'COMPATIBLE_TAGS' | 'COMMON_INSIGHTS' | 'SCHMOOZE_PREDICTS';
         content_type: 'image' | 'video';
         card_details: {
           header: string;
           prompt: string;
           tags: string[];
-          type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
+          type: 'COMPATIBLE_TAGS' | 'COMMON_INSIGHTS' | 'SCHMOOZE_PREDICTS';
         };
       }[];
       new_flow: boolean;
