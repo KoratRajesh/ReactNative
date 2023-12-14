@@ -50,7 +50,7 @@ const MemeCard = ({
 
   let footer: ReactNode = null;
   switch (povItem.cardType) {
-    case 'common_insights':
+    case 'COMMON_INSIGHTS':
       footer = (
         <CommonInsightsFooter
           cardDetails={povItem.cardDetails}
@@ -59,7 +59,7 @@ const MemeCard = ({
         />
       );
       break;
-    case 'schmooze_predicts':
+    case 'SCHMOOZE_PREDICTS':
       footer = (
         <GenericFooter
           prompt={povItem.cardDetails.prompt ?? ''}
@@ -149,11 +149,11 @@ const MemeCard = ({
         />
       </View>
       {footer}
-      <Show when={povItem.cardType === 'schmooze_predicts' || !newFlow}>
+      <Show when={povItem.cardType === 'SCHMOOZE_PREDICTS' || !newFlow}>
         <View style={styles.predictionTooltip}>
           <HeaderTooltip
             header={
-              povItem.cardType === 'schmooze_predicts'
+              povItem.cardType === 'SCHMOOZE_PREDICTS'
                 ? povItem.cardDetails.header
                 : 'Schmooze Predicts...'
             }
