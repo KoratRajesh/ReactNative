@@ -11,9 +11,9 @@ import ImageListModal from '../../../../ImageListModal/ImageListModal';
 import ComplimentSection from '../../ComplimentSection';
 import {
   FirstCard,
-  MemeCard,
   OldFirstCard,
   PercentageContainer,
+  PovMemeCard,
 } from './components';
 import type { Props } from './types';
 
@@ -169,7 +169,7 @@ const HumorMatchCard = ({
             />
           </Show>
         ) : (
-          <MemeCard
+          <PovMemeCard
             matchProfilePhoto={matchProfilePhoto}
             newFlow={newFlow}
             povItem={item}
