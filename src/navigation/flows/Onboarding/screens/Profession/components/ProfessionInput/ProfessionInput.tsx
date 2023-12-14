@@ -12,6 +12,7 @@ import { styles } from './styles';
 
 import type { Props } from './types';
 import { useEffect, useRef } from 'react';
+import SearchUniversitySheet from '../SearchUniversitySheet';
 
 const ProfessionInput = ({ name, selectedProfession, setName }: Props) => {
   const inputRef = useRef<TextInput>(null);
@@ -25,8 +26,6 @@ const ProfessionInput = ({ name, selectedProfession, setName }: Props) => {
   useEffect(() => {
     if (selectedProfession === 'Studying') {
       inputRef.current?.blur();
-    } else {
-      inputRef.current?.focus();
     }
   }, [selectedProfession]);
 
@@ -37,6 +36,10 @@ const ProfessionInput = ({ name, selectedProfession, setName }: Props) => {
     } else {
       inputRef.current?.focus();
     }
+  };
+  const fetchNameFromSheet = (name: string) => {
+    setName(name);
+    bottomSheetRef.current?.dismiss();
   };
 
   return (
@@ -56,8 +59,8 @@ const ProfessionInput = ({ name, selectedProfession, setName }: Props) => {
           />
         </View>
       </Show>
-      <BottomSheet ref={bottomSheetRef}>
-        <View />
+      <BottomSheet ref={bottomSheetRef} snapPoints={['50%']}>
+        <SearchUniversitySheet initialValue={name} onAdd={fetchNameFromSheet} />
       </BottomSheet>
     </>
   );
