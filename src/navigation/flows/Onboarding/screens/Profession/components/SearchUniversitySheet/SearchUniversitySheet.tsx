@@ -1,5 +1,4 @@
 import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
-import { dimensions } from '@foundation';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -137,15 +136,6 @@ const Tile = ({ name, onPress }) => {
           {name}
         </StyledText>
       </View>
-      <FastImage
-        resizeMode="contain"
-        source={require('@assets/images/common/add-button-icon.webp')}
-        style={{
-          height: dimensions[6],
-          aspectRatio: 1,
-          width: dimensions[6],
-        }}
-      />
     </Pressable>
   );
 };
