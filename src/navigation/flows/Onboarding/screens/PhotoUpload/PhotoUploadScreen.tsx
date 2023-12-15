@@ -565,7 +565,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     <BottomSheetProvider>
       <ScreenFrame screenName="Onboarding">
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
-          <ProfileProgressBar />
+          <ProfileProgressBar progress={5} />
           <ScrollView
             bounces={false}
             contentContainerStyle={styles.innerWrapper}

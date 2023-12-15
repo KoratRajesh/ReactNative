@@ -1,6 +1,11 @@
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+
 export interface Props {
   onComplete: () => void;
 }
+export type NavProps = NativeStackScreenProps<OnboardingFlowStackParamList>;
+
+export type NavigationProp = NavProps['navigation'];
 
 export const OnboardingFlowRoutes = [
   'OnboardingLocation',

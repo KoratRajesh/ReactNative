@@ -69,7 +69,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.contentWrapper, contentWrapperStyle]}>
-        <ProfileProgressBar />
+        <ProfileProgressBar progress={2} />
         <View style={styles.metaText}>
           <StyledText variant="h3">⚧️ Select your gender</StyledText>
           <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">

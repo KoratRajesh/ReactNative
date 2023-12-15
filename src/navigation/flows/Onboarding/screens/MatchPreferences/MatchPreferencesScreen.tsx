@@ -32,7 +32,7 @@ const MatchPreferencesScreen = ({ navigation }: Props) => {
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.innerWrapper}>
-          <ProfileProgressBar />
+          <ProfileProgressBar progress={8} />
           <Form
             initialSelectedGenders={
               data &&

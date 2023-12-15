@@ -1,19 +1,13 @@
 import { ProgressBar } from '@components';
-
-import { useProfileProgress } from '../hooks';
-
 import { colors } from '@foundation';
+import { Props } from './types';
 
-const ProfileProgressBar = () => {
-  const progress = useProfileProgress(
-    (state) => (100 * state.currentStep) / state.totalSteps
-  );
-
+const ProfileProgressBar = ({ progress: profileProgress }: Props) => {
   return (
     <ProgressBar
       borderColor={colors.fernGreen}
       color={colors.tidalGreen}
-      progress={progress}
+      progress={(profileProgress * 100) / 11}
     />
   );
 };

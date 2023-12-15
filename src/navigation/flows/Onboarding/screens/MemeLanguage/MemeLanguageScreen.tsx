@@ -57,7 +57,7 @@ const MemeLanguageScreen = ({ navigation }: Props) => {
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.headerWrapper}>
-          <ProfileProgressBar />
+          <ProfileProgressBar progress={10} />
 
           <View style={styles.header}>
             <StyledText variant="h3">🌐 Filter your meme feed</StyledText>
