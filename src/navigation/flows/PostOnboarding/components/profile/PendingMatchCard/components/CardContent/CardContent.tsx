@@ -119,7 +119,6 @@ const CardContent = ({
               matchID={otherUserProfile.userId}
               matchName={otherUserProfile.firstName}
               matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
-              newFlow={matchCompatibility.newFlow}
               openUgcSheet={openUgcSheet}
               povAnimationComplete={povAnimationComplete}
               povDetails={matchCompatibility.pov}
@@ -127,6 +126,7 @@ const CardContent = ({
               setShowRive={setShowRive}
               showRive={showRive}
               variant={variant}
+              version={matchCompatibility.version}
               onSnapToItem={(i) => setIndexToCompliment(i - 1)}
             />
           </PaddedWrapper>

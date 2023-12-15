@@ -10,5 +10,5 @@ export type Props = {
   onPressPrev: () => void;
   onPressNext: () => void;
   cardDetails: IPovCardDetails;
-  newFlow: boolean;
+  version: number;
 };

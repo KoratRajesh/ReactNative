@@ -9,9 +9,9 @@ import type { Props } from './types';
 
 const CompatibleCategories = ({ cardDetails }: Props) => {
   const tags = useMemo(() => {
-    if (!cardDetails.tags) return [];
-    return cardDetails.tags;
-  }, [cardDetails.tags]);
+    if (!cardDetails.compatibleTags?.tags) return [];
+    return cardDetails.compatibleTags?.tags;
+  }, [cardDetails.compatibleTags?.tags]);
 
   const renderTags = tags.map((item, index) => {
     const isLastItem = index === tags.length - 1;
@@ -31,7 +31,7 @@ const CompatibleCategories = ({ cardDetails }: Props) => {
   return (
     <View style={styles.wrapper}>
       <View style={{ paddingHorizontal: 20 }}>
-        <Header title={cardDetails.header ?? ''} />
+        <Header title={cardDetails.compatibleTags?.header ?? ''} />
       </View>
       <View style={styles.tagsWrapper}>{renderTags}</View>
     </View>

@@ -29,21 +29,28 @@ interface MatchCompatibilityMessage extends MessageBase {
   type: 'matchCompatibility';
   meta: {
     matchCompatibilityCard: {
-      newFlow: boolean;
       pov: {
         type: string;
-        prompt: string;
-        contentUrl: string;
         postId: number;
-        cardType: 'COMPATIBLE_TAGS' | 'COMMON_INSIGHTS' | 'SCHMOOZE_PREDICTS';
+        contentUrl: string;
+        prompt: string;
+        cardType: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
         contentType: 'image' | 'video';
         cardDetails: {
-          header: string;
-          prompt: string;
-          tags: string[];
-          type: 'COMPATIBLE_TAGS' | 'COMMON_INSIGHTS' | 'SCHMOOZE_PREDICTS';
+          compatibleTags?: {
+            tags: string[];
+            header: string;
+          };
+          commonInsights?: {
+            prompt: string;
+          };
+          schmoozePredicts?: {
+            prompt: string;
+            promptHeader: string;
+          };
         };
       }[];
+      version: number;
       humorMatchPercentage: string;
     };
   };

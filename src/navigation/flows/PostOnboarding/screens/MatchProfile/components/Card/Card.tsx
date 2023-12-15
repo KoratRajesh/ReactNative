@@ -112,23 +112,11 @@ const CardContent = ({ userData }: Props) => {
               matchID={otherUserProfile.userId}
               matchName={otherUserProfile.firstName}
               matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
-              newFlow={matchCompatibility.newFlow}
               povDetails={matchCompatibility.pov}
               screen="MatchProfile"
               showRive={false}
               variant={variant}
-              openUgcSheet={() => {
-                console.log('open ugc sheet');
-              }}
-              povAnimationComplete={() => {
-                console.log('pov animation complete');
-              }}
-              setShowRive={() => {
-                console.log('set show rive');
-              }}
-              onSnapToItem={(number) => {
-                console.log(number);
-              }}
+              version={matchCompatibility.version}
             />
           </PaddedWrapper>
         </Show>

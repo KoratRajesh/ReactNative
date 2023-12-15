@@ -32,7 +32,7 @@ const MemeCard = ({
   onPressPrev,
   onPressNext,
   matchProfilePhoto,
-  newFlow,
+  version,
   povItem,
 }: Props) => {
   const isVideo = povItem.contentType === 'video';
@@ -50,7 +50,7 @@ const MemeCard = ({
 
   let footer: ReactNode = null;
   switch (povItem.cardType) {
-    case 'COMMON_INSIGHTS':
+    case 'common_insights':
       footer = (
         <CommonInsightsFooter
           cardDetails={povItem.cardDetails}
@@ -59,10 +59,10 @@ const MemeCard = ({
         />
       );
       break;
-    case 'SCHMOOZE_PREDICTS':
+    case 'schmooze_predicts':
       footer = (
         <GenericFooter
-          prompt={povItem.cardDetails.prompt ?? ''}
+          prompt={povItem.cardDetails.schmoozePredicts?.prompt ?? ''}
           variant={variant}
         />
       );
@@ -149,12 +149,12 @@ const MemeCard = ({
         />
       </View>
       {footer}
-      <Show when={povItem.cardType === 'SCHMOOZE_PREDICTS' || !newFlow}>
+      <Show when={povItem.cardType === 'schmooze_predicts' || version == 0}>
         <View style={styles.predictionTooltip}>
           <HeaderTooltip
             header={
-              povItem.cardType === 'SCHMOOZE_PREDICTS'
-                ? povItem.cardDetails.header
+              povItem.cardType === 'schmooze_predicts'
+                ? povItem.cardDetails.schmoozePredicts?.promptHeader ?? ''
                 : 'Schmooze Predicts...'
             }
           />
@@ -215,7 +215,7 @@ export const CommonInsightsFooter = ({
             style={styles.footerText}
             variant="b2-m"
           >
-            {cardDetails.prompt ?? ''}
+            {cardDetails.commonInsights?.prompt ?? ''}
           </StyledText>
           <FastImage
             source={{ uri: profilePicture }}

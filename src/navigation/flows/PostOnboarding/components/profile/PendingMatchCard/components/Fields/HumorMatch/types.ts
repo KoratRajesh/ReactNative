@@ -10,10 +10,10 @@ export type Props = {
   matchID: number;
   povDetails: IPov[];
   showRive: boolean;
-  setShowRive: Dispatch<SetStateAction<boolean>>;
+  setShowRive?: Dispatch<SetStateAction<boolean>>;
   povAnimationComplete?: () => void;
-  openUgcSheet: () => void;
-  onSnapToItem: (index: number) => void;
+  openUgcSheet?: () => void;
+  onSnapToItem?: (index: number) => void;
   screen?: string;
-  newFlow?: boolean;
+  version: number;
 };

@@ -45,7 +45,7 @@ const UserSentMessage = forwardRef<View, Props>(
             thumbnailUrl:
               message.meta.matchUserActions.compliments[0].complimentedOnAsset.url?.replace(
                 '.mp4',
-                '.jpg'
+                '.jpeg'
               ) as string,
             mediaId: message.messageId,
             type: 'video',
@@ -66,42 +66,6 @@ const UserSentMessage = forwardRef<View, Props>(
     };
 
     const TIME_COLOR = '#a1b565';
-
-    // const animation = Animated.loop(
-    //   Animated.sequence([
-    //     Animated.timing(opacity, {
-    //       toValue: 1,
-    //       duration: 500,
-    //       useNativeDriver: true,
-    //     }),
-    //     Animated.timing(opacity, {
-    //       toValue: 0,
-    //       duration: 500,
-    //       useNativeDriver: true,
-    //     }),
-    //   ])
-    // );
-
-    // const startAnimation = useCallback(() => {
-    //   Animated.loop(
-    //     Animated.sequence([
-    //       Animated.timing(opacity, {
-    //         toValue: 1,
-    //         duration: 500,
-    //         useNativeDriver: true,
-    //       }),
-    //       Animated.timing(opacity, {
-    //         toValue: 0,
-    //         duration: 500,
-    //         useNativeDriver: true,
-    //       }),
-    //     ])
-    //   ).start();
-    // }, []);
-
-    // useEffect(() => {
-    //   startAnimation();
-    // }, []);
 
     const onPressResend = async () => {
       setIsResending(true);

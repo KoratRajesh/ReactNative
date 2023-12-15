@@ -85,21 +85,28 @@ export interface MatchUserActionsRaw {
 export interface MatchCompatibilityRaw {
   pov: PovRaw[];
   show_card: boolean;
-  new_flow: boolean;
+  version: number;
 }
 
 export type CardDetailsRaw = {
-  header: string;
-  prompt: string;
-  tags: string[];
-  type: 'COMPATIBLE_TAGS' | 'COMMON_INSIGHTS' | 'SCHMOOZE_PREDICTS';
+  compatible_tags?: {
+    tags: string[];
+    header: string;
+  };
+  common_insights?: {
+    prompt: string;
+  };
+  schmooze_predicts?: {
+    prompt: string;
+    prompt_header: string;
+  };
 };
 
 interface PovRaw {
   post_id: number;
   content_url: string;
   prompt: string;
-  card_type: 'COMPATIBLE_TAGS' | 'COMMON_INSIGHTS' | 'SCHMOOZE_PREDICTS';
+  card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
   content_type: 'image' | 'video';
   card_details: CardDetailsRaw;
 }

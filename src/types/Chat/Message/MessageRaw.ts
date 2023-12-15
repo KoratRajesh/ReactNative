@@ -150,20 +150,26 @@ interface MatchCompatibilityMessageRaw extends MessageBaseRaw {
     match_compatibility_card: {
       pov: {
         type: string;
-        prompt: string;
-        content_url: string;
         post_id: number;
-
-        card_type: 'COMPATIBLE_TAGS' | 'COMMON_INSIGHTS' | 'SCHMOOZE_PREDICTS';
+        content_url: string;
+        prompt: string;
+        card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
         content_type: 'image' | 'video';
         card_details: {
-          header: string;
-          prompt: string;
-          tags: string[];
-          type: 'COMPATIBLE_TAGS' | 'COMMON_INSIGHTS' | 'SCHMOOZE_PREDICTS';
+          compatible_tags?: {
+            tags: string[];
+            header: string;
+          };
+          common_insights?: {
+            prompt: string;
+          };
+          schmooze_predicts?: {
+            prompt: string;
+            prompt_header: string;
+          };
         };
       }[];
-      new_flow: boolean;
+      version: number;
       humor_match_percentage: string;
     };
   };

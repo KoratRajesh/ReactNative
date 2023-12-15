@@ -1,3 +1,4 @@
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Dimensions,
@@ -8,7 +9,6 @@ import {
   Image,
 } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import { FlatList } from 'react-native-gesture-handler';
 import { ResizeMode } from 'expo-av';

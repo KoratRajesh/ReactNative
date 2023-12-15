@@ -5,19 +5,22 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
   const transformedMatch: MatchProfile = {
     matchCompatibility: {
       pov: match.match_compatibility.pov.map((raw) => ({
+        cardDetails: {
+          commonInsights: raw.card_details.common_insights,
+          compatibleTags: raw.card_details.compatible_tags,
+          schmoozePredicts: {
+            promptHeader:
+              raw.card_details.schmooze_predicts?.prompt_header ?? '',
+            prompt: raw.card_details.schmooze_predicts?.prompt ?? '',
+          },
+        },
         cardType: raw.card_type,
         contentType: raw.content_type ?? 'image',
-        contentUrl: raw.content_url ?? '',
-        cardDetails: {
-          header: raw.card_details.header ?? '',
-          prompt: raw.card_details.prompt ?? '',
-          tags: raw.card_details.tags ?? [],
-          type: raw.card_details.type,
-        },
-        postId: raw.post_id ?? -1,
-        prompt: raw.prompt ?? '',
+        contentUrl: raw.content_url,
+        postId: raw.post_id,
+        prompt: raw.prompt,
       })),
-      newFlow: match.match_compatibility.new_flow ?? false,
+      version: match.match_compatibility.version ?? 0,
       showCard: match.match_compatibility.show_card ?? true,
     },
     matchDetails: {

@@ -34,6 +34,7 @@ if (__DEV__) {
     'findHostInstance_DEPRECATED is deprecated in StrictMode',
     'Using UNSAFE_componentWillReceiveProps in strict mode is not recommended and may indicate bugs in your code',
     'Using UNSAFE_componentWillMount in strict mode is not recommended and may indicate bugs in your code',
+    'Clarity supports android only for now.',
   ]);
 }
 

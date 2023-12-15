@@ -184,8 +184,10 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       componentToRender = (
         <PovMemes
           index={index}
-          povMemes={localMatch.matchCompatibility.pov.slice(1)}
           reactToMatch={reactToMatch}
+          povMemes={localMatch.matchCompatibility.pov.slice(
+            localMatch.matchCompatibility.version == 2 ? 1 : 0
+          )}
         />
       );
       break;

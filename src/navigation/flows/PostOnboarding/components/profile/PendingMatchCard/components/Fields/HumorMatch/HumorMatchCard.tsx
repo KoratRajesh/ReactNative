@@ -31,13 +31,21 @@ const HumorMatchCard = ({
   povAnimationComplete,
   onSnapToItem,
   screen,
-  newFlow = true,
+  version,
 }: Props) => {
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
 
   const opacityValue = useMemo(() => new Animated.Value(0.6), []);
+
+  const listToRender = useMemo(() => {
+    const modifiedList = [...povDetails];
+    if (version == 0) {
+      modifiedList.unshift(povDetails[0]);
+    }
+    return modifiedList;
+  }, [povDetails, version]);
 
   const onAnimationStart = useCallback(() => {
     Animated.timing(opacityValue, {
@@ -95,7 +103,7 @@ const HumorMatchCard = ({
     }, 5500);
 
     setTimeout(() => {
-      setShowRive(false);
+      if (setShowRive) setShowRive(false);
     }, 5400);
 
     setTimeout(() => {
@@ -139,7 +147,7 @@ const HumorMatchCard = ({
       <View style={{ flex: 1 }}>
         {index == 0 ? (
           <Show
-            when={newFlow}
+            when={version == 2}
             fallback={
               <OldFirstCard
                 humorScore={humorScore}
@@ -158,12 +166,12 @@ const HumorMatchCard = ({
           >
             <FirstCard
               cardDetails={item.cardDetails}
-              newFlow={newFlow}
               opacityValue={opacityValue}
               showContent={showContent}
               showRive={showRive}
               showVideo={showVideo}
               variant={variant}
+              version={version}
               onPressNext={() => onPressNext(0)}
               onPressPrev={onPressPrev}
             />
@@ -171,10 +179,10 @@ const HumorMatchCard = ({
         ) : (
           <PovMemeCard
             matchProfilePhoto={matchProfilePhoto}
-            newFlow={newFlow}
             povItem={item}
             showModal={() => showModal(index)}
             variant={variant}
+            version={version}
             onPressNext={() => onPressNext(index)}
             onPressPrev={onPressPrev}
           />
@@ -186,7 +194,7 @@ const HumorMatchCard = ({
   return (
     <>
       <View>
-        <Show when={newFlow}>
+        <Show when={version == 2}>
           <PercentageContainer
             humorScore={humorScore}
             matchProfilePhoto={matchProfilePhoto}
@@ -197,7 +205,7 @@ const HumorMatchCard = ({
         <DynamicCarousel
           ref={ref}
           loop
-          data={povDetails} // change it to original data
+          data={listToRender} // change it to original data
           imageHeight={imageHeight}
           imageWidth={imageWidth}
           renderItem={renderItem}
@@ -217,7 +225,7 @@ const HumorMatchCard = ({
         </Show>
       </View>
       <ImageListModal
-        imageList={povDetails.slice(1).map((p) => p.contentUrl)}
+        imageList={listToRender.slice(1).map((p) => p.contentUrl)}
         isVisible={isModalOpen}
         title={''}
         visibleTileIndex={initialVisibleIndex}

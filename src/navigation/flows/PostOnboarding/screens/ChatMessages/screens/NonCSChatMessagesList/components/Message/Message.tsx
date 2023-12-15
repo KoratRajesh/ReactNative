@@ -111,23 +111,11 @@ const Message = ({
           matchID={0}
           matchName={otherUserName}
           matchProfilePhoto={avatarUrl}
-          newFlow={data.meta.matchCompatibilityCard.newFlow}
           povDetails={data.meta.matchCompatibilityCard.pov}
           screen="chat"
           showRive={false}
           variant="blue"
-          openUgcSheet={() => {
-            console.log('open ugc sheet');
-          }}
-          povAnimationComplete={() => {
-            console.log('pov animation complete');
-          }}
-          setShowRive={() => {
-            console.log('set show rive');
-          }}
-          onSnapToItem={(number) => {
-            console.log(number);
-          }}
+          version={data.meta.matchCompatibilityCard.version}
         />
       );
 
