@@ -24,6 +24,7 @@ import Compliment from '../Compliment';
 import { Props } from './types';
 import styles from './styles';
 import { ComplimentContext } from '../../ComplimentScreen';
+import { IPov } from '@api/v3/matches/types';
 
 const { width } = Dimensions.get('window');
 
@@ -34,13 +35,18 @@ const gap = gutter;
 
 const Memes = ({ povMemes, reactToMatch }: Props) => {
   const { index } = useContext(ComplimentContext);
+  const [visibleItems, setVisibleItems] = useState<IPov[]>([]);
   const flatlistRef = useRef<FlatList>(null);
   const { data: isMuted } = useVideoPlayQuery({
     select: (data) => data.isMuted,
   });
-  const [currentStep, setCurrentStep] = useState(1);
   const queryClient = useQueryClient();
   const opacityAnimation = useRef(new Animated.Value(0)).current;
+  const viewabilityConfig = useRef({
+    minimumViewTime: 100,
+    itemVisiblePercentThreshold: '70%',
+  }).current;
+  console.log(visibleItems);
 
   const toggleMute = useCallback(
     (isVideo: boolean) => {
@@ -70,9 +76,19 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
     [opacityAnimation, queryClient]
   );
 
+  const onViewableItemsChanged = useCallback(({ viewableItems }) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setVisibleItems(viewableItems.map(({ item }) => item)); // ideally only the data that is required should be stored in the state and not the whole object
+  }, []);
+
+  useEffect(() => {
+    setVisibleItems(povMemes.map((meme) => meme));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const onPressSend = (message: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    const { contentUrl, postId } = povMemes[currentStep - 1];
+    const { contentUrl, postId } = visibleItems[0];
     reactToMatch({
       complimentedOnAsset: {
         id: postId ?? 0,
@@ -94,17 +110,13 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
     }
   }, [index]);
 
-  const onScroll = (event) => {
-    const totalWidth = event.nativeEvent.layoutMeasurement.width;
-    const xPosition = event.nativeEvent.contentOffset.x;
-    const newIndex = Math.round(xPosition / totalWidth);
-    if (newIndex + 1 === currentStep) return;
-    setCurrentStep(newIndex + 1);
-  };
-
   const renderTile = ({ item, index: i }) => {
     const isVideo = item.contentType === 'video';
-    const shouldPlay = povMemes.length > 1 ? i == currentStep - 1 : false;
+    console.log({ item });
+    const shouldPlay =
+      povMemes.length > 0 && visibleItems.length > 0
+        ? povMemes[i].contentUrl === visibleItems[0].contentUrl
+        : false;
     return (
       <Pressable style={styles.item} onPress={() => toggleMute(isVideo)}>
         <Image
@@ -181,7 +193,8 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
         scrollEventThrottle={16}
         showsHorizontalScrollIndicator={false}
         snapToInterval={itemWidth + gap}
-        onScroll={onScroll}
+        viewabilityConfig={viewabilityConfig}
+        onViewableItemsChanged={onViewableItemsChanged}
       />
       <View style={styles.compliment}>
         <Compliment section="watchList" onPressSend={onPressSend} />

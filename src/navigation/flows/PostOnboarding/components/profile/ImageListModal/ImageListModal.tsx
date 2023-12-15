@@ -182,7 +182,7 @@ const RenderItem = ({ contentUrl, type, playVideo: shouldPlay }) => {
                 <MuteIcon color={colors.steelBlue} size={dimensions[4]} />
               )
             }
-            onPress={() => setIsMuted(!isMuted)}
+            onPress={() => setIsMuted((state) => !state)}
           />
         </View>
       ) : null}

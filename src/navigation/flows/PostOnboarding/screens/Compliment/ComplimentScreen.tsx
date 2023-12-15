@@ -21,6 +21,7 @@ import {
   useFetchAvailableItems,
   usePendingMatches,
   useReactToMatchMutation,
+  useFetchInitData,
 } from '@hooks';
 import { SchmoozedYouSheet } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/screens/SuggestionScreen/components';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
@@ -49,6 +50,9 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const [localMatch, setLocalMatch] = useState<MatchProfile>();
 
+  const { data: excludeComplimentOnPovCardTypes } = useFetchInitData({
+    select: (data) => data.excludeComplimentOnPovCardTypes,
+  });
   const { mutate } = useReactToMatchMutation({
     onSuccess: (data) => {
       const complimentsLeft = data.itemsAvailable.compliment;
@@ -186,7 +190,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           index={index}
           reactToMatch={reactToMatch}
           povMemes={localMatch.matchCompatibility.pov.filter(
-            (p) => p.contentUrl.length > 0
+            (p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType)
           )}
         />
       );

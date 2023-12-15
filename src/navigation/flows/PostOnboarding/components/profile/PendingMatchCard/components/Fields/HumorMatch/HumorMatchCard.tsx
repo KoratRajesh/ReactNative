@@ -18,7 +18,6 @@ import {
 import type { Props } from './types';
 
 // original
-
 const HumorMatchCard = ({
   variant,
   humorScore,
@@ -35,6 +34,10 @@ const HumorMatchCard = ({
 }: Props) => {
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
+  });
+
+  const { data: excludeComplimentOnPovCardTypes } = useFetchInitData({
+    select: (data) => data.excludeComplimentOnPovCardTypes,
   });
 
   const opacityValue = useMemo(() => new Animated.Value(0.6), []);
@@ -91,7 +94,6 @@ const HumorMatchCard = ({
   const [showVideo, setShowVideo] = useState(false);
 
   const [showContent, setShowContent] = useState(true);
-  console.log(listToRender[1].cardType, 'listToRender');
 
   //TODO add recycling key
   const updatePlaybackProgress = useCallback(() => {
@@ -141,7 +143,13 @@ const HumorMatchCard = ({
         screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
       },
     });
-    openModal(version == 0 ? index - 1 : index);
+    const filteredList = listToRender.filter(
+      (p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType)
+    );
+    const dynamicIndex = filteredList.findIndex(
+      (item) => item.contentUrl === listToRender[index].contentUrl
+    );
+    openModal(version == 0 ? index - 1 : dynamicIndex);
   };
   const renderItem = ({ item, index }) => {
     const renderCard = () => {
@@ -245,7 +253,7 @@ const HumorMatchCard = ({
         title={''}
         visibleTileIndex={initialVisibleIndex}
         imageList={listToRender
-          .filter((p) => p.contentUrl.length > 0)
+          .filter((p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType))
           .map((p) => p.contentUrl)}
         onClose={closeModal}
       />
