@@ -24,7 +24,8 @@ type DeleteFlowStackParamList = {
   Bugs: undefined;
   Others: undefined;
   Feedback: {
-    type: 'MATCHES' | 'MEMES' | 'BUGS';
+    type: 'MATCHES' | 'MEMES' | 'BUGS' | 'OTHERS';
+    reason: string;
   };
   FreshStartLoader: undefined;
 };

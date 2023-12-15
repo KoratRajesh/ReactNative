@@ -30,10 +30,12 @@ import {
   useFetchAvailableItems,
   useFetchProducts,
   usePurchaseHandler,
+  useUserDetailsQuery,
 } from '@hooks';
 import { Baseplan, SKU } from '@types';
 import { getPopularPlanIds, getUniqueSkus } from './utils';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { PauseInfoModal } from '@navigation/flows/Common';
 
 const metaMap = [
   { title: 'Schmooze Premium', textButton: '' },
@@ -85,6 +87,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [isPlanChanged, setIsPlanChanged] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
+
+  const [showPauseModal, setShowPauseModal] = useState(false);
+
+  const { data: pauseStatus } = useUserDetailsQuery({
+    select: (data) => data.pauseStatus,
+  });
 
   const logErrorEvents = (
     eventName: string,
@@ -254,6 +262,14 @@ const PricingScreen = ({ navigation, route }: Props) => {
     },
     [index, selectedPlans]
   );
+
+  useEffect(() => {
+    if (pauseStatus) {
+      setShowPauseModal(true);
+    } else {
+      setShowPauseModal(false);
+    }
+  }, [pauseStatus]);
 
   const onPressPurchase = useCallback(() => {
     setIsPlanChanged(true);
@@ -469,6 +485,17 @@ const PricingScreen = ({ navigation, route }: Props) => {
         onShow={() => loaderLottieRef.current?.play()}
       >
         <LoaderModal ref={loaderLottieRef} />
+      </Modal>
+      <Modal transparent animationType="fade" visible={showPauseModal}>
+        <PauseInfoModal
+          type="purchase"
+          onDismiss={() => {
+            setShowPauseModal(false);
+          }}
+          onPressCTAText={() => {
+            setShowPauseModal(false);
+          }}
+        />
       </Modal>
     </ScreenFrame>
   );

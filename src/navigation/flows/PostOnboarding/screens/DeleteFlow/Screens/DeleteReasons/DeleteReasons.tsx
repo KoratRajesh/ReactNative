@@ -27,25 +27,60 @@ const DeleteReasonsScreen = ({ navigation }: Props) => {
     paddingHorizontal: 20,
   };
 
-  const navigationRoutes = {
-    'Found someone on Schmooze': 'Bugs',
-    'I want a fresh start': 'FreshStart',
-    'I need a break': 'NeedABreak',
-    'My matches are not responding': 'MatchesNotResponding',
-    "I didn't get good matches": 'NoGoodMatches',
-    "I didn't like the memes": 'NoGoodMemes',
-    'Facing nasty bugs': 'Bugs',
-    Others: 'Others',
-  };
-
-  const renderItem = ({ item }) => {
+  const renderItem = ({
+    item,
+  }: {
+    item: {
+      url: string;
+      text: string;
+    };
+  }) => {
     return (
       <Pressable
         style={styles.itemWrapper}
         onPress={() => {
-          navigation.navigate(navigationRoutes[item.text], {
-            type: 'MEMES',
-          });
+          console.log(item.text);
+          switch (item.text) {
+            case 'Found someone on Schmooze':
+              navigation.navigate('FoundSomeone');
+              break;
+            case 'I want a fresh start':
+              navigation.navigate('FreshStart');
+              break;
+            case 'I need a break':
+              navigation.navigate('NeedABreak');
+              break;
+            case 'My matches are not responding':
+              navigation.navigate('Feedback', {
+                reason: item.text,
+                type: 'MATCHES',
+              });
+              break;
+            case `I didn't get good matches`:
+              navigation.navigate('Feedback', {
+                reason: item.text,
+                type: 'MATCHES',
+              });
+              break;
+            case `I didn't like the memes`:
+              navigation.navigate('Feedback', {
+                reason: item.text,
+                type: 'MEMES',
+              });
+              break;
+            case `Facing nasty bugs`:
+              navigation.navigate('Feedback', {
+                reason: item.text,
+                type: 'BUGS',
+              });
+              break;
+            case `Others`:
+              navigation.navigate('Feedback', {
+                reason: item.text,
+                type: 'OTHERS',
+              });
+              break;
+          }
           // if(item === '')
         }}
       >

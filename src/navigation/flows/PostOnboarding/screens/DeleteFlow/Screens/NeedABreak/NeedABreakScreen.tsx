@@ -8,17 +8,28 @@ import {
   TopNavIconButton,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
-import { Dimensions, View } from 'react-native';
+import {
+  InterventionQueryData,
+  useAuth,
+  useFetchAvailableItems,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import { PurchaseInfoModal } from '@navigation/flows/Common';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { useState } from 'react';
+import { Dimensions, Modal, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { showDeleteAlert } from '../utils';
 import styles from './styles';
 import { Props } from './types';
 
 const NeedABreakScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
-
+  const [showPurchaseModal, setShowPurchaseModal] = useState(false);
   const wrapperStyle = {
     paddingBottom: Math.max(dimensions[10], bottom),
     paddingTop: Math.max(top, dimensions[14]),
@@ -27,9 +38,35 @@ const NeedABreakScreen = ({ navigation }: Props) => {
   };
   const { data: profile } = useUserDetailsQuery();
   const { mutateAsync } = useUserDetailsMutation();
+  const { data: availableItems } = useFetchAvailableItems();
+  const purchasedAnyItems =
+    availableItems?.hasPremium ||
+    (availableItems?.itemsAvailable.compliment ?? 0) > 0 ||
+    (availableItems?.itemsAvailable.superlike ?? 0) > 0 ||
+    (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0;
 
-  const onPressPause = () => {
-    mutateAsync({
+  const onPressDelete = async () => {
+    if (purchasedAnyItems) {
+      setShowPurchaseModal(true);
+    } else {
+      openDeleteModal();
+    }
+  };
+  const client = useQueryClient();
+  const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
+  const openDeleteModal = () => {
+    showDeleteAlert({
+      onCancel: () => {
+        console.log('canceled');
+      },
+      onDelete: async () => {
+        await deleteAccountFromServer('Need a break');
+      },
+    });
+  };
+
+  const onPressPause = async () => {
+    await mutateAsync({
       pauseStatus: true,
     });
     navigation.reset({
@@ -41,6 +78,17 @@ const NeedABreakScreen = ({ navigation }: Props) => {
         },
       ],
     });
+    setTimeout(() => {
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showPauseModeIntervention: true,
+          };
+        }
+      );
+    }, 1000);
   };
   return (
     <ScreenFrame>
@@ -154,12 +202,26 @@ const NeedABreakScreen = ({ navigation }: Props) => {
               icon={<ArrowIcon color={colors.cinnabarRed} />}
               label="No, delete my account"
               onPress={() => {
-                console.log('delete');
+                onPressDelete();
               }}
             />
           </View>
         </View>
       </View>
+      <Modal transparent animationType="fade" visible={showPurchaseModal}>
+        <PurchaseInfoModal
+          type={'PAUSE'}
+          onDismiss={() => {
+            setShowPurchaseModal(false);
+          }}
+          onPressButton={() => {
+            onPressPause();
+          }}
+          onPressText={() => {
+            openDeleteModal();
+          }}
+        />
+      </Modal>
     </ScreenFrame>
   );
 };

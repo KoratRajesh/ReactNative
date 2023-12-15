@@ -1,24 +1,10 @@
 import { ScreenFrame, StyledText } from '@components';
 
 import AnimatedLottieView from 'lottie-react-native';
-import { useEffect } from 'react';
+
 import { View } from 'react-native';
-import { Props } from './types';
 
-const FreshStartLoaderScreen = ({ navigation }: Props) => {
-  useEffect(() => {
-    setTimeout(() => {
-      navigation.reset({
-        index: 0,
-        routes: [
-          {
-            name: 'Home',
-          },
-        ],
-      });
-    }, 1000);
-  }, [navigation]);
-
+const FreshStartLoaderScreen = () => {
   return (
     <ScreenFrame>
       <View

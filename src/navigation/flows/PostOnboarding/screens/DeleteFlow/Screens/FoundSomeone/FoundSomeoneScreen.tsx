@@ -8,7 +8,10 @@ import {
   TopNavIconButton,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { Linking, Platform, Pressable, View } from 'react-native';
+import { useAuth, useFetchAvailableItems } from '@hooks';
+import { PurchaseInfoModal } from '@navigation/flows/Common';
+import { useState } from 'react';
+import { Linking, Modal, Platform, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { showDeleteAlert } from '../utils';
@@ -25,22 +28,39 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
     flex: 1,
   };
 
+  const { data: availableItems } = useFetchAvailableItems();
+  const [showPurchaseModal, setShowPurchaseModal] = useState(false);
+  const purchasedAnyItems =
+    availableItems?.hasPremium ||
+    (availableItems?.itemsAvailable.compliment ?? 0) > 0 ||
+    (availableItems?.itemsAvailable.superlike ?? 0) > 0 ||
+    (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0;
+
+  const onPressDelete = async () => {
+    if (purchasedAnyItems) {
+      setShowPurchaseModal(true);
+    } else {
+      openDeleteModal();
+    }
+  };
+  const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
+  const openDeleteModal = () => {
+    showDeleteAlert({
+      onCancel: () => {
+        console.log('canceled');
+      },
+      onDelete: async () => {
+        await deleteAccountFromServer('Found Someone');
+      },
+    });
+  };
+
   const onPressRate = () => {
     Linking.openURL(
       Platform.OS === 'android'
         ? 'https://play.google.com/store/apps/details?id=com.schmoozeapps.schmooze&hl=en_IN'
         : 'https://apps.apple.com/in/app/schmooze-meme-match-date/id1551217274'
     );
-  };
-  const onDeletePress = () => {
-    showDeleteAlert({
-      onCancel: () => {
-        console.log('cancel');
-      },
-      onDelete: () => {
-        console.log('delete');
-      },
-    });
   };
 
   return (
@@ -131,9 +151,20 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
               strokeWidth={2.4}
             />
           }
-          onPress={onDeletePress}
+          onPress={onPressDelete}
         />
       </View>
+      <Modal transparent animationType="fade" visible={showPurchaseModal}>
+        <PurchaseInfoModal
+          type={'Found Someone'}
+          onDismiss={() => {
+            setShowPurchaseModal(false);
+          }}
+          onPressButton={() => {
+            openDeleteModal();
+          }}
+        />
+      </Modal>
     </ScreenFrame>
   );
 };

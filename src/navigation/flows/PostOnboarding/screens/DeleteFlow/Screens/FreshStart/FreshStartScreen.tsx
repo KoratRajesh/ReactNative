@@ -9,12 +9,19 @@ import {
   TopNavIconButton,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useResetAccountMutation } from '@hooks';
-import { Alert } from 'react-native';
+import {
+  useAuth,
+  useDeleteAccountMutation,
+  useFetchAvailableItems,
+} from '@hooks';
+import { PurchaseInfoModal } from '@navigation/flows/Common';
+import { useState } from 'react';
+import { Alert, Modal } from 'react-native';
 
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { showDeleteAlert } from '../utils';
 import styles from './styles';
 import { Props } from './types';
 
@@ -22,8 +29,33 @@ const ICON_COLOR = '#6A8F00';
 
 const FreshStartScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
-  const { mutateAsync } = useResetAccountMutation({});
+  const { mutateAsync } = useDeleteAccountMutation({});
+  const { data: availableItems } = useFetchAvailableItems();
+  const [showPurchaseModal, setShowPurchaseModal] = useState(false);
+  const purchasedAnyItems =
+    availableItems?.hasPremium ||
+    (availableItems?.itemsAvailable.compliment ?? 0) > 0 ||
+    (availableItems?.itemsAvailable.superlike ?? 0) > 0 ||
+    (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0;
 
+  const onPressDelete = async () => {
+    if (purchasedAnyItems) {
+      setShowPurchaseModal(true);
+    } else {
+      openDeleteModal();
+    }
+  };
+  const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
+  const openDeleteModal = () => {
+    showDeleteAlert({
+      onCancel: () => {
+        console.log('canceled');
+      },
+      onDelete: async () => {
+        await deleteAccountFromServer('Need a break');
+      },
+    });
+  };
   const onPressReset = () => {
     Alert.alert(
       'Are you sure you want to reset',
@@ -37,7 +69,9 @@ const FreshStartScreen = ({ navigation }: Props) => {
         },
         {
           onPress: () => {
-            mutateAsync({});
+            mutateAsync({
+              event: 'RESET',
+            });
             navigation.navigate('FreshStartLoader');
           },
           text: 'Reset',
@@ -144,12 +178,23 @@ const FreshStartScreen = ({ navigation }: Props) => {
               icon={<ArrowIcon color={colors.cinnabarRed} />}
               label="No, delete my account"
               onPress={() => {
-                console.log('delete account');
+                onPressDelete();
               }}
             />
           </View>
         </View>
       </View>
+      <Modal transparent animationType="fade" visible={showPurchaseModal}>
+        <PurchaseInfoModal
+          type={'Feedback'}
+          onDismiss={() => {
+            setShowPurchaseModal(false);
+          }}
+          onPressButton={() => {
+            openDeleteModal();
+          }}
+        />
+      </Modal>
     </ScreenFrame>
   );
 };

@@ -7,7 +7,13 @@ import {
   signInToServer,
   signInWithCustomToken,
 } from './utils';
-import { deleteUser, getUserProfile, sendOtp, signOut, verifyOtp } from '@api';
+import {
+  deleteAccount,
+  getUserProfile,
+  sendOtp,
+  signOut,
+  verifyOtp,
+} from '@api';
 import { primitiveStorage, StorageKeys } from '@storage';
 import crashlytics from '@react-native-firebase/crashlytics';
 import { Auth } from './types';
@@ -359,7 +365,12 @@ const useAuth = create<Auth>((set, get) => ({
     if (auth().currentUser) {
       await GoogleSignin.signOut();
       await auth().signOut();
-      await deleteUser({ authToken: token, reason, moreText });
+      await deleteAccount({
+        authToken: token,
+        reason,
+        event: 'SOFT_DELETE',
+        reasonMoreText: moreText,
+      });
       primitiveStorage.clearAll();
       set({ token: null, meta: { isOnboardingComplete: null } });
       queryClient.clear();
