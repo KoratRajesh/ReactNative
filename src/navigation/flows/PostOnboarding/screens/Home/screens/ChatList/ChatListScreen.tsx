@@ -14,6 +14,7 @@ import {
   Show,
   OutlinedText,
   BaseButton,
+  StyledText,
 } from '@components';
 
 import styles from './styles';
@@ -219,15 +220,28 @@ const ChatListScreen = ({ navigation, route }: Props) => {
               style={{
                 position: 'absolute',
                 backgroundColor: colors.cinnabarRed,
-                borderWidth: 1.2,
+                borderWidth: 1.8,
                 borderColor: colors.white,
-                height: dimensions[3],
-                width: dimensions[3],
+                height: dimensions[3.5] + 3.6,
+                width: dimensions[3.5] + 3.6,
                 borderRadius: borderRadii['full'],
-                top: -dimensions[1],
-                right: dimensions[1],
+                top: -dimensions[2],
+                right: dimensions[0],
+                alignContent: 'center',
+                justifyContent: 'center',
+                alignItems: 'center',
               }}
-            />
+            >
+              <StyledText
+                variant="c2-m"
+                style={{
+                  alignSelf: 'center',
+                  color: colors.white,
+                }}
+              >
+                1
+              </StyledText>
+            </View>
           </Show>
         </View>
       </View>

@@ -50,8 +50,8 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
     increaseProgress(1);
     await mutateAsync({
       firstName: name,
-
       isNameHidden: nameFieldRef.current?.isCheckboxSelected,
+      onboardingStatus: 'NAME',
     });
 
     //TODO add conditional onboarding based on invite flow

@@ -67,6 +67,7 @@ const ProfessionScreen = ({ navigation }: Props) => {
     await mutateAsync({
       occupationalStatus: selectedProfession.toLowerCase(),
       ...basicDetails,
+      onboardingStatus: 'OCCUPATION',
     });
 
     navigation.navigate('PhotoUpload', {

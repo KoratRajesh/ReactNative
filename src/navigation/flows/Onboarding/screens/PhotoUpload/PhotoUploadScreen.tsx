@@ -40,6 +40,7 @@ import {
   useFetchInitData,
   InstagramMediaItem,
   useUserDetailsQuery,
+  useUserDetailsMutation,
 } from '@hooks';
 
 import { useSelectedGalleryPhotos } from './hooks';
@@ -58,6 +59,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const queryClient = useQueryClient();
   const { top } = useSafeAreaInsets();
   const { mutateAsync, isLoading } = useUserMediaMutation({});
+  const { mutateAsync: userMutation } = useUserDetailsMutation({});
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
   const { data: configData } = useFetchInitData({});
@@ -501,6 +503,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
           profilePic: profileImage,
         });
       }
+      userMutation({ onboardingStatus: 'PROFILE_PHOTOS' });
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingPictures,
         eventName: 'Pictures Continue Button',

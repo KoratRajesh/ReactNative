@@ -74,7 +74,10 @@ const Form = ({ onSubmit }: Props) => {
       selectedSeeds.forEach((seed) => {
         parsedSelectedSeeds.push(seed);
       });
-      mutate({ memeSeedItems: parsedSelectedSeeds }, { onSuccess: onSubmit });
+      mutate(
+        { memeSeedItems: parsedSelectedSeeds, onboardingStatus: 'MEMEVIBE' },
+        { onSuccess: onSubmit }
+      );
     }
   };
 
