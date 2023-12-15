@@ -29,7 +29,14 @@ const PercentageContainer = ({
 
   return (
     <View
-      style={[styles.wrapper, { borderColor: assetMap[variant].borderColor }]}
+      style={[
+        styles.wrapper,
+        { borderColor: assetMap[variant].borderColor },
+        {
+          backgroundColor:
+            variant == 'blue' ? colors.paleBlue : colors.transparent,
+        },
+      ]}
     >
       <FastImage
         resizeMode="cover"

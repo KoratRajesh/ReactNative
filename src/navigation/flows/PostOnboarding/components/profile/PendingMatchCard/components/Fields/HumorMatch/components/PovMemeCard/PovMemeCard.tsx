@@ -201,9 +201,17 @@ export const CommonInsightsFooter = ({
     select: (data) => data.userMedia,
   });
   const profilePicture = userMedia?.[0]?.photoUrl ?? '';
+  const backgroundColor =
+    variant == 'blue' ? colors.paleBlue : colors.darkGreen;
 
   return (
-    <View style={[styles.footer, variant == 'blue' ? extraBorderStyles : null]}>
+    <View
+      style={[
+        styles.footer,
+        variant == 'blue' ? extraBorderStyles : null,
+        { backgroundColor },
+      ]}
+    >
       <LinearGradient colors={['#102E42', '#000000']} style={styles.insights}>
         <View style={styles.innerInsights}>
           <FastImage

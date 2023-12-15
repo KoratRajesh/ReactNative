@@ -91,6 +91,7 @@ const HumorMatchCard = ({
   const [showVideo, setShowVideo] = useState(false);
 
   const [showContent, setShowContent] = useState(true);
+  console.log(listToRender[1].cardType, 'listToRender');
 
   //TODO add recycling key
   const updatePlaybackProgress = useCallback(() => {
@@ -140,42 +141,25 @@ const HumorMatchCard = ({
         screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
       },
     });
-    openModal(index - 1);
+    openModal(version == 0 ? index - 1 : index);
   };
   const renderItem = ({ item, index }) => {
-    return (
-      <View style={{ flex: 1 }}>
-        {index == 0 ? (
-          <Show
-            when={version == 2}
-            fallback={
-              <OldFirstCard
-                humorScore={humorScore}
-                matchName={matchName}
-                matchProfilePhoto={matchProfilePhoto}
-                opacityValue={opacityValue}
-                showContent={showContent}
-                showRive={showRive}
-                showTapLottie={showTapLottie}
-                showVideo={showVideo}
-                variant={variant}
-                onPressNext={() => onPressNext(index)}
-                onPressPrev={onPressPrev}
-              />
-            }
-          >
-            <FirstCard
-              cardDetails={item.cardDetails}
-              opacityValue={opacityValue}
-              showContent={showContent}
-              showRive={showRive}
-              showVideo={showVideo}
-              variant={variant}
-              version={version}
-              onPressNext={() => onPressNext(0)}
-              onPressPrev={onPressPrev}
-            />
-          </Show>
+    const renderCard = () => {
+      if (version === 0) {
+        return index === 0 ? (
+          <OldFirstCard
+            humorScore={humorScore}
+            matchName={matchName}
+            matchProfilePhoto={matchProfilePhoto}
+            opacityValue={opacityValue}
+            showContent={showContent}
+            showRive={showRive}
+            showTapLottie={showTapLottie}
+            showVideo={showVideo}
+            variant={variant}
+            onPressNext={() => onPressNext(index)}
+            onPressPrev={onPressPrev}
+          />
         ) : (
           <PovMemeCard
             matchProfilePhoto={matchProfilePhoto}
@@ -186,15 +170,47 @@ const HumorMatchCard = ({
             onPressNext={() => onPressNext(index)}
             onPressPrev={onPressPrev}
           />
-        )}
-      </View>
-    );
+        );
+      } else if (version === 2) {
+        return item.cardType === 'compatible_tags' ? (
+          <FirstCard
+            cardDetails={item.cardDetails}
+            opacityValue={opacityValue}
+            showContent={showContent}
+            showRive={showRive}
+            showVideo={showVideo}
+            variant={variant}
+            version={version}
+            onPressNext={() => onPressNext(index)}
+            onPressPrev={onPressPrev}
+          />
+        ) : (
+          <PovMemeCard
+            matchProfilePhoto={matchProfilePhoto}
+            povItem={item}
+            showModal={() => showModal(index)}
+            variant={variant}
+            version={version}
+            onPressNext={() => onPressNext(index)}
+            onPressPrev={onPressPrev}
+          />
+        );
+      }
+
+      // Handle other versions if needed
+
+      return null; // Default case or handle other versions
+    };
+
+    const itemToRender = renderCard();
+
+    return <View style={{ flex: 1 }}>{itemToRender}</View>;
   };
 
   return (
     <>
       <View>
-        <Show when={version == 2}>
+        <Show when={version == 2 && screen !== 'chat'}>
           <PercentageContainer
             humorScore={humorScore}
             matchProfilePhoto={matchProfilePhoto}
@@ -225,10 +241,12 @@ const HumorMatchCard = ({
         </Show>
       </View>
       <ImageListModal
-        imageList={listToRender.slice(1).map((p) => p.contentUrl)}
         isVisible={isModalOpen}
         title={''}
         visibleTileIndex={initialVisibleIndex}
+        imageList={listToRender
+          .filter((p) => p.contentUrl.length > 0)
+          .map((p) => p.contentUrl)}
         onClose={closeModal}
       />
     </>
