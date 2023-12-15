@@ -73,6 +73,13 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
     marginTop: dimensions[6.5],
   },
+  predictionTooltip: {
+    bottom: 57,
+    height: 25,
+    left: 16,
+    position: 'absolute',
+    width: 120,
+  },
   previousButton: {
     aspectRatio: 1 / 5,
     height: '100%',

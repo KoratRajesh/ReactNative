@@ -144,7 +144,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
     >
       <ScreenFrame screenName="Onboarding" shouldCloseKeyboard={false}>
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
-          <ProfileProgressBar />
+          <ProfileProgressBar progress={3} />
           <View style={styles.metaText}>
             <StyledText variant="h3">🎂 When is your birthday</StyledText>
             <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">

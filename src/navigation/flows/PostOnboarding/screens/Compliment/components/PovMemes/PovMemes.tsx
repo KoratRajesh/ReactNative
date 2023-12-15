@@ -1,12 +1,30 @@
-import { Animated, Dimensions, Platform, View, ViewToken } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import Compliment from '../Compliment';
-import { PovMemes, Props } from './types';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import {
+  Animated,
+  Dimensions,
+  Platform,
+  Pressable,
+  View,
+  StyleSheet,
+  Image,
+} from 'react-native';
+import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 import { FlatList } from 'react-native-gesture-handler';
+import { ResizeMode } from 'expo-av';
+
+import { MuteIcon, Show, UnMuteIcon, VideoContent } from '@components';
+import { colors, dimensions } from '@foundation';
+import { useVideoPlayQuery } from '@hooks';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+
+import Compliment from '../Compliment';
+import { Props } from './types';
 import styles from './styles';
 import { ComplimentContext } from '../../ComplimentScreen';
+import { IPov } from '@api/v3/matches/types';
 
 const { width } = Dimensions.get('window');
 
@@ -17,8 +35,55 @@ const gap = gutter;
 
 const Memes = ({ povMemes, reactToMatch }: Props) => {
   const { index } = useContext(ComplimentContext);
+  const [visibleItems, setVisibleItems] = useState<IPov[]>([]);
   const flatlistRef = useRef<FlatList>(null);
-  const [visibleItems, setVisibleItems] = useState<PovMemes[]>([]);
+  const { data: isMuted } = useVideoPlayQuery({
+    select: (data) => data.isMuted,
+  });
+  const queryClient = useQueryClient();
+  const opacityAnimation = useRef(new Animated.Value(0)).current;
+  const viewabilityConfig = useRef({
+    minimumViewTime: 100,
+    itemVisiblePercentThreshold: '70%',
+  }).current;
+
+  const toggleMute = useCallback(
+    (isVideo: boolean) => {
+      if (!isVideo) return;
+      setTimeout(() => {
+        Animated.timing(opacityAnimation, {
+          toValue: 1,
+          duration: 100,
+          useNativeDriver: true,
+        }).start(() => {
+          setTimeout(() => {
+            Animated.timing(opacityAnimation, {
+              toValue: 0,
+              duration: 500,
+              useNativeDriver: true,
+            }).start();
+          }, 1000);
+        });
+      }, 0);
+      queryClient.setQueryData(
+        QueryKeyGenerator.MemeVideoPlay(),
+        (prev: VideoPlayQueryData) => {
+          return { ...prev, isMuted: !prev.isMuted };
+        }
+      );
+    },
+    [opacityAnimation, queryClient]
+  );
+
+  const onViewableItemsChanged = useCallback(({ viewableItems }) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setVisibleItems(viewableItems.map(({ item }) => item)); // ideally only the data that is required should be stored in the state and not the whole object
+  }, []);
+
+  useEffect(() => {
+    setVisibleItems(povMemes.map((meme) => meme));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const onPressSend = (message: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -32,25 +97,6 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
       section: 'POV_MEMES',
     });
   };
-  const viewabilityConfig = useRef({
-    minimumViewTime: 100,
-    itemVisiblePercentThreshold: '70%',
-  }).current;
-
-  const onViewableItemsChanged = useCallback(
-    ({ viewableItems }: { viewableItems: ViewToken[] }) => {
-      if (viewableItems.length > 0) {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        setVisibleItems(viewableItems.map(({ item }) => item));
-      }
-    },
-    []
-  );
-
-  useEffect(() => {
-    setVisibleItems(povMemes.map((artist) => artist));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   useEffect(() => {
     if (index > 0) {
@@ -63,18 +109,71 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
     }
   }, [index]);
 
-  const renderTile = ({ item }) => (
-    <View style={styles.item}>
-      <FastImage
-        source={{ uri: item.contentUrl }}
-        style={{
-          width: itemWidth,
-          aspectRatio: 1,
-          borderRadius: 12,
-        }}
-      />
-    </View>
-  );
+  const renderTile = ({ item, index: i }) => {
+    const isVideo = item.contentType === 'video';
+    const shouldPlay =
+      povMemes.length > 0 && visibleItems.length > 0
+        ? povMemes[i].contentUrl === visibleItems[0].contentUrl
+        : false;
+    return (
+      <Pressable style={styles.item} onPress={() => toggleMute(isVideo)}>
+        <Image
+          blurRadius={75}
+          resizeMode="cover"
+          source={{ uri: item.contentUrl.replace('.mp4', '.webp') }}
+          style={{ ...StyleSheet.absoluteFillObject, ...styles.item }}
+        />
+        <Show
+          when={isVideo}
+          fallback={
+            <FastImage
+              resizeMode="contain"
+              source={{ uri: item.contentUrl }}
+              style={styles.imageTile}
+            />
+          }
+        >
+          <>
+            <Animated.View
+              style={[
+                styles.pressablePlay,
+                {
+                  opacity: opacityAnimation,
+                  left: itemWidth / 2 - dimensions[11] * 0.4,
+                  top: '37.5%',
+                },
+              ]}
+            >
+              <Show
+                when={!isMuted}
+                fallback={
+                  <UnMuteIcon
+                    color={colors.white}
+                    fillColor={colors.white}
+                    size={dimensions[6]}
+                  />
+                }
+              >
+                <MuteIcon
+                  color={colors.white}
+                  fillColor={colors.white}
+                  size={dimensions[6]}
+                />
+              </Show>
+            </Animated.View>
+            <VideoContent
+              isLooping
+              isMuted={isMuted}
+              resizeMode={ResizeMode.CONTAIN}
+              shouldPlay={shouldPlay}
+              source={{ uri: item.contentUrl }}
+              style={styles.imageTile}
+            />
+          </>
+        </Show>
+      </Pressable>
+    );
+  };
 
   return (
     <View style={{ gap: 12 }}>

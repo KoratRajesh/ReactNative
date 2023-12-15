@@ -60,7 +60,6 @@ const writeChatroomsToDb = async ({
             continue;
           }
           const updatedChatroom = chatroom.prepareUpdate(() => {
-            console.log('updating');
             chatroom.chatroom = JSON.stringify(room);
             chatroom.lastMessageTime =
               room.lastMessageDetails?.createdAt ?? null;

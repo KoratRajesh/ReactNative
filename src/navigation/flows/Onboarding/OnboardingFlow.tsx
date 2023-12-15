@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
@@ -32,24 +32,37 @@ import { useProfileProgress } from './hooks';
 
 import navigatorOptions from '../navigatorOptions';
 
-import { OnboardingFlowStackParamList, Props } from './types';
+import { NavigationProp, OnboardingFlowStackParamList, Props } from './types';
 import { ToastProvider } from '@providers';
 import { Toast } from '@components';
-import { useFetchInitData } from '@hooks';
+import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager } from '@managers';
 import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
 import { UserInfoStorageKeys, primitiveStorage } from '@storage';
+import { Linking } from 'react-native';
+import { progressMap } from './hooks/progressMap';
+import { CommonActions, useNavigation } from '@react-navigation/native';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
 
 const OnboardingFlow = ({ onComplete }: Props) => {
+  const navigation = useNavigation<NavigationProp>();
+  const [isReady, setIsReady] = useState(false);
   const initializeProgress = useProfileProgress((state) => state.initialize);
   const { data: isMovieTvMusicEnabledInOnboarding } = useFetchInitData({
     select: (data) => data.isMovieTvMusicEnabledInOnboarding,
   });
   useFetchInitData();
+
+  const { data: incognitoStatus } = useUserDetailsQuery({
+    select: (data) => data.incognitoStatus,
+  });
+
+  const increaseProgress = useProfileProgress(
+    (progress) => progress.increaseProgress
+  );
   AnalyticsManager.startRecording();
   useEffect(() => {
     const stepsCount = isMovieTvMusicEnabledInOnboarding ? 11 : 9;
@@ -57,6 +70,47 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     // TODO: Initialize current step based on the data previously filled by user.
     initializeProgress(0, stepsCount);
   }, [initializeProgress, isMovieTvMusicEnabledInOnboarding]);
+
+  useEffect(() => {
+    const restoreState = async () => {
+      try {
+        const initialUrl = await Linking.getInitialURL();
+
+        if (initialUrl == null) {
+          // Only restore state if there's no deep link
+          const savedStateString = primitiveStorage.getString(
+            UserInfoStorageKeys.OnboardingNavState
+          );
+          const state = savedStateString
+            ? JSON.parse(savedStateString)
+            : undefined;
+
+          if (state !== undefined) {
+            const lastRouteName =
+              state.state.routes[state.state.routes.length - 1].name;
+            increaseProgress(progressMap[lastRouteName] ?? 0);
+
+            if (
+              lastRouteName === 'AlbumPicker' ||
+              lastRouteName === 'MediaPicker'
+            ) {
+              navigation.navigate('PhotoUpload', {
+                incognitoStatus: incognitoStatus ?? false,
+              });
+            } else {
+              navigation.dispatch(CommonActions.reset(state.state));
+            }
+          }
+        }
+      } finally {
+        setIsReady(true);
+      }
+    };
+
+    if (!isReady) {
+      restoreState();
+    }
+  }, [incognitoStatus, increaseProgress, isReady, navigation]);
 
   // While adding new screens, arrange according to the UX flow
   return (

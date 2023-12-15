@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 
@@ -15,7 +16,6 @@ import { colors, gridSystem } from '@foundation';
 
 import type { Props } from './types';
 import { useDatabase, useQueryClient } from '@providers';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { Q } from '@nozbe/watermelondb';
 import { Message as DBMessage } from '@db';
 

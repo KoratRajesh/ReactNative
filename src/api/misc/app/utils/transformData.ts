@@ -7,6 +7,8 @@ const transformInitData = (rawData: Init_Raw) => {
     msUploadSources: {
       poseVerification: rawData.ms_upload_sources.pose_verification,
     },
+    excludeComplimentOnPovCardTypes:
+      rawData.exclude_compliment_on_pov_card_types ?? [],
     faqList: rawData.faq_list,
     drinkingHabitChoices: rawData.drinking_habit_choices,
     smokingHabitChoices: rawData.smoking_habit_choices,

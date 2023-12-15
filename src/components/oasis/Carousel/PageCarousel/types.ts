@@ -11,4 +11,5 @@ export interface Props extends AccessibilityProps {
   scrollOffset?: SharedValue<number>;
   testID?: string;
   width: number;
+  onActiveBulletIndexChange?: (index: number) => void;
 }

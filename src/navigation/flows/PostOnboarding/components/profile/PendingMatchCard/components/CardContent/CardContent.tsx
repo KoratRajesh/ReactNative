@@ -31,7 +31,6 @@ const getHasData = (field?: string | Array<unknown>) => {
 const dummyHandlePress = (section) => console.log(section);
 export const ComplimentSectionContext =
   createContext<(section: SectionType) => void>(dummyHandlePress);
-
 const CardContent = ({
   data,
   variant,
@@ -127,6 +126,7 @@ const CardContent = ({
               setShowRive={setShowRive}
               showRive={showRive}
               variant={variant}
+              version={matchCompatibility.version}
               onSnapToItem={(i) => setIndexToCompliment(i - 1)}
             />
           </PaddedWrapper>

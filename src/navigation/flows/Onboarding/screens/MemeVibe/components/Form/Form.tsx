@@ -86,7 +86,7 @@ const Form = ({ onSubmit }: Props) => {
   return (
     <View style={styles.wrapper}>
       <View style={styles.headerWrapper}>
-        <ProfileProgressBar />
+        <ProfileProgressBar progress={9} />
 
         <View style={styles.header}>
           <StyledText variant="h3">😆 Pick your meme vibe</StyledText>

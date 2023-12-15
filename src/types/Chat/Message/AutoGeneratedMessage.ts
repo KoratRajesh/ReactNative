@@ -31,10 +31,26 @@ interface MatchCompatibilityMessage extends MessageBase {
     matchCompatibilityCard: {
       pov: {
         type: string;
-        prompt: string;
-        contentUrl: string;
         postId: number;
+        contentUrl: string;
+        prompt: string;
+        cardType: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
+        contentType: 'image' | 'video';
+        cardDetails: {
+          compatibleTags?: {
+            tags: string[];
+            header: string;
+          };
+          commonInsights?: {
+            prompt: string;
+          };
+          schmoozePredicts?: {
+            prompt: string;
+            promptHeader: string;
+          };
+        };
       }[];
+      version: number;
       humorMatchPercentage: string;
     };
   };

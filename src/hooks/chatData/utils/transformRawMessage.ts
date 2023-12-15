@@ -176,14 +176,26 @@ const transformRawMessage = ({
         type: 'matchCompatibility',
         meta: {
           matchCompatibilityCard: {
+            pov: rawMessage.meta.match_compatibility_card.pov.map((raw) => ({
+              cardDetails: {
+                commonInsights: raw.card_details.common_insights,
+                compatibleTags: raw.card_details.compatible_tags,
+                schmoozePredicts: {
+                  promptHeader:
+                    raw.card_details.schmooze_predicts?.prompt_header ?? '',
+                  prompt: raw.card_details.schmooze_predicts?.prompt ?? '',
+                },
+              },
+              cardType: raw.card_type,
+              contentType: raw.content_type ?? 'image',
+              contentUrl: raw.content_url,
+              postId: raw.post_id,
+              prompt: raw.prompt,
+              type: raw.type,
+            })),
+            version: rawMessage.meta.match_compatibility_card.version ?? 0,
             humorMatchPercentage:
               rawMessage.meta.match_compatibility_card.humor_match_percentage,
-            pov: rawMessage.meta.match_compatibility_card.pov.map((pov) => ({
-              contentUrl: pov.content_url,
-              postId: pov.post_id,
-              prompt: pov.prompt,
-              type: pov.type,
-            })),
           },
         },
       };

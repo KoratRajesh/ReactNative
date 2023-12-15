@@ -1,6 +1,7 @@
 import { Children, isValidElement, useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import Animated, {
+  runOnJS,
   useAnimatedScrollHandler,
   useDerivedValue,
   useSharedValue,
@@ -26,6 +27,7 @@ const PageCarousel = ({
   // gap = dimensions[5],
   initialScrollIndex = 0,
   keyExtractor = (index) => index,
+  onActiveBulletIndexChange,
   ...props
 }: Props) => {
   /**
@@ -52,7 +54,8 @@ const PageCarousel = ({
   }, [initialScrollIndex, width, listRef]);
 
   const activeBulletIndex = useDerivedValue(() => {
-    return Math.round(internalScrollOffset.value / width);
+    const index = Math.round(internalScrollOffset.value / width);
+    return index;
   });
 
   let bulletCount = 0;
@@ -65,13 +68,7 @@ const PageCarousel = ({
        * each card.
        */
       return (
-        <View
-          key={keyExtractor(index)}
-          style={{
-            // paddingHorizontal: gap / 2,
-            width,
-          }}
-        >
+        <View key={keyExtractor(index)} style={{ width }}>
           {child}
         </View>
       );
@@ -83,6 +80,8 @@ const PageCarousel = ({
   const isBulletsBarVisible = bulletCount > 1;
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: ({ contentOffset }) => {
+      if (onActiveBulletIndexChange && contentOffset.x % width == 0)
+        runOnJS(onActiveBulletIndexChange)(Math.floor(contentOffset.x / width));
       internalScrollOffset.value = contentOffset.x;
       if (scrollOffset) {
         scrollOffset.value = contentOffset.x;
