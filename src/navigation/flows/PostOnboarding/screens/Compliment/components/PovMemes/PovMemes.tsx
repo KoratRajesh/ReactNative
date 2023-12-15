@@ -46,7 +46,6 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
     minimumViewTime: 100,
     itemVisiblePercentThreshold: '70%',
   }).current;
-  console.log(visibleItems);
 
   const toggleMute = useCallback(
     (isVideo: boolean) => {
@@ -112,7 +111,6 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
 
   const renderTile = ({ item, index: i }) => {
     const isVideo = item.contentType === 'video';
-    console.log({ item });
     const shouldPlay =
       povMemes.length > 0 && visibleItems.length > 0
         ? povMemes[i].contentUrl === visibleItems[0].contentUrl
