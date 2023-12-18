@@ -5,6 +5,7 @@ import {
   Modal,
   Pressable,
   View,
+  Image,
 } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
@@ -25,7 +26,6 @@ import { colors, dimensions } from '@foundation';
 import type { Props } from './types';
 import { ResizeMode, Video } from 'expo-av';
 import { useMemo, useRef, useState } from 'react';
-import { Image } from 'react-native';
 import { useVideoPlayQuery } from '@hooks';
 import { QueryKeyGenerator } from '@utils';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
@@ -62,6 +62,7 @@ const ImageListModal = ({
         <View style={styles.carouselWrapper}>
           <PageCarousel
             bulletColor={colors.white}
+            bulletCount={imageList.length}
             initialScrollIndex={visibleTileIndex}
             width={carouselWidth}
             onActiveBulletIndexChange={(index) => setCurrentIndex(index)}
@@ -72,7 +73,7 @@ const ImageListModal = ({
                   key={contentUrl}
                   contentUrl={contentUrl}
                   playVideo={currentIndex == index}
-                  type={type}
+                  type={type as string}
                 />
               );
             })}
@@ -85,7 +86,15 @@ const ImageListModal = ({
 
 export default ImageListModal;
 
-const RenderItem = ({ contentUrl, type, playVideo: shouldPlay }) => {
+const RenderItem = ({
+  contentUrl,
+  type,
+  playVideo: shouldPlay,
+}: {
+  contentUrl: string;
+  type: string;
+  playVideo: boolean;
+}) => {
   const [loading, setLoading] = useState(false);
 
   const playValueHolder = useMemo(() => new Animated.Value(0), []);
@@ -157,24 +166,22 @@ const RenderItem = ({ contentUrl, type, playVideo: shouldPlay }) => {
           />
         </View>
       </Show>
+      <Show when={type !== 'image/gif'}>
+        <Image
+          blurRadius={75}
+          resizeMode="cover"
+          source={{ uri: contentUrl.replace('mp4', 'webp') }}
+          style={styles.tileCover}
+        />
+      </Show>
       <Show
         when={contentType === 'video'}
         fallback={
-          <>
-            <Show when={type !== 'image/gif'}>
-              <Image
-                blurRadius={75}
-                resizeMode="cover"
-                source={{ uri: contentUrl }}
-                style={styles.tileCover}
-              />
-            </Show>
-            <FastImage
-              resizeMode="contain"
-              source={{ uri: contentUrl }}
-              style={styles.tileImage}
-            />
-          </>
+          <FastImage
+            resizeMode="contain"
+            source={{ uri: contentUrl }}
+            style={styles.tileImage}
+          />
         }
       >
         <Pressable style={{ flex: 1 }} onPress={handleOnPress}>
@@ -194,9 +201,7 @@ const RenderItem = ({ contentUrl, type, playVideo: shouldPlay }) => {
           >
             <FastImage
               source={require('@images/UGCFlow/MemePreview.webp')}
-              style={{
-                flex: 1,
-              }}
+              style={{ flex: 1 }}
             />
           </AnimatedPressable>
         </Pressable>
