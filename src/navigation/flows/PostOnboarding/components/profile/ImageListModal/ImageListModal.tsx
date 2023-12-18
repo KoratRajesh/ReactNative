@@ -26,6 +26,11 @@ import type { Props } from './types';
 import { ResizeMode, Video } from 'expo-av';
 import { useMemo, useRef, useState } from 'react';
 import { Image } from 'react-native';
+import { useVideoPlayQuery } from '@hooks';
+import { QueryKeyGenerator } from '@utils';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { useQueryClient } from '@providers';
+import AnimatedLottieView from 'lottie-react-native';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 
@@ -81,13 +86,26 @@ const ImageListModal = ({
 export default ImageListModal;
 
 const RenderItem = ({ contentUrl, type, playVideo: shouldPlay }) => {
+  const [loading, setLoading] = useState(false);
+
   const playValueHolder = useMemo(() => new Animated.Value(0), []);
 
   const videoRef = useRef<Video>(null);
+  const queryClient = useQueryClient();
   const contentType = contentUrl.slice(-4) === '.mp4' ? 'video' : 'image';
-
+  const { data: isMuted } = useVideoPlayQuery({
+    select: (data) => data.isMuted,
+  });
   const [isPlaying, setIsPlaying] = useState(true);
-  const [isMuted, setIsMuted] = useState(false);
+
+  const toggleMute = () => {
+    queryClient.setQueryData(
+      QueryKeyGenerator.MemeVideoPlay(),
+      (prev: VideoPlayQueryData) => {
+        return { ...prev, isMuted: !prev.isMuted };
+      }
+    );
+  };
 
   const handleOnPress = () => {
     if (isPlaying) {
@@ -129,6 +147,16 @@ const RenderItem = ({ contentUrl, type, playVideo: shouldPlay }) => {
 
   return (
     <Pressable style={styles.tileWrapper} onPress={() => console.log('popop')}>
+      <Show when={loading}>
+        <View style={styles.loaderWrapper}>
+          <AnimatedLottieView
+            autoPlay
+            loop
+            source={require('@lottie/common/loader.json')}
+            style={styles.lottie}
+          />
+        </View>
+      </Show>
       <Show
         when={contentType === 'video'}
         fallback={
@@ -157,6 +185,8 @@ const RenderItem = ({ contentUrl, type, playVideo: shouldPlay }) => {
             resizeMode={ResizeMode.COVER}
             shouldPlay={shouldPlay}
             source={{ uri: contentUrl }}
+            onLoad={() => setLoading(false)}
+            onLoadStart={() => setLoading(true)}
           />
           <AnimatedPressable
             style={[styles.pressablePlay, { opacity: playValueHolder }]}
@@ -182,7 +212,7 @@ const RenderItem = ({ contentUrl, type, playVideo: shouldPlay }) => {
                 <MuteIcon color={colors.steelBlue} size={dimensions[4]} />
               )
             }
-            onPress={() => setIsMuted((state) => !state)}
+            onPress={toggleMute}
           />
         </View>
       ) : null}

@@ -1,4 +1,4 @@
-import { ReactNode, useCallback } from 'react';
+import { ReactNode, useCallback, useState } from 'react';
 import { Pressable, View, ViewStyle, StyleSheet, Image } from 'react-native';
 
 import { LinearGradient } from 'expo-linear-gradient';
@@ -18,6 +18,7 @@ import type { IPovCardDetails } from '@api/v3/matches/types';
 
 import styles from './styles';
 import type { Props } from './types';
+import AnimatedLottieView from 'lottie-react-native';
 
 const extraBorderStyles: ViewStyle = {
   borderBottomLeftRadius: 12,
@@ -36,6 +37,7 @@ const MemeCard = ({
   povItem,
 }: Props) => {
   const isVideo = povItem.contentType === 'video';
+  const [loading, setLoading] = useState(false);
   const { data: isMuted } = useVideoPlayQuery({
     select: (data) => data.isMuted,
   });
@@ -93,6 +95,16 @@ const MemeCard = ({
             onPress={showModal}
           />
         </View>
+        <Show when={loading}>
+          <View style={styles.loaderWrapper}>
+            <AnimatedLottieView
+              autoPlay
+              loop
+              source={require('@lottie/common/loader.json')}
+              style={styles.lottie}
+            />
+          </View>
+        </Show>
         <Image
           blurRadius={75}
           resizeMode="cover"
@@ -129,6 +141,8 @@ const MemeCard = ({
               shouldPlay={false}
               source={{ uri: povItem.contentUrl }}
               style={styles.povMeme}
+              onLoad={() => setLoading(false)}
+              onLoadStart={() => setLoading(true)}
             />
           </>
         </Show>
