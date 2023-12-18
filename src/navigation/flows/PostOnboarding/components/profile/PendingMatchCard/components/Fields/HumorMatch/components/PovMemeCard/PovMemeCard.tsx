@@ -1,5 +1,5 @@
 import { ReactNode, useCallback, useState } from 'react';
-import { Pressable, View, ViewStyle, StyleSheet, Image } from 'react-native';
+import { Pressable, View, ViewStyle, StyleSheet } from 'react-native';
 
 import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from 'react-native-fast-image';
@@ -19,6 +19,7 @@ import type { IPovCardDetails } from '@api/v3/matches/types';
 import styles from './styles';
 import type { Props } from './types';
 import AnimatedLottieView from 'lottie-react-native';
+import { Blurhash } from 'react-native-blurhash';
 
 const extraBorderStyles: ViewStyle = {
   borderBottomLeftRadius: 12,
@@ -105,11 +106,9 @@ const MemeCard = ({
             />
           </View>
         </Show>
-        <Image
-          blurRadius={75}
-          resizeMode="cover"
-          source={{ uri: povItem.contentUrl.replace('.mp4', '.webp') }}
-          style={styles.gradient}
+        <Blurhash
+          blurhash={povItem.contentBlurhash}
+          style={StyleSheet.absoluteFillObject}
         />
         {/* Add video here */}
         <Show

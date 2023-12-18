@@ -33,6 +33,7 @@ interface MatchCompatibilityMessage extends MessageBase {
         type: string;
         postId: number;
         contentUrl: string;
+        contentBlurhash: string;
         prompt: string;
         cardType: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
         contentType: 'image' | 'video';

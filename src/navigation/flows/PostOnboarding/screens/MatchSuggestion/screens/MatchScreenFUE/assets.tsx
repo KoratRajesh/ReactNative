@@ -14,7 +14,7 @@ export const assetMapping = [
     lottie: require('@lottie/match-fue/match-fue-one.json'),
     title: (
       <StyledText style={styles.text} variant="h3">
-        First profile based on meme-taste
+        You get profiles based on meme-taste
       </StyledText>
     ),
   },
