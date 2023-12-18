@@ -152,6 +152,7 @@ interface MatchCompatibilityMessageRaw extends MessageBaseRaw {
         type: string;
         post_id: number;
         content_url: string;
+        content_blurhash: string;
         prompt: string;
         card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
         content_type: 'image' | 'video';

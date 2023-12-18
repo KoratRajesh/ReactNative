@@ -19,7 +19,6 @@ const styles = StyleSheet.create({
   image: { aspectRatio: 3 / 4, borderRadius: dimensions[5] },
   imageFallback: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.darkBlueExtraLight,
   },
   supervibeSheet: {
     alignItems: 'center',

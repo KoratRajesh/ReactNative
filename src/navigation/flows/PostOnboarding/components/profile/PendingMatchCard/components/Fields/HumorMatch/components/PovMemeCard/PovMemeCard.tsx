@@ -1,5 +1,5 @@
-import { ReactNode, useCallback } from 'react';
-import { Pressable, View, ViewStyle, StyleSheet, Image } from 'react-native';
+import { ReactNode, useCallback, useState } from 'react';
+import { Pressable, View, ViewStyle, StyleSheet } from 'react-native';
 
 import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from 'react-native-fast-image';
@@ -18,6 +18,8 @@ import type { IPovCardDetails } from '@api/v3/matches/types';
 
 import styles from './styles';
 import type { Props } from './types';
+import AnimatedLottieView from 'lottie-react-native';
+import { Blurhash } from 'react-native-blurhash';
 
 const extraBorderStyles: ViewStyle = {
   borderBottomLeftRadius: 12,
@@ -36,6 +38,7 @@ const MemeCard = ({
   povItem,
 }: Props) => {
   const isVideo = povItem.contentType === 'video';
+  const [loading, setLoading] = useState(false);
   const { data: isMuted } = useVideoPlayQuery({
     select: (data) => data.isMuted,
   });
@@ -93,11 +96,19 @@ const MemeCard = ({
             onPress={showModal}
           />
         </View>
-        <Image
-          blurRadius={75}
-          resizeMode="cover"
-          source={{ uri: povItem.contentUrl.replace('.mp4', '.webp') }}
-          style={styles.gradient}
+        <Show when={loading}>
+          <View style={styles.loaderWrapper}>
+            <AnimatedLottieView
+              autoPlay
+              loop
+              source={require('@lottie/common/loader.json')}
+              style={styles.lottie}
+            />
+          </View>
+        </Show>
+        <Blurhash
+          blurhash={povItem.contentBlurhash}
+          style={StyleSheet.absoluteFillObject}
         />
         {/* Add video here */}
         <Show
@@ -129,6 +140,8 @@ const MemeCard = ({
               shouldPlay={false}
               source={{ uri: povItem.contentUrl }}
               style={styles.povMeme}
+              onLoad={() => setLoading(false)}
+              onLoadStart={() => setLoading(true)}
             />
           </>
         </Show>

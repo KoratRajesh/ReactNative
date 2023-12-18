@@ -9,6 +9,18 @@ const styles = StyleSheet.create({
     aspectRatio: 4 / 5,
     width: '100%',
   },
+
+  loaderWrapper: {
+    left: '40%',
+    position: 'absolute',
+    top: '40%',
+    zIndex: 3,
+  },
+  lottie: {
+    alignSelf: 'center',
+    height: dimensions[15],
+    width: dimensions[15],
+  },
   muteIcon: {
     bottom: 12,
     position: 'absolute',

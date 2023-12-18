@@ -5,9 +5,11 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
   const transformedMatch: MatchProfile = {
     matchCompatibility: {
       pov: match.match_compatibility.pov.map((raw) => ({
+        contentBlurhash: raw.content_blurhash,
         cardDetails: {
           commonInsights: raw.card_details.common_insights,
           compatibleTags: raw.card_details.compatible_tags,
+
           schmoozePredicts: {
             promptHeader:
               raw.card_details.schmooze_predicts?.prompt_header ?? '',

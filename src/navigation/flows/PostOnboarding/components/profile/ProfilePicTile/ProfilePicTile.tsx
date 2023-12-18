@@ -28,6 +28,7 @@ const gradientColors = [
   'rgba(0, 0, 0, 0.6)',
   'rgba(0, 0, 0, 0.9)',
 ];
+
 const ProfilePicTile = ({
   children,
   url,

@@ -28,6 +28,7 @@ const PageCarousel = ({
   initialScrollIndex = 0,
   keyExtractor = (index) => index,
   onActiveBulletIndexChange,
+  bulletCount,
   ...props
 }: Props) => {
   /**
@@ -58,9 +59,7 @@ const PageCarousel = ({
     return index;
   });
 
-  let bulletCount = 0;
   const renderedItems = Children.map(children, (child, index) => {
-    ++bulletCount;
     if (isValidElement(child)) {
       /**
        * Return the carousel card with an extra layer/card layer to
