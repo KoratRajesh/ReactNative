@@ -13,6 +13,7 @@ import { gridSystem } from '@foundation';
 import type { Props } from './types';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { useEffect } from 'react';
+import { View } from 'react-native';
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -58,6 +59,7 @@ const MessageList = ({ chatRoomId }: Props) => {
           case 'mediaReply':
           case 'text':
           case 'textReply':
+          case 'clickableLink':
             return (
               <UserSentMessageWithGesture
                 data={item}
@@ -67,6 +69,9 @@ const MessageList = ({ chatRoomId }: Props) => {
                 onRetry={async () => {}}
               />
             );
+            break;
+          default:
+            return <View />;
         }
       }}
       onEndReached={fetchNextPage}

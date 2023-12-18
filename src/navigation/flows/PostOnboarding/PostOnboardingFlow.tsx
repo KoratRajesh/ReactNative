@@ -43,7 +43,7 @@ import {
 
 import { BottomSheetProvider } from '@components';
 import * as RNUxcam from 'react-native-ux-cam';
-
+import InstallerPackageName from 'react-native-installer-package-name';
 import navigatorOptions from '../navigatorOptions';
 
 import type {
@@ -244,7 +244,6 @@ const PostOnboardingFlow = () => {
     } else {
       initialize('j7sxqxevi0');
     }
-    checkInstalledApps();
   }, [user?.allowUxCamRecording]);
 
   useEffect(() => {
@@ -258,14 +257,22 @@ const PostOnboardingFlow = () => {
     }
   }, [user?.firstName, user?.userId]);
 
-  // useEffect(() => {
-  //   const unsubscribe = NetInfo.addEventListener((state) => {
-  //     setIsInternetReachable(state.isInternetReachable ?? true);
-  //   });
-  //   return () => {
-  //     unsubscribe();
-  //   };
-  // }, []);
+  useEffect(() => {
+    checkInstalledApps();
+    InstallerPackageName.getInstallerPackageName((response) => {
+      if (Platform.OS === 'android') {
+        if (!(config?.checkedInstalledPlatform ?? true)) {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.AppInfo,
+            eventName: 'Installer App',
+            properties: {
+              name: response,
+            },
+          });
+        }
+      }
+    });
+  }, [config]);
 
   const onPressToastViewProfile = useCallback(() => {
     Toast.hide();

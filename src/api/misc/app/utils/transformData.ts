@@ -106,6 +106,8 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.schmoozedYouIntroductionShown ?? false,
       showSchmoozedYouIntervention:
         rawData.user_app_config.showSchmoozedYouIntervention ?? false,
+      checkedInstalledPlatform:
+        rawData.user_app_config.checkedInstalledPlatform ?? true,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

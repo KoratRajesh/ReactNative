@@ -53,6 +53,7 @@ interface LinkActionMessage extends MessageBase {
   };
   reactions: Reaction[];
   content: string;
+  images: Media[];
 }
 
 type UserSentMessage =

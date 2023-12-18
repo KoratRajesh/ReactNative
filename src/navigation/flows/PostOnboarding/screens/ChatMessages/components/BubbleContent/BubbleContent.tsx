@@ -24,12 +24,52 @@ const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
   // TODO: Handle messages based on `sendStatus` key.
   let renderedMessage: ReactNode | null = null;
   if (message.type === 'clickableLink') {
-    console.log(message, 'clickableLink');
+    renderedMessage = (
+      <View
+        style={{
+          gap: 12,
+        }}
+      >
+        {message.images && message.images.length > 0 ? (
+          <FastImage
+            resizeMode="cover"
+            style={styles.media}
+            source={{
+              uri: message.images[0].url,
+              cache: 'immutable',
+              priority: 'high',
+            }}
+          />
+        ) : null}
+        {message.content ? (
+          <Hyperlink linkDefault linkStyle={{ color: colors.blueTypo }}>
+            <StyledText
+              variant="b2-m"
+              style={[
+                styles.text,
+                {
+                  // left: message.senderId === selfId ? 4 : -4,
+                  // right: message.senderId === selfId ? 0 : 4,
+                  alignSelf:
+                    message.senderId === selfId ? 'flex-end' : 'flex-start',
+                },
+              ]}
+            >
+              {message.content}
+            </StyledText>
+          </Hyperlink>
+        ) : null}
+      </View>
+    );
+    return (
+      <View style={[styles.contentWrapper, styles.textContentWrapper]}>
+        {renderedMessage}
+      </View>
+    );
   }
   if (message.content && message.content.length >= 0) {
     switch (message.type) {
       case 'text':
-      case 'clickableLink':
       case 'textReply': {
         renderedMessage = (
           <Hyperlink linkDefault linkStyle={{ color: colors.blueTypo }}>
@@ -51,7 +91,6 @@ const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
         );
         break;
       }
-
       case 'media':
       case 'mediaReply': {
         const messageContent = message.content[0];

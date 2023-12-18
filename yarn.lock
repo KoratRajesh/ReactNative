@@ -11222,6 +11222,11 @@ react-native-inappbrowser-reborn@^3.7.0:
     invariant "^2.2.4"
     opencollective-postinstall "^2.0.3"
 
+react-native-installer-package-name@^1.0.0:
+  version "1.0.0"
+  resolved "https://registry.yarnpkg.com/react-native-installer-package-name/-/react-native-installer-package-name-1.0.0.tgz#199969ec54e9d83dcf4d5d035d89422ce0f8fae5"
+  integrity sha512-cKdHyoGdctNqFX6p3f1n0YOCmIhySw62tUH5lLH01rYXiFmJfZ2/Vn3N7yQCxBqG6BtftV4fcKmVp0X1x0UPBA==
+
 react-native-iphone-x-helper@^1.0.3:
   version "1.3.1"
   resolved "https://registry.yarnpkg.com/react-native-iphone-x-helper/-/react-native-iphone-x-helper-1.3.1.tgz#20c603e9a0e765fd6f97396638bdeb0e5a60b010"
