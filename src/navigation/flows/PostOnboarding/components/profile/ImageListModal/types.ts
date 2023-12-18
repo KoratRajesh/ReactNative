@@ -7,3 +7,9 @@ export interface Props {
   onClose: () => void;
   field?: 'photodump' | 'pov' | 'bingelist';
 }
+
+export type RenderItemProps = {
+  contentUrl: string;
+  type: string;
+  playVideo: boolean;
+};

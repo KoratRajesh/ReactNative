@@ -124,7 +124,6 @@ const ImageListTempModal = ({
             </View>
           </View>
         </View>
-        {/* </View> */}
       </View>
     </Modal>
   );

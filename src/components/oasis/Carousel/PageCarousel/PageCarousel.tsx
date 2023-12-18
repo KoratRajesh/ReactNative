@@ -55,8 +55,7 @@ const PageCarousel = ({
   }, [initialScrollIndex, width, listRef]);
 
   const activeBulletIndex = useDerivedValue(() => {
-    const index = Math.round(internalScrollOffset.value / width);
-    return index;
+    return Math.round(internalScrollOffset.value / width);
   });
 
   const renderedItems = Children.map(children, (child, index) => {

@@ -38,6 +38,7 @@ const styles = StyleSheet.create({
   tileWrapper: {
     flex: 1,
     overflow: 'hidden',
+    width: Dimensions.get('screen').width,
   },
   wrapper: {
     flex: 1,
