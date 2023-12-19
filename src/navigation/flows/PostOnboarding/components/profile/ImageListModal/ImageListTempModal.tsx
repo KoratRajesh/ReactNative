@@ -230,16 +230,18 @@ const RenderItem = ({
         }
       >
         <Pressable style={{ flex: 1 }} onPress={handleOnPress}>
-          <VideoContent
-            ref={videoRef}
-            isLooping
-            isMuted={isMuted}
-            resizeMode={ResizeMode.COVER}
-            shouldPlay={shouldPlay}
-            source={{ uri: contentUrl }}
-            onLoad={() => setLoading(false)}
-            onLoadStart={() => setLoading(true)}
-          />
+          <Show when={shouldPlay}>
+            <VideoContent
+              ref={videoRef}
+              isLooping
+              isMuted={isMuted}
+              resizeMode={ResizeMode.COVER}
+              shouldPlay={shouldPlay}
+              source={{ uri: contentUrl }}
+              onLoad={() => setLoading(false)}
+              onLoadStart={() => setLoading(true)}
+            />
+          </Show>
           <AnimatedPressable
             style={[styles.pressablePlay, { opacity: playValueHolder }]}
             onPress={handleOnPress}
