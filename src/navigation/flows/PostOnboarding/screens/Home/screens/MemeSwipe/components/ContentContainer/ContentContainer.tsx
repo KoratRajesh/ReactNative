@@ -275,7 +275,6 @@ const ContentContainer = ({
     trackingTime.current = new Date();
 
     const fireCommonMutation = () => {
-      console.log(args.data.bucket);
       mutate({
         action:
           args.action === 'SCHMOOZE'
