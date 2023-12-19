@@ -46,8 +46,8 @@ const styles = StyleSheet.create({
   topGradient: {
     borderRadius: 20,
     height: 48,
+    left: 12,
     position: 'absolute',
-    right: 12,
     top: 12,
   },
 });
