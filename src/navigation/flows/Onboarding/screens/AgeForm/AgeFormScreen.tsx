@@ -146,9 +146,9 @@ const AgeFormScreen = ({ navigation }: Props) => {
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
           <ProfileProgressBar progress={3} />
           <View style={styles.metaText}>
-            <StyledText variant="h3">🎂 When is your birthday</StyledText>
+            <StyledText variant="h3">🎂 When is your birthday?</StyledText>
             <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
-              We use it to show your age
+              We use this to calculate the age on your profile.
             </StyledText>
           </View>
           <Calendar ageData={ageData} showOnCalendar={showOnCalendar} />

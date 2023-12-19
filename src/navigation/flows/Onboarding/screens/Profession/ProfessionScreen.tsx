@@ -116,7 +116,7 @@ const ProfessionScreen = ({ navigation }: Props) => {
         <View style={styles.metaText}>
           <StyledText variant="h3">📖 What are you doing currently</StyledText>
           <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
-            Help us to understand more about you
+            Help potential matches know more about you
           </StyledText>
         </View>
         <View style={styles.professionWrapper}>{renderedProfessions}</View>

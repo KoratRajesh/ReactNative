@@ -7,6 +7,8 @@ import { useAuth } from '@hooks';
 
 import { ContactsManager } from '@managers';
 import { Logger } from '@utils';
+import { ContactIcon } from '@components';
+import { dimensions } from '@foundation';
 
 const ContactsTile = () => {
   const [isEnabled, setIsEnabled] = useState(false);
@@ -63,6 +65,7 @@ const ContactsTile = () => {
   return (
     <Tile
       description="So you can connect with friends already on Schmooze."
+      icon={<ContactIcon size={dimensions[5]} />}
       isEnabled={isEnabled}
       title="Contacts"
       onChange={enableContacts}

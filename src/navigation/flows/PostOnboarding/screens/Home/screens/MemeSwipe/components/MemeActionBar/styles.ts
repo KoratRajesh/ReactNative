@@ -1,11 +1,10 @@
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const bg_color = 'rgba(0,0,0,0.4)';
 
 const styles = StyleSheet.create({
   actionBar: {
-    backgroundColor: colors.red,
     bottom: dimensions[4],
     flexDirection: 'row',
     justifyContent: 'space-between',

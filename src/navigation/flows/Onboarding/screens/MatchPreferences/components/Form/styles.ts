@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
     textAlign: 'left',
   },
   wrapper: {
-    gap: dimensions[7],
+    gap: dimensions[10],
   },
 });
 

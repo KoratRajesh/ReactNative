@@ -94,8 +94,8 @@ const FueWrapper = ({ assets, screen, isLoading, onSubmit }: Props) => {
         <Show
           when={screen === 'match'}
           fallback={
-            <OutlinedText style={styles.welcomeText} variant="h3">
-              How Schmooze works?
+            <OutlinedText style={styles.welcomeText} variant="h2-pro">
+              How Schmooze works ?
             </OutlinedText>
           }
         >
