@@ -91,6 +91,7 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
             variant="h3"
             style={{
               textAlign: 'center',
+              marginTop: 12,
             }}
           >
             {`We're so glad to hear that! Wish you the best of times ahead :)`}

@@ -2,6 +2,7 @@ import {
   ArrowIcon,
   BackWithShaftIcon,
   BaseButton,
+  LoadingModal,
   ScreenFrame,
   StyledText,
   TextButton,
@@ -17,6 +18,7 @@ import {
 } from '@hooks';
 import { PurchaseInfoModal } from '@navigation/flows/Common';
 import { useQueryClient } from '@providers';
+import { useIsFocused } from '@react-navigation/native';
 import { QueryKeyGenerator } from '@utils';
 import { useState } from 'react';
 import { Dimensions, Modal, View } from 'react-native';
@@ -35,10 +37,12 @@ const NeedABreakScreen = ({ navigation }: Props) => {
     paddingTop: Math.max(top, dimensions[14]),
     paddingHorizontal: dimensions[5],
     flex: 1,
+    gap: dimensions[2],
   };
   const { data: profile } = useUserDetailsQuery();
-  const { mutateAsync } = useUserDetailsMutation();
+  const { mutateAsync, isLoading } = useUserDetailsMutation();
   const { data: availableItems } = useFetchAvailableItems();
+  const isFocused = useIsFocused();
   const purchasedAnyItems =
     availableItems?.hasPremium ||
     (availableItems?.itemsAvailable.compliment ?? 0) > 0 ||
@@ -69,15 +73,18 @@ const NeedABreakScreen = ({ navigation }: Props) => {
     await mutateAsync({
       pauseStatus: true,
     });
-    navigation.reset({
-      index: 0,
-      routes: [
-        {
-          name: 'Home',
-          params: {},
-        },
-      ],
-    });
+    setTimeout(() => {
+      navigation.reset({
+        index: 0,
+        routes: [
+          {
+            name: 'Home',
+            params: {},
+          },
+        ],
+      });
+    }, 1000);
+
     setTimeout(() => {
       client.setQueryData(
         QueryKeyGenerator.Intervention(),
@@ -88,7 +95,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
           };
         }
       );
-    }, 1000);
+    }, 2200);
   };
   return (
     <ScreenFrame>
@@ -169,7 +176,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
             variant="h2"
             style={{
               alignSelf: 'center',
-              marginTop: 52,
+              marginTop: 64,
             }}
           >
             Pause account
@@ -177,6 +184,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
           <StyledText
             style={{
               textAlign: 'center',
+              color: colors.onyxBlue,
             }}
           >
             Your profile won’t be shown to others and other profiles won’t be
@@ -187,6 +195,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
             variant="h4"
             style={{
               textAlign: 'center',
+              marginBottom: 12,
             }}
           >
             🏝️ You can still enjoy memes 🏝️
@@ -221,6 +230,9 @@ const NeedABreakScreen = ({ navigation }: Props) => {
             openDeleteModal();
           }}
         />
+      </Modal>
+      <Modal transparent animationType="fade" visible={isLoading ? isFocused : null}>
+        <LoadingModal />
       </Modal>
     </ScreenFrame>
   );

@@ -3,6 +3,7 @@ import {
   BackWithShaftIcon,
   BaseButton,
   InfoIcon,
+  RefreshIcon,
   ScreenFrame,
   StyledText,
   TextButton,
@@ -16,7 +17,7 @@ import {
 } from '@hooks';
 import { PurchaseInfoModal } from '@navigation/flows/Common';
 import { useState } from 'react';
-import { Alert, Modal } from 'react-native';
+import { Alert, Modal, ScrollView } from 'react-native';
 
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
@@ -89,7 +90,7 @@ const FreshStartScreen = ({ navigation }: Props) => {
 
   return (
     <ScreenFrame>
-      <View style={wrapperStyle}>
+      <ScrollView style={wrapperStyle}>
         <View style={styles.header}>
           <TopNavIconButton
             colorScheme="white"
@@ -132,28 +133,46 @@ const FreshStartScreen = ({ navigation }: Props) => {
               style={{
                 justifyContent: 'flex-start',
                 width: '100%',
+                gap: 4,
               }}
             >
               <StyledText>✅ Keep</StyledText>
-              <StyledText variant="b2-m">{`\u2022 Your profile section`}</StyledText>
+              <StyledText
+                style={styles.listText}
+                variant="b2-m"
+              >{`\u2022 Your profile section`}</StyledText>
             </View>
             <View
               style={{
-                height: 2,
+                height: 1.2,
                 backgroundColor: colors.divider1,
+                width: '100%',
               }}
             />
             <View
               style={{
                 justifyContent: 'flex-start',
                 width: '100%',
+                gap: 4,
               }}
             >
               <StyledText>🔄 Reset</StyledText>
-              <StyledText variant="b2-m">{`\u2022 Your meme vibes`}</StyledText>
-              <StyledText variant="b2-m">{`\u2022 Your matches`}</StyledText>
-              <StyledText variant="b2-m">{`\u2022 Your Humor score`}</StyledText>
-              <StyledText variant="b2-m">{`\u2022 Chatrooms`}</StyledText>
+              <StyledText
+                style={styles.listText}
+                variant="b2-m"
+              >{`\u2022 Your meme vibes`}</StyledText>
+              <StyledText
+                style={styles.listText}
+                variant="b2-m"
+              >{`\u2022 Your matches`}</StyledText>
+              <StyledText
+                style={styles.listText}
+                variant="b2-m"
+              >{`\u2022 Your Humor score`}</StyledText>
+              <StyledText
+                style={styles.listText}
+                variant="b2-m"
+              >{`\u2022 Chatrooms`}</StyledText>
             </View>
           </View>
           <View style={styles.infoWrapper}>
@@ -167,7 +186,11 @@ const FreshStartScreen = ({ navigation }: Props) => {
               Once you start fresh, you might see some memes and profiles again
             </StyledText>
           </View>
-          <BaseButton label="Reset now" onPress={onPressReset} />
+          <BaseButton
+            icon={<RefreshIcon />}
+            label="Reset now"
+            onPress={onPressReset}
+          />
           <View
             style={{
               alignSelf: 'center',
@@ -183,7 +206,7 @@ const FreshStartScreen = ({ navigation }: Props) => {
             />
           </View>
         </View>
-      </View>
+      </ScrollView>
       <Modal transparent animationType="fade" visible={showPurchaseModal}>
         <PurchaseInfoModal
           type={'Feedback'}

@@ -33,7 +33,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
     (availableItems?.itemsAvailable.compliment ?? 0) > 0 ||
     (availableItems?.itemsAvailable.superlike ?? 0) > 0 ||
     (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0;
-  const [feedback, setFeedback] = useState<string | undefined>();
+  const [feedback, setFeedback] = useState<string>('');
   const [showPurchaseModal, setShowPurchaseModal] = useState(false);
   const [submittedFeedback, setSubmittedFeedback] = useState(false);
 
@@ -184,7 +184,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
                 autoFocus
                 isSingleLine
                 blurOnSubmit={false}
-                isTextEmpty={false}
+                isTextEmpty={feedback?.length === 0 ?? true}
                 placeholder="Write your feedback"
                 placeholderTextColor={colors.mediumGray}
                 onChangeText={setFeedback}

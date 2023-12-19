@@ -8,7 +8,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[3],
     marginBottom: dimensions[3],
-    paddingHorizontal: 20,
   },
   imageWrapper: {
     height: dimensions[20],

@@ -17,7 +17,7 @@ const showDeleteAlert = ({ onCancel, onDelete }) => {
           onDelete();
         },
         style: 'destructive',
-        text: 'CANCEL',
+        text: 'Delete',
         isPreferred: true,
       },
     ]

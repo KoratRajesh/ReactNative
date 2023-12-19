@@ -11,10 +11,11 @@ const styles = StyleSheet.create({
   infoWrapper: {
     alignItems: 'center',
     backgroundColor: BG_COLOR,
+    borderColor: colors.darkGreen,
     borderRadius: 12,
+    borderWidth: 1.2,
     flexDirection: 'row',
     gap: dimensions[2],
-
     padding: 12,
   },
   innerWrapper: {
@@ -26,6 +27,9 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingHorizontal: 20,
     paddingVertical: 16,
+  },
+  listText: {
+    color: colors.onyxBlue,
   },
   outerWrapper: {
     backgroundColor: colors.blueL5,
