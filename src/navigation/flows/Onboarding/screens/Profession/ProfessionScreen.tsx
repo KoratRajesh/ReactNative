@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BaseButton, ScreenFrame, StyledText } from '@components';
+import { BaseButton, ScreenFrame, Show, StyledText } from '@components';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -131,14 +131,16 @@ const ProfessionScreen = ({ navigation }: Props) => {
             }
           }}
         />
-        <View style={styles.buttonWrapper}>
-          <BaseButton
-            isDisabled={!selectedProfession}
-            isLoading={isLoading}
-            label={buttonLabel}
-            onPress={onSubmit}
-          />
-        </View>
+        <Show when={!selectedProfession}>
+          <View style={styles.buttonWrapper}>
+            <BaseButton
+              isDisabled={isLoading}
+              isLoading={isLoading}
+              label={buttonLabel}
+              onPress={onSubmit}
+            />
+          </View>
+        </Show>
       </View>
     </ScreenFrame>
   );

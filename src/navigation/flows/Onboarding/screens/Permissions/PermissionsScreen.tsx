@@ -91,10 +91,3 @@ const PermissionsScreen = ({ navigation }: Props) => {
 };
 
 export default PermissionsScreen;
-
-{
-  /* <ContactsTile /> */
-}
-{
-  /* <NotificationsTile /> */
-}
