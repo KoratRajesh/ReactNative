@@ -15,11 +15,7 @@ const MemeActionBar = ({
     <View style={styles.actionBar}>
       <Show when={showButtons.replay}>
         <Pressable style={styles.buttonWrapper} onPress={onReplayPress}>
-          <ReplayIcon
-            color={colors.white}
-            fillColor={colors.transparent}
-            size={dimensions[5]}
-          />
+          <ReplayIcon color={colors.white} size={dimensions[5]} />
         </Pressable>
       </Show>
       <View style={styles.actionButtons}>

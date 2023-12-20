@@ -3,7 +3,13 @@ import { Animated, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 
-import { MuteIcon, Show, StyledText, UnMuteIcon } from '@components';
+import {
+  MuteIcon,
+  NoAudioIcon,
+  Show,
+  StyledText,
+  UnMuteIcon,
+} from '@components';
 import { colors, dimensions } from '@foundation';
 import {
   useBookmarkMemeMutation,
@@ -242,20 +248,31 @@ const MemeCard = ({
             ]}
           >
             <Show
-              when={!isMuted}
+              when={data.hasAudio}
               fallback={
-                <UnMuteIcon
+                <NoAudioIcon
                   color={colors.white}
                   fillColor={colors.white}
                   size={dimensions[6]}
                 />
               }
             >
-              <MuteIcon
-                color={colors.white}
-                fillColor={colors.white}
-                size={dimensions[6]}
-              />
+              <Show
+                when={!isMuted}
+                fallback={
+                  <UnMuteIcon
+                    color={colors.white}
+                    fillColor={colors.white}
+                    size={dimensions[6]}
+                  />
+                }
+              >
+                <MuteIcon
+                  color={colors.white}
+                  fillColor={colors.white}
+                  size={dimensions[6]}
+                />
+              </Show>
             </Show>
           </Animated.View>
         </CardContentOverlay>
