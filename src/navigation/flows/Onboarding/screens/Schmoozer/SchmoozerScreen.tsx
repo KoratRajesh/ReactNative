@@ -30,7 +30,7 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
       <View style={[styles.contentWrapper, contentWrapperStyle]}>
         <View style={styles.metaText}>
           <StyledText variant="h1">You are awesome</StyledText>
-          <StyledText style={styles.extraMetaText} variant="b2-m">
+          <StyledText style={styles.extraMetaText} variant="b1-m">
             Glad to have you in the growing community of schmoozers
           </StyledText>
         </View>

@@ -148,7 +148,8 @@ const AgeFormScreen = ({ navigation }: Props) => {
           <View style={styles.metaText}>
             <StyledText variant="h3">🎂 When is your birthday?</StyledText>
             <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
-              We use this to calculate the age on your profile.
+              We use this to calculate the age on your profile. You won’t be
+              able to change this later.
             </StyledText>
           </View>
           <Calendar ageData={ageData} showOnCalendar={showOnCalendar} />

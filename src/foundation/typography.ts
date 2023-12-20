@@ -32,7 +32,7 @@ const textVariants = {
     fontSize: 24,
     fontFamily: GTMaruFont.Bold,
     letterSpacing: 0,
-    lineHeight: 26,
+    lineHeight: 32,
   },
   'h1-pro': {
     fontSize: 24,

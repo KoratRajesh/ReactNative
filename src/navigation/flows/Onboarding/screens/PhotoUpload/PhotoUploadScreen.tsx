@@ -575,9 +575,12 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
             showsVerticalScrollIndicator={false}
           >
             <View style={styles.metaText}>
-              <StyledText variant="h3">📷 Add photo with your face</StyledText>
+              <StyledText variant="h3">
+                📷 Add a photo with your face
+              </StyledText>
               <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
-                Add at least 1 photo to continue. You can change these later
+                Add at least 1 photo to continue. You can change these photos
+                later
               </StyledText>
             </View>
             <View style={styles.tagline}>

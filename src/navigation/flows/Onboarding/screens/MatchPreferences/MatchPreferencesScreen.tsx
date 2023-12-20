@@ -36,7 +36,7 @@ const MatchPreferencesScreen = ({ navigation }: Props) => {
             <ProfileProgressBar progress={8} />
           </View>
           <View style={{ gap: dimensions[2] }}>
-            <StyledText variant="h3">👋🏼 Who would you like to date?</StyledText>
+            <StyledText variant="h3">💃🏼 Who would you like to date?</StyledText>
             <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
               You can select multiple and change these later
             </StyledText>

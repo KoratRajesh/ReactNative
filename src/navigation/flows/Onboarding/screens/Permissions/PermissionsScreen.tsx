@@ -68,7 +68,7 @@ const PermissionsScreen = ({ navigation }: Props) => {
               Get the most out of Schmooze
             </StyledText>
             <StyledText style={styles.description}>
-              Allow access to your data to help Schmooze provide a tailored
+              Permissions required to help Schmooze provide a tailored
               experience
             </StyledText>
           </View>
