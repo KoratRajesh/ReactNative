@@ -92,7 +92,7 @@ const SchoolField = forwardRef<FieldRef>((_, ref) => {
         }}
       />
       <BottomSheet ref={bottomSheetRef} name="schoolSheet" snapPoints={['50%']}>
-        <SearchUniversitySheet initialValue={school} onAdd={updateSchool} />
+        <SearchUniversitySheet onAdd={updateSchool} />
       </BottomSheet>
 
       <BottomMenuSheet ref={menuSheetRef}>
