@@ -74,7 +74,7 @@ const NotificationsTile = () => {
 
   return (
     <Tile
-      description="So you know when you get a new match or chat."
+      description="So you know when you get a new match or chat"
       icon={<NotificationIcon size={dimensions[5]} />}
       isEnabled={isEnabled}
       title="Notifications"

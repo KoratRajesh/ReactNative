@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { BaseButton, Divider, ScreenFrame, StyledText } from '@components';
-import { ContactsTile, NotificationsTile } from './components';
+import { ContactsTile, NotificationsTile, MediaTile } from './components';
 
 import { useFinishOnboardingHandler } from '../../providers';
 import {
@@ -76,6 +76,8 @@ const PermissionsScreen = ({ navigation }: Props) => {
             <NotificationsTile />
             <Divider color={colors.dividerBlue} />
             <ContactsTile />
+            <Divider color={colors.dividerBlue} />
+            <MediaTile />
           </View>
         </View>
       </View>
