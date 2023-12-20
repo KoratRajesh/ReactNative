@@ -38,6 +38,7 @@ export { default as ReportIcon } from './Report';
 export { default as NotificationIcon } from './Notification';
 export { default as ContactIcon } from './Contact';
 export { default as ReplayIcon } from './Replay';
+export { default as NoAudioIcon } from './NoAudio';
 
 export type { Props as IconProps } from './types';
 
