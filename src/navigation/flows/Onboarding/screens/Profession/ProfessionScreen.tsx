@@ -131,7 +131,7 @@ const ProfessionScreen = ({ navigation }: Props) => {
             }
           }}
         />
-        <Show when={!selectedProfession}>
+        <Show when={!!selectedProfession}>
           <View style={styles.buttonWrapper}>
             <BaseButton
               isDisabled={isLoading}

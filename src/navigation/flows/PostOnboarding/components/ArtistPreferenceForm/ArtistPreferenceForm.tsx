@@ -188,14 +188,18 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
             };
           }
         );
-        mutate({
+        const mutationObj = {
           artists: {
             externalIds: artistIdList,
             externalSource: artistDataSource,
           },
-        });
+        };
+        if (flow == 'onboarding') {
+          mutationObj['onboardingStatus'] = 'ARTISTS';
+        }
+        mutate(mutationObj);
       },
-      [mutate, queryClient]
+      [flow, mutate, queryClient]
     );
 
     const replaceItemsAndCloseSheet = useCallback(
