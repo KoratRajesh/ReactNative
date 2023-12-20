@@ -8,6 +8,7 @@ import {
   BottomSheetRef,
   StyledText,
 } from '@components';
+import BottomSheetContent from './BottomSheetContent';
 
 import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
@@ -17,7 +18,6 @@ import styles from './styles';
 import type { FieldRef } from '../types';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { SearchUniversitySheet } from '@navigation/flows/Onboarding/screens/Profession/components';
 
 const SchoolField = forwardRef<FieldRef>((_, ref) => {
   const { data: school = '' } = useUserDetailsQuery({
@@ -38,7 +38,6 @@ const SchoolField = forwardRef<FieldRef>((_, ref) => {
   });
   const updateSchool = (newSchool: string) => {
     mutate({ school: newSchool });
-    bottomSheetRef.current?.dismiss();
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfileCollege,
       eventName: 'Save Button',
@@ -91,8 +90,8 @@ const SchoolField = forwardRef<FieldRef>((_, ref) => {
           }
         }}
       />
-      <BottomSheet ref={bottomSheetRef} name="schoolSheet" snapPoints={['50%']}>
-        <SearchUniversitySheet onAdd={updateSchool} />
+      <BottomSheet ref={bottomSheetRef} name="schoolSheet">
+        <BottomSheetContent initialValue={school} onSave={updateSchool} />
       </BottomSheet>
 
       <BottomMenuSheet ref={menuSheetRef}>
