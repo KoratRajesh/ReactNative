@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
 import { AppState, Linking } from 'react-native';
 import * as MediaLibrary from 'expo-media-library';
+
+import { MediaStorageIcon } from '@components';
+
 import Tile from './Tile';
 
 import { Logger } from '@utils';
+import { dimensions } from '@foundation';
 
 const MediaTile = () => {
   const [isEnabled, setIsEnabled] = useState(false);
@@ -60,7 +64,8 @@ const MediaTile = () => {
 
   return (
     <Tile
-      description="So you can store Schmooze memes on your phone."
+      description="So you can store Schmooze memes on your phone"
+      icon={<MediaStorageIcon size={dimensions[5]} />}
       isEnabled={isEnabled}
       title="Media Storage"
       onChange={changeMediaPreference}

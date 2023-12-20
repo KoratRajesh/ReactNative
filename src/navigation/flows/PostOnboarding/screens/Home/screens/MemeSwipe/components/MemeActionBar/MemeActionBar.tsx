@@ -1,19 +1,25 @@
 import { View, Pressable } from 'react-native';
 import { Props } from './types';
 import styles from './styles';
-import { BookmarkIcon, ShareIcon, Show } from '@components';
+import { BookmarkIcon, ShareIcon, Show, ReplayIcon } from '@components';
 import { colors, dimensions } from '@foundation';
 
 const MemeActionBar = ({
   bookmarkFillColor,
   onBookmarkPress,
   onSharePress,
+  onReplayPress,
   showButtons,
 }: Props) => {
   return (
     <View style={styles.actionBar}>
+      <Show when={showButtons.replay}>
+        <Pressable style={styles.buttonWrapper} onPress={onReplayPress}>
+          <ReplayIcon color={colors.white} size={dimensions[5]} />
+        </Pressable>
+      </Show>
       <View style={styles.actionButtons}>
-        <Show when={showButtons}>
+        <Show when={showButtons.shareAndBookmark}>
           <Pressable style={styles.buttonWrapper} onPress={onBookmarkPress}>
             <BookmarkIcon
               color={colors.white}

@@ -74,9 +74,9 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
           <ProfileProgressBar progress={1} />
           <View style={styles.metaText}>
-            <StyledText variant="h3">👋🏽 Say who you are</StyledText>
+            <StyledText variant="h3">👋🏽 {`What's your first name?`}</StyledText>
             <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
-              Introduce yourself to other schmoozers
+              You won’t be able to change this later.
             </StyledText>
           </View>
           <View style={styles.form}>

@@ -135,7 +135,7 @@ const Form = ({ onSubmit }: Props) => {
   return (
     <View style={styles.wrapper}>
       <View style={styles.contentWrapper}>
-        <StyledText variant="h4">Log in or sign up</StyledText>
+        <StyledText variant="h4">Login or sign up</StyledText>
         <TextField
           dataDetectorTypes="phoneNumber"
           icon={<CountryCodeText />}
