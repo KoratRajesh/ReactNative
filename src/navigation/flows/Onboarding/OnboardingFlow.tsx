@@ -24,6 +24,7 @@ import {
   GenderFormScreen,
   NewCityLocationScreen,
   MemeSwipeFUEScreen,
+  MemeVibeInitScreen,
 } from './screens';
 
 import { FinishOnboardingProvider } from './providers';
@@ -194,6 +195,11 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             <OnboardingFlowStack.Screen
               component={MatchPreferencesScreen}
               name="MatchPreferences"
+            />
+            <OnboardingFlowStack.Screen
+              component={MemeVibeInitScreen}
+              name="MemeVibeInit"
+              options={{ gestureEnabled: false }}
             />
             <OnboardingFlowStack.Screen
               component={MemeVibeScreen}

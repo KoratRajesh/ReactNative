@@ -62,6 +62,7 @@ export type OnboardingFlowStackParamList = {
   Schmoozer: { profilePic: string };
   MatchPreferencesInit: undefined;
   MatchPreferences: undefined;
+  MemeVibeInit: undefined;
   MemeVibe: undefined;
   MemeLanguage: undefined;
   MemePreferenceResults: undefined;

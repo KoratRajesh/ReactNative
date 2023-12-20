@@ -25,7 +25,7 @@ const MatchPreferencesScreen = ({ navigation }: Props) => {
     increaseProgress();
     //TODO add conditional onboarding
 
-    navigation.navigate('MemeVibe');
+    navigation.navigate('MemeVibeInit');
   };
 
   return (
