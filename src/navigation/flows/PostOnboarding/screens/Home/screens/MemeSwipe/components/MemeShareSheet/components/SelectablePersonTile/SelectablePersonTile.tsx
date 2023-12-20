@@ -37,13 +37,7 @@ const SelectablePersonTile = ({
         />
       </View>
       <View style={styles.detailsWrapper}>
-        <StyledText
-          variant="b2-m"
-          style={{
-            ...styles.name,
-            ...(isSelected ? styles.selectedName : null),
-          }}
-        >
+        <StyledText style={styles.name} variant="b2-m">
           {name}
         </StyledText>
         <Show when={!!description}>
@@ -66,7 +60,7 @@ const SelectablePersonTile = ({
           shadowOffset={TILE_BUTTON_SHADOW}
           style={styles.selectedButton}
         >
-          <TickIcon color={colors.black} size={dimensions[2.5]} />
+          <TickIcon color={colors.white} size={dimensions[3.5]} />
         </InnerShadowView>
       </Show>
     </Pressable>
