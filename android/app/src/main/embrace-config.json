@@ -4,6 +4,12 @@
     "sdk_config": {
         "view_config": {
           "enable_automatic_activity_capture": false
+        },
+        "networking": {
+          "capture_request_content_length": false,
+          "disabled_url_patterns": [],
+          "enable_native_monitoring": false,
+          "trace_id_header": "x-emb-trace-id"
         }
       }
   }

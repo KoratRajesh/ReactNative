@@ -28,7 +28,7 @@ import {
 import { useFetchAvailableItems, useFetchProducts } from './products';
 import { type InterventionQueryData } from './useInterventionData';
 
-// import { initialize } from 'react-native-embrace';
+import { initialize } from 'react-native-embrace';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -69,7 +69,7 @@ const useInit = () => {
     activateKeepAwakeAsync('app');
     logAppEvents();
     // initialize();
-    // initialize();
+    initialize();
     const loadCriticalContent = async () => {
       const fontLoadingPromise = loadFontsAsync({
         'GT-Maru-Regular': require('@assets/fonts/GTMaru-Regular.otf'),
