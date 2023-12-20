@@ -290,7 +290,10 @@ const ContentContainer = ({
         tags: args.data.tags,
       });
       if (args.data.bucket === 'two_x_memes_activated') {
-        refetch();
+        queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
+        queryClient.invalidateQueries({
+          queryKey: QueryKeyGenerator.SwipeableMemes(),
+        });
       }
       queryClient.setQueryData(
         QueryKeyGenerator.MemeVideoPlay(),
