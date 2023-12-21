@@ -20,6 +20,7 @@ const DynamicCarousel = React.forwardRef<ICarouselInstance, Props>(
       renderItem,
       onScrollStart,
       onSnapToItem,
+      styles: wrapperStyles,
     },
     ref
   ) => {
@@ -42,7 +43,7 @@ const DynamicCarousel = React.forwardRef<ICarouselInstance, Props>(
           data={data}
           loop={totalItems > 1 && loop}
           renderItem={renderItem}
-          style={{ width: '100%' }}
+          style={wrapperStyles}
           testID={'xxx'}
           width={imageWidth}
           panGestureHandlerProps={{

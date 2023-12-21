@@ -232,6 +232,13 @@ const HumorMatchCard = ({
           imageHeight={imageHeight}
           imageWidth={imageWidth}
           renderItem={renderItem}
+          styles={{
+            width: '100%',
+            borderTopLeftRadius: 12,
+            borderTopRightRadius: 12,
+            borderBottomLeftRadius: variant == 'blue' ? 12 : 0,
+            borderBottomRightRadius: variant == 'blue' ? 12 : 0,
+          }}
           onSnapToItem={snapToItem}
           onScrollStart={() => {
             setShowTapLottie(false);

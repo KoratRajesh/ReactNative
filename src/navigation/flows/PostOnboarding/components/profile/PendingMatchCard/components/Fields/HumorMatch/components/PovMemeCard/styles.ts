@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
     height: 69,
-    padding: 16,
+    padding: 8,
   },
   footerText: {
     color: colors.white,
@@ -40,8 +40,6 @@ const styles = StyleSheet.create({
   },
   gradient: {
     ...StyleSheet.absoluteFillObject,
-    borderTopLeftRadius: dimensions[3],
-    borderTopRightRadius: dimensions[3],
   },
   innerInsights: {
     alignItems: 'center',
@@ -70,8 +68,8 @@ const styles = StyleSheet.create({
     right: 0,
   },
   povContainer: {
-    borderTopLeftRadius: 12,
-    borderTopRightRadius: 12,
+    // borderTopLeftRadius: 12,
+    // borderTopRightRadius: 12,
     flex: 1,
   },
 

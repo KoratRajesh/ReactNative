@@ -1,6 +1,8 @@
 import { Dimensions, StyleSheet } from 'react-native';
 
-import { dimensions } from '@foundation';
+import { borderRadii, dimensions } from '@foundation';
+
+const bg_color = 'rgba(0,0,0,0.40)';
 
 const styles = StyleSheet.create({
   background: { flex: 1 },
@@ -22,9 +24,16 @@ const styles = StyleSheet.create({
     width: dimensions[15],
   },
   muteIcon: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: bg_color,
+    borderRadius: borderRadii.full,
     bottom: 12,
+    height: dimensions[11],
+    justifyContent: 'center',
     position: 'absolute',
     right: 6,
+    // zIndex: 2
   },
   pressablePlay: {
     aspectRatio: 1,

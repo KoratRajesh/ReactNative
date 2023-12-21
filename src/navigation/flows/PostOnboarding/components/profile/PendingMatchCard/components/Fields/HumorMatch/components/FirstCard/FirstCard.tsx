@@ -1,4 +1,4 @@
-import { Animated, Pressable, View, ViewStyle } from 'react-native';
+import { Animated, Pressable, View } from 'react-native';
 import styles from './styles';
 import FastImage from 'react-native-fast-image';
 import CompatibleCategories from '../CompatibleCategories';
@@ -6,13 +6,6 @@ import { Show } from '@components';
 import AnimatedLottieView from 'lottie-react-native';
 import { Props } from './types';
 
-const topBorderStyles = (value = 12) => {
-  return { borderTopLeftRadius: value, borderTopRightRadius: value };
-};
-const extraBorderStyles: ViewStyle = {
-  borderBottomLeftRadius: 12,
-  borderBottomRightRadius: 12,
-};
 const AnimatedView = Animated.createAnimatedComponent(View);
 
 const FirstCard = ({
@@ -24,16 +17,10 @@ const FirstCard = ({
   onPressNext,
   onPressPrev,
   cardDetails,
-  newFlow,
+  version,
 }: Props) => {
   return (
-    <View
-      style={[
-        { flex: 1 },
-        topBorderStyles(12),
-        variant == 'blue' ? extraBorderStyles : null,
-      ]}
-    >
+    <View style={{ flex: 1 }}>
       <Pressable
         style={[styles.actionButtons, styles.previousButton]}
         onPress={onPressPrev}
@@ -54,10 +41,10 @@ const FirstCard = ({
       ) : null}
       <FastImage
         source={require('@images/match-recommendation-screen/pov-animation-bg.webp')}
-        style={[styles.background, topBorderStyles(12)]}
+        style={styles.background}
       />
       <CompatibleCategories cardDetails={cardDetails} />
-      <Show when={newFlow}>
+      <Show when={version == 2}>
         <AnimatedLottieView
           autoPlay
           source={require('@assets/lottie/match-recommendation/pov-tap.json')}

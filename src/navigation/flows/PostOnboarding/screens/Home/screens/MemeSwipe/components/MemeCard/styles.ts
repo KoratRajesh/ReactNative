@@ -1,7 +1,7 @@
 import { Dimensions, StyleSheet } from 'react-native';
 import { borderRadii, dimensions } from '@foundation';
 
-const bg_color = 'rgba(0,0,0,0.40)';
+const bg_color = 'rgba(0,0,0,0.80)';
 
 const styles = StyleSheet.create({
   IGhandle: {

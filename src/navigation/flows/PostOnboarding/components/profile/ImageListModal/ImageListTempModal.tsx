@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   Dimensions,
@@ -8,29 +9,28 @@ import {
   Image,
 } from 'react-native';
 import FastImage from 'react-native-fast-image';
+import AnimatedLottieView from 'lottie-react-native';
+import { FlatList } from 'react-native-gesture-handler';
+import { ResizeMode, Video } from 'expo-av';
 
 import {
   BlurView,
   MuteIcon,
   Show,
   StyledText,
-  TopNavIconButton,
   UnMuteIcon,
   VideoContent,
 } from '@components';
 
-import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
-import type { Props } from './types';
-import { ResizeMode, Video } from 'expo-av';
-import { useEffect, useMemo, useRef, useState } from 'react';
 import { useVideoPlayQuery } from '@hooks';
 import { QueryKeyGenerator } from '@utils';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import type { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { useQueryClient } from '@providers';
-import AnimatedLottieView from 'lottie-react-native';
-import { FlatList } from 'react-native-gesture-handler';
+
+import type { Props } from './types';
+import styles from './styles';
 import { Pagination } from './components';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -254,19 +254,21 @@ const RenderItem = ({
         </Pressable>
       </Show>
       {contentType === 'video' && isPlaying ? (
-        <View style={styles.muteIcon}>
-          <TopNavIconButton
-            size="lg"
-            icon={
-              isMuted ? (
-                <UnMuteIcon color={colors.steelBlue} size={dimensions[4]} />
-              ) : (
-                <MuteIcon color={colors.steelBlue} size={dimensions[4]} />
-              )
-            }
-            onPress={toggleMute}
-          />
-        </View>
+        <Pressable style={styles.muteIcon} onPress={toggleMute}>
+          {isMuted ? (
+            <UnMuteIcon
+              color={colors.white}
+              fillColor={colors.white}
+              size={dimensions[5]}
+            />
+          ) : (
+            <MuteIcon
+              color={colors.white}
+              fillColor={colors.white}
+              size={dimensions[5]}
+            />
+          )}
+        </Pressable>
       ) : null}
     </Pressable>
   );

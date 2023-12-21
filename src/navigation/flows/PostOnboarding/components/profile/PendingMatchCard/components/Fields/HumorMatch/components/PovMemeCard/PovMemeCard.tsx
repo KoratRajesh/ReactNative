@@ -1,9 +1,12 @@
 import { ReactNode, useCallback, useState } from 'react';
-import { Pressable, View, ViewStyle, StyleSheet } from 'react-native';
+import { Pressable, View, StyleSheet } from 'react-native';
 
 import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from 'react-native-fast-image';
 import { ResizeMode } from 'expo-av';
+import AnimatedLottieView from 'lottie-react-native';
+import { Blurhash } from 'react-native-blurhash';
+
 import {
   FullScreenIcon,
   IconButton,
@@ -13,20 +16,13 @@ import {
 } from '@components';
 import { useUserDetailsQuery, useVideoPlayQuery } from '@hooks';
 import { colors, dimensions } from '@foundation';
-
 import type { IPovCardDetails } from '@api/v3/matches/types';
 
 import styles from './styles';
 import type { Props } from './types';
-import AnimatedLottieView from 'lottie-react-native';
-import { Blurhash } from 'react-native-blurhash';
-
-const extraBorderStyles: ViewStyle = {
-  borderBottomLeftRadius: 12,
-  borderBottomRightRadius: 12,
-};
 
 // POV Meme Card
+const wordsToHighlightInPov = ['bookmarked', 'related', 'liked', 'shared'];
 
 const MemeCard = ({
   variant,
@@ -43,13 +39,10 @@ const MemeCard = ({
     select: (data) => data.isMuted,
   });
 
-  const toggleMute = useCallback(
-    (isVideo: boolean) => {
-      if (!isVideo) return;
-      showModal();
-    },
-    [showModal]
-  );
+  const toggleMute = useCallback(() => {
+    if (!isVideo) return;
+    showModal();
+  }, [isVideo, showModal]);
 
   let footer: ReactNode = null;
   switch (povItem.cardType) {
@@ -66,19 +59,16 @@ const MemeCard = ({
       footer = (
         <GenericFooter
           prompt={povItem.cardDetails.schmoozePredicts?.prompt ?? ''}
-          variant={variant}
         />
       );
       break;
     default:
-      footer = (
-        <GenericFooter prompt={povItem.prompt ?? ''} variant={variant} />
-      );
+      footer = <GenericFooter prompt={povItem.prompt ?? ''} />;
       break;
   }
 
   return (
-    <Pressable style={{ flex: 1 }} onPress={() => toggleMute(isVideo)}>
+    <Pressable style={{ flex: 1 }} onPress={toggleMute}>
       <View style={styles.povContainer}>
         <Pressable
           style={[styles.actionButtons, styles.previousButton]}
@@ -149,16 +139,13 @@ const MemeCard = ({
           end={[0, 1]}
           locations={[0, 0.0727, 0.1197, 0.1627]}
           start={[0, 0]}
+          style={styles.gradient}
           colors={[
             'rgba(0, 0, 0, 0.40)',
             'rgba(0, 0, 0, 0.08)',
             'rgba(0, 0, 0, 0.02)',
             'rgba(0, 0, 0, 0.00)',
           ]}
-          style={{
-            ...StyleSheet.absoluteFillObject,
-            borderRadius: 12,
-          }}
         />
       </View>
       {footer}
@@ -179,20 +166,11 @@ const MemeCard = ({
 
 export default MemeCard;
 
-export const GenericFooter = ({
-  variant,
-  prompt,
-}: {
-  variant: 'blue' | 'green';
-  prompt: string;
-}) => {
+export const GenericFooter = ({ prompt }: { prompt: string }) => {
   return (
     <LinearGradient
       colors={['#102E42', '#000000']}
-      style={[
-        styles.upperDodgeContainer,
-        variant == 'blue' ? extraBorderStyles : null,
-      ]}
+      style={styles.upperDodgeContainer}
     >
       <StyledText numberOfLines={2} style={styles.dodgeText} variant="b2-m">
         {prompt}
@@ -218,26 +196,17 @@ export const CommonInsightsFooter = ({
     variant == 'blue' ? colors.paleBlue : colors.darkGreen;
 
   return (
-    <View
-      style={[
-        styles.footer,
-        variant == 'blue' ? extraBorderStyles : null,
-        { backgroundColor },
-      ]}
-    >
+    <View style={[styles.footer, { backgroundColor }]}>
       <LinearGradient colors={['#102E42', '#000000']} style={styles.insights}>
         <View style={styles.innerInsights}>
           <FastImage
             source={{ uri: matchProfilePhoto }}
             style={styles.profilePicture}
           />
-          <StyledText
-            numberOfLines={3}
-            style={styles.footerText}
-            variant="b2-m"
-          >
-            {cardDetails.commonInsights?.prompt ?? ''}
-          </StyledText>
+          <HighlightedText
+            highLightWords={wordsToHighlightInPov}
+            text={cardDetails.commonInsights?.prompt ?? ''}
+          />
           <FastImage
             source={{ uri: profilePicture }}
             style={styles.profilePicture}
@@ -251,8 +220,8 @@ export const CommonInsightsFooter = ({
 const HeaderTooltip = ({ header }: { header: string }) => (
   <View
     style={{
-      paddingHorizontal: 8,
-      paddingVertical: 6,
+      paddingHorizontal: 6,
+      paddingVertical: 4,
       backgroundColor: colors.tidalGreen,
       alignItems: 'center',
       borderRadius: 12,
@@ -266,3 +235,39 @@ const HeaderTooltip = ({ header }: { header: string }) => (
     </StyledText>
   </View>
 );
+
+const HighlightedText = ({
+  text,
+  highLightWords,
+}: {
+  text: string;
+  highLightWords: string[];
+}) => {
+  const words = text.split(' ');
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        flex: 1,
+        flexWrap: 'wrap',
+        justifyContent: 'center',
+      }}
+    >
+      {words.map((word, index) => (
+        <StyledText
+          key={index}
+          variant="b2-m"
+          style={{
+            fontWeight: highLightWords.includes(word) ? 'bold' : 'normal',
+            color: highLightWords.includes(word)
+              ? colors.tidalGreen
+              : colors.white,
+            textAlign: 'center',
+          }}
+        >
+          {word}{' '}
+        </StyledText>
+      ))}
+    </View>
+  );
+};
