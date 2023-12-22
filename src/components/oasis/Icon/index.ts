@@ -55,6 +55,8 @@ export { default as UploadIcon } from './Upload';
 export { default as UptrendIcon } from './Uptrend';
 export { default as UnMuteIcon } from './UnMuteIcon';
 
+export { default as RefreshIcon } from './Refresh';
+
 export type { Props as IconProps } from './types';
 
 export * from './Send';

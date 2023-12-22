@@ -7,13 +7,18 @@ import styles from './styles';
 
 import type { Props } from './types';
 
-const Bubble = ({ children, isSentBySelf, style }: Props) => {
+const Bubble = ({ children, isSentBySelf, style, maxWidth }: Props) => {
   return (
     <View
       style={[
         styles.wrapper,
         isSentBySelf ? styles.selfWrapper : styles.otherUserWrapper,
         style,
+        maxWidth
+          ? {
+              maxWidth,
+            }
+          : null,
       ]}
     >
       {children}

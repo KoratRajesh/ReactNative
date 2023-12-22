@@ -45,7 +45,7 @@ import {
 import { InitData, UserMedia, UserProfile } from '@types';
 import { styles } from './styles';
 import { Props, SubmitProps } from './types';
-import { InvalidPhotoModal, PhotoMenuSheet, PhotoTile } from './components';
+import { InvalidPhotoModal, PhotoMenuSheet, PhotoTile } from './Components';
 import SectionHeader from '../../SectionHeader';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCameraPermission } from 'react-native-vision-camera';

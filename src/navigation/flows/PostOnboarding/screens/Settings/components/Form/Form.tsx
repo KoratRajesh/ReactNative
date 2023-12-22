@@ -8,10 +8,12 @@ import DistanceRange from '../DistanceRange';
 import styles from './styles';
 
 import AgeRange from '../AgeRange';
+import PauseCard from '../PauseCard';
 
 const Form = () => {
   return (
     <View style={styles.wrapper}>
+      <PauseCard />
       <View style={styles.genderSection}>
         <StyledText style={styles.title} variant="h4">
           I’m looking for...

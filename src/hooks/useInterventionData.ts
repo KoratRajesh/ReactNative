@@ -15,6 +15,7 @@ export type QueryData = {
   showEditProfileIntervention: boolean;
   showRatingReviewIntervention: boolean;
   showRatingReferralPrompt: boolean;
+  showPauseModeIntervention: boolean;
 };
 interface Options<TData>
   extends Omit<

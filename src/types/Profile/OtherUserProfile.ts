@@ -39,6 +39,7 @@ interface MatchDetailsRaw {
   other_user_status: boolean;
   other_user_meta: OtherUserMetaRaw;
   location_text: string;
+  is_bff_match: boolean;
 }
 
 interface OtherUserMetaRaw {

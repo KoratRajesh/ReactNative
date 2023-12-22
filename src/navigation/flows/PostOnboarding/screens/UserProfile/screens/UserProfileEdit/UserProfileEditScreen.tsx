@@ -44,6 +44,7 @@ import Animated from 'react-native-reanimated';
 import { default as RNToast } from 'react-native-toast-message';
 import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
 import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
+import { PauseInfoModal } from '@navigation/flows/Common';
 
 const BOTTOM_SHEEET_BG = '#CDE7F9';
 
@@ -59,6 +60,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const [isEarlyUserModalOpen, setIsEarlyUserModalOpen] = useState(false);
   const [showProfileCompleteModal, setShowProfileCompleteModal] =
     useState(false);
+  const [showPauseModal, setShowPauseModal] = useState(false);
   const { data } = useUserDetailsQuery();
   const viewProfileRef = useRef<BottomSheetRef>(null);
 
@@ -183,6 +185,14 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       setIsIncognitoModalVisible(true);
     }
   }, [route.params.incognitoStatus]);
+
+  useEffect(() => {
+    if (data?.pauseStatus) {
+      setShowPauseModal(true);
+    } else {
+      setShowPauseModal(false);
+    }
+  }, [data?.pauseStatus]);
 
   // TODO: Move provider at the root entry point where all providers are defined.
   return (
@@ -319,6 +329,17 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
             screen="photo"
             onClose={() => setIsIncognitoModalVisible(false)}
             onPressCTA={() => setIsIncognitoModalVisible(false)}
+          />
+        </Modal>
+        <Modal transparent animationType="fade" visible={showPauseModal}>
+          <PauseInfoModal
+            type={'editProfile'}
+            onDismiss={() => {
+              setShowPauseModal(false);
+            }}
+            onPressCTAText={() => {
+              setShowPauseModal(false);
+            }}
           />
         </Modal>
         <BottomSheet
