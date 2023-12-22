@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
   wrapper: {
     borderRadius: 20,
     gap: 12,
-
+    marginTop: 12,
     width: '100%',
   },
 });

@@ -374,6 +374,10 @@ const useAuth = create<Auth>((set, get) => ({
       primitiveStorage.clearAll();
       set({ token: null, meta: { isOnboardingComplete: null } });
       queryClient.clear();
+      Toast.show({
+        type: 'successToast',
+        text1: `Your account has been deleted`,
+      });
     }
   },
 }));

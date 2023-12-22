@@ -9,6 +9,7 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useAuth, useFetchAvailableItems } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { PurchaseInfoModal } from '@navigation/flows/Common';
 import { useState } from 'react';
 import { Linking, Modal, Platform, Pressable, View } from 'react-native';
@@ -37,6 +38,13 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
     (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0;
 
   const onPressDelete = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DeleteAccountPopUp,
+      eventName: 'Delete Account CTA',
+      properties: {
+        reason_of_deletion: 'Found Someone',
+      },
+    });
     if (purchasedAnyItems) {
       setShowPurchaseModal(true);
     } else {
@@ -56,6 +64,10 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
   };
 
   const onPressRate = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DeleteAccountPopUp,
+      eventName: 'Rate us',
+    });
     Linking.openURL(
       Platform.OS === 'android'
         ? 'https://play.google.com/store/apps/details?id=com.schmoozeapps.schmooze&hl=en_IN'

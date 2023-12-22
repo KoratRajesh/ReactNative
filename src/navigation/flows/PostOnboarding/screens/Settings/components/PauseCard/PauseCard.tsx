@@ -1,6 +1,7 @@
 import { ArrowIcon, Show, StyledText } from '@components';
 import { colors } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import { useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
@@ -23,6 +24,10 @@ const PauseCard = () => {
             alignItems: 'center',
           }}
           onPress={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.PreferencesScreen,
+              eventName: 'Pause Account CTA',
+            });
             setShowPauseModal(true);
           }}
         >

@@ -598,6 +598,10 @@ const PostOnboardingFlow = () => {
             });
             setTimeout(() => {
               setShowResetModal(true);
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.FreshStartPopUp,
+                eventName: 'Appeared',
+              });
             }, 1000);
           }
           if (interventionData.type === 'PROFILE_COMPLETION') {

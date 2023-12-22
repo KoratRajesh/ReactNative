@@ -1,7 +1,9 @@
 import { BaseButton, StyledText } from '@components';
 import { colors } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { convertBase100ToHex } from '@utils';
+import { useEffect } from 'react';
 import { Dimensions, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,12 +13,20 @@ const PauseModeModal = ({ onDismiss }) => {
   const { data: userMedia } = useUserDetailsQuery({
     select: (data) => data.userMedia,
   });
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PauseAccountPopUp,
+      eventName: 'Appeared',
+    });
+  }, []);
+
   return (
     <>
       <Pressable
         style={{
           flex: 1,
-          backgroundColor: colors.black + convertBase100ToHex(40),
+          backgroundColor: colors.black + convertBase100ToHex(50),
         }}
         onPress={onDismiss}
       />

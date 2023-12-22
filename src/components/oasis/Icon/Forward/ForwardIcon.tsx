@@ -83,26 +83,32 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * In the above example, the `ForwardIcon` icon will be `pink` in color irrespective of
  * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
-const ForwardIcon = ({ color, size = dimensions[4] }: Props) => {
+const ForwardIcon = ({ color, size = dimensions[4], strokeWidth }: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 16 16" width="100%">
         <Show fallback={<AnimatedIconPath />} when={!!color}>
-          <IconPath color={color} />
+          <IconPath color={color} strokeWidth={strokeWidth} />
         </Show>
       </Svg>
     </View>
   );
 };
 
-const IconPath = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
+const IconPath = ({
+  color = colors.vampireBlack,
+  strokeWidth = 1.6,
+}: {
+  color?: ColorValue;
+  strokeWidth?: number;
+}) => {
   return (
     <Path
       d="m6 2 6 6-6 6"
       stroke={color}
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth={1.6}
+      strokeWidth={strokeWidth}
     />
   );
 };

@@ -5,4 +5,5 @@ export interface Props extends Omit<TextInputProps, 'style'> {
   isSingleLine?: boolean;
   isTextEmpty?: boolean;
   onPress: () => void;
+  showButton: boolean;
 }

@@ -8,6 +8,7 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useFetchInitData } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 import { FlatList, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
@@ -16,15 +17,15 @@ import styles from './styles';
 import { Props } from './types';
 
 const DeleteReasonsScreen = ({ navigation }: Props) => {
-  const { top, bottom } = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   const { data: deleteReasons } = useFetchInitData({
     select: (data) => data.deleteProfileWithUrls,
   });
   const wrapperStyle = {
-    paddingBottom: Math.max(dimensions[10], bottom),
+    // paddingBottom: Math.max(dimensions[10], bottom),
     paddingTop: Math.max(top, dimensions[14]),
     flex: 1,
-    paddingHorizontal: 20,
+    // paddingHorizontal: 20,
   };
 
   const renderItem = ({
@@ -39,6 +40,13 @@ const DeleteReasonsScreen = ({ navigation }: Props) => {
       <Pressable
         style={styles.itemWrapper}
         onPress={() => {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.DeleteAccountScreen,
+            eventName: 'Reason of Deletion Selected',
+            properties: {
+              reason_of_delete: item.text,
+            },
+          });
           console.log(item.text);
           switch (item.text) {
             case 'Found someone on Schmooze':
@@ -84,12 +92,22 @@ const DeleteReasonsScreen = ({ navigation }: Props) => {
           // if(item === '')
         }}
       >
-        <FastImage
-          style={styles.imageWrapper}
-          source={{
-            uri: item.url,
+        <View
+          style={{
+            overflow: 'hidden',
+            height: dimensions[20],
+            width: dimensions[23],
+            borderTopLeftRadius: 12,
+            borderBottomLeftRadius: 12,
           }}
-        />
+        >
+          <FastImage
+            style={styles.imageWrapper}
+            source={{
+              uri: item.url,
+            }}
+          />
+        </View>
         <StyledText
           style={{
             flex: 1,
@@ -98,7 +116,7 @@ const DeleteReasonsScreen = ({ navigation }: Props) => {
           {item.text}
         </StyledText>
 
-        <ForwardIcon color={colors.blueTypo} />
+        <ForwardIcon color={colors.blueTypo} strokeWidth={2.4} />
       </Pressable>
     );
   };

@@ -43,7 +43,7 @@ const PurchaseInfoModal = ({
       <Pressable
         style={{
           flex: 1,
-          backgroundColor: colors.black + convertBase100ToHex(40),
+          backgroundColor: colors.black + convertBase100ToHex(50),
         }}
         onPress={onDismiss}
       />

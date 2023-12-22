@@ -16,6 +16,7 @@ import {
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { PurchaseInfoModal } from '@navigation/flows/Common';
 import { useQueryClient } from '@providers';
 import { useIsFocused } from '@react-navigation/native';
@@ -48,9 +49,17 @@ const NeedABreakScreen = ({ navigation }: Props) => {
     (availableItems?.itemsAvailable.compliment ?? 0) > 0 ||
     (availableItems?.itemsAvailable.superlike ?? 0) > 0 ||
     (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0;
-
+  const [type, setType] = useState('PAUSE');
   const onPressDelete = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DeleteAccountPopUp,
+      eventName: 'Delete Account CTA',
+      properties: {
+        reason_of_deletion: 'I Need a break',
+      },
+    });
     if (purchasedAnyItems) {
+      setType('OTHER');
       setShowPurchaseModal(true);
     } else {
       openDeleteModal();
@@ -70,32 +79,41 @@ const NeedABreakScreen = ({ navigation }: Props) => {
   };
 
   const onPressPause = async () => {
-    await mutateAsync({
-      pauseStatus: true,
-    });
-    setTimeout(() => {
-      navigation.reset({
-        index: 0,
-        routes: [
-          {
-            name: 'Home',
-            params: {},
-          },
-        ],
+    if (purchasedAnyItems) {
+      setType('PAUSE');
+      setShowPurchaseModal(true);
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.DeleteFollowUpScreen,
+        eventName: 'Pause account button',
       });
-    }, 1000);
+      await mutateAsync({
+        pauseStatus: true,
+      });
+      setTimeout(() => {
+        navigation.reset({
+          index: 0,
+          routes: [
+            {
+              name: 'Home',
+              params: {},
+            },
+          ],
+        });
+      }, 1000);
 
-    setTimeout(() => {
-      client.setQueryData(
-        QueryKeyGenerator.Intervention(),
-        (data: InterventionQueryData) => {
-          return {
-            ...data,
-            showPauseModeIntervention: true,
-          };
-        }
-      );
-    }, 2200);
+      setTimeout(() => {
+        client.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showPauseModeIntervention: true,
+            };
+          }
+        );
+      }, 2200);
+    }
   };
   return (
     <ScreenFrame>
@@ -117,6 +135,8 @@ const NeedABreakScreen = ({ navigation }: Props) => {
             width: '100%',
             padding: 16,
             borderRadius: 20,
+            marginTop: 12,
+            marginBottom: 12,
             // alignItems: 'center',
             backgroundColor: colors.white,
             gap: dimensions[4],
@@ -200,7 +220,11 @@ const NeedABreakScreen = ({ navigation }: Props) => {
           >
             🏝️ You can still enjoy memes 🏝️
           </StyledText>
-          <BaseButton label="Pause account" onPress={onPressPause} />
+          <BaseButton
+            isDisabled={profile?.pauseStatus}
+            label="Pause account"
+            onPress={onPressPause}
+          />
           <View
             style={{
               alignSelf: 'center',
@@ -219,19 +243,63 @@ const NeedABreakScreen = ({ navigation }: Props) => {
       </View>
       <Modal transparent animationType="fade" visible={showPurchaseModal}>
         <PurchaseInfoModal
-          type={'PAUSE'}
+          type={type}
           onDismiss={() => {
             setShowPurchaseModal(false);
           }}
-          onPressButton={() => {
-            onPressPause();
+          onPressButton={async () => {
+            if (type === 'PAUSE') {
+              setShowPurchaseModal(false);
+              setTimeout(async () => {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.DeleteFollowUpScreen,
+                  eventName: 'Pause account button',
+                });
+                await mutateAsync({
+                  pauseStatus: true,
+                });
+                setTimeout(() => {
+                  navigation.reset({
+                    index: 0,
+                    routes: [
+                      {
+                        name: 'Home',
+                        params: {},
+                      },
+                    ],
+                  });
+                }, 1000);
+
+                setTimeout(() => {
+                  client.setQueryData(
+                    QueryKeyGenerator.Intervention(),
+                    (data: InterventionQueryData) => {
+                      return {
+                        ...data,
+                        showPauseModeIntervention: true,
+                      };
+                    }
+                  );
+                }, 2200);
+              }, 500);
+            } else {
+              openDeleteModal();
+            }
           }}
           onPressText={() => {
-            openDeleteModal();
+            if (type !== 'PAUSE') {
+              openDeleteModal();
+            } else {
+              setShowPurchaseModal(false);
+            }
           }}
         />
       </Modal>
-      <Modal transparent animationType="fade" visible={isLoading ? isFocused : null}>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isLoading ? isFocused : false}
+      >
         <LoadingModal />
       </Modal>
     </ScreenFrame>

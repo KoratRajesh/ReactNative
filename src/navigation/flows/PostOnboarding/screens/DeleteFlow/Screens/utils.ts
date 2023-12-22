@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import { Alert } from 'react-native';
 
 const showDeleteAlert = ({ onCancel, onDelete }) => {
@@ -7,6 +8,10 @@ const showDeleteAlert = ({ onCancel, onDelete }) => {
     [
       {
         onPress: () => {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.DeleteAccountPopUp,
+            eventName: 'Cancel Button',
+          });
           onCancel();
         },
         style: 'default',
@@ -14,6 +19,10 @@ const showDeleteAlert = ({ onCancel, onDelete }) => {
       },
       {
         onPress: () => {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.DeleteAccountPopUp,
+            eventName: 'Delete Button',
+          });
           onDelete();
         },
         style: 'destructive',

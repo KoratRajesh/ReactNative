@@ -1,10 +1,13 @@
 import { BaseButton, LoadingModal, StyledText } from '@components';
 import { colors } from '@foundation';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { convertBase100ToHex } from '@utils';
+import { useEffect } from 'react';
 import { Dimensions, Modal, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
 
 const PauseInfoModal = ({ type, onDismiss, onPressCTAText }) => {
   const { data: userMedia } = useUserDetailsQuery({
@@ -15,10 +18,21 @@ const PauseInfoModal = ({ type, onDismiss, onPressCTAText }) => {
   const onPressUnpause = async () => {
     await mutateAsync({ pauseStatus: false });
     onDismiss();
+    Toast.show({
+      type: 'successToast',
+      text1: `Unpaused your account`,
+    });
   };
   let buttonLabel = '';
   let infoText = '';
   let ctaText = '';
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PauseAccountPopUp,
+      eventName: 'Appeared',
+    });
+  }, []);
 
   switch (type) {
     case 'matchPreference':
@@ -34,7 +48,7 @@ const PauseInfoModal = ({ type, onDismiss, onPressCTAText }) => {
       ctaText = 'Keep my account paused';
       break;
     case 'editProfile':
-      buttonLabel = 'Unpause & continue';
+      buttonLabel = 'Unpause account';
       infoText =
         'Your profile is hidden as you paused your account. Unpause to start seeing matches as per your preferences.';
       ctaText = 'Edit profile';
@@ -45,7 +59,7 @@ const PauseInfoModal = ({ type, onDismiss, onPressCTAText }) => {
       <Pressable
         style={{
           flex: 1,
-          backgroundColor: colors.black + convertBase100ToHex(40),
+          backgroundColor: colors.black + convertBase100ToHex(50),
         }}
         onPress={onDismiss}
       >
@@ -123,9 +137,26 @@ const PauseInfoModal = ({ type, onDismiss, onPressCTAText }) => {
           {infoText}
         </StyledText>
         <View style={{ width: '100%' }}>
-          <BaseButton label={buttonLabel} onPress={onPressUnpause} />
+          <BaseButton
+            label={buttonLabel}
+            onPress={() => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.PauseAccountPopUp,
+                eventName: 'Unpause and continue',
+              });
+              onPressUnpause();
+            }}
+          />
         </View>
-        <Pressable onPress={onPressCTAText}>
+        <Pressable
+          onPress={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.PauseAccountPopUp,
+              eventName: 'Keep account paused',
+            });
+            onPressCTAText();
+          }}
+        >
           <StyledText
             style={{
               color: colors.blueTypo,

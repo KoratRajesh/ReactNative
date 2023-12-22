@@ -11,7 +11,7 @@ import styles from './styles';
 import type { Props } from './types';
 
 const TextArea = ({ ...props }: Props) => {
-  const { isTextEmpty, onPress } = props;
+  const { isTextEmpty, onPress, showButton } = props;
   return (
     <View style={styles.wrapper}>
       {/* <View style={styles.labelWrapper}>
@@ -26,16 +26,24 @@ const TextArea = ({ ...props }: Props) => {
         textAlignVertical="top"
         {...props}
       />
-      <Pressable style={styles.iconView} onPress={onPress}>
-        <Show
-          when={!isTextEmpty}
-          fallback={
-            <InActiveComplimentIcon color={colors.dGray} size={dimensions[6]} />
-          }
-        >
-          <ActiveComplimentIcon color={colors.babyBlue} size={dimensions[6]} />
-        </Show>
-      </Pressable>
+      <Show when={showButton}>
+        <Pressable style={styles.iconView} onPress={onPress}>
+          <Show
+            when={!isTextEmpty}
+            fallback={
+              <InActiveComplimentIcon
+                color={colors.dGray}
+                size={dimensions[6]}
+              />
+            }
+          >
+            <ActiveComplimentIcon
+              color={colors.babyBlue}
+              size={dimensions[6]}
+            />
+          </Show>
+        </Pressable>
+      </Show>
     </View>
   );
 };

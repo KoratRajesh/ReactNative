@@ -2,7 +2,10 @@ import { BaseButton, LoadingModal, Show, StyledText } from '@components';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { convertBase100ToHex } from '@utils';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Dimensions, Modal, Pressable, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
+import FastImage from 'react-native-fast-image';
+import Toast from 'react-native-toast-message';
+import styles from './styles';
 
 const PauseModeContent = () => {
   const { mutateAsync, isLoading } = useUserDetailsMutation();
@@ -11,32 +14,24 @@ const PauseModeContent = () => {
   });
   return (
     <Show fallback={null} when={isPauseEnabled ?? false}>
-      <Pressable
-        style={{
-          flex: 1,
-          alignContent: 'center',
-          alignItems: 'center',
-          justifyContent: 'center',
-          position: 'absolute',
-          top: 100,
-        }}
-      >
+      <Pressable style={styles.wrapper}>
         <LinearGradient
-          colors={['#C8E5F9', '#B7DEF7' + convertBase100ToHex(86), '#A4D5F5']}
-          style={{
-            height: Dimensions.get('screen').height - 200,
-            width: Dimensions.get('screen').width,
-            alignItems: 'center',
-            justifyContent: 'center',
-            paddingHorizontal: 20,
-            alignContent: 'center',
-          }}
+          colors={['#C8E5F9', '#B7DEF7' + convertBase100ToHex(90), '#A4D5F5']}
+          style={styles.gradientWrapper}
         >
           <View
             style={{
               gap: 20,
             }}
           >
+            <View style={styles.iconWrapper}>
+              <FastImage
+                source={require('@images/common/pause-icon.webp')}
+                style={{
+                  flex: 1,
+                }}
+              />
+            </View>
             <StyledText
               variant="h3"
               style={{
@@ -64,6 +59,10 @@ const PauseModeContent = () => {
                 onPress={() => {
                   mutateAsync({
                     pauseStatus: false,
+                  });
+                  Toast.show({
+                    type: 'successToast',
+                    text1: `Unpaused your account`,
                   });
                 }}
               />

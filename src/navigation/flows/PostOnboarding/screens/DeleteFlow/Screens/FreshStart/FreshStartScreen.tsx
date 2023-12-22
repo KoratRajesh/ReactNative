@@ -15,6 +15,7 @@ import {
   useDeleteAccountMutation,
   useFetchAvailableItems,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { PurchaseInfoModal } from '@navigation/flows/Common';
 import { useState } from 'react';
 import { Alert, Modal, ScrollView } from 'react-native';
@@ -40,6 +41,13 @@ const FreshStartScreen = ({ navigation }: Props) => {
     (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0;
 
   const onPressDelete = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DeleteAccountPopUp,
+      eventName: 'Delete Account CTA',
+      properties: {
+        reason_of_deletion: 'I want a fresh start',
+      },
+    });
     if (purchasedAnyItems) {
       setShowPurchaseModal(true);
     } else {
@@ -58,18 +66,29 @@ const FreshStartScreen = ({ navigation }: Props) => {
     });
   };
   const onPressReset = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DeleteFollowUpScreen,
+      eventName: 'Reset now button',
+    });
     Alert.alert(
       'Are you sure you want to reset',
       'This action cannot be undone.',
       [
         {
           onPress: () => {
-            console.log('dismissed');
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.ResetAccountPopUp,
+              eventName: 'Cancel Button',
+            });
           },
           text: 'Cancel',
         },
         {
           onPress: () => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.ResetAccountPopUp,
+              eventName: 'Reset Button',
+            });
             mutateAsync({
               event: 'RESET',
             });
@@ -83,26 +102,34 @@ const FreshStartScreen = ({ navigation }: Props) => {
 
   const wrapperStyle = {
     paddingBottom: Math.max(dimensions[10], bottom),
-    paddingTop: Math.max(top, dimensions[14]),
+
     paddingHorizontal: dimensions[5],
     flex: 1,
   };
 
   return (
     <ScreenFrame>
+      <View
+        style={[
+          styles.header,
+          {
+            marginTop: Math.max(top, dimensions[14]),
+            marginHorizontal: dimensions[5],
+          },
+        ]}
+      >
+        <TopNavIconButton
+          colorScheme="white"
+          size="md"
+          icon={
+            <BackWithShaftIcon color={colors.tfBlue} size={dimensions[4]} />
+          }
+          onPress={() => {
+            navigation.goBack();
+          }}
+        />
+      </View>
       <ScrollView style={wrapperStyle}>
-        <View style={styles.header}>
-          <TopNavIconButton
-            colorScheme="white"
-            size="md"
-            icon={
-              <BackWithShaftIcon color={colors.tfBlue} size={dimensions[4]} />
-            }
-            onPress={() => {
-              navigation.goBack();
-            }}
-          />
-        </View>
         <View style={styles.outerWrapper}>
           <FastImage
             source={require('@gif/delete-screen/freshStart.gif')}
@@ -168,7 +195,7 @@ const FreshStartScreen = ({ navigation }: Props) => {
               <StyledText
                 style={styles.listText}
                 variant="b2-m"
-              >{`\u2022 Your Humor score`}</StyledText>
+              >{`\u2022 Humor score`}</StyledText>
               <StyledText
                 style={styles.listText}
                 variant="b2-m"
