@@ -30,6 +30,7 @@ import {
   ComplimentScreen,
   FAQScreen,
   RelateScreen,
+  DeleteScreen,
 } from './screens';
 
 import { ToastProvider, useDatabase, useQueryClient } from '@providers';
@@ -99,7 +100,11 @@ import {
 } from './screens/UserProfile/screens';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
-import { ChatroomCreatedModal, ExternalModal } from './interventions';
+import {
+  ChatroomCreatedModal,
+  ExternalModal,
+  ResetCompleteIntervention,
+} from './interventions';
 import { getChatroomFromDB } from '@hooks/chatData/useChatListQuery/utils/dbUtils';
 // import { setUserIdentifier } from 'react-native-embrace';
 
@@ -127,6 +132,7 @@ const PostOnboardingFlow = () => {
   const { updateMatchesData } = updateSchmoozedYouMatches({ authToken });
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
+  const [showResetModal, setShowResetModal] = useState(false);
   const database = useDatabase();
   const { mutate: androidPendingMutate } =
     useVerifyPendingAndroidPurchasesMutation({});
@@ -595,6 +601,23 @@ const PostOnboardingFlow = () => {
       for (const docChange of querySnapshot.docChanges()) {
         if (docChange.type === 'added' || docChange.type === 'modified') {
           const interventionData = docChange.doc.data() as Intervention;
+          if (interventionData.type === 'RESET') {
+            navigation.reset({
+              index: 0,
+              routes: [
+                {
+                  name: 'Home',
+                },
+              ],
+            });
+            setTimeout(() => {
+              setShowResetModal(true);
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.FreshStartPopUp,
+                eventName: 'Appeared',
+              });
+            }, 1000);
+          }
           if (interventionData.type === 'PROFILE_COMPLETION') {
             const { api_type, fetch_api } = interventionData.api_fetch_meta;
             fetchApiFromIntervention({ api_type, fetch_api });
@@ -1314,6 +1337,10 @@ const PostOnboardingFlow = () => {
             name="UGC"
             options={{ gestureEnabled: false }}
           />
+          <PostOnboardingFlowStack.Screen
+            component={DeleteScreen}
+            name="Delete"
+          />
         </PostOnboardingFlowStack.Navigator>
       </ToastProvider>
 
@@ -1418,6 +1445,14 @@ const PostOnboardingFlow = () => {
             navigation.navigate('Home', {
               screen: 'SchmoozedYouMatches',
             });
+          }}
+        />
+      </Modal>
+      <Modal transparent animationType="fade" visible={showResetModal}>
+        <ResetCompleteIntervention
+          onPressSelectVibe={() => {
+            setShowResetModal(false);
+            navigation.navigate('MemePreferences', {});
           }}
         />
       </Modal>

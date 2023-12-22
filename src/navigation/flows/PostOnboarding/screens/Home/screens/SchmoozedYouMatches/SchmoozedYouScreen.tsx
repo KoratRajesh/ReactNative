@@ -22,6 +22,7 @@ import {
   NoSchmoozedYouMatchesLayer,
   CountBadge,
   IncognitoInfoCard,
+  PauseModeContent,
 } from './components';
 
 import styles from './sstyles';
@@ -170,6 +171,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             </>
           </Show>
         </Show>
+        <PauseModeContent />
       </View>
       <Modal transparent animationType="fade" visible={incognitoModalState}>
         <IncognitoOffModal

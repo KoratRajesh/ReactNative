@@ -63,7 +63,7 @@ const MemeLanguageScreen = ({ navigation }: Props) => {
           <View style={styles.header}>
             <StyledText variant="h3">🌐 Filter your meme feed</StyledText>
             <StyledText style={styles.headerDescription} variant="b2-m">
-              Help us curate meme library beyond english
+              Help us show memes as per your preferences
             </StyledText>
           </View>
         </View>

@@ -7,7 +7,6 @@ import { DynamicCarousel, Show } from '@components';
 import { dimensions } from '@foundation';
 import { useFetchInitData, useModalDisclosure } from '@hooks';
 
-import ImageListModal from '../../../../ImageListModal/ImageListModal';
 import ComplimentSection from '../../ComplimentSection';
 import {
   FirstCard,
@@ -16,8 +15,8 @@ import {
   PovMemeCard,
 } from './components';
 import type { Props } from './types';
+import { ImageListTempModal } from '../../../../ImageListModal';
 
-// original
 const HumorMatchCard = ({
   variant,
   humorScore,
@@ -233,6 +232,13 @@ const HumorMatchCard = ({
           imageHeight={imageHeight}
           imageWidth={imageWidth}
           renderItem={renderItem}
+          styles={{
+            width: '100%',
+            borderTopLeftRadius: 12,
+            borderTopRightRadius: 12,
+            borderBottomLeftRadius: variant == 'blue' ? 12 : 0,
+            borderBottomRightRadius: variant == 'blue' ? 12 : 0,
+          }}
           onSnapToItem={snapToItem}
           onScrollStart={() => {
             setShowTapLottie(false);
@@ -248,7 +254,7 @@ const HumorMatchCard = ({
           </View>
         </Show>
       </View>
-      <ImageListModal
+      <ImageListTempModal
         isVisible={isModalOpen}
         title={''}
         visibleTileIndex={initialVisibleIndex}

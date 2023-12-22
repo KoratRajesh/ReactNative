@@ -44,7 +44,7 @@ const EditProfileIntervention = ({ onClose, onClickEdit }) => {
           </View>
         </View>
         <StyledText style={styles.descriptionText} variant="b2-m">
-          Get 5x more schmoozes by completing at least 80% of your profile
+          Get upto 5x more schmoozes by completing at least 80% of your profile
         </StyledText>
         <View
           style={{

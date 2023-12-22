@@ -275,15 +275,6 @@ const ContentContainer = ({
     trackingTime.current = new Date();
 
     const fireCommonMutation = () => {
-      queryClient.setQueryData(
-        QueryKeyGenerator.MemeVideoPlay(),
-        (oldData: VideoPlayQueryData) => {
-          return {
-            ...oldData,
-            playVideo: true,
-          };
-        }
-      );
       mutate({
         action:
           args.action === 'SCHMOOZE'
@@ -298,6 +289,12 @@ const ContentContainer = ({
         screenTime: timeInSec,
         tags: args.data.tags,
       });
+      if (args.data.bucket === 'two_x_memes_activated') {
+        queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
+        queryClient.invalidateQueries({
+          queryKey: QueryKeyGenerator.SwipeableMemes(),
+        });
+      }
       queryClient.setQueryData(
         QueryKeyGenerator.MemeVideoPlay(),
         (oldData: VideoPlayQueryData) => {

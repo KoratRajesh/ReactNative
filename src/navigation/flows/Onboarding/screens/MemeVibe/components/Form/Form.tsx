@@ -87,11 +87,10 @@ const Form = ({ onSubmit }: Props) => {
     <View style={styles.wrapper}>
       <View style={styles.headerWrapper}>
         <ProfileProgressBar progress={9} />
-
         <View style={styles.header}>
           <StyledText variant="h3">😆 Pick your meme vibe</StyledText>
           <StyledText style={styles.headerDescription} variant="b2-m">
-            Select {MIN_MEME_VIBE_SELECTIONS} or more
+            Select {MIN_MEME_VIBE_SELECTIONS} or more categories
           </StyledText>
         </View>
       </View>

@@ -18,6 +18,7 @@ const DeleteIcon = ({
   color,
   size = dimensions[4],
   fillColor = colors.white,
+  strokeWidth = 1.6,
 }: Props) => {
   return (
     <View style={{ aspectRatio: 20 / 20, width: size }}>
@@ -32,7 +33,11 @@ const DeleteIcon = ({
             fallback={<AnimatedIconPaths fillColor={fillColor} />}
             when={!!color}
           >
-            <IconPaths color={color} fillColor={fillColor} />
+            <IconPaths
+              color={color}
+              fillColor={fillColor}
+              strokeWidth={strokeWidth}
+            />
           </Show>
         </G>
         <Defs>
@@ -52,6 +57,7 @@ const DeleteIcon = ({
 const IconPaths = ({
   color = colors.vampireBlack,
   fillColor = colors.white,
+  strokeWidth = 2.4,
 }: IconPathsProps) => {
   return (
     <>
@@ -59,7 +65,7 @@ const IconPaths = ({
         d="M2.875 7.117h18.75"
         stroke={color}
         strokeLinecap="round"
-        strokeWidth={stroke['md']}
+        strokeWidth={strokeWidth}
       />
       <Path
         d="M18.985 7.117H5.51l-.096 1.745a49.137 49.137 0 00.468 10.002 2.948 2.948 0 002.916 2.511H15.7c1.46 0 2.7-1.068 2.916-2.511.495-3.309.653-6.66.468-10.002l-.096-1.745h-.003z"
@@ -67,14 +73,14 @@ const IconPaths = ({
         stroke={color}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={stroke['md']}
+        strokeWidth={strokeWidth}
       />
       <Path
         d="M8.503 7.117V6.37a3.744 3.744 0 017.488 0v.75M10 11.128v6.207M14.492 11.128v6.207"
         stroke={color}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={stroke['md']}
+        strokeWidth={strokeWidth}
       />
     </>
   );

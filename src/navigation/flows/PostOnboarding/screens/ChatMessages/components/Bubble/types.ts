@@ -5,4 +5,5 @@ export interface Props {
   children: ReactNode;
   isSentBySelf: boolean;
   style?: ViewStyle;
+  maxWidth?: any;
 }

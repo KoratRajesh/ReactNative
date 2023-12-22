@@ -3,7 +3,13 @@ import { Animated, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 
-import { MuteIcon, Show, StyledText, UnMuteIcon } from '@components';
+import {
+  MuteIcon,
+  NoAudioIcon,
+  Show,
+  StyledText,
+  UnMuteIcon,
+} from '@components';
 import { colors, dimensions } from '@foundation';
 import {
   useBookmarkMemeMutation,
@@ -24,6 +30,7 @@ import MemeActionBar from '../MemeActionBar';
 import { useCardOffset } from '../../providers';
 import { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import ReAnimated from 'react-native-reanimated';
+import { Video } from 'expo-av';
 const ANIMATION_CUTOFF = 10;
 
 /**
@@ -41,6 +48,7 @@ const MemeCard = ({
   onLongPress,
 }: Props) => {
   const isVideo = data.type === 'video';
+  const videoRef = useRef<Video>(null);
   const opacityAnimation = useRef(new Animated.Value(0)).current;
   const { offsetX, offsetY } = useCardOffset();
   const [cardHeight, setCardHeight] = useState(0);
@@ -70,7 +78,10 @@ const MemeCard = ({
     select: (data) => data.isMuted,
   });
   const queryClient = useQueryClient();
-  const showButtons = !hideButtons;
+  const showButtons = {
+    shareAndBookmark: !hideButtons,
+    replay: data.type === 'video' && !hideButtons,
+  };
 
   const onPressMeme = useCallback(() => {
     if (data.type == 'video') {
@@ -174,6 +185,11 @@ const MemeCard = ({
     mutateAsync,
     updateBookmarkState,
   ]);
+  const onReplayVideoPress = useCallback(async () => {
+    if (videoRef.current) {
+      videoRef.current.replayAsync();
+    }
+  }, []);
   return (
     <Pressable
       onLayout={(event) => setCardHeight(event.nativeEvent.layout.height)}
@@ -190,6 +206,7 @@ const MemeCard = ({
         >
           {/* TODO: Replace hardcoded blurhash value with actual value. */}
           <CardContent
+            ref={videoRef}
             blurhash={data.blurhash}
             contentUrl={data.contentUrl}
             isMuted={isMuted}
@@ -217,6 +234,7 @@ const MemeCard = ({
                 bookmarkId < 0 ? colors.transparent : colors.steelBlue
               }
               onBookmarkPress={onBookmarkPress}
+              onReplayPress={onReplayVideoPress}
               onSharePress={onSharePress}
             />
           </ReAnimated.View>
@@ -230,20 +248,31 @@ const MemeCard = ({
             ]}
           >
             <Show
-              when={!isMuted}
+              when={data.hasAudio}
               fallback={
-                <UnMuteIcon
+                <NoAudioIcon
                   color={colors.white}
                   fillColor={colors.white}
                   size={dimensions[6]}
                 />
               }
             >
-              <MuteIcon
-                color={colors.white}
-                fillColor={colors.white}
-                size={dimensions[6]}
-              />
+              <Show
+                when={!isMuted}
+                fallback={
+                  <UnMuteIcon
+                    color={colors.white}
+                    fillColor={colors.white}
+                    size={dimensions[6]}
+                  />
+                }
+              >
+                <MuteIcon
+                  color={colors.white}
+                  fillColor={colors.white}
+                  size={dimensions[6]}
+                />
+              </Show>
             </Show>
           </Animated.View>
         </CardContentOverlay>

@@ -11,7 +11,7 @@ const ProfessionInput = ({ name, selectedProfession, setName }: Props) => {
     selectedProfession === 'Studying' ? 'Add your college' : 'Add your work';
   const inputLabel =
     selectedProfession === 'Studying'
-      ? 'Enter your college'
+      ? 'Delhi University'
       : 'Data science at Microsoft';
   return (
     <Show when={!!selectedProfession}>

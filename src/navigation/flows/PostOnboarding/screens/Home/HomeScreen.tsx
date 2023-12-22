@@ -52,6 +52,7 @@ import messaging from '@react-native-firebase/messaging';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { ReferredModal } from '../../components';
+import { PauseModeModal } from '@navigation/flows/Common';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -83,6 +84,8 @@ const HomeScreen = ({ navigation }: Props) => {
   const showMatchSuggestionModal = () => {
     navigation.navigate('MatchSuggestion');
   };
+
+  const [showPauseModal, setShowPauseModal] = useState(false);
 
   const isFocused = useIsFocused();
 
@@ -244,6 +247,17 @@ const HomeScreen = ({ navigation }: Props) => {
           };
         }
       );
+    } else if (interventionData?.showPauseModeIntervention) {
+      setShowPauseModal(true);
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showPauseModeIntervention: false,
+          };
+        }
+      );
     }
   }, [client, interventionData]);
 
@@ -357,6 +371,13 @@ const HomeScreen = ({ navigation }: Props) => {
       <MatchSuggestionListener
         onSuggestionReceived={showMatchSuggestionModal}
       />
+      <Modal transparent animationType="fade" visible={showPauseModal}>
+        <PauseModeModal
+          onDismiss={() => {
+            setShowPauseModal(false);
+          }}
+        />
+      </Modal>
     </>
   );
 };

@@ -175,4 +175,11 @@ export enum EventEnum {
   PreLoginLocationScreen = 'Pre-Login Location Screen',
   LocationBlocker = 'Location Blocker Screen',
   AppInfo = 'App Info',
+  DeleteAccountPopUp = 'Delete Account Pop-Up',
+  DeleteAccountScreen = 'Delete Account Screen',
+  DeleteFollowUpScreen = 'Delete Follow Up Screen',
+  ResetAccountPopUp = 'Reset Account Pop-Up',
+  FreshStartPopUp = 'Fresh Start Pop-Up',
+  PauseAccountPopUp = 'Pause Account Pop-Up',
+  PausePurchaseBlockerPopUp = 'Pause Purchase Blocker Pop-Up',
 }

@@ -53,7 +53,7 @@ const CardContent = ({ userData }: Props) => {
   const { matchDetails, otherUserProfile, matchCompatibility } = userData;
   const { scrollPercent, updateScrollPercent } = useScrollPercent();
   const variant = 'blue';
-
+  const isBFF = matchDetails.isBffMatch;
   const profession = {
     Work: otherUserProfile.work,
     College: otherUserProfile.school,
@@ -72,7 +72,32 @@ const CardContent = ({ userData }: Props) => {
     return Object.values(obj).some((value) => value !== undefined);
   };
   const hasMoreSections = hasValueNotUndefined(moreSections);
-  return (
+  return isBFF ? (
+    <View style={styles.wrapper}>
+      <PaddedWrapper>
+        <ProfilePicTile
+          compliment={null}
+          isSuperLiked={false}
+          url={otherUserProfile.userMedia[0].photoUrl ?? ''}
+          variant="blue"
+          openUgcSheet={() => {
+            console.log('open ugc sheet');
+          }}
+          showUGCBadge={
+            otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
+          }
+        >
+          {/* give dummy values later */}
+          <BasicUserDetails
+            age={getAge(new Date(otherUserProfile.dob))}
+            isVerified={otherUserProfile.isProfileVerified}
+            name={otherUserProfile.firstName}
+            pronouns={otherUserProfile.pronouns}
+          />
+        </ProfilePicTile>
+      </PaddedWrapper>
+    </View>
+  ) : (
     <View style={styles.wrapper}>
       <Animated.ScrollView
         contentContainerStyle={{ gap: dimensions[9] }}

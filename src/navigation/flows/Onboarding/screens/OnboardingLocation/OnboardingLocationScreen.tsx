@@ -173,7 +173,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
             bottomSheetRef.current?.dismiss();
           }}
         />
-        <View style={{ paddingBottom: 24, paddingHorizontal: 20, gap: 16 }}>
+        <View style={{ paddingBottom: 32, paddingHorizontal: 20, gap: 16 }}>
           <BaseButton
             isDisabled={loading}
             isLoading={loading}

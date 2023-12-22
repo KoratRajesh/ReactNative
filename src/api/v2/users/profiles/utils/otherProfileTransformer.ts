@@ -19,6 +19,7 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
         contentUrl: raw.content_url,
         postId: raw.post_id,
         prompt: raw.prompt,
+        contentBlurhash: raw.content_blurhash,
       })),
       version: match_compatibility.version ?? 0,
       showCard: match_compatibility.show_card ?? true,

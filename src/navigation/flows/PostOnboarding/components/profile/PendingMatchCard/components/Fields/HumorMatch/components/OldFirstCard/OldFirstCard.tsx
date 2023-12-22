@@ -24,9 +24,6 @@ const imageHeight = (imageWidth * 4) / 3;
 
 const AnimatedView = Animated.createAnimatedComponent(View);
 
-const topBorderStyles = (value = 12) => {
-  return { borderTopLeftRadius: value, borderTopRightRadius: value };
-};
 const extraBorderStyles: ViewStyle = {
   borderBottomLeftRadius: 12,
   borderBottomRightRadius: 12,
@@ -62,14 +59,7 @@ const OldFirstCard = ({
 
   return (
     <>
-      <LinearGradient
-        colors={backgroundImage}
-        style={[
-          { flex: 1 },
-          topBorderStyles(12),
-          variant == 'blue' ? extraBorderStyles : null,
-        ]}
-      >
+      <LinearGradient colors={backgroundImage} style={{ flex: 1 }}>
         <LinearGradient
           locations={[0, 0.0556, 0.0845]}
           colors={[

@@ -189,6 +189,7 @@ const transformRawMessage = ({
               cardType: raw.card_type,
               contentType: raw.content_type ?? 'image',
               contentUrl: raw.content_url,
+              contentBlurhash: raw.content_blurhash,
               postId: raw.post_id,
               prompt: raw.prompt,
               type: raw.type,

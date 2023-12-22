@@ -17,13 +17,14 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     flex: 1,
   },
+
   footer: {
     alignItems: 'center',
     backgroundColor: colors.darkGreen,
     flexDirection: 'row',
     gap: dimensions[2],
     height: 69,
-    padding: 16,
+    padding: 8,
   },
   footerText: {
     color: colors.white,
@@ -39,8 +40,6 @@ const styles = StyleSheet.create({
   },
   gradient: {
     ...StyleSheet.absoluteFillObject,
-    borderTopLeftRadius: dimensions[3],
-    borderTopRightRadius: dimensions[3],
   },
   innerInsights: {
     alignItems: 'center',
@@ -54,12 +53,23 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 12,
   },
+  loaderWrapper: {
+    left: '40%',
+    position: 'absolute',
+    top: '40%',
+    zIndex: 3,
+  },
+  lottie: {
+    alignSelf: 'center',
+    height: dimensions[15],
+    width: dimensions[15],
+  },
   nextButton: {
     right: 0,
   },
   povContainer: {
-    borderTopLeftRadius: 12,
-    borderTopRightRadius: 12,
+    // borderTopLeftRadius: 12,
+    // borderTopRightRadius: 12,
     flex: 1,
   },
 

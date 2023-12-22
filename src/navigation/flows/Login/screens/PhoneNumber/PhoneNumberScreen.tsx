@@ -97,12 +97,12 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
               color: colors.blueTypo,
             }}
           >
-            How do we use login information?
+            Your login information is private
           </StyledText>
         </Pressable>
         <SafetyBottomSheet
           ref={bottomSheetRef}
-          body="Your login information will be associated with your Schmooze profile. It is kept private and will not be visible to others users. "
+          body="It will be associated with your Schmooze profile. We never share this with anyone and it won’t be on your profile."
           title="How do we use login information?"
           onClose={() => {
             bottomSheetRef.current?.dismiss();

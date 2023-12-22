@@ -3,3 +3,4 @@ export * from './engagement';
 export * from './pose';
 export * from './user-media';
 export * from './search';
+export * from './reset';

@@ -199,51 +199,37 @@ const ChatListScreen = ({ navigation, route }: Props) => {
             <MatchesTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
           </Show>
         </View>
-
-        <View style={styles.csButton}>
-          <BaseButton
-            label="Help"
-            size="sm"
-            icon={
-              <FastImage
-                source={require('@images/chat-list-screen/help-icon.webp')}
-                style={{
-                  height: 16,
-                  width: 16,
-                }}
-              />
-            }
-            onPress={navigateToCSChatRoom}
-          />
-          <Show when={isUnread}>
-            <View
-              style={{
-                position: 'absolute',
-                backgroundColor: colors.cinnabarRed,
-                borderWidth: 1.8,
-                borderColor: colors.white,
-                height: dimensions[3.5] + 3.6,
-                width: dimensions[3.5] + 3.6,
-                borderRadius: borderRadii['full'],
-                top: -dimensions[2],
-                right: dimensions[0],
-                alignContent: 'center',
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-            >
-              <StyledText
-                variant="c2-m"
-                style={{
-                  alignSelf: 'center',
-                  color: colors.white,
-                }}
-              >
-                1
-              </StyledText>
-            </View>
-          </Show>
-        </View>
+        <Show when={selectedTab === 'Matches'}>
+          <View style={styles.csButton}>
+            <BaseButton
+              label="Talk to us"
+              size="sm"
+              icon={
+                <FastImage
+                  source={require('@images/chat-list-screen/help-icon.webp')}
+                  style={{
+                    height: 16,
+                    width: 16,
+                  }}
+                />
+              }
+              onPress={navigateToCSChatRoom}
+            />
+            <Show when={isUnread}>
+              <View style={styles.unreadIndicator}>
+                <StyledText
+                  variant="c2-m"
+                  style={{
+                    alignSelf: 'center',
+                    color: colors.white,
+                  }}
+                >
+                  1
+                </StyledText>
+              </View>
+            </Show>
+          </View>
+        </Show>
       </View>
     </View>
   );
