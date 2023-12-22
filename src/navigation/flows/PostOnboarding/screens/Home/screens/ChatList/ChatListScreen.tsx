@@ -14,6 +14,7 @@ import {
   Show,
   OutlinedText,
   BaseButton,
+  StyledText,
 } from '@components';
 
 import styles from './styles';
@@ -198,38 +199,37 @@ const ChatListScreen = ({ navigation, route }: Props) => {
             <MatchesTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
           </Show>
         </View>
-
-        <View style={styles.csButton}>
-          <BaseButton
-            label="Help"
-            size="sm"
-            icon={
-              <FastImage
-                source={require('@images/chat-list-screen/help-icon.webp')}
-                style={{
-                  height: 16,
-                  width: 16,
-                }}
-              />
-            }
-            onPress={navigateToCSChatRoom}
-          />
-          <Show when={isUnread}>
-            <View
-              style={{
-                position: 'absolute',
-                backgroundColor: colors.cinnabarRed,
-                borderWidth: 1.2,
-                borderColor: colors.white,
-                height: dimensions[3],
-                width: dimensions[3],
-                borderRadius: borderRadii['full'],
-                top: -dimensions[1],
-                right: dimensions[1],
-              }}
+        <Show when={selectedTab === 'Matches'}>
+          <View style={styles.csButton}>
+            <BaseButton
+              label="Talk to us"
+              size="sm"
+              icon={
+                <FastImage
+                  source={require('@images/chat-list-screen/help-icon.webp')}
+                  style={{
+                    height: 16,
+                    width: 16,
+                  }}
+                />
+              }
+              onPress={navigateToCSChatRoom}
             />
-          </Show>
-        </View>
+            <Show when={isUnread}>
+              <View style={styles.unreadIndicator}>
+                <StyledText
+                  variant="c2-m"
+                  style={{
+                    alignSelf: 'center',
+                    color: colors.white,
+                  }}
+                >
+                  1
+                </StyledText>
+              </View>
+            </Show>
+          </View>
+        </Show>
       </View>
     </View>
   );

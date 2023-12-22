@@ -23,11 +23,10 @@ const useForceUpdateQuery = ({ onError, ...options }: BaseOptions = {}) => {
   const token = useAuth((auth) => auth.token);
   const forceUpdateQuery = useQuery({
     queryKey: QueryKeyGenerator.ForceUpdate(),
-    queryFn: async ({ signal }) => {
+    queryFn: async () => {
       if (!token) return;
       const data = await getForceUpdateVersion({
         authToken: token ?? '',
-        abortSignal: signal,
       });
 
       const appVersionString = Application.nativeApplicationVersion ?? '1.0.0';

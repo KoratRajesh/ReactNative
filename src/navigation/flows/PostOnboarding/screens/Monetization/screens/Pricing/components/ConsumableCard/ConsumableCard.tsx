@@ -6,19 +6,19 @@ import { colors } from '@foundation';
 import type { Props } from './types';
 const cardData = {
   COMPLIMENT: {
-    title: 'Break the ice with Compliments',
-    metaText: 'Let them know why you like them before you match',
+    title: 'Stand out with a compliment',
+    metaText: 'Send them a thoughtful message, even before you match :)',
     source: require('@images/user-profile/ThunderCircle.webp'),
   },
   SUPERLIKE: {
-    title: 'Supervibe with ‘em to Stand out!',
-    metaText: 'Really like someone? Use Supervibe to let them know :)',
+    title: 'Be the top of their likes',
+    metaText: 'Really like someone? Use Supervibe to catch their eye',
     source: require('@images/user-profile/SuperlikeCircle.webp'),
   },
   TWO_X_MEMES: {
-    title: 'Get 2x Memes Daily',
+    title: 'Swipe 2x memes from today',
     metaText:
-      'Swipe 2x memes everyday till midnight 12AM ⏰ and see more #profilerecs',
+      'Swipe double the memes everyday till midnight 12AM ⏰ and see more profiles',
     source: require('@images/user-profile/2xMeme.webp'),
   },
 };

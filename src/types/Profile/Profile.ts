@@ -29,6 +29,7 @@ interface BaseProfile {
   drinkingHabit?: string;
   bioPromptResponses: Prompt[];
   datingIntentions?: string;
+  onboardingStatus?: string;
   religiousBelief?: string;
   badges: Badge[];
   userMedia: UserMedia[];

@@ -33,8 +33,8 @@ const ShareMemeSheetContent = ({
           source={{ uri: data.shareUrl.replace('.mp4', '.jpeg') }}
           style={styles.image}
         />
-        <StyledText style={styles.headerTitle} variant="b2-m">
-          Laugh your way to love
+        <StyledText style={styles.headerTitle} variant="h4">
+          Share meme
         </StyledText>
         <View
           style={{

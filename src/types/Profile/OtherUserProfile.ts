@@ -5,12 +5,32 @@ import { Prompt } from './Prompt';
 interface MatchCompatibilityRaw {
   pov: PovRaw[];
   show_card: boolean;
+  version: number;
 }
+
+export type CardDetailsRaw = {
+  compatible_tags?: {
+    tags: string[];
+    header: string;
+  };
+  common_insights?: {
+    prompt: string;
+  };
+  schmooze_predicts?: {
+    prompt: string;
+    prompt_header: string;
+  };
+};
 
 interface PovRaw {
   post_id: number;
   content_url: string;
+
+  content_blurhash: string;
   prompt: string;
+  card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
+  content_type: 'image' | 'video';
+  card_details: CardDetailsRaw;
 }
 
 interface MatchDetailsRaw {

@@ -1,58 +1,71 @@
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+
 export interface Props {
   onComplete: () => void;
 }
+export type NavProps = NativeStackScreenProps<OnboardingFlowStackParamList>;
+
+export type NavigationProp = NavProps['navigation'];
 
 export const OnboardingFlowRoutes = [
-  'AgeForm',
-  'MatchPreferences',
-  'MatchPreferencesInit',
-  'MemeLanguage',
-  'MemePreferenceResults',
-  'MemeVibe',
-  'NameGenderForm',
+  'OnboardingLocation',
+  'LocationBlocker',
+  'NewCityLocation',
   'OnboardingInit',
-  'Permissions',
-  'PhotoUpload',
-  'Profession',
-  'Schmoozer',
-  'RejectedPhotoUpload',
-  'CustomerSupportChat',
+  'NameGenderForm',
   'GenderForm',
+  'AgeForm',
+  'Profession',
+  'PhotoUpload',
   'MediaPicker',
   'AlbumPicker',
-  'NewCityLocation',
+  'RejectedPhotoUpload',
+  'CustomerSupportChat',
+  'Incognito',
+  'ArtistPreferences',
+  'WatchlistPreferences',
+  'Schmoozer',
+  'MatchPreferencesInit',
+  'MatchPreferences',
+  'MemeVibe',
+  'MemeLanguage',
+  'MemePreferenceResults',
+  'Permissions',
+  'MemeSwipeFUE',
 ] as const;
 export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 
 export type OnboardingFlowStackParamList = {
-  AgeForm: undefined;
-  MatchPreferences: undefined;
-  MatchPreferencesInit: undefined;
-  MemeLanguage: undefined;
-  MemePreferenceResults: undefined;
-  MemeVibe: undefined;
-  NameGenderForm: undefined;
-  OnboardingInit: undefined;
-  PhotoUpload: { incognitoStatus: boolean };
-  Permissions: undefined;
-  Profession: undefined;
   OnboardingLocation: undefined;
-  Schmoozer: { profilePic: string };
   LocationBlocker: undefined;
-  ArtistPreferences: undefined;
-  WatchlistPreferences: undefined;
-  RejectedPhotoUpload: {
-    profilePics: string[];
-    canChallenge: boolean;
-  };
-  CustomerSupportChat: undefined;
-  Incognito: undefined;
+  NewCityLocation: { city: string };
+  OnboardingInit: undefined;
+  NameGenderForm: undefined;
   GenderForm: undefined;
+  AgeForm: undefined;
+  Profession: undefined;
+  PhotoUpload: { incognitoStatus: boolean };
   MediaPicker: {
     maxLimit: number;
     onSelectPhotos: (photos: string[]) => void;
     isOnboarding: boolean;
   };
   AlbumPicker: { onSelectAlbum: (albumId: string, albumName: string) => void };
-  NewCityLocation: { city: string };
+  RejectedPhotoUpload: {
+    profilePics: string[];
+    canChallenge: boolean;
+  };
+  CustomerSupportChat: undefined;
+  Incognito: undefined;
+  ArtistPreferences: undefined;
+  WatchlistPreferences: undefined;
+  Schmoozer: { profilePic: string };
+  MatchPreferencesInit: undefined;
+  MatchPreferences: undefined;
+  MemeVibeInit: undefined;
+  MemeVibe: undefined;
+  MemeLanguage: undefined;
+  MemePreferenceResults: undefined;
+  Permissions: undefined;
+  MemeSwipeFUE: undefined;
 };

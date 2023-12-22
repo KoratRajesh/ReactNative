@@ -124,11 +124,11 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
     };
     return (
       <View style={styles.wrapper}>
-        <StyledText>My first name is</StyledText>
         <TextField
           autoFocus
           invalidFeedbackText={invalidFeedbackText}
           isInvalid={isInvalid}
+          maxLength={20}
           placeholder="Your first name"
           value={name}
           variant="experimental"

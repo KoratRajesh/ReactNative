@@ -56,6 +56,7 @@ const NotificationManager: NotificationPermissionManager = {
   updatePreferencesOnServer: async ({ isNotificationEnabled, authToken }) => {
     try {
       const token = await messaging().getToken();
+
       const { isSaved } = await saveNotificationPreferences({
         authToken,
         data: {

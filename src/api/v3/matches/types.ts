@@ -85,12 +85,31 @@ export interface MatchUserActionsRaw {
 export interface MatchCompatibilityRaw {
   pov: PovRaw[];
   show_card: boolean;
+  version: number;
 }
 
-export interface PovRaw {
+export type CardDetailsRaw = {
+  compatible_tags?: {
+    tags: string[];
+    header: string;
+  };
+  common_insights?: {
+    prompt: string;
+  };
+  schmooze_predicts?: {
+    prompt: string;
+    prompt_header: string;
+  };
+};
+
+interface PovRaw {
   post_id: number;
   content_url: string;
+  content_blurhash: string;
   prompt: string;
+  card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
+  content_type: 'image' | 'video';
+  card_details: CardDetailsRaw;
 }
 
 export interface MatchDetailsRaw {
@@ -168,3 +187,5 @@ export interface WatchlistRaw {
 
 export type MatchUserActions = CamelCasedPropertiesDeep<MatchUserActionsRaw>;
 export type MatchProfile = CamelCasedPropertiesDeep<MatchRaw>;
+export type IPov = CamelCasedPropertiesDeep<PovRaw>;
+export type IPovCardDetails = CamelCasedPropertiesDeep<CardDetailsRaw>;

@@ -30,17 +30,19 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
     const [displayIndex, setDisplayIndex] = useState(itemsPerPage);
 
     const setInitialState = useCallback(() => {
+      const externalIds: (string | number)[] = [];
+      items.forEach((value) => externalIds.push(value.externalId));
       // set inital state so that the list never looks empty
       if (artists) {
         const modifiedArtists = artists.map((item) => ({
           ...item,
-          isSelected: false,
+          isSelected: externalIds.includes(item.externalId),
         }));
         setArtistsCopy(modifiedArtists);
         setListToRender(modifiedArtists.slice(0, itemsPerPage));
         setDisplayIndex(itemsPerPage);
       }
-    }, [artists]);
+    }, [artists, items]);
     // set inital state so that the list never looks empty
     useEffect(() => {
       setInitialState();

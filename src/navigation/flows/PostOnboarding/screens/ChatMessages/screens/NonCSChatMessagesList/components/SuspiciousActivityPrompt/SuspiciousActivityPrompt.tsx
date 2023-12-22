@@ -41,7 +41,7 @@ const SuspiciousActivityPrompt = ({ onClickIgnore, onClickReport }) => {
             width: 25,
           }}
         />
-        <StyledText variant="b2-m">From schmooze security</StyledText>
+        <StyledText variant="b2-m">From Schmooze Security</StyledText>
       </View>
       <View
         style={{

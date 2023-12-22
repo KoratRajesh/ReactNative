@@ -21,17 +21,16 @@ import styles from './styles';
 import type { Props } from './types';
 import ActionSection from '../ActionSection';
 import { SectionType } from '../../types';
-import { MatchSuggestionScreenNavigationProp } from '../../../../../screens/MatchSuggestion/types';
 import { useNavigation } from '@react-navigation/native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { dimensions } from '@foundation';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/screens/SuggestionScreen/types';
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
 };
 const dummyHandlePress = (section) => console.log(section);
 export const ComplimentSectionContext =
   createContext<(section: SectionType) => void>(dummyHandlePress);
-
 const CardContent = ({
   data,
   variant,
@@ -127,6 +126,7 @@ const CardContent = ({
               setShowRive={setShowRive}
               showRive={showRive}
               variant={variant}
+              version={matchCompatibility.version}
               onSnapToItem={(i) => setIndexToCompliment(i - 1)}
             />
           </PaddedWrapper>

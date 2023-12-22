@@ -8,6 +8,11 @@ const CARD_RADIUS = borderRadii['md'];
 const CARD_PADDING = dimensions[2];
 
 const styles = StyleSheet.create({
+  complimentAsset: {
+    aspectRatio: 3 / 4,
+    borderRadius: 12,
+    width: '100%',
+  },
   contentWrapper: { gap: dimensions[2] },
   gif: {
     aspectRatio: 1 / 1,
@@ -19,6 +24,12 @@ const styles = StyleSheet.create({
     borderRadius: CARD_RADIUS - CARD_PADDING,
     overflow: 'hidden',
     width: '100%',
+  },
+  playIcon: {
+    left: '40%',
+    opacity: 0.8,
+    position: 'absolute',
+    top: '40%',
   },
   promptsView: {
     backgroundColor: colors.white,

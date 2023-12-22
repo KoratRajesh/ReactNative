@@ -61,7 +61,7 @@ const GenderCard = ({ gender, onChange, isSelected, isOnboarding }: Props) => {
           source={imageSource}
           style={styles.image}
         />
-        <StyledText style={styles.text} variant="c1-m">
+        <StyledText style={styles.text} variant="b2-m">
           {gender}
         </StyledText>
       </Animated.View>

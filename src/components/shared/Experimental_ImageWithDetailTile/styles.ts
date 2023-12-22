@@ -25,6 +25,7 @@ const styles = StyleSheet.create({
   imageGradient: {
     bottom: 0,
     height: '100%',
+    opacity: 1,
     position: 'absolute',
     right: 0,
     top: 0,

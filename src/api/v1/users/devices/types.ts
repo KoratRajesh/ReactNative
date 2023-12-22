@@ -16,4 +16,8 @@ export interface NotificationPreferenceRawPayload {
   is_notification_on: boolean;
   platform: string;
   version: string;
+  os_version: string;
+  ram?: number;
+  brand: string;
+  device_id: string;
 }

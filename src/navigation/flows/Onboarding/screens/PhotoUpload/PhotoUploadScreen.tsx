@@ -40,6 +40,7 @@ import {
   useFetchInitData,
   InstagramMediaItem,
   useUserDetailsQuery,
+  useUserDetailsMutation,
 } from '@hooks';
 
 import { useSelectedGalleryPhotos } from './hooks';
@@ -58,6 +59,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const queryClient = useQueryClient();
   const { top } = useSafeAreaInsets();
   const { mutateAsync, isLoading } = useUserMediaMutation({});
+  const { mutateAsync: userMutation } = useUserDetailsMutation({});
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
   const { data: configData } = useFetchInitData({});
@@ -501,6 +503,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
           profilePic: profileImage,
         });
       }
+      userMutation({ onboardingStatus: 'PROFILE_PHOTOS' });
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingPictures,
         eventName: 'Pictures Continue Button',
@@ -565,16 +568,19 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     <BottomSheetProvider>
       <ScreenFrame screenName="Onboarding">
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
-          <ProfileProgressBar />
+          <ProfileProgressBar progress={5} />
           <ScrollView
             bounces={false}
             contentContainerStyle={styles.innerWrapper}
             showsVerticalScrollIndicator={false}
           >
             <View style={styles.metaText}>
-              <StyledText variant="h3">📷 Add photo with your face</StyledText>
+              <StyledText variant="h3">
+                📷 Add a photo with your face
+              </StyledText>
               <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
-                Add at least 1 photo to continue. You can change these later
+                Add at least 1 photo to continue. You can change these photos
+                later
               </StyledText>
             </View>
             <View style={styles.tagline}>

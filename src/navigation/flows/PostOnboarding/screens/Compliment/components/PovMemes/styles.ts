@@ -1,7 +1,9 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const { width } = Dimensions.get('window');
+
+const bg_color = 'rgba(0,0,0,0.40)';
 
 // TODO: change the width logic with the eight grid system
 
@@ -12,12 +14,27 @@ const gap = gutter;
 
 const styles = StyleSheet.create({
   compliment: { marginTop: 8, paddingHorizontal: dimensions[5] },
+  imageTile: {
+    aspectRatio: 1,
+    borderRadius: 20,
+  },
   item: {
     aspectRatio: 1,
     backgroundColor: colors.transparent,
     borderRadius: 20,
     marginRight: gap,
     width: itemWidth,
+  },
+
+  pressablePlay: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: bg_color,
+    borderRadius: borderRadii.full,
+    height: dimensions[11],
+    justifyContent: 'center',
+    position: 'absolute',
+    zIndex: 1,
   },
   scrollView: {
     alignItems: 'center',

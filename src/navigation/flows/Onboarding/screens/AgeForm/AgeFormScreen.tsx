@@ -73,6 +73,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
           .split('T')[0]
           .split('-')
           .reverse();
+        if (parseInt(year) === 1970) return;
         setAgeData({ day, month, year });
       } catch (e) {
         console.log(e);
@@ -107,7 +108,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
             text: 'Confirm',
             onPress: async () => {
               increaseProgress();
-              await mutateAsync({ dob });
+              await mutateAsync({ dob, onboardingStatus: 'AGE' });
 
               navigation.navigate('Profession');
 
@@ -143,11 +144,12 @@ const AgeFormScreen = ({ navigation }: Props) => {
     >
       <ScreenFrame screenName="Onboarding" shouldCloseKeyboard={false}>
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
-          <ProfileProgressBar />
+          <ProfileProgressBar progress={3} />
           <View style={styles.metaText}>
-            <StyledText variant="h3">🎂 When is your birthday</StyledText>
+            <StyledText variant="h3">🎂 When is your birthday?</StyledText>
             <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
-              We use it to show your age
+              We use this to calculate the age on your profile. You won’t be
+              able to change this later.
             </StyledText>
           </View>
           <Calendar ageData={ageData} showOnCalendar={showOnCalendar} />

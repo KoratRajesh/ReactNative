@@ -120,11 +120,25 @@ const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
                 </View>
               }
             >
-              <FastImage
-                resizeMode="contain"
-                source={{ uri: compliment.complimentedOnAsset.url }}
-                style={{ width: '100%', aspectRatio: 3 / 4, borderRadius: 12 }}
-              />
+              <>
+                <FastImage
+                  resizeMode="contain"
+                  style={styles.complimentAsset}
+                  source={{
+                    uri: compliment.complimentedOnAsset.url?.replace(
+                      '.mp4',
+                      '.webp'
+                    ),
+                  }}
+                />
+                <Show
+                  when={!!compliment.complimentedOnAsset.url?.endsWith('.mp4')}
+                >
+                  <View style={styles.playIcon}>
+                    <PlayIcon color={colors.black} size={dimensions[13]} />
+                  </View>
+                </Show>
+              </>
             </Show>
             <StyledText style={styles.text} variant="b2-m">
               {compliment.message}

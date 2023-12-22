@@ -16,6 +16,7 @@ const styles = StyleSheet.create({
   },
   imageTile: {
     alignItems: 'center',
+    alignSelf: 'center',
     gap: 8,
     position: 'absolute',
   },

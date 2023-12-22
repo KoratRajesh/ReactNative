@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     borderColor: colors.chillGrey3,
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths['thin'],
-    height: dimensions[12],
+    height: dimensions[10],
   },
   imageWrapper: {
     alignItems: 'center',

@@ -4,13 +4,24 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
   const { match_compatibility, match_details, other_user_profile } = rawProfile;
   return {
     matchCompatibility: {
-      pov: match_compatibility.pov.map((p) => {
-        return {
-          contentUrl: p.content_url,
-          postId: p.post_id,
-          prompt: p.prompt,
-        };
-      }),
+      pov: match_compatibility.pov.map((raw) => ({
+        cardDetails: {
+          commonInsights: raw.card_details.common_insights,
+          compatibleTags: raw.card_details.compatible_tags,
+          schmoozePredicts: {
+            promptHeader:
+              raw.card_details.schmooze_predicts?.prompt_header ?? '',
+            prompt: raw.card_details.schmooze_predicts?.prompt ?? '',
+          },
+        },
+        cardType: raw.card_type,
+        contentType: raw.content_type ?? 'image',
+        contentUrl: raw.content_url,
+        postId: raw.post_id,
+        prompt: raw.prompt,
+        contentBlurhash: raw.content_blurhash,
+      })),
+      version: match_compatibility.version ?? 0,
       showCard: match_compatibility.show_card ?? true,
     },
     matchDetails: {

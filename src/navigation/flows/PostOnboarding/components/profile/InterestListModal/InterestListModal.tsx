@@ -53,6 +53,7 @@ const InterestListModal = ({
         <View style={styles.carouselWrapper}>
           <PageCarousel
             bulletColor={colors.white}
+            bulletCount={list.length}
             initialScrollIndex={visibleTileIndex}
             width={carouselWidth}
           >

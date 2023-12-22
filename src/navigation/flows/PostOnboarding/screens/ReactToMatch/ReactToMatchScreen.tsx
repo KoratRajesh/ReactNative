@@ -18,7 +18,6 @@ import {
 import { Dimensions, View } from 'react-native';
 import { Header, MatchSuccessModal } from './components';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { UgcProfileSheet } from '../MatchSuggestion/components';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import Toast from 'react-native-toast-message';
@@ -30,6 +29,7 @@ import {
 import { MatchReaction } from '@types';
 import styles from './styles';
 import { InfiniteData } from '@tanstack/react-query';
+import { UgcProfileSheet } from '../MatchSuggestion/screens/SuggestionScreen/components';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -264,6 +264,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           routeParams={{
             matchId: localMatchData.otherUserProfile.userId,
             matchName: localMatchData.otherUserProfile.firstName,
+            chatRoomId: localMatchData.matchDetails.chatroomId ?? '',
             matchProfilePicUrl:
               localMatchData.otherUserProfile.userMedia?.[0]?.photoUrl ?? '',
             variant: 'blue',

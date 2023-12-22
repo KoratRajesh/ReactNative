@@ -15,6 +15,7 @@ import styles from './styles';
 
 import type { MemeSeed } from '@types';
 import type { SectionRef } from '../../types';
+import { colors } from '@foundation';
 
 const CategorySection = forwardRef<SectionRef>((_, ref) => {
   const [selectedSeedsData, setSelectedSeedsData] = useState(() => ({
@@ -71,7 +72,7 @@ const CategorySection = forwardRef<SectionRef>((_, ref) => {
         </StyledText>
         <Switch
           isSelected={isSeedSelected}
-          variant="experimental"
+          variant="experimental_blue_bg"
           onChange={toggleSeed}
         />
       </View>
@@ -86,7 +87,7 @@ const CategorySection = forwardRef<SectionRef>((_, ref) => {
 
   return (
     <View style={styles.wrapper}>
-      <StyledText variant="b1-m">
+      <StyledText style={{ color: colors.vampireBlack }} variant="b1-m">
         Select if you like to see memes in below category
       </StyledText>
       {renderedContent}

@@ -49,6 +49,7 @@ const MemeLanguageScreen = ({ navigation }: Props) => {
       mutate({
         memeCategoryItems: selectedCategorySeeds ?? undefined,
         memeLanguageItems: selectedLanguageSeeds ?? undefined,
+        onboardingStatus: 'MEMELANGUAGE',
       });
     }
   };
@@ -57,12 +58,12 @@ const MemeLanguageScreen = ({ navigation }: Props) => {
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.headerWrapper}>
-          <ProfileProgressBar />
+          <ProfileProgressBar progress={10} />
 
           <View style={styles.header}>
             <StyledText variant="h3">🌐 Filter your meme feed</StyledText>
             <StyledText style={styles.headerDescription} variant="b2-m">
-              Help us curate meme library beyond english
+              Help us show memes as per your preferences
             </StyledText>
           </View>
         </View>

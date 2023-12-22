@@ -13,6 +13,7 @@ export interface Props {
     | 'handleName'
     | 'bucket'
     | 'shareUrl'
+    | 'hasAudio'
   >;
   isFirst: boolean;
   swipeCutoffX: number;

@@ -5,7 +5,7 @@ import { FlashList } from '@shopify/flash-list';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-  Experimental_ImageWithDetailTile,
+  Experimental_ImageWithDetailTile as ExperimentalImageWithDetailTile,
   ForwardIcon,
   IconButton,
   Show,
@@ -74,7 +74,10 @@ const Form = ({ onSubmit }: Props) => {
       selectedSeeds.forEach((seed) => {
         parsedSelectedSeeds.push(seed);
       });
-      mutate({ memeSeedItems: parsedSelectedSeeds }, { onSuccess: onSubmit });
+      mutate(
+        { memeSeedItems: parsedSelectedSeeds, onboardingStatus: 'MEMEVIBE' },
+        { onSuccess: onSubmit }
+      );
     }
   };
 
@@ -83,12 +86,11 @@ const Form = ({ onSubmit }: Props) => {
   return (
     <View style={styles.wrapper}>
       <View style={styles.headerWrapper}>
-        <ProfileProgressBar />
-
+        <ProfileProgressBar progress={9} />
         <View style={styles.header}>
           <StyledText variant="h3">😆 Pick your meme vibe</StyledText>
           <StyledText style={styles.headerDescription} variant="b2-m">
-            Select {MIN_MEME_VIBE_SELECTIONS} or more
+            Select {MIN_MEME_VIBE_SELECTIONS} or more categories
           </StyledText>
         </View>
       </View>
@@ -114,7 +116,7 @@ const Form = ({ onSubmit }: Props) => {
 
             return (
               <Pressable style={styles.tileWrapper} onPress={toggleSeed}>
-                <Experimental_ImageWithDetailTile
+                <ExperimentalImageWithDetailTile
                   description={item.description}
                   imageUrl={item.imageUrl}
                   isSelected={selectedSeeds.has(item.id)}

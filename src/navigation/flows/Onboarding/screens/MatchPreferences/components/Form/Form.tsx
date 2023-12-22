@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import Constants from 'expo-constants';
 
-import { BaseButton, StyledText } from '@components';
+import { BaseButton } from '@components';
 import AgeRange from '../AgeRange';
 import GenderList from '../GenderList';
 
@@ -98,6 +98,7 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
                 matchWithGenders: [...selectedGenders],
                 matchWithMaxAge: ageRange[1],
                 matchWithMinAge: ageRange[0],
+                onboardingStatus: 'MATCHPREFERENCES',
               },
               {
                 onSuccess: () => {
@@ -127,21 +128,11 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
       ]
     );
   };
-  // /*
 
   return (
     <>
       <View style={styles.wrapper}>
-        <View style={styles.extraTextSection}>
-          <StyledText variant="b-ultra">✍🏼 Tell us your preference</StyledText>
-        </View>
-        <View style={styles.genderSection}>
-          <StyledText style={styles.title} variant="h4">
-            I’m looking for...
-          </StyledText>
-
-          <GenderList value={selectedGenders} onToggle={toggleGender} />
-        </View>
+        <GenderList value={selectedGenders} onToggle={toggleGender} />
         <AgeRange onboarding value={ageRange} onChange={updateAgeRange} />
       </View>
       <View style={styles.buttonWrapper}>

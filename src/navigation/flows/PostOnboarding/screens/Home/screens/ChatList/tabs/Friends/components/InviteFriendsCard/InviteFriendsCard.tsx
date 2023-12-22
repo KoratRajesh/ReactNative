@@ -10,6 +10,7 @@ import Share, { ShareOptions } from 'react-native-share';
 import { useFetchReferralCard, useUserDetailsQuery } from '@hooks';
 
 import { Logger } from '@utils';
+import { AppsFlyerCampaignEnum } from '@managers';
 
 const appsFlyerOptions: Record<string, string> =
   Constants.expoConfig?.extra?.appsFlyerOptions;
@@ -24,7 +25,7 @@ const InviteFriendsCard = () => {
       {
         brandDomain: appsFlyerOptions.brandDomain,
         channel: '',
-        campaign: appsFlyerOptions.campaign,
+        campaign: AppsFlyerCampaignEnum.BffInvite,
         customerID: data ? data.userId.toString() : '0000',
       },
       async (link: string) => {

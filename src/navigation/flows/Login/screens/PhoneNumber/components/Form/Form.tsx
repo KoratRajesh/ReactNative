@@ -103,8 +103,23 @@ const Form = ({ onSubmit }: Props) => {
     }
   };
 
+  const removeSpecialCharactersAndNumbers = (string): string => {
+    const regex = /[`~!@#$%^&*()_|+\-=?;:'", .<>{}[\]\\/]/gi;
+
+    return string.replace(regex, '');
+  };
+
   const inputChangeHandler = (newNumber: string) => {
-    setNumber(newNumber.replace(/ /g, '').slice(0, NUMBER_LENGTH));
+    const cleanedNumber = removeSpecialCharactersAndNumbers(newNumber).replace(
+      / /g,
+      ''
+    );
+
+    const regex = /[`~!@#$%^&*()_|+\-=?;:'", .<>{}[\]\\/]/gi;
+    if (regex.test(newNumber) && newNumber.length > 10)
+      setNumber(cleanedNumber.slice(-10));
+    else setNumber(cleanedNumber.substring(0, NUMBER_LENGTH));
+    // setNumber(newNumber.replace(/ /g, '').slice(0, NUMBER_LENGTH));
     setSigningInData((oldData) => {
       if (oldData.errorMessage) {
         return {
@@ -120,7 +135,7 @@ const Form = ({ onSubmit }: Props) => {
   return (
     <View style={styles.wrapper}>
       <View style={styles.contentWrapper}>
-        <StyledText variant="h4">Log in or sign up</StyledText>
+        <StyledText variant="h4">Login or sign up</StyledText>
         <TextField
           dataDetectorTypes="phoneNumber"
           icon={<CountryCodeText />}

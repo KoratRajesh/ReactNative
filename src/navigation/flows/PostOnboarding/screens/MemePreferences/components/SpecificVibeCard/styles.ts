@@ -1,9 +1,9 @@
 import { StyleSheet } from 'react-native';
-import { colors, dimensions, gridSystem } from '@foundation';
-
+import { dimensions, gridSystem } from '@foundation';
+const CARD_COLOR = '#C8E5F9';
 const styles = StyleSheet.create({
   cardWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: CARD_COLOR,
     borderRadius: dimensions[3],
     gap: dimensions[3],
     paddingBottom: dimensions[3],

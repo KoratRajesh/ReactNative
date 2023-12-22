@@ -141,18 +141,7 @@ const CardContent = ({ userData }: Props) => {
               screen="MatchProfile"
               showRive={false}
               variant={variant}
-              openUgcSheet={() => {
-                console.log('open ugc sheet');
-              }}
-              povAnimationComplete={() => {
-                console.log('pov animation complete');
-              }}
-              setShowRive={() => {
-                console.log('set show rive');
-              }}
-              onSnapToItem={(number) => {
-                console.log(number);
-              }}
+              version={matchCompatibility.version}
             />
           </PaddedWrapper>
         </Show>

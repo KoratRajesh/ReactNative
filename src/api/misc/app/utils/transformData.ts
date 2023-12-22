@@ -7,6 +7,8 @@ const transformInitData = (rawData: Init_Raw) => {
     msUploadSources: {
       poseVerification: rawData.ms_upload_sources.pose_verification,
     },
+    excludeComplimentOnPovCardTypes:
+      rawData.exclude_compliment_on_pov_card_types ?? [],
     faqList: rawData.faq_list,
     drinkingHabitChoices: rawData.drinking_habit_choices,
     smokingHabitChoices: rawData.smoking_habit_choices,
@@ -52,7 +54,7 @@ const transformInitData = (rawData: Init_Raw) => {
     gender: rawData.gender,
     matchWithGender: rawData.match_with_gender,
     isMonetizationEnabled: rawData.is_monetization_enabled,
-    isUgcEnabled: rawData.is_ugc_enabled,
+    isUgcEnabled: rawData.is_ugc_enabled ?? true,
     prompt: rawData.prompt,
     pronouns: rawData.pronouns,
     reportPost: rawData.report_post,
@@ -98,6 +100,7 @@ const transformInitData = (rawData: Init_Raw) => {
       showSchmoozedYouIntroduction:
         rawData.user_app_config.showSchmoozedYouIntroduction ?? false,
       memeFUEShown: rawData.user_app_config.memeFUEShown ?? false,
+      matchFUEShown: rawData.user_app_config.matchFUEShown ?? false,
       adEvents: rawData.user_app_config.adEvents ?? {},
       schmoozedYouIntroductionShown:
         rawData.user_app_config.schmoozedYouIntroductionShown ?? false,

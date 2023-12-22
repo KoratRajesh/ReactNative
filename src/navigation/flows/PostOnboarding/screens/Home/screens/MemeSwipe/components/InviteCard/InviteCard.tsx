@@ -12,6 +12,7 @@ import { useUserDetailsQuery } from '@hooks';
 import { Logger } from '@utils';
 
 import { styles } from './styles';
+import { AppsFlyerCampaignEnum } from '@managers';
 
 const appsFlyerOptions: Record<string, string> =
   Constants.expoConfig?.extra?.appsFlyerOptions;
@@ -24,7 +25,7 @@ const InviteCard = () => {
       {
         brandDomain: appsFlyerOptions.brandDomain,
         channel: '',
-        campaign: appsFlyerOptions.campaign,
+        campaign: AppsFlyerCampaignEnum.BffInvite,
         customerID: data ? data.userId.toString() : '0000',
       },
       async (link: string) => {

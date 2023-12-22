@@ -6,9 +6,10 @@ import styles from './styles';
 
 import type { Props } from './types';
 
-const Tile = ({ description, isEnabled, title, onChange }: Props) => {
+const Tile = ({ description, isEnabled, title, onChange, icon }: Props) => {
   return (
     <View style={styles.wrapper}>
+      <View style={styles.iconWrapper}>{icon}</View>
       <View style={styles.contentWrapper}>
         <StyledText style={styles.title} variant="h4">
           {title}
@@ -17,8 +18,11 @@ const Tile = ({ description, isEnabled, title, onChange }: Props) => {
           {description}
         </StyledText>
       </View>
-
-      <Switch isSelected={isEnabled} onChange={onChange} />
+      <Switch
+        isSelected={isEnabled}
+        variant="experimental"
+        onChange={onChange}
+      />
     </View>
   );
 };

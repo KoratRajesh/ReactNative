@@ -5,6 +5,7 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     borderRadius: borderRadii.sm,
+    elevation: 6,
     justifyContent: 'center',
   },
   image: {

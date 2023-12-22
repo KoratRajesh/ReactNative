@@ -4,6 +4,7 @@ import { CamelCasedPropertiesDeep } from 'type-fest';
 interface Init_Raw {
   ask_a_question_prompts: string[];
   cancel_subscription: string[];
+  exclude_compliment_on_pov_card_types: string[];
   delete_profile: DeleteProfile;
   gender: string[];
   is_early_user_flow_enabled: boolean;
@@ -93,6 +94,7 @@ interface UserAppConfig {
   showSchmoozedYouIntervention: boolean;
   appKilledAfterYay: boolean;
   showSchmoozedYouIntroduction: boolean;
+  matchFUEShown: boolean;
 }
 
 interface Chat {

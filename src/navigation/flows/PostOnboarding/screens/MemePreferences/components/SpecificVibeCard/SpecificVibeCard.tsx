@@ -21,7 +21,7 @@ const SpecificVibeCard = ({
     }
   };
   const contentWrapperStyles = useAnimatedStyle(() => {
-    let backgroundColor: ColorValue = colors.white;
+    let backgroundColor: ColorValue = colors.paleBlue;
     let borderColor: ColorValue = colors.transparent;
 
     if (isSelected) {
@@ -37,7 +37,7 @@ const SpecificVibeCard = ({
     <Pressable onPress={pressHandler}>
       <Animated.View style={[styles.cardWrapper, contentWrapperStyles]}>
         <FastImage source={{ uri: imageSource }} style={styles.gif} />
-        <StyledText>{vibe}</StyledText>
+        <StyledText variant="b2-m">{vibe}</StyledText>
       </Animated.View>
     </Pressable>
   );
