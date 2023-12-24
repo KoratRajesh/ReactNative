@@ -27,6 +27,7 @@ import {
   useChatListQuery,
   useInterventionDataQuery,
   usePendingMatches,
+  useUserDetailsQuery,
 } from '@hooks';
 
 import styles from './styles';
@@ -90,7 +91,9 @@ const HomeScreen = ({ navigation }: Props) => {
   const isFocused = useIsFocused();
 
   const notificationInterventionRef = useRef<BottomSheetRef>(null);
-
+  const { data: resetOperationPending } = useUserDetailsQuery({
+    select: (data) => data.isResetOperationPending,
+  });
   const ratingReviewRef = useRef<BottomSheetRef>(null);
 
   const textReviewRef = useRef<BottomSheetRef>(null);
@@ -133,6 +136,14 @@ const HomeScreen = ({ navigation }: Props) => {
       shouldDismiss ? 500 : 0
     );
   };
+
+  useEffect(() => {
+    if (resetOperationPending) {
+      navigation.navigate('Delete', {
+        screen: 'FreshStartLoader',
+      });
+    }
+  }, [navigation, resetOperationPending]);
 
   const checkWhitelistedRouting = useCallback(() => {
     if (userRegion) {
