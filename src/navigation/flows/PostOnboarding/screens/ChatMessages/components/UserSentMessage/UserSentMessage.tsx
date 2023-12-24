@@ -15,7 +15,7 @@ import FastImage from 'react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 
 const UserSentMessage = forwardRef<View, Props>(
-  ({ message, otherUserName, selfUserId, onRetry }, ref) => {
+  ({ message, otherUserName, selfUserId, onRetry, onClickAppAction }, ref) => {
     const [isResending, setIsResending] = useState(false);
 
     const isSentBySelf = message.senderId === selfUserId;
@@ -128,10 +128,14 @@ const UserSentMessage = forwardRef<View, Props>(
                 />
                 <Pressable
                   onPress={() => {
-                    navigation.navigate('WebView', {
-                      url: message.meta.linkUrl,
-                      successUrl: message.meta.successUrl,
-                    });
+                    if (message.meta.linkUrl.includes('inviteFriends')) {
+                      onClickAppAction('openReferral');
+                    } else {
+                      navigation.navigate('WebView', {
+                        url: message.meta.linkUrl,
+                        successUrl: message.meta.successUrl,
+                      });
+                    }
                   }}
                 >
                   <StyledText

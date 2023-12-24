@@ -4,7 +4,13 @@ import styles from './styles';
 
 import type { Props } from './types';
 
-const Message = ({ data, otherUserName, selfUserId, onRetry }: Props) => {
+const Message = ({
+  data,
+  otherUserName,
+  selfUserId,
+  onRetry,
+  onClickAppAction,
+}: Props) => {
   const isSentBySelf = data.senderId === selfUserId;
   // const dispatchReply = useReplyDetailsDispatcher();
   // const setReply = () => {
@@ -26,6 +32,7 @@ const Message = ({ data, otherUserName, selfUserId, onRetry }: Props) => {
         message={data}
         otherUserName={otherUserName}
         selfUserId={selfUserId}
+        onClickAppAction={onClickAppAction}
         onRetry={onRetry}
       />
     </ChatGestureDetector>

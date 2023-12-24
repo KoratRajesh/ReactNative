@@ -131,6 +131,7 @@ const UserSentMessageWithGesture = ({
   otherUserName,
   selfUserId,
   isDeletedChatroom,
+  onClickAppAction,
 }: UserSentMessageWithGestureProps) => {
   const navigation = useNavigation<NavigationProp>();
   const messageBubbleRef = useRef<View>(null);
@@ -199,6 +200,7 @@ const UserSentMessageWithGesture = ({
         message={message}
         otherUserName={otherUserName}
         selfUserId={selfUserId}
+        onClickAppAction={onClickAppAction}
         onRetry={onRetry}
       />
     </ChatGestureDetector>

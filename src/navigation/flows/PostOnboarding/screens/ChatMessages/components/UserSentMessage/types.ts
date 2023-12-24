@@ -10,6 +10,7 @@ export interface Props {
   otherUserName: string;
   selfUserId: number;
   onRetry: () => Promise<void>;
+  onClickAppAction: (action: string) => void;
 }
 
 export type NavigationProp = CompositeScreenProps<
