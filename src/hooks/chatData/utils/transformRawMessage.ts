@@ -178,12 +178,12 @@ const transformRawMessage = ({
           matchCompatibilityCard: {
             pov: rawMessage.meta.match_compatibility_card.pov.map((raw) => ({
               cardDetails: {
-                commonInsights: raw.card_details.common_insights,
-                compatibleTags: raw.card_details.compatible_tags,
+                commonInsights: raw.card_details?.common_insights,
+                compatibleTags: raw.card_details?.compatible_tags,
                 schmoozePredicts: {
                   promptHeader:
-                    raw.card_details.schmooze_predicts?.prompt_header ?? '',
-                  prompt: raw.card_details.schmooze_predicts?.prompt ?? '',
+                    raw.card_details?.schmooze_predicts?.prompt_header ?? '',
+                  prompt: raw.card_details?.schmooze_predicts?.prompt ?? '',
                 },
               },
               cardType: raw.card_type,

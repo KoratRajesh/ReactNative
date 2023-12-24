@@ -602,6 +602,15 @@ const PostOnboardingFlow = () => {
         if (docChange.type === 'added' || docChange.type === 'modified') {
           const interventionData = docChange.doc.data() as Intervention;
           if (interventionData.type === 'RESET') {
+            client.setQueryData(
+              QueryKeyGenerator.SelfUser(),
+              (prev: UserProfile) => {
+                return {
+                  ...prev,
+                  isResetOperationPending: false,
+                };
+              }
+            );
             navigation.reset({
               index: 0,
               routes: [

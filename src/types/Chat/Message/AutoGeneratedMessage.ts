@@ -37,7 +37,7 @@ interface MatchCompatibilityMessage extends MessageBase {
         prompt: string;
         cardType: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
         contentType: 'image' | 'video';
-        cardDetails: {
+        cardDetails?: {
           compatibleTags?: {
             tags: string[];
             header: string;
