@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { Linking, Pressable, View } from 'react-native';
-import { CommonActions } from '@react-navigation/native';
 
 import {
   BaseButton,
@@ -11,30 +10,18 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import { useUserDetailsMutation } from '@hooks';
 import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
 import { SafetyBottomSheet } from '@navigation/flows/Common';
-import { UserInfoStorageKeys, primitiveStorage } from '@storage';
 import { colors } from '@foundation';
 import { Logger, truncateDecimal } from '@utils';
 
-import type { Props, ResetState } from './types';
-import { useProfileProgress } from '../../hooks';
-import { progressMap } from '../../hooks/progressMap';
-
+import type { Props } from './types';
 const OnboardingLocationScreen = ({ navigation }: Props) => {
-  const [initialState, setInitialState] = useState<{ state: ResetState }>();
-  const [isReady, setIsReady] = useState(false);
-  const { data: incognitoStatus } = useUserDetailsQuery({
-    select: (data) => data.incognitoStatus,
-  });
-
-  const increaseProgress = useProfileProgress(
-    (progress) => progress.increaseProgress
-  );
   const { mutateAsync } = useUserDetailsMutation({
     onSuccess: (data) => {
       const userMoveRegion = data.userMoveRegion;
+      console.log('userMoveRegion', userMoveRegion);
 
       if (userMoveRegion.case === 'IN_TG') {
         if (userMoveRegion.isInNewCity ?? false) {
@@ -42,25 +29,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
             city: userMoveRegion.currentCity,
           });
         } else {
-          if (!initialState) {
-            navigation.navigate('OnboardingInit');
-          } else {
-            const lastRouteName =
-              initialState.state.routes[initialState.state.routes.length - 1]
-                .name;
-            increaseProgress(progressMap[lastRouteName] ?? 0);
-
-            if (
-              lastRouteName === 'AlbumPicker' ||
-              lastRouteName === 'MediaPicker'
-            ) {
-              navigation.navigate('PhotoUpload', {
-                incognitoStatus: incognitoStatus ?? false,
-              });
-            } else {
-              navigation.dispatch(CommonActions.reset(initialState.state));
-            }
-          }
+          navigation.navigate('OnboardingInit');
         }
       } else {
         navigation.navigate('LocationBlocker');
@@ -91,34 +60,6 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    const restoreState = async () => {
-      try {
-        const initialUrl = await Linking.getInitialURL();
-
-        if (initialUrl == null) {
-          // Only restore state if there's no deep link
-          const savedStateString = primitiveStorage.getString(
-            UserInfoStorageKeys.OnboardingNavState
-          );
-          const state = savedStateString
-            ? JSON.parse(savedStateString)
-            : undefined;
-
-          if (state !== undefined) {
-            setInitialState(state);
-          }
-        }
-      } finally {
-        setIsReady(true);
-      }
-    };
-
-    if (!isReady) {
-      restoreState();
-    }
-  }, [isReady]);
 
   return (
     <BottomSheetProvider>
