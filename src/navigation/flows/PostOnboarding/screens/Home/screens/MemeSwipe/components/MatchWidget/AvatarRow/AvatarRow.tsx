@@ -15,7 +15,6 @@ const SHIMMER_COLORS = [colors.breezeBlue3, colors.breezeBlue1];
 const SHIMMER_LOCATION = [0.4, 0.8];
 const MAX_PHOTOS = 3;
 
-const show_plus_sign_after_photos = true;
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
 
 const getNthCircleStyle = (n: number, total = MAX_PHOTOS) => {
@@ -25,7 +24,11 @@ const getNthCircleStyle = (n: number, total = MAX_PHOTOS) => {
   };
 };
 
-const AvatarRow = ({ hasPlaceholder = false, profilePicList }: Props) => {
+const AvatarRow = ({
+  hasPlaceholder = false,
+  profilePicList,
+  showPlusSignAfterPhotos = false,
+}: Props) => {
   const photosToRender = useMemo(() => {
     if (!profilePicList) return [];
     return profilePicList;
@@ -50,7 +53,7 @@ const AvatarRow = ({ hasPlaceholder = false, profilePicList }: Props) => {
   return (
     <View style={styles.circleWrapper}>
       {renderPhotos}
-      <Show when={show_plus_sign_after_photos}>
+      <Show when={showPlusSignAfterPhotos}>
         <ShimmerPlaceholder
           isInteraction={false}
           location={SHIMMER_LOCATION}

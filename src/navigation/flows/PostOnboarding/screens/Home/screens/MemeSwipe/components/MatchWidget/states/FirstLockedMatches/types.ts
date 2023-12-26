@@ -1,9 +1,8 @@
-import { WidgetProgressBarState } from '@api/v3/matches/types';
-
 export interface Props {
   percentComplete: number;
   profilePicList: Array<string>;
-  progressBarDetails?: WidgetProgressBarState;
+  showPlusSignAfterPhotos?: boolean;
+  widgetText: string;
 }
 
 export interface LockedAvatarProps {

@@ -16,19 +16,22 @@ import type { ProgressBarProps, Props } from './types';
 const FirstLockedMatchesState = ({
   percentComplete,
   profilePicList,
+  showPlusSignAfterPhotos,
+  widgetText,
 }: Props) => {
   return (
     <>
       <View style={styles.contentWrapper}>
-        <StyledText variant="b2-m">
-          Swipe to see first compatible profile
-        </StyledText>
+        <StyledText variant="b2-m">{widgetText}</StyledText>
         <View style={styles.progressBarWrapper}>
           <ProgressBar progress={percentComplete} />
           <StyledText variant="c1-m">💗</StyledText>
         </View>
       </View>
-      <AvatarRow profilePicList={profilePicList ?? []} />
+      <AvatarRow
+        profilePicList={profilePicList ?? []}
+        showPlusSignAfterPhotos={showPlusSignAfterPhotos}
+      />
     </>
   );
 };
