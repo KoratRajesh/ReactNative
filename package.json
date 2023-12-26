@@ -89,6 +89,7 @@
     "expo-splash-screen": "~0.18.2",
     "expo-status-bar": "~1.4.4",
     "expo-system-ui": "^2.4.0",
+    "link-preview-js": "^3.0.5",
     "lottie-react-native": "^6.0.0-rc.6",
     "mixpanel-react-native": "^2.3.0",
     "patch-package": "^7.0.0",

@@ -16,13 +16,14 @@ import { getGifId } from '@utils';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
-
+// import { getLinkPreview } from 'link-preview-js';
 import type { GifProps, Props } from './types';
 import type { ReplyMediaMessage, ReplyTextMessage } from '@types';
 ///TODO  ADD recycling key
 const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
   // TODO: Handle messages based on `sendStatus` key.
   let renderedMessage: ReactNode | null = null;
+
   if (message.type === 'clickableLink') {
     renderedMessage = (
       <View

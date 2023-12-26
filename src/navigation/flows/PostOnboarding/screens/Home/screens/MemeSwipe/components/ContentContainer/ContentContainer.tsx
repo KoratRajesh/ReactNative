@@ -1,4 +1,4 @@
-import { Show } from '@components';
+import { BottomSheet, BottomSheetRef, Show } from '@components';
 import {
   useScreenshotMemeMutation,
   useSendSnapchatEventMutation,
@@ -28,6 +28,7 @@ import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
 import MemeLoadingFallback from '../MemeLoadingFallback';
 import Constants from 'expo-constants';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { ReferralBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -236,6 +237,11 @@ const ContentContainer = ({
   };
 
   const appState = useRef(AppState.currentState);
+  const referralBottomSheetRef = useRef<BottomSheetRef>(null);
+
+  const openReferralSheet = () => {
+    referralBottomSheetRef.current?.present();
+  };
 
   AppState.addEventListener('change', (status) => {
     if (appState.current.match(/inactive|background/) && status === 'active') {
@@ -357,6 +363,7 @@ const ContentContainer = ({
         <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
           <CardStack
             list={dataList}
+            openReferralSheet={openReferralSheet}
             setComingSoonModalVisible={setComingSoonModalVisible}
             onLongPress={onLongPress}
             onSharePress={showMemeShareSheet}
@@ -364,6 +371,9 @@ const ContentContainer = ({
           />
         </Show>
       </Show>
+      <BottomSheet ref={referralBottomSheetRef}>
+        <ReferralBottomSheet />
+      </BottomSheet>
     </>
   );
 };
