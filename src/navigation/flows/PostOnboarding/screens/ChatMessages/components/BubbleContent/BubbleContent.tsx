@@ -19,6 +19,8 @@ import { colors, dimensions } from '@foundation';
 
 import type { GifProps, Props } from './types';
 import type { ReplyMediaMessage, ReplyTextMessage } from '@types';
+import CommonInsightsFooter from '../CommonInsightsFooter';
+
 ///TODO  ADD recycling key
 const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
   // TODO: Handle messages based on `sendStatus` key.
@@ -98,6 +100,24 @@ const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
       }
       case 'matchUserAction': {
         const compliment = message.meta.matchUserActions.compliments[0];
+        console.log(compliment.section, 'compliment');
+        let assetAspectRatio: number = 3 / 4;
+        switch (compliment.section) {
+          case 'ARTISTS':
+            assetAspectRatio = 1;
+            break;
+          case 'PHOTO_DUMP':
+          case 'POV_MEMES':
+          case 'PROMPTS':
+            assetAspectRatio = 3 / 4;
+            break;
+          case 'WATCHLIST':
+            assetAspectRatio = 1 / 1.5;
+            break;
+          default:
+            break;
+        }
+
         renderedMessage = (
           <View style={{ flexDirection: 'column', gap: 8 }}>
             <Show
@@ -123,13 +143,16 @@ const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
               <>
                 <FastImage
                   resizeMode="contain"
-                  style={styles.complimentAsset}
                   source={{
                     uri: compliment.complimentedOnAsset.url?.replace(
                       '.mp4',
                       '.webp'
                     ),
                   }}
+                  style={[
+                    styles.complimentAsset,
+                    { aspectRatio: assetAspectRatio },
+                  ]}
                 />
                 <Show
                   when={!!compliment.complimentedOnAsset.url?.endsWith('.mp4')}
@@ -140,6 +163,11 @@ const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
                 </Show>
               </>
             </Show>
+            <CommonInsightsFooter
+              matchProfilePhoto=""
+              prompt="You both related to this meme"
+              variant="blue"
+            />
             <StyledText style={styles.text} variant="b2-m">
               {compliment.message}
             </StyledText>

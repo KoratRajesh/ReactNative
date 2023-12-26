@@ -14,15 +14,12 @@ import {
   StyledText,
   VideoContent,
 } from '@components';
-import { useUserDetailsQuery, useVideoPlayQuery } from '@hooks';
+import { useVideoPlayQuery } from '@hooks';
 import { colors, dimensions } from '@foundation';
-import type { IPovCardDetails } from '@api/v3/matches/types';
 
 import styles from './styles';
 import type { Props } from './types';
-
-// POV Meme Card
-const wordsToHighlightInPov = ['bookmarked', 'related', 'liked', 'shared'];
+import CommonInsightsFooter from '../CommonInsightsFooter';
 
 const MemeCard = ({
   variant,
@@ -49,8 +46,8 @@ const MemeCard = ({
     case 'common_insights':
       footer = (
         <CommonInsightsFooter
-          cardDetails={povItem.cardDetails}
           matchProfilePhoto={matchProfilePhoto}
+          prompt={povItem.cardDetails.commonInsights?.prompt ?? ''}
           variant={variant}
         />
       );
@@ -179,44 +176,6 @@ export const GenericFooter = ({ prompt }: { prompt: string }) => {
   );
 };
 
-export const CommonInsightsFooter = ({
-  variant,
-  cardDetails,
-  matchProfilePhoto,
-}: {
-  variant: 'blue' | 'green';
-  cardDetails: IPovCardDetails;
-  matchProfilePhoto: string;
-}) => {
-  const { data: userMedia } = useUserDetailsQuery({
-    select: (data) => data.userMedia,
-  });
-  const profilePicture = userMedia?.[0]?.photoUrl ?? '';
-  const backgroundColor =
-    variant == 'blue' ? colors.paleBlue : colors.darkGreen;
-
-  return (
-    <View style={[styles.footer, { backgroundColor }]}>
-      <LinearGradient colors={['#102E42', '#000000']} style={styles.insights}>
-        <View style={styles.innerInsights}>
-          <FastImage
-            source={{ uri: matchProfilePhoto }}
-            style={styles.profilePicture}
-          />
-          <HighlightedText
-            highLightWords={wordsToHighlightInPov}
-            text={cardDetails.commonInsights?.prompt ?? ''}
-          />
-          <FastImage
-            source={{ uri: profilePicture }}
-            style={styles.profilePicture}
-          />
-        </View>
-      </LinearGradient>
-    </View>
-  );
-};
-
 const HeaderTooltip = ({ header }: { header: string }) => (
   <View
     style={{
@@ -235,39 +194,3 @@ const HeaderTooltip = ({ header }: { header: string }) => (
     </StyledText>
   </View>
 );
-
-const HighlightedText = ({
-  text,
-  highLightWords,
-}: {
-  text: string;
-  highLightWords: string[];
-}) => {
-  const words = text.split(' ');
-  return (
-    <View
-      style={{
-        flexDirection: 'row',
-        flex: 1,
-        flexWrap: 'wrap',
-        justifyContent: 'center',
-      }}
-    >
-      {words.map((word, index) => (
-        <StyledText
-          key={index}
-          variant="b2-m"
-          style={{
-            fontWeight: highLightWords.includes(word) ? 'bold' : 'normal',
-            color: highLightWords.includes(word)
-              ? colors.tidalGreen
-              : colors.white,
-            textAlign: 'center',
-          }}
-        >
-          {word}{' '}
-        </StyledText>
-      ))}
-    </View>
-  );
-};
