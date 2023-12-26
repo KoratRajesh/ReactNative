@@ -321,6 +321,10 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
                 openUgcSheet={openUgcSheet}
                 openVerifiedSheet={openVerifiedSheet}
                 variant="green"
+                switchToCustomState={
+                  widgetState?.widgetDetails.reactedSchmooze
+                    ?.switchToCustomState
+                }
                 onAction={reactToMatch}
                 onReportPress={onReportPress}
               />

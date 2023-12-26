@@ -29,7 +29,6 @@ export enum MetaInfoStorageKeys {
   MatchFetchTimeStamp = 'meta.matchFetchTimeStamp',
   MemeSwipes = 'meta.memeSwipes',
   UgcTnCAgreed = 'meta.ugcTncAgreed',
-  UfoLaunched = 'meta.ufoLaunched',
   MemeSwipeFUECompleted = 'meta.memeSwipeFUECompleted',
   InviteMemeSwipeFUECompleted = 'meta.inviteMemeSwipeFUECompleted',
   WidgetData = 'meta.widgetData',
@@ -38,4 +37,5 @@ export enum MetaInfoStorageKeys {
   YayPressedRecently = 'meta.yayPressedRecently',
   YayPressTime = 'meta.yayPresstime',
   YayBackgroundTimestamp = 'meta.yaybackgroundTimestamp',
+  TempMatchCountSnapshot = 'meta.tempMatchCountSnapshot',
 }

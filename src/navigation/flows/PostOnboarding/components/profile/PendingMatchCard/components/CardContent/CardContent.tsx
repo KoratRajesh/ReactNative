@@ -36,9 +36,6 @@ const CardContent = ({
   variant,
   schmoozeMatch,
   snoozeMatch,
-  setShowRive,
-  showRive,
-  povAnimationComplete,
   openUgcSheet,
   superVibeMatch,
   openVerifiedSheet,
@@ -120,11 +117,8 @@ const CardContent = ({
               matchName={otherUserProfile.firstName}
               matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
               openUgcSheet={openUgcSheet}
-              povAnimationComplete={povAnimationComplete}
               povDetails={matchCompatibility.pov}
               screen={variant == 'blue' ? 'MatchRec' : 'SchmoozedYou'}
-              setShowRive={setShowRive}
-              showRive={showRive}
               variant={variant}
               version={matchCompatibility.version}
               onSnapToItem={(i) => setIndexToCompliment(i - 1)}

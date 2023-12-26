@@ -25,6 +25,14 @@ const transformWidgetState = (rawWidget: MatchWidgetRaw) => {
           reacted_schmooze?.show_plus_sign_after_photos ?? false,
         widgetText: reacted_schmooze?.widget_text ?? '',
         widgetUserPhotos: reacted_schmooze?.widget_user_photos ?? [],
+        customStateDetails: {
+          minPostInteractions:
+            reacted_schmooze?.custom_state_details.min_post_interactions ?? 0,
+          widgetText: reacted_schmooze?.custom_state_details.widget_text ?? '',
+          widgetUserPhotos:
+            reacted_schmooze?.custom_state_details.widget_user_photos ?? [],
+        },
+        switchToCustomState: reacted_schmooze?.switch_to_custom_state ?? false,
       },
       reactedSnooze: {
         showPlusSignAfterPhotos:

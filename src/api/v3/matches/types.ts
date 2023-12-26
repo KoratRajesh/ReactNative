@@ -55,8 +55,8 @@ export interface MatchWidgetRaw {
 export interface WidgetDetailsRaw {
   show_progress_bar?: boolean;
   progress_bar_state?: ProgressBarStateRaw;
-  reacted_schmooze?: ReactedSnoozeRaw;
-  reacted_snooze?: ReactedSchmoozeRaw;
+  reacted_schmooze?: ReactedSchmoozeRaw;
+  reacted_snooze?: ReactedSnoozeRaw;
 }
 
 export interface ProgressBarStateRaw {
@@ -72,18 +72,18 @@ export interface ReactedSnoozeRaw {
   show_plus_sign_after_photos?: boolean;
 }
 
-export interface CustomStateDetails {
-  min_post_interactions: number;
-  widget_text: string;
-  widget_user_photos: string[];
-}
-
 export interface ReactedSchmoozeRaw {
   widget_text: string;
   widget_user_photos: string[];
   show_plus_sign_after_photos: boolean;
-  // switch_to_custom_state: boolean;
-  // custom_state_details: CustomStateDetails;
+  switch_to_custom_state: boolean;
+  custom_state_details: CustomStateDetailsRaw;
+}
+
+export interface CustomStateDetailsRaw {
+  min_post_interactions: number;
+  widget_text: string;
+  widget_user_photos: string[];
 }
 
 export interface MatchRaw {
@@ -123,8 +123,8 @@ interface PovRaw {
   content_url: string;
   content_blurhash: string;
   prompt: string;
-  card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
   content_type: 'image' | 'video';
+  card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
   card_details: CardDetailsRaw;
 }
 
@@ -205,5 +205,11 @@ export type MatchUserActions = CamelCasedPropertiesDeep<MatchUserActionsRaw>;
 export type MatchProfile = CamelCasedPropertiesDeep<MatchRaw>;
 export type IPov = CamelCasedPropertiesDeep<PovRaw>;
 export type IPovCardDetails = CamelCasedPropertiesDeep<CardDetailsRaw>;
-export type WidgetProgressBarState =
-  CamelCasedPropertiesDeep<ProgressBarStateRaw>;
+export type ReactedSchmooze = CamelCasedPropertiesDeep<ReactedSchmoozeRaw>;
+export type ReactedSnooze = CamelCasedPropertiesDeep<ReactedSnoozeRaw>;
+export type CustomStateDetails =
+  CamelCasedPropertiesDeep<CustomStateDetailsRaw>;
+export type Widget = ReactedSnooze & {
+  switchToCustomState?: boolean;
+  customStateDetails?: CustomStateDetails;
+};
