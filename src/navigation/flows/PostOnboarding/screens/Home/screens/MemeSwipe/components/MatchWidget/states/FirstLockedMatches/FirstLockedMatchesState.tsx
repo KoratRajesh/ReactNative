@@ -6,7 +6,6 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
-import Avatar from '../../Avatar';
 import AvatarRow from '../../AvatarRow';
 import { StyledText } from '@components';
 
@@ -18,11 +17,6 @@ const FirstLockedMatchesState = ({
   percentComplete,
   profilePicList,
 }: Props) => {
-  const firstMatchUrl =
-    profilePicList.length > 0 ? profilePicList[0] : undefined;
-  const secondMatchUrl =
-    profilePicList.length > 1 ? profilePicList[1] : undefined;
-
   return (
     <>
       <View style={styles.contentWrapper}>
@@ -34,10 +28,7 @@ const FirstLockedMatchesState = ({
           <StyledText variant="c1-m">💗</StyledText>
         </View>
       </View>
-      <AvatarRow
-        firstAvatar={<Avatar isBlurred imageUrl={firstMatchUrl} />}
-        secondAvatar={<Avatar isBlurred imageUrl={secondMatchUrl} />}
-      />
+      <AvatarRow profilePicList={profilePicList ?? []} />
     </>
   );
 };

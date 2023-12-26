@@ -129,7 +129,7 @@ import { getFetchMatchPercent } from '@utils';
 
 import styles from './styles';
 
-import type { Props, Widget } from './types';
+import type { Props } from './types';
 import { ReviewState } from '@types';
 
 const MatchWidget = ({ memeSwipeCount }: Props) => {
@@ -137,7 +137,6 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
     select: (data) => data.reviewState,
     notifyOnChangeProps: ['data'],
   });
-
   const hasBlockedMatchSuggestions =
     profileReviewState === ReviewState.Challenged ||
     profileReviewState === ReviewState.Rejected ||
@@ -157,9 +156,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
     },
   });
 
-  const widget: Widget = primitiveStorage.getString(
-    MetaInfoStorageKeys.WidgetData
-  )
+  const widget = primitiveStorage.getString(MetaInfoStorageKeys.WidgetData)
     ? JSON.parse(
         primitiveStorage.getString(MetaInfoStorageKeys.WidgetData) as string
       )
@@ -193,6 +190,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
             }
           >
             <FirstLockedMatchesState
+              progressBarDetails={widgetState?.widgetDetails.progressBarState}
               percentComplete={getFetchMatchPercent(
                 memeSwipeCount,
                 matchEquationData?.equation ?? [10, 10]

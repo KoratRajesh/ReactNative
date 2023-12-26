@@ -347,6 +347,7 @@ const ContentContainer = ({
     }
   };
 
+  console.log('dataList', MemeSwipeCountManager.swipeCount);
   // TODO: Add error fallback
   return (
     <>
