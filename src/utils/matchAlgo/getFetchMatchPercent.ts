@@ -1,3 +1,9 @@
+/**
+ * Calculates the fetch match percentage based on the count and equation.
+ * @param count The count value.
+ * @param equation The equation array.
+ * @returns The fetch match percentage.
+ */
 const getFetchMatchPercent = (count: number, equation: number[]) => {
   // For 5 + 7x
 
