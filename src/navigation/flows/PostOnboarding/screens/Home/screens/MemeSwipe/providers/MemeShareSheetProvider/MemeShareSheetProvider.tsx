@@ -25,7 +25,7 @@ const MemeShareSheetProvider = ({ SheetComponent, children }: Props) => {
   const [sharedMeme, setSharedMeme] = useState<ShareableItem | null>(null);
   const resetDataAndDismissSheet = useCallback(() => {
     bottomSheetRef.current?.dismiss();
-    setTimeout(() => setSharedMeme(null), 500);
+    setTimeout(() => setSharedMeme(null), 50);
     queryClient.setQueryData(
       QueryKeyGenerator.MemeVideoPlay(),
       (prev: VideoPlayQueryData) => {
