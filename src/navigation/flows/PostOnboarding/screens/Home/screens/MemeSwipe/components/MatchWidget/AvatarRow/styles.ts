@@ -17,20 +17,16 @@ const styles = StyleSheet.create({
     height: '100%',
     justifyContent: 'center',
   },
-  firstCircle: {
-    transform: [{ translateX: dimensions[2] }],
-    zIndex: 1,
-  },
   innerCircle: {
     aspectRatio: 1 / 1,
     borderRadius: borderRadii['full'],
     overflow: 'hidden',
     width: '100%',
   },
-  secondCircle: {
-    position: 'absolute',
-    right: 0,
-    zIndex: -1,
+  plusSignWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.white,
+    justifyContent: 'center',
   },
 });
 

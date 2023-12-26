@@ -55,19 +55,35 @@ export interface MatchWidgetRaw {
 export interface WidgetDetailsRaw {
   show_progress_bar?: boolean;
   progress_bar_state?: ProgressBarStateRaw;
-  reacted_schmooze?: ReactedSoozeRaw;
-  reacted_snooze?: ReactedSoozeRaw;
+  reacted_schmooze?: ReactedSnoozeRaw;
+  reacted_snooze?: ReactedSchmoozeRaw;
 }
 
 export interface ProgressBarStateRaw {
   widget_text?: string;
   meme_swipes?: number;
   widget_user_photos?: string[];
+  show_plus_sign_after_photos?: boolean;
 }
 
-export interface ReactedSoozeRaw {
+export interface ReactedSnoozeRaw {
   widget_text?: string;
   widget_user_photos?: string[];
+  show_plus_sign_after_photos?: boolean;
+}
+
+export interface CustomStateDetails {
+  min_post_interactions: number;
+  widget_text: string;
+  widget_user_photos: string[];
+}
+
+export interface ReactedSchmoozeRaw {
+  widget_text: string;
+  widget_user_photos: string[];
+  show_plus_sign_after_photos: boolean;
+  // switch_to_custom_state: boolean;
+  // custom_state_details: CustomStateDetails;
 }
 
 export interface MatchRaw {
@@ -189,3 +205,5 @@ export type MatchUserActions = CamelCasedPropertiesDeep<MatchUserActionsRaw>;
 export type MatchProfile = CamelCasedPropertiesDeep<MatchRaw>;
 export type IPov = CamelCasedPropertiesDeep<PovRaw>;
 export type IPovCardDetails = CamelCasedPropertiesDeep<CardDetailsRaw>;
+export type WidgetProgressBarState =
+  CamelCasedPropertiesDeep<ProgressBarStateRaw>;
