@@ -67,11 +67,13 @@ const PurchaseInfoModal = ({
             textAlign: 'center',
           }}
         >
-          {haslifetime
+          {type === 'PAUSE'
+            ? 'If you pause account, you cannot use the supervibes / compliments till you unpause. 2x memes will be available.'
+            : haslifetime
             ? 'Lifetime subscription includes weekly premium feature credits that will be lost if you delete your account.'
             : 'On deleting your account, you will lose any unused features credited to you'}
         </StyledText>
-        <Show when={hasPremium ? !haslifetime : null}>
+        <Show when={hasPremium ? !haslifetime : false}>
           <StyledText
             style={{
               color: colors.blueTypo,

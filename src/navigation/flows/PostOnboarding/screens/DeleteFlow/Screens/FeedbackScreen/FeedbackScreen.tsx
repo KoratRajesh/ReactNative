@@ -232,6 +232,9 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
                 showButton={type !== 'OTHERS'}
                 onChangeText={setFeedback}
                 onPress={async () => {
+                  if (!feedback || feedback.trim().length === 0) {
+                    return;
+                  }
                   mutateAsync({
                     event: 'DELETE_FEEDBACK',
                     reason: reason,

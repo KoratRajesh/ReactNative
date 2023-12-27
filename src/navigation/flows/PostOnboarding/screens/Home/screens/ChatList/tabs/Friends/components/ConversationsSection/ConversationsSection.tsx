@@ -152,6 +152,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
                 isMessageSentBySelf={isMessageSentBySelf}
                 lastMessageDetails={lastMessage}
                 name={friendUser.firstName}
+                otherUserId={friendUser.userId}
                 isUnread={
                   (selfUser?.lastReadTime ?? 0) <
                     (lastMessage?.createdAt ?? 0) &&

@@ -27,22 +27,24 @@ const TextArea = ({ ...props }: Props) => {
         {...props}
       />
       <Show when={showButton}>
-        <Pressable style={styles.iconView} onPress={onPress}>
-          <Show
-            when={!isTextEmpty}
-            fallback={
-              <InActiveComplimentIcon
-                color={colors.dGray}
+        <View style={styles.iconView}>
+          <Pressable onPress={onPress}>
+            <Show
+              when={!isTextEmpty}
+              fallback={
+                <InActiveComplimentIcon
+                  color={colors.dGray}
+                  size={dimensions[6]}
+                />
+              }
+            >
+              <ActiveComplimentIcon
+                color={colors.babyBlue}
                 size={dimensions[6]}
               />
-            }
-          >
-            <ActiveComplimentIcon
-              color={colors.babyBlue}
-              size={dimensions[6]}
-            />
-          </Show>
-        </Pressable>
+            </Show>
+          </Pressable>
+        </View>
       </Show>
     </View>
   );
