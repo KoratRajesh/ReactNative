@@ -49,7 +49,7 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
           <MessagesPageHeader
             name="Schmooze boo"
             avatarUrl={
-              'https://res.cloudinary.com/schmooze/image/upload/v1694092229/schmooze-boo_qrpdr5.webp'
+              'https://vormir.schmooze.tech/app-assets/other/schmooze-boo.webp'
             }
             onBackPress={navigateToPrevScreen}
           />
