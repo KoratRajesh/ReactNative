@@ -32,6 +32,7 @@ import {
   IncognitoModalValueContext,
 } from './providers';
 import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
+import { MatchProfile } from '@api/v3/matches/types';
 
 const MATCHES_PER_PAGE = 12;
 
@@ -51,7 +52,18 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   const matchList = useMemo(() => {
     if (!data) return [];
-    return data.pages.flatMap((page) => page.schmoozedYouMatches);
+    const uniqueMatches = new Set();
+    const result: { matchSuggestion: MatchProfile; score: number }[] = [];
+    data.pages.forEach((page) => {
+      page.schmoozedYouMatches.forEach((match) => {
+        const identifier = match.matchSuggestion.otherUserProfile.userId;
+        if (!uniqueMatches.has(identifier)) {
+          uniqueMatches.add(identifier);
+          result.push(match);
+        }
+      });
+    });
+    return result;
   }, [data]);
   const totalCount = useMemo(() => matchList.length, [matchList.length]);
 
