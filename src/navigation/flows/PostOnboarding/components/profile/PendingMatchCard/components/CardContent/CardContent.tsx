@@ -94,8 +94,11 @@ const CardContent = ({
             compliment={compliments.length > 0 ? compliments[0] : null}
             isSuperLiked={isSuperliked}
             openUgcSheet={openUgcSheet}
-            url={otherUserProfile.userMedia[0].photoUrl ?? ''}
             variant={variant}
+            mediaDetails={{
+              url: otherUserProfile.userMedia[0].photoUrl ?? '',
+              blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
+            }}
             showUGCBadge={
               otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
             }

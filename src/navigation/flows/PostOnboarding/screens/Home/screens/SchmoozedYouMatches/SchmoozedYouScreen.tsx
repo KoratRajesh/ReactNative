@@ -3,7 +3,11 @@ import { View, Pressable, Modal } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
 
-import { useSchmoozedYouMatches, useUserDetailsQuery } from '@hooks';
+import {
+  useReactedMatchesCache,
+  useSchmoozedYouMatches,
+  useUserDetailsQuery,
+} from '@hooks';
 import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
@@ -39,6 +43,10 @@ const MATCHES_PER_PAGE = 12;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { data, isFetchingNextPage } = useSchmoozedYouMatches();
 
+  const { data: reactedMatchesCache } = useReactedMatchesCache({
+    select: (data) => data.schmoozedYouMatches,
+  });
+
   const { data: incognitoStatus } = useUserDetailsQuery({
     select: (data) => data.incognitoStatus,
   });
@@ -58,13 +66,14 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       page.schmoozedYouMatches.forEach((match) => {
         const identifier = match.matchSuggestion.otherUserProfile.userId;
         if (!uniqueMatches.has(identifier)) {
+          if (reactedMatchesCache?.has(identifier)) return;
           uniqueMatches.add(identifier);
           result.push(match);
         }
       });
     });
     return result;
-  }, [data]);
+  }, [data, reactedMatchesCache]);
   const totalCount = useMemo(() => matchList.length, [matchList.length]);
 
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
