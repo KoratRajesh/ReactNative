@@ -113,7 +113,6 @@ const Message = ({
           matchProfilePhoto={avatarUrl}
           povDetails={data.meta.matchCompatibilityCard.pov}
           screen="chat"
-          showRive={false}
           variant="blue"
           version={data.meta.matchCompatibilityCard.version}
         />

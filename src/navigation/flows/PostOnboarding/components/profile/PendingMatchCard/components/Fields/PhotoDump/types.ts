@@ -1,7 +1,12 @@
 import Animated from 'react-native-reanimated';
 
 export interface Props {
-  data: { photoUrl: string; userMediaId: number; mediaType: string }[];
+  data: {
+    photoUrl: string;
+    userMediaId: number;
+    mediaType: string;
+    contentBlurhash: string;
+  }[];
   otherUserId: number;
   ownerName: string;
   variant: 'blue' | 'green';

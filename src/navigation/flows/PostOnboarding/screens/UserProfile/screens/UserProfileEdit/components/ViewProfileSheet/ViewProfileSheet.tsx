@@ -66,8 +66,11 @@ const ViewProfileSheet = () => {
             compliment={null}
             isSuperLiked={false}
             showUGCBadge={false}
-            url={data.userMedia.length > 0 ? data.userMedia[0].photoUrl : ''}
             variant={'blue'}
+            mediaDetails={{
+              blurHash: '',
+              url: data.userMedia.length > 0 ? data.userMedia[0].photoUrl : '',
+            }}
           >
             <BasicUserDetails
               age={getAge(new Date(data.dob))}
@@ -92,10 +95,15 @@ const ViewProfileSheet = () => {
         <Show when={data.userMedia.length > 1}>
           <PaddedWrapper>
             <PhotoDumpField
-              data={data.userMedia.slice(1)}
               otherUserId={data.userId}
               ownerName={data.firstName}
               variant={'blue'}
+              data={data.userMedia
+                .map((item) => ({
+                  ...item,
+                  contentBlurhash: '',
+                }))
+                .slice(1)}
             />
           </PaddedWrapper>
         </Show>

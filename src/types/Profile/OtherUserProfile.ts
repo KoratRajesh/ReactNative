@@ -95,6 +95,7 @@ interface UserMediaRaw {
   photo_url: string;
   user_media_id: number;
   media_type: string;
+  content_blurhash: string;
 }
 
 interface WatchlistRaw {

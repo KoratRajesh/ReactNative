@@ -189,6 +189,7 @@ export interface UserMediaRaw {
   photo_url: string;
   user_media_id: number;
   media_type: string;
+  content_blurhash: string;
 }
 
 export interface WatchlistRaw {
@@ -207,6 +208,7 @@ export type IPov = CamelCasedPropertiesDeep<PovRaw>;
 export type IPovCardDetails = CamelCasedPropertiesDeep<CardDetailsRaw>;
 export type ReactedSchmooze = CamelCasedPropertiesDeep<ReactedSchmoozeRaw>;
 export type ReactedSnooze = CamelCasedPropertiesDeep<ReactedSnoozeRaw>;
+export type OtherUserMedia = CamelCasedPropertiesDeep<UserMediaRaw>;
 export type CustomStateDetails =
   CamelCasedPropertiesDeep<CustomStateDetailsRaw>;
 export type Widget = ReactedSnooze & {
