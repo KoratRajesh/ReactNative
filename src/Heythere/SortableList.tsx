@@ -10,11 +10,10 @@ import { COL, Positions, SIZE } from './Config';
 
 interface ListProps {
   children: ReactElement<{ id: string }>[];
-  editing: boolean;
   onDragEnd: (diff: Positions) => void;
 }
 
-const SortableList = ({ children, editing, onDragEnd }: ListProps) => {
+const SortableList = ({ children, onDragEnd }: ListProps) => {
   const scrollY = useSharedValue(0);
   const scrollView = useAnimatedRef<Animated.ScrollView>();
   const positions = useSharedValue<Positions>(
@@ -28,7 +27,6 @@ const SortableList = ({ children, editing, onDragEnd }: ListProps) => {
       scrollY.value = y;
     },
   });
-  console.log(children.length);
   return (
     <Animated.ScrollView
       ref={scrollView}
@@ -44,7 +42,6 @@ const SortableList = ({ children, editing, onDragEnd }: ListProps) => {
         return (
           <Item
             key={child.props.id}
-            editing={editing}
             id={child.props.id}
             positions={positions}
             scrollView={scrollView}

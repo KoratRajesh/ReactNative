@@ -1,7 +1,7 @@
 import { Pressable, View, StyleSheet } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import { EditIcon, IconButton, PlusIcon, Show } from '@components';
 
@@ -16,6 +16,8 @@ import type {
 import { TransformedData } from '@navigation/flows/Onboarding/screens/PhotoUpload/types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import AnimatedLottieView from 'lottie-react-native';
+import HeyThere from '../../../../../../../../../../../../Heythere/Heythere';
+import Tile from '../../../../../../../../../../../../Heythere/Tile';
 
 const PLACEHOLDER_IMAGE =
   'https://vormir.schmooze.tech/app-assets/other/user-placeholder.png';
@@ -60,6 +62,26 @@ const PhotoTile = ({
   if (formatData().length % 2) {
     renderCards.push(<View key="empty-tile" style={styles.card} />);
   }
+  const images = Array.from(selectedPhotos.values()).map((photo) => {
+    return {
+      id: photo.uuid,
+      uri: photo.cloudinary,
+    };
+  });
+  return (
+    <View style={{ backgroundColor: colors.red }}>
+      <HeyThere>
+        {images.map((image, index) => (
+          <Tile
+            key={image.id + '-' + index}
+            id={image.id + '-' + index}
+            uri={image.uri ?? ''}
+            onLongPress={() => true}
+          />
+        ))}
+      </HeyThere>
+    </View>
+  );
 
   return <View style={styles.photoPickerCards}>{renderCards}</View>;
 };

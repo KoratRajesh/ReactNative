@@ -7,7 +7,7 @@ export interface Positions {
 
 const { width } = Dimensions.get('window');
 export const MARGIN = 4;
-export const SIZE = width / 2 - MARGIN;
+export const SIZE = width / 2 - MARGIN * 2;
 export const COL = 2;
 
 export const animationConfig = {
@@ -26,6 +26,7 @@ export const getPosition = (position: number) => {
 
 export const getOrder = (tx: number, ty: number, max: number) => {
   'worklet';
+  // console.log({ SIZE, tx, ty });
 
   const x = Math.round(tx / SIZE) * SIZE;
   const y = Math.round(ty / SIZE) * SIZE;

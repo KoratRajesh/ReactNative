@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { LogBox, StatusBar } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
-// import { Navigator } from '@navigation';
-// import { Show } from '@components';
+import { Navigator } from '@navigation';
+import { Show } from '@components';
 
 import { useInit } from '@hooks';
 
@@ -14,9 +14,13 @@ import SQLiteAdapter from '@nozbe/watermelondb/adapters/sqlite';
 import { migrations, schema, Message, Chatroom } from '@db';
 
 // import DeepLinking from '@navigation/DeepLinking';
-import Heythere from './Heythere/Heythere';
-import { tiles } from './Heythere/data';
-import Tile from './Heythere/Tile';
+// import Heythere from './Heythere/Heythere';
+// import { tiles } from './Heythere/data';
+// import Tile from './Heythere/Tile';
+import DeepLinking from '@navigation/DeepLinking';
+// import Heythere from './Heythere/Heythere';
+// import Tile from './Heythere/Tile';
+// import { tiles } from './Heythere/data';
 
 // import { endAppStartup } from 'react-native-embrace';
 
@@ -80,7 +84,7 @@ const App = () => {
   return (
     <>
       <StatusBar backgroundColor={colors.transparent} barStyle="dark-content" />
-      <Heythere>
+      {/* <Heythere>
         {tiles.map((tile, index) => (
           <Tile
             key={tile.id + '-' + index}
@@ -89,12 +93,12 @@ const App = () => {
             onLongPress={() => true}
           />
         ))}
-      </Heythere>
-      {/* <Show when={isInitComplete}>
+      </Heythere> */}
+      <Show when={isInitComplete}>
         <DeepLinking>
           <Navigator />
         </DeepLinking>
-      </Show> */}
+      </Show>
     </>
   );
 };
