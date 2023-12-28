@@ -77,7 +77,6 @@ const transformInitData = (rawData: Init_Raw) => {
     userAppConfig: {
       appKilledAfterYay: rawData.user_app_config.appKilledAfterYay ?? false,
       test: rawData.user_app_config.test ?? false,
-      ufoLaunched: rawData.user_app_config.ufoLaunched ?? false,
       ugcTncAccepted: rawData.user_app_config.ugcTncAccepted ?? false,
       matchRecCount: rawData.user_app_config.matchRecCount ?? 0,
       rejectedModalShown: rawData.user_app_config.rejectedModalShown ?? false,

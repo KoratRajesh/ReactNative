@@ -98,7 +98,11 @@ import {
   EditArtistPreferencesScreen,
   EditWatchlistPreferencesScreen,
 } from './screens/UserProfile/screens';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import {
+  keychainStorage,
+  MetaInfoStorageKeys,
+  primitiveStorage,
+} from '@storage';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
 import {
   ChatroomCreatedModal,
@@ -265,9 +269,13 @@ const PostOnboardingFlow = () => {
 
   useEffect(() => {
     checkInstalledApps();
-    InstallerPackageName.getInstallerPackageName((response) => {
+    InstallerPackageName.getInstallerPackageName(async (response) => {
       if (Platform.OS === 'android') {
-        if (!(config?.checkedInstalledPlatform ?? true)) {
+        const hasChecked = await keychainStorage.getItemAsync(
+          'checkedInstalledPlatform'
+        );
+        if (!hasChecked) {
+          keychainStorage.setItemAsync('checkedInstalledPlatform', 'true');
           AnalyticsManager.logEvent({
             eventType: EventEnum.AppInfo,
             eventName: 'Installer App',

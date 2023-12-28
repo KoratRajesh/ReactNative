@@ -73,7 +73,6 @@ interface ReportProfile {
 
 interface UserAppConfig {
   test: boolean;
-  ufoLaunched: boolean;
   ugcTncAccepted: boolean;
   matchRecCount: number;
   rejectedModalShown: boolean;

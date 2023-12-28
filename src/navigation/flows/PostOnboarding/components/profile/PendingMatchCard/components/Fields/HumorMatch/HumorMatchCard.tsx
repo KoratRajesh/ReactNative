@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Dimensions, Easing, View } from 'react-native';
+import { useMemo, useRef, useState } from 'react';
+import { Dimensions, View } from 'react-native';
 import { ICarouselInstance } from 'react-native-reanimated-carousel';
 
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -16,6 +16,7 @@ import {
 } from './components';
 import type { Props } from './types';
 import { ImageListTempModal } from '../../../../ImageListModal';
+import { styles } from './styles';
 
 const HumorMatchCard = ({
   variant,
@@ -24,22 +25,13 @@ const HumorMatchCard = ({
   matchProfilePhoto,
   povDetails,
   matchID,
-  setShowRive,
-  showRive,
-  povAnimationComplete,
   onSnapToItem,
   screen,
   version,
 }: Props) => {
-  const { data: config } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-  });
-
   const { data: excludeComplimentOnPovCardTypes } = useFetchInitData({
     select: (data) => data.excludeComplimentOnPovCardTypes,
   });
-
-  const opacityValue = useMemo(() => new Animated.Value(0.6), []);
 
   const listToRender = useMemo(() => {
     const modifiedList = [...povDetails];
@@ -48,15 +40,6 @@ const HumorMatchCard = ({
     }
     return modifiedList;
   }, [povDetails, version]);
-
-  const onAnimationStart = useCallback(() => {
-    Animated.timing(opacityValue, {
-      toValue: 0,
-      duration: 1000,
-      easing: Easing.ease,
-      useNativeDriver: false,
-    }).start();
-  }, [opacityValue]);
 
   const imageWidth = Dimensions.get('screen').width - dimensions[10];
   const imageHeight = (imageWidth * 4) / 3;
@@ -89,46 +72,6 @@ const HumorMatchCard = ({
   };
 
   const [showTapLottie, setShowTapLottie] = useState(false);
-
-  const [showVideo, setShowVideo] = useState(false);
-
-  const [showContent, setShowContent] = useState(true);
-
-  //TODO add recycling key
-  const updatePlaybackProgress = useCallback(() => {
-    setTimeout(() => {
-      // hideVideo();
-      setShowVideo(false);
-      // onContentAnimationStart();
-      setShowContent(true);
-      setShowTapLottie(true);
-    }, 5500);
-
-    setTimeout(() => {
-      if (setShowRive) setShowRive(false);
-    }, 5400);
-
-    setTimeout(() => {
-      onAnimationStart();
-    }, 3000);
-    setTimeout(() => {
-      if (povAnimationComplete) povAnimationComplete();
-    }, 6000);
-  }, [onAnimationStart, povAnimationComplete, setShowRive]);
-  useEffect(() => {
-    if (screen && screen == 'chat') {
-      setShowContent(true);
-    } else if (config && !config.ufoLaunched) {
-      setShowContent(false);
-    }
-  }, [config, screen]);
-
-  useEffect(() => {
-    if (showRive) {
-      setShowVideo(true);
-      updatePlaybackProgress();
-    }
-  }, [showRive, updatePlaybackProgress]);
   const snapToItem = (index: number) => {
     if (onSnapToItem) onSnapToItem(index);
   };
@@ -158,11 +101,7 @@ const HumorMatchCard = ({
             humorScore={humorScore}
             matchName={matchName}
             matchProfilePhoto={matchProfilePhoto}
-            opacityValue={opacityValue}
-            showContent={showContent}
-            showRive={showRive}
             showTapLottie={showTapLottie}
-            showVideo={showVideo}
             variant={variant}
             onPressNext={() => onPressNext(index)}
             onPressPrev={onPressPrev}
@@ -182,11 +121,6 @@ const HumorMatchCard = ({
         return item.cardType === 'compatible_tags' ? (
           <FirstCard
             cardDetails={item.cardDetails}
-            opacityValue={opacityValue}
-            showContent={showContent}
-            showRive={showRive}
-            showVideo={showVideo}
-            variant={variant}
             version={version}
             onPressNext={() => onPressNext(index)}
             onPressPrev={onPressPrev}
@@ -232,13 +166,10 @@ const HumorMatchCard = ({
           imageHeight={imageHeight}
           imageWidth={imageWidth}
           renderItem={renderItem}
-          styles={{
-            width: '100%',
-            borderTopLeftRadius: 12,
-            borderTopRightRadius: 12,
-            borderBottomLeftRadius: variant == 'blue' ? 12 : 0,
-            borderBottomRightRadius: variant == 'blue' ? 12 : 0,
-          }}
+          styles={[
+            styles.wrapper,
+            variant === 'blue' ? styles.blueVariantBorder : null,
+          ]}
           onSnapToItem={snapToItem}
           onScrollStart={() => {
             setShowTapLottie(false);
