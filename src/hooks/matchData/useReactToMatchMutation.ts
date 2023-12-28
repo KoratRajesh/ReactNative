@@ -101,6 +101,11 @@ const useReactToMatchMutation = ({
         queryClient.setQueryData(
           QueryKeyGenerator.ReactedMatchesCache(),
           (prev: ReactedMatchesCacheQueryData) => {
+            if (!prev) {
+              return {
+                pendingMatchList: new Set([variables.matchId]),
+              };
+            }
             return {
               ...prev,
               pendingMatchList: new Set([
@@ -115,6 +120,11 @@ const useReactToMatchMutation = ({
         queryClient.setQueryData(
           QueryKeyGenerator.ReactedMatchesCache(),
           (prev: ReactedMatchesCacheQueryData) => {
+            if (!prev) {
+              return {
+                schmoozedYouMatches: new Set([variables.matchId]),
+              };
+            }
             return {
               ...prev,
               schmoozedYouMatches: new Set([
