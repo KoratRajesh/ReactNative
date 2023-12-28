@@ -87,8 +87,11 @@ const BubbleContent = ({
           })
           .catch((e) => {
             console.log(e);
+            setLinkPreviewData(undefined);
           });
       }
+    } else {
+      setLinkPreviewData(undefined);
     }
   }, [message, onGenerateLinkPreview]);
 
