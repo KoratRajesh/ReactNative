@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-empty-function */
 import { FlashList } from '@shopify/flash-list';
 
 import UserSentMessageWithGesture from '../UserSentMessageWithGesture';
@@ -80,7 +81,7 @@ const MessageList = ({ chatRoomId }: Props) => {
                   otherUserName="Schmooze Boo"
                   selfUserId={userId}
                   onClickAppAction={onClickAppAction}
-                  // eslint-disable-next-line @typescript-eslint/no-empty-function
+                  onGenerateLinkPreview={() => {}}
                   onRetry={async () => {}}
                 />
               );

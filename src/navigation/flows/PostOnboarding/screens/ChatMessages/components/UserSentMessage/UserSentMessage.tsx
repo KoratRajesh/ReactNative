@@ -15,7 +15,17 @@ import FastImage from 'react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 
 const UserSentMessage = forwardRef<View, Props>(
-  ({ message, otherUserName, selfUserId, onRetry, onClickAppAction }, ref) => {
+  (
+    {
+      message,
+      otherUserName,
+      selfUserId,
+      onRetry,
+      onClickAppAction,
+      onGenerateLinkPreview,
+    },
+    ref
+  ) => {
     const [isResending, setIsResending] = useState(false);
 
     const isSentBySelf = message.senderId === selfUserId;
@@ -81,6 +91,7 @@ const UserSentMessage = forwardRef<View, Props>(
             message={message}
             otherUserName={otherUserName}
             selfId={selfUserId}
+            onGenerateLinkPreview={onGenerateLinkPreview}
           />
           <StyledText
             variant="c1-m"

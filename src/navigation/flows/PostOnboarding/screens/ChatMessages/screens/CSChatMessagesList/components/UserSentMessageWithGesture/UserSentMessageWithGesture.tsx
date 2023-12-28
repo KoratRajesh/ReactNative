@@ -10,6 +10,7 @@ const Message = ({
   selfUserId,
   onRetry,
   onClickAppAction,
+  onGenerateLinkPreview,
 }: Props) => {
   const isSentBySelf = data.senderId === selfUserId;
   // const dispatchReply = useReplyDetailsDispatcher();
@@ -33,6 +34,7 @@ const Message = ({
         otherUserName={otherUserName}
         selfUserId={selfUserId}
         onClickAppAction={onClickAppAction}
+        onGenerateLinkPreview={onGenerateLinkPreview}
         onRetry={onRetry}
       />
     </ChatGestureDetector>

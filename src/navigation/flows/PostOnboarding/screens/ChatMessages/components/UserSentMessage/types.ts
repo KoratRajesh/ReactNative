@@ -11,6 +11,7 @@ export interface Props {
   selfUserId: number;
   onRetry: () => Promise<void>;
   onClickAppAction: (action: string) => void;
+  onGenerateLinkPreview: (message: UserSentMessage) => void;
 }
 
 export type NavigationProp = CompositeScreenProps<
