@@ -13,6 +13,7 @@ import { InitData } from '@types';
 import { AnalyticsManager } from '@managers';
 
 import { SchmoozedYouQueryData } from './useSchmoozedYouMatches';
+import { ReactedMatchesCacheQueryData } from './useReactedMatchesCache';
 
 type InfiniteQueryData = {
   pages: SchmoozedYouQueryData[];
@@ -97,8 +98,32 @@ const useReactToMatchMutation = ({
         onMutate(variables);
       }
       if (variables.type === 'pendingMatch') {
+        queryClient.setQueryData(
+          QueryKeyGenerator.ReactedMatchesCache(),
+          (prev: ReactedMatchesCacheQueryData) => {
+            return {
+              ...prev,
+              pendingMatchList: new Set([
+                ...prev.pendingMatchList,
+                variables.matchId,
+              ]),
+            };
+          }
+        );
         updatePendingMatches(variables.matchId);
       } else if (variables.type === 'schmoozedYou') {
+        queryClient.setQueryData(
+          QueryKeyGenerator.ReactedMatchesCache(),
+          (prev: ReactedMatchesCacheQueryData) => {
+            return {
+              ...prev,
+              schmoozedYouMatches: new Set([
+                ...prev.schmoozedYouMatches,
+                variables.matchId,
+              ]),
+            };
+          }
+        );
         updateSchmoozedYouData(variables.matchId);
       }
     },
