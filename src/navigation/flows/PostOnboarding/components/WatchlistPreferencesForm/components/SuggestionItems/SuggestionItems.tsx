@@ -28,7 +28,7 @@ const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
 
     const imgSource = isImageLoadedArray[index]
       ? item.thumbnailUrl
-      : 'https://res.cloudinary.com/schmooze/image/upload/v1696354318/app-assets/PH_tbxxmr.png';
+      : 'https://vormir.schmooze.tech/app-assets/other/movies-loading.png';
     renderedItems.push(
       <View key={item.externalId} style={styles.rowItem}>
         <Pressable style={styles.rowItemImage} onPress={onClickItem}>

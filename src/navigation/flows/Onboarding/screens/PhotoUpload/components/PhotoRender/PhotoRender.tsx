@@ -17,7 +17,7 @@ import { TransformedData } from '../../types';
 import { useUserDetailsQuery } from '@hooks';
 
 const PLACEHOLDER_IMAGE =
-  'https://res.cloudinary.com/schmooze/image/upload/v1687418646/app-assets/UserPlaceholder_nx0a90.png';
+  'https://vormir.schmooze.tech/app-assets/other/user-placeholder.png';
 
 const PhotoRender = ({
   selectedPhotos,

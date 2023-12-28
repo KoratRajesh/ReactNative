@@ -22,7 +22,7 @@ import {
 
 const TRANSPARENT_COLORS = [colors.transparent, colors.transparent];
 const UGC_FC_BADGE_RSTZNR =
-  'https://res.cloudinary.com/schmooze/image/upload/v1689060734/app-assets/ugc_fc_badge_rstznr.png';
+  'https://vormir.schmooze.tech/app-assets/other/ugc-fc-badge.png';
 const gradientColors = [
   'rgba(0, 0, 0, 0)',
   'rgba(0, 0, 0, 0.6)',

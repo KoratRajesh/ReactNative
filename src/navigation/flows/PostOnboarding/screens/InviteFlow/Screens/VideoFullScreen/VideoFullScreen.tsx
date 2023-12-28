@@ -36,7 +36,7 @@ const VideoFullScreen = ({ navigation }: Props) => {
           shouldPlay={play ? isFocused : play}
           style={{ flex: 1, height: '100%', width: '100%' }}
           source={{
-            uri: 'https://res.cloudinary.com/schmooze/video/upload/v1688131703/app-assets/syd_video_tlo3li.mp4',
+            uri: 'https://vormir.schmooze.tech/app-assets/syd_video/syd_video_klxavq.webm',
           }}
         />
       </Pressable>

@@ -5,7 +5,7 @@ import styles from './styles';
 import type { Props } from './types';
 
 const DUMMY_PROFILE_URL =
-  'https://res.cloudinary.com/schmooze/image/upload/v1655028899/Profile_Pics/emma.webp';
+  'https://vormir.schmooze.tech/app-assets/other/emma-dummy-profile.webp';
 
 const Avatar = ({ imageUrl, isBlurred = false }: Props) => {
   ///TODO blur Avatar

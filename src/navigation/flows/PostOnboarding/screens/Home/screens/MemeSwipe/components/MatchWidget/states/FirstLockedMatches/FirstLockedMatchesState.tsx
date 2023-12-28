@@ -6,7 +6,6 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
-import Avatar from '../../Avatar';
 import AvatarRow from '../../AvatarRow';
 import { StyledText } from '@components';
 
@@ -17,26 +16,22 @@ import type { ProgressBarProps, Props } from './types';
 const FirstLockedMatchesState = ({
   percentComplete,
   profilePicList,
+  showPlusSignAfterPhotos,
+  widgetText,
 }: Props) => {
-  const firstMatchUrl =
-    profilePicList.length > 0 ? profilePicList[0] : undefined;
-  const secondMatchUrl =
-    profilePicList.length > 1 ? profilePicList[1] : undefined;
-
   return (
     <>
       <View style={styles.contentWrapper}>
-        <StyledText variant="b2-m">
-          Swipe to see first compatible profile
-        </StyledText>
+        <StyledText variant="b2-m">{widgetText}</StyledText>
         <View style={styles.progressBarWrapper}>
           <ProgressBar progress={percentComplete} />
           <StyledText variant="c1-m">💗</StyledText>
         </View>
       </View>
       <AvatarRow
-        firstAvatar={<Avatar isBlurred imageUrl={firstMatchUrl} />}
-        secondAvatar={<Avatar isBlurred imageUrl={secondMatchUrl} />}
+        isBlurred
+        profilePicList={profilePicList ?? []}
+        showPlusSignAfterPhotos={showPlusSignAfterPhotos}
       />
     </>
   );

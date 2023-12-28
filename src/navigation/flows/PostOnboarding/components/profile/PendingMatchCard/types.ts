@@ -17,6 +17,7 @@ export type SectionType =
 export interface Props {
   isOnTop?: boolean;
   data: MatchProfile;
+  switchToCustomState?: boolean;
   onAction: (type: MatchReaction) => Promise<void>;
   count?: number;
   openUgcSheet: () => void;

@@ -82,7 +82,18 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const allowBackActionRef = useRef<boolean>(false);
 
   const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
-  const { mutate } = useReactToMatchMutation({});
+  const { mutate } = useReactToMatchMutation({
+    onSuccess: () => {
+      const matchData =
+        action === 'schmooze' || action === 'superlike'
+          ? widgetState?.widgetDetails.reactedSchmooze
+          : widgetState?.widgetDetails.reactedSnooze;
+
+      queryClient.setQueryData(QueryKeyGenerator.WidgetData(), () => {
+        return { ...matchData };
+      });
+    },
+  });
   const [hasReported, setHasReported] = useState(false);
   const [action, setAction] = useState('');
 
@@ -176,16 +187,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
     setAction(type);
     if (config && matchProfileData) {
-      const matchData =
-        type === 'schmooze' || type === 'superlike'
-          ? widgetState?.widgetDetails.reactedSchmooze
-          : widgetState?.widgetDetails.reactedSnooze;
-
       primitiveStorage.set(MetaInfoStorageKeys.LatestReactionOnMatchRec, type);
-      primitiveStorage.set(
-        MetaInfoStorageKeys.WidgetData,
-        JSON.stringify(matchData)
-      );
       if (type !== 'snooze') {
         if (config.matchRecCount > 2) {
           setTimeout(() => {
@@ -321,6 +323,10 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
                 openUgcSheet={openUgcSheet}
                 openVerifiedSheet={openVerifiedSheet}
                 variant="green"
+                switchToCustomState={
+                  widgetState?.widgetDetails.reactedSchmooze
+                    ?.switchToCustomState
+                }
                 onAction={reactToMatch}
                 onReportPress={onReportPress}
               />

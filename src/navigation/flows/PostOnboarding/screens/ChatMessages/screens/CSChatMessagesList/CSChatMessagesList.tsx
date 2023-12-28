@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
+
 import { ScreenFrame, Show } from '@components';
 import { InputBox, MessageList } from './components';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
@@ -41,7 +42,7 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
           <MessagesPageHeader
             name="Schmooze Support"
             avatarUrl={
-              'https://res.cloudinary.com/schmooze/image/upload/v1694092229/schmooze-boo_qrpdr5.webp'
+              'https://vormir.schmooze.tech/app-assets/other/schmooze-boo.webp'
             }
             onBackPress={navigateToPrevScreen}
           />

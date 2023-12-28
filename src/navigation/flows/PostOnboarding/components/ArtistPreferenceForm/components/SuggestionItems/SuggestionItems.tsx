@@ -25,7 +25,7 @@ const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
     };
 
     const placeholderURI =
-      'https://res.cloudinary.com/schmooze/image/upload/v1696354318/app-assets/Loading_a428hj.png';
+      'https://vormir.schmooze.tech/app-assets/other/music-loading.png';
 
     const imgSource = isImageLoadedArray[index]
       ? item.thumbnailUrl
