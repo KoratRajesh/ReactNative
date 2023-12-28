@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 
-import { Show } from '@components';
+import { BottomSheet, BottomSheetRef, Show } from '@components';
 import Message from '../Message';
 
 import {
@@ -22,6 +22,7 @@ import { Message as DBMessage } from '@db';
 import { InitData, Message as ChatMessage } from '@types';
 import { getIsOnSameDay, QueryKeyGenerator } from '@utils';
 import { useUpdateLastReadTimeMutation } from '@hooks';
+import { ReferralBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -49,6 +50,16 @@ const MessageList = ({
   const { mutate } = useUpdateLastReadTimeMutation();
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const listRef = useRef<FlashList<ChatMessage> | null>(null);
+
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
+
+  const onClickAppAction = (action: string) => {
+    switch (action) {
+      case 'openReferral':
+        bottomSheetRef.current?.present();
+        break;
+    }
+  };
 
   const { data: chatroom } = useChatRoomDetailsQuery({
     roomId: chatRoomId,
@@ -94,6 +105,7 @@ const MessageList = ({
               isDeletedChatroom={chatroom?.isDeleted ?? false}
               otherUserName={otherUserName ?? ''}
               selfUserId={selfId}
+              onClickAppAction={onClickAppAction}
               // eslint-disable-next-line @typescript-eslint/no-empty-function
               onRetry={async () => {}}
             />
@@ -119,6 +131,7 @@ const MessageList = ({
         isDeletedChatroom={isDeleted}
         otherUserName={otherUserName ?? ''}
         selfUserId={selfId}
+        onClickAppAction={onClickAppAction}
         // eslint-disable-next-line @typescript-eslint/no-empty-function
         onRetry={onRetry}
       />
@@ -288,34 +301,39 @@ const MessageList = ({
    * messages
    */
   return (
-    <FlashList
-      ref={listRef}
-      inverted
-      ListFooterComponent={listFooterComponent}
-      contentContainerStyle={styles.list}
-      data={chatMessages}
-      estimatedItemSize={60}
-      getItemType={(item) => item.type}
-      initialScrollIndex={0}
-      keyExtractor={keyExtractor}
-      keyboardShouldPersistTaps="handled"
-      renderItem={renderItem}
-      scrollEventThrottle={1000}
-      showsVerticalScrollIndicator={false}
-      // onEndReached={fetchNextPage}
-      onScroll={(event) => {
-        if (
-          isclosetobottom({
-            contentoffset: event.nativeEvent.contentOffset,
-            contentsize: event.nativeEvent.contentSize,
-            layoutmeasurement: event.nativeEvent.layoutMeasurement,
-          })
-        ) {
-          // console.log('fetching next page');
-          if (!isFetching) fetchNextPage();
-        }
-      }}
-    />
+    <>
+      <FlashList
+        ref={listRef}
+        inverted
+        ListFooterComponent={listFooterComponent}
+        contentContainerStyle={styles.list}
+        data={chatMessages}
+        estimatedItemSize={60}
+        getItemType={(item) => item.type}
+        initialScrollIndex={0}
+        keyExtractor={keyExtractor}
+        keyboardShouldPersistTaps="handled"
+        renderItem={renderItem}
+        scrollEventThrottle={1000}
+        showsVerticalScrollIndicator={false}
+        // onEndReached={fetchNextPage}
+        onScroll={(event) => {
+          if (
+            isclosetobottom({
+              contentoffset: event.nativeEvent.contentOffset,
+              contentsize: event.nativeEvent.contentSize,
+              layoutmeasurement: event.nativeEvent.layoutMeasurement,
+            })
+          ) {
+            // console.log('fetching next page');
+            if (!isFetching) fetchNextPage();
+          }
+        }}
+      />
+      <BottomSheet ref={bottomSheetRef}>
+        <ReferralBottomSheet />
+      </BottomSheet>
+    </>
   );
 };
 

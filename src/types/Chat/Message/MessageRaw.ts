@@ -203,6 +203,7 @@ interface LinkActionMessageRaw extends MessageBaseRaw {
     };
   };
   content: {
+    media: MediaRaw[];
     text: string;
   };
 }

@@ -306,10 +306,12 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         eventType: EventEnum.ForceUpdate,
         eventName: 'Appeared',
       });
-
+      queryClient.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
+        return { playVideo: false, isMuted: true };
+      });
       forceUpdateRef.current?.present();
     }
-  }, [forceUpdate]);
+  }, [forceUpdate, queryClient]);
 
   useEffect(() => {
     if (user?.shouldForceVerify) {
