@@ -94,6 +94,7 @@ interface UserAppConfig {
   appKilledAfterYay: boolean;
   showSchmoozedYouIntroduction: boolean;
   matchFUEShown: boolean;
+  checkedInstalledPlatform: boolean;
 }
 
 interface Chat {

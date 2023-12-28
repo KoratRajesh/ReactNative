@@ -249,6 +249,7 @@ const transformRawMessage = ({
         },
         senderId: rawMessage.sender,
         content: rawMessage.content.text,
+        images: transformMedia(rawMessage.content.media),
         reactions: [],
       } satisfies LinkActionMessage;
     default:
@@ -297,6 +298,7 @@ const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
         isDeleted: data.is_deleted,
         type: data.type,
         url: data.url,
+        cloudinaryPublicId: data.cloudinary_public_id,
         previewUrl: mediaPreviewWidth
           ? getScaledImage({
               imageUrl: data.url,

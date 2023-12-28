@@ -20,9 +20,12 @@ import type {
 } from './types';
 import { colors } from '@foundation';
 import FastImage from 'react-native-fast-image';
+
 import { HumorMatchCard } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useSendMessageMutation } from '@hooks';
+import { forceAddMessageToDB, useSendMessageMutation } from '@hooks';
+import { UserSentMessage as UMessage } from '@types';
+import { useDatabase } from '@providers';
 
 const Message = ({
   data,
@@ -48,6 +51,9 @@ const Message = ({
           {...props}
           isDeletedChatroom={isDeletedChatroom}
           otherUserName={otherUserName}
+          onGenerateLinkPreview={() => {
+            console.log('link');
+          }}
         />
       );
     case 'bffMatch':
@@ -101,6 +107,9 @@ const Message = ({
             selfUserId={selfUserId}
             {...props}
             otherUserName={otherUserName}
+            onGenerateLinkPreview={() => {
+              console.log('link');
+            }}
           />
         );
       }
@@ -131,10 +140,12 @@ const UserSentMessageWithGesture = ({
   otherUserName,
   selfUserId,
   isDeletedChatroom,
+  onClickAppAction,
 }: UserSentMessageWithGestureProps) => {
   const navigation = useNavigation<NavigationProp>();
   const messageBubbleRef = useRef<View>(null);
   const { mutateAsync } = useSendMessageMutation();
+  const database = useDatabase();
   const longPressHandler = () => {
     setTimeout(() => {
       if (messageBubbleRef.current) {
@@ -151,6 +162,15 @@ const UserSentMessageWithGesture = ({
         });
       }
     }, 0);
+  };
+
+  const onGenerateLinkPreview = (message: UMessage) => {
+    forceAddMessageToDB({
+      chatroomId: chatRoomId,
+      database: database,
+      message: message,
+      messagesRef: null,
+    });
   };
 
   const isSentBySelf = message.senderId === selfUserId;
@@ -199,6 +219,8 @@ const UserSentMessageWithGesture = ({
         message={message}
         otherUserName={otherUserName}
         selfUserId={selfUserId}
+        onClickAppAction={onClickAppAction}
+        onGenerateLinkPreview={onGenerateLinkPreview}
         onRetry={onRetry}
       />
     </ChatGestureDetector>
