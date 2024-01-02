@@ -1,12 +1,12 @@
-import { ReactNode, useCallback, useState } from 'react';
-import { Pressable, View, StyleSheet } from 'react-native';
-
-import { LinearGradient } from 'expo-linear-gradient';
-import FastImage from 'react-native-fast-image';
 import { ResizeMode } from 'expo-av';
+import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
+import { ReactNode, useCallback, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Blurhash } from 'react-native-blurhash';
+import FastImage from 'react-native-fast-image';
 
+import type { IPovCardDetails } from '@api/v3/matches/types';
 import {
   FullScreenIcon,
   IconButton,
@@ -14,9 +14,8 @@ import {
   StyledText,
   VideoContent,
 } from '@components';
-import { useUserDetailsQuery, useVideoPlayQuery } from '@hooks';
 import { colors, dimensions } from '@foundation';
-import type { IPovCardDetails } from '@api/v3/matches/types';
+import { useUserDetailsQuery, useVideoPlayQuery } from '@hooks';
 
 import styles from './styles';
 import type { Props } from './types';
@@ -218,19 +217,8 @@ export const CommonInsightsFooter = ({
 };
 
 const HeaderTooltip = ({ header }: { header: string }) => (
-  <View
-    style={{
-      paddingHorizontal: 6,
-      paddingVertical: 4,
-      backgroundColor: colors.tidalGreen,
-      alignItems: 'center',
-      borderRadius: 12,
-    }}
-  >
-    <StyledText
-      style={{ textAlign: 'center', fontWeight: 'bold' }}
-      variant="b2-m"
-    >
+  <View style={styles.tooltipWrapper}>
+    <StyledText style={{ textAlign: 'center' }} variant="b2-m">
       {header}
     </StyledText>
   </View>
@@ -258,7 +246,6 @@ const HighlightedText = ({
           key={index}
           variant="b2-m"
           style={{
-            fontWeight: highLightWords.includes(word) ? 'bold' : 'normal',
             color: highLightWords.includes(word)
               ? colors.tidalGreen
               : colors.white,
