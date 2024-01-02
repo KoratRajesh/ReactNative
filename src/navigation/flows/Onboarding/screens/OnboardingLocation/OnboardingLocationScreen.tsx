@@ -118,7 +118,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
           <BaseButton
             isDisabled={loading}
             isLoading={loading}
-            label="Allow Location"
+            label="Continue"
             onPress={onPressAllow}
           />
           <Pressable
