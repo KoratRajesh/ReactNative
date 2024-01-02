@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
@@ -43,7 +43,11 @@ import { AlbumPickerScreen, MediaPicker } from '../Common';
 import { UserInfoStorageKeys, primitiveStorage } from '@storage';
 import { Linking } from 'react-native';
 import { progressMap } from './hooks/progressMap';
-import { CommonActions, useNavigation } from '@react-navigation/native';
+import {
+  CommonActions,
+  EventArg,
+  useNavigation,
+} from '@react-navigation/native';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -57,8 +61,11 @@ const OnboardingFlow = ({ onComplete }: Props) => {
   });
   useFetchInitData();
 
-  const { data: incognitoStatus } = useUserDetailsQuery({
-    select: (data) => data.incognitoStatus,
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      incognitoStatus: data.incognitoStatus,
+      userId: data.userId,
+    }),
   });
 
   const increaseProgress = useProfileProgress(
@@ -82,9 +89,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
           const savedStateString = primitiveStorage.getString(
             UserInfoStorageKeys.OnboardingNavState
           );
-          const state = savedStateString
+          const stateToUserIdMap = savedStateString
             ? JSON.parse(savedStateString)
             : undefined;
+          const state = stateToUserIdMap?.[userData?.userId ?? ''];
 
           if (state !== undefined) {
             const lastRouteName =
@@ -96,7 +104,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               lastRouteName === 'MediaPicker'
             ) {
               navigation.navigate('PhotoUpload', {
-                incognitoStatus: incognitoStatus ?? false,
+                incognitoStatus: userData?.incognitoStatus ?? false,
               });
             } else {
               navigation.dispatch(CommonActions.reset(state.state));
@@ -111,7 +119,24 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     if (!isReady) {
       restoreState();
     }
-  }, [incognitoStatus, increaseProgress, isReady, navigation]);
+  }, [increaseProgress, isReady, navigation, userData]);
+
+  const navEventStateListener = useCallback(
+    (e: EventArg<'state'>) => {
+      const data = e.data as any;
+      if (e.data && data?.state.routes.length > 1) {
+        const objToSerialize = {};
+        if (userData?.userId && e.data) {
+          objToSerialize[userData.userId] = e.data;
+        }
+        primitiveStorage.set(
+          UserInfoStorageKeys.OnboardingNavState,
+          JSON.stringify(objToSerialize) ?? ''
+        );
+      }
+    },
+    [userData?.userId]
+  );
 
   // While adding new screens, arrange according to the UX flow
   return (
@@ -122,15 +147,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             initialRouteName="OnboardingLocation"
             screenOptions={navigatorOptions}
             screenListeners={{
-              state: (e) => {
-                const data = e.data as any;
-                if (e.data && data?.state.routes.length > 1) {
-                  primitiveStorage.set(
-                    UserInfoStorageKeys.OnboardingNavState,
-                    JSON.stringify(e.data ?? {}) ?? ''
-                  );
-                }
-              },
+              state: navEventStateListener,
             }}
           >
             <OnboardingFlowStack.Screen
