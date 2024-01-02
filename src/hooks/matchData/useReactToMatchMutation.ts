@@ -97,6 +97,7 @@ const useReactToMatchMutation = ({
       if (onMutate) {
         onMutate(variables);
       }
+
       if (variables.type === 'pendingMatch') {
         queryClient.setQueryData(
           QueryKeyGenerator.ReactedMatchesCache(),
@@ -106,13 +107,20 @@ const useReactToMatchMutation = ({
                 pendingMatchList: new Set([variables.matchId]),
               };
             }
-            return {
-              ...prev,
-              pendingMatchList: new Set([
-                ...prev.pendingMatchList,
-                variables.matchId,
-              ]),
-            };
+            if (prev.pendingMatchList) {
+              return {
+                ...prev,
+                pendingMatchList: new Set([
+                  ...prev.pendingMatchList,
+                  variables.matchId,
+                ]),
+              };
+            } else {
+              return {
+                ...prev,
+                pendingMatchList: [variables.matchId],
+              };
+            }
           }
         );
         updatePendingMatches(variables.matchId);
@@ -125,13 +133,20 @@ const useReactToMatchMutation = ({
                 schmoozedYouMatches: new Set([variables.matchId]),
               };
             }
-            return {
-              ...prev,
-              schmoozedYouMatches: new Set([
-                ...prev.schmoozedYouMatches,
-                variables.matchId,
-              ]),
-            };
+            if (prev.schmoozedYouMatches) {
+              return {
+                ...prev,
+                schmoozedYouMatches: new Set([
+                  ...prev.schmoozedYouMatches,
+                  variables.matchId,
+                ]),
+              };
+            } else {
+              return {
+                ...prev,
+                schmoozedYouMatches: new Set([variables.matchId]),
+              };
+            }
           }
         );
         updateSchmoozedYouData(variables.matchId);

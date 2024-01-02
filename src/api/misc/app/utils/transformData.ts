@@ -114,6 +114,11 @@ const transformInitData = (rawData: Init_Raw) => {
     isCustomMediaPickerEnabled: rawData.is_custom_media_picker_enabled ?? false,
     showCompleteProfileCard: rawData.show_complete_profile_card ?? false,
     deleteProfileWithUrls: rawData.delete_profile_with_urls ?? [],
+    schmoozeInstaFollowerCount: rawData.schmooze_insta_follower_count ?? '70k',
+    liveInCitiesCount: rawData.live_in_cities_count ?? 17,
+    liveInCitiesMapUrl:
+      rawData.live_in_cities_map_url ??
+      'https://vormir.schmooze.tech/app-assets/other/launched-cities-17.png',
   };
   return transformedData;
 };
