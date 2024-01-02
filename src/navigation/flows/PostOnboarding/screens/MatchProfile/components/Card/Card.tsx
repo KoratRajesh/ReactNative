@@ -68,11 +68,8 @@ const CardContent = ({ userData }: Props) => {
   };
   const hasValueNotUndefined = (
     obj: Record<string, string | undefined>
-  ): boolean => {
-    return Object.values(obj).some(
-      (value) => value !== undefined && value !== null
-    );
-  };
+  ): boolean => Object.values(obj).some((value) => value != null);
+
   const hasMoreSections = hasValueNotUndefined(moreSections);
   console.log(moreSections);
   return isBFF ? (
