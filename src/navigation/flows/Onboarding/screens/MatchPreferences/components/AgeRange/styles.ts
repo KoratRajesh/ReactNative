@@ -1,8 +1,16 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
+  customMarker: {
+    aspectRatio: 1,
+    backgroundColor: colors.chillGrey1,
+    borderColor: colors.deepDarkBlue,
+    borderRadius: borderRadii['full'],
+    borderWidth: 2,
+    height: 24,
+  },
   markerPressed: {
     borderColor: colors.darkBlue,
     borderWidth: 2,
