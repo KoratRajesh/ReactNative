@@ -16,6 +16,7 @@ import {
 import {
   DeletedBottomMenuSheetContent,
   InputBox,
+  InstagramFollowContainer,
   MessageList,
   ReportOptionsSheetContent,
   UnmatchBottomSheetContent,
@@ -356,6 +357,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               otherUserName={otherUserData?.firstName ?? ''}
               selfId={selfUserId}
             />
+            <Show when={otherUserData?.userId === 18868}>
+              <InstagramFollowContainer />
+            </Show>
             <Show
               when={!isDeleted && otherUserData?.userId !== 18868}
               fallback={

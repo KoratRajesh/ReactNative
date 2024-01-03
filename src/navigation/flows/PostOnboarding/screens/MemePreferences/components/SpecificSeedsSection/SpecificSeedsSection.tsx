@@ -96,7 +96,7 @@ const SpecificSeedsSection = forwardRef<SeedRef, Props>(
 
     return (
       <View style={styles.wrapper}>
-        <StyledText variant="b1-m">Specific vibes</StyledText>
+        <StyledText variant="b1-m">Add more topics</StyledText>
         <View style={styles.cards}>{renderedContent}</View>
       </View>
     );
