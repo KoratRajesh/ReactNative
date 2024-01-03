@@ -93,6 +93,7 @@ const HumorMatchCard = ({
     );
     openModal(version == 0 ? index - 1 : dynamicIndex);
   };
+  console.log(version, 'version');
   const renderItem = ({ item, index }) => {
     const renderCard = () => {
       if (version === 0) {

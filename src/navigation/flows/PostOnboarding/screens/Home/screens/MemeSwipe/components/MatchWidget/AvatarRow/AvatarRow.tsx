@@ -42,7 +42,7 @@ const AvatarRow = ({
         isInteraction={false}
         location={SHIMMER_LOCATION}
         shimmerColors={SHIMMER_COLORS}
-        style={[styles.circle, getNthCircleStyle(index)]}
+        style={[styles.circle, getNthCircleStyle(index + 1)]}
         visible={!hasPlaceholder}
       >
         <View style={styles.innerCircle}>
