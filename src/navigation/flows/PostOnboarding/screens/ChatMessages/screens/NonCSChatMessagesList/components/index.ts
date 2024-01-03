@@ -5,3 +5,4 @@ export { default as UnmatchBottomSheetContent } from './UnmatchBottomSheetConten
 export { default as ReportOptionsSheetContent } from './ReportOptionssheetContent';
 export { default as OtherOptionsSheet } from './OtherOptionsSheet';
 export { default as DeletedBottomMenuSheetContent } from './DeletedBottomMenuSheet';
+export { default as InstagramFollowContainer } from './InstagramFollowContainer';

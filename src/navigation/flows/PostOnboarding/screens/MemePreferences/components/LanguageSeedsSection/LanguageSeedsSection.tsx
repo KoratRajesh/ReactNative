@@ -142,7 +142,7 @@ const LanguageSection = forwardRef<SeedRef, Props>(
 
     return (
       <View style={styles.wrapper}>
-        <StyledText variant="h4">I consume memes in</StyledText>
+        <StyledText variant="h4">Meme language</StyledText>
         <View style={styles.rowList}>{renderedChips}</View>
       </View>
     );

@@ -1,0 +1,68 @@
+import { StyledText } from '@components';
+import { colors } from '@foundation';
+import { useFetchInitData } from '@hooks';
+import { Linking } from 'react-native';
+import { Pressable, View } from 'react-native';
+import FastImage from 'react-native-fast-image';
+import styles from './styles';
+const InstagramFollowContainer = () => {
+  const onPressFollow = () => {
+    Linking.openURL('https://www.instagram.com/schmooze.or.snooze');
+  };
+
+  const { data: count } = useFetchInitData({
+    select: (data) => data.schmoozeInstaFollowerCount,
+  });
+
+  const BUTTON_TEXT_COLOR = '#6FA1C3';
+  return (
+    <Pressable style={styles.wrapper} onPress={onPressFollow}>
+      <FastImage
+        source={require('@images/Onboarding/Instagram-square.webp')}
+        style={styles.imageWrapper}
+      />
+      <View
+        style={{
+          gap: 4,
+        }}
+      >
+        <StyledText
+          variant="h4"
+          style={{
+            color: colors.vampireBlack,
+          }}
+        >
+          Follow us for more
+        </StyledText>
+        <StyledText
+          variant="b2-m"
+          style={{
+            color: colors.onyxBlue,
+          }}
+        >
+          @schmooze.or.snooze
+        </StyledText>
+      </View>
+      <View
+        style={{
+          flex: 1,
+        }}
+      />
+      <Pressable style={styles.followButton} onPress={onPressFollow}>
+        <StyledText
+          variant="b2-m"
+          style={{
+            color: colors.white,
+          }}
+        >
+          Follow
+        </StyledText>
+        <StyledText style={{ color: BUTTON_TEXT_COLOR }} variant="b2">
+          {count}
+        </StyledText>
+      </Pressable>
+    </Pressable>
+  );
+};
+
+export default InstagramFollowContainer;

@@ -56,6 +56,9 @@ interface Init_Raw {
     [key in MsUploadSources]: boolean;
   };
   delete_profile_with_urls: { text: string; url: string }[];
+  schmooze_insta_follower_count: string;
+  live_in_cities_count: number;
+  live_in_cities_map_url: string;
 }
 interface Options {
   [key: string]: boolean;
