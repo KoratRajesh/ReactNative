@@ -1,17 +1,9 @@
 import { Dimensions, Platform, View } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
 import { useRef, useState } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FlatList } from 'react-native-gesture-handler';
 
-import {
-  BlurView,
-  CrossIcon,
-  OutlinedText,
-  Show,
-  TopNavIconButton,
-} from '@components';
-import { dimensions } from '@foundation';
+import { BlurView, Show } from '@components';
 
 import styles from './styles';
 import { Footer, FueItem } from './components';
@@ -21,10 +13,8 @@ import { AnalyticsManager, EventEnum } from '@managers';
 const screenWidth = Dimensions.get('screen').width;
 
 const FueWrapper = ({ assets, screen, isLoading, onSubmit }: Props) => {
-  const { top } = useSafeAreaInsets();
   const lottieRef = useRef<AnimatedLottieView>(null);
   const flatlistRef = useRef<FlatList>(null);
-  const wrapStyles = { paddingTop: Math.max(dimensions[12], top) };
   const [currentStep, setCurrentStep] = useState(1);
   const totalSteps = assets.length;
   const [buttonPattern, setButtonPattern] = useState<string[]>([]);
@@ -90,7 +80,7 @@ const FueWrapper = ({ assets, screen, isLoading, onSubmit }: Props) => {
 
   return (
     <>
-      <View style={wrapStyles}>
+      {/* <View style={wrapStyles}>
         <Show
           when={screen === 'match'}
           fallback={
@@ -107,7 +97,7 @@ const FueWrapper = ({ assets, screen, isLoading, onSubmit }: Props) => {
             <OutlinedText variant="h2-pro">Match guide</OutlinedText>
           </View>
         </Show>
-      </View>
+      </View> */}
       <View style={{ flex: 1 }}>
         <FlatList
           ref={flatlistRef}

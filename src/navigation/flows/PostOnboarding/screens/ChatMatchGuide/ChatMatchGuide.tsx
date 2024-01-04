@@ -41,9 +41,9 @@ const ChatMatchGuide = ({ navigation }: Props) => {
   };
   const onPressItem = (index: number) => {
     if (index === 0) {
-      console.log('navigate to meme guide');
+      navigation.navigate('SchmoozeGuide', { guideType: 'meme' });
     } else {
-      console.log('navigate to match guide');
+      navigation.navigate('SchmoozeGuide', { guideType: 'match' });
     }
   };
   return (

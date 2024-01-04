@@ -1,7 +1,12 @@
 import { useEffect } from 'react';
 
 import { AnalyticsManager, EventEnum } from '@managers';
-import { ScreenFrame } from '@components';
+import {
+  CrossIcon,
+  OutlinedText,
+  ScreenFrame,
+  TopNavIconButton,
+} from '@components';
 import { useFetchInitData, useInitDataMutation } from '@hooks';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
@@ -10,10 +15,16 @@ import { InitData } from '@types';
 import { Props } from './types';
 import { FueWrapper } from '../../../../components';
 import { assetMapping } from './assets';
+import { View } from 'react-native';
+import { dimensions } from '@foundation';
+import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const gradientColors = ['#C8E6FA', '#E7F4FD'];
 
 const MatchScreenFUE = ({ navigation }: Props) => {
+  const { top } = useSafeAreaInsets();
+
   const queryClient = useQueryClient();
   const { mutateAsync, isLoading } = useInitDataMutation({});
   const { data: userConfig } = useFetchInitData({
@@ -43,12 +54,21 @@ const MatchScreenFUE = ({ navigation }: Props) => {
 
   return (
     <ScreenFrame colors={gradientColors}>
-      <FueWrapper
-        assets={assetMapping}
-        isLoading={isLoading}
-        screen="match"
-        onSubmit={onSubmit}
-      />
+      <View style={{ flex: 1, paddingTop: Math.max(top, 48) }}>
+        <View style={styles.header}>
+          <TopNavIconButton
+            icon={<CrossIcon size={dimensions[4.5]} />}
+            onPress={onSubmit}
+          />
+          <OutlinedText>{`Match Guide`}</OutlinedText>
+        </View>
+        <FueWrapper
+          assets={assetMapping}
+          isLoading={isLoading}
+          screen="match"
+          onSubmit={onSubmit}
+        />
+      </View>
     </ScreenFrame>
   );
 };

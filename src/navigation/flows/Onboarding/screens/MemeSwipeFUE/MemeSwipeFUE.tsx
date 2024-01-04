@@ -1,18 +1,12 @@
 import * as Haptics from 'expo-haptics';
 
-import { ScreenFrame, StyledText } from '@components';
+import { OutlinedText, ScreenFrame, StyledText } from '@components';
 import { colors } from '@foundation';
 import {
   useFetchInitData,
   useInitDataMutation,
   useUserDetailsMutation,
 } from '@hooks';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
-import { InitData } from '@types';
-import type { Props } from './types';
-import styles from './styles';
-import { FueWrapper } from '../../../PostOnboarding/components';
 import {
   AnalyticsManager,
   ContactsManager,
@@ -20,8 +14,16 @@ import {
   LocationManager,
   NotificationManager,
 } from '@managers';
-import { useFinishOnboardingHandler } from '../../providers';
+import { useQueryClient } from '@providers';
+import { InitData } from '@types';
+import { QueryKeyGenerator } from '@utils';
 import { useEffect } from 'react';
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FueWrapper } from '../../../PostOnboarding/components';
+import { useFinishOnboardingHandler } from '../../providers';
+import styles from './styles';
+import type { Props } from './types';
 
 const gradientColors = ['#C8E6FA', '#E7F4FD'];
 
@@ -72,6 +74,7 @@ const assetMapping = [
 ];
 
 const MemeSwipeFUE = ({ navigation }: Props) => {
+  const { top } = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const { mutateAsync, isLoading } = useInitDataMutation({
     onSuccess: () => completeOnboarding(),
@@ -130,12 +133,20 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
 
   return (
     <ScreenFrame colors={gradientColors}>
-      <FueWrapper
-        assets={assetMapping}
-        isLoading={isLoading}
-        screen="meme"
-        onSubmit={onSubmit}
-      />
+      <View style={{ flex: 1, paddingTop: Math.max(top, 48) }}>
+        <View style={styles.header}>
+          <OutlinedText style={styles.welcomeText} variant="h2-pro">
+            How Schmooze works ?
+          </OutlinedText>
+        </View>
+
+        <FueWrapper
+          assets={assetMapping}
+          isLoading={isLoading}
+          screen="meme"
+          onSubmit={onSubmit}
+        />
+      </View>
     </ScreenFrame>
   );
 };
