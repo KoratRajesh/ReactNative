@@ -1,10 +1,9 @@
 import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
-const CONNECT_TEXT_COLOR = '#0F5E92';
 
 const styles = StyleSheet.create({
   connect: {
-    color: CONNECT_TEXT_COLOR,
+    color: colors.blueTypo,
   },
   instagram: {
     alignItems: 'center',
