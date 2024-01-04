@@ -1,11 +1,15 @@
 import { Dimensions, StyleSheet } from 'react-native';
 
-import { borderRadii, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 
 const bg_color = 'rgba(0,0,0,0.40)';
 
 const styles = StyleSheet.create({
-  background: { flex: 1 },
+  background: {
+    backgroundColor: colors.black + convertBase100ToHex(80),
+    flex: 1,
+  },
   backgroundWrapper: { ...StyleSheet.absoluteFillObject },
   carouselWrapper: {
     aspectRatio: 4 / 5,

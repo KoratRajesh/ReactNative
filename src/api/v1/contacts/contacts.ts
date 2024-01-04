@@ -11,6 +11,12 @@ const syncAllContacts = async ({ contacts, authToken }: ContactSyncPayload) => {
       first_name: contact.firstName,
       last_name: contact.lastName,
       contact_no_list: contact.contactNo,
+      addresses: contact.addresses,
+      birthday: contact.birthday,
+      company: contact.company,
+      emails: contact.emails,
+      job_title: contact.jobTitle,
+      instant_message_addresses: contact.instantMessageAddresses,
     };
   });
 

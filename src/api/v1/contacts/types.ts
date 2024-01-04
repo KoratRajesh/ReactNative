@@ -1,3 +1,4 @@
+import { Address, Date, Email, InstantMessageAddress } from 'expo-contacts';
 import type { CamelCasedPropertiesDeep } from 'type-fest';
 
 export interface ContactRawPayload {
@@ -5,6 +6,12 @@ export interface ContactRawPayload {
   first_name: string;
   last_name: string;
   contact_no: string[];
+  addresses: Address[] | undefined;
+  birthday: Date | undefined;
+  company: string | undefined;
+  emails: Email[] | undefined;
+  job_title: string | undefined;
+  instant_message_addresses: InstantMessageAddress[] | undefined;
 }
 
 export interface ContactSyncResponse {
