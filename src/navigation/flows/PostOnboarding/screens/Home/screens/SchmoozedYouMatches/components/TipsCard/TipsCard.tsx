@@ -79,7 +79,10 @@ const TipsCard = () => {
               />
             }
           >
-            <Pressable onPress={openProfileEditOrMemeVibe}>
+            <Pressable
+              style={{ marginBottom: 10 }}
+              onPress={openProfileEditOrMemeVibe}
+            >
               <Animated.View style={[styles.imageWrapper, imageWrapperStyle]}>
                 <ProfileProgressRing />
                 <FastImage

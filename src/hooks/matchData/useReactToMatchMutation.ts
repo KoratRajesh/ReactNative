@@ -38,6 +38,10 @@ const useReactToMatchMutation = ({
   onMutate,
   ...options
 }: Options) => {
+  const { mutate: initMutation } = useInitDataMutation();
+  const { data: userConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
   const updatePendingMatches = (matchId: number) => {
     const oldData = queryClient.getQueryData<PendingMatchQueryData>(
       QueryKeyGenerator.PendingMatches()
@@ -149,7 +153,25 @@ const useReactToMatchMutation = ({
             }
           }
         );
+
+        // Filter the reacted match from the schmoozed you list
         updateSchmoozedYouData(variables.matchId);
+
+        // Store the first schmoozed you match id in the user config
+        if (!userConfig?.firstSchmoozedYouMatchId) {
+          queryClient.setQueryData(
+            QueryKeyGenerator.InitData(),
+            (prevData: InitData) => {
+              return {
+                ...prevData,
+                userAppConfig: {
+                  ...prevData.userAppConfig,
+                  firstSchmoozedYouMatchId: variables.matchId,
+                },
+              };
+            }
+          );
+        }
       }
     },
     onError(error, variables, context) {
@@ -168,6 +190,10 @@ const useReactToMatchMutation = ({
       queryClient.setQueryData(QueryKeyGenerator.AvailableItems(), () => {
         return data;
       });
+      if (!userConfig?.firstSchmoozedYouMatchId) {
+        initMutation({ firstSchmoozedYouMatchId: payload.matchId });
+      }
+
       if (onSuccess) {
         onSuccess(data, payload, context);
       }

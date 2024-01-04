@@ -37,6 +37,7 @@ import {
 } from './providers';
 import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
 import { MatchProfile } from '@api/v3/matches/types';
+import FirstMatchTip from './components/FirstMatchTip';
 
 const MATCHES_PER_PAGE = 12;
 
@@ -189,6 +190,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                   </Show>
                 }
               />
+              <View style={styles.firstMatchTipWrapper}>
+                <FirstMatchTip />
+              </View>
             </>
           </Show>
         </Show>

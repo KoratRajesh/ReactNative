@@ -98,6 +98,7 @@ interface UserAppConfig {
   showSchmoozedYouIntroduction: boolean;
   matchFUEShown: boolean;
   checkedInstalledPlatform: boolean;
+  firstSchmoozedYouMatchId: number;
 }
 
 interface Chat {
