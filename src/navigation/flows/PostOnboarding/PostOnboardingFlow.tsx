@@ -32,6 +32,7 @@ import {
   RelateScreen,
   DeleteScreen,
   ChatMatchGuideScreen,
+  SchmoozeGuideScreen,
 } from './screens';
 
 import { ToastProvider, useDatabase, useQueryClient } from '@providers';
@@ -1318,6 +1319,10 @@ const PostOnboardingFlow = () => {
               animationDuration: 300,
               gestureEnabled: false,
             }}
+          />
+          <PostOnboardingFlowStack.Screen
+            component={SchmoozeGuideScreen}
+            name="SchmoozeGuide"
           />
           <PostOnboardingFlowStack.Screen
             component={OtherTGLocationsScreen}

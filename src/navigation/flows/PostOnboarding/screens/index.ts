@@ -1,26 +1,38 @@
 export { default as AllChatsScreen } from './AllChats';
 export { default as ArchivedChatsScreen } from './ArchivedChats';
+
+export { default as ChatMatchGuideScreen } from './ChatMatchGuide';
 export { default as ChatMessagesScreen } from './ChatMessages';
+export { default as ComplimentScreen } from './Compliment';
+
+export { default as DeleteScreen } from './DeleteFlow';
+
+export { default as FAQScreen } from './FAQ';
+
 export { default as HomeScreen } from './Home';
+
+export { default as InviteFlowScreen } from './InviteFlow';
+
+export { default as LocationBlockerScreen } from './LocationBlocker';
+
 export { default as MatchProfileScreen } from './MatchProfile';
 export { default as MatchSuccessScreen } from './MatchSuccess';
 export { default as MatchSuggestionScreen } from './MatchSuggestion';
-
-export { default as ComplimentScreen } from './Compliment';
-export { default as DeleteScreen } from './DeleteFlow';
-export { default as FAQScreen } from './FAQ';
-export { default as InviteFlowScreen } from './InviteFlow';
-export { default as LocationBlockerScreen } from './LocationBlocker';
-export { default as ChatMatchGuideScreen } from './ChatMatchGuide';
 export { default as MemePreferencesScreen } from './MemePreferences';
+
 export { default as OtherTGLocationsScreen } from './OtherTGLocations';
+
 export { default as PersonalSettingsScreen } from './PersonalSettings';
 export { default as ProfileVerificationScreen } from './ProfileVerification';
+
 export { default as ReactToMatchScreen } from './ReactToMatch';
 export { default as RejectedPhotoBlocker } from './RejectedPhotoBlocker';
 export { default as RelateScreen } from './RelateScreen';
+
+export { default as SchmoozeGuideScreen } from './SchmoozeGuide';
 export { default as SettingsScreen } from './Settings';
 export { default as SharedScreen } from './Shared';
+
 export { default as UGCScreen } from './UGC';
 export { default as UserProfileScreen } from './UserProfile';
 
