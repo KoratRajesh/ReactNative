@@ -4,11 +4,9 @@ import { ArrowIcon, StyledText } from '@components';
 import { colors } from '@foundation';
 
 import styles from './styles';
+import { Props } from './types';
 
-const MatchGuideTip = () => {
-  const navigateToMatchGuide = () => {
-    console.log('navigateToMatchGuide');
-  };
+const MatchGuideTip = ({ navigateToMatchGuide }: Props) => {
   return (
     <Pressable style={styles.wrapper} onPress={navigateToMatchGuide}>
       <StyledText>❤️</StyledText>

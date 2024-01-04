@@ -28,6 +28,14 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
     navigation.navigate('MemeSwipe');
   };
 
+  const navigateToMatchGuide = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ChatsScreen,
+      eventName: 'Match Guide',
+    });
+    navigation.navigate('ChatMatchGuide');
+  };
+
   const [refreshing, setRefreshing] = useState(false);
   const { data: nonEmpty, refetch: refreshConversations } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
@@ -64,7 +72,7 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
               gap: dimensions[3],
             }}
           >
-            <MatchGuideTip />
+            <MatchGuideTip navigateToMatchGuide={navigateToMatchGuide} />
             <StyledText variant="b2-b">Conversations</StyledText>
             <FastImage
               resizeMode="contain"

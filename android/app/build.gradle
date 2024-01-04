@@ -122,7 +122,7 @@ missingDimensionStrategy "store", "play"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 238
-        versionName "4.2.10"
+        versionName "4.2.11"
     }
 
     splits {

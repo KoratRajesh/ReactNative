@@ -31,6 +31,7 @@ import {
   FAQScreen,
   RelateScreen,
   DeleteScreen,
+  ChatMatchGuideScreen,
 } from './screens';
 
 import { ToastProvider, useDatabase, useQueryClient } from '@providers';
@@ -1268,6 +1269,10 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={MatchSuccessScreen}
             name="MatchSuccess"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={ChatMatchGuideScreen}
+            name="ChatMatchGuide"
           />
 
           <PostOnboardingFlowStack.Screen

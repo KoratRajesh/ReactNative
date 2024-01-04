@@ -113,6 +113,8 @@ type PostOnboardingFlowStackParamList = {
     isOnboarding: boolean;
   };
   AlbumPicker: { onSelectAlbum: (albumId: string, albumName: string) => void };
+  ChatMatchGuide: undefined;
+
   RelateMeme: {
     memeInfo: {
       uri: string;
