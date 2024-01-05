@@ -55,7 +55,9 @@ export type OnboardingFlowStackParamList = {
     profilePics: string[];
     canChallenge: boolean;
   };
-  CustomerSupportChat: undefined;
+  CustomerSupportChat: {
+    profilePic: string;
+  };
   Incognito: undefined;
   ArtistPreferences: undefined;
   WatchlistPreferences: undefined;

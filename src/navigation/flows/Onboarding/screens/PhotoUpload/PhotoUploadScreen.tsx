@@ -47,7 +47,7 @@ import {
 import { useSelectedGalleryPhotos } from './hooks';
 
 import type { Props, TransformedData } from './types';
-import { InitData, UserMedia } from '@types';
+import { InitData, UserMedia, UserProfile } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useProfileProgress } from '../../hooks';
 
@@ -66,7 +66,11 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const { data: configData } = useFetchInitData({});
 
   const { data: userData } = useUserDetailsQuery({
-    select: (data) => ({ userMedia: data.userMedia, userId: data.userId }),
+    select: (data) => ({
+      userMedia: data.userMedia,
+      userId: data.userId,
+      humanFaceReviewState: data.humanFaceReviewState,
+    }),
   });
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
@@ -185,24 +189,34 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     const snapshot = firestore()
       .collection('user-profiles')
       .doc(`${userData?.userId ?? 0}`);
-
+    console.log(userData?.userId);
     const unsubscribe = snapshot.onSnapshot((doc) => {
       const data = doc.data();
       if (!data) return;
+      const humanFaceReviewState = data['human_face_review_state'];
+      console.log(humanFaceReviewState);
       if (
-        data['human_face_review_state'] === 'APPROVED' &&
-        data['check_human_face_review_state']
+        humanFaceReviewState === 'APPROVED' &&
+        humanFaceReviewState != userData?.humanFaceReviewState
       ) {
+        queryClient.setQueryData(
+          QueryKeyGenerator.SelfUser(),
+          (prev: UserProfile) => {
+            return {
+              ...prev,
+              humanFaceReviewState: 'APPROVED',
+            };
+          }
+        );
         navigation.navigate('Schmoozer', {
           profilePic: getProfilePhoto(),
         });
       }
-      doc.ref.update({ check_human_face_review_state: false });
     });
     return () => {
       unsubscribe();
     };
-  }, [getProfilePhoto, navigation, userData?.userId]);
+  }, [getProfilePhoto, navigation, queryClient, userData]);
 
   const openMediaPicker: ({ isUpdate }) => void = useCallback(
     async ({ isUpdate }) => {

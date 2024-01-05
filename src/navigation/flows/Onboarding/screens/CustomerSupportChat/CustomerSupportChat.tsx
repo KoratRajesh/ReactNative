@@ -3,8 +3,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
 import { BottomSheetProvider, ScreenFrame, Show } from '@components';
 
-import { useCSChatRoomIdQuery } from '@hooks';
-
+import { useCSChatRoomIdQuery, useUserDetailsQuery } from '@hooks';
+import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { dimensions } from '@foundation';
 
@@ -18,16 +18,20 @@ import {
   InputBox,
   MessageList,
 } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/CSChatMessagesList/components';
+import { useEffect } from 'react';
+import { QueryKeyGenerator } from '@utils';
+import { UserProfile } from '@types';
+import { useQueryClient } from '@providers';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
-const CSChatMessagesListScreen = ({ navigation }: Props) => {
+const CSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(MIN_BOTTOM_PADDING, bottom),
     paddingTop: Math.max(dimensions[14], top),
   };
-
+  const photo = route.params.profilePic;
   const { mutate } = useUpdateLastReadTimeMutation();
 
   const navigateToPrevScreen = () => {
@@ -42,6 +46,40 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
   };
 
   const { data: chatRoomId } = useCSChatRoomIdQuery();
+  const { data: userData } = useUserDetailsQuery();
+  const client = useQueryClient();
+  useEffect(() => {
+    const snapshot = firestore()
+      .collection('user-profiles')
+      .doc(`${userData?.userId ?? 0}`);
+
+    const unsubscribe = snapshot.onSnapshot((doc) => {
+      const data = doc.data();
+
+      if (!data) return;
+      const humanFaceReviewState = data['human_face_review_state'];
+      if (
+        humanFaceReviewState === 'APPROVED' &&
+        humanFaceReviewState != userData?.humanFaceReviewState
+      ) {
+        client.setQueryData(
+          QueryKeyGenerator.SelfUser(),
+          (prev: UserProfile) => {
+            return {
+              ...prev,
+              humanFaceReviewState: 'APPROVED',
+            };
+          }
+        );
+        navigation.navigate('Schmoozer', {
+          profilePic: photo,
+        });
+      }
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, [client, navigation, photo, userData]);
   return (
     <ScreenFrame>
       <BottomSheetProvider>

@@ -23,6 +23,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useProfileProgress } from '../../hooks';
 import styles from './styles';
 import { Props } from './types';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { UserProfile } from '@types';
 
 const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   const { data: isIncognitoEnabled } = useFetchInitData({
@@ -33,12 +36,16 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
     select: (data) => ({
       userId: data.userId,
       incognitoStatus: data.incognitoStatus,
+      humanFaceReviewState: data.humanFaceReviewState,
     }),
+    notifyOnChangeProps: ['data'],
   });
   const navigateToCSChatRoom = () => {
     setIsUnread(false);
     setIsTooltipVisible(false);
-    navigation.navigate('CustomerSupportChat');
+    navigation.navigate('CustomerSupportChat', {
+      profilePic: profilePics[0],
+    });
     logEvent('Schmooze boo Button');
   };
   const { bottom } = useSafeAreaInsets();
@@ -48,6 +55,8 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   const [isTooltipVisible, setIsTooltipVisible] = useState(false);
 
   const { profilePics, canChallenge } = route.params;
+
+  const queryClient = useQueryClient();
 
   const { mutateAsync } = useChallengePhotoMutation({});
   const increaseProgress = useProfileProgress(
@@ -101,21 +110,32 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
 
     const unsubscribe = snapshot.onSnapshot((doc) => {
       const data = doc.data();
+      console.log(data);
+      console.log(userData?.humanFaceReviewState);
       if (!data) return;
+      const humanFaceReviewState = data['human_face_review_state'];
       if (
-        data['human_face_review_state'] === 'APPROVED' &&
-        data['check_human_face_review_state']
+        humanFaceReviewState === 'APPROVED' &&
+        humanFaceReviewState != userData?.humanFaceReviewState
       ) {
+        queryClient.setQueryData(
+          QueryKeyGenerator.SelfUser(),
+          (prev: UserProfile) => {
+            return {
+              ...prev,
+              humanFaceReviewState: 'APPROVED',
+            };
+          }
+        );
         navigation.navigate('Schmoozer', {
           profilePic: profilePics[0],
         });
       }
-      doc.ref.update({ check_human_face_review_state: false });
     });
     return () => {
       unsubscribe();
     };
-  }, [navigation, profilePics, userData?.userId]);
+  }, [navigation, profilePics, queryClient, userData]);
 
   useEffect(() => {
     setTimeout(() => {
