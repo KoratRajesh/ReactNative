@@ -182,4 +182,5 @@ export enum EventEnum {
   FreshStartPopUp = 'Fresh Start Pop-Up',
   PauseAccountPopUp = 'Pause Account Pop-Up',
   PausePurchaseBlockerPopUp = 'Pause Purchase Blocker Pop-Up',
+  InstagramFollowWidget = 'Instagram Follow Widget',
 }

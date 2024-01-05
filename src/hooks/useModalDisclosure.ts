@@ -14,11 +14,15 @@ const useModalDisclosure = () => {
   const closeModal = () =>
     setModalState((prevState) => ({ ...prevState, isOpen: false }));
 
+  const setIndex = (index = 0) => {
+    setModalState((prev) => ({ ...prev, initialIndex: index }));
+  };
   return {
     openModal,
     closeModal,
     isModalOpen: modalState.isOpen,
     initialVisibleIndex: modalState.initialIndex,
+    setIndex,
   };
 };
 
