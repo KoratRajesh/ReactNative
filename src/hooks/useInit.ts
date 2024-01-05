@@ -266,6 +266,17 @@ const useInit = () => {
     return unsubscribeEverything;
   }, [client]);
 
+  useEffect(() => {
+    const litener = AppState.addEventListener('change', (state) => {
+      if (state === 'inactive' || state === 'background') {
+        console.log({ state }, 'state');
+      }
+    });
+    return () => {
+      litener.remove();
+    };
+  }, []);
+
   return isCriticalInitCompleted;
 };
 

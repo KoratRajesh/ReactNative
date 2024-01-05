@@ -105,7 +105,7 @@ const TipsCard = () => {
                 </View>
               </Animated.View>
               <View style={styles.chipWrapper}>
-                <StyledText variant="b2-m">{`Update Profile (${userData?.profileCompletionPercentage} %)`}</StyledText>
+                <StyledText variant="b2-m">{`Update Profile (${userData?.profileCompletionPercentage}%)`}</StyledText>
               </View>
             </Pressable>
           </Show>

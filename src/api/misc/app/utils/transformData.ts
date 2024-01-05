@@ -76,6 +76,10 @@ const transformInitData = (rawData: Init_Raw) => {
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
       appKilledAfterYay: rawData.user_app_config.appKilledAfterYay ?? false,
+      matchReactions: rawData.user_app_config.matchReactions ?? {
+        schmoozedYouMatches: [],
+        pendingMatches: [],
+      },
       test: rawData.user_app_config.test ?? false,
       ugcTncAccepted: rawData.user_app_config.ugcTncAccepted ?? false,
       matchRecCount: rawData.user_app_config.matchRecCount ?? 0,

@@ -1,47 +1,56 @@
-import { useCallback, useContext, useEffect, useMemo } from 'react';
-import { View, Pressable, Modal } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
+import { useCallback, useContext, useEffect, useMemo } from 'react';
+import { Modal, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  useReactedMatchesCache,
-  useSchmoozedYouMatches,
-  useUserDetailsQuery,
-} from '@hooks';
-import { colors, dimensions } from '@foundation';
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   OutlinedText,
   PreferenceIcon,
   Show,
   TopNavIconButton,
 } from '@components';
+import { colors, dimensions } from '@foundation';
+import {
+  useReactedMatchesCache,
+  useSchmoozedYouMatches,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 import type { Props } from './types';
 
 import { HeaderProfileButton } from '../../components';
 import {
+  CountBadge,
+  IncognitoInfoCard,
   MatchItem,
   MoreMatchesCard,
   NoSchmoozedYouMatchesLayer,
-  CountBadge,
-  IncognitoInfoCard,
   PauseModeContent,
 } from './components';
 
-import styles from './sstyles';
+import { MatchProfile } from '@api/v3/matches/types';
+import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
+import { MatchReaction } from '@types';
+import FirstMatchTip from './components/FirstMatchTip';
 import {
   IncognitoModalProvider,
   IncognitoModalSetterContext,
   IncognitoModalValueContext,
 } from './providers';
-import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
-import { MatchProfile } from '@api/v3/matches/types';
-import FirstMatchTip from './components/FirstMatchTip';
+import styles from './sstyles';
 
 const MATCHES_PER_PAGE = 12;
+const hasMatchId = (
+  matchSet: Set<{ matchId: number; reaction: MatchReaction }>,
+  targetMatchId: number
+): boolean => {
+  return [...matchSet].some(({ matchId }) => matchId === targetMatchId);
+};
 
 const SchmoozedYouScreen = ({ navigation }: Props) => {
+  const { top } = useSafeAreaInsets();
+
   const { data, isFetchingNextPage } = useSchmoozedYouMatches();
 
   const { data: reactedMatchesCache } = useReactedMatchesCache({
@@ -57,7 +66,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const hasMatches = data
     ? data.pages[0].schmoozedYouMatches.length > 0
     : false;
-  const { top } = useSafeAreaInsets();
 
   const matchList = useMemo(() => {
     if (!data) return [];
@@ -67,7 +75,10 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       page.schmoozedYouMatches.forEach((match) => {
         const identifier = match.matchSuggestion.otherUserProfile.userId;
         if (!uniqueMatches.has(identifier)) {
-          if (reactedMatchesCache?.has(identifier)) return;
+          const setContainsMatchId = reactedMatchesCache
+            ? hasMatchId(reactedMatchesCache, identifier)
+            : false;
+          if (setContainsMatchId) return;
           uniqueMatches.add(identifier);
           result.push(match);
         }
@@ -75,6 +86,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     });
     return result;
   }, [data, reactedMatchesCache]);
+
   const totalCount = useMemo(() => matchList.length, [matchList.length]);
 
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
@@ -137,8 +149,11 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const dataToRender = useMemo(() => {
     if (matchList.length > MATCHES_PER_PAGE) {
       const firstNMatches = matchList.slice(0, MATCHES_PER_PAGE);
+
       const restOfMatches = matchList.slice(MATCHES_PER_PAGE);
+
       const sortedList = [...restOfMatches].sort((a, b) => a.score - b.score);
+
       return [...firstNMatches, ...sortedList]
         .slice(0, MATCHES_PER_PAGE)
         .map((item) => item.matchSuggestion);

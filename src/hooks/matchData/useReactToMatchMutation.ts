@@ -108,21 +108,25 @@ const useReactToMatchMutation = ({
           (prev: ReactedMatchesCacheQueryData) => {
             if (!prev) {
               return {
-                pendingMatchList: new Set([variables.matchId]),
+                pendingMatches: new Set([
+                  { matchId: variables.matchId, reaction: variables.status },
+                ]),
               };
             }
-            if (prev.pendingMatchList) {
+            if (prev.pendingMatches) {
               return {
                 ...prev,
-                pendingMatchList: new Set([
-                  ...prev.pendingMatchList,
-                  variables.matchId,
+                pendingMatches: new Set([
+                  ...prev.pendingMatches,
+                  { matchId: variables.matchId, reaction: variables.status },
                 ]),
               };
             } else {
               return {
                 ...prev,
-                pendingMatchList: [variables.matchId],
+                pendingMatches: new Set([
+                  { matchId: variables.matchId, reaction: variables.status },
+                ]),
               };
             }
           }
@@ -134,7 +138,9 @@ const useReactToMatchMutation = ({
           (prev: ReactedMatchesCacheQueryData) => {
             if (!prev) {
               return {
-                schmoozedYouMatches: new Set([variables.matchId]),
+                schmoozedYouMatches: new Set([
+                  { matchId: variables.matchId, reaction: variables.status },
+                ]),
               };
             }
             if (prev.schmoozedYouMatches) {
@@ -142,13 +148,15 @@ const useReactToMatchMutation = ({
                 ...prev,
                 schmoozedYouMatches: new Set([
                   ...prev.schmoozedYouMatches,
-                  variables.matchId,
+                  { matchId: variables.matchId, reaction: variables.status },
                 ]),
               };
             } else {
               return {
                 ...prev,
-                schmoozedYouMatches: new Set([variables.matchId]),
+                schmoozedYouMatches: new Set([
+                  { matchId: variables.matchId, reaction: variables.status },
+                ]),
               };
             }
           }
