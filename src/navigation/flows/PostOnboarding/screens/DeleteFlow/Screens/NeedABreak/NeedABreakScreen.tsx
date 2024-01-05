@@ -44,6 +44,8 @@ const NeedABreakScreen = ({ navigation }: Props) => {
   const { mutateAsync, isLoading } = useUserDetailsMutation();
   const { data: availableItems } = useFetchAvailableItems();
   const isFocused = useIsFocused();
+  const [isDeleting, setIsDeleting] = useState(false);
+
   const purchasedAnyItems =
     availableItems?.hasPremium ||
     (availableItems?.itemsAvailable.compliment ?? 0) > 0 ||
@@ -73,7 +75,9 @@ const NeedABreakScreen = ({ navigation }: Props) => {
         console.log('canceled');
       },
       onDelete: async () => {
+        setIsDeleting(true);
         await deleteAccountFromServer('Need a break');
+        setIsDeleting(false);
       },
     });
   };
@@ -298,7 +302,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
       <Modal
         transparent
         animationType="fade"
-        visible={isLoading ? isFocused : false}
+        visible={isLoading || isDeleting ? isFocused : false}
       >
         <LoadingModal />
       </Modal>

@@ -3,6 +3,7 @@ import {
   BackWithShaftIcon,
   BaseButton,
   InfoIcon,
+  LoadingModal,
   RefreshIcon,
   ScreenFrame,
   StyledText,
@@ -17,6 +18,7 @@ import {
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PurchaseInfoModal } from '@navigation/flows/Common';
+import { useIsFocused } from '@react-navigation/native';
 import { useState } from 'react';
 import { Alert, Modal, ScrollView } from 'react-native';
 
@@ -39,7 +41,8 @@ const FreshStartScreen = ({ navigation }: Props) => {
     (availableItems?.itemsAvailable.compliment ?? 0) > 0 ||
     (availableItems?.itemsAvailable.superlike ?? 0) > 0 ||
     (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0;
-
+  const [isDeleting, setIsDeleting] = useState(false);
+  const isFocused = useIsFocused();
   const onPressDelete = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.DeleteAccountPopUp,
@@ -61,7 +64,9 @@ const FreshStartScreen = ({ navigation }: Props) => {
         console.log('canceled');
       },
       onDelete: async () => {
-        await deleteAccountFromServer('Need a break');
+        setIsDeleting(true);
+        await deleteAccountFromServer('I want a fresh start');
+        setIsDeleting(false);
       },
     });
   };
@@ -244,6 +249,13 @@ const FreshStartScreen = ({ navigation }: Props) => {
             openDeleteModal();
           }}
         />
+      </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isDeleting ? isFocused : false}
+      >
+        <LoadingModal />
       </Modal>
     </ScreenFrame>
   );

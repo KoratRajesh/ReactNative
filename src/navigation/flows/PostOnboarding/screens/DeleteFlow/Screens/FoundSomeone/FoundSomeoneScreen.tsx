@@ -3,6 +3,7 @@ import {
   BaseButton,
   DeleteIcon,
   ForwardIcon,
+  LoadingModal,
   ScreenFrame,
   StyledText,
   TopNavIconButton,
@@ -11,6 +12,7 @@ import { colors, dimensions } from '@foundation';
 import { useAuth, useFetchAvailableItems } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PurchaseInfoModal } from '@navigation/flows/Common';
+import { useIsFocused } from '@react-navigation/native';
 import { useState } from 'react';
 import { Linking, Modal, Platform, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
@@ -30,6 +32,8 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
   };
 
   const { data: availableItems } = useFetchAvailableItems();
+  const [isDeleting, setIsDeleting] = useState(false);
+  const isFocused = useIsFocused();
   const [showPurchaseModal, setShowPurchaseModal] = useState(false);
   const purchasedAnyItems =
     availableItems?.hasPremium ||
@@ -58,7 +62,9 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
         console.log('canceled');
       },
       onDelete: async () => {
+        setIsDeleting(true);
         await deleteAccountFromServer('Found Someone');
+        setIsDeleting(false);
       },
     });
   };
@@ -177,6 +183,13 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
             openDeleteModal();
           }}
         />
+      </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isDeleting ? isFocused : false}
+      >
+        <LoadingModal />
       </Modal>
     </ScreenFrame>
   );

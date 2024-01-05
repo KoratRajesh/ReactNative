@@ -3,6 +3,7 @@ import {
   BackWithShaftIcon,
   BaseButton,
   DeleteIcon,
+  LoadingModal,
   ScreenFrame,
   Show,
   StyledText,
@@ -25,6 +26,7 @@ import {
 import { showDeleteAlert } from '../utils';
 import { PurchaseInfoModal } from '@navigation/flows/Common';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useIsFocused } from '@react-navigation/native';
 
 const FeedbackScreen = ({ navigation, route }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -38,6 +40,9 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
   const [feedback, setFeedback] = useState<string>('');
   const [showPurchaseModal, setShowPurchaseModal] = useState(false);
   const [submittedFeedback, setSubmittedFeedback] = useState(false);
+
+  const [isDeleting, setIsDeleting] = useState(false);
+  const isFocused = useIsFocused();
 
   const { mutateAsync } = useDeleteAccountMutation({});
 
@@ -124,7 +129,9 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
         console.log('canceled');
       },
       onDelete: async () => {
+        setIsDeleting(true);
         await deleteAccountFromServer(reason, feedback);
+        setIsDeleting(false);
       },
     });
   };
@@ -311,6 +318,13 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
             openDeleteModal();
           }}
         />
+      </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isDeleting ? isFocused : false}
+      >
+        <LoadingModal />
       </Modal>
     </ScreenFrame>
   );
