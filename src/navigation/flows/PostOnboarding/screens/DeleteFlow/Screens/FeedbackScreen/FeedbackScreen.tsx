@@ -315,6 +315,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
             setShowPurchaseModal(false);
           }}
           onPressButton={() => {
+            setShowPurchaseModal(false);
             openDeleteModal();
           }}
         />

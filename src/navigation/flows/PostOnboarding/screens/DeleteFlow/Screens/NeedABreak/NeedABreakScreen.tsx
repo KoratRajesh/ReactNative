@@ -287,6 +287,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
                 }, 2200);
               }, 500);
             } else {
+              setShowPurchaseModal(false);
               openDeleteModal();
             }
           }}

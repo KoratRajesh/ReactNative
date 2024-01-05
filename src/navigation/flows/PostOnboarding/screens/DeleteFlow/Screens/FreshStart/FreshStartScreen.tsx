@@ -246,6 +246,7 @@ const FreshStartScreen = ({ navigation }: Props) => {
             setShowPurchaseModal(false);
           }}
           onPressButton={() => {
+            setShowPurchaseModal(false);
             openDeleteModal();
           }}
         />

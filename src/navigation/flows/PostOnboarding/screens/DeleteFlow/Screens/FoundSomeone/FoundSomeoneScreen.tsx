@@ -180,6 +180,7 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
             setShowPurchaseModal(false);
           }}
           onPressButton={() => {
+            setShowPurchaseModal(false);
             openDeleteModal();
           }}
         />
