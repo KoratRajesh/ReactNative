@@ -17,6 +17,7 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useEffect, useState } from 'react';
 import { Alert, Dimensions, Pressable, View } from 'react-native';
+import firestore from '@react-native-firebase/firestore';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useProfileProgress } from '../../hooks';
@@ -27,8 +28,12 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   const { data: isIncognitoEnabled } = useFetchInitData({
     select: (data) => data.isIncognitoEnabled,
   });
-  const { data: incognitoStatus } = useUserDetailsQuery({
-    select: (data) => data.incognitoStatus,
+
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      userId: data.userId,
+      incognitoStatus: data.incognitoStatus,
+    }),
   });
   const navigateToCSChatRoom = () => {
     setIsUnread(false);
@@ -90,6 +95,29 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   };
 
   useEffect(() => {
+    const snapshot = firestore()
+      .collection('user-profiles')
+      .doc(`${userData?.userId ?? 0}`);
+
+    const unsubscribe = snapshot.onSnapshot((doc) => {
+      const data = doc.data();
+      if (!data) return;
+      if (
+        data['human_face_review_state'] === 'APPROVED' &&
+        data['check_human_face_review_state']
+      ) {
+        navigation.navigate('Schmoozer', {
+          profilePic: profilePics[0],
+        });
+      }
+      doc.ref.update({ check_human_face_review_state: false });
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, [navigation, profilePics, userData?.userId]);
+
+  useEffect(() => {
     setTimeout(() => {
       setIsTooltipVisible(true);
     }, 0);
@@ -133,7 +161,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
               marginTop: 16,
             }}
           >
-            {incognitoStatus
+            {userData?.incognitoStatus
               ? 'Even to browse incognito, you need to add a real photo'
               : profilePics.length === 1
               ? 'Schmooze AI detected that your photo is not human!'
@@ -146,7 +174,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
               color: colors.onyxBlue,
             }}
           >
-            {incognitoStatus
+            {userData?.incognitoStatus
               ? 'When you’re incognito, others can see your photo and profile ONLY if you like them first'
               : 'Upload a photo with your face to get matches. It is essential to ensure a safe & genuine dating experience :)'}
           </StyledText>
@@ -228,7 +256,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
             </View>
           </Show>
         </View>
-        <Show when={!!isIncognitoEnabled && !incognitoStatus}>
+        <Show when={!!isIncognitoEnabled && !userData?.incognitoStatus}>
           <View style={styles.incognitoText}>
             <TextButton
               colorScheme="blue"

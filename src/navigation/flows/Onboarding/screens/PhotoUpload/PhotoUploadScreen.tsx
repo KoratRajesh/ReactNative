@@ -7,6 +7,7 @@ import * as Crypto from 'expo-crypto';
 import crashlytics from '@react-native-firebase/crashlytics';
 import { useCameraPermission } from 'react-native-vision-camera';
 import { colors, dimensions } from '@foundation';
+import firestore from '@react-native-firebase/firestore';
 import {
   Logger,
   QueryKeyGenerator,
@@ -64,8 +65,8 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
 
   const { data: configData } = useFetchInitData({});
 
-  const { data: userMedia } = useUserDetailsQuery({
-    select: (data) => data.userMedia,
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({ userMedia: data.userMedia, userId: data.userId }),
   });
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
@@ -179,6 +180,29 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     },
     [addPhoto]
   );
+
+  useEffect(() => {
+    const snapshot = firestore()
+      .collection('user-profiles')
+      .doc(`${userData?.userId ?? 0}`);
+
+    const unsubscribe = snapshot.onSnapshot((doc) => {
+      const data = doc.data();
+      if (!data) return;
+      if (
+        data['human_face_review_state'] === 'APPROVED' &&
+        data['check_human_face_review_state']
+      ) {
+        navigation.navigate('Schmoozer', {
+          profilePic: getProfilePhoto(),
+        });
+      }
+      doc.ref.update({ check_human_face_review_state: false });
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, [getProfilePhoto, navigation, userData?.userId]);
 
   const openMediaPicker: ({ isUpdate }) => void = useCallback(
     async ({ isUpdate }) => {
@@ -541,11 +565,15 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
   }, [route.params.incognitoStatus]);
 
   useEffect(() => {
-    if (userMedia && userMedia.length > 0 && firstTimeRef.current) {
+    if (
+      userData?.userMedia &&
+      userData.userMedia.length > 0 &&
+      firstTimeRef.current
+    ) {
       firstTimeRef.current = false;
       setShowUserImages(true);
       const photos: TransformedData[] = [];
-      userMedia.map((photo) => {
+      userData.userMedia.map((photo) => {
         photos.push({
           local: photo.photoUrl,
           status: 'success',
@@ -559,7 +587,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
       addMultiplePhotos(photos);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userMedia]);
+  }, [userData?.userMedia]);
 
   const isDisabled =
     selectedPhotos.size < 1 || isLoading || isImageUploadLoading;
