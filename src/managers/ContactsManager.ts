@@ -90,6 +90,7 @@ const ContactsManager: ContactsPermissionManager = {
           Contacts.Fields.Company,
           Contacts.Fields.Emails,
           Contacts.Fields.InstantMessageAddresses,
+          Contacts.Fields.JobTitle,
         ],
       });
 
