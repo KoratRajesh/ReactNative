@@ -30,7 +30,7 @@ const CompatibleCategories = ({ cardDetails }: Props) => {
   });
   return (
     <View style={styles.wrapper}>
-      <View style={{ paddingHorizontal: 20 }}>
+      <View>
         <Header title={cardDetails.compatibleTags?.header ?? ''} />
       </View>
       <View style={styles.tagsWrapper}>{renderTags}</View>

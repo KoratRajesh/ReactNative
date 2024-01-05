@@ -7,12 +7,13 @@ const styles = StyleSheet.create({
     opacity: 0.5,
     width: 17,
   },
-  text: { color: colors.white, textAlign: 'center' },
+  text: { color: colors.white, flexWrap: 'wrap', textAlign: 'center' },
   wrapper: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
     justifyContent: 'space-between',
+    width: '80%',
   },
 });
 

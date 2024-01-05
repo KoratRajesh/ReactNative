@@ -13,6 +13,7 @@ import { InitData } from '@types';
 import { AnalyticsManager } from '@managers';
 
 import { SchmoozedYouQueryData } from './useSchmoozedYouMatches';
+import { ReactedMatchesCacheQueryData } from './useReactedMatchesCache';
 
 type InfiniteQueryData = {
   pages: SchmoozedYouQueryData[];
@@ -96,9 +97,58 @@ const useReactToMatchMutation = ({
       if (onMutate) {
         onMutate(variables);
       }
+
       if (variables.type === 'pendingMatch') {
+        queryClient.setQueryData(
+          QueryKeyGenerator.ReactedMatchesCache(),
+          (prev: ReactedMatchesCacheQueryData) => {
+            if (!prev) {
+              return {
+                pendingMatchList: new Set([variables.matchId]),
+              };
+            }
+            if (prev.pendingMatchList) {
+              return {
+                ...prev,
+                pendingMatchList: new Set([
+                  ...prev.pendingMatchList,
+                  variables.matchId,
+                ]),
+              };
+            } else {
+              return {
+                ...prev,
+                pendingMatchList: [variables.matchId],
+              };
+            }
+          }
+        );
         updatePendingMatches(variables.matchId);
       } else if (variables.type === 'schmoozedYou') {
+        queryClient.setQueryData(
+          QueryKeyGenerator.ReactedMatchesCache(),
+          (prev: ReactedMatchesCacheQueryData) => {
+            if (!prev) {
+              return {
+                schmoozedYouMatches: new Set([variables.matchId]),
+              };
+            }
+            if (prev.schmoozedYouMatches) {
+              return {
+                ...prev,
+                schmoozedYouMatches: new Set([
+                  ...prev.schmoozedYouMatches,
+                  variables.matchId,
+                ]),
+              };
+            } else {
+              return {
+                ...prev,
+                schmoozedYouMatches: new Set([variables.matchId]),
+              };
+            }
+          }
+        );
         updateSchmoozedYouData(variables.matchId);
       }
     },

@@ -115,6 +115,8 @@ const getUserDataFromStorage = () => {
     humanFaceReviewState: 'NA',
     isInstagramLinked: false,
     isNameHidden: false,
+    isResetOperationPending: false,
+    pauseStatus: false,
   };
   return userData;
 };

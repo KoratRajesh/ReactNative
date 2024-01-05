@@ -1,5 +1,5 @@
 import { useReducer, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, View, StyleSheet } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -19,10 +19,11 @@ import {
   ComplimentCard,
   ComplimentSection,
 } from '../PendingMatchCard/components';
+import { Blurhash } from 'react-native-blurhash';
 
 const TRANSPARENT_COLORS = [colors.transparent, colors.transparent];
 const UGC_FC_BADGE_RSTZNR =
-  'https://res.cloudinary.com/schmooze/image/upload/v1689060734/app-assets/ugc_fc_badge_rstznr.png';
+  'https://vormir.schmooze.tech/app-assets/other/ugc-fc-badge.png';
 const gradientColors = [
   'rgba(0, 0, 0, 0)',
   'rgba(0, 0, 0, 0.6)',
@@ -31,7 +32,7 @@ const gradientColors = [
 
 const ProfilePicTile = ({
   children,
-  url,
+  mediaDetails,
   openUgcSheet,
   showUGCBadge,
   compliment,
@@ -59,10 +60,17 @@ const ProfilePicTile = ({
             />
           </Pressable>
         </Show>
-        <Pressable onPress={() => setIsModalVisible(true)}>
+        <Pressable
+          style={{ borderRadius: 20, overflow: 'hidden' }}
+          onPress={() => setIsModalVisible(true)}
+        >
+          <Blurhash
+            blurhash={mediaDetails.blurHash}
+            style={StyleSheet.absoluteFillObject}
+          />
           <FastImage
             resizeMode="cover"
-            source={{ uri: url }}
+            source={{ uri: mediaDetails.url }}
             style={styles.image}
             onLoad={markImageAsLoaded}
           />
@@ -106,7 +114,7 @@ const ProfilePicTile = ({
         <AnimatedModal
           imageRatio={3 / 4}
           showBlur={false}
-          uri={url}
+          uri={mediaDetails.url}
           onClose={() => setIsModalVisible(false)}
         />
       </Show>

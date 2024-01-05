@@ -15,4 +15,5 @@ export {
   getMessageFromDB,
   writeChatroomToDb,
   checkIfAnyArchivedChatroomIsUnread,
+  forceAddMessageToDB,
 } from './dbUtils';

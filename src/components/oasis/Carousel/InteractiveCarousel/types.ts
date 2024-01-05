@@ -3,7 +3,10 @@ export type Props = {
   imageHeight: number;
   imageWidth: number;
   loop?: boolean;
-  data: string[];
+  data: {
+    url: string;
+    blurhash: string;
+  }[];
   modalTitle?: string;
   variant?: 'shadow' | 'normal';
   analyticsFn?: (index: number, showModalFn?: boolean) => void;

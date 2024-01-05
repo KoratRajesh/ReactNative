@@ -33,6 +33,8 @@ const HumorMatchCard = ({
     select: (data) => data.excludeComplimentOnPovCardTypes,
   });
 
+  const [changeIndex, setChangeIndex] = useState(false);
+
   const listToRender = useMemo(() => {
     const modifiedList = [...povDetails];
     if (version == 0) {
@@ -91,6 +93,9 @@ const HumorMatchCard = ({
     const dynamicIndex = filteredList.findIndex(
       (item) => item.contentUrl === listToRender[index].contentUrl
     );
+    setChangeIndex((prev) => {
+      return !prev;
+    });
     openModal(version == 0 ? index - 1 : dynamicIndex);
   };
   const renderItem = ({ item, index }) => {
@@ -186,6 +191,7 @@ const HumorMatchCard = ({
         </Show>
       </View>
       <ImageListTempModal
+        changeIndex={changeIndex}
         isVisible={isModalOpen}
         title={''}
         visibleTileIndex={initialVisibleIndex}

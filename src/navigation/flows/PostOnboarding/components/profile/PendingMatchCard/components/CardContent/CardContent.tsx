@@ -65,9 +65,8 @@ const CardContent = ({
   };
   const hasValueNotUndefined = (
     obj: Record<string, string | undefined>
-  ): boolean => {
-    return Object.values(obj).some((value) => value !== undefined);
-  };
+  ): boolean => Object.values(obj).some((value) => value != null);
+
   const hasMoreSections = hasValueNotUndefined(moreSections);
   const { compliments, isSuperliked } = matchUserActions;
 
@@ -94,8 +93,11 @@ const CardContent = ({
             compliment={compliments.length > 0 ? compliments[0] : null}
             isSuperLiked={isSuperliked}
             openUgcSheet={openUgcSheet}
-            url={otherUserProfile.userMedia[0].photoUrl ?? ''}
             variant={variant}
+            mediaDetails={{
+              url: otherUserProfile.userMedia[0].photoUrl ?? '',
+              blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
+            }}
             showUGCBadge={
               otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
             }

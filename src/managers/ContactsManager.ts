@@ -85,6 +85,11 @@ const ContactsManager: ContactsPermissionManager = {
           Contacts.Fields.LastName,
           Contacts.Fields.PhoneNumbers,
           Contacts.Fields.Image,
+          Contacts.Fields.Addresses,
+          Contacts.Fields.Birthday,
+          Contacts.Fields.Company,
+          Contacts.Fields.Emails,
+          Contacts.Fields.InstantMessageAddresses,
         ],
       });
 
@@ -97,6 +102,12 @@ const ContactsManager: ContactsPermissionManager = {
             contact.phoneNumbers?.map((val) => {
               return val.number ?? '';
             }) ?? [],
+          addresses: contact.addresses,
+          birthday: contact.birthday,
+          company: contact.company,
+          emails: contact.emails,
+          jobTitle: contact.jobTitle,
+          instantMessageAddresses: contact.instantMessageAddresses,
         };
         return payloadContact;
       });

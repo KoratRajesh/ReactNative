@@ -11,7 +11,7 @@ const Header = ({ title }: Props) => {
         source={require('@images/UGCFlow/leaves.webp')}
         style={[styles.leaves, { transform: [{ scaleX: -1 }] }]}
       />
-      <StyledText style={styles.text} variant="b-ultra">
+      <StyledText numberOfLines={3} style={styles.text} variant="b-ultra">
         {title}
       </StyledText>
       <FastImage

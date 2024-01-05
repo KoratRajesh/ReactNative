@@ -10,7 +10,7 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
-import { useUserDetailsMutation } from '@hooks';
+import { useFetchInitData, useUserDetailsMutation } from '@hooks';
 import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
 import { SafetyBottomSheet } from '@navigation/flows/Common';
 import { colors } from '@foundation';
@@ -36,6 +36,9 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
       }
     },
   });
+
+  const { data } = useFetchInitData();
+
   const [loading, setLoading] = useState(false);
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
@@ -81,7 +84,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
           >
             <FastImage
               resizeMode="contain"
-              source={require('@images/Onboarding/Map.webp')}
+              source={{ uri: data?.liveInCitiesMapUrl }}
               style={{
                 width: '100%',
                 aspectRatio: 1,
@@ -102,7 +105,9 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
                 style={{ aspectRatio: 1, height: 40 }}
               />
               {/* TODO: the count should come from config api, for now it is hard coded. Check before pushing to release */}
-              <StyledText>We’re live in 9 locations in India</StyledText>
+              <StyledText>
+                We’re live in {data?.liveInCitiesCount} locations in India
+              </StyledText>
             </View>
           </View>
         </View>
@@ -118,7 +123,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
           <BaseButton
             isDisabled={loading}
             isLoading={loading}
-            label="Allow Location"
+            label="Continue"
             onPress={onPressAllow}
           />
           <Pressable

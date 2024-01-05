@@ -1,5 +1,5 @@
-import { ReactNode, useRef } from 'react';
-import { Pressable, View } from 'react-native';
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { Linking, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import {
   GiphyMediaView,
@@ -16,24 +16,105 @@ import { getGifId } from '@utils';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
-
+import { getLinkPreview } from 'link-preview-js';
 import type { GifProps, Props } from './types';
 import type { ReplyMediaMessage, ReplyTextMessage } from '@types';
 import CommonInsightsFooter from '../CommonInsightsFooter';
 
 ///TODO  ADD recycling key
-const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
+const BubbleContent = ({
+  message,
+  otherUserName,
+  selfId,
+  onGenerateLinkPreview,
+}: Props) => {
   // TODO: Handle messages based on `sendStatus` key.
   let renderedMessage: ReactNode | null = null;
+  const [linkPreviewData, setLinkPreviewData] = useState<{
+    url: string;
+    linkTitle: string;
+    siteName: string;
+    linkDesc: string;
+    linkImg: string;
+    linkFavicon: string | undefined;
+  }>();
+
+  useEffect(() => {
+    if (message.type === 'text') {
+      if (message.linkPreviewInfo) {
+        const previewData = message.linkPreviewInfo;
+        setLinkPreviewData({
+          url: previewData.url,
+          linkDesc: previewData.linkDesc,
+          linkFavicon: previewData.linkFavicon,
+          linkImg: previewData.linkImg,
+          linkTitle: previewData.linkTitle,
+          siteName: previewData.siteName,
+        });
+      } else {
+        getLinkPreview(message.content, {
+          headers: {
+            'user-agent': 'googlebot',
+          },
+        })
+          .then((data) => {
+            const linkPreviewData = {
+              url: data.url,
+              linkTitle: data.title ? data.title : undefined,
+              siteName: data.siteName,
+              linkDesc: data.description ? data.description : undefined,
+              linkImg:
+                data.images && data.images.length > 0
+                  ? data.images.find(function (element) {
+                      return (
+                        element.includes('.png') ||
+                        element.includes('.jpg') ||
+                        element.includes('.jpeg')
+                      );
+                    })
+                  : undefined,
+              linkFavicon:
+                data.favicons && data.favicons.length > 0
+                  ? data.favicons[data.favicons.length - 1]
+                  : undefined,
+            };
+            setLinkPreviewData(linkPreviewData);
+            const newMessage = {
+              ...message,
+              linkPreviewInfo: linkPreviewData,
+            };
+
+            onGenerateLinkPreview(newMessage);
+          })
+          .catch((e) => {
+            console.log(e);
+            setLinkPreviewData(undefined);
+          });
+      }
+    } else {
+      setLinkPreviewData(undefined);
+    }
+  }, [message, onGenerateLinkPreview]);
+
   if (message.type === 'clickableLink') {
-    console.log(message, 'clickableLink');
-  }
-  if (message.content && message.content.length >= 0) {
-    switch (message.type) {
-      case 'text':
-      case 'clickableLink':
-      case 'textReply': {
-        renderedMessage = (
+    renderedMessage = (
+      <View
+        style={{
+          gap: 12,
+        }}
+      >
+        {message.images && message.images.length > 0 ? (
+          <FastImage
+            resizeMode="cover"
+            style={styles.media}
+            source={{
+              uri: message.images[0].url,
+              cache: 'immutable',
+              priority: 'high',
+            }}
+          />
+        ) : null}
+        {message.content ? (
           <Hyperlink linkDefault linkStyle={{ color: colors.blueTypo }}>
             <StyledText
               variant="b2-m"
@@ -50,10 +131,115 @@ const BubbleContent = ({ message, otherUserName, selfId }: Props) => {
               {message.content}
             </StyledText>
           </Hyperlink>
+        ) : null}
+      </View>
+    );
+    return (
+      <View style={[styles.contentWrapper, styles.textContentWrapper]}>
+        {renderedMessage}
+      </View>
+    );
+  }
+  if (message.content && message.content.length >= 0) {
+    switch (message.type) {
+      case 'text':
+      case 'textReply': {
+        renderedMessage = (
+          <>
+            {message.type === 'text' ? (
+              <Show when={!!linkPreviewData?.url}>
+                <Pressable
+                  style={{
+                    gap: 8,
+                  }}
+                  onPress={() => {
+                    if (linkPreviewData) Linking.openURL(linkPreviewData?.url);
+                  }}
+                >
+                  {linkPreviewData?.linkImg ? (
+                    <FastImage
+                      resizeMode="contain"
+                      style={styles.media}
+                      source={{
+                        uri: linkPreviewData?.linkImg ?? '',
+                      }}
+                    />
+                  ) : null}
+                  <View
+                    style={{
+                      backgroundColor:
+                        selfId === message.senderId
+                          ? colors.chillGrey1
+                          : colors.darkGreen,
+                      padding: 8,
+                      borderRadius: 8,
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <Show
+                      when={
+                        !!linkPreviewData?.siteName &&
+                        !linkPreviewData.linkTitle
+                      }
+                    >
+                      <StyledText
+                        style={{
+                          color: colors.onyxBlue,
+                        }}
+                      >
+                        {linkPreviewData?.siteName}
+                      </StyledText>
+                    </Show>
+                    <Show when={!!linkPreviewData?.linkTitle}>
+                      <StyledText numberOfLines={2} variant="b2-m">
+                        {linkPreviewData?.linkTitle}
+                      </StyledText>
+                    </Show>
+                    <Show when={!!linkPreviewData?.linkDesc}>
+                      <StyledText
+                        numberOfLines={2}
+                        variant="b2"
+                        style={{
+                          color: colors.onyxBlue,
+                        }}
+                      >
+                        {linkPreviewData?.linkDesc}
+                      </StyledText>
+                    </Show>
+                    <View
+                      style={{
+                        position: 'absolute',
+                        left: 0,
+                        top: 0,
+                        bottom: 0,
+                        width: 2,
+                        backgroundColor: colors.tfBlue,
+                      }}
+                    />
+                  </View>
+                </Pressable>
+              </Show>
+            ) : null}
+            <Hyperlink linkDefault linkStyle={{ color: colors.blueTypo }}>
+              <StyledText
+                variant="b2-m"
+                style={[
+                  styles.text,
+                  {
+                    // left: message.senderId === selfId ? 4 : -4,
+                    // right: message.senderId === selfId ? 0 : 4,
+                    alignSelf:
+                      message.senderId === selfId ? 'flex-start' : 'flex-start',
+                  },
+                ]}
+              >
+                {message.content}
+              </StyledText>
+            </Hyperlink>
+          </>
         );
         break;
       }
-
       case 'media':
       case 'mediaReply': {
         const messageContent = message.content[0];

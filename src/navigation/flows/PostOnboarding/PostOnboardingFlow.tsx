@@ -44,7 +44,7 @@ import {
 
 import { BottomSheetProvider } from '@components';
 import * as RNUxcam from 'react-native-ux-cam';
-
+import InstallerPackageName from 'react-native-installer-package-name';
 import navigatorOptions from '../navigatorOptions';
 
 import type {
@@ -98,7 +98,11 @@ import {
   EditArtistPreferencesScreen,
   EditWatchlistPreferencesScreen,
 } from './screens/UserProfile/screens';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import {
+  keychainStorage,
+  MetaInfoStorageKeys,
+  primitiveStorage,
+} from '@storage';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
 import {
   ChatroomCreatedModal,
@@ -250,7 +254,6 @@ const PostOnboardingFlow = () => {
     } else {
       initialize('j7sxqxevi0');
     }
-    checkInstalledApps();
   }, [user?.allowUxCamRecording]);
 
   useEffect(() => {
@@ -264,14 +267,26 @@ const PostOnboardingFlow = () => {
     }
   }, [user?.firstName, user?.userId]);
 
-  // useEffect(() => {
-  //   const unsubscribe = NetInfo.addEventListener((state) => {
-  //     setIsInternetReachable(state.isInternetReachable ?? true);
-  //   });
-  //   return () => {
-  //     unsubscribe();
-  //   };
-  // }, []);
+  useEffect(() => {
+    checkInstalledApps();
+    InstallerPackageName.getInstallerPackageName(async (response) => {
+      if (Platform.OS === 'android') {
+        const hasChecked = await keychainStorage.getItemAsync(
+          'checkedInstalledPlatform'
+        );
+        if (!hasChecked) {
+          keychainStorage.setItemAsync('checkedInstalledPlatform', 'true');
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.AppInfo,
+            eventName: 'Installer App',
+            properties: {
+              name: response,
+            },
+          });
+        }
+      }
+    });
+  }, [config]);
 
   const onPressToastViewProfile = useCallback(() => {
     Toast.hide();
@@ -595,6 +610,15 @@ const PostOnboardingFlow = () => {
         if (docChange.type === 'added' || docChange.type === 'modified') {
           const interventionData = docChange.doc.data() as Intervention;
           if (interventionData.type === 'RESET') {
+            client.setQueryData(
+              QueryKeyGenerator.SelfUser(),
+              (prev: UserProfile) => {
+                return {
+                  ...prev,
+                  isResetOperationPending: false,
+                };
+              }
+            );
             navigation.reset({
               index: 0,
               routes: [

@@ -1,12 +1,12 @@
-import { ReactNode, useCallback, useState } from 'react';
-import { Pressable, View, StyleSheet } from 'react-native';
-
-import { LinearGradient } from 'expo-linear-gradient';
-import FastImage from 'react-native-fast-image';
 import { ResizeMode } from 'expo-av';
+import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
+import { ReactNode, useCallback, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Blurhash } from 'react-native-blurhash';
+import FastImage from 'react-native-fast-image';
 
+import type { IPovCardDetails } from '@api/v3/matches/types';
 import {
   FullScreenIcon,
   IconButton,
@@ -14,12 +14,14 @@ import {
   StyledText,
   VideoContent,
 } from '@components';
-import { useVideoPlayQuery } from '@hooks';
 import { colors, dimensions } from '@foundation';
+import { useUserDetailsQuery, useVideoPlayQuery } from '@hooks';
 
 import styles from './styles';
 import type { Props } from './types';
-import CommonInsightsFooter from '../CommonInsightsFooter';
+
+// POV Meme Card
+const wordsToHighlightInPov = ['bookmarked', 'related', 'liked', 'shared'];
 
 const MemeCard = ({
   variant,
@@ -46,8 +48,8 @@ const MemeCard = ({
     case 'common_insights':
       footer = (
         <CommonInsightsFooter
+          cardDetails={povItem.cardDetails}
           matchProfilePhoto={matchProfilePhoto}
-          prompt={povItem.cardDetails.commonInsights?.prompt ?? ''}
           variant={variant}
         />
       );
@@ -176,21 +178,83 @@ export const GenericFooter = ({ prompt }: { prompt: string }) => {
   );
 };
 
+export const CommonInsightsFooter = ({
+  variant,
+  cardDetails,
+  matchProfilePhoto,
+}: {
+  variant: 'blue' | 'green';
+  cardDetails: IPovCardDetails;
+  matchProfilePhoto: string;
+}) => {
+  const { data: userMedia } = useUserDetailsQuery({
+    select: (data) => data.userMedia,
+  });
+  const profilePicture = userMedia?.[0]?.photoUrl ?? '';
+  const backgroundColor =
+    variant == 'blue' ? colors.paleBlue : colors.darkGreen;
+
+  return (
+    <View style={[styles.footer, { backgroundColor }]}>
+      <LinearGradient colors={['#102E42', '#000000']} style={styles.insights}>
+        <View style={styles.innerInsights}>
+          <FastImage
+            source={{ uri: matchProfilePhoto }}
+            style={styles.profilePicture}
+          />
+          <HighlightedText
+            highLightWords={wordsToHighlightInPov}
+            text={cardDetails.commonInsights?.prompt ?? ''}
+          />
+          <FastImage
+            source={{ uri: profilePicture }}
+            style={styles.profilePicture}
+          />
+        </View>
+      </LinearGradient>
+    </View>
+  );
+};
+
 const HeaderTooltip = ({ header }: { header: string }) => (
-  <View
-    style={{
-      paddingHorizontal: 6,
-      paddingVertical: 4,
-      backgroundColor: colors.tidalGreen,
-      alignItems: 'center',
-      borderRadius: 12,
-    }}
-  >
-    <StyledText
-      style={{ textAlign: 'center', fontWeight: 'bold' }}
-      variant="b2-m"
-    >
+  <View style={styles.tooltipWrapper}>
+    <StyledText style={{ textAlign: 'center' }} variant="b2-m">
       {header}
     </StyledText>
   </View>
 );
+
+const HighlightedText = ({
+  text,
+  highLightWords,
+}: {
+  text: string;
+  highLightWords: string[];
+}) => {
+  const words = text.split(' ');
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        flex: 1,
+        flexWrap: 'wrap',
+        justifyContent: 'center',
+      }}
+    >
+      {words.map((word, index) => (
+        <StyledText
+          key={index}
+          variant="b2-m"
+          style={{
+            color: highLightWords.includes(word)
+              ? colors.tidalGreen
+              : colors.white,
+            textAlign: 'center',
+          }}
+        >
+          {word}{' '}
+        </StyledText>
+      ))}
+    </View>
+  );
+};

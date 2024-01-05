@@ -105,6 +105,8 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.schmoozedYouIntroductionShown ?? false,
       showSchmoozedYouIntervention:
         rawData.user_app_config.showSchmoozedYouIntervention ?? false,
+      checkedInstalledPlatform:
+        rawData.user_app_config.checkedInstalledPlatform ?? true,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,
@@ -112,6 +114,11 @@ const transformInitData = (rawData: Init_Raw) => {
     isCustomMediaPickerEnabled: rawData.is_custom_media_picker_enabled ?? false,
     showCompleteProfileCard: rawData.show_complete_profile_card ?? false,
     deleteProfileWithUrls: rawData.delete_profile_with_urls ?? [],
+    schmoozeInstaFollowerCount: rawData.schmooze_insta_follower_count ?? '70k',
+    liveInCitiesCount: rawData.live_in_cities_count ?? 17,
+    liveInCitiesMapUrl:
+      rawData.live_in_cities_map_url ??
+      'https://vormir.schmooze.tech/app-assets/other/launched-cities-17.png',
   };
   return transformedData;
 };

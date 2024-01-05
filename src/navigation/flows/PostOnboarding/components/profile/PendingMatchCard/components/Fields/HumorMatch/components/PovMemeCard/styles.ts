@@ -72,7 +72,6 @@ const styles = StyleSheet.create({
     // borderTopRightRadius: 12,
     flex: 1,
   },
-
   povMeme: {
     flex: 1,
     marginBottom: dimensions[6],
@@ -97,10 +96,18 @@ const styles = StyleSheet.create({
     position: 'absolute',
     zIndex: 1,
   },
+
   previousButton: {
     left: 0,
   },
   profilePicture: { borderRadius: 8, height: 32, width: 32 },
+  tooltipWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.tidalGreen,
+    borderRadius: 12,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+  },
   upperDodgeContainer: {
     alignItems: 'center',
     flexDirection: 'row',

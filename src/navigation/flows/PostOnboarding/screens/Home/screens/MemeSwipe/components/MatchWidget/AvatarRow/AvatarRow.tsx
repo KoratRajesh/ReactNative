@@ -3,7 +3,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 import { colors, dimensions } from '@foundation';
-import { PlusIcon, Show } from '@components';
 
 import styles from './styles';
 
@@ -27,7 +26,8 @@ const getNthCircleStyle = (n: number, total = MAX_PHOTOS) => {
 const AvatarRow = ({
   hasPlaceholder = false,
   profilePicList,
-  showPlusSignAfterPhotos = false,
+  // showPlusSignAfterPhotos = false,
+  isBlurred = false,
 }: Props) => {
   const photosToRender = useMemo(() => {
     if (!profilePicList) return [];
@@ -41,11 +41,11 @@ const AvatarRow = ({
         isInteraction={false}
         location={SHIMMER_LOCATION}
         shimmerColors={SHIMMER_COLORS}
-        style={[styles.circle, getNthCircleStyle(index)]}
+        style={[styles.circle, getNthCircleStyle(index + 1)]}
         visible={!hasPlaceholder}
       >
         <View style={styles.innerCircle}>
-          <Avatar isBlurred imageUrl={url} />
+          <Avatar imageUrl={url} isBlurred={isBlurred} />
         </View>
       </ShimmerPlaceholder>
     );
@@ -53,7 +53,7 @@ const AvatarRow = ({
   return (
     <View style={styles.circleWrapper}>
       {renderPhotos}
-      <Show when={showPlusSignAfterPhotos}>
+      {/* <Show when={showPlusSignAfterPhotos}>
         <ShimmerPlaceholder
           isInteraction={false}
           location={SHIMMER_LOCATION}
@@ -62,10 +62,10 @@ const AvatarRow = ({
           visible={!hasPlaceholder}
         >
           <View style={[styles.innerCircle, styles.plusSignWrapper]}>
-            <PlusIcon color={colors.blueTypo} size={dimensions[5]} />
+            <StyledText>+{profilePicList.length}</StyledText>
           </View>
         </ShimmerPlaceholder>
-      </Show>
+      </Show> */}
     </View>
   );
 };

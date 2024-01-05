@@ -14,9 +14,9 @@ import type { Props } from './types';
 import { colors } from '@foundation';
 
 const URL_MALE =
-  'https://res.cloudinary.com/schmooze/image/upload/v1693912021/app-assets/Rectangle_5686_wv496n.jpg';
+  'https://vormir.schmooze.tech/app-assets/other/male-rectangle.jpeg';
 const URL_FEMALE =
-  'https://res.cloudinary.com/schmooze/image/upload/v1693912023/app-assets/IMG20221009154256_rf5aix.jpg';
+  'https://vormir.schmooze.tech/app-assets/other/female-profile.jpeg';
 
 const ReferralCard = ({ variant, onPressInvite }: Props) => {
   const backgroundStyles = {

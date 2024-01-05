@@ -29,6 +29,7 @@ const FirstLockedMatchesState = ({
         </View>
       </View>
       <AvatarRow
+        isBlurred
         profilePicList={profilePicList ?? []}
         showPlusSignAfterPhotos={showPlusSignAfterPhotos}
       />

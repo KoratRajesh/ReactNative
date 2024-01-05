@@ -102,6 +102,7 @@ interface UserProfile extends BaseProfile {
     | 'REJECTED';
   userLoginMethod: string;
   pauseStatus: boolean;
+  isResetOperationPending: boolean;
 }
 
 export type { MatchProfile, UserProfile };

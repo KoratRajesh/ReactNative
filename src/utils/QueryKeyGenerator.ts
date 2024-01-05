@@ -72,6 +72,8 @@ const QueryKeyGenerator = {
   MemeTaggingData: () => ['misc', 'memeTaggingData'],
   ContactSearch: (searchTerm: string) => ['misc', 'contactList', searchTerm],
   Intervention: () => ['intervention'],
+  WidgetData: () => ['widget data'],
+  ReactedMatchesCache: () => ['reacted matches data'],
   MemeVideoPlay: () => ['meme', 'video', 'play'],
 
   // UGC

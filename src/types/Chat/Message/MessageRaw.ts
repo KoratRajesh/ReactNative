@@ -156,7 +156,7 @@ interface MatchCompatibilityMessageRaw extends MessageBaseRaw {
         prompt: string;
         card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
         content_type: 'image' | 'video';
-        card_details: {
+        card_details?: {
           compatible_tags?: {
             tags: string[];
             header: string;
@@ -203,6 +203,7 @@ interface LinkActionMessageRaw extends MessageBaseRaw {
     };
   };
   content: {
+    media: MediaRaw[];
     text: string;
   };
 }

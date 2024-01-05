@@ -96,8 +96,7 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
     return (
       <View style={styles.wrapper}>
         <StyledText>
-          Select {MIN_MEME_VIBE_SELECTIONS} or more vibe to Customize your meme
-          feed
+          Select {MIN_MEME_VIBE_SELECTIONS} or more categories
         </StyledText>
         {renderedTiles}
       </View>

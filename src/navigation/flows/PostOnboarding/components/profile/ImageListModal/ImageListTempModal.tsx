@@ -14,7 +14,6 @@ import { FlatList } from 'react-native-gesture-handler';
 import { ResizeMode, Video } from 'expo-av';
 
 import {
-  BlurView,
   MuteIcon,
   Show,
   StyledText,
@@ -43,6 +42,7 @@ const ImageListTempModal = ({
   visibleTileIndex = 0,
   onClose,
   type,
+  changeIndex,
   title,
 }: Props) => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -50,11 +50,12 @@ const ImageListTempModal = ({
   const listRef = useRef<FlatList>(null);
 
   useEffect(() => {
+    setCurrentIndex(visibleTileIndex);
     listRef.current?.scrollToIndex({
       index: visibleTileIndex,
       animated: false,
     });
-  }, [visibleTileIndex]);
+  }, [visibleTileIndex, changeIndex]);
 
   return (
     <Modal
@@ -65,7 +66,7 @@ const ImageListTempModal = ({
     >
       <View style={styles.wrapper}>
         <Pressable style={styles.backgroundWrapper} onPress={onClose}>
-          <BlurView style={styles.background} />
+          <View style={styles.background} />
         </Pressable>
         <StyledText style={{ textAlign: 'center', color: colors.white }}>
           {title}
@@ -88,7 +89,7 @@ const ImageListTempModal = ({
                 />
               )}
               onScroll={(e) => {
-                const index = Math.floor(
+                const index = Math.ceil(
                   e.nativeEvent.contentOffset.x / screenWidth
                 );
                 setCurrentIndex(index);
@@ -230,18 +231,17 @@ const RenderItem = ({
         }
       >
         <Pressable style={{ flex: 1 }} onPress={handleOnPress}>
-          <Show when={shouldPlay}>
-            <VideoContent
-              ref={videoRef}
-              isLooping
-              isMuted={isMuted}
-              resizeMode={ResizeMode.COVER}
-              shouldPlay={shouldPlay}
-              source={{ uri: contentUrl }}
-              onLoad={() => setLoading(false)}
-              onLoadStart={() => setLoading(true)}
-            />
-          </Show>
+          <VideoContent
+            ref={videoRef}
+            isLooping
+            isMuted={isMuted}
+            resizeMode={ResizeMode.CONTAIN}
+            shouldPlay={shouldPlay}
+            source={{ uri: contentUrl }}
+            onLoad={() => setLoading(false)}
+            onLoadStart={() => setLoading(true)}
+          />
+
           <AnimatedPressable
             style={[styles.pressablePlay, { opacity: playValueHolder }]}
             onPress={handleOnPress}

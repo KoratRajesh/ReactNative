@@ -16,6 +16,7 @@ import {
   ImageWithSkeleton,
 } from '@navigation/flows/PostOnboarding/components';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Blurhash } from 'react-native-blurhash';
 
 const InteractiveCarousel = ({
   analyticsFn,
@@ -82,7 +83,7 @@ const InteractiveCarousel = ({
           };
 
           return (
-            <View key={item} style={styles.renderItemContainer}>
+            <View key={item.url} style={styles.renderItemContainer}>
               <Show
                 when={variant === 'normal'}
                 fallback={
@@ -92,24 +93,30 @@ const InteractiveCarousel = ({
                       resizeMode="cover"
                       style={[containerStyles, styles.coverImage]}
                       source={{
-                        uri: item,
+                        uri: item.url,
                       }}
                     />
                     <ImageWithSkeleton
                       resizeMode="contain"
-                      source={{ uri: item }}
+                      source={{ uri: item.url }}
                       style={containerStyles}
                     />
                   </>
                 }
               >
-                <FastImage
-                  resizeMode="cover"
-                  style={containerStyles}
-                  source={{
-                    uri: item ?? '',
-                  }}
-                />
+                <View style={[containerStyles, { overflow: 'hidden' }]}>
+                  <Blurhash
+                    blurhash={item.blurhash}
+                    style={StyleSheet.absoluteFillObject}
+                  />
+                  <FastImage
+                    resizeMode="cover"
+                    style={containerStyles}
+                    source={{
+                      uri: item.url ?? '',
+                    }}
+                  />
+                </View>
               </Show>
               <Pressable style={styles.previousButton} onPress={onPressPrev} />
               <Pressable
@@ -151,7 +158,7 @@ const InteractiveCarousel = ({
           {data.map((img, index) => {
             return (
               <Pagination
-                key={img}
+                key={img.url}
                 animValue={progressValue}
                 index={index}
                 length={data.length}
@@ -161,7 +168,7 @@ const InteractiveCarousel = ({
         </View>
       </Show>
       <ImageListModal
-        imageList={data}
+        imageList={data.map((img) => img.url)}
         isVisible={isModalOpen}
         title={modalTitle ?? ''}
         visibleTileIndex={initialVisibleIndex}
