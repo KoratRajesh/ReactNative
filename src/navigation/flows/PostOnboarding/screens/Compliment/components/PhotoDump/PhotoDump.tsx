@@ -38,10 +38,10 @@ const PhotoDump = ({ photos, reactToMatch }: Props) => {
     itemVisiblePercentThreshold: '70%',
   }).current;
 
-  console.log(visibleItems);
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
-    console.log(viewableItems);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (viewableItems.length > 0) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
     setVisibleItems(viewableItems.map(({ item }) => item));
   }, []);
 

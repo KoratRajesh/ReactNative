@@ -76,7 +76,9 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
   );
 
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (viewableItems.length > 0) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
     setVisibleItems(viewableItems.map(({ item }) => item)); // ideally only the data that is required should be stored in the state and not the whole object
   }, []);
 

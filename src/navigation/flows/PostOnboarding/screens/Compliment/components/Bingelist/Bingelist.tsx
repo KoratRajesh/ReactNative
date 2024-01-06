@@ -42,7 +42,9 @@ const Bingelist = ({ bingeList, reactToMatch }: Props) => {
   }).current;
 
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (viewableItems.length > 0) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
     setVisibleItems(viewableItems.map(({ item }) => item));
   }, []);
 
