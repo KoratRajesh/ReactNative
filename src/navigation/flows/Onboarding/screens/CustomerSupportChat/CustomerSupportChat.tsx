@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
-import { ScreenFrame, Show } from '@components';
+import { BottomSheetProvider, ScreenFrame, Show } from '@components';
 
 import { useCSChatRoomIdQuery } from '@hooks';
 
@@ -44,38 +44,40 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
   const { data: chatRoomId } = useCSChatRoomIdQuery();
   return (
     <ScreenFrame>
-      <View style={[styles.wrapper, wrapperStyle]}>
-        <View style={styles.headerWrapper}>
-          <MessagesPageHeader
-            name="Schmooze boo"
-            avatarUrl={
-              'https://vormir.schmooze.tech/app-assets/other/schmooze-boo.webp'
-            }
-            onBackPress={navigateToPrevScreen}
-          />
+      <BottomSheetProvider>
+        <View style={[styles.wrapper, wrapperStyle]}>
+          <View style={styles.headerWrapper}>
+            <MessagesPageHeader
+              name="Schmooze boo"
+              avatarUrl={
+                'https://vormir.schmooze.tech/app-assets/other/schmooze-boo.webp'
+              }
+              onBackPress={navigateToPrevScreen}
+            />
+          </View>
+          <KeyboardAdjustableFrame style={styles.keyboardFrame}>
+            <FastImage
+              source={require('@images/common/doodle-black.webp')}
+              style={{
+                position: 'absolute',
+                bottom: 66,
+                left: 0,
+                right: 0,
+                width: '100%',
+                top: 0,
+                opacity: 0.06,
+              }}
+            />
+            <Show
+              fallback={<View style={styles.listFallback} />}
+              when={!!chatRoomId}
+            >
+              <MessageList chatRoomId={chatRoomId!} />
+            </Show>
+            <InputBox chatRoomId={chatRoomId} />
+          </KeyboardAdjustableFrame>
         </View>
-        <KeyboardAdjustableFrame style={styles.keyboardFrame}>
-          <FastImage
-            source={require('@images/common/doodle-black.webp')}
-            style={{
-              position: 'absolute',
-              bottom: 66,
-              left: 0,
-              right: 0,
-              width: '100%',
-              top: 0,
-              opacity: 0.06,
-            }}
-          />
-          <Show
-            fallback={<View style={styles.listFallback} />}
-            when={!!chatRoomId}
-          >
-            <MessageList chatRoomId={chatRoomId!} />
-          </Show>
-          <InputBox chatRoomId={chatRoomId} />
-        </KeyboardAdjustableFrame>
-      </View>
+      </BottomSheetProvider>
     </ScreenFrame>
   );
 };
