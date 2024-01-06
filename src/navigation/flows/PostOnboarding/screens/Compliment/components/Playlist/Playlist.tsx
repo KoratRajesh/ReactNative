@@ -75,7 +75,7 @@ const Playlist = ({ playlist, reactToMatch }: Props) => {
   );
 
   return (
-    <View style={{ gap: 12 }}>
+    <View style={{ gap: 12, flex: 1 }}>
       <Animated.FlatList
         ref={flatlistRef}
         disableIntervalMomentum // to scroll items one by one [VIMP]
