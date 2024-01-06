@@ -6,7 +6,7 @@ const TEXT_STYLE = textVariants['b1-m'];
 const NO_OF_LINES = 2;
 
 const styles = StyleSheet.create({
-  iconView: { justifyContent: 'flex-start' },
+  iconView: { justifyContent: 'flex-end' },
   input: {
     ...TEXT_STYLE,
     flex: 1,
