@@ -4,14 +4,18 @@ import FastImage from 'react-native-fast-image';
 import styles from './styles';
 import { Props } from './types';
 
-const Header = ({ title }: Props) => {
+const Header = ({ title, variant = 'lg' }: Props) => {
   return (
     <View style={styles.wrapper}>
       <FastImage
         source={require('@images/UGCFlow/leaves.webp')}
         style={[styles.leaves, { transform: [{ scaleX: -1 }] }]}
       />
-      <StyledText numberOfLines={3} style={styles.text} variant="b-ultra">
+      <StyledText
+        numberOfLines={3}
+        style={styles.text}
+        variant={variant == 'sm' ? 'b2-m' : 'b-ultra'}
+      >
         {title}
       </StyledText>
       <FastImage

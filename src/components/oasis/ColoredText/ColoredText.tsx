@@ -18,7 +18,6 @@ const ColoredText = ({
           key={index}
           variant="b2-m"
           style={{
-            fontWeight: highLightWords.includes(word) ? 'bold' : 'normal',
             color: highLightWords.includes(word) ? highLightColor : normalColor,
             textAlign: 'center',
           }}

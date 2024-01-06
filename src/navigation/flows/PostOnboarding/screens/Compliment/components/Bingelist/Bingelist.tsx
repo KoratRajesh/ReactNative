@@ -34,6 +34,13 @@ const Bingelist = ({ bingeList, reactToMatch }: Props) => {
       },
       message,
       section: 'WATCHLIST',
+      version: 2,
+      meta: {
+        watchlist: {
+          id,
+          url: thumbnailUrl,
+        },
+      },
     });
   };
   const viewabilityConfig = useRef({

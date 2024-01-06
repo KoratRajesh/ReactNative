@@ -31,6 +31,13 @@ const Playlist = ({ playlist, reactToMatch }: Props) => {
       },
       message,
       section: 'ARTISTS',
+      version: 2,
+      meta: {
+        artists: {
+          url: thumbnailUrl,
+          id,
+        },
+      },
     });
   };
   const viewabilityConfig = useRef({

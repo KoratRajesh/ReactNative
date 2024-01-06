@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
-import { ColoredText } from '@components';
+import { ColoredText, StyledText } from '@components';
 import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
@@ -11,8 +11,8 @@ import { colors } from '@foundation';
 
 const wordsToHighlightInPov = ['bookmarked', 'related', 'liked', 'shared'];
 
-const CommonInsightsFooter = ({ prompt, matchProfilePhoto }: Props) => {
-  console.log(matchProfilePhoto, 'matchProfilePhoto', prompt);
+export const CommonInsightsFooter = ({ prompt, matchProfilePhoto }: Props) => {
+  console.log(matchProfilePhoto, 'matchProfilePhoto', { prompt });
 
   const { data: userMedia } = useUserDetailsQuery({
     select: (data) => data.userMedia,
@@ -32,9 +32,6 @@ const CommonInsightsFooter = ({ prompt, matchProfilePhoto }: Props) => {
           normalColor={colors.white}
           text={prompt}
         />
-        {/* <StyledText style={{ color: colors.white }} variant="b2-m">
-          Hey there!
-        </StyledText> */}
         <FastImage
           source={{ uri: profilePicture }}
           style={styles.profilePicture}
@@ -44,4 +41,15 @@ const CommonInsightsFooter = ({ prompt, matchProfilePhoto }: Props) => {
   );
 };
 
-export default CommonInsightsFooter;
+export const GenericFooter = ({ prompt }: { prompt: string }) => {
+  return (
+    <LinearGradient
+      colors={['#102E42', '#000000']}
+      style={styles.upperDodgeContainer}
+    >
+      <StyledText numberOfLines={2} style={styles.dodgeText} variant="b2-m">
+        {prompt}
+      </StyledText>
+    </LinearGradient>
+  );
+};

@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, View } from 'react-native';
+import { Linking, Pressable, View, StyleSheet } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import {
   GiphyMediaView,
@@ -18,8 +18,37 @@ import styles from './styles';
 import { colors, dimensions } from '@foundation';
 import { getLinkPreview } from 'link-preview-js';
 import type { GifProps, Props } from './types';
-import type { ReplyMediaMessage, ReplyTextMessage } from '@types';
-import CommonInsightsFooter from '../CommonInsightsFooter';
+import type {
+  Compliment,
+  ComplimentSections,
+  ReplyMediaMessage,
+  ReplyTextMessage,
+} from '@types';
+import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
+import { CommonCompliment } from './components';
+
+import CompatibleCategories from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components/CompatibleCategories';
+
+const getComplimentUrl = (
+  version: number,
+  compliment: Compliment,
+  section: ComplimentSections
+) => {
+  if (version == 0) {
+    return compliment.complimentedOnAsset.url ?? '';
+  } else {
+    switch (section) {
+      case 'ARTISTS':
+        return compliment.meta?.artists?.url ?? '';
+      case 'WATCHLIST':
+        return compliment.meta?.watchlist?.url ?? '';
+      case 'PHOTO_DUMP':
+        return compliment.meta?.photoDump?.url ?? '';
+      default:
+        return '';
+    }
+  }
+};
 
 ///TODO  ADD recycling key
 const BubbleContent = ({
@@ -86,8 +115,7 @@ const BubbleContent = ({
 
             onGenerateLinkPreview(newMessage);
           })
-          .catch((e) => {
-            console.log(e);
+          .catch(() => {
             setLinkPreviewData(undefined);
           });
       }
@@ -285,75 +313,122 @@ const BubbleContent = ({
         break;
       }
       case 'matchUserAction': {
+        console.log(
+          JSON.stringify(message.meta.matchUserActions),
+          'matchUserAction'
+        );
         const compliment = message.meta.matchUserActions.compliments[0];
-        console.log(compliment.section, 'compliment');
-        let assetAspectRatio: number = 3 / 4;
+        const aspectRatios = {
+          ARTISTS: 1,
+          PHOTO_DUMP: 3 / 4,
+          POV_MEMES: 3 / 4,
+          PROMPTS: 3 / 4,
+          WATCHLIST: 1 / 1.5,
+        };
+        let renderedMedia: ReactNode = null;
+        let renderedFooter: ReactNode = null;
+
         switch (compliment.section) {
           case 'ARTISTS':
-            assetAspectRatio = 1;
-            break;
-          case 'PHOTO_DUMP':
-          case 'POV_MEMES':
-          case 'PROMPTS':
-            assetAspectRatio = 3 / 4;
-            break;
           case 'WATCHLIST':
-            assetAspectRatio = 1 / 1.5;
+          case 'PHOTO_DUMP':
+            renderedMedia = (
+              <CommonCompliment
+                assetAspectRatio={aspectRatios[compliment.section]}
+                url={getComplimentUrl(
+                  compliment.version ?? 0,
+                  compliment,
+                  compliment.section
+                )}
+              />
+            );
             break;
+          case 'PROMPTS':
+            renderedMedia = (
+              <View style={styles.promptsView}>
+                <FastImage
+                  source={require('@images/common/quoteBlue.webp')}
+                  style={styles.quotes}
+                />
+                <StyledText
+                  style={[styles.text, { color: colors.onyxBlue }]}
+                  variant="b2-m"
+                >
+                  {compliment.version == 0
+                    ? compliment.complimentedOnAsset.meta?.prompt
+                    : compliment.meta?.prompts?.prompt}
+                </StyledText>
+                <StyledText style={styles.text} variant="h4">
+                  {compliment.version == 0
+                    ? compliment.complimentedOnAsset.meta?.bio
+                    : compliment.meta?.prompts?.bio}
+                </StyledText>
+              </View>
+            );
+            break;
+          case 'POV_MEMES':
+            switch (compliment.meta?.povMemes?.cardType) {
+              case 'common_insights':
+                renderedFooter = (
+                  <CommonInsightsFooter
+                    matchProfilePhoto=""
+                    variant="blue"
+                    prompt={
+                      compliment.meta?.povMemes?.commonInsights?.prompt ?? ''
+                    }
+                  />
+                );
+                break;
+              case 'schmooze_predicts':
+                renderedFooter = <GenericFooter prompt="Hey there bro" />;
+                break;
+              default:
+                break;
+            }
+            renderedMedia = (
+              <Show
+                when={compliment.meta?.povMemes?.cardType !== 'compatible_tags'}
+                fallback={
+                  <View style={{ borderRadius: 12, overflow: 'hidden' }}>
+                    <FastImage
+                      source={require('@images/match-recommendation-screen/pov-animation-bg.webp')}
+                      style={StyleSheet.absoluteFillObject}
+                    />
+                    <View style={{ flex: 1 }}>
+                      <CompatibleCategories
+                        variant="sm"
+                        cardDetails={{
+                          compatibleTags: {
+                            header:
+                              compliment.meta?.povMemes?.compatibleTags
+                                ?.header ?? '',
+                            tags:
+                              compliment.meta?.povMemes?.compatibleTags?.tags ??
+                              [],
+                          },
+                        }}
+                      />
+                    </View>
+                  </View>
+                }
+              >
+                <>
+                  <CommonCompliment
+                    assetAspectRatio={aspectRatios[compliment.section]}
+                    url={compliment.meta?.povMemes?.schmoozePredicts?.url ?? ''}
+                  />
+                  {renderedFooter}
+                </>
+              </Show>
+            );
+            break;
+
           default:
             break;
         }
-
         renderedMessage = (
-          <View style={{ flexDirection: 'column', gap: 8 }}>
-            <Show
-              when={compliment.section !== 'PROMPTS'}
-              fallback={
-                <View style={styles.promptsView}>
-                  <FastImage
-                    source={require('@images/common/quoteBlue.webp')}
-                    style={styles.quotes}
-                  />
-                  <StyledText
-                    style={[styles.text, { color: colors.onyxBlue }]}
-                    variant="b2-m"
-                  >
-                    {compliment.complimentedOnAsset.meta?.prompt}
-                  </StyledText>
-                  <StyledText style={styles.text} variant="h4">
-                    {compliment.complimentedOnAsset.meta?.bio}
-                  </StyledText>
-                </View>
-              }
-            >
-              <>
-                <FastImage
-                  resizeMode="contain"
-                  source={{
-                    uri: compliment.complimentedOnAsset.url?.replace(
-                      '.mp4',
-                      '.webp'
-                    ),
-                  }}
-                  style={[
-                    styles.complimentAsset,
-                    { aspectRatio: assetAspectRatio },
-                  ]}
-                />
-                <Show
-                  when={!!compliment.complimentedOnAsset.url?.endsWith('.mp4')}
-                >
-                  <View style={styles.playIcon}>
-                    <PlayIcon color={colors.black} size={dimensions[13]} />
-                  </View>
-                </Show>
-              </>
-            </Show>
-            <CommonInsightsFooter
-              matchProfilePhoto=""
-              prompt="You both related to this meme"
-              variant="blue"
-            />
+          <View style={{ gap: 8 }}>
+            {renderedMedia}
             <StyledText style={styles.text} variant="b2-m">
               {compliment.message}
             </StyledText>
