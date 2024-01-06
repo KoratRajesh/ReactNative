@@ -38,7 +38,6 @@ const styles = StyleSheet.create({
   },
   scrollView: {
     alignItems: 'center',
-    alignSelf: 'flex-start',
     marginRight: 50,
     paddingLeft: gutter * 1 + 1 * smallW + 20,
     paddingRight: gutter + smallW + 20,

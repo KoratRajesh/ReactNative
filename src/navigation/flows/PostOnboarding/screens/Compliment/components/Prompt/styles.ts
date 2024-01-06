@@ -17,13 +17,15 @@ const styles = StyleSheet.create({
     height: dimensions[6],
     position: 'absolute',
     right: dimensions[7],
-    top: -dimensions[2.5],
+    top: dimensions[5],
     width: dimensions[8],
     zIndex: 2,
   },
   wrapper: {
+    flex: 1,
     gap: dimensions[3],
     paddingHorizontal: dimensions[5],
+    paddingTop: 20,
   },
 });
 
