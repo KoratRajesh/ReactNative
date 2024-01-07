@@ -595,6 +595,45 @@ const PostOnboardingFlow = () => {
     },
   });
 
+  const camalize = function camalize(str) {
+    return str
+      .toLowerCase()
+      .replace(/[^a-zA-Z0-9]+(.)/g, (m, chr) => chr.toUpperCase());
+  };
+  useEffect(() => {
+    const snapshot = firestore()
+      .collection('user-profiles')
+      .doc(`${user?.userId ?? 0}`);
+
+    const unsubscribe = snapshot.onSnapshot((doc) => {
+      const data = doc.data();
+      if (!data || !user) return;
+
+      for (const keyVal in data) {
+        const dataValue = data[keyVal];
+        const keyName = camalize(keyVal);
+
+        if (
+          keyName in user &&
+          dataValue != user[camalize(keyVal)] &&
+          typeof dataValue === typeof user[camalize(keyVal)]
+        ) {
+          client.setQueryData(
+            QueryKeyGenerator.SelfUser(),
+            (prev: UserProfile) => {
+              return {
+                ...prev,
+                [keyName]: dataValue,
+              };
+            }
+          );
+        }
+      }
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, [client, user]);
   useEffect(() => {
     const userId = user?.userId ?? 0;
     if (userId === 0) return;

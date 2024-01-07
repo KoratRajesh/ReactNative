@@ -366,21 +366,28 @@ const useAuth = create<Auth>((set, get) => ({
       throw new Error('User not authenticated!');
     }
     if (auth().currentUser) {
-      await GoogleSignin.signOut();
-      await auth().signOut();
-      await deleteAccount({
-        authToken: token,
-        reason,
-        event: 'SOFT_DELETE',
-        reasonMoreText: moreText,
-      });
-      primitiveStorage.clearAll();
-      set({ token: null, meta: { isOnboardingComplete: null } });
-      queryClient.clear();
-      Toast.show({
-        type: 'successToast',
-        text1: `Your account has been deleted`,
-      });
+      try {
+        await deleteAccount({
+          authToken: token,
+          reason,
+          event: 'SOFT_DELETE',
+          reasonMoreText: moreText,
+        });
+        await GoogleSignin.signOut();
+        await auth().signOut();
+        primitiveStorage.clearAll();
+        set({ token: null, meta: { isOnboardingComplete: null } });
+        queryClient.clear();
+        Toast.show({
+          type: 'successToast',
+          text1: `Your account has been deleted`,
+        });
+      } catch (e) {
+        Toast.show({
+          type: 'warningToast',
+          text1: 'Something went wrong! Please try again',
+        });
+      }
     }
   },
 }));
