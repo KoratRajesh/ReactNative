@@ -76,7 +76,9 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
   );
 
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (viewableItems.length > 0) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
     setVisibleItems(viewableItems.map(({ item }) => item)); // ideally only the data that is required should be stored in the state and not the whole object
   }, []);
 
@@ -176,7 +178,7 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
   };
 
   return (
-    <View style={{ gap: 12 }}>
+    <View style={{ gap: 12, flex: 1 }}>
       <Animated.FlatList
         ref={flatlistRef}
         disableIntervalMomentum // to scroll items one by one [VIMP]

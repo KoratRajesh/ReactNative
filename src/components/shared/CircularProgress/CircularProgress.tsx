@@ -36,6 +36,7 @@ const CircularProgress = ({
           stroke={progressColor}
           strokeDasharray={[progressValue, circumference]}
           strokeWidth={strokeWidth}
+          transform={`rotate(${-90} ${size / 2} ${size / 2})`}
         />
         <Text
           alignmentBaseline="middle"

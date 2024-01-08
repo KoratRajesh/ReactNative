@@ -2,7 +2,7 @@ import { Divider, LocationIcon, Show, StyledText } from '@components';
 import { View } from 'react-native';
 import { styles } from './styles';
 import type { Props } from './types';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import FastImage from 'react-native-fast-image';
 
 const ICON_FILL_COLOR = '#C8E6F9';
@@ -47,6 +47,7 @@ const LocationField = ({ location, variant, hometown }: Props) => {
           <LocationIcon
             color={variant === 'blue' ? colors.steelBlue : colors.forestGreen}
             fillColor={variant === 'blue' ? ICON_FILL_COLOR : colors.white}
+            size={dimensions[5]}
           />
           <View style={styles.professionTextWrapper}>
             <StyledText style={styles.professionTitle} variant="b1-m">

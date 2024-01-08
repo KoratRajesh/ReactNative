@@ -77,9 +77,14 @@ const CardContent = ({
         eventName: 'Add compliments',
         properties: { section },
       });
+      const itemIndex =
+        section === 'ARTISTS' || section === 'WATCHLIST'
+          ? 0
+          : indexToCompliment;
+
       navigation.navigate('Compliment', {
         section,
-        index: indexToCompliment,
+        index: itemIndex,
       });
     },
     [navigation, indexToCompliment]

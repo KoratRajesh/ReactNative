@@ -22,8 +22,12 @@ const TextArea = forwardRef<TextInput, Props>(
           ref={ref}
           multiline
           numberOfLines={numberOfLines}
-          style={[styles.input, isSingleLine ? { minHeight: 20 } : null]}
           textAlignVertical="top"
+          style={[
+            styles.input,
+            isSingleLine ? { minHeight: 20 } : null,
+            { lineHeight: 16 },
+          ]}
           {...props}
         />
         <Pressable style={styles.iconView} onPress={onPress}>
@@ -31,7 +35,7 @@ const TextArea = forwardRef<TextInput, Props>(
             when={!isTextEmpty}
             fallback={
               <InActiveComplimentIcon
-                color={colors.dGray}
+                color={colors.dividerBlue}
                 size={dimensions[6]}
               />
             }
