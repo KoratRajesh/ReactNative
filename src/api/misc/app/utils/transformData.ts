@@ -75,7 +75,11 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      firstTimeComplimentModalShown:
+        rawData.user_app_config.firstTimeComplimentModalShown ?? false,
       appKilledAfterYay: rawData.user_app_config.appKilledAfterYay ?? false,
+      firstTimeNewMatchModalShown:
+        rawData.user_app_config.firstTimeNewMatchModalShown ?? false,
       matchReactions: rawData.user_app_config.matchReactions ?? {
         schmoozedYouMatches: [],
         pendingMatches: [],

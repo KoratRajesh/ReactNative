@@ -3,6 +3,11 @@ import { convertBase100ToHex } from '@utils';
 import { Dimensions, Platform, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  backgroundWrapper: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: colors.black,
+    opacity: 0.6,
+  },
   divider: {
     backgroundColor: colors.blueL3,
     height: 1.2,

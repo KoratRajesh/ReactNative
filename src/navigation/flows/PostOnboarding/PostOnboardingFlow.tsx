@@ -1462,6 +1462,7 @@ const PostOnboardingFlow = () => {
         visible={showSchmoozedYouIntroduction}
       >
         <SchmoozedYouIntroduction
+          onClose={() => setShowSchmoozedYouIntroduction(false)}
           onPressSchmoozeTab={() => {
             AnalyticsManager.logEvent({
               eventType: EventEnum.SchmoozedYouTooltip,

@@ -28,27 +28,31 @@ const FueWrapper = ({ assets, screen, isLoading, onSubmit }: Props) => {
   };
 
   const onSubmitFtue = (action: 'cross' | 'tick') => {
-    AnalyticsManager.logEvent({
-      eventType: screen == 'match' ? EventEnum.MatchFtue : EventEnum.MemeFtue,
-      eventName: action == 'cross' ? 'cross press' : 'ftue_complete',
-      properties: {
-        stepPattern: buttonPattern,
-      },
-    });
+    if (screen === 'match' || screen === 'meme') {
+      AnalyticsManager.logEvent({
+        eventType: screen == 'match' ? EventEnum.MatchFtue : EventEnum.MemeFtue,
+        eventName: action == 'cross' ? 'cross press' : 'ftue_complete',
+        properties: {
+          stepPattern: buttonPattern,
+        },
+      });
+    }
     onSubmit();
   };
 
   const changeStep = (action: 'increase' | 'decrease') => {
     if (action === 'increase') {
       if (currentStep === totalSteps) {
-        AnalyticsManager.logEvent({
-          eventType:
-            screen == 'match' ? EventEnum.MatchFtue : EventEnum.MemeFtue,
-          eventName: 'ftue_complete',
-          properties: {
-            stepPattern: buttonPattern,
-          },
-        });
+        if (screen === 'match' || screen === 'meme') {
+          AnalyticsManager.logEvent({
+            eventType:
+              screen == 'match' ? EventEnum.MatchFtue : EventEnum.MemeFtue,
+            eventName: 'ftue_complete',
+            properties: {
+              stepPattern: buttonPattern,
+            },
+          });
+        }
         onSubmitFtue('tick');
         return;
       }

@@ -1,5 +1,5 @@
 import { FlashList } from '@shopify/flash-list';
-import { useCallback, useContext, useEffect, useMemo } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,6 +14,8 @@ import {
   useReactedMatchesCache,
   useSchmoozedYouMatches,
   useUserDetailsQuery,
+  useFetchInitData,
+  useInitDataMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
@@ -22,6 +24,7 @@ import type { Props } from './types';
 import { HeaderProfileButton } from '../../components';
 import {
   CountBadge,
+  FirstComplimentModal,
   IncognitoInfoCard,
   MatchItem,
   MoreMatchesCard,
@@ -53,6 +56,16 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   const { data, isFetchingNextPage } = useSchmoozedYouMatches();
 
+  const { mutate } = useInitDataMutation();
+
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+
+  const showComplimentModal = userAppConfig
+    ? !userAppConfig.firstTimeComplimentModalShown
+    : false;
+
   const { data: reactedMatchesCache } = useReactedMatchesCache({
     select: (data) => data.schmoozedYouMatches,
   });
@@ -62,6 +75,15 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   });
   const incognitoModalState = useContext(IncognitoModalValueContext);
   const setIncognitoModalState = useContext(IncognitoModalSetterContext);
+
+  const [complimentModalVisible, setComplimentModalVisible] = useState(false);
+  const [complimentMatch, setComplimentMatch] = useState<{
+    complimentMatch: {
+      matchSuggestion: MatchProfile;
+      score: number;
+    } | null;
+    index: number;
+  }>();
 
   const hasMatches = data
     ? data.pages[0].schmoozedYouMatches.length > 0
@@ -161,6 +183,33 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       return matchList.map((item) => item.matchSuggestion);
     }
   }, [matchList]);
+  useEffect(() => {
+    if (!showComplimentModal || matchList.length === 0) {
+      return;
+    }
+
+    const firstNMatches = matchList.slice(0, MATCHES_PER_PAGE);
+
+    let complimentMatch: {
+      matchSuggestion: MatchProfile;
+      score: number;
+    } | null = null;
+    let index = -1;
+
+    for (let i = 0; i < firstNMatches.length; i++) {
+      const item = firstNMatches[i];
+      if (item.matchSuggestion.matchUserActions.compliments.length > 0) {
+        complimentMatch = item;
+        index = i;
+        break;
+      }
+    }
+
+    if (complimentMatch !== null) {
+      setComplimentMatch({ complimentMatch, index });
+      setComplimentModalVisible(true);
+    }
+  }, [matchList, showComplimentModal]);
 
   useEffect(() => {
     AnalyticsManager.registerScreen('SchmoozedYou Matches Screen');
@@ -208,6 +257,18 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
               <View style={styles.firstMatchTipWrapper}>
                 <FirstMatchTip />
               </View>
+              <Modal transparent visible={complimentModalVisible}>
+                <FirstComplimentModal
+                  complimentMatch={
+                    complimentMatch?.complimentMatch?.matchSuggestion
+                  }
+                  onClose={() => {
+                    setComplimentModalVisible(false);
+                    setComplimentMatch(undefined);
+                    mutate({ firstTimeComplimentModalShown: true });
+                  }}
+                />
+              </Modal>
             </>
           </Show>
         </Show>

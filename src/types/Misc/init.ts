@@ -100,6 +100,8 @@ interface UserAppConfig {
   matchFUEShown: boolean;
   checkedInstalledPlatform: boolean;
   firstSchmoozedYouMatchId: number;
+  firstTimeComplimentModalShown: boolean;
+  firstTimeNewMatchModalShown: boolean;
   matchReactions: {
     schmoozedYouMatches: {
       matchId: number;

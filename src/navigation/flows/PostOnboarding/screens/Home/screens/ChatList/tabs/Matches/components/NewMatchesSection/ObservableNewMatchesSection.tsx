@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useReducer, useState } from 'react';
+import { ReactNode, useEffect, useReducer, useRef, useState } from 'react';
 import { Modal, ScrollView, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 
@@ -8,6 +8,8 @@ import NewMatchTile from '../NewMatchTile';
 
 import {
   useChatListQuery,
+  useFetchInitData,
+  useInitDataMutation,
   useRefreshOnScreenFocus,
   useUserDetailsQuery,
 } from '@hooks';
@@ -73,6 +75,10 @@ const ChatListObserver = withObservables(
   }) => {
     const isEmpty = chatrooms ? chatrooms.length === 0 : true;
     const [isModalVisible, setIsModalVisible] = useState(false);
+    const { mutate } = useInitDataMutation();
+    const { data: userAppConfig } = useFetchInitData({
+      select: (data) => data.userAppConfig,
+    });
     const filteredList = chatrooms.filter((c: Chatroom) => {
       const createdOn = JSON.parse(c.chatroom).createdOn;
       const msLeft = createdOn + MS_IN_TWO_DAYS - Date.now();
@@ -125,11 +131,26 @@ const ChatListObserver = withObservables(
     const [, rerender] = useReducer((value) => !value, false);
     useFocusEffect(rerender);
 
+    const firstTimeRef = useRef(true);
+
     // To update the displayed timer after every half hour.
     useEffect(() => {
       const intervalId = setInterval(rerender, 30 * 60 * 1000);
       return () => clearInterval(intervalId);
     }, []);
+
+    useEffect(() => {
+      if (
+        sortedList &&
+        sortedList?.length > 0 &&
+        firstTimeRef.current &&
+        !userAppConfig?.firstTimeNewMatchModalShown
+      ) {
+        console.log('pppp');
+        setIsModalVisible(true);
+        firstTimeRef.current = false;
+      }
+    }, [sortedList, userAppConfig?.firstTimeNewMatchModalShown]);
 
     return (
       <>
@@ -171,7 +192,12 @@ const ChatListObserver = withObservables(
           </View>
         </Show>
         <Modal transparent visible={isModalVisible}>
-          <MatchTimerModal onClose={() => setIsModalVisible(false)}>
+          <MatchTimerModal
+            onClose={() => {
+              setIsModalVisible(false);
+              mutate({ firstTimeNewMatchModalShown: true });
+            }}
+          >
             {renderedTiles}
           </MatchTimerModal>
         </Modal>
