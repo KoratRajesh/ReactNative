@@ -1,4 +1,4 @@
-import { colors } from '@foundation';
+import { borderRadii, colors } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -13,6 +13,23 @@ const styles = StyleSheet.create({
   guideWrapper: {
     flexDirection: 'row',
     gap: 12,
+    padding: 12,
+  },
+  image: {
+    aspectRatio: 1 / 1,
+    borderRadius: borderRadii.full,
+  },
+  imageWrapper: {
+    aspectRatio: 1 / 1,
+    backgroundColor: colors.white,
+    borderRadius: borderRadii.full,
+    height: 40,
+  },
+  profileTipWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    overflow: 'hidden',
     padding: 12,
   },
   wrapper: {
