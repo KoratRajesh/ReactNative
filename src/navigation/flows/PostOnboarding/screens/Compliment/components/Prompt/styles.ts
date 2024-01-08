@@ -16,8 +16,8 @@ const styles = StyleSheet.create({
   quoteImage: {
     height: dimensions[6],
     position: 'absolute',
-    right: dimensions[7],
-    top: dimensions[5],
+    right: dimensions[4],
+    top: dimensions[1],
     width: dimensions[8],
     zIndex: 2,
   },

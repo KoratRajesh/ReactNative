@@ -22,11 +22,11 @@ const Prompt = ({ answer, prompt, reactToMatch }: Props) => {
   };
   return (
     <View style={styles.wrapper}>
-      <FastImage
-        source={require('@images/common/greenGradientQuote.webp')}
-        style={styles.quoteImage}
-      />
       <View style={{ justifyContent: 'flex-end', flex: 1 }}>
+        <FastImage
+          source={require('@images/common/greenGradientQuote.webp')}
+          style={styles.quoteImage}
+        />
         <View style={styles.promptWrapper}>
           <StyledText style={styles.answer} variant="b2-m">
             {prompt}
