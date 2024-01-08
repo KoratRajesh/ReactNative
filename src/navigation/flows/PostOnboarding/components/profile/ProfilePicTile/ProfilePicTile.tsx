@@ -108,7 +108,9 @@ const ProfilePicTile = ({
         />
       </Show>
       <Show when={!!compliment}>
-        <ComplimentCard compliment={compliment!} />
+        <View style={{ bottom: 20 }}>
+          <ComplimentCard compliment={compliment!} />
+        </View>
       </Show>
       <Show when={isModalVisible}>
         <AnimatedModal

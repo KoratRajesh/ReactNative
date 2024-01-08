@@ -38,6 +38,10 @@ const useReactToMatchMutation = ({
   onMutate,
   ...options
 }: Options) => {
+  const { mutate: initMutation } = useInitDataMutation();
+  const { data: userConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
   const updatePendingMatches = (matchId: number) => {
     const oldData = queryClient.getQueryData<PendingMatchQueryData>(
       QueryKeyGenerator.PendingMatches()
@@ -104,21 +108,25 @@ const useReactToMatchMutation = ({
           (prev: ReactedMatchesCacheQueryData) => {
             if (!prev) {
               return {
-                pendingMatchList: new Set([variables.matchId]),
+                pendingMatches: new Set([
+                  { matchId: variables.matchId, reaction: variables.status },
+                ]),
               };
             }
-            if (prev.pendingMatchList) {
+            if (prev.pendingMatches) {
               return {
                 ...prev,
-                pendingMatchList: new Set([
-                  ...prev.pendingMatchList,
-                  variables.matchId,
+                pendingMatches: new Set([
+                  ...prev.pendingMatches,
+                  { matchId: variables.matchId, reaction: variables.status },
                 ]),
               };
             } else {
               return {
                 ...prev,
-                pendingMatchList: [variables.matchId],
+                pendingMatches: new Set([
+                  { matchId: variables.matchId, reaction: variables.status },
+                ]),
               };
             }
           }
@@ -130,7 +138,9 @@ const useReactToMatchMutation = ({
           (prev: ReactedMatchesCacheQueryData) => {
             if (!prev) {
               return {
-                schmoozedYouMatches: new Set([variables.matchId]),
+                schmoozedYouMatches: new Set([
+                  { matchId: variables.matchId, reaction: variables.status },
+                ]),
               };
             }
             if (prev.schmoozedYouMatches) {
@@ -138,18 +148,38 @@ const useReactToMatchMutation = ({
                 ...prev,
                 schmoozedYouMatches: new Set([
                   ...prev.schmoozedYouMatches,
-                  variables.matchId,
+                  { matchId: variables.matchId, reaction: variables.status },
                 ]),
               };
             } else {
               return {
                 ...prev,
-                schmoozedYouMatches: new Set([variables.matchId]),
+                schmoozedYouMatches: new Set([
+                  { matchId: variables.matchId, reaction: variables.status },
+                ]),
               };
             }
           }
         );
+
+        // Filter the reacted match from the schmoozed you list
         updateSchmoozedYouData(variables.matchId);
+
+        // Store the first schmoozed you match id in the user config
+        if (!userConfig?.firstSchmoozedYouMatchId) {
+          queryClient.setQueryData(
+            QueryKeyGenerator.InitData(),
+            (prevData: InitData) => {
+              return {
+                ...prevData,
+                userAppConfig: {
+                  ...prevData.userAppConfig,
+                  firstSchmoozedYouMatchId: variables.matchId,
+                },
+              };
+            }
+          );
+        }
       }
     },
     onError(error, variables, context) {
@@ -168,6 +198,10 @@ const useReactToMatchMutation = ({
       queryClient.setQueryData(QueryKeyGenerator.AvailableItems(), () => {
         return data;
       });
+      if (!userConfig?.firstSchmoozedYouMatchId) {
+        initMutation({ firstSchmoozedYouMatchId: payload.matchId });
+      }
+
       if (onSuccess) {
         onSuccess(data, payload, context);
       }

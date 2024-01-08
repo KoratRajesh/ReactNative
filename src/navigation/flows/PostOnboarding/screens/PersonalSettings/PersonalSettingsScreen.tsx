@@ -112,6 +112,14 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
     });
   };
 
+  const openSchmoozeGuide = async () => {
+    navigation.navigate('ChatMatchGuide');
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SettingsScreen,
+      eventName: 'Pressed Schmooze guide',
+    });
+  };
+
   const openTermsAndConditions = async () => {
     const canOpenLink = await Linking.canOpenURL(TNC_URL);
     if (canOpenLink) {
@@ -157,10 +165,17 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
             </View>
             <Divider color={colors.divider2} />
             <View style={styles.legal}>
-              <StyledText style={styles.sectionTitle}>Legal</StyledText>
-              <Pressable onPress={openFAQ}>
-                <StyledText>FAQs</StyledText>
+              <StyledText style={styles.sectionTitle}>Help</StyledText>
+              <Pressable onPress={openSchmoozeGuide}>
+                <StyledText>Schmooze guide</StyledText>
               </Pressable>
+              <Pressable onPress={openFAQ}>
+                <StyledText>FAQ</StyledText>
+              </Pressable>
+            </View>
+            <Divider color={colors.divider2} />
+            <View style={styles.legal}>
+              <StyledText style={styles.sectionTitle}>Legal</StyledText>
               <Pressable onPress={openPrivacyPolicy}>
                 <StyledText>Privacy Policy</StyledText>
               </Pressable>

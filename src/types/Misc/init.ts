@@ -1,3 +1,4 @@
+import { MatchReaction } from '../Match';
 import { MsUploadSources } from '../Profile';
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
@@ -98,6 +99,19 @@ interface UserAppConfig {
   showSchmoozedYouIntroduction: boolean;
   matchFUEShown: boolean;
   checkedInstalledPlatform: boolean;
+  firstSchmoozedYouMatchId: number;
+  firstTimeComplimentModalShown: boolean;
+  firstTimeNewMatchModalShown: boolean;
+  matchReactions: {
+    schmoozedYouMatches: {
+      matchId: number;
+      reaction: MatchReaction;
+    }[];
+    pendingMatches: {
+      matchId: number;
+      reaction: MatchReaction;
+    }[];
+  };
 }
 
 interface Chat {

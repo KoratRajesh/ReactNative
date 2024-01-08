@@ -10,7 +10,7 @@ import { HeartIcon } from '../../screens/Home/components';
 import { useMemo } from 'react';
 import styles from './styles';
 
-const SchmoozedYouIntroduction = ({ onPressSchmoozeTab }) => {
+const SchmoozedYouIntroduction = ({ onPressSchmoozeTab, onClose }) => {
   const { data } = useSchmoozedYouMatches();
 
   const { bottom } = useSafeAreaInsets();
@@ -26,9 +26,10 @@ const SchmoozedYouIntroduction = ({ onPressSchmoozeTab }) => {
 
   return (
     <View style={styles.wrapper}>
+      <Pressable style={styles.backgroundWrapper} onPress={onClose} />
       <View style={styles.innerWrapper}>
         <StyledText style={styles.title} variant="h3">
-          Someone schmoozed you
+          See who likes you in ♥️ tab
         </StyledText>
         <FastImage
           resizeMode="contain"
@@ -71,7 +72,7 @@ const SchmoozedYouIntroduction = ({ onPressSchmoozeTab }) => {
             textAlign: 'center',
           }}
         >
-          Click Likes tab & respond to first match to continue
+          Check out their profile and Schmooze them back if you like them too!
         </StyledText>
       </View>
       <AnimatedLottieView

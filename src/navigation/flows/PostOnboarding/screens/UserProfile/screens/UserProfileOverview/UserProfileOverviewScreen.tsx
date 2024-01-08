@@ -64,14 +64,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     notifyOnChangeProps: ['data'],
   });
 
-  const { data: config } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-  });
-  const { data: isUgcEnabled } = useFetchInitData({
-    select: (data) => data.isUgcEnabled,
-  });
-  const { data: isReferralFlowEnabled } = useFetchInitData({
-    select: (data) => data.isReferralFlowEnabled,
+  const { data: initData } = useFetchInitData({
+    select: (data) => ({
+      config: data.userAppConfig,
+      isUgcEnabled: data.isUgcEnabled,
+      isReferralFlowEnabled: data.isReferralFlowEnabled,
+    }),
   });
 
   const paymentCardsRef = useRef<ScrollView>(null);
@@ -117,7 +115,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         handleSheetRef.current?.present();
       }
     } else if (user.type === 'UGC_NORMAL_CREATOR') {
-      if (config && !config?.ugcTncAccepted) {
+      if (initData?.config && !initData?.config?.ugcTncAccepted) {
         navigation.navigate('UGC', { screen: 'TnC' });
       } else {
         navigateToMemeProfile();
@@ -244,7 +242,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                 {/* Premium cards end */}
               </ScrollView>
             </Show>
-            <Show when={!!isReferralFlowEnabled}>
+            <Show when={!!initData?.isReferralFlowEnabled}>
               <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
                 <ReferralCard
                   variant="blue"
@@ -265,7 +263,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               }}
             >
               <Show when={!!user}>
-                <Show when={!!isUgcEnabled}>
+                <Show when={!!initData?.isUgcEnabled}>
                   <View style={{ marginBottom: 20 }}>
                     <MemeOfficerCard
                       navigateToCreateHandle={navigateToCreateHandle}

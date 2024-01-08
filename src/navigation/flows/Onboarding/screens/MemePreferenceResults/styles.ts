@@ -4,7 +4,6 @@ import { convertBase100ToHex } from '@utils';
 
 import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 
-const TEXT_COLOR = '#0F5E92';
 const MENU_COLOR = '#EDF6FD';
 
 const styles = StyleSheet.create({
@@ -17,7 +16,7 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[8],
   },
   text: {
-    color: TEXT_COLOR,
+    color: colors.blueTypo,
     textAlign: 'center',
   },
   textWrapper: {

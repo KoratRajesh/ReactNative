@@ -4,7 +4,11 @@ import { useChatListQuery } from '@hooks';
 import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
-import { ConversationsSection, NewMatchesSection } from './components';
+import {
+  ConversationsSection,
+  MatchGuideTip,
+  NewMatchesSection,
+} from './components';
 
 import styles from './styles';
 
@@ -22,6 +26,14 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
       eventName: 'Swipe Memes',
     });
     navigation.navigate('MemeSwipe');
+  };
+
+  const navigateToMatchGuide = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ChatsScreen,
+      eventName: 'Match Guide',
+    });
+    navigation.navigate('ChatMatchGuide');
   };
 
   const [refreshing, setRefreshing] = useState(false);
@@ -60,6 +72,7 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
               gap: dimensions[3],
             }}
           >
+            <MatchGuideTip navigateToMatchGuide={navigateToMatchGuide} />
             <StyledText variant="b2-b">Conversations</StyledText>
             <FastImage
               resizeMode="contain"

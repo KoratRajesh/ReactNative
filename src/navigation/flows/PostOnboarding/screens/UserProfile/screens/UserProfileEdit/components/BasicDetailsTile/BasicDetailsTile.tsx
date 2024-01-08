@@ -5,7 +5,7 @@ import { ArrowIcon, StyledText } from '@components';
 
 import styles from './styles';
 import { Props } from './types';
-const ICON_COLOR = '#0F5E92';
+import { colors } from '@foundation';
 
 const assetMapping = {
   Gender: require('@assets/images/common/gender.webp'),
@@ -39,7 +39,7 @@ const BasicDetailsTile = ({ onPress, field, value }: Props) => {
         <StyledText numberOfLines={1} style={[styles.valueText, valueStyle]}>
           {displayValue}
         </StyledText>
-        <ArrowIcon color={ICON_COLOR} />
+        <ArrowIcon color={colors.blueTypo} />
       </View>
     </Pressable>
   );

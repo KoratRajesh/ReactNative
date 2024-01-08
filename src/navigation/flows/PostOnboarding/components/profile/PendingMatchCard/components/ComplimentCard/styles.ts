@@ -28,9 +28,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.blueL5,
     borderBottomLeftRadius: dimensions[5],
     borderBottomRightRadius: dimensions[5],
-    bottom: 20,
     flexDirection: 'column',
-    flex: 1,
+    // flex: 1,
+
     gap: dimensions[3],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[5],

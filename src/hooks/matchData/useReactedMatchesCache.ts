@@ -5,13 +5,20 @@ import { useQueryClient } from '@providers';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import { useSignInStatus } from '../auth';
+import { MatchReaction } from '@types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
 export type QueryData = {
-  schmoozedYouMatches: Set<number>;
-  pendingMatchList: Set<number>;
+  schmoozedYouMatches: Set<{
+    matchId: number;
+    reaction: MatchReaction;
+  }>;
+  pendingMatches: Set<{
+    matchId: number;
+    reaction: MatchReaction;
+  }>;
 };
 interface Options<TData>
   extends Omit<
@@ -30,11 +37,13 @@ const useReactedMatchesCache = <T = QueryData>(options?: Options<T>) => {
     queryFn: async ({ queryKey }) => {
       const previousData = queryClient.getQueryData<QueryData>(queryKey);
 
-      // TODO: Handle de-duplication.
       if (previousData) {
         return previousData;
       } else {
-        return null;
+        return {
+          pendingMatches: new Set(),
+          schmoozedYouMatches: new Set(),
+        };
       }
     },
     enabled: isSignedIn,

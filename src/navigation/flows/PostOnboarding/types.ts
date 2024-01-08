@@ -72,10 +72,27 @@ type ShareableItem = {
 
 type PostOnboardingFlowRoute = typeof PostOnboardingFlowRoutes[number];
 type PostOnboardingFlowStackParamList = {
+  AlbumPicker: { onSelectAlbum: (albumId: string, albumName: string) => void };
   AllChats: { type: 'matches' | 'friends' };
   ArchivedChats: undefined;
+
+  ChatMatchGuide: undefined;
   ChatMessages: NavigatorScreenParams<ChatMessagesScreenStackParamList>;
+  Compliment: { section: SectionType; index: number };
+
+  Delete: NavigatorScreenParams<DeleteFlowStackParamList>;
+
+  FAQ: undefined;
+
+  EditArtistPreferences: undefined;
+  EditWatchlistPreferences: undefined;
+
   Home: NavigatorScreenParams<HomeScreenTabParamList>;
+
+  Invite: NavigatorScreenParams<InviteFlowStackParamList>;
+
+  LocationBlocker: undefined;
+
   MatchProfile: {
     chatRoomId: ChatRoom['chatRoomId'];
     userId: number;
@@ -89,30 +106,21 @@ type PostOnboardingFlowStackParamList = {
     action: string;
   };
   MatchSuggestion: undefined;
-  MemePreferences: { vibeSeed?: string; removedSeed?: () => void };
-  Settings: undefined;
-  MemeSwipeFUE: { showRelate: boolean };
-  Invite: NavigatorScreenParams<InviteFlowStackParamList>;
-  UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
-  ProfileVerification: NavigatorScreenParams<ProfileVerificationScreenStackParamList>;
-  UGC: NavigatorScreenParams<UGCScreenStackParamList>;
-  Shared: NavigatorScreenParams<SharedScreenStackParamList>;
-  Monetization: NavigatorScreenParams<MonetizationFlowStackParamList>;
-  SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };
-  OtherTGLocations: { userRegion: UserMoveRegion };
-  LocationBlocker: undefined;
-  PersonalSettings: undefined;
-  ReactToMatch: { item: MatchProfile; indexOfMatch: number };
-  EditArtistPreferences: undefined;
-  EditWatchlistPreferences: undefined;
-  Compliment: { section: SectionType; index: number };
-  FAQ: undefined;
   MediaPicker: {
     maxLimit: number;
     onSelectPhotos: (photos: string[]) => void;
     isOnboarding: boolean;
   };
-  AlbumPicker: { onSelectAlbum: (albumId: string, albumName: string) => void };
+  MemePreferences: { vibeSeed?: string; removedSeed?: () => void };
+  MemeSwipeFUE: { showRelate: boolean };
+  Monetization: NavigatorScreenParams<MonetizationFlowStackParamList>;
+
+  OtherTGLocations: { userRegion: UserMoveRegion };
+
+  PersonalSettings: undefined;
+  ProfileVerification: NavigatorScreenParams<ProfileVerificationScreenStackParamList>;
+
+  ReactToMatch: { item: MatchProfile; indexOfMatch: number };
   RelateMeme: {
     memeInfo: {
       uri: string;
@@ -124,7 +132,14 @@ type PostOnboardingFlowStackParamList = {
     };
     callbackFn: () => void;
   };
-  Delete: NavigatorScreenParams<DeleteFlowStackParamList>;
+
+  SchmoozeGuide: { guideType: 'meme' | 'match' };
+  Settings: undefined;
+  Shared: NavigatorScreenParams<SharedScreenStackParamList>;
+  SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };
+
+  UGC: NavigatorScreenParams<UGCScreenStackParamList>;
+  UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
 };
 
 type ChatroomInterventionData = {

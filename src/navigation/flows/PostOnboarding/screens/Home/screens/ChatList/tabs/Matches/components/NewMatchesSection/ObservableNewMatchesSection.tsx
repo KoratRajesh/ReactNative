@@ -1,5 +1,5 @@
-import { ReactNode, useEffect, useReducer } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ReactNode, useEffect, useReducer, useRef, useState } from 'react';
+import { Modal, ScrollView, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 
 import { Show, StyledText } from '@components';
@@ -8,6 +8,8 @@ import NewMatchTile from '../NewMatchTile';
 
 import {
   useChatListQuery,
+  useFetchInitData,
+  useInitDataMutation,
   useRefreshOnScreenFocus,
   useUserDetailsQuery,
 } from '@hooks';
@@ -19,9 +21,11 @@ import { useDatabase } from '@providers';
 import { Chatroom } from '@db';
 import { Q } from '@nozbe/watermelondb';
 import withObservables from '@nozbe/with-observables';
+import MatchTimerModal from '../MatchTimerModal';
 
 const MS_IN_HOUR = 3600000;
 const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
+
 const NewMatchesSection = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
   const { refetch } = useChatListQuery({
@@ -70,6 +74,11 @@ const ChatListObserver = withObservables(
     navigation;
   }) => {
     const isEmpty = chatrooms ? chatrooms.length === 0 : true;
+    const [isModalVisible, setIsModalVisible] = useState(false);
+    const { mutate } = useInitDataMutation();
+    const { data: userAppConfig } = useFetchInitData({
+      select: (data) => data.userAppConfig,
+    });
     const filteredList = chatrooms.filter((c: Chatroom) => {
       const createdOn = JSON.parse(c.chatroom).createdOn;
       const msLeft = createdOn + MS_IN_TWO_DAYS - Date.now();
@@ -122,48 +131,77 @@ const ChatListObserver = withObservables(
     const [, rerender] = useReducer((value) => !value, false);
     useFocusEffect(rerender);
 
+    const firstTimeRef = useRef(true);
+
     // To update the displayed timer after every half hour.
     useEffect(() => {
       const intervalId = setInterval(rerender, 30 * 60 * 1000);
       return () => clearInterval(intervalId);
     }, []);
 
-    return (
-      <Show when={(sortedList?.length ?? 0) > 0}>
-        <View style={styles.wrapper}>
-          <View style={styles.headingWrapper}>
-            <View style={styles.titleWrapper}>
-              <StyledText style={styles.heading} variant="h4">
-                {`New Matches ` +
-                  (sortedList.length > 0 ? `(` + sortedList?.length + `)` : '')}
-              </StyledText>
-              {/* <Show when={isChatAvailable}> */}
-              {/* <View style={styles.countBadge}> */}
-              {/* <StyledText variant="c1-m">{chatList?.length}</StyledText> */}
-              {/* </View> */}
-              {/* </Show> */}
-            </View>
-            <StyledText style={styles.subHeading} variant="b2-m">
-              Make your move before time runs out
-            </StyledText>
-          </View>
+    useEffect(() => {
+      if (
+        sortedList &&
+        sortedList?.length > 0 &&
+        firstTimeRef.current &&
+        !userAppConfig?.firstTimeNewMatchModalShown
+      ) {
+        console.log('pppp');
+        setIsModalVisible(true);
+        firstTimeRef.current = false;
+      }
+    }, [sortedList, userAppConfig?.firstTimeNewMatchModalShown]);
 
-          <ScrollView
-            horizontal
-            contentContainerStyle={styles.list}
-            showsHorizontalScrollIndicator={false}
+    return (
+      <>
+        <Show when={(sortedList?.length ?? 0) > 0}>
+          <View style={styles.wrapper}>
+            <View style={styles.headingWrapper}>
+              <View style={styles.titleWrapper}>
+                <StyledText style={styles.heading} variant="h4">
+                  {`New Matches ` +
+                    (sortedList.length > 0
+                      ? `(` + sortedList?.length + `)`
+                      : '')}
+                </StyledText>
+                {/* <Show when={isChatAvailable}> */}
+                {/* <View style={styles.countBadge}> */}
+                {/* <StyledText variant="c1-m">{chatList?.length}</StyledText> */}
+                {/* </View> */}
+                {/* </Show> */}
+              </View>
+              <StyledText style={styles.subHeading} variant="b2-m">
+                Make your move before time runs out
+              </StyledText>
+            </View>
+
+            <ScrollView
+              horizontal
+              contentContainerStyle={styles.list}
+              showsHorizontalScrollIndicator={false}
+            >
+              <Show when={isEmpty}>
+                <>
+                  <EmptyNewMatchTile />
+                  <EmptyNewMatchTile />
+                  <EmptyNewMatchTile />
+                </>
+              </Show>
+              {renderedTiles}
+            </ScrollView>
+          </View>
+        </Show>
+        <Modal transparent visible={isModalVisible}>
+          <MatchTimerModal
+            onClose={() => {
+              setIsModalVisible(false);
+              mutate({ firstTimeNewMatchModalShown: true });
+            }}
           >
-            <Show when={isEmpty}>
-              <>
-                <EmptyNewMatchTile />
-                <EmptyNewMatchTile />
-                <EmptyNewMatchTile />
-              </>
-            </Show>
             {renderedTiles}
-          </ScrollView>
-        </View>
-      </Show>
+          </MatchTimerModal>
+        </Modal>
+      </>
     );
   }
 );

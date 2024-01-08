@@ -2,6 +2,12 @@ import { dimensions, gridSystem } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  firstMatchTipWrapper: {
+    bottom: 20,
+    position: 'absolute',
+    width: '100%',
+    zIndex: 2,
+  },
   header: {
     alignItems: 'center',
     flexDirection: 'row',
