@@ -243,6 +243,7 @@ const NonEmptyChatsCard = ({
             isMessageSentBySelf={isMessageSentBySelf}
             lastMessageDetails={lastMessage}
             name={otherUser?.firstName ?? ''}
+            otherUserId={otherUser?.userId ?? 0}
             isUnread={
               (selfUser?.lastReadTime ?? 0) < (lastMessage?.createdAt ?? 0)
             }
