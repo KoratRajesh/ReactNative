@@ -32,6 +32,7 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
         noteText: match_details.other_user_meta?.note_text,
       },
       otherUserStatus: match_details.other_user_status,
+      isBffMatch: match_details.is_bff_match,
     },
     otherUserProfile: {
       artists: other_user_profile.artists?.map((artistRaw) => {
