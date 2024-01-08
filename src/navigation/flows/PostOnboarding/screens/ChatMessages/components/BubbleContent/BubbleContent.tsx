@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, View, StyleSheet } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import {
   GiphyMediaView,
@@ -27,7 +27,7 @@ import type {
 import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
 import { CommonCompliment } from './components';
 
-import CompatibleCategories from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components/CompatibleCategories';
+// import CompatibleCategories from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components/CompatibleCategories';
 
 const getComplimentUrl = (
   version: number,
@@ -366,9 +366,14 @@ const BubbleContent = ({
               </View>
             );
             break;
-          case 'POV_MEMES':
+          case 'POV_MEMES': {
+            let url = '';
             switch (compliment.meta?.povMemes?.cardType) {
               case 'common_insights':
+                url =
+                  compliment.version === 0
+                    ? compliment.complimentedOnAsset.url ?? ''
+                    : compliment.meta?.povMemes?.commonInsights?.url ?? '';
                 renderedFooter = (
                   <CommonInsightsFooter
                     matchProfilePhoto=""
@@ -380,7 +385,17 @@ const BubbleContent = ({
                 );
                 break;
               case 'schmooze_predicts':
-                renderedFooter = <GenericFooter prompt="Hey there bro" />;
+                url =
+                  compliment.version === 0
+                    ? compliment.complimentedOnAsset.url ?? ''
+                    : compliment.meta?.povMemes?.schmoozePredicts?.url ?? '';
+                renderedFooter = (
+                  <GenericFooter
+                    prompt={
+                      compliment.meta?.povMemes?.schmoozePredicts?.prompt ?? ''
+                    }
+                  />
+                );
                 break;
               default:
                 break;
@@ -388,40 +403,18 @@ const BubbleContent = ({
             renderedMedia = (
               <Show
                 when={compliment.meta?.povMemes?.cardType !== 'compatible_tags'}
-                fallback={
-                  <View style={{ borderRadius: 12, overflow: 'hidden' }}>
-                    <FastImage
-                      source={require('@images/match-recommendation-screen/pov-animation-bg.webp')}
-                      style={StyleSheet.absoluteFillObject}
-                    />
-                    <View style={{ flex: 1 }}>
-                      <CompatibleCategories
-                        variant="sm"
-                        cardDetails={{
-                          compatibleTags: {
-                            header:
-                              compliment.meta?.povMemes?.compatibleTags
-                                ?.header ?? '',
-                            tags:
-                              compliment.meta?.povMemes?.compatibleTags?.tags ??
-                              [],
-                          },
-                        }}
-                      />
-                    </View>
-                  </View>
-                }
               >
                 <>
                   <CommonCompliment
                     assetAspectRatio={aspectRatios[compliment.section]}
-                    url={compliment.meta?.povMemes?.schmoozePredicts?.url ?? ''}
+                    url={url ?? ''}
                   />
                   {renderedFooter}
                 </>
               </Show>
             );
             break;
+          }
 
           default:
             break;
