@@ -25,6 +25,8 @@ import { Props } from './types';
 import styles from './styles';
 import { ComplimentContext } from '../../ComplimentScreen';
 import { IPov } from '@api/v3/matches/types';
+import { ComplimentPov } from '@types';
+// import CompatibleCategories from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components/CompatibleCategories';
 
 const { width } = Dimensions.get('window');
 
@@ -86,19 +88,58 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
     setVisibleItems(povMemes.map((meme) => meme));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const onPressSend = useCallback(
+    (message: string): void => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
-  const onPressSend = (message: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    const { contentUrl, postId } = visibleItems[0];
-    reactToMatch({
-      complimentedOnAsset: {
-        id: postId ?? 0,
-        url: contentUrl,
-      },
-      message,
-      section: 'POV_MEMES',
-    });
-  };
+      const { contentUrl, postId, cardDetails, cardType, prompt } =
+        visibleItems[0];
+
+      const povCompliment: ComplimentPov = {
+        cardType,
+      };
+
+      switch (cardType) {
+        case 'common_insights':
+          povCompliment['commonInsights'] = {
+            id: postId ?? 0,
+            url: contentUrl,
+            prompt: cardDetails?.commonInsights?.prompt ?? '',
+          };
+          break;
+        case 'compatible_tags':
+          povCompliment['compatibleTags'] = {
+            header: cardDetails?.compatibleTags?.header ?? '',
+            tags: cardDetails?.compatibleTags?.tags ?? [],
+          };
+          break;
+        case 'schmooze_predicts':
+          povCompliment['schmoozePredicts'] = {
+            id: postId ?? 0,
+            prompt: prompt ?? '',
+            promptHeader: cardDetails?.schmoozePredicts?.promptHeader ?? '',
+            url: contentUrl,
+          };
+          break;
+        default:
+          break;
+      }
+
+      reactToMatch({
+        complimentedOnAsset: {
+          id: postId ?? 0,
+          url: contentUrl,
+        },
+        message,
+        section: 'POV_MEMES',
+        version: 2,
+        meta: {
+          povMemes: povCompliment,
+        },
+      });
+    },
+    [reactToMatch, visibleItems]
+  );
 
   useEffect(() => {
     if (index > 0) {
@@ -111,7 +152,22 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
     }
   }, [index]);
 
-  const renderTile = ({ item, index: i }) => {
+  const renderTile = ({ item, index: i }: { item: IPov; index: number }) => {
+    // const cardType = item.cardType;
+    // if (cardType === 'compatible_tags') {
+    //   return (
+    //     <View style={[styles.item, { overflow: 'hidden' }]}>
+    //       <FastImage
+    //         source={require('@images/match-recommendation-screen/pov-animation-bg.webp')}
+    //         style={StyleSheet.absoluteFillObject}
+    //       />
+    //       <View style={{ flex: 1 }}>
+    //         <CompatibleCategories cardDetails={item.cardDetails} variant="sm" />
+    //       </View>
+    //     </View>
+    //   );
+    // }
+
     const isVideo = item.contentType === 'video';
     const shouldPlay =
       povMemes.length > 0 && visibleItems.length > 0

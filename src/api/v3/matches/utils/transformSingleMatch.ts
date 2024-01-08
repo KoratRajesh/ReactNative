@@ -99,6 +99,28 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
             complimentedOnAsset: compliment.complimented_on_asset,
             message: compliment.message,
             section: compliment.section,
+            version: compliment.version,
+            meta: {
+              artists: compliment.meta?.artists,
+              photoDump: compliment.meta?.photo_dump,
+              prompts: compliment.meta?.prompts,
+              watchlist: compliment.meta?.watchlist,
+              povMemes: {
+                cardType:
+                  compliment.meta?.pov_memes?.card_type ?? 'schmooze_predicts',
+                commonInsights: compliment.meta?.pov_memes?.common_insights,
+                compatibleTags: compliment.meta?.pov_memes?.compatible_tags,
+                schmoozePredicts: {
+                  id: compliment.meta?.pov_memes?.schmooze_predicts?.id ?? 0,
+                  prompt:
+                    compliment.meta?.pov_memes?.schmooze_predicts?.prompt ?? '',
+                  promptHeader:
+                    compliment.meta?.pov_memes?.schmooze_predicts
+                      ?.prompt_header ?? '',
+                  url: compliment.meta?.pov_memes?.schmooze_predicts?.url,
+                },
+              },
+            },
           })),
           isSuperliked: match_user_actions.is_superliked,
         }

@@ -30,6 +30,13 @@ const PhotoDump = ({ photos, reactToMatch }: Props) => {
       },
       message,
       section: 'PHOTO_DUMP',
+      version: 2,
+      meta: {
+        photoDump: {
+          id: userMediaId ?? 0,
+          url: photoUrl ?? '',
+        },
+      },
     });
   };
 

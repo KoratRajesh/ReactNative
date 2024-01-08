@@ -217,7 +217,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
       >
         <Show fallback={<LoadingState />} when={!isFetching}>
           <Show
-            when={widgetState?.widgetDetails.showProgressBar ?? false}
+            when={!!widgetState?.widgetDetails.showProgressBar ?? false}
             fallback={
               <PostMatchReactionState
                 profilePicList={widgetToRender.widgetUserPhotos ?? []}

@@ -1,0 +1,42 @@
+import { colors, dimensions } from '@foundation';
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  dodgeText: {
+    alignSelf: 'center',
+    color: colors.white,
+    flexWrap: 'wrap',
+    flex: 1,
+  },
+  footer: {
+    alignItems: 'center',
+    backgroundColor: colors.darkGreen,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    height: 69,
+    padding: 8,
+  },
+  innerInsights: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    flex: 1,
+    gap: 8,
+  },
+  insights: {
+    borderRadius: 12,
+    flex: 1,
+    flexDirection: 'row',
+    gap: 8,
+    padding: 8,
+  },
+  profilePicture: { aspectRatio: 1, borderRadius: 8, height: 32 },
+  upperDodgeContainer: {
+    alignItems: 'center',
+    borderRadius: 12,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    padding: 16,
+  },
+});
+
+export default styles;

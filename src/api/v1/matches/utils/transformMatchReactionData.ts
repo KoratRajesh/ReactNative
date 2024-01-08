@@ -1,14 +1,47 @@
+import { ComplimentPovRaw } from '@types';
 import { ReactToMatchAPIRawPayload, ReactToMatchData } from '../types';
 
 const transformData = (data: ReactToMatchData) => {
   const transformedData: ReactToMatchAPIRawPayload = {
     status: data.status === 'snooze' ? false : true,
     user_actions: {
-      compliments: data.userActions?.compliments?.map((compliment) => ({
-        complimented_on_asset: compliment.complimentedOnAsset,
-        message: compliment.message,
-        section: compliment.section,
-      })),
+      compliments: data.userActions?.compliments?.map((compliment) => {
+        const povMemes: ComplimentPovRaw = {
+          card_type: compliment.meta?.povMemes?.cardType ?? 'schmooze_predicts',
+        };
+
+        if (compliment.meta?.povMemes?.commonInsights) {
+          povMemes.common_insights = compliment.meta?.povMemes?.commonInsights;
+        }
+
+        if (compliment.meta?.povMemes?.compatibleTags) {
+          povMemes.compatible_tags = compliment.meta?.povMemes?.compatibleTags;
+        }
+
+        if (compliment.meta?.povMemes?.schmoozePredicts) {
+          povMemes.schmooze_predicts = {
+            id: compliment.meta?.povMemes?.schmoozePredicts?.id ?? 0,
+            prompt: compliment.meta?.povMemes?.schmoozePredicts?.prompt ?? '',
+            prompt_header:
+              compliment.meta?.povMemes?.schmoozePredicts?.promptHeader ?? '',
+            url: compliment.meta?.povMemes?.schmoozePredicts?.url ?? '',
+          };
+        }
+
+        return {
+          complimented_on_asset: compliment.complimentedOnAsset,
+          message: compliment.message,
+          version: compliment.version,
+          meta: {
+            artists: compliment.meta?.artists,
+            photo_dump: compliment.meta?.photoDump,
+            prompts: compliment.meta?.prompts,
+            watchlist: compliment.meta?.watchlist,
+            pov_memes: povMemes,
+          },
+          section: compliment.section,
+        };
+      }),
       is_superliked: data.userActions?.isSuperliked,
     },
   };

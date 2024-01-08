@@ -20,6 +20,12 @@ const Prompt = ({ answer, prompt, reactToMatch }: Props) => {
       },
       message,
       section: 'PROMPTS',
+      meta: {
+        prompts: {
+          bio: answer,
+          prompt,
+        },
+      },
     });
   };
   return (

@@ -13,14 +13,13 @@ const styles = StyleSheet.create({
   tagsWrapper: {
     backgroundColor: bg_color,
     borderRadius: dimensions[3],
-    gap: dimensions[3],
+    gap: dimensions[2],
     paddingVertical: dimensions[4],
     width: '100%',
   },
   wrapper: {
     alignItems: 'center',
     flex: 1,
-    gap: dimensions[10],
     justifyContent: 'center',
     paddingHorizontal: dimensions[5],
     width: '100%',
