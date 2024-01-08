@@ -1,10 +1,12 @@
 import { View } from 'react-native';
+import FastImage from 'react-native-fast-image';
+
+import Compliment from '../Compliment';
 
 import { StyledText } from '@components';
+
 import { Props } from './types';
 import styles from './styles';
-import Compliment from '../Compliment';
-import FastImage from 'react-native-fast-image';
 
 const Prompt = ({ answer, prompt, reactToMatch }: Props) => {
   const onPressSend = (message: string) => {
@@ -23,11 +25,11 @@ const Prompt = ({ answer, prompt, reactToMatch }: Props) => {
   return (
     <View style={styles.wrapper}>
       <View style={{ justifyContent: 'flex-end', flex: 1 }}>
-        <FastImage
-          source={require('@images/common/greenGradientQuote.webp')}
-          style={styles.quoteImage}
-        />
         <View style={styles.promptWrapper}>
+          <FastImage
+            source={require('@images/common/greenGradientQuote.webp')}
+            style={styles.quoteImage}
+          />
           <StyledText style={styles.answer} variant="b2-m">
             {prompt}
           </StyledText>

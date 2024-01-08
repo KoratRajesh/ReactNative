@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
     height: dimensions[6],
     position: 'absolute',
     right: dimensions[4],
-    top: dimensions[1],
+    top: -dimensions[2.5],
     width: dimensions[8],
     zIndex: 2,
   },
