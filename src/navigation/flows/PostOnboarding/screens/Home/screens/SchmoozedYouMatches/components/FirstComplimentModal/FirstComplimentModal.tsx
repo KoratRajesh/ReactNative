@@ -1,16 +1,23 @@
+import { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
+
+import { getAge } from '@utils';
+import { Show } from '@components';
+import { ComplimentCard } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components';
+
 import styles from './styles';
 import { Props } from './types';
+
 import {
   BasicUserDetails,
   ProfilePicTile,
 } from '@navigation/flows/PostOnboarding/components';
-import { getAge } from '@utils';
-import { useMemo } from 'react';
-import { Show } from '@components';
-import { ComplimentCard } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components';
 
-const FirstComplimentModal = ({ onClose, complimentMatch }: Props) => {
+const FirstComplimentModal = ({
+  onClose,
+  complimentMatch,
+  navigateToMatchScreen,
+}: Props) => {
   const otherUserProfile = useMemo(() => {
     if (!complimentMatch) return null;
     return complimentMatch.otherUserProfile;
@@ -31,6 +38,7 @@ const FirstComplimentModal = ({ onClose, complimentMatch }: Props) => {
           showUGCBadge={
             otherUserProfile?.ugcUserData.type === 'UGC_FEATURED_CREATOR'
           }
+          onPressPhoto={navigateToMatchScreen}
         >
           <BasicUserDetails
             age={getAge(new Date(otherUserProfile?.dob ?? ''))}
@@ -40,7 +48,10 @@ const FirstComplimentModal = ({ onClose, complimentMatch }: Props) => {
           />
         </ProfilePicTile>
         <Show when={compliments.length > 0}>
-          <Pressable style={{ bottom: 20, zIndex: -1 }}>
+          <Pressable
+            style={{ bottom: 20, zIndex: -1 }}
+            onPress={navigateToMatchScreen}
+          >
             <ComplimentCard compliment={compliments[0]} />
           </Pressable>
         </Show>
@@ -50,3 +61,4 @@ const FirstComplimentModal = ({ onClose, complimentMatch }: Props) => {
 };
 
 export default FirstComplimentModal;
+//

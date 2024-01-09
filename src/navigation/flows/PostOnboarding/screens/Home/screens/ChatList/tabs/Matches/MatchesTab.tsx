@@ -36,6 +36,22 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
     navigation.navigate('ChatMatchGuide');
   };
 
+  const navigateToSchmoozedYou = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ChatsScreen,
+      eventName: 'Schmoozed You',
+    });
+    navigation.navigate('Home', { screen: 'SchmoozedYouMatches' });
+  };
+
+  const navigateToProfileEdit = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ChatsScreen,
+      eventName: 'Profile Edit',
+    });
+    navigation.navigate('UserProfile', { screen: 'UserProfileDetails' });
+  };
+
   const [refreshing, setRefreshing] = useState(false);
   const { data: nonEmpty, refetch: refreshConversations } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
@@ -72,7 +88,11 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
               gap: dimensions[3],
             }}
           >
-            <MatchGuideTip navigateToMatchGuide={navigateToMatchGuide} />
+            <MatchGuideTip
+              navigateToMatchGuide={navigateToMatchGuide}
+              navigateToProfileEdit={navigateToProfileEdit}
+              navigateToSchmoozedYou={navigateToSchmoozedYou}
+            />
             <StyledText variant="b2-b">Conversations</StyledText>
             <FastImage
               resizeMode="contain"
@@ -87,17 +107,18 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
               variant="b2-m"
               style={{
                 textAlign: 'center',
-                color: colors.onyxBlue,
+                color: colors.mediumGray,
                 marginTop: dimensions[1],
               }}
             >
-              Swipe memes to reveal matches. Chatroom will be created if both
-              schmooze
+              Swipe memes to see compatible profiles. It’s a match if you both
+              Schmooze!
             </StyledText>
             <View style={{ alignSelf: 'center', marginTop: dimensions[2] }}>
               <BaseButton
                 label="Swipe memes"
                 size="sm"
+                variant="outlined"
                 onPress={navigateToMemesTab}
               />
             </View>

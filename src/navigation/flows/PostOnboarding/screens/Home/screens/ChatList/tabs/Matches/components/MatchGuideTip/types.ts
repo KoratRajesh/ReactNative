@@ -1,5 +1,7 @@
 export type Props = {
   navigateToMatchGuide: () => void;
+  navigateToProfileEdit: () => void;
+  navigateToSchmoozedYou: () => void;
 };
 
 export type RandomMatchTip = {

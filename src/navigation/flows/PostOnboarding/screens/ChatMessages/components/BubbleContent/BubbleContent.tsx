@@ -56,6 +56,7 @@ const BubbleContent = ({
   otherUserName,
   selfId,
   onGenerateLinkPreview,
+  matchProfilePhoto,
 }: Props) => {
   // TODO: Handle messages based on `sendStatus` key.
   let renderedMessage: ReactNode | null = null;
@@ -313,10 +314,6 @@ const BubbleContent = ({
         break;
       }
       case 'matchUserAction': {
-        console.log(
-          JSON.stringify(message.meta.matchUserActions),
-          'matchUserAction'
-        );
         const compliment = message.meta.matchUserActions.compliments[0];
         const aspectRatios = {
           ARTISTS: 1,
@@ -376,7 +373,7 @@ const BubbleContent = ({
                     : compliment.meta?.povMemes?.commonInsights?.url ?? '';
                 renderedFooter = (
                   <CommonInsightsFooter
-                    matchProfilePhoto=""
+                    matchProfilePhoto={matchProfilePhoto ?? ''}
                     variant="blue"
                     prompt={
                       compliment.meta?.povMemes?.commonInsights?.prompt ?? ''

@@ -103,6 +103,7 @@ const Message = ({
         return (
           <UserSentMessageWithGesture
             isDeletedChatroom={isDeletedChatroom}
+            matchProfilePhoto={avatarUrl}
             message={data}
             selfUserId={selfUserId}
             {...props}
@@ -140,6 +141,7 @@ const UserSentMessageWithGesture = ({
   selfUserId,
   isDeletedChatroom,
   onClickAppAction,
+  matchProfilePhoto,
 }: UserSentMessageWithGestureProps) => {
   const navigation = useNavigation<NavigationProp>();
   const messageBubbleRef = useRef<View>(null);
@@ -215,6 +217,7 @@ const UserSentMessageWithGesture = ({
     >
       <UserSentMessage
         ref={messageBubbleRef}
+        matchProfilePhoto={matchProfilePhoto}
         message={message}
         otherUserName={otherUserName}
         selfUserId={selfUserId}

@@ -8,7 +8,6 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   innerWrapper: {
-    flex: 1,
     justifyContent: 'center',
   },
   wrapper: {

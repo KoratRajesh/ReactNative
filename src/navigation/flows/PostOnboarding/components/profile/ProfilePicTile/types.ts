@@ -13,4 +13,5 @@ export interface Props {
   isSuperLiked: boolean;
   viewProfile?: boolean;
   variant: 'blue' | 'green';
+  onPressPhoto?: () => void;
 }

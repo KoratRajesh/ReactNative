@@ -183,6 +183,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       return matchList.map((item) => item.matchSuggestion);
     }
   }, [matchList]);
+
   useEffect(() => {
     if (!showComplimentModal || matchList.length === 0) {
       return;
@@ -210,6 +211,12 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       setComplimentModalVisible(true);
     }
   }, [matchList, showComplimentModal]);
+
+  const onCloseModal = useCallback(() => {
+    setComplimentModalVisible(false);
+    setComplimentMatch(undefined);
+    mutate({ firstTimeComplimentModalShown: true });
+  }, [mutate]);
 
   useEffect(() => {
     AnalyticsManager.registerScreen('SchmoozedYou Matches Screen');
@@ -262,11 +269,14 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                   complimentMatch={
                     complimentMatch?.complimentMatch?.matchSuggestion
                   }
-                  onClose={() => {
-                    setComplimentModalVisible(false);
-                    setComplimentMatch(undefined);
-                    mutate({ firstTimeComplimentModalShown: true });
+                  navigateToMatchScreen={() => {
+                    navigateToMatchScreen(
+                      complimentMatch?.complimentMatch?.matchSuggestion,
+                      complimentMatch?.index
+                    );
+                    onCloseModal();
                   }}
+                  onClose={onCloseModal}
                 />
               </Modal>
             </>

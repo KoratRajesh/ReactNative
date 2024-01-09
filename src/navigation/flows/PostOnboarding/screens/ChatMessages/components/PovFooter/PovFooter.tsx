@@ -12,8 +12,6 @@ import { colors } from '@foundation';
 const wordsToHighlightInPov = ['bookmarked', 'related', 'liked', 'shared'];
 
 export const CommonInsightsFooter = ({ prompt, matchProfilePhoto }: Props) => {
-  console.log(matchProfilePhoto, 'matchProfilePhoto', { prompt });
-
   const { data: userMedia } = useUserDetailsQuery({
     select: (data) => data.userMedia,
   });
@@ -33,7 +31,7 @@ export const CommonInsightsFooter = ({ prompt, matchProfilePhoto }: Props) => {
           text={prompt}
         />
         <FastImage
-          source={{ uri: profilePicture }}
+          source={{ uri: matchProfilePhoto }}
           style={styles.profilePicture}
         />
       </View>
