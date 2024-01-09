@@ -31,6 +31,12 @@ const colorSchemes = {
     disabledContentColor: colors.dGray,
     disabledBackgroundColor: '#D6DCE1',
   },
+  outlined: {
+    backgroundGradientColor: [colors.blueL5, colors.blueL5] as string[],
+    contentColor: colors.blueTypo,
+    disabledContentColor: colors.dGray,
+    disabledBackgroundColor: '#D6DCE1',
+  },
 } as const satisfies Record<string, ColorSchemeColors>;
 
 export default colorSchemes;
