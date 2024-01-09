@@ -18,15 +18,19 @@ import { MetaInfoStorageKeys, primitiveStorage, StorageKeys } from '@storage';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { getDeviceKey, QueryKeyGenerator } from '@utils';
 
-import { useQueryClient } from '@providers';
+import { queryClient, useQueryClient } from '@providers';
 import { getInitData } from '@api';
 import {
   useAppOpenAttributionMutation,
   useWelcomeApiMutation,
   useWelcomeApiQuery,
 } from './metaData';
+
+import useInitDataMutation from './useInitDataMutation';
+
 import { useFetchAvailableItems, useFetchProducts } from './products';
 import { type InterventionQueryData } from './useInterventionData';
+import { InitData } from '@types';
 
 // import { initialize } from 'react-native-embrace';
 
@@ -46,9 +50,12 @@ const useInit = () => {
   const client = useQueryClient();
   const restoreData = useAuth((auth) => auth.restoreData);
 
+  const { mutate: initMutation } = useInitDataMutation();
+
   const authToken = useAuth((auth) => auth.token);
 
   const { mutate } = useWelcomeApiMutation({});
+
   const { mutate: appOpenMutate } = useAppOpenAttributionMutation({});
   useFetchProducts();
   useFetchAvailableItems();
@@ -267,15 +274,30 @@ const useInit = () => {
   }, [client]);
 
   useEffect(() => {
+    console.log('init mutation asndsfneoifdofdsfdsfdsfd');
+    console.log('init mutation asndsfneoifdofdsfdsfdsfd');
+    console.log('init mutation asndsfneoifdofdsfdsfdsfd');
     const litener = AppState.addEventListener('change', (state) => {
       if (state === 'inactive' || state === 'background') {
-        console.log({ state }, 'state');
+        const initData = queryClient.getQueryData<InitData>(
+          QueryKeyGenerator.InitData()
+        );
+        if (!initData) return;
+        initMutation({
+          matchReactions: {
+            pendingMatches:
+              [...initData.userAppConfig.matchReactions.pendingMatches] ?? [],
+            schmoozedYouMatches:
+              [...initData.userAppConfig.matchReactions.schmoozedYouMatches] ??
+              [],
+          },
+        });
       }
     });
     return () => {
       litener.remove();
     };
-  }, []);
+  }, [initMutation]);
 
   return isCriticalInitCompleted;
 };

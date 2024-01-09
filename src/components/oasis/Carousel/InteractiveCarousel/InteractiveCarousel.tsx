@@ -47,8 +47,6 @@ const InteractiveCarousel = ({
   const containerStyles = {
     width: imageWidth,
     height: imageHeight,
-    borderTopRightRadius: 12,
-    borderTopLeftRadius: 12,
     borderBottomLeftRadius: parentVariant == 'blue' ? 12 : 0,
     borderBottomRightRadius: parentVariant == 'blue' ? 12 : 0,
   };
@@ -68,7 +66,6 @@ const InteractiveCarousel = ({
         pagingEnabled
         data={data}
         loop={data.length > 1 && loop}
-        style={{ width: '100%' }}
         testID={'xxx'}
         width={imageWidth}
         panGestureHandlerProps={{
@@ -147,6 +144,11 @@ const InteractiveCarousel = ({
               />
             </View>
           );
+        }}
+        style={{
+          width: '100%',
+          borderTopLeftRadius: 12,
+          borderTopRightRadius: 12,
         }}
         onSnapToItem={onSnapToItem}
         onProgressChange={(_, absoluteProgress) =>

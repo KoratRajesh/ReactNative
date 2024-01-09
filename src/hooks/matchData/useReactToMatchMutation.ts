@@ -166,7 +166,10 @@ const useReactToMatchMutation = ({
         updateSchmoozedYouData(variables.matchId);
 
         // Store the first schmoozed you match id in the user config
-        if (!userConfig?.firstSchmoozedYouMatchId) {
+        if (
+          !userConfig?.firstSchmoozedYouMatchId &&
+          variables.type === 'schmoozedYou'
+        ) {
           queryClient.setQueryData(
             QueryKeyGenerator.InitData(),
             (prevData: InitData) => {
@@ -198,7 +201,10 @@ const useReactToMatchMutation = ({
       queryClient.setQueryData(QueryKeyGenerator.AvailableItems(), () => {
         return data;
       });
-      if (!userConfig?.firstSchmoozedYouMatchId) {
+      if (
+        !userConfig?.firstSchmoozedYouMatchId &&
+        payload.type === 'schmoozedYou'
+      ) {
         initMutation({ firstSchmoozedYouMatchId: payload.matchId });
       }
 
