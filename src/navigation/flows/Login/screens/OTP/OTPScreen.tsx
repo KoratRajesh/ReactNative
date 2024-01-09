@@ -19,7 +19,7 @@ import { useWelcomeApiQuery } from '@hooks';
 const OTPScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
-  const { data: countryCode = '+91' } = useWelcomeApiQuery();
+  const { data } = useWelcomeApiQuery();
   const phoneNumber = route.params.phoneNumber;
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
@@ -47,11 +47,14 @@ const OTPScreen = ({ navigation, route }: Props) => {
               We have sent a verification code to{' '}
             </StyledText>
             <StyledText variant="h4">
-              {countryCode} {phoneNumber}
+              {data?.countryCode ?? '+91'} {phoneNumber}
             </StyledText>
           </View>
 
-          <Form countryCode={countryCode ?? '+91'} phoneNumber={phoneNumber} />
+          <Form
+            countryCode={data?.countryCode ?? '+91'}
+            phoneNumber={phoneNumber}
+          />
         </View>
       </View>
     </ScreenFrame>

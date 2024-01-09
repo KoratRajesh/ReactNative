@@ -10,12 +10,7 @@ const REQUEST_RETRY_COUNT: number =
 
 type ApiReturnType = Awaited<ReturnType<typeof getCountryCode>>;
 type BaseOptions = Omit<
-  UseQueryOptions<
-    ApiReturnType['countryCode'],
-    unknown,
-    ApiReturnType['countryCode'],
-    string[]
-  >,
+  UseQueryOptions<ApiReturnType, unknown, ApiReturnType, string[]>,
   'queryKey' | 'queryFn' | 'select'
 >;
 
@@ -31,7 +26,11 @@ const useWelcomeApiQuery = ({ onError, ...options }: BaseOptions = {}) => {
         platformName: Platform.OS,
       });
 
-      return data.countryCode;
+      return {
+        countryCode: data.countryCode,
+        providerMeta: data.providerMeta,
+        providerMethod: data.providerMethod,
+      };
     },
     retry: REQUEST_RETRY_COUNT,
     onError: (error) => {
