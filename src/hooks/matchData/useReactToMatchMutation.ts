@@ -9,7 +9,7 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { useQueryClient } from '@providers';
-import { InitData } from '@types';
+import { InitData, UserAppConfig } from '@types';
 import { AnalyticsManager } from '@managers';
 
 import { SchmoozedYouQueryData } from './useSchmoozedYouMatches';
@@ -167,7 +167,7 @@ const useReactToMatchMutation = ({
 
         // Store the first schmoozed you match id in the user config
         if (
-          !userConfig?.firstSchmoozedYouMatchId &&
+          !userConfig?.firstSchmoozedYou.matchId &&
           variables.type === 'schmoozedYou'
         ) {
           queryClient.setQueryData(
@@ -177,7 +177,10 @@ const useReactToMatchMutation = ({
                 ...prevData,
                 userAppConfig: {
                   ...prevData.userAppConfig,
-                  firstSchmoozedYouMatchId: variables.matchId,
+                  firstSchmoozedYou: {
+                    matchId: variables.matchId,
+                    reaction: variables.status,
+                  },
                 },
               };
             }
@@ -201,13 +204,42 @@ const useReactToMatchMutation = ({
       queryClient.setQueryData(QueryKeyGenerator.AvailableItems(), () => {
         return data;
       });
+      const localUserAppConfig: Nullable<Nullable<Partial<UserAppConfig>>> = {};
       if (
-        !userConfig?.firstSchmoozedYouMatchId &&
+        !userConfig?.firstSchmoozedYou.matchId &&
         payload.type === 'schmoozedYou'
       ) {
-        initMutation({ firstSchmoozedYouMatchId: payload.matchId });
+        localUserAppConfig['firstSchmoozedYou'] = {
+          matchId: payload.matchId,
+          reaction: payload.status,
+        };
+      }
+      const totalSchmoozedCount = config
+        ? config.userAppConfig.matchReactions.pendingMatches.filter(
+            (item) => item.reaction !== 'snooze'
+          ).length
+        : 0;
+      if (totalSchmoozedCount < 3 && config) {
+        if (payload.type === 'schmoozedYou') {
+          localUserAppConfig['matchReactions'] = {
+            ...config.userAppConfig.matchReactions,
+            schmoozedYouMatches: [
+              ...config.userAppConfig.matchReactions.schmoozedYouMatches,
+              { matchId: payload.matchId, reaction: payload.status },
+            ],
+          };
+        } else if (payload.type === 'pendingMatch') {
+          localUserAppConfig['matchReactions'] = {
+            ...config.userAppConfig.matchReactions,
+            pendingMatches: [
+              ...config.userAppConfig.matchReactions.pendingMatches,
+              { matchId: payload.matchId, reaction: payload.status },
+            ],
+          };
+        }
       }
 
+      initMutation(localUserAppConfig);
       if (onSuccess) {
         onSuccess(data, payload, context);
       }

@@ -27,7 +27,7 @@ const SchmoozedYouIntroduction = ({ onPressSchmoozeTab, onClose }) => {
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
-      <View style={styles.innerWrapper}>
+      <Pressable style={styles.innerWrapper} onPress={onPressSchmoozeTab}>
         <StyledText style={styles.title} variant="h3">
           See who likes you in ♥️ tab
         </StyledText>
@@ -37,7 +37,6 @@ const SchmoozedYouIntroduction = ({ onPressSchmoozeTab, onClose }) => {
           style={{
             flex: 1,
             aspectRatio: 1,
-
             justifyContent: 'center',
           }}
         />
@@ -74,7 +73,7 @@ const SchmoozedYouIntroduction = ({ onPressSchmoozeTab, onClose }) => {
         >
           Check out their profile and Schmooze them back if you like them too!
         </StyledText>
-      </View>
+      </Pressable>
       <AnimatedLottieView
         autoPlay
         source={require('@lottie/common/pulse-wave.json')}

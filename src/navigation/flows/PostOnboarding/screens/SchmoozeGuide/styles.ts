@@ -17,6 +17,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[4],
+    marginBottom: 12,
     paddingHorizontal: dimensions[5],
   },
   leftIcon: { transform: [{ rotate: '180deg' }] },

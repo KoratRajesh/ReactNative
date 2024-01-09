@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     gap: 20,
     position: 'absolute',
-    top: '30%',
+    top: '20%',
     width: '100%',
   },
   tooltip: {

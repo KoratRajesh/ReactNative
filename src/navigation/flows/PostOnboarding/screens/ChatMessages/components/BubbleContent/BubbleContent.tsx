@@ -406,7 +406,7 @@ const BubbleContent = ({
                     assetAspectRatio={aspectRatios[compliment.section]}
                     url={url ?? ''}
                   />
-                  {renderedFooter}
+                  {compliment.version !== 0 ? renderedFooter : null}
                 </>
               </Show>
             );

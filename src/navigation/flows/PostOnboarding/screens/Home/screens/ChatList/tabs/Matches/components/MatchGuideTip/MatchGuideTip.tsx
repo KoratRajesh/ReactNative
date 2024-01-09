@@ -7,11 +7,12 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 
-import { ArrowIcon, StyledText } from '@components';
+import { ArrowIcon, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
   useReactedMatchesCache,
   useSchmoozedYouMatches,
+  useFetchInitData,
   useUserDetailsQuery,
 } from '@hooks';
 
@@ -27,6 +28,9 @@ const MatchGuideTip = ({
   navigateToSchmoozedYou,
 }: Props) => {
   const { data: schmoozedYouMatches } = useSchmoozedYouMatches();
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
   const { data: pendingMatches } = useReactedMatchesCache({
     select: (data) => data.pendingMatches,
   });
@@ -85,14 +89,20 @@ const MatchGuideTip = ({
     schmoozeReactsCount,
   ]);
 
+  const showTip = useMemo(() => {
+    return matchesNotReacted > 0 || userAppConfig?.firstChatroomId === 'NA';
+  }, [matchesNotReacted, userAppConfig?.firstChatroomId]);
+
   return (
-    <View style={styles.wrapper}>
-      {matchesNotReacted > 0 ? (
-        <SchmoozedYouNudge navigateToSchmoozedYou={navigateToSchmoozedYou} />
-      ) : (
-        elementToRender
-      )}
-    </View>
+    <Show when={showTip}>
+      <View style={styles.wrapper}>
+        {matchesNotReacted > 0 ? (
+          <SchmoozedYouNudge navigateToSchmoozedYou={navigateToSchmoozedYou} />
+        ) : (
+          elementToRender
+        )}
+      </View>
+    </Show>
   );
 };
 
@@ -131,7 +141,7 @@ const ProfileEditTip = ({
       width: interpolate(
         collapseProgress.value,
         [0, 1],
-        [dimensions[10], dimensions[8]]
+        [dimensions[10], dimensions[10]]
       ),
     };
   });
@@ -167,13 +177,15 @@ const SchmoozedYouNudge = ({
       style={styles.profileTipWrapper}
       onPress={navigateToSchmoozedYou}
     >
-      <AnimatedLottieView
-        autoPlay
-        loop
-        resizeMode="contain"
-        source={require('@lottie/common/like-tab-highlight.json')}
-        style={{ aspectRatio: 1, height: 40 }}
-      />
+      <View style={{ aspectRatio: 1, height: 40 }}>
+        <AnimatedLottieView
+          autoPlay
+          loop
+          resizeMode="cover"
+          source={require('@lottie/common/like-tab-highlight.json')}
+          style={{ flex: 1 }}
+        />
+      </View>
       <StyledText style={{ flex: 1 }} variant="b2-m">
         {`Check your likes tab. Schmooze ‘em back and DM them here ;)`}
       </StyledText>
@@ -191,7 +203,7 @@ const SchmoozedPeopleAlready = ({ count }: { count: number }) => {
   }, []);
   return (
     <View style={{ padding: 12, overflow: 'hidden' }}>
-      <StyledText variant="b2-m">
+      <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
         {count > 1
           ? randomText
           : `You’ve Schmoozed someone. It’s a match if they Schmooze you back!`}

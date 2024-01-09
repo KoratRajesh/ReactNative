@@ -16,6 +16,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   itemWrapper: {
+    alignItems: 'center',
     backgroundColor: colors.white,
     borderRadius: 12,
     flex: 1,

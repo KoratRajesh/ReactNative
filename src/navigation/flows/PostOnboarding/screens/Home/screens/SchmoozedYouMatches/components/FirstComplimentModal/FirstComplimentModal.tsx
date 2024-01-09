@@ -48,10 +48,7 @@ const FirstComplimentModal = ({
           />
         </ProfilePicTile>
         <Show when={compliments.length > 0}>
-          <Pressable
-            style={{ bottom: 20, zIndex: -1 }}
-            onPress={navigateToMatchScreen}
-          >
+          <Pressable style={{ bottom: 20 }} onPress={navigateToMatchScreen}>
             <ComplimentCard compliment={compliments[0]} />
           </Pressable>
         </Show>

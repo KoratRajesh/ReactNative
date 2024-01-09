@@ -817,6 +817,13 @@ const PostOnboardingFlow = () => {
                 }
               }
             } else if (interventionData.subtype === 'MATCH') {
+              if (config && config.firstChatroomId === 'NA') {
+                initMutate({
+                  firstChatroomId:
+                    interventionData.modal_meta.other_meta?.chatroom_id ?? '',
+                });
+              }
+
               const chatroom = await getChatroomFromDB({
                 database,
                 chatroomId:

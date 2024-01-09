@@ -11,8 +11,9 @@ const styles = StyleSheet.create({
     width: 65,
   },
   guideWrapper: {
+    alignItems: 'center',
     flexDirection: 'row',
-    gap: 12,
+    gap: 8,
     padding: 12,
   },
   image: {
@@ -36,6 +37,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: 12,
     elevation: 6,
+    flex: 1,
     shadowColor: colors.black,
     shadowOffset: { height: 0, width: 0 },
     shadowOpacity: 0.1,

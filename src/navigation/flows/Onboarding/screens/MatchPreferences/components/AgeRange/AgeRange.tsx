@@ -65,7 +65,9 @@ const AgeRange = ({
                     <View
                       style={[
                         styles.sliderLabel,
-                        { left: oneMarkerLeftPosition - width / 2 + 10 + 12 },
+                        {
+                          left: oneMarkerLeftPosition - width / 2 + 10,
+                        },
                       ]}
                     >
                       <StyledText style={styles.sliderLabelText}>
@@ -79,7 +81,9 @@ const AgeRange = ({
                     <View
                       style={[
                         styles.sliderLabel,
-                        { left: twoMarkerLeftPosition - width / 2 + 10 - 12 },
+                        {
+                          left: twoMarkerLeftPosition - width / 2 + 10,
+                        },
                       ]}
                     >
                       <StyledText style={styles.sliderLabelText}>
@@ -91,10 +95,10 @@ const AgeRange = ({
             );
           }}
           customMarkerLeft={() => {
-            return <View style={[styles.customMarker, { left: 12 }]} />;
+            return <View style={styles.customMarker} />;
           }}
           customMarkerRight={() => {
-            return <View style={[styles.customMarker, { right: 12 }]} />;
+            return <View style={styles.customMarker} />;
           }}
           selectedStyle={{
             backgroundColor: colors.deepDarkBlue,

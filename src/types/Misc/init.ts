@@ -99,9 +99,10 @@ interface UserAppConfig {
   showSchmoozedYouIntroduction: boolean;
   matchFUEShown: boolean;
   checkedInstalledPlatform: boolean;
-  firstSchmoozedYouMatchId: number;
+  firstSchmoozedYou: { matchId: number; reaction: MatchReaction };
   firstTimeComplimentModalShown: boolean;
   firstTimeNewMatchModalShown: boolean;
+  firstChatroomId: string;
   matchReactions: {
     schmoozedYouMatches: {
       matchId: number;

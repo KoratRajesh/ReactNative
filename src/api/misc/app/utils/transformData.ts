@@ -75,6 +75,7 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      firstChatroomId: rawData.user_app_config.firstChatroomId ?? 'NA',
       firstTimeComplimentModalShown:
         rawData.user_app_config.firstTimeComplimentModalShown ?? false,
       appKilledAfterYay: rawData.user_app_config.appKilledAfterYay ?? false,
@@ -115,8 +116,10 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.showSchmoozedYouIntervention ?? false,
       checkedInstalledPlatform:
         rawData.user_app_config.checkedInstalledPlatform ?? true,
-      firstSchmoozedYouMatchId:
-        rawData.user_app_config.firstSchmoozedYouMatchId ?? null,
+      firstSchmoozedYou: {
+        matchId: rawData.user_app_config.firstSchmoozedYou?.matchId ?? 0,
+        reaction: rawData.user_app_config.firstSchmoozedYou?.reaction ?? '',
+      },
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

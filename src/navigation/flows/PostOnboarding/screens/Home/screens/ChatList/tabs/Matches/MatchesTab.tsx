@@ -88,11 +88,13 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
               gap: dimensions[3],
             }}
           >
-            <MatchGuideTip
-              navigateToMatchGuide={navigateToMatchGuide}
-              navigateToProfileEdit={navigateToProfileEdit}
-              navigateToSchmoozedYou={navigateToSchmoozedYou}
-            />
+            <View style={{ marginBottom: dimensions[5] }}>
+              <MatchGuideTip
+                navigateToMatchGuide={navigateToMatchGuide}
+                navigateToProfileEdit={navigateToProfileEdit}
+                navigateToSchmoozedYou={navigateToSchmoozedYou}
+              />
+            </View>
             <StyledText variant="b2-b">Conversations</StyledText>
             <FastImage
               resizeMode="contain"
