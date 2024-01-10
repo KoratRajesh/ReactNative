@@ -19,10 +19,10 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     gap: 20,
     position: 'absolute',
-    top: '20%',
     width: '100%',
   },
   tooltip: {
+    alignItems: 'center',
     backgroundColor: colors.tidalGreen,
     borderRadius: 12,
     flexDirection: 'row',

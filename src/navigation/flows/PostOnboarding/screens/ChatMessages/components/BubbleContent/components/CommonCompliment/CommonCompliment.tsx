@@ -4,6 +4,7 @@ import FastImage from 'react-native-fast-image';
 import styles from './styles';
 import { Props } from './types';
 import { Image } from 'react-native';
+import { Show } from '@components';
 
 const CommonCompliment = ({ assetAspectRatio, url }: Props) => {
   return (
@@ -32,6 +33,12 @@ const CommonCompliment = ({ assetAspectRatio, url }: Props) => {
           ),
         }}
       />
+      <Show when={url.endsWith('.mp4')}>
+        <FastImage
+          source={require('@images/UGCFlow/MemePreview.webp')}
+          style={styles.playIcon}
+        />
+      </Show>
     </>
   );
 };

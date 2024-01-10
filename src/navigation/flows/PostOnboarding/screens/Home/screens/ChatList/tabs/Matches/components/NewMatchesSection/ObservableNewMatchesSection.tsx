@@ -132,6 +132,21 @@ const ChatListObserver = withObservables(
     useFocusEffect(rerender);
 
     const firstTimeRef = useRef(true);
+    const listViewRef = useRef<View>(null);
+    const [listCoordinates, setListCoordinates] = useState({
+      pageX: 0,
+      pageY: 0,
+    });
+
+    useEffect(() => {
+      setTimeout(() => {
+        if (listViewRef.current) {
+          listViewRef.current.measure((_, __, ___, ____, pageX, pageY) => {
+            setListCoordinates({ pageX, pageY });
+          });
+        }
+      }, 200);
+    }, []);
 
     // To update the displayed timer after every half hour.
     useEffect(() => {
@@ -144,13 +159,13 @@ const ChatListObserver = withObservables(
         sortedList &&
         sortedList?.length > 0 &&
         firstTimeRef.current &&
+        userAppConfig &&
         !userAppConfig?.firstTimeNewMatchModalShown
       ) {
-        console.log('pppp');
         setIsModalVisible(true);
         firstTimeRef.current = false;
       }
-    }, [sortedList, userAppConfig?.firstTimeNewMatchModalShown]);
+    }, [sortedList, userAppConfig]);
 
     return (
       <>
@@ -187,12 +202,15 @@ const ChatListObserver = withObservables(
                   <EmptyNewMatchTile />
                 </>
               </Show>
-              {renderedTiles}
+              <View ref={listViewRef} style={{ flexDirection: 'row', gap: 12 }}>
+                {renderedTiles}
+              </View>
             </ScrollView>
           </View>
         </Show>
         <Modal transparent visible={isModalVisible}>
           <MatchTimerModal
+            listCoordinates={listCoordinates}
             onClose={() => {
               setIsModalVisible(false);
               mutate({ firstTimeNewMatchModalShown: true });

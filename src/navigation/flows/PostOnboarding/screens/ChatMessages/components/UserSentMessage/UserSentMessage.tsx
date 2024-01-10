@@ -103,8 +103,7 @@ const UserSentMessage = forwardRef<View, Props>(
                   ? TIME_COLOR
                   : colors.philippineGray,
               marginTop: 4,
-              alignSelf:
-                message.senderId !== selfUserId ? 'flex-start' : 'flex-end',
+              alignSelf: 'flex-end',
             }}
           >
             {time}

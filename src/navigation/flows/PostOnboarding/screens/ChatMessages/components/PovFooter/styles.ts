@@ -20,7 +20,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     flex: 1,
-    gap: 8,
+    gap: 6,
+    justifyContent: 'space-between',
   },
   insights: {
     borderRadius: 12,
@@ -35,7 +36,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     flexDirection: 'row',
     gap: dimensions[2],
-    padding: 16,
+    padding: 8,
   },
 });
 

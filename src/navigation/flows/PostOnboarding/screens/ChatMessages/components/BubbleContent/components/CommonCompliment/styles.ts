@@ -3,8 +3,15 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   complimentAsset: {
     aspectRatio: 3 / 4,
-    borderRadius: 12,
+    borderRadius: 8,
     width: '100%',
+  },
+  playIcon: {
+    aspectRatio: 1,
+    height: 40,
+    left: '40%',
+    position: 'absolute',
+    top: '35%',
   },
 });
 

@@ -8,11 +8,11 @@ import { Pressable, View } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
 
-const MatchTimerModal = ({ onClose, children }: Props) => {
+const MatchTimerModal = ({ onClose, children, listCoordinates }: Props) => {
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
-      <View style={styles.innerWrapper}>
+      <View style={[styles.innerWrapper, { top: listCoordinates.pageY }]}>
         <View style={styles.chatList}>{children}</View>
         <View style={{}}>
           <View style={styles.topTipWrapper}>
@@ -23,7 +23,7 @@ const MatchTimerModal = ({ onClose, children }: Props) => {
               autoPlay
               loop
               source={require('@lottie/common/timer.json')}
-              style={{ height: 40, aspectRatio: 1 }}
+              style={{ height: 44, aspectRatio: 1 }}
             />
             <StyledText style={{ flex: 1 }} variant="b2-m">
               New matches expire in{' '}
