@@ -24,7 +24,7 @@ const OTP_LENGTH: number = Constants.expoConfig?.extra?.otpLength;
 
 const Form = ({ phoneNumber }: Props) => {
   const [otp, setOtp] = useState('');
-  const { data: countryCode = '+91' } = useWelcomeApiQuery();
+  const { data } = useWelcomeApiQuery();
   const [signingInData, setSigningInData] = useState<{
     isSigningIn: boolean;
     errorMessage: string | null;
@@ -157,7 +157,7 @@ const Form = ({ phoneNumber }: Props) => {
           }}
         />
         <ResendOTPField
-          countryCode={countryCode}
+          countryCode={data?.countryCode ?? '+91'}
           isFirebase={confirmationValue ? true : false}
           phoneNumber={phoneNumber}
         />

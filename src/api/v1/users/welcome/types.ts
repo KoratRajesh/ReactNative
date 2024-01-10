@@ -20,5 +20,9 @@ export type GetCountryCodeRawPayload = {
 
 export type GetCountryCodeRawResponse = {
   success: boolean;
-  data: { country_code: string };
+  data: {
+    country_code: string;
+    provider_meta?: string;
+    provider_method?: string;
+  };
 };
