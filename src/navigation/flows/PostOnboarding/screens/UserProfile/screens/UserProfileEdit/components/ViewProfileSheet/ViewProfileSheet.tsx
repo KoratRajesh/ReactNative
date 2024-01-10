@@ -45,9 +45,8 @@ const ViewProfileSheet = () => {
   };
   const hasValueNotUndefined = (
     obj: Record<string, string | undefined>
-  ): boolean => {
-    return Object.values(obj).some((value) => value !== undefined);
-  };
+  ): boolean => Object.values(obj).some((value) => value != null);
+
   const hasMoreSections = hasValueNotUndefined(moreSections);
   return (
     <ScreenFrame screenName="View Self Profile">

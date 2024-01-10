@@ -25,12 +25,16 @@ import { useNavigation } from '@react-navigation/native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { dimensions } from '@foundation';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/screens/SuggestionScreen/types';
+
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
 };
-const dummyHandlePress = (section) => console.log(section);
+
+const dummyHandlePress = (section, meta) => console.log(section, meta);
 export const ComplimentSectionContext =
-  createContext<(section: SectionType) => void>(dummyHandlePress);
+  createContext<(section: SectionType, meta?: { index: number }) => void>(
+    dummyHandlePress
+  );
 const CardContent = ({
   data,
   variant,
@@ -65,22 +69,26 @@ const CardContent = ({
   };
   const hasValueNotUndefined = (
     obj: Record<string, string | undefined>
-  ): boolean => {
-    return Object.values(obj).some((value) => value !== undefined);
-  };
+  ): boolean => Object.values(obj).some((value) => value != null);
+
   const hasMoreSections = hasValueNotUndefined(moreSections);
   const { compliments, isSuperliked } = matchUserActions;
 
   const handleComplimentPress = useCallback(
-    (section: SectionType) => {
+    (section: SectionType, meta?: { index: number }) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Add compliments',
         properties: { section },
       });
+      const itemIndex =
+        section === 'ARTISTS' || section === 'WATCHLIST'
+          ? 0
+          : indexToCompliment;
+
       navigation.navigate('Compliment', {
         section,
-        index: indexToCompliment,
+        index: meta ? meta.index : itemIndex,
       });
     },
     [navigation, indexToCompliment]

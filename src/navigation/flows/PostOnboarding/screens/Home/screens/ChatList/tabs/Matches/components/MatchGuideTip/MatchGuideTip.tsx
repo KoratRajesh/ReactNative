@@ -1,0 +1,218 @@
+import { useMemo } from 'react';
+import { Pressable, View } from 'react-native';
+import FastImage from 'react-native-fast-image';
+import Animated, {
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
+
+import { ArrowIcon, Show, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
+import {
+  useReactedMatchesCache,
+  useSchmoozedYouMatches,
+  useFetchInitData,
+  useUserDetailsQuery,
+} from '@hooks';
+
+import { ProfileProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components/Avatar';
+
+import styles from './styles';
+import { Props, RandomMatchTip } from './types';
+import AnimatedLottieView from 'lottie-react-native';
+
+const MatchGuideTip = ({
+  navigateToMatchGuide,
+  navigateToProfileEdit,
+  navigateToSchmoozedYou,
+}: Props) => {
+  const { data: schmoozedYouMatches } = useSchmoozedYouMatches();
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+  const { data: pendingMatches } = useReactedMatchesCache({
+    select: (data) => data.pendingMatches,
+  });
+  const { data: profileCompletionPercentage } = useUserDetailsQuery({
+    select: (data) => data.profileCompletionPercentage,
+  });
+
+  const schmoozeReactsCount = useMemo(() => {
+    if (!pendingMatches) return 0;
+    return [...pendingMatches].filter((item) => item.reaction === 'schmooze')
+      .length;
+  }, [pendingMatches]);
+
+  const matchesNotReacted = useMemo(() => {
+    if (!schmoozedYouMatches) return 0;
+    return schmoozedYouMatches.pages.flatMap((page) => page.schmoozedYouMatches)
+      .length;
+  }, [schmoozedYouMatches]);
+
+  const randomViewsToRender: RandomMatchTip = useMemo(() => {
+    const views = {
+      matchGuide: <MatchGuide navigateToMatchGuide={navigateToMatchGuide} />,
+      profileEditTip: (
+        <ProfileEditTip navigateToProfileEdit={navigateToProfileEdit} />
+      ),
+      schmoozedPeopleAlready: (
+        <SchmoozedPeopleAlready count={schmoozeReactsCount} />
+      ),
+    };
+
+    return views;
+  }, [navigateToMatchGuide, navigateToProfileEdit, schmoozeReactsCount]);
+
+  const elementToRender = useMemo(() => {
+    switch (schmoozeReactsCount) {
+      case 0:
+        return <MatchGuide navigateToMatchGuide={navigateToMatchGuide} />;
+      case 1:
+        return <SchmoozedPeopleAlready count={1} />;
+      default: {
+        const keys = Object.keys(randomViewsToRender);
+        const keysToInclude =
+          profileCompletionPercentage && profileCompletionPercentage < 100
+            ? keys
+            : keys.filter((key) => key !== 'profileEditTip');
+        const randomKey =
+          keysToInclude[Math.floor(Math.random() * keysToInclude.length)];
+        const randomElement: JSX.Element = randomViewsToRender[randomKey];
+        return randomElement;
+      }
+    }
+  }, [
+    navigateToMatchGuide,
+    profileCompletionPercentage,
+    randomViewsToRender,
+    schmoozeReactsCount,
+  ]);
+
+  const showTip = useMemo(() => {
+    return matchesNotReacted > 0 || userAppConfig?.firstChatroomId === 'NA';
+  }, [matchesNotReacted, userAppConfig?.firstChatroomId]);
+
+  return (
+    <Show when={showTip}>
+      <View style={styles.wrapper}>
+        {matchesNotReacted > 0 ? (
+          <SchmoozedYouNudge navigateToSchmoozedYou={navigateToSchmoozedYou} />
+        ) : (
+          elementToRender
+        )}
+      </View>
+    </Show>
+  );
+};
+
+export default MatchGuideTip;
+
+const MatchGuide = ({
+  navigateToMatchGuide,
+}: {
+  navigateToMatchGuide: () => void;
+}) => {
+  return (
+    <Pressable style={styles.guideWrapper} onPress={navigateToMatchGuide}>
+      <StyledText>❤️</StyledText>
+      <StyledText variant="b2-m">How do you match on Schmooze?</StyledText>
+      <ArrowIcon color={colors.blueTypo} />
+    </Pressable>
+  );
+};
+
+const ProfileEditTip = ({
+  navigateToProfileEdit,
+}: {
+  navigateToProfileEdit: () => void;
+}) => {
+  const { data: userData } = useUserDetailsQuery();
+
+  const collapseProgress = useSharedValue(0);
+
+  const imageWrapperStyle = useAnimatedStyle(() => {
+    return {
+      padding: interpolate(
+        collapseProgress.value,
+        [0, 1],
+        [dimensions[1.5], dimensions[0.5]]
+      ),
+      width: interpolate(
+        collapseProgress.value,
+        [0, 1],
+        [dimensions[10], dimensions[10]]
+      ),
+    };
+  });
+
+  return (
+    <Pressable style={styles.profileTipWrapper} onPress={navigateToProfileEdit}>
+      <Animated.View style={[styles.imageWrapper, imageWrapperStyle]}>
+        <ProfileProgressRing />
+        <FastImage
+          style={styles.image}
+          source={{
+            uri:
+              (userData && userData.userMedia.length > 0
+                ? userData.userMedia[0].photoUrl
+                : '') ?? '',
+          }}
+        />
+      </Animated.View>
+      <StyledText style={{ flex: 1 }} variant="b2-m">
+        Completed & verified profiles get up to 2x more likes
+      </StyledText>
+    </Pressable>
+  );
+};
+
+const SchmoozedYouNudge = ({
+  navigateToSchmoozedYou,
+}: {
+  navigateToSchmoozedYou: () => void;
+}) => {
+  return (
+    <Pressable
+      style={styles.profileTipWrapper}
+      onPress={navigateToSchmoozedYou}
+    >
+      <View style={{ aspectRatio: 1, height: 40 }}>
+        <AnimatedLottieView
+          autoPlay
+          loop
+          resizeMode="cover"
+          source={require('@lottie/common/like-tab-highlight.json')}
+          style={{ flex: 1 }}
+        />
+      </View>
+      <StyledText style={{ flex: 1 }} variant="b2-m">
+        {`Check your likes tab. Schmooze ‘em back and DM them here ;)`}
+      </StyledText>
+    </Pressable>
+  );
+};
+
+const SchmoozedPeopleAlready = ({ count }: { count: number }) => {
+  const randomText: string = useMemo(() => {
+    const swipeMemes =
+      'Swipe memes regularly & schmooze more people to get a match faster!';
+    const schmoozedPeople =
+      "You've schmoozed some people. It's a match if they schmooze you back!";
+    return Math.random() > 0.5 ? swipeMemes : schmoozedPeople;
+  }, []);
+  return (
+    <View style={{ padding: 12, overflow: 'hidden' }}>
+      <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+        {count > 1
+          ? randomText
+          : `You’ve Schmoozed someone. It’s a match if they Schmooze you back!`}
+      </StyledText>
+      <FastImage
+        resizeMode="contain"
+        source={require('@images/schmoozed-you-matches-screen/bulb-with-sparkles.webp')}
+        style={styles.bulb}
+      />
+    </View>
+  );
+};

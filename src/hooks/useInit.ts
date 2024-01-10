@@ -9,7 +9,6 @@ import { GiphySDK } from '@giphy/react-native-sdk';
 import { Audio } from 'expo-av';
 
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
-// import UxCam from 'react-native-ux-cam';
 
 import { useAuth } from './auth';
 
@@ -25,6 +24,7 @@ import {
   useWelcomeApiMutation,
   useWelcomeApiQuery,
 } from './metaData';
+
 import { useFetchAvailableItems, useFetchProducts } from './products';
 import { type InterventionQueryData } from './useInterventionData';
 
@@ -49,6 +49,7 @@ const useInit = () => {
   const authToken = useAuth((auth) => auth.token);
 
   const { mutate } = useWelcomeApiMutation({});
+
   const { mutate: appOpenMutate } = useAppOpenAttributionMutation({});
   useFetchProducts();
   useFetchAvailableItems();

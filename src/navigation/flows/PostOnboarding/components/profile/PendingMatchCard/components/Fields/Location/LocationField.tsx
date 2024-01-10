@@ -1,16 +1,17 @@
-import { Divider, LocationIcon, Show, StyledText } from '@components';
+import { Divider, Show, StyledText } from '@components';
 import { View } from 'react-native';
 import { styles } from './styles';
 import type { Props } from './types';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import FastImage from 'react-native-fast-image';
 
-const ICON_FILL_COLOR = '#C8E6F9';
 const assetMap = {
   blue: {
     hometown: require('@images/user-profile-edit-screen/hometown.webp'),
+    location: require('@images/match-recommendation-screen/location-blue.webp'),
   },
   green: {
+    location: require('@images/match-recommendation-screen/location-green.webp'),
     hometown: require('@images/match-recommendation-screen/hometown-green.webp'),
   },
 };
@@ -44,9 +45,9 @@ const LocationField = ({ location, variant, hometown }: Props) => {
       </Show>
       <Show when={!!location}>
         <View style={styles.profession}>
-          <LocationIcon
-            color={variant === 'blue' ? colors.steelBlue : colors.forestGreen}
-            fillColor={variant === 'blue' ? ICON_FILL_COLOR : colors.white}
+          <FastImage
+            source={assetMap[variant]['location']}
+            style={{ height: dimensions[5], aspectRatio: 1 }}
           />
           <View style={styles.professionTextWrapper}>
             <StyledText style={styles.professionTitle} variant="b1-m">

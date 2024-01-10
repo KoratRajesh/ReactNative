@@ -16,14 +16,16 @@ const styles = StyleSheet.create({
   quoteImage: {
     height: dimensions[6],
     position: 'absolute',
-    right: dimensions[7],
+    right: dimensions[4],
     top: -dimensions[2.5],
     width: dimensions[8],
     zIndex: 2,
   },
   wrapper: {
+    flex: 1,
     gap: dimensions[3],
     paddingHorizontal: dimensions[5],
+    paddingTop: 20,
   },
 });
 

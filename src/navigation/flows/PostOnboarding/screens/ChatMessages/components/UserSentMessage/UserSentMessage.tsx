@@ -23,6 +23,7 @@ const UserSentMessage = forwardRef<View, Props>(
       onRetry,
       onClickAppAction,
       onGenerateLinkPreview,
+      matchProfilePhoto,
     },
     ref
   ) => {
@@ -88,6 +89,7 @@ const UserSentMessage = forwardRef<View, Props>(
       <Pressable ref={ref} onPress={navigateToMediaScreen}>
         <Bubble isSentBySelf={message.senderId === selfUserId}>
           <BubbleContent
+            matchProfilePhoto={matchProfilePhoto}
             message={message}
             otherUserName={otherUserName}
             selfId={selfUserId}
@@ -101,8 +103,7 @@ const UserSentMessage = forwardRef<View, Props>(
                   ? TIME_COLOR
                   : colors.philippineGray,
               marginTop: 4,
-              alignSelf:
-                message.senderId !== selfUserId ? 'flex-start' : 'flex-end',
+              alignSelf: 'flex-end',
             }}
           >
             {time}

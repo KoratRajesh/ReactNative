@@ -36,10 +36,12 @@ const reactToMatch = async ({
   matchId,
   status,
   userActions,
+  screenType,
 }: ReactToMatchAPIPayload) => {
   const payload: ReactToMatchAPIRawPayload = transformMatchReactionData({
     status: status,
     userActions: userActions,
+    screenType: screenType,
   });
   const { success, data } = await fetcher<ReactToMatchAPIResponse>(
     `${PATH_PREFIX}/${matchId}/action`,

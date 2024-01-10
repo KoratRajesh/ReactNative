@@ -38,6 +38,7 @@ const ProfilePicTile = ({
   compliment,
   isSuperLiked,
   variant,
+  onPressPhoto,
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -47,6 +48,13 @@ const ProfilePicTile = ({
   const gradientBorderStyles = {
     borderBottomLeftRadius: dimensions[5],
     borderBottomRightRadius: dimensions[5],
+  };
+  const onPress = () => {
+    if (onPressPhoto) {
+      onPressPhoto();
+    } else {
+      setIsModalVisible(true);
+    }
   };
 
   return (
@@ -62,7 +70,7 @@ const ProfilePicTile = ({
         </Show>
         <Pressable
           style={{ borderRadius: 20, overflow: 'hidden' }}
-          onPress={() => setIsModalVisible(true)}
+          onPress={onPress}
         >
           <Blurhash
             blurhash={mediaDetails.blurHash}
@@ -103,12 +111,15 @@ const ProfilePicTile = ({
       <Show when={variant == 'green'}>
         <ComplimentSection
           borderRadius={dimensions[5]}
+          meta={{ index: 0 }}
           section="PHOTO_DUMP"
           variant={variant}
         />
       </Show>
       <Show when={!!compliment}>
-        <ComplimentCard compliment={compliment!} />
+        <View style={{ bottom: 20 }}>
+          <ComplimentCard compliment={compliment!} />
+        </View>
       </Show>
       <Show when={isModalVisible}>
         <AnimatedModal

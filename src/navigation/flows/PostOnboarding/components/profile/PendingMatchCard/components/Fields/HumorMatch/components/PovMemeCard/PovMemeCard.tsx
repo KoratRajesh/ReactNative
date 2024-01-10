@@ -8,6 +8,7 @@ import FastImage from 'react-native-fast-image';
 
 import type { IPovCardDetails } from '@api/v3/matches/types';
 import {
+  ColoredText,
   FullScreenIcon,
   IconButton,
   Show,
@@ -202,7 +203,7 @@ export const CommonInsightsFooter = ({
             source={{ uri: matchProfilePhoto }}
             style={styles.profilePicture}
           />
-          <HighlightedText
+          <ColoredText
             highLightWords={wordsToHighlightInPov}
             text={cardDetails.commonInsights?.prompt ?? ''}
           />
@@ -223,38 +224,3 @@ const HeaderTooltip = ({ header }: { header: string }) => (
     </StyledText>
   </View>
 );
-
-const HighlightedText = ({
-  text,
-  highLightWords,
-}: {
-  text: string;
-  highLightWords: string[];
-}) => {
-  const words = text.split(' ');
-  return (
-    <View
-      style={{
-        flexDirection: 'row',
-        flex: 1,
-        flexWrap: 'wrap',
-        justifyContent: 'center',
-      }}
-    >
-      {words.map((word, index) => (
-        <StyledText
-          key={index}
-          variant="b2-m"
-          style={{
-            color: highLightWords.includes(word)
-              ? colors.tidalGreen
-              : colors.white,
-            textAlign: 'center',
-          }}
-        >
-          {word}{' '}
-        </StyledText>
-      ))}
-    </View>
-  );
-};

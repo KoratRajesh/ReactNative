@@ -31,6 +31,8 @@ import {
   FAQScreen,
   RelateScreen,
   DeleteScreen,
+  ChatMatchGuideScreen,
+  SchmoozeGuideScreen,
 } from './screens';
 
 import { ToastProvider, useDatabase, useQueryClient } from '@providers';
@@ -815,6 +817,13 @@ const PostOnboardingFlow = () => {
                 }
               }
             } else if (interventionData.subtype === 'MATCH') {
+              if (config && config.firstChatroomId === 'NA') {
+                initMutate({
+                  firstChatroomId:
+                    interventionData.modal_meta.other_meta?.chatroom_id ?? '',
+                });
+              }
+
               const chatroom = await getChatroomFromDB({
                 database,
                 chatroomId:
@@ -1308,6 +1317,10 @@ const PostOnboardingFlow = () => {
             component={MatchSuccessScreen}
             name="MatchSuccess"
           />
+          <PostOnboardingFlowStack.Screen
+            component={ChatMatchGuideScreen}
+            name="ChatMatchGuide"
+          />
 
           <PostOnboardingFlowStack.Screen
             component={MatchSuggestionScreen}
@@ -1352,6 +1365,10 @@ const PostOnboardingFlow = () => {
               animationDuration: 300,
               gestureEnabled: false,
             }}
+          />
+          <PostOnboardingFlowStack.Screen
+            component={SchmoozeGuideScreen}
+            name="SchmoozeGuide"
           />
           <PostOnboardingFlowStack.Screen
             component={OtherTGLocationsScreen}
@@ -1491,6 +1508,7 @@ const PostOnboardingFlow = () => {
         visible={showSchmoozedYouIntroduction}
       >
         <SchmoozedYouIntroduction
+          onClose={() => setShowSchmoozedYouIntroduction(false)}
           onPressSchmoozeTab={() => {
             AnalyticsManager.logEvent({
               eventType: EventEnum.SchmoozedYouTooltip,

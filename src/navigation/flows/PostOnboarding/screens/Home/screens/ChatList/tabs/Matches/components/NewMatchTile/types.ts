@@ -2,7 +2,7 @@ export interface Props {
   createdAt: number;
   profilePicUrl: string;
   name: string;
-  onPress: () => void;
+  onPress?: () => void;
 }
 
 export interface RingProps {

@@ -19,10 +19,14 @@ import type { NameAgeLabelProps, Props } from './types';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-const LARGE_AVATAR_SIZE = dimensions[32];
 const SMALL_AVATAR_SIZE = dimensions[8];
 
-const Avatar = ({ collapseProgress, onPress }: Props) => {
+const Avatar = ({
+  collapseProgress,
+  onPress,
+  avatarSize = dimensions[32],
+  editIconSize = dimensions[6],
+}: Props) => {
   const { data } = useUserDetailsQuery();
   const age = data ? getAge(data.dob) : 0;
 
@@ -36,7 +40,7 @@ const Avatar = ({ collapseProgress, onPress }: Props) => {
       width: interpolate(
         collapseProgress.value,
         [0, 1],
-        [LARGE_AVATAR_SIZE, SMALL_AVATAR_SIZE]
+        [avatarSize, SMALL_AVATAR_SIZE]
       ),
     };
   });
@@ -64,18 +68,12 @@ const Avatar = ({ collapseProgress, onPress }: Props) => {
                   : '') ?? '',
             }}
           />
-          <View
-            style={{
-              position: 'absolute',
-              right: 6,
-              top: 12,
-            }}
-          >
+          <View style={styles.editIconWrapper}>
             <FastImage
               source={require('@images/user-profile-edit-screen/edit-fab.webp')}
               style={{
-                height: 24,
-                width: 24,
+                height: editIconSize,
+                aspectRatio: 1,
               }}
             />
           </View>

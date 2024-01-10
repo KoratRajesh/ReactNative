@@ -3,7 +3,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 import { colors, dimensions } from '@foundation';
-// import { PlusIcon, Show, StyledText } from '@components';
 
 import styles from './styles';
 
@@ -42,7 +41,7 @@ const AvatarRow = ({
         isInteraction={false}
         location={SHIMMER_LOCATION}
         shimmerColors={SHIMMER_COLORS}
-        style={[styles.circle, getNthCircleStyle(index)]}
+        style={[styles.circle, getNthCircleStyle(index + 1)]}
         visible={!hasPlaceholder}
       >
         <View style={styles.innerCircle}>

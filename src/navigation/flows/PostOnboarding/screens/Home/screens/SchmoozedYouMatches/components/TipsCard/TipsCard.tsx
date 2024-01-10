@@ -1,74 +1,68 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { BaseButton, Show, StyledText } from '@components';
-import { useUnfilledSections } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/hooks';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { useCallback, useState } from 'react';
-import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
+import { useNavigation } from '@react-navigation/native';
+import Animated, {
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
+
+import { Show, StyledText } from '@components';
+import { useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+
+import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import styles from './styles';
-const texts = {
-  PROMPT: `Write a bit about yourself. A catchy prompt can spark great conversations!`,
-  SHOWS:
-    'Schmoozers really hit it off talking about the shows they like. Add yours too!',
-  MUSIC:
-    'Schmoozers really hit it off talking about the music they like. Add yours too!',
-};
+import { ProfileProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components/Avatar';
+import { dimensions } from '@foundation';
 
 const TipsCard = () => {
-  const [isProfileUpdateTip, setIsProfileUpdateTip] = useState(
-    Math.random() > 0.5
-  );
-  useFocusEffect(
-    useCallback(() => {
-      setIsProfileUpdateTip(Math.random() > 0.5);
-    }, [])
-  );
-
-  const { list } = useUnfilledSections();
-  const getRandomText = (options) => {
-    // Shuffle the array to make the selection random
-    const shuffledOptions = options.sort(() => Math.random() - 0.5);
-
-    // Pick the first item from the shuffled array
-    const selectedOption = shuffledOptions[0];
-
-    // Return the corresponding text
-    return texts[selectedOption];
-  };
-  const randomText = getRandomText(list);
-
-  const cardLabel = isProfileUpdateTip
-    ? randomText
-    : 'You can tune the memes based on your preference';
-  const buttonLabel = isProfileUpdateTip
-    ? 'Update profile'
-    : 'Update meme preference';
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      profileCompletionPercentage: data.profileCompletionPercentage,
+      userMedia: data.userMedia,
+    }),
+  });
 
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
   const openProfileEditOrMemeVibe = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.SchmoozedYouScreen,
-      eventName: isProfileUpdateTip
-        ? 'Update profile'
-        : 'Update meme preference',
+      eventName: 'Update profile',
     });
-    if (isProfileUpdateTip) {
-      navigation.navigate('UserProfile', {
-        screen: 'UserProfileEdit',
-        params: { incognitoStatus: false },
-      });
-    } else {
-      navigation.navigate('MemePreferences', {});
-    }
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileEdit',
+      params: { incognitoStatus: false },
+    });
   };
+  const collapseProgress = useSharedValue(0);
+
+  const imageWrapperStyle = useAnimatedStyle(() => {
+    return {
+      padding: interpolate(
+        collapseProgress.value,
+        [0, 1],
+        [dimensions[1.5], dimensions[0.5]]
+      ),
+      width: interpolate(
+        collapseProgress.value,
+        [0, 1],
+        [dimensions[23], dimensions[8]]
+      ),
+    };
+  });
+
+  const isProfileComplete = userData?.profileCompletionPercentage === 100;
+  const cardLabel = isProfileComplete
+    ? `Swipe memes regularly and increase your chances of getting likes & matches!`
+    : 'Completed & verified profiles get up to 2x more likes. Don’t miss out!';
 
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
         <FastImage
           source={require('@images/schmoozed-you-matches-screen/Tips.webp')}
-          style={{ height: 20, aspectRatio: 1 }}
+          style={styles.tipsLogo}
         />
         <StyledText style={styles.cardHeaderText} variant="b2-m">
           Tips & tricks
@@ -77,7 +71,7 @@ const TipsCard = () => {
       <View style={styles.cardContentWrapper}>
         <View style={styles.cardContent}>
           <Show
-            when={isProfileUpdateTip}
+            when={!isProfileComplete}
             fallback={
               <FastImage
                 source={require('@images/schmoozed-you-matches-screen/memesFrog.webp')}
@@ -85,22 +79,39 @@ const TipsCard = () => {
               />
             }
           >
-            <FastImage
-              source={require('@images/schmoozed-you-matches-screen/profile-edit.webp')}
-              style={styles.editProfileImage}
-            />
+            <Pressable
+              style={{ marginBottom: 10 }}
+              onPress={openProfileEditOrMemeVibe}
+            >
+              <Animated.View style={[styles.imageWrapper, imageWrapperStyle]}>
+                <ProfileProgressRing />
+                <FastImage
+                  style={styles.image}
+                  source={{
+                    uri:
+                      (userData && userData.userMedia.length > 0
+                        ? userData.userMedia[0].photoUrl
+                        : '') ?? '',
+                  }}
+                />
+                <View style={styles.editIconWrapper}>
+                  <FastImage
+                    source={require('@images/user-profile-edit-screen/edit-fab.webp')}
+                    style={{
+                      height: dimensions[5],
+                      aspectRatio: 1,
+                    }}
+                  />
+                </View>
+              </Animated.View>
+              <View style={styles.chipWrapper}>
+                <StyledText variant="b2-m">{`Update Profile (${userData?.profileCompletionPercentage}%)`}</StyledText>
+              </View>
+            </Pressable>
           </Show>
           <StyledText style={styles.cardDescription} variant="b2-m">
             {cardLabel}
           </StyledText>
-        </View>
-
-        <View>
-          <BaseButton
-            label={buttonLabel}
-            size="sm"
-            onPress={openProfileEditOrMemeVibe}
-          />
         </View>
       </View>
     </View>

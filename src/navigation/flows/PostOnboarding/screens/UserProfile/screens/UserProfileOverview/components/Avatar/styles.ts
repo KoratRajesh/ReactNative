@@ -10,6 +10,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     position: 'relative',
   },
+  editIconWrapper: {
+    position: 'absolute',
+    right: 6,
+    top: 12,
+  },
   image: {
     aspectRatio: 1 / 1,
     borderRadius: borderRadii.full,

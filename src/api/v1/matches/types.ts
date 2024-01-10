@@ -34,6 +34,7 @@ interface BaseAPIResponse {
 
 interface ReactToMatchData {
   status: MatchReaction;
+  screenType: 'SCHMOOZED_YOU' | 'PENDING_MATCH';
   userActions?: {
     compliments?: Compliment[];
     isSuperliked?: boolean;
@@ -42,6 +43,7 @@ interface ReactToMatchData {
 
 interface ReactToMatchAPIPayload extends BaseAPIPayload, ReactToMatchData {
   matchId: number;
+  screenType: 'SCHMOOZED_YOU' | 'PENDING_MATCH';
 }
 
 interface ReactToMatchAPIRawPayload {
@@ -50,6 +52,7 @@ interface ReactToMatchAPIRawPayload {
     compliments?: ComplimentRaw[];
     is_superliked?: boolean;
   };
+  screen_type: 'SCHMOOZED_YOU' | 'PENDING_MATCH';
 }
 
 type ReactToMatchAPIResponse = {

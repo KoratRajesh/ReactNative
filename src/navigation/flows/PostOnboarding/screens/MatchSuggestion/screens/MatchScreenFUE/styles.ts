@@ -13,6 +13,13 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[3],
     width: '100%',
   },
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[4],
+    marginBottom: 12,
+    paddingHorizontal: dimensions[5],
+  },
   leftIcon: { transform: [{ rotate: '180deg' }] },
   metaText: {
     color: colors.onyx,

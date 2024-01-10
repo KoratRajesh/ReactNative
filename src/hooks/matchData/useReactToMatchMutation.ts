@@ -9,7 +9,7 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { useQueryClient } from '@providers';
-import { InitData } from '@types';
+import { InitData, UserAppConfig } from '@types';
 import { AnalyticsManager } from '@managers';
 
 import { SchmoozedYouQueryData } from './useSchmoozedYouMatches';
@@ -19,11 +19,11 @@ type InfiniteQueryData = {
   pages: SchmoozedYouQueryData[];
   pageParams: unknown[];
 };
-type MemeDeleteApi = typeof reactToMatch;
-type ApiParams = Parameters<MemeDeleteApi>[0];
-type ApiReturnType = ReturnType<MemeDeleteApi>;
+type ReactToMatchApi = typeof reactToMatch;
+type ApiParams = Parameters<ReactToMatchApi>[0];
+type ApiReturnType = ReturnType<ReactToMatchApi>;
 
-type MutationArgs = Omit<ApiParams, 'authToken'> & {
+type MutationArgs = Omit<ApiParams, 'authToken' | 'screenType'> & {
   type: 'schmoozedYou' | 'pendingMatch';
 };
 type FetchItemsApiResponse = Awaited<ReturnType<typeof fetchAvailableItems>>;
@@ -38,6 +38,10 @@ const useReactToMatchMutation = ({
   onMutate,
   ...options
 }: Options) => {
+  const { mutate: initMutation } = useInitDataMutation();
+  const { data: userConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
   const updatePendingMatches = (matchId: number) => {
     const oldData = queryClient.getQueryData<PendingMatchQueryData>(
       QueryKeyGenerator.PendingMatches()
@@ -83,13 +87,14 @@ const useReactToMatchMutation = ({
   const { data: config } = useFetchInitData();
   const { data: user } = useUserDetailsQuery();
   const mutation = useMutation({
-    mutationFn: async ({ abortSignal, matchId, status, userActions }) => {
+    mutationFn: async ({ abortSignal, matchId, status, userActions, type }) => {
       return await reactToMatch({
         authToken,
         abortSignal,
         matchId,
         status,
         userActions,
+        screenType: type === 'schmoozedYou' ? 'SCHMOOZED_YOU' : 'PENDING_MATCH',
       });
     },
 
@@ -104,21 +109,25 @@ const useReactToMatchMutation = ({
           (prev: ReactedMatchesCacheQueryData) => {
             if (!prev) {
               return {
-                pendingMatchList: new Set([variables.matchId]),
+                pendingMatches: new Set([
+                  { matchId: variables.matchId, reaction: variables.status },
+                ]),
               };
             }
-            if (prev.pendingMatchList) {
+            if (prev.pendingMatches) {
               return {
                 ...prev,
-                pendingMatchList: new Set([
-                  ...prev.pendingMatchList,
-                  variables.matchId,
+                pendingMatches: new Set([
+                  ...prev.pendingMatches,
+                  { matchId: variables.matchId, reaction: variables.status },
                 ]),
               };
             } else {
               return {
                 ...prev,
-                pendingMatchList: [variables.matchId],
+                pendingMatches: new Set([
+                  { matchId: variables.matchId, reaction: variables.status },
+                ]),
               };
             }
           }
@@ -130,7 +139,9 @@ const useReactToMatchMutation = ({
           (prev: ReactedMatchesCacheQueryData) => {
             if (!prev) {
               return {
-                schmoozedYouMatches: new Set([variables.matchId]),
+                schmoozedYouMatches: new Set([
+                  { matchId: variables.matchId, reaction: variables.status },
+                ]),
               };
             }
             if (prev.schmoozedYouMatches) {
@@ -138,18 +149,44 @@ const useReactToMatchMutation = ({
                 ...prev,
                 schmoozedYouMatches: new Set([
                   ...prev.schmoozedYouMatches,
-                  variables.matchId,
+                  { matchId: variables.matchId, reaction: variables.status },
                 ]),
               };
             } else {
               return {
                 ...prev,
-                schmoozedYouMatches: new Set([variables.matchId]),
+                schmoozedYouMatches: new Set([
+                  { matchId: variables.matchId, reaction: variables.status },
+                ]),
               };
             }
           }
         );
+
+        // Filter the reacted match from the schmoozed you list
         updateSchmoozedYouData(variables.matchId);
+
+        // Store the first schmoozed you match id in the user config
+        if (
+          !userConfig?.firstSchmoozedYou.matchId &&
+          variables.type === 'schmoozedYou'
+        ) {
+          queryClient.setQueryData(
+            QueryKeyGenerator.InitData(),
+            (prevData: InitData) => {
+              return {
+                ...prevData,
+                userAppConfig: {
+                  ...prevData.userAppConfig,
+                  firstSchmoozedYou: {
+                    matchId: variables.matchId,
+                    reaction: variables.status,
+                  },
+                },
+              };
+            }
+          );
+        }
       }
     },
     onError(error, variables, context) {
@@ -168,6 +205,51 @@ const useReactToMatchMutation = ({
       queryClient.setQueryData(QueryKeyGenerator.AvailableItems(), () => {
         return data;
       });
+      const localUserAppConfig: Nullable<Nullable<Partial<UserAppConfig>>> = {};
+      if (
+        !userConfig?.firstSchmoozedYou.matchId &&
+        payload.type === 'schmoozedYou'
+      ) {
+        localUserAppConfig['firstSchmoozedYou'] = {
+          matchId: payload.matchId,
+          reaction: payload.status,
+        };
+      }
+      const totalSchmoozedCount = config
+        ? config.userAppConfig.matchReactions.pendingMatches.filter(
+            (item) => item.reaction !== 'snooze'
+          ).length
+        : 0;
+
+      if (totalSchmoozedCount < 3 && config) {
+        if (payload.type === 'schmoozedYou') {
+          localUserAppConfig['matchReactions'] = {
+            ...config.userAppConfig.matchReactions,
+            schmoozedYouMatches: [
+              ...config.userAppConfig.matchReactions.schmoozedYouMatches,
+              { matchId: payload.matchId, reaction: payload.status },
+            ],
+          };
+        } else if (payload.type === 'pendingMatch') {
+          localUserAppConfig['matchReactions'] = {
+            ...config.userAppConfig.matchReactions,
+            pendingMatches: [
+              ...config.userAppConfig.matchReactions.pendingMatches,
+              { matchId: payload.matchId, reaction: payload.status },
+            ],
+          };
+        }
+      }
+
+      if (
+        config &&
+        config.userAppConfig.firstChatroomId === 'NA' &&
+        payload.type === 'schmoozedYou'
+      ) {
+        localUserAppConfig['firstChatroomId'] = payload.matchId.toString();
+      }
+
+      initMutation(localUserAppConfig);
       if (onSuccess) {
         onSuccess(data, payload, context);
       }
