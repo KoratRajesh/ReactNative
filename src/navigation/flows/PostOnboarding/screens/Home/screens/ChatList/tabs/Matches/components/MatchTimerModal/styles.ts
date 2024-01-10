@@ -11,6 +11,8 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     backgroundColor: colors.white,
     borderRadius: 12,
+    flexDirection: 'row',
+    gap: 12,
     paddingHorizontal: 20,
     paddingVertical: 12,
     width: '100%',

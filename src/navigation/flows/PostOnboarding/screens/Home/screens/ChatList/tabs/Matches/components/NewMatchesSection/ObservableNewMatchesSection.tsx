@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useReducer, useRef, useState } from 'react';
-import { Modal, ScrollView, View } from 'react-native';
+import { Modal, Platform, ScrollView, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 
 import { Show, StyledText } from '@components';
@@ -142,7 +142,10 @@ const ChatListObserver = withObservables(
       setTimeout(() => {
         if (listViewRef.current) {
           listViewRef.current.measure((_, __, ___, ____, pageX, pageY) => {
-            setListCoordinates({ pageX, pageY });
+            setListCoordinates({
+              pageX,
+              pageY: Platform.OS === 'ios' ? pageY : pageY - 50,
+            });
           });
         }
       }, 200);
@@ -162,8 +165,10 @@ const ChatListObserver = withObservables(
         userAppConfig &&
         !userAppConfig?.firstTimeNewMatchModalShown
       ) {
-        setIsModalVisible(true);
-        firstTimeRef.current = false;
+        setTimeout(() => {
+          setIsModalVisible(true);
+          firstTimeRef.current = false;
+        }, 1000);
       }
     }, [sortedList, userAppConfig]);
 
@@ -202,7 +207,11 @@ const ChatListObserver = withObservables(
                   <EmptyNewMatchTile />
                 </>
               </Show>
-              <View ref={listViewRef} style={{ flexDirection: 'row', gap: 12 }}>
+              <View
+                ref={listViewRef}
+                collapsable={false}
+                style={{ flexDirection: 'row', gap: 12 }}
+              >
                 {renderedTiles}
               </View>
             </ScrollView>

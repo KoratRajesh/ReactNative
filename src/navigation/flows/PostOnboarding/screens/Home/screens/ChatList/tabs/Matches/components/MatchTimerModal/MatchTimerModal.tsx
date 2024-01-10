@@ -9,6 +9,7 @@ import styles from './styles';
 import { Props } from './types';
 
 const MatchTimerModal = ({ onClose, children, listCoordinates }: Props) => {
+  console.log('listCoordinates', listCoordinates);
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
