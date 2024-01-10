@@ -25,12 +25,16 @@ import { useNavigation } from '@react-navigation/native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { dimensions } from '@foundation';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/screens/SuggestionScreen/types';
+
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
 };
-const dummyHandlePress = (section) => console.log(section);
+
+const dummyHandlePress = (section, meta) => console.log(section, meta);
 export const ComplimentSectionContext =
-  createContext<(section: SectionType) => void>(dummyHandlePress);
+  createContext<(section: SectionType, meta?: { index: number }) => void>(
+    dummyHandlePress
+  );
 const CardContent = ({
   data,
   variant,
@@ -71,7 +75,7 @@ const CardContent = ({
   const { compliments, isSuperliked } = matchUserActions;
 
   const handleComplimentPress = useCallback(
-    (section: SectionType) => {
+    (section: SectionType, meta?: { index: number }) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Add compliments',
@@ -84,7 +88,7 @@ const CardContent = ({
 
       navigation.navigate('Compliment', {
         section,
-        index: itemIndex,
+        index: meta ? meta.index : itemIndex,
       });
     },
     [navigation, indexToCompliment]

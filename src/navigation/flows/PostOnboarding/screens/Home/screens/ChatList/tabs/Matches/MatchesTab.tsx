@@ -62,7 +62,9 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
     chatRoomType: 'empty',
   });
   const isOnlyOutreach = useMemo(() => {
-    if (empty && empty?.length > 0) return false;
+    if (empty && empty?.length > 0) {
+      return false;
+    }
     if (!nonEmpty) return false;
     for (let i = 0; i < nonEmpty.length; i++) {
       const element = nonEmpty[i];

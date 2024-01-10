@@ -18,10 +18,10 @@ export const textMap = {
   ARTISTS: 'playlist',
 };
 
-const ComplimentSection = ({ section, borderRadius, variant }: Props) => {
+const ComplimentSection = ({ section, borderRadius, variant, meta }: Props) => {
   const handleComplimentPress = useContext(ComplimentSectionContext);
   const onPressCompliment = () => {
-    handleComplimentPress(section);
+    handleComplimentPress(section, meta);
   };
 
   const wrapeprStyles: ViewStyle = {

@@ -95,13 +95,6 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       }
     },
     onSuccess: () => {
-      // The first chatroom ID of the user is stored for reference
-      if (config && config.userAppConfig.firstChatroomId === 'NA') {
-        initMutate({
-          firstChatroomId: localMatchData.matchDetails.chatroomId,
-        });
-      }
-
       if (matchList.length > 12 && matchList.length <= 16) {
         handleLoadMore();
       }

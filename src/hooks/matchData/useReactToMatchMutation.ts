@@ -220,6 +220,7 @@ const useReactToMatchMutation = ({
             (item) => item.reaction !== 'snooze'
           ).length
         : 0;
+
       if (totalSchmoozedCount < 3 && config) {
         if (payload.type === 'schmoozedYou') {
           localUserAppConfig['matchReactions'] = {
@@ -238,6 +239,14 @@ const useReactToMatchMutation = ({
             ],
           };
         }
+      }
+
+      if (
+        config &&
+        config.userAppConfig.firstChatroomId === 'NA' &&
+        payload.type === 'schmoozedYou'
+      ) {
+        localUserAppConfig['firstChatroomId'] = payload.matchId.toString();
       }
 
       initMutation(localUserAppConfig);

@@ -111,6 +111,7 @@ const ProfilePicTile = ({
       <Show when={variant == 'green'}>
         <ComplimentSection
           borderRadius={dimensions[5]}
+          meta={{ index: 0 }}
           section="PHOTO_DUMP"
           variant={variant}
         />
