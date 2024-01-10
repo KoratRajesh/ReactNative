@@ -47,8 +47,8 @@ const FirstMatchTip = () => {
             if (config) {
               mutate({
                 firstSchmoozedYou: {
-                  matchId: config?.firstSchmoozedYou.matchId,
-                  reaction: config?.firstSchmoozedYou.reaction,
+                  matchId: -1,
+                  reaction: 'cross',
                 },
               });
             }

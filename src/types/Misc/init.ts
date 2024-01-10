@@ -99,7 +99,10 @@ interface UserAppConfig {
   showSchmoozedYouIntroduction: boolean;
   matchFUEShown: boolean;
   checkedInstalledPlatform: boolean;
-  firstSchmoozedYou: { matchId: number; reaction: MatchReaction };
+  firstSchmoozedYou: {
+    matchId: number;
+    reaction: 'schmooze' | 'snooze' | 'cross' | 'superlike' | 'compliment';
+  };
   firstTimeComplimentModalShown: boolean;
   firstTimeNewMatchModalShown: boolean;
   firstChatroomId: string;

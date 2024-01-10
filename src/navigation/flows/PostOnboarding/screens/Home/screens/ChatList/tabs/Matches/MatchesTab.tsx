@@ -1,7 +1,7 @@
 import { Show, StyledText, BaseButton } from '@components';
 import FastImage from 'react-native-fast-image';
 import { useChatListQuery } from '@hooks';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
 import {
@@ -61,6 +61,17 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'empty',
   });
+  const isOnlyOutreach = useMemo(() => {
+    if (empty && empty?.length > 0) return false;
+    if (!nonEmpty) return false;
+    for (let i = 0; i < nonEmpty.length; i++) {
+      const element = nonEmpty[i];
+      if (element.type !== 'OUTREACH') {
+        return false;
+      }
+    }
+    return true;
+  }, [empty, nonEmpty]);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -79,6 +90,13 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
     >
+      <Show when={isOnlyOutreach}>
+        <MatchGuideTip
+          navigateToMatchGuide={navigateToMatchGuide}
+          navigateToProfileEdit={navigateToProfileEdit}
+          navigateToSchmoozedYou={navigateToSchmoozedYou}
+        />
+      </Show>
       <Show
         when={!(nonEmpty?.length === 0 && empty?.length === 0)}
         fallback={
@@ -88,13 +106,6 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
               gap: dimensions[3],
             }}
           >
-            <View style={{ marginBottom: dimensions[5] }}>
-              <MatchGuideTip
-                navigateToMatchGuide={navigateToMatchGuide}
-                navigateToProfileEdit={navigateToProfileEdit}
-                navigateToSchmoozedYou={navigateToSchmoozedYou}
-              />
-            </View>
             <StyledText variant="b2-b">Conversations</StyledText>
             <FastImage
               resizeMode="contain"

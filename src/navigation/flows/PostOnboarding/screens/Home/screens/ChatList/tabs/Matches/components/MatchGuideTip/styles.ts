@@ -13,7 +13,9 @@ const styles = StyleSheet.create({
   guideWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
+    flex: 1,
     gap: 8,
+    justifyContent: 'space-between',
     padding: 12,
   },
   image: {
