@@ -4,6 +4,7 @@ import { ReactToMatchAPIRawPayload, ReactToMatchData } from '../types';
 const transformData = (data: ReactToMatchData) => {
   const transformedData: ReactToMatchAPIRawPayload = {
     status: data.status === 'snooze' ? false : true,
+    screen_type: data.screenType,
     user_actions: {
       compliments: data.userActions?.compliments?.map((compliment) => {
         const povMemes: ComplimentPovRaw = {

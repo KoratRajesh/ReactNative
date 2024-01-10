@@ -19,11 +19,11 @@ type InfiniteQueryData = {
   pages: SchmoozedYouQueryData[];
   pageParams: unknown[];
 };
-type MemeDeleteApi = typeof reactToMatch;
-type ApiParams = Parameters<MemeDeleteApi>[0];
-type ApiReturnType = ReturnType<MemeDeleteApi>;
+type ReactToMatchApi = typeof reactToMatch;
+type ApiParams = Parameters<ReactToMatchApi>[0];
+type ApiReturnType = ReturnType<ReactToMatchApi>;
 
-type MutationArgs = Omit<ApiParams, 'authToken'> & {
+type MutationArgs = Omit<ApiParams, 'authToken' | 'screenType'> & {
   type: 'schmoozedYou' | 'pendingMatch';
 };
 type FetchItemsApiResponse = Awaited<ReturnType<typeof fetchAvailableItems>>;
@@ -87,13 +87,14 @@ const useReactToMatchMutation = ({
   const { data: config } = useFetchInitData();
   const { data: user } = useUserDetailsQuery();
   const mutation = useMutation({
-    mutationFn: async ({ abortSignal, matchId, status, userActions }) => {
+    mutationFn: async ({ abortSignal, matchId, status, userActions, type }) => {
       return await reactToMatch({
         authToken,
         abortSignal,
         matchId,
         status,
         userActions,
+        screenType: type === 'schmoozedYou' ? 'SCHMOOZED_YOU' : 'PENDING_MATCH',
       });
     },
 

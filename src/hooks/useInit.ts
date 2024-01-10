@@ -9,7 +9,6 @@ import { GiphySDK } from '@giphy/react-native-sdk';
 import { Audio } from 'expo-av';
 
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
-// import UxCam from 'react-native-ux-cam';
 
 import { useAuth } from './auth';
 
@@ -18,7 +17,7 @@ import { MetaInfoStorageKeys, primitiveStorage, StorageKeys } from '@storage';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { getDeviceKey, QueryKeyGenerator } from '@utils';
 
-import { queryClient, useQueryClient } from '@providers';
+import { useQueryClient } from '@providers';
 import { getInitData } from '@api';
 import {
   useAppOpenAttributionMutation,
@@ -26,11 +25,8 @@ import {
   useWelcomeApiQuery,
 } from './metaData';
 
-import useInitDataMutation from './useInitDataMutation';
-
 import { useFetchAvailableItems, useFetchProducts } from './products';
 import { type InterventionQueryData } from './useInterventionData';
-import { InitData } from '@types';
 
 // import { initialize } from 'react-native-embrace';
 
@@ -49,8 +45,6 @@ const useInit = () => {
   );
   const client = useQueryClient();
   const restoreData = useAuth((auth) => auth.restoreData);
-
-  const { mutate: initMutation } = useInitDataMutation();
 
   const authToken = useAuth((auth) => auth.token);
 
@@ -272,32 +266,6 @@ const useInit = () => {
     };
     return unsubscribeEverything;
   }, [client]);
-
-  useEffect(() => {
-    console.log('init mutation asndsfneoifdofdsfdsfdsfd');
-    console.log('init mutation asndsfneoifdofdsfdsfdsfd');
-    console.log('init mutation asndsfneoifdofdsfdsfdsfd');
-    const litener = AppState.addEventListener('change', (state) => {
-      if (state === 'inactive' || state === 'background') {
-        const initData = queryClient.getQueryData<InitData>(
-          QueryKeyGenerator.InitData()
-        );
-        if (!initData) return;
-        initMutation({
-          matchReactions: {
-            pendingMatches:
-              [...initData.userAppConfig.matchReactions.pendingMatches] ?? [],
-            schmoozedYouMatches:
-              [...initData.userAppConfig.matchReactions.schmoozedYouMatches] ??
-              [],
-          },
-        });
-      }
-    });
-    return () => {
-      litener.remove();
-    };
-  }, [initMutation]);
 
   return isCriticalInitCompleted;
 };
