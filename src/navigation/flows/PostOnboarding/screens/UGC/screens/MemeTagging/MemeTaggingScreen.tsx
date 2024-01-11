@@ -18,6 +18,7 @@ import {
   Footer,
   Header,
   MemeFailBottomSheet,
+  MemeSourceSection,
   MenuSheetContent,
   SelectableTags,
   TopMeme,
@@ -460,6 +461,8 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
               />
               <Divider />
               <CategoryTags />
+              <Divider />
+              <MemeSourceSection />
             </View>
           </ScrollView>
         </View>
