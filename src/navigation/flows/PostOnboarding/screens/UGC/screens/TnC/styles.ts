@@ -1,11 +1,13 @@
-import { dimensions, gridSystem } from '@foundation';
+import { colors, dimensions, gridSystem } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    // marginBottom: 32,
-    minHeight: dimensions[13],
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    backgroundColor: colors.babyBlue,
+    gap: 16,
+    paddingBottom: 32,
+    paddingHorizontal: 20,
+    paddingTop: 12,
   },
   flatlistContainer: {
     flex: 1,
@@ -15,6 +17,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-start',
     marginBottom: dimensions[3],
+    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
   },
   headerText: {
     textAlign: 'center',
@@ -28,10 +31,10 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 20,
     paddingBottom: 20,
+    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
   },
   wrapper: {
     flex: 1,
-    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
   },
 });
 

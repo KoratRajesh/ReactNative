@@ -27,9 +27,8 @@ const TnCScreen = ({ navigation }: Props) => {
   });
   const { data: user } = useFetchMemeOfficerData({});
 
-  const { top, bottom } = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
-  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -42,8 +41,9 @@ const TnCScreen = ({ navigation }: Props) => {
       maxFiles: 4,
       canUploadVideo: user?.ugcUser.permissions.uploads.video,
     });
+    if (!images) return;
 
-    navigation.navigate('MemeTagging', { images: images.slice(0, 4) });
+    navigation.navigate('MemeTagging', { images: images?.slice(0, 4) });
   };
 
   return (
@@ -71,9 +71,16 @@ const TnCScreen = ({ navigation }: Props) => {
               showsVerticalScrollIndicator={false}
             />
           </View>
-          <View style={buttonWrapperStyle}>
-            <BaseButton label="Accept & Continue" onPress={onProceed} />
-          </View>
+        </View>
+        <View style={styles.buttonWrapper}>
+          <StyledText
+            style={{ textAlign: 'center', color: colors.onyxBlue }}
+            variant="b2-m"
+          >
+            Every meme you upload will be moderated and before it is shown to
+            other users
+          </StyledText>
+          <BaseButton label="Ok, got it" onPress={onProceed} />
         </View>
       </View>
     </ScreenFrame>
