@@ -10,15 +10,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[5],
     position: 'relative',
   },
-  rainbow: {
-    aspectRatio: 375 / 449,
-    width: '100%',
-  },
-  rainbowWrapper: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   wrapper: {
     flex: 1,
     gap: dimensions[4],
