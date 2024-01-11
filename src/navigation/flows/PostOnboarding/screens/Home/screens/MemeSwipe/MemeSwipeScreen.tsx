@@ -50,6 +50,7 @@ import Toast from 'react-native-toast-message';
 import type { Props } from './types';
 import type { InitData, MemeSwipeableItem } from '@types';
 import {
+  ForceVerificationModal,
   // ForceVerificationModal,
   MemeOfficerCard,
 } from '@navigation/flows/PostOnboarding/components';
@@ -573,7 +574,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
           moreText={forceUpdate?.moreText ?? ''}
         />
       </BottomSheet>
-      {/* <Modal
+      <Modal
         transparent
         animationType="fade"
         visible={user?.shouldForceVerify ? isFocused : false}
@@ -591,7 +592,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             });
           }}
         />
-      </Modal> */}
+      </Modal>
       <Modal transparent animationType="fade" visible={isModalOpen}>
         <RejectedVerificationModal
           onClickEdit={() => {

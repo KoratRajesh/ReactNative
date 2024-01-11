@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { FlatList } from 'react-native-gesture-handler';
+// import { FlatList } from 'react-native-gesture-handler';
 
 import { Props } from './types';
 import { colors } from '@foundation';
@@ -43,14 +43,28 @@ const MoreSections = ({ moreSections, variant }: Props) => {
     );
   };
   return (
-    <FlatList
-      horizontal
-      contentContainerStyle={styles.wrapper}
-      data={sections}
-      renderItem={renderItem}
-      showsHorizontalScrollIndicator={false}
-    />
+    <View
+      style={{
+        flexWrap: 'wrap',
+        flex: 1,
+        flexDirection: 'row',
+        gap: 12,
+      }}
+    >
+      {sections.map((section) => {
+        return renderItem({ item: section });
+      })}
+    </View>
   );
+  // return (
+  //   <FlatList
+  //     horizontal
+  //     contentContainerStyle={styles.wrapper}
+  //     data={sections}
+  //     renderItem={renderItem}
+  //     showsHorizontalScrollIndicator={false}
+  //   />
+  // );
 };
 
 export default MoreSections;

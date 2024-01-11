@@ -10,7 +10,8 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[3],
     flexDirection: 'row',
     gap: dimensions[1],
-    padding: dimensions[3],
+    paddingHorizontal: dimensions[2],
+    paddingVertical: 10,
   },
   wrapper: {
     gap: dimensions[3],
