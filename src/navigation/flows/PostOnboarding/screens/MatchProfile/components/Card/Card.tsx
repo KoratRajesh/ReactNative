@@ -71,7 +71,6 @@ const CardContent = ({ userData }: Props) => {
   ): boolean => Object.values(obj).some((value) => value != null);
 
   const hasMoreSections = hasValueNotUndefined(moreSections);
-  console.log(moreSections);
   return isBFF ? (
     <View style={styles.wrapper}>
       <PaddedWrapper>
