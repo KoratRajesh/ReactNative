@@ -49,7 +49,10 @@ import Toast from 'react-native-toast-message';
 
 import type { Props } from './types';
 import type { InitData, MemeSwipeableItem } from '@types';
-import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
+import {
+  // ForceVerificationModal,
+  MemeOfficerCard,
+} from '@navigation/flows/PostOnboarding/components';
 
 import {
   ComingSoonModal,
@@ -575,14 +578,16 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         animationType="fade"
         visible={user?.shouldForceVerify ? isFocused : false}
       >
-        <PhotoRejectedModal
-          onClickEdit={() => {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.ForceVerifyProfilePrompt,
-              eventName: 'Edit Profile Button',
-            });
+        <ForceVerificationModal
+          navigateToProfileEdit={() => {
             navigation.navigate('UserProfile', {
               screen: 'UserProfileEdit',
+              params: {},
+            });
+          }}
+          navigateToVerification={() => {
+            navigation.navigate('ProfileVerification', {
+              screen: 'PoseVerificationInstructions',
             });
           }}
         />
