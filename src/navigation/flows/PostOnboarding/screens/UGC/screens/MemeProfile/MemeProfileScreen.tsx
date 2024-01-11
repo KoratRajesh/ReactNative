@@ -23,11 +23,11 @@ import {
   useFetchMemeOfficerData,
   useFetchUgcMemes,
   useRefreshByUser,
+  useUploadMemesFromGallery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { EngagementCard } from '@navigation/flows/PostOnboarding/components';
 import { UgcMeme } from '@types';
-import { getMemeFromGallery } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
 import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { CreatorInfo } from '../../components';
@@ -41,6 +41,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const duplicateSheetRef = useRef<BottomSheetRef>(null);
   const editHandleRef = useRef<BottomSheetRef>(null);
+  const { getMemeFromGallery } = useUploadMemesFromGallery();
 
   const { data, refetch: refetchOfficerData } = useFetchMemeOfficerData({});
   const {

@@ -11,10 +11,9 @@ import type {
 } from './types';
 import EngagementCard from '../EngagementCard';
 import { colors, dimensions } from '@foundation';
-import { getMemeFromGallery } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { CreatorInfo } from '@navigation/flows/PostOnboarding/screens/UGC/components';
-import { useFetchInitData } from '@hooks';
+import { useFetchInitData, useUploadMemesFromGallery } from '@hooks';
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/types';
 const MemeOfficerCard = ({
@@ -25,6 +24,8 @@ const MemeOfficerCard = ({
   parent = 'user profile',
 }: Props) => {
   const navigation = useNavigation<NavigationProp>();
+
+  const { getMemeFromGallery } = useUploadMemesFromGallery();
 
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,

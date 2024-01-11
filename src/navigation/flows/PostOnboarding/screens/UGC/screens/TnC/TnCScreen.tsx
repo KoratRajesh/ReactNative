@@ -15,11 +15,11 @@ import {
   useFetchInitData,
   useFetchMemeOfficerData,
   useInitDataMutation,
+  useUploadMemesFromGallery,
 } from '@hooks';
 import { FlatList } from 'react-native-gesture-handler';
 import { TnCItem } from './components';
 import type { Props } from './types';
-import { getMemeFromGallery } from '@utils';
 
 const TnCScreen = ({ navigation }: Props) => {
   const { data } = useFetchInitData({
@@ -35,6 +35,8 @@ const TnCScreen = ({ navigation }: Props) => {
     }
   };
   const { mutateAsync } = useInitDataMutation();
+  const { getMemeFromGallery } = useUploadMemesFromGallery();
+
   const onProceed = async () => {
     await mutateAsync({ ugcTncAccepted: true });
     const images = await getMemeFromGallery({

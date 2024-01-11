@@ -14,6 +14,7 @@ import {
   TagMemeItemData,
   useFetchAllUgcTags,
   useMemeTaggingData,
+  useFetchMemeOfficerData,
 } from '@hooks';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
@@ -25,6 +26,8 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 const ExtraMemes = ({ onAddPress }: Props) => {
   const { data } = useMemeTaggingData({});
   const { data: allTags } = useFetchAllUgcTags();
+
+  const { data: officerData } = useFetchMemeOfficerData({});
 
   const queryClient = useQueryClient();
   const setCurrentMeme = (image) => {
@@ -129,6 +132,10 @@ const ExtraMemes = ({ onAddPress }: Props) => {
   if (!data) {
     return <View />;
   }
+  const showPlus = data
+    ? data.ugcMemes.size < 4 &&
+      officerData?.ugcUser.state !== 'NO_UGC_MEME_UPLOADED'
+    : false;
   return (
     <View style={styles.shadowWrapper}>
       <Show when={Platform.OS == 'android'}>
@@ -138,7 +145,7 @@ const ExtraMemes = ({ onAddPress }: Props) => {
       </Show>
       <View style={styles.container}>
         {renderedExtraMemes}
-        <Show when={data ? data.ugcMemes.size < 4 : false}>
+        <Show when={showPlus}>
           <AnimatedPressable style={styles.addTile} onPress={onAddTilePress}>
             <PlusIcon color={colors.steelBlue} size={dimensions[6]} />
           </AnimatedPressable>

@@ -24,7 +24,7 @@ import {
   UploadModal,
 } from './components';
 
-import { QueryKeyGenerator, getMemeFromGallery } from '@utils';
+import { QueryKeyGenerator } from '@utils';
 import { colors, dimensions } from '@foundation';
 import { useQueryClient } from '@providers';
 
@@ -41,6 +41,7 @@ import {
   useFetchMemeOfficerData,
   useUploadMemeMutation,
   useFetchUgcMemes,
+  useUploadMemesFromGallery,
 } from '@hooks';
 import { NewUserMeme, SingleUploadTag } from '@api/v2/ugc/types';
 import { CommonTags } from '@api/v3/ugc/types';
@@ -68,6 +69,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const [uploadProgress, setUploadProgress] = useState(0);
   const scrollRef = useRef<ScrollView>(null);
   const preventBackRef = useRef<boolean>(false);
+  const { getMemeFromGallery } = useUploadMemesFromGallery();
 
   const { mutateAsync } = useUploadMemeMutation({
     onSuccess: () => {
