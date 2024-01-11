@@ -33,7 +33,7 @@ const Prompt = ({ answer, prompt, reactToMatch }: Props) => {
       <View style={{ justifyContent: 'flex-end', flex: 1 }}>
         <View style={styles.promptWrapper}>
           <FastImage
-            source={require('@images/common/greenGradientQuote.webp')}
+            source={require('@images/common/quoteGreen.webp')}
             style={styles.quoteImage}
           />
           <StyledText style={styles.answer} variant="b2-m">
