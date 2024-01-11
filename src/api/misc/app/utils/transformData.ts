@@ -132,6 +132,16 @@ const transformInitData = (rawData: Init_Raw) => {
     liveInCitiesMapUrl:
       rawData.live_in_cities_map_url ??
       'https://vormir.schmooze.tech/app-assets/other/launched-cities-17.png',
+    schmoozeInstaDetails: {
+      followerCount: rawData.schmooze_insta_details.follower_count,
+      media: rawData.schmooze_insta_details.media.map((item) => {
+        return {
+          igLink: item.ig_link,
+          type: item.type,
+          url: item.url,
+        };
+      }),
+    },
   };
   return transformedData;
 };

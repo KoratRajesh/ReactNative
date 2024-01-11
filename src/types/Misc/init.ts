@@ -60,6 +60,17 @@ interface Init_Raw {
   schmooze_insta_follower_count: string;
   live_in_cities_count: number;
   live_in_cities_map_url: string;
+
+  schmooze_insta_details: {
+    follower_count: string;
+    media: [
+      {
+        type: 'REEL' | 'CAROUSEL_ALBUM' | 'POST';
+        url: string;
+        ig_link: string;
+      }
+    ];
+  };
 }
 interface Options {
   [key: string]: boolean;

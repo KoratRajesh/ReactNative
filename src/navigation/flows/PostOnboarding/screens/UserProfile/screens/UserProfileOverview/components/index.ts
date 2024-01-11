@@ -6,3 +6,5 @@ export { default as MonetizationCard } from './MonetizationCard';
 export { default as PremiumCard } from './PremiumCard';
 export { default as ProgressRing } from './ProgressRing';
 export { default as ReferralBottomSheet } from './ReferralBottomSheet';
+export { default as InstagramExploreCard } from './InstagramExploreCard';
+export { default as AppRatingCard } from './AppRatingCard';
