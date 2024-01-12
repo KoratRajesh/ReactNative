@@ -1,4 +1,4 @@
-import { Fragment, useCallback } from 'react';
+import { Fragment, useCallback, useMemo } from 'react';
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
@@ -9,23 +9,18 @@ import Tile from '../Tile';
 
 import styles from './styles';
 import type { Props } from './types';
-
-const tags = [
-  {
-    id: 1,
-    title: 'Show on my profile',
-    description: 'Show off your sense of humor to your matches',
-    icon: require('@images/common/pronouns.webp'),
-  },
-  {
-    id: 2,
-    title: 'Post anonymously to Schmooze memeverse',
-    description: 'and help others match based on your memes',
-    icon: require('@images/UGCFlow/globe.webp'),
-  },
-];
+import { useFetchAllUgcTags } from '@hooks';
 
 const MemePrivacySheet = ({ privacySettings, setPrivacySettings }: Props) => {
+  const { data: publishSources } = useFetchAllUgcTags({
+    select: (data) => data.publishSources,
+  });
+
+  const seeds = useMemo(() => {
+    if (!publishSources) return [];
+    return publishSources.seeds;
+  }, [publishSources]);
+
   const onChange = useCallback(
     (id: number) => {
       const newPrivacySettings = new Set(privacySettings);
@@ -38,7 +33,8 @@ const MemePrivacySheet = ({ privacySettings, setPrivacySettings }: Props) => {
     },
     [privacySettings, setPrivacySettings]
   );
-  const renderTiles = tags.map((tag, index) => {
+
+  const renderTiles = seeds.map((tag, index) => {
     const isSelected = privacySettings.has(tag.id);
     return (
       <Fragment key={tag.id}>
@@ -47,11 +43,14 @@ const MemePrivacySheet = ({ privacySettings, setPrivacySettings }: Props) => {
           isEnabled={isSelected ?? false}
           title={tag.title}
           icon={
-            <FastImage source={tag.icon} style={styles.bottomSheetTileIcon} />
+            <FastImage
+              source={{ uri: tag.iconUrl }}
+              style={styles.bottomSheetTileIcon}
+            />
           }
           onChange={async () => onChange(tag.id)}
         />
-        <Show when={index !== tags.length - 1}>
+        <Show when={index !== seeds.length - 1}>
           <Divider color={colors.dividerBlue} />
         </Show>
       </Fragment>

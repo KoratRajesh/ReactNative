@@ -12,7 +12,7 @@ import { Guideline } from './components';
 const ModerationScreen = () => {
   const wrapperStyles = { paddingTop: dimensions[27] };
   const { data } = useFetchInitData({
-    select: (data) => data.ugcTermsAndConditions,
+    select: (data) => data.ugcModerationGuidelines,
   });
 
   const onProceed = () => {

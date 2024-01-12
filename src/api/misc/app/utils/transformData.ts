@@ -54,6 +54,7 @@ const transformInitData = (rawData: Init_Raw) => {
     gender: rawData.gender,
     matchWithGender: rawData.match_with_gender,
     isMonetizationEnabled: rawData.is_monetization_enabled,
+    ugcModerationGuidelines: rawData.ugc_moderation_guidelines ?? [],
     isUgcEnabled: rawData.is_ugc_enabled ?? true,
     prompt: rawData.prompt,
     pronouns: rawData.pronouns,
@@ -76,6 +77,8 @@ const transformInitData = (rawData: Init_Raw) => {
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
       firstChatroomId: rawData.user_app_config.firstChatroomId ?? 'NA',
+      firstTimeUgcModerationShown:
+        rawData.user_app_config.firstTimeUgcModerationShown ?? false,
       firstTimeComplimentModalShown:
         rawData.user_app_config.firstTimeComplimentModalShown ?? false,
       appKilledAfterYay: rawData.user_app_config.appKilledAfterYay ?? false,

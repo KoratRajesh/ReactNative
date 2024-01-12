@@ -15,6 +15,10 @@ interface Init_Raw {
   match_with_gender: string[];
   pronouns: string[];
   prompt: string[];
+  ugc_moderation_guidelines: {
+    icon: string;
+    text: string;
+  }[];
   rating_review_options: {
     options: string[];
     text_options: string[];
@@ -105,6 +109,7 @@ interface UserAppConfig {
   };
   firstTimeComplimentModalShown: boolean;
   firstTimeNewMatchModalShown: boolean;
+  firstTimeUgcModerationShown: boolean;
   firstChatroomId: string;
   matchReactions: {
     schmoozedYouMatches: {

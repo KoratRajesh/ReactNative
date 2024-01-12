@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     aspectRatio: 0.8333,
     height: dimensions[24],
   },
-  innerWrapper: { flex: 1, gap: 24 },
+  innerWrapper: { flex: 1, gap: 24, paddingHorizontal: 20 },
   subtext: { color: colors.onyxBlue, textAlign: 'center' },
   textWrapper: { alignItems: 'center', gap: 8 },
   wrapper: {

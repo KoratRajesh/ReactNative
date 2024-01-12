@@ -43,6 +43,7 @@ import {
   useUploadMemeMutation,
   useFetchUgcMemes,
   useUploadMemesFromGallery,
+  useFetchInitData,
 } from '@hooks';
 import { NewUserMeme, SingleUploadTag } from '@api/v2/ugc/types';
 import { CommonTags } from '@api/v3/ugc/types';
@@ -71,6 +72,9 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
   const preventBackRef = useRef<boolean>(false);
   const { getMemeFromGallery } = useUploadMemesFromGallery();
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
 
   const { mutateAsync } = useUploadMemeMutation({
     onSuccess: () => {
@@ -78,12 +82,15 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       setTimeout(() => {
         setIsLoading(false);
         refetchMemes();
-        // const routes = navigation.getState().routes.map((route) => route.name);
-        // if (routes.includes('MemeProfile')) {
-        //   navigation.goBack();
-        // } else {
-        //   navigation.replace('MemeProfile', { canGoBack: false });
-        // }
+        const routes = navigation.getState().routes.map((route) => route.name);
+        if (routes.includes('MemeProfile')) {
+          navigation.goBack();
+        } else {
+          if (userAppConfig && userAppConfig.firstTimeUgcModerationShown) {
+            navigation.replace('UGC', { screen: 'Moderation' });
+          }
+          navigation.replace('MemeProfile', { canGoBack: false });
+        }
       }, 1000);
     },
   });
@@ -305,9 +312,6 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     }
   }, [memeTaaggingData, mutateAsync]);
 
-  const onPress = () => {
-    navigation.navigate('UGC', { screen: 'Moderation' });
-  };
   const crossButtonPress = () => {
     if (memeTaaggingData && memeTaaggingData.ugcMemes.size > 1) {
       removeCurrentMeme();
@@ -470,7 +474,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         </View>
         <View style={styles.footerWrapper}>
           <ExtraMemes onAddPress={() => onAddPress()} />
-          <Footer isLoading={isLoading} onPressUpload={onPress} />
+          <Footer isLoading={isLoading} onPressUpload={onPressUpload} />
         </View>
       </ScreenFrame>
       <BottomMenuSheet ref={menuSheetRef}>

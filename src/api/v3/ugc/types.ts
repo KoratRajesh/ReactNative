@@ -15,7 +15,23 @@ export interface UgcTagsRaw {
   misc_tags: CommonTagsRaw;
   languages: CommonTagsRaw;
   sports: CommonTagsRaw;
+  publish_sources: PublishSourceRaw;
 }
+
+export interface PublishSourceRaw {
+  header: string;
+  header_icon_url?: string;
+  seeds: PublishSourceSeedRaw[];
+  section_type: string;
+}
+
+export type PublishSourceSeedRaw = {
+  id: number;
+  name: string;
+  title: string;
+  icon_url: string;
+  description: string;
+};
 
 export interface CategoryRaw {
   header: string;
@@ -66,3 +82,4 @@ export type CategorySeed = CamelCasedPropertiesDeep<CategorySeedRaw>;
 export type Group = CamelCasedPropertiesDeep<GroupRaw>;
 export type CommonTags = CamelCasedPropertiesDeep<CommonTagsRaw>;
 export type CommonSeed = CamelCasedPropertiesDeep<CommonSeedRaw>;
+export type PublishSource = CamelCasedPropertiesDeep<PublishSourceRaw>;
