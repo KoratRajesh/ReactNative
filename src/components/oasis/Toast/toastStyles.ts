@@ -23,7 +23,8 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colors.vampireBlack,
-    // flex: 1,
+    flex: 1,
+    flexWrap: 'wrap',
   },
   limitWrapper: {
     alignItems: 'center',

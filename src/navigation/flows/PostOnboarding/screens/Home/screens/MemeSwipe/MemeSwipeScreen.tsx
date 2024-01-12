@@ -577,7 +577,11 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       <Modal
         transparent
         animationType="fade"
-        visible={user?.shouldForceVerify ? isFocused : false}
+        visible={
+          user?.shouldForceVerify && user.verificationState !== 'VERIFIED'
+            ? isFocused
+            : false
+        }
       >
         <ForceVerificationModal
           navigateToProfileEdit={() => {

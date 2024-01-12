@@ -82,7 +82,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Modal, Platform } from 'react-native';
 import { ChatRoom, InitData, Intervention, UserProfile } from '@types';
 
-// import NetInfo from '@react-native-community/netinfo';
+import NetInfo from '@react-native-community/netinfo';
 import {
   // NoInternetBlocker,
   PaymentInvoiceModal,
@@ -104,6 +104,7 @@ import {
   keychainStorage,
   MetaInfoStorageKeys,
   primitiveStorage,
+  StorageKeys,
 } from '@storage';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
 import {
@@ -256,6 +257,7 @@ const PostOnboardingFlow = () => {
     } else {
       initialize('j7sxqxevi0');
     }
+    primitiveStorage.set(StorageKeys.IsOnboardingComplete, true);
   }, [user?.allowUxCamRecording]);
 
   useEffect(() => {
@@ -444,6 +446,24 @@ const PostOnboardingFlow = () => {
     pendingMatchList,
     schmoozedYouMatchList,
   ]);
+
+  useEffect(() => {
+    NetInfo.addEventListener((event) => {
+      const isInternetReachable = event.isInternetReachable;
+      if (isInternetReachable === null || isInternetReachable) {
+        Toast.hide();
+      } else {
+        Toast.show({
+          type: 'customToast',
+          autoHide: false,
+          props: {
+            imageSource: require('@images/common/no-internet.webp'),
+          },
+          text1: 'Please check your internet connection and try again',
+        });
+      }
+    });
+  }, []);
 
   useEffect(() => {
     checkForSchmoozedYouMatches();
