@@ -9,6 +9,8 @@ import {
   ReferralBottomSheet,
   InstagramExploreCard,
   AppRatingCard,
+  FooterCard,
+  PurchaseCard,
 } from './components';
 import {
   BottomSheet,
@@ -209,6 +211,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             <InstagramExploreCard />
             <AppRatingCard />
             <EarlyUserCard onPress={navigateToEditProfile} />
+            <PurchaseCard />
             <Show when={isWhitelistedUser ?? true}>
               <ScrollView
                 ref={paymentCardsRef}
@@ -285,6 +288,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                 </Show>
               </Show>
             </View>
+            <FooterCard />
           </ScrollView>
         </View>
         <BottomSheet
