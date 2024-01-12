@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, RefreshControl, View } from 'react-native';
+import { Modal, Platform, RefreshControl, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,9 +31,23 @@ import { UgcMeme } from '@types';
 import AnimatedLottieView from 'lottie-react-native';
 import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { CreatorInfo } from '../../components';
-import { DuplicateMemeSheet, MemeItem, MemeListFallback } from './components';
+import {
+  DuplicateMemeSheet,
+  MemeItem,
+  MemeListFallback,
+  MemeOptionsModal,
+} from './components';
 import { styles } from './styles';
-import type { Props } from './types';
+import type { ModalProperties, Props } from './types';
+
+const initialModalData: ModalProperties = {
+  coordinates: {
+    x: 0,
+    y: 0,
+  },
+  showOptions: false,
+  visible: false,
+};
 
 const MemeProfileScreen = ({ navigation, route }: Props) => {
   const [currentMeme, setCurrentMeme] = useState<UgcMeme>();
@@ -42,6 +56,9 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const duplicateSheetRef = useRef<BottomSheetRef>(null);
   const editHandleRef = useRef<BottomSheetRef>(null);
   const { getMemeFromGallery } = useUploadMemesFromGallery();
+  const [isFlatlistViewLoaded, setIsFlatlistViewLoaded] = useState(false);
+  const [modalProperties, setModalProperties] =
+    useState<ModalProperties>(initialModalData);
 
   const { data, refetch: refetchOfficerData } = useFetchMemeOfficerData({});
   const {
@@ -56,6 +73,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     refetchOfficerData();
   };
   const { isRefetchingByUser, refetchByUser } = useRefreshByUser(refetchData);
+  const flatlistViewRef = useRef<View>(null);
 
   const ugcMemes = useMemo(() => {
     if (!memesData) return [];
@@ -156,14 +174,8 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   };
 
   const renderItem = useCallback(
-    ({ item, index }) => {
-      return (
-        <MemeItem
-          index={index}
-          item={item}
-          onPressRejected={() => onPressMeme(item)}
-        />
-      );
+    ({ item }) => {
+      return <MemeItem item={item} onPressRejected={() => onPressMeme(item)} />;
     },
     [onPressMeme]
   );
@@ -185,6 +197,23 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     });
 
   useEffect(handleBackPress, [navigation]);
+  useEffect(() => {
+    console.log('reached');
+    if (flatlistViewRef.current) {
+      flatlistViewRef.current.measure((_, __, ___, ____, pageX, pageY) => {
+        if (ugcMemes.length < 1) return;
+        setModalProperties({
+          coordinates: {
+            x: pageX,
+            y: pageY,
+          },
+          showOptions: false,
+          visible: true,
+          meme: ugcMemes[0],
+        });
+      });
+    }
+  }, [isFlatlistViewLoaded, ugcMemes]);
 
   if (!ugcMemes || !data) {
     return <ScreenFrame />;
@@ -232,25 +261,35 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
               />
               <StyledText variant="h4">Your recent memes</StyledText>
             </View>
-
-            <FlashList
-              ListEmptyComponent={<MemeListFallback onAddMemes={onAddMemes} />}
-              ListFooterComponent={renderFooter}
-              data={ugcMemes}
-              estimatedItemSize={50}
-              keyExtractor={(item) => item.ugcMemeId.toString()}
-              numColumns={2}
-              renderItem={renderItem}
-              showsVerticalScrollIndicator={false}
-              refreshControl={
-                <RefreshControl
-                  refreshing={isRefetchingByUser}
-                  onRefresh={refetchByUser}
-                />
-              }
-              onEndReached={handleLoadMore}
-              onEndReachedThreshold={0.1}
-            />
+            <View
+              ref={flatlistViewRef}
+              collapsable={false}
+              style={{ flex: 1 }}
+              onLayout={() => {
+                setIsFlatlistViewLoaded(true);
+              }}
+            >
+              <FlashList
+                ListFooterComponent={renderFooter}
+                data={ugcMemes}
+                estimatedItemSize={50}
+                keyExtractor={(item) => item.ugcMemeId.toString()}
+                numColumns={2}
+                renderItem={renderItem}
+                showsVerticalScrollIndicator={false}
+                ListEmptyComponent={
+                  <MemeListFallback onAddMemes={onAddMemes} />
+                }
+                refreshControl={
+                  <RefreshControl
+                    refreshing={isRefetchingByUser}
+                    onRefresh={refetchByUser}
+                  />
+                }
+                onEndReached={handleLoadMore}
+                onEndReachedThreshold={0.1}
+              />
+            </View>
             <Show when={ugcMemes.length > 0}>
               <Animated.View style={styles.floatingButton}>
                 <FloatingButton
@@ -275,6 +314,21 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
           onSuccess={() => editHandleRef.current?.dismiss()}
         />
       </BottomSheet>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={modalProperties?.visible}
+      >
+        <MemeOptionsModal
+          modalProperties={modalProperties}
+          onClose={() => {
+            setModalProperties((prev) => ({
+              ...prev,
+              visible: false,
+            }));
+          }}
+        />
+      </Modal>
     </BottomSheetProvider>
   );
 };

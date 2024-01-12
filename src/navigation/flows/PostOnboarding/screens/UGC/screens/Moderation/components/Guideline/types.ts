@@ -1,6 +1,7 @@
 export type Props = {
   item: {
-    icon: string;
+    icon?: string;
+    iconUrl?: string;
     text: string;
   };
 };

@@ -16,7 +16,8 @@ interface Init_Raw {
   pronouns: string[];
   prompt: string[];
   ugc_moderation_guidelines: {
-    icon: string;
+    icon?: string;
+    icon_url?: string;
     text: string;
   }[];
   rating_review_options: {

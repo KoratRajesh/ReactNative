@@ -16,19 +16,19 @@ import { useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { dimensions } from '@foundation';
 
-const MemeItem = ({ item, onPressRejected }: Props) => {
+const MemeItem = ({ item, onPressRejected, pressDisabled = false }: Props) => {
   const [isMediaLoading, setIsMediaLoading] = useState(false);
   // fallback={
 
   // }
   return (
-    <Pressable onPress={() => onPressRejected(item)}>
+    <Pressable disabled={pressDisabled} onPress={() => onPressRejected(item)}>
       <FastImage
         key={item.url}
         style={styles.media}
         source={
           item.url.slice(-3) === 'mp4'
-            ? { uri: item.url.slice(0, -3) + 'jpg' }
+            ? { uri: item.url.slice(0, -3) + 'jpeg' }
             : { uri: item.url }
         }
         onLoadEnd={() => setIsMediaLoading(false)}

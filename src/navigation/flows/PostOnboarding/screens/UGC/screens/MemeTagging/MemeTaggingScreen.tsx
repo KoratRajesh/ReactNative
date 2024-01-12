@@ -41,7 +41,6 @@ import {
   useMemeTaggingData,
   useFetchMemeOfficerData,
   useUploadMemeMutation,
-  useFetchUgcMemes,
   useUploadMemesFromGallery,
   useFetchInitData,
 } from '@hooks';
@@ -63,7 +62,6 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const queryClient = useQueryClient();
-  const { refetch: refetchMemes } = useFetchUgcMemes();
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
   const errorSheetRef = useRef<BottomSheetRef>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -81,14 +79,15 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       setUploadModalVisible(false);
       setTimeout(() => {
         setIsLoading(false);
-        refetchMemes();
+
+        if (userAppConfig && !userAppConfig.firstTimeUgcModerationShown) {
+          navigation.replace('UGC', { screen: 'Moderation' });
+          return;
+        }
         const routes = navigation.getState().routes.map((route) => route.name);
         if (routes.includes('MemeProfile')) {
           navigation.goBack();
         } else {
-          if (userAppConfig && userAppConfig.firstTimeUgcModerationShown) {
-            navigation.replace('UGC', { screen: 'Moderation' });
-          }
           navigation.replace('MemeProfile', { canGoBack: false });
         }
       }, 1000);
@@ -100,6 +99,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const { data: ugcPermissions } = useFetchMemeOfficerData({
     select: (data) => data.ugcUser.permissions,
   });
+  console.log(userAppConfig && userAppConfig.firstTimeUgcModerationShown);
 
   useEffect(() => {
     setTimeout(() => {

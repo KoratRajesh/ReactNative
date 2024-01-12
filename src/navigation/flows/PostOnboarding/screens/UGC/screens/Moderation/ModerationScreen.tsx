@@ -7,16 +7,18 @@ import { dimensions } from '@foundation';
 import { useFetchInitData } from '@hooks';
 
 import styles from './styles';
+import type { Props } from './types';
+
 import { Guideline } from './components';
 
-const ModerationScreen = () => {
+const ModerationScreen = ({ navigation }: Props) => {
   const wrapperStyles = { paddingTop: dimensions[27] };
   const { data } = useFetchInitData({
     select: (data) => data.ugcModerationGuidelines,
   });
-
+  console.log(data);
   const onProceed = () => {
-    console.log('Proceed');
+    navigation.replace('MemeProfile', { canGoBack: false });
   };
 
   return (

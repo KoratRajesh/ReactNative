@@ -54,7 +54,13 @@ const transformInitData = (rawData: Init_Raw) => {
     gender: rawData.gender,
     matchWithGender: rawData.match_with_gender,
     isMonetizationEnabled: rawData.is_monetization_enabled,
-    ugcModerationGuidelines: rawData.ugc_moderation_guidelines ?? [],
+    ugcModerationGuidelines: rawData.ugc_moderation_guidelines.map(
+      (guideline) => ({
+        text: guideline.text ?? '',
+        icon: guideline.icon ?? '',
+        iconUrl: guideline.icon_url ?? '',
+      })
+    ),
     isUgcEnabled: rawData.is_ugc_enabled ?? true,
     prompt: rawData.prompt,
     pronouns: rawData.pronouns,
