@@ -1,0 +1,29 @@
+import { colors, dimensions } from '@foundation';
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  buttonWrapper: {
+    backgroundColor: colors.babyBlue,
+    gap: 16,
+    paddingBottom: 32,
+    paddingHorizontal: 20,
+    paddingTop: 12,
+  },
+  flatlistContainer: {
+    flex: 1,
+    gap: dimensions[4],
+  },
+  image: {
+    alignSelf: 'center',
+    aspectRatio: 0.8333,
+    height: dimensions[24],
+  },
+  innerWrapper: { flex: 1, gap: 24 },
+  subtext: { color: colors.onyxBlue, textAlign: 'center' },
+  textWrapper: { alignItems: 'center', gap: 8 },
+  wrapper: {
+    flex: 1,
+  },
+});
+
+export default styles;

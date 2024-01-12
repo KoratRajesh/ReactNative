@@ -69,7 +69,6 @@ const TnCScreen = ({ navigation }: Props) => {
             <FlatList
               data={data}
               renderItem={TnCItem}
-              scrollEnabled={false}
               showsVerticalScrollIndicator={false}
             />
           </View>

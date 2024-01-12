@@ -78,12 +78,12 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       setTimeout(() => {
         setIsLoading(false);
         refetchMemes();
-        const routes = navigation.getState().routes.map((route) => route.name);
-        if (routes.includes('MemeProfile')) {
-          navigation.goBack();
-        } else {
-          navigation.replace('MemeProfile', { canGoBack: false });
-        }
+        // const routes = navigation.getState().routes.map((route) => route.name);
+        // if (routes.includes('MemeProfile')) {
+        //   navigation.goBack();
+        // } else {
+        //   navigation.replace('MemeProfile', { canGoBack: false });
+        // }
       }, 1000);
     },
   });
@@ -305,6 +305,9 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     }
   }, [memeTaaggingData, mutateAsync]);
 
+  const onPress = () => {
+    navigation.navigate('UGC', { screen: 'Moderation' });
+  };
   const crossButtonPress = () => {
     if (memeTaaggingData && memeTaaggingData.ugcMemes.size > 1) {
       removeCurrentMeme();
@@ -467,7 +470,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         </View>
         <View style={styles.footerWrapper}>
           <ExtraMemes onAddPress={() => onAddPress()} />
-          <Footer isLoading={isLoading} onPressUpload={onPressUpload} />
+          <Footer isLoading={isLoading} onPressUpload={onPress} />
         </View>
       </ScreenFrame>
       <BottomMenuSheet ref={menuSheetRef}>
