@@ -28,7 +28,7 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
         <Pressable style={styles.backgroundWrapper} onPress={cLoseAllModals} />
         <Pressable
           style={[styles.innerWrapper, { top: modalProperties.coordinates.y }]}
-          onLongPress={() => setIsModalVisible(true)}
+          onPressIn={() => setIsModalVisible(true)}
         >
           <MemeItem
             pressDisabled
@@ -48,7 +48,7 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
           </View>
         </Pressable>
       </View>
-      <Modal transparent visible={!isModalVisible}>
+      <Modal transparent visible={isModalVisible}>
         <View style={styles.ftuModalWrapper}>
           <View style={styles.ftuInnerWrapper}>
             <View style={styles.ftuLottieWrapper}>
