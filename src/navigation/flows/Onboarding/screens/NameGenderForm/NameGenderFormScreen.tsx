@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,12 +13,28 @@ import { useProfileProgress } from '../../hooks';
 import { NameField } from './components';
 import { useUserDetailsMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import Toast from 'react-native-toast-message';
 
 const NameGenderFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
-  const { isLoading, mutateAsync } = useUserDetailsMutation();
+  const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation({});
+
+  useEffect(() => {
+    if (isPaused) {
+      Toast.show({
+        type: 'customToast',
+        autoHide: false,
+        props: {
+          imageSource: require('@images/common/no-internet.webp'),
+        },
+        text1: 'Please check your internet connection!',
+      });
+    } else {
+      Toast.hide();
+    }
+  }, [isPaused]);
 
   const nameFieldRef = useRef<FormFieldRef<'NAME'>>(null);
 
@@ -110,7 +126,8 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
               showShadow
               icon={<ArrowIcon />}
               isDisabled={isLoading || disabled}
-              isLoading={isLoading}
+              // eslint-disable-next-line react/jsx-no-leaked-render
+              isLoading={isLoading && !isPaused}
               size="lg"
               onPress={onProceed}
             />
