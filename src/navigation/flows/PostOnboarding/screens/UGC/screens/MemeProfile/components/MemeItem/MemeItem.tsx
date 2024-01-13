@@ -1,6 +1,7 @@
 import {
   ActivityIndicator,
   Dimensions,
+  Modal,
   Pressable,
   StyleSheet,
   View,
@@ -12,39 +13,91 @@ import { Show, StyledText } from '@components';
 import { styles } from './styles';
 import type { Props } from './types';
 import { UgcMeme } from '@types';
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { dimensions } from '@foundation';
+import MemeOptionsModal from '../MemeOptionsModal';
+import { ModalProperties } from '../../types';
 
-const MemeItem = ({ item, onPressRejected, pressDisabled = false }: Props) => {
+const initialModalData: ModalProperties = {
+  coordinates: {
+    x: 0,
+    y: 0,
+  },
+  showOptions: false,
+  visible: false,
+};
+
+const MemeItem = ({ item, disablePress }: Props) => {
   const [isMediaLoading, setIsMediaLoading] = useState(false);
-  // fallback={
+  const [modalProperties, setModalProperties] =
+    useState<ModalProperties>(initialModalData);
+  const memeViewRef = useRef<View>(null);
 
-  // }
+  const openSingleMemeModal = useCallback((meme: UgcMeme) => {
+    setTimeout(() => {
+      if (memeViewRef.current) {
+        memeViewRef.current.measure((_, __, ___, ____, pageX, pageY) => {
+          console.log({ pageX, pageY });
+          setModalProperties({
+            coordinates: {
+              x: pageX,
+              y: pageY,
+            },
+            showOptions: false,
+            visible: true,
+            meme,
+          });
+        });
+      }
+    }, 0);
+  }, []);
+
   return (
-    <Pressable disabled={pressDisabled} onPress={() => onPressRejected(item)}>
-      <FastImage
-        key={item.url}
-        style={styles.media}
-        source={
-          item.url.slice(-3) === 'mp4'
-            ? { uri: item.url.slice(0, -3) + 'jpeg' }
-            : { uri: item.url }
-        }
-        onLoadEnd={() => setIsMediaLoading(false)}
-        onLoadStart={() => setIsMediaLoading(true)}
-      />
-      <Show when={isMediaLoading}>
-        <View style={{ position: 'absolute', left: '50%', top: '50%' }}>
-          <ActivityIndicator />
-        </View>
-      </Show>
-      <Show when={!isMediaLoading}>
-        <View style={{ position: 'absolute', bottom: 0 }}>
-          <MetaInfo item={item} />
-        </View>
-      </Show>
-    </Pressable>
+    <>
+      <Pressable
+        ref={memeViewRef}
+        disabled={disablePress}
+        onLongPress={() => openSingleMemeModal(item)}
+      >
+        <FastImage
+          key={item.url}
+          style={styles.media}
+          source={
+            item.url.slice(-3) === 'mp4'
+              ? { uri: item.url.slice(0, -3) + 'jpeg' }
+              : { uri: item.url }
+          }
+          onLoadEnd={() => setIsMediaLoading(false)}
+          onLoadStart={() => setIsMediaLoading(true)}
+        />
+        <Show when={isMediaLoading}>
+          <View style={{ position: 'absolute', left: '50%', top: '50%' }}>
+            <ActivityIndicator />
+          </View>
+        </Show>
+        <Show when={!isMediaLoading}>
+          <View style={{ position: 'absolute', bottom: 0 }}>
+            <MetaInfo item={item} />
+          </View>
+        </Show>
+      </Pressable>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={modalProperties?.visible}
+      >
+        <MemeOptionsModal
+          modalProperties={modalProperties}
+          onClose={() => {
+            setModalProperties((prev) => ({
+              ...prev,
+              visible: false,
+            }));
+          }}
+        />
+      </Modal>
+    </>
   );
 };
 
