@@ -1,6 +1,10 @@
 import { ReactNode, useEffect, useReducer, useRef, useState } from 'react';
 import { Modal, Platform, ScrollView, View } from 'react-native';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import {
+  useFocusEffect,
+  useIsFocused,
+  useNavigation,
+} from '@react-navigation/native';
 
 import { Show, StyledText } from '@components';
 import EmptyNewMatchTile from '../EmptyNewMatchTile';
@@ -74,6 +78,7 @@ const ChatListObserver = withObservables(
     navigation;
   }) => {
     const isEmpty = chatrooms ? chatrooms.length === 0 : true;
+    const isFocused = useIsFocused();
     const [isModalVisible, setIsModalVisible] = useState(false);
     const { mutate } = useInitDataMutation();
     const { data: userAppConfig } = useFetchInitData({
@@ -217,7 +222,7 @@ const ChatListObserver = withObservables(
             </ScrollView>
           </View>
         </Show>
-        <Modal transparent visible={isModalVisible}>
+        <Modal transparent visible={isModalVisible ? isFocused : false}>
           <MatchTimerModal
             listCoordinates={listCoordinates}
             onClose={() => {
