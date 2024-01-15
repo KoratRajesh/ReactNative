@@ -40,7 +40,6 @@ const MemeItem = ({ item, disablePress = false, onPress }: Props) => {
     setTimeout(() => {
       if (memeViewRef.current) {
         memeViewRef.current.measure((_, __, width, height, pageX, pageY) => {
-          console.log({ pageX, pageY, height });
           setModalProperties({
             coordinates: {
               x: pageX,
