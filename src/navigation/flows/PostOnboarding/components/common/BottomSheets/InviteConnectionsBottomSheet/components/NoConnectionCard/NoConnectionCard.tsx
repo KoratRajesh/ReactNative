@@ -1,36 +1,24 @@
 import { InfoIcon, StyledText } from '@components';
-import { colors } from '@foundation';
-import { View } from 'react-native';
 
+import { View } from 'react-native';
+import styles from './styles';
+const ICON_COLOR = '#6A8F00';
 const NoConnectionCard = () => {
   return (
-    <View
-      style={{
-        width: '100%',
-        backgroundColor: colors.cardGreenColor,
-        borderWidth: 1.2,
-        borderColor: colors.darkGreen,
-        borderRadius: 12,
-      }}
-    >
+    <View style={styles.wrapper}>
+      <InfoIcon color={ICON_COLOR} size={16} />
+
       <View
         style={{
-          flexDirection: 'row',
-          gap: 4,
+          flex: 1,
         }}
       >
-        <InfoIcon color={colors.darkGreen} size={16} />
         <StyledText variant="b2-b">Oops!</StyledText>
+        <StyledText style={styles.textWrapper} variant="c1-m">
+          We could not generate top suggestions. Looks like you are the first in
+          your friends to join us, bring ‘em all to Schmooze ;)
+        </StyledText>
       </View>
-      <StyledText
-        variant="c1-m"
-        style={{
-          color: colors.onyxBlue,
-        }}
-      >
-        We could not generate top suggestions. Looks like you are the first in
-        your friends to join us, bring ‘em all to Schmooze ;)
-      </StyledText>
     </View>
   );
 };

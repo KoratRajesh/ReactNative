@@ -30,7 +30,10 @@ export interface ContactsSuggestionRawResponse {
       mobile_number: string;
       common_connections: number;
     }[];
-    suggestion_state: 'SUGGESTION_FOUND';
+    suggestion_state:
+      | 'SUGGESTION_FOUND'
+      | 'SUGGESTION_IN_PROGRESS'
+      | 'NO_SUGGESTION_FOUND';
   };
 }
 
