@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, RefreshControl, View } from 'react-native';
+import { Platform, RefreshControl, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -158,11 +158,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   };
   const renderItem = useCallback(
     ({ item }) => {
-      return (
-        <Pressable onPress={onPressMeme}>
-          <MemeItem item={item} />
-        </Pressable>
-      );
+      return <MemeItem item={item} onPress={onPressMeme} />;
     },
     [onPressMeme]
   );
