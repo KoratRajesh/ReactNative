@@ -43,12 +43,12 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
       <View style={styles.wrapper}>
         <Pressable style={styles.backgroundWrapper} onPress={closeAllModals} />
         <Pressable
-          disabled={!firstTimeUgcModerationShown}
+          disabled={firstTimeUgcModerationShown}
           style={[styles.innerWrapper, memeWrapperStyles]}
           onPressIn={onLongPress}
         >
           <MemeItem disablePress item={modalProperties.meme as UgcMeme} />
-          <Show when={!!firstTimeUgcModerationShown}>
+          <Show when={!firstTimeUgcModerationShown}>
             <View style={styles.lottieWrapper}>
               <AnimatedLottieView
                 autoPlay
