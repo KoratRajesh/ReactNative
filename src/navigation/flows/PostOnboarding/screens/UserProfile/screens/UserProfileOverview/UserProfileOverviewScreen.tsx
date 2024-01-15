@@ -133,7 +133,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   ) => {
     setType(groupType);
     setInvoiceTitle(label);
-    console.log('popopopopopopopopopopop');
     setIsInvoiceModalVisible(true);
   };
   const navigateToPricing = (

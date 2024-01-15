@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Animated, {
@@ -21,6 +21,8 @@ import { ProfileProgressRing } from '@navigation/flows/PostOnboarding/screens/Us
 import styles from './styles';
 import { Props, RandomMatchTip } from './types';
 import AnimatedLottieView from 'lottie-react-native';
+import { useNavigation } from '@react-navigation/native';
+import { ChatListScreenNavigationProp } from '../../../../types';
 
 const MatchGuideTip = ({
   navigateToMatchGuide,
@@ -28,6 +30,8 @@ const MatchGuideTip = ({
   navigateToSchmoozedYou,
 }: Props) => {
   const { data: schmoozedYouMatches } = useSchmoozedYouMatches();
+  const [randomKeyToRender, setRandomKeyToRender] = useState('matchGuide');
+  const navigation = useNavigation<ChatListScreenNavigationProp>();
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
@@ -44,12 +48,6 @@ const MatchGuideTip = ({
       .length;
   }, [pendingMatches]);
 
-  const matchesNotReacted = useMemo(() => {
-    if (!schmoozedYouMatches) return 0;
-    return schmoozedYouMatches.pages.flatMap((page) => page.schmoozedYouMatches)
-      .length;
-  }, [schmoozedYouMatches]);
-
   const randomViewsToRender: RandomMatchTip = useMemo(() => {
     const views = {
       matchGuide: <MatchGuide navigateToMatchGuide={navigateToMatchGuide} />,
@@ -64,6 +62,23 @@ const MatchGuideTip = ({
     return views;
   }, [navigateToMatchGuide, navigateToProfileEdit, schmoozeReactsCount]);
 
+  const getRandomKeyToRender = useCallback(() => {
+    const keys = Object.keys(randomViewsToRender);
+    const keysToInclude =
+      profileCompletionPercentage && profileCompletionPercentage < 100
+        ? keys
+        : keys.filter((key) => key !== 'profileEditTip');
+    const randomKey =
+      keysToInclude[Math.floor(Math.random() * keysToInclude.length)];
+    return randomKey;
+  }, [profileCompletionPercentage, randomViewsToRender]);
+
+  const matchesNotReacted = useMemo(() => {
+    if (!schmoozedYouMatches) return 0;
+    return schmoozedYouMatches.pages.flatMap((page) => page.schmoozedYouMatches)
+      .length;
+  }, [schmoozedYouMatches]);
+
   const elementToRender = useMemo(() => {
     switch (schmoozeReactsCount) {
       case 0:
@@ -71,20 +86,14 @@ const MatchGuideTip = ({
       case 1:
         return <SchmoozedPeopleAlready count={1} />;
       default: {
-        const keys = Object.keys(randomViewsToRender);
-        const keysToInclude =
-          profileCompletionPercentage && profileCompletionPercentage < 100
-            ? keys
-            : keys.filter((key) => key !== 'profileEditTip');
-        const randomKey =
-          keysToInclude[Math.floor(Math.random() * keysToInclude.length)];
-        const randomElement: JSX.Element = randomViewsToRender[randomKey];
+        const randomElement: JSX.Element =
+          randomViewsToRender[randomKeyToRender];
         return randomElement;
       }
     }
   }, [
     navigateToMatchGuide,
-    profileCompletionPercentage,
+    randomKeyToRender,
     randomViewsToRender,
     schmoozeReactsCount,
   ]);
@@ -92,6 +101,15 @@ const MatchGuideTip = ({
   const showTip = useMemo(() => {
     return matchesNotReacted > 0 || userAppConfig?.firstChatroomId === 'NA';
   }, [matchesNotReacted, userAppConfig?.firstChatroomId]);
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', () => {
+      console.log('useFocusEffect');
+      setRandomKeyToRender(getRandomKeyToRender());
+    });
+
+    return unsubscribe;
+  }, [getRandomKeyToRender, navigation]);
 
   return (
     <Show when={showTip}>
