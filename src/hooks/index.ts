@@ -34,3 +34,5 @@ export {
   default as useAlbumMediaQuery,
   GalleryMediaItem,
 } from './useAlbumMediaQuery';
+
+export { default as useContactsDiscoveryQuery } from './useContactsDiscoveryQuery';

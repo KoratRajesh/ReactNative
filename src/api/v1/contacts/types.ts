@@ -23,4 +23,18 @@ export interface ContactSyncPayload {
   authToken: string;
 }
 
+export interface ContactsSuggestionRawResponse {
+  data: {
+    contacts?: {
+      full_name: string;
+      mobile_number: string;
+      common_connections: number;
+    }[];
+    suggestion_state: 'SUGGESTION_FOUND';
+  };
+}
+
+export type ContactsSuggestionResponse =
+  CamelCasedPropertiesDeep<ContactsSuggestionRawResponse>;
+
 type ContactPayload = CamelCasedPropertiesDeep<ContactRawPayload>;

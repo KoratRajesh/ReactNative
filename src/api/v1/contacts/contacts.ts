@@ -1,6 +1,11 @@
 import { fetcher, getHeaders } from '../../utils';
 
-import type { ContactSyncPayload, ContactSyncResponse } from './types';
+import type {
+  ContactsSuggestionRawResponse,
+  ContactsSuggestionResponse,
+  ContactSyncPayload,
+  ContactSyncResponse,
+} from './types';
 
 const PATH_PREFIX = '/v1/contacts';
 
@@ -34,4 +39,26 @@ const syncAllContacts = async ({ contacts, authToken }: ContactSyncPayload) => {
   }
 };
 
-export { syncAllContacts };
+const getTopSuggestions = async ({ authToken }) => {
+  const response = await fetcher<ContactsSuggestionRawResponse>(
+    `${PATH_PREFIX}/top-suggestions`,
+    {
+      headers: getHeaders({ authToken }),
+      method: 'GET',
+    }
+  );
+  return {
+    data: {
+      suggestionState: response.data.suggestion_state,
+      contacts: response.data.contacts?.map((contact) => {
+        return {
+          commonConnections: contact.common_connections,
+          fullName: contact.full_name,
+          mobileNumber: contact.mobile_number,
+        };
+      }),
+    },
+  } satisfies ContactsSuggestionResponse;
+};
+
+export { syncAllContacts, getTopSuggestions };
