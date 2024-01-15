@@ -74,13 +74,13 @@ const PriceTile = ({ plan, type, setButtonLabel, isSelected }: Props) => {
               {'₹' + plan.priceBeforeDiscount}
             </StyledText>
           </Show>
-          <StyledText style={{ color: colors.blueTypo }} variant="b1-m">
+          <StyledText style={{ color: colors.blueTypo }} variant="h4">
             {'₹' + plan.price}
           </StyledText>
         </View>
         <Show when={!!plan.discountPercentage}>
           <View style={{ alignItems: 'flex-end' }}>
-            <StyledText style={{ color: colors.black }} variant="c1-m">
+            <StyledText style={{ color: colors.vampireBlack }} variant="c1-m">
               SAVE {plan.discountPercentage}%
             </StyledText>
           </View>
