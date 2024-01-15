@@ -23,12 +23,14 @@ const initialModalData: ModalProperties = {
   coordinates: {
     x: 0,
     y: 0,
+    height: 188,
+    width: 0,
   },
   showOptions: false,
   visible: false,
 };
 
-const MemeItem = ({ item, disablePress }: Props) => {
+const MemeItem = ({ item, disablePress = false, onPress }: Props) => {
   const [isMediaLoading, setIsMediaLoading] = useState(false);
   const [modalProperties, setModalProperties] =
     useState<ModalProperties>(initialModalData);
@@ -37,12 +39,14 @@ const MemeItem = ({ item, disablePress }: Props) => {
   const openSingleMemeModal = useCallback((meme: UgcMeme) => {
     setTimeout(() => {
       if (memeViewRef.current) {
-        memeViewRef.current.measure((_, __, ___, ____, pageX, pageY) => {
-          console.log({ pageX, pageY });
+        memeViewRef.current.measure((_, __, width, height, pageX, pageY) => {
+          console.log({ pageX, pageY, height });
           setModalProperties({
             coordinates: {
               x: pageX,
               y: pageY,
+              height,
+              width,
             },
             showOptions: false,
             visible: true,
@@ -53,12 +57,19 @@ const MemeItem = ({ item, disablePress }: Props) => {
     }, 0);
   }, []);
 
+  const onPressMeme = useCallback(() => {
+    if (onPress) {
+      onPress(item);
+    }
+  }, [item, onPress]);
+
   return (
     <>
       <Pressable
         ref={memeViewRef}
         disabled={disablePress}
         onLongPress={() => openSingleMemeModal(item)}
+        onPress={onPressMeme}
       >
         <FastImage
           key={item.url}

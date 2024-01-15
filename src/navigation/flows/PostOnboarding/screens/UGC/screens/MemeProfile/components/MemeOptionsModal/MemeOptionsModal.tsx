@@ -1,29 +1,40 @@
-import { useState } from 'react';
-import { View, Pressable, Modal } from 'react-native';
+import { useMemo, useState } from 'react';
+import { View, Pressable, Modal, Dimensions } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
 
-import MemeItem from '../MemeItem';
-
 import { UgcMeme } from '@types';
+import { Show, StyledText } from '@components';
+import { useFetchInitData, useInitDataMutation } from '@hooks';
 
 import { type Props } from './types';
 import styles from './styles';
-import { Show, StyledText } from '@components';
-import { useFetchInitData, useInitDataMutation } from '@hooks';
+
+import MemeItem from '../MemeItem';
 import MemeFtuModal from '../MemeFtuModal';
+import MemeOptions from '../MemeOptions';
+
+const { height } = Dimensions.get('screen');
+const gapBetweenOptionsAndMeme = 12;
 
 const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
   // for the other modal showing lottie animations on how the flow works
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [optionsHeight, setOptionsHeight] = useState(0);
   const { mutate } = useInitDataMutation();
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
 
-  const memeWrapperStyles = {
-    top: modalProperties.coordinates.y,
-    left: modalProperties.coordinates.x,
-  };
+  const renderOptionsOnTop = modalProperties.coordinates.y > height / 2;
+
+  const memeWrapperStyles = useMemo(() => {
+    return {
+      top:
+        modalProperties.coordinates.y -
+        (renderOptionsOnTop ? optionsHeight + gapBetweenOptionsAndMeme : 0),
+      left: modalProperties.coordinates.x,
+    };
+  }, [modalProperties.coordinates, optionsHeight, renderOptionsOnTop]);
 
   const closeAllModals = () => {
     setIsModalVisible(false);
@@ -42,26 +53,33 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
     <>
       <View style={styles.wrapper}>
         <Pressable style={styles.backgroundWrapper} onPress={closeAllModals} />
-        <Pressable
-          disabled={firstTimeUgcModerationShown}
-          style={[styles.innerWrapper, memeWrapperStyles]}
-          onPressIn={onLongPress}
+        <View
+          style={[
+            styles.innerWrapper,
+            memeWrapperStyles,
+            {
+              flexDirection: renderOptionsOnTop ? 'column-reverse' : 'column',
+              gap: gapBetweenOptionsAndMeme,
+            },
+          ]}
         >
-          <MemeItem disablePress item={modalProperties.meme as UgcMeme} />
-          <Show when={!firstTimeUgcModerationShown}>
-            <View style={styles.lottieWrapper}>
-              <AnimatedLottieView
-                autoPlay
-                loop
-                source={require('@lottie/common/long-press.json')}
-                style={styles.pressLottie}
-              />
-              <StyledText style={styles.moreOptionsText}>
-                Press & hold to see options
-              </StyledText>
-            </View>
-          </Show>
-        </Pressable>
+          <Pressable
+            disabled={firstTimeUgcModerationShown}
+            onPressIn={onLongPress}
+          >
+            <MemeItem disablePress item={modalProperties.meme as UgcMeme} />
+          </Pressable>
+          <View
+            onLayout={(e) => {
+              setOptionsHeight(e.nativeEvent.layout.height);
+            }}
+          >
+            <MemeOptions />
+          </View>
+        </View>
+        <Show when={!firstTimeUgcModerationShown}>
+          <PressAndHoldNudge />
+        </Show>
       </View>
       <Modal transparent visible={isModalVisible}>
         <MemeFtuModal closeAllModals={closeAllModals} />
@@ -71,3 +89,19 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
 };
 
 export default MemeOptionsModal;
+
+const PressAndHoldNudge = () => {
+  return (
+    <View style={styles.lottieWrapper}>
+      <AnimatedLottieView
+        autoPlay
+        loop
+        source={require('@lottie/common/long-press.json')}
+        style={styles.pressLottie}
+      />
+      <StyledText style={styles.moreOptionsText}>
+        Press & hold to see options
+      </StyledText>
+    </View>
+  );
+};

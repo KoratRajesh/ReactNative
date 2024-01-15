@@ -13,6 +13,8 @@ export type ModalProperties = {
   coordinates: {
     x: number;
     y: number;
+    height: number;
+    width: number;
   };
   showOptions: boolean;
   visible: boolean;
