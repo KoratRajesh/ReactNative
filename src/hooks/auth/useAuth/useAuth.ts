@@ -58,6 +58,7 @@ const useAuth = create<Auth>((set, get) => ({
           isWhitelistedUser: profile.isWhitelistedUser ?? true,
         },
       });
+      primitiveStorage.set(StorageKeys.UserProfile, JSON.stringify(profile));
       if (profile.onboardingStatus === 'COMPLETED') {
         primitiveStorage.set(StorageKeys.IsOnboardingComplete, true);
       }
