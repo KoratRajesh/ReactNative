@@ -28,6 +28,7 @@ const MatchGuideTip = ({
   navigateToMatchGuide,
   navigateToProfileEdit,
   navigateToSchmoozedYou,
+  navigateToCompliments,
 }: Props) => {
   const { data: schmoozedYouMatches } = useSchmoozedYouMatches();
   const [randomKeyToRender, setRandomKeyToRender] = useState('matchGuide');
@@ -57,10 +58,18 @@ const MatchGuideTip = ({
       schmoozedPeopleAlready: (
         <SchmoozedPeopleAlready count={schmoozeReactsCount} />
       ),
+      complimentPrompt: (
+        <ComplimentPrompt navigateToCompliments={navigateToCompliments} />
+      ),
     };
 
     return views;
-  }, [navigateToMatchGuide, navigateToProfileEdit, schmoozeReactsCount]);
+  }, [
+    navigateToCompliments,
+    navigateToMatchGuide,
+    navigateToProfileEdit,
+    schmoozeReactsCount,
+  ]);
 
   const getRandomKeyToRender = useCallback(() => {
     const keys = Object.keys(randomViewsToRender);
@@ -136,6 +145,24 @@ const MatchGuide = ({
       <StyledText>❤️</StyledText>
       <StyledText variant="b2-m">How do you match on Schmooze?</StyledText>
       <ArrowIcon color={colors.blueTypo} />
+    </Pressable>
+  );
+};
+
+const ComplimentPrompt = ({
+  navigateToCompliments,
+}: {
+  navigateToCompliments: () => void;
+}) => {
+  return (
+    <Pressable style={styles.guideWrapper} onPress={navigateToCompliments}>
+      <FastImage
+        source={require('@images/user-profile/ThunderCircle.webp')}
+        style={{ aspectRatio: 1, height: 40 }}
+      />
+      <StyledText style={{ flex: 1 }} variant="b2-m">
+        Send a compliment and get a match upto 3x times faster
+      </StyledText>
     </Pressable>
   );
 };
