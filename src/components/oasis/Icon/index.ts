@@ -43,6 +43,7 @@ export { default as ReportIcon } from './Report';
 export { default as RestoreIcon } from './Restore';
 
 export { default as SearchIcon } from './Search';
+export { default as SelectIcon } from './SelectIcon';
 export { default as SettingsIcon } from './Settings';
 export { default as ShareIcon } from './Share';
 export { default as ShuffleIcon } from './Shuffle';
