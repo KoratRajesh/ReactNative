@@ -1,12 +1,5 @@
-import {
-  ArrowIcon,
-  ProfileIcon,
-  Show,
-  StyledText,
-  TextButton,
-  UptrendIcon,
-} from '@components';
-import { colors, dimensions } from '@foundation';
+import { ProfileIcon, Show, StyledText, UptrendIcon } from '@components';
+import { colors } from '@foundation';
 import FastImage from 'react-native-fast-image';
 import { Animated, View } from 'react-native';
 import { styles } from './styles';
@@ -16,51 +9,33 @@ const CreatorInfo = ({
   type,
   handleName,
   usersReached,
-  onPressHandle,
-}: Props) => {
+}: // onPressHandle,
+Props) => {
   return (
-    <Show when={type === 'UGC_FEATURED_CREATOR'}>
+    <View style={styles.metricsWrapper}>
       <View style={styles.metrics}>
-        <Animated.View
-          style={{
-            flexDirection: 'row',
-            gap: 8,
-            alignItems: 'center',
-          }}
-        >
-          <ProfileIcon color={colors.steelBlue} />
-          <StyledText variant="b2-m">@{handleName}</StyledText>
-          <FastImage
-            source={require('@images/UGCFlow/flyingDodge.webp')}
-            style={styles.dodge}
-          />
-        </Animated.View>
-        <Animated.View
-          style={{
-            flexDirection: 'row',
-            gap: 8,
-            alignItems: 'center',
-          }}
-        >
-          <Show when={usersReached != '0'}>
+        <Show when={type === 'UGC_FEATURED_CREATOR'}>
+          <Animated.View style={styles.propertyWrapper}>
+            <ProfileIcon color={colors.steelBlue} />
+            <StyledText variant="b2-m">@{handleName}</StyledText>
+            <FastImage
+              source={require('@images/UGCFlow/flyingDodge.webp')}
+              style={styles.dodge}
+            />
+          </Animated.View>
+        </Show>
+        <Show when={usersReached == '0'}>
+          <Animated.View style={styles.propertyWrapper}>
             <>
               <UptrendIcon color={colors.steelBlue} />
               <StyledText variant="b2-m">
                 {usersReached} users reached
               </StyledText>
             </>
-          </Show>
-          <Show when={!!onPressHandle}>
-            <TextButton
-              colorScheme="blue"
-              icon={<ArrowIcon size={dimensions[3]} />}
-              label="Edit Handle"
-              onPress={onPressHandle}
-            />
-          </Show>
-        </Animated.View>
+          </Animated.View>
+        </Show>
       </View>
-    </Show>
+    </View>
   );
 };
 
