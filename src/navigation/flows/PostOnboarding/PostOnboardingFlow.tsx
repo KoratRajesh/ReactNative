@@ -670,6 +670,12 @@ const PostOnboardingFlow = () => {
       for (const docChange of querySnapshot.docChanges()) {
         if (docChange.type === 'added' || docChange.type === 'modified') {
           const interventionData = docChange.doc.data() as Intervention;
+          if (interventionData.type === 'CONTACTS_SYNC_COMPLETED') {
+            client.invalidateQueries({
+              exact: true,
+              queryKey: QueryKeyGenerator.ContactSuggestions(),
+            });
+          }
           if (interventionData.type === 'RESET') {
             client.setQueryData(
               QueryKeyGenerator.SelfUser(),
