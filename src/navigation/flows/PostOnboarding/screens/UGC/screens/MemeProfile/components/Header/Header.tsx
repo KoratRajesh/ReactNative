@@ -15,21 +15,32 @@ import { useRef, useState } from 'react';
 import MemeProfileOptionsModal from '../MemeProfileOptionsModal';
 import { CreateHandleBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { useFetchMemeOfficerData } from '@hooks';
+import MemePrivacySheet from '../../../MemeTagging/components/MemePrivacySheet';
 
 const Header = ({ navigateToPrevScreen }: Props) => {
   const { data: ugcUser } = useFetchMemeOfficerData({
     select: (data) => data.ugcUser,
   });
 
+  const [privacySettings, setPrivacySettings] = useState<Set<number>>(
+    new Set()
+  );
+
   const [hasChangedUsername, setHasChangedUsername] = useState(false);
 
   const [isModalVisible, setIsModalVisible] = useState(false);
   const editHandleRef = useRef<BottomSheetRef>(null);
+  const privacySheetRef = useRef<BottomSheetRef>(null);
 
   const presentEditHandleSheet = () => {
     setHasChangedUsername(false);
     closeModal();
     editHandleRef.current?.present();
+  };
+
+  const presentPrivacySheet = () => {
+    closeModal();
+    privacySheetRef.current?.present();
   };
 
   const closeModal = () => setIsModalVisible(false);
@@ -65,6 +76,7 @@ const Header = ({ navigateToPrevScreen }: Props) => {
       <Modal transparent animationType="fade" visible={isModalVisible}>
         <MemeProfileOptionsModal
           presentEditHandleSheet={presentEditHandleSheet}
+          presentPrivacySheet={presentPrivacySheet}
           onClose={closeModal}
         />
       </Modal>
@@ -72,6 +84,16 @@ const Header = ({ navigateToPrevScreen }: Props) => {
         <CreateHandleBottomSheet
           handle={ugcUser?.handleName ?? ''}
           onSuccess={onSuccess}
+        />
+      </BottomSheet>
+      <BottomSheet
+        ref={privacySheetRef}
+        enablePanDownToClose={privacySettings.size > 0}
+        pressBehaviour={privacySettings.size > 0 ? 'close' : 'none'}
+      >
+        <MemePrivacySheet
+          privacySettings={privacySettings}
+          setPrivacySettings={setPrivacySettings}
         />
       </BottomSheet>
     </View>

@@ -1,4 +1,4 @@
-import { Fragment, useMemo } from 'react';
+import { Fragment, useCallback, useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { useFetchMemeOfficerData } from '@hooks';
@@ -6,30 +6,43 @@ import { Divider, Show, StyledText } from '@components';
 
 import { Props } from './types';
 import styles from './styles';
-
-const commonOptions = [
-  {
-    title: 'Select',
-    onPress: () => console.log('Select'),
-  },
-  {
-    title: 'Privacy Settings',
-    onPress: () => console.log('Privacy Settings'),
-  },
-  {
-    title: 'FAQs',
-    onPress: () => console.log('FAQs'),
-  },
-  {
-    title: 'Schmooze guidelines',
-    onPress: () => console.log('Schmooze guidelines'),
-  },
-];
+import { MemeProfileNavigationProp } from '../../types';
+import { useNavigation } from '@react-navigation/native';
 
 const MemeProfileOptionsModal = ({
   onClose,
   presentEditHandleSheet,
+  presentPrivacySheet,
 }: Props) => {
+  const navigation = useNavigation<MemeProfileNavigationProp>();
+  const navigateToFaq = useCallback(() => {
+    onClose();
+    setTimeout(() => {
+      navigation.navigate('FAQ');
+    }, 100);
+  }, [navigation, onClose]);
+
+  const commonOptions = useMemo(() => {
+    return [
+      {
+        title: 'Select',
+        onPress: () => console.log('Select'),
+      },
+      {
+        title: 'Privacy Settings',
+        onPress: presentPrivacySheet,
+      },
+      {
+        title: 'FAQs',
+        onPress: navigateToFaq,
+      },
+      {
+        title: 'Schmooze guidelines',
+        onPress: () => console.log('Schmooze guidelines'),
+      },
+    ];
+  }, [navigateToFaq, presentPrivacySheet]);
+
   const { data: ugcUser } = useFetchMemeOfficerData({
     select: (data) => data.ugcUser,
   });
@@ -45,7 +58,7 @@ const MemeProfileOptionsModal = ({
       ];
     }
     return commonOptions;
-  }, [isFeaturedCreator, presentEditHandleSheet]);
+  }, [commonOptions, isFeaturedCreator, presentEditHandleSheet]);
 
   const renderedOptions = useMemo(() => {
     return optionsToRender.map((option, i) => {

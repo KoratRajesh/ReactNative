@@ -9,6 +9,8 @@ export type Props = CompositeScreenProps<
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
 
+export type MemeProfileNavigationProp = Props['navigation'];
+
 export type ModalProperties = {
   coordinates: {
     x: number;
