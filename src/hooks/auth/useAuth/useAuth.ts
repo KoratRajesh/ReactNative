@@ -98,6 +98,10 @@ const useAuth = create<Auth>((set, get) => ({
           profile = await getUserProfile({
             authToken: authToken as string,
           });
+          primitiveStorage.set(
+            StorageKeys.UserProfile,
+            JSON.stringify(profile)
+          );
           AnalyticsManager.registerUserProperties({ user_id: profile.userId });
           set({
             token: authToken,
@@ -115,6 +119,12 @@ const useAuth = create<Auth>((set, get) => ({
           if (isOnboardingComplete) {
             if (auth().currentUser) {
               set({ token: authToken, meta: { isOnboardingComplete: true } });
+              const profile = primitiveStorage.getString(
+                StorageKeys.UserProfile
+              );
+              if (profile) {
+                fetched(JSON.parse(profile));
+              }
             }
             return;
           } else {

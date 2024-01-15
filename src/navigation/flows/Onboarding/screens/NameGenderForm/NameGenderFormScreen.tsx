@@ -125,7 +125,7 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
             <IconButton
               showShadow
               icon={<ArrowIcon />}
-              isDisabled={isLoading || disabled}
+              isDisabled={(isLoading && !isPaused) || disabled}
               // eslint-disable-next-line react/jsx-no-leaked-render
               isLoading={isLoading && !isPaused}
               size="lg"
