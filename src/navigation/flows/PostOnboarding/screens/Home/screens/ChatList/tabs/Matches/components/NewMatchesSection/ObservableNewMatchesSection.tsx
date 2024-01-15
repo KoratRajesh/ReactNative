@@ -166,6 +166,7 @@ const ChatListObserver = withObservables(
       if (
         sortedList &&
         sortedList?.length > 0 &&
+        sortedList.filter((c) => c.type === 'OUTREACH').length === 0 &&
         firstTimeRef.current &&
         userAppConfig &&
         !userAppConfig?.firstTimeNewMatchModalShown

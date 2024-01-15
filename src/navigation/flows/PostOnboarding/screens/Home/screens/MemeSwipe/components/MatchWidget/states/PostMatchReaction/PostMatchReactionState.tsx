@@ -10,18 +10,20 @@ const PostMatchReactionState = ({
   profilePicList,
   title,
   showPlusSignAfterPhotos,
+  shouldBlurPics,
 }: Props) => {
   // Blur the photos if the user has snoozed the last match
   const isBlurred =
     primitiveStorage.getString(MetaInfoStorageKeys.LatestReactionOnMatchRec) ===
     'snooze';
+  const shouldBlur = isBlurred && shouldBlurPics;
   return (
     <>
       <StyledText style={styles.title} variant="b2-m">
         {title}
       </StyledText>
       <AvatarRow
-        isBlurred={isBlurred}
+        isBlurred={shouldBlur}
         profilePicList={profilePicList}
         showPlusSignAfterPhotos={showPlusSignAfterPhotos}
       />

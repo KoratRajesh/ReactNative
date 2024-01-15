@@ -49,7 +49,10 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
       eventType: EventEnum.ChatsScreen,
       eventName: 'Profile Edit',
     });
-    navigation.navigate('UserProfile', { screen: 'UserProfileDetails' });
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileEdit',
+      params: { incognitoStatus: false },
+    });
   };
 
   const [refreshing, setRefreshing] = useState(false);
