@@ -8,6 +8,7 @@ import {
   SettingsIcon,
   Show,
   StyledText,
+  PinIcon,
 } from '@components';
 import { colors, dimensions } from '@foundation';
 
@@ -28,9 +29,13 @@ const assetsMapping = {
     icon: <SettingsIcon color={colors.black} size={dimensions[4]} />,
     label: 'Settings',
   },
+  pin: {
+    icon: <PinIcon color={colors.black} size={dimensions[4]} />,
+    label: 'Pin',
+  },
 };
 
-const optionsToRender = ['select', 'select', 'settings', 'delete'];
+const optionsToRender = ['select', 'pin', 'settings', 'delete'];
 
 const MemeOptions = () => {
   const renderedOptions = optionsToRender.map((option, index) => {

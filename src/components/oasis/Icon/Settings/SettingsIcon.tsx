@@ -25,7 +25,7 @@ import type { Props } from '../types';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-const SearchIcon = ({ color, size = dimensions[4] }: Props) => {
+const SearchIcon = ({ color = '#1576B8', size = dimensions[4] }: Props) => {
   return (
     <View style={{ aspectRatio: 16 / 16, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 16 16" width="100%">
@@ -37,7 +37,7 @@ const SearchIcon = ({ color, size = dimensions[4] }: Props) => {
           cy={8.03047}
           rx={2.45625}
           ry={2.45625}
-          stroke="#1576B8"
+          stroke={color}
           strokeWidth={1.4}
         />
       </Svg>

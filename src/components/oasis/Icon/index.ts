@@ -32,6 +32,7 @@ export { default as MuteIcon } from './MuteIcon';
 export { default as NoAudioIcon } from './NoAudio';
 export { default as NotificationIcon } from './Notification';
 
+export { default as PinIcon } from './Pin';
 export { default as PlayIcon } from './Play';
 export { default as PlusIcon } from './Plus';
 export { default as PreferenceIcon } from './Preference';
