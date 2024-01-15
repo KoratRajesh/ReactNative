@@ -6,8 +6,16 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     height: dimensions[4],
   },
+  infoIcon: {
+    padding: 2,
+    transform: [{ scaleY: -1 }],
+  },
   metrics: { gap: dimensions[2] },
-  metricsWrapper: { gap: dimensions[2] },
+  metricsWrapper: {
+    alignItems: 'flex-end',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
   propertyWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
