@@ -205,10 +205,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       <ScreenFrame screenName="Meme Profile Screen">
         <Show when={!!data}>
           <View style={[styles.wrapper, wrapperStyles]}>
-            <Header
-              navigateToPrevScreen={navigateToPrevScreen}
-              onPressMenu={navigateToPrevScreen}
-            />
+            <Header navigateToPrevScreen={navigateToPrevScreen} />
             <View style={styles.card}>
               <EngagementCard
                 badgeUrl={data.ugcUser.badgeUrl}

@@ -1,5 +1,7 @@
-import { View } from 'react-native';
+import { Modal, View } from 'react-native';
 import {
+  BottomSheet,
+  BottomSheetRef,
   CrossIcon,
   MenuHorizontalIcon,
   OutlinedText,
@@ -9,8 +11,42 @@ import { colors, dimensions } from '@foundation';
 
 import styles from './styles';
 import type { Props } from './types';
+import { useRef, useState } from 'react';
+import MemeProfileOptionsModal from '../MemeProfileOptionsModal';
+import { CreateHandleBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+import { useFetchMemeOfficerData } from '@hooks';
 
-const Header = ({ navigateToPrevScreen, onPressMenu }: Props) => {
+const Header = ({ navigateToPrevScreen }: Props) => {
+  const { data: ugcUser } = useFetchMemeOfficerData({
+    select: (data) => data.ugcUser,
+  });
+
+  const [hasChangedUsername, setHasChangedUsername] = useState(false);
+
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const editHandleRef = useRef<BottomSheetRef>(null);
+
+  const presentEditHandleSheet = () => {
+    setHasChangedUsername(false);
+    closeModal();
+    editHandleRef.current?.present();
+  };
+
+  const closeModal = () => setIsModalVisible(false);
+  const openModal = () => setIsModalVisible(true);
+
+  const onSuccess = () => {
+    setHasChangedUsername(true);
+    editHandleRef.current?.dismiss();
+    closeModal();
+  };
+
+  const onDismissBottomSheet = () => {
+    if (!hasChangedUsername) {
+      openModal();
+    }
+  };
+
   return (
     <View style={styles.wrapper}>
       <View style={styles.titleWrapper}>
@@ -24,8 +60,20 @@ const Header = ({ navigateToPrevScreen, onPressMenu }: Props) => {
         icon={
           <MenuHorizontalIcon color={colors.steelBlue} size={dimensions[5]} />
         }
-        onPress={onPressMenu}
+        onPress={openModal}
       />
+      <Modal transparent animationType="fade" visible={isModalVisible}>
+        <MemeProfileOptionsModal
+          presentEditHandleSheet={presentEditHandleSheet}
+          onClose={closeModal}
+        />
+      </Modal>
+      <BottomSheet ref={editHandleRef} onDismiss={onDismissBottomSheet}>
+        <CreateHandleBottomSheet
+          handle={ugcUser?.handleName ?? ''}
+          onSuccess={onSuccess}
+        />
+      </BottomSheet>
     </View>
   );
 };
