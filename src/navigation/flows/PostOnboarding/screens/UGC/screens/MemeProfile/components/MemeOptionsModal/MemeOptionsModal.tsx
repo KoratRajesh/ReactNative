@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { View, Pressable, Modal } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
 
@@ -7,10 +8,9 @@ import { UgcMeme } from '@types';
 
 import { type Props } from './types';
 import styles from './styles';
-import { BaseButton, Show, StyledText } from '@components';
-import { useState } from 'react';
-import { colors } from '@foundation';
+import { Show, StyledText } from '@components';
 import { useFetchInitData, useInitDataMutation } from '@hooks';
+import MemeFtuModal from '../MemeFtuModal';
 
 const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
   // for the other modal showing lottie animations on how the flow works
@@ -25,7 +25,7 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
     left: modalProperties.coordinates.x,
   };
 
-  const cLoseAllModals = () => {
+  const closeAllModals = () => {
     setIsModalVisible(false);
     onClose();
     mutate({ firstTimeUgcModerationShown: true });
@@ -41,14 +41,14 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
   return (
     <>
       <View style={styles.wrapper}>
-        <Pressable style={styles.backgroundWrapper} onPress={cLoseAllModals} />
+        <Pressable style={styles.backgroundWrapper} onPress={closeAllModals} />
         <Pressable
-          disabled={firstTimeUgcModerationShown}
+          disabled={!firstTimeUgcModerationShown}
           style={[styles.innerWrapper, memeWrapperStyles]}
           onPressIn={onLongPress}
         >
           <MemeItem disablePress item={modalProperties.meme as UgcMeme} />
-          <Show when={!firstTimeUgcModerationShown}>
+          <Show when={!!firstTimeUgcModerationShown}>
             <View style={styles.lottieWrapper}>
               <AnimatedLottieView
                 autoPlay
@@ -64,26 +64,7 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
         </Pressable>
       </View>
       <Modal transparent visible={isModalVisible}>
-        <View style={styles.ftuModalWrapper}>
-          <View style={styles.ftuInnerWrapper}>
-            <View style={styles.ftuLottieWrapper}>
-              <AnimatedLottieView
-                autoPlay
-                loop
-                source={require('@lottie/ugc/my-memes.json')}
-                style={styles.ftuLottie}
-              />
-            </View>
-            <StyledText style={{ textAlign: 'center' }}>
-              Memes uploaded in{' '}
-              <StyledText style={{ color: colors.steelBlue }}>
-                ‘my profile’
-              </StyledText>{' '}
-              are visible to your matches
-            </StyledText>
-            <BaseButton label="Ok, got it" onPress={cLoseAllModals} />
-          </View>
-        </View>
+        <MemeFtuModal closeAllModals={closeAllModals} />
       </Modal>
     </>
   );
