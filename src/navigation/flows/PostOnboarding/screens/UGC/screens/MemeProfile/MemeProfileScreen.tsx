@@ -9,14 +9,11 @@ import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
-  CrossIcon,
   FloatingButton,
-  OutlinedText,
   PlusIcon,
   ScreenFrame,
   Show,
   StyledText,
-  TopNavIconButton,
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
@@ -31,7 +28,12 @@ import { UgcMeme } from '@types';
 import AnimatedLottieView from 'lottie-react-native';
 import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { CreatorInfo } from '../../components';
-import { DuplicateMemeSheet, MemeItem, MemeListFallback } from './components';
+import {
+  DuplicateMemeSheet,
+  Header,
+  MemeItem,
+  MemeListFallback,
+} from './components';
 import { styles } from './styles';
 import type { Props } from './types';
 
@@ -146,11 +148,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
             autoPlay
             loop
             source={require('@lottie/common/loader.json')}
-            style={{
-              height: 80,
-              width: 80,
-              alignSelf: 'center',
-            }}
+            style={styles.loader}
           />
         ) : null}
       </View>
@@ -207,15 +205,10 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       <ScreenFrame screenName="Meme Profile Screen">
         <Show when={!!data}>
           <View style={[styles.wrapper, wrapperStyles]}>
-            <View style={styles.header}>
-              <TopNavIconButton
-                icon={
-                  <CrossIcon color={colors.steelBlue} size={dimensions[5]} />
-                }
-                onPress={navigateToPrevScreen}
-              />
-              <OutlinedText variant="h2-pro">Your Memes</OutlinedText>
-            </View>
+            <Header
+              navigateToPrevScreen={navigateToPrevScreen}
+              onPressMenu={navigateToPrevScreen}
+            />
             <View style={styles.card}>
               <EngagementCard
                 badgeUrl={data.ugcUser.badgeUrl}
@@ -240,7 +233,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
             <View style={styles.recentHeader}>
               <FastImage
                 source={require('@images/UGCFlow/flashIcon.webp')}
-                style={{ height: 16, width: 12 }}
+                style={styles.flashIcon}
               />
               <StyledText variant="h4">Your recent memes</StyledText>
             </View>
