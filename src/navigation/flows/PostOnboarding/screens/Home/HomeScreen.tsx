@@ -226,7 +226,7 @@ const HomeScreen = ({ navigation }: Props) => {
             );
           }
         });
-    } else if (interventionData?.showRatingReviewIntervention) {
+    } else if (interventionData?.showRatingReviewIntervention && isFocused) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.AppReview,
         eventName: 'Appeared',
@@ -270,7 +270,7 @@ const HomeScreen = ({ navigation }: Props) => {
         }
       );
     }
-  }, [client, interventionData]);
+  }, [client, interventionData, isFocused]);
 
   return (
     <>
