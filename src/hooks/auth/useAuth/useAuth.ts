@@ -80,7 +80,12 @@ const useAuth = create<Auth>((set, get) => ({
           set({ token: authToken, meta: { isOnboardingComplete: true } });
           const profile = primitiveStorage.getString(StorageKeys.UserProfile);
           if (profile) {
-            fetched(JSON.parse(profile));
+            const profileJson = JSON.parse(profile);
+            const convertedJson = {
+              ...profileJson,
+              dob: new Date(profileJson.dob),
+            };
+            fetched(JSON.parse(convertedJson));
           }
         }
         return;
