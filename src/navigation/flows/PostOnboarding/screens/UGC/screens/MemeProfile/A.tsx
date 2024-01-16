@@ -219,8 +219,8 @@ import { colors } from '@foundation';
 
 const formatter = Intl.NumberFormat('en-IN');
 
-const posterSize = Dimensions.get('screen').height / 2;
-const headerTop = 44 - 16;
+const posterSize = Dimensions.get('screen').height / 3;
+const headerTop = 0;
 type AnimationProps = {
   sv: SharedValue<number>;
 };
@@ -264,6 +264,7 @@ const ScreenHeader: React.FC<AnimationProps> = ({ sv }) => {
       paddingTop: inset.top === 0 ? 8 : inset.top,
     };
   });
+  return null;
   return (
     <Animated.View
       style={[
@@ -281,7 +282,7 @@ const ScreenHeader: React.FC<AnimationProps> = ({ sv }) => {
         opacityAnim,
       ]}
     >
-      <Animated.Text>John Krasinski</Animated.Text>
+      <Animated.Text>John Krasinsksasai</Animated.Text>
     </Animated.View>
   );
 };
@@ -392,7 +393,6 @@ const SpotifyScreen = () => {
 
   const stickyElement = useAnimatedStyle(() => {
     return {
-      backgroundColor: 'red',
       transform: [
         {
           translateY: interpolate(
@@ -413,84 +413,48 @@ const SpotifyScreen = () => {
       <ScreenHeader sv={sv} />
       <PosterImage sv={sv} />
       <Animated.View style={{ flex: 1 }}>
-        <Animated.ScrollView
+        <Animated.FlatList
+          bounces={false}
+          data={playlist}
+          renderItem={SinglePlay}
           scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
           style={{ flex: 1 }}
+          ListHeaderComponent={
+            <Animated.View style={[animatedScrollStyle, {}]}>
+              <Animated.View
+                style={[
+                  {
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    paddingBottom: 4,
+                    paddingTop: 4,
+                    zIndex: 10,
+                    backgroundColor: colors.sunYellow,
+                  },
+                  stickyElement,
+                ]}
+                onLayout={(event) => {
+                  'worklet';
+                  layoutY.value = event.nativeEvent.layout.y;
+                }}
+              >
+                <Pressable
+                  style={{
+                    backgroundColor: colors.fernGreen,
+                    paddingHorizontal: 10,
+                    paddingVertical: 2,
+                    alignItems: 'center',
+                    borderRadius: 999, // A large value to make it a circle
+                  }}
+                >
+                  <Text>Shuffle Play</Text>
+                </Pressable>
+              </Animated.View>
+            </Animated.View>
+          }
           onScroll={scrollHandler}
-        >
-          <Animated.View style={[animatedScrollStyle, { paddingBottom: 10 }]}>
-            {/* Button Section */}
-            <Animated.View
-              style={[
-                {
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  paddingBottom: 4,
-                  paddingTop: 4,
-                  zIndex: 10,
-                },
-                stickyElement,
-              ]}
-              onLayout={(event) => {
-                'worklet';
-                layoutY.value = event.nativeEvent.layout.y;
-              }}
-            >
-              <Pressable
-                style={{
-                  backgroundColor: '#34D399',
-                  paddingHorizontal: 10,
-                  paddingVertical: 2,
-                  alignItems: 'center',
-                  borderRadius: 999, // A large value to make it a circle
-                }}
-              >
-                <Text
-                  style={{
-                    fontSize: 16,
-                    fontWeight: 'bold',
-                    color: 'white',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  Shuffle Play
-                </Text>
-              </Pressable>
-            </Animated.View>
-
-            <Animated.View
-              style={{
-                alignItems: 'flex-start',
-                justifyContent: 'center',
-                paddingBottom: 3,
-                paddingTop: 4,
-                backgroundColor: 'black',
-              }}
-            >
-              <Pressable
-                style={{
-                  paddingHorizontal: 10,
-                  alignItems: 'flex-start',
-                  borderRadius: 999, // A large value to make it a circle
-                }}
-              >
-                <Text
-                  style={{
-                    fontSize: 18,
-                    letterSpacing: 0.15,
-                    fontWeight: 'bold',
-                    color: 'white',
-                  }}
-                >
-                  Popular
-                </Text>
-              </Pressable>
-            </Animated.View>
-            {/* Songs List */}
-            <Playlist />
-          </Animated.View>
-        </Animated.ScrollView>
+        />
       </Animated.View>
     </Animated.View>
   );
@@ -511,56 +475,91 @@ const styles = StyleSheet.create({
 
 export default SpotifyScreen;
 
-const Playlist = () => {
+{
+  /* <Animated.ScrollView
+  bounces={false}
+  scrollEventThrottle={16}
+  showsVerticalScrollIndicator={false}
+  style={{ flex: 1 }}
+  onScroll={scrollHandler}
+>
+  <Animated.View style={[animatedScrollStyle, {}]}>
+    <Animated.View
+      style={[
+        {
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingBottom: 4,
+          paddingTop: 4,
+          zIndex: 10,
+          backgroundColor: colors.sunYellow,
+        },
+        stickyElement,
+      ]}
+      onLayout={(event) => {
+        'worklet';
+        layoutY.value = event.nativeEvent.layout.y;
+      }}
+    >
+      <Pressable
+        style={{
+          backgroundColor: colors.fernGreen,
+          paddingHorizontal: 10,
+          paddingVertical: 2,
+          alignItems: 'center',
+          borderRadius: 999, // A large value to make it a circle
+        }}
+      >
+        <Text>Shuffle Play</Text>
+      </Pressable>
+    </Animated.View>
+    <Playlist />
+  </Animated.View>
+</Animated.ScrollView> */
+}
+
+const SinglePlay = ({ item, index }) => {
   return (
-    <View style={{ backgroundColor: colors.black }}>
-      {playlist.map((song: PlaylistType, index: number) => {
-        return (
-          <View
-            key={JSON.stringify(song.name + index)}
+    <View
+      key={JSON.stringify(item.name + index)}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingVertical: 2,
+        marginRight: 5,
+      }}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <View
+          style={{
+            position: 'absolute',
+            width: 10,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Text
             style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              paddingVertical: 2,
-              marginRight: 5,
+              fontSize: 12,
+              textAlign: 'center',
+              fontWeight: 'bold',
+              color: 'rgba(255,255,255,0.5)',
             }}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <View
-                style={{
-                  position: 'absolute',
-                  width: 10,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Text
-                  style={{
-                    fontSize: 12,
-                    textAlign: 'center',
-                    fontWeight: 'bold',
-                    color: 'rgba(255,255,255,0.5)',
-                  }}
-                >
-                  {index + 1}
-                </Text>
-              </View>
-              <View style={{ paddingLeft: 10 }}>
-                <Text
-                  style={{ fontSize: 16, fontWeight: 'bold', color: 'white' }}
-                >
-                  {song.name}
-                </Text>
-                <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)' }}>
-                  {formatter.format(song.plays)}
-                </Text>
-              </View>
-            </View>
-          </View>
-        );
-      })}
+            {index + 1}
+          </Text>
+        </View>
+        <View style={{ paddingLeft: 10 }}>
+          <Text style={{ fontSize: 16, fontWeight: 'bold', color: 'white' }}>
+            {item.name}
+          </Text>
+          <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)' }}>
+            {formatter.format(item.plays)}
+          </Text>
+        </View>
+      </View>
     </View>
   );
 };

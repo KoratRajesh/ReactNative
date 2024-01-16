@@ -219,7 +219,6 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
                 numColumns={2}
                 renderItem={renderItem}
                 showsVerticalScrollIndicator={false}
-                stickyHeaderIndices={[0]}
                 ListEmptyComponent={
                   <MemeListFallback onAddMemes={onAddMemes} />
                 }
