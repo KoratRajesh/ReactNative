@@ -14,6 +14,7 @@ import { ProfileProgressBar } from '../../components';
 import { styles } from './styles';
 import type { Props, RenderProfessions } from './types';
 import { useProfileProgress } from '../../hooks';
+import Toast from 'react-native-toast-message';
 
 const renderProfessions: RenderProfessions = [
   { id: 1, name: 'Studying' },
@@ -23,7 +24,7 @@ const renderProfessions: RenderProfessions = [
 const ProfessionScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
 
-  const { isLoading, mutateAsync } = useUserDetailsMutation();
+  const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation();
   const { data: userData } = useUserDetailsQuery();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
@@ -36,6 +37,21 @@ const ProfessionScreen = ({ navigation }: Props) => {
   const increaseProgress = useProfileProgress(
     (state) => state.increaseProgress
   );
+
+  useEffect(() => {
+    if (isPaused) {
+      Toast.show({
+        type: 'customToast',
+        autoHide: false,
+        props: {
+          imageSource: require('@images/common/no-internet.webp'),
+        },
+        text1: 'Please check your internet connection!',
+      });
+    } else {
+      Toast.hide();
+    }
+  }, [isPaused]);
 
   const renderedProfessions = renderProfessions.map((profession) => {
     const isSelected = selectedProfession === profession.name;
@@ -135,7 +151,8 @@ const ProfessionScreen = ({ navigation }: Props) => {
           <View style={styles.buttonWrapper}>
             <BaseButton
               isDisabled={isLoading}
-              isLoading={isLoading}
+              // eslint-disable-next-line react/jsx-no-leaked-render
+              isLoading={isLoading && !isPaused}
               label={buttonLabel}
               onPress={onSubmit}
             />

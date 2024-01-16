@@ -55,11 +55,12 @@ import InstagramPhotosScreen from '../InstagramPhotosScreen';
 import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
 import { ScrollView } from 'react-native-gesture-handler';
+import Toast from 'react-native-toast-message';
 
 const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const queryClient = useQueryClient();
   const { top } = useSafeAreaInsets();
-  const { mutateAsync, isLoading } = useUserMediaMutation({});
+  const { mutateAsync, isLoading, isPaused } = useUserMediaMutation({});
   const { mutateAsync: userMutation } = useUserDetailsMutation({});
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
@@ -72,6 +73,21 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
       humanFaceReviewState: data.humanFaceReviewState,
     }),
   });
+
+  useEffect(() => {
+    if (isPaused) {
+      Toast.show({
+        type: 'customToast',
+        autoHide: false,
+        props: {
+          imageSource: require('@images/common/no-internet.webp'),
+        },
+        text1: 'Please check your internet connection!',
+      });
+    } else {
+      Toast.hide();
+    }
+  }, [isPaused]);
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
@@ -208,15 +224,25 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
             };
           }
         );
-        navigation.navigate('Schmoozer', {
-          profilePic: getProfilePhoto(),
-        });
+        if (configData?.isMovieTvMusicEnabledInOnboarding) {
+          navigation.navigate('WatchlistPreferences');
+        } else {
+          navigation.navigate('Schmoozer', {
+            profilePic: getProfilePhoto(),
+          });
+        }
       }
     });
     return () => {
       unsubscribe();
     };
-  }, [getProfilePhoto, navigation, queryClient, userData]);
+  }, [
+    configData?.isMovieTvMusicEnabledInOnboarding,
+    getProfilePhoto,
+    navigation,
+    queryClient,
+    userData,
+  ]);
 
   const openMediaPicker: ({ isUpdate }) => void = useCallback(
     async ({ isUpdate }) => {
@@ -658,7 +684,8 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
           <View style={styles.buttonWrapper}>
             <BaseButton
               isDisabled={isDisabled}
-              isLoading={isLoading}
+              // eslint-disable-next-line react/jsx-no-leaked-render
+              isLoading={isLoading && !isPaused}
               label={'Continue'}
               onPress={onSubmit}
             />

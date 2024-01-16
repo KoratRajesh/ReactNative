@@ -45,30 +45,33 @@ const AlbumPickerScreen = () => {
         ...prev,
       ];
     });
-    MediaLibrary.getAlbumsAsync().then(async (val) => {
-      for (const album of val) {
-        const a = await MediaLibrary.getAssetsAsync({
-          first: 1,
-          album,
-          sortBy: 'creationTime',
-        });
-        if (a.assets.length === 0) {
-          continue;
+    MediaLibrary.getAlbumsAsync({ includeSmartAlbums: true }).then(
+      async (val) => {
+        for (const album of val) {
+          const a = await MediaLibrary.getAssetsAsync({
+            first: 1,
+            album,
+            sortBy: 'creationTime',
+          });
+          if (a.assets.length === 0) {
+            continue;
+          }
+          const getAssetUri = await MediaLibrary.getAssetInfoAsync(a.assets[0]);
+          setAlbums((prev) => {
+            return [
+              ...prev,
+              {
+                albumAsset:
+                  a.assets.length > 0 ? getAssetUri.localUri ?? '' : '',
+                albumId: album.id,
+                albumName: album.title,
+                count: album.assetCount,
+              },
+            ];
+          });
         }
-        const getAssetUri = await MediaLibrary.getAssetInfoAsync(a.assets[0]);
-        setAlbums((prev) => {
-          return [
-            ...prev,
-            {
-              albumAsset: a.assets.length > 0 ? getAssetUri.localUri ?? '' : '',
-              albumId: album.id,
-              albumName: album.title,
-              count: album.assetCount,
-            },
-          ];
-        });
       }
-    });
+    );
   };
 
   useEffect(() => {
@@ -105,83 +108,85 @@ const AlbumPickerScreen = () => {
           Select albums
         </StyledText>
       </View>
-      <FlatList
-        data={albums}
-        ItemSeparatorComponent={() => (
-          <View
-            style={{
-              height: 20,
-            }}
-          />
-        )}
-        renderItem={({ item }) => {
-          return (
-            <Pressable
+      {albums.length > 0 ? (
+        <FlatList
+          data={albums}
+          ItemSeparatorComponent={() => (
+            <View
               style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: dimensions[4],
+                height: 20,
               }}
-              onPress={() => {
-                onSelectAlbum(item.albumId, item.albumName);
-                navigation.goBack();
-              }}
-            >
-              <FastImage
-                source={{
-                  uri: item.albumAsset,
-                }}
-                style={{
-                  height: 72,
-                  width: 72,
-                  borderRadius: 8,
-                }}
-              />
-              <View
+            />
+          )}
+          renderItem={({ item }) => {
+            return (
+              <Pressable
                 style={{
                   flexDirection: 'row',
-                  flex: 1,
-                  gap: dimensions[2],
-
                   alignItems: 'center',
+                  gap: dimensions[4],
+                }}
+                onPress={() => {
+                  onSelectAlbum(item.albumId, item.albumName);
+                  navigation.goBack();
                 }}
               >
+                <FastImage
+                  source={{
+                    uri: item.albumAsset,
+                  }}
+                  style={{
+                    height: 72,
+                    width: 72,
+                    borderRadius: 8,
+                  }}
+                />
                 <View
                   style={{
+                    flexDirection: 'row',
                     flex: 1,
-                    alignContent: 'center',
-                    gap: dimensions[1],
+                    gap: dimensions[2],
+
+                    alignItems: 'center',
                   }}
                 >
-                  <StyledText
-                    variant="h4"
+                  <View
                     style={{
-                      color: colors.white,
+                      flex: 1,
+                      alignContent: 'center',
+                      gap: dimensions[1],
                     }}
                   >
-                    {item.albumName}
-                  </StyledText>
-                  <StyledText
-                    variant="b2-m"
+                    <StyledText
+                      variant="h4"
+                      style={{
+                        color: colors.white,
+                      }}
+                    >
+                      {item.albumName}
+                    </StyledText>
+                    <StyledText
+                      variant="b2-m"
+                      style={{
+                        color: colors.onyx,
+                      }}
+                    >
+                      {item.count}
+                    </StyledText>
+                  </View>
+                  <View
                     style={{
-                      color: colors.onyx,
+                      marginLeft: 'auto',
                     }}
                   >
-                    {item.count}
-                  </StyledText>
+                    <ArrowIcon color={colors.tidalGreen} size={12} />
+                  </View>
                 </View>
-                <View
-                  style={{
-                    marginLeft: 'auto',
-                  }}
-                >
-                  <ArrowIcon color={colors.tidalGreen} size={12} />
-                </View>
-              </View>
-            </Pressable>
-          );
-        }}
-      />
+              </Pressable>
+            );
+          }}
+        />
+      ) : null}
     </View>
   );
 };
