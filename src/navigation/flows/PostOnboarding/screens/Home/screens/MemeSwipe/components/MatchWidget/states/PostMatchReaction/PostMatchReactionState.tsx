@@ -16,7 +16,7 @@ const PostMatchReactionState = ({
   const isBlurred =
     primitiveStorage.getString(MetaInfoStorageKeys.LatestReactionOnMatchRec) ===
     'snooze';
-  const shouldBlur = isBlurred && shouldBlurPics;
+  const shouldBlur = isBlurred || shouldBlurPics;
   return (
     <>
       <StyledText style={styles.title} variant="b2-m">
