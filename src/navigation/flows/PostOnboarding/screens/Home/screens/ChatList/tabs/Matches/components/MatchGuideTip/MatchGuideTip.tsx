@@ -84,7 +84,6 @@ const MatchGuideTip = ({
     if (itemsAvailable && itemsAvailable?.compliment > 0) {
       keysToInclude = keysToInclude.filter((key) => key !== 'complimentPrompt');
     }
-    console.log('keysToInclude', keysToInclude);
 
     const randomKey =
       keysToInclude[Math.floor(Math.random() * keysToInclude.length)];
@@ -122,7 +121,6 @@ const MatchGuideTip = ({
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
-      console.log('useFocusEffect');
       setRandomKeyToRender(getRandomKeyToRender());
     });
 
