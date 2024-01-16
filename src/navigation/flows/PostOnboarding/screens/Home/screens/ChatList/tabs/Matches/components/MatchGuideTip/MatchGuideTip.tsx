@@ -78,12 +78,13 @@ const MatchGuideTip = ({
   const getRandomKeyToRender = useCallback(() => {
     const keys = Object.keys(randomViewsToRender);
     let keysToInclude = keys;
-    if (profileCompletionPercentage && profileCompletionPercentage < 100) {
+    if (profileCompletionPercentage && profileCompletionPercentage === 100) {
       keysToInclude = keysToInclude.filter((key) => key !== 'profileEditTip');
     }
     if (itemsAvailable && itemsAvailable?.compliment > 0) {
       keysToInclude = keysToInclude.filter((key) => key !== 'complimentPrompt');
     }
+    console.log('keysToInclude', keysToInclude);
 
     const randomKey =
       keysToInclude[Math.floor(Math.random() * keysToInclude.length)];
