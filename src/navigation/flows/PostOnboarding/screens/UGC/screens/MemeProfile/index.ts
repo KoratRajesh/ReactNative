@@ -1,1 +1,1 @@
-export { default } from './MemeProfileScreen';
+export { default } from './B';

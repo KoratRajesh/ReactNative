@@ -1,27 +1,19 @@
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 import { View, Pressable } from 'react-native';
 
-import { colors } from '@foundation';
 import { Show, StyledText } from '@components';
 
 import styles from './styles';
+import type { Props } from './types';
 
-const tabs = ['My profile', 'Memeverse'];
-
-const TabBar = () => {
-  const [selectedTab, setSelectedTab] = useState('My profile');
-  const borderStyles = {
-    borderBottomColor: colors.black,
-    borderBottomWidth: 3,
-  };
-
+const TabBar = ({ selectedTab, setSelectedTab, tabs }: Props) => {
   const renderedTabs = tabs.map((tab, index) => {
     const isLast = index === tabs.length - 1;
     const isSelected = tab === selectedTab;
     return (
       <Fragment key={tab}>
         <Pressable
-          style={[styles.item, isSelected ? borderStyles : null]}
+          style={[styles.item, isSelected ? styles.borderStyles : null]}
           onPress={() => setSelectedTab(tab)}
         >
           <StyledText style={styles.tabText} variant="h4">

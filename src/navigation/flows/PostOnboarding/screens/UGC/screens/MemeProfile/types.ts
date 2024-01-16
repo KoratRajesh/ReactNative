@@ -8,7 +8,8 @@ export type Props = CompositeScreenProps<
   NativeStackScreenProps<UGCScreenStackParamList, 'MemeProfile'>,
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
-
+const tabs = ['My profile', 'Memeverse'] as const;
+export type ITab = typeof tabs[number];
 export type MemeProfileNavigationProp = Props['navigation'];
 
 export type ModalProperties = {

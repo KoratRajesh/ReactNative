@@ -34,10 +34,14 @@ import {
   TabBar,
 } from './components';
 import { styles } from './styles';
-import type { Props } from './types';
+import type { ITab, Props } from './types';
+
+export const UGC_TABS: ITab[] = ['My profile', 'Memeverse'];
 
 const MemeProfileScreen = ({ navigation, route }: Props) => {
   const [currentMeme, setCurrentMeme] = useState<UgcMeme>();
+  const [selectedTab, setSelectedTab] = useState<ITab>('My profile');
+
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const duplicateSheetRef = useRef<BottomSheetRef>(null);
@@ -204,40 +208,52 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
         <Show when={!!data}>
           <View style={[styles.wrapper, wrapperStyles]}>
             <Header navigateToPrevScreen={navigateToPrevScreen} />
-            <View style={styles.card}>
-              <EngagementCard
-                badgeUrl={data.ugcUser.badgeUrl}
-                parent="user profile"
-                rightSwipes={data.ugcUser.engagementMetrics.rightSwipes}
-                totalMemes={data.ugcUser.totalMemes}
-                type={data.ugcUser.type}
-              />
-              <CreatorInfo
-                handleName={data.ugcUser.handleName}
-                type={data.ugcUser.type}
-                usersReached={data.ugcUser.engagementMetrics.usersReached}
-                onPressHandle={() => {
-                  AnalyticsManager.logEvent({
-                    eventType: EventEnum.UGCMyMemeScreen,
-                    eventName: 'Edit Handle',
-                  });
-                  editHandleRef.current?.present();
-                }}
-              />
-            </View>
 
             <View style={{ flex: 1 }}>
-              <TabBar />
               <FlashList
                 ListFooterComponent={renderFooter}
+                contentContainerStyle={{ paddingBottom: 20 }}
                 data={ugcMemes}
                 estimatedItemSize={50}
                 keyExtractor={(item) => item.ugcMemeId.toString()}
                 numColumns={2}
                 renderItem={renderItem}
                 showsVerticalScrollIndicator={false}
+                stickyHeaderIndices={[0]}
                 ListEmptyComponent={
                   <MemeListFallback onAddMemes={onAddMemes} />
+                }
+                ListHeaderComponent={
+                  <>
+                    <View style={styles.card}>
+                      <EngagementCard
+                        badgeUrl={data.ugcUser.badgeUrl}
+                        parent="user profile"
+                        rightSwipes={data.ugcUser.engagementMetrics.rightSwipes}
+                        totalMemes={data.ugcUser.totalMemes}
+                        type={data.ugcUser.type}
+                      />
+                      <CreatorInfo
+                        handleName={data.ugcUser.handleName}
+                        type={data.ugcUser.type}
+                        usersReached={
+                          data.ugcUser.engagementMetrics.usersReached
+                        }
+                        onPressHandle={() => {
+                          AnalyticsManager.logEvent({
+                            eventType: EventEnum.UGCMyMemeScreen,
+                            eventName: 'Edit Handle',
+                          });
+                          editHandleRef.current?.present();
+                        }}
+                      />
+                    </View>
+                    <TabBar
+                      selectedTab={selectedTab}
+                      setSelectedTab={setSelectedTab}
+                      tabs={UGC_TABS}
+                    />
+                  </>
                 }
                 refreshControl={
                   <RefreshControl

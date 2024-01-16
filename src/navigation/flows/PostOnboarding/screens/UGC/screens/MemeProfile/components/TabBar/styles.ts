@@ -2,6 +2,10 @@ import { colors } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  borderStyles: {
+    borderBottomColor: colors.steelBlue,
+    borderBottomWidth: 3,
+  },
   divider: { backgroundColor: colors.dividerColor, height: 24, width: 2 },
   item: {
     alignItems: 'center',
