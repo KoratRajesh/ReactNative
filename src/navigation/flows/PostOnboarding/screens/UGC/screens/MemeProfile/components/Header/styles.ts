@@ -10,7 +10,6 @@ const styles = StyleSheet.create({
   wrapper: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 20,
     paddingBottom: dimensions[3],
     paddingHorizontal: 20,
   },
