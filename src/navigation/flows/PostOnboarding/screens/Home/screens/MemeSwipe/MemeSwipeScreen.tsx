@@ -339,6 +339,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   };
 
   const onPressPlusIcon = () => {
+    // navigation.navigate('UGC', { screen: 'TnC' });
+    // return;
     if (!ugcUser) {
       return;
     }

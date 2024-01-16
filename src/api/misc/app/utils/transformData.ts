@@ -70,8 +70,9 @@ const transformInitData = (rawData: Init_Raw) => {
     sharePlatforms: rawData.share_platforms,
     ugcTermsAndConditions: ugc_terms_and_conditions.map((tnc) => {
       return {
-        iconUrl: tnc.icon_url,
+        iconUrl: tnc.icon_url ?? '',
         text: tnc.text,
+        icon: tnc.icon ?? '',
       };
     }),
     ratingReviewOptions: {

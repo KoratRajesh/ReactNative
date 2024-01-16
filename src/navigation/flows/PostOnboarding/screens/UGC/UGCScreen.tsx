@@ -1,12 +1,13 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
-  TnCScreen,
-  MemeProfileScreen,
   CategoryTagsScreen,
-  SpecificSeedsScreen,
+  MemeProfileScreen,
   MemeTaggingScreen,
   ModerationScreen,
+  SpecificSeedsScreen,
+  TnCScreen,
+  UgcGuidelinesScreen,
 } from './screens';
 
 import navigatorOptions from '../../../navigatorOptions';
@@ -23,6 +24,10 @@ const UGCScreen = () => {
     >
       <UGCScreenStack.Screen component={TnCScreen} name="TnC" />
       <UGCScreenStack.Screen component={ModerationScreen} name="Moderation" />
+      <UGCScreenStack.Screen
+        component={UgcGuidelinesScreen}
+        name="UgcGuidelines"
+      />
       <UGCScreenStack.Screen
         component={MemeTaggingScreen}
         name="MemeTagging"

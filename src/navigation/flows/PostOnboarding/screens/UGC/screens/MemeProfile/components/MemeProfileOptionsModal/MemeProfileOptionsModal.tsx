@@ -22,6 +22,13 @@ const MemeProfileOptionsModal = ({
     }, 100);
   }, [navigation, onClose]);
 
+  const navigateToUgcGuidelines = useCallback(() => {
+    onClose();
+    setTimeout(() => {
+      navigation.navigate('UgcGuidelines');
+    }, 100);
+  }, [navigation, onClose]);
+
   const commonOptions = useMemo(() => {
     return [
       {
@@ -38,10 +45,10 @@ const MemeProfileOptionsModal = ({
       },
       {
         title: 'Schmooze guidelines',
-        onPress: () => console.log('Schmooze guidelines'),
+        onPress: navigateToUgcGuidelines,
       },
     ];
-  }, [navigateToFaq, presentPrivacySheet]);
+  }, [navigateToFaq, navigateToUgcGuidelines, presentPrivacySheet]);
 
   const { data: ugcUser } = useFetchMemeOfficerData({
     select: (data) => data.ugcUser,

@@ -16,4 +16,5 @@ export type UGCScreenStackParamList = {
   SpecificSeeds: { imageUri: string; mime: string };
   MemeTagging: { images: LocalImageData[] };
   Moderation: undefined;
+  UgcGuidelines: undefined;
 };

@@ -138,7 +138,8 @@ interface SharePlatform {
 }
 
 interface UgcTermsAndCondition {
-  icon_url: string;
+  icon_url?: string;
+  icon?: string;
   text: string;
 }
 

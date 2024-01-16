@@ -1,20 +1,23 @@
-import FastImage from 'react-native-fast-image';
 import { View } from 'react-native';
+import FastImage from 'react-native-fast-image';
 
 import { StyledText } from '@components';
 
 import type { Props } from './types';
 import { styles } from './styles';
 
-const TncItem = ({ item }: Props) => {
+const TnCItem = ({ item }: Props) => {
   return (
     <View style={styles.wrapper}>
       <View style={styles.imageWrapper}>
-        <FastImage
-          resizeMode="contain"
-          source={{ uri: item.iconUrl }}
-          style={styles.image}
-        />
+        {item.icon ? <StyledText>{item.icon}</StyledText> : null}
+        {item.iconUrl ? (
+          <FastImage
+            resizeMode="contain"
+            source={{ uri: item.iconUrl }}
+            style={styles.image}
+          />
+        ) : null}
       </View>
       <StyledText style={styles.text} variant="b2">
         {item.text}
@@ -23,4 +26,4 @@ const TncItem = ({ item }: Props) => {
   );
 };
 
-export default TncItem;
+export default TnCItem;
