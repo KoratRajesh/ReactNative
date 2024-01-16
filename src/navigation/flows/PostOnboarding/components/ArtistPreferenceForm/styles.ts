@@ -1,11 +1,9 @@
 import { colors, dimensions, stroke } from '@foundation';
 import { StyleSheet } from 'react-native';
 
-const DIVIDER_COLOR = '#A7CFEB';
-
 const styles = StyleSheet.create({
   divider: {
-    backgroundColor: DIVIDER_COLOR,
+    backgroundColor: colors.dividerColor,
     flex: 1,
     height: stroke['md'],
   },
