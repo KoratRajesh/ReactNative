@@ -1,5 +1,6 @@
 import { BaseButton, StyledText } from '@components';
 import { colors } from '@foundation';
+import { useInviteContactMutation } from '@hooks';
 
 import { View } from 'react-native';
 
@@ -15,8 +16,17 @@ const ContactTile = (data: {
   fullName: string;
   commonConnections: number;
   mobileNumber: string;
+  hasInvited: boolean;
 }) => {
-  const { fullName, commonConnections, mobileNumber } = data;
+  const { fullName, commonConnections, mobileNumber, hasInvited } = data;
+  const { mutate } = useInviteContactMutation({});
+  const onPressInvite = () => {
+    mutate({
+      contact: data,
+      isRemind: hasInvited,
+    });
+  };
+
   return (
     <View
       style={{
@@ -70,7 +80,16 @@ const ContactTile = (data: {
           flex: 1,
         }}
       />
-      <BaseButton label="Invite" size="xs" />
+      {hasInvited ? (
+        <BaseButton
+          label={'Remind'}
+          size="xs"
+          variant="outlined"
+          onPress={onPressInvite}
+        />
+      ) : (
+        <BaseButton label={'Invite'} size="xs" onPress={onPressInvite} />
+      )}
     </View>
   );
 };

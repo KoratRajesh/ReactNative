@@ -70,7 +70,12 @@ import {
   useSendSnapchatEventMutation,
   useSendFacebookEventMutation,
 } from '@hooks';
-import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
+import {
+  AnalyticsManager,
+  ContactsManager,
+  EventEnum,
+  NotificationManager,
+} from '@managers';
 import Monetization from './screens/Monetization';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import {
@@ -290,6 +295,8 @@ const PostOnboardingFlow = () => {
         }
       }
     });
+    ContactsManager.syncContactsIfChanged(authToken ?? '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config]);
 
   const onPressToastViewProfile = useCallback(() => {
@@ -670,11 +677,12 @@ const PostOnboardingFlow = () => {
       for (const docChange of querySnapshot.docChanges()) {
         if (docChange.type === 'added' || docChange.type === 'modified') {
           const interventionData = docChange.doc.data() as Intervention;
-          if (interventionData.type === 'CONTACTS_SYNC_COMPLETED') {
-            client.invalidateQueries({
-              exact: true,
-              queryKey: QueryKeyGenerator.ContactSuggestions(),
-            });
+          if (
+            interventionData.type === 'INVITE' &&
+            interventionData.subtype === 'SUGGESTION_CREATED'
+          ) {
+            console.log('reseet');
+            client.fetchQuery(QueryKeyGenerator.ContactSuggestions());
           }
           if (interventionData.type === 'RESET') {
             client.setQueryData(

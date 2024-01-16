@@ -49,3 +49,4 @@ const useContactsDiscoveryQuery = ({ onError, ...options }: BaseOptions) => {
 };
 
 export default useContactsDiscoveryQuery;
+export { Suggestions };

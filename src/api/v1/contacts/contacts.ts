@@ -55,10 +55,24 @@ const getTopSuggestions = async ({ authToken }) => {
           commonConnections: contact.common_connections,
           fullName: contact.full_name,
           mobileNumber: contact.mobile_number,
+          inviteSent: contact.invite_sent ?? false,
         };
       }),
     },
   } satisfies ContactsSuggestionResponse;
 };
 
-export { syncAllContacts, getTopSuggestions };
+const sendInviteToContact = async ({ contact, isRemind, authToken }) => {
+  const response = await fetcher(`${PATH_PREFIX}/invite-suggested-contacts`, {
+    headers: getHeaders({ authToken }),
+    method: 'POST',
+    body: JSON.stringify({
+      invited_user_contact: contact.mobileNumber,
+      invited_user_name: contact.fullName,
+      invite_type: isRemind ? 'remind' : 'invite',
+    }),
+  });
+  return response;
+};
+
+export { syncAllContacts, getTopSuggestions, sendInviteToContact };

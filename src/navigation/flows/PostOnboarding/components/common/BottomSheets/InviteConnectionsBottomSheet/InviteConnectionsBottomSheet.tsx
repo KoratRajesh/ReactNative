@@ -1,3 +1,4 @@
+/* eslint-disable react/jsx-no-leaked-render */
 import {
   BottomSheetRef,
   ForwardIcon,
@@ -12,10 +13,12 @@ import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import { useAuth, useContactsDiscoveryQuery } from '@hooks';
+import { Suggestions, useAuth, useContactsDiscoveryQuery } from '@hooks';
 import { ContactsManager } from '@managers';
+import { useQueryClient } from '@providers';
 
-import { Logger } from '@utils';
+import { Logger, QueryKeyGenerator } from '@utils';
+import AnimatedLottieView from 'lottie-react-native';
 
 import { forwardRef, useEffect, useState } from 'react';
 import { Linking } from 'react-native';
@@ -37,7 +40,7 @@ const InviteConnectionsBottomSheet = forwardRef<
   BottomSheetRef,
   { onDismiss: () => void; showRewardCard: boolean }
 >(({ showRewardCard }, ref) => {
-  const { data } = useContactsDiscoveryQuery({});
+  const { data, isFetching, isLoading } = useContactsDiscoveryQuery({});
 
   const {
     animatedHandleHeight,
@@ -63,9 +66,6 @@ const InviteConnectionsBottomSheet = forwardRef<
       try {
         const status = await ContactsManager.getPermissionStatus();
         setIsContactsEnabled(status === 'GRANTED');
-        if (status === 'GRANTED' && authToken) {
-          await ContactsManager.syncAllContacts(authToken);
-        }
       } catch (error) {
         Logger.error({ error });
       }
@@ -80,17 +80,51 @@ const InviteConnectionsBottomSheet = forwardRef<
 
     return subscription.remove;
   }, [authToken]);
+  const queryClient = useQueryClient();
 
   const onAllowAccess = async () => {
-    // Only perform the work (requesting permissions) if the switch is enabled.
+    if (data?.suggestionState === 'USER_CONTACTS_UNAVAILABLE') {
+      const status = await ContactsManager.requestPermission();
+      if (status !== 'GRANTED') {
+        Linking.openSettings();
+        return;
+      } else {
+        setIsContactsEnabled(true);
+        await ContactsManager.syncContactsIfChanged(authToken ?? '');
 
-    const status = await ContactsManager.requestPermission();
-    if (status !== 'GRANTED') {
-      Linking.openSettings();
-      return;
+        queryClient.setQueryData(
+          QueryKeyGenerator.ContactSuggestions(),
+          (prev: Suggestions) => {
+            return {
+              ...prev,
+              suggestionState: 'LOADING_IN_PROGRESS',
+            };
+          }
+        );
+      }
+    } else {
+      const status = await ContactsManager.requestPermission();
+      if (status !== 'GRANTED') {
+        Linking.openSettings();
+        return;
+      } else {
+        setIsContactsEnabled(true);
+        await ContactsManager.syncContactsIfChanged(authToken ?? '');
+
+        queryClient.setQueryData(
+          QueryKeyGenerator.ContactSuggestions(),
+          (prev: Suggestions) => {
+            return {
+              ...prev,
+              suggestionState: 'LOADING_IN_PROGRESS',
+            };
+          }
+        );
+
+        queryClient.invalidateQueries(QueryKeyGenerator.ContactSuggestions());
+      }
+      // Only perform the work (requesting permissions) if the switch is enabled.
     }
-
-    await ContactsManager.syncAllContacts(authToken ?? '');
   };
 
   return (
@@ -122,7 +156,9 @@ const InviteConnectionsBottomSheet = forwardRef<
             gap: 20,
           }}
         >
-          <StyledText variant="h3">Invite to Schmooze</StyledText>
+          <Show when={showRewardCard}>
+            <StyledText variant="h3">Invite to Schmooze</StyledText>
+          </Show>
           <Show when={showRewardCard}>
             <PaddedWrapper>
               <InviteRewardCard />
@@ -131,7 +167,7 @@ const InviteConnectionsBottomSheet = forwardRef<
           <Show when={!isContactsEnabled}>
             <PaddedWrapper>
               <Show
-                when={!showRewardCard}
+                when={showRewardCard}
                 fallback={
                   <View
                     style={{
@@ -159,18 +195,64 @@ const InviteConnectionsBottomSheet = forwardRef<
                       Wondering who to invite? Share your contacts and see who
                       has more friends on Schmooze!
                     </StyledText>
-                    <TextButton
-                      colorScheme="blue"
-                      icon={<ForwardIcon size={dimensions[3]} />}
-                      label={'Allow access'}
-                      size="lg"
-                      onPress={onAllowAccess}
-                    />
+                    <View
+                      style={{
+                        alignSelf: 'center',
+                      }}
+                    >
+                      <TextButton
+                        colorScheme="blue"
+                        icon={<ForwardIcon size={dimensions[3]} />}
+                        label={'Allow access'}
+                        size="lg"
+                        onPress={onAllowAccess}
+                      />
+                    </View>
                   </View>
                 }
               >
                 <ContactPermissionCard onAllowAccess={onAllowAccess} />
               </Show>
+            </PaddedWrapper>
+          </Show>
+          <Show
+            when={
+              !showRewardCard &&
+              data?.suggestionState === 'NO_SUGGESTION_FOUND' &&
+              !isFetching
+            }
+          >
+            <PaddedWrapper>
+              <View
+                style={{
+                  alignContent: 'center',
+                  alignItems: 'center',
+                }}
+              >
+                <FastImage
+                  source={require('@images/common/invite-friends-new.webp')}
+                  style={{
+                    width: 90,
+                    height: 81,
+                  }}
+                />
+                <StyledText
+                  variant="h4"
+                  style={{
+                    marginTop: 12,
+                  }}
+                >
+                  Invite your friends
+                </StyledText>
+                <StyledText
+                  variant="b2-m"
+                  style={{
+                    color: colors.onyxBlue,
+                  }}
+                >
+                  Once they join Schmooze, you can connect on DMs
+                </StyledText>
+              </View>
             </PaddedWrapper>
           </Show>
           <Show
@@ -185,7 +267,10 @@ const InviteConnectionsBottomSheet = forwardRef<
           </Show>
           <Show
             when={
-              data?.suggestionState === 'SUGGESTION_FOUND' && isContactsEnabled
+              data?.suggestionState === 'SUGGESTION_FOUND' &&
+              isContactsEnabled &&
+              !isFetching &&
+              !isLoading
             }
           >
             <View
@@ -229,7 +314,9 @@ const InviteConnectionsBottomSheet = forwardRef<
           </Show>
           <Show
             when={
-              data?.suggestionState === 'SUGGESTION_FOUND' && isContactsEnabled
+              data?.suggestionState === 'SUGGESTION_FOUND' &&
+              isContactsEnabled &&
+              !isFetching
             }
           >
             <FlatList
@@ -240,6 +327,7 @@ const InviteConnectionsBottomSheet = forwardRef<
                   <ContactTile
                     commonConnections={item.commonConnections}
                     fullName={item.fullName}
+                    hasInvited={item.inviteSent}
                     mobileNumber={item.mobileNumber}
                   />
                 );
@@ -252,7 +340,35 @@ const InviteConnectionsBottomSheet = forwardRef<
               }}
             />
           </Show>
-
+          <Show
+            when={isFetching || data?.suggestionState === 'LOADING_IN_PROGRESS'}
+          >
+            <View
+              style={{
+                padding: 20,
+                gap: 12,
+              }}
+            >
+              <AnimatedLottieView
+                autoPlay
+                source={require('@lottie/common/loading-chat-shimmer.json')}
+                style={{
+                  width: Dimensions.get('screen').width - 40,
+                  height: 120,
+                }}
+              />
+              <StyledText
+                variant="b2-m"
+                style={{
+                  textAlign: 'center',
+                  color: colors.onyxBlue,
+                }}
+              >
+                We are processing your contacts to show top suggestions. This
+                will take a couple of minutes!
+              </StyledText>
+            </View>
+          </Show>
           <PlatformList />
         </View>
       </BottomSheetView>

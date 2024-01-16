@@ -29,11 +29,14 @@ export interface ContactsSuggestionRawResponse {
       full_name: string;
       mobile_number: string;
       common_connections: number;
+      invite_sent?: boolean;
     }[];
     suggestion_state:
       | 'SUGGESTION_FOUND'
       | 'SUGGESTION_IN_PROGRESS'
-      | 'NO_SUGGESTION_FOUND';
+      | 'NO_SUGGESTION_FOUND'
+      | 'LOADING_IN_PROGRESS'
+      | 'USER_CONTACTS_UNAVAILABLE';
   };
 }
 
