@@ -80,10 +80,29 @@ const ChatListObserver = withObservables(
     const isEmpty = chatrooms ? chatrooms.length === 0 : true;
     const isFocused = useIsFocused();
     const [isModalVisible, setIsModalVisible] = useState(false);
+    const [isViewLoaded, setIsViewLoaded] = useState(false);
     const { mutate } = useInitDataMutation();
     const { data: userAppConfig } = useFetchInitData({
       select: (data) => data.userAppConfig,
     });
+    const onClose = () => {
+      setIsModalVisible(false);
+      mutate({ firstTimeNewMatchModalShown: true });
+    };
+
+    const navigateToChatScreen = (chatRoomData: Chatroom) => {
+      if (isModalVisible) {
+        onClose();
+      }
+      navigation.navigate('ChatMessages', {
+        screen: 'NonCSChatMessagesList',
+        params: {
+          chatRoomId: chatRoomData.chatroomId,
+          lastMessage: chatRoomData.lastMessageDetails,
+        },
+      });
+    };
+
     const filteredList = chatrooms.filter((c: Chatroom) => {
       const createdOn = JSON.parse(c.chatroom).createdOn;
       const msLeft = createdOn + MS_IN_TWO_DAYS - Date.now();
@@ -110,23 +129,13 @@ const ChatListObserver = withObservables(
               return null;
             }
 
-            const navigateToChatScreen = () => {
-              navigation.navigate('ChatMessages', {
-                screen: 'NonCSChatMessagesList',
-                params: {
-                  chatRoomId: chatRoomData.chatroomId,
-                  lastMessage: chatRoomData.lastMessageDetails,
-                },
-              });
-            };
-
             return (
               <NewMatchTile
                 key={matchDetails.userId}
                 createdAt={chatRoomDetails.createdOn}
                 name={matchDetails.firstName}
                 profilePicUrl={matchDetails.profilePicUrl}
-                onPress={navigateToChatScreen}
+                onPress={() => navigateToChatScreen(chatRoomData)}
               />
             );
           })
@@ -145,7 +154,7 @@ const ChatListObserver = withObservables(
 
     useEffect(() => {
       setTimeout(() => {
-        if (listViewRef.current) {
+        if (listViewRef.current && isViewLoaded) {
           listViewRef.current.measure((_, __, ___, ____, pageX, pageY) => {
             setListCoordinates({
               pageX,
@@ -154,7 +163,7 @@ const ChatListObserver = withObservables(
           });
         }
       }, 200);
-    }, []);
+    }, [isViewLoaded]);
 
     // To update the displayed timer after every half hour.
     useEffect(() => {
@@ -217,6 +226,7 @@ const ChatListObserver = withObservables(
                 ref={listViewRef}
                 collapsable={false}
                 style={{ flexDirection: 'row', gap: 12 }}
+                onLayout={() => setIsViewLoaded(true)}
               >
                 {renderedTiles}
               </View>
@@ -224,14 +234,8 @@ const ChatListObserver = withObservables(
           </View>
         </Show>
         <Modal transparent visible={isModalVisible ? isFocused : false}>
-          <MatchTimerModal
-            listCoordinates={listCoordinates}
-            onClose={() => {
-              setIsModalVisible(false);
-              mutate({ firstTimeNewMatchModalShown: true });
-            }}
-          >
-            {renderedTiles}
+          <MatchTimerModal listCoordinates={listCoordinates} onClose={onClose}>
+            {renderedTiles?.slice(0, 3)}
           </MatchTimerModal>
         </Modal>
       </>
