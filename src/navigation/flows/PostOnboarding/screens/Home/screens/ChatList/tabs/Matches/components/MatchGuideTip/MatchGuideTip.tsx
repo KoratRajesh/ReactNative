@@ -13,6 +13,7 @@ import {
   useReactedMatchesCache,
   useSchmoozedYouMatches,
   useFetchInitData,
+  useFetchAvailableItems,
   useUserDetailsQuery,
 } from '@hooks';
 
@@ -33,6 +34,9 @@ const MatchGuideTip = ({
   const { data: schmoozedYouMatches } = useSchmoozedYouMatches();
   const [randomKeyToRender, setRandomKeyToRender] = useState('matchGuide');
   const navigation = useNavigation<ChatListScreenNavigationProp>();
+  const { data: itemsAvailable } = useFetchAvailableItems({
+    select: (data) => data.itemsAvailable,
+  });
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
@@ -73,14 +77,18 @@ const MatchGuideTip = ({
 
   const getRandomKeyToRender = useCallback(() => {
     const keys = Object.keys(randomViewsToRender);
-    const keysToInclude =
-      profileCompletionPercentage && profileCompletionPercentage < 100
-        ? keys
-        : keys.filter((key) => key !== 'profileEditTip');
+    let keysToInclude = keys;
+    if (profileCompletionPercentage && profileCompletionPercentage < 100) {
+      keysToInclude = keysToInclude.filter((key) => key !== 'profileEditTip');
+    }
+    if (itemsAvailable && itemsAvailable?.compliment > 0) {
+      keysToInclude = keysToInclude.filter((key) => key !== 'complimentPrompt');
+    }
+
     const randomKey =
       keysToInclude[Math.floor(Math.random() * keysToInclude.length)];
     return randomKey;
-  }, [profileCompletionPercentage, randomViewsToRender]);
+  }, [itemsAvailable, profileCompletionPercentage, randomViewsToRender]);
 
   const matchesNotReacted = useMemo(() => {
     if (!schmoozedYouMatches) return 0;

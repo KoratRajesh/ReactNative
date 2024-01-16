@@ -8,7 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { StyledText } from '@components';
-import { useUserDetailsQuery } from '@hooks';
+import { useUserDetailsQuery, useFetchAvailableItems } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
@@ -28,6 +28,9 @@ const TipsCard = () => {
 
   const [randomKeyToRender, setRandomKeyToRender] = useState('memeSwipe');
   const premiumRef = useRef<AnimatedLottieView>(null);
+  const { data: hasPremium } = useFetchAvailableItems({
+    select: (data) => data.hasPremium,
+  });
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
       profileCompletionPercentage: data.profileCompletionPercentage,
@@ -82,14 +85,18 @@ const TipsCard = () => {
   const isProfileComplete = userData?.profileCompletionPercentage === 100;
 
   const getRandonKeyToRender = useCallback(() => {
-    const keysToInclude = ['premium', 'memeSwipe'];
+    const keysToInclude = ['memeSwipe'];
 
     if (!isProfileComplete) {
       keysToInclude.push('profile');
     }
 
+    if (!hasPremium) {
+      keysToInclude.push('premium');
+    }
+
     return keysToInclude[Math.floor(Math.random() * keysToInclude.length)];
-  }, [isProfileComplete]);
+  }, [hasPremium, isProfileComplete]);
   const tipsMapping = useMemo(() => {
     const viewsToBeRendered = {
       premium: {
@@ -129,7 +136,6 @@ const TipsCard = () => {
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
-      console.log('useFocusEffect');
       const randonKey = getRandonKeyToRender();
       if (randonKey === 'premium') {
         setTimeout(() => {
