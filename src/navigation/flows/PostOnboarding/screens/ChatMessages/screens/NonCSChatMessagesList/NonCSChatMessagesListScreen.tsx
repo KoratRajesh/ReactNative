@@ -315,7 +315,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   size="md"
                   icon={
                     <MenuHorizontalIcon
-                      color={colors.tfBlue}
+                      color={colors.steelBlue}
                       size={dimensions[4]}
                     />
                   }

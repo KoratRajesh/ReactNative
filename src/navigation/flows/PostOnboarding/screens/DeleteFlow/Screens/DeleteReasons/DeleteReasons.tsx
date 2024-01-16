@@ -128,7 +128,10 @@ const DeleteReasonsScreen = ({ navigation }: Props) => {
             colorScheme="white"
             size="md"
             icon={
-              <BackWithShaftIcon color={colors.tfBlue} size={dimensions[4]} />
+              <BackWithShaftIcon
+                color={colors.steelBlue}
+                size={dimensions[4]}
+              />
             }
             onPress={() => {
               navigation.goBack();

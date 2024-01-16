@@ -888,7 +888,7 @@ const BottomSheetContent = () => {
             <StyledText
               variant="h4"
               style={{
-                color: colors.tfBlue,
+                color: colors.steelBlue,
               }}
             >
               Schmooze thinks you are

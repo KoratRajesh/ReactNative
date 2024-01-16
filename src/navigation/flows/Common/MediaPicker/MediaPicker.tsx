@@ -238,7 +238,7 @@ const MediaPicker = () => {
                   colorScheme="white"
                   size="md"
                   icon={
-                    <CrossIcon color={colors.tfBlue} size={dimensions[4]} />
+                    <CrossIcon color={colors.steelBlue} size={dimensions[4]} />
                   }
                   onPress={() => {
                     navigation.goBack();

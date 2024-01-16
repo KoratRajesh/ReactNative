@@ -242,7 +242,7 @@ const BubbleContent = ({
                         top: 0,
                         bottom: 0,
                         width: 2,
-                        backgroundColor: colors.tfBlue,
+                        backgroundColor: colors.steelBlue,
                       }}
                     />
                   </View>

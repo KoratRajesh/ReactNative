@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, RefreshControl, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
@@ -13,7 +12,6 @@ import {
   PlusIcon,
   ScreenFrame,
   Show,
-  StyledText,
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
@@ -33,6 +31,7 @@ import {
   Header,
   MemeItem,
   MemeListFallback,
+  TabBar,
 } from './components';
 import { styles } from './styles';
 import type { Props } from './types';
@@ -58,7 +57,6 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     refetchOfficerData();
   };
   const { isRefetchingByUser, refetchByUser } = useRefreshByUser(refetchData);
-  const flatlistViewRef = useRef<View>(null);
 
   const ugcMemes = useMemo(() => {
     if (!memesData) return [];
@@ -227,14 +225,9 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
                 }}
               />
             </View>
-            <View style={styles.recentHeader}>
-              <FastImage
-                source={require('@images/UGCFlow/flashIcon.webp')}
-                style={styles.flashIcon}
-              />
-              <StyledText variant="h4">Your recent memes</StyledText>
-            </View>
-            <View ref={flatlistViewRef} collapsable={false} style={{ flex: 1 }}>
+
+            <View style={{ flex: 1 }}>
+              <TabBar />
               <FlashList
                 ListFooterComponent={renderFooter}
                 data={ugcMemes}

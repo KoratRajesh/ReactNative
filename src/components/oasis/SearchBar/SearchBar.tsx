@@ -38,7 +38,7 @@ const SearchBar = forwardRef<SearchBarRef, Props>(
           [0, 1],
           [colors.coolMint4, colors.coolMint4]
         ),
-        borderColor: colors.tfBlue,
+        borderColor: colors.steelBlue,
       };
     });
 

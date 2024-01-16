@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1 / 1,
     width: dimensions[3],
   },
-  name: { color: colors.tfBlue },
+  name: { color: colors.steelBlue },
   otherUserBubbleWrapper: {
     backgroundColor: colors.vampireBlack + convertBase100ToHex(8),
   },

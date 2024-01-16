@@ -1,0 +1,22 @@
+import { colors } from '@foundation';
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  divider: { backgroundColor: colors.dividerColor, height: 24, width: 2 },
+  item: {
+    alignItems: 'center',
+    flex: 1,
+    marginHorizontal: 20,
+    paddingBottom: 8,
+  },
+  tabText: {
+    color: colors.blueTypo,
+  },
+  wrapper: {
+    borderBottomColor: colors.dividerColor,
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+  },
+});
+
+export default styles;
