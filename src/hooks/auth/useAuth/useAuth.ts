@@ -85,7 +85,7 @@ const useAuth = create<Auth>((set, get) => ({
               ...profileJson,
               dob: new Date(profileJson.dob),
             };
-            fetched(JSON.parse(convertedJson));
+            fetched(convertedJson);
           }
         }
         return;
@@ -133,7 +133,13 @@ const useAuth = create<Auth>((set, get) => ({
                 StorageKeys.UserProfile
               );
               if (profile) {
-                fetched(JSON.parse(profile));
+                const profileJson = JSON.parse(profile);
+                const convertedJson = {
+                  ...profileJson,
+                  dob: new Date(profileJson.dob),
+                };
+
+                fetched(convertedJson);
               }
             }
             return;
