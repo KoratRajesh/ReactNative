@@ -20,7 +20,7 @@ const ResultLoaderScreen = ({ navigation }: Props) => {
     <View style={styles.wrapper}>
       <FastImage
         resizeMode="contain"
-        source={require('@assets/images/invite-flow/loading.gif')}
+        source={require('@assets/images/chat-list-screen/loading.webp')}
         style={{
           marginHorizontal: dimensions[5],
           borderRadius: borderRadii['sm'],
