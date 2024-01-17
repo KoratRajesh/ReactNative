@@ -22,4 +22,5 @@ export type ModalProperties = {
   showOptions: boolean;
   visible: boolean;
   meme?: UgcMeme;
+  index: number;
 };

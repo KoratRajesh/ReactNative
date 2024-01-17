@@ -19,6 +19,8 @@ const styles = StyleSheet.create({
   wrapper: {
     borderBottomColor: colors.dividerColor,
     borderBottomWidth: 1,
+    borderTopColor: colors.dividerColor,
+    borderTopWidth: 1,
     flexDirection: 'row',
   },
 });

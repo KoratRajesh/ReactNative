@@ -28,6 +28,7 @@ const initialModalData: ModalProperties = {
   },
   showOptions: false,
   visible: false,
+  index: 0,
 };
 
 const MemeItem = ({ item, disablePress = false, onPress }: Props) => {
@@ -50,6 +51,7 @@ const MemeItem = ({ item, disablePress = false, onPress }: Props) => {
             showOptions: false,
             visible: true,
             meme,
+            index: 0,
           });
         });
       }

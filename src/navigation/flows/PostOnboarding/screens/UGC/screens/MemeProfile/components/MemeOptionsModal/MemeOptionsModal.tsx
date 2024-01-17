@@ -9,9 +9,9 @@ import { useFetchInitData, useInitDataMutation } from '@hooks';
 import { type Props } from './types';
 import styles from './styles';
 
-import MemeItem from '../MemeItem';
 import MemeFtuModal from '../MemeFtuModal';
 import MemeOptions from '../MemeOptions';
+import NewMemeItem from '../NewMemeItem';
 
 const { height } = Dimensions.get('screen');
 const gapBetweenOptionsAndMeme = 12;
@@ -67,7 +67,11 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
             disabled={firstTimeUgcModerationShown}
             onPressIn={onLongPress}
           >
-            <MemeItem disablePress item={modalProperties.meme as UgcMeme} />
+            <NewMemeItem
+              disablePress
+              index={2}
+              item={modalProperties.meme as UgcMeme}
+            />
           </Pressable>
           <View
             onLayout={(e) => {
