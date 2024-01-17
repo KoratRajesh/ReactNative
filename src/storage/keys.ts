@@ -6,6 +6,7 @@ export enum StorageKeys {
   IsBlacklisted = 'IsBlacklisted',
   UserId = 'UserId',
   Contacts = 'Contacts',
+  UserProfile = 'UserProfile',
 }
 
 export enum UserInfoStorageKeys {

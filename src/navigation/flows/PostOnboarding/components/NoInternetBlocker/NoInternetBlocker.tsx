@@ -27,7 +27,7 @@ const NoInternetBlocker = () => {
       >
         <FastImage
           resizeMode="cover"
-          source={require('@gif/common/no-internet.gif')}
+          source={require('@gif/common/what-confused.gif')} // asset change
           style={{
             width: '100%',
             height: 250,

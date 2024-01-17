@@ -20,7 +20,7 @@ const toastConfig: ToastConfig = {
       <View style={styles.imageWrapper}>
         <FastImage source={props.imageSource} style={styles.image} />
       </View>
-      <StyledText numberOfLines={2} style={styles.label} variant="b1-m">
+      <StyledText style={styles.label} variant="b1-m">
         {text1}
       </StyledText>
     </View>
