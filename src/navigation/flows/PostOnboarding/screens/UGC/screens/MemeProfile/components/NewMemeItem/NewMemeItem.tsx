@@ -35,7 +35,6 @@ const NewMemeItem = ({ item, index, onPress, disablePress = false }: Props) => {
 
   const openSingleMemeModal = useCallback(
     (meme: UgcMeme) => {
-      console.log('openSingleMemeModal', meme);
       setTimeout(() => {
         if (memeViewRef.current) {
           memeViewRef.current.measure((_, __, width, height, pageX, pageY) => {
