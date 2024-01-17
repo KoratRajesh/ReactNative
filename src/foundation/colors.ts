@@ -108,6 +108,7 @@ const colors = {
   breezeBlue5: '#CEF1FF',
   steelBlue: '#1576B8',
   babyBlue: '#B6DDF7',
+  waterBlue: '#CDE7F9',
   pastelGreen: '#D1E78F',
   mossGreen: '#617C0D',
   widgetColor: '#CDE8F9',
