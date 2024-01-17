@@ -10,7 +10,6 @@ import {
   ScreenFrame,
   StyledText,
   OutlinedText,
-  BottomSheet,
   BottomSheetRef,
   Show,
 } from '@components';
@@ -21,9 +20,9 @@ import styles from './styles';
 
 import type { Props } from './types';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ReferralCard } from '../../components';
+import { InviteConnectionsBottomSheet, ReferralCard } from '../../components';
 import { useRef } from 'react';
-import { ReferralBottomSheet } from '../UserProfile/screens/UserProfileOverview/components';
+
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useFetchInitData } from '@hooks';
 
@@ -135,9 +134,13 @@ const SettingsScreen = ({ navigation }: Props) => {
           </ScrollView>
         </View>
       </ScreenFrame>
-      <BottomSheet ref={referralSheetRef} paddingBottom={0}>
-        <ReferralBottomSheet />
-      </BottomSheet>
+      <InviteConnectionsBottomSheet
+        ref={referralSheetRef}
+        showRewardCard
+        onDismiss={() => {
+          console.log('');
+        }}
+      />
     </BottomSheetProvider>
   );
 };

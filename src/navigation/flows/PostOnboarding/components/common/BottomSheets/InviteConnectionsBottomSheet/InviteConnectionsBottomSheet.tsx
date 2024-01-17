@@ -7,7 +7,7 @@ import {
   TextButton,
 } from '@components';
 import Backdrop from '@components/oasis/BottomSheet/Backdrop';
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, GTMaruFont } from '@foundation';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -89,7 +89,6 @@ const InviteConnectionsBottomSheet = forwardRef<
         Linking.openSettings();
         return;
       } else {
-        setIsContactsEnabled(true);
         await ContactsManager.syncContactsIfChanged(authToken ?? '');
 
         queryClient.setQueryData(
@@ -101,6 +100,7 @@ const InviteConnectionsBottomSheet = forwardRef<
             };
           }
         );
+        setIsContactsEnabled(true);
       }
     } else {
       const status = await ContactsManager.requestPermission();
@@ -319,26 +319,48 @@ const InviteConnectionsBottomSheet = forwardRef<
               !isFetching
             }
           >
-            <FlatList
-              data={data?.contacts}
-              showsVerticalScrollIndicator={false}
-              renderItem={({ item }) => {
-                return (
-                  <ContactTile
-                    commonConnections={item.commonConnections}
-                    fullName={item.fullName}
-                    hasInvited={item.inviteSent}
-                    mobileNumber={item.mobileNumber}
-                  />
-                );
-              }}
-              style={{
-                // flex: 1,
-                maxHeight: Dimensions.get('screen').height * 0.5,
-                width: '100%',
-                paddingHorizontal: 20,
-              }}
-            />
+            <>
+              <FlatList
+                data={data?.contacts}
+                showsVerticalScrollIndicator={false}
+                renderItem={({ item }) => {
+                  return (
+                    <ContactTile
+                      commonConnections={item.commonConnections}
+                      fullName={item.fullName}
+                      hasInvited={item.inviteSent}
+                      mobileNumber={item.mobileNumber}
+                      inviteText={
+                        data?.inviteMessageDetails.invite.message ?? ''
+                      }
+                      remindText={
+                        data?.inviteMessageDetails.remind.message ?? ''
+                      }
+                    />
+                  );
+                }}
+                style={{
+                  // flex: 1,
+                  maxHeight: Dimensions.get('screen').height * 0.5,
+                  width: '100%',
+                  paddingHorizontal: 20,
+                }}
+              />
+              <PaddedWrapper>
+                <StyledText
+                  style={{
+                    fontSize: 8,
+                    lineHeight: 12,
+                    fontFamily: GTMaruFont.Italic,
+                    color: colors.mediumGray,
+                  }}
+                >
+                  ★ These are top suggestions from your phone contacts,
+                  considering their likelihood to join Schmooze, giving you the
+                  chance to earn referral perks
+                </StyledText>
+              </PaddedWrapper>
+            </>
           </Show>
           <Show
             when={isFetching || data?.suggestionState === 'LOADING_IN_PROGRESS'}

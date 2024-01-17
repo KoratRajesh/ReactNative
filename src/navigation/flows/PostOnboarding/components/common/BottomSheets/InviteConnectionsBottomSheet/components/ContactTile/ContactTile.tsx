@@ -1,9 +1,15 @@
 import { BaseButton, StyledText } from '@components';
 import { colors } from '@foundation';
-import { useInviteContactMutation } from '@hooks';
+import { useInviteContactMutation, useUserDetailsQuery } from '@hooks';
+import { AppsFlyerCampaignEnum } from '@managers';
+import { Logger } from '@utils';
+import Constants from 'expo-constants';
 
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
+import appsFlyer from 'react-native-appsflyer';
 
+const appsFlyerOptions: Record<string, string> =
+  Constants.expoConfig?.extra?.appsFlyerOptions;
 const tileColors = [
   '#92CCF3',
   colors.lilacPurpleExtraLight,
@@ -17,14 +23,51 @@ const ContactTile = (data: {
   commonConnections: number;
   mobileNumber: string;
   hasInvited: boolean;
+  inviteText: string;
+  remindText: string;
 }) => {
-  const { fullName, commonConnections, mobileNumber, hasInvited } = data;
+  // const { data: message } = useFetchReferralCard({
+  //   select: (dataa) => dataa.shareMessage,
+  // });
+
+  const { data: userId } = useUserDetailsQuery({
+    select: (profile) => profile.userId,
+  });
+
+  const {
+    fullName,
+    commonConnections,
+    mobileNumber,
+    hasInvited,
+    remindText,
+    inviteText,
+  } = data;
   const { mutate } = useInviteContactMutation({});
-  const onPressInvite = () => {
+  const onPressInvite = (isResend: boolean) => {
     mutate({
       contact: data,
       isRemind: hasInvited,
     });
+    appsFlyer.generateInviteLink(
+      {
+        brandDomain: appsFlyerOptions.brandDomain,
+        channel: '',
+        campaign: AppsFlyerCampaignEnum.BffInvite,
+        customerID: data ? userId?.toString() : '0000',
+      },
+      async (link: string) => {
+        Linking.openURL(
+          `whatsapp://send?phone=${mobileNumber}&text=` +
+            encodeURIComponent(isResend ? remindText ?? '' : inviteText ?? '') +
+            link
+        );
+      },
+      async (err) => {
+        Logger.error({
+          error: new Error('Failed to share invite link', { cause: err }),
+        });
+      }
+    );
   };
 
   return (
@@ -85,10 +128,18 @@ const ContactTile = (data: {
           label={'Remind'}
           size="xs"
           variant="outlined"
-          onPress={onPressInvite}
+          onPress={() => {
+            onPressInvite(true);
+          }}
         />
       ) : (
-        <BaseButton label={'Invite'} size="xs" onPress={onPressInvite} />
+        <BaseButton
+          label={'Invite'}
+          size="xs"
+          onPress={() => {
+            onPressInvite(false);
+          }}
+        />
       )}
     </View>
   );

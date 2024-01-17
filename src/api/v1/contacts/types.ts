@@ -37,6 +37,14 @@ export interface ContactsSuggestionRawResponse {
       | 'NO_SUGGESTION_FOUND'
       | 'LOADING_IN_PROGRESS'
       | 'USER_CONTACTS_UNAVAILABLE';
+    invite_message_details: {
+      invite: {
+        message: string;
+      };
+      remind: {
+        message: string;
+      };
+    };
   };
 }
 

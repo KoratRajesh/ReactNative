@@ -58,6 +58,10 @@ const getTopSuggestions = async ({ authToken }) => {
           inviteSent: contact.invite_sent ?? false,
         };
       }),
+      inviteMessageDetails: {
+        invite: response.data.invite_message_details.invite,
+        remind: response.data.invite_message_details.remind,
+      },
     },
   } satisfies ContactsSuggestionResponse;
 };
