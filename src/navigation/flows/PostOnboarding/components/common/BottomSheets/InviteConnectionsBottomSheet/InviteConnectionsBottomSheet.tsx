@@ -7,7 +7,7 @@ import {
   TextButton,
 } from '@components';
 import Backdrop from '@components/oasis/BottomSheet/Backdrop';
-import { colors, dimensions, GTMaruFont } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -20,7 +20,7 @@ import { useQueryClient } from '@providers';
 import { Logger, QueryKeyGenerator } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
 
-import { forwardRef, useEffect, useState } from 'react';
+import { forwardRef, useEffect, useRef, useState } from 'react';
 import { Linking } from 'react-native';
 import { AppState, Dimensions, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
@@ -55,8 +55,19 @@ const InviteConnectionsBottomSheet = forwardRef<
 
   const bottomSheetContentStyle = {
     flex: 1,
+    marginTop: 12,
   };
-
+  const scrollRef = useRef<FlatList>(null);
+  const [isPrompted, setIsPrompted] = useState(false);
+  useEffect(() => {
+    ContactsManager.getPermissionStatus().then((status) => {
+      if (status === 'NOT_PROMPTED') {
+        setIsPrompted(false);
+      } else {
+        setIsPrompted(true);
+      }
+    });
+  }, []);
   const [isContactsEnabled, setIsContactsEnabled] = useState(false);
 
   const authToken = useAuth((auth) => auth.token);
@@ -89,8 +100,6 @@ const InviteConnectionsBottomSheet = forwardRef<
         Linking.openSettings();
         return;
       } else {
-        await ContactsManager.syncContactsIfChanged(authToken ?? '');
-
         queryClient.setQueryData(
           QueryKeyGenerator.ContactSuggestions(),
           (prev: Suggestions) => {
@@ -101,6 +110,7 @@ const InviteConnectionsBottomSheet = forwardRef<
           }
         );
         setIsContactsEnabled(true);
+        await ContactsManager.syncContactsIfChanged(authToken ?? '');
       }
     } else {
       const status = await ContactsManager.requestPermission();
@@ -111,17 +121,17 @@ const InviteConnectionsBottomSheet = forwardRef<
         setIsContactsEnabled(true);
         await ContactsManager.syncContactsIfChanged(authToken ?? '');
 
-        queryClient.setQueryData(
-          QueryKeyGenerator.ContactSuggestions(),
-          (prev: Suggestions) => {
-            return {
-              ...prev,
-              suggestionState: 'LOADING_IN_PROGRESS',
-            };
-          }
-        );
+        // queryClient.setQueryData(
+        //   QueryKeyGenerator.ContactSuggestions(),
+        //   (prev: Suggestions) => {
+        //     return {
+        //       ...prev,
+        //       suggestionState: 'LOADING_IN_PROGRESS',
+        //     };
+        //   }
+        // );
 
-        queryClient.invalidateQueries(QueryKeyGenerator.ContactSuggestions());
+        // queryClient.invalidateQueries(QueryKeyGenerator.ContactSuggestions());
       }
       // Only perform the work (requesting permissions) if the switch is enabled.
     }
@@ -164,6 +174,17 @@ const InviteConnectionsBottomSheet = forwardRef<
               <InviteRewardCard />
             </PaddedWrapper>
           </Show>
+          <Show when={showRewardCard}>
+            <PaddedWrapper>
+              <View
+                style={{
+                  backgroundColor: colors.dividerBlue,
+                  width: Dimensions.get('screen').width - 40,
+                  height: 1.2,
+                }}
+              />
+            </PaddedWrapper>
+          </Show>
           <Show when={!isContactsEnabled}>
             <PaddedWrapper>
               <Show
@@ -203,7 +224,7 @@ const InviteConnectionsBottomSheet = forwardRef<
                       <TextButton
                         colorScheme="blue"
                         icon={<ForwardIcon size={dimensions[3]} />}
-                        label={'Allow access'}
+                        label={isPrompted ? 'Open settings' : 'Allow access'}
                         size="lg"
                         onPress={onAllowAccess}
                       />
@@ -218,8 +239,9 @@ const InviteConnectionsBottomSheet = forwardRef<
           <Show
             when={
               !showRewardCard &&
-              data?.suggestionState === 'NO_SUGGESTION_FOUND' &&
-              !isFetching
+              !isFetching &&
+              isContactsEnabled &&
+              data?.suggestionState === 'NO_SUGGESTION_FOUND'
             }
           >
             <PaddedWrapper>
@@ -248,6 +270,7 @@ const InviteConnectionsBottomSheet = forwardRef<
                   variant="b2-m"
                   style={{
                     color: colors.onyxBlue,
+                    marginTop: 8,
                   }}
                 >
                   Once they join Schmooze, you can connect on DMs
@@ -279,7 +302,7 @@ const InviteConnectionsBottomSheet = forwardRef<
                 borderRadius: 8,
                 backgroundColor: colors.blueL5,
                 padding: 12,
-                top: 8,
+                top: 0,
                 flexDirection: 'row',
                 justifyContent: 'space-between',
               }}
@@ -319,48 +342,30 @@ const InviteConnectionsBottomSheet = forwardRef<
               !isFetching
             }
           >
-            <>
-              <FlatList
-                data={data?.contacts}
-                showsVerticalScrollIndicator={false}
-                renderItem={({ item }) => {
-                  return (
-                    <ContactTile
-                      commonConnections={item.commonConnections}
-                      fullName={item.fullName}
-                      hasInvited={item.inviteSent}
-                      mobileNumber={item.mobileNumber}
-                      inviteText={
-                        data?.inviteMessageDetails.invite.message ?? ''
-                      }
-                      remindText={
-                        data?.inviteMessageDetails.remind.message ?? ''
-                      }
-                    />
-                  );
-                }}
-                style={{
-                  // flex: 1,
-                  maxHeight: Dimensions.get('screen').height * 0.5,
-                  width: '100%',
-                  paddingHorizontal: 20,
-                }}
-              />
-              <PaddedWrapper>
-                <StyledText
-                  style={{
-                    fontSize: 8,
-                    lineHeight: 12,
-                    fontFamily: GTMaruFont.Italic,
-                    color: colors.mediumGray,
-                  }}
-                >
-                  ★ These are top suggestions from your phone contacts,
-                  considering their likelihood to join Schmooze, giving you the
-                  chance to earn referral perks
-                </StyledText>
-              </PaddedWrapper>
-            </>
+            <FlatList
+              ref={scrollRef}
+              bounces={false}
+              data={data?.contacts}
+              renderItem={({ item, index }) => {
+                return (
+                  <ContactTile
+                    commonConnections={item.commonConnections}
+                    fullName={item.fullName}
+                    hasInvited={item.inviteSent}
+                    inviteText={data?.inviteMessageDetails.invite.message ?? ''}
+                    isLast={index === (data?.contacts?.length ?? 0) - 1}
+                    mobileNumber={item.mobileNumber}
+                    remindText={data?.inviteMessageDetails.remind.message ?? ''}
+                  />
+                );
+              }}
+              style={{
+                // flex: 1,
+                maxHeight: Dimensions.get('screen').height * 0.35,
+                width: '100%',
+                paddingHorizontal: 20,
+              }}
+            />
           </Show>
           <Show
             when={isFetching || data?.suggestionState === 'LOADING_IN_PROGRESS'}

@@ -38,7 +38,7 @@ const MiniInviteCard = () => {
         source={require('@images/chat-screen/inviteFriends.webp')}
         style={styles.logo}
       />
-      <StyledText>Invite your friends!</StyledText>
+      <StyledText>Invite friends to Schmooze</StyledText>
       <View style={styles.arrow}>
         <ArrowIcon color={colors.blueTypo} size={16} />
       </View>

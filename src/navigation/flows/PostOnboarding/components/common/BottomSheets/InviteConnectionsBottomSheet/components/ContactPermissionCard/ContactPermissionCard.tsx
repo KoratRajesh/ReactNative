@@ -1,9 +1,22 @@
 import { ForwardIcon, StyledText, TextButton } from '@components';
 import { colors, dimensions } from '@foundation';
+import { ContactsManager } from '@managers';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
 const ContactPermissionCard = ({ onAllowAccess }) => {
+  const [isPrompted, setIsPrompted] = useState(false);
+  useEffect(() => {
+    ContactsManager.getPermissionStatus().then((status) => {
+      if (status === 'NOT_PROMPTED') {
+        setIsPrompted(false);
+      } else {
+        setIsPrompted(true);
+      }
+    });
+  }, []);
+
   return (
     <Pressable
       style={{
@@ -15,13 +28,14 @@ const ContactPermissionCard = ({ onAllowAccess }) => {
         flexDirection: 'row',
         padding: 16,
         gap: 8,
+        justifyContent: 'flex-end',
       }}
       onPress={onAllowAccess}
     >
       <View
         style={{
           flex: 1,
-          gap: 8,
+          gap: 4,
         }}
       >
         <StyledText
@@ -35,7 +49,7 @@ const ContactPermissionCard = ({ onAllowAccess }) => {
         <StyledText
           variant="b2-m"
           style={{
-            flex: 1,
+            flex: 0.7,
             color: colors.onyxBlue,
           }}
         >
@@ -44,16 +58,17 @@ const ContactPermissionCard = ({ onAllowAccess }) => {
         <TextButton
           colorScheme="blue"
           icon={<ForwardIcon size={dimensions[3]} />}
-          label={'Allow access'}
+          label={isPrompted ? 'Open settings' : 'Allow access'}
           size="lg"
           onPress={onAllowAccess}
         />
       </View>
       <FastImage
+        resizeMode="contain"
         source={require('@images/common/invite-friends-new.webp')}
         style={{
-          height: 54,
-          width: 60,
+          width: 70,
+          height: 63,
         }}
       />
     </Pressable>

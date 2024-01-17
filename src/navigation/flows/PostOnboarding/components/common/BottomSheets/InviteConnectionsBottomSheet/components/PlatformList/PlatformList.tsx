@@ -180,14 +180,15 @@ const SharePlatformList = () => {
       <FlatList
         horizontal
         scrollEnabled
+        bounces={false}
         data={installedPlatformsData.list}
         keyExtractor={(_, i) => i.toString()}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{
           backgroundColor: colors.chillGrey1,
-          height: 100,
+          // height: 100,
           gap: dimensions[5],
-          paddingBottom: dimensions[4],
+          paddingBottom: dimensions[8],
           paddingLeft: 20,
           flex: 1,
           paddingRight: dimensions[5],

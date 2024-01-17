@@ -46,7 +46,7 @@ const useInviteContactMutation = ({ onError, ...options }: Options) => {
                 inviteSent:
                   variables.contact.fullName === contact.fullName
                     ? true
-                    : false,
+                    : contact.inviteSent,
               };
             }),
           };

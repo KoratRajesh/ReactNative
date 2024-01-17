@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1.2,
     flexDirection: 'row',
-    gap: 4,
+    gap: 8,
     padding: 12,
     width: '100%',
   },
