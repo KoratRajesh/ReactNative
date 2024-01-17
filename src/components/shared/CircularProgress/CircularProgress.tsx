@@ -11,6 +11,7 @@ const CircularProgress = ({
   emptyColor = '#92CCF3',
   strokeWidth = 10,
   availableItems = 0,
+
   fill = 'transparent',
 }) => {
   const radius = (size - strokeWidth) / 2;

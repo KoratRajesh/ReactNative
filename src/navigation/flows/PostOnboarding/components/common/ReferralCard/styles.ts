@@ -8,7 +8,12 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     width: dimensions[5],
   },
-  buttonContainer: { flexDirection: 'column', gap: dimensions[3] },
+  buttonContainer: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[3],
+    justifyContent: 'center',
+  },
   countContainer: {
     alignItems: 'center',
     alignSelf: 'center',

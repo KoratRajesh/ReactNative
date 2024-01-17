@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useRef } from 'react';
 import {
   ImageBackground,
   LayoutChangeEvent,
@@ -18,7 +18,6 @@ import {
   BackWithShaftIcon,
   BookmarkIcon,
   PreferenceIcon,
-  Show,
   TopNavIconButton,
 } from '@components';
 import Avatar from '../Avatar';
@@ -28,16 +27,13 @@ import styles from './styles';
 
 import type { Props } from './types';
 import type { NavigationProp } from '../../types';
-import ProductChip from '../ProductChip';
-import { useFetchAvailableItems } from '@hooks';
+
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const EXPANDED_PADDING = dimensions[44];
 const COLLAPSED_PADDING = dimensions[5];
 const COLLAPSE_OFFSET = EXPANDED_PADDING - COLLAPSED_PADDING;
 const Header = ({ scrollOffset }: Props) => {
-  const { data } = useFetchAvailableItems();
-
   const navigation = useNavigation<NavigationProp>();
 
   const collapseProgress = useDerivedValue(() => {
@@ -58,42 +54,6 @@ const Header = ({ scrollOffset }: Props) => {
   });
   const avatarLayoutRef = useRef<LayoutRectangle | null>(null);
 
-  const chipsData = useMemo(() => {
-    if (data) {
-      const twoXMemes =
-        data.itemsAllocated.twoXMemes == 99999
-          ? 'Everyday'
-          : data.itemsAvailable.twoXMemes == 1
-          ? 'Ends today'
-          : `${data?.itemsAvailable.twoXMemes} days left`;
-
-      return [
-        {
-          id: 0,
-          label: `${data.itemsAvailable.superlike} left`,
-          source: require('@images/user-profile/SuperlikeCircle.webp'),
-          groupType: 'SUPERLIKE',
-          isVisible: data.itemsAvailable.superlike >= 0,
-        },
-        {
-          id: 1,
-          label: `${data.itemsAvailable.compliment} left`,
-          source: require('@images/user-profile/ThunderCircle.webp'),
-          groupType: 'COMPLIMENT',
-          isVisible: data.itemsAvailable.compliment >= 0,
-        },
-        {
-          id: 2,
-          groupType: 'TWO_X_MEMES',
-          label: twoXMemes,
-          source: require('@images/user-profile/2xMeme.webp'),
-          isVisible: data.itemsAvailable.twoXMemes > 0,
-        },
-      ];
-    } else {
-      return [];
-    }
-  }, [data]);
   const barLayoutHandler = ({ nativeEvent }: LayoutChangeEvent) => {
     const buttonAvatarGap = dimensions[4];
     const horizontalOffset = nativeEvent.layout.height + buttonAvatarGap;
@@ -135,31 +95,6 @@ const Header = ({ scrollOffset }: Props) => {
     });
     navigation.navigate('UserProfileBookmarks');
   };
-
-  const navigateToPricing = (groupType) => {
-    navigation.navigate('Monetization', {
-      screen: 'Pricing',
-      params: { groupType, isSwipeable: false },
-    });
-
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MyProfileScreen,
-      eventName: groupType.toLowerCase(),
-      properties: {
-        clicked_on: 'Chip',
-        groupType,
-      },
-    });
-  };
-  const renderProductChips = chipsData.map((chip) => (
-    <Show key={chip.id} when={chip.isVisible}>
-      <ProductChip
-        label={chip.label}
-        source={chip.source}
-        onPress={() => navigateToPricing(chip.groupType)}
-      />
-    </Show>
-  ));
 
   return (
     <ImageBackground
@@ -205,7 +140,7 @@ const Header = ({ scrollOffset }: Props) => {
           onPress={navigateToProfileEditScreen}
         />
       </Animated.View>
-      <View
+      {/* <View
         style={{
           flexDirection: 'row',
           alignSelf: 'center',
@@ -214,7 +149,7 @@ const Header = ({ scrollOffset }: Props) => {
         }}
       >
         {renderProductChips}
-      </View>
+      </View> */}
     </ImageBackground>
   );
 };

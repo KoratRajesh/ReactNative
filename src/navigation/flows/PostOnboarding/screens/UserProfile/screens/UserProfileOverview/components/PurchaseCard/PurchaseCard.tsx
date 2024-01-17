@@ -1,10 +1,10 @@
-import { Show } from '@components';
+import { Show, StyledText } from '@components';
 import { colors } from '@foundation';
 import { useFetchAvailableItems } from '@hooks';
 import { useNavigation } from '@react-navigation/native';
 import { useMemo } from 'react';
-import { ScrollView } from 'react-native';
-import { Dimensions, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { Dimensions } from 'react-native';
 import { NavigationProp } from '../../types';
 import PremiumChip from '../PremiumChip';
 import ProductChip from '../ProductChip';
@@ -30,21 +30,21 @@ const PurchaseCard = () => {
           label: `${data.itemsAvailable.superlike} left`,
           source: require('@images/user-profile/SuperlikeCircle.webp'),
           groupType: 'SUPERLIKE',
-          isVisible: data.itemsAvailable.superlike >= 0,
+          isVisible: data.itemsAvailable.superlike > 0,
         },
         {
           id: 1,
           label: `${data.itemsAvailable.compliment} left`,
           source: require('@images/user-profile/ThunderCircle.webp'),
           groupType: 'COMPLIMENT',
-          isVisible: data.itemsAvailable.compliment >= 0,
+          isVisible: data.itemsAvailable.compliment > 0,
         },
         {
           id: 2,
           groupType: 'TWO_X_MEMES',
           label: twoXMemes,
           source: require('@images/user-profile/2xMeme.webp'),
-          isVisible: data.itemsAvailable.twoXMemes == 0,
+          isVisible: data.itemsAvailable.twoXMemes > 0,
         },
       ];
       return chips;
@@ -76,9 +76,55 @@ const PurchaseCard = () => {
       />
     </Show>
   ));
-  return (
+  return hasPremium ? (
+    <View
+      style={{
+        alignSelf: 'center',
+        padding: 12,
+        backgroundColor: colors.paleBlue,
+        width: Dimensions.get('screen').width - 40,
+        marginTop: 12,
+        marginBottom: 12,
+        borderRadius: 12,
+        flex: 1,
+        gap: 8,
+        justifyContent: 'center',
+        alignContent: 'center',
+      }}
+    >
+      <StyledText
+        variant="c1-m"
+        style={{
+          textAlign: 'center',
+          color: colors.blueTypo,
+        }}
+      >
+        You are a premium user
+      </StyledText>
+      <View
+        style={{
+          flexDirection: 'row',
+          gap: 8,
+          justifyContent: 'center',
+          alignContent: 'center',
+        }}
+      >
+        {renderProductChips}
+      </View>
+    </View>
+  ) : (
     <ScrollView
       horizontal
+      scrollEnabled={!hasPremium}
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{
+        gap: 12,
+
+        justifyContent: 'center',
+        flexGrow: 1,
+        // width: '100%',
+        paddingHorizontal: 4,
+      }}
       style={{
         flexDirection: 'row',
         alignSelf: 'center',
@@ -92,19 +138,8 @@ const PurchaseCard = () => {
         // justifyContent: 'center',
       }}
     >
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'center',
-          alignItems: 'center',
-          width: '100%',
-          flex: 1,
-          backgroundColor: colors.red,
-        }}
-      >
-        {hasPremium ? <PremiumChip /> : null}
-        {renderProductChips}
-      </View>
+      {!hasPremium ? <PremiumChip /> : null}
+      {renderProductChips}
     </ScrollView>
   );
 };

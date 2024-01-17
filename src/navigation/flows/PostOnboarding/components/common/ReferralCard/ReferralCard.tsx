@@ -1,5 +1,6 @@
 import {
   BaseButton,
+  CircularProgress,
   ProgressBar,
   ShareIcon,
   Show,
@@ -12,11 +13,13 @@ import styles from './styles';
 import { useFetchReferralCard } from '@hooks';
 import type { Props } from './types';
 import { colors } from '@foundation';
+// import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+// import { InviteCountRing } from './components';
 
-const URL_MALE =
-  'https://vormir.schmooze.tech/app-assets/other/male-rectangle.jpeg';
-const URL_FEMALE =
-  'https://vormir.schmooze.tech/app-assets/other/female-profile.jpeg';
+// const URL_MALE =
+//   'https://vormir.schmooze.tech/app-assets/other/male-rectangle.jpeg';
+// const URL_FEMALE =
+//   'https://vormir.schmooze.tech/app-assets/other/female-profile.jpeg';
 
 const ReferralCard = ({ variant, onPressInvite }: Props) => {
   const backgroundStyles = {
@@ -41,6 +44,7 @@ const ReferralCard = ({ variant, onPressInvite }: Props) => {
           </StyledText>
         </View>
       </View>
+
       <Show
         when={
           data.progressBarDetails.invitedCount <
@@ -76,49 +80,22 @@ const ReferralCard = ({ variant, onPressInvite }: Props) => {
           </StyledText>
         </View>
       </Show>
-      <View style={styles.buttonContainer}>
-        <BaseButton
-          icon={<ShareIcon />}
-          label={data.ctaText}
-          onPress={onPressInvite}
-        />
-        <Show
-          when={
-            data.progressBarDetails.invitedCount <
-            data.progressBarDetails.maxCount
-          }
-        >
-          <View style={styles.countContainer}>
-            <View style={{ flexDirection: 'row' }}>
-              <FastImage
-                source={{ uri: URL_MALE }}
-                style={[
-                  styles.avatar,
-                  {
-                    position: 'relative',
-                    left: 7,
-                    borderColor:
-                      variant == 'blue' ? colors.paleBlue : colors.white,
-                  },
-                ]}
-              />
-              <FastImage
-                source={{ uri: URL_FEMALE }}
-                style={[
-                  styles.avatar,
-                  {
-                    borderColor:
-                      variant == 'blue' ? colors.paleBlue : colors.white,
-                  },
-                ]}
-              />
-            </View>
-            <StyledText variant="c1-m">
-              {data.premiumBoughtUserCount}+ schmoozers won rewards today
-            </StyledText>
-          </View>
-        </Show>
-      </View>
+      <Show
+        when={
+          data.progressBarDetails.invitedCount <
+          data.progressBarDetails.maxCount
+        }
+      >
+        <View style={styles.buttonContainer}>
+          <CircularProgress availableItems={11} percentage={75} />
+          <BaseButton
+            icon={<ShareIcon />}
+            label={data.ctaText}
+            size={'md'}
+            onPress={onPressInvite}
+          />
+        </View>
+      </Show>
     </View>
   );
 };

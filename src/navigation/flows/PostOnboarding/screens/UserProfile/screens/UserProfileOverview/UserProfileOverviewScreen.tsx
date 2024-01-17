@@ -76,6 +76,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     }),
   });
 
+  const purchasedAnyItems =
+    availableItems?.hasPremium ||
+    (availableItems?.itemsAvailable.compliment ?? 0) > 0 ||
+    (availableItems?.itemsAvailable.superlike ?? 0) > 0 ||
+    (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0;
+
   const paymentCardsRef = useRef<ScrollView>(null);
   const [comingSoonModalVisible, setComingSoonModalVisible] = useState(false);
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
@@ -204,15 +210,19 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       <ScreenFrame>
         <View style={styles.wrapper}>
           <Header scrollOffset={scrollOffset} />
+
           <ScrollView
             showsVerticalScrollIndicator={false}
             style={styles.listWrapper}
           >
+            <Show when={purchasedAnyItems}>
+              <PurchaseCard />
+            </Show>
             <InstagramExploreCard />
             <AppRatingCard />
             <EarlyUserCard onPress={navigateToEditProfile} />
-            <PurchaseCard />
-            <Show when={isWhitelistedUser ?? true}>
+
+            <Show when={isWhitelistedUser ?? true ? !purchasedAnyItems : false}>
               <ScrollView
                 ref={paymentCardsRef}
                 horizontal
@@ -225,14 +235,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               >
                 {/* Premium cards start */}
                 <Pressable onPress={onPressPremiumCard}>
-                  <PremiumCard
-                    hasPremium={availableItems?.hasPremium ?? false}
-                    activeUntil={
-                      availableItems?.premiumDetails?.subscriptionEndDate.split(
-                        ','
-                      )[0] as string
-                    }
-                  />
+                  <PremiumCard />
                 </Pressable>
                 <MonetizationCard
                   icon={require('@images/user-profile/SuperlikeCircle.webp')}
