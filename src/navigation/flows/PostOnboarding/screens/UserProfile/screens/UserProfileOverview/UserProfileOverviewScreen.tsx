@@ -6,7 +6,7 @@ import {
   EarlyUserCard,
   MonetizationCard,
   PremiumCard,
-  ReferralBottomSheet,
+  // ReferralBottomSheet,
 } from './components';
 import {
   BottomSheet,
@@ -21,6 +21,7 @@ import * as Haptics from 'expo-haptics';
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 import {
+  InviteConnectionsBottomSheet,
   MemeOfficerCard,
   PaymentInvoiceModal,
   ReferralCard,
@@ -292,9 +293,16 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             onSuccess={onSuccess}
           />
         </BottomSheet>
-        <BottomSheet ref={referralSheetRef} paddingBottom={0}>
+        {/* <BottomSheet ref={referralSheetRef} paddingBottom={0}>
           <ReferralBottomSheet />
-        </BottomSheet>
+        </BottomSheet> */}
+        <InviteConnectionsBottomSheet
+          ref={referralSheetRef}
+          showRewardCard
+          onDismiss={() => {
+            console.log('');
+          }}
+        />
         {comingSoonModalVisible ? (
           <View
             style={{

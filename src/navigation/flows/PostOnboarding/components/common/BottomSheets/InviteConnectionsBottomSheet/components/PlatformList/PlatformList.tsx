@@ -1,0 +1,214 @@
+import { LoadingModal } from '@components';
+import { colors, dimensions } from '@foundation';
+import {
+  SHAREABLE_PLATFORM_LIST,
+  useFetchReferralCard,
+  useUserDetailsQuery,
+} from '@hooks';
+import {
+  openNativeShareSheet,
+  shareAsSMS,
+  shareToInstagramDirect,
+  shareToInstagramStory,
+  shareToSnapchat,
+  shareToTwitter,
+  shareToWhatsapp,
+} from '@hooks/memeData/useShareMemeMutation/utils';
+import { AppsFlyerCampaignEnum, AnalyticsManager, EventEnum } from '@managers';
+import { PlatformTile } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/components';
+import { PlatformList } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/components/PlatformSection/types';
+import { checkIsAppInstalled } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/utils';
+import Constants from 'expo-constants';
+import { saveToLibraryAsync } from 'expo-media-library';
+import { useCallback, useEffect, useState } from 'react';
+import { Modal, Platform } from 'react-native';
+import appsFlyer from 'react-native-appsflyer';
+import { FlatList } from 'react-native-gesture-handler';
+
+const SharePlatformList = () => {
+  const { data: message } = useFetchReferralCard({
+    select: (data) => data.shareMessage,
+  });
+
+  const { data } = useUserDetailsQuery();
+
+  const appsFlyerOptions: Record<string, string> =
+    Constants.expoConfig?.extra?.appsFlyerOptions;
+  const [installedPlatformsData, setInstalledPlatformsData] = useState<{
+    list: PlatformList;
+    isInitialized: boolean;
+  }>({
+    list: [],
+    isInitialized: false,
+  });
+  const [showLoader, setShowLoader] = useState(false);
+  useEffect(() => {
+    const checkAllPlatforms = async () => {
+      const installedPlatformList: PlatformList = [];
+
+      for (const platform of SHAREABLE_PLATFORM_LIST) {
+        const isInstalled = await checkIsAppInstalled(platform);
+        if (isInstalled) {
+          const platformsToIgnore = [
+            'Instagram_Stories',
+            'Snapchat',
+            'Facebook',
+          ];
+          if (!platformsToIgnore.includes(platform.name)) {
+            installedPlatformList.push(platform);
+          }
+        }
+      }
+
+      setInstalledPlatformsData((data) => {
+        installedPlatformList.push(...data.list);
+
+        return {
+          isInitialized: true,
+          list: installedPlatformList,
+        };
+      });
+    };
+
+    checkAllPlatforms();
+  }, []);
+
+  const pressHandler = useCallback(
+    async (item) => {
+      setShowLoader(true);
+      appsFlyer.generateInviteLink(
+        {
+          brandDomain: appsFlyerOptions.brandDomain,
+          channel: '',
+          campaign: AppsFlyerCampaignEnum.ReferToWinInvite,
+          customerID: data ? data.userId.toString() : '0000',
+        },
+
+        async (url: string) => {
+          if (url) {
+            setShowLoader(false);
+            switch (item.name) {
+              case 'Download':
+                saveToLibraryAsync(
+                  Platform.OS === 'android' ? `file:///${url}` : url ?? ''
+                );
+                break;
+              case 'Instagram_Direct':
+                shareToInstagramDirect({
+                  shareUrl: url,
+                  type: 'image',
+                  isLocal: true,
+                  message,
+                  url,
+                });
+                break;
+              case 'WhatsApp':
+                shareToWhatsapp({
+                  url,
+                  type: 'image',
+                  isLocal: true,
+                  message,
+                  shareUrl: url,
+                });
+                break;
+              case 'Instagram_Stories':
+                shareToInstagramStory({
+                  shareUrl: url,
+                  url,
+                  type: 'image',
+                  isLocal: true,
+                  message,
+                });
+                break;
+              case 'Text':
+                shareAsSMS({
+                  url,
+                  message,
+                  type: 'image',
+                  isLocal: true,
+                  contacts: [],
+                });
+                break;
+              case 'Twitter':
+                setTimeout(() => {
+                  shareToTwitter({
+                    url,
+                    type: 'image',
+                    isLocal: true,
+                    message,
+                    shareUrl: url,
+                  });
+                }, 1000);
+
+                break;
+              case 'Snapchat':
+                shareToSnapchat({
+                  url,
+                  type: 'image',
+                  isLocal: true,
+                  message,
+                  shareUrl: url,
+                });
+                break;
+              case 'Others':
+                openNativeShareSheet({
+                  shareUrl: url,
+                  url,
+                  type: 'image',
+                  message,
+                });
+                break;
+            }
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.InviteFriendsShareLinkBottomSheet,
+              eventName: 'Invite friends share link',
+              properties: {
+                platform: item.name,
+              },
+            });
+          }
+        },
+        async (error) => {
+          console.log(error);
+        }
+      );
+    },
+    [appsFlyerOptions.brandDomain, data, message]
+  );
+  return (
+    <>
+      <FlatList
+        horizontal
+        scrollEnabled
+        bounces={false}
+        data={installedPlatformsData.list}
+        keyExtractor={(_, i) => i.toString()}
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{
+          backgroundColor: colors.chillGrey1,
+          // height: 100,
+          gap: dimensions[5],
+          paddingBottom: dimensions[8],
+          paddingLeft: 20,
+          flex: 1,
+          paddingRight: dimensions[5],
+          paddingTop: dimensions[5],
+        }}
+        renderItem={({ item }) => {
+          const nameFragments = item.name.split('_');
+          return (
+            <PlatformTile
+              title={nameFragments[1] ?? nameFragments[0]}
+              onPress={() => pressHandler(item)}
+            />
+          );
+        }}
+      />
+      <Modal transparent animationType="fade" visible={showLoader}>
+        <LoadingModal />
+      </Modal>
+    </>
+  );
+};
+
+export default SharePlatformList;

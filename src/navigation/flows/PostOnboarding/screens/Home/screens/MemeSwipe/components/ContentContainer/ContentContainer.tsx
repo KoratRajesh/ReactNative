@@ -1,4 +1,4 @@
-import { BottomSheet, BottomSheetRef, Show } from '@components';
+import { BottomSheetRef, Show } from '@components';
 import {
   useScreenshotMemeMutation,
   useSendSnapchatEventMutation,
@@ -28,7 +28,8 @@ import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
 import MemeLoadingFallback from '../MemeLoadingFallback';
 import Constants from 'expo-constants';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { ReferralBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+
+import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -372,9 +373,13 @@ const ContentContainer = ({
           />
         </Show>
       </Show>
-      <BottomSheet ref={referralBottomSheetRef}>
-        <ReferralBottomSheet />
-      </BottomSheet>
+      <InviteConnectionsBottomSheet
+        ref={referralBottomSheetRef}
+        showRewardCard
+        onDismiss={() => {
+          console.log('');
+        }}
+      />
     </>
   );
 };

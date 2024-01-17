@@ -5,6 +5,7 @@ export enum StorageKeys {
   FCMToken = 'FCMToken',
   IsBlacklisted = 'IsBlacklisted',
   UserId = 'UserId',
+  Contacts = 'Contacts',
   UserProfile = 'UserProfile',
 }
 
