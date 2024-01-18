@@ -11223,10 +11223,10 @@ react-native-device-info@^10.11.0:
   resolved "https://registry.yarnpkg.com/react-native-device-info/-/react-native-device-info-10.11.0.tgz#2c9f378f1c3c5eb9aafa803d015b84325991a9aa"
   integrity sha512-qRzhuYOm5ZXQi5dhfJFjDq157oipxcEW/fo0QyMm5+TI6V6/+P/tju+Hif6z0rpLCf7MV7iDVRv2Kqha4D/yvQ==
 
-react-native-embrace@^3.15.0:
-  version "3.15.0"
-  resolved "https://registry.yarnpkg.com/react-native-embrace/-/react-native-embrace-3.15.0.tgz#c05f34e79518b0062a7b1e569ee7dfcab4e2cc78"
-  integrity sha512-Ds2Y5uLMSWXRZUDUDeo2Q0NJxQSBrOJZNbIBI+rx8tq9uCPGT4OtxltJ6CWlAXhI5xXc4QS9Z4yu6uBjWZorww==
+react-native-embrace@^3.16.0:
+  version "3.16.0"
+  resolved "https://registry.yarnpkg.com/react-native-embrace/-/react-native-embrace-3.16.0.tgz#a5feb38099f767f0460a23c0c6528743876a2313"
+  integrity sha512-j9YnU6EOWN1DsnXfdzu04WghaAj64KpmGp/OiNUnAfnngyroME1Gd/+tZl42jpITctNRjbQnXRkGBJ/3l5Kq+g==
   dependencies:
     glob "^7.1.4"
     gzip-js "^0.3.2"
