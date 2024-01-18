@@ -150,10 +150,27 @@ interface MatchCompatibilityMessageRaw extends MessageBaseRaw {
     match_compatibility_card: {
       pov: {
         type: string;
-        prompt: string;
-        content_url: string;
         post_id: number;
+        content_url: string;
+        content_blurhash: string;
+        prompt: string;
+        card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
+        content_type: 'image' | 'video';
+        card_details?: {
+          compatible_tags?: {
+            tags: string[];
+            header: string;
+          };
+          common_insights?: {
+            prompt: string;
+          };
+          schmooze_predicts?: {
+            prompt: string;
+            prompt_header: string;
+          };
+        };
       }[];
+      version: number;
       humor_match_percentage: string;
     };
   };
@@ -186,6 +203,7 @@ interface LinkActionMessageRaw extends MessageBaseRaw {
     };
   };
   content: {
+    media: MediaRaw[];
     text: string;
   };
 }

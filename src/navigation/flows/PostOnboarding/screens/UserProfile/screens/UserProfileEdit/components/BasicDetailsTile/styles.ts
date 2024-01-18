@@ -1,6 +1,5 @@
 import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
-const TEXT_COLOR = '#0F5E92';
 
 const styles = StyleSheet.create({
   header: {
@@ -14,7 +13,7 @@ const styles = StyleSheet.create({
   },
   icon: { aspectRatio: 1, height: dimensions[5] },
   placeholderText: {
-    color: TEXT_COLOR,
+    color: colors.blueTypo,
   },
   text: {
     color: colors.vampireBlack,

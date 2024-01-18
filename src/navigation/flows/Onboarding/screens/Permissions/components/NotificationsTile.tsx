@@ -7,6 +7,8 @@ import { useAuth } from '@hooks';
 
 import { NotificationManager } from '@managers';
 import { Logger } from '@utils';
+import { dimensions } from '@foundation';
+import { NotificationIcon } from '@components';
 
 const NotificationsTile = () => {
   const [isEnabled, setIsEnabled] = useState(false);
@@ -72,7 +74,8 @@ const NotificationsTile = () => {
 
   return (
     <Tile
-      description="So you know when you get a new match or chat."
+      description="So you know when you get a new match or chat"
+      icon={<NotificationIcon size={dimensions[5]} />}
       isEnabled={isEnabled}
       title="Notifications"
       onChange={changeNotificationPreference}

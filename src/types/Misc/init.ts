@@ -1,9 +1,11 @@
+import { MatchReaction } from '../Match';
 import { MsUploadSources } from '../Profile';
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
 interface Init_Raw {
   ask_a_question_prompts: string[];
   cancel_subscription: string[];
+  exclude_compliment_on_pov_card_types: string[];
   delete_profile: DeleteProfile;
   gender: string[];
   is_early_user_flow_enabled: boolean;
@@ -54,6 +56,10 @@ interface Init_Raw {
   ms_upload_sources: {
     [key in MsUploadSources]: boolean;
   };
+  delete_profile_with_urls: { text: string; url: string }[];
+  schmooze_insta_follower_count: string;
+  live_in_cities_count: number;
+  live_in_cities_map_url: string;
 }
 interface Options {
   [key: string]: boolean;
@@ -71,7 +77,6 @@ interface ReportProfile {
 
 interface UserAppConfig {
   test: boolean;
-  ufoLaunched: boolean;
   ugcTncAccepted: boolean;
   matchRecCount: number;
   rejectedModalShown: boolean;
@@ -93,6 +98,24 @@ interface UserAppConfig {
   appKilledAfterYay: boolean;
   showSchmoozedYouIntroduction: boolean;
   matchFUEShown: boolean;
+  checkedInstalledPlatform: boolean;
+  firstSchmoozedYou: {
+    matchId: number;
+    reaction: 'schmooze' | 'snooze' | 'cross' | 'superlike' | 'compliment';
+  };
+  firstTimeComplimentModalShown: boolean;
+  firstTimeNewMatchModalShown: boolean;
+  firstChatroomId: string;
+  matchReactions: {
+    schmoozedYouMatches: {
+      matchId: number;
+      reaction: MatchReaction;
+    }[];
+    pendingMatches: {
+      matchId: number;
+      reaction: MatchReaction;
+    }[];
+  };
 }
 
 interface Chat {

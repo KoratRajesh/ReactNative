@@ -1,5 +1,5 @@
 import { useReducer, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, View, StyleSheet } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -19,23 +19,26 @@ import {
   ComplimentCard,
   ComplimentSection,
 } from '../PendingMatchCard/components';
+import { Blurhash } from 'react-native-blurhash';
 
 const TRANSPARENT_COLORS = [colors.transparent, colors.transparent];
 const UGC_FC_BADGE_RSTZNR =
-  'https://res.cloudinary.com/schmooze/image/upload/v1689060734/app-assets/ugc_fc_badge_rstznr.png';
+  'https://vormir.schmooze.tech/app-assets/other/ugc-fc-badge.png';
 const gradientColors = [
   'rgba(0, 0, 0, 0)',
   'rgba(0, 0, 0, 0.6)',
   'rgba(0, 0, 0, 0.9)',
 ];
+
 const ProfilePicTile = ({
   children,
-  url,
+  mediaDetails,
   openUgcSheet,
   showUGCBadge,
   compliment,
   isSuperLiked,
   variant,
+  onPressPhoto,
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -45,6 +48,13 @@ const ProfilePicTile = ({
   const gradientBorderStyles = {
     borderBottomLeftRadius: dimensions[5],
     borderBottomRightRadius: dimensions[5],
+  };
+  const onPress = () => {
+    if (onPressPhoto) {
+      onPressPhoto();
+    } else {
+      setIsModalVisible(true);
+    }
   };
 
   return (
@@ -58,10 +68,17 @@ const ProfilePicTile = ({
             />
           </Pressable>
         </Show>
-        <Pressable onPress={() => setIsModalVisible(true)}>
+        <Pressable
+          style={{ borderRadius: 20, overflow: 'hidden' }}
+          onPress={onPress}
+        >
+          <Blurhash
+            blurhash={mediaDetails.blurHash}
+            style={StyleSheet.absoluteFillObject}
+          />
           <FastImage
             resizeMode="cover"
-            source={{ uri: url }}
+            source={{ uri: mediaDetails.url }}
             style={styles.image}
             onLoad={markImageAsLoaded}
           />
@@ -94,18 +111,21 @@ const ProfilePicTile = ({
       <Show when={variant == 'green'}>
         <ComplimentSection
           borderRadius={dimensions[5]}
+          meta={{ index: 0 }}
           section="PHOTO_DUMP"
           variant={variant}
         />
       </Show>
       <Show when={!!compliment}>
-        <ComplimentCard compliment={compliment!} />
+        <View style={{ bottom: 20 }}>
+          <ComplimentCard compliment={compliment!} />
+        </View>
       </Show>
       <Show when={isModalVisible}>
         <AnimatedModal
           imageRatio={3 / 4}
           showBlur={false}
-          uri={url}
+          uri={mediaDetails.url}
           onClose={() => setIsModalVisible(false)}
         />
       </Show>

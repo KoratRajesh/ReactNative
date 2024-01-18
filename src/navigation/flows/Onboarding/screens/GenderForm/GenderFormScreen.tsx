@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,19 +15,35 @@ import { useUserDetailsMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { GenderField } from '../NameGenderForm';
 import FastImage from 'react-native-fast-image';
+import Toast from 'react-native-toast-message';
 
 const GenderFormScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
-  const { isLoading, mutateAsync } = useUserDetailsMutation();
+  const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation();
 
   const genderFieldRef = useRef<FormFieldRef<'GENDER'>>(null);
 
   const increaseProgress = useProfileProgress(
     (state) => state.increaseProgress
   );
+
+  useEffect(() => {
+    if (isPaused) {
+      Toast.show({
+        type: 'customToast',
+        autoHide: false,
+        props: {
+          imageSource: require('@images/common/no-internet.webp'),
+        },
+        text1: 'Please check your internet connection!',
+      });
+    } else {
+      Toast.hide();
+    }
+  }, [isPaused]);
 
   // TODO: See if this function can be generalized and moved to utils. (in case if it is declared and used multiple times)
   const validateAndRetrieveValue = async (fieldRef: FieldRef) => {
@@ -53,6 +69,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
     increaseProgress(1);
     await mutateAsync({
       gender: gender as GenderFields,
+      onboardingStatus: 'GENDER',
     });
 
     //TODO add conditional onboarding based on invite flow
@@ -69,7 +86,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.contentWrapper, contentWrapperStyle]}>
-        <ProfileProgressBar />
+        <ProfileProgressBar progress={2} />
         <View style={styles.metaText}>
           <StyledText variant="h3">⚧️ Select your gender</StyledText>
           <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
@@ -121,7 +138,8 @@ const GenderFormScreen = ({ navigation }: Props) => {
           </View>
           <BaseButton
             isDisabled={isLoading || isDisabled}
-            isLoading={isLoading}
+            // eslint-disable-next-line react/jsx-no-leaked-render
+            isLoading={isLoading && !isPaused}
             label="Continue"
             onPress={onProceed}
           />

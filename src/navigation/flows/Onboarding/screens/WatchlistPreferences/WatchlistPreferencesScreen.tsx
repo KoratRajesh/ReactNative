@@ -49,7 +49,7 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
     <ScreenFrame screenName="Onboarding">
       <View style={{ flex: 1 }}>
         <View style={[styles.wrapper, wrapperStyle]}>
-          <ProfileProgressBar />
+          <ProfileProgressBar progress={6} />
           <WatchlistPreferencesForm
             ref={watchListRef}
             flow="onboarding"

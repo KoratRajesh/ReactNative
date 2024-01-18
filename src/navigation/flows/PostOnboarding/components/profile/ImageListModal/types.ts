@@ -5,4 +5,12 @@ export interface Props {
   visibleTileIndex?: number;
   type?: string;
   onClose: () => void;
+  changeIndex: boolean;
+  field?: 'photodump' | 'pov' | 'bingelist';
 }
+
+export type RenderItemProps = {
+  contentUrl: string;
+  type: string;
+  playVideo: boolean;
+};

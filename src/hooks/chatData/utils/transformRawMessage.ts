@@ -22,6 +22,8 @@ import type {
   ReplyTextMessage,
   TextMessage,
   LinkActionMessage,
+  Compliment,
+  ComplimentRaw,
 } from '@types';
 
 interface Args {
@@ -176,14 +178,27 @@ const transformRawMessage = ({
         type: 'matchCompatibility',
         meta: {
           matchCompatibilityCard: {
+            pov: rawMessage.meta.match_compatibility_card.pov.map((raw) => ({
+              cardDetails: {
+                commonInsights: raw.card_details?.common_insights,
+                compatibleTags: raw.card_details?.compatible_tags,
+                schmoozePredicts: {
+                  promptHeader:
+                    raw.card_details?.schmooze_predicts?.prompt_header ?? '',
+                  prompt: raw.card_details?.schmooze_predicts?.prompt ?? '',
+                },
+              },
+              cardType: raw.card_type,
+              contentType: raw.content_type ?? 'image',
+              contentUrl: raw.content_url,
+              contentBlurhash: raw.content_blurhash,
+              postId: raw.post_id,
+              prompt: raw.prompt,
+              type: raw.type,
+            })),
+            version: rawMessage.meta.match_compatibility_card.version ?? 0,
             humorMatchPercentage:
               rawMessage.meta.match_compatibility_card.humor_match_percentage,
-            pov: rawMessage.meta.match_compatibility_card.pov.map((pov) => ({
-              contentUrl: pov.content_url,
-              postId: pov.post_id,
-              prompt: pov.prompt,
-              type: pov.type,
-            })),
           },
         },
       };
@@ -203,11 +218,7 @@ const transformRawMessage = ({
         meta: {
           matchUserActions: {
             compliments: rawMessage.meta.match_user_actions.compliments.map(
-              (compliment) => ({
-                complimentedOnAsset: compliment.complimented_on_asset,
-                message: compliment.message,
-                section: compliment.section,
-              })
+              (compliment) => complimentTransformer(compliment)
             ),
             isSuperliked: rawMessage.meta.match_user_actions.is_superliked,
           },
@@ -215,12 +226,8 @@ const transformRawMessage = ({
         senderId: rawMessage.sender,
         content:
           rawMessage.meta.match_user_actions.compliments.length > 0
-            ? rawMessage.meta.match_user_actions.compliments.map(
-                (compliment) => ({
-                  complimentedOnAsset: compliment.complimented_on_asset,
-                  message: compliment.message,
-                  section: compliment.section,
-                })
+            ? rawMessage.meta.match_user_actions.compliments.map((compliment) =>
+                complimentTransformer(compliment)
               )[0].message
             : '',
         reactions: [],
@@ -236,6 +243,7 @@ const transformRawMessage = ({
         },
         senderId: rawMessage.sender,
         content: rawMessage.content.text,
+        images: transformMedia(rawMessage.content.media),
         reactions: [],
       } satisfies LinkActionMessage;
     default:
@@ -284,6 +292,7 @@ const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
         isDeleted: data.is_deleted,
         type: data.type,
         url: data.url,
+        cloudinaryPublicId: data.cloudinary_public_id,
         previewUrl: mediaPreviewWidth
           ? getScaledImage({
               imageUrl: data.url,
@@ -324,6 +333,35 @@ const transformReactions = (rawReactionList: ReactionRaw[]) => {
   });
 
   return parsedReactions;
+};
+
+const complimentTransformer = (compliment: ComplimentRaw) => {
+  const transformedCompliment: Compliment = {
+    complimentedOnAsset: compliment.complimented_on_asset,
+    message: compliment.message,
+    section: compliment.section,
+    version: compliment.version,
+    meta: {
+      artists: compliment.meta?.artists,
+      photoDump: compliment.meta?.photo_dump,
+      prompts: compliment.meta?.prompts,
+      watchlist: compliment.meta?.watchlist,
+      povMemes: {
+        cardType: compliment.meta?.pov_memes?.card_type ?? 'schmooze_predicts',
+        commonInsights: compliment.meta?.pov_memes?.common_insights,
+        compatibleTags: compliment.meta?.pov_memes?.compatible_tags,
+        schmoozePredicts: {
+          id: compliment.meta?.pov_memes?.schmooze_predicts?.id ?? 0,
+          prompt: compliment.meta?.pov_memes?.schmooze_predicts?.prompt ?? '',
+          promptHeader:
+            compliment.meta?.pov_memes?.schmooze_predicts?.prompt_header ?? '',
+          url: compliment.meta?.pov_memes?.schmooze_predicts?.url,
+        },
+      },
+    },
+  };
+
+  return transformedCompliment;
 };
 
 export default transformRawMessage;

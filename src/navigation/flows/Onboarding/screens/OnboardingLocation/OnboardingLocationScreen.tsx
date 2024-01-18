@@ -1,7 +1,7 @@
+/* eslint-disable react/jsx-no-leaked-render */
 import { useEffect, useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { Linking, Pressable, View } from 'react-native';
-import { CommonActions } from '@react-navigation/native';
 
 import {
   BaseButton,
@@ -11,30 +11,19 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import { useFetchInitData, useUserDetailsMutation } from '@hooks';
 import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
 import { SafetyBottomSheet } from '@navigation/flows/Common';
-import { UserInfoStorageKeys, primitiveStorage } from '@storage';
 import { colors } from '@foundation';
 import { Logger, truncateDecimal } from '@utils';
 
-import type { Props, ResetState } from './types';
-import { useProfileProgress } from '../../hooks';
-import { progressMap } from '../../hooks/progressMap';
-
+import type { Props } from './types';
+import Toast from 'react-native-toast-message';
 const OnboardingLocationScreen = ({ navigation }: Props) => {
-  const [initialState, setInitialState] = useState<{ state: ResetState }>();
-  const [isReady, setIsReady] = useState(false);
-  const { data: incognitoStatus } = useUserDetailsQuery({
-    select: (data) => data.incognitoStatus,
-  });
-
-  const increaseProgress = useProfileProgress(
-    (progress) => progress.increaseProgress
-  );
-  const { mutateAsync } = useUserDetailsMutation({
+  const { mutateAsync, isPaused } = useUserDetailsMutation({
     onSuccess: (data) => {
       const userMoveRegion = data.userMoveRegion;
+      console.log('userMoveRegion', userMoveRegion);
 
       if (userMoveRegion.case === 'IN_TG') {
         if (userMoveRegion.isInNewCity ?? false) {
@@ -42,31 +31,31 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
             city: userMoveRegion.currentCity,
           });
         } else {
-          if (!initialState) {
-            navigation.navigate('OnboardingInit');
-          } else {
-            const lastRouteName =
-              initialState.state.routes[initialState.state.routes.length - 1]
-                .name;
-            increaseProgress(progressMap[lastRouteName] ?? 0);
-
-            if (
-              lastRouteName === 'AlbumPicker' ||
-              lastRouteName === 'MediaPicker'
-            ) {
-              navigation.navigate('PhotoUpload', {
-                incognitoStatus: incognitoStatus ?? false,
-              });
-            } else {
-              navigation.dispatch(CommonActions.reset(initialState.state));
-            }
-          }
+          navigation.navigate('OnboardingInit');
         }
       } else {
         navigation.navigate('LocationBlocker');
       }
     },
   });
+
+  useEffect(() => {
+    if (isPaused) {
+      Toast.show({
+        type: 'customToast',
+        autoHide: false,
+        props: {
+          imageSource: require('@images/common/no-internet.webp'),
+        },
+        text1: 'Please check your internet connection!',
+      });
+    } else {
+      Toast.hide();
+    }
+  }, [isPaused]);
+
+  const { data } = useFetchInitData();
+
   const [loading, setLoading] = useState(false);
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
@@ -92,34 +81,6 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
     }
   };
 
-  useEffect(() => {
-    const restoreState = async () => {
-      try {
-        const initialUrl = await Linking.getInitialURL();
-
-        if (initialUrl == null) {
-          // Only restore state if there's no deep link
-          const savedStateString = primitiveStorage.getString(
-            UserInfoStorageKeys.OnboardingNavState
-          );
-          const state = savedStateString
-            ? JSON.parse(savedStateString)
-            : undefined;
-
-          if (state !== undefined) {
-            setInitialState(state);
-          }
-        }
-      } finally {
-        setIsReady(true);
-      }
-    };
-
-    if (!isReady) {
-      restoreState();
-    }
-  }, [isReady]);
-
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Onboarding">
@@ -140,7 +101,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
           >
             <FastImage
               resizeMode="contain"
-              source={require('@images/Onboarding/Map.webp')}
+              source={{ uri: data?.liveInCitiesMapUrl }}
               style={{
                 width: '100%',
                 aspectRatio: 1,
@@ -161,7 +122,9 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
                 style={{ aspectRatio: 1, height: 40 }}
               />
               {/* TODO: the count should come from config api, for now it is hard coded. Check before pushing to release */}
-              <StyledText>We’re live in 9 locations in India</StyledText>
+              <StyledText>
+                We’re live in {data?.liveInCitiesCount} locations in India
+              </StyledText>
             </View>
           </View>
         </View>
@@ -173,11 +136,11 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
             bottomSheetRef.current?.dismiss();
           }}
         />
-        <View style={{ paddingBottom: 24, paddingHorizontal: 20, gap: 16 }}>
+        <View style={{ paddingBottom: 32, paddingHorizontal: 20, gap: 16 }}>
           <BaseButton
-            isDisabled={loading}
-            isLoading={loading}
-            label="Allow Location"
+            isDisabled={loading && !isPaused}
+            isLoading={loading && !isPaused}
+            label="Continue"
             onPress={onPressAllow}
           />
           <Pressable

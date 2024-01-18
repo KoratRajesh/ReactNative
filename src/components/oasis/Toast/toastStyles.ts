@@ -17,12 +17,14 @@ const styles = StyleSheet.create({
   infoText: { color: colors.white },
   infoWrapper: {
     backgroundColor: colors.blueTypo,
+    borderRadius: dimensions[1],
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1],
   },
   label: {
     color: colors.vampireBlack,
-    // flex: 1,
+    flex: 1,
+    flexWrap: 'wrap',
   },
   limitWrapper: {
     alignItems: 'center',

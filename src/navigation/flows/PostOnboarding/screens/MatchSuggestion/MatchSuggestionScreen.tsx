@@ -24,6 +24,7 @@ const MatchSuggestionScreen = () => {
       <MatchSuggestionScreenStack.Screen
         component={SuggestionScreen}
         name="SuggestionScreen"
+        options={{ gestureEnabled: false }}
       />
       <MatchSuggestionScreenStack.Screen
         component={MatchScreenFUE}

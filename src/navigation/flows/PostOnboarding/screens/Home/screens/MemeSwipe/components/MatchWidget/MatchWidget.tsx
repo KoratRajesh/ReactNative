@@ -107,6 +107,7 @@
 
 // export default MatchWidget;
 
+import { useMemo } from 'react';
 import { Pressable } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
@@ -119,6 +120,7 @@ import {
 } from './states';
 
 import {
+  useLocalMatchWidgetData,
   useMatchEquationQuery,
   usePendingMatches,
   useUserDetailsQuery,
@@ -129,15 +131,15 @@ import { getFetchMatchPercent } from '@utils';
 
 import styles from './styles';
 
-import type { Props, Widget } from './types';
 import { ReviewState } from '@types';
+import type { Props } from './types';
 
 const MatchWidget = ({ memeSwipeCount }: Props) => {
   const { data: profileReviewState } = useUserDetailsQuery({
     select: (data) => data.reviewState,
     notifyOnChangeProps: ['data'],
   });
-
+  const { data: localWidgetData } = useLocalMatchWidgetData();
   const hasBlockedMatchSuggestions =
     profileReviewState === ReviewState.Challenged ||
     profileReviewState === ReviewState.Rejected ||
@@ -157,13 +159,48 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
     },
   });
 
-  const widget: Widget = primitiveStorage.getString(
-    MetaInfoStorageKeys.WidgetData
-  )
-    ? JSON.parse(
-        primitiveStorage.getString(MetaInfoStorageKeys.WidgetData) as string
-      )
-    : widgetState?.widgetDetails.reactedSnooze;
+  /*
+   * This useMemo hook is used to compute the final widget data. It retrieves the
+   * widget data from local storage and parses it if available.
+   * The final widget will only contain the necessary properties such as photos,
+   * text, and plusSign. Any additional computations required to return these
+   * specific pieces of data will be performed within this hook.
+   */
+  const widgetToRender = useMemo(() => {
+    if (localWidgetData) {
+      const differenceInSwipes =
+        memeSwipeCount -
+        (primitiveStorage.getNumber(
+          MetaInfoStorageKeys.TempMatchCountSnapshot
+        ) as number);
+      const switchToCustomState =
+        localWidgetData.switchToCustomState &&
+        differenceInSwipes >=
+          (localWidgetData.customStateDetails?.minPostInteractions ?? 2);
+      return {
+        widgetText: switchToCustomState
+          ? localWidgetData.customStateDetails?.widgetText
+          : localWidgetData.widgetText,
+        widgetUserPhotos: switchToCustomState
+          ? localWidgetData.customStateDetails?.widgetUserPhotos
+          : localWidgetData.widgetUserPhotos,
+        showPlusSignAfterPhotos: localWidgetData?.showPlusSignAfterPhotos,
+        switchToCustomState,
+      };
+    }
+    return {
+      widgetText: widgetState?.widgetDetails.reactedSnooze?.widgetText,
+      widgetUserPhotos:
+        widgetState?.widgetDetails.reactedSnooze?.widgetUserPhotos,
+      showPlusSignAfterPhotos:
+        widgetState?.widgetDetails.reactedSnooze?.showPlusSignAfterPhotos,
+      switchToCustomState: false,
+    };
+  }, [
+    localWidgetData,
+    memeSwipeCount,
+    widgetState?.widgetDetails.reactedSnooze,
+  ]);
 
   return (
     <Pressable
@@ -172,7 +209,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
         AnalyticsManager.logEvent({
           eventType: EventEnum.MatchWidget,
           eventName: 'Match widget click',
-          properties: { widget },
+          properties: { widgetToRender },
         });
       }}
     >
@@ -182,14 +219,16 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
       >
         <Show fallback={<LoadingState />} when={!isFetching}>
           <Show
-            when={widgetState?.widgetDetails.showProgressBar ?? false}
+            when={!!widgetState?.widgetDetails.showProgressBar ?? false}
             fallback={
-              <Show when={!!(widget && widget.widgetUserPhotos)}>
-                <PostMatchReactionState
-                  profilePicList={widget ? widget.widgetUserPhotos : []}
-                  title={widget ? widget.widgetText : ''}
-                />
-              </Show>
+              <PostMatchReactionState
+                profilePicList={widgetToRender.widgetUserPhotos ?? []}
+                shouldBlurPics={widgetToRender.switchToCustomState ?? false}
+                title={widgetToRender.widgetText ?? ''}
+                showPlusSignAfterPhotos={
+                  widgetToRender.showPlusSignAfterPhotos ?? false
+                }
+              />
             }
           >
             <FirstLockedMatchesState
@@ -200,6 +239,13 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
               profilePicList={
                 widgetState?.widgetDetails.progressBarState?.widgetUserPhotos ??
                 []
+              }
+              showPlusSignAfterPhotos={
+                widgetState?.widgetDetails.progressBarState
+                  ?.showPlusSignAfterPhotos ?? false
+              }
+              widgetText={
+                widgetState?.widgetDetails.progressBarState?.widgetText ?? ''
               }
             />
           </Show>

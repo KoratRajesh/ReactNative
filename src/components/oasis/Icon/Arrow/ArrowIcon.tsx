@@ -83,11 +83,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * In the above example, the `ArrowIcon` icon will be `pink` in color irrespective of
  * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
-const ArrowIcon = ({
-  color,
-  size = dimensions[4],
-  strokeWidth = 2.00004,
-}: Props) => {
+const ArrowIcon = ({ color, size = dimensions[4], strokeWidth = 2 }: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 20 20" width="100%">

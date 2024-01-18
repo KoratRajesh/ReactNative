@@ -55,19 +55,35 @@ export interface MatchWidgetRaw {
 export interface WidgetDetailsRaw {
   show_progress_bar?: boolean;
   progress_bar_state?: ProgressBarStateRaw;
-  reacted_schmooze?: ReactedSoozeRaw;
-  reacted_snooze?: ReactedSoozeRaw;
+  reacted_schmooze?: ReactedSchmoozeRaw;
+  reacted_snooze?: ReactedSnoozeRaw;
 }
 
 export interface ProgressBarStateRaw {
   widget_text?: string;
   meme_swipes?: number;
   widget_user_photos?: string[];
+  show_plus_sign_after_photos?: boolean;
 }
 
-export interface ReactedSoozeRaw {
+export interface ReactedSnoozeRaw {
   widget_text?: string;
   widget_user_photos?: string[];
+  show_plus_sign_after_photos?: boolean;
+}
+
+export interface ReactedSchmoozeRaw {
+  widget_text: string;
+  widget_user_photos: string[];
+  show_plus_sign_after_photos: boolean;
+  switch_to_custom_state: boolean;
+  custom_state_details: CustomStateDetailsRaw;
+}
+
+export interface CustomStateDetailsRaw {
+  min_post_interactions: number;
+  widget_text: string;
+  widget_user_photos: string[];
 }
 
 export interface MatchRaw {
@@ -85,12 +101,31 @@ export interface MatchUserActionsRaw {
 export interface MatchCompatibilityRaw {
   pov: PovRaw[];
   show_card: boolean;
+  version: number;
 }
 
-export interface PovRaw {
+export type CardDetailsRaw = {
+  compatible_tags?: {
+    tags: string[];
+    header: string;
+  };
+  common_insights?: {
+    prompt: string;
+  };
+  schmooze_predicts?: {
+    prompt: string;
+    prompt_header: string;
+  };
+};
+
+interface PovRaw {
   post_id: number;
   content_url: string;
+  content_blurhash: string;
   prompt: string;
+  content_type: 'image' | 'video';
+  card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
+  card_details: CardDetailsRaw;
 }
 
 export interface MatchDetailsRaw {
@@ -154,6 +189,7 @@ export interface UserMediaRaw {
   photo_url: string;
   user_media_id: number;
   media_type: string;
+  content_blurhash: string;
 }
 
 export interface WatchlistRaw {
@@ -168,3 +204,14 @@ export interface WatchlistRaw {
 
 export type MatchUserActions = CamelCasedPropertiesDeep<MatchUserActionsRaw>;
 export type MatchProfile = CamelCasedPropertiesDeep<MatchRaw>;
+export type IPov = CamelCasedPropertiesDeep<PovRaw>;
+export type IPovCardDetails = CamelCasedPropertiesDeep<CardDetailsRaw>;
+export type ReactedSchmooze = CamelCasedPropertiesDeep<ReactedSchmoozeRaw>;
+export type ReactedSnooze = CamelCasedPropertiesDeep<ReactedSnoozeRaw>;
+export type OtherUserMedia = CamelCasedPropertiesDeep<UserMediaRaw>;
+export type CustomStateDetails =
+  CamelCasedPropertiesDeep<CustomStateDetailsRaw>;
+export type Widget = ReactedSnooze & {
+  switchToCustomState?: boolean;
+  customStateDetails?: CustomStateDetails;
+};

@@ -53,7 +53,7 @@ const CardContent = ({ userData }: Props) => {
   const { matchDetails, otherUserProfile, matchCompatibility } = userData;
   const { scrollPercent, updateScrollPercent } = useScrollPercent();
   const variant = 'blue';
-
+  const isBFF = matchDetails.isBffMatch;
   const profession = {
     Work: otherUserProfile.work,
     College: otherUserProfile.school,
@@ -68,11 +68,39 @@ const CardContent = ({ userData }: Props) => {
   };
   const hasValueNotUndefined = (
     obj: Record<string, string | undefined>
-  ): boolean => {
-    return Object.values(obj).some((value) => value !== undefined);
-  };
+  ): boolean => Object.values(obj).some((value) => value != null);
+
   const hasMoreSections = hasValueNotUndefined(moreSections);
-  return (
+  console.log(moreSections);
+  return isBFF ? (
+    <View style={styles.wrapper}>
+      <PaddedWrapper>
+        <ProfilePicTile
+          compliment={null}
+          isSuperLiked={false}
+          variant="blue"
+          mediaDetails={{
+            url: otherUserProfile.userMedia[0].photoUrl ?? '',
+            blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
+          }}
+          openUgcSheet={() => {
+            console.log('open ugc sheet');
+          }}
+          showUGCBadge={
+            otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
+          }
+        >
+          {/* give dummy values later */}
+          <BasicUserDetails
+            age={getAge(new Date(otherUserProfile.dob))}
+            isVerified={otherUserProfile.isProfileVerified}
+            name={otherUserProfile.firstName}
+            pronouns={otherUserProfile.pronouns}
+          />
+        </ProfilePicTile>
+      </PaddedWrapper>
+    </View>
+  ) : (
     <View style={styles.wrapper}>
       <Animated.ScrollView
         contentContainerStyle={{ gap: dimensions[9] }}
@@ -85,8 +113,11 @@ const CardContent = ({ userData }: Props) => {
           <ProfilePicTile
             compliment={null}
             isSuperLiked={false}
-            url={otherUserProfile.userMedia[0].photoUrl ?? ''}
             variant="blue"
+            mediaDetails={{
+              url: otherUserProfile.userMedia[0].photoUrl ?? '',
+              blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
+            }}
             openUgcSheet={() => {
               console.log('open ugc sheet');
             }}
@@ -114,20 +145,8 @@ const CardContent = ({ userData }: Props) => {
               matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
               povDetails={matchCompatibility.pov}
               screen="MatchProfile"
-              showRive={false}
               variant={variant}
-              openUgcSheet={() => {
-                console.log('open ugc sheet');
-              }}
-              povAnimationComplete={() => {
-                console.log('pov animation complete');
-              }}
-              setShowRive={() => {
-                console.log('set show rive');
-              }}
-              onSnapToItem={(number) => {
-                console.log(number);
-              }}
+              version={matchCompatibility.version}
             />
           </PaddedWrapper>
         </Show>
@@ -155,7 +174,9 @@ const CardContent = ({ userData }: Props) => {
         </Show>
 
         <Show when={hasMoreSections}>
-          <MoreSectionsField moreSections={moreSections} variant={variant} />
+          <PaddedWrapper>
+            <MoreSectionsField moreSections={moreSections} variant={variant} />
+          </PaddedWrapper>
         </Show>
         {/* Bio & Prompt */}
 

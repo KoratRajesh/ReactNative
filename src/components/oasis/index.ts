@@ -1,8 +1,8 @@
 // Default exports
 export { default as BlurView } from './BlurView';
-export { default as DogeContainer } from './DogeContainer';
 export { default as GenderCard } from './GenderCard';
 export { default as LinkText } from './LinkText';
+export { default as ColoredText } from './ColoredText';
 export { default as OutlinedText } from './OutlinedText';
 export { default as ParticleBackground } from './ParticleBackground';
 export { default as ProgressBar } from './ProgressBar';
@@ -24,7 +24,6 @@ export * from './Button';
 export * from './Carousel';
 export * from './Chip';
 export * from './Divider';
-export * from './DogeContainer';
 export * from './FormInputs';
 export * from './GenderCard';
 export * from './Icon';

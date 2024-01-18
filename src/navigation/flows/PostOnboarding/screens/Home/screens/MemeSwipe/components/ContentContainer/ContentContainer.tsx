@@ -1,4 +1,4 @@
-import { Show } from '@components';
+import { BottomSheetRef, Show } from '@components';
 import {
   useScreenshotMemeMutation,
   useSendSnapchatEventMutation,
@@ -28,6 +28,8 @@ import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
 import MemeLoadingFallback from '../MemeLoadingFallback';
 import Constants from 'expo-constants';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+
+import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -90,6 +92,7 @@ const ContentContainer = ({
   const isFocused = useIsFocused();
   useEffect(() => {
     const userDidScreenshot = () => {
+      console.log('screenshot');
       if (!data?.list || data.list.length == 0 || !isFocused) return;
 
       screenshotMutate({
@@ -236,6 +239,11 @@ const ContentContainer = ({
   };
 
   const appState = useRef(AppState.currentState);
+  const referralBottomSheetRef = useRef<BottomSheetRef>(null);
+
+  const openReferralSheet = () => {
+    referralBottomSheetRef.current?.present();
+  };
 
   AppState.addEventListener('change', (status) => {
     if (appState.current.match(/inactive|background/) && status === 'active') {
@@ -275,15 +283,6 @@ const ContentContainer = ({
     trackingTime.current = new Date();
 
     const fireCommonMutation = () => {
-      queryClient.setQueryData(
-        QueryKeyGenerator.MemeVideoPlay(),
-        (oldData: VideoPlayQueryData) => {
-          return {
-            ...oldData,
-            playVideo: true,
-          };
-        }
-      );
       mutate({
         action:
           args.action === 'SCHMOOZE'
@@ -298,6 +297,12 @@ const ContentContainer = ({
         screenTime: timeInSec,
         tags: args.data.tags,
       });
+      if (args.data.bucket === 'two_x_memes_activated') {
+        queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
+        queryClient.invalidateQueries({
+          queryKey: QueryKeyGenerator.SwipeableMemes(),
+        });
+      }
       queryClient.setQueryData(
         QueryKeyGenerator.MemeVideoPlay(),
         (oldData: VideoPlayQueryData) => {
@@ -360,6 +365,7 @@ const ContentContainer = ({
         <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
           <CardStack
             list={dataList}
+            openReferralSheet={openReferralSheet}
             setComingSoonModalVisible={setComingSoonModalVisible}
             onLongPress={onLongPress}
             onSharePress={showMemeShareSheet}
@@ -367,6 +373,13 @@ const ContentContainer = ({
           />
         </Show>
       </Show>
+      <InviteConnectionsBottomSheet
+        ref={referralBottomSheetRef}
+        showRewardCard
+        onDismiss={() => {
+          console.log('');
+        }}
+      />
     </>
   );
 };

@@ -30,3 +30,6 @@ export {
   default as useInstagramMediaQuery,
   InstagramMediaItem,
 } from './useInstagramMediaQuery';
+
+export { default as useResetAccountMutation } from './useResetAccountMutation';
+export { default as useDeleteAccountMutation } from './useDeleteAccountMutation';

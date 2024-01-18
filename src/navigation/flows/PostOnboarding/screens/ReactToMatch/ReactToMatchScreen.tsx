@@ -1,12 +1,15 @@
 import { useMemo, useRef, useState } from 'react';
-import { PendingMatchCard } from '../../components';
+import { Dimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { InfiniteData } from '@tanstack/react-query';
+
 import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
   ScreenFrame,
 } from '@components';
-import type { Props } from './types';
 import {
   SchmoozedYouQueryData,
   useBlockUserMutation,
@@ -15,21 +18,21 @@ import {
   useReactToMatchMutation,
   useSchmoozedYouMatches,
 } from '@hooks';
-import { Dimensions, View } from 'react-native';
-import { Header, MatchSuccessModal } from './components';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
-import Toast from 'react-native-toast-message';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useQueryClient } from '@providers';
+import { MatchReaction } from '@types';
+import { QueryKeyGenerator } from '@utils';
+
+import { PendingMatchCard } from '../../components';
 import {
   OtherOptionsSheet,
   ReportOptionsSheetContent,
 } from '../ChatMessages/screens/NonCSChatMessagesList/components';
-import { MatchReaction } from '@types';
-import styles from './styles';
-import { InfiniteData } from '@tanstack/react-query';
 import { UgcProfileSheet } from '../MatchSuggestion/screens/SuggestionScreen/components';
+
+import { Header, MatchSuccessModal } from './components';
+import styles from './styles';
+import type { Props } from './types';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;

@@ -3,3 +3,5 @@ export { default as MatchItem } from './MatchItem';
 export { default as MoreMatchesCard } from './MoreMatchesCard';
 export { default as CountBadge } from './CountBadge';
 export { default as IncognitoInfoCard } from './IncognitoInfoCard';
+export { default as PauseModeContent } from './PauseModeContent';
+export { default as FirstComplimentModal } from './FirstComplimentModal';

@@ -4,6 +4,7 @@ import * as Contacts from 'expo-contacts';
 import { syncAllContacts as syncAllContactsWithServer } from '../api';
 
 import type { PermissionManager } from './types';
+import { primitiveStorage, StorageKeys } from '@storage';
 
 type Contact = Contacts.Contact;
 interface ContactsPermissionManager extends PermissionManager {
@@ -13,6 +14,7 @@ interface ContactsPermissionManager extends PermissionManager {
     name: string;
   }) => Promise<Contacts.Contact[]>;
   syncAllContacts: (authToken: string) => Promise<void>;
+  syncContactsIfChanged: (authToken: string) => Promise<void>;
 }
 
 const ContactsManager: ContactsPermissionManager = {
@@ -85,6 +87,12 @@ const ContactsManager: ContactsPermissionManager = {
           Contacts.Fields.LastName,
           Contacts.Fields.PhoneNumbers,
           Contacts.Fields.Image,
+          Contacts.Fields.Addresses,
+          Contacts.Fields.Birthday,
+          Contacts.Fields.Company,
+          Contacts.Fields.Emails,
+          Contacts.Fields.InstantMessageAddresses,
+          Contacts.Fields.JobTitle,
         ],
       });
 
@@ -97,6 +105,12 @@ const ContactsManager: ContactsPermissionManager = {
             contact.phoneNumbers?.map((val) => {
               return val.number ?? '';
             }) ?? [],
+          addresses: contact.addresses,
+          birthday: contact.birthday,
+          company: contact.company,
+          emails: contact.emails,
+          jobTitle: contact.jobTitle,
+          instantMessageAddresses: contact.instantMessageAddresses,
         };
         return payloadContact;
       });
@@ -105,6 +119,55 @@ const ContactsManager: ContactsPermissionManager = {
         authToken,
         contacts: contactsPayload,
       });
+    }
+  },
+  syncContactsIfChanged: async (authToken) => {
+    const oldContacts = primitiveStorage.getString(StorageKeys.Contacts);
+    const { status } = await Contacts.getPermissionsAsync();
+    if (status === Contacts.PermissionStatus.GRANTED) {
+      const { data } = await Contacts.getContactsAsync({
+        fields: [
+          Contacts.Fields.FirstName,
+          Contacts.Fields.LastName,
+          Contacts.Fields.PhoneNumbers,
+          Contacts.Fields.Image,
+          Contacts.Fields.Addresses,
+          Contacts.Fields.Birthday,
+          Contacts.Fields.Company,
+          Contacts.Fields.Emails,
+          Contacts.Fields.InstantMessageAddresses,
+          Contacts.Fields.JobTitle,
+        ],
+      });
+
+      const contactsPayload = data.map((contact) => {
+        const payloadContact = {
+          firstName: contact.firstName ?? '',
+          lastName: contact.lastName ?? '',
+          contactId: contact.id,
+          contactNo:
+            contact.phoneNumbers?.map((val) => {
+              return val.number ?? '';
+            }) ?? [],
+          addresses: contact.addresses,
+          birthday: contact.birthday,
+          company: contact.company,
+          emails: contact.emails,
+          jobTitle: contact.jobTitle,
+          instantMessageAddresses: contact.instantMessageAddresses,
+        };
+        return payloadContact;
+      });
+      const newPayload = JSON.stringify(contactsPayload);
+      if (newPayload === oldContacts) {
+        return;
+      } else {
+        primitiveStorage.set(StorageKeys.Contacts, newPayload);
+        await syncAllContactsWithServer({
+          authToken,
+          contacts: contactsPayload,
+        });
+      }
     }
   },
 };

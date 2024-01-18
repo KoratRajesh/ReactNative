@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
-import { BaseButton, StyledText, TextField } from '@components';
+import { BaseButton, Show, StyledText, TextField } from '@components';
 import CountryCodeText from '../CountryCodeText';
 import { useOTPConfirmationSetter } from '../../../../providers';
 import { useAuth, useWelcomeApiQuery, useWelcomeApiMutation } from '@hooks';
@@ -11,12 +11,14 @@ import { getDeviceKey, Logger } from '@utils';
 import styles from './styles';
 
 import type { Props } from './types';
+import { colors } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const NUMBER_LENGTH = 10;
 
 const Form = ({ onSubmit }: Props) => {
   const [number, setNumber] = useState('');
-  const { data: countryCode = '+91' } = useWelcomeApiQuery({});
+  const { data } = useWelcomeApiQuery({});
   const [signingInData, setSigningInData] = useState<{
     isSavingNumber: boolean;
     errorMessage: string | null;
@@ -30,40 +32,45 @@ const Form = ({ onSubmit }: Props) => {
 
   const sendFirebaseOtp = useAuth((auth) => auth.sendOtpForNumber);
 
-  const saveNumber = async () => {
+  const saveNumber = async (phoneNumber?: string) => {
     const { deviceKey } = await getDeviceKey();
-
+    console.log(phoneNumber, number);
     mutate({
-      phoneNumber: `+${countryCode}${number}`,
+      phoneNumber: `+${data?.countryCode ?? '+91'}${
+        phoneNumber ? phoneNumber : number
+      }`,
       deviceKey,
       platformName: Platform.OS,
     });
     if (onSubmit) {
       try {
         setSigningInData((oldData) => ({ ...oldData, isSavingNumber: true }));
-        if (countryCode === '+91') {
-          const result = await sendCustomOtp('+91' + number, 0);
+        if (data?.countryCode ?? '+91' === '+91') {
+          const result = await sendCustomOtp(
+            '+91' + (phoneNumber ? phoneNumber : number),
+            0
+          );
           if (!result.data.send_otp_via_firebase) {
             setOtpConfirmation(null);
-            onSubmit(number);
+            onSubmit(phoneNumber ? phoneNumber : number);
           } else if (result.data.send_otp_via_firebase) {
             const confirmation = await sendFirebaseOtp({
-              number,
-              countryCode: countryCode,
+              number: phoneNumber ? phoneNumber : number,
+              countryCode: data?.countryCode ?? '+91',
               isResendAttempt: false,
             });
 
             setOtpConfirmation(confirmation);
-            onSubmit(number);
+            onSubmit(phoneNumber ? phoneNumber : number);
           }
         } else {
           const confirmation = await sendFirebaseOtp({
-            number,
-            countryCode: countryCode,
+            number: phoneNumber ? phoneNumber : number,
+            countryCode: data?.countryCode ?? '+91',
             isResendAttempt: false,
           });
           setOtpConfirmation(confirmation);
-          onSubmit(number);
+          onSubmit(phoneNumber ? phoneNumber : number);
         }
       } catch (error) {
         try {
@@ -77,7 +84,9 @@ const Form = ({ onSubmit }: Props) => {
           }));
           Logger.error({
             error: new Error(
-              `Failed to send OTP to number ${countryCode}-${number}`,
+              `Failed to send OTP to number ${data?.countryCode ?? '+91'}-${
+                phoneNumber ? phoneNumber : number
+              }`,
               {
                 cause: error,
               }
@@ -90,7 +99,9 @@ const Form = ({ onSubmit }: Props) => {
           }));
           Logger.error({
             error: new Error(
-              `Failed to send OTP to number ${countryCode}-${number}`,
+              `Failed to send OTP to number ${data?.countryCode ?? '+91'}-${
+                phoneNumber ? phoneNumber : number
+              }`,
               {
                 cause: error,
               }
@@ -132,10 +143,89 @@ const Form = ({ onSubmit }: Props) => {
     });
   };
 
+  const signInWithGoogle = useAuth((auth) => auth.signInWithGoogle);
+  const signInWithApple = useAuth((auth) => auth.signInWithApple);
+  const signInUserWithGoogle = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.LoginScreen,
+      eventName: 'Google Auto Login',
+    });
+    try {
+      await signInWithGoogle();
+    } catch (error) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Login,
+        eventName: 'Firebase Auth Failed',
+        properties: {
+          error: error.toString(),
+        },
+      });
+      Logger.error({
+        error: new Error('Failed to sign in with Google', { cause: error }),
+      });
+    }
+  };
+
+  const signInUserWithApple = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.LoginScreen,
+      eventName: 'Apple Login Button',
+    });
+    try {
+      await signInWithApple();
+    } catch (error) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Login,
+        eventName: 'Firebase Auth Failed',
+      });
+      Logger.error({
+        error: new Error('Failed to sign in with Apple', { cause: error }),
+      });
+    }
+  };
+
+  const autoPopulate = () => {
+    switch (data?.providerMethod) {
+      case 'firebase_google.com':
+        signInUserWithGoogle();
+        break;
+      case 'firebase_custom_phone':
+      case 'firebase_phone':
+        console.log(data.providerMeta?.substring(3));
+        setNumber(data.providerMeta?.substring(3) ?? '');
+        saveNumber(data.providerMeta?.substring(3));
+
+        break;
+      case 'firebase_apple.com':
+        signInUserWithApple();
+    }
+  };
+
   return (
     <View style={styles.wrapper}>
       <View style={styles.contentWrapper}>
-        <StyledText variant="h4">Log in or sign up</StyledText>
+        <Show when={!!data?.providerMeta}>
+          <Pressable style={styles.loginInfoWrapper} onPress={autoPopulate}>
+            <StyledText
+              variant="b2-m"
+              style={{
+                color: colors.onyx,
+              }}
+            >
+              {`Last Logged in using: `}
+              <StyledText style={styles.textWrapper} variant="b2-m">
+                {[
+                  'firebase_google.com',
+                  'firebase_custom_phone',
+                  'firebase_phone',
+                ].includes(data?.providerMethod ?? '')
+                  ? data?.providerMeta
+                  : 'Apple Login'}
+              </StyledText>
+            </StyledText>
+          </Pressable>
+        </Show>
+        <StyledText variant="h4">Login or sign up</StyledText>
         <TextField
           dataDetectorTypes="phoneNumber"
           icon={<CountryCodeText />}
@@ -147,7 +237,9 @@ const Form = ({ onSubmit }: Props) => {
           value={number}
           variant="experimental"
           onChangeText={inputChangeHandler}
-          onSubmitEditing={saveNumber}
+          onSubmitEditing={() => {
+            saveNumber();
+          }}
         />
       </View>
 
@@ -157,7 +249,9 @@ const Form = ({ onSubmit }: Props) => {
         isDisabled={
           number.length !== NUMBER_LENGTH || signingInData.isSavingNumber
         }
-        onPress={saveNumber}
+        onPress={() => {
+          saveNumber();
+        }}
       />
     </View>
   );

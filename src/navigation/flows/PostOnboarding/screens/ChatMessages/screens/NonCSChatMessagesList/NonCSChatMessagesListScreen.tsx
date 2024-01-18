@@ -16,6 +16,7 @@ import {
 import {
   DeletedBottomMenuSheetContent,
   InputBox,
+  InstagramFollowContainer,
   MessageList,
   ReportOptionsSheetContent,
   UnmatchBottomSheetContent,
@@ -306,7 +307,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               name={otherUserData?.userId === 18868 ? 'Schmooze Stories' : name}
               avatarUrl={
                 isDeleted
-                  ? 'https://res.cloudinary.com/schmooze/image/upload/v1694091788/contact-icon_cxpuc6.webp'
+                  ? 'https://vormir.schmooze.tech/app-assets/other/contact-icon.webp'
                   : avatarUrl
               }
               rightButton={
@@ -356,6 +357,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               otherUserName={otherUserData?.firstName ?? ''}
               selfId={selfUserId}
             />
+            <Show when={otherUserData?.userId === 18868}>
+              <InstagramFollowContainer />
+            </Show>
             <Show
               when={!isDeleted && otherUserData?.userId !== 18868}
               fallback={

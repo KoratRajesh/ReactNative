@@ -148,10 +148,16 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
         eventName: 'Verification Process Completed',
       });
       const { routes } = navigation.getState();
-
-      navigation.pop();
-      if (routes.length > 1) {
+      if (!profile?.shouldForceVerify) {
         navigation.pop();
+        if (routes.length > 1) {
+          navigation.pop();
+        }
+      } else {
+        navigation.replace('UserProfile', {
+          screen: 'UserProfileEdit',
+          params: {},
+        });
       }
       client.setQueryData(QueryKeyGenerator.SelfUser(), (prev: UserProfile) => {
         return {

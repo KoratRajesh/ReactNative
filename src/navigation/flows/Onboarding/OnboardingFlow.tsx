@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-
+import NetInfo from '@react-native-community/netinfo';
 import {
   AgeFormScreen,
   LocationBlockerScreen,
@@ -24,6 +24,7 @@ import {
   GenderFormScreen,
   NewCityLocationScreen,
   MemeSwipeFUEScreen,
+  MemeVibeInitScreen,
 } from './screens';
 
 import { FinishOnboardingProvider } from './providers';
@@ -32,24 +33,64 @@ import { useProfileProgress } from './hooks';
 
 import navigatorOptions from '../navigatorOptions';
 
-import { OnboardingFlowStackParamList, Props } from './types';
+import { NavigationProp, OnboardingFlowStackParamList, Props } from './types';
 import { ToastProvider } from '@providers';
 import { Toast } from '@components';
-import { useFetchInitData } from '@hooks';
+import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager } from '@managers';
 import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
 import { UserInfoStorageKeys, primitiveStorage } from '@storage';
+import { Linking } from 'react-native';
+import { progressMap } from './hooks/progressMap';
+import {
+  CommonActions,
+  EventArg,
+  useNavigation,
+} from '@react-navigation/native';
+
+import { default as RNToast } from 'react-native-toast-message';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
 
 const OnboardingFlow = ({ onComplete }: Props) => {
+  const navigation = useNavigation<NavigationProp>();
+  const [isReady, setIsReady] = useState(false);
   const initializeProgress = useProfileProgress((state) => state.initialize);
   const { data: isMovieTvMusicEnabledInOnboarding } = useFetchInitData({
     select: (data) => data.isMovieTvMusicEnabledInOnboarding,
   });
   useFetchInitData();
+
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      incognitoStatus: data.incognitoStatus,
+      userId: data.userId,
+    }),
+  });
+
+  useEffect(() => {
+    NetInfo.addEventListener((event) => {
+      const isInternetReachable = event.isInternetReachable;
+      if (isInternetReachable === null || isInternetReachable) {
+        RNToast.hide();
+      } else {
+        RNToast.show({
+          type: 'customToast',
+          autoHide: false,
+          props: {
+            imageSource: require('@images/common/no-internet.webp'),
+          },
+          text1: 'Please check your internet connection and try again',
+        });
+      }
+    });
+  }, []);
+
+  const increaseProgress = useProfileProgress(
+    (progress) => progress.increaseProgress
+  );
   AnalyticsManager.startRecording();
   useEffect(() => {
     const stepsCount = isMovieTvMusicEnabledInOnboarding ? 11 : 9;
@@ -57,6 +98,65 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     // TODO: Initialize current step based on the data previously filled by user.
     initializeProgress(0, stepsCount);
   }, [initializeProgress, isMovieTvMusicEnabledInOnboarding]);
+
+  useEffect(() => {
+    const restoreState = async () => {
+      try {
+        const initialUrl = await Linking.getInitialURL();
+
+        if (initialUrl == null) {
+          // Only restore state if there's no deep link
+          const savedStateString = primitiveStorage.getString(
+            UserInfoStorageKeys.OnboardingNavState
+          );
+          const stateToUserIdMap = savedStateString
+            ? JSON.parse(savedStateString)
+            : undefined;
+          const state = stateToUserIdMap?.[userData?.userId ?? ''];
+
+          if (state !== undefined) {
+            const lastRouteName =
+              state.state.routes[state.state.routes.length - 1].name;
+            increaseProgress(progressMap[lastRouteName] ?? 0);
+
+            if (
+              lastRouteName === 'AlbumPicker' ||
+              lastRouteName === 'MediaPicker'
+            ) {
+              navigation.navigate('PhotoUpload', {
+                incognitoStatus: userData?.incognitoStatus ?? false,
+              });
+            } else {
+              navigation.dispatch(CommonActions.reset(state.state));
+            }
+          }
+        }
+      } finally {
+        setIsReady(true);
+      }
+    };
+
+    if (!isReady) {
+      restoreState();
+    }
+  }, [increaseProgress, isReady, navigation, userData]);
+
+  const navEventStateListener = useCallback(
+    (e: EventArg<'state'>) => {
+      const data = e.data as any;
+      if (e.data && data?.state.routes.length > 1) {
+        const objToSerialize = {};
+        if (userData?.userId && e.data) {
+          objToSerialize[userData.userId] = e.data;
+        }
+        primitiveStorage.set(
+          UserInfoStorageKeys.OnboardingNavState,
+          JSON.stringify(objToSerialize) ?? ''
+        );
+      }
+    },
+    [userData?.userId]
+  );
 
   // While adding new screens, arrange according to the UX flow
   return (
@@ -67,15 +167,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             initialRouteName="OnboardingLocation"
             screenOptions={navigatorOptions}
             screenListeners={{
-              state: (e) => {
-                const data = e.data as any;
-                if (e.data && data?.state.routes.length > 1) {
-                  primitiveStorage.set(
-                    UserInfoStorageKeys.OnboardingNavState,
-                    JSON.stringify(e.data ?? {}) ?? ''
-                  );
-                }
-              },
+              state: navEventStateListener,
             }}
           >
             <OnboardingFlowStack.Screen
@@ -140,6 +232,11 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             <OnboardingFlowStack.Screen
               component={MatchPreferencesScreen}
               name="MatchPreferences"
+            />
+            <OnboardingFlowStack.Screen
+              component={MemeVibeInitScreen}
+              name="MemeVibeInit"
+              options={{ gestureEnabled: false }}
             />
             <OnboardingFlowStack.Screen
               component={MemeVibeScreen}

@@ -27,6 +27,7 @@ import {
   useChatListQuery,
   useInterventionDataQuery,
   usePendingMatches,
+  useUserDetailsQuery,
 } from '@hooks';
 
 import styles from './styles';
@@ -52,6 +53,7 @@ import messaging from '@react-native-firebase/messaging';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { ReferredModal } from '../../components';
+import { PauseModeModal } from '@navigation/flows/Common';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -84,10 +86,14 @@ const HomeScreen = ({ navigation }: Props) => {
     navigation.navigate('MatchSuggestion');
   };
 
+  const [showPauseModal, setShowPauseModal] = useState(false);
+
   const isFocused = useIsFocused();
 
   const notificationInterventionRef = useRef<BottomSheetRef>(null);
-
+  const { data: resetOperationPending } = useUserDetailsQuery({
+    select: (data) => data.isResetOperationPending,
+  });
   const ratingReviewRef = useRef<BottomSheetRef>(null);
 
   const textReviewRef = useRef<BottomSheetRef>(null);
@@ -130,6 +136,14 @@ const HomeScreen = ({ navigation }: Props) => {
       shouldDismiss ? 500 : 0
     );
   };
+
+  useEffect(() => {
+    if (resetOperationPending) {
+      navigation.navigate('Delete', {
+        screen: 'FreshStartLoader',
+      });
+    }
+  }, [navigation, resetOperationPending]);
 
   const checkWhitelistedRouting = useCallback(() => {
     if (userRegion) {
@@ -212,7 +226,7 @@ const HomeScreen = ({ navigation }: Props) => {
             );
           }
         });
-    } else if (interventionData?.showRatingReviewIntervention) {
+    } else if (interventionData?.showRatingReviewIntervention && isFocused) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.AppReview,
         eventName: 'Appeared',
@@ -244,8 +258,19 @@ const HomeScreen = ({ navigation }: Props) => {
           };
         }
       );
+    } else if (interventionData?.showPauseModeIntervention) {
+      setShowPauseModal(true);
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showPauseModeIntervention: false,
+          };
+        }
+      );
     }
-  }, [client, interventionData]);
+  }, [client, interventionData, isFocused]);
 
   return (
     <>
@@ -357,6 +382,13 @@ const HomeScreen = ({ navigation }: Props) => {
       <MatchSuggestionListener
         onSuggestionReceived={showMatchSuggestionModal}
       />
+      <Modal transparent animationType="fade" visible={showPauseModal}>
+        <PauseModeModal
+          onDismiss={() => {
+            setShowPauseModal(false);
+          }}
+        />
+      </Modal>
     </>
   );
 };

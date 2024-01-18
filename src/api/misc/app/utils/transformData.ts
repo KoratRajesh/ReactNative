@@ -7,6 +7,8 @@ const transformInitData = (rawData: Init_Raw) => {
     msUploadSources: {
       poseVerification: rawData.ms_upload_sources.pose_verification,
     },
+    excludeComplimentOnPovCardTypes:
+      rawData.exclude_compliment_on_pov_card_types ?? [],
     faqList: rawData.faq_list,
     drinkingHabitChoices: rawData.drinking_habit_choices,
     smokingHabitChoices: rawData.smoking_habit_choices,
@@ -73,9 +75,17 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      firstChatroomId: rawData.user_app_config.firstChatroomId ?? 'NA',
+      firstTimeComplimentModalShown:
+        rawData.user_app_config.firstTimeComplimentModalShown ?? false,
       appKilledAfterYay: rawData.user_app_config.appKilledAfterYay ?? false,
+      firstTimeNewMatchModalShown:
+        rawData.user_app_config.firstTimeNewMatchModalShown ?? false,
+      matchReactions: rawData.user_app_config.matchReactions ?? {
+        schmoozedYouMatches: [],
+        pendingMatches: [],
+      },
       test: rawData.user_app_config.test ?? false,
-      ufoLaunched: rawData.user_app_config.ufoLaunched ?? false,
       ugcTncAccepted: rawData.user_app_config.ugcTncAccepted ?? false,
       matchRecCount: rawData.user_app_config.matchRecCount ?? 0,
       rejectedModalShown: rawData.user_app_config.rejectedModalShown ?? false,
@@ -104,12 +114,24 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.schmoozedYouIntroductionShown ?? false,
       showSchmoozedYouIntervention:
         rawData.user_app_config.showSchmoozedYouIntervention ?? false,
+      checkedInstalledPlatform:
+        rawData.user_app_config.checkedInstalledPlatform ?? true,
+      firstSchmoozedYou: {
+        matchId: rawData.user_app_config.firstSchmoozedYou?.matchId ?? 0,
+        reaction: rawData.user_app_config.firstSchmoozedYou?.reaction ?? '',
+      },
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,
     matchUserCount: rawData.match_user_count ?? '50k+',
     isCustomMediaPickerEnabled: rawData.is_custom_media_picker_enabled ?? false,
     showCompleteProfileCard: rawData.show_complete_profile_card ?? false,
+    deleteProfileWithUrls: rawData.delete_profile_with_urls ?? [],
+    schmoozeInstaFollowerCount: rawData.schmooze_insta_follower_count ?? '70k',
+    liveInCitiesCount: rawData.live_in_cities_count ?? 17,
+    liveInCitiesMapUrl:
+      rawData.live_in_cities_map_url ??
+      'https://vormir.schmooze.tech/app-assets/other/launched-cities-17.png',
   };
   return transformedData;
 };

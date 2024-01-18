@@ -243,12 +243,13 @@ const NonEmptyChatsCard = ({
             isMessageSentBySelf={isMessageSentBySelf}
             lastMessageDetails={lastMessage}
             name={otherUser?.firstName ?? ''}
+            otherUserId={otherUser?.userId ?? 0}
             isUnread={
               (selfUser?.lastReadTime ?? 0) < (lastMessage?.createdAt ?? 0)
             }
             profilePicUrl={
               isDeleted
-                ? 'https://res.cloudinary.com/schmooze/image/upload/v1694091788/contact-icon_cxpuc6.webp'
+                ? 'https://vormir.schmooze.tech/app-assets/other/contact-icon.webp'
                 : otherUser?.profilePicUrl ?? ''
             }
           />

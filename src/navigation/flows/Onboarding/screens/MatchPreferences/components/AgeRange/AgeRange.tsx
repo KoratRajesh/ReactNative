@@ -65,7 +65,9 @@ const AgeRange = ({
                     <View
                       style={[
                         styles.sliderLabel,
-                        { left: oneMarkerLeftPosition - width / 2 + 10 },
+                        {
+                          left: oneMarkerLeftPosition - width / 2 + 10,
+                        },
                       ]}
                     >
                       <StyledText style={styles.sliderLabelText}>
@@ -79,7 +81,9 @@ const AgeRange = ({
                     <View
                       style={[
                         styles.sliderLabel,
-                        { left: twoMarkerLeftPosition - width / 2 + 10 },
+                        {
+                          left: twoMarkerLeftPosition - width / 2 + 10,
+                        },
                       ]}
                     >
                       <StyledText style={styles.sliderLabelText}>
@@ -91,32 +95,10 @@ const AgeRange = ({
             );
           }}
           customMarkerLeft={() => {
-            return (
-              <View
-                style={{
-                  width: 24,
-                  height: 24,
-                  backgroundColor: colors.chillGrey1,
-                  borderRadius: borderRadii['full'],
-                  borderWidth: 2,
-                  borderColor: colors.deepDarkBlue,
-                }}
-              />
-            );
+            return <View style={styles.customMarker} />;
           }}
           customMarkerRight={() => {
-            return (
-              <View
-                style={{
-                  width: 24,
-                  height: 24,
-                  backgroundColor: colors.chillGrey1,
-                  borderRadius: borderRadii['full'],
-                  borderWidth: 2,
-                  borderColor: colors.deepDarkBlue,
-                }}
-              />
-            );
+            return <View style={styles.customMarker} />;
           }}
           selectedStyle={{
             backgroundColor: colors.deepDarkBlue,

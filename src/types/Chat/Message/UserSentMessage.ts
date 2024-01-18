@@ -15,6 +15,14 @@ interface TextMessage extends MessageBase {
   reactions: Reaction[];
   senderId: number;
   type: 'text';
+  linkPreviewInfo?: {
+    url: string;
+    linkTitle: string;
+    siteName: string;
+    linkDesc: string;
+    linkImg: string;
+    linkFavicon: string | undefined;
+  };
 }
 
 interface ReplyMediaMessage extends Omit<MediaMessage, 'type'> {
@@ -53,6 +61,7 @@ interface LinkActionMessage extends MessageBase {
   };
   reactions: Reaction[];
   content: string;
+  images: Media[];
 }
 
 type UserSentMessage =

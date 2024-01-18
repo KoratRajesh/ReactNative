@@ -3,7 +3,6 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const BLUE_SHADE = '#136AA5';
-const SELECTED_LABEL_TEXT = '#0F5E92';
 
 const styles = StyleSheet.create({
   iconWrapper: {
@@ -18,7 +17,7 @@ const styles = StyleSheet.create({
   // TODO: Remove this style after adding the typography style to DS
   label: { alignSelf: 'center', fontSize: 17, lineHeight: 24 },
   selectedIconWrapper: { backgroundColor: BLUE_SHADE },
-  selectedLabel: { color: SELECTED_LABEL_TEXT },
+  selectedLabel: { color: colors.blueTypo },
   selectedWrapper: {
     backgroundColor: colors.tidalGreen,
     borderColor: colors.fernGreen,

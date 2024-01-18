@@ -31,6 +31,7 @@ const QueryKeyGenerator = {
   BookmarkData: () => ['bookmark', 'users'],
   VerificationPose: () => ['verification', 'pose'],
   InstagramMedia: () => ['instagram', 'media'],
+  ContactSuggestions: () => ['contact', 'suggestions'],
 
   AlbumMedia: (albumName: string) => ['album', 'media', albumName],
   // User profile data sources
@@ -72,6 +73,8 @@ const QueryKeyGenerator = {
   MemeTaggingData: () => ['misc', 'memeTaggingData'],
   ContactSearch: (searchTerm: string) => ['misc', 'contactList', searchTerm],
   Intervention: () => ['intervention'],
+  WidgetData: () => ['widget data'],
+  ReactedMatchesCache: () => ['reacted matches data'],
   MemeVideoPlay: () => ['meme', 'video', 'play'],
 
   // UGC

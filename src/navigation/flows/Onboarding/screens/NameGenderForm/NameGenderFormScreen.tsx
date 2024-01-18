@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,12 +13,28 @@ import { useProfileProgress } from '../../hooks';
 import { NameField } from './components';
 import { useUserDetailsMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import Toast from 'react-native-toast-message';
 
 const NameGenderFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
-  const { isLoading, mutateAsync } = useUserDetailsMutation();
+  const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation({});
+
+  useEffect(() => {
+    if (isPaused) {
+      Toast.show({
+        type: 'customToast',
+        autoHide: false,
+        props: {
+          imageSource: require('@images/common/no-internet.webp'),
+        },
+        text1: 'Please check your internet connection!',
+      });
+    } else {
+      Toast.hide();
+    }
+  }, [isPaused]);
 
   const nameFieldRef = useRef<FormFieldRef<'NAME'>>(null);
 
@@ -50,8 +66,8 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
     increaseProgress(1);
     await mutateAsync({
       firstName: name,
-
       isNameHidden: nameFieldRef.current?.isCheckboxSelected,
+      onboardingStatus: 'NAME',
     });
 
     //TODO add conditional onboarding based on invite flow
@@ -72,11 +88,11 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
     >
       <ScreenFrame screenName="Onboarding">
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
-          <ProfileProgressBar />
+          <ProfileProgressBar progress={1} />
           <View style={styles.metaText}>
-            <StyledText variant="h3">👋🏽 Say who you are</StyledText>
+            <StyledText variant="h3">👋🏽 {`What's your first name?`}</StyledText>
             <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
-              Introduce yourself to other schmoozers
+              You won’t be able to change this later.
             </StyledText>
           </View>
           <View style={styles.form}>
@@ -109,8 +125,9 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
             <IconButton
               showShadow
               icon={<ArrowIcon />}
-              isDisabled={isLoading || disabled}
-              isLoading={isLoading}
+              isDisabled={(isLoading && !isPaused) || disabled}
+              // eslint-disable-next-line react/jsx-no-leaked-render
+              isLoading={isLoading && !isPaused}
               size="lg"
               onPress={onProceed}
             />

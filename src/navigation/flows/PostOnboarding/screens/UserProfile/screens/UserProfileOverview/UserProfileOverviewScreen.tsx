@@ -6,7 +6,7 @@ import {
   EarlyUserCard,
   MonetizationCard,
   PremiumCard,
-  ReferralBottomSheet,
+  // ReferralBottomSheet,
 } from './components';
 import {
   BottomSheet,
@@ -21,6 +21,7 @@ import * as Haptics from 'expo-haptics';
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 import {
+  InviteConnectionsBottomSheet,
   MemeOfficerCard,
   PaymentInvoiceModal,
   ReferralCard,
@@ -64,14 +65,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     notifyOnChangeProps: ['data'],
   });
 
-  const { data: config } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-  });
-  const { data: isUgcEnabled } = useFetchInitData({
-    select: (data) => data.isUgcEnabled,
-  });
-  const { data: isReferralFlowEnabled } = useFetchInitData({
-    select: (data) => data.isReferralFlowEnabled,
+  const { data: initData } = useFetchInitData({
+    select: (data) => ({
+      config: data.userAppConfig,
+      isUgcEnabled: data.isUgcEnabled,
+      isReferralFlowEnabled: data.isReferralFlowEnabled,
+    }),
   });
 
   const paymentCardsRef = useRef<ScrollView>(null);
@@ -117,7 +116,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         handleSheetRef.current?.present();
       }
     } else if (user.type === 'UGC_NORMAL_CREATOR') {
-      if (config && !config?.ugcTncAccepted) {
+      if (initData?.config && !initData?.config?.ugcTncAccepted) {
         navigation.navigate('UGC', { screen: 'TnC' });
       } else {
         navigateToMemeProfile();
@@ -135,7 +134,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   ) => {
     setType(groupType);
     setInvoiceTitle(label);
-    console.log('popopopopopopopopopopop');
     setIsInvoiceModalVisible(true);
   };
   const navigateToPricing = (
@@ -231,20 +229,20 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                 </Pressable>
                 <MonetizationCard
                   icon={require('@images/user-profile/SuperlikeCircle.webp')}
-                  metaText="Really like someone? Use Supervibe to let them know :)"
+                  metaText="Use Supervibe and be shown at the top of their likes"
                   title="SUPERVIBE"
                   onPress={() => navigateToPricing('SUPERLIKE')}
                 />
                 <MonetizationCard
                   icon={require('@images/user-profile/ThunderCircle.webp')}
-                  metaText="Tell them why you like them before you match."
+                  metaText="Tell them why you like them before you match"
                   title="COMPLIMENT"
                   onPress={() => navigateToPricing('COMPLIMENT')}
                 />
                 {/* Premium cards end */}
               </ScrollView>
             </Show>
-            <Show when={!!isReferralFlowEnabled}>
+            <Show when={!!initData?.isReferralFlowEnabled}>
               <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
                 <ReferralCard
                   variant="blue"
@@ -265,7 +263,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               }}
             >
               <Show when={!!user}>
-                <Show when={!!isUgcEnabled}>
+                <Show when={!!initData?.isUgcEnabled}>
                   <View style={{ marginBottom: 20 }}>
                     <MemeOfficerCard
                       navigateToCreateHandle={navigateToCreateHandle}
@@ -295,9 +293,16 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             onSuccess={onSuccess}
           />
         </BottomSheet>
-        <BottomSheet ref={referralSheetRef} paddingBottom={0}>
+        {/* <BottomSheet ref={referralSheetRef} paddingBottom={0}>
           <ReferralBottomSheet />
-        </BottomSheet>
+        </BottomSheet> */}
+        <InviteConnectionsBottomSheet
+          ref={referralSheetRef}
+          showRewardCard
+          onDismiss={() => {
+            console.log('');
+          }}
+        />
         {comingSoonModalVisible ? (
           <View
             style={{

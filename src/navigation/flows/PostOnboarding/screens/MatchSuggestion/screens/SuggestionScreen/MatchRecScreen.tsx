@@ -1,6 +1,8 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Dimensions, Keyboard, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
 
-import { LoadingMatchCard, PendingMatchCard } from '../../../../components';
 import {
   BottomSheet,
   BottomSheetProvider,
@@ -20,13 +22,12 @@ import {
 } from '@hooks';
 
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-
-import styles from './styles';
 import { colors, dimensions } from '@foundation';
-
 import type { InitData, MatchReaction } from '@types';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { LoadingMatchCard, PendingMatchCard } from '../../../../components';
+import styles from './styles';
+
 import {
   SchmoozedYouSheet,
   UgcProfileSheet,
@@ -40,10 +41,9 @@ import {
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
-import Toast from 'react-native-toast-message';
 import { MatchProfile } from '@api/v3/matches/types';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { StackActions } from '@react-navigation/native';
+
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
 const MatchSuggestionsScreen = ({ navigation }: Props) => {
@@ -82,7 +82,18 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const allowBackActionRef = useRef<boolean>(false);
 
   const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
-  const { mutate } = useReactToMatchMutation({});
+  const { mutate } = useReactToMatchMutation({
+    onSuccess: () => {
+      const matchData =
+        action === 'schmooze' || action === 'superlike'
+          ? widgetState?.widgetDetails.reactedSchmooze
+          : widgetState?.widgetDetails.reactedSnooze;
+
+      queryClient.setQueryData(QueryKeyGenerator.WidgetData(), () => {
+        return { ...matchData };
+      });
+    },
+  });
   const [hasReported, setHasReported] = useState(false);
   const [action, setAction] = useState('');
 
@@ -176,16 +187,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
     setAction(type);
     if (config && matchProfileData) {
-      const matchData =
-        type === 'schmooze' || type === 'superlike'
-          ? widgetState?.widgetDetails.reactedSchmooze
-          : widgetState?.widgetDetails.reactedSnooze;
-
       primitiveStorage.set(MetaInfoStorageKeys.LatestReactionOnMatchRec, type);
-      primitiveStorage.set(
-        MetaInfoStorageKeys.WidgetData,
-        JSON.stringify(matchData)
-      );
       if (type !== 'snooze') {
         if (config.matchRecCount > 2) {
           setTimeout(() => {
@@ -227,7 +229,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
       allowBackActionRef.current = true;
-      navigation.goBack();
+      navigation.navigate('Home', { screen: 'MemeSwipe' });
       queryClient.setQueryData(
         QueryKeyGenerator.InitData(),
         (data: InitData) => {
@@ -252,7 +254,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const navigateToSwipeMemes = () => {
     allowBackActionRef.current = true;
-    navigation.dispatch(StackActions.pop(2));
+    navigation.navigate('Home', { screen: 'MemeSwipe' });
     queryClient.setQueryData(QueryKeyGenerator.InitData(), (data: InitData) => {
       if (!data) {
         return;
@@ -321,6 +323,10 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
                 openUgcSheet={openUgcSheet}
                 openVerifiedSheet={openVerifiedSheet}
                 variant="green"
+                switchToCustomState={
+                  widgetState?.widgetDetails.reactedSchmooze
+                    ?.switchToCustomState
+                }
                 onAction={reactToMatch}
                 onReportPress={onReportPress}
               />

@@ -3,7 +3,6 @@ import { convertBase100ToHex } from '@utils';
 
 import { Dimensions, StyleSheet } from 'react-native';
 
-const CARD_COLOR = '#D7EB9B';
 const COUNTDOWN_COLOR = '#1576B8';
 const MODAL_BG_COLOR = 'rgba(0, 0, 0, 0.6)';
 const SCREEN_WIDTH = Dimensions.get('screen').width;
@@ -55,7 +54,7 @@ const styles = StyleSheet.create({
   },
   eventWrapper: {
     alignSelf: 'center',
-    backgroundColor: CARD_COLOR,
+    backgroundColor: colors.darkGreen,
     borderRadius: borderRadii['sm'],
 
     flex: 1,
@@ -106,7 +105,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   matchesWrapper: {
-    backgroundColor: CARD_COLOR,
+    backgroundColor: colors.darkGreen,
     borderRadius: borderRadii['sm'],
     height: 260,
     marginHorizontal: dimensions[4],
@@ -131,7 +130,7 @@ const styles = StyleSheet.create({
     marginRight: dimensions[2],
   },
   otherCityWrapper: {
-    backgroundColor: CARD_COLOR,
+    backgroundColor: colors.darkGreen,
     borderRadius: borderRadii['sm'],
     height: 400,
     marginHorizontal: 16,
@@ -173,7 +172,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   resultWrapper: {
-    backgroundColor: CARD_COLOR,
+    backgroundColor: colors.darkGreen,
     borderRadius: borderRadii['sm'],
     flex: 1,
     gap: dimensions[3],
@@ -222,7 +221,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   videoWrapper: {
-    backgroundColor: CARD_COLOR,
+    backgroundColor: colors.darkGreen,
     borderRadius: borderRadii['sm'],
     flex: 1,
     marginBottom: dimensions[8],

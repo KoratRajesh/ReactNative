@@ -126,15 +126,18 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
            */
           watchlistDataSource = item.externalSource;
         });
-
-        mutate({
+        const mutationObj = {
           watchlist: {
             entities: watchlistItemList,
             externalSource: watchlistDataSource,
           },
-        });
+        };
+        if (flow == 'onboarding') {
+          mutationObj['onboardingStatus'] = 'WATCHLIST';
+        }
+        mutate(mutationObj);
       },
-      [mutate, queryClient]
+      [flow, mutate, queryClient]
     );
 
     const onPressContinue = useCallback(

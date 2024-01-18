@@ -2,14 +2,59 @@ import { CamelCasedPropertiesDeep } from 'type-fest';
 
 export type MatchReaction = 'schmooze' | 'snooze' | 'compliment' | 'superlike';
 
+export type ComplimentPovRaw = {
+  card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
+  compatible_tags?: {
+    tags: string[];
+    header: string;
+  };
+  common_insights?: {
+    id: number;
+    url?: string;
+    prompt: string;
+  };
+  schmooze_predicts?: {
+    id: number;
+    url?: string;
+    prompt: string;
+    prompt_header: string;
+  };
+};
+
 export interface ComplimentRaw {
   message: string;
-  section: 'POV_MEMES' | 'PHOTO_DUMP' | 'PROMPTS' | 'WATCHLIST' | 'ARTISTS';
+  section: ComplimentSections;
   complimented_on_asset: ComplimentedOnAsset;
+  version?: number;
+  meta?: {
+    pov_memes?: ComplimentPovRaw;
+    photo_dump?: {
+      id?: number;
+      url: string;
+    };
+    prompts?: {
+      prompt: string;
+      bio: string;
+    };
+    watchlist?: {
+      id?: number;
+      url: string;
+    };
+    artists?: {
+      id?: number;
+      url: string;
+    };
+  };
 }
 
 export type Compliment = CamelCasedPropertiesDeep<ComplimentRaw>;
-
+export type ComplimentPov = CamelCasedPropertiesDeep<ComplimentPovRaw>;
+export type ComplimentSections =
+  | 'POV_MEMES'
+  | 'PHOTO_DUMP'
+  | 'PROMPTS'
+  | 'WATCHLIST'
+  | 'ARTISTS';
 export interface ComplimentedOnAsset {
   id: number;
   url?: string;

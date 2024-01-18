@@ -1,6 +1,11 @@
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+
 export interface Props {
   onComplete: () => void;
 }
+export type NavProps = NativeStackScreenProps<OnboardingFlowStackParamList>;
+
+export type NavigationProp = NavProps['navigation'];
 
 export const OnboardingFlowRoutes = [
   'OnboardingLocation',
@@ -50,13 +55,16 @@ export type OnboardingFlowStackParamList = {
     profilePics: string[];
     canChallenge: boolean;
   };
-  CustomerSupportChat: undefined;
+  CustomerSupportChat: {
+    profilePic: string;
+  };
   Incognito: undefined;
   ArtistPreferences: undefined;
   WatchlistPreferences: undefined;
   Schmoozer: { profilePic: string };
   MatchPreferencesInit: undefined;
   MatchPreferences: undefined;
+  MemeVibeInit: undefined;
   MemeVibe: undefined;
   MemeLanguage: undefined;
   MemePreferenceResults: undefined;

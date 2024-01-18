@@ -37,7 +37,11 @@ const getCountryCode = async ({
     throw new Error('Failed to fetch country code.');
   }
 
-  return { countryCode: data.country_code };
+  return {
+    countryCode: data.country_code,
+    providerMeta: data.provider_meta,
+    providerMethod: data.provider_method,
+  };
 };
 
 const onAppOpenAttribution = async ({

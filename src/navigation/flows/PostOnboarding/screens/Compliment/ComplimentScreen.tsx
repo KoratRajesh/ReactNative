@@ -1,11 +1,3 @@
-import { ActivityIndicator, Keyboard, Modal, View } from 'react-native';
-import { Bingelist, PhotoDump, Playlist, PovMemes, Prompt } from './components';
-import { ComplimentGetter, type Props } from './types';
-import {
-  useFetchAvailableItems,
-  usePendingMatches,
-  useReactToMatchMutation,
-} from '@hooks';
 import {
   ReactNode,
   createContext,
@@ -15,20 +7,33 @@ import {
   useRef,
   useState,
 } from 'react';
-import styles from './styles';
-import { SchmoozedYouSheet } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/screens/SuggestionScreen/components';
-import { Compliment } from '@types';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { ActivityIndicator, Keyboard, Modal, View } from 'react-native';
 import { StackActions } from '@react-navigation/native';
-import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
-import { colors, dimensions } from '@foundation';
+import { ScrollView } from 'react-native-gesture-handler';
+import Toast from 'react-native-toast-message';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { AnalyticsManager, EventEnum } from '@managers';
+import { colors, dimensions } from '@foundation';
+import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
+import { MatchProfile } from '@api/v3/matches/types';
+import {
+  useFetchAvailableItems,
+  usePendingMatches,
+  useReactToMatchMutation,
+  useFetchInitData,
+} from '@hooks';
+import { SchmoozedYouSheet } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/screens/SuggestionScreen/components';
+import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
+
+import { Bingelist, PhotoDump, Playlist, PovMemes, Prompt } from './components';
 import { PaymentInvoiceModal } from '../../components';
 import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
-import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
-import Toast from 'react-native-toast-message';
-import { ScrollView } from 'react-native-gesture-handler';
-import { MatchProfile } from '@api/v3/matches/types';
+
+import { Compliment } from '@types';
+import { ComplimentGetter, type Props } from './types';
+
+import styles from './styles';
 
 export const ComplimentContext = createContext<ComplimentGetter>({
   name: '',
@@ -45,6 +50,9 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const [localMatch, setLocalMatch] = useState<MatchProfile>();
 
+  const { data: excludeComplimentOnPovCardTypes } = useFetchInitData({
+    select: (data) => data.excludeComplimentOnPovCardTypes,
+  });
   const { mutate } = useReactToMatchMutation({
     onSuccess: (data) => {
       const complimentsLeft = data.itemsAvailable.compliment;
@@ -180,8 +188,10 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       componentToRender = (
         <PovMemes
           index={index}
-          povMemes={localMatch.matchCompatibility.pov}
           reactToMatch={reactToMatch}
+          povMemes={localMatch.matchCompatibility.pov.filter(
+            (p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType)
+          )}
         />
       );
       break;
@@ -220,8 +230,9 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
               keyboardShouldPersistTaps={'always'}
               style={{ flex: 1 }}
               contentContainerStyle={{
-                justifyContent: 'flex-end',
-                flexGrow: 1,
+                // justifyContent: 'flex-end',
+                flex: 1,
+                // marginBottom: 12
               }}
             >
               {componentToRender}

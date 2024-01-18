@@ -94,7 +94,7 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
           <FastImage
             style={styles.videoImageWrapper}
             source={{
-              uri: 'https://res.cloudinary.com/schmooze/image/upload/v1687436052/sadfgdfas_e2lsbw.jpg',
+              uri: 'https://vormir.schmooze.tech/app-assets/other/verification-demo-loader.jpeg',
             }}
           />
 
@@ -105,7 +105,7 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
             shouldPlay={isFocused}
             style={{ flex: 1, backgroundColor: colors.transparent }}
             source={{
-              uri: 'https://res.cloudinary.com/schmooze/video/upload/f_auto,q_auto:eco/v1687434955/Face_rec_demo_vyu5o1.mp4',
+              uri: 'https://vormir.schmooze.tech/app-assets/other/verification-demo-video.webm',
             }}
           />
         </View>

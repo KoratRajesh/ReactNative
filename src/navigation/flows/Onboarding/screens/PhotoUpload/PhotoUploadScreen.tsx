@@ -7,6 +7,7 @@ import * as Crypto from 'expo-crypto';
 import crashlytics from '@react-native-firebase/crashlytics';
 import { useCameraPermission } from 'react-native-vision-camera';
 import { colors, dimensions } from '@foundation';
+import firestore from '@react-native-firebase/firestore';
 import {
   Logger,
   QueryKeyGenerator,
@@ -40,12 +41,13 @@ import {
   useFetchInitData,
   InstagramMediaItem,
   useUserDetailsQuery,
+  useUserDetailsMutation,
 } from '@hooks';
 
 import { useSelectedGalleryPhotos } from './hooks';
 
 import type { Props, TransformedData } from './types';
-import { InitData, UserMedia } from '@types';
+import { InitData, UserMedia, UserProfile } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useProfileProgress } from '../../hooks';
 
@@ -53,18 +55,39 @@ import InstagramPhotosScreen from '../InstagramPhotosScreen';
 import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
 import { ScrollView } from 'react-native-gesture-handler';
+import Toast from 'react-native-toast-message';
 
 const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const queryClient = useQueryClient();
   const { top } = useSafeAreaInsets();
-  const { mutateAsync, isLoading } = useUserMediaMutation({});
+  const { mutateAsync, isLoading, isPaused } = useUserMediaMutation({});
+  const { mutateAsync: userMutation } = useUserDetailsMutation({});
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
   const { data: configData } = useFetchInitData({});
 
-  const { data: userMedia } = useUserDetailsQuery({
-    select: (data) => data.userMedia,
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      userMedia: data.userMedia,
+      userId: data.userId,
+      humanFaceReviewState: data.humanFaceReviewState,
+    }),
   });
+
+  useEffect(() => {
+    if (isPaused) {
+      Toast.show({
+        type: 'customToast',
+        autoHide: false,
+        props: {
+          imageSource: require('@images/common/no-internet.webp'),
+        },
+        text1: 'Please check your internet connection!',
+      });
+    } else {
+      Toast.hide();
+    }
+  }, [isPaused]);
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
@@ -177,6 +200,49 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     },
     [addPhoto]
   );
+
+  useEffect(() => {
+    const snapshot = firestore()
+      .collection('user-profiles')
+      .doc(`${userData?.userId ?? 0}`);
+    console.log(userData?.userId);
+    const unsubscribe = snapshot.onSnapshot((doc) => {
+      const data = doc.data();
+      if (!data) return;
+      const humanFaceReviewState = data['human_face_review_state'];
+      console.log(humanFaceReviewState);
+      if (
+        humanFaceReviewState === 'APPROVED' &&
+        humanFaceReviewState != userData?.humanFaceReviewState
+      ) {
+        queryClient.setQueryData(
+          QueryKeyGenerator.SelfUser(),
+          (prev: UserProfile) => {
+            return {
+              ...prev,
+              humanFaceReviewState: 'APPROVED',
+            };
+          }
+        );
+        if (configData?.isMovieTvMusicEnabledInOnboarding) {
+          navigation.navigate('WatchlistPreferences');
+        } else {
+          navigation.navigate('Schmoozer', {
+            profilePic: getProfilePhoto(),
+          });
+        }
+      }
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, [
+    configData?.isMovieTvMusicEnabledInOnboarding,
+    getProfilePhoto,
+    navigation,
+    queryClient,
+    userData,
+  ]);
 
   const openMediaPicker: ({ isUpdate }) => void = useCallback(
     async ({ isUpdate }) => {
@@ -501,6 +567,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
           profilePic: profileImage,
         });
       }
+      userMutation({ onboardingStatus: 'PROFILE_PHOTOS' });
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingPictures,
         eventName: 'Pictures Continue Button',
@@ -538,11 +605,15 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
   }, [route.params.incognitoStatus]);
 
   useEffect(() => {
-    if (userMedia && userMedia.length > 0 && firstTimeRef.current) {
+    if (
+      userData?.userMedia &&
+      userData.userMedia.length > 0 &&
+      firstTimeRef.current
+    ) {
       firstTimeRef.current = false;
       setShowUserImages(true);
       const photos: TransformedData[] = [];
-      userMedia.map((photo) => {
+      userData.userMedia.map((photo) => {
         photos.push({
           local: photo.photoUrl,
           status: 'success',
@@ -556,7 +627,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
       addMultiplePhotos(photos);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userMedia]);
+  }, [userData?.userMedia]);
 
   const isDisabled =
     selectedPhotos.size < 1 || isLoading || isImageUploadLoading;
@@ -565,16 +636,19 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     <BottomSheetProvider>
       <ScreenFrame screenName="Onboarding">
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
-          <ProfileProgressBar />
+          <ProfileProgressBar progress={5} />
           <ScrollView
             bounces={false}
             contentContainerStyle={styles.innerWrapper}
             showsVerticalScrollIndicator={false}
           >
             <View style={styles.metaText}>
-              <StyledText variant="h3">📷 Add photo with your face</StyledText>
+              <StyledText variant="h3">
+                📷 Add a photo with your face
+              </StyledText>
               <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
-                Add at least 1 photo to continue. You can change these later
+                Add at least 1 photo to continue. You can change these photos
+                later
               </StyledText>
             </View>
             <View style={styles.tagline}>
@@ -610,7 +684,8 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
           <View style={styles.buttonWrapper}>
             <BaseButton
               isDisabled={isDisabled}
-              isLoading={isLoading}
+              // eslint-disable-next-line react/jsx-no-leaked-render
+              isLoading={isLoading && !isPaused}
               label={'Continue'}
               onPress={onSubmit}
             />

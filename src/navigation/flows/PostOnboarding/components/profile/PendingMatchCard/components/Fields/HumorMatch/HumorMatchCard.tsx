@@ -1,39 +1,22 @@
-import {
-  Animated,
-  Dimensions,
-  Easing,
-  Pressable,
-  StyleSheet,
-  View,
-  ViewStyle,
-} from 'react-native';
-import RotatingImages from './RotatingImages/RotatingImages';
-import {
-  DynamicCarousel,
-  FullScreenIcon,
-  IconButton,
-  OutlinedText,
-  Show,
-  StyledText,
-} from '@components';
-import FastImage from 'react-native-fast-image';
-import { styles } from './styles';
-import { colors, dimensions } from '@foundation';
-import type { Props } from './types';
-import {
-  useFetchInitData,
-  useModalDisclosure,
-  useUserDetailsQuery,
-} from '@hooks';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { Dimensions, View } from 'react-native';
 import { ICarouselInstance } from 'react-native-reanimated-carousel';
-import ImageListModal from '../../../../ImageListModal/ImageListModal';
-import { AnalyticsManager, EventEnum } from '@managers';
 
-import AnimatedLottieView from 'lottie-react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Image } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { DynamicCarousel, Show } from '@components';
+import { dimensions } from '@foundation';
+import { useFetchInitData, useModalDisclosure } from '@hooks';
+
 import ComplimentSection from '../../ComplimentSection';
+import {
+  FirstCard,
+  OldFirstCard,
+  PercentageContainer,
+  PovMemeCard,
+} from './components';
+import type { Props } from './types';
+import { ImageListTempModal } from '../../../../ImageListModal';
+import { styles } from './styles';
 
 const HumorMatchCard = ({
   variant,
@@ -42,51 +25,23 @@ const HumorMatchCard = ({
   matchProfilePhoto,
   povDetails,
   matchID,
-  setShowRive,
-  showRive,
-  povAnimationComplete,
   onSnapToItem,
   screen,
+  version,
 }: Props) => {
-  const { data: selfPhoto } = useUserDetailsQuery({
-    select: (data) => data.userMedia,
-    notifyOnChangeProps: ['data'],
+  const { data: excludeComplimentOnPovCardTypes } = useFetchInitData({
+    select: (data) => data.excludeComplimentOnPovCardTypes,
   });
 
-  const { data: config } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-  });
+  const [changeIndex, setChangeIndex] = useState(false);
 
-  const opacityValue = useMemo(() => new Animated.Value(0.6), []);
-
-  const onAnimationStart = useCallback(() => {
-    Animated.timing(opacityValue, {
-      toValue: 0,
-      duration: 1000,
-      easing: Easing.ease,
-      useNativeDriver: false,
-    }).start();
-  }, [opacityValue]);
-
-  const AnimatedView = Animated.createAnimatedComponent(View);
-
-  const backgroundImage =
-    variant === 'blue'
-      ? ['#5396C6', '#2B6D82', '#0B2A39']
-      : ['#68AA7A', '#97C37E', '#A3C686'];
-  const bottomSource =
-    variant === 'blue' ? ['#205669', '#205669'] : ['#81A97C', '#5A775F'];
-  const compatibilityTextStyles = {
-    color: variant === 'blue' ? colors.white : colors.black,
-  };
-  const extraBorderStyles: ViewStyle = {
-    borderBottomLeftRadius: 12,
-    borderBottomRightRadius: 12,
-  };
-  const topBorderStyles = {
-    borderTopLeftRadius: 12,
-    borderTopRightRadius: 12,
-  };
+  const listToRender = useMemo(() => {
+    const modifiedList = [...povDetails];
+    if (version == 0) {
+      modifiedList.unshift(povDetails[0]);
+    }
+    return modifiedList;
+  }, [povDetails, version]);
 
   const imageWidth = Dimensions.get('screen').width - dimensions[10];
   const imageHeight = (imageWidth * 4) / 3;
@@ -119,314 +74,133 @@ const HumorMatchCard = ({
   };
 
   const [showTapLottie, setShowTapLottie] = useState(false);
+  const snapToItem = (index: number) => {
+    if (onSnapToItem) onSnapToItem(index);
+  };
+  const showModal = (index: number) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Expand X-Factor',
+      properties: {
+        otherUserId: matchID,
+        index: index + 1,
+        screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+      },
+    });
+    const filteredList = listToRender.filter(
+      (p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType)
+    );
+    const dynamicIndex = filteredList.findIndex(
+      (item) => item.contentUrl === listToRender[index].contentUrl
+    );
+    setChangeIndex((prev) => {
+      return !prev;
+    });
+    openModal(version == 0 ? index - 1 : dynamicIndex);
+  };
+  const renderItem = ({ item, index }) => {
+    const renderCard = () => {
+      if (version === 0) {
+        return index === 0 ? (
+          <OldFirstCard
+            humorScore={humorScore}
+            matchName={matchName}
+            matchProfilePhoto={matchProfilePhoto}
+            showTapLottie={showTapLottie}
+            variant={variant}
+            onPressNext={() => onPressNext(index)}
+            onPressPrev={onPressPrev}
+          />
+        ) : (
+          <PovMemeCard
+            matchProfilePhoto={matchProfilePhoto}
+            povItem={item}
+            showModal={() => showModal(index)}
+            variant={variant}
+            version={version}
+            onPressNext={() => onPressNext(index)}
+            onPressPrev={onPressPrev}
+          />
+        );
+      } else if (version === 2) {
+        return item.cardType === 'compatible_tags' ? (
+          <FirstCard
+            cardDetails={item.cardDetails}
+            version={version}
+            onPressNext={() => onPressNext(index)}
+            onPressPrev={onPressPrev}
+          />
+        ) : (
+          <PovMemeCard
+            matchProfilePhoto={matchProfilePhoto}
+            povItem={item}
+            showModal={() => showModal(index)}
+            variant={variant}
+            version={version}
+            onPressNext={() => onPressNext(index)}
+            onPressPrev={onPressPrev}
+          />
+        );
+      }
 
-  const [showVideo, setShowVideo] = useState(false);
+      // Handle other versions if needed
 
-  const [showContent, setShowContent] = useState(true);
+      return null; // Default case or handle other versions
+    };
 
-  //TODO add recycling key
-  const updatePlaybackProgress = useCallback(() => {
-    setTimeout(() => {
-      // hideVideo();
-      setShowVideo(false);
-      // onContentAnimationStart();
-      setShowContent(true);
-      setShowTapLottie(true);
-    }, 5500);
+    const itemToRender = renderCard();
 
-    setTimeout(() => {
-      setShowRive(false);
-    }, 5400);
-
-    setTimeout(() => {
-      onAnimationStart();
-    }, 3000);
-    setTimeout(() => {
-      if (povAnimationComplete) povAnimationComplete();
-    }, 6000);
-  }, [onAnimationStart, povAnimationComplete, setShowRive]);
-  useEffect(() => {
-    if (screen && screen == 'chat') {
-      setShowContent(true);
-    } else if (config && !config.ufoLaunched) {
-      setShowContent(false);
-    }
-  }, [config, screen]);
-
-  useEffect(() => {
-    if (showRive) {
-      setShowVideo(true);
-      updatePlaybackProgress();
-    }
-  }, [showRive, updatePlaybackProgress]);
+    return <View style={{ flex: 1 }}>{itemToRender}</View>;
+  };
 
   return (
-    <View>
-      <DynamicCarousel
-        ref={ref}
-        loop
-        data={['1', ...povDetails.map((p) => p.prompt)]}
-        imageHeight={imageHeight}
-        imageWidth={imageWidth}
-        renderItem={({ index }) => {
-          const showModal = () => {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.MatchRecCard,
-              eventName: 'Expand X-Factor',
-              properties: {
-                otherUserId: matchID,
-                index: index + 1,
-                screen:
-                  variant == 'blue'
-                    ? 'Schmoozed you screen'
-                    : 'MatchRec Screen',
-              },
-            });
-            openModal(index - 1);
-          };
-          if (index != 0) {
-            return (
-              <>
-                <View style={{ flex: 1 }}>
-                  <View style={styles.povContainer}>
-                    <Pressable
-                      style={styles.previousButton}
-                      onPress={onPressPrev}
-                    />
-                    <Pressable
-                      style={styles.nextButton}
-                      onPress={() => onPressNext(index)}
-                    />
-                    <View style={styles.fullScreenIcon}>
-                      <IconButton
-                        colorScheme="white"
-                        size="sm"
-                        icon={
-                          <FullScreenIcon
-                            color={colors.black}
-                            size={dimensions[4]}
-                          />
-                        }
-                        onPress={showModal}
-                      />
-                    </View>
-                    <Image
-                      blurRadius={75}
-                      resizeMode="cover"
-                      source={{ uri: povDetails[index - 1].contentUrl }}
-                      style={[
-                        {
-                          ...StyleSheet.absoluteFillObject,
-                        },
-                        topBorderStyles,
-                      ]}
-                    />
-                    {/* Add video here */}
-                    <FastImage
-                      resizeMode="contain"
-                      source={{ uri: povDetails[index - 1].contentUrl }}
-                      style={styles.povMeme}
-                    />
-                    <LinearGradient
-                      end={[0, 1]}
-                      locations={[0, 0.0727, 0.1197, 0.1627]}
-                      start={[0, 0]}
-                      colors={[
-                        'rgba(0, 0, 0, 0.40)',
-                        'rgba(0, 0, 0, 0.08)',
-                        'rgba(0, 0, 0, 0.02)',
-                        'rgba(0, 0, 0, 0.00)',
-                      ]}
-                      style={{
-                        ...StyleSheet.absoluteFillObject,
-                        borderRadius: 12,
-                      }}
-                    />
-                  </View>
-                  <LinearGradient
-                    colors={['#102E42', '#000000']}
-                    style={[
-                      styles.upperDodgeContainer,
-                      variant == 'blue' ? extraBorderStyles : null,
-                    ]}
-                  >
-                    <StyledText
-                      numberOfLines={2}
-                      style={styles.dodgeText}
-                      variant="b2-m"
-                    >
-                      {povDetails[index - 1].prompt}
-                    </StyledText>
-                  </LinearGradient>
-                </View>
-                <FastImage
-                  source={require('@images/common/PredictionTooltip.webp')}
-                  style={{
-                    height: 25,
-                    width: 120,
-                    position: 'absolute',
-                    bottom: 57,
-                    left: 16,
-                  }}
-                />
-              </>
-            );
-          } else {
-            return (
-              <>
-                <LinearGradient
-                  colors={backgroundImage}
-                  style={[
-                    { flex: 1 },
-                    topBorderStyles,
-                    variant == 'blue' ? extraBorderStyles : null,
-                  ]}
-                >
-                  <LinearGradient
-                    locations={[0, 0.0556, 0.0845]}
-                    colors={[
-                      'rgba(0, 0, 0, 0.414)',
-                      'rgba(0, 0, 0, 0.078)',
-                      'rgba(0, 0, 0, 0)',
-                    ]}
-                    style={{
-                      ...StyleSheet.absoluteFillObject,
-                      borderRadius: 12,
-                    }}
-                  />
-                  <FastImage
-                    source={require('@images/match-recommendation-screen/doddlecard.webp')}
-                    style={{
-                      width: imageWidth,
-                      height: imageHeight - 69,
-                      position: 'absolute',
-                      opacity: 0.6,
-                    }}
-                  />
-                  {!showContent ? (
-                    <AnimatedView
-                      style={{
-                        borderRadius: 12,
-                        backgroundColor: colors.black,
-                        opacity: opacityValue,
-                        ...StyleSheet.absoluteFillObject,
-                      }}
-                    />
-                  ) : null}
-                  <View style={styles.container}>
-                    <View
-                      style={[
-                        styles.imageContainer,
-                        { opacity: showContent ? 1 : 0 },
-                      ]}
-                    >
-                      <RotatingImages
-                        matchPhoto={matchProfilePhoto}
-                        selfPhoto={selfPhoto?.[0]?.photoUrl ?? ''}
-                        variant={variant}
-                      />
-                    </View>
+    <>
+      <View>
+        <Show when={version == 2 && screen !== 'chat'}>
+          <PercentageContainer
+            humorScore={humorScore}
+            matchProfilePhoto={matchProfilePhoto}
+            variant={variant}
+          />
+        </Show>
 
-                    <Pressable
-                      style={styles.previousButton}
-                      onPress={onPressPrev}
-                    />
-                    <Pressable
-                      style={styles.nextButton}
-                      onPress={() => onPressNext(index)}
-                    />
-
-                    <View
-                      style={[
-                        styles.compatibilityContainer,
-                        { opacity: !showContent ? 0 : 1 },
-                      ]}
-                    >
-                      <StyledText style={compatibilityTextStyles} variant="h4">
-                        Compatibility Score
-                      </StyledText>
-                      <OutlinedText variant="h2">{`${humorScore}%`}</OutlinedText>
-                    </View>
-                  </View>
-                  <LinearGradient
-                    colors={bottomSource}
-                    style={[
-                      styles.lowerDodgeContainer,
-                      variant == 'blue' ? extraBorderStyles : null,
-                      { opacity: showContent ? 1 : 0 },
-                    ]}
-                  >
-                    <FastImage
-                      source={require('@images/match-recommendation-screen/starssdodge.webp')}
-                      style={styles.dodgeImage}
-                    />
-                    <StyledText style={styles.dodgeText} variant="h4">
-                      {`Swipe to see how you vibe with ${matchName}`}
-                    </StyledText>
-                  </LinearGradient>
-                  {/* </ImageBackground> */}
-                  <ImageListModal
-                    imageList={povDetails.map((p) => p.contentUrl)}
-                    isVisible={isModalOpen}
-                    title={''}
-                    visibleTileIndex={initialVisibleIndex}
-                    onClose={closeModal}
-                  />
-                  {showTapLottie ? (
-                    <AnimatedLottieView
-                      autoPlay
-                      source={require('@assets/lottie/match-recommendation/pov-tap.json')}
-                      style={{
-                        position: 'absolute',
-                        right: dimensions[2],
-                        alignSelf: 'center',
-                        top: imageHeight / 2 - 30,
-                        height: 100,
-                        width: 100,
-                      }}
-                    />
-                  ) : null}
-                </LinearGradient>
-
-                <Show fallback={<View />} when={showVideo}>
-                  <View
-                    style={[
-                      styles.background,
-                      {
-                        borderRadius: 12,
-                        overflow: 'hidden',
-                      },
-                    ]}
-                  >
-                    <AnimatedLottieView
-                      autoPlay={showRive}
-                      loop={false}
-                      style={[styles.background, { borderRadius: 12 }]}
-                      source={
-                        variant === 'blue'
-                          ? require('@lottie/match-recommendation/pov-intro-blue.json')
-                          : require('@lottie/match-recommendation/pov-intro.json')
-                      }
-                    />
-                  </View>
-                </Show>
-              </>
-            );
-          }
-        }}
-        onSnapToItem={onSnapToItem}
-        onScrollStart={() => {
-          setShowTapLottie(false);
-        }}
-      />
-      <Show when={variant == 'green'}>
-        <ComplimentSection
-          borderRadius={12}
-          section="POV_MEMES"
-          variant={variant}
+        <DynamicCarousel
+          ref={ref}
+          loop
+          data={listToRender} // change it to original data
+          imageHeight={imageHeight}
+          imageWidth={imageWidth}
+          renderItem={renderItem}
+          styles={[
+            styles.wrapper,
+            variant === 'blue' ? styles.blueVariantBorder : null,
+          ]}
+          onSnapToItem={snapToItem}
+          onScrollStart={() => {
+            setShowTapLottie(false);
+          }}
         />
-      </Show>
-    </View>
+        <Show when={variant == 'green'}>
+          <View style={{ marginTop: 2 }}>
+            <ComplimentSection
+              borderRadius={12}
+              section="POV_MEMES"
+              variant={variant}
+            />
+          </View>
+        </Show>
+      </View>
+      <ImageListTempModal
+        changeIndex={changeIndex}
+        isVisible={isModalOpen}
+        title={''}
+        visibleTileIndex={initialVisibleIndex}
+        imageList={listToRender
+          .filter((p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType))
+          .map((p) => p.contentUrl)}
+        onClose={closeModal}
+      />
+    </>
   );
 };
 

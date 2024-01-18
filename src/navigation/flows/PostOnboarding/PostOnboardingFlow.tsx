@@ -30,6 +30,9 @@ import {
   ComplimentScreen,
   FAQScreen,
   RelateScreen,
+  DeleteScreen,
+  ChatMatchGuideScreen,
+  SchmoozeGuideScreen,
 } from './screens';
 
 import { ToastProvider, useDatabase, useQueryClient } from '@providers';
@@ -43,7 +46,7 @@ import {
 
 import { BottomSheetProvider } from '@components';
 import * as RNUxcam from 'react-native-ux-cam';
-
+import InstallerPackageName from 'react-native-installer-package-name';
 import navigatorOptions from '../navigatorOptions';
 
 import type {
@@ -67,7 +70,12 @@ import {
   useSendSnapchatEventMutation,
   useSendFacebookEventMutation,
 } from '@hooks';
-import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
+import {
+  AnalyticsManager,
+  ContactsManager,
+  EventEnum,
+  NotificationManager,
+} from '@managers';
 import Monetization from './screens/Monetization';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import {
@@ -79,7 +87,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Modal, Platform } from 'react-native';
 import { ChatRoom, InitData, Intervention, UserProfile } from '@types';
 
-// import NetInfo from '@react-native-community/netinfo';
+import NetInfo from '@react-native-community/netinfo';
 import {
   // NoInternetBlocker,
   PaymentInvoiceModal,
@@ -97,9 +105,18 @@ import {
   EditArtistPreferencesScreen,
   EditWatchlistPreferencesScreen,
 } from './screens/UserProfile/screens';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import {
+  keychainStorage,
+  MetaInfoStorageKeys,
+  primitiveStorage,
+  StorageKeys,
+} from '@storage';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
-import { ChatroomCreatedModal, ExternalModal } from './interventions';
+import {
+  ChatroomCreatedModal,
+  ExternalModal,
+  ResetCompleteIntervention,
+} from './interventions';
 import { getChatroomFromDB } from '@hooks/chatData/useChatListQuery/utils/dbUtils';
 // import { setUserIdentifier } from 'react-native-embrace';
 
@@ -127,6 +144,7 @@ const PostOnboardingFlow = () => {
   const { updateMatchesData } = updateSchmoozedYouMatches({ authToken });
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
+  const [showResetModal, setShowResetModal] = useState(false);
   const database = useDatabase();
   const { mutate: androidPendingMutate } =
     useVerifyPendingAndroidPurchasesMutation({});
@@ -244,7 +262,7 @@ const PostOnboardingFlow = () => {
     } else {
       initialize('j7sxqxevi0');
     }
-    checkInstalledApps();
+    primitiveStorage.set(StorageKeys.IsOnboardingComplete, true);
   }, [user?.allowUxCamRecording]);
 
   useEffect(() => {
@@ -258,14 +276,28 @@ const PostOnboardingFlow = () => {
     }
   }, [user?.firstName, user?.userId]);
 
-  // useEffect(() => {
-  //   const unsubscribe = NetInfo.addEventListener((state) => {
-  //     setIsInternetReachable(state.isInternetReachable ?? true);
-  //   });
-  //   return () => {
-  //     unsubscribe();
-  //   };
-  // }, []);
+  useEffect(() => {
+    checkInstalledApps();
+    InstallerPackageName.getInstallerPackageName(async (response) => {
+      if (Platform.OS === 'android') {
+        const hasChecked = await keychainStorage.getItemAsync(
+          'checkedInstalledPlatform'
+        );
+        if (!hasChecked) {
+          keychainStorage.setItemAsync('checkedInstalledPlatform', 'true');
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.AppInfo,
+            eventName: 'Installer App',
+            properties: {
+              name: response,
+            },
+          });
+        }
+      }
+    });
+    ContactsManager.syncContactsIfChanged(authToken ?? '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config]);
 
   const onPressToastViewProfile = useCallback(() => {
     Toast.hide();
@@ -423,6 +455,24 @@ const PostOnboardingFlow = () => {
   ]);
 
   useEffect(() => {
+    NetInfo.addEventListener((event) => {
+      const isInternetReachable = event.isInternetReachable;
+      if (isInternetReachable === null || isInternetReachable) {
+        Toast.hide();
+      } else {
+        Toast.show({
+          type: 'customToast',
+          autoHide: false,
+          props: {
+            imageSource: require('@images/common/no-internet.webp'),
+          },
+          text1: 'Please check your internet connection and try again',
+        });
+      }
+    });
+  }, []);
+
+  useEffect(() => {
     checkForSchmoozedYouMatches();
   }, [checkForSchmoozedYouMatches]);
 
@@ -574,6 +624,45 @@ const PostOnboardingFlow = () => {
     },
   });
 
+  const camalize = function camalize(str) {
+    return str
+      .toLowerCase()
+      .replace(/[^a-zA-Z0-9]+(.)/g, (m, chr) => chr.toUpperCase());
+  };
+  useEffect(() => {
+    const snapshot = firestore()
+      .collection('user-profiles')
+      .doc(`${user?.userId ?? 0}`);
+
+    const unsubscribe = snapshot.onSnapshot((doc) => {
+      const data = doc.data();
+      if (!data || !user) return;
+
+      for (const keyVal in data) {
+        const dataValue = data[keyVal];
+        const keyName = camalize(keyVal);
+
+        if (
+          keyName in user &&
+          dataValue != user[camalize(keyVal)] &&
+          typeof dataValue === typeof user[camalize(keyVal)]
+        ) {
+          client.setQueryData(
+            QueryKeyGenerator.SelfUser(),
+            (prev: UserProfile) => {
+              return {
+                ...prev,
+                [keyName]: dataValue,
+              };
+            }
+          );
+        }
+      }
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, [client, user]);
   useEffect(() => {
     const userId = user?.userId ?? 0;
     if (userId === 0) return;
@@ -588,6 +677,39 @@ const PostOnboardingFlow = () => {
       for (const docChange of querySnapshot.docChanges()) {
         if (docChange.type === 'added' || docChange.type === 'modified') {
           const interventionData = docChange.doc.data() as Intervention;
+          if (
+            interventionData.type === 'INVITE' &&
+            interventionData.subtype === 'SUGGESTION_CREATED'
+          ) {
+            console.log('reseet');
+            client.fetchQuery(QueryKeyGenerator.ContactSuggestions());
+          }
+          if (interventionData.type === 'RESET') {
+            client.setQueryData(
+              QueryKeyGenerator.SelfUser(),
+              (prev: UserProfile) => {
+                return {
+                  ...prev,
+                  isResetOperationPending: false,
+                };
+              }
+            );
+            navigation.reset({
+              index: 0,
+              routes: [
+                {
+                  name: 'Home',
+                },
+              ],
+            });
+            setTimeout(() => {
+              setShowResetModal(true);
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.FreshStartPopUp,
+                eventName: 'Appeared',
+              });
+            }, 1000);
+          }
           if (interventionData.type === 'PROFILE_COMPLETION') {
             const { api_type, fetch_api } = interventionData.api_fetch_meta;
             fetchApiFromIntervention({ api_type, fetch_api });
@@ -729,6 +851,13 @@ const PostOnboardingFlow = () => {
                 }
               }
             } else if (interventionData.subtype === 'MATCH') {
+              if (config && config.firstChatroomId === 'NA') {
+                initMutate({
+                  firstChatroomId:
+                    interventionData.modal_meta.other_meta?.chatroom_id ?? '',
+                });
+              }
+
               const chatroom = await getChatroomFromDB({
                 database,
                 chatroomId:
@@ -1222,6 +1351,10 @@ const PostOnboardingFlow = () => {
             component={MatchSuccessScreen}
             name="MatchSuccess"
           />
+          <PostOnboardingFlowStack.Screen
+            component={ChatMatchGuideScreen}
+            name="ChatMatchGuide"
+          />
 
           <PostOnboardingFlowStack.Screen
             component={MatchSuggestionScreen}
@@ -1268,6 +1401,10 @@ const PostOnboardingFlow = () => {
             }}
           />
           <PostOnboardingFlowStack.Screen
+            component={SchmoozeGuideScreen}
+            name="SchmoozeGuide"
+          />
+          <PostOnboardingFlowStack.Screen
             component={OtherTGLocationsScreen}
             name="OtherTGLocations"
           />
@@ -1306,6 +1443,10 @@ const PostOnboardingFlow = () => {
             component={UGCScreen}
             name="UGC"
             options={{ gestureEnabled: false }}
+          />
+          <PostOnboardingFlowStack.Screen
+            component={DeleteScreen}
+            name="Delete"
           />
         </PostOnboardingFlowStack.Navigator>
       </ToastProvider>
@@ -1401,6 +1542,7 @@ const PostOnboardingFlow = () => {
         visible={showSchmoozedYouIntroduction}
       >
         <SchmoozedYouIntroduction
+          onClose={() => setShowSchmoozedYouIntroduction(false)}
           onPressSchmoozeTab={() => {
             AnalyticsManager.logEvent({
               eventType: EventEnum.SchmoozedYouTooltip,
@@ -1411,6 +1553,14 @@ const PostOnboardingFlow = () => {
             navigation.navigate('Home', {
               screen: 'SchmoozedYouMatches',
             });
+          }}
+        />
+      </Modal>
+      <Modal transparent animationType="fade" visible={showResetModal}>
+        <ResetCompleteIntervention
+          onPressSelectVibe={() => {
+            setShowResetModal(false);
+            navigation.navigate('MemePreferences', {});
           }}
         />
       </Modal>

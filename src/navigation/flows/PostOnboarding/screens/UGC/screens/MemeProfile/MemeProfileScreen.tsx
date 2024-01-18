@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, RefreshControl, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated from 'react-native-reanimated';
 import FastImage from 'react-native-fast-image';
+import Animated from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FlashList } from '@shopify/flash-list';
 
 import {
   BottomSheet,
@@ -17,23 +18,22 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { EngagementCard } from '@navigation/flows/PostOnboarding/components';
 import { colors, dimensions } from '@foundation';
-import { styles } from './styles';
-import type { Props } from './types';
 import {
   useFetchMemeOfficerData,
   useFetchUgcMemes,
   useRefreshByUser,
 } from '@hooks';
-import { DuplicateMemeSheet, MemeItem, MemeListFallback } from './components';
-import { UgcMeme } from '@types';
-import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
-import { getMemeFromGallery } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { CreatorInfo } from '../../components';
+import { EngagementCard } from '@navigation/flows/PostOnboarding/components';
+import { UgcMeme } from '@types';
+import { getMemeFromGallery } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
-import { FlashList } from '@shopify/flash-list';
+import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
+import { CreatorInfo } from '../../components';
+import { DuplicateMemeSheet, MemeItem, MemeListFallback } from './components';
+import { styles } from './styles';
+import type { Props } from './types';
 
 const MemeProfileScreen = ({ navigation, route }: Props) => {
   const [currentMeme, setCurrentMeme] = useState<UgcMeme>();

@@ -7,6 +7,8 @@ import { useAuth } from '@hooks';
 
 import { ContactsManager } from '@managers';
 import { Logger } from '@utils';
+import { ContactIcon } from '@components';
+import { dimensions } from '@foundation';
 
 const ContactsTile = () => {
   const [isEnabled, setIsEnabled] = useState(false);
@@ -22,7 +24,7 @@ const ContactsTile = () => {
           throw new Error('Contacts permission denied.');
         }
 
-        await ContactsManager.syncAllContacts(authToken);
+        await ContactsManager.syncContactsIfChanged(authToken);
       } else {
         await Linking.openSettings();
       }
@@ -43,7 +45,7 @@ const ContactsTile = () => {
         const status = await ContactsManager.getPermissionStatus();
         setIsEnabled(status === 'GRANTED');
         if (status === 'GRANTED' && authToken) {
-          await ContactsManager.syncAllContacts(authToken);
+          await ContactsManager.syncContactsIfChanged(authToken);
         }
       } catch (error) {
         Logger.error({ error });
@@ -62,7 +64,8 @@ const ContactsTile = () => {
 
   return (
     <Tile
-      description="So you can connect with friends already on Schmooze."
+      description="So you can connect with friends already on Schmooze"
+      icon={<ContactIcon size={dimensions[5]} />}
       isEnabled={isEnabled}
       title="Contacts"
       onChange={enableContacts}

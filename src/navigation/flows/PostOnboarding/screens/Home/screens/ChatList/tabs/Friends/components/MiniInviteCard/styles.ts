@@ -12,6 +12,7 @@ const styles = StyleSheet.create({
     elevation: 5,
     flexDirection: 'row',
     gap: 8,
+    marginTop: 2,
     padding: 12,
     shadowColor: colors.black,
     shadowOffset: { height: 0, width: 0 },

@@ -57,7 +57,7 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
       <ScreenFrame screenName="Onboarding">
         <View style={{ flex: 1 }}>
           <View style={[styles.wrapper, wrapperStyle]}>
-            <ProfileProgressBar />
+            <ProfileProgressBar progress={7} />
             <ArtistPreferenceForm
               ref={artistRef}
               flow="onboarding"

@@ -7,7 +7,7 @@ import Animated, {
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { Show, StyledText } from '@components';
-import { innerShadows } from '@foundation';
+import { innerShadows, colors as systemColors } from '@foundation';
 import { AnimatedIconColorProvider } from '@providers';
 
 import { useBouncyButtonAnimation, useDisabledAnimation } from '../shared';
@@ -36,17 +36,32 @@ const BaseButton = ({
 
   const shadow = innerShadows[size === 'lg' ? 'md' : 'sm'];
 
-  const textVariant = size === 'sm' ? 'b1-m' : size === 'xs' ? 'c1-m' : 'h4';
+  const textVariant =
+    variant === 'outlined'
+      ? 'b2-m'
+      : size === 'sm'
+      ? 'b1-m'
+      : size === 'xs'
+      ? 'b2-m'
+      : 'h4';
   const colors = colorSchemes[variant];
 
   const contentWrapperStyle = useAnimatedStyle(() => {
     const bounceFactor = (1 - bounceAnimation.value) / 4;
-
+    const isOutlinedButton = variant === 'outlined';
+    const buttonWrapper = isOutlinedButton
+      ? {
+          borderColor: systemColors.steelBlue,
+          borderRadius: 20,
+          borderWidth: 1.2,
+        }
+      : {};
     return {
       transform: [
         { translateX: bounceFactor * shadow.x },
         { translateY: bounceFactor * shadow.y },
       ],
+      ...buttonWrapper,
     };
   });
 
@@ -90,7 +105,12 @@ const BaseButton = ({
             styles.row,
             contentWrapperStyle,
             {
-              paddingHorizontal: size == 'sm' ? 12 : 20,
+              paddingHorizontal:
+                variant === 'outlined'
+                  ? 12
+                  : size == 'sm' || size === 'xs'
+                  ? 12
+                  : 20,
               flexDirection: iconPosition === 'left' ? 'row' : 'row-reverse',
             },
           ]}

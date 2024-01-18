@@ -150,6 +150,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   city: string;
   state: string;
   is_whitelisted_user?: boolean;
+  pause_status: boolean;
   ugc_handle_name?: string;
   is_instagram_linked: boolean;
   allow_ux_cam_recording: boolean;
@@ -168,6 +169,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   };
   human_face_review_state: HumanFaceReviewState;
   received_profile_completion_reward: boolean;
+  is_reset_operation_pending: boolean;
 }
 
 interface SeedRaw {
@@ -217,6 +219,7 @@ type UserProfilePayloadData = Partial<{
   user_media_verification: UserMediaRawData[];
   ugc_handle_name?: string;
   incognito_status: boolean;
+  pause_status: boolean;
 }>;
 
 type GetUserProfileAPI = (payload: BasePayload) => Promise<UserProfile>;
@@ -280,6 +283,7 @@ type SaveUserProfileAPIInputData = Nullable<
     };
     work: string;
     ugcHandleName?: string;
+    pauseStatus: boolean;
   }>
 >;
 

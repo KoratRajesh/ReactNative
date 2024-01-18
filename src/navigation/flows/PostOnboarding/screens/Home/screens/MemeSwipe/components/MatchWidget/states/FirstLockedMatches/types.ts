@@ -1,6 +1,8 @@
 export interface Props {
   percentComplete: number;
   profilePicList: Array<string>;
+  showPlusSignAfterPhotos?: boolean;
+  widgetText: string;
 }
 
 export interface LockedAvatarProps {

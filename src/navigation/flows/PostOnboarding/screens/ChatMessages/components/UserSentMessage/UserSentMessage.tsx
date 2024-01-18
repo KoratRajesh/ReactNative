@@ -15,7 +15,18 @@ import FastImage from 'react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 
 const UserSentMessage = forwardRef<View, Props>(
-  ({ message, otherUserName, selfUserId, onRetry }, ref) => {
+  (
+    {
+      message,
+      otherUserName,
+      selfUserId,
+      onRetry,
+      onClickAppAction,
+      onGenerateLinkPreview,
+      matchProfilePhoto,
+    },
+    ref
+  ) => {
     const [isResending, setIsResending] = useState(false);
 
     const isSentBySelf = message.senderId === selfUserId;
@@ -33,6 +44,27 @@ const UserSentMessage = forwardRef<View, Props>(
     const navigation = useNavigation<NavigationProp>();
 
     const navigateToMediaScreen = () => {
+      if (
+        message.type === 'matchUserAction' &&
+        message.meta.matchUserActions.compliments[0].complimentedOnAsset.url?.endsWith(
+          '.mp4'
+        )
+      ) {
+        navigation.navigate('MessageMedia', {
+          media: {
+            isDeleted: message.isDeleted,
+            thumbnailUrl:
+              message.meta.matchUserActions.compliments[0].complimentedOnAsset.url?.replace(
+                '.mp4',
+                '.jpeg'
+              ) as string,
+            mediaId: message.messageId,
+            type: 'video',
+            url: message.meta.matchUserActions.compliments[0]
+              .complimentedOnAsset.url as string,
+          },
+        });
+      }
       if (typeof message.content !== 'string') {
         const messageContent = message.content[0];
         if (
@@ -46,42 +78,6 @@ const UserSentMessage = forwardRef<View, Props>(
 
     const TIME_COLOR = '#a1b565';
 
-    // const animation = Animated.loop(
-    //   Animated.sequence([
-    //     Animated.timing(opacity, {
-    //       toValue: 1,
-    //       duration: 500,
-    //       useNativeDriver: true,
-    //     }),
-    //     Animated.timing(opacity, {
-    //       toValue: 0,
-    //       duration: 500,
-    //       useNativeDriver: true,
-    //     }),
-    //   ])
-    // );
-
-    // const startAnimation = useCallback(() => {
-    //   Animated.loop(
-    //     Animated.sequence([
-    //       Animated.timing(opacity, {
-    //         toValue: 1,
-    //         duration: 500,
-    //         useNativeDriver: true,
-    //       }),
-    //       Animated.timing(opacity, {
-    //         toValue: 0,
-    //         duration: 500,
-    //         useNativeDriver: true,
-    //       }),
-    //     ])
-    //   ).start();
-    // }, []);
-
-    // useEffect(() => {
-    //   startAnimation();
-    // }, []);
-
     const onPressResend = async () => {
       setIsResending(true);
 
@@ -93,9 +89,11 @@ const UserSentMessage = forwardRef<View, Props>(
       <Pressable ref={ref} onPress={navigateToMediaScreen}>
         <Bubble isSentBySelf={message.senderId === selfUserId}>
           <BubbleContent
+            matchProfilePhoto={matchProfilePhoto}
             message={message}
             otherUserName={otherUserName}
             selfId={selfUserId}
+            onGenerateLinkPreview={onGenerateLinkPreview}
           />
           <StyledText
             variant="c1-m"
@@ -105,8 +103,7 @@ const UserSentMessage = forwardRef<View, Props>(
                   ? TIME_COLOR
                   : colors.philippineGray,
               marginTop: 4,
-              alignSelf:
-                message.senderId !== selfUserId ? 'flex-start' : 'flex-end',
+              alignSelf: 'flex-end',
             }}
           >
             {time}
@@ -143,10 +140,14 @@ const UserSentMessage = forwardRef<View, Props>(
                 />
                 <Pressable
                   onPress={() => {
-                    navigation.navigate('WebView', {
-                      url: message.meta.linkUrl,
-                      successUrl: message.meta.successUrl,
-                    });
+                    if (message.meta.linkUrl.includes('inviteFriends')) {
+                      onClickAppAction('openReferral');
+                    } else {
+                      navigation.navigate('WebView', {
+                        url: message.meta.linkUrl,
+                        successUrl: message.meta.successUrl,
+                      });
+                    }
                   }}
                 >
                   <StyledText

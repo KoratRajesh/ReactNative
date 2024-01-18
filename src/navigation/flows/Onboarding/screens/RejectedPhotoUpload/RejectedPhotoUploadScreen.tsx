@@ -17,23 +17,38 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useEffect, useState } from 'react';
 import { Alert, Dimensions, Pressable, View } from 'react-native';
+import firestore from '@react-native-firebase/firestore';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useProfileProgress } from '../../hooks';
 import styles from './styles';
 import { Props } from './types';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { UserProfile } from '@types';
 
 const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
-  const { data: isIncognitoEnabled } = useFetchInitData({
-    select: (data) => data.isIncognitoEnabled,
+  const { data } = useFetchInitData({
+    select: (data) => ({
+      isIncognitoEnabled: data.isIncognitoEnabled,
+      isMovieTvMusicEnabledInOnboarding: data.isMovieTvMusicEnabledInOnboarding,
+    }),
   });
-  const { data: incognitoStatus } = useUserDetailsQuery({
-    select: (data) => data.incognitoStatus,
+
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      userId: data.userId,
+      incognitoStatus: data.incognitoStatus,
+      humanFaceReviewState: data.humanFaceReviewState,
+    }),
+    notifyOnChangeProps: ['data'],
   });
   const navigateToCSChatRoom = () => {
     setIsUnread(false);
     setIsTooltipVisible(false);
-    navigation.navigate('CustomerSupportChat');
+    navigation.navigate('CustomerSupportChat', {
+      profilePic: profilePics[0],
+    });
     logEvent('Schmooze boo Button');
   };
   const { bottom } = useSafeAreaInsets();
@@ -43,6 +58,8 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   const [isTooltipVisible, setIsTooltipVisible] = useState(false);
 
   const { profilePics, canChallenge } = route.params;
+
+  const queryClient = useQueryClient();
 
   const { mutateAsync } = useChallengePhotoMutation({});
   const increaseProgress = useProfileProgress(
@@ -90,6 +107,44 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   };
 
   useEffect(() => {
+    const snapshot = firestore()
+      .collection('user-profiles')
+      .doc(`${userData?.userId ?? 0}`);
+
+    const unsubscribe = snapshot.onSnapshot((doc) => {
+      const data = doc.data();
+      console.log(data);
+      console.log(userData?.humanFaceReviewState);
+      if (!data) return;
+      const humanFaceReviewState = data['human_face_review_state'];
+      if (
+        humanFaceReviewState === 'APPROVED' &&
+        humanFaceReviewState != userData?.humanFaceReviewState
+      ) {
+        queryClient.setQueryData(
+          QueryKeyGenerator.SelfUser(),
+          (prev: UserProfile) => {
+            return {
+              ...prev,
+              humanFaceReviewState: 'APPROVED',
+            };
+          }
+        );
+        if (data?.isMovieTvMusicEnabledInOnboarding) {
+          navigation.navigate('WatchlistPreferences');
+        } else {
+          navigation.navigate('Schmoozer', {
+            profilePic: profilePics[0],
+          });
+        }
+      }
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, [navigation, profilePics, queryClient, userData]);
+
+  useEffect(() => {
     setTimeout(() => {
       setIsTooltipVisible(true);
     }, 0);
@@ -133,7 +188,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
               marginTop: 16,
             }}
           >
-            {incognitoStatus
+            {userData?.incognitoStatus
               ? 'Even to browse incognito, you need to add a real photo'
               : profilePics.length === 1
               ? 'Schmooze AI detected that your photo is not human!'
@@ -146,7 +201,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
               color: colors.onyxBlue,
             }}
           >
-            {incognitoStatus
+            {userData?.incognitoStatus
               ? 'When you’re incognito, others can see your photo and profile ONLY if you like them first'
               : 'Upload a photo with your face to get matches. It is essential to ensure a safe & genuine dating experience :)'}
           </StyledText>
@@ -228,7 +283,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
             </View>
           </Show>
         </View>
-        <Show when={!!isIncognitoEnabled && !incognitoStatus}>
+        <Show when={!!data?.isIncognitoEnabled && !userData?.incognitoStatus}>
           <View style={styles.incognitoText}>
             <TextButton
               colorScheme="blue"

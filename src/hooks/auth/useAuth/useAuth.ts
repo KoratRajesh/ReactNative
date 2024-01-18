@@ -7,7 +7,13 @@ import {
   signInToServer,
   signInWithCustomToken,
 } from './utils';
-import { deleteUser, getUserProfile, sendOtp, signOut, verifyOtp } from '@api';
+import {
+  deleteAccount,
+  getUserProfile,
+  sendOtp,
+  signOut,
+  verifyOtp,
+} from '@api';
 import { primitiveStorage, StorageKeys } from '@storage';
 import crashlytics from '@react-native-firebase/crashlytics';
 import { Auth } from './types';
@@ -52,8 +58,39 @@ const useAuth = create<Auth>((set, get) => ({
           isWhitelistedUser: profile.isWhitelistedUser ?? true,
         },
       });
+      primitiveStorage.set(StorageKeys.UserProfile, JSON.stringify(profile));
+      if (profile.onboardingStatus === 'COMPLETED') {
+        primitiveStorage.set(StorageKeys.IsOnboardingComplete, true);
+      }
       fetched(profile);
     } catch (e) {
+      // const savedStateString = primitiveStorage.getString(
+      //   UserInfoStorageKeys.OnboardingNavState
+      // );
+      // const userId = primitiveStorage.getNumber(StorageKeys.UserId);
+      // const stateToUserIdMap = savedStateString
+      //   ? JSON.parse(savedStateString)
+      //   : undefined;
+      // const state = stateToUserIdMap?.[userId ?? ''];
+      const isOnboardingComplete = primitiveStorage.getBoolean(
+        StorageKeys.IsOnboardingComplete
+      );
+      if (isOnboardingComplete) {
+        if (auth().currentUser) {
+          set({ token: authToken, meta: { isOnboardingComplete: true } });
+          const profile = primitiveStorage.getString(StorageKeys.UserProfile);
+          if (profile) {
+            const profileJson = JSON.parse(profile);
+            const convertedJson = {
+              ...profileJson,
+              dob: new Date(profileJson.dob),
+            };
+            fetched(convertedJson);
+          }
+        }
+        return;
+      }
+
       crashlytics().recordError(
         new Error(`Init fetch profile failed : ${e.toString()}`)
       );
@@ -71,6 +108,10 @@ const useAuth = create<Auth>((set, get) => ({
           profile = await getUserProfile({
             authToken: authToken as string,
           });
+          primitiveStorage.set(
+            StorageKeys.UserProfile,
+            JSON.stringify(profile)
+          );
           AnalyticsManager.registerUserProperties({ user_id: profile.userId });
           set({
             token: authToken,
@@ -82,10 +123,40 @@ const useAuth = create<Auth>((set, get) => ({
           });
           fetched(profile);
         } catch (e) {
-          set({ token: null, meta: { isOnboardingComplete: null } });
+          const isOnboardingComplete = primitiveStorage.getBoolean(
+            StorageKeys.IsOnboardingComplete
+          );
+          if (isOnboardingComplete) {
+            if (auth().currentUser) {
+              set({ token: authToken, meta: { isOnboardingComplete: true } });
+              const profile = primitiveStorage.getString(
+                StorageKeys.UserProfile
+              );
+              if (profile) {
+                const profileJson = JSON.parse(profile);
+                const convertedJson = {
+                  ...profileJson,
+                  dob: new Date(profileJson.dob),
+                };
+
+                fetched(convertedJson);
+              }
+            }
+            return;
+          } else {
+            if (auth().currentUser) {
+              set({ token: authToken, meta: { isOnboardingComplete: false } });
+            } else {
+              set({ token: null, meta: { isOnboardingComplete: null } });
+            }
+          }
         }
       } else {
-        set({ token: authToken, meta: { isOnboardingComplete: false } });
+        if (auth().currentUser) {
+          set({ token: authToken, meta: { isOnboardingComplete: false } });
+        } else {
+          set({ token: null, meta: { isOnboardingComplete: null } });
+        }
       }
     }
   },
@@ -101,6 +172,7 @@ const useAuth = create<Auth>((set, get) => ({
         StorageKeys.IsOnboardingComplete,
         isOnboardingComplete
       );
+      primitiveStorage.set(StorageKeys.UserId, userId);
       set({
         token: authToken,
         meta: { isOnboardingComplete, isWhitelistedUser },
@@ -197,6 +269,7 @@ const useAuth = create<Auth>((set, get) => ({
         StorageKeys.IsOnboardingComplete,
         isOnboardingComplete
       );
+      primitiveStorage.set(StorageKeys.UserId, userId);
       set({
         token: authToken,
         meta: { isOnboardingComplete, isWhitelistedUser },
@@ -234,6 +307,7 @@ const useAuth = create<Auth>((set, get) => ({
         StorageKeys.IsOnboardingComplete,
         isOnboardingComplete
       );
+      primitiveStorage.set(StorageKeys.UserId, userId);
       set({
         token: authToken,
         meta: { isOnboardingComplete, isWhitelistedUser },
@@ -277,6 +351,7 @@ const useAuth = create<Auth>((set, get) => ({
       StorageKeys.IsOnboardingComplete,
       isOnboardingComplete
     );
+    primitiveStorage.set(StorageKeys.UserId, userId);
     set({
       token: authToken,
       meta: { isOnboardingComplete, isWhitelistedUser },
@@ -360,12 +435,28 @@ const useAuth = create<Auth>((set, get) => ({
       throw new Error('User not authenticated!');
     }
     if (auth().currentUser) {
-      await GoogleSignin.signOut();
-      await auth().signOut();
-      await deleteUser({ authToken: token, reason, moreText });
-      primitiveStorage.clearAll();
-      set({ token: null, meta: { isOnboardingComplete: null } });
-      queryClient.clear();
+      try {
+        await deleteAccount({
+          authToken: token,
+          reason,
+          event: 'SOFT_DELETE',
+          reasonMoreText: moreText,
+        });
+        await GoogleSignin.signOut();
+        await auth().signOut();
+        primitiveStorage.clearAll();
+        set({ token: null, meta: { isOnboardingComplete: null } });
+        queryClient.clear();
+        Toast.show({
+          type: 'successToast',
+          text1: `Your account has been deleted`,
+        });
+      } catch (e) {
+        Toast.show({
+          type: 'warningToast',
+          text1: 'Something went wrong! Please try again',
+        });
+      }
     }
   },
 }));

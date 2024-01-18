@@ -148,6 +148,8 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     humanFaceReviewState: data.human_face_review_state,
     isInstagramLinked: data.is_instagram_linked,
     receivedProfileCompletionReward: data.received_profile_completion_reward,
+    pauseStatus: data.pause_status,
+    isResetOperationPending: data.is_reset_operation_pending,
   };
 };
 
@@ -228,6 +230,7 @@ const convertProfileDataToPayload = (
     max_match_distance: userData.maxMatchDistance,
     dating_intentions: userData.datingIntentions,
     memes: userData.memes,
+    pause_status: userData.pauseStatus,
     meme_category: userData.memeCategoryItems?.map((item) => {
       return {
         id: item.id,

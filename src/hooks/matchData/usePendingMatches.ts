@@ -48,6 +48,7 @@ const usePendingMatches = <T = QueryData>({
       const oldData = queryClient.getQueryData<QueryData>(queryKey);
 
       const updatedPendingMatchList = [...(oldData?.pendingMatchList ?? [])];
+      // There are chances that the matches are already present in the list. So, we need to filter them out. And hence we maintain a set of userIds of the pending matches. If the userId is already present in the set, we don't add it to the list.
       pendingMatchList.forEach((matchData) => {
         if (
           !pendingMatchIdsRef.current.has(matchData.otherUserProfile.userId)

@@ -1,33 +1,36 @@
 import { StyleSheet } from 'react-native';
 
-import { borderWidths, colors, dimensions, gridSystem } from '@foundation';
+import { colors } from '@foundation';
 
 const styles = StyleSheet.create({
-  card: { paddingVertical: dimensions[2] },
-  description: {
-    marginBottom: dimensions[6],
-    textAlign: 'center',
-  },
-  divider: {
-    backgroundColor: colors.black,
-    height: borderWidths.normal,
+  buttonWrapper: {
+    bottom: 32,
+    paddingHorizontal: 20,
+    position: 'absolute',
     width: '100%',
   },
-  innerWrapper: {
-    flex: 1,
-    justifyContent: 'space-between',
-    width: gridSystem.screenGrid.getWidthByColumns(6),
+  card: {
+    backgroundColor: colors.white,
+    borderRadius: 20,
+    gap: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 24,
+    width: '100%',
   },
-  title: {
-    marginBottom: dimensions[20],
+  description: {
+    color: colors.onyxBlue,
     textAlign: 'center',
   },
-  wrapper: {
+  innerWrapper: {
     alignItems: 'center',
     flex: 1,
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
-    paddingTop: dimensions[28],
+    gap: 32,
+    justifyContent: 'center',
   },
+  title: {
+    textAlign: 'center',
+  },
+  wrapper: { flex: 1, paddingHorizontal: 20 },
 });
 
 export default styles;

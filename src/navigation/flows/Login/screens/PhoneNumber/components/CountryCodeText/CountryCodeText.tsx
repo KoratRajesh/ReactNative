@@ -6,10 +6,10 @@ import styles from './styles';
 import { useWelcomeApiQuery } from '@hooks';
 
 const CountryCodeText = () => {
-  const { data: countryCode = '+91' } = useWelcomeApiQuery({});
+  const { data } = useWelcomeApiQuery({});
   return (
     <View style={styles.wrapper}>
-      <StyledText variant="b1">{countryCode}</StyledText>
+      <StyledText variant="b1">{data?.countryCode ?? '+91'}</StyledText>
     </View>
   );
 };

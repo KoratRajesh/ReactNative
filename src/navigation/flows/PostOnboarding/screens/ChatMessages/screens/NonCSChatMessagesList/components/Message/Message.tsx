@@ -20,9 +20,12 @@ import type {
 } from './types';
 import { colors } from '@foundation';
 import FastImage from 'react-native-fast-image';
+
 import { HumorMatchCard } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useSendMessageMutation } from '@hooks';
+import { forceAddMessageToDB, useSendMessageMutation } from '@hooks';
+import { UserSentMessage as UMessage } from '@types';
+import { useDatabase } from '@providers';
 
 const Message = ({
   data,
@@ -48,6 +51,9 @@ const Message = ({
           {...props}
           isDeletedChatroom={isDeletedChatroom}
           otherUserName={otherUserName}
+          onGenerateLinkPreview={() => {
+            console.log('link');
+          }}
         />
       );
     case 'bffMatch':
@@ -97,10 +103,14 @@ const Message = ({
         return (
           <UserSentMessageWithGesture
             isDeletedChatroom={isDeletedChatroom}
+            matchProfilePhoto={avatarUrl}
             message={data}
             selfUserId={selfUserId}
             {...props}
             otherUserName={otherUserName}
+            onGenerateLinkPreview={() => {
+              console.log('link');
+            }}
           />
         );
       }
@@ -113,20 +123,8 @@ const Message = ({
           matchProfilePhoto={avatarUrl}
           povDetails={data.meta.matchCompatibilityCard.pov}
           screen="chat"
-          showRive={false}
           variant="blue"
-          openUgcSheet={() => {
-            console.log('open ugc sheet');
-          }}
-          povAnimationComplete={() => {
-            console.log('pov animation complete');
-          }}
-          setShowRive={() => {
-            console.log('set show rive');
-          }}
-          onSnapToItem={(number) => {
-            console.log(number);
-          }}
+          version={data.meta.matchCompatibilityCard.version}
         />
       );
 
@@ -142,10 +140,13 @@ const UserSentMessageWithGesture = ({
   otherUserName,
   selfUserId,
   isDeletedChatroom,
+  onClickAppAction,
+  matchProfilePhoto,
 }: UserSentMessageWithGestureProps) => {
   const navigation = useNavigation<NavigationProp>();
   const messageBubbleRef = useRef<View>(null);
   const { mutateAsync } = useSendMessageMutation();
+  const database = useDatabase();
   const longPressHandler = () => {
     setTimeout(() => {
       if (messageBubbleRef.current) {
@@ -162,6 +163,15 @@ const UserSentMessageWithGesture = ({
         });
       }
     }, 0);
+  };
+
+  const onGenerateLinkPreview = (message: UMessage) => {
+    forceAddMessageToDB({
+      chatroomId: chatRoomId,
+      database: database,
+      message: message,
+      messagesRef: null,
+    });
   };
 
   const isSentBySelf = message.senderId === selfUserId;
@@ -207,9 +217,12 @@ const UserSentMessageWithGesture = ({
     >
       <UserSentMessage
         ref={messageBubbleRef}
+        matchProfilePhoto={matchProfilePhoto}
         message={message}
         otherUserName={otherUserName}
         selfUserId={selfUserId}
+        onClickAppAction={onClickAppAction}
+        onGenerateLinkPreview={onGenerateLinkPreview}
         onRetry={onRetry}
       />
     </ChatGestureDetector>

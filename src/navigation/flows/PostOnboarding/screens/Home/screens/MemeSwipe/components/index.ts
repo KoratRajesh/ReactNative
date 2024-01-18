@@ -11,3 +11,4 @@ export { default as ReportPostBottomSheet } from './ReportPostBottomSheet';
 export { default as RejectedVerificationModal } from './RejectedVerificationModal';
 export { default as MemeReasonBottomSheet } from './MemeReasonBottomSheet';
 export { default as ContentContainer } from './ContentContainer';
+export { default as PromoteReferralCard } from './PromoteReferralCard';

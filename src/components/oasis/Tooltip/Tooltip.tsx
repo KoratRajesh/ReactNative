@@ -28,6 +28,7 @@ const Tooltip = ({
   const wrapperStyle = {
     marginTop: isTipUpwards ? TIP_SIZE : 0,
     marginBottom: isTipUpwards ? 0 : TIP_SIZE,
+    width: '100%',
   };
   const contentStyle = { color: contentColor };
   const tipWrapperStyle = { left: tipXOffset };
@@ -62,9 +63,12 @@ const Tooltip = ({
             </Show>
           </View>
         </Show>
-        <StyledText style={contentStyle} variant="b2-m">
-          {label}
-        </StyledText>
+        <View style={styles.headingWrapper}>
+          <Show when={!!headingIcon}>{headingIcon!}</Show>
+          <StyledText style={contentStyle} variant="b2-m">
+            {label}
+          </StyledText>
+        </View>
       </LinearGradient>
     </View>
   );

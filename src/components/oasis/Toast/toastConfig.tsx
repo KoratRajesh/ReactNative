@@ -20,7 +20,7 @@ const toastConfig: ToastConfig = {
       <View style={styles.imageWrapper}>
         <FastImage source={props.imageSource} style={styles.image} />
       </View>
-      <StyledText numberOfLines={2} style={styles.label} variant="b1-m">
+      <StyledText style={styles.label} variant="b1-m">
         {text1}
       </StyledText>
     </View>
@@ -74,7 +74,13 @@ const toastConfig: ToastConfig = {
           height: dimensions[8],
         }}
       />
-      <StyledText>{text1}</StyledText>
+      <StyledText
+        style={{
+          flex: 1,
+        }}
+      >
+        {text1}
+      </StyledText>
     </View>
   ),
   schmoozedYouToast: ({ props }) => (

@@ -13,6 +13,9 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[3],
     width: '100%',
   },
+  header: {
+    marginBottom: 12,
+  },
   leftIcon: { transform: [{ rotate: '180deg' }] },
   progressBarWrapper: {
     alignItems: 'center',

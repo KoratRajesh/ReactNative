@@ -70,6 +70,17 @@ const getImageFromGallery = async ({
     mediaType: 'photo',
     compressImageQuality: 0.95,
     includeBase64: true,
+    smartAlbums: [
+      'UserLibrary',
+      'PhotoStream',
+      'Panoramas',
+
+      'Bursts',
+      'CloudShared',
+      'Screenshots',
+      'Favorites',
+      'RecentlyAdded',
+    ],
     ...pickerOptions,
   });
 

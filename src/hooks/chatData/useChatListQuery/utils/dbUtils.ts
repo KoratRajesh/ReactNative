@@ -60,7 +60,6 @@ const writeChatroomsToDb = async ({
             continue;
           }
           const updatedChatroom = chatroom.prepareUpdate(() => {
-            console.log('updating');
             chatroom.chatroom = JSON.stringify(room);
             chatroom.lastMessageTime =
               room.lastMessageDetails?.createdAt ?? null;
@@ -383,6 +382,63 @@ const addMessageToDB = async ({
   });
 };
 
+const forceAddMessageToDB = async ({
+  database,
+  chatroomId,
+  message,
+  messagesRef,
+}) => {
+  const messageList = await database
+    .get('messages')
+    .query(Q.where('message_id', message.messageId))
+    .fetch();
+
+  await database.write(async () => {
+    try {
+      if (messageList.length === 0) {
+        if (messagesRef) {
+          if (!messagesRef.current?.has(message.messageId)) {
+            messagesRef.current?.add(message.messageId);
+            await database.get('messages').create((msg: DBMessage) => {
+              msg.chatroomId = chatroomId;
+              msg.chatMessage = JSON.stringify(message);
+              msg.messageId = message.messageId;
+              msg.status = message.sendStatus;
+              msg.createdAt = message.createdAt;
+              msg.updatedAt = message.updatedAt;
+              msg.type = message.type;
+            });
+          }
+        } else {
+          await database.get('messages').create((msg: DBMessage) => {
+            msg.chatroomId = chatroomId;
+            msg.chatMessage = JSON.stringify(message);
+            msg.messageId = message.messageId;
+            msg.status = message.sendStatus;
+            msg.createdAt = message.createdAt;
+            msg.updatedAt = message.updatedAt;
+            msg.type = message.type;
+          });
+        }
+      } else {
+        const msg = messageList[0] as DBMessage;
+
+        await msg.update(() => {
+          msg.chatMessage = JSON.stringify(message);
+          msg.messageId = message.messageId;
+          msg.status = message.sendStatus;
+          msg.createdAt = message.createdAt;
+          msg.updatedAt = message.updatedAt;
+          msg.type = message.type;
+        });
+      }
+    } catch (err) {
+      console.log('error storing to db');
+      console.log(err);
+    }
+  });
+};
+
 const deleteMessageFromDB = async ({ database, messageId }) => {
   await database.write(async () => {
     try {
@@ -629,4 +685,5 @@ export {
   removeMessageFromDB,
   checkIfAnyArchivedChatroomIsUnread,
   checkIfAnyChatroomIsUnread,
+  forceAddMessageToDB,
 };

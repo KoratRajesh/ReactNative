@@ -4,6 +4,7 @@ import * as MediaLibrary from 'expo-media-library';
 import Tile from './Tile';
 
 import { Logger } from '@utils';
+import { MediaStorageIcon } from '@components';
 
 const MediaTile = () => {
   const [isEnabled, setIsEnabled] = useState(false);
@@ -61,6 +62,7 @@ const MediaTile = () => {
   return (
     <Tile
       description="So you can store Schmooze memes on your phone."
+      icon={<MediaStorageIcon />}
       isEnabled={isEnabled}
       title="Media Storage"
       onChange={changeMediaPreference}

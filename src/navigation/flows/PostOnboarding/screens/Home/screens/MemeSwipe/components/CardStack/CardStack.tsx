@@ -13,6 +13,8 @@ import type { MemeSwipeAction } from '../../types';
 import LastMemeCard from '../LastMemeCard';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { CompleteProfileCard } from '../CompleteProfileCard';
+import PromoteReferralCard from '../PromoteReferralCard';
+
 const memeExhaustBucketList = [
   'exhaustion_prompt_for_purchase',
   // 'two_x_memes_activated',
@@ -34,6 +36,7 @@ const CardStack = ({
   hideButtons,
   onLongPress,
   setComingSoonModalVisible,
+  openReferralSheet,
 }: Props) => {
   const renderedCards: JSX.Element[] = [];
   const maxRenderedCardsCount = Math.min(list.length, MAX_RENDERED_MEMES);
@@ -77,6 +80,11 @@ const CardStack = ({
         break;
       case 'promote_profile_completion':
         renderedCard = <CompleteProfileCard />;
+        break;
+      case 'promote_referral_card':
+        renderedCard = (
+          <PromoteReferralCard onPressButton={openReferralSheet} />
+        );
         break;
       default:
         renderedCard = (

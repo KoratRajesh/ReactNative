@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BaseButton, ScreenFrame, StyledText } from '@components';
+import { BaseButton, ScreenFrame, Show, StyledText } from '@components';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -14,6 +14,7 @@ import { ProfileProgressBar } from '../../components';
 import { styles } from './styles';
 import type { Props, RenderProfessions } from './types';
 import { useProfileProgress } from '../../hooks';
+import Toast from 'react-native-toast-message';
 
 const renderProfessions: RenderProfessions = [
   { id: 1, name: 'Studying' },
@@ -23,7 +24,7 @@ const renderProfessions: RenderProfessions = [
 const ProfessionScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
 
-  const { isLoading, mutateAsync } = useUserDetailsMutation();
+  const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation();
   const { data: userData } = useUserDetailsQuery();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
@@ -36,6 +37,21 @@ const ProfessionScreen = ({ navigation }: Props) => {
   const increaseProgress = useProfileProgress(
     (state) => state.increaseProgress
   );
+
+  useEffect(() => {
+    if (isPaused) {
+      Toast.show({
+        type: 'customToast',
+        autoHide: false,
+        props: {
+          imageSource: require('@images/common/no-internet.webp'),
+        },
+        text1: 'Please check your internet connection!',
+      });
+    } else {
+      Toast.hide();
+    }
+  }, [isPaused]);
 
   const renderedProfessions = renderProfessions.map((profession) => {
     const isSelected = selectedProfession === profession.name;
@@ -67,6 +83,7 @@ const ProfessionScreen = ({ navigation }: Props) => {
     await mutateAsync({
       occupationalStatus: selectedProfession.toLowerCase(),
       ...basicDetails,
+      onboardingStatus: 'OCCUPATION',
     });
 
     navigation.navigate('PhotoUpload', {
@@ -111,11 +128,11 @@ const ProfessionScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.contentWrapper, contentWrapperStyle]}>
-        <ProfileProgressBar />
+        <ProfileProgressBar progress={4} />
         <View style={styles.metaText}>
-          <StyledText variant="h3">📖 What are you doing currently</StyledText>
+          <StyledText variant="h3">📖 What are you doing currently?</StyledText>
           <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
-            Help us to understand more about you
+            Help potential matches know more about you
           </StyledText>
         </View>
         <View style={styles.professionWrapper}>{renderedProfessions}</View>
@@ -130,14 +147,17 @@ const ProfessionScreen = ({ navigation }: Props) => {
             }
           }}
         />
-        <View style={styles.buttonWrapper}>
-          <BaseButton
-            isDisabled={!selectedProfession}
-            isLoading={isLoading}
-            label={buttonLabel}
-            onPress={onSubmit}
-          />
-        </View>
+        <Show when={!!selectedProfession}>
+          <View style={styles.buttonWrapper}>
+            <BaseButton
+              isDisabled={isLoading}
+              // eslint-disable-next-line react/jsx-no-leaked-render
+              isLoading={isLoading && !isPaused}
+              label={buttonLabel}
+              onPress={onSubmit}
+            />
+          </View>
+        </Show>
       </View>
     </ScreenFrame>
   );
