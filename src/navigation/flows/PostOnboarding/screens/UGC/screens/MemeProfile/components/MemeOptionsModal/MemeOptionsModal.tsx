@@ -15,7 +15,7 @@ import UgcSingleMeme from '../UgcSingleMeme';
 
 const { height } = Dimensions.get('screen');
 const gapBetweenOptionsAndMeme = 12;
-
+const safeTopOffset = 156;
 const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
   // for the other modal showing lottie animations on how the flow works
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -71,7 +71,7 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
 
   useEffect(() => {
     Animated.timing(translateY.current, {
-      toValue: 157 - modalProperties.coordinates.y,
+      toValue: safeTopOffset - modalProperties.coordinates.y - 10,
       duration: 200,
       useNativeDriver: true,
     }).start();
@@ -98,12 +98,11 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
               transform: [
                 {
                   translateY:
-                    modalProperties.coordinates.y < 157
+                    modalProperties.coordinates.y < safeTopOffset
                       ? translateY.current
                       : 0,
                 },
               ],
-              // opacity: optionsHeight > 0 ? 1 : 0,
             },
           ]}
         >

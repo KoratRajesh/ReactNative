@@ -75,6 +75,7 @@ const TabScene = ({
         minHeight: windowHeight - tabBarHeight,
         paddingHorizontal: overAllMargin,
         paddingTop: headerHeight + tabBarHeight,
+        paddingBottom: 32,
       }}
       onEndReached={handleLoadMore}
       onEndReachedThreshold={0.1}
