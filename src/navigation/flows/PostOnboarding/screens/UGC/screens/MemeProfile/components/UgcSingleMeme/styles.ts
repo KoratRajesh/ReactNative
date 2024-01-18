@@ -1,0 +1,30 @@
+import { Dimensions, StyleSheet, ViewStyle } from 'react-native';
+const overAllMargin = 4;
+const windowWidth = Dimensions.get('window').width;
+
+export const commonItemStyles = (columns: number, index: number): ViewStyle => {
+  const height = (windowWidth - overAllMargin * (columns + 1)) / columns;
+  return {
+    borderRadius: 8,
+    marginLeft: index % columns === 0 ? 0 : overAllMargin,
+    marginBottom: overAllMargin,
+    aspectRatio: 1,
+    height,
+    overflow: 'hidden',
+  };
+};
+
+const styles = StyleSheet.create({
+  gradient: {
+    bottom: 0,
+    height: '25%',
+    left: 0,
+    position: 'absolute',
+    right: 0,
+  },
+  memeMedia: {
+    flex: 1,
+  },
+});
+
+export default styles;

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { View, Pressable, Modal, Dimensions } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
 
@@ -11,7 +11,7 @@ import styles from './styles';
 
 import MemeFtuModal from '../MemeFtuModal';
 import MemeOptions from '../MemeOptions';
-import NewMemeItem from '../NewMemeItem';
+import UgcSingleMeme from '../UgcSingleMeme';
 
 const { height } = Dimensions.get('screen');
 const gapBetweenOptionsAndMeme = 12;
@@ -25,16 +25,18 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
     select: (data) => data.userAppConfig,
   });
 
-  const renderOptionsOnTop = modalProperties.coordinates.y > height / 2;
-
   const memeWrapperStyles = useMemo(() => {
+    const renderOptionsOnTop = modalProperties.coordinates.y > height / 2;
+    const top =
+      modalProperties.coordinates.y -
+      (renderOptionsOnTop ? optionsHeight + gapBetweenOptionsAndMeme : 0);
+
     return {
-      top:
-        modalProperties.coordinates.y -
-        (renderOptionsOnTop ? optionsHeight + gapBetweenOptionsAndMeme : 0),
+      top: Math.max(157, top),
       left: modalProperties.coordinates.x,
+      renderOptionsOnTop,
     };
-  }, [modalProperties.coordinates, optionsHeight, renderOptionsOnTop]);
+  }, [modalProperties.coordinates, optionsHeight]);
 
   const closeAllModals = () => {
     setIsModalVisible(false);
@@ -45,10 +47,13 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
     setIsModalVisible(true);
   };
 
-  const firstTimeUgcModerationShown = userAppConfig
-    ? userAppConfig.firstTimeUgcModerationShown
-    : false;
+  const firstTimeUgcModerationShown = useMemo(() => {
+    return userAppConfig ? userAppConfig.firstTimeUgcModerationShown : false;
+  }, [userAppConfig]);
 
+  useEffect(() => {
+    console.log('MemeOptionsModal');
+  }, []);
   return (
     <>
       <View style={styles.wrapper}>
@@ -56,9 +61,11 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
         <View
           style={[
             styles.innerWrapper,
-            memeWrapperStyles,
+            { top: memeWrapperStyles.top, left: memeWrapperStyles.left },
             {
-              flexDirection: renderOptionsOnTop ? 'column-reverse' : 'column',
+              flexDirection: memeWrapperStyles.renderOptionsOnTop
+                ? 'column-reverse'
+                : 'column',
               gap: gapBetweenOptionsAndMeme,
             },
           ]}
@@ -67,19 +74,20 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
             disabled={firstTimeUgcModerationShown}
             onPressIn={onLongPress}
           >
-            <NewMemeItem
-              disablePress
-              index={2}
+            <UgcSingleMeme
+              index={modalProperties.index}
               item={modalProperties.meme as UgcMeme}
             />
           </Pressable>
-          <View
-            onLayout={(e) => {
-              setOptionsHeight(e.nativeEvent.layout.height);
-            }}
-          >
-            <MemeOptions />
-          </View>
+          <Show when={modalProperties.showOptions}>
+            <View
+              onLayout={(e) => {
+                setOptionsHeight(e.nativeEvent.layout.height);
+              }}
+            >
+              <MemeOptions />
+            </View>
+          </Show>
         </View>
         <Show when={!firstTimeUgcModerationShown}>
           <PressAndHoldNudge />

@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { StyledText } from '@components';
 import {
-  StyleSheet,
   View,
   Text,
   Dimensions,
@@ -11,9 +10,9 @@ import {
 } from 'react-native';
 import { TabView, TabBar } from 'react-native-tab-view';
 
-import { colors } from '@foundation';
 import NewMemeItem from '../NewMemeItem';
 import { Props, TabSceneProps } from './types';
+import styles from './styles';
 
 const commonItemStyles = (columns: number, index: number): ViewStyle => {
   const height = (windowWidth - overAllMargin * (columns + 1)) / columns;
@@ -28,7 +27,6 @@ const commonItemStyles = (columns: number, index: number): ViewStyle => {
   };
 };
 
-const TAB_BG = '#C7E5F9';
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
 const overAllMargin = 4;
@@ -204,9 +202,9 @@ const CollapsibleTabView = ({
       case 'profile':
         numCols = 2;
         renderedData = data;
-        renderItem = (props) => (
-          <NewMemeItem {...props} onPress={onPressItem} />
-        );
+        renderItem = (props) => {
+          return <NewMemeItem {...props} onPress={onPressItem} />;
+        };
         break;
       case 'memeverse':
         numCols = 3;
@@ -302,29 +300,5 @@ const CollapsibleTabView = ({
     </View>
   );
 };
-const indicatorWidth = windowWidth / 2 - 20 * 2;
-const styles = StyleSheet.create({
-  borderStyles: {
-    borderBottomColor: colors.steelBlue,
-    borderBottomWidth: 3,
-  },
-  //   divider: { backgroundColor: colors.dividerColor, height: 24, width: 2 },
-  header: {
-    position: 'absolute',
-    top: 0,
-    width: '100%',
-  },
-  indicator: {
-    backgroundColor: colors.blueTypo,
-    left: 20,
-    width: indicatorWidth,
-  },
-  label: { color: colors.blueTypo },
-  tab: {
-    backgroundColor: TAB_BG,
-    elevation: 0,
-    marginBottom: 2,
-    shadowOpacity: 0,
-  },
-});
+
 export default CollapsibleTabView;

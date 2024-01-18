@@ -1,18 +1,12 @@
-import { Modal, Pressable, View } from 'react-native';
-import styles, { commonItemStyles } from './styles';
-import { Props } from './types';
-import FastImage from 'react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useRef, useState } from 'react';
+import { Modal, Pressable, View } from 'react-native';
+
+import { Props } from './types';
 import { ModalProperties } from '../../types';
 import { UgcMeme } from '@types';
-import MemeOptionsModal from '../MemeOptionsModal';
 
-const gradientColors = [
-  'rgba(0, 0, 0, 0)',
-  'rgba(0, 0, 0, 0.288)',
-  'rgba(0, 0, 0, 0.6264)',
-];
+import MemeOptionsModal from '../MemeOptionsModal';
+import UgcSingleMeme from '../UgcSingleMeme';
 
 const initialModalData: ModalProperties = {
   coordinates: {
@@ -27,6 +21,7 @@ const initialModalData: ModalProperties = {
 };
 
 const NewMemeItem = ({ item, index, onPress, disablePress = false }: Props) => {
+  console.log('NewMemeItem');
   //   const [isMediaLoading, setIsMediaLoading] = useState(false);
 
   const [modalProperties, setModalProperties] =
@@ -45,7 +40,7 @@ const NewMemeItem = ({ item, index, onPress, disablePress = false }: Props) => {
                 height,
                 width,
               },
-              showOptions: false,
+              showOptions: true,
               visible: true,
               meme,
               index,
@@ -63,28 +58,15 @@ const NewMemeItem = ({ item, index, onPress, disablePress = false }: Props) => {
     }
   }, [item, onPress]);
 
-  const itemStyles = commonItemStyles(2, index);
   return (
     <>
       <Pressable
         ref={memeViewRef}
         disabled={disablePress}
-        style={itemStyles}
         onLongPress={() => openSingleMemeModal(item)}
         onPress={onPressMeme}
       >
-        <FastImage
-          source={{ uri: item.url }}
-          style={styles.memeMedia}
-          //   onLoadEnd={() => setIsMediaLoading(false)}
-          //   onLoadStart={() => setIsMediaLoading(true)}
-        />
-        <LinearGradient
-          colors={gradientColors}
-          end={{ x: 0, y: 1 }}
-          start={{ x: 0, y: 0 }}
-          style={styles.gradient}
-        />
+        <UgcSingleMeme index={index} item={item} />
       </Pressable>
       <Modal
         transparent
