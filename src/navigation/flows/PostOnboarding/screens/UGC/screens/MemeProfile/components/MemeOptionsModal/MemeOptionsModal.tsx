@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Pressable, Modal, Dimensions } from 'react-native';
+import { View, Pressable, Modal, Dimensions, Animated } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
 
 import { UgcMeme } from '@types';
@@ -20,13 +20,13 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
   // for the other modal showing lottie animations on how the flow works
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [optionsHeight, setOptionsHeight] = useState(0);
-  const firstTimeRef = useRef<boolean>(true);
   const [hasOptionsLoaded, setHasOptionsLoaded] = useState(false);
   const { mutate } = useInitDataMutation();
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
   const optionsViewRef = useRef<View>(null);
+  const opacity = useRef(new Animated.Value(0));
   const memeWrapperStyles = useMemo(() => {
     const renderOptionsOnTop = modalProperties.coordinates.y > height / 2;
     const top =
@@ -34,7 +34,7 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
       (renderOptionsOnTop ? optionsHeight + gapBetweenOptionsAndMeme : 0);
 
     return {
-      top: Math.max(157, top),
+      top,
       left: modalProperties.coordinates.x,
       renderOptionsOnTop,
     };
@@ -43,6 +43,7 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
     modalProperties.coordinates.y,
     optionsHeight,
   ]);
+  const translateY = useRef(new Animated.Value(0));
 
   const closeAllModals = () => {
     setIsModalVisible(false);
@@ -54,14 +55,27 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
   };
 
   useEffect(() => {
-    if (firstTimeRef.current) {
+    if (hasOptionsLoaded) {
       optionsViewRef.current?.measure((_, __, ___, height) => {
         console.log('meattttsure', height);
         setOptionsHeight(height);
       });
-      // firstTimeRef.current = false;
+
+      Animated.timing(opacity.current, {
+        toValue: 1,
+        duration: 200,
+        useNativeDriver: true,
+      }).start();
     }
   }, [hasOptionsLoaded]);
+
+  useEffect(() => {
+    Animated.timing(translateY.current, {
+      toValue: 157 - modalProperties.coordinates.y,
+      duration: 200,
+      useNativeDriver: true,
+    }).start();
+  }, [modalProperties.coordinates.y]);
 
   const firstTimeUgcModerationShown = useMemo(() => {
     return userAppConfig ? userAppConfig.firstTimeUgcModerationShown : false;
@@ -71,7 +85,7 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
     <>
       <View style={styles.wrapper}>
         <Pressable style={styles.backgroundWrapper} onPress={closeAllModals} />
-        <View
+        <Animated.View
           style={[
             styles.innerWrapper,
             { top: memeWrapperStyles.top, left: memeWrapperStyles.left },
@@ -80,6 +94,16 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
                 ? 'column-reverse'
                 : 'column',
               gap: gapBetweenOptionsAndMeme,
+              opacity: opacity.current,
+              transform: [
+                {
+                  translateY:
+                    modalProperties.coordinates.y < 157
+                      ? translateY.current
+                      : 0,
+                },
+              ],
+              // opacity: optionsHeight > 0 ? 1 : 0,
             },
           ]}
         >
@@ -100,7 +124,7 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
               <MemeOptions />
             </View>
           </Show>
-        </View>
+        </Animated.View>
         <Show when={!firstTimeUgcModerationShown}>
           <PressAndHoldNudge />
         </Show>
