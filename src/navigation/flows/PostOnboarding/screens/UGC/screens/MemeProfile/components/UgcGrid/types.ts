@@ -31,5 +31,5 @@ export type TabSceneProps = CommonProps & {
 
 export type Props = CommonProps & {
   header: JSX.Element;
-  onPressItem?: (item: Item) => void;
+  onPressItem?: (item: Item, index: number) => void;
 };

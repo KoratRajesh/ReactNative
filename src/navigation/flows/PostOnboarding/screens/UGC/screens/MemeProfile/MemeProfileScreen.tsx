@@ -109,7 +109,8 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressMeme = useCallback(
-    (item) => {
+    (item, index) => {
+      console.log('item', index);
       if (item.state === 'DUPLICATE' || item.state === 'REJECTED') {
         setCurrentMeme(item);
         duplicateSheetRef.current?.present();

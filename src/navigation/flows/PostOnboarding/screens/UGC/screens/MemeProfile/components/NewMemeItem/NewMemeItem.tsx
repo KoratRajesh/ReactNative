@@ -53,9 +53,9 @@ const NewMemeItem = ({ item, index, onPress, disablePress = false }: Props) => {
 
   const onPressMeme = useCallback(() => {
     if (onPress) {
-      onPress(item);
+      onPress(item, index);
     }
-  }, [item, onPress]);
+  }, [index, item, onPress]);
 
   return (
     <>

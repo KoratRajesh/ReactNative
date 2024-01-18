@@ -4,5 +4,5 @@ export type Props = {
   item: UgcMeme;
   index: number;
   disablePress?: boolean;
-  onPress?: (item: UgcMeme) => void;
+  onPress?: (item: UgcMeme, index: number) => void;
 };

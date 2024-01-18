@@ -41,7 +41,7 @@ const UgcGuidelinesWrapper = ({
         </Show>
         <View style={styles.innerWrapper}>
           <FastImage
-            source={require('@images/UGCFlow/TnCBadge.webp')}
+            source={require('@gif/common/moderation.gif')}
             style={styles.image}
           />
           <StyledText style={styles.headerText} variant="h3">
