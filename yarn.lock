@@ -2705,6 +2705,11 @@
   resolved "https://registry.yarnpkg.com/@react-native-community/netinfo/-/netinfo-9.4.1.tgz#7b880758adca65fe47ee866cf7b00416b9dcc192"
   integrity sha512-dAbY5mfw+6Kas/GJ6QX9AZyY+K+eq9ad4Su6utoph/nxyH3whp5cMSgRNgE2VhGQVRZ/OG0qq3IaD3+wzoqJXw==
 
+"@react-native-embrace/react-navigation@^0.2.14":
+  version "0.2.14"
+  resolved "https://registry.yarnpkg.com/@react-native-embrace/react-navigation/-/react-navigation-0.2.14.tgz#1df7df4c2abe8f1210a63075988489002bc99628"
+  integrity sha512-fhI2eclORJ8FiSdoLbuBLUGKeguLiWziI9CeisxIQtSskOUIGr8xQIuN12J1YdbueY/UUuSeinUr3Br7o1PZVA==
+
 "@react-native-firebase/analytics@^18.3.1":
   version "18.3.1"
   resolved "https://registry.yarnpkg.com/@react-native-firebase/analytics/-/analytics-18.3.1.tgz#f52bebb8c94647d5247a72b7f7c5b30c69018853"

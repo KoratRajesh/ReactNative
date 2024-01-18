@@ -6,7 +6,7 @@
           "enable_automatic_activity_capture": false
         },
         "networking": {
-          "capture_request_content_length": false,
+          "capture_request_content_length": true,
           "disabled_url_patterns": [],
           "enable_native_monitoring": false,
           "trace_id_header": "x-emb-trace-id"
