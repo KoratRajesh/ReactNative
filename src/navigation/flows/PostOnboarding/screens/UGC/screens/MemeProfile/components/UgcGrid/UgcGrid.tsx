@@ -30,6 +30,7 @@ const commonItemStyles = (columns: number, index: number): ViewStyle => {
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
 const overAllMargin = 4;
+const tabBarHeight = 50;
 
 const tab2Data = Array(40)
   .fill(0)
@@ -100,8 +101,8 @@ const CollapsibleTabView = ({
   handleLoadMore,
 }: Props) => {
   const [tabIndex, setTabIndex] = useState(0);
-  const [tabBarHeight, setTabBarHeight] = useState<number>();
-  const [headerHeight, setHeaderHeight] = useState<number>();
+  const [headerHeight, setHeaderHeight] = useState<number>(175);
+
   const HeaderHeight = headerHeight ?? 0;
 
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -252,16 +253,7 @@ const CollapsibleTabView = ({
     });
     return (
       <Animated.View
-        style={{
-          top: 0,
-          zIndex: 1,
-          position: 'absolute',
-          transform: [{ translateY: y }],
-          width: '100%',
-        }}
-        onLayout={(e) => {
-          setTabBarHeight(e.nativeEvent.layout.height);
-        }}
+        style={[styles.tabbarWrapper, { transform: [{ translateY: y }] }]}
       >
         <TabBar
           {...props}

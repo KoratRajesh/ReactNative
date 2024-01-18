@@ -28,6 +28,12 @@ const styles = StyleSheet.create({
     marginBottom: 2,
     shadowOpacity: 0,
   },
+  tabbarWrapper: {
+    position: 'absolute',
+    top: 0,
+    width: '100%',
+    zIndex: 1,
+  },
 });
 
 export default styles;
