@@ -193,10 +193,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     return <ScreenFrame />;
   }
   const header = (
-    <View
-      style={styles.card}
-      onLayout={(e) => console.log('ndfdfdf', e.nativeEvent.layout)}
-    >
+    <View style={styles.card}>
       <EngagementCard
         badgeUrl={data.ugcUser.badgeUrl}
         parent="user profile"

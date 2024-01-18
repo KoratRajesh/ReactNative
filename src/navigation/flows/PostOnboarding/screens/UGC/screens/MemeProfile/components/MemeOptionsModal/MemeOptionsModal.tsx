@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Pressable, Modal, Dimensions } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
 
@@ -20,11 +20,13 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
   // for the other modal showing lottie animations on how the flow works
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [optionsHeight, setOptionsHeight] = useState(0);
+  const firstTimeRef = useRef<boolean>(true);
+  const [hasOptionsLoaded, setHasOptionsLoaded] = useState(false);
   const { mutate } = useInitDataMutation();
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
-
+  const optionsViewRef = useRef<View>(null);
   const memeWrapperStyles = useMemo(() => {
     const renderOptionsOnTop = modalProperties.coordinates.y > height / 2;
     const top =
@@ -36,7 +38,11 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
       left: modalProperties.coordinates.x,
       renderOptionsOnTop,
     };
-  }, [modalProperties.coordinates, optionsHeight]);
+  }, [
+    modalProperties.coordinates.x,
+    modalProperties.coordinates.y,
+    optionsHeight,
+  ]);
 
   const closeAllModals = () => {
     setIsModalVisible(false);
@@ -47,13 +53,20 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
     setIsModalVisible(true);
   };
 
+  useEffect(() => {
+    if (firstTimeRef.current) {
+      optionsViewRef.current?.measure((_, __, ___, height) => {
+        console.log('meattttsure', height);
+        setOptionsHeight(height);
+      });
+      // firstTimeRef.current = false;
+    }
+  }, [hasOptionsLoaded]);
+
   const firstTimeUgcModerationShown = useMemo(() => {
     return userAppConfig ? userAppConfig.firstTimeUgcModerationShown : false;
   }, [userAppConfig]);
 
-  useEffect(() => {
-    console.log('MemeOptionsModal');
-  }, []);
   return (
     <>
       <View style={styles.wrapper}>
@@ -81,9 +94,8 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
           </Pressable>
           <Show when={modalProperties.showOptions}>
             <View
-              onLayout={(e) => {
-                setOptionsHeight(e.nativeEvent.layout.height);
-              }}
+              ref={optionsViewRef}
+              onLayout={() => setHasOptionsLoaded(true)}
             >
               <MemeOptions />
             </View>

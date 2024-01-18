@@ -21,7 +21,6 @@ const initialModalData: ModalProperties = {
 };
 
 const NewMemeItem = ({ item, index, onPress, disablePress = false }: Props) => {
-  console.log('NewMemeItem');
   //   const [isMediaLoading, setIsMediaLoading] = useState(false);
 
   const [modalProperties, setModalProperties] =
@@ -68,20 +67,18 @@ const NewMemeItem = ({ item, index, onPress, disablePress = false }: Props) => {
       >
         <UgcSingleMeme index={index} item={item} />
       </Pressable>
-      <Modal
-        transparent
-        animationType="fade"
-        visible={modalProperties?.visible}
-      >
-        <MemeOptionsModal
-          modalProperties={modalProperties}
-          onClose={() => {
-            setModalProperties((prev) => ({
-              ...prev,
-              visible: false,
-            }));
-          }}
-        />
+      <Modal transparent visible={modalProperties?.visible}>
+        <View style={{ flex: 1 }}>
+          <MemeOptionsModal
+            modalProperties={modalProperties}
+            onClose={() => {
+              setModalProperties((prev) => ({
+                ...prev,
+                visible: false,
+              }));
+            }}
+          />
+        </View>
       </Modal>
     </>
   );
