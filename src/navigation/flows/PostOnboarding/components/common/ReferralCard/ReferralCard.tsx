@@ -1,7 +1,6 @@
 import {
   BaseButton,
   CircularProgress,
-  ProgressBar,
   ShareIcon,
   Show,
   StyledText,
@@ -51,43 +50,18 @@ const ReferralCard = ({ variant, onPressInvite }: Props) => {
           data.progressBarDetails.maxCount
         }
       >
-        <View
-          style={[
-            styles.progressBarWrapper,
-            {
-              backgroundColor:
-                variant == 'blue' ? colors.blueL3 : colors.chillGrey2,
-            },
-          ]}
-        >
-          <View style={{ flex: 1 }}>
-            <ProgressBar
-              borderColor={colors.transparent}
-              color={colors.steelBlue}
-              variant="sm"
-              progress={
-                data.progressBarDetails.invitedCount == 0
-                  ? 10
-                  : (data.progressBarDetails.invitedCount /
-                      data.progressBarDetails.maxCount) *
-                    100
-              }
-            />
-          </View>
-          <StyledText variant="b2-m">
-            {data.progressBarDetails.invitedCount}/
-            {data.progressBarDetails.maxCount}
-          </StyledText>
-        </View>
-      </Show>
-      <Show
-        when={
-          data.progressBarDetails.invitedCount <
-          data.progressBarDetails.maxCount
-        }
-      >
         <View style={styles.buttonContainer}>
-          <CircularProgress availableItems={11} percentage={75} />
+          <CircularProgress
+            availableItems={`${data.progressBarDetails.invitedCount}/${data.progressBarDetails.maxCount}`}
+            fontSize={12}
+            size={36}
+            strokeWidth={4}
+            percentage={
+              (data.progressBarDetails.invitedCount /
+                data.progressBarDetails.maxCount) *
+              100
+            }
+          />
           <BaseButton
             icon={<ShareIcon />}
             label={data.ctaText}
