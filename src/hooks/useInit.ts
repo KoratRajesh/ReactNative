@@ -7,7 +7,7 @@ import { loadAsync as loadFontsAsync } from 'expo-font';
 import appsFlyer from 'react-native-appsflyer';
 import { GiphySDK } from '@giphy/react-native-sdk';
 import { Audio } from 'expo-av';
-
+// import { initialize } from 'react-native-embrace';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 
 import { useAuth } from './auth';
@@ -28,7 +28,7 @@ import {
 import { useFetchAvailableItems, useFetchProducts } from './products';
 import { type InterventionQueryData } from './useInterventionData';
 
-// import { initialize } from 'react-native-embrace';
+import { initialize } from 'react-native-embrace';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -70,6 +70,7 @@ const useInit = () => {
     activateKeepAwakeAsync('app');
     logAppEvents();
     // initialize();
+    initialize();
     const loadCriticalContent = async () => {
       const fontLoadingPromise = loadFontsAsync({
         'GT-Maru-Regular': require('@assets/fonts/GTMaru-Regular.otf'),
