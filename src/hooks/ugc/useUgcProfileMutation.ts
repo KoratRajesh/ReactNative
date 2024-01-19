@@ -1,9 +1,10 @@
 // updateUgcProfile
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import { updateUgcProfile } from '@api';
-import { Logger } from '@utils';
+import { Logger, QueryKeyGenerator } from '@utils';
 import { useAuth } from '../auth';
-import useFetchUgcMemes from './useFetchUgcMemes';
+import { queryClient } from '@providers';
+import { UgcProfileQueryData } from './useFetchUgcProfile';
 
 type MemeUploadApi = typeof updateUgcProfile;
 type ApiParams = Parameters<MemeUploadApi>[0];
@@ -17,7 +18,6 @@ type Options = Omit<
 >;
 const useUgcProfileMutation = ({ onSuccess, onError, ...options }: Options) => {
   const authToken = useAuth((auth) => auth.token);
-  const { refetch: refetchMemes } = useFetchUgcMemes();
   if (!authToken) {
     throw Error('not auth');
   }
@@ -29,7 +29,32 @@ const useUgcProfileMutation = ({ onSuccess, onError, ...options }: Options) => {
       });
     },
     onSuccess: (data, variables, context) => {
-      refetchMemes();
+      queryClient.setQueryData(
+        QueryKeyGenerator.UgcProfile(),
+        (prev: UgcProfileQueryData) => {
+          return {
+            ...prev,
+            ugcUser: {
+              ...prev.ugcUser,
+              publishSourcesCard: {
+                ...prev.ugcUser.publishSourcesCard,
+                publishSourcesPref:
+                  prev.ugcUser.publishSourcesCard.publishSourcesPref.map(
+                    (item) => {
+                      return {
+                        ...item,
+                        is_selected:
+                          variables.payload.publishSourcesPref.includes(
+                            item.id
+                          ),
+                      };
+                    }
+                  ),
+              },
+            },
+          };
+        }
+      );
       if (onSuccess) {
         onSuccess(data, variables, context);
       }

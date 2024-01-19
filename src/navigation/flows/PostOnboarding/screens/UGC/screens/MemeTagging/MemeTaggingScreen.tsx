@@ -229,6 +229,10 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
           const movies: { external_id: number }[] = [];
           const artists: { external_id: number }[] = [];
           const tvShows: { external_id: number }[] = [];
+          const publishSources: number[] = [];
+          meme.publishSources.forEach((source) =>
+            publishSources.push(source.id)
+          );
 
           meme.miscTags.forEach((tag) =>
             tags.push({ id: tag.id, name: tag.name, type: tag.type })
@@ -272,17 +276,19 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
           const mediaType = cloudinaryUrl.endsWith('.mp4') ? 'video' : 'image';
 
           setUploadProgress(((index + 1) / ugcMemes.length) * 100);
-          return {
+          const ugcMeme: NewUserMeme = {
             external_tags: {
+              artists,
               movies,
               tv_shows: tvShows,
-              artists,
             },
+            publish_sources: publishSources,
             tags,
-            url: data?.url,
-            cloudinary_public_id: data?.publicId,
             type: mediaType,
+            url: cloudinaryUrl,
+            cloudinary_public_id: data?.publicId,
           };
+          return ugcMeme;
         })
       );
       await mutateAsync({ payload: { user_memes } });

@@ -58,3 +58,5 @@ const useFetchUgcProfile = <T = ApiReturnType>({
 };
 
 export default useFetchUgcProfile;
+
+export type { ApiReturnType as UgcProfileQueryData };

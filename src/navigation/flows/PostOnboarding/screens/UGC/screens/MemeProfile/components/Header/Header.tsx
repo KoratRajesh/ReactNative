@@ -11,16 +11,18 @@ import { colors, dimensions } from '@foundation';
 
 import styles from './styles';
 import type { Props } from './types';
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import MemeProfileOptionsModal from '../MemeProfileOptionsModal';
 import { CreateHandleBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
-import { useFetchUgcProfile } from '@hooks';
+import { useFetchUgcProfile, useUgcProfileMutation } from '@hooks';
 import MemePrivacySheet from '../../../MemeTagging/components/MemePrivacySheet';
 
 const Header = ({ navigateToPrevScreen }: Props) => {
   const { data: ugcUser } = useFetchUgcProfile({
     select: (data) => data.ugcUser,
   });
+
+  const { mutateAsync } = useUgcProfileMutation({});
 
   const [privacySettings, setPrivacySettings] = useState<Set<number>>(
     new Set()
@@ -58,6 +60,37 @@ const Header = ({ navigateToPrevScreen }: Props) => {
     }
   };
 
+  const onChange = useCallback(
+    (id: number) => {
+      console.log({ id });
+      const newPrivacySettings = new Set(privacySettings);
+      if (newPrivacySettings.has(id)) {
+        newPrivacySettings.delete(id);
+      } else {
+        newPrivacySettings.add(id);
+      }
+      mutateAsync({
+        payload: { publishSourcesPref: Array.from(newPrivacySettings) },
+      });
+      setPrivacySettings(newPrivacySettings);
+    },
+    [mutateAsync, privacySettings]
+  );
+
+  useEffect(() => {
+    if (ugcUser) {
+      ugcUser.publishSourcesCard.publishSourcesPref.forEach((tag) => {
+        if (tag.isSelected) {
+          setPrivacySettings((prev) => {
+            const setCopy = new Set(prev);
+            setCopy.add(tag.id);
+            return setCopy;
+          });
+        }
+      });
+    }
+  }, [ugcUser]);
+
   return (
     <View style={styles.wrapper}>
       <View style={styles.titleWrapper}>
@@ -93,7 +126,7 @@ const Header = ({ navigateToPrevScreen }: Props) => {
       >
         <MemePrivacySheet
           privacySettings={privacySettings}
-          setPrivacySettings={setPrivacySettings}
+          onChange={onChange}
         />
       </BottomSheet>
     </View>

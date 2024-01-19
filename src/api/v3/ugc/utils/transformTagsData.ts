@@ -68,15 +68,13 @@ const transformPublishSources = (
   publishSources: PublishSourceRaw
 ): PublishSource => {
   return {
-    header: publishSources.header,
-    sectionType: publishSources.section_type,
+    header: publishSources.header ?? '',
+    sectionType: publishSources.section_type ?? '',
     headerIconUrl: publishSources.header_icon_url ?? '',
     seeds: publishSources.seeds.map((seed) => ({
-      description: seed.description,
       id: seed.id,
-      name: seed.name,
-      title: seed.title,
-      iconUrl: seed.icon_url,
+      name: seed.name ?? '',
+      iconUrl: seed.icon_url ?? '',
     })),
   };
 };

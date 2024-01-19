@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
@@ -8,34 +8,22 @@ import { colors, dimensions } from '@foundation';
 import Tile from '../Tile';
 
 import styles from './styles';
-import type { Props } from './types';
-import { useFetchAllUgcTags } from '@hooks';
+import { useFetchUgcProfile } from '@hooks';
+import { Props } from './types';
 
-const MemePrivacySheet = ({ privacySettings, setPrivacySettings }: Props) => {
-  const { data: publishSources } = useFetchAllUgcTags({
-    select: (data) => data.publishSources,
+const MemePrivacySheet = ({ privacySettings, onChange }: Props) => {
+  const { data: ugcUser } = useFetchUgcProfile({
+    select: (data) => data.ugcUser,
   });
 
   const seeds = useMemo(() => {
-    if (!publishSources) return [];
-    return publishSources.seeds;
-  }, [publishSources]);
-
-  const onChange = useCallback(
-    (id: number) => {
-      const newPrivacySettings = new Set(privacySettings);
-      if (newPrivacySettings.has(id)) {
-        newPrivacySettings.delete(id);
-      } else {
-        newPrivacySettings.add(id);
-      }
-      setPrivacySettings(newPrivacySettings);
-    },
-    [privacySettings, setPrivacySettings]
-  );
+    if (!ugcUser) return [];
+    return ugcUser.publishSourcesCard.publishSourcesPref;
+  }, [ugcUser]);
 
   const renderTiles = seeds.map((tag, index) => {
     const isSelected = privacySettings.has(tag.id);
+
     return (
       <Fragment key={tag.id}>
         <Tile
@@ -65,14 +53,13 @@ const MemePrivacySheet = ({ privacySettings, setPrivacySettings }: Props) => {
       />
       <View style={styles.bottomSheetTextWrapper}>
         <StyledText style={{ textAlign: 'center' }} variant="h3">
-          Who can see what you upload?
+          {ugcUser?.publishSourcesCard.header ?? ''}
         </StyledText>
         <StyledText
           style={{ textAlign: 'center', color: colors.onyxBlue }}
           variant="b1-m"
         >
-          Set your global meme visibility preferences here. You can edit these
-          settings for each meme individually as well.
+          {ugcUser?.publishSourcesCard.title ?? ''}
         </StyledText>
       </View>
       <View style={styles.switchWrapper}>{renderTiles}</View>

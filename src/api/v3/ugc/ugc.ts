@@ -7,11 +7,7 @@ import {
   UpdateUGCProfileAPIPayload,
   UpdateUGCProfileAPIResponse,
 } from './types';
-import {
-  transformUgcProfile,
-  transformUgcTags,
-  transformUpdateProfilePayload,
-} from './utils';
+import { transformUgcProfile, transformUgcTags } from './utils';
 
 const PATH_PREFIX = '/v3/ugc';
 
@@ -41,7 +37,9 @@ export const updateUgcProfile = async ({
   authToken,
   payload,
 }: UpdateUGCProfileAPIPayload) => {
-  const rawPayload = transformUpdateProfilePayload(payload);
+  const rawPayload = {
+    publish_sources_pref: payload.publishSourcesPref,
+  };
   const data = await fetcher<UpdateUGCProfileAPIResponse>(
     `${PATH_PREFIX}/user/profile/me`,
     {

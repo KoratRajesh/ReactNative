@@ -13,10 +13,17 @@ const transformUgcProfile = (profile: UGCProfileRaw): UGCProfile => {
       handleName: profile.permissions.handle_name,
       uploads: profile.permissions.uploads,
     },
-    publishSources: profile.publish_sources.map((source) => ({
-      ...source,
-      isSelected: source.is_selected,
-    })),
+    publishSourcesCard: {
+      header: profile.publish_sources_card.header,
+      title: profile.publish_sources_card.title,
+      publishSourcesPref: profile.publish_sources_card.publish_sources_pref.map(
+        (source) => ({
+          ...source,
+          iconUrl: source.icon_url ?? '',
+          isSelected: source.is_selected ?? false,
+        })
+      ),
+    },
     state: profile.state,
     type: profile.type,
   };

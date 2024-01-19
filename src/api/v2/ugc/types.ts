@@ -56,6 +56,7 @@ export interface NewUserMeme {
   type: string;
   url: string;
   cloudinary_public_id?: string;
+  publish_sources: number[];
 }
 
 export interface UploadMemeResponse {

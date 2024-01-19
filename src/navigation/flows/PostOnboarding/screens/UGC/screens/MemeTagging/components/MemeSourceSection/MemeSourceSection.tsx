@@ -22,15 +22,6 @@ const MemeSourceSection = () => {
     select: (data) => data.currentMeme,
   });
 
-  const seeds = useMemo(() => {
-    if (!publishSources) return [];
-    return publishSources.seeds;
-  }, [publishSources]);
-  const selectedPreferences = useMemo(() => {
-    if (!currentMeme) return new Map<number, PublishSourceSeed>();
-    return currentMeme.publishSources;
-  }, [currentMeme]);
-
   const onPressSeed = useCallback(
     (tag: PublishSourceSeed) => {
       if (!currentMeme) return;
@@ -64,6 +55,15 @@ const MemeSourceSection = () => {
     },
     [currentMeme]
   );
+  const seeds = useMemo(() => {
+    if (!publishSources) return [];
+    return publishSources.seeds;
+  }, [publishSources]);
+
+  const selectedPreferences = useMemo(() => {
+    if (!currentMeme) return new Map<number, PublishSourceSeed>();
+    return currentMeme.publishSources;
+  }, [currentMeme]);
 
   const renderTags = seeds.map((tag) => {
     const isSelected = selectedPreferences?.has(tag.id);

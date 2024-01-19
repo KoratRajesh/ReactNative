@@ -29,9 +29,7 @@ export interface PublishSourceRaw {
 export type PublishSourceSeedRaw = {
   id: number;
   name: string;
-  title: string;
-  icon_url: string;
-  description: string;
+  icon_url?: string;
 };
 
 export interface CategoryRaw {
@@ -117,7 +115,11 @@ export type UGCProfileRaw = {
     handle_name: boolean;
   };
   badge_url: string;
-  publish_sources: ProfilePublishSourceRaw[];
+  publish_sources_card: {
+    header: string;
+    title: string;
+    publish_sources_pref: ProfilePublishSourceRaw[];
+  };
 };
 
 export type ProfilePublishSourceRaw = {
@@ -125,14 +127,13 @@ export type ProfilePublishSourceRaw = {
   name: string;
   label: string;
   is_selected: boolean;
+  icon_url: string;
+  title: string;
+  description: string;
 };
-export interface UpdatePublishSourcesPrefRaw {
-  id: number;
-  is_selected: boolean;
-}
 
 export type UpdateUgcProfilePayloadRaw = {
-  publish_sources_pref: UpdatePublishSourcesPrefRaw[];
+  publish_sources_pref: number[]; // list of IDs for which the preference is marked true
 };
 
 // --------------- UGC Tags ---------------
@@ -147,7 +148,5 @@ export type PublishSourceSeed = CamelCasedPropertiesDeep<PublishSourceSeedRaw>;
 // --------------- UGC Profile ---------------
 export type UGCProfile = CamelCasedPropertiesDeep<UGCProfileRaw>;
 export type PublishSource = CamelCasedPropertiesDeep<PublishSourceRaw>;
-export type UpdatePublishSourcesPref =
-  CamelCasedPropertiesDeep<UpdatePublishSourcesPrefRaw>;
 export type UpdateUgcProfilePayload =
   CamelCasedPropertiesDeep<UpdateUgcProfilePayloadRaw>;
