@@ -44,7 +44,7 @@ import {
   endConnection,
 } from 'react-native-iap';
 
-import { BottomSheetProvider } from '@components';
+import { BottomSheet, BottomSheetProvider, BottomSheetRef } from '@components';
 import * as RNUxcam from 'react-native-ux-cam';
 import InstallerPackageName from 'react-native-installer-package-name';
 import navigatorOptions from '../navigatorOptions';
@@ -69,6 +69,7 @@ import {
   useFetchAvailableItems,
   useSendSnapchatEventMutation,
   useSendFacebookEventMutation,
+  useForceUpdateQuery,
 } from '@hooks';
 import {
   AnalyticsManager,
@@ -115,6 +116,7 @@ import { AlbumPickerScreen, MediaPicker } from '../Common';
 import {
   ChatroomCreatedModal,
   ExternalModal,
+  ForceUpdateIntervention,
   ResetCompleteIntervention,
 } from './interventions';
 import { getChatroomFromDB } from '@hooks/chatData/useChatListQuery/utils/dbUtils';
@@ -592,7 +594,22 @@ const PostOnboardingFlow = () => {
       primitiveStorage.delete(MetaInfoStorageKeys.YayBackgroundTimestamp);
     }
   }, [client, config?.appKilledAfterYay]);
+  const { data: forceUpdate } = useForceUpdateQuery();
 
+  const forceUpdateRef = useRef<BottomSheetRef>(null);
+
+  useEffect(() => {
+    if (forceUpdate && forceUpdate.show) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ForceUpdate,
+        eventName: 'Appeared',
+      });
+      client.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
+        return { playVideo: false, isMuted: true };
+      });
+      forceUpdateRef.current?.present();
+    }
+  }, [forceUpdate, client]);
   useEffect(() => {
     NotificationHandler({
       onMessage: (message) => {
@@ -1564,6 +1581,18 @@ const PostOnboardingFlow = () => {
           }}
         />
       </Modal>
+      <BottomSheet
+        ref={forceUpdateRef}
+        enableDismissOnClose={false}
+        enableHandlePanningGesture={false}
+        enablePanDownToClose={false}
+        pressBehaviour="none"
+      >
+        <ForceUpdateIntervention
+          header={forceUpdate?.header ?? ''}
+          moreText={forceUpdate?.moreText ?? ''}
+        />
+      </BottomSheet>
     </BottomSheetProvider>
   );
 };
