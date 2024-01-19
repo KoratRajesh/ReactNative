@@ -69,6 +69,17 @@ const getMemeFromGallery = async ({
     multiple: true,
     maxFiles,
     minFiles: 1,
+    smartAlbums: [
+      'UserLibrary',
+      'PhotoStream',
+      'Panoramas',
+
+      'Bursts',
+      'CloudShared',
+      'Screenshots',
+      'Favorites',
+      'RecentlyAdded',
+    ],
   });
   const images = await Promise.all(
     memes.map(async (img) => {

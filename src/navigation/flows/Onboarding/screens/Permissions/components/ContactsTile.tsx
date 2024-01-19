@@ -24,7 +24,7 @@ const ContactsTile = () => {
           throw new Error('Contacts permission denied.');
         }
 
-        await ContactsManager.syncAllContacts(authToken);
+        await ContactsManager.syncContactsIfChanged(authToken);
       } else {
         await Linking.openSettings();
       }
@@ -45,7 +45,7 @@ const ContactsTile = () => {
         const status = await ContactsManager.getPermissionStatus();
         setIsEnabled(status === 'GRANTED');
         if (status === 'GRANTED' && authToken) {
-          await ContactsManager.syncAllContacts(authToken);
+          await ContactsManager.syncContactsIfChanged(authToken);
         }
       } catch (error) {
         Logger.error({ error });

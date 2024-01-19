@@ -150,6 +150,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     receivedProfileCompletionReward: data.received_profile_completion_reward,
     pauseStatus: data.pause_status,
     isResetOperationPending: data.is_reset_operation_pending,
+    showRatingCard: data.show_rating_card,
   };
 };
 

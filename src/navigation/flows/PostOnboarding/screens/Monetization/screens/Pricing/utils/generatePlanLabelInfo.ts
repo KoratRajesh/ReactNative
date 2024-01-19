@@ -2,9 +2,12 @@ import { Baseplan } from '@types';
 
 const generatePlanLabelInfo = (plan: Baseplan, isConsumable: boolean) => {
   const validityCount = getValidityCount(plan, isConsumable);
-  const label = `Get ${
-    plan.validityType !== 'LIFETIME' ? `${validityCount} ` : ''
-  }${plan.label} ${!isConsumable ? 'plan ' : ''}for ₹${plan.price}`;
+  const label =
+    plan.price === 0
+      ? `Invite friends`
+      : `Get ${plan.validityType !== 'LIFETIME' ? `${validityCount} ` : ''}${
+          plan.label
+        } ${!isConsumable ? 'plan ' : ''}for ₹${plan.price}`;
 
   return { label, validityCount };
 };

@@ -4,6 +4,9 @@ export enum StorageKeys {
   DeviceKey = 'DeviceKey',
   FCMToken = 'FCMToken',
   IsBlacklisted = 'IsBlacklisted',
+  UserId = 'UserId',
+  Contacts = 'Contacts',
+  UserProfile = 'UserProfile',
 }
 
 export enum UserInfoStorageKeys {

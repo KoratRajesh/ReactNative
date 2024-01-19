@@ -13,24 +13,30 @@ import { colors, dimensions } from '@foundation';
 import type { Props } from './types';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
-const ShareIcon = ({ color, size = dimensions[4] }: Props) => {
+const ShareIcon = ({ color, size = dimensions[4], strokeWidth }: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">
         <Show fallback={<AnimatedIconPaths />} when={!!color}>
-          <IconPaths color={color} />
+          <IconPaths color={color} strokeWidth={strokeWidth} />
         </Show>
       </Svg>
     </View>
   );
 };
 
-const IconPaths = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
+const IconPaths = ({
+  color = colors.vampireBlack,
+  strokeWidth = 1.6,
+}: {
+  color?: ColorValue;
+  strokeWidth?: number;
+}) => {
   return (
     <Path
       d="M12.908 8.823c-7.342.864-10.985 2.96-11.761 10.461-.045.432.463.682.787.394 4.146-3.686 6.303-4.926 10.974-4.501v6.261c0 .437.533.65.834.334l8.893-9.318a.484.484 0 00.004-.665l-8.893-9.536a.484.484 0 00-.838.33v6.24z"
       stroke={color}
-      strokeWidth={1.6}
+      strokeWidth={strokeWidth}
     />
   );
 };

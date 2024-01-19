@@ -164,6 +164,7 @@ export enum EventEnum {
 
   // Interventions
   ForceVerifyProfilePrompt = 'Force Verify Profile Prompt',
+  CatfishForceVerifyPrompt = 'Catfish Force Verify Prompt',
   NotificationInterventionPrompt = 'Notification Intervention Prompt',
   SchmoozedYouTooltip = 'Schmoozed You Tooltip',
   VerifyProfilePrompt = 'Verify Profile Prompt',

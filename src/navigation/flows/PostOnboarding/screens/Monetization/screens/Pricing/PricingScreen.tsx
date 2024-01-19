@@ -7,8 +7,10 @@ import { getProducts } from 'react-native-iap';
 
 import {
   BaseButton,
+  BottomSheetRef,
   ForwardIcon,
   ScreenFrame,
+  ShareIcon,
   Show,
   StyledText,
   TextButton,
@@ -36,12 +38,17 @@ import { Baseplan, SKU } from '@types';
 import { getPopularPlanIds, getUniqueSkus } from './utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PauseInfoModal } from '@navigation/flows/Common';
+import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 
 const metaMap = [
   { title: 'Schmooze Premium', textButton: '' },
   {
     title: 'Supervibes',
     textButton: '★ Premium users get 5 supervibes per week',
+  },
+  {
+    title: 'Compliments',
+    textButton: '★ Premium users get 5 compliments per week',
   },
   {
     title: 'Compliments',
@@ -64,6 +71,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
   const carouselRef = useRef<ICarouselInstance>(null);
+  const inviteBottomSheetRef = useRef<BottomSheetRef>(null);
   const isDataTransformed = useRef(false);
 
   const { data } = useFetchProducts({});
@@ -196,16 +204,32 @@ const PricingScreen = ({ navigation, route }: Props) => {
   };
 
   const orderedList = useMemo(() => {
-    return data
-      ? [
-          data['SUBSCRIPTION'].sort(
-            (a, b) => a.baseplans[0].price - b.baseplans[0].price
-          ),
-          data['SUPERLIKE'],
-          data['COMPLIMENT'],
-          data['TWO_X_MEMES'],
-        ]
-      : [];
+    if (!data) return [];
+    const list = [
+      data.data['SUBSCRIPTION'].sort(
+        (a, b) => a.baseplans[0].price - b.baseplans[0].price
+      ),
+      data.data['SUPERLIKE'],
+      data.data['COMPLIMENT'],
+      data.data['TWO_X_MEMES'],
+    ];
+    let insertIndex = -1;
+    const freePremiumData = data.freePremiumData;
+    let insertData = {} as typeof data.data['COMPLIMENT'];
+    if (freePremiumData['COMPLIMENT']) {
+      insertIndex = 3;
+      insertData = freePremiumData['COMPLIMENT'];
+    } else if (freePremiumData['SUPERLIKE']) {
+      insertIndex = 2;
+      insertData = freePremiumData['SUPERLIKE'];
+    } else if (freePremiumData['TWO_X_MEMES']) {
+      insertIndex = 4;
+      insertData = freePremiumData['TWO_X_MEMES'];
+    }
+    if (insertIndex !== -1) {
+      list.splice(insertIndex, 0, insertData);
+    }
+    return list;
   }, [data]);
 
   const initialIndex = useMemo(
@@ -226,6 +250,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     const { popularPlanIds } = getPopularPlanIds(orderedList);
+
     if (!isDataTransformed.current) {
       setSelectedPlans(popularPlanIds);
       isDataTransformed.current = true;
@@ -234,7 +259,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     if (data) {
-      const uniqueSkus = getUniqueSkus(data);
+      const uniqueSkus = getUniqueSkus(data.data);
       getProducts({ skus: uniqueSkus.consumable });
     }
   }, [data]);
@@ -277,6 +302,14 @@ const PricingScreen = ({ navigation, route }: Props) => {
       selectedPlans[index].label
     );
     const { sku, id } = selectedPlans[index];
+
+    console.log(id, sku.availableOn === 'FREE_PREMIUM');
+
+    if (sku.availableOn === 'FREE_PREMIUM') {
+      inviteBottomSheetRef.current?.present();
+      return;
+    }
+
     logPurchaseScreenEvents('Buy Button', {
       groupType: selectedPlans[index].sku.groupType,
       validityCount,
@@ -311,7 +344,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const buttonLabel = selectedPlans[index]?.isDisabled
     ? 'Your plan is currently active'
     : selectedPlans[index]?.label ?? '';
-
+  console.log('index is', index);
   return (
     <ScreenFrame
       colors={[colors.white, colors.white]}
@@ -401,6 +434,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
           isLoading={loading}
           label={buttonLabel ?? ''}
           variant="white"
+          icon={
+            selectedPlans[index] ? (
+              selectedPlans[index].sku.availableOn === 'FREE_PREMIUM' ? (
+                <ShareIcon color={colors.white} strokeWidth={3} />
+              ) : null
+            ) : null
+          }
           isDisabled={
             loading || selectedPlans[index]
               ? selectedPlans[index].isDisabled
@@ -497,6 +537,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
           }}
         />
       </Modal>
+      <InviteConnectionsBottomSheet
+        ref={inviteBottomSheetRef}
+        showRewardCard
+        onDismiss={() => {
+          console.log('');
+        }}
+      />
     </ScreenFrame>
   );
 };

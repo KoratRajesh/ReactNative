@@ -103,6 +103,7 @@ interface UserProfile extends BaseProfile {
   userLoginMethod: string;
   pauseStatus: boolean;
   isResetOperationPending: boolean;
+  showRatingCard: boolean;
 }
 
 export type { MatchProfile, UserProfile };

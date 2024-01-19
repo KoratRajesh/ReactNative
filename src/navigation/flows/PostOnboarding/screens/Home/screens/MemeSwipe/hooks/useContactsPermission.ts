@@ -21,7 +21,7 @@ const useContactsPermission = () => {
         const status = await ContactsManager.getPermissionStatus();
         setPermissionStatus(status);
         if (status === 'GRANTED' && authToken) {
-          await ContactsManager.syncAllContacts(authToken);
+          await ContactsManager.syncContactsIfChanged(authToken);
         }
       } catch (error) {
         Logger.error({ error });
@@ -45,7 +45,7 @@ const useContactsPermission = () => {
         throw new Error('Contacts permission denied.');
       }
 
-      await ContactsManager.syncAllContacts(authToken);
+      await ContactsManager.syncContactsIfChanged(authToken);
     } else {
       await Linking.openSettings();
     }

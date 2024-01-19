@@ -8,7 +8,7 @@ export interface ProductsRaw {
 
 export interface StoreRaw {
   consumable: SKURaw[];
-  subscription?: SKURaw[];
+  subscription: SKURaw[];
 }
 
 export interface SKURaw {
@@ -17,6 +17,9 @@ export interface SKURaw {
   available_on: string;
   group_type: 'COMPLIMENT' | 'SUPERLIKE' | 'TWO_X_MEMES' | 'SUBSCRIPTION';
   baseplans: BaseplanRaw[];
+  card_meta?: {
+    text: string;
+  };
 }
 
 export interface BaseplanRaw {

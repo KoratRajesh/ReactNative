@@ -6,7 +6,6 @@ import {
   EarlyUserCard,
   MonetizationCard,
   PremiumCard,
-  ReferralBottomSheet,
   InstagramExploreCard,
   AppRatingCard,
   FooterCard,
@@ -25,6 +24,7 @@ import * as Haptics from 'expo-haptics';
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 import {
+  InviteConnectionsBottomSheet,
   MemeOfficerCard,
   PaymentInvoiceModal,
   ReferralCard,
@@ -143,7 +143,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   ) => {
     setType(groupType);
     setInvoiceTitle(label);
-    console.log('popopopopopopopopopopop');
     setIsInvoiceModalVisible(true);
   };
   const navigateToPricing = (
@@ -304,9 +303,16 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             onSuccess={onSuccess}
           />
         </BottomSheet>
-        <BottomSheet ref={referralSheetRef} paddingBottom={0}>
+        {/* <BottomSheet ref={referralSheetRef} paddingBottom={0}>
           <ReferralBottomSheet />
-        </BottomSheet>
+        </BottomSheet> */}
+        <InviteConnectionsBottomSheet
+          ref={referralSheetRef}
+          showRewardCard
+          onDismiss={() => {
+            console.log('');
+          }}
+        />
         {comingSoonModalVisible ? (
           <View
             style={{

@@ -1,46 +1,37 @@
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { BaseButton, PlusIcon, StyledText } from '@components';
+import { BaseButton, BottomSheetRef, PlusIcon, StyledText } from '@components';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
-import appsFlyer from 'react-native-appsflyer';
-import Constants from 'expo-constants';
-import Share, { ShareOptions } from 'react-native-share';
-import { useFetchReferralCard, useUserDetailsQuery } from '@hooks';
 
-import { Logger } from '@utils';
-import { AppsFlyerCampaignEnum } from '@managers';
+import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import { useRef } from 'react';
 
-const appsFlyerOptions: Record<string, string> =
-  Constants.expoConfig?.extra?.appsFlyerOptions;
 const InviteFriendsCard = () => {
-  const { data } = useUserDetailsQuery();
-  const { data: shareMessage } = useFetchReferralCard({
-    select: (data) => data.shareMessage,
-  });
-
+  const referralSheetRef = useRef<BottomSheetRef>(null);
   const onPressInviteFriends = () => {
-    appsFlyer.generateInviteLink(
-      {
-        brandDomain: appsFlyerOptions.brandDomain,
-        channel: '',
-        campaign: AppsFlyerCampaignEnum.BffInvite,
-        customerID: data ? data.userId.toString() : '0000',
-      },
-      async (link: string) => {
-        const options: ShareOptions = {
-          url: link,
-          message: shareMessage,
-        };
-        await Share.open(options);
-      },
-      async (err) => {
-        Logger.error({
-          error: new Error('Failed to share invite link', { cause: err }),
-        });
-      }
-    );
+    // appsFlyer.generateInviteLink(
+    //   {
+    //     brandDomain: appsFlyerOptions.brandDomain,
+    //     channel: '',
+    //     campaign: AppsFlyerCampaignEnum.BffInvite,
+    //     customerID: data ? data.userId.toString() : '0000',
+    //   },
+    //   async (link: string) => {
+    //     const options: ShareOptions = {
+    //       url: link,
+    //       message: shareMessage,
+    //     };
+    //     await Share.open(options);
+    //   },
+    //   async (err) => {
+    //     Logger.error({
+    //       error: new Error('Failed to share invite link', { cause: err }),
+    //     });
+    //   }
+    // );
+    referralSheetRef.current?.present();
   };
   return (
     <View style={styles.wrapper}>
@@ -70,6 +61,13 @@ const InviteFriendsCard = () => {
           onPress={onPressInviteFriends}
         />
       </View>
+      <InviteConnectionsBottomSheet
+        ref={referralSheetRef}
+        showRewardCard={false}
+        onDismiss={() => {
+          console.log('');
+        }}
+      />
     </View>
   );
 };

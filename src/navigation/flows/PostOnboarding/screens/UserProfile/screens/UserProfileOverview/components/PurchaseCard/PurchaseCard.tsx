@@ -55,7 +55,7 @@ const PurchaseCard = () => {
   const navigateToPricing = (groupType) => {
     navigation.navigate('Monetization', {
       screen: 'Pricing',
-      params: { groupType, isSwipeable: false },
+      params: { groupType, isSwipeable: true },
     });
 
     // AnalyticsManager.logEvent({

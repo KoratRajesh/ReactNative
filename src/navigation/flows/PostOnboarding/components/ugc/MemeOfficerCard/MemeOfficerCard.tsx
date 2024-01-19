@@ -7,6 +7,7 @@ import {
   Show,
   StyledText,
   UploadIcon,
+  UptrendIcon,
 } from '@components';
 import FeaturedTitle from '../FeaturedTitle';
 
@@ -94,17 +95,20 @@ const MemeOfficerCard = ({
     >
       <View style={styles.innerWrapper}>
         <Show
-          when={user.totalMemes > 0 || user.type === 'UGC_FEATURED_CREATOR'}
+          when={
+            user.state !== 'NO_UGC_MEME_UPLOADED' ||
+            user.type === 'UGC_FEATURED_CREATOR'
+          }
         >
           <FeaturedTitle
-            hasUploaded={user.totalMemes > 0}
+            hasUploaded={user.state != 'NO_UGC_MEME_UPLOADED'}
             navigateToMemeProfile={navigateToMemeProfile}
             showButton={showButton}
             type={user.type}
           />
         </Show>
         <Show
-          when={user.totalMemes > 0}
+          when={user.state != 'NO_UGC_MEME_UPLOADED'}
           fallback={
             <View
               style={{
@@ -189,6 +193,21 @@ const MemeOfficerCard = ({
           navigateToCreateHandle={onCreateHandle}
           onPressUpload={onPressUpload}
         />
+      </Show>
+      <Show when={user.state != 'NO_UGC_MEME_UPLOADED'}>
+        <View
+          style={{
+            flexDirection: 'row',
+            flex: 1,
+            alignItems: 'center',
+            alignContent: 'center',
+          }}
+        >
+          <UptrendIcon color={colors.steelBlue} size={16} />
+          <StyledText variant="b2-m">
+            {user.engagementMetrics.usersReached} users reached
+          </StyledText>
+        </View>
       </Show>
     </Pressable>
   );

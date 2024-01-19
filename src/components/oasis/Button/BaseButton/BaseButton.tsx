@@ -36,7 +36,14 @@ const BaseButton = ({
 
   const shadow = innerShadows[size === 'lg' ? 'md' : 'sm'];
 
-  const textVariant = size === 'sm' ? 'b1-m' : size === 'xs' ? 'c1-m' : 'h4';
+  const textVariant =
+    variant === 'outlined'
+      ? 'b2-m'
+      : size === 'sm'
+      ? 'b1-m'
+      : size === 'xs'
+      ? 'b2-m'
+      : 'h4';
   const colors = colorSchemes[variant];
 
   const contentWrapperStyle = useAnimatedStyle(() => {
@@ -98,7 +105,12 @@ const BaseButton = ({
             styles.row,
             contentWrapperStyle,
             {
-              paddingHorizontal: size == 'sm' ? 12 : 20,
+              paddingHorizontal:
+                variant === 'outlined'
+                  ? 12
+                  : size == 'sm' || size === 'xs'
+                  ? 12
+                  : 20,
               flexDirection: iconPosition === 'left' ? 'row' : 'row-reverse',
             },
           ]}

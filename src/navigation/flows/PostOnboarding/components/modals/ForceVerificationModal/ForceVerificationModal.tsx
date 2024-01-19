@@ -1,4 +1,4 @@
-import { BaseButton, ScreenFrame, StyledText } from '@components';
+import { BaseButton, ScreenFrame, Show, StyledText } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import { ProfileProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components/Avatar';
@@ -14,7 +14,11 @@ const ForceVerificationModal = ({
   const { data } = useUserDetailsQuery();
 
   const onButtonPress = () => {
-    navigateToVerification();
+    if (data?.verificationState === 'REJECTED__FACE_NOT_MATCH') {
+      navigateToProfileEdit();
+    } else {
+      navigateToVerification();
+    }
   };
 
   const onPressEdit = () => {
@@ -117,8 +121,40 @@ const ForceVerificationModal = ({
               width: '100%',
             }}
           >
-            <BaseButton label="Verify me" onPress={onButtonPress} />
+            <BaseButton
+              isDisabled={[
+                'UNDER_REVIEW__POSE_NOT_MATCH',
+                'UNDER_REVIEW__FACE_NOT_MATCH',
+                'UNDER_REVIEW',
+              ].includes(data?.verificationState ?? '')}
+              label={
+                [
+                  'UNDER_REVIEW__POSE_NOT_MATCH',
+                  'UNDER_REVIEW__FACE_NOT_MATCH',
+                  'UNDER_REVIEW',
+                ].includes(data?.verificationState ?? '')
+                  ? 'Verification under review'
+                  : 'Verify me'
+              }
+              onPress={onButtonPress}
+            />
           </View>
+          <Show
+            when={[
+              'UNDER_REVIEW__POSE_NOT_MATCH',
+              'UNDER_REVIEW__FACE_NOT_MATCH',
+              'UNDER_REVIEW',
+            ].includes(data?.verificationState ?? '')}
+          >
+            <StyledText
+              variant="c1-m"
+              style={{
+                color: colors.onyx,
+              }}
+            >
+              We will notify once after verification
+            </StyledText>
+          </Show>
         </View>
       </View>
     </ScreenFrame>

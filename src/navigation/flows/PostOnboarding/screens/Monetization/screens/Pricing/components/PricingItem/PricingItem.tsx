@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Show, StyledText } from '@components';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import PriceTile from '../PriceTile';
 import PremiumCard from '../PremiumCard';
@@ -11,6 +11,8 @@ import styles from './styles';
 import type { Props } from './types';
 import { ScrollView } from 'react-native-gesture-handler';
 import ConsumableCard from '../ConsumableCard';
+import { View } from 'react-native';
+import FastImage from 'react-native-fast-image';
 
 const selectionText = {
   SUBSCRIPTION: 'Select a subscription',
@@ -25,6 +27,9 @@ const PricingItem = ({
   selectedState,
 }: Props) => {
   const baseplans = sku.flatMap((item) => item.baseplans);
+
+  const isFree =
+    sku.filter((item) => item.availableOn === 'FREE_PREMIUM').length > 0;
 
   const type = sku[0].type;
   const groupType = sku[0].groupType;
@@ -69,7 +74,7 @@ const PricingItem = ({
         }}
       >
         <Show
-          fallback={<ConsumableCard groupType={groupType} />}
+          fallback={<ConsumableCard groupType={groupType} isFree={isFree} />}
           when={groupType === 'SUBSCRIPTION'}
         >
           <PremiumCard />
@@ -82,6 +87,27 @@ const PricingItem = ({
       >
         <StyledText variant="h4">{selectionText[groupType]}</StyledText>
         {renderedPlans}
+        {baseplans.filter((item) => item.price === 0).length > 0 ? (
+          <View style={styles.inviteWrapper}>
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/common/referFriends.webp')}
+              style={{
+                height: 60,
+                width: 80,
+              }}
+            />
+            <StyledText
+              variant="b1-m"
+              style={{
+                textAlign: 'center',
+                color: colors.onyxBlue,
+              }}
+            >
+              {sku[0].cardMeta?.text}
+            </StyledText>
+          </View>
+        ) : null}
       </ScrollView>
     </>
   );
