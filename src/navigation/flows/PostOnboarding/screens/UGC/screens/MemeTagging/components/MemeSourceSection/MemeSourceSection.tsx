@@ -13,8 +13,11 @@ import {
 import { PublishSourceSeed } from '@api/v3/ugc/types';
 import { QueryKeyGenerator } from '@utils';
 import { queryClient } from '@providers';
+import { useNavigation } from '@react-navigation/native';
+import { MemeTaggingNavigationProp } from '../../types';
 
 const MemeSourceSection = () => {
+  const navigation = useNavigation<MemeTaggingNavigationProp>();
   const { data: publishSources } = useFetchAllUgcTags({
     select: (data) => data.publishSources,
   });
@@ -55,6 +58,9 @@ const MemeSourceSection = () => {
     },
     [currentMeme]
   );
+  const navigateToFtue = () => {
+    navigation.navigate('UgcFTUE');
+  };
   const seeds = useMemo(() => {
     if (!publishSources) return [];
     return publishSources.seeds;
@@ -83,7 +89,7 @@ const MemeSourceSection = () => {
       <View style={styles.headerWrapper}>
         <StyledText variant="h4">{publishSources?.header}</StyledText>
         <Show when={!!publishSources?.headerIconUrl}>
-          <Pressable onPress={() => console.log('on press icon')}>
+          <Pressable onPress={navigateToFtue}>
             <FastImage
               source={{ uri: publishSources?.headerIconUrl ?? '' }}
               style={styles.questionCircle}

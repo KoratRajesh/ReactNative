@@ -17,5 +17,6 @@ export type UGCScreenStackParamList = {
   MemeTagging: { images: LocalImageData[] };
   Moderation: undefined;
   UgcGuidelines: undefined;
+  UgcFTUE: undefined;
   UgcMemePreview: { index: number };
 };

@@ -84,24 +84,6 @@ const FueWrapper = ({ assets, screen, isLoading, onSubmit }: Props) => {
 
   return (
     <>
-      {/* <View style={wrapStyles}>
-        <Show
-          when={screen === 'match'}
-          fallback={
-            <OutlinedText style={styles.welcomeText} variant="h2-pro">
-              How Schmooze works ?
-            </OutlinedText>
-          }
-        >
-          <View style={styles.header}>
-            <TopNavIconButton
-              icon={<CrossIcon size={dimensions[5]} />}
-              onPress={() => onSubmitFtue('cross')}
-            />
-            <OutlinedText variant="h2-pro">Match guide</OutlinedText>
-          </View>
-        </Show>
-      </View> */}
       <View style={{ flex: 1 }}>
         <FlatList
           ref={flatlistRef}
