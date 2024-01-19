@@ -50,7 +50,6 @@ import Toast from 'react-native-toast-message';
 import type { Props } from './types';
 import type { InitData, MemeSwipeableItem } from '@types';
 import {
-  ForceVerificationModal,
   // ForceVerificationModal,
   MemeOfficerCard,
 } from '@navigation/flows/PostOnboarding/components';
@@ -317,14 +316,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     }
   }, [forceUpdate, queryClient]);
 
-  useEffect(() => {
-    if (user?.shouldForceVerify) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.ForceVerifyProfilePrompt,
-        eventName: 'Appeared',
-      });
-    }
-  }, [user?.shouldForceVerify]);
   const { data: ugcUser } = useFetchMemeOfficerData({
     select: (data) => data.ugcUser,
   });
@@ -574,29 +565,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
           moreText={forceUpdate?.moreText ?? ''}
         />
       </BottomSheet>
-      <Modal
-        transparent
-        animationType="fade"
-        visible={
-          user?.shouldForceVerify && user.verificationState !== 'VERIFIED'
-            ? isFocused
-            : false
-        }
-      >
-        <ForceVerificationModal
-          navigateToProfileEdit={() => {
-            navigation.navigate('UserProfile', {
-              screen: 'UserProfileEdit',
-              params: {},
-            });
-          }}
-          navigateToVerification={() => {
-            navigation.navigate('ProfileVerification', {
-              screen: 'PoseVerificationInstructions',
-            });
-          }}
-        />
-      </Modal>
+
       <Modal transparent animationType="fade" visible={isModalOpen}>
         <RejectedVerificationModal
           onClickEdit={() => {
