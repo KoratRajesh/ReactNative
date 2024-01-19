@@ -79,7 +79,7 @@ const QueryKeyGenerator = {
   // UGC
   UgcTags: () => ['ugc', 'tags'],
   AllUgcTags: () => ['ugc', 'tags', 'all'],
-  UgcMemeOfficer: () => ['ugc', 'meme officer'],
+  UgcProfile: () => ['ugc', 'profile'],
   UgcTagsSearch: (searchTerm: string) => [
     'ugc',
     'searchTags',

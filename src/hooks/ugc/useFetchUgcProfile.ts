@@ -25,8 +25,8 @@ const useFetchUgcProfile = <T = ApiReturnType>({
 }: Options<T>) => {
   const authToken = useAuth((auth) => auth.token);
 
-  const ugcMemeOfficerQuery = useQuery({
-    queryKey: QueryKeyGenerator.UgcMemeOfficer(),
+  const fetchUgcProfileQuery = useQuery({
+    queryKey: QueryKeyGenerator.UgcProfile(),
     queryFn: async () => {
       if (!authToken) {
         throw new Error('User not authenticated!');
@@ -48,13 +48,13 @@ const useFetchUgcProfile = <T = ApiReturnType>({
       }
 
       Logger.error({
-        error: new Error('Failed to fetch meme officer card', { cause: error }),
+        error: new Error('Failed to fetch ugc profile', { cause: error }),
       });
     },
     ...options,
   });
 
-  return ugcMemeOfficerQuery;
+  return fetchUgcProfileQuery;
 };
 
 export default useFetchUgcProfile;

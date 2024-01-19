@@ -14,7 +14,7 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
-  useFetchMemeOfficerData,
+  useFetchUgcProfile,
   useFetchUgcMemes,
   useRefreshByUser,
   useUploadMemesFromGallery,
@@ -45,7 +45,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const editHandleRef = useRef<BottomSheetRef>(null);
   const { getMemeFromGallery } = useUploadMemesFromGallery();
 
-  const { data, refetch: refetchOfficerData } = useFetchMemeOfficerData({});
+  const { data, refetch: refetchOfficerData } = useFetchUgcProfile({});
   const {
     fetchNextPage,
     hasNextPage,
@@ -199,7 +199,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
         badgeUrl={data.ugcUser.badgeUrl}
         parent="user profile"
         rightSwipes={data.ugcUser.engagementMetrics.rightSwipes}
-        totalMemes={data.ugcUser.totalMemes}
+        totalMemes={data.ugcUser.liveMemes}
         type={data.ugcUser.type}
       />
       <CreatorInfo

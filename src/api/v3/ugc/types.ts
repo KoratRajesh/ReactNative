@@ -83,11 +83,21 @@ export type GetUGCProfileAPIPayload = {
   abortSignal?: AbortSignal;
 };
 
+export type UpdateUGCProfileAPIPayload = {
+  authToken: string;
+  abortSignal?: AbortSignal;
+  payload: UpdateUgcProfilePayload;
+};
+
 export type GetUGCProfileAPIResponse = {
   success: boolean;
   data: {
     ugc_user: UGCProfileRaw;
   };
+};
+
+export type UpdateUGCProfileAPIResponse = {
+  success: boolean;
 };
 
 export type UGCProfileRaw = {
@@ -116,6 +126,14 @@ export type ProfilePublishSourceRaw = {
   label: string;
   is_selected: boolean;
 };
+export interface UpdatePublishSourcesPrefRaw {
+  id: number;
+  is_selected: boolean;
+}
+
+export type UpdateUgcProfilePayloadRaw = {
+  publish_sources_pref: UpdatePublishSourcesPrefRaw[];
+};
 
 // --------------- UGC Tags ---------------
 export type UgcTags = CamelCasedPropertiesDeep<UgcTagsRaw>;
@@ -124,7 +142,12 @@ export type CategorySeed = CamelCasedPropertiesDeep<CategorySeedRaw>;
 export type Group = CamelCasedPropertiesDeep<GroupRaw>;
 export type CommonTags = CamelCasedPropertiesDeep<CommonTagsRaw>;
 export type CommonSeed = CamelCasedPropertiesDeep<CommonSeedRaw>;
+export type PublishSourceSeed = CamelCasedPropertiesDeep<PublishSourceSeedRaw>;
 
 // --------------- UGC Profile ---------------
 export type UGCProfile = CamelCasedPropertiesDeep<UGCProfileRaw>;
 export type PublishSource = CamelCasedPropertiesDeep<PublishSourceRaw>;
+export type UpdatePublishSourcesPref =
+  CamelCasedPropertiesDeep<UpdatePublishSourcesPrefRaw>;
+export type UpdateUgcProfilePayload =
+  CamelCasedPropertiesDeep<UpdateUgcProfilePayloadRaw>;

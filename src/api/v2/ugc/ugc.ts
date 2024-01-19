@@ -71,7 +71,7 @@ export const searchTags = async ({
  * @description
  * Used to publish memes for ugc.
  *
- * @endpoint `/v2/ugc/memes/tags/upload`
+ * @endpoint `/v2/ugc/memes/upload`
  *
  * @param {string} data.authToken - Auth token provided at the time of signing in.
  */
