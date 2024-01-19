@@ -3,11 +3,12 @@ type GroupTypes = 'COMPLIMENT' | 'SUPERLIKE' | 'TWO_X_MEMES' | 'SUBSCRIPTION';
 export interface ProductsRaw {
   google_playstore: StoreRaw;
   apple_appstore: StoreRaw;
+  free_premium: StoreRaw;
 }
 
 export interface StoreRaw {
   consumable: SKURaw[];
-  subscription: SKURaw[];
+  subscription?: SKURaw[];
 }
 
 export interface SKURaw {

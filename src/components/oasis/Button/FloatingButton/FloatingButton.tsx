@@ -22,6 +22,7 @@ const FloatingButton = ({
   colorScheme = 'green',
   variant = 'default',
   colorVariant = 'solid',
+  hasShadow = true,
   ...props
 }: Props) => {
   const buttonColors = colorSchemes[colorScheme];
@@ -51,23 +52,32 @@ const FloatingButton = ({
       onPressOut={extrudeButton}
       {...props}
     >
-      <AnimatedShadowView
-        backgroundColor={animatedBackgroundColor}
-        borderColor={borderColor}
-        borderRadius={borderRadii['sm']}
-        shadowOffset={animatedShadowOffset}
-        style={{
-          ...styles.wrapper,
-          ...(variant === 'default' ? styles.defaultWrapper : null),
-        }}
-      >
+      {!hasShadow ? (
         <Animated.View style={[styles.innerWrapper, contentWrapperStyle]}>
           {icon}
           <Show when={!!label}>
             <StyledText variant="h4">{label}</StyledText>
           </Show>
         </Animated.View>
-      </AnimatedShadowView>
+      ) : (
+        <AnimatedShadowView
+          backgroundColor={animatedBackgroundColor}
+          borderColor={borderColor}
+          borderRadius={borderRadii['sm']}
+          shadowOffset={animatedShadowOffset}
+          style={{
+            ...styles.wrapper,
+            ...(variant === 'default' ? styles.defaultWrapper : null),
+          }}
+        >
+          <Animated.View style={[styles.innerWrapper, contentWrapperStyle]}>
+            {icon}
+            <Show when={!!label}>
+              <StyledText variant="h4">{label}</StyledText>
+            </Show>
+          </Animated.View>
+        </AnimatedShadowView>
+      )}
     </Pressable>
   );
 };

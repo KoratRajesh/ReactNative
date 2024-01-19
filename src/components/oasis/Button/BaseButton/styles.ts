@@ -22,7 +22,8 @@ const styles = StyleSheet.create({
     zIndex: Platform.select({ web: 1 }),
   },
   smWrapper: {
-    alignSelf: 'flex-start',
+    // alignSelf: 'flex-start',
+    alignSelf: 'stretch',
     borderRadius: dimensions[5],
     height: dimensions[9],
   },

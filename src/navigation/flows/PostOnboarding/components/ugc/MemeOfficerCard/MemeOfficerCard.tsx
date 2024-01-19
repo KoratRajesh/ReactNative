@@ -1,6 +1,13 @@
 import { Pressable, View } from 'react-native';
 import { styles } from './styles';
-import { BaseButton, Show, StyledText, UploadIcon } from '@components';
+import {
+  BaseButton,
+  FloatingButton,
+  PlusIcon,
+  Show,
+  StyledText,
+  UploadIcon,
+} from '@components';
 import FeaturedTitle from '../FeaturedTitle';
 
 import type {
@@ -17,6 +24,7 @@ import { CreatorInfo } from '@navigation/flows/PostOnboarding/screens/UGC/compon
 import { useFetchInitData } from '@hooks';
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/types';
+import FastImage from 'react-native-fast-image';
 const MemeOfficerCard = ({
   user,
   navigateToCreateHandle,
@@ -85,18 +93,88 @@ const MemeOfficerCard = ({
       onPress={onPressCard}
     >
       <View style={styles.innerWrapper}>
-        <FeaturedTitle
-          navigateToMemeProfile={navigateToMemeProfile}
-          showButton={showButton}
-          type={user.type}
-        />
-        <EngagementCard
-          badgeUrl={user.badgeUrl}
-          parent={parent}
-          rightSwipes={user.engagementMetrics.rightSwipes}
-          totalMemes={user.totalMemes}
-          type={user.type}
-        />
+        <Show
+          when={user.totalMemes > 0 || user.type === 'UGC_FEATURED_CREATOR'}
+        >
+          <FeaturedTitle
+            hasUploaded={user.totalMemes > 0}
+            navigateToMemeProfile={navigateToMemeProfile}
+            showButton={showButton}
+            type={user.type}
+          />
+        </Show>
+        <Show
+          when={user.totalMemes > 0}
+          fallback={
+            <View
+              style={{
+                flexDirection: 'row',
+                flex: 1,
+                gap: 8,
+                alignContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              <FastImage
+                resizeMode="contain"
+                source={{
+                  uri: user.badgeUrl,
+                }}
+                style={{
+                  height: 60,
+                  width: 72,
+                }}
+              />
+              <View
+                style={{
+                  flex: 1,
+                  gap: 4,
+                }}
+              >
+                <Show when={user.type === 'UGC_NORMAL_CREATOR'}>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                    }}
+                  >
+                    <StyledText
+                      variant="h4"
+                      style={{
+                        color: colors.vampireBlack,
+                      }}
+                    >
+                      Are you a meme lord?
+                    </StyledText>
+                    <FloatingButton
+                      colorScheme="blue"
+                      colorVariant="gradient"
+                      hasShadow={false}
+                      icon={<PlusIcon color={colors.white} />}
+                    />
+                  </View>
+                </Show>
+                <StyledText
+                  variant="b2-m"
+                  style={{
+                    color: colors.onyxBlue,
+                  }}
+                >
+                  {user.type === 'UGC_FEATURED_CREATOR'
+                    ? `Welcome to Schmooze’s creator program! Get started with your own exclusive creator handle :)`
+                    : `Upload the funniest memes and show off your sense of humor!`}
+                </StyledText>
+              </View>
+            </View>
+          }
+        >
+          <EngagementCard
+            badgeUrl={user.badgeUrl}
+            parent={parent}
+            rightSwipes={user.engagementMetrics.rightSwipes}
+            totalMemes={user.totalMemes}
+            type={user.type}
+          />
+        </Show>
         <Show when={!!user.handleName}>
           <CreatorInfo
             handleName={user.handleName}
@@ -104,33 +182,13 @@ const MemeOfficerCard = ({
             usersReached={user.engagementMetrics.usersReached}
           />
         </Show>
-        <Show when={!showButton}>
-          <Show
-            when={user.type === 'UGC_FEATURED_CREATOR'}
-            fallback={
-              <StyledText style={styles.metaText} variant="b1-m">
-                Upload the funniest memes every day into our Memeverse
-              </StyledText>
-            }
-          >
-            <StyledText style={styles.metaText} variant="b1-m">
-              Welcome to Schmooze’s creator program! Get started with your own
-              exclusive creator handle :{`)`}
-            </StyledText>
-          </Show>
-        </Show>
       </View>
-      <Show
-        when={user.type === 'UGC_NORMAL_CREATOR'}
-        fallback={
-          <FeaturedCreatorFlow
-            hasHandle={!user.handleName}
-            navigateToCreateHandle={onCreateHandle}
-            onPressUpload={onPressUpload}
-          />
-        }
-      >
-        <UploadMemesButton onPressUpload={onPressUpload} />
+      <Show when={user.type === 'UGC_FEATURED_CREATOR'}>
+        <FeaturedCreatorFlow
+          hasHandle={!user.handleName}
+          navigateToCreateHandle={onCreateHandle}
+          onPressUpload={onPressUpload}
+        />
       </Show>
     </Pressable>
   );
@@ -155,12 +213,11 @@ const CreateHandleButton = ({
   navigateToCreateHandle,
 }: CreateHandleButtonProps) => {
   return (
-    <View>
-      <BaseButton
-        label="Create a Meme Handle"
-        onPress={navigateToCreateHandle}
-      />
-    </View>
+    <BaseButton
+      label="Create your Handle"
+      size="sm"
+      onPress={navigateToCreateHandle}
+    />
   );
 };
 

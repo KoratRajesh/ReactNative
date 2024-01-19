@@ -11,4 +11,5 @@ export interface Props extends AccessibilityProps {
   variant?: 'default' | 'extended';
   onPress?: () => void;
   colorVariant?: 'solid' | 'gradient';
+  hasShadow?: boolean;
 }
