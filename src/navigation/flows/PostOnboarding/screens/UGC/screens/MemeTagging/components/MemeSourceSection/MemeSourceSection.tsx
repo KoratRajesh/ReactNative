@@ -76,6 +76,8 @@ const MemeSourceSection = () => {
     return (
       <View key={tag.id}>
         <Chip
+          icon={<FastImage source={{ uri: tag.iconUrl }} style={styles.icon} />}
+          iconPosition="left"
           isSelected={isSelected ?? false}
           label={tag.name}
           onPress={() => onPressSeed(tag)}
