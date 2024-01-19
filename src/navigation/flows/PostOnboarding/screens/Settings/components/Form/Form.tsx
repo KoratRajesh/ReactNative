@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Divider, StyledText } from '@components';
+import { Divider, Show, StyledText } from '@components';
 
 import GenderList from '../GenderList';
 import DistanceRange from '../DistanceRange';
@@ -9,8 +9,10 @@ import styles from './styles';
 
 import AgeRange from '../AgeRange';
 import PauseCard from '../PauseCard';
+import { useFetchInitData } from '@hooks';
 
 const Form = () => {
+  const { data } = useFetchInitData();
   return (
     <View style={styles.wrapper}>
       <PauseCard />
@@ -23,9 +25,12 @@ const Form = () => {
       </View>
       <Divider />
       <AgeRange />
-
-      <Divider />
-      <DistanceRange />
+      <Show when={data?.showDistanceSlider ?? false}>
+        <Divider />
+      </Show>
+      <Show when={data?.showDistanceSlider ?? false}>
+        <DistanceRange />
+      </Show>
     </View>
   );
 };

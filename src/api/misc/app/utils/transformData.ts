@@ -132,6 +132,7 @@ const transformInitData = (rawData: Init_Raw) => {
     liveInCitiesMapUrl:
       rawData.live_in_cities_map_url ??
       'https://vormir.schmooze.tech/app-assets/other/launched-cities-17.png',
+    showDistanceSlider: rawData.show_distance_slider,
   };
   return transformedData;
 };

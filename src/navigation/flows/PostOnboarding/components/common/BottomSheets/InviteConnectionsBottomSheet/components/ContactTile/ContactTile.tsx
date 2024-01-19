@@ -61,7 +61,7 @@ const ContactTile = (data: {
       {
         brandDomain: appsFlyerOptions.brandDomain,
         channel: '',
-        campaign: AppsFlyerCampaignEnum.BffInvite,
+        campaign: AppsFlyerCampaignEnum.ContactConnectionsInvite,
         customerID: data ? userId?.toString() : '0000',
       },
       async (link: string) => {

@@ -52,7 +52,7 @@ import { QueryKeyGenerator } from '@utils';
 import messaging from '@react-native-firebase/messaging';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
-import { ReferredModal } from '../../components';
+import { ForceVerificationModal, ReferredModal } from '../../components';
 import { PauseModeModal } from '@navigation/flows/Common';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
@@ -94,6 +94,17 @@ const HomeScreen = ({ navigation }: Props) => {
   const { data: resetOperationPending } = useUserDetailsQuery({
     select: (data) => data.isResetOperationPending,
   });
+
+  const { data: user } = useUserDetailsQuery();
+
+  useEffect(() => {
+    if (user?.shouldForceVerify) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.CatfishForceVerifyPrompt,
+        eventName: 'Appeared',
+      });
+    }
+  }, [user?.shouldForceVerify]);
   const ratingReviewRef = useRef<BottomSheetRef>(null);
 
   const textReviewRef = useRef<BottomSheetRef>(null);
@@ -386,6 +397,29 @@ const HomeScreen = ({ navigation }: Props) => {
         <PauseModeModal
           onDismiss={() => {
             setShowPauseModal(false);
+          }}
+        />
+      </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={
+          user?.shouldForceVerify && user.verificationState !== 'VERIFIED'
+            ? isFocused
+            : false
+        }
+      >
+        <ForceVerificationModal
+          navigateToProfileEdit={() => {
+            navigation.navigate('UserProfile', {
+              screen: 'UserProfileEdit',
+              params: {},
+            });
+          }}
+          navigateToVerification={() => {
+            navigation.navigate('ProfileVerification', {
+              screen: 'PoseVerificationInstructions',
+            });
           }}
         />
       </Modal>

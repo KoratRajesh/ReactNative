@@ -24,6 +24,7 @@ export enum AppsFlyerCampaignEnum {
   ExternalMemeShare = 'external_meme_share',
   BffInvite = 'invite_friends',
   ReferToWinInvite = 'refer_to_win_invite',
+  ContactConnectionsInvite = 'invite_contact_connections',
 }
 
 export enum EventEnum {
@@ -164,6 +165,7 @@ export enum EventEnum {
 
   // Interventions
   ForceVerifyProfilePrompt = 'Force Verify Profile Prompt',
+  CatfishForceVerifyPrompt = 'Catfish Force Verify Prompt',
   NotificationInterventionPrompt = 'Notification Intervention Prompt',
   SchmoozedYouTooltip = 'Schmoozed You Tooltip',
   VerifyProfilePrompt = 'Verify Profile Prompt',

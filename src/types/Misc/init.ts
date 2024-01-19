@@ -60,6 +60,7 @@ interface Init_Raw {
   schmooze_insta_follower_count: string;
   live_in_cities_count: number;
   live_in_cities_map_url: string;
+  show_distance_slider: boolean;
 }
 interface Options {
   [key: string]: boolean;
