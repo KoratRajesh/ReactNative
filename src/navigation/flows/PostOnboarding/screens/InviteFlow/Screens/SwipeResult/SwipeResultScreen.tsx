@@ -338,7 +338,7 @@ const SwipeResultScreen = ({ navigation }: Props) => {
           {!data?.isWhitelistedRegion ? (
             <View style={styles.otherCityWrapper}>
               <FastImage
-                source={require('@gif/common/not-in-city.gif')}
+                source={require('@gif/common/what-confused.gif')}
                 style={{
                   borderRadius: borderRadii['sm'],
                   flex: 1,
