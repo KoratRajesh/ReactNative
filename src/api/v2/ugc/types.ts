@@ -1,4 +1,4 @@
-import { MemeOfficerCardRaw, Tag_Raw, UgcMemeRaw } from '@types';
+import { Tag_Raw, UgcMemeRaw } from '@types';
 
 export interface FetchTagsResponse {
   success: boolean;
@@ -60,16 +60,6 @@ export interface NewUserMeme {
 
 export interface UploadMemeResponse {
   success: boolean;
-}
-
-export interface FetchMemeOfficerCardPayload {
-  abortSignal?: AbortSignal;
-  authToken: string;
-}
-
-export interface FetchMemeOfficerCardResponse {
-  success: boolean;
-  data: MemeOfficerCardRaw;
 }
 
 export interface SearchHandleNamePayload {

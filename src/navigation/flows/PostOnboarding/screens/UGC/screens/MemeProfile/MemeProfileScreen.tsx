@@ -172,23 +172,6 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     });
 
   useEffect(handleBackPress, [navigation]);
-  // useEffect(() => {
-  //   console.log('reached');
-  //   if (flatlistViewRef.current) {
-  //     flatlistViewRef.current.measure((_, __, ___, ____, pageX, pageY) => {
-  //       if (ugcMemes.length < 1) return;
-  //       setModalProperties({
-  //         coordinates: {
-  //           x: pageX,
-  //           y: pageY,
-  //         },
-  //         showOptions: false,
-  //         visible: true,
-  //         meme: ugcMemes[0],
-  //       });
-  //     });
-  //   }
-  // }, [isFlatlistViewLoaded, ugcMemes]);
 
   if (!ugcMemes || !data) {
     return <ScreenFrame />;
