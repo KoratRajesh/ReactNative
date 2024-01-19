@@ -24,6 +24,7 @@ export enum AppsFlyerCampaignEnum {
   ExternalMemeShare = 'external_meme_share',
   BffInvite = 'invite_friends',
   ReferToWinInvite = 'refer_to_win_invite',
+  ContactConnectionsInvite = 'invite_contact_connections',
 }
 
 export enum EventEnum {
