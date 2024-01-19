@@ -14,7 +14,7 @@ import {
   TagMemeItemData,
   useFetchAllUgcTags,
   useMemeTaggingData,
-  useFetchMemeOfficerData,
+  useFetchUgcProfile,
 } from '@hooks';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
@@ -27,7 +27,7 @@ const ExtraMemes = ({ onAddPress }: Props) => {
   const { data } = useMemeTaggingData({});
   const { data: allTags } = useFetchAllUgcTags();
 
-  const { data: officerData } = useFetchMemeOfficerData({});
+  const { data: officerData } = useFetchUgcProfile({});
 
   const queryClient = useQueryClient();
   const setCurrentMeme = (image) => {

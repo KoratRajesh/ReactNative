@@ -5,14 +5,14 @@ import {
   getPermissionsAsync,
   requestPermissionsAsync,
 } from 'expo-media-library';
-import { useFetchMemeOfficerData } from '@hooks';
+import { useFetchUgcProfile } from '@hooks';
 type Props = {
   maxFiles?: number;
   canUploadVideo?: boolean;
 };
 
 const useUploadMemesFromGallery = () => {
-  const { data: memeOfficerData } = useFetchMemeOfficerData({});
+  const { data: memeOfficerData } = useFetchUgcProfile({});
   const getMemeFromGallery = async ({
     maxFiles = 4,
     canUploadVideo = false,

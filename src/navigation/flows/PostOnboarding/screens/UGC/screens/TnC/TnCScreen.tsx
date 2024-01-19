@@ -1,6 +1,6 @@
 import { ScreenFrame } from '@components';
 import {
-  useFetchMemeOfficerData,
+  useFetchUgcProfile,
   useInitDataMutation,
   useUploadMemesFromGallery,
 } from '@hooks';
@@ -9,7 +9,7 @@ import type { Props } from './types';
 import { UgcGuidelinesWrapper } from '../../components';
 
 const TnCScreen = ({ navigation }: Props) => {
-  const { data: user } = useFetchMemeOfficerData({});
+  const { data: user } = useFetchUgcProfile({});
 
   const { mutateAsync } = useInitDataMutation();
   const { getMemeFromGallery } = useUploadMemesFromGallery();

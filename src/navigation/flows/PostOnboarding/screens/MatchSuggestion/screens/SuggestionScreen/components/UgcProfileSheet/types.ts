@@ -3,7 +3,7 @@ export type Props = {
   ugcData: {
     rightSwipes: string;
     badgeUrl: string;
-    totalMemes: string;
+    liveMemes: string;
     rank: number;
     state: string;
     type: 'UGC_FEATURED_CREATOR' | 'UGC_NORMAL_CREATOR';

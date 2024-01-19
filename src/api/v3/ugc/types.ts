@@ -1,5 +1,6 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
+// --------------- UGC Tags ---------------
 export type GetUGCTagsAPIPayload = {
   authToken: string;
   abortSignal?: AbortSignal;
@@ -76,10 +77,54 @@ export interface CommonSeedRaw {
   is_selected?: boolean;
 }
 
+// --------------- UGC Profile ---------------
+export type GetUGCProfileAPIPayload = {
+  authToken: string;
+  abortSignal?: AbortSignal;
+};
+
+export type GetUGCProfileAPIResponse = {
+  success: boolean;
+  data: {
+    ugc_user: UGCProfileRaw;
+  };
+};
+
+export type UGCProfileRaw = {
+  type: 'UGC_FEATURED_CREATOR' | 'UGC_NORMAL_CREATOR';
+  handle_name: string;
+  state: string;
+  live_memes: number;
+  engagement_metrics: {
+    right_swipes: string;
+    users_reached: string;
+  };
+  permissions: {
+    uploads: {
+      image: boolean;
+      video: boolean;
+    };
+    handle_name: boolean;
+  };
+  badge_url: string;
+  publish_sources: ProfilePublishSourceRaw[];
+};
+
+export type ProfilePublishSourceRaw = {
+  id: number;
+  name: string;
+  label: string;
+  is_selected: boolean;
+};
+
+// --------------- UGC Tags ---------------
 export type UgcTags = CamelCasedPropertiesDeep<UgcTagsRaw>;
 export type Category = CamelCasedPropertiesDeep<CategoryRaw>;
 export type CategorySeed = CamelCasedPropertiesDeep<CategorySeedRaw>;
 export type Group = CamelCasedPropertiesDeep<GroupRaw>;
 export type CommonTags = CamelCasedPropertiesDeep<CommonTagsRaw>;
 export type CommonSeed = CamelCasedPropertiesDeep<CommonSeedRaw>;
+
+// --------------- UGC Profile ---------------
+export type UGCProfile = CamelCasedPropertiesDeep<UGCProfileRaw>;
 export type PublishSource = CamelCasedPropertiesDeep<PublishSourceRaw>;

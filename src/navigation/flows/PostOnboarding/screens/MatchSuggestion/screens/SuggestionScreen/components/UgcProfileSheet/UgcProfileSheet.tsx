@@ -105,7 +105,7 @@ const UgcProfileSheet: React.FC<BottomSheetBackgroundProps & Props> = ({
         <>
           <View style={styles.metricCard}>
             <StyledText style={{ color: colors.white }} variant="h4">
-              {ugcData.totalMemes}
+              {ugcData.liveMemes}
             </StyledText>
             <StyledText style={{ color: colors.white }} variant="c1-m">
               Live Memes

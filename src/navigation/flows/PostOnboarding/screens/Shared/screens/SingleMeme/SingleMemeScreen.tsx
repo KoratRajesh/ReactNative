@@ -19,7 +19,7 @@ import FastImage from 'react-native-fast-image';
 import { MemeShareSheetProvider } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/providers';
 import {
   useDeleteMemeMutation,
-  useFetchMemeOfficerData,
+  useFetchUgcProfile,
   useModalDisclosure,
   useScreenshotMemeMutation,
 } from '@hooks';
@@ -133,7 +133,7 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   };
-  const { refetch } = useFetchMemeOfficerData({});
+  const { refetch } = useFetchUgcProfile({});
 
   const { mutateAsync, isLoading } = useDeleteMemeMutation({
     onSuccess: () => {

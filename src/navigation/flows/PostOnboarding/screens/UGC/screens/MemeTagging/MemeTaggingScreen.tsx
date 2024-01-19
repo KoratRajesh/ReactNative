@@ -39,7 +39,7 @@ import {
   type MemeTaggingData,
   TagMemeItemData,
   useMemeTaggingData,
-  useFetchMemeOfficerData,
+  useFetchUgcProfile,
   useUploadMemeMutation,
   useUploadMemesFromGallery,
   useFetchInitData,
@@ -96,7 +96,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
 
   const { data: tagsData } = useFetchAllUgcTags();
   const { data: memeTaaggingData } = useMemeTaggingData();
-  const { data: ugcPermissions } = useFetchMemeOfficerData({
+  const { data: ugcPermissions } = useFetchUgcProfile({
     select: (data) => data.ugcUser.permissions,
   });
   console.log(userAppConfig && userAppConfig.firstTimeUgcModerationShown);

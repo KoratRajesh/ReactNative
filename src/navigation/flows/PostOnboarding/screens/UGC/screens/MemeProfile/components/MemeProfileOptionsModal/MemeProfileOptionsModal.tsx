@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { useFetchMemeOfficerData } from '@hooks';
+import { useFetchUgcProfile } from '@hooks';
 import { Divider, Show, StyledText } from '@components';
 
 import { Props } from './types';
@@ -50,7 +50,7 @@ const MemeProfileOptionsModal = ({
     ];
   }, [navigateToFaq, navigateToUgcGuidelines, presentPrivacySheet]);
 
-  const { data: ugcUser } = useFetchMemeOfficerData({
+  const { data: ugcUser } = useFetchUgcProfile({
     select: (data) => data.ugcUser,
   });
 

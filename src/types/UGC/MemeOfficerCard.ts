@@ -1,3 +1,5 @@
+import { UGCProfile } from '@api/v3/ugc/types';
+
 export interface MemeOfficerCard {
   ugcUser: UgcUser;
 }
@@ -6,15 +8,7 @@ export interface MemeOfficerCardRaw {
   ugc_user: UgcUserRaw;
 }
 
-export interface UgcUser {
-  type: 'UGC_FEATURED_CREATOR' | 'UGC_NORMAL_CREATOR';
-  handleName: string;
-  badgeUrl: string;
-  state: string;
-  totalMemes: number;
-  engagementMetrics: EngagementMetrics;
-  permissions: Permissions;
-}
+export type UgcUser = UGCProfile;
 
 interface UgcUserRaw {
   badge_url: string;
@@ -24,16 +18,6 @@ interface UgcUserRaw {
   total_memes: number;
   engagement_metrics: EngagementMetricsRaw;
   permissions: PermissionsRaw;
-}
-
-interface EngagementMetrics {
-  rightSwipes: string;
-  usersReached: string;
-}
-
-interface Permissions {
-  uploads: Uploads;
-  handleName: boolean;
 }
 
 interface EngagementMetricsRaw {

@@ -13,7 +13,7 @@ import { styles } from './styles';
 import {
   useDeleteMemeMutation,
   useModalDisclosure,
-  useFetchMemeOfficerData,
+  useFetchUgcProfile,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
@@ -22,7 +22,7 @@ const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
   const isVideo = meme.type === 'video';
 
   const { closeModal, isModalOpen, openModal } = useModalDisclosure();
-  const { refetch } = useFetchMemeOfficerData({});
+  const { refetch } = useFetchUgcProfile({});
 
   const { mutateAsync, isLoading } = useDeleteMemeMutation({
     onSuccess: () => {

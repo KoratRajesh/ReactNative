@@ -3,14 +3,13 @@ import Constants from 'expo-constants';
 
 import { useAuth } from '../auth';
 
-import { fetchMemeOfficerCard } from '@api';
+import { fetchUgcProfile } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
-import { MemeOfficerCard } from '@types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
-type ApiReturnType = Awaited<ReturnType<typeof fetchMemeOfficerCard>>;
+type ApiReturnType = Awaited<ReturnType<typeof fetchUgcProfile>>;
 
 interface Options<TData>
   extends Omit<
@@ -20,7 +19,7 @@ interface Options<TData>
   select?: (data: ApiReturnType) => TData;
 }
 
-const useFetchMemeOfficerData = <T = MemeOfficerCard>({
+const useFetchUgcProfile = <T = ApiReturnType>({
   onError,
   ...options
 }: Options<T>) => {
@@ -33,7 +32,7 @@ const useFetchMemeOfficerData = <T = MemeOfficerCard>({
         throw new Error('User not authenticated!');
       }
 
-      const data = await fetchMemeOfficerCard({
+      const data = await fetchUgcProfile({
         authToken,
       });
       return data;
@@ -58,4 +57,4 @@ const useFetchMemeOfficerData = <T = MemeOfficerCard>({
   return ugcMemeOfficerQuery;
 };
 
-export default useFetchMemeOfficerData;
+export default useFetchUgcProfile;

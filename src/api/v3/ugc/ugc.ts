@@ -1,6 +1,11 @@
 import { fetcher, getHeaders } from '../../utils';
-import { GetUGCTagsAPIPayload, GetUGCTagsAPIResponse } from './types';
-import { transformUgcTags } from './utils';
+import {
+  GetUGCProfileAPIPayload,
+  GetUGCProfileAPIResponse,
+  GetUGCTagsAPIPayload,
+  GetUGCTagsAPIResponse,
+} from './types';
+import { transformUgcProfile, transformUgcTags } from './utils';
 
 const PATH_PREFIX = '/v3/ugc';
 
@@ -12,4 +17,16 @@ export const fetchAllUgcTags = async ({ authToken }: GetUGCTagsAPIPayload) => {
     }
   );
   return { data: transformUgcTags(data) };
+};
+
+export const fetchUgcProfile = async ({
+  authToken,
+}: GetUGCProfileAPIPayload) => {
+  const { data } = await fetcher<GetUGCProfileAPIResponse>(
+    `${PATH_PREFIX}/user/profile/me`,
+    {
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return { ugcUser: transformUgcProfile(data.ugc_user) };
 };

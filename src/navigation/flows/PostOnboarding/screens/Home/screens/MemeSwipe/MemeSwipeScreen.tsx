@@ -30,7 +30,7 @@ import {
   InterventionQueryData,
   useAppAvailabilityStatusQuery,
   useFetchInitData,
-  useFetchMemeOfficerData,
+  useFetchUgcProfile,
   useForceUpdateQuery,
   useInitDataMutation,
   useMatchEquationQuery,
@@ -321,7 +321,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       });
     }
   }, [user?.shouldForceVerify]);
-  const { data: ugcUser } = useFetchMemeOfficerData({
+  const { data: ugcUser } = useFetchUgcProfile({
     select: (data) => data.ugcUser,
   });
   const navigateToAddMemes = (images) => {

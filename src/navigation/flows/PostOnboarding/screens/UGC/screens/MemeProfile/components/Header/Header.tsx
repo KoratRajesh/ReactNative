@@ -14,11 +14,11 @@ import type { Props } from './types';
 import { useRef, useState } from 'react';
 import MemeProfileOptionsModal from '../MemeProfileOptionsModal';
 import { CreateHandleBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
-import { useFetchMemeOfficerData } from '@hooks';
+import { useFetchUgcProfile } from '@hooks';
 import MemePrivacySheet from '../../../MemeTagging/components/MemePrivacySheet';
 
 const Header = ({ navigateToPrevScreen }: Props) => {
-  const { data: ugcUser } = useFetchMemeOfficerData({
+  const { data: ugcUser } = useFetchUgcProfile({
     select: (data) => data.ugcUser,
   });
 

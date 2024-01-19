@@ -95,7 +95,7 @@ const MemeOfficerCard = ({
           badgeUrl={user.badgeUrl}
           parent={parent}
           rightSwipes={user.engagementMetrics.rightSwipes}
-          totalMemes={user.totalMemes}
+          totalMemes={user.liveMemes}
           type={user.type}
         />
         <Show when={!!user.handleName}>
