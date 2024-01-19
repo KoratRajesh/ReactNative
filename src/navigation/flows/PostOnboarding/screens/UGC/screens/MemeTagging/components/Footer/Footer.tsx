@@ -27,7 +27,8 @@ const Footer = ({ isLoading, onPressUpload }: Props) => {
         const isValid =
           meme.languages.size >= langMin &&
           meme.miscTags.size >= miscMin &&
-          selectedCategpryLength >= categoryMin;
+          selectedCategpryLength >= categoryMin &&
+          meme.publishSources.size > 0;
         return isValid;
       }
     );

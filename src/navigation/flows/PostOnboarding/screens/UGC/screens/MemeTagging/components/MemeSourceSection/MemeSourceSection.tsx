@@ -1,84 +1,98 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import {
-  BottomSheet,
-  BottomSheetRef,
-  Chip,
-  Show,
-  StyledText,
-} from '@components';
+
+import { Chip, Show, StyledText } from '@components';
 import styles from './styles';
-import MemePrivacySheet from '../MemePrivacySheet';
-import { useFetchAllUgcTags } from '@hooks';
+import {
+  MemeTaggingData,
+  TagMemeItemData,
+  useFetchAllUgcTags,
+  useMemeTaggingData,
+} from '@hooks';
+import { PublishSourceSeed } from '@api/v3/ugc/types';
+import { QueryKeyGenerator } from '@utils';
+import { queryClient } from '@providers';
 
 const MemeSourceSection = () => {
-  const sheetRef = useRef<BottomSheetRef>(null);
   const { data: publishSources } = useFetchAllUgcTags({
     select: (data) => data.publishSources,
+  });
+  const { data: currentMeme } = useMemeTaggingData({
+    select: (data) => data.currentMeme,
   });
 
   const seeds = useMemo(() => {
     if (!publishSources) return [];
     return publishSources.seeds;
   }, [publishSources]);
+  const selectedPreferences = useMemo(() => {
+    if (!currentMeme) return new Map<number, PublishSourceSeed>();
+    return currentMeme.publishSources;
+  }, [currentMeme]);
 
-  const [privacySettings, setPrivacySettings] = useState<Set<number>>(
-    new Set()
-  );
+  const onPressSeed = useCallback(
+    (tag: PublishSourceSeed) => {
+      if (!currentMeme) return;
 
-  const onPressTag = useCallback(
-    (id: number) => {
-      const newPrivacySettings = new Set(privacySettings);
-      if (newPrivacySettings.has(id)) {
-        newPrivacySettings.delete(id);
+      const mapCopy = new Map(currentMeme['publishSources']);
+
+      if (mapCopy.has(tag.id)) {
+        mapCopy.delete(tag.id);
       } else {
-        newPrivacySettings.add(id);
+        mapCopy.set(tag.id, tag);
       }
-      setPrivacySettings(newPrivacySettings);
+
+      const updatedCurrentMeme: TagMemeItemData = {
+        ...currentMeme,
+        publishSources: mapCopy,
+      };
+
+      queryClient.setQueryData<MemeTaggingData>(
+        QueryKeyGenerator.MemeTaggingData(),
+        (previousData: MemeTaggingData) => {
+          return {
+            ...previousData,
+            currentMeme: updatedCurrentMeme,
+            ugcMemes: previousData.ugcMemes.set(
+              updatedCurrentMeme.identifier,
+              updatedCurrentMeme
+            ),
+          };
+        }
+      );
     },
-    [privacySettings]
+    [currentMeme]
   );
 
   const renderTags = seeds.map((tag) => {
-    const isSelected = privacySettings.has(tag.id);
+    const isSelected = selectedPreferences?.has(tag.id);
     return (
       <View key={tag.id}>
         <Chip
           isSelected={isSelected ?? false}
           label={tag.name}
-          onPress={() => onPressTag(tag.id)}
+          onPress={() => onPressSeed(tag)}
         />
       </View>
     );
   });
+
   return (
-    <>
-      <View style={styles.wrapper}>
-        <View style={styles.headerWrapper}>
-          <StyledText variant="h4">{publishSources?.header}</StyledText>
-          <Show when={!!publishSources?.headerIconUrl}>
-            <Pressable onPress={() => sheetRef.current?.present()}>
-              <FastImage
-                source={{ uri: publishSources?.headerIconUrl ?? '' }}
-                style={styles.questionCircle}
-              />
-            </Pressable>
-          </Show>
-        </View>
-        <View style={styles.tagsWrapper}>{renderTags}</View>
+    <View style={styles.wrapper}>
+      <View style={styles.headerWrapper}>
+        <StyledText variant="h4">{publishSources?.header}</StyledText>
+        <Show when={!!publishSources?.headerIconUrl}>
+          <Pressable onPress={() => console.log('on press icon')}>
+            <FastImage
+              source={{ uri: publishSources?.headerIconUrl ?? '' }}
+              style={styles.questionCircle}
+            />
+          </Pressable>
+        </Show>
       </View>
-      <BottomSheet
-        ref={sheetRef}
-        enablePanDownToClose={privacySettings.size > 0}
-        pressBehaviour={privacySettings.size > 0 ? 'close' : 'none'}
-      >
-        <MemePrivacySheet
-          privacySettings={privacySettings}
-          setPrivacySettings={setPrivacySettings}
-        />
-      </BottomSheet>
-    </>
+      <View style={styles.tagsWrapper}>{renderTags}</View>
+    </View>
   );
 };
 
