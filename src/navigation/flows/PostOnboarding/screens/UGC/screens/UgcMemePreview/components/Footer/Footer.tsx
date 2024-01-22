@@ -1,9 +1,42 @@
-import { DeleteIcon, Divider, ShareIcon, StyledText } from '@components';
+import {
+  DeleteIcon,
+  DeleteMemeModal,
+  Divider,
+  ShareIcon,
+  StyledText,
+} from '@components';
 import { colors, dimensions } from '@foundation';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import styles from './styles';
+import { Props } from './types';
+import { useState } from 'react';
+import { queryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 
-const Footer = () => {
+const Footer = ({ id }: Props) => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const deleteMeme = () => {
+    setIsLoading(true);
+    setTimeout(() => {
+      setIsLoading(false);
+    }, 3000);
+    console.log('delete');
+  };
+  const onPressDelete = () => {
+    queryClient.setQueryData(
+      QueryKeyGenerator.MemeVideoPlay(),
+      (prev: VideoPlayQueryData) => ({
+        ...prev,
+        isMuted: true,
+      })
+    );
+    setIsModalOpen(true);
+  };
+  const closeModal = () => {
+    setIsModalOpen(false);
+  };
   return (
     <View style={styles.footerWrapper}>
       <Divider />
@@ -13,15 +46,22 @@ const Footer = () => {
           <StyledText style={{ color: colors.white }}>Share</StyledText>
         </View>
         <View style={styles.footerDivider} />
-        <View style={styles.footerButton}>
+        <Pressable style={styles.footerButton} onPress={onPressDelete}>
           <DeleteIcon
             color={colors.white}
             fillColor={colors.transparent}
             size={dimensions[6]}
           />
           <StyledText style={{ color: colors.white }}>Delete</StyledText>
-        </View>
+        </Pressable>
       </View>
+      <DeleteMemeModal
+        deleteMeme={deleteMeme}
+        id={id}
+        isLoading={isLoading}
+        isVisible={isModalOpen}
+        onClose={closeModal}
+      />
     </View>
   );
 };

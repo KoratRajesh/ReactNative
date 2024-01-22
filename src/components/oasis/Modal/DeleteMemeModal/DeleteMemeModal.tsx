@@ -6,6 +6,18 @@ import { styles } from './styles';
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 
+const textMapping = {
+  profile:
+    'It will be permanently removed. It cannot be restored to your profile later.',
+  memeverse:
+    'It will be permanently removed. It cannot be restored to memeverse later.',
+  profile_memeverse:
+    'It will be permanently removed from both memeverse & profile. It cannot be restored.',
+};
+
+const getDeleteText = (type: 'profile' | 'memeverse' | 'profile_memeverse') => {
+  return textMapping[type];
+};
 const DeleteMemeModal = ({
   id,
   isVisible,
@@ -49,13 +61,12 @@ const DeleteMemeModal = ({
                 style={styles.dustbin}
               />
               <StyledText style={styles.deleteText} variant="b1">
-                It will be permanently removed from the memeverse. You won’t be
-                able to publish it again.
+                {getDeleteText('profile')}
               </StyledText>
             </View>
             <View style={styles.buttons}>
               <TextButton
-                colorScheme="black"
+                colorScheme="blue"
                 label="Cancel"
                 onPress={onPressCancel}
               />

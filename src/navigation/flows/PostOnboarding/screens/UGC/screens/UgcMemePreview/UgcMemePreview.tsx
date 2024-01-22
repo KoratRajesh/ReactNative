@@ -113,7 +113,7 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
           onScroll={onScroll}
         />
       </View>
-      <Footer />
+      <Footer id={ugcMemes[currentIndex].ugcMemeId} />
     </View>
   );
 };
