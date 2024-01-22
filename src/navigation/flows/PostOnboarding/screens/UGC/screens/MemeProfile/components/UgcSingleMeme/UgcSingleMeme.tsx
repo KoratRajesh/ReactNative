@@ -19,7 +19,7 @@ const Meme = ({ item, index }: { item: UgcMeme; index: number }) => {
   return (
     <View style={itemStyles}>
       <FastImage
-        source={{ uri: item.url }}
+        source={{ uri: item.thumbnailUrl ?? '' }}
         style={styles.memeMedia}
         //   onLoadEnd={() => setIsMediaLoading(false)}
         //   onLoadStart={() => setIsMediaLoading(true)}

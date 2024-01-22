@@ -1,5 +1,7 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
+
+const bg_color = 'rgba(0,0,0,0.80)';
 
 const styles = StyleSheet.create({
   image: {
@@ -21,6 +23,18 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     height: dimensions[15],
     width: dimensions[15],
+  },
+  pressablePlay: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: bg_color,
+    borderRadius: borderRadii.full,
+    height: dimensions[11],
+    justifyContent: 'center',
+    left: '40%',
+    position: 'absolute',
+    top: '40%',
+    zIndex: 1,
   },
 });
 

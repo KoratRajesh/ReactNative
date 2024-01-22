@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Dimensions, FlatList, Platform, View } from 'react-native';
+import { Animated, FlatList, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dimensions } from '@foundation';
 
@@ -9,14 +9,8 @@ import { UgcMeme } from '@types';
 import { Props } from './types';
 import styles from './styles';
 import { Footer, Header, SingleMeme } from './components';
-
-const { width } = Dimensions.get('window');
-const n = 8;
-const smallW = (width - 159) / 8;
-const gutter = 17;
-const itemWidth = n * smallW + (n - 1) * gutter;
-const gap = gutter;
-
+import { calculateItemWitdh, gutter } from './gridCalculator';
+const itemWidth = calculateItemWitdh(20, 8);
 const UgcMemePreview = ({ navigation, route }: Props) => {
   const flatlistRef = useRef<FlatList>(null);
   const { top } = useSafeAreaInsets();
@@ -56,13 +50,7 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
       fetchNextPage();
     }
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
-  const getItemLayout = useCallback((data, index) => {
-    return {
-      length: itemWidth + gap,
-      offset: (itemWidth + gap) * index,
-      index,
-    };
-  }, []);
+
   const index = route.params.index;
 
   useEffect(() => {
@@ -70,14 +58,21 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
       setTimeout(() => {
         flatlistRef.current?.scrollToOffset({
           animated: false,
-          offset: (itemWidth + gap) * index,
+          offset: (itemWidth + gutter) * index,
         });
       }, 10);
     }
   }, [index]);
 
-  const renderTile = ({ item }: { item: UgcMeme; index: number }) => {
-    return <SingleMeme item={item} itemGap={gap} itemWidth={itemWidth} />;
+  const renderTile = ({ item, index }: { item: UgcMeme; index: number }) => {
+    return (
+      <SingleMeme
+        item={item}
+        itemGap={gutter}
+        itemWidth={itemWidth}
+        shouldPlayVideo={currentIndex === index}
+      />
+    );
   };
   return (
     <View style={styles.wrapper}>
@@ -97,12 +92,11 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
           contentContainerStyle={styles.scrollView}
           data={ugcMemes}
           decelerationRate={Platform.OS === 'ios' ? 0 : 'fast'}
-          getItemLayout={getItemLayout}
           keyboardShouldPersistTaps="handled"
           renderItem={renderTile}
           scrollEventThrottle={16}
           showsHorizontalScrollIndicator={false}
-          snapToInterval={itemWidth + gap}
+          snapToInterval={itemWidth + gutter}
           onEndReached={handleLoadMore}
           onEndReachedThreshold={0.5}
           onScroll={onScroll}

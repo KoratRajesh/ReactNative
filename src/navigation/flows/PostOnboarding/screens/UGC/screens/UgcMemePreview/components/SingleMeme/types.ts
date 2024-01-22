@@ -4,4 +4,5 @@ export type Props = {
   item: UgcMeme;
   itemWidth: number;
   itemGap: number;
+  shouldPlayVideo: boolean;
 };

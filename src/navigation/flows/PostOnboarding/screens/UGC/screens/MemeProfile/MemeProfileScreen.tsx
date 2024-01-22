@@ -108,27 +108,20 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     });
   };
 
+  const navigateToMemePreview = useCallback(
+    (index: number) => {
+      navigation.navigate('UgcMemePreview', { index });
+    },
+    [navigation]
+  );
+
   const onPressMeme = useCallback(
     (item, index) => {
-      console.log('item', index);
       if (item.state === 'DUPLICATE' || item.state === 'REJECTED') {
         setCurrentMeme(item);
         duplicateSheetRef.current?.present();
       } else {
-        navigation.navigate('Shared', {
-          screen: 'SingleMeme',
-          params: {
-            meme: {
-              id: item.postId,
-              shareUrl: item.shareUrl,
-              type: item.type,
-              url: item.url,
-              bookmark: false,
-              ugcMemeId: item.ugcMemeId,
-              screen: 'UGC My Meme Screen',
-            },
-          },
-        });
+        navigateToMemePreview(index);
         AnalyticsManager.logEvent({
           eventType: EventEnum.UGCMyMemeScreen,
           eventName: 'Expand a meme',
@@ -136,7 +129,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
         });
       }
     },
-    [navigation]
+    [navigateToMemePreview]
   );
 
   const renderFooter = () => {
