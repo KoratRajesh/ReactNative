@@ -126,7 +126,7 @@ const Header = ({ navigateToPrevScreen }: Props) => {
       >
         <MemePrivacySheet
           privacySettings={privacySettings}
-          scope="meme"
+          scope="global"
           onChange={onChange}
         />
       </BottomSheet>
