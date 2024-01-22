@@ -190,7 +190,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       );
 
       const [profileResult, uploadResult] = await Promise.all([
-        profileMutation({ payload: { publishSourcesPref: [] } }),
+        profileMutation({ payload: { defaultPublishSections: [] } }),
         mutateAsync({ payload: { user_memes } }),
       ]);
 

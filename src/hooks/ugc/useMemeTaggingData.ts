@@ -5,12 +5,7 @@ import { useQueryClient } from '@providers';
 
 import { Logger, QueryKeyGenerator } from '@utils';
 import { useSignInStatus } from '../auth';
-import type {
-  CategorySeed,
-  CommonSeed,
-  Group,
-  PublishSourceSeed,
-} from '@api/v3/ugc/types';
+import type { CategorySeed, CommonSeed, Group } from '@api/v3/ugc/types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -29,7 +24,7 @@ type MemeData = {
   categories: Map<number, LocalCategory>;
   languages: Map<number, CommonSeed>;
   miscTags: Map<number, CommonSeed>;
-  publishSources: Map<number, PublishSourceSeed>;
+  publishSources: Set<number>;
   identifier: number;
 };
 

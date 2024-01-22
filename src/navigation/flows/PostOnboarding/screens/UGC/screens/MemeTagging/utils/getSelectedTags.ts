@@ -65,7 +65,7 @@ const getSelectedTags = async (
             movies,
             tv_shows: tvShows,
           },
-          publish_sources: publishSources,
+          publish_sections: publishSources,
           tags,
           type: mediaType,
           url: cloudinaryUrl,

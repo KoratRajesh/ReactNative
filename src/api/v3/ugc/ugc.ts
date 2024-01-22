@@ -38,7 +38,7 @@ export const updateUgcProfile = async ({
   payload,
 }: UpdateUGCProfileAPIPayload) => {
   const rawPayload = {
-    publish_sources_pref: payload.publishSourcesPref,
+    default_publish_sections: payload.defaultPublishSections,
   };
   const data = await fetcher<UpdateUGCProfileAPIResponse>(
     `${PATH_PREFIX}/user/profile/me`,

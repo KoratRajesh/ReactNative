@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Modal, View } from 'react-native';
 import {
   BottomSheet,
@@ -11,7 +12,6 @@ import { colors, dimensions } from '@foundation';
 
 import styles from './styles';
 import type { Props } from './types';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import MemeProfileOptionsModal from '../MemeProfileOptionsModal';
 import { CreateHandleBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { useFetchUgcProfile, useUgcProfileMutation } from '@hooks';
@@ -62,7 +62,6 @@ const Header = ({ navigateToPrevScreen }: Props) => {
 
   const onChange = useCallback(
     (id: number) => {
-      console.log({ id });
       const newPrivacySettings = new Set(privacySettings);
       if (newPrivacySettings.has(id)) {
         newPrivacySettings.delete(id);
@@ -70,7 +69,7 @@ const Header = ({ navigateToPrevScreen }: Props) => {
         newPrivacySettings.add(id);
       }
       mutateAsync({
-        payload: { publishSourcesPref: Array.from(newPrivacySettings) },
+        payload: { defaultPublishSections: Array.from(newPrivacySettings) },
       });
       setPrivacySettings(newPrivacySettings);
     },
@@ -79,14 +78,12 @@ const Header = ({ navigateToPrevScreen }: Props) => {
 
   useEffect(() => {
     if (ugcUser) {
-      ugcUser.publishSourcesCard.publishSourcesPref.forEach((tag) => {
-        if (tag.isSelected) {
-          setPrivacySettings((prev) => {
-            const setCopy = new Set(prev);
-            setCopy.add(tag.id);
-            return setCopy;
-          });
-        }
+      ugcUser.defaultPublishSections.forEach((tag) => {
+        setPrivacySettings((prev) => {
+          const setCopy = new Set(prev);
+          setCopy.add(tag);
+          return setCopy;
+        });
       });
     }
   }, [ugcUser]);

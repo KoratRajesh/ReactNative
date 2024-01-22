@@ -19,4 +19,5 @@ export type UGCScreenStackParamList = {
   UgcGuidelines: undefined;
   UgcFTUE: undefined;
   UgcMemePreview: { index: number };
+  UgcActions: { index: number };
 };

@@ -1,4 +1,3 @@
-import { PublishSourceSeed } from '@api/v3/ugc/types';
 import type {
   LocalImageData,
   MemeTagStatus,
@@ -21,16 +20,13 @@ export const setInitialMemeData = (
   const publishSourcesPrefill = queryClient.getQueryData<UgcProfileQueryData>(
     QueryKeyGenerator.UgcProfile()
   );
-  const computePublicSources = (): Map<number, PublishSourceSeed> => {
-    const mapCopy = new Map();
+
+  const computePublicSources = (): Set<number> => {
+    const mapCopy = new Set<number>();
     if (publishSourcesPrefill) {
-      publishSourcesPrefill.ugcUser.publishSourcesCard.publishSourcesPref.forEach(
-        (item) => {
-          if (item.isSelected) {
-            mapCopy.set(item.id, item);
-          }
-        }
-      );
+      publishSourcesPrefill.ugcUser.defaultPublishSections.forEach((item) => {
+        mapCopy.add(item);
+      });
     }
 
     return mapCopy;

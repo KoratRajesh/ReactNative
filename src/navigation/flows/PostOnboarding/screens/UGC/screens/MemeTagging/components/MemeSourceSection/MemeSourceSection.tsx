@@ -26,15 +26,15 @@ const MemeSourceSection = () => {
   });
 
   const onPressSeed = useCallback(
-    (tag: PublishSourceSeed) => {
+    (tag: number) => {
       if (!currentMeme) return;
 
-      const mapCopy = new Map(currentMeme['publishSources']);
+      const mapCopy = new Set(currentMeme['publishSources']);
 
-      if (mapCopy.has(tag.id)) {
-        mapCopy.delete(tag.id);
+      if (mapCopy.has(tag)) {
+        mapCopy.delete(tag);
       } else {
-        mapCopy.set(tag.id, tag);
+        mapCopy.add(tag);
       }
 
       const updatedCurrentMeme: TagMemeItemData = {
@@ -61,6 +61,7 @@ const MemeSourceSection = () => {
   const navigateToFtue = () => {
     navigation.navigate('UgcFTUE');
   };
+
   const seeds = useMemo(() => {
     if (!publishSources) return [];
     return publishSources.seeds;
@@ -80,7 +81,7 @@ const MemeSourceSection = () => {
           iconPosition="left"
           isSelected={isSelected ?? false}
           label={tag.name}
-          onPress={() => onPressSeed(tag)}
+          onPress={() => onPressSeed(tag.id)}
         />
       </View>
     );

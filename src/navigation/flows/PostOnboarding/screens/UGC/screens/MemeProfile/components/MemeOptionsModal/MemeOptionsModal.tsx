@@ -57,7 +57,6 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
   useEffect(() => {
     if (hasOptionsLoaded) {
       optionsViewRef.current?.measure((_, __, ___, height) => {
-        console.log('meattttsure', height);
         setOptionsHeight(height);
       });
 
@@ -120,7 +119,10 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
               ref={optionsViewRef}
               onLayout={() => setHasOptionsLoaded(true)}
             >
-              <MemeOptions />
+              <MemeOptions
+                index={modalProperties.index}
+                onClose={closeAllModals}
+              />
             </View>
           </Show>
         </Animated.View>

@@ -7,3 +7,4 @@ export { default as TnCScreen } from './TnC';
 export { default as UgcFTUEScreen } from './UgcFTUE';
 export { default as UgcGuidelinesScreen } from './UgcGuidelines';
 export { default as UgcMemePreviewScreen } from './UgcMemePreview';
+export { default as UgcActionsScreen } from './UgcActions';

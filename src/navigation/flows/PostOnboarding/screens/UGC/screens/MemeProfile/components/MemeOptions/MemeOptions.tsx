@@ -1,5 +1,5 @@
-import { Fragment } from 'react';
-import { View } from 'react-native';
+import { Fragment, useCallback, useMemo } from 'react';
+import { Pressable, View } from 'react-native';
 
 import {
   DeleteIcon,
@@ -13,6 +13,9 @@ import {
 import { colors, dimensions } from '@foundation';
 
 import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
+import { MemeProfileNavigationProp } from '../../types';
+import { Props } from './types';
 
 const assetsMapping = {
   select: {
@@ -37,16 +40,33 @@ const assetsMapping = {
 
 const optionsToRender = ['select', 'pin', 'settings', 'delete'];
 
-const MemeOptions = () => {
+const MemeOptions = ({ index, onClose }: Props) => {
+  const navigation = useNavigation<MemeProfileNavigationProp>();
+
+  const navigateToUgcActions = useCallback(() => {
+    onClose();
+    setTimeout(() => {
+      navigation.navigate('UgcActions', { index });
+    }, 200);
+  }, [index, navigation, onClose]);
+
+  const functionsMap = useMemo(() => {
+    return {
+      select: navigateToUgcActions,
+      delete: navigateToUgcActions,
+      settings: navigateToUgcActions,
+      pin: navigateToUgcActions,
+    };
+  }, [navigateToUgcActions]);
   const renderedOptions = optionsToRender.map((option, index) => {
     const { icon, label } = assetsMapping[option];
     const isLast = index === optionsToRender.length - 1;
     return (
       <Fragment key={option}>
-        <View style={styles.optionWrapper}>
+        <Pressable style={styles.optionWrapper} onPress={functionsMap[option]}>
           <StyledText>{label}</StyledText>
           {icon}
-        </View>
+        </Pressable>
         <Show when={!isLast}>
           <Divider />
         </Show>

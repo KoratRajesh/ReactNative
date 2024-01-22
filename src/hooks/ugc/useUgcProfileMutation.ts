@@ -36,21 +36,7 @@ const useUgcProfileMutation = ({ onSuccess, onError, ...options }: Options) => {
             ...prev,
             ugcUser: {
               ...prev.ugcUser,
-              publishSourcesCard: {
-                ...prev.ugcUser.publishSourcesCard,
-                publishSourcesPref:
-                  prev.ugcUser.publishSourcesCard.publishSourcesPref.map(
-                    (item) => {
-                      return {
-                        ...item,
-                        is_selected:
-                          variables.payload.publishSourcesPref.includes(
-                            item.id
-                          ),
-                      };
-                    }
-                  ),
-              },
+              defaultPublishSections: variables.payload.defaultPublishSections,
             },
           };
         }

@@ -115,25 +115,11 @@ export type UGCProfileRaw = {
     handle_name: boolean;
   };
   badge_url: string;
-  publish_sources_card: {
-    header: string;
-    title: string;
-    publish_sources_pref: ProfilePublishSourceRaw[];
-  };
-};
-
-export type ProfilePublishSourceRaw = {
-  id: number;
-  name: string;
-  label: string;
-  is_selected: boolean;
-  icon_url: string;
-  title: string;
-  description: string;
+  default_publish_sections: number[];
 };
 
 export type UpdateUgcProfilePayloadRaw = {
-  publish_sources_pref: number[]; // list of IDs for which the preference is marked true
+  default_publish_sections: number[]; // list of IDs for which the preference is marked true
 };
 
 // --------------- UGC Tags ---------------
