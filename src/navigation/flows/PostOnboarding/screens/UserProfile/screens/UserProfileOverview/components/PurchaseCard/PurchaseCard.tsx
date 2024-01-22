@@ -138,7 +138,13 @@ const PurchaseCard = () => {
         // justifyContent: 'center',
       }}
     >
-      {!hasPremium ? <PremiumChip /> : null}
+      {!hasPremium ? (
+        <PremiumChip
+          onPress={() => {
+            navigateToPricing('SUBSCRIPTION');
+          }}
+        />
+      ) : null}
       {renderProductChips}
     </ScrollView>
   );

@@ -14,6 +14,7 @@ const AppRatingCard = () => {
         width: Dimensions.get('screen').width - 40,
         flexDirection: 'row',
         marginTop: 12,
+        marginBottom: 20,
         padding: 16,
         justifyContent: 'center',
       }}

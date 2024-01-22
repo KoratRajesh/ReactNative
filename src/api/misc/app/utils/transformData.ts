@@ -120,6 +120,8 @@ const transformInitData = (rawData: Init_Raw) => {
         matchId: rawData.user_app_config.firstSchmoozedYou?.matchId ?? 0,
         reaction: rawData.user_app_config.firstSchmoozedYou?.reaction ?? '',
       },
+      clickedInstagramFollow:
+        rawData.user_app_config.clickedInstagramFollow ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,
@@ -142,6 +144,7 @@ const transformInitData = (rawData: Init_Raw) => {
         };
       }),
     },
+    showRatingCard: rawData.show_rating_card ?? false,
   };
   return transformedData;
 };

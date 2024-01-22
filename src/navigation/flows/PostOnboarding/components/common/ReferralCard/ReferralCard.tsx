@@ -57,9 +57,11 @@ const ReferralCard = ({ variant, onPressInvite }: Props) => {
             size={36}
             strokeWidth={4}
             percentage={
-              (data.progressBarDetails.invitedCount /
-                data.progressBarDetails.maxCount) *
-              100
+              data.progressBarDetails.invitedCount === 0
+                ? 4
+                : (data.progressBarDetails.invitedCount /
+                    data.progressBarDetails.maxCount) *
+                  100
             }
           />
           <BaseButton

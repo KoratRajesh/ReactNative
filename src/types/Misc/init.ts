@@ -71,6 +71,7 @@ interface Init_Raw {
       }
     ];
   };
+  show_rating_card: boolean;
 }
 interface Options {
   [key: string]: boolean;
@@ -127,6 +128,7 @@ interface UserAppConfig {
       reaction: MatchReaction;
     }[];
   };
+  clickedInstagramFollow: boolean;
 }
 
 interface Chat {

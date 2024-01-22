@@ -1,6 +1,6 @@
 import { Show, StyledText } from '@components';
 import { colors } from '@foundation';
-import { useFetchInitData } from '@hooks';
+import { useFetchInitData, useInitDataMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Dimensions, Linking, Pressable, StyleSheet } from 'react-native';
 import { View } from 'react-native';
@@ -9,8 +9,9 @@ import { FlatList } from 'react-native-gesture-handler';
 
 const InstagramExploreCard = () => {
   const { data } = useFetchInitData();
-
+  const { mutate } = useInitDataMutation();
   const onPressFollow = () => {
+    mutate({ clickedInstagramFollow: true });
     AnalyticsManager.logEvent({
       eventType: EventEnum.ProfileInstagramWidget,
       eventName: 'Follow Button',
@@ -68,6 +69,7 @@ const InstagramExploreCard = () => {
         left: 20,
         borderRadius: 20,
         gap: 12,
+        marginTop: 20,
       }}
     >
       <View

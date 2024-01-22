@@ -36,6 +36,7 @@ const CircularProgress = ({
           r={radius}
           stroke={progressColor}
           strokeDasharray={[progressValue, circumference]}
+          strokeLinecap={'round'}
           strokeWidth={strokeWidth}
           transform={`rotate(${-90} ${size / 2} ${size / 2})`}
         />
