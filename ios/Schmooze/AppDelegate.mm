@@ -1,6 +1,6 @@
 #import <RNAppsFlyer.h>
 #import "AppDelegate.h"
-// #import <Embrace/Embrace.h>
+#import <Embrace/Embrace.h>
 
 #import <Firebase/Firebase.h>
 #import <WebEngage/WebEngage.h>
@@ -41,7 +41,7 @@ static NSString *const kRNConcurrentRoot = @"concurrentRoot";
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
 {
 
-  // [[Embrace sharedInstance] startWithLaunchOptions:launchOptions framework:EMBAppFrameworkReactNative];
+  [[Embrace sharedInstance] startWithLaunchOptions:launchOptions framework:EMBAppFrameworkReactNative];
 // @generated begin @react-native-firebase/app-didFinishLaunchingWithOptions - expo prebuild (DO NOT MODIFY) sync-ecd111c37e49fdd1ed6354203cd6b1e2a38cccda
 [FIRApp configure];
 // @generated end @react-native-firebase/app-didFinishLaunchingWithOptions
@@ -137,7 +137,7 @@ didReceiveNotificationResponse:(UNNotificationResponse *)response
 // Universal Links
 - (BOOL)application:(UIApplication *)application continueUserActivity:(nonnull NSUserActivity *)userActivity restorationHandler:(nonnull void (^)(NSArray<id<UIUserActivityRestoring>> * _Nullable))restorationHandler {
 [[AppsFlyerAttribution shared] continueUserActivity:userActivity restorationHandler:restorationHandler];
-
+  
   BOOL result = [RCTLinkingManager application:application continueUserActivity:userActivity restorationHandler:restorationHandler];
   BOOL superResult = [super application:application continueUserActivity:userActivity restorationHandler:restorationHandler];
   return  result || superResult ;

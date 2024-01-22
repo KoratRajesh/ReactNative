@@ -33,6 +33,7 @@ import {
   useFetchProducts,
   usePurchaseHandler,
   useUserDetailsQuery,
+  useFetchReferralCard,
 } from '@hooks';
 import { Baseplan, SKU } from '@types';
 import { getPopularPlanIds, getUniqueSkus } from './utils';
@@ -101,6 +102,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const { data: pauseStatus } = useUserDetailsQuery({
     select: (data) => data.pauseStatus,
   });
+
+  const { data: referralData } = useFetchReferralCard();
 
   const logErrorEvents = (
     eventName: string,
@@ -213,6 +216,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
       data.data['COMPLIMENT'],
       data.data['TWO_X_MEMES'],
     ];
+    if (
+      (referralData?.progressBarDetails.invitedCount ?? 0) >=
+      (referralData?.progressBarDetails.maxCount ?? 0)
+    ) {
+      return list;
+    }
     let insertIndex = -1;
     const freePremiumData = data.freePremiumData;
     let insertData = {} as typeof data.data['COMPLIMENT'];
@@ -230,7 +239,11 @@ const PricingScreen = ({ navigation, route }: Props) => {
       list.splice(insertIndex, 0, insertData);
     }
     return list;
-  }, [data]);
+  }, [
+    data,
+    referralData?.progressBarDetails.invitedCount,
+    referralData?.progressBarDetails.maxCount,
+  ]);
 
   const initialIndex = useMemo(
     () =>

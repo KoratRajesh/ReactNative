@@ -31,7 +31,6 @@ import {
   useAppAvailabilityStatusQuery,
   useFetchInitData,
   useFetchMemeOfficerData,
-  useForceUpdateQuery,
   useInitDataMutation,
   useMatchEquationQuery,
   usePendingMatches,
@@ -62,7 +61,7 @@ import {
 import { useIsFocused } from '@react-navigation/native';
 
 import { RejectedVerificationModal } from './components';
-import { ForceUpdateIntervention } from '@navigation/flows/PostOnboarding/interventions';
+
 import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 
@@ -298,23 +297,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       params: { canGoBack: true },
     });
   };
-
-  const { data: forceUpdate } = useForceUpdateQuery();
-
-  const forceUpdateRef = useRef<BottomSheetRef>(null);
-
-  useEffect(() => {
-    if (forceUpdate && forceUpdate.show) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.ForceUpdate,
-        eventName: 'Appeared',
-      });
-      queryClient.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
-        return { playVideo: false, isMuted: true };
-      });
-      forceUpdateRef.current?.present();
-    }
-  }, [forceUpdate, queryClient]);
 
   const { data: ugcUser } = useFetchMemeOfficerData({
     select: (data) => data.ugcUser,
@@ -552,18 +534,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       </BottomSheet>
       <BottomSheet ref={memeReasonSheetRef}>
         <MemeReasonBottomSheet />
-      </BottomSheet>
-      <BottomSheet
-        ref={forceUpdateRef}
-        enableDismissOnClose={false}
-        enableHandlePanningGesture={false}
-        enablePanDownToClose={false}
-        pressBehaviour="none"
-      >
-        <ForceUpdateIntervention
-          header={forceUpdate?.header ?? ''}
-          moreText={forceUpdate?.moreText ?? ''}
-        />
       </BottomSheet>
 
       <Modal transparent animationType="fade" visible={isModalOpen}>

@@ -1,7 +1,7 @@
 import { BaseButton, StyledText } from '@components';
 import { colors, GTMaruFont } from '@foundation';
 import { useInviteContactMutation, useUserDetailsQuery } from '@hooks';
-import { AppsFlyerCampaignEnum } from '@managers';
+import { AnalyticsManager, AppsFlyerCampaignEnum, EventEnum } from '@managers';
 import { Logger } from '@utils';
 import Constants from 'expo-constants';
 import { useMemo } from 'react';
@@ -52,6 +52,16 @@ const ContactTile = (data: {
     []
   );
   const onPressInvite = (isResend: boolean) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.InviteConnectionsBottomSheet,
+      eventName: 'Invite',
+      properties: {
+        contact: mobileNumber,
+        name: fullName,
+        isRemind: isResend,
+      },
+    });
+
     mutate({
       contact: data,
       isRemind: hasInvited,
@@ -61,7 +71,7 @@ const ContactTile = (data: {
       {
         brandDomain: appsFlyerOptions.brandDomain,
         channel: '',
-        campaign: AppsFlyerCampaignEnum.BffInvite,
+        campaign: AppsFlyerCampaignEnum.ContactConnectionsInvite,
         customerID: data ? userId?.toString() : '0000',
       },
       async (link: string) => {

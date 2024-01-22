@@ -72,6 +72,7 @@ interface Init_Raw {
     ];
   };
   show_rating_card: boolean;
+  show_distance_slider: boolean;
 }
 interface Options {
   [key: string]: boolean;

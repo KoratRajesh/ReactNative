@@ -14,11 +14,14 @@ const uploadImageToCloudinary = async ({
   type,
   filePath,
 }: UploadImageAPIOptions) => {
+  const uriParts = filePath.split('.');
+  const fileType = uriParts[uriParts.length - 1];
+
   const formData = new FormData();
   formData.append('file', {
     name: 'file',
     uri: filePath,
-    type: 'image/png',
+    type: `image/${fileType}`,
   } as any);
 
   formData.append('upload_preset', mapImageTypeToPreset(type));
@@ -46,6 +49,7 @@ const uploadImageToCloudinary = async ({
         filePath: filePath,
       };
     } catch (error) {
+      console.log(error);
       attempts++;
       if (attempts >= RETRY_COUNT) {
         throw new Error(
