@@ -14,7 +14,7 @@ import {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import { Suggestions, useAuth, useContactsDiscoveryQuery } from '@hooks';
-import { ContactsManager } from '@managers';
+import { AnalyticsManager, ContactsManager, EventEnum } from '@managers';
 import { useQueryClient } from '@providers';
 
 import { Logger, QueryKeyGenerator } from '@utils';
@@ -73,6 +73,13 @@ const InviteConnectionsBottomSheet = forwardRef<
   const authToken = useAuth((auth) => auth.token);
 
   useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.InviteConnectionsBottomSheet,
+      eventName: 'Appeared',
+    });
+  }, []);
+
+  useEffect(() => {
     const updateContactsPreference = async () => {
       try {
         const status = await ContactsManager.getPermissionStatus();
@@ -94,6 +101,11 @@ const InviteConnectionsBottomSheet = forwardRef<
   const queryClient = useQueryClient();
 
   const onAllowAccess = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.InviteConnectionsBottomSheet,
+      eventName: isPrompted ? 'Open Settings' : 'Allow Access to Contacts',
+    });
+
     if (data?.suggestionState === 'USER_CONTACTS_UNAVAILABLE') {
       const status = await ContactsManager.requestPermission();
       if (status !== 'GRANTED') {

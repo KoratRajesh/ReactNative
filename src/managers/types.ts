@@ -110,6 +110,7 @@ export enum EventEnum {
   // Invite friends
   InviteFriendsShareLinkBottomSheet = 'Invite Friends Share Link Bottom Sheet',
   InviteFriendsPopup = 'Invite Friends Popup',
+  InviteConnectionsBottomSheet = 'Invite Connections Bottom Sheet',
 
   // ugc
   UGC = 'UGC',

@@ -80,7 +80,7 @@ const SharePlatformList = () => {
         {
           brandDomain: appsFlyerOptions.brandDomain,
           channel: '',
-          campaign: AppsFlyerCampaignEnum.ReferToWinInvite,
+          campaign: AppsFlyerCampaignEnum.ContactConnectionsInvite,
           customerID: data ? data.userId.toString() : '0000',
         },
 
@@ -160,8 +160,8 @@ const SharePlatformList = () => {
                 break;
             }
             AnalyticsManager.logEvent({
-              eventType: EventEnum.InviteFriendsShareLinkBottomSheet,
-              eventName: 'Invite friends share link',
+              eventType: EventEnum.InviteConnectionsBottomSheet,
+              eventName: 'Social Platform clicked',
               properties: {
                 platform: item.name,
               },
