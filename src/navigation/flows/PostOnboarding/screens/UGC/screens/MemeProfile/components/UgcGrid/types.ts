@@ -30,6 +30,7 @@ export type TabSceneProps = CommonProps & {
 };
 
 export type Props = CommonProps & {
-  header: JSX.Element;
+  header?: JSX.Element;
   onPressItem?: (item: Item, index: number) => void;
+  selectedMemes?: Set<number>; // ids of meme selected in ugc actions screen
 };

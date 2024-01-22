@@ -100,6 +100,7 @@ const CollapsibleTabView = ({
   onPressItem,
   emptyFallback,
   handleLoadMore,
+  selectedMemes,
 }: Props) => {
   const [tabIndex, setTabIndex] = useState(0);
   const [headerHeight, setHeaderHeight] = useState<number>(175);
@@ -204,8 +205,18 @@ const CollapsibleTabView = ({
       case 'profile':
         numCols = 2;
         renderedData = data;
-        renderItem = (props) => {
-          return <NewMemeItem {...props} onPress={onPressItem} />;
+        renderItem = ({ index, item }) => {
+          const isSelectable = !!selectedMemes;
+          const isSelected = selectedMemes?.has(item.ugcMemeId);
+          return (
+            <NewMemeItem
+              index={index}
+              isSelectable={isSelectable}
+              isSelected={isSelected}
+              item={item}
+              onPress={onPressItem}
+            />
+          );
         };
         break;
       case 'memeverse':
@@ -247,14 +258,16 @@ const CollapsibleTabView = ({
   };
 
   const renderTabBar = (props) => {
+    const shouldTranslateY = !!header;
     const y = scrollY.interpolate({
       inputRange: [0, HeaderHeight],
       outputRange: [HeaderHeight, 0],
       extrapolateRight: 'clamp',
     });
+    const translateY = shouldTranslateY ? y : 0;
     return (
       <Animated.View
-        style={[styles.tabbarWrapper, { transform: [{ translateY: y }] }]}
+        style={[styles.tabbarWrapper, { transform: [{ translateY }] }]}
       >
         <TabBar
           {...props}

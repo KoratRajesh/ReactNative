@@ -7,6 +7,9 @@ import { UgcMeme } from '@types';
 
 import MemeOptionsModal from '../MemeOptionsModal';
 import UgcSingleMeme from '../UgcSingleMeme';
+import { Checkbox } from '@navigation/flows/Onboarding/screens/NameGenderForm/components';
+import { Show, TickIcon } from '@components';
+import { colors } from '@foundation';
 
 const initialModalData: ModalProperties = {
   coordinates: {
@@ -20,7 +23,14 @@ const initialModalData: ModalProperties = {
   index: 0,
 };
 
-const NewMemeItem = ({ item, index, onPress, disablePress = false }: Props) => {
+const NewMemeItem = ({
+  item,
+  index,
+  onPress,
+  disablePress = false,
+  isSelectable = false,
+  isSelected = false,
+}: Props) => {
   //   const [isMediaLoading, setIsMediaLoading] = useState(false);
 
   const [modalProperties, setModalProperties] =
@@ -66,6 +76,15 @@ const NewMemeItem = ({ item, index, onPress, disablePress = false }: Props) => {
         onPress={onPressMeme}
       >
         <UgcSingleMeme index={index} item={item} />
+        <Show when={isSelectable}>
+          <View style={{ position: 'absolute', top: 4, right: 4 }}>
+            <Checkbox
+              icon={<TickIcon color={colors.white} />}
+              isSelected={isSelected}
+              onPress={() => console.log('test')}
+            />
+          </View>
+        </Show>
       </Pressable>
       <Modal transparent visible={modalProperties?.visible}>
         <View style={{ flex: 1 }}>
