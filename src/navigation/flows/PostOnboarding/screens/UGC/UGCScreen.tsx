@@ -30,6 +30,11 @@ const UGCScreen = () => {
       <UGCScreenStack.Screen
         component={UgcMemePreviewScreen}
         name="UgcMemePreview"
+        options={{
+          animation: 'fade_from_bottom',
+          animationDuration: 100,
+          gestureDirection: 'vertical',
+        }}
       />
       <UGCScreenStack.Screen
         component={UgcGuidelinesScreen}

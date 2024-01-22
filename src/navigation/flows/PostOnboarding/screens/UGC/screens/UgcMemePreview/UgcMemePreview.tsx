@@ -10,6 +10,7 @@ import { Props } from './types';
 import styles from './styles';
 import { Footer, Header, SingleMeme } from './components';
 import { calculateItemWitdh, gutter } from './gridCalculator';
+import { AnalyticsManager } from '@managers';
 const itemWidth = calculateItemWitdh(20, 8);
 const UgcMemePreview = ({ navigation, route }: Props) => {
   const flatlistRef = useRef<FlatList>(null);
@@ -74,6 +75,9 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
       />
     );
   };
+  useEffect(() => {
+    AnalyticsManager.registerScreen(`Expand meme-${'ugc'}`);
+  }, [route.params]);
   return (
     <View style={styles.wrapper}>
       <View style={wrapperStyles}>

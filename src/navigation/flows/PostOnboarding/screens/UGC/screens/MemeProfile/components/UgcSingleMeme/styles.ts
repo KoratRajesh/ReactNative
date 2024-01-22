@@ -25,6 +25,11 @@ const styles = StyleSheet.create({
   memeMedia: {
     flex: 1,
   },
+  playButton: {
+    aspectRatio: 1,
+    height: 32,
+    position: 'absolute',
+  },
 });
 
 export default styles;
