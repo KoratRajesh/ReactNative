@@ -36,6 +36,17 @@ const styles = StyleSheet.create({
     top: '40%',
     zIndex: 1,
   },
+  replayButton: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: bg_color,
+    borderRadius: borderRadii['full'],
+    bottom: 4,
+    height: dimensions[9],
+    justifyContent: 'center',
+    left: 4,
+    position: 'absolute',
+  },
 });
 
 export default styles;

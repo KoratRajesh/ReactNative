@@ -1,12 +1,13 @@
 import { useCallback, useRef, useState } from 'react';
 import { Animated, Image, Pressable, StyleSheet, View } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
-import { ResizeMode } from 'expo-av';
+import { ResizeMode, Video } from 'expo-av';
 import FastImage from 'react-native-fast-image';
 
 import {
   MuteIcon,
   NoAudioIcon,
+  ReplayIcon,
   Show,
   UnMuteIcon,
   VideoContent,
@@ -33,6 +34,13 @@ const SingleMeme = ({ item, itemWidth, itemGap, shouldPlayVideo }: Props) => {
   const [isMediaLoading, setIsMediaLoading] = useState(false);
   const [shouldPlay, setShouldPlay] = useState(true);
   const opacityAnimation = useRef(new Animated.Value(0)).current;
+  const videoRef = useRef<Video>(null);
+
+  const onReplayPress = () => {
+    if (videoRef.current) {
+      videoRef.current.replayAsync();
+    }
+  };
 
   const onPressMeme = useCallback(() => {
     if (isVideo && shouldPlay) {
@@ -91,6 +99,7 @@ const SingleMeme = ({ item, itemWidth, itemGap, shouldPlayVideo }: Props) => {
           }
         >
           <VideoContent
+            ref={videoRef}
             isLooping
             isMuted={isMuted}
             resizeMode={ResizeMode.CONTAIN}
@@ -151,6 +160,11 @@ const SingleMeme = ({ item, itemWidth, itemGap, shouldPlayVideo }: Props) => {
           </Show>
         </Show>
       </Animated.View>
+      <Show when={isVideo}>
+        <Pressable style={styles.replayButton} onPress={onReplayPress}>
+          <ReplayIcon color={colors.white} size={dimensions[5]} />
+        </Pressable>
+      </Show>
     </>
   );
 };

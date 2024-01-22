@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, FlatList, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { dimensions } from '@foundation';
 
+import { dimensions } from '@foundation';
 import { useFetchUgcMemes } from '@hooks';
 import { UgcMeme } from '@types';
+import { AnalyticsManager } from '@managers';
 
 import { Props } from './types';
 import styles from './styles';
 import { Footer, Header, SingleMeme } from './components';
 import { calculateItemWitdh, gutter } from './gridCalculator';
-import { AnalyticsManager } from '@managers';
+
 const itemWidth = calculateItemWitdh(20, 8);
 const UgcMemePreview = ({ navigation, route }: Props) => {
   const flatlistRef = useRef<FlatList>(null);
@@ -75,6 +76,11 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
       />
     );
   };
+  const showMenu = useMemo(() => {
+    const states = ['LIVE', 'IN_CONTENT_MODERATION'];
+    const isMemeLive = states.includes(ugcMemes[currentIndex]['state']);
+    return isMemeLive;
+  }, [currentIndex, ugcMemes]);
   useEffect(() => {
     AnalyticsManager.registerScreen(`Expand meme-${'ugc'}`);
   }, [route.params]);
@@ -84,6 +90,7 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
         <Header
           index={currentIndex + 1}
           navigateToPreviousScreen={navigateToPreviousScreen}
+          showMenu={showMenu}
         />
       </View>
       <View style={styles.innerWrapper}>
