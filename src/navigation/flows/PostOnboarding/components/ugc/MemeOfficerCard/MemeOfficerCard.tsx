@@ -131,42 +131,53 @@ const MemeOfficerCard = ({
               />
               <View
                 style={{
+                  flexDirection: 'row',
                   flex: 1,
-                  gap: 4,
                 }}
               >
-                <Show when={user.type === 'UGC_NORMAL_CREATOR'}>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                    }}
-                  >
-                    <StyledText
-                      variant="h4"
-                      style={{
-                        color: colors.vampireBlack,
-                      }}
-                    >
-                      Are you a meme lord?
-                    </StyledText>
-                    <FloatingButton
-                      colorScheme="blue"
-                      colorVariant="gradient"
-                      hasShadow={false}
-                      icon={<PlusIcon color={colors.white} />}
-                    />
-                  </View>
-                </Show>
-                <StyledText
-                  variant="b2-m"
+                <View
                   style={{
-                    color: colors.onyxBlue,
+                    flex: 1,
+                    gap: 4,
                   }}
                 >
-                  {user.type === 'UGC_FEATURED_CREATOR'
-                    ? `Welcome to Schmooze’s creator program! Get started with your own exclusive creator handle :)`
-                    : `Upload the funniest memes and show off your sense of humor!`}
-                </StyledText>
+                  <Show when={user.type === 'UGC_NORMAL_CREATOR'}>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <StyledText
+                        variant="h4"
+                        style={{
+                          color: colors.vampireBlack,
+                        }}
+                      >
+                        Are you a meme lord?
+                      </StyledText>
+                    </View>
+                  </Show>
+                  <StyledText
+                    variant="b2-m"
+                    style={{
+                      color: colors.onyxBlue,
+                    }}
+                  >
+                    {user.type === 'UGC_FEATURED_CREATOR'
+                      ? `Welcome to Schmooze’s creator program! Get started with your own exclusive creator handle :)`
+                      : `Upload the funniest memes and show off your sense of humor!`}
+                  </StyledText>
+                </View>
+
+                <FloatingButton
+                  colorScheme="blue"
+                  colorVariant="gradient"
+                  hasShadow={false}
+                  icon={<PlusIcon color={colors.white} />}
+                  size="xs"
+                  onPress={onPressUpload}
+                />
               </View>
             </View>
           }

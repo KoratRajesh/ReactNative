@@ -12,4 +12,15 @@ export interface Props extends AccessibilityProps {
   onPress?: () => void;
   colorVariant?: 'solid' | 'gradient';
   hasShadow?: boolean;
+  size?: 'xs' | 'sm' | 'md' | 'lg';
+  isLoading?: boolean;
+  isDisabled?: boolean;
 }
+
+export type ButtonBackgroundProps = {
+  children: ReactNode;
+  gradientColors: string[];
+  disabledColor: string;
+  isDisabled: boolean;
+  size: 'sm' | 'md' | 'lg' | 'xs';
+};
