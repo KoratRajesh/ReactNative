@@ -1,22 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Animated,
-  Dimensions,
-  FlatList,
-  Platform,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { Animated, Dimensions, FlatList, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dimensions } from '@foundation';
 
-import { Props } from './types';
-import styles from './styles';
-import { Footer, Header } from './components';
-import FastImage from 'react-native-fast-image';
-import { Image } from 'react-native';
 import { useFetchUgcMemes } from '@hooks';
 import { UgcMeme } from '@types';
+
+import { Props } from './types';
+import styles from './styles';
+import { Footer, Header, SingleMeme } from './components';
 
 const { width } = Dimensions.get('window');
 const n = 8;
@@ -84,21 +76,9 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
     }
   }, [index]);
 
-  const renderTile = ({ item }: { item: UgcMeme; index: number }) => (
-    <View style={styles.item}>
-      <Image
-        blurRadius={50}
-        resizeMode="cover"
-        source={{ uri: item.url }}
-        style={[StyleSheet.absoluteFillObject, styles.image]}
-      />
-      <FastImage
-        resizeMode="contain"
-        source={{ uri: item.url }}
-        style={styles.image}
-      />
-    </View>
-  );
+  const renderTile = ({ item }: { item: UgcMeme; index: number }) => {
+    return <SingleMeme item={item} itemGap={gap} itemWidth={itemWidth} />;
+  };
   return (
     <View style={styles.wrapper}>
       <View style={wrapperStyles}>
